@@ -239,8 +239,63 @@ enum ShippedFile {
         guard let stored = try? Data(contentsOf: url, options: .mappedIfSafe) else { return nil }
         switch url.pathExtension {
         case "xz": return SolidPack.streamDecompress(stored, algorithm: COMPRESSION_LZMA)
-        case "lzfse": return SolidPack.streamDecompress(stored, algorithm: COMPRESSION_LZFSE)
+        case "lzfse": return lzfseDecode(stored) ?? SolidPack.streamDecompress(stored, algorithm: COMPRESSION_LZFSE)
         default: return stored
+        }
+    }
+
+    /// An LZFSE file unpacked in one call, into a buffer of the exact size its block headers add up to.
+    /// Not streamed (2026-11-27): iOS 26.5's streaming LZFSE decoder fails partway through
+    /// hadith-all.svec.lzfse (status -1 after 768 KB of input, whatever the output buffer), which the
+    /// one-call decoder and macOS 27's stream both read cleanly; the app then refused the pack and every
+    /// device rebuilt the hadith vectors itself. Nil when a header is not one this reads (the stream then).
+    static func lzfseDecode(_ stored: Data) -> Data? {
+        guard let size = lzfseRawSize(stored), size > 0 else { return nil }
+        var out = Data(count: size)
+        let written = out.withUnsafeMutableBytes { (dst: UnsafeMutableRawBufferPointer) -> Int in
+            stored.withUnsafeBytes { (src: UnsafeRawBufferPointer) -> Int in
+                guard let to = dst.bindMemory(to: UInt8.self).baseAddress,
+                      let from = src.bindMemory(to: UInt8.self).baseAddress else { return 0 }
+                return compression_decode_buffer(to, size, from, stored.count, nil, COMPRESSION_LZFSE)
+            }
+        }
+        return written == size ? out : nil
+    }
+
+    /// The bytes an LZFSE stream unpacks to: every block's header carries its own raw size, and the
+    /// headers are walked to the end-of-stream block. Nil for anything else (a v1 block, a short file).
+    static func lzfseRawSize(_ stored: Data) -> Int? {
+        stored.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> Int? in
+            func u32(_ at: Int) -> Int? {
+                at >= 0 && at + 4 <= raw.count ? Int(UInt32(littleEndian: raw.loadUnaligned(fromByteOffset: at, as: UInt32.self))) : nil
+            }
+            func u64(_ at: Int) -> UInt64? {
+                at >= 0 && at + 8 <= raw.count ? UInt64(littleEndian: raw.loadUnaligned(fromByteOffset: at, as: UInt64.self)) : nil
+            }
+            var offset = 0, total = 0
+            while let magic = u32(offset) {
+                guard let rawBytes = u32(offset + 4) else { return magic == 0x2478_7662 ? total : nil }
+                let blockSize: Int
+                switch magic {
+                case 0x2478_7662:                               // "bvx$": end of stream
+                    return total
+                case 0x2D78_7662:                               // "bvx-": stored as is
+                    blockSize = 8 + rawBytes
+                case 0x6E78_7662:                               // "bvxn": LZVN
+                    guard let payload = u32(offset + 8) else { return nil }
+                    blockSize = 12 + payload
+                case 0x3278_7662:                               // "bvx2": LZFSE, packed header
+                    guard let f0 = u64(offset + 8), let f1 = u64(offset + 16), let f2 = u64(offset + 24) else { return nil }
+                    let literals = Int((f0 >> 20) & 0xF_FFFF), lmd = Int((f1 >> 40) & 0xF_FFFF)
+                    blockSize = Int(f2 & 0xFFFF_FFFF) + literals + lmd
+                default:
+                    return nil
+                }
+                guard blockSize > 0 else { return nil }
+                total += rawBytes
+                offset += blockSize
+            }
+            return nil
         }
     }
 

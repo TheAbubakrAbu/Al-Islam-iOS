@@ -557,14 +557,14 @@ struct ArabicNounView: View {
         } header: {
             Text("WHEN THE CASE IS A LETTER")
         } footer: {
-            Text("A few nouns carry their case in a long vowel instead of a mark: the dual (ـَانِ، ـَيۡنِ), the sound masculine plural (ـُونَ، ـِينَ), and five nouns like أَب, father, when a word follows them. All three rows are from Surah Yoosuf.")
+            Text("A few nouns carry their case in a long vowel instead of a mark: the dual (ـَانِ، ـَيۡنِ), the sound masculine plural (ـُونَ، ـِينَ), and five nouns like أَب, father, when a word follows them. All three rows are from Surah Yusuf.")
         }
     }
 
     private var noTanweenSection: some View {
         Section {
             GrammarExampleRow(arabic: "عَلَىٰٓ إِبۡرَٰهِيمَ", reference: "21:69", reading: "\u{2018}alaa ibraaheem",
-                              note: String(localized: "Upon Ibraaheem: after a harf of jarr, yet a fatha"), focus: ["مَ"])
+                              note: String(localized: "Upon Ibrahim: after a harf of jarr, yet a fatha"), focus: ["مَ"])
             GrammarExampleRow(arabic: "مِن مَّحَٰرِيبَ وَتَمَٰثِيلَ", reference: "34:13", reading: "min maHaareeba wa tamaatheela",
                               note: String(localized: "Of chambers and statues: plural shapes with no tanween"), focus: ["بَ", "لَ"])
         } header: {
@@ -581,7 +581,7 @@ struct ArabicNounView: View {
             GrammarExampleRow(arabic: "رَبِّكَ ٱلَّذِي خَلَقَ", reference: "96:1", reading: "rabbika lladhee khalaq",
                               note: String(localized: "Your Lord who created: alladhee, who, never changes"), focus: ["ٱلَّذِي"])
             GrammarExampleRow(arabic: "وَإِذۡ قَالَ مُوسَىٰ", reference: "2:54", reading: "wa idh qaala moosaa",
-                              note: String(localized: "And when Moosaa said: a raf\u{2019} that cannot show"), focus: ["مُوسَىٰ"])
+                              note: String(localized: "And when Musa said: a raf\u{2019} that cannot show"), focus: ["مُوسَىٰ"])
         } header: {
             Text("WHEN THE ENDING DOES NOT MOVE")
         } footer: {
@@ -866,7 +866,7 @@ struct ArabicHarfView: View {
                               note: String(localized: "ilaa, to: and to Allah all matters return"), focus: ["إِلَى"])
             GrammarExampleRow(arabic: "عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٞ", reference: "2:20", reading: "\u{2018}alaa kulli shay\u{2019}in qadeer",
                               note: String(localized: "\u{2018}alaa, on, over: over all things competent"), focus: ["عَلَىٰ"])
-            GrammarExampleRow(arabic: "عَنِ ٱلنَّبَإِ ٱلۡعَظِيمِ", reference: "78:2", reading: "\u{2018}ani n-naba\u{2019}i l-\u{2018}aZeem",
+            GrammarExampleRow(arabic: "عَنِ ٱلنَّبَإِ ٱلۡعَظِيمِ", reference: "78:2", reading: "\u{2018}ani n-naba\u{2019}i l-\u{2018}aDheem",
                               note: String(localized: "\u{2018}an, about: about the great news"), focus: ["عَنِ"])
             GrammarExampleRow(arabic: "كَٱلۡفَرَاشِ ٱلۡمَبۡثُوثِ", reference: "101:4", reading: "kal-faraashi l-mabthooth",
                               note: String(localized: "ka, like: like moths, scattered"), focus: ["كَ"])

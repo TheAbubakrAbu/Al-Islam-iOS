@@ -20,11 +20,16 @@ struct CloudOfferView: View {
     @ObservedObject private var manager = CloudBackupManager.shared
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.layoutDirection) private var layoutDirection
 
     /// True when Settings shows it again as a sheet ("Set Up iCloud Backup").
     var presentedAsSheet = false
     /// True right after the welcome (a new install): the welcome's dots carry on, the last one lit.
     var followsWelcome = false
+    /// False while the welcome still covers this stage. After the welcome the page drifts in as the
+    /// welcome fades off it, the way each of the welcome's pages follows the one before
+    /// (WelcomePages.swift, `welcomePage`), instead of lying under the fade already standing.
+    var isShowing = true
 
     @State private var nickname = CloudDevice.suggestedNickname
     @State private var checked = false
@@ -35,6 +40,7 @@ struct CloudOfferView: View {
 
     private var isDarkMode: Bool { (settings.colorScheme ?? systemColorScheme) == .dark }
     private var accent: Color { settings.accentColor.color }
+    private var contentHeld: Bool { followsWelcome && !isShowing }
 
     private static let nameCardID = "cloudOfferNameCard"
 
@@ -98,6 +104,13 @@ struct CloudOfferView: View {
                         }
                     }
                 }
+                // Clear and a little to the trailing side while the welcome covers it (`isShowing`).
+                // The welcome's last page has already drifted off when the welcome starts to fade,
+                // so this comes in under the fade at once. The bar does not move: it stands where
+                // the welcome's did.
+                .opacity(contentHeld ? 0 : 1)
+                .offset(x: contentHeld ? welcomePageShift(toward: .trailing, layoutDirection) : 0)
+                .animation(.easeOut(duration: 0.4), value: contentHeld)
 
                 actions
                     .frame(maxWidth: 560)

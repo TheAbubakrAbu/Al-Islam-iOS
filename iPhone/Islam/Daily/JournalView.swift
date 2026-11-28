@@ -21,7 +21,7 @@ enum JournalKind: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .note: return String(localized: "Note")
         case .lecture: return String(localized: "Lecture")
-        case .khutbah: return String(localized: "Khutbah")
+        case .khutbah: return String(localized: "KhuTbah")
         case .classNotes: return String(localized: "Class")
         case .study: return String(localized: "Study")
         case .reflection: return String(localized: "Reflection")
@@ -45,7 +45,7 @@ enum JournalKind: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .note: return String(localized: "Write it down before it slips away...")
         case .lecture: return String(localized: "What was said, and what you want to keep from it...")
-        case .khutbah: return String(localized: "What the khutbah argued, and what to act on...")
+        case .khutbah: return String(localized: "What the khuTbah argued, and what to act on...")
         case .classNotes: return String(localized: "What was taught, the evidences, your questions...")
         case .study: return String(localized: "What you studied today, and what it opened up...")
         case .reflection: return String(localized: "What stayed with you, and why...")
@@ -58,7 +58,7 @@ enum JournalKind: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .note: return String(localized: "Untitled note")
         case .lecture: return String(localized: "Untitled lecture")
-        case .khutbah: return String(localized: "Untitled khutbah")
+        case .khutbah: return String(localized: "Untitled khuTbah")
         case .classNotes: return String(localized: "Untitled class")
         case .study: return String(localized: "Untitled study")
         case .reflection: return String(localized: "Untitled reflection")
@@ -73,7 +73,7 @@ enum JournalKind: String, Codable, CaseIterable, Identifiable {
     var template: String? {
         switch self {
         case .khutbah:
-            return String(localized: "## First khutbah\n\n## Second khutbah\n\n## Action points\n- ")
+            return String(localized: "## First khuTbah\n\n## Second khuTbah\n\n## Action points\n- ")
         case .lecture, .classNotes:
             return String(localized: "## Key points\n- \n\n## Evidences\n\n## Questions\n- ")
         case .study:
@@ -344,15 +344,15 @@ final class JournalStore: ObservableObject {
     #if DEBUG
     private func seedSamples() {
         var khutbah = JournalEntry(kind: .khutbah, title: "Gratitude in hardship")
-        khutbah.text = "## First khutbah\nThe khateeb built the whole khutbah on 14:7: gratitude is not a reaction to ease but the cause of increase.\n\n## Second khutbah\nThree practical ways to thank Allah with the limbs, not only the tongue.\n\n## Action points\n- Say alhamdulillah out loud after every prayer this week\n- Write down three blessings before sleeping"
+        khutbah.text = "## First khuTbah\nThe khaTeeb built the whole khuTbah on 14:7: gratitude is not a reaction to ease but the cause of increase.\n\n## Second khuTbah\nThree practical ways to thank Allah with the limbs, not only the tongue.\n\n## Action points\n- Say alHamdulillah out loud after every prayer this week\n- Write down three blessings before sleeping"
         khutbah.tags = ["gratitude", "khutbah"]
-        khutbah.speaker = "Sh. Yaasir"
+        khutbah.speaker = "Sh. Yasir"
         khutbah.place = "Masjid an-Noor"
-        khutbah.attachments = [JournalAttachment(kind: .ayah, refID: "14:7", title: "Ibraaheem 14:7",
+        khutbah.attachments = [JournalAttachment(kind: .ayah, refID: "14:7", title: "Ibrahim 14:7",
                                                  source: "Saheeh International")]
         khutbah.pinned = true
         khutbah.createdAt = Date().addingTimeInterval(-86_400 * 2)
-        var study = JournalEntry(kind: .study, title: "Aayat al-Kursi word by word")
+        var study = JournalEntry(kind: .study, title: "Ayat al-Kursi word by word")
         study.text = "## Passage\nAl-Baqarah 2:255, with the morphology cards.\n\n## Benefits\n- Al-Hayy al-Qayyoom: the two names every other name returns to\n- ‘La ta’khudhuhu sinatun wa la nawm’: the order matters, drowsiness before sleep"
         study.tags = ["quran", "names-of-allah"]
         study.createdAt = Date().addingTimeInterval(-3_600 * 5)
@@ -381,7 +381,7 @@ private var journalKeepingLine: String {
 
 enum JournalPrompts {
     static let all: [String] = [
-        String(localized: "What is one benefit from this week's khutbah worth keeping?"),
+        String(localized: "What is one benefit from this week's khuTbah worth keeping?"),
         String(localized: "Which ayah did you sit with today, and what did it open?"),
         String(localized: "What did you learn recently that you do not want to forget?"),
         String(localized: "Write down one evidence you heard, and where it is from."),
@@ -608,7 +608,7 @@ struct JournalView: View {
 
                 let notes = shown.notes
                 if !notes.isEmpty {
-                    Section(header: SectionPillHeader(title: String(localized: "NOTES ON AYAHS AND HADITHS"), count: notes.count)) {
+                    Section(header: SectionPillHeader(title: String(localized: "NOTES ON AYAHS AND HAdIths"), count: notes.count)) {
                         ForEach(notes) { note in
                             marginNoteRow(note)
                         }
@@ -621,7 +621,7 @@ struct JournalView: View {
                             Text(query.isEmpty ? String(localized: "Nothing written yet") : String(localized: "Nothing here matches that yet."))
                                 .font(.subheadline.weight(.semibold))
                             Text(query.isEmpty
-                                 ? String(localized: "Write what you learn: a khutbah, a class, an ayah you sat with. Notes you leave on bookmarked ayahs and hadiths show up here too.")
+                                 ? String(localized: "Write what you learn: a khuTbah, a class, an ayah you sat with. Notes you leave on bookmarked ayahs and hadiths show up here too.")
                                  : String(localized: "Try another word, or clear the filter."))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
@@ -715,7 +715,7 @@ struct JournalView: View {
                         Text("Write an entry")
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(.primary)
-                        Text("A note, a khutbah, a class, an ayah you sat with")
+                        Text("A note, a khuTbah, a class, an ayah you sat with")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -1452,7 +1452,7 @@ struct JournalAttachSheet: View {
                     #if HAS_HADITH
                     let bookmarks = HadithUserData.shared.bookmarks
                     if !bookmarks.isEmpty {
-                        Section(header: SectionPillHeader(title: String(localized: "BOOKMARKED HADITHS"), count: bookmarks.count)) {
+                        Section(header: SectionPillHeader(title: String(localized: "BOOKMARKED HAdIths"), count: bookmarks.count)) {
                             ForEach(bookmarks.prefix(40)) { bookmark in
                                 Button {
                                     Settings.shared.hapticFeedback()

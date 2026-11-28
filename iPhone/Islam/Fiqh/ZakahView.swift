@@ -174,7 +174,7 @@ struct ZakahCalculatorView: View {
                         systemImage: "percent",
                         headline: String(localized: "Take, [O, Muhammad], from their wealth a charity by which you purify them and cause them increase."),
                         source: String(localized: "Quran 9:103"),
-                        message: String(localized: "Enter what you own and what you owe. The calculator weighs it against the nisaab and works out what is due, with zakaat al-fitr beside it."),
+                        message: String(localized: "Enter what you own and what you owe. The calculator weighs it against the niSaab and works out what is due, with zakaat al-fiTr beside it."),
                         stats: [
                             ResourceHeroStat(YearBasis.lunar.rateText, String(localized: "the rate")),
                             ResourceHeroStat(String(localized: "1 year"), String(localized: "held (hawl)")),
@@ -277,7 +277,7 @@ struct ZakahCalculatorView: View {
 
             ExplainerButton(
                 title: String(localized: "What counts, and what does not"),
-                body_: String(localized: "What you have held for a full lunar year, in your own currency. Your home, your car, your furniture and the tools you work with are not zakaatable, and neither is a pension you cannot draw on yet.\n\nGold and silver count whatever they are for, jewellery included, even a woman's own jewellery kept for wearing. Abu Haneefah held it is due; Maalik, ash-Shaafi\u{2018}i and Ahmad exempted jewellery kept for lawful use. Ibn Baaz, al-Albaani and the Permanent Committee held it is due, on the hadith of the woman whose daughter wore two heavy gold bangles and who was asked \u{201C}Do you pay the zakaah on this?\u{201D} (Abu Daawood 1563). This calculator follows that view; if you follow the other, leave the field empty.\n\nA debt somebody owes YOU and you expect back counts every year, as if it were in your hand. A debt on somebody who denies it or cannot pay is not counted until you actually receive it, and then for one year.\n\nShares bought to trade are counted at today's market value. Shares held for the long term are counted on the zakaatable assets of the company behind them, not on the share price, so enter that part alone. Business stock is valued at what you would sell it for today, not what you paid."),
+                body_: String(localized: "What you have held for a full lunar year, in your own currency. Your home, your car, your furniture and the tools you work with are not zakaatable, and neither is a pension you cannot draw on yet.\n\nGold and silver count whatever they are for, jewellery included, even a woman's own jewellery kept for wearing. Abu Hanifah held it is due; Malik, ash-Shaafi\u{2018}i and Ahmad exempted jewellery kept for lawful use. Ibn Baz, al-Albani and the Permanent Committee held it is due, on the hadith of the woman whose daughter wore two heavy gold bangles and who was asked \u{201C}Do you pay the zakaah on this?\u{201D} (Abu Dawud 1563). This calculator follows that view; if you follow the other, leave the field empty.\n\nA debt somebody owes YOU and you expect back counts every year, as if it were in your hand. A debt on somebody who denies it or cannot pay is not counted until you actually receive it, and then for one year.\n\nShares bought to trade are counted at today's market value. Shares held for the long term are counted on the zakaatable assets of the company behind them, not on the share price, so enter that part alone. Business stock is valued at what you would sell it for today, not what you paid."),
                 caption: String(localized: "Held for a lunar year. Your home, car and tools are not counted.")
             )
         }
@@ -303,7 +303,7 @@ struct ZakahCalculatorView: View {
 
     private var nisabSection: some View {
         Section(header: Text("THE THRESHOLD (NISAAB)")) {
-            Picker("Nisaab basis", selection: $nisabBasisRaw) {
+            Picker("NiSaab basis", selection: $nisabBasisRaw) {
                 ForEach(NisabBasis.allCases, id: \.rawValue) { basis in
                     Text(basis.label).tag(basis.rawValue)
                 }
@@ -313,13 +313,13 @@ struct ZakahCalculatorView: View {
             .padding(.vertical, 2)
 
             if nisabBasis == .custom {
-                amountRow(String(localized: "Nisaab threshold"), systemImage: "scalemass", text: $customNisab)
+                amountRow(String(localized: "NiSaab threshold"), systemImage: "scalemass", text: $customNisab)
             } else {
                 amountRow(nisabBasis == .gold ? String(localized: "Gold price per gram") : String(localized: "Silver price per gram"),
                           systemImage: "tag", text: nisabBasis == .gold ? $goldPrice : $silverPrice)
 
                 HStack {
-                    Text("Nisaab (\(Int(nisabBasis.grams))g)")
+                    Text("NiSaab (\(Int(nisabBasis.grams))g)")
                         .font(.subheadline)
                     Spacer()
                     Text(knowsNisab ? formatted(nisabValue) : String(localized: "Enter a price"))
@@ -328,7 +328,7 @@ struct ZakahCalculatorView: View {
                 }
             }
 
-            ExplainerButton(title: String(localized: "About the nisaab"), body_: nisabFooter,
+            ExplainerButton(title: String(localized: "About the niSaab"), body_: nisabFooter,
                             caption: nisabCaption)
         }
     }
@@ -345,9 +345,9 @@ struct ZakahCalculatorView: View {
     private var nisabFooter: String {
         switch nisabBasis {
         case .silver:
-            return String(localized: "The silver nisaab is 595g, and it is nearly always the lower of the two. Banknotes are not gold or silver, so they are measured against whichever nisaab is lower: that takes in more payers and is the better of the two for the poor, which is how Ibn Baaz and the Permanent Committee read it. Look up today's silver price per gram and enter it.")
+            return String(localized: "The silver niSaab is 595g, and it is nearly always the lower of the two. Banknotes are not gold or silver, so they are measured against whichever niSaab is lower: that takes in more payers and is the better of the two for the poor, which is how Ibn Baz and the Permanent Committee read it. Look up today's silver price per gram and enter it.")
         case .gold:
-            return String(localized: "The gold nisaab is 85g, twenty mithqaal. Look up today's gold price per gram and enter it. Gold you actually own is measured against this one; for cash, most scholars use the lower threshold instead.")
+            return String(localized: "The gold niSaab is 85g, twenty mithqaal. Look up today's gold price per gram and enter it. Gold you actually own is measured against this one; for cash, most scholars use the lower threshold instead.")
         case .custom:
             return String(localized: "Enter the threshold directly if you already know it in your currency. Leave it empty to skip the check and just see the fortieth.")
         }
@@ -366,7 +366,7 @@ struct ZakahCalculatorView: View {
 
             ExplainerButton(
                 title: String(localized: "Why a lunar year"),
-                body_: String(localized: "Zakaah falls due when wealth has been at or above the nisaab for one full lunar year (hawl). If it drops below the nisaab during the year, the year starts again once it reaches the nisaab: the view of Maalik, ash-Shaafi‘i, Ahmad and most scholars. Abu Haneefah held that only the two ends of the year matter. If you count your year on the Gregorian calendar instead, the rate is raised to 2.577% to make up the eleven extra days."),
+                body_: String(localized: "Zakaah falls due when wealth has been at or above the niSaab for one full lunar year (Hawl). If it drops below the niSaab during the year, the year starts again once it reaches the niSaab: the view of Malik, ash-Shafi‘i, Ahmad and most scholars. Abu Hanifah held that only the two ends of the year matter. If you count your year on the Gregorian calendar instead, the rate is raised to 2.577% to make up the eleven extra days."),
                 caption: yearBasis == .lunar ? String(localized: "A fortieth, once the wealth has sat a lunar year.") : String(localized: "2.577%, to make up the eleven days a solar year adds.")
             )
         }
@@ -381,7 +381,7 @@ struct ZakahCalculatorView: View {
                 value: isBelowNisab ? formatted(0) : formatted(zakahDue)
             ) {
                 if isBelowNisab {
-                    Text("Your wealth is below the nisaab, so no zakaah is due on it. Give what you like as sadaqah instead.")
+                    Text("Your wealth is below the niSaab, so no zakaah is due on it. Give what you like as Sadaqah instead.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -393,7 +393,7 @@ struct ZakahCalculatorView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         workingRow(String(localized: "Total assets"), value: totalAssets)
                         if debtsDue > 0 { workingRow(String(localized: "Less debts due"), value: -debtsDue) }
-                        if knowsNisab { workingRow(String(localized: "Nisaab"), value: nisabValue) }
+                        if knowsNisab { workingRow(String(localized: "NiSaab"), value: nisabValue) }
                     }
                 }
             }
@@ -418,7 +418,7 @@ struct ZakahCalculatorView: View {
                 // exactly the case where the two views differ most.
                 ExplainerButton(
                     title: String(localized: "Why might something still be due?"),
-                    body_: String(localized: "What you own reaches the nisaab; it is only after your debts that it falls below it. Whether a debt cancels the zakaah on wealth already in your hand is a real difference among the scholars. On the view that it does, nothing is due. On the view that it does not, you would owe \(formatted(zakahBeforeDebts)). The safer of the two is the larger."),
+                    body_: String(localized: "What you own reaches the niSaab; it is only after your debts that it falls below it. Whether a debt cancels the zakaah on wealth already in your hand is a real difference among the scholars. On the view that it does, nothing is due. On the view that it does not, you would owe \(formatted(zakahBeforeDebts)). The safer of the two is the larger."),
                     caption: String(localized: "Without deducting the debt: \(formatted(zakahBeforeDebts))")
                 )
             }
@@ -446,7 +446,7 @@ struct ZakahCalculatorView: View {
         Section {
             NavigationLink(destination: LazyDestination { ZakatAlFitrView() }) {
                 SettingsRowLabel(
-                    title: String(localized: "Zakaat al-Fitr"),
+                    title: String(localized: "Zakaat al-FiTr"),
                     systemImage: "takeoutbag.and.cup.and.straw",
                     subtitle: String(localized: "The Eid obligation, given as food, worked out per person, not on wealth."),
                     subtitleLineLimit: 2
@@ -460,11 +460,11 @@ struct ZakahCalculatorView: View {
     private var otherZakahSection: some View {
         Section(header: Text("OTHER ZAKAAH, NOT COUNTED ABOVE")) {
             otherRow(String(localized: "Crops and fruit"),
-                     detail: String(localized: "A tenth of what rain or a spring watered, a twentieth of what you paid to irrigate (al-Bukhaari 1483). Due on harvest day, with no year to wait out: وَءَاتُوا حَقَّهُۥ يَومَ حَصَادِهِۦ, \"and give its due on the day of its harvest\" (6:141). The threshold is five awsuq, about 612kg of the dried crop."))
+                     detail: String(localized: "A tenth of what rain or a spring watered, a twentieth of what you paid to irrigate (al-Bukhari 1483). Due on harvest day, with no year to wait out: وَءَاتُوا حَقَّهُۥ يَومَ حَصَادِهِۦ, \"and give its due on the day of its harvest\" (6:141). The threshold is five awsuq, about 612kg of the dried crop."))
             otherRow(String(localized: "Grazing livestock"),
                      detail: String(localized: "Camels, cattle and sheep left to graze for most of the year and kept for milk or breeding. The first thresholds are five camels, thirty cattle and forty sheep, and the tables above them are long, so take the herd to someone who knows them."))
             otherRow(String(localized: "Buried treasure (rikaaz)"),
-                     detail: String(localized: "A fifth, straight away: وَفِى ٱلرِّكَازِ ٱلخُمُسُ (al-Bukhaari 1499). No threshold and no year to wait."))
+                     detail: String(localized: "A fifth, straight away: وَفِى ٱلرِّكَازِ ٱلخُمُسُ (al-Bukhari 1499). No threshold and no year to wait."))
         }
     }
 
@@ -504,13 +504,13 @@ struct ZakahCalculatorView: View {
         }
     }
 
-    static let notesLead = String(localized: "Zakaah is a fortieth of the wealth that has sat with you at or above the nisaab for a lunar year. وَأَقِيمُوا ٱلصَّلَوٰةَ وَءَاتُوا ٱلزَّكَوٰةَ \"And establish prayer and give zakaah\" (2:110). It goes to the eight kinds of people named in 9:60, and not to your parents, your children or your wife, who are yours to support anyway.")
+    static let notesLead = String(localized: "Zakaah is a fortieth of the wealth that has sat with you at or above the niSaab for a lunar year. وَأَقِيمُوا ٱلصَّلَوٰةَ وَءَاتُوا ٱلزَّكَوٰةَ \"And establish prayer and give zakaah\" (2:110). It goes to the eight kinds of people named in 9:60, and not to your parents, your children or your wife, who are yours to support anyway.")
 
     static let notesSides = String(localized: "Where scholars differ, this calculator takes a side, and you should know which:")
 
     static let notesPositions = [
-        String(localized: "Gold and silver jewellery is counted, even a woman's own jewellery kept for wearing. Abu Haneefah held it is due; Maalik, ash-Shaafi‘i and Ahmad exempted jewellery kept for lawful use. Ibn Baaz, al-Albaani and the Permanent Committee held it is due, on the hadith of the woman whose daughter wore two heavy gold bangles and who was asked \"Do you pay the zakaah on this?\" (Abu Daawood 1563). If you follow the other view, leave the field empty."),
-        String(localized: "Banknotes are measured against the lower of the two nisaabs, which is silver."),
+        String(localized: "Gold and silver jewellery is counted, even a woman's own jewellery kept for wearing. Abu Hanifah held it is due; Malik, ash-Shafi‘i and Ahmad exempted jewellery kept for lawful use. Ibn Baz, al-Albani and the Permanent Committee held it is due, on the hadith of the woman whose daughter wore two heavy gold bangles and who was asked \"Do you pay the zakaah on this?\" (Abu Dawud 1563). If you follow the other view, leave the field empty."),
+        String(localized: "Banknotes are measured against the lower of the two niSaabs, which is silver."),
         String(localized: "A debt somebody owes YOU and you expect back counts every year, as if it were in your hand. A debt on somebody who denies it or cannot pay is not counted until you actually receive it, and then for one year."),
         String(localized: "Shares bought to trade are counted at today's market value. Shares held for the long term are counted on the zakaatable assets of the company behind them, not on the share price, so enter that part alone."),
         String(localized: "Business stock is valued at what you would sell it for today, not what you paid."),

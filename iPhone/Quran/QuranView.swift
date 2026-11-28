@@ -137,7 +137,7 @@ private struct QuranLeadingToolbar: ViewModifier {
     }
 }
 
-/// "Switch to List View?" / "Switch to Page View?": a big context change, so it confirms first.
+/// "Switch to the Text List?" / "Switch to Mushaf Pages?": a big context change, so it confirms first.
 private struct ReadingModeConfirmation: ViewModifier {
     @Binding var isPresented: Bool
     let pageMode: Bool
@@ -145,18 +145,18 @@ private struct ReadingModeConfirmation: ViewModifier {
 
     func body(content: Content) -> some View {
         content.confirmationDialog(
-            pageMode ? "Switch to List View?" : "Switch to Page View?",
+            pageMode ? "Switch to the Text List?" : "Switch to Mushaf Pages?",
             isPresented: $isPresented,
             titleVisibility: .visible
         ) {
-            Button(pageMode ? "Read as List" : "Read as Pages") {
+            Button(pageMode ? "Read as Text List" : "Read as Mushaf Pages") {
                 perform()
             }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text(pageMode
-                 ? "Surahs will be shown as a scrolling list of ayahs."
-                 : "Surahs will be shown as a mushaf, one page at a time.")
+                 ? "Surahs will open as a scrolling list of ayahs, with their translation."
+                 : "Surahs will open as the mushaf, one page at a time.")
         }
     }
 }
@@ -297,8 +297,6 @@ struct QuranView: View {
     /// DEBUG builds only.
     @State private var debugOpenThemes = false
     private static let debugWantsThemes = ProcessInfo.processInfo.arguments.contains("-openThemes")
-    /// "-openWordOfDay" pushes today's Word of the Day screen the same way, through `openWordOfDay`.
-    private static let debugWantsWordOfDay = ProcessInfo.processInfo.arguments.contains("-openWordOfDay")
 
     /// "-openQuranHistory" pushes the History screen on launch, the third headless door under the
     /// summary (the reader's auto-open is suppressed for it, exactly as for the other two).
@@ -307,16 +305,6 @@ struct QuranView: View {
     /// "-openDailyHub" pushes the Today screen (the summary header's pill) the same way.
     private static let debugWantsDailyHub = ProcessInfo.processInfo.arguments.contains("-openDailyHub")
     @State private var debugOpenDailyHub = false
-    #endif
-    /// Pushes today's Word of the Day screen: the summary tile's and row's tap (and DEBUG's
-    /// "-openWordOfDay"). A state push through the List's own destination, not a NavigationLink: a
-    /// link tile picked up the List's chevron and shrank, and a hidden `isActive` link raced the
-    /// mushaf auto-open (see `PushDestination`).
-    @State private var openWordOfDay = false
-    #if os(iOS)
-    /// Whether the Word of the Day corpus is in memory: usually before this view exists (the app-init
-    /// prewarm), else it flips from the task below and the tile or row appears then. See `wordOfTheDay`.
-    @State private var wordOfDayReady = WordOfDayStore.shared.isLoaded
     #endif
     @State private var showReciterPickerSheet = false
     @State private var showReadingHistory = false
@@ -1357,16 +1345,6 @@ struct QuranView: View {
             // The TAB's copy opens deep links; a Choose Surah sheet never does.
             if let target, !isPicker { openPendingQuranTarget(target) }
         }
-        #if os(iOS)
-        .task {
-            // The Word of the Day corpus lands from the app-init prewarm; a cold root that beat it
-            // gets its tile when it does (one evaluation) instead of parsing the pack in its body.
-            if !wordOfDayReady {
-                await WordOfDayStore.shared.waitUntilLoaded()
-                wordOfDayReady = true
-            }
-        }
-        #endif
         .task {
             // Everything below warms or drives the TAB (the launch prewarm, the page-mode auto-open,
             // the column detail latch). The Choose Surah sheet opens over all of it already done.
@@ -1413,7 +1391,7 @@ struct QuranView: View {
             shouldAutoOpen = shouldAutoOpen || ProcessInfo.processInfo.arguments.contains("-quranListMode")
             // "-openThemes" pushes its own screen the moment the tab appears; a second push from the
             // mushaf auto-open in the same instant was a reproducible crash (see `DebugPushDestination`).
-            if Self.debugWantsThemes || Self.debugWantsWordOfDay || Self.debugWantsHistory || Self.debugWantsDailyHub { shouldAutoOpen = false }
+            if Self.debugWantsThemes || Self.debugWantsHistory || Self.debugWantsDailyHub { shouldAutoOpen = false }
             // "-noAutoOpenMushaf": page mode ON but the reader NOT auto-opened, so the tab sits on the
             // surah list with an empty path. That is the state a user reaches by tapping Back out of the
             // mushaf, and the only way to reach it headlessly - it is what the tab-exit re-open below is
@@ -1671,32 +1649,6 @@ struct QuranView: View {
         }
     }
 
-    /// Today's Word of the Day, or nil when the pack isn't bundled or its parse (kicked at app init,
-    /// off-main) has not landed yet: never a parse in this body. `wordOfDayReady` flips from the
-    /// tab's task when a cold root beat the prewarm, and the tile or row appears then.
-    private var wordOfTheDay: WordOfDayEntry? {
-        guard WordOfDayStore.isBundled, wordOfDayReady else { return nil }
-        return WordOfDayStore.shared.entryIfLoaded()
-    }
-
-    private func wordOfDayDestination(_ word: WordOfDayEntry) -> some View {
-        LazyDestination {
-            WordOfDayDetailView(word: word) { surahID, ayahID in
-                push(surahID: surahID, ayahID: ayahID)
-            }
-        }
-    }
-
-    /// What `openWordOfDay` pushes: today's word, or a plain notice when the pack isn't bundled (only
-    /// the DEBUG "-openWordOfDay" hook can get there; the tile and row exist only when there is a word).
-    @ViewBuilder
-    private var wordOfDayPushedDestination: some View {
-        if let word = wordOfTheDay {
-            wordOfDayDestination(word)
-        } else {
-            Text("No Word of the Day pack")
-        }
-    }
     #endif
 
     @ViewBuilder
@@ -1943,10 +1895,7 @@ struct QuranView: View {
             .readerLandscapeWidth(isCompactHeight)
             #endif
             #if os(iOS)
-            // The Word of the Day's push lives on the List itself (a lazy row's destination never fires),
-            // so it works in the iPhone stack and in the iPad split's sidebar column alike.
-            .pushDestination(isPresented: $openWordOfDay) { wordOfDayPushedDestination }
-            // The ONE destination the summary doors share, on the List for the SAME reason - not on a
+            // The ONE destination the summary doors share, on the List itself - not on a
             // lazy row (its destination never fires), and not on `pathNavigation`'s stack, which is
             // built only when `usesColumnNavigation` is false. Parked there, an iPad/Mac tap set
             // `openSummaryDoor` and nothing read it: no door opened, and because the binding's setter
@@ -2191,9 +2140,6 @@ struct QuranView: View {
             }
             if Self.debugWantsDailyHub {
                 debugOpenDailyHub = true
-            }
-            if ProcessInfo.processInfo.arguments.contains("-openWordOfDay") {
-                openWordOfDay = true
             }
             #endif
         }
@@ -3115,11 +3061,14 @@ struct QuranView: View {
         return entries
     }
 
-    /// The summary's doors in their order: History, Topics (Browse by Theme), the Word of the Day,
-    /// the Qiraat Explorer while "Show Riwayah / Qiraah" is on, the Planner, then a random surah
-    /// while the surah list's own shuffle is not on screen (`surahsHeaderShuffles`). Each goes
-    /// through the doors' one guard (`anyDoorOpen`). (The Word of the Day was a fifth tile here
-    /// whenever the old tile grid was one short of even; the lines have no grid to even out.)
+    /// The summary's doors in their order: History, Topics (Browse by Theme), the Planner, a random
+    /// surah while the surah list's own shuffle is not on screen (`surahsHeaderShuffles`), then the
+    /// Qiraat Explorer while "Show Riwayah / Qiraah" is on. Each goes through the doors' one guard
+    /// (`anyDoorOpen`).
+    ///
+    /// Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam" (its capsule here is gone;
+    /// the Islam tab's TODAY section and the Today screen carry it) and "Call qiraat explorer button just
+    /// qiraat and be at the end" (the screen it opens keeps its title).
     private func summaryDoorCapsules() -> [TabDoorCapsule] {
         var doors: [TabDoorCapsule] = [
             TabDoorCapsule(String(localized: "History"), systemImage: "clock.arrow.circlepath") { raiseSummaryDoor(.history) }
@@ -3128,15 +3077,6 @@ struct QuranView: View {
             // "Topics", the Hadith tab's word for its own door (Abu, 2026-11-24: "browse by theme can be
             // topics like for Hadith for consistency"); the screen it opens keeps its title.
             doors.append(TabDoorCapsule(String(localized: "Topics"), systemImage: "tag.fill") { raiseSummaryDoor(.themes) })
-        }
-        if settings.showWordOfTheDay, wordOfTheDay != nil {
-            doors.append(TabDoorCapsule(String(localized: "Word of the Day"), systemImage: "character.book.closed.fill") {
-                guard !anyDoorOpen, path.isEmpty else { return }
-                openWordOfDay = true
-            })
-        }
-        if settings.showQiraahDetails {
-            doors.append(TabDoorCapsule(String(localized: "Qiraat Explorer"), systemImage: "arrow.left.and.right.text.vertical") { raiseSummaryDoor(.qiraat) })
         }
         if settings.isHafsDisplay {
             // "Planner" on the capsule (Abu: "call Quran planner just planner"); the sheet keeps its title.
@@ -3149,6 +3089,9 @@ struct QuranView: View {
                 guard !anyDoorOpen, path.isEmpty, let surah = quranData.quran.randomElement() else { return }
                 push(surahID: surah.id)
             })
+        }
+        if settings.showQiraahDetails {
+            doors.append(TabDoorCapsule(String(localized: "Qiraat"), systemImage: "arrow.left.and.right.text.vertical") { raiseSummaryDoor(.qiraat) })
         }
         return doors
     }
@@ -3231,7 +3174,10 @@ struct QuranView: View {
             Label("Sort", systemImage: "arrow.up.arrow.down")
         }
 
-        TabMoreMenuItem(settings.quranPageMode ? String(localized: "Read as List") : String(localized: "Read as Pages"),
+        // "Text List" and "Mushaf Pages", not "List" and "Pages": beside Show as List the bare words read as
+        // the same switch twice (Abu, 2026-11-27: "read and show as list are confusing make it clear the
+        // list/page one is the text and the mushaf").
+        TabMoreMenuItem(settings.quranPageMode ? String(localized: "Read as Text List") : String(localized: "Read as Mushaf Pages"),
                            systemImage: settings.quranPageMode ? "list.bullet.rectangle" : "book") {
             settings.hapticFeedback()
             showReadingModeConfirm = true
@@ -3259,8 +3205,8 @@ struct QuranView: View {
 
     /// At most one summary door in flight at a time.
     ///
-    /// `openWordOfDay` and `openSummaryDoor` are two `navigationDestination(isPresented:)` on one
-    /// stack, which is the hazard `SettingsView.anyDoorOpen` already documents: tapping a second door
+    /// The summary doors and the other pushes on this List are `navigationDestination(isPresented:)`s
+    /// on one stack, which is the hazard `SettingsView.anyDoorOpen` already documents: tapping a second door
     /// before the first push has settled leaves two true at once and asks the stack to push two
     /// destinations in one frame, the presentation stack does not recover, the screen goes blank, and
     /// the next push can crash inside SwiftUI (Abu, 2026-10-05: "i go to settings and tap on a bunch
@@ -3269,7 +3215,7 @@ struct QuranView: View {
     /// screen they asked for first. (A non-empty `path` is a tile's reader push still in flight: the
     /// root is only tappable at [].)
     private var anyDoorOpen: Bool {
-        openWordOfDay || openSummaryDoor != nil
+        openSummaryDoor != nil
     }
 
     /// The Today screen, built lazily like the other doors: the header pill's destination and the

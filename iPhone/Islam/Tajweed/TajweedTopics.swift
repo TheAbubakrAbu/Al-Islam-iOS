@@ -162,7 +162,7 @@ struct TajweedInMushafView: View {
                     ArticleParagraph(verbatim: String(localized: "This section teaches you how to recognize tajweed visually, before memorizing specific rules."))
                 }
 
-                Section(header: ArticleHeader(String(localized: "1. LETTERS WITHOUT SUKOON (EXCLUDING MADD)"))) {
+                Section(header: ArticleHeader(String(localized: "1. LETTERS WITHOUT SUKOON (EXCLUDING MAdd)"))) {
                     ArticleChecklist([String(localized: "It has no sukun"), String(localized: "And it is not a madd letter (ا و ي)")], title: String(localized: "If a letter:"))
 
                     TajweedKeyLine(String(localized: "Then that letter must be held, and some tajweed rule applies."), systemImage: "hand.raised.fill")
@@ -255,7 +255,7 @@ struct TajweedInMushafView: View {
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedInMushafView", kind: .page)
-        .navigationTitle("Tajweed Hints in the Mushaf")
+        .navigationTitle("Tajweed Hints in the MuSHaf")
     }
 }
 
@@ -657,13 +657,13 @@ struct TajweedMaddView: View {
     var body: some View {
         List {
             Group {
-                Section(header: ArticleHeader(String(localized: "MADD"))) {
+                Section(header: ArticleHeader(String(localized: "MAdd"))) {
                     ArticleLead(String(localized: "Madd means to lengthen a sound. In Quranic recitation, this lengthening is measured, consistent, and rule-based, not stylistic."), eyebrow: String(localized: "IN SHORT"))
 
                     TajweedKeyLine(String(localized: "Madd is counted in harakat (counts)."), systemImage: "timer")
                 }
 
-                Section(header: ArticleHeader(String(localized: "1. MADD TAABI‘I (NATURAL)"))) {
+                Section(header: ArticleHeader(String(localized: "1. MAdd TAABI‘I (NATURAL)"))) {
                     ArticleParagraph(verbatim: String(localized: "This is the default madd. If no special condition follows, this is what you apply."))
 
                     ArticleChecklist([String(localized: "Alif (ا) preceded by fathah"),
@@ -684,7 +684,7 @@ struct TajweedMaddView: View {
                     ArticleParagraph(verbatim: String(localized: "If nothing special comes after, 2 counts, no more, no less."))
                 }
 
-                Section(header: ArticleHeader(String(localized: "2. MADD WAAJIB MUTTASIL"))) {
+                Section(header: ArticleHeader(String(localized: "2. MAdd WAAJIB MUTTASIL"))) {
                     ArticleChecklist([String(localized: "A madd letter"), String(localized: "Followed by a hamzah"), String(localized: "In the same word")],
                                      title: String(localized: "When It Occurs"))
 
@@ -699,7 +699,7 @@ struct TajweedMaddView: View {
                     ArticleParagraph(verbatim: String(localized: "It is called wajib because the lengthening is mandatory."))
                 }
 
-                Section(header: ArticleHeader(String(localized: "3. MADD JAAIZ MUNFASIL"))) {
+                Section(header: ArticleHeader(String(localized: "3. MAdd JAAIZ MUNFASIL"))) {
                     ArticleChecklist([String(localized: "A madd letter at the end of a word"), String(localized: "Followed by a hamzah"), String(localized: "In the next word")],
                                      title: String(localized: "When It Occurs"))
 
@@ -716,7 +716,7 @@ struct TajweedMaddView: View {
                     ArticleParagraph(verbatim: String(localized: "If you lengthen it, always lengthen it. If you keep it short, always keep it short."))
                 }
 
-                Section(header: ArticleHeader(String(localized: "3B. MADD MUNFASIL HUKMI (RULED SEPARATED)"))) {
+                Section(header: ArticleHeader(String(localized: "3B. MAdd MUNFASIL HUKMI (RULED SEPARATED)"))) {
                     ArticleParagraph(verbatim: String(localized: "A special, \u{201C}ruled\u{201D} (hukmi) form of Madd Munfasil. The madd letter and the hamzah are written inside one word, so it looks like Madd Muttasil, but it is recited as a separated madd."))
 
                     ArticleCallout(paragraphs: [String(localized: "The madd letter is actually the tail of a small joined particle, the vocative يَا (\u{201C}O \u{2026}\u{201D}) or the demonstrative هَا (\u{201C}here/these \u{2026}\u{201D}), and the hamzah begins the word it is attached to. So in meaning it is two words, even though the script joins them.")],
@@ -732,8 +732,8 @@ struct TajweedMaddView: View {
                     TajweedWordCard(String(localized: "Joined in writing, separated in ruling"), words: [
                         TajweedWord("يَٰٓأَيُّهَا", "ya + ayyuha", note: String(localized: "O you…")),
                         TajweedWord("هَٰٓأَنتُمۡ", "ha + antum", note: String(localized: "here you are")),
-                        TajweedWord("يَٰٓإِبۡرَٰهِيمُ", "ya + Ibraaheem", note: String(localized: "O Abraham")),
-                        TajweedWord("يَٰٓـَٔادَمُ", "ya + Aadam", note: String(localized: "O Aadam")),
+                        TajweedWord("يَٰٓإِبۡرَٰهِيمُ", "ya + Ibrahim", note: String(localized: "O Abraham")),
+                        TajweedWord("يَٰٓـَٔادَمُ", "ya + Adam", note: String(localized: "O Adam")),
                     ])
 
                     TajweedWordCard(String(localized: "One Word Can Hold Two Different Madds"),
@@ -751,7 +751,7 @@ struct TajweedMaddView: View {
                                       size: 21)
                 }
 
-                Section(header: ArticleHeader(String(localized: "3C. OTHER MADD TYPES & EXCEPTIONS"))) {
+                Section(header: ArticleHeader(String(localized: "3C. OTHER MAdd TYPES & EXCEPTIONS"))) {
                     ArticleParagraph(verbatim: String(localized: "Several named madds and special cases sit alongside the main five. They matter for accurate recitation and for any rule engine."))
 
                     TajweedWordCard(String(localized: "Madd Badal: hamzah BEFORE the madd"),
@@ -793,8 +793,8 @@ struct TajweedMaddView: View {
                                     ])
                 }
 
-                Section(header: ArticleHeader(String(localized: "4. ENDING MADD"))) {
-                    ArticleParagraph(verbatim: String(localized: "Ending madd applies when you stop on a word and the ending sound changes because of waqf. It includes Madd Aarid lis-Sukoon and Madd Leen."))
+                Section(header: ArticleHeader(String(localized: "4. ENDING MAdd"))) {
+                    ArticleParagraph(verbatim: String(localized: "Ending madd applies when you stop on a word and the ending sound changes because of waqf. It includes Madd AariD lis-Sukoon and Madd Leen."))
 
                     ArticleChecklist([String(localized: "A sakin yaa or sakin waaw"), String(localized: "Preceded by fathah"), String(localized: "You stop on the word")],
                                      title: String(localized: "Madd Leen"))
@@ -811,16 +811,16 @@ struct TajweedMaddView: View {
                     TajweedFix(wrong: String(localized: "Stretching the ya of شَيۡءٌ while reading on, as if it were a joined madd."),
                                right: String(localized: "In Hafs it is a leen letter: no length while reading on, and 2, 4 or 6 counts only at a stop."))
 
-                    TajweedWordCard(String(localized: "Madd Aarid lis-Sukoon"), words: [
+                    TajweedWordCard(String(localized: "Madd AariD lis-Sukoon"), words: [
                         TajweedWord("ٱلۡعَٰلَمِينَ", String(localized: "stop: a temporary sukoon on the ن")),
                         TajweedWord("ٱلرَّحِيمِ", String(localized: "stop: ٱلرَّحِيمۡ")),
                         TajweedWord("نَسۡتَعِينُ", String(localized: "stop: a temporary sukoon on the ن")),
                     ])
 
-                    TajweedKeyLine(String(localized: "Length: 2, 4, or 6 counts. Madd Leen should follow the stopping style you choose for Madd Aarid lis-Sukoon, and should not be longer than it."), systemImage: "timer")
+                    TajweedKeyLine(String(localized: "Length: 2, 4, or 6 counts. Madd Leen should follow the stopping style you choose for Madd AariD lis-Sukoon, and should not be longer than it."), systemImage: "timer")
                 }
 
-                Section(header: ArticleHeader(String(localized: "5. MADD LAAZIM"))) {
+                Section(header: ArticleHeader(String(localized: "5. MAdd LAAZIM"))) {
                     ArticleParagraph(verbatim: String(localized: "This is the strongest and longest madd."))
 
                     ArticleChecklist([String(localized: "A madd letter"), String(localized: "Followed by a permanent sukun"), String(localized: "Either in a word or a letter name")],
@@ -997,7 +997,7 @@ struct TajweedIdghamIkhfaView: View {
                 }
 
                 Section(header: ArticleHeader(String(localized: "MUSHAF TANWEEN HINTS"))) {
-                    ArticleParagraph(verbatim: String(localized: "The Mushaf often hints whether tanween is normal idhaar or whether a special noon sakinah rule is coming."))
+                    ArticleParagraph(verbatim: String(localized: "The MuSHaf often hints whether tanween is normal idhaar or whether a special noon sakinah rule is coming."))
 
                     TajweedWordCard(String(localized: "Two ways of writing tanween"), words: [
                         TajweedWord("رٞ  لٖ  رٗ", String(localized: "special tanween marks"), note: String(localized: "Apply ikhfaa, idghaam, iqlaab, or ghunnah by the next letter")),
@@ -1252,7 +1252,7 @@ struct TajweedSukoonView: View {
                     ArticleParagraph(verbatim: String(localized: "The same words, written both ways. In the hadith, the noon of عَنْهُ carries the round sukoon and is read. In the Quran, that noon carries the Uthmaani sukoon, and the round circle is kept for the alif of وَرَضُواْ, a letter you never say."))
 
                     TajweedArabicLine("رَضِيَ اللَّهُ عَنْهُ",
-                                      title: String(localized: "In a hadith: Saheeh al-Bukhaari 1"),
+                                      title: String(localized: "In a hadith: Sahih al-Bukhari 1"),
                                       caption: String(localized: "Round sukoon on the noon: read it. raḍiya llāhu ʿanhu"),
                                       quranic: false)
 
@@ -1314,10 +1314,10 @@ struct TajweedHamzatulWaslView: View {
     var body: some View {
         List {
             Group {
-                Section(header: ArticleHeader(String(localized: "Hamzatul-Wasl: The Connecting Hamzah"))) {
-                    ArticleLead(String(localized: "Hamzatul-Wasl means “the hamzah of connection.” It is only pronounced when beginning recitation from that word; if you connect from the previous word, the Hamzatul-Wasl is dropped and not pronounced."), eyebrow: String(localized: "IN SHORT"))
+                Section(header: ArticleHeader(String(localized: "Hamzatul-WaSl: The Connecting Hamzah"))) {
+                    ArticleLead(String(localized: "Hamzatul-WaSl means “the hamzah of connection.” It is only pronounced when beginning recitation from that word; if you connect from the previous word, the Hamzatul-WaSl is dropped and not pronounced."), eyebrow: String(localized: "IN SHORT"))
 
-                    ArticleParagraph(verbatim: String(localized: "In the Uthmaani Quran script, Hamzatul-Wasl is usually written as an alif with a small ṣād-like sign above it: ٱ"))
+                    ArticleParagraph(verbatim: String(localized: "In the Uthmaani Quran script, Hamzatul-WaSl is usually written as an alif with a small ṣād-like sign above it: ٱ"))
 
                     TajweedWordCard(String(localized: "Common examples"), words: [
                         TajweedWord("ٱبۡنُواْ", "ibnu"),
@@ -1327,25 +1327,25 @@ struct TajweedHamzatulWaslView: View {
                         TajweedWord("ٱئۡتُونِي", "iituni", note: String(localized: "The same long i")),
                     ])
 
-                    TajweedKeyLine(String(localized: "Key rule: If you start from the word, pronounce Hamzatul-Wasl. If you connect from the previous word, drop it."), systemImage: "key.fill")
+                    TajweedKeyLine(String(localized: "Key rule: If you start from the word, pronounce Hamzatul-WaSl. If you connect from the previous word, drop it."), systemImage: "key.fill")
                 }
 
                 // Abu, 2026-11-23: "outside of the Quran hamzatul wasl is generally written with an alif
                 // but an alif can never really start at the beginning of the word". The hadith line is
                 // the shelf's own Sahih al-Bukhari 1; the Quran line is 4:176 from the Hafs text.
                 Section(header: ArticleHeader(String(localized: "Outside the Quran: A Plain Alif"))) {
-                    ArticleParagraph(verbatim: String(localized: "Outside the Quran, in books and in the hadith in this app, Hamzatul-Wasl is generally written as a plain alif (ا) with no sign on it. You can still always tell it apart. An alif is a long vowel, and no Arabic word can begin on a vowel, so an alif can never really start a word on its own: a word that begins with a bare alif begins with Hamzatul-Wasl. A hamzah that is always said, Hamzatul-Qaṭʿ, is written with its sign: أ or إ."))
+                    ArticleParagraph(verbatim: String(localized: "Outside the Quran, in books and in the hadith in this app, Hamzatul-WaSl is generally written as a plain alif (ا) with no sign on it. You can still always tell it apart. An alif is a long vowel, and no Arabic word can begin on a vowel, so an alif can never really start a word on its own: a word that begins with a bare alif begins with Hamzatul-WaSl. A hamzah that is always said, Hamzatul-QaTʿ, is written with its sign: أ or إ."))
 
                     TajweedArabicLine("وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
-                                      title: String(localized: "In a hadith: Saheeh al-Bukhaari 1"),
-                                      caption: String(localized: "The alif of امْرِئٍ is plain: a Hamzatul-Wasl, dropped as you read on. wa innamā likulli mriʾin mā nawā"),
+                                      title: String(localized: "In a hadith: Sahih al-Bukhari 1"),
+                                      caption: String(localized: "The alif of امْرِئٍ is plain: a Hamzatul-WaSl, dropped as you read on. wa innamā likulli mriʾin mā nawā"),
                                       quranic: false)
 
                     TajweedArabicLine("إِنِ ٱمۡرُؤٌاْ هَلَكَ",
                                       title: String(localized: "In the Quran: 4:176"),
                                       caption: String(localized: "The same word, with the small ṣād on its alif. ini mruʾun halaka"))
 
-                    Text(verbatim: String(localized: "In casual writing the sign is often left off أ and إ as well, so a bare alif is a sure sign of Hamzatul-Wasl only in carefully vowelled text, like the hadith in this app."))
+                    Text(verbatim: String(localized: "In casual writing the sign is often left off أ and إ as well, so a bare alif is a sure sign of Hamzatul-WaSl only in carefully vowelled text, like the hadith in this app."))
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1354,8 +1354,8 @@ struct TajweedHamzatulWaslView: View {
                 // Abu, 2026-11-23: "mention some mushafs use the dot way and how that works and u can
                 // customize in the app". The dot line is the wasl engine's own output for 87:1
                 // (UnitTests/WaslSignSamples.swift), what the Dot setting shows in the reader.
-                Section(header: ArticleHeader(String(localized: "Some Mushafs Mark It With a Dot"))) {
-                    ArticleParagraph(verbatim: String(localized: "Mushafs that follow the Maghribi tradition, like the ones read with Warsh and Qaaloon in North and West Africa, write Hamzatul-Wasl without the small ṣād. The alif carries the vowel you arrive on from the word before, and a mark tells you how to start on it: a dot above for a fatḥah, a ring below for a kasrah, and a small circle above for a ḍammah."))
+                Section(header: ArticleHeader(String(localized: "Some MuSHafs Mark It With a Dot"))) {
+                    ArticleParagraph(verbatim: String(localized: "MuSHafs that follow the Maghribi tradition, like the ones read with Warsh and Qaaloon in North and West Africa, write Hamzatul-WaSl without the small ṣād. The alif carries the vowel you arrive on from the word before, and a mark tells you how to start on it: a dot above for a fatḥah, a ring below for a kasrah, and a small circle above for a ḍammah."))
 
                     TajweedArabicLine("سَبِّحِ ٱسۡمَ رَبِّكَ ٱلۡأَعۡلَى",
                                       title: String(localized: "Saad, as in the Madinah mushaf: 87:1"),
@@ -1365,13 +1365,13 @@ struct TajweedHamzatulWaslView: View {
                                       title: String(localized: "Dot, as in the Maghribi mushafs"),
                                       caption: String(localized: "The first alif carries the kasrah of سَبِّحِ, and the ring below says to start on “i”: ism. The second carries the fatḥah of رَبِّكَ, and the dot above says to start on “a”: al-aʿlā."))
 
-                    ArticleParagraph(verbatim: String(localized: "You can choose how the app writes it, on every riwayah: Quran Settings → Arabic Text → Hamzat al-Wasl. Follow the Print writes each riwayah the way its own mushaf does, Saad puts the small ṣād on every one, and Dot uses the Maghribi marks on every one."))
+                    ArticleParagraph(verbatim: String(localized: "You can choose how the app writes it, on every riwayah: Quran Settings → Arabic Text → Hamzat al-WaSl. Follow the Print writes each riwayah the way its own mushaf does, Saad puts the small ṣād on every one, and Dot uses the Maghribi marks on every one."))
 
                     #if os(iOS) && HAS_QURAN
                     NavigationLink(destination: LazyDestination {
                         SettingsSearchDestinationView.view(for: .quranPage(.arabicText))
                     }) {
-                        SettingsRowLabel(title: String(localized: "Hamzat al-Wasl"), systemImage: "textformat",
+                        SettingsRowLabel(title: String(localized: "Hamzat al-WaSl"), systemImage: "textformat",
                                          subtitle: String(localized: "Arabic Text"))
                     }
                     #endif
@@ -1386,16 +1386,16 @@ struct TajweedHamzatulWaslView: View {
                                      url: "https://www.youtube.com/shorts/79Ku0wSKf9Q", translated: true)
                 }
 
-                Section(header: ArticleHeader(String(localized: "1. Hamzatul-Wasl Is Dropped When Connecting"))) {
-                    ArticleParagraph(verbatim: String(localized: "When reciting continuously, Hamzatul-Wasl is not pronounced. The previous word connects directly into the next word."))
+                Section(header: ArticleHeader(String(localized: "1. Hamzatul-WaSl Is Dropped When Connecting"))) {
+                    ArticleParagraph(verbatim: String(localized: "When reciting continuously, Hamzatul-WaSl is not pronounced. The previous word connects directly into the next word."))
 
                     TajweedArabicLine("ذَٰلِكَ ٱلۡكِتَٰبُ لَا رَيۡبَۛ فِيهِۛ", title: String(localized: "Example"), size: 24)
 
-                    ArticleParagraph(verbatim: String(localized: "When continuing: dhālika l-kitāb (you do not say al- as a separate hamzah). If you stop and then begin from the word, pronounce the Hamzatul-Wasl: al-kitāb."))
+                    ArticleParagraph(verbatim: String(localized: "When continuing: dhālika l-kitāb (you do not say al- as a separate hamzah). If you stop and then begin from the word, pronounce the Hamzatul-WaSl: al-kitāb."))
                 }
 
-                Section(header: ArticleHeader(String(localized: "2. Hamzatul-Wasl With “Al” Takes Fatḥah"))) {
-                    ArticleParagraph(verbatim: String(localized: "When a word begins with the definite article ٱل, Hamzatul-Wasl is pronounced with fatḥah if you begin from that word (al-kitāb → al-kitāb; al-rahmān → ar-raḥmān)."))
+                Section(header: ArticleHeader(String(localized: "2. Hamzatul-WaSl With “Al” Takes Fathah"))) {
+                    ArticleParagraph(verbatim: String(localized: "When a word begins with the definite article ٱل, Hamzatul-WaSl is pronounced with fatḥah if you begin from that word (al-kitāb → al-kitāb; al-rahmān → ar-raḥmān)."))
 
                     TajweedWordCard(String(localized: "With the article: start with a fatha"), words: [
                         TajweedWord("ٱلۡكِتَٰبُ", "al-kitāb"),
@@ -1404,13 +1404,13 @@ struct TajweedHamzatulWaslView: View {
                         TajweedWord("ٱللَّهُ", "Allāh"),
                     ])
 
-                    Text(verbatim: String(localized: "Note: alif itself is treated as a vowel/madd letter; the opening sound of ٱل is the Hamzatul-Wasl, realized as an initial “a”."))
+                    Text(verbatim: String(localized: "Note: alif itself is treated as a vowel/madd letter; the opening sound of ٱل is the Hamzatul-WaSl, realized as an initial “a”."))
                         .font(.body)
                         .foregroundColor(.secondary)
                 }
 
-                Section(header: ArticleHeader(String(localized: "3. Hamzatul-Wasl in Nouns Usually Takes Kasrah"))) {
-                    ArticleParagraph(verbatim: String(localized: "In nouns that begin with Hamzatul-Wasl and do not begin with ٱل, the Hamzatul-Wasl is pronounced with kasrah when starting (e.g. ٱسۡمُهُۥ → ismuhu)."))
+                Section(header: ArticleHeader(String(localized: "3. Hamzatul-WaSl in Nouns Usually Takes Kasrah"))) {
+                    ArticleParagraph(verbatim: String(localized: "In nouns that begin with Hamzatul-WaSl and do not begin with ٱل, the Hamzatul-WaSl is pronounced with kasrah when starting (e.g. ٱسۡمُهُۥ → ismuhu)."))
 
                     TajweedWordCard(String(localized: "The nouns: start with a kasra"), words: [
                         TajweedWord("ٱسۡم", "ism"),
@@ -1419,7 +1419,7 @@ struct TajweedHamzatulWaslView: View {
                     ])
                 }
 
-                Section(header: ArticleHeader(String(localized: "4. Hamzatul-Wasl in Verbs Depends on the Third Letter"))) {
+                Section(header: ArticleHeader(String(localized: "4. Hamzatul-WaSl in Verbs Depends on the Third Letter"))) {
                     ArticleParagraph(verbatim: String(localized: "For verbs, examine the third letter: if it has ḍammah, begin with “u”; if it has fatḥah or kasrah, begin with “i”. Exception: when that ḍammah is incidental (ʿāriḍah), begin with kasrah instead: ٱمۡشُوا، ٱقۡضُوا، ٱبۡنُوا، ٱمۡضُوا، ٱئۡتُوا are read imshu, iqdu, ibnu, imdu, iitu, not umshu / uqdu / ubnu."))
 
                     TajweedWordCard(String(localized: "Example (third letter ḍammah → start with 'u')"), words: [
@@ -1437,15 +1437,15 @@ struct TajweedHamzatulWaslView: View {
                     ])
                 }
 
-                Section(header: ArticleHeader(String(localized: "6. Hamzatul-Wasl After Tanwīn: Add a Connecting Nūn"))) {
-                    ArticleParagraph(verbatim: String(localized: "When a word ending in tanwīn is followed by a word beginning with Hamzatul-Wasl, a connecting 'nِ' (kasrah nūn) is commonly inserted when continuing (e.g. بِغُلَٰمٍ ٱسۡمُهُۥ → bighulāmin ismuhu)."))
+                Section(header: ArticleHeader(String(localized: "6. Hamzatul-WaSl After Tanwīn: Add a Connecting Nūn"))) {
+                    ArticleParagraph(verbatim: String(localized: "When a word ending in tanwīn is followed by a word beginning with Hamzatul-WaSl, a connecting 'nِ' (kasrah nūn) is commonly inserted when continuing (e.g. بِغُلَٰمٍ ٱسۡمُهُۥ → bighulāmin ismuhu)."))
 
                     TajweedWordCard(String(localized: "Example"), words: [
                         TajweedWord("بِغُلَٰمٍ ٱسۡمُهُۥ ← بِغُلَٰمِنِ سۡمُهُۥ", "bighulāmin ismuhu"),
                     ], stacked: true, size: 23)
                 }
 
-                Section(header: ArticleHeader(String(localized: "Summary: How to Start Hamzatul-Wasl"))) {
+                Section(header: ArticleHeader(String(localized: "Summary: How to Start Hamzatul-WaSl"))) {
                     ArticleStep(verbatim: String(localized: "1. If the word begins with ٱل → start with 'a' (fatḥah)."))
                     ArticleStep(verbatim: String(localized: "2. If a noun without ٱل → start with 'i' (kasrah)."))
                     ArticleStep(verbatim: String(localized: "3. If a verb → check the third letter (ḍammah → 'u', otherwise 'i')."))
@@ -1453,21 +1453,21 @@ struct TajweedHamzatulWaslView: View {
                 }
 
                 Section(header: ArticleHeader(String(localized: "What Happens When Continuing"))) {
-                    ArticleParagraph(verbatim: String(localized: "Hamzatul-Wasl is dropped when continuing from the previous word (e.g. ذَٰلِكَ ٱلۡكِتَٰبُ → dhālika l-kitāb; وَٱتۡلُ → watlu)."))
+                    ArticleParagraph(verbatim: String(localized: "Hamzatul-WaSl is dropped when continuing from the previous word (e.g. ذَٰلِكَ ٱلۡكِتَٰبُ → dhālika l-kitāb; وَٱتۡلُ → watlu)."))
                 }
 
                 Section(header: ArticleHeader(String(localized: "SHORT SUMMARY"))) {
-                    ArticleClosing(String(localized: "Hamzatul-Wasl is the connecting hamzah, pronounced only when starting from the word. Nouns usually take 'i', words with ٱل start with 'a', verbs depend on the third letter, and tanwīn before Hamzatul-Wasl connects with an 'nِ' sound."))
+                    ArticleClosing(String(localized: "Hamzatul-WaSl is the connecting hamzah, pronounced only when starting from the word. Nouns usually take 'i', words with ٱل start with 'a', verbs depend on the third letter, and tanwīn before Hamzatul-WaSl connects with an 'nِ' sound."))
                 }
 
                 TajweedCourseLessons([
-                    TajweedCourseLesson(id: "hamzat-al-wasl", title: String(localized: "Hamzat al-Wasl: The Hamza That Comes and Goes")),
+                    TajweedCourseLesson(id: "hamzat-al-wasl", title: String(localized: "Hamzat al-WaSl: The Hamza That Comes and Goes")),
                 ])
             }
             .themedListRowBackground()
         }
         .selectableArticleList(article: "TajweedHamzatulWaslView", kind: .page)
-        .navigationTitle("Hamzatul-Wasl")
+        .navigationTitle("Hamzatul-WaSl")
     }
 }
 
@@ -1484,7 +1484,7 @@ struct TajweedWaqfView: View {
 
                     ArticleParagraph(verbatim: String(localized: "The word comes from the Arabic root و ق ف, meaning to stop, stand, or halt. In tajweed, it refers specifically to stopping at the end of a word while preserving the meaning, pronunciation, and beauty of the Quran."))
 
-                    ArticleParagraph(verbatim: String(localized: "Waqf is not random breathing. It is a deliberate, rule-based pause guided by the Mushaf and the meaning of the ayah."))
+                    ArticleParagraph(verbatim: String(localized: "Waqf is not random breathing. It is a deliberate, rule-based pause guided by the MuSHaf and the meaning of the ayah."))
                 }
 
                 Section(header: ArticleHeader(String(localized: "WHY WAQF MATTERS"))) {
@@ -1500,11 +1500,11 @@ struct TajweedWaqfView: View {
                                       String(localized: "Shows respect for the words of Allah")],
                                      title: String(localized: "Correct waqf:"))
 
-                    ArticleParagraph(verbatim: String(localized: "A well-known definition attributed to Ali ibn Abi Taalib (may Allah be pleased with him) calls tartil \"the tajweed of the letters and knowledge of the places of stopping.\" The tajweed books quote it without a chain (al-Hudhali, al-Waqf wa al-Ibtidaa', p. 377; Ibn al-Jazari, an-Nashr 1/225), so it is best held as the scholars' definition rather than a proven saying of his."))
+                    ArticleParagraph(verbatim: String(localized: "A well-known definition attributed to Ali ibn Abi Talib (may Allah be pleased with him) calls tartil \"the tajweed of the letters and knowledge of the places of stopping.\" The tajweed books quote it without a chain (al-Hudhali, al-Waqf wa al-Ibtidaa', p. 377; Ibn al-Jazari, an-Nashr 1/225), so it is best held as the scholars' definition rather than a proven saying of his."))
                 }
 
                 Section(header: ArticleHeader(String(localized: "WAQF IN THE MUSHAF"))) {
-                    ArticleParagraph(verbatim: String(localized: "Even without colors, the Mushaf signals where to stop or continue using:"))
+                    ArticleParagraph(verbatim: String(localized: "Even without colors, the MuSHaf signals where to stop or continue using:"))
 
                     ArticleBullet(verbatim: String(localized: "Special symbols"))
                     ArticleBullet(verbatim: String(localized: "Word endings"))
@@ -1520,7 +1520,7 @@ struct TajweedWaqfView: View {
                     TajweedKeyLine(String(localized: "The Golden Rule of Waqf: every vowel at the end of a word becomes a sukun when stopping, except special cases."), systemImage: "star.fill")
                 }
 
-                Section(header: ArticleHeader(String(localized: "1. FINAL DAMMAH, FATHAH, OR KASRAH"))) {
+                Section(header: ArticleHeader(String(localized: "1. FINAL DAMMAH, FAthAh, OR KASRAH"))) {
                     ArticleParagraph(verbatim: String(localized: "When stopping, the vowel is dropped, and the letter becomes saakin."))
 
                     TajweedWordCard(String(localized: "Connected → Stopping"), words: [
@@ -1575,7 +1575,7 @@ struct TajweedWaqfView: View {
                     ArticleStep(String(localized: "1. **Waqf Tam (Complete):** The meaning is complete and independent. Best place to stop."))
                     ArticleStep(String(localized: "2. **Waqf Kaafi (Sufficient):** The meaning is complete, but connected to what follows. Permissible to stop."))
                     ArticleStep(String(localized: "3. **Waqf Hasan (Good):** The wording makes sense, but the meaning is incomplete. Allowed only for breath, not preferred."))
-                    ArticleStep(String(localized: "4. **Waqf Qabeeh (Bad):** Stopping breaks the meaning or creates error. Not allowed."))
+                    ArticleStep(String(localized: "4. **Waqf QabeeH (Bad):** Stopping breaks the meaning or creates error. Not allowed."))
                 }
 
                 Section(header: ArticleHeader(String(localized: "DANGEROUS STOP EXAMPLE"))) {

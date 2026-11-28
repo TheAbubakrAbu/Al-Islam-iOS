@@ -717,7 +717,7 @@ struct IslamPillarsHero: View {
             headline: "Indeed, the religion in the sight of Allah is Islam.",
             source: "Quran 3:19",
             // No figures: the building under it already counts the five and the six.
-            message: "The five pillars of Islam, the six of eemaan and the three of tawheed, then the Quran and the hadith, the scholars and the answers to other paths. Tap a pillar to open it."
+            message: "The five pillars of Islam, the six of eemaan and the three of tawHeed, then the Quran and the hadith, the scholars and the answers to other paths. Tap a pillar to open it."
         ) {
             building
         }

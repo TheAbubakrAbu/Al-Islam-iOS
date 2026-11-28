@@ -151,7 +151,7 @@ struct ArabicBasicsView: View {
             ArabicExampleRow(
                 arabic: "رَأَيۡتُ ٱلرَّجُلَ",
                 transliteration: "ra'aytu r-rajula",
-                note: String(localized: "Nasb (mansuub): fatha, the object. \"I saw the man.\"")
+                note: String(localized: "NaSb (mansuub): fatha, the object. \"I saw the man.\"")
             )
             ArabicExampleRow(
                 arabic: "فِي ٱلۡبَيۡتِ",

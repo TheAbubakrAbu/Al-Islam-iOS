@@ -131,10 +131,10 @@ struct SettingsQuranView: View {
     /// because it's one tap away from a whole-screen change you might not have meant, whereas coming to
     /// Settings and moving a segmented control IS the deliberate act the dialog was guarding.
     private var readingModeSection: some View {
-        Section(header: Text("LAYOUT"), footer: Text("List shows a surah as a scrolling list of ayahs. Pages shows it as a mushaf, one page at a time.")) {
+        Section(header: Text("LAYOUT"), footer: Text("Text List shows a surah as a scrolling list of ayahs, with their translation. Mushaf Pages shows it as the mushaf, one page at a time.")) {
             Picker("Reading View", selection: $quranDisplay.quranPageMode) {
-                Text("List").tag(false)
-                Text("Pages").tag(true)
+                Text("Text List").tag(false)
+                Text("Mushaf Pages").tag(true)
             }
             .pickerStyle(.segmented)
             .onChange(of: settings.quranPageMode) { _ in settings.hapticFeedback() }
@@ -484,9 +484,8 @@ struct SettingsQuranView: View {
         SettingsToggle(String(localized: "Show Ayah of the Day"), caption: String(localized: "Shows a different ayah each day at the top of the Quran tab."), isOn: $quranDisplay.showAyahOfTheDay)
 
         #if os(iOS)
-        if WordOfDayStore.isBundled {
-            SettingsToggle(String(localized: "Show Word of the Day"), caption: String(localized: "Shows a piece of Quranic vocabulary each day at the top of the Quran tab, with every ayah it appears in."), isOn: $quranDisplay.showWordOfTheDay)
-        }
+        // The Word of the Day's switch lives in Islam Settings, Libraries: the word left this tab for the
+        // Islam tab's TODAY section (Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam").
 
         // Fajr comes from the prayer calculation, which only an app with prayer times has.
         #if HAS_ADHAN
@@ -1401,9 +1400,9 @@ extension SettingsSearchEntry {
         .init(title: "Reciter", path: "Quran Settings → Recitation", keywords: "reciters audio download favorite minshawi husary sudais qari listen", destination: .reciters),
         .init(title: "Recitation Type & Random Reciter", path: "Quran Settings → Recitation", keywords: "murattal mujawwad muallim random ayah recitation", destination: .quranPage(.recitation)),
         .init(title: "After Surah Recitation Ends", path: "Quran Settings → Recitation", keywords: "next surah previous end stop continue autoplay recitation end", destination: .quranPage(.recitation)),
-        .init(title: "Reading View (List / Pages)", path: "Quran Settings", keywords: "page mode mushaf list mode grid last read layout", destination: .quranSettings),
+        .init(title: "Reading View (Text List / Mushaf Pages)", path: "Quran Settings", keywords: "page mode mushaf pages text list mode grid last read layout read as", destination: .quranSettings),
         .init(title: "Show Full Surah Details", path: "Quran Settings → Reading View", keywords: "revelation type ayah count page count surah list details", destination: .quranPage(.readingView)),
-        .init(title: "Ayah of the Day & Word of the Day", path: "Quran Settings → Reading View", keywords: "daily ayah word vocabulary quran tab summary tiles", destination: .quranPage(.readingView)),
+        .init(title: "Ayah of the Day", path: "Quran Settings → Reading View", keywords: "daily ayah quran tab summary", destination: .quranPage(.readingView)),
         .init(title: "Daily Cards Turn Over at Fajr", path: "Quran Settings → Reading View", keywords: "midnight fajr rollover day change hadith dua reminder name", destination: .quranPage(.readingView)),
         .init(title: "Page and Juz Dividers", path: "Quran Settings → Reading View", keywords: "divider juz page label floating reading", destination: .quranPage(.readingView)),
         .init(title: "Arabic Text (Quran)", path: "Quran Settings → Arabic Text", keywords: "font size uthmani indopak script clean dots beginner mode spacing", destination: .quranPage(.arabicText)),

@@ -436,7 +436,7 @@ struct MiraclesView: View {
                         systemImage: "sparkle.magnifyingglass",
                         headline: "We will show them Our signs in the horizons and within themselves until it becomes clear to them that it is the truth.",
                         source: "Quran 41:53",
-                        message: "Short articles arguing that the Quran describes the world as science and history later found it: mountains with roots, the expanding universe, the stages of the embryo. Each argument is the site's own; the meaning of an ayah rests with the classical scholars of tafseer, and a scientific claim can move on. Articles that rest on counting letters or numbers, or that pull an ayah away from its context, are left out. Read the rest as invitations to reflect.",
+                        message: "Short articles arguing that the Quran describes the world as science and history later found it: mountains with roots, the expanding universe, the stages of the embryo. Each argument is the site's own; the meaning of an ayah rests with the classical scholars of tafsir, and a scientific claim can move on. Articles that rest on counting letters or numbers, or that pull an ayah away from its context, are left out. Read the rest as invitations to reflect.",
                         stats: [
                             ResourceHeroStat("\(library.articles.count)", "articles"),
                             ResourceHeroStat("\(MiracleCategory.allCases.filter { library.count(in: $0) > 0 }.count)", "fields"),
@@ -448,7 +448,7 @@ struct MiraclesView: View {
 
                     StrongestSection(
                         items: library.strongest,
-                        footer: "Where the Quran's wording is most specific and the fit with later findings closest: a ruler's title, the stages of the embryo, the darkness of the deep sea. The app's own pick, not the source's, and still a reading rather than tafseer."
+                        footer: "Where the Quran's wording is most specific and the fit with later findings closest: a ruler's title, the stages of the embryo, the darkness of the deep sea. The app's own pick, not the source's, and still a reading rather than tafsir."
                     ) { article in
                         NavigationLink(destination: LazyDestination {
                             MiracleArticleView(article: article)

@@ -251,9 +251,9 @@ struct PlaceLocatorProfile {
     /// through, and with no name filter there was nothing downstream to catch it.
     static let halalFood = PlaceLocatorProfile(
         title: String(localized: "Halaal Food Locator"),
-        loadingText: String(localized: "Loading halaal places…"),
-        searchingText: String(localized: "Searching nearby halaal food…"),
-        emptyText: String(localized: "No halaal places found in this area"),
+        loadingText: String(localized: "Loading Halaal places…"),
+        searchingText: String(localized: "Searching nearby Halaal food…"),
+        emptyText: String(localized: "No Halaal places found in this area"),
         fallbackName: String(localized: "Halaal Place"),
         contextMenuTitle: String(localized: "Place Info"),
         searchPrompt: String(localized: "Search a dish, a place, or a city"),

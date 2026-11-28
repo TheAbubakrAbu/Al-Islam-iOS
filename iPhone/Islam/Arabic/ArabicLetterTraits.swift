@@ -210,8 +210,8 @@ enum LetterAxis: String, CaseIterable, Identifiable {
         case .breath: return "Hams and Jahr"
         case .flow: return "Shiddah and Rakhaawah"
         case .elevation: return "Isti'la and Istifaal"
-        case .closure: return "Itbaaq and Infitaah"
-        case .fluency: return "Idhlaaq and Ismaat"
+        case .closure: return "ITbaaq and InfitaaH"
+        case .fluency: return "Idhlaaq and ISmaat"
         case .special: return "Sifaat with no opposite"
         case .weight: return "Tafkheem and Tarqeeq"
         case .qalqalah: return "Al-Qalqalah"
@@ -219,7 +219,7 @@ enum LetterAxis: String, CaseIterable, Identifiable {
         case .meemSakinah: return "Meem Saakinah"
         case .lamOfAl: return "Laam Shamsiyyah and Qamariyyah"
         case .madd: return "Huroof al-Madd"
-        case .openers: return "Al-Huroof al-Muqatta‘ah"
+        case .openers: return "Al-Huroof al-MuqaTTa‘ah"
         }
     }
 
@@ -424,7 +424,7 @@ enum LetterTraits {
     )
 
     static let tawassut = LetterFamily(
-        id: "tawassut", name: "Tawassut", arabic: "التَّوَسُّط", meaning: "In Between",
+        id: "tawassut", name: "TawassuT", arabic: "التَّوَسُّط", meaning: "In Between",
         summary: String(localized: "The sound neither stops dead nor flows freely."),
         detail: [
             String(localized: "These five can be held for a moment, but not for as long as your breath lasts: the exit is only partly closed. The books also call this rank bayniyyah, between the two."),
@@ -473,7 +473,7 @@ enum LetterTraits {
     )
 
     static let itbaq = LetterFamily(
-        id: "itbaq", name: "Itbaaq", arabic: "الإِطبَاق", meaning: "Clamping",
+        id: "itbaq", name: "ITbaaq", arabic: "الإِطبَاق", meaning: "Clamping",
         summary: String(localized: "The tongue presses up against the roof of the mouth and traps the sound."),
         detail: [
             // The left-to-right marks keep each pair in its own run: without them the comma joins "س, ط"
@@ -486,7 +486,7 @@ enum LetterTraits {
     )
 
     static let infitah = LetterFamily(
-        id: "infitah", name: "Infitaah", arabic: "الاِنفِتَاح", meaning: "Opening",
+        id: "infitah", name: "InfitaaH", arabic: "الاِنفِتَاح", meaning: "Opening",
         summary: String(localized: "The tongue stays apart from the roof of the mouth, so the sound has an open path."),
         detail: [
             String(localized: "Every letter outside the four itbaq letters. Three of them are still heavy (خ غ ق): their tongue rises without clamping."),
@@ -510,7 +510,7 @@ enum LetterTraits {
     )
 
     static let ismat = LetterFamily(
-        id: "ismat", name: "Ismaat", arabic: "الإِصمَات", meaning: "Restraint",
+        id: "ismat", name: "ISmaat", arabic: "الإِصمَات", meaning: "Restraint",
         summary: String(localized: "Every other letter: a little heavier on the tongue than the fluent six."),
         detail: [
             String(localized: "Every letter outside the six idhlaq letters."),
@@ -560,7 +560,7 @@ enum LetterTraits {
     )
 
     static let inhiraf = LetterFamily(
-        id: "inhiraf", name: "Inhiraaf", arabic: "الاِنحِرَاف", meaning: "Deviation",
+        id: "inhiraf", name: "InHiraaf", arabic: "الاِنحِرَاف", meaning: "Deviation",
         summary: String(localized: "The sound starts at the tongue tip and escapes another way."),
         detail: [
             String(localized: "In laam it slips off the sides of the tongue. In raa it bends back over the tip."),
@@ -593,7 +593,7 @@ enum LetterTraits {
     )
 
     static let istitalah = LetterFamily(
-        id: "istitalah", name: "Istitaalah", arabic: "الاِستِطَالَة", meaning: "Extension",
+        id: "istitalah", name: "IstiTaalah", arabic: "الاِستِطَالَة", meaning: "Extension",
         summary: String(localized: "The sound travels along the side of the tongue, from the back molars forward."),
         detail: [
             String(localized: "The extension is in distance, not in time: Daad is not held longer than any other letter. It is counted the hardest letter to pronounce, and Arabic is called the language of the Daad after it."),
@@ -643,7 +643,7 @@ enum LetterTraits {
     )
 
     static let aqsaLisan = LetterFamily(
-        id: "aqsaLisan", name: "Aqsa al-Lisaan", arabic: "أَقصَى اللِّسَان", meaning: "Back of the Tongue",
+        id: "aqsaLisan", name: "AqSa al-Lisaan", arabic: "أَقصَى اللِّسَان", meaning: "Back of the Tongue",
         summary: String(localized: "The very back of the tongue rises to meet the roof of the mouth."),
         detail: [
             String(localized: "Qaaf meets the soft palate, as far back as the tongue reaches. Kaaf is the same movement one small step forward, where the hard palate begins. The pair are called the lahawiyyah letters (اللَّهَوِيَّة), after the uvula beside them."),
@@ -654,7 +654,7 @@ enum LetterTraits {
     )
 
     static let wasatLisan = LetterFamily(
-        id: "wasatLisan", name: "Wasat al-Lisaan", arabic: "وَسَط اللِّسَان", meaning: "Middle of the Tongue",
+        id: "wasatLisan", name: "WasaT al-Lisaan", arabic: "وَسَط اللِّسَان", meaning: "Middle of the Tongue",
         summary: String(localized: "The middle of the tongue against the hard palate above it."),
         detail: [
             String(localized: "Jeem closes completely, sheen lets the air spread, and yaa only approaches. The yaa meant here is the consonant yaa and the leen yaa: the madd yaa comes from the jawf. The three are called the shajriyyah letters (الشَّجرِيَّة)."),
@@ -710,12 +710,12 @@ enum LetterTraits {
                       roleNote: String(localized: "as a madd letter"),
                       meaning: "The Empty Space",
                       keywords: ["jawfiyyah", "jawfiyya", "jawfi", "hollow", "cavity", "madd letters"]),
-        LetterMakhraj(id: 2, zoneID: "halq", arabic: "أَقصَى الحَلق", name: "Aqsa al-Halq",
+        LetterMakhraj(id: 2, zoneID: "halq", arabic: "أَقصَى الحَلق", name: "AqSa al-Halq",
                       place: String(localized: "The deepest part of the throat, nearest the chest"),
                       letters: ["ء", "ه"], groupName: "Halqiyyah", groupArabic: "الحَلقِيَّة",
                       meaning: "Deepest Throat",
                       keywords: ["halqiyyah", "halqiyya", "halqi", "throat", "deep throat", "chest"]),
-        LetterMakhraj(id: 3, zoneID: "halq", arabic: "وَسَط الحَلق", name: "Wasat al-Halq",
+        LetterMakhraj(id: 3, zoneID: "halq", arabic: "وَسَط الحَلق", name: "WasaT al-Halq",
                       place: String(localized: "The middle of the throat"),
                       letters: ["ع", "ح"], groupName: "Halqiyyah", groupArabic: "الحَلقِيَّة",
                       meaning: "Middle Throat",
@@ -725,17 +725,17 @@ enum LetterTraits {
                       letters: ["غ", "خ"], groupName: "Halqiyyah", groupArabic: "الحَلقِيَّة",
                       meaning: "Upper Throat",
                       keywords: ["halqiyyah", "halqiyya", "halqi", "throat", "top of the throat"]),
-        LetterMakhraj(id: 5, zoneID: "aqsaLisan", arabic: "أَقصَى اللِّسَان", name: "Aqsa al-Lisaan",
+        LetterMakhraj(id: 5, zoneID: "aqsaLisan", arabic: "أَقصَى اللِّسَان", name: "AqSa al-Lisaan",
                       place: String(localized: "The very back of the tongue against the soft palate"),
                       letters: ["ق"], groupName: "Lahawiyyah", groupArabic: "اللَّهَوِيَّة",
                       meaning: "Back of the Tongue, Soft Palate",
                       keywords: ["lahawiyyah", "lahawiyya", "lahawi", "uvula", "uvular", "soft palate", "velar"]),
-        LetterMakhraj(id: 6, zoneID: "aqsaLisan", arabic: "أَقصَى اللِّسَان", name: "Aqsa al-Lisaan",
+        LetterMakhraj(id: 6, zoneID: "aqsaLisan", arabic: "أَقصَى اللِّسَان", name: "AqSa al-Lisaan",
                       place: String(localized: "The back of the tongue, one step forward, where the hard palate begins"),
                       letters: ["ك"], groupName: "Lahawiyyah", groupArabic: "اللَّهَوِيَّة",
                       meaning: "Back of the Tongue, Hard Palate",
                       keywords: ["lahawiyyah", "lahawiyya", "lahawi", "hard palate", "velar"]),
-        LetterMakhraj(id: 7, zoneID: "wasatLisan", arabic: "وَسَط اللِّسَان", name: "Wasat al-Lisaan",
+        LetterMakhraj(id: 7, zoneID: "wasatLisan", arabic: "وَسَط اللِّسَان", name: "WasaT al-Lisaan",
                       place: String(localized: "The middle of the tongue against the hard palate"),
                       letters: ["ج", "ش", "ي"], groupName: "Shajriyyah", groupArabic: "الشَّجرِيَّة",
                       roleNote: String(localized: "as a consonant or a leen letter"),
@@ -763,7 +763,7 @@ enum LetterTraits {
                       keywords: ["dhalqiyyah", "dhalqiyya", "dhalqi", "thalqiyyah", "gum", "tip", "trill"]),
         LetterMakhraj(id: 12, zoneID: "tarafLisan", arabic: "طَرَف اللِّسَان", name: "Taraf al-Lisaan",
                       place: String(localized: "The tip of the tongue at the roots of the two upper front teeth"),
-                      letters: ["ط", "د", "ت"], groupName: "Nit'iyyah", groupArabic: "النِّطعِيَّة",
+                      letters: ["ط", "د", "ت"], groupName: "NiT'iyyah", groupArabic: "النِّطعِيَّة",
                       meaning: "Tip at the Roots of the Teeth",
                       keywords: ["nit'iyyah", "nitiyyah", "nit'iyya", "nitiyya", "nit'i", "roots", "alveolar", "teeth"]),
         LetterMakhraj(id: 13, zoneID: "tarafLisan", arabic: "طَرَف اللِّسَان", name: "Taraf al-Lisaan",
@@ -776,7 +776,7 @@ enum LetterTraits {
                       letters: ["ظ", "ذ", "ث"], groupName: "Lithawiyyah", groupArabic: "اللِّثَوِيَّة",
                       meaning: "Tip at the Edges of the Teeth",
                       keywords: ["lithawiyyah", "lithawiyya", "lithawi", "interdental", "dental", "edges of the teeth"]),
-        LetterMakhraj(id: 15, zoneID: "shafatan", arabic: "بَطن الشَّفَة السُّفلَى", name: "Batn ash-Shafah as-Sufla",
+        LetterMakhraj(id: 15, zoneID: "shafatan", arabic: "بَطن الشَّفَة السُّفلَى", name: "BaTn ash-Shafah as-Sufla",
                       place: String(localized: "The inside of the lower lip against the edges of the upper front teeth"),
                       letters: ["ف"], groupName: "Shafawiyyah", groupArabic: "الشَّفَوِيَّة",
                       meaning: "Lower Lip and Teeth",
@@ -937,7 +937,7 @@ enum LetterTraits {
         ],
         letters: ["ص", "ذ", "ث", "ك", "ج", "ش", "ق", "س", "د", "ط", "ز", "ف", "ت", "ض", "ظ"],
         mnemonic: "صِفۡ ذَا ثَنَا كَمۡ جَادَ شَخۡصٌ قَدۡ سَمَا\nدُمۡ طَيِّبًا زِدۡ فِي تُقًى ضَعۡ ظَالِمًا",
-        mnemonicNote: String(localized: "A line of Tuhfat al-Atfaal: the first letter of each word is an ikhfaa letter."),
+        mnemonicNote: String(localized: "A line of TuHfat al-ATfaal: the first letter of each word is an ikhfaa letter."),
         systemImage: "eye.slash", lessonID: "ikhfa", legend: .ikhfaaLight,
         keywords: ["ikhfa", "ikhfaa", "hidden", "hiding", "conceal"]
     )
@@ -987,7 +987,7 @@ enum LetterTraits {
         ],
         letters: ["ط", "ث", "ص", "ر", "ت", "ض", "ذ", "ن", "د", "س", "ظ", "ز", "ش", "ل"],
         mnemonic: "طِبۡ ثُمَّ صِلۡ رَحِمًا تَفُزۡ ضِفۡ ذَا نِعَمۡ\nدَعۡ سُوءَ ظَنٍّ زُرۡ شَرِيفًا لِلۡكَرَمۡ",
-        mnemonicNote: String(localized: "A line of Tuhfat al-Atfaal: the first letter of each word is a sun letter."),
+        mnemonicNote: String(localized: "A line of TuHfat al-ATfaal: the first letter of each word is a sun letter."),
         systemImage: "sun.max", lessonID: "lam-shamsiyyah-qamariyyah", legend: .lamShamsiyah,
         keywords: ["sun", "solar", "shams", "shamsi", "shamsiyyah"]
     )

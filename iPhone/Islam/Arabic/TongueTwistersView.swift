@@ -46,7 +46,7 @@ enum TongueTwisters {
             reading: "wa qabru Harbin bimakaanin qafrin, wa laysa qurba qabri Harbin qabru",
             meaning: String(localized: "Harb’s grave is in a barren place, and there is no grave near Harb’s grave."),
             letters: ["ق", "ب", "ر"],
-            note: String(localized: "Al-Jaahiz quotes this line in al-Bayaan wat-Tabyeen as words whose letters clash: hardly anyone can say it three times in a row without stumbling. The books of balagha still use it to teach tanaafur.")),
+            note: String(localized: "Al-JaaHiDh quotes this line in al-Bayaan wat-Tabyeen as words whose letters clash: hardly anyone can say it three times in a row without stumbling. The books of balagha still use it to teach tanaafur.")),
         TongueTwister(
             id: "amdaHhu", group: .classical,
             lines: ["كَرِيمٌ مَتَىٰٓ أَمۡدَحۡهُ أَمۡدَحۡهُ وَٱلۡوَرَىٰ", "مَعِي، وَإِذَا مَا لُمۡتُهُ لُمۡتُهُ وَحۡدِي"],
@@ -81,7 +81,7 @@ enum TongueTwisters {
             id: "seenSaad", group: .letterPairs,
             lines: ["سَامِرٌ صَادَ سَمَكَةً صَغِيرَةً، وَصَالِحٌ صَادَ سَمَكَتَيۡنِ سَمِينَتَيۡنِ"],
             reading: "saamirun Saada samakatan Sagheeratan, wa SaaliHun Saada samakatayni sameenatayni",
-            meaning: String(localized: "Saamir caught a small fish, and Saalih caught two fat fish."),
+            meaning: String(localized: "Saamir caught a small fish, and Salih caught two fat fish."),
             letters: ["س", "ص"],
             note: String(localized: "Seen is light and Saad is heavy: for Saad, raise the back of the tongue toward the roof of the mouth so the sound fills it.")),
         TongueTwister(
@@ -137,7 +137,7 @@ enum TongueTwisters {
             id: "khaaGhayn", group: .letterPairs,
             lines: ["غَرَسَ خَالِدٌ خَوۡخًا، وَغَرَسَ غَانِمٌ خَرُّوبًا"],
             reading: "gharasa khaalidun khawkhan, wa gharasa ghaanimun kharrooban",
-            meaning: String(localized: "Khaalid planted peaches, and Ghaanim planted carob."),
+            meaning: String(localized: "Khalid planted peaches, and Ghaanim planted carob."),
             letters: ["خ", "غ"],
             note: String(localized: "Both come from the top of the throat: خ is the breathy scrape, غ the voiced gargle.")),
         TongueTwister(

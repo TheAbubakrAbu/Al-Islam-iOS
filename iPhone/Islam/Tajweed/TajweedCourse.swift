@@ -251,7 +251,7 @@ enum TajweedLessonDoor: String, CaseIterable, Identifiable {
         switch self {
         case .quranArticle: return String(localized: "What is the Quran?")
         case .tajweedArticle: return String(localized: "What is Tajweed?")
-        case .ahrufArticle: return String(localized: "What are the 7 Ahruf?")
+        case .ahrufArticle: return String(localized: "What are the 7 AHruf?")
         case .qiraatArticle: return String(localized: "What are the 10 Qiraat?")
         case .letterFamilies: return String(localized: "Letter Families")
         case .soundAlikes: return String(localized: "Sound-Alike Letters")

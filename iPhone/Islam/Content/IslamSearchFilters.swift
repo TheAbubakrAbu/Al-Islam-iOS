@@ -24,7 +24,7 @@ extension IslamArticleHome {
         case .guides: return String(localized: "How-To Guides")
         case .proving: return String(localized: "Proving Islam")
         case .stories: return String(localized: "Stories of the Prophets")
-        case .companions: return String(localized: "Sahaabah, Ahlul Bayt & Salaf")
+        case .companions: return String(localized: "SaHaabah, Ahlul Bayt & Salaf")
         case .religions: return String(localized: "Refuting Religions")
         case .preservation: return String(localized: "Preservation of the Quran")
         case .hadithScience: return String(localized: "Science of Hadith")
@@ -1087,7 +1087,7 @@ struct IslamScriptureReferenceSection: View {
 
     var body: some View {
         if let link = reference.link, link.opensInThisApp {
-            Section(header: SectionIconHeader(translated ? String(localized: "VERSES & HADITH") : AppLanguage.article("VERSES & HADITH"),
+            Section(header: SectionIconHeader(translated ? String(localized: "VERSES & HAdIth") : AppLanguage.article("VERSES & HAdIth"),
                                               icon: link.openSystemImage)) {
                 Button {
                     Settings.shared.hapticFeedback()

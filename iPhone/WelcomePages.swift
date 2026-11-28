@@ -33,6 +33,9 @@ struct WelcomeActionBar: View {
     var secondaryAction: () -> Void = {}
     /// Back to the page's previous step (About You's tailored page), on the leading half of the row.
     var backAction: (() -> Void)? = nil
+    /// The secondary row's height is kept even with nothing in it, so a page without Skip (the
+    /// welcome's first) has its button where the pages after it have theirs.
+    var holdsSecondaryRow = false
 
     var body: some View {
         VStack(spacing: 6) {
@@ -46,23 +49,42 @@ struct WelcomeActionBar: View {
             } label: {
                 HStack(spacing: 8) {
                     if primaryBusy { ProgressView().tint(appearance.accent) }
-                    Text(primaryTitle)
-                        .font(.headline)
+                    // A new title (Get Started to Continue, Allow Location to Allow Notifications)
+                    // comes in as the old one is gone: crossed, the two words overlapped mid-fade.
+                    // In a ZStack, so the two never stand side by side either.
+                    ZStack {
+                        Text(primaryTitle)
+                            .font(.headline)
+                            .id(primaryTitle)
+                            .transition(.asymmetric(
+                                insertion: AnyTransition.opacity.animation(.easeOut(duration: 0.2).delay(0.1)),
+                                removal: AnyTransition.opacity.animation(.easeIn(duration: 0.1))
+                            ))
+                    }
                 }
             }
             .buttonStyle(.glassAction)
             .disabled(!primaryEnabled || primaryBusy)
+            .animation(.easeInOut(duration: 0.2), value: primaryEnabled)
             .modifier(OptionalIdentifier(identifier: primaryIdentifier))
 
-            if secondaryTitle != nil || backAction != nil {
+            if secondaryTitle != nil || backAction != nil || holdsSecondaryRow {
                 HStack(spacing: 0) {
                     if let backAction {
                         secondaryButton(String(localized: "Back"), systemImage: "chevron.backward", identifier: "welcomeBack", action: backAction)
                     }
                     if let secondaryTitle {
                         secondaryButton(secondaryTitle, identifier: secondaryIdentifier, action: secondaryAction)
+                    } else if backAction == nil {
+                        // The row's height, held (`holdsSecondaryRow`).
+                        secondaryButton(" ", identifier: nil, action: {})
+                            .hidden()
+                            .accessibilityHidden(true)
                     }
                 }
+                // Skip fading in under the welcome's first Continue, Back arriving beside it.
+                .animation(.easeInOut(duration: 0.25), value: secondaryTitle)
+                .animation(.easeInOut(duration: 0.25), value: backAction == nil)
             }
         }
     }
@@ -93,18 +115,115 @@ struct WelcomeActionBar: View {
         .modifier(OptionalIdentifier(identifier: identifier))
     }
 
+    /// Always the same modifier, empty when there is no identifier: two branches made a different
+    /// button of the same one, so a page's bar that gained an identifier (the welcome's About You,
+    /// then Allow Location) swapped the whole button at once instead of fading its title. An empty
+    /// identifier is none; `app.buttons["Continue"]` still finds the button by its label.
     private struct OptionalIdentifier: ViewModifier {
         let identifier: String?
 
-        @ViewBuilder
         func body(content: Content) -> some View {
-            if let identifier {
-                content.accessibilityIdentifier(identifier)
-            } else {
-                content
-            }
+            content.accessibilityIdentifier(identifier ?? "")
         }
     }
+}
+
+/// What the bar shows, not what its buttons do: closures don't compare, and every action here reads
+/// its page's state when tapped, not when the bar was made. (The splash tells pages apart by their
+/// slot, `WelcomeBarPreference`, never by this: About You's bar and Simple or Full's read alike.)
+extension WelcomeActionBar: Equatable {
+    static func == (lhs: WelcomeActionBar, rhs: WelcomeActionBar) -> Bool {
+        lhs.primaryTitle == rhs.primaryTitle
+            && lhs.primaryEnabled == rhs.primaryEnabled
+            && lhs.primaryBusy == rhs.primaryBusy
+            && lhs.primaryIdentifier == rhs.primaryIdentifier
+            && lhs.secondaryTitle == rhs.secondaryTitle
+            && lhs.secondaryIdentifier == rhs.secondaryIdentifier
+            && (lhs.backAction == nil) == (rhs.backAction == nil)
+            && lhs.holdsSecondaryRow == rhs.holdsSecondaryRow
+    }
+}
+
+// MARK: - One bar under every page
+
+/// The splash draws ONE bar under all its pages, and each page hands its buttons up to it, so from
+/// page to page the button stays where it is and only its title changes. Each page used to carry
+/// its own bar and slid in whole, bar and all, past the one leaving, with Get Started 38 pt lower
+/// than every Continue after it (Abu, 2026-11-27: the walk "looks so ugly and chopped").
+///
+/// The page's index while the splash hosts its bar; nil where a page draws its own (About You as a
+/// stage of its own or a sheet).
+private struct WelcomeBarSlotKey: EnvironmentKey {
+    static let defaultValue: Int? = nil
+}
+
+extension EnvironmentValues {
+    var welcomeBarSlot: Int? {
+        get { self[WelcomeBarSlotKey.self] }
+        set { self[WelcomeBarSlotKey.self] = newValue }
+    }
+}
+
+/// The bars handed up, by page index. While one page leaves and the next arrives both are in the
+/// tree; the splash shows the one for the page it is on.
+struct WelcomeBarPreference: PreferenceKey {
+    static let defaultValue: [Int: WelcomeActionBar] = [:]
+
+    static func reduce(value: inout [Int: WelcomeActionBar], nextValue: () -> [Int: WelcomeActionBar]) {
+        value.merge(nextValue()) { _, next in next }
+    }
+}
+
+/// A page's bar: handed to the splash when it hosts one (`welcomeBarSlot`), drawn here otherwise.
+struct WelcomePageBar: View {
+    @Environment(\.welcomeBarSlot) private var slot
+
+    let bar: WelcomeActionBar
+
+    var body: some View {
+        if let slot {
+            Color.clear
+                .frame(height: 0)
+                .preference(key: WelcomeBarPreference.self, value: [slot: bar])
+        } else {
+            bar
+                .frame(maxWidth: 560)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 16)
+        }
+    }
+}
+
+extension AnyTransition {
+    /// A welcome page's content going and the next one's coming: the leaving page drifts a little
+    /// toward `leavingTo` and is gone in `welcomePageExit`, and the next drifts in from `enteringFrom`
+    /// as it goes. Nothing crosses the whole screen and two pages never stand half faded on top of
+    /// each other, which is how the walk read when each page slid the full width with a fade on top.
+    ///
+    /// The change must not be made in a `withAnimation`: a transaction's curve replaces the timing
+    /// carried here, and the two pages cross-fade as one.
+    static func welcomePage(enteringFrom: HorizontalEdge, leavingTo: HorizontalEdge,
+                            layoutDirection: LayoutDirection) -> AnyTransition {
+        .asymmetric(
+            insertion: AnyTransition.offset(x: welcomePageShift(toward: enteringFrom, layoutDirection))
+                .combined(with: .opacity)
+                .animation(.easeOut(duration: 0.32).delay(welcomePageExit)),
+            removal: AnyTransition.offset(x: welcomePageShift(toward: leavingTo, layoutDirection))
+                .combined(with: .opacity)
+                .animation(.easeIn(duration: welcomePageExit))
+        )
+    }
+}
+
+/// How long a welcome page takes to leave (`AnyTransition.welcomePage`, and the last page before the
+/// iCloud offer, SplashScreen.swift).
+let welcomePageExit: Double = 0.16
+
+/// How far a welcome page drifts as it comes or goes. `offset` does not mirror in a right-to-left
+/// language; the edges do.
+func welcomePageShift(toward edge: HorizontalEdge, _ layoutDirection: LayoutDirection) -> CGFloat {
+    let distance: CGFloat = edge == .leading ? -36 : 36
+    return layoutDirection == .rightToLeft ? -distance : distance
 }
 
 // MARK: - Where in the welcome
@@ -230,7 +349,7 @@ struct WelcomePermissionsPage: View {
                 .padding(.bottom, 16)
             }
 
-            WelcomeActionBar(
+            WelcomePageBar(bar: WelcomeActionBar(
                 primaryTitle: primaryTitle,
                 primaryBusy: asker.asking,
                 primaryIdentifier: primaryIdentifier,
@@ -238,10 +357,7 @@ struct WelcomePermissionsPage: View {
                 secondaryTitle: String(localized: "Skip"),
                 secondaryIdentifier: "welcomeSkip",
                 secondaryAction: onFinished
-            )
-            .frame(maxWidth: 560)
-            .padding(.horizontal, 20)
-            .padding(.bottom, 16)
+            ))
         }
         .task { await asker.refresh() }
     }

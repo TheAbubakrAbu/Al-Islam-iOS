@@ -72,9 +72,9 @@ enum TajweedTopic: String, CaseIterable, Identifiable {
         case .qalqalah: return "Qalqalah"
         case .noonSakinah: return "Noon Saakinah and Tanween"
         case .meemSakinah: return "Meem Saakinah"
-        case .mushafHints: return "Tajweed Hints in the Mushaf"
+        case .mushafHints: return "Tajweed Hints in the MuSHaf"
         case .sukoon: return "4 Sukoon"
-        case .hamzatulWasl: return "Hamzatul Wasl"
+        case .hamzatulWasl: return "Hamzatul WaSl"
         case .waqf: return "Waqf (Stopping)"
         }
     }
@@ -485,7 +485,7 @@ struct TajweedFoundationsView: View {
             #endif
 
             NavigationLink(destination: LazyDestination { AhrufView() }) {
-                TajweedLinkLabel(systemImage: "7.circle", title: String(localized: "What are the 7 Ahruf?"),
+                TajweedLinkLabel(systemImage: "7.circle", title: String(localized: "What are the 7 AHruf?"),
                                  caption: String(localized: "The seven modes the Quran was revealed in"))
             }
 
@@ -737,7 +737,7 @@ struct TajweedOverviewView: View {
 
                     ArticleStep(String(localized: "4. **Following the Sunnah:** The Prophet Muhammad ﷺ encouraged reciting the Quran beautifully. By learning Tajweed, you honor his teachings and example."))
 
-                    ScriptureQuote(text: "“Whoever does not recite Quran in a nice voice is not from us.” (Saheeh al-Bukhaari 7527)",
+                    ScriptureQuote(text: "“Whoever does not recite Quran in a nice voice is not from us.” (Sahih al-Bukhari 7527)",
                                    arabic: "لَيْسَ مِنَّا مَنْ لَمْ يَتَغَنَّ بِالْقُرْآنِ", dimmed: true)
                 }
 
@@ -752,7 +752,7 @@ struct TajweedOverviewView: View {
                 Section(header: ArticleHeader(String(localized: "APPLICABILITY TO QIRAAT"))) {
                     ArticleCallout(paragraphs: [
                         String(localized: "Other riwayat, such as Warsh an Naafi, Khalaf an Hamzah, and others, may differ slightly in their application of tajweed rules, including elongations (madd), treatment of hamzah, and certain pronunciation details. These differences stem from authentic variations rooted in classical Arabic dialects and were transmitted through reliable chains of recitation."),
-                        String(localized: "As a result, some rules explained in this guide may not apply identically to other riwayat. These variations in tajweed application and pronunciation reflect the dialects of the Arabs in which Allah revealed the Quran: the Prophet ﷺ recited and taught them, saying of two different readings, \"It was revealed in this way\" (Saheeh al-Bukhaari 2419), and have been preserved exactly through continuous transmission. They highlight the richness, flexibility, and authenticity of the Quranic recitation tradition."),
+                        String(localized: "As a result, some rules explained in this guide may not apply identically to other riwayat. These variations in tajweed application and pronunciation reflect the dialects of the Arabs in which Allah revealed the Quran: the Prophet ﷺ recited and taught them, saying of two different readings, \"It was revealed in this way\" (Sahih al-Bukhari 2419), and have been preserved exactly through continuous transmission. They highlight the richness, flexibility, and authenticity of the Quranic recitation tradition."),
                     ], title: String(localized: "Other Riwaayaat"), systemImage: "books.vertical.fill")
                 }
 

@@ -284,7 +284,7 @@ enum TutorialCatalog {
                      place: InterfaceText("Quran tab")),
         TutorialStep(id: "quran.modes", tab: .quran, systemImage: "book.fill",
                      title: InterfaceText("List or pages"),
-                     detail: InterfaceText("The list shows ayah by ayah with the translation; pages show the mushaf. Switch with “Read as Pages” or “Read as List” in the reader's title menu or the tab's ⋯ menu."),
+                     detail: InterfaceText("The list shows ayah by ayah with the translation; pages show the mushaf. Switch with “Read as Mushaf Pages” or “Read as Text List” in the reader's title menu or the tab's ⋯ menu."),
                      place: InterfaceText("Quran reader, title menu"),
                      actions: [.setting(.quranSettings, label: InterfaceText("Quran Settings"))]),
         TutorialStep(id: "quran.moving", tab: .quran, systemImage: "arrow.left.arrow.right",
@@ -413,7 +413,7 @@ enum TutorialCatalog {
                                .setting(.islamPage(.arabicText), label: InterfaceText("Arabic Text"))]),
         TutorialStep(id: "islam.further", tab: .islam, systemImage: "lightbulb.fill",
                      title: InterfaceText("Go further"),
-                     detail: InterfaceText("“Today” gathers the day's picks. It is on the Reminder of the Day near the foot of the tab, or in the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it."),
+                     detail: InterfaceText("“Today” gathers the day's picks. It is the last row of TODAY at the top of the tab, or in the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it."),
                      place: InterfaceText("Islam tab"),
                      actions: [.tips(.islam)]),
     ]

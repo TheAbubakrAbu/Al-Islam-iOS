@@ -93,7 +93,7 @@ final class SimpleModeUITests: XCTestCase {
         }
         XCTAssertTrue(openMoreMenu(app, expecting: ["Today"]), "the Quran More menu did not open")
         XCTAssertTrue(app.buttons["Sort"].waitForExistence(timeout: 5), "the More menu has no Sort")
-        XCTAssertTrue(app.buttons["Read as Pages"].exists || app.buttons["Read as List"].exists,
+        XCTAssertTrue(app.buttons["Read as Mushaf Pages"].exists || app.buttons["Read as Text List"].exists,
                       "the More menu has no reading-mode switch")
         XCTAssertTrue(app.buttons["Show as Grid"].exists || app.buttons["Show as List"].exists,
                       "the More menu has no grid switch")
@@ -114,7 +114,7 @@ final class SimpleModeUITests: XCTestCase {
             XCTAssertTrue(app.buttons[door].waitForExistence(timeout: 5), "no \(door) capsule under YOUR SUMMARY in Full Mode")
         }
         XCTAssertTrue(openMoreMenu(app, expecting: ["Sort"]), "the Quran More menu did not open in Full Mode")
-        XCTAssertTrue(app.buttons["Read as Pages"].exists || app.buttons["Read as List"].exists,
+        XCTAssertTrue(app.buttons["Read as Mushaf Pages"].exists || app.buttons["Read as Text List"].exists,
                       "the Full Mode More menu has no reading-mode switch")
         XCTAssertTrue(app.buttons["Show as Grid"].exists || app.buttons["Show as List"].exists,
                       "the Full Mode More menu has no grid switch")
@@ -171,8 +171,8 @@ final class SimpleModeUITests: XCTestCase {
     }
 
     /// The Islam tab has no Today pill in Simple (the card pills hide), so its ⋯ menu carries a Today item
-    /// there, and it pushes the Daily Hub (Simple Mode v2, Task 9). In Full the Reminder of the Day's pill
-    /// is the door, and the menu leaves it out (2026-11-24).
+    /// there, and it pushes the Daily Hub (Simple Mode v2, Task 9). In Full the TODAY section's last row
+    /// is the door (2026-11-27; the Reminder of the Day's pill before it), and the menu leaves it out.
     func testIslamMoreMenuHasToday() {
         let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=1"])
         XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15), "no More menu on the Islam tab in Simple Mode")
@@ -405,11 +405,11 @@ final class SimpleModeUITests: XCTestCase {
         app.swipeDown(velocity: .fast)
         Thread.sleep(forTimeInterval: 1.5)
 
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Read as Pages"]), "the More menu has no Read as Pages")
-        let readAsPages = app.buttons["Read as Pages"]
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Read as Mushaf Pages"]), "the More menu has no Read as Mushaf Pages")
+        let readAsPages = app.buttons["Read as Mushaf Pages"]
         readAsPages.tap()
-        XCTAssertTrue(app.staticTexts["Switch to Page View?"].waitForExistence(timeout: 5),
-                      "Read as Pages from the More menu did not ask first")
+        XCTAssertTrue(app.staticTexts["Switch to Mushaf Pages?"].waitForExistence(timeout: 5),
+                      "Read as Mushaf Pages from the More menu did not ask first")
         // Left unanswered: anchored to a toolbar button on iOS 26 the dialog has no Cancel (a tap
         // outside dismisses it), and answering would switch this simulator to page mode.
     }

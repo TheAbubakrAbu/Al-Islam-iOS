@@ -54,13 +54,13 @@ enum QiraatTextAnalysis {
               identical: 56971, sameSkeleton: 19649, differentWord: 822),
         .init(narrator: String(localized: "Warsh"), imam: String(localized: "Naafi al-Madani"), ayahs: 6214, words: 77427,
               identical: 54562, sameSkeleton: 21367, differentWord: 1544),
-        .init(narrator: String(localized: "al-Bazzi"), imam: String(localized: "Ibn Katheer al-Makki"), ayahs: 6220, words: 77432,
+        .init(narrator: String(localized: "al-Bazzi"), imam: String(localized: "Ibn Kathir al-Makki"), ayahs: 6220, words: 77432,
               identical: 65019, sameSkeleton: 12040, differentWord: 380),
-        .init(narrator: String(localized: "Qunbul"), imam: String(localized: "Ibn Katheer al-Makki"), ayahs: 6220, words: 77433,
+        .init(narrator: String(localized: "Qunbul"), imam: String(localized: "Ibn Kathir al-Makki"), ayahs: 6220, words: 77433,
               identical: 65064, sameSkeleton: 12035, differentWord: 337),
-        .init(narrator: String(localized: "ad-Doori"), imam: String(localized: "Abu Amr al-Basri"), ayahs: 6217, words: 77426,
+        .init(narrator: String(localized: "ad-Doori"), imam: String(localized: "Abu Amr al-BaSri"), ayahs: 6217, words: 77426,
               identical: 61241, sameSkeleton: 15881, differentWord: 311),
-        .init(narrator: String(localized: "as-Soosi"), imam: String(localized: "Abu Amr al-Basri"), ayahs: 6217, words: 77468,
+        .init(narrator: String(localized: "as-Soosi"), imam: String(localized: "Abu Amr al-BaSri"), ayahs: 6217, words: 77468,
               identical: 55599, sameSkeleton: 20809, differentWord: 1093),
         .init(narrator: String(localized: "Hishaam"), imam: String(localized: "Ibn Aamir ash-Shaami"), ayahs: 6226, words: 77425,
               identical: 76039, sameSkeleton: 1152, differentWord: 244),
@@ -78,17 +78,17 @@ enum QiraatTextAnalysis {
               identical: 74155, sameSkeleton: 3022, differentWord: 264),
         .init(narrator: String(localized: "ad-Doori an al-Kisaa’i"), imam: String(localized: "al-Kisaa’i"), ayahs: 6236, words: 77433,
               identical: 73828, sameSkeleton: 3351, differentWord: 260),
-        .init(narrator: String(localized: "Ruways"), imam: String(localized: "Ya‘qoob al-Hadrami"), ayahs: 6204, words: 77428,
+        .init(narrator: String(localized: "Ruways"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6204, words: 77428,
               identical: 59053, sameSkeleton: 18107, differentWord: 278),
-        .init(narrator: String(localized: "Rawh"), imam: String(localized: "Ya‘qoob al-Hadrami"), ayahs: 6206, words: 77425,
+        .init(narrator: String(localized: "RawH"), imam: String(localized: "Ya‘qub al-HaDrami"), ayahs: 6206, words: 77425,
               identical: 59311, sameSkeleton: 17889, differentWord: 233),
         .init(narrator: String(localized: "Ibn Wardaan"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77424,
               identical: 49447, sameSkeleton: 26552, differentWord: 1561),
         .init(narrator: String(localized: "Ibn Jammaaz"), imam: String(localized: "Abu Ja‘far al-Madani"), ayahs: 6214, words: 77425,
               identical: 49452, sameSkeleton: 26551, differentWord: 1557),
-        .init(narrator: String(localized: "Ishaaq"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77432,
+        .init(narrator: String(localized: "Ishaq"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77432,
               identical: 74395, sameSkeleton: 2834, differentWord: 208),
-        .init(narrator: String(localized: "Idrees"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77432,
+        .init(narrator: String(localized: "Idris"), imam: String(localized: "Khalaf al-Aashir"), ayahs: 6236, words: 77432,
               identical: 74395, sameSkeleton: 2834, differentWord: 208),
     ]
 
@@ -96,7 +96,7 @@ enum QiraatTextAnalysis {
     static let pairs: [QiraahPairRow] = [
         .init(imam: String(localized: "Naafi"), narrators: String(localized: "Qaaloon and Warsh"),
               identical: 65972, percent: 85.20, differentWord: 852),
-        .init(imam: String(localized: "Ibn Katheer"), narrators: String(localized: "al-Bazzi and Qunbul"),
+        .init(imam: String(localized: "Ibn Kathir"), narrators: String(localized: "al-Bazzi and Qunbul"),
               identical: 77233, percent: 99.74, differentWord: 59),
         .init(imam: String(localized: "Abu Amr"), narrators: String(localized: "ad-Doori and as-Soosi"),
               identical: 70484, percent: 90.98, differentWord: 724),
@@ -108,11 +108,11 @@ enum QiraatTextAnalysis {
               identical: 73959, percent: 95.51, differentWord: 48),
         .init(imam: String(localized: "al-Kisaa’i"), narrators: String(localized: "Abu al-Haarith and ad-Doori"),
               identical: 77059, percent: 99.51, differentWord: 7),
-        .init(imam: String(localized: "Ya‘qoob"), narrators: String(localized: "Ruways and Rawh"),
+        .init(imam: String(localized: "Ya‘qub"), narrators: String(localized: "Ruways and RawH"),
               identical: 76959, percent: 99.39, differentWord: 77),
         .init(imam: String(localized: "Abu Ja‘far"), narrators: String(localized: "Ibn Wardaan and Ibn Jammaaz"),
               identical: 77400, percent: 99.97, differentWord: 5),
-        .init(imam: String(localized: "Khalaf al-Aashir"), narrators: String(localized: "Ishaaq and Idrees"),
+        .init(imam: String(localized: "Khalaf al-Aashir"), narrators: String(localized: "Ishaq and Idris"),
               identical: 77432, percent: 100.00, differentWord: 0),
     ]
 
@@ -120,13 +120,13 @@ enum QiraatTextAnalysis {
     static let countingTraditions: [(String, Int, String)] = [
         ("Koofi", 6236, String(localized: "Aasim, Hamzah, al-Kisaa’i and Khalaf al-Aashir")),
         ("Shaami", 6226, String(localized: "Ibn Aamir")),
-        ("Makki", 6220, String(localized: "Ibn Katheer")),
+        ("Makki", 6220, String(localized: "Ibn Kathir")),
         // The counts as al-Dani gives them: the earlier Madinan 6,217, the later 6,214 (the Maghribi
         // prints' own "al-Madani al-Akhir"), the Basran 6,204. Abu Amr's prints count al-Baqarah 285,
         // the Madinan figure (Basran 287), so their 6,217 is the earlier Madinan count.
-        ("Madani al-Awwal", 6217, String(localized: "Abu Amr al-Basri")),
+        ("Madani al-Awwal", 6217, String(localized: "Abu Amr al-BaSri")),
         ("Madani al-Aakhir", 6214, String(localized: "Naafi and Abu Ja‘far")),
-        ("Basri", 6204, String(localized: "Ruways; Rawh counts 6206")),
+        ("BaSri", 6204, String(localized: "Ruways; RawH counts 6206")),
     ]
 
     /// A counting tradition's name as shown, on keys of its own: the catalog's "Makki" and "Kufi" are the
@@ -136,10 +136,10 @@ enum QiraatTextAnalysis {
         case "Koofi": return String(localized: "count.kufi", defaultValue: "Koofi")
         case "Shaami": return String(localized: "count.shami", defaultValue: "Shaami")
         case "Makki": return String(localized: "count.makki", defaultValue: "Makki")
-        case "Basri": return String(localized: "count.basri", defaultValue: "Basri")
+        case "BaSri": return String(localized: "count.basri", defaultValue: "BaSri")
         case "Madani al-Awwal": return String(localized: "count.madaniAwwal", defaultValue: "Madani al-Awwal")
         case "Madani al-Aakhir": return String(localized: "count.madaniAkhir", defaultValue: "Madani al-Aakhir")
-        case "Basri (Ya‘qoob)": return String(localized: "count.basriYaqub", defaultValue: "Basri (Ya‘qoob)")
+        case "BaSri (Ya‘qub)": return String(localized: "count.basriYaqub", defaultValue: "BaSri (Ya‘qub)")
         default: return name.localizedDisplay
         }
     }
@@ -286,7 +286,7 @@ struct QiraatTextAnalysisView: View {
                 .padding(.vertical, 2)
             }
 
-            Text("Naafi's two narrators are the furthest apart of any pair, and even there 85 percent of the words are spelled identically. At the other end, the printed texts of Ishaaq and Idrees are the same text.")
+            Text("Naafi's two narrators are the furthest apart of any pair, and even there 85 percent of the words are spelled identically. At the other end, the printed texts of Ishaq and Idris are the same text.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
         }
@@ -294,7 +294,7 @@ struct QiraatTextAnalysisView: View {
 
     private var sharedSection: some View {
         Section(header: Text("WHAT ALL TWENTY SHARE")) {
-            bullet("The same rasm", "the consonantal skeleton of the copies Uthmaan sent to the cities. Every reading among the twenty agrees with it; where those copies differ by a letter or a word, as they do in a few dozen places, each reading agrees with one of them, which is exactly the point the copies were written to serve.")
+            bullet("The same rasm", "the consonantal skeleton of the copies Uthman sent to the cities. Every reading among the twenty agrees with it; where those copies differ by a letter or a word, as they do in a few dozen places, each reading agrees with one of them, which is exactly the point the copies were written to serve.")
             bullet("The same 114 surahs", "in the same order, with the same names and the same openings.")
             bullet("The same length", "77,424 to 77,468 words end to end.")
             bullet("The same subject matter, ayah for ayah", "the boundary disagreements move where a number is printed; no riwayah has an ayah another lacks.")
@@ -316,7 +316,7 @@ struct QiraatTextAnalysisView: View {
             bullet("Idghaam, ikhfa and ghunnah", "junction behaviour between words, only partly reflected in the writing.")
             bullet("Where to stop and start", "waqf and ibtida, which belong to the recitation rather than to the text.")
 
-            Text("Khalaf al-Aashir is the clearest case. Ishaaq and Idrees come out of this comparison as one identical text, 77,432 words with not a single difference, and that is genuinely what the printed mushafs say. It does not mean the two transmissions are the same recitation. What separates them, and much of what separates Khalaf al-Aashir from Hamzah whose riwayah he himself narrated, lives in sakt, in stopping, and in the other recitation-level matters listed above. Ibn al-Jazari's ad-Durrah records Khalaf al-Aashir's usul as differences from ash-Shaatibiyyah for the same reason: the reading is defined by how it is recited, not only by how it is written.")
+            Text("Khalaf al-Aashir is the clearest case. Ishaq and Idris come out of this comparison as one identical text, 77,432 words with not a single difference, and that is genuinely what the printed mushafs say. It does not mean the two transmissions are the same recitation. What separates them, and much of what separates Khalaf al-Aashir from Hamzah whose riwayah he himself narrated, lives in sakt, in stopping, and in the other recitation-level matters listed above. Ibn al-Jazari's ad-Durrah records Khalaf al-Aashir's usul as differences from ash-ShaaTibiyyah for the same reason: the reading is defined by how it is recited, not only by how it is written.")
                 .font(.body)
 
             Text("So read the tables as a comparison of printed texts, which is all they are, and never as a measure of how far apart two recitations sound.")
@@ -332,10 +332,10 @@ struct QiraatTextAnalysisView: View {
                 .foregroundColor(.secondary)
 
             reference("an-Nashr fi al-Qiraat al-Ashr", "Ibn al-Jazari (d. 833 AH). The standard reference for all ten readings and their chains.")
-            reference("ad-Durrah al-Mudiyyah", "Ibn al-Jazari. The three readings beyond the seven, Abu Ja‘far, Ya‘qoob and Khalaf al-Aashir, recorded as their differences from ash-Shaatibiyyah.")
-            reference("Hirz al-Amaani (ash-Shaatibiyyah)", "ash-Shaatibi (d. 590 AH). The seven readings in verse; the reference every later work measures against.")
+            reference("ad-Durrah al-MuDiyyah", "Ibn al-Jazari. The three readings beyond the seven, Abu Ja‘far, Ya‘qub and Khalaf al-Aashir, recorded as their differences from ash-ShaaTibiyyah.")
+            reference("Hirz al-Amaani (ash-ShaaTibiyyah)", "ash-ShaaTibi (d. 590 AH). The seven readings in verse; the reference every later work measures against.")
             reference("al-Bayaan fi Add Ay al-Quran", "ad-Daani (d. 444 AH). The classical treatment of ayah counting and why the traditions differ.")
-            reference("Kitaab Adad Ay al-Quran", "al-Antaaki (d. 377 AH). The agreed and disputed ayah counts of the Makki, Madani, Koofi, Basri and Shaami traditions.")
+            reference("Kitaab Adad Ay al-Quran", "al-AnTaaki (d. 377 AH). The agreed and disputed ayah counts of the Makki, Madani, Koofi, BaSri and Shaami traditions.")
 
             Link(destination: QiraatProfiles.sourceURL) {
                 HStack {

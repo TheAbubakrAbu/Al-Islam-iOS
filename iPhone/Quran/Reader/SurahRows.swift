@@ -1224,6 +1224,10 @@ struct AyahSearchRow: View, Equatable {
     /// When true (Quran search grouped by surah): `surah:ayah` label + same Arabic / transliteration / English visibility rules as the full row, without the top surah name line.
     var compact: Bool = false
     var disableTajweedColors: Bool = false
+    /// One translation line at most, even when the query is in both: the reader search's Compact mode
+    /// (Abu, 2026-11-27: "for quran only one translation and shorter"). The one kept is the reader's own
+    /// choice (Saheeh International when both are on, as the full row leads with it).
+    var oneTranslation: Bool = false
     /// Folds every settings field the body reads (fonts, tajweed, translation toggles) so `==` stays correct
     /// when the user changes appearance - see `Settings.ayahRenderSettingsSignature`.
     var renderSettingsSignature: String = Settings.shared.ayahRenderSettingsSignature
@@ -1479,7 +1483,10 @@ struct AyahSearchRow: View, Equatable {
             guard settings.isHafsDisplay else { return (false, false) }
             let userSaheehOn = settings.showEnglishSaheeh
             let userMustafaOn = settings.showEnglishMustafa
-            if mSaheeh && mMustafa { return (true, true) }
+            if mSaheeh && mMustafa {
+                guard oneTranslation else { return (true, true) }
+                return userMustafaOn && !userSaheehOn ? (false, true) : (true, false)
+            }
             if mSaheeh || mMustafa { return (mSaheeh, mMustafa) }
             if userSaheehOn && !userMustafaOn { return (true, false) }
             if userMustafaOn && !userSaheehOn { return (false, true) }
@@ -1601,7 +1608,7 @@ struct AyahSearchRow: View, Equatable {
 
             // Cross-language spans FORCE the translation line visible: an Arabic hit whose aligned
             // English words were found must show them even when the user's translation toggle is off.
-            if visibility.showSaheehLine || !cross.saheeh.isEmpty {
+            if (visibility.showSaheehLine || !cross.saheeh.isEmpty) && !(oneTranslation && visibility.showMustafaLine) {
                 HighlightedSnippet(
                     source: englishSaheeh,
                     term: visibility.mSaheeh ? query : "",
@@ -1755,6 +1762,7 @@ struct AyahSearchRow: View, Equatable {
         l.query == r.query &&
         l.qiraahRefreshKey == r.qiraahRefreshKey &&
         l.compact == r.compact &&
+        l.oneTranslation == r.oneTranslation &&
         l.disableTajweedColors == r.disableTajweedColors &&
         l.page == r.page &&
         l.juz == r.juz &&

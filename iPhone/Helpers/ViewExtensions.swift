@@ -3603,6 +3603,45 @@ struct CountPill: View {
     }
 }
 
+/// "Compact", the switch beside a reader search's count pill (Abu, 2026-11-27: "When searching quran or
+/// hadith within a chapter or surah where it says the count pill at the top right have a button on the
+/// left saying compact mode so i can see all the ayahs/hadiths easily"). On, the matches draw as the
+/// tab-wide search draws them: an ayah with one translation and only the lines that match, a hadith as
+/// the stretch around its match. It sits LEFT of the count, where he asked for it, which is the one
+/// place the trailing cluster's order (count first, then the buttons) gives way. Each reader keeps its
+/// own choice (`quranSurahSearchCompact`, `hadithChapterSearchCompact`).
+struct CompactResultsToggle: View {
+    @Environment(\.appearance) private var appearance
+    @Binding var isOn: Bool
+    /// The count pill's own vertical padding beside it, so the two stand the same height (the reader's
+    /// hand-drawn pill pads 6, `CountPill` 4).
+    var verticalPadding: CGFloat = 4
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.2)) { isOn.toggle() }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: isOn ? "checkmark" : "rectangle.compress.vertical")
+                    .font(.caption2.weight(.bold))
+                Text("Compact")
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(appearance.accent)
+            .padding(.horizontal, 9)
+            .padding(.vertical, verticalPadding)
+            .contentSurface(useColor: isOn ? 0.3 : nil)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Compact")
+        .accessibilityValue(isOn ? Text("On") : Text("Off"))
+        .accessibilityHint("Shows every match in a short row")
+    }
+}
+
 /// A full section header in the Quran tab's visual language: optional leading icon, the title, then on
 /// the right an optional shuffle button, the count pill, and an optional collapse chevron. Pass
 /// `isExpanded` to make the section collapsible (the same chevron.circle control Favorite Surahs and
@@ -3766,6 +3805,8 @@ struct SectionPillHeader: View {
     /// The section's pages read English in every interface language (FAITH & PROOFS): an "English
     /// only" tag leads the trailing cluster, outside English (`EnglishOnly`).
     var englishOnly: Bool = false
+    /// A reader search's Compact switch, drawn just left of the count (`CompactResultsToggle`).
+    var compactToggle: Binding<Bool>? = nil
 
     /// The count pill's rendered height (caption line height + 2 x 4pt padding) - the shuffle circle
     /// matches it so the two controls read as one family.
@@ -3803,6 +3844,9 @@ struct SectionPillHeader: View {
         // it comes first.
         if englishOnly && EnglishOnly.isShown {
             EnglishOnlyTag()
+        }
+        if let compactToggle {
+            CompactResultsToggle(isOn: compactToggle)
         }
         CountPill(count: count, overflow: overflow, countText: countText)
 

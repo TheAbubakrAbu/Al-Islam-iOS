@@ -12,23 +12,51 @@ versus Majid hmm I lowkey like i for kasra and ee for yaa and u for dammah and o
 aa for alif ... Follow Arabic alphabet pattern". So the vowels follow the Arabic letters:
 
   * A short vowel (a harakah) is one letter: a for fathah, i for kasrah, u for dammah.
-  * A long vowel (a letter) is two: aa for alif, ee for yaa, oo for waw: Tawheed, Saheeh, Aqeedah,
-    Ibraaheem, Daawood, al-Bukhaari, Ar-Raheem, Al-Ghafoor, Al-Maajid (الماجد) beside Al-Majeed (المجيد).
-  * A long vowel that ENDS a word is written single: Abu, Ali, Moosa, al-Bukhaari, Rabbana, inni, dunya.
+  * A long vowel (a letter) is two: aa for alif, ee for yaa, oo for waw: Tawheed, Aqeedah, Ar-Raheem,
+    Al-Ghafoor, Al-Maajid (الماجد) beside Al-Majeed (المجيد).
+  * A long vowel that ENDS a word is written single: Abu, Ali, Rabbana, inni, dunya.
     Nothing short can end a word there to be mistaken for it, and the doubled ends (Aboo, Alee, Moosaa)
     read as misspellings to most readers. One switch (`render_long`) writes them doubled too.
   * ay and aw are diphthongs, not long vowels: Shaykh, Hurayrah, Quraysh, yawm.
 
+Abu again: "Also like H for h and S and s and whatnot follow Arabic alphabet", everywhere but common names.
+So the heavy letters are capitals wherever they fall, the light ones plain:
+  * ح H (ه h), ص S (س s), ض D (د d), ط T (ت t), ظ Dh (ذ dh): SaHeeH, TawHeed, Haraam, wuDu, al-ADheem,
+    minaDh-Dhaalimeen. ظ is Dh (Abu, 2026-11-27: "Isnt it Dhaahir and Dhalimeen?"), as Dhuhr already was.
+    At a word's start the capital is there anyway (Hasan, Salaah, Tawaaf), so a lower-case word that opens
+    with one reads Halaal, Sadaqah, Da‘eef mid-sentence.
+  * The article's run-on letter follows the letter it doubles, as the Arabic lessons write it: aS-Salaah,
+    minaDh-Dhaalimeen, AS-Samad; before a plain word it is plain (at-Tabari, as-Sahihah). ALL-CAPS
+    headings cannot show them.
+
+Abu, 2026-11-27, on common names: "for prophet names and stuff like that maybe go with default like Ibrahim
+and Musa ... for super default common stuff", and "Keep hadith and quran as what it is Sahih al-Bukhari".
+So these are written plain (single vowels, no capitals inside, the house marks):
+  * Names every reader already knows (`COMMON`, capitalised): the prophets (Ibrahim, Musa, Isa, Yusuf, Nuh,
+    Hud, Lut, Dawud), the angels and the people of the Quran (Jibril, Maryam, Hajar, Fir‘awn, Iblis,
+    Thamud), the scriptures (Injil, Zabur, Tawrah), the Prophet's family and best-known Companions (Khadijah,
+    A’ishah, Fatimah, Uthman, Abbas, Bilal, Mu‘adh), the four imams and their schools (Abu Hanifah, Malik,
+    ash-Shafi‘i, Maliki), the hadith compilers and the scholars every citation names (al-Bukhari, Abu
+    Dawud, at-Tirmidhi, an-Nasa’i, Ibn Majah, Ibn Kathir, al-Albani, Ibn Baz), the cities (Kufah, Basrah,
+    Baghdad, Sham) and the months (Muharram, Sha‘ban, Shawwal). Muhammad and Ahmad, too (`PLAIN_NAMES`).
+    A recited line names its prophets plain as well (Ibrahima, Dawud).
+  * Hadith and tafsir books as the Hadith and Quran tabs write them (`TITLE`): Sahih al-Bukhari, Sunan Abi
+    Dawud, Jami‘ at-Tirmidhi, Muwatta Malik, Riyad as-Salihin, Silsilah as-Sahihah, Tafsir Ibn Kathir,
+    Fath al-Bari. Other books keep the style (Majmoo‘ al-Fataawa, Kitaab at-TawHeed).
+  * The Hadith tab's grades and the Quran tab's tafsir (`PLAIN_TERMS`): Sahih, Hasan, Da‘if, tafsir.
+  * Surah names as the Quran tab lists them (`SURAHS`), after "Surah" or before an ayah reference: Surah
+    Yusuf, Surah Al-Ikhlas, Surah Ali ‘Imran, (al-Baqarah 2:255).
+  * Every word English owns (Ramadan, Hajj, hadith, Makkah...) stays as English writes it.
+
 Names and terms in prose (articles, stories, libraries, citations, the 99 Names):
   * No macrons or dots.
-  * ʿayn is ‘ and hamza is ’ (curly, never a straight ' or a backtick): Sa‘eed, Ismaa‘eel, Ka‘bah,
-    Jaami‘; Aa’ishah, Israa’eel, an-Nasaa’i.
-  * Neither is written at the START of a name or term: Umar, Ali, Abdullah, al-Azeem, al-Aqeedah.
-    ‘Ad keeps its mark: bare, the people of Hood read as the English word "Ad".
-  * ʿayn at the END is written (Jaami‘, Majmoo‘); a final hamza is left as each name had it.
-  * Ta marbutah is -ah: Faatimah, Koofah, Basrah, Hijrah, Qiblah.
+  * ʿayn is ‘ and hamza is ’ (curly, never a straight ' or a backtick): Isma‘il, Ka‘bah, Majmoo‘;
+    A’ishah, Isra’il, an-Nasa’i.
+  * Neither is written at the START of a name or term: Umar, Ali, Abdullah, al-ADheem, al-Aqeedah.
+    ‘Ad keeps its mark: bare, the people of Hud read as the English word "Ad".
+  * ʿayn at the END is written (Jami‘, Majmoo‘); a final hamza is left as each name had it.
+  * Ta marbutah is -ah: Fatimah, Kufah, Basrah, Hijrah, Qiblah.
   * The article joins sun letters: at-Tirmidhi, an-Nawawi, ash-Shaafi‘i, as-Sunnah, ar-Rahmaan.
-  * ظ is z (al-Azeem, Haafiz); ذ is dh. Dhuhr keeps its dh: the app's prayer name everywhere.
   * Words English already owns keep their English form: Allah (and every name built on it: Abdullah,
     Allahumma, bismillah), Islam, Muslim, Quran, hadith (the Hadith tab), Sunnah, Sunni, Shia, imam,
     Ramadan, Eid, Hajj, dua, dawah, jinn, Sufi, hijab, niqab, jihad, Makkah, Madinah, adhan (the Adhan
@@ -37,9 +65,9 @@ Names and terms in prose (articles, stories, libraries, citations, the 99 Names)
     as their owners or the Bible spell them (Deedat, Jamal Badawi, Beersheba), and the tajweed and qiraat
     vocabulary the Quran tab shares (Tajweed, Sukoon, Tanween, Ikhfaa, Qalqalah, Ghunnah, Qiraat, the
     letter names). The Arabic and Tajweed lessons keep their teaching spellings.
-  * Where one spelling is two words, the context decides (`AMBIGUOUS`): Imam Maalik / Abd al-Malik,
-    al-Haakim (the hadith scholar) / Hisham ibn Hakeem, Haajar (the mother of Ismaa‘eel) / Ibn Hajar,
-    Fath al-Qadeer / Abd al-Qaadir, the amen (aameen) / al-Ameen.
+  * Where one spelling is two words, the context decides (`AMBIGUOUS`): Maalik al-Mulk (the Name) / Imam
+    Malik, al-Haakim (the hadith scholar) / Hisham ibn Hakeem, Abd al-Qaadir / Qadeer, the amen (aameen) /
+    al-Ameen.
 
 Recitation lines (the transliteration under a dua, a dhikr or a Hisn al-Muslim entry):
   * The same letters and marks, with every ʿayn written, at the start too: wa ‘alaykum, a‘oodhu.
@@ -58,6 +86,7 @@ settled spelling.
 USE
     python3 Scripts/transliteration.py --check     # list what is off-style, change nothing
     python3 Scripts/transliteration.py --write     # rewrite the Islam tab's sources and packs
+    python3 Scripts/transliteration.py --settle    # re-read every recitation line's spelling off its Arabic
 The pack builders (build_hisn_duas.py, build_names_details.py, build_miracles_pack.py,
 build_daily_reminders.py) import `prose` / `recitation` so a rebuild lands in this style too.
 """
@@ -135,6 +164,19 @@ def lexicon():
     global _LEX
     if _LEX is None:
         _LEX = json.loads((ROOT / 'Scripts/transliteration_lexicon.json').read_text())
+        # a word with ظ is written with dh now (al-ADheem), and must still find its entry (azim)
+        prose = _LEX['prose']
+        for k, v in list(prose.items()):
+            if isinstance(v, str) and 'ẓ' in v:
+                alias = plain(v.replace('ẓ', 'dh')).lower().strip("‘’'")
+                if alias != k and alias not in prose:
+                    prose[alias] = v
+        # and a recited word as it is written now (Dhaalimeen) finds the spelling settled for it (zalimin)
+        recite = _LEX.setdefault('recite', {})
+        for k, v in list(recite.items()):
+            alias = collapse(v.lower())
+            if alias != k and alias not in recite:
+                recite[alias] = v
     return _LEX
 
 
@@ -145,7 +187,36 @@ ENGLISH_OWNED = set('''allah islam islamic islamically muslim muslims quran qura
     iraq iraqi islamqa tilawa mecca medina qurans surah surahs surat abbasid abbasids'''.split())
 # An English word built on an Arabic one (Kharijites, Uthmanic, Fatimids) stays English.
 DERIVED = re.compile(r'(?:ites?|isms?|ists?|ids|ic|ical|ically)$')
+# English adjectives made from a city's name stay English (Kufan, not Koofan)
+DEMONYMS = {'kufan', 'kufans', 'basran', 'basrans', 'makkan', 'makkans', 'madinan', 'madinans', 'shami', 'shamis'}
 FINAL_DOUBLED = False     # True writes a word's last long vowel doubled too (Aboo, Alee, Moosaa)
+
+# Names every reader already knows, written as they always see them: single vowels, plain letters, the
+# house marks (Abu, 2026-11-27: "for prophet names and stuff like that maybe go with default like Ibrahim
+# and Musa ... for super default common stuff"). Capitalised only: katheer (much) and saalih (righteous)
+# keep the style. Keys as the lexicon writes them.
+COMMON = set('''
+    adam idris nuh hud salih ibrahim isma‘il ishaq lut ya‘qub yusuf shu‘ayb ayyub musa harun dawud sulayman
+    ilyas yunus zakariyya yahya isa yusha khidr luqman uzayr
+    jibril mika’il israfil maryam imran hajar sarah hawwa asiyah iblis qarun haman talut jalut isra’il
+    thamud dajjal injil zabur tawrah
+    khadijah a’ishah fatimah zaynab hafsah aminah halimah talib muttalib hamzah abbas husayn uthman affan
+    bilal khalid walid mu‘adh mas‘ud jabir sa‘id mu‘awiyah ammar yasir talhah zubayr salman sufyan waqqas
+    ansar muhajirun muhajirin
+    hanifah malik maliki malikis shafi‘i shafi‘is hanafi hanafis hanbali hanbalis
+    bukhari tirmidhi nasa’i majah darimi kathir baz uthaymin albani nawawi tabari qurtubi sa‘di
+    kufah basrah baghdad sham hijaz tabuk ta’if yathrib
+    muharram sha‘ban shawwal jumada rabi ashura'''.split())
+# The Hadith tab's grades and the Quran tab's tafsir, as those tabs write them, in any case and form
+PLAIN_TERMS = re.compile(r'^(?:sahih|da‘if|tafsir)(?:s|ah|ayn|ul|i|a|u)?$')
+# Two the word list reads as English
+COMMON_ENGLISH = {'hood': 'hud', 'loot': 'lut'}
+
+
+def _plain_word(core, key):
+    """True when this word is written plain: a common name (capitalised) or one of the shared terms."""
+    key = collapse(key)
+    return bool(PLAIN_TERMS.match(key)) or (core[:1].isupper() and key in COMMON)
 
 
 def collapse(word):
@@ -157,6 +228,17 @@ def collapse(word):
     return w
 
 
+# ظ is Dh (Abu, 2026-11-27: "Isnt it Dhaahir and Dhalimeen?"), as Dhuhr (ظهر) already is; ذ stays dh
+HEAVY_CAPS = {'ḥ': 'H', 'ṣ': 'S', 'ḍ': 'D', 'ṭ': 'T', 'ẓ': 'Dh'}
+UNDOT = str.maketrans('ḥṣḍṭẓ', 'hsdtz')
+MACRONS_OFF = str.maketrans('āīū', 'aiu')
+
+
+def plain(m):
+    """A lexicon spelling in plain letters: single vowels, no capitals inside (Ibrahim, Sahih, Musa)."""
+    return m.translate(MACRONS_OFF).translate(UNDOT)
+
+
 def render_long(m, medial_end=False, plural=False):
     """A spelling with macrons (sahīh) in the house style (saheeh). `medial_end`: a mark follows the
     word (Samee‘, asmaa’), so its last vowel is not at the end. `plural`: an English -s on a word that ends
@@ -164,7 +246,9 @@ def render_long(m, medial_end=False, plural=False):
     m = re.sub('llāh', 'llah', m)          # Allah, and every name built on it, as English writes it
     out = []
     for i, ch in enumerate(m):
-        if ch in 'āīū':
+        if ch in HEAVY_CAPS:
+            out.append(HEAVY_CAPS[ch])
+        elif ch in 'āīū':
             rest = m[i + 1:]
             final = (rest == '' or re.fullmatch(r"['’][sS]", rest) is not None or (plural and rest in ('s', 'S'))) \
                 and not medial_end and not FINAL_DOUBLED
@@ -174,27 +258,59 @@ def render_long(m, medial_end=False, plural=False):
     return ''.join(out)
 
 
+def _dotted(part):
+    """The lexicon's spelling of a word part (with ḥ ṣ ḍ ṭ ẓ), or None."""
+    core = part.strip("‘’'")
+    low = core.lower()
+    if not low or low in KEEP or low in ENGLISH_OWNED or PLAIN_NAMES.match(low):
+        return None
+    lex = lexicon()['prose']
+    key = low if low in lex else (collapse(low) if not english(low) else None)
+    m = lex.get(key) if key else None
+    if not isinstance(m, str) or _plain_word(core, key):
+        return None          # a plain word's article keeps its plain letter too (as-Sahihah, at-Tabari)
+    return m
+
+
+# A code name inside a string (ShiaAnswerView, SubhanAllah's Allah): a capital after a small letter that is
+# not one of the heavy letters, which the style writes as capitals inside a word (TawHeed, wuDu, ‘ADheem).
+CAMEL = re.compile(r'[a-z‘’][A-CE-GI-RU-Y]')
+
+
 def long_part(p, teaching=False):
     """One word part (no hyphens), its long vowels written as the lexicon says."""
     lead = re.match(r"^[‘’']*", p).group(0)
     trail = re.search(r"[‘’']*$", p).group(0)
     core = p[len(lead):len(p) - len(trail)]
-    if not core or not re.search('[aeiouAEIOU]', core) or re.search(r'[a-z][A-Z]', core):
+    if not core or not re.search('[aeiouAEIOU]', core) or re.search(CAMEL, core):
         return p
     if teaching and not core[:1].isupper():
         return p
     low = core.lower()
-    if low in ENGLISH_OWNED or low in KEEP or collapse(low) in ENGLISH_OWNED:
+    if low in KEEP:
         return p
+    if low in ENGLISH_OWNED or collapse(low) in ENGLISH_OWNED:
+        if sum(ch.isupper() for ch in core) * 2 > len(core):
+            return lead + core.upper() + trail      # a heading's word: ISLAM
+        return lead + _HEAVY_INSIDE.sub(lambda c: c.group(0).lower(), core) + trail
+    if core[:1].isupper() and low in COMMON_ENGLISH:
+        return lead + match_case(core, COMMON_ENGLISH[low]) + trail
     lex = lexicon()['prose']
+    if core[:1].isupper() and collapse(low) in COMMON and isinstance(lex.get(collapse(low)), str):
+        return lead + match_case(core, plain(lex[collapse(low)])) + trail     # Moosa, Katheer: Musa, Kathir
     if low in lex:
-        m = lex[low]
+        key = low
     elif not english(low) and collapse(low) in lex:
-        m = lex[collapse(low)]
+        key = collapse(low)
     else:
         return p
-    if not m or DERIVED.search(low) or (re.search(r'ans?$', low) and re.sub(r'ans?$', 'ah', low) in lex):
+    m = lex[key]
+    if not m or DERIVED.search(low) or low in DEMONYMS:
         return p
+    if _plain_word(core, key):
+        return lead + match_case(core, plain(m)) + trail
+    if PLAIN_NAMES.match(low):
+        m = m.translate(UNDOT)
     # an English plural of a word that ends in its long vowel: Salafis (salafī + s), not Idrees (idrīs)
     plural = low.endswith('s') and isinstance(lex.get(low[:-1]), str) and lex[low[:-1]] == m[:-1]
     return lead + match_case(core, render_long(m, medial_end=bool(trail), plural=plural)) + trail
@@ -203,21 +319,27 @@ def long_part(p, teaching=False):
 def _tol(word):
     """A regex for a word written either way (Hajar / Haajar)."""
     swap = {'a': 'a{1,2}', 'A': 'Aa?', 'i': '(?:i|ee)', 'I': '(?:I|Ee)', 'u': '(?:u|oo)', 'U': '(?:U|Oo)'}
-    return ''.join(swap.get(ch, re.escape(ch)) for ch in word)
+    out = []
+    for k, ch in enumerate(word):
+        if k and ch in 'hstdz':
+            out.append(f'[{ch}{ch.upper()}]')       # SaHeeH, Haraam: a heavy letter written as a capital
+        else:
+            out.append(swap.get(ch, re.escape(ch)))
+    return ''.join(out)
 
 
 # One spelling, two words: the reading the context shows, where it is not the lexicon's. Each pattern
 # names the word in group w; the lexicon's reading is the default everywhere else.
 AMBIGUOUS = [(re.compile(p), form) for p, form in [
     # āhād, the hadith term (Ahad, the Name, and "Qul huwallahu ahad" keep the short a)
-    (rf'{_tol("Akhbar")} al-(?P<w>{_tol("Ahad")})\b', 'āhād'),
-    (rf'\b(?P<w>{_tol("ahad")}|{_tol("Ahad")})(?=\s+(?:report|hadith|narration|chain)s?\b)', 'āhād'),
-    (rf'\b(?:is|are|called|each) (?P<w>{_tol("ahad")})\b', 'āhād'),
-    (rf'\((?P<w>{_tol("ahad")})\)', 'āhād'),
-    (rf'\b(?P<w>{_tol("ahad")}|{_tol("Ahad")})(?=\*{{0,2}} \(آحَاد\))', 'āhād'),
-    (rf'\b(?P<w>{_tol("Ahad")})(?= is (?:a count|not a grade|proof))', 'āhād'),
-    # Aayat al-Kursi: one ayah (aayaat, ayahs, elsewhere)
-    (rf'\b(?P<w>{_tol("Ayat")}|{_tol("ayat")}|AYAT|AAYAT)(?= [Aa]l-{_tol("Kursi")}| AL-KURSI)', 'āyat'),
+    (rf'{_tol("Akhbar")} al-(?P<w>{_tol("Ahad")})\b', 'āḥād'),
+    (rf'\b(?P<w>{_tol("ahad")}|{_tol("Ahad")})(?=\s+(?:report|hadith|narration|chain)s?\b)', 'āḥād'),
+    (rf'\b(?:is|are|called|each) (?P<w>{_tol("ahad")})\b', 'āḥād'),
+    (rf'\((?P<w>{_tol("ahad")})\)', 'āḥād'),
+    (rf'\b(?P<w>{_tol("ahad")}|{_tol("Ahad")})(?=\*{{0,2}} \(آحَاد\))', 'āḥād'),
+    (rf'\b(?P<w>{_tol("Ahad")})(?= is (?:a count|not a grade|proof))', 'āḥād'),
+    # Ayat al-Kursi, as every reader knows it (aayaat, ayahs, elsewhere)
+    (rf'\b(?P<w>{_tol("Ayat")}|{_tol("ayat")}|AYAT|AAYAT)(?= [Aa]l-{_tol("Kursi")}| AL-KURSI)', 'ayat'),
     # Ali Imran
     (rf'\b(?P<w>{_tol("Ali")})(?= ‘?{_tol("Imran")})', 'āli'),
     # ālim, a scholar
@@ -234,29 +356,30 @@ AMBIGUOUS = [(re.compile(p), form) for p, form in [
     # al-Baaqi, the Name (and Abd al-Baaqi); al-Baqee‘, the cemetery
     (rf'\b[Aa]l-(?P<w>{_tol("Baqi")})(?=[‘’\'])', 'baqī'),
     (rf'\b[Aa]l-(?P<w>{_tol("Baqi")})\b(?![‘’\'])', 'bāqī'),
-    (rf'read it (?P<w>{_tol("farihin")}), with a long a', 'fārihīn'),
-    # Haajar, the mother of Ismaa‘eel; Ibn Hajar and al-Hajar al-Aswad keep the short a
-    (rf'(?<![Ii]bn )(?<!al-)(?<!Al-)\b(?P<w>{_tol("Hajar")})\b(?! [Aa]l-{_tol("Aswad")})(?! al-{_tol("Asqalani")})', 'hājar'),
+    (rf'read it (?P<w>{_tol("farihin")}), with a long a', 'fārihīn'),     # فارهين: a ه
     # Hakeem: Hisham ibn Hakeem, Umm Hakeem, al-Azeez al-Hakeem; the hadith scholar is al-Haakim
-    (rf'\b(?:ibn|bin|Umm|Ibn|Bahz ibn) (?P<w>{_tol("Hakim")})\b', 'hakīm'),
-    (rf'(?i){_tol("azizul")}-(?P<w>{_tol("hakim")})', 'hakīm'),
-    (rf'\b(?:entrusted|and) (?P<w>{_tol("Hamid")})(?= with a pledge| kept)', 'hāmid'),
+    (rf'\b(?:ibn|bin|Umm|Ibn|Bahz ibn) (?P<w>{_tol("Hakim")})\b', 'ḥakīm'),
+    (rf'(?i){_tol("azizul")}-(?P<w>{_tol("hakim")})', 'ḥakīm'),
+    (rf'\b(?:entrusted|and) (?P<w>{_tol("Hamid")})(?= with a pledge| kept)', 'ḥāmid'),
     # the Haram, a sanctuary (haraam is the forbidden, and Masjid al-Haraam)
-    (rf'\bthe (?P<w>{_tol("Haram")})\b', 'haram'),
-    (rf'(?i)\b(?P<w>{_tol("haram")})(?= with sacred)', 'haram'),
-    (rf'plural of (?P<w>{_tol("haram")})', 'haram'),
-    (rf'\b(?P<w>{_tol("Haram")})(?= [Aa]sh-{_tol("Sharif")}| of {_tol("Makkah")})', 'haram'),
+    (rf'\bthe (?P<w>{_tol("Haram")})\b', 'ḥaram'),
+    (rf'(?i)\b(?P<w>{_tol("haram")})(?= with sacred)', 'ḥaram'),
+    (rf'(?i)plural of (?P<w>{_tol("haram")})', 'ḥaram'),     # written Haram once its ح is a capital
+    (rf'\b(?P<w>{_tol("Haram")})(?= [Aa]sh-{_tol("Sharif")}| of {_tol("Makkah")})', 'ḥaram'),
     (rf'Asma (?P<w>Hilali)', 'hilali'),
-    (rf'\b[Aa]l-(?P<w>{_tol("Hira")})\b', 'hīra'),
+    (rf'\b[Aa]l-(?P<w>{_tol("Hira")})\b', 'ḥīra'),
     (rf'(?P<w>Jamil)(?= Hammoudeh)', 'jamil'),
     (rf'(?P<w>Khalili)(?= Collection)', 'khalili'),
     # Al-Malik, the Name, and Abd al-Malik; Imam Maalik everywhere else
     (rf'\b[Aa]l-(?P<w>{_tol("Malik")}|{_tol("malik")})\b(?!ul)', 'malik'),
+    # Maalik al-Mulk, the Name, and maaliki yawmid-deen (al-Fatihah) keep their long a
+    (rf'\b(?P<w>{_tol("Malik")}|{_tol("malik")})(?=[ -](?:ul-|al-)?[Mm]ulk)', 'mālik'),
+    (rf'\b(?P<w>{_tol("Maliki")}|{_tol("maliki")})(?= [Yy]awm)', 'māliki'),
     (rf'Ali (?P<w>Nuri)', 'nuri'),
     (rf'{_tol("Fath")} al-(?P<w>{_tol("Qadir")})', 'qadīr'),
     (rf'(?:\b[Aa]l-|Abdul-)(?P<w>{_tol("Qadir")})\b', 'qādir'),
     # rahim, the womb and kinship (Ar-Raheem is the Name)
-    (rf'(?<![A-Za-z])(?P<w>{_tol("rahim")})\b', 'rahim'),
+    (rf'(?<![A-Za-z])(?P<w>{_tol("rahim")})\b', 'raḥim'),
     (rf'\b[Aa]r-(?P<w>{_tol("Rashid")})\b', 'rashīd'),
     (rf'rajulun (?P<w>{_tol("rashid")})', 'rashīd'),
     (rf"\b(?P<w>Sami)(?=['‘’] Allahu)", 'sami'),
@@ -345,7 +468,7 @@ MARKS = {
     'zama?u': 'zama’u', 'zawa?id': 'zawa’id', 'mu?ammal': 'mu’ammal', 'rabi?': 'rabi‘',
     'jami?': 'jami‘', 'majmu?': 'majmu‘', 'nafi?': 'nafi‘', 'tarji?': 'tarji‘', 'bada?i?': 'bada’i‘',
     'mawdu?': 'mawdu‘', 'marfu?': 'marfu‘', 'maqtu?': 'maqtu‘', 'munqati?': 'munqati‘', 'yasa?': 'yasa‘',
-    'darda?': 'darda’', 'riqa?': 'riqa‘', 'zawra?': 'zawra’', 'ashari': 'ashari', 'bara?': 'bara’', 'asma?': 'asma’', 'awliya?': 'awliya’', 'fuqaha?': 'fuqaha’',
+    'darda?': 'darda’', 'riqa?': 'riqa‘', 'zawra?': 'zawra’', 'ashari': 'ashari', 'ash?ari': 'ash‘ari', 'ash?aris': 'ash‘aris', 'ash?ariyyah': 'ash‘ariyyah', 'bara?': 'bara’', 'asma?': 'asma’', 'awliya?': 'awliya’', 'fuqaha?': 'fuqaha’',
     'khulafa?': 'khulafa’', 'nisa?': 'nisa’', 'shifa?': 'shifa’', 'anbiya?': 'anbiya’',
 }
 
@@ -413,11 +536,12 @@ WORDS = {
 
 # Never touched in prose: owned spellings, and the tajweed/qiraat vocabulary the Quran tab shares.
 KEEP = set(w.lower() for w in '''Tajweed Tashkeel Sukoon Tanween Ikhfaa Idghaam Iqlaab Idhaar Izhaar Qalqalah
-    Ghunnah Madd Maqsoorah Marbootah Marbuutah Makhaarij Qiraat Qiraah Riwayaat Harakaat Tafkheem Tarqeeq
+    Ghunnah Madd Marbootah Marbuutah Makhaarij Qiraat Qiraah Riwayaat Harakaat Tafkheem Tarqeeq
     Istifaal Leen Muttasil Munfasil Alif Baa Taa Thaa Jeem Haa Khaa Daal Dhaal Raa Zaay Seen Sheen Saad Daad
     Dhaa Ayn Ghayn Faa Qaaf Kaaf Laam Meem Noon Waaw Yaa Hamzah Hamza Fatha Kasra Damma Fathah Kasrah Dammah
     Shaddah Maddah Deedat Adbeel Beersheba Zeboiim Barlaam Noorani Masroor Aaron Canaan Isaac Baal Saad
-    Ahmed Jamaatkhana Dawoodibohra Ithnaashari Ithnaasheri Shujaee Khaddaat Imaanxlogy'''.split())
+    Ahmed Jamaatkhana Dawoodibohra Ithnaashari Ithnaasheri Shujaee Khaddaat Imaanxlogy
+    Fathatayn Kasratayn Dammatayn Fathataan Tanwin Sukun Harakah Harakat Muttassil'''.split())
 KEEP_MARKED = {'‘Ad', '‘AD'}
 AD = {"'ad": '‘Ad', "'aad": '‘Ad', '‘aad': '‘Ad', 'aad': '‘Ad'}   # the people of Hud: bare, it reads "ad"
 
@@ -468,15 +592,125 @@ def prose_token(tok, teaching=False):
     if not core:
         return tok
     # code names inside strings (ShiaAnswerView) and quote-wrapped words (‘how’) stay
-    if re.search(r'[a-z][A-Z]', core) and not re.match(r'^[Aa][a-z]?-', core):
+    if re.search(CAMEL, core) and not re.match(r'^[Aa][a-z]?-', core):
         return tok
     inner = core[1:-1]
     if core[0] == '‘' and core.endswith('’') and (exact_english(inner) or (inner[:1].islower() and english(inner))):
         return tok
     parts = core.split('-')
     out = '-'.join(long_part(_prose_part(p, teaching), teaching) for p in parts)
+    # the article's letter doubles the heavy letter it runs into, so it is a capital too, as the Arabic
+    # lessons write it (aS-Siraata, minaDh-Dhaalimeen, AS-Samad); before a plain word it is plain
+    parts = out.split('-')
+    for i in range(1, len(parts)):
+        prev, word = parts[i - 1], parts[i]
+        if len(prev) < 2 or (len(word) > 1 and word.isupper()):
+            continue                                  # an ALL-CAPS heading keeps its letters
+        opening = word[:2] if word[:2].lower() in ('dh', 'th', 'sh') else word[:1]
+        m = _dotted(word)
+        heavy = m is not None and m[0] in HEAVY_CAPS and m[0] != 'ḥ'
+        if prev[-len(opening):].lower() == opening.lower():
+            tail = len(opening)
+        elif opening.lower() == 'dh' and heavy and prev[-1:] in 'zZ':
+            tail = 1                                  # aZ-Zaahir written before ظ was Dh
+        else:
+            continue
+        if not prev[-tail - 1:-tail].isalpha() or prev[-tail - 1:-tail].isupper() and len(prev) > tail + 1:
+            continue                                  # not an article's run-on letter
+        parts[i - 1] = prev[:-tail] + (HEAVY_CAPS[m[0]] if heavy else opening.lower())
+    out = '-'.join(parts)
     out = SUN.sub(lambda m: f"{m.group(1)}{m.group(2)[0].lower()}{m.group(2)[1:].lower()}-{m.group(2)}", out)
     return out + poss
+
+
+# Hadith and tafsir books as the Hadith and Quran tabs write them (Abu, 2026-11-27: "Keep hadith and quran as
+# what it is Sahih al-Bukhari"): every word of the title plain. A head word, then the names after it.
+_TITLE_HEAD = (r"(?:Sa[hH](?:i|ee)[hH]|Sunan|Musnad|Ja{1,2}mi[‘’'`]?|Muwa[tT]{1,2}a[’']?|Mu[sS]annaf|Silsilah|"
+               r"Riya{1,2}[dD]|Buloo?gh|Mishka{1,2}t|Shama{1,2}[’']?il|Mu[‘']jam|Tafs(?:i|ee)r|Shu[‘']ab|Hilyat)")
+_TITLE_UNIT = r"(?:[ -](?:(?:Ibn|ibn|Abi|Abu|bin) )?(?:[Aa][a-zA-Z]{1,2}-)?(?!International\b)[A-Z‘’][A-Za-z‘’]*)"
+TITLE = re.compile(rf"(?<![A-Za-z‘’-])(?:(?:[Aa][ls]-)?{_TITLE_HEAD}{_TITLE_UNIT}{{1,3}}|[Aa]l-Mustadrak\b|"
+                   rf"[Aa]l-Adab [Aa]l-Mufrad|Fat[hH](?: al-|ul-)(?:Ba{{1,2}}ri|Qad(?:i|ee)r)\b)")
+
+
+def _plain_text(text):
+    """Every word of a title in plain letters, as the lexicon spells it (SaHeeH al-Bukhaari: Sahih al-Bukhari)."""
+    lex = lexicon()['prose']
+
+    def part(p):
+        lead = re.match(r"^[‘’']*", p).group(0)
+        trail = re.search(r"[‘’']*$", p).group(0)
+        c = p[len(lead):len(p) - len(trail)]
+        low = c.lower()
+        if not c or low in ENGLISH_OWNED or low in KEEP:
+            return p
+        key = low if isinstance(lex.get(low), str) else collapse(low)
+        if isinstance(lex.get(key), str):
+            return lead + match_case(c, plain(lex[key])) + trail
+        if english(c) and not re.search(CAMEL, c) and not _HEAVY_INSIDE.search(c):
+            return p
+        return lead + collapse(_HEAVY_INSIDE.sub(lambda x: x.group(0).lower(), c)) + trail
+
+    def token(m):
+        mm = re.match(r"^(.*?)((?:[’'])s)?$", m.group(0))
+        return '-'.join(part(p) for p in mm.group(1).split('-')) + (mm.group(2) or '')
+    return TOKEN.sub(token, text)
+
+
+# Surah names as the Quran tab writes them (its marks curly), after "Surah" or before an ayah reference
+SURAHS = {1: 'Al-Fatihah', 2: 'Al-Baqarah', 3: 'Ali ‘Imran', 4: 'An-Nisa', 5: 'Al-Ma’idah', 6: 'Al-An‘am',
+          7: 'Al-A‘raf', 8: 'Al-Anfal', 9: 'At-Tawbah', 10: 'Yunus', 11: 'Hud', 12: 'Yusuf', 13: 'Ar-Ra‘d',
+          14: 'Ibrahim', 15: 'Al-Hijr', 16: 'An-Nahl', 17: 'Al-Israa', 18: 'Al-Kahf', 19: 'Maryam', 20: 'Taha',
+          21: 'Al-Anbya', 22: 'Al-Hajj', 23: 'Al-Mu’minun', 24: 'An-Noor', 25: 'Al-Furqan', 26: 'Ash-Shu‘ara',
+          27: 'An-Naml', 28: 'Al-Qasas', 29: 'Al-‘Ankabut', 30: 'Ar-Rum', 31: 'Luqman', 32: 'As-Sajdah',
+          33: 'Al-Ahzab', 34: 'Saba', 35: 'Fatir', 36: 'Ya-Sin', 37: 'As-Saffat', 38: 'Sad', 39: 'Az-Zumar',
+          40: 'Ghafir', 41: 'Fussilat', 42: 'Ash-Shuraa', 43: 'Az-Zukhruf', 44: 'Ad-Dukhan', 45: 'Al-Jathiyah',
+          46: 'Al-Ahqaf', 47: 'Muhammad', 48: 'Al-Fath', 49: 'Al-Hujurat', 50: 'Qaf', 51: 'Adh-Dhariyat',
+          52: 'At-Tur', 53: 'An-Najm', 54: 'Al-Qamar', 55: 'Ar-Rahman', 56: 'Al-Waqi‘ah', 57: 'Al-Hadid',
+          58: 'Al-Mujadila', 59: 'Al-Hashr', 60: 'Al-Mumtahanah', 61: 'As-Saf', 62: 'Al-Jumu‘ah',
+          63: 'Al-Munafiqun', 64: 'At-Taghabun', 65: 'At-Talaq', 66: 'At-Tahrim', 67: 'Al-Mulk', 68: 'Al-Qalam',
+          69: 'Al-Haqqah', 70: 'Al-Ma‘arij', 71: 'Nuh', 72: 'Al-Jinn', 73: 'Al-Muzzammil', 74: 'Al-Muddaththir',
+          75: 'Al-Qiyamah', 76: 'Al-Insan', 77: 'Al-Mursalat', 78: 'An-Naba', 79: 'An-Nazi‘at', 80: '‘Abasa',
+          81: 'At-Takwir', 82: 'Al-Infitar', 83: 'Al-Mutaffifin', 84: 'Al-Inshiqaq', 85: 'Al-Buruj',
+          86: 'At-Tariq', 87: 'Al-A‘la', 88: 'Al-Ghashiyah', 89: 'Al-Fajr', 90: 'Al-Balad', 91: 'Ash-Shams',
+          92: 'Al-Layl', 93: 'Ad-Duhaa', 94: 'Ash-Sharh', 95: 'At-Tin', 96: 'Al-‘Alaq', 97: 'Al-Qadr',
+          98: 'Al-Bayyinah', 99: 'Az-Zalzalah', 100: 'Al-‘Adiyat', 101: 'Al-Qari‘ah', 102: 'At-Takathur',
+          103: 'Al-‘Asr', 104: 'Al-Humazah', 105: 'Al-Fil', 106: 'Quraysh', 107: 'Al-Ma‘un', 108: 'Al-Kawthar',
+          109: 'Al-Kafirun', 110: 'An-Nasr', 111: 'Al-Masad', 112: 'Al-Ikhlas', 113: 'Al-Falaq', 114: 'An-Nas'}
+
+
+def _surah_key(name):
+    k = collapse(re.sub(r"[‘’'`ʿʾ\s-]", '', name.lower()))
+    return {'alimran': 'aliimran', 'alanbiya': 'alanbya', 'yasin': 'yasin', 'alisra': 'alisra'}.get(k, k)
+
+
+_SURAH_BY_KEY = {_surah_key(n): i for i, n in SURAHS.items()}
+_SURAH_BY_KEY[_surah_key('Al-Isra')] = 17
+_SURAH_NAME = r"(?:[Aa][a-zA-Z]{1,2}[- ])?[A-Z‘’'][A-Za-z‘’'-]*"
+SURAH_AFTER = re.compile(rf"\b([Ss]ura[ht]) ({_SURAH_NAME}(?: {_SURAH_NAME})?)")
+SURAH_BEFORE_REF = re.compile(rf"(?<![A-Za-z‘’'-])({_SURAH_NAME}(?: {_SURAH_NAME})?) (\d{{1,3}}):(?=\d)")
+
+
+def _surah_as_written(found, number=None):
+    """The Quran tab's name for `found`, in the case the text writes its article; None if it is no surah."""
+    for cut in (found, found.split(' ')[0]):
+        n = _SURAH_BY_KEY.get(_surah_key(cut.rstrip('’\'s')))
+        if n and (number is None or n == number):
+            name = SURAHS[n]
+            if found[:1].islower():
+                name = name[0].lower() + name[1:]
+            return name, cut
+    return None
+
+
+def _surahs(text):
+    def after(m):
+        got = _surah_as_written(m.group(2))
+        return m.group(0) if not got else m.group(0).replace(got[1], got[0], 1)
+
+    def before(m):
+        got = _surah_as_written(m.group(1), int(m.group(2)))
+        return m.group(0) if not got else m.group(0).replace(got[1], got[0], 1)
+    return SURAH_BEFORE_REF.sub(before, SURAH_AFTER.sub(after, text))
 
 
 def prose(text, teaching=False):
@@ -501,18 +735,23 @@ def prose(text, teaching=False):
                   r"(?:[^'‘’\n]|(?<=[A-Za-z])['’](?=[A-Za-z]))*?[A-Za-z.!?,]['’](?![A-Za-z]))", hold, text)
     text = _ambiguous(text, keep, teaching)
     text = TOKEN.sub(lambda m: prose_token(m.group(0), teaching), text)
-    # one name per book (Sunan at-Tirmidhi is the same Jaami‘)
-    text = re.sub(r'\b(?:Sunan|Ja{1,2}mi‘?) at-Tirmidhi\b', 'Jaami‘ at-Tirmidhi', text)
+    # one name per book, the Hadith tab's (Sunan at-Tirmidhi is the same Jami‘; Sunan Abi Dawud)
+    text = re.sub(r'\b(?:Sunan|Ja{1,2}mi[‘`]?) at-Tirmidhi\b', 'Jami‘ at-Tirmidhi', text)
+    text = re.sub(r'\bSunan Abu (?=Da{1,2}w(?:u|oo)d\b)', 'Sunan Abi ', text)
+    text = re.sub(r"\bMuwa[tT]{2}a['’] (?=Ma{1,2}lik\b)", 'Muwatta ', text)
     # the four dearest words, named the way the Dhikr rows write them (the shahadah lesson that
     # contrasts the written "illa Allah" with the spoken "illallah" keeps both)
     if not lesson:
-        text = re.sub(r'\b(?:Subha{1,2}n Allah|Subha{1,2}nallah|subha{1,2}n Allah)(?=\b|i\b|il\b|il-|i )', 'SubhaanAllah', text)
-        text = re.sub(r'\b(?:[Aa]l-hamdu lillah|Alhamdu lillah)\b(?!i)', 'Alhamdulillah', text)
+        text = re.sub(r'\b(?:[Ss]ub[hH]a{1,2}n Allah|Sub[hH]a{1,2}nallah)(?=\b|i\b|il\b|il-|i )', 'SubHaanAllah', text)
+        text = re.sub(r'\b(?:[Aa]l-[hH]amdu lillah|Al[hH]amdu lillah)\b(?!i)', 'AlHamdulillah', text)
         text = re.sub(r'\b([Ll])a ila{1,2}ha illa Allah\b', r'\1a ilaaha illallah', text)
         text = re.sub(r'\bAllahu akbar\b', 'Allahu Akbar', text)
-    text = re.sub(r'\bSubha{1,2}nAllah', 'SubhaanAllah', text)
+    text = re.sub(r'\bSub[hH]a{1,2}nAllah', 'SubHaanAllah', text)
     while '\x00' in text:
         text = re.sub(r'\x00(\d+)\x00', lambda m: held[int(m.group(1))], text)
+    if not teaching:
+        text = TITLE.sub(lambda m: _plain_text(m.group(0)), text)
+        text = _surahs(text)
     return text
 
 
@@ -554,6 +793,14 @@ def _single_vowels(w):
 
 
 def recitation(text, source='hand', arabic=None, words=None):
+    """One recitation line in the house style: its marks (`_recitation_marks`), then its long vowels and
+    heavy letters read off its Arabic (`long_vowels`)."""
+    if words is None and arabic:
+        words = V.arabic_stream(arabic)
+    return long_vowels(_recitation_marks(text, source, arabic), words)
+
+
+def _recitation_marks(text, source='hand', arabic=None):
     """One recitation line in the house style.
 
     source='hand': the app's own lines (a straight ' for both letters; HAMZA_WORDS tells them apart).
@@ -562,11 +809,9 @@ def recitation(text, source='hand', arabic=None, words=None):
     """
     if not text or text.strip('-') == '':
         return text
-    if words is None and arabic:
-        words = V.arabic_stream(arabic)
     if source == 'hisn' and not re.search(r"[`'\u0100-\u024F\u1E00-\u1EFF]", text):
         # already in the house style: its ‘ are settled, and the Arabic check would reopen them
-        return long_vowels(re.sub(r'\bSubha{1,2}nallah', 'SubhanAllah', text), words)
+        return re.sub(r'\bSub[hH]a{1,2}nallah', 'SubhanAllah', text)
     if source == 'hisn':
         text = text.replace('ḍh', 'd').replace('Ḍh', 'D')          # the import's ض as ḍh
         text = re.sub(r'\bardh(i?)\b', r'ard\1', text)             # and as dh in al-ardh
@@ -621,77 +866,140 @@ def recitation(text, source='hand', arabic=None, words=None):
         t = hisn_marks(t, arabic or '')
     # Allah keeps its capital inside the glorification, as the Dhikr rows write it
     t = re.sub(r'\bSubhanallah', 'SubhanAllah', t)
-    return long_vowels(t.replace('\x01', '‘'), words)
+    return t.replace('\x01', '‘')
 
 
 # --- long vowels in a recitation line ------------------------------------------------------------
 
 RECITE_WORD = re.compile(r"[A-Za-z‘’']+")
 # Arabic words of the lines that the English word list also carries
-ARABIC_IN_DICT = {'nar', 'kafirin', 'kana', 'amin', 'mali', 'ansar', 'hakim', 'malik', 'tabu', 'ati', 'darr', 'kitab',
+ARABIC_IN_DICT = {'islam', 'nar', 'kafirin', 'kana', 'amin', 'mali', 'ansar', 'hakim', 'malik', 'tabu', 'ati', 'darr', 'kitab',
                   'mannan', 'sha', 'din', 'ada', 'kan'}
 ALIGNED = 0.4      # a line whose Arabic fits it worse than this (per letter) takes only the settled words
 # what no alignment can see: the import's own slips (th for dh, a stray ‘), and the lengths a shaddah or
 # a diphthong rules out
 RECITE_FIXUPS = [(r'ee(?=yy)', 'i'), (r'oo(?=ww)', 'u'), (r'aa(?=[yw](?:[’‘bcdfghjklmnpqrstvxz]|\b))', 'a'),
                  (r'\bDaawud\b', 'Daawood'), (r'(?<![A-Za-z])‘(a‘oodhu|ilaaha)', r'\1'), (r'\ba‘oothu', 'a‘oodhu'),
-                 (r'\bu‘eethukuma', 'u‘eedhukuma'), (r'\bhaathal-', 'haadhal-'), (r'Sami ‘ul-', 'Samee‘ul-')]
+                 (r'\bu‘eethukuma', 'u‘eedhukuma'), (r'\bhaathal-', 'haadhal-'), (r'Sami ‘ul-', 'Samee‘ul-'),
+                 (r'‘ alimal-', '‘aalimal-')]
 
 
 def _apply_settled(orig, settled):
-    """orig (single vowels) written with the settled spelling's long vowels."""
+    """orig (single vowels, plain letters) written as the settled spelling: its long vowels doubled and its
+    heavy letters capital. orig keeps its own capitals (a line's first word, a Name)."""
     out, j = [], 0
     for c in orig:
         d = V.DOUBLE.get(c.lower())
-        if d and settled[j:j + 2] == d and settled[j:j + 1] != settled[j + 2:j + 3]:
+        if d and settled[j:j + 2].lower() == d and settled[j:j + 1].lower() != settled[j + 2:j + 3].lower():
             out.append(V.DOUBLE[c] if c in V.DOUBLE else d); j += 2
+        elif c in 'zZ' and settled[j:j + 2] == 'Dh':
+            out.append('Dh'); j += 2                  # ظ written z before, Dh now
         else:
-            out.append(c); j += 1
+            sc = settled[j:j + 1]
+            out.append(c.upper() if sc.isupper() and sc.lower() == c.lower() else c); j += 1
     return ''.join(out)
 
 
-def long_vowels(line, words=None):
-    """A recitation line with its long vowels doubled: read off its Arabic where it has one (`words`, a
-    stream from transliteration_vowels), then every word held to the spelling the lexicon settled."""
+_HEAVY_INSIDE = re.compile(r'(?<=[A-Za-z‘’])[HSTDZ]')
+
+
+def _single_line(line):
+    """The line with single vowels and plain letters (so a line already written comes out the same), the
+    indices of its English words (never aligned or respelled), and whether it is mostly English."""
+    english_line = len(_ENGLISH_LINE.findall(line)) >= 3
+
+    def is_english(w):
+        bare = w.strip("‘’'")
+        return english(bare) and bare.lower() not in ARABIC_IN_DICT and (english_line or len(bare) > 3)
+
+    t = RECITE_WORD.sub(lambda m: m.group(0) if is_english(m.group(0))
+                        else collapse(_HEAVY_INSIDE.sub(lambda c: c.group(0).lower(), m.group(0))), line)
+    skip = set()
+    for m in RECITE_WORD.finditer(t):
+        if is_english(m.group(0)):
+            skip.update(range(m.start(), m.end()))
+    return t, skip, english_line
+
+
+def _aligned(t, skip, english_line, words):
+    """t as its Arabic reads it (long vowels doubled, ح ص ط ض ظ capital), in lower case otherwise, and the
+    alignment's cost per letter; (None, 1.0) with no Arabic."""
+    if not words:
+        return None, 1.0
+    pos, heavy, cost = V.positions(t, words, frozenset(skip) if english_line else frozenset())
+    return V.lengthen(t.lower(), pos - skip, heavy - skip), cost
+
+
+def long_vowels(line, words=None, settled=None):
+    """A recitation line with its long vowels doubled and its heavy letters capital: read off its Arabic
+    where it has one (`words`, a stream from transliteration_vowels), then every word held to the
+    spelling the lexicon settled (`--settle`)."""
     if not line:
         return line
-    english_line = len(_ENGLISH_LINE.findall(line)) >= 3
-    skip = set()
-
-    def single(m):
-        w = m.group(0)
-        bare = w.strip("‘’'")
-        if english(bare) and bare.lower() not in ARABIC_IN_DICT and (english_line or len(bare) > 3):
-            skip.update(range(m.start(), m.end()))
-            return w
-        return collapse(w)
-    # single vowels first, so a line already written long comes out the same
-    t = RECITE_WORD.sub(single, line)
-    skip.clear()
-    for m in RECITE_WORD.finditer(t):
-        bare = m.group(0).strip("‘’'")
-        if english(bare) and bare.lower() not in ARABIC_IN_DICT and (english_line or len(bare) > 3):
-            skip.update(range(m.start(), m.end()))
-    aligned, cost = t, 1.0
-    if words:
-        pos, cost = V.long_positions(t, words, frozenset(skip) if english_line else frozenset())
-        aligned = V.lengthen(t, pos - skip)
-    settled = lexicon().get('recite', {})
+    t, skip, english_line = _single_line(line)
+    aligned, cost = _aligned(t, skip, english_line, words)
+    if settled is None:
+        settled = lexicon().get('recite', {})
+    read = RECITE_WORD.findall(aligned) if aligned is not None else []
     res, last = [], 0
-    for m, nw in zip(RECITE_WORD.finditer(t), RECITE_WORD.findall(aligned)):
+    for k, m in enumerate(RECITE_WORD.finditer(t)):
         ow = m.group(0)
         if ow.lower() in settled:
             fin = _apply_settled(ow, settled[ow.lower()])
-        elif cost <= ALIGNED:
-            fin = nw
+        elif read and cost <= ALIGNED:
+            fin = _apply_settled(ow, read[k])
         else:
             fin = ow
         res.append(t[last:m.start()]); res.append(fin); last = m.end()
     res.append(t[last:])
-    out = ''.join(res)
+    out = RECITE_WORD.sub(lambda m: _lexicon_heavy(m.group(0)), ''.join(res))
+    out = PLAIN_NAMES.sub(lambda m: m.group(1) + m.group(2).lower(), out)
+
     for a, b in RECITE_FIXUPS:
         out = re.sub(a, b, out)
-    return out
+    return RECITE_WORD.sub(_common_recited, out)
+
+
+# The prophets and angels a recited line names, plain as in prose (Ibrahima, Dawud, Mika’ila); only these,
+# since maalik, khaalid, saalih and aaminah are words of the duas too
+RECITE_COMMON = set('''adam idris nuh ibrahim isma‘il ishaq lut ya‘qub yusuf ayyub musa harun dawud sulayman
+    ilyas yunus zakariyya yahya isa maryam jibril jibra’il mika’il israfil luqman'''.split())
+
+
+def _common_recited(m):
+    w = m.group(0)
+    if not w[:1].isupper():
+        return w
+    base = collapse(_HEAVY_INSIDE.sub(lambda c: c.group(0).lower(), w)).lower()
+    lex = lexicon()['prose']
+    for stem, end in ((base, ''), (base[:-1], base[-1:])):
+        if stem in RECITE_COMMON and end in ('', 'a', 'i', 'u'):
+            name = plain(lex[stem]) if isinstance(lex.get(stem), str) else stem
+            return match_case(w, name + end)          # with its case ending: Ibrahima
+    return w
+
+
+def _lexicon_heavy(word):
+    """A recited word the alignment left with plain letters takes the heavy capitals the prose lexicon
+    gives the same word, when the two are spelled alike (lahul-Hamd, Sallallahu)."""
+    bare = word.strip("‘’'")
+    m = lexicon()['prose'].get(collapse(bare.lower()))
+    if not isinstance(m, str) or not re.search('[ḥṣḍṭẓ]', m):
+        return word
+    r = render_long(m)
+    if r.lower() != bare.lower():
+        return word
+    lead = word.index(bare[0]) if bare else 0
+    chars = list(word)
+    for i, ch in enumerate(r):
+        if ch in 'HSDTZ':
+            chars[lead + i] = chars[lead + i].upper()
+    return ''.join(chars)
+
+
+# Names English readers know, kept in their plain letters (Abu, 2026-11-27: capitals for the heavy
+# letters "everywhere but common names"): Muhammad, Ahmad, Mahmood, in any form of them.
+PLAIN_NAMES = re.compile(r"(?i)(?<![A-Za-z‘’])(mu|a|ha|aa?|‘aa?)((?:hammad|hmad)[a-z]*|(?<=ha)fs(?:['’]s)?\b|(?<=a)sim\b)")
 
 
 # Hisn al-Muslim's import is not consistent with itself: it writes ` for ʿayn, but also a plain ' for
@@ -837,23 +1145,23 @@ def hisn_marks(translit, arabic):
 # The 99 Names (namesofallah.qpk, mirrored in NamesOfAllahFallback.swift)
 
 NAMES_99 = {
-    1: 'Ar-Rahmaan', 2: 'Ar-Raheem', 3: 'Al-Malik', 4: 'Al-Quddoos', 5: 'As-Salaam', 6: 'Al-Mu’min',
+    1: 'Ar-RaHmaan', 2: 'Ar-RaHeem', 3: 'Al-Malik', 4: 'Al-Quddoos', 5: 'As-Salaam', 6: 'Al-Mu’min',
     7: 'Al-Muhaymin', 8: 'Al-Azeez', 9: 'Al-Jabbaar', 10: 'Al-Mutakabbir', 11: 'Al-Khaaliq', 12: 'Al-Baari',
-    13: 'Al-Musawwir', 14: 'Al-Ghaffaar', 15: 'Al-Qahhaar', 16: 'Al-Wahhaab', 17: 'Ar-Razzaaq', 18: 'Al-Fattaah',
-    19: 'Al-Aleem', 20: 'Al-Qaabid', 21: 'Al-Baasit', 22: 'Al-Khaafid', 23: 'Ar-Raafi‘', 24: 'Al-Mu‘izz',
-    25: 'Al-Mudhill', 26: 'As-Samee‘', 27: 'Al-Baseer', 28: 'Al-Hakam', 29: 'Al-Adl', 30: 'Al-Lateef',
-    31: 'Al-Khabeer', 32: 'Al-Haleem', 33: 'Al-Azeem', 34: 'Al-Ghafoor', 35: 'Ash-Shakoor', 36: 'Al-Aliyy',
-    37: 'Al-Kabeer', 38: 'Al-Hafeez', 39: 'Al-Muqeet', 40: 'Al-Haseeb', 41: 'Al-Jaleel', 42: 'Al-Kareem',
+    13: 'Al-MuSawwir', 14: 'Al-Ghaffaar', 15: 'Al-Qahhaar', 16: 'Al-Wahhaab', 17: 'Ar-Razzaaq', 18: 'Al-FattaaH',
+    19: 'Al-Aleem', 20: 'Al-QaabiD', 21: 'Al-BaasiT', 22: 'Al-KhaafiD', 23: 'Ar-Raafi‘', 24: 'Al-Mu‘izz',
+    25: 'Al-Mudhill', 26: 'As-Samee‘', 27: 'Al-BaSeer', 28: 'Al-Hakam', 29: 'Al-Adl', 30: 'Al-LaTeef',
+    31: 'Al-Khabeer', 32: 'Al-Haleem', 33: 'Al-ADheem', 34: 'Al-Ghafoor', 35: 'Ash-Shakoor', 36: 'Al-Aliyy',
+    37: 'Al-Kabeer', 38: 'Al-HafeeDh', 39: 'Al-Muqeet', 40: 'Al-Haseeb', 41: 'Al-Jaleel', 42: 'Al-Kareem',
     43: 'Ar-Raqeeb', 44: 'Al-Mujeeb', 45: 'Al-Waasi‘', 46: 'Al-Hakeem', 47: 'Al-Wadood', 48: 'Al-Majeed',
     49: 'Al-Baa‘ith', 50: 'Ash-Shaheed', 51: 'Al-Haqq', 52: 'Al-Wakeel', 53: 'Al-Qawiyy', 54: 'Al-Mateen',
-    55: 'Al-Waliyy', 56: 'Al-Hameed', 57: 'Al-Muhsi', 58: 'Al-Mubdi', 59: 'Al-Mu‘eed', 60: 'Al-Muhyi',
-    61: 'Al-Mumeet', 62: 'Al-Hayy', 63: 'Al-Qayyoom', 64: 'Al-Waajid', 65: 'Al-Maajid', 66: 'Al-Waahid',
-    67: 'Al-Ahad', 68: 'As-Samad', 69: 'Al-Qaadir', 70: 'Al-Muqtadir', 71: 'Al-Muqaddim', 72: 'Al-Mu’akhkhir',
-    73: 'Al-Awwal', 74: 'Al-Aakhir', 75: 'Az-Zaahir', 76: 'Al-Baatin', 77: 'Al-Waali', 78: 'Al-Muta‘aali',
+    55: 'Al-Waliyy', 56: 'Al-Hameed', 57: 'Al-MuHSi', 58: 'Al-Mubdi', 59: 'Al-Mu‘eed', 60: 'Al-MuHyi',
+    61: 'Al-Mumeet', 62: 'Al-Hayy', 63: 'Al-Qayyoom', 64: 'Al-Waajid', 65: 'Al-Maajid', 66: 'Al-WaaHid',
+    67: 'Al-AHad', 68: 'AS-Samad', 69: 'Al-Qaadir', 70: 'Al-Muqtadir', 71: 'Al-Muqaddim', 72: 'Al-Mu’akhkhir',
+    73: 'Al-Awwal', 74: 'Al-Aakhir', 75: 'ADh-Dhaahir', 76: 'Al-BaaTin', 77: 'Al-Waali', 78: 'Al-Muta‘aali',
     79: 'Al-Barr', 80: 'At-Tawwaab', 81: 'Al-Muntaqim', 82: 'Al-Afuww', 83: 'Ar-Ra’oof', 84: 'Maalikul-Mulk',
-    85: 'Dhul-Jalaali wal-Ikraam', 86: 'Al-Muqsit', 87: 'Al-Jaami‘', 88: 'Al-Ghaniyy', 89: 'Al-Mughni',
-    90: 'Al-Maani‘', 91: 'Ad-Daarr', 92: 'An-Naafi‘', 93: 'An-Noor', 94: 'Al-Haadi', 95: 'Al-Badee‘',
-    96: 'Al-Baaqi', 97: 'Al-Waarith', 98: 'Ar-Rasheed', 99: 'As-Saboor',
+    85: 'Dhul-Jalaali wal-Ikraam', 86: 'Al-MuqsiT', 87: 'Al-Jaami‘', 88: 'Al-Ghaniyy', 89: 'Al-Mughni',
+    90: 'Al-Maani‘', 91: 'AD-Daarr', 92: 'An-Naafi‘', 93: 'An-Noor', 94: 'Al-Haadi', 95: 'Al-Badee‘',
+    96: 'Al-Baaqi', 97: 'Al-Waarith', 98: 'Ar-Rasheed', 99: 'AS-Saboor',
 }
 
 
@@ -1127,9 +1435,9 @@ def _names_in(text, number=None):
     in its own entry, where the word pass would read Al-Majeed), and the two whose last ʿayn was dropped."""
     if number in NAMES_99:
         own = NAMES_99[number]
-        text = re.sub(_tol(collapse(own).replace('‘', '')) + '‘?' + r'(?![A-Za-z])', own, text)
-    for name in ('An-Naafi‘', 'Ad-Daarr'):
-        text = re.sub(_tol(collapse(name).replace('‘', '')) + r'(?![‘A-Za-z])', name, text)
+        text = re.sub(_tol(collapse(own).replace('‘', '')) + '‘?' + r'(?![A-Za-z])', own, text, flags=re.I)
+    for name in ('An-Naafi‘', 'AD-Daarr'):
+        text = re.sub(_tol(collapse(name).replace('‘', '')) + r'(?![‘A-Za-z])', name, text, flags=re.I)
     return text
 
 
@@ -1197,6 +1505,53 @@ def restyle_reading_bank(path):
     path.write_text(out)
 
 
+# --- one spelling per recited word ------------------------------------------------------------
+
+def _recitation_lines():
+    """Every recitation line of the tab with its Arabic: (line with its marks settled, source stream)."""
+    for path in sorted((ROOT / 'iPhone/Islam').rglob('*.swift')):
+        rel = str(path.relative_to(ROOT))
+        if rel in SKIP_FILES or rel.startswith(TEACHING):
+            continue
+        src = path.read_text()
+        for s0, e, kind in swift_literals(src):
+            if not RECITE_LABELS.search(src[max(0, s0 - 80):s0].rstrip('#"')):
+                continue
+            words = swift_recitation_source(src, s0)
+            for piece in re.split(r'\\\((?:[^()]|\([^()]*\))*\)', src[s0:e]):
+                if piece.strip():
+                    yield _recitation_marks(piece, 'hand'), words
+    hisn = _xz_json(ROOT / 'Resources/Data/Islam/HisnDuas.json.xz')
+    for e in hisn.get('entries', []):
+        if e.get('transliteration'):
+            yield _recitation_marks(e['transliteration'], 'hisn', e.get('arabic', '')), V.arabic_stream(e.get('arabic', ''))
+
+
+def settle_recitation():
+    """The `recite` map: each word of the recitation lines, the spelling most of the lines that align
+    cleanly with their Arabic give it. Run after a change to the lines or the vowel reader (--settle)."""
+    import collections
+    votes = collections.defaultdict(collections.Counter)
+    for line, words in _recitation_lines():
+        t, skip, english_line = _single_line(line)
+        aligned, cost = _aligned(t, skip, english_line, words)
+        if aligned is None or cost > ALIGNED:
+            continue
+        for a, b in zip(RECITE_WORD.findall(t), RECITE_WORD.findall(aligned)):
+            votes[a.lower()][b] += 1
+    settled = {}
+    for w, c in votes.items():
+        changed = sum(n for x, n in c.items() if x != w)
+        settled[w] = max((x for x in c if x != w), key=lambda x: c[x]) if changed and changed >= c[w] else w
+    path = ROOT / 'Scripts/transliteration_lexicon.json'
+    lex = json.loads(path.read_text())          # as stored: without the dh aliases lexicon() adds
+    lex['recite'] = dict(sorted(settled.items()))
+    path.write_text(json.dumps(lex, ensure_ascii=False, indent=0))
+    global _LEX
+    _LEX = None
+    return settled
+
+
 # --- the string catalog ----------------------------------------------------------------------
 
 def _catalog_key(body):
@@ -1244,6 +1599,11 @@ def rename_catalog_keys(pairs, all_swift_text):
 
 
 def main():
+    if '--settle' in sys.argv:
+        settled = settle_recitation()
+        print(f'{len(settled)} recited words settled, {sum(1 for k, v in settled.items() if k != v)} respelled')
+        if '--write' not in sys.argv:
+            return
     write = '--write' in sys.argv
     if not write and '--check' not in sys.argv:
         print(__doc__); return

@@ -669,7 +669,7 @@ struct TashkeelLettersView: View {
                         .padding(.vertical, 2)
                     }
                 } header: {
-                    Text("\(letter.displayName.localizedUppercase) WITH SHADDAH")
+                    Text("\(letter.displayName.localizedUppercase) WITH ShAddAh")
                 } footer: {
                     Text("A shaddah doubles the letter: the first is silent (sukoon) and the second carries the vowel. It never appears at the start of a word. Press the chevron to see the doubling written out beneath: the letter with sukoon, then the letter with its vowel.")
                 }
@@ -1643,14 +1643,14 @@ struct ArabicLetterPage: View {
             ArabicExampleRow(
                 arabic: "مُوسَىٰ",
                 transliteration: "Musaa",
-                note: String(localized: "Moosa (Moses): names ending in the \"aa\" sound use it too")
+                note: String(localized: "Musa (Moses): names ending in the \"aa\" sound use it too")
             )
             // Right under مُوسَىٰ on purpose: the same name without its dagger alif (Abu, 2026-11-16).
             // Byte-exact from 2:53.
             ArabicExampleRow(
                 arabic: "\u{0645}\u{064F}\u{0648}\u{0633}\u{064E}\u{0649} \u{0671}\u{0644}\u{06E1}\u{0643}\u{0650}\u{062A}\u{064E}\u{0670}\u{0628}\u{064E}",
                 transliteration: "Musal-kitaaba",
-                note: String(localized: "Moosa the Scripture (2:53): no dagger alif, because the next word opens with hamzatul waSl and the \"aa\" is not said when you read on")
+                note: String(localized: "Musa the Scripture (2:53): no dagger alif, because the next word opens with hamzatul waSl and the \"aa\" is not said when you read on")
             )
             ArabicExampleRow(
                 arabic: "هُدٗى",
@@ -4139,7 +4139,7 @@ struct LaamAlifHamzaSections: View {
                     note: String(localized: "The earth (Quran 2:11)")
                 )
             } header: {
-                Text("AL + HAMZA WITH FATHAH")
+                Text("AL + HAMZA WITH FAthAh")
             }
 
             Section {
@@ -4154,7 +4154,7 @@ struct LaamAlifHamzaSections: View {
                     note: String(localized: "The Hereafter (Quran 2:102)")
                 )
             } header: {
-                Text("AL + ALIF MADD")
+                Text("AL + ALIF MAdd")
             } footer: {
                 Text("The two differ only in the mark above the hamza, and that mark is the whole difference in length: one beat against about two.")
             }

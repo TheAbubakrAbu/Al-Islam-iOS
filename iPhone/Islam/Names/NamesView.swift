@@ -504,9 +504,9 @@ struct NamesView: View {
         let texts = names.map { "\($0.transliteration) \($0.meaning) \($0.otherNames.joined(separator: " ")) \($0.desc)" }
         // Keyed by the name's number, so index -> name resolution survives any reorder of the source.
         let keys = names.map { String($0.number) }
-        // v3 (2026-11-26): the transliterations were respelled to the house style, long vowels doubled
-        // (Scripts/transliteration.py), so an earlier build in Caches holds stale texts and keys.
-        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v3-\(texts.count)", texts: texts, keys: keys)
+        // v4 (2026-11-27): respelled again (prophets and common names plain, ظ as Dh, hadith books as the
+        // Hadith tab writes them; Scripts/transliteration.py), so an earlier build in Caches holds stale texts.
+        semanticEngine.prepare(corpusID: Self.semanticCorpusID, version: "v4-\(texts.count)", texts: texts, keys: keys)
     }
 
     private func runAISearch(query: String) {
@@ -867,7 +867,7 @@ struct NamesView: View {
     }
 
     private static var namesDisclaimerText: String {
-        var text = String(localized: "Prophet Muhammad ﷺ said, “Allah has 99 names, and whoever believes in their meanings and acts accordingly, will enter Paradise” (Bukhaari 6410). The count is established in Bukhaari and Muslim; the enumerated list below is the one narrated in Tirmidhi 3507, which scholars note is an addition by a narrator rather than the Prophet's own listing. The hadith does not limit His names to ninety-nine: the Prophet ﷺ asked Allah by every name He has, including those He kept in the knowledge of the unseen with Himself (Musnad Ahmad 3712, graded saheeh by al-Albaani).")
+        var text = String(localized: "Prophet Muhammad ﷺ said, “Allah has 99 names, and whoever believes in their meanings and acts accordingly, will enter Paradise” (Bukhari 6410). The count is established in Bukhari and Muslim; the enumerated list below is the one narrated in Tirmidhi 3507, which scholars note is an addition by a narrator rather than the Prophet's own listing. The hadith does not limit His names to ninety-nine: the Prophet ﷺ asked Allah by every name He has, including those He kept in the knowledge of the unseen with Himself (Musnad Ahmad 3712, graded Sahih by al-Albani).")
         #if HAS_QURAN
         text += " " + String(localized: "Names marked as coming from that list do not appear as names in the Quran.")
         #endif
@@ -1236,11 +1236,11 @@ struct NamesView: View {
         #if HAS_QURAN
         Section(header: Text("MOST BEAUTIFUL NAMES")) {
             VStack(alignment: .leading, spacing: 10) {
-                Text.islamText(String(localized: "Call upon Allah or call upon Ar-Rahman (The Entirely Merciful). Whichever Name you call, to Him belong the Most Beautiful Names."), highlightAllah: settings.highlightAllahNamesIslam)
+                Text.islamText(String(localized: "Call upon Allah or call upon Ar-RaHmaan (The Entirely Merciful). Whichever Name you call, to Him belong the Most Beautiful Names."), highlightAllah: settings.highlightAllahNamesIslam)
                     .font(.headline)
                     .foregroundStyle(.primary)
                 
-                Text(String(localized: "Surah Al-Isra 17:110").localizedDigits)
+                Text(String(localized: "Surah Al-Israa 17:110").localizedDigits)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

@@ -215,6 +215,9 @@ struct WordOfDayDetailView: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     let word: WordOfDayEntry
     var onOpenAyah: ((Int, Int) -> Void)? = nil
+    /// The row to every word (`WordOfDayIndexView`). Off when the index itself pushed this screen: the
+    /// two would make a corridor you could walk forever (`OpenScreens.swift`).
+    var showsIndexDoor: Bool = true
 
     /// A word like an-nas lands 170+ ayahs here, every one of them full Quranic text: the first batch
     /// fills a screen and the rest arrives on demand.
@@ -283,6 +286,20 @@ struct WordOfDayDetailView: View {
                 hero
             }
 
+            // Every word the Word of the Day walks through, a tap away (Abu, 2026-11-27: "How to view all
+            // words like for word of the day. Is there like a word encyclopedia?").
+            if showsIndexDoor, let count = WordOfDayStore.shared.wordsIfLoaded?.count, count > 1 {
+                Section {
+                    NavigationLink(destination: LazyDestination {
+                        WordOfDayIndexView(onOpenAyah: onOpenAyah)
+                    }) {
+                        SettingsRowLabel(title: String(localized: "All Words"), systemImage: "list.bullet",
+                                         subtitle: String(localized: "Every word, A to Z"),
+                                         accessory: AnyView(CountPill(count: count)))
+                    }
+                }
+            }
+
             Section(header: Text("ACROSS THE QURAN")) {
                 HStack(spacing: 0) {
                     stat(value: word.count, label: word.count == 1 ? String(localized: "Occurrence") : String(localized: "Occurrences"))
@@ -323,9 +340,14 @@ struct WordOfDayDetailView: View {
             ) { EmptyView() }
         }
         .applyConditionalListStyle()
-        .navigationTitle("Word of the Day")
+        // A word opened from the index on any other day is not the word OF the day.
+        .navigationTitle(isToday ? String(localized: "Word of the Day") : word.meaning)
         .navigationBarTitleDisplayMode(.inline)
         .task { await derive() }
+    }
+
+    private var isToday: Bool {
+        WordOfDayStore.shared.entryIfLoaded()?.id == word.id
     }
 
     @MainActor
@@ -475,6 +497,170 @@ struct WordOfDayDetailView: View {
                 content
             }
         }
+    }
+}
+
+// MARK: - Every word
+
+/// Every word the Word of the Day walks through, A to Z by meaning, each row carrying its Arabic on the
+/// same line (Abu, 2026-11-27: "How to view all words like for word of the day. Is there like a word
+/// encyclopedia? Browse by index should mention Arabic word same page"). A row opens the word's own
+/// screen; the search finds a word by its meaning, its transliteration or its Arabic. Under the list,
+/// the 500 most common words of the Quran, the study page, for a reader who wants more than one a day.
+struct WordOfDayIndexView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    var onOpenAyah: ((Int, Int) -> Void)? = nil
+
+    private struct Row: Identifiable {
+        let word: WordOfDayEntry
+        let arabic: String
+        /// Meaning, transliteration and the Arabic without its marks, folded once for the search.
+        let key: String
+        var id: String { word.id }
+    }
+
+    @State private var rows: [Row] = []
+    @State private var searchText = ""
+
+    private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private var shown: [Row] {
+        let folded = settings.cleanSearch(query, whitespace: true)
+        guard !folded.isEmpty else { return rows }
+        return rows.filter { $0.key.contains(folded) }
+    }
+
+    private var todayID: String? { WordOfDayStore.shared.entryIfLoaded()?.id }
+
+    /// Where a gloss files in A to Z: past what the gloss adds in brackets ("(a greeting of) peace",
+    /// "(is) Hell", "[the] heart") and a leading article, so "peace" files under P and "the stars" under S.
+    static func sortKey(_ meaning: String) -> String {
+        var key = meaning.replacingOccurrences(of: #"\([^)]*\)|\[[^\]]*\]"#, with: " ", options: .regularExpression)
+        key = key.trimmingCharacters(in: .whitespaces)
+        for article in ["the ", "a ", "an "] where key.lowercased().hasPrefix(article) {
+            key = String(key.dropFirst(article.count))
+            break
+        }
+        key = key.trimmingCharacters(in: .whitespaces)
+        return key.isEmpty ? meaning : key
+    }
+
+    var body: some View {
+        let shown = shown
+        let todayID = todayID
+        List {
+            if query.isEmpty {
+                ResourceHeroSection(ResourceHero(
+                    eyebrow: String(localized: "WORD OF THE DAY"),
+                    systemImage: "character.book.closed.fill",
+                    headline: String(localized: "Every word, A to Z"),
+                    message: String(localized: "One word of the Quran a day, and every one of them here. Open a word for its root, its form and every ayah it appears in.")
+                ))
+            }
+
+            Section(header: SectionPillHeader(title: String(localized: "WORDS"), count: shown.count)) {
+                ForEach(shown) { row in
+                    NavigationLink(destination: LazyDestination {
+                        WordOfDayDetailView(word: row.word, onOpenAyah: onOpenAyah, showsIndexDoor: false)
+                    }) {
+                        WordIndexRow(word: row.word, arabic: row.arabic, query: query, isToday: row.id == todayID)
+                    }
+                }
+                if shown.isEmpty, !query.isEmpty {
+                    Text("Nothing here matches your search.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            #if HAS_QURAN
+            if query.isEmpty {
+                Section {
+                    OpenScreenLink(screen: .quranWords) {
+                        QuranWordsView()
+                    } label: {
+                        TajweedLinkLabel(systemImage: "graduationcap.fill", title: String(localized: "Quran Words"),
+                                         caption: String(localized: "The 500 most common words make up four in five of the words you recite"))
+                    }
+                }
+            }
+            #endif
+        }
+        .applyConditionalListStyle()
+        .dismissKeyboardOnScroll()
+        // The app's own bottom search bar, the one every list search sits in (`ThemesBrowseView`).
+        .adaptiveSafeArea(edge: .bottom) {
+            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                      placeholder: String(localized: "Search words"))
+                .padding(.horizontal, 24)
+                .padding(.bottom, BottomBarCushion.standard)
+                .background(Color.white.opacity(0.00001))
+        }
+        .navigationTitle("All Words")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            guard rows.isEmpty else { return }
+            await WordOfDayStore.shared.waitUntilLoaded()
+            let words = WordOfDayStore.shared.wordsIfLoaded ?? []
+            rows = words.map { word in
+                let arabic = word.arabic
+                let key = settings.cleanSearch([word.meaning, word.transliteration, arabic.removingArabicDiacriticsAndSigns]
+                    .joined(separator: " "), whitespace: true)
+                return Row(word: word, arabic: arabic, key: key)
+            }
+            .sorted { Self.sortKey($0.word.meaning).localizedCaseInsensitiveCompare(Self.sortKey($1.word.meaning)) == .orderedAscending }
+        }
+    }
+}
+
+/// One word in the index: the meaning and its transliteration on the left, how often it appears, and
+/// the Arabic on the right in the reader's face, so the list reads as a glossary without opening a row.
+private struct WordIndexRow: View {
+    private let settings = Settings.shared
+    let word: WordOfDayEntry
+    let arabic: String
+    let query: String
+    let isToday: Bool
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    HighlightedSnippet(source: word.meaning, term: query, font: .headline,
+                                       accent: settings.accentColor.color, fg: .primary, lineLimit: 2)
+                    if isToday {
+                        Text("Today")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(settings.accentColor.color)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .contentSurface(useColor: 0.25)
+                    }
+                }
+                // The count through the catalog's "%lld times", which carries each language's plural forms
+                // (English has none: one is "Once").
+                (Text(verbatim: word.transliteration + " · ") + (word.count == 1 ? Text("Once") : Text("\(word.count) times")))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .leftToRightContent()
+
+            Spacer(minLength: 8)
+
+            Text(settings.cleanedQuranArabic(arabic))
+                .font(Font.arabic(settings.quranDisplayFontName, size: 26))
+                .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
+                .foregroundColor(settings.accentColor.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .environment(\.layoutDirection, .leftToRight)
+        }
+        .padding(.vertical, 2)
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 #endif

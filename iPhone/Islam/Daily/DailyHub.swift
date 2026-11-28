@@ -1,11 +1,32 @@
 #if os(iOS)
 import SwiftUI
 
-// Today, all of it in one place (2026-09-16): the Ayah, Word, Hadith, Dua, Name of Allah and
-// Reminder of the Day, each with where it lives a tap away. Every daily card in the app carries a
-// small door to this screen (`DailyHubDoorLabel`), so a reader who likes one of them finds the rest
-// without knowing which tab each hides in. The day turns over with every other daily feature
-// (`DailyRollover`: Fajr by default), and the footer says when.
+// Today, all of it in one place (2026-09-16): the Ayah, Hadith, Dua, Name of Allah and Word of the
+// Day, and the Reminder of the Day on the days it is none of those, each with where it lives a tap
+// away. Every daily card in the app carries a small door to this screen (`DailyHubDoorLabel`), and the
+// Islam tab's TODAY section ends on one (`IslamTodaySection`), so a reader who likes one of them finds
+// the rest without knowing which tab each hides in. The day turns over with every other daily feature
+// (`DailyRollover`: Fajr by default), and the card at the top says when.
+//
+// Redrawn 2026-11-27 (Abu: "Make the today view prettier. Make it ayah Hadith dua name word"): the
+// order is his; the day is a hero card like every resource's; each pick announces itself in its
+// SECTION HEADER, the Islam tab's grammar (the card carried its own small heading before); the Name
+// and the Word are set centered and large, the way the Word of the Day's own screen sets its word;
+// and every door is a capsule under its card.
+
+/// Where a Today card's capsule leads. One push destination on the List serves them all (a List row
+/// may hold one link at most, and a capsule beside a shuffle or a play button is a second control).
+enum DailyHubDoor {
+    #if HAS_HADITH
+    case hadith(HadithCatalogBook, Int)
+    #endif
+    case dua(DuaCollection)
+    #if HAS_QURAN
+    case word(WordOfDayEntry)
+    case allWords
+    #endif
+    case reflections
+}
 
 struct DailyHubView: View {
     private let settings = Settings.shared
@@ -23,6 +44,7 @@ struct DailyHubView: View {
     @ObservedObject private var hadithStore = HadithStore.shared
     #endif
     @ObservedObject private var names = NamesViewModel.shared
+    @ObservedObject private var reflections = SavedReflectionsStore.shared
 
     #if HAS_QURAN
     /// Opens an ayah in the reader; nil where there is no reader in the stack, in which case the hub
@@ -31,7 +53,7 @@ struct DailyHubView: View {
     #endif
 
     /// The Fortress of the Muslim, parsed off the main thread on appear (the Dua screen's pattern).
-    @State private var hisnLibrary: HisnDuasStore.Library?
+    @State private var hisnLibrary: HisnDuasStore.Library? = HisnDuasStore.shared.libraryIfLoaded
     #if HAS_QURAN
     /// Whether the Word of the Day corpus is in memory (see `WordOfDayStore.isLoaded`).
     @State private var wordReady = WordOfDayStore.shared.isLoaded
@@ -40,31 +62,41 @@ struct DailyHubView: View {
     @State private var nameLiving: String?
     /// The Reminder card's header door, pushed from this List (G2).
     @State private var reminderDoor: ReminderOfTheDayCard.HeaderDoor?
+    /// A card capsule's door (`DailyHubDoor`).
+    @State private var door: DailyHubDoor?
 
     private var accent: Color { settings.accentColor.color }
 
     var body: some View {
         List {
             Group {
-                dateSection
+                heroSection
                 #if HAS_QURAN
                 ayahSection
-                wordSection
                 #endif
                 #if HAS_HADITH
                 hadithSection
                 #endif
                 duaSection
                 nameSection
+                #if HAS_QURAN
+                wordSection
+                #endif
                 // Only on a Sunnah or dhikr day: on the other four the reminder IS one of the picks above.
                 ReminderOfTheDaySection(showsHubDoor: false, hidesAppPicks: true, openDoor: $reminderDoor)
-                footerSection
+                reflectionsSection
             }
             .themedListRowBackground()
         }
         .applyConditionalListStyle(disableNowPlayingInset: true)
         .compactListSectionSpacing()
         .reminderCardDestination($reminderDoor)
+        .pushDestination(isPresented: Binding(
+            get: { door != nil },
+            set: { if !$0 { door = nil } }
+        )) {
+            doorDestination
+        }
         .navigationTitle("Today")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -83,42 +115,59 @@ struct DailyHubView: View {
         }
     }
 
-    // MARK: The day
+    /// Opens a capsule's door, unless one (or the Reminder card's) is already on its way: two pushes
+    /// asked for in one frame leave the stack blank (`QuranView.anyDoorOpen`).
+    private func open(_ target: DailyHubDoor) {
+        settings.hapticFeedback()
+        guard door == nil, reminderDoor == nil else { return }
+        door = target
+    }
 
-    private var dateSection: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 4) {
-                // The GREGORIAN date, said explicitly: a device on the Islamic calendar would otherwise print
-                // a Hijri date here, above the Hijri line.
-                Text(Date().formatted(Date.FormatStyle(date: .complete, time: .omitted, calendar: Calendar(identifier: .gregorian))))
-                    .font(.headline)
-                #if HAS_ADHAN
-                if let hijri = settings.hijriDate {
-                    // The Arabic Hijri date in an Arabic interface, the English one otherwise.
-                    Text(hijri.interfaceLine)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                #endif
-                Text("Everything of the day, in one place. Each card opens where it lives.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 2)
-            }
-            .padding(.vertical, 4)
+    @ViewBuilder
+    private var doorDestination: some View {
+        switch door {
+        #if HAS_HADITH
+        case .hadith(let book, let id):
+            HadithBookView(book: book, autoOpenHadithID: id)
+        #endif
+        case .dua(let collection):
+            DuaCollectionView(collection: collection)
+        #if HAS_QURAN
+        case .word(let word):
+            WordOfDayDetailView(word: word) { surahID, ayahID in openAyah(surahID, ayahID) }
+        case .allWords:
+            WordOfDayIndexView { surahID, ayahID in openAyah(surahID, ayahID) }
+        #endif
+        case .reflections:
+            SavedReflectionsView()
+        case .none:
+            EmptyView()
         }
     }
 
-    private var footerSection: some View {
-        Section {
-            HStack(spacing: 10) {
-                AccentIconChip(systemImage: "arrow.triangle.2.circlepath", size: 26)
-                Text(rolloverLine)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.vertical, 2)
-        }
+    // MARK: The day
+
+    /// The day as a hero card, the way every resource opens: the Gregorian date as the headline, the
+    /// Hijri date under it, and when all of it turns over.
+    private var heroSection: some View {
+        ResourceHeroSection(ResourceHero(
+            eyebrow: String(localized: "TODAY"),
+            systemImage: "sun.horizon.fill",
+            // The GREGORIAN date, said explicitly: a device on the Islamic calendar would otherwise print
+            // a Hijri date here, above the Hijri line.
+            headline: Date().formatted(Date.FormatStyle(date: .complete, time: .omitted, calendar: Calendar(identifier: .gregorian))),
+            source: hijriLine,
+            message: rolloverLine
+        ))
+    }
+
+    /// The Arabic Hijri date in an Arabic interface, the English one otherwise; nil without prayer times.
+    private var hijriLine: String? {
+        #if HAS_ADHAN
+        return settings.hijriDate?.interfaceLine
+        #else
+        return nil
+        #endif
     }
 
     /// "Turns over at Fajr, 5:46 AM" or "at midnight", from the same boundary every daily feature uses.
@@ -140,42 +189,41 @@ struct DailyHubView: View {
         if let ref = settings.ayahOfTheDayReference(),
            let surah = quranData.surah(ref.surahID),
            let ayah = quranData.ayah(surah: ref.surahID, ayah: ref.ayahID) {
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    cardHeader(String(localized: "AYAH OF THE DAY"), symbol: "sparkles") {
-                        shuffleButton(label: String(localized: "Shuffle the Ayah of the Day")) {
-                            withAnimation(.easeInOut) { settings.shuffleAyahOfTheDay() }
-                        }
-                        .hiddenInSimple(.dailyHubShuffles)
-                    }
-
+            Section(header: SectionHeaderLine(String(localized: "AYAH OF THE DAY"), icon: "sparkles") {
+                shuffleButton(label: String(localized: "Shuffle the Ayah of the Day")) {
+                    withAnimation(.easeInOut) { settings.shuffleAyahOfTheDay() }
+                }
+                .hiddenInSimple(.dailyHubShuffles)
+            }) {
+                VStack(alignment: .leading, spacing: 12) {
                     // The surah's Arabic name in an Arabic interface; the line opens on an argument, so it
                     // gets a right-to-left mark there (`interfaceParagraph`) or its parts swap.
-                    Text(String(localized: "\(surah.displayName) \(surah.id):\(ayah.id)").interfaceParagraph)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(accent)
+                    referencePill(String(localized: "\(surah.displayName) \(surah.id):\(ayah.id)").interfaceParagraph)
 
                     Text(ayah.displayArabicText(surahId: surah.id, clean: settings.cleanArabicText))
-                        .font(Font.arabic(settings.quranDisplayFontName, size: 24))
+                        .font(Font.arabic(settings.quranDisplayFontName, size: 26))
                         .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
                         .multilineTextAlignment(.trailing)
-                        .lineSpacing(6)
+                        .lineSpacing(8)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .fixedSize(horizontal: false, vertical: true)
                         // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                         .environment(\.layoutDirection, .leftToRight)
 
                     Text(ayah.textEnglishSaheeh)
-                        .font(.subheadline)
+                        .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .leftToRightContent()
 
-                    openRow(OpenInTab.quranTitle, symbol: OpenInTab.quranSymbol) {
-                        openAyah(surah.id, ayah.id)
+                    capsuleRow {
+                        doorCapsule(OpenInTab.quranTitle, symbol: OpenInTab.quranSymbol) {
+                            settings.hapticFeedback()
+                            openAyah(surah.id, ayah.id)
+                        }
                     }
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             }
         }
     }
@@ -188,45 +236,43 @@ struct DailyHubView: View {
         Text(String(localized: "\(word.transliteration) · first in \(surah.displayName) \(word.surah):\(word.ayah) · \(word.count) times").interfaceParagraph)
             .font(.caption)
             .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder
     private var wordSection: some View {
         if wordReady, let word = WordOfDayStore.shared.entryIfLoaded(), let surah = quranData.surah(word.surah) {
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    cardHeader(String(localized: "WORD OF THE DAY"), symbol: "character.book.closed.fill")
+            Section(header: SectionIconHeader(String(localized: "WORD OF THE DAY"), icon: "character.book.closed.fill")) {
+                VStack(spacing: 6) {
+                    Text(settings.cleanedQuranArabic(word.arabic))
+                        .font(Font.arabic(settings.quranDisplayFontName, size: 40))
+                        .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
+                        .foregroundColor(accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.top, 4)
 
-                    // The English meaning on the left and the Arabic word on the right in BOTH languages.
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(word.meaning)
-                                .font(.subheadline.weight(.semibold))
-                            if !AppLanguage.isArabicScript { wordCaption(word, surah: surah) }
+                    Text(word.meaning)
+                        .font(.title3.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .leftToRightContent()
+
+                    wordCaption(word, surah: surah)
+
+                    capsuleRow(centered: true) {
+                        doorCapsule(String(localized: "Every ayah with this word"), symbol: "text.magnifyingglass") {
+                            open(.word(word))
                         }
-                        Spacer(minLength: 12)
-                        Text(settings.cleanedQuranArabic(word.arabic))
-                            .font(Font.arabic(settings.quranDisplayFontName, size: 30))
-                            .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
-                            .foregroundColor(accent)
+                        doorCapsule(String(localized: "All Words"), symbol: "list.bullet") {
+                            open(.allWords)
+                        }
                     }
-                    .environment(\.layoutDirection, .leftToRight)
-
-                    // In Arabic the caption is an Arabic sentence: its own row, on the interface's edge,
-                    // not inside the left-to-right pair above.
-                    if AppLanguage.isArabicScript {
-                        wordCaption(word, surah: surah)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    NavigationLink(destination: LazyDestination {
-                        WordOfDayDetailView(word: word) { surahID, ayahID in openAyah(surahID, ayahID) }
-                    }) {
-                        openLabel(String(localized: "Every ayah with this word"), symbol: "text.magnifyingglass")
-                    }
-                    .buttonStyle(.plain)
+                    .padding(.top, 6)
                 }
-                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
             }
         }
     }
@@ -238,39 +284,34 @@ struct DailyHubView: View {
     @ViewBuilder
     private var hadithSection: some View {
         if let pick = hadithStore.daily {
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    cardHeader(String(localized: "HADITH OF THE DAY"), symbol: "text.book.closed.fill") {
-                        shuffleButton(label: String(localized: "Pick a random hadith of the day")) {
-                            Task { await hadithStore.shuffleDailyHadith() }
-                        }
-                        .hiddenInSimple(.dailyHubShuffles)
-                    }
-
-                    Text(verbatim: pick.book.displayReference(pick.hadith.displayNumber))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(accent)
+            Section(header: SectionHeaderLine(String(localized: "HAdIth OF THE DAY"), icon: "text.book.closed.fill") {
+                shuffleButton(label: String(localized: "Pick a random hadith of the day")) {
+                    Task { await hadithStore.shuffleDailyHadith() }
+                }
+                .hiddenInSimple(.dailyHubShuffles)
+            }) {
+                VStack(alignment: .leading, spacing: 12) {
+                    referencePill(pick.book.displayReference(pick.hadith.displayNumber))
 
                     if settings.showHadithArabic, !pick.arabicPreview.isEmpty {
-                        HadithArabicPreview(text: pick.arabicPreview, size: 18, lineLimit: 3)
+                        HadithArabicPreview(text: pick.arabicPreview, size: 19, lineLimit: 3)
                     }
 
                     if settings.showHadithEnglish, !pick.englishPreview.isEmpty {
                         Text(pick.englishPreview)
-                            .font(.subheadline)
-                            .lineLimit(4)
+                            .font(.callout)
+                            .lineLimit(5)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .leftToRightContent()
                     }
 
-                    NavigationLink(destination: LazyDestination {
-                        HadithBookView(book: pick.book, autoOpenHadithID: pick.hadith.idInBook)
-                    }) {
-                        openLabel(String(localized: "Read the hadith"), symbol: "book")
+                    capsuleRow {
+                        doorCapsule(String(localized: "Read the hadith"), symbol: "book") {
+                            open(.hadith(pick.book, pick.hadith.idInBook))
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             }
         }
     }
@@ -282,57 +323,49 @@ struct DailyHubView: View {
     private var duaSection: some View {
         if let library = hisnLibrary, let dua = HisnDuasStore.shared.duaOfTheDay() {
             let category = library.categories.first { $0.id == dua.categoryID }
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    cardHeader(String(localized: "DUA OF THE DAY"), symbol: "hands.sparkles.fill") {
-                        if let category {
-                            // The category's Arabic name in an Arabic interface.
-                            Text(AppLanguage.isArabicScript && !category.arabic.isEmpty ? category.arabic : category.label)
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
+            Section(header: SectionIconHeader(String(localized: "DUA OF THE DAY"), icon: "hands.sparkles.fill")) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if let category {
+                        // The category's Arabic name in an Arabic interface.
+                        referencePill(AppLanguage.isArabicScript && !category.arabic.isEmpty ? category.arabic : category.label)
                     }
 
                     Text.islamArabic(dua.arabic, highlightAllah: settings.highlightAllahNamesIslam)
-                        .font(.custom(settings.nonQuranArabicFontName, size: 22))
+                        .font(.custom(settings.nonQuranArabicFontName, size: 24))
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                         .multilineTextAlignment(.trailing)
-                        .lineSpacing(6)
+                        .lineSpacing(8)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .fixedSize(horizontal: false, vertical: true)
                         // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                         .environment(\.layoutDirection, .leftToRight)
 
                     Text(dua.translation)
-                        .font(.subheadline)
+                        .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .leftToRightContent()
 
-                    HStack {
-                        if !dua.sourceLine.isEmpty {
-                            Text(dua.sourceLine)
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(2)
+                    if !dua.sourceLine.isEmpty {
+                        Text(dua.sourceLine)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+
+                    capsuleRow {
+                        if let category {
+                            doorCapsule(String(localized: "More duas for this situation"), symbol: "arrow.forward.circle") {
+                                open(.dua(HisnDuaLibraryView.collection(for: category, library: library)))
+                            }
                         }
-                        Spacer()
                         if let audio = dua.audio {
                             HisnDuaAudioButton(url: audio)
                         }
                     }
-
-                    if let category {
-                        NavigationLink(destination: LazyDestination {
-                            DuaCollectionView(collection: HisnDuaLibraryView.collection(for: category, library: library))
-                        }) {
-                            openLabel(String(localized: "More duas for this situation"), symbol: "arrow.forward.circle")
-                        }
-                        .buttonStyle(.plain)
-                    }
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 8)
             }
         }
     }
@@ -341,73 +374,95 @@ struct DailyHubView: View {
 
     /// Today's Name: the same walk through the 99 the Name of Allah widget makes, on the app's day counter.
     private var todaysName: NameOfAllah? {
-        let all = names.namesOfAllah
-        guard !all.isEmpty else { return nil }
-        let index = settings.dailyDayIndex()
-        return all[((index % all.count) + all.count) % all.count]
+        NamesViewModel.nameOfTheDay(in: names.namesOfAllah)
     }
 
     @ViewBuilder
     private var nameSection: some View {
         if let name = todaysName {
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    cardHeader(String(localized: "NAME OF ALLAH · \(name.number) OF 99"), symbol: "signature")
+            Section(header: SectionIconHeader(String(localized: "NAME OF ALLAH · \(name.number) OF 99").localizedDigits, icon: "signature")) {
+                VStack(spacing: 6) {
+                    Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
+                        .font(.custom(settings.nonQuranArabicFontName, size: 40))
+                        .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                        .foregroundColor(accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.top, 4)
 
-                    // The English on the left and the Arabic Name on the right in BOTH languages.
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name.transliteration)
-                                .font(.subheadline.weight(.semibold))
-                            Text(name.meaning)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 12)
-                        Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
-                            .font(.custom(settings.nonQuranArabicFontName, size: 30))
-                            .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                            .foregroundColor(accent)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                    }
-                    .environment(\.layoutDirection, .leftToRight)
+                    Text(name.transliteration)
+                        .font(.title3.weight(.semibold))
+                        .leftToRightContent()
+
+                    Text(name.meaning)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     if let living = nameLiving, !living.isEmpty {
                         Text(living)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.footnote)
+                            .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 4)
                             .leftToRightContent()
                     }
 
-                    openRow(String(localized: "Open in the 99 Names"), symbol: "arrow.up.right.square") {
-                        AppNavigation.shared.openIslam(.names(name.number))
+                    capsuleRow(centered: true) {
+                        doorCapsule(String(localized: "Open in the 99 Names"), symbol: "arrow.up.right.square") {
+                            settings.hapticFeedback()
+                            AppNavigation.shared.openIslam(.names(name.number))
+                        }
                     }
+                    .padding(.top, 6)
                 }
-                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+        }
+    }
+
+    // MARK: Saved reflections
+
+    /// The reminders kept with Save. Their door used to ride on the Reminder of the Day's header on the
+    /// Islam tab; that card lives here now, so the door does too (and in Settings, under Your Profile).
+    @ViewBuilder
+    private var reflectionsSection: some View {
+        if !reflections.items.isEmpty {
+            Section {
+                Button {
+                    open(.reflections)
+                } label: {
+                    HStack(spacing: 12) {
+                        AccentIconChip(systemImage: "bookmark.fill")
+                        Text("Saved Reflections")
+                            .foregroundColor(.primary)
+                        Spacer(minLength: 8)
+                        CountPill(count: reflections.items.count)
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
         }
     }
 
     // MARK: Pieces
 
-    private func cardHeader<Trailing: View>(_ title: String, symbol: String, @ViewBuilder trailing: () -> Trailing) -> some View {
-        HStack(spacing: 8) {
-            AccentIconChip(systemImage: symbol, size: 26)
-            Text(title.localizedDigits)
-                .font(.caption2.weight(.bold))
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            Spacer(minLength: 8)
-            trailing()
-        }
-    }
-
-    private func cardHeader(_ title: String, symbol: String) -> some View {
-        cardHeader(title, symbol: symbol) { EmptyView() }
+    /// The pick's reference ("Ar-Rahman 55:44", the book and number, the dua's situation) in an accent pill.
+    private func referencePill(_ text: String) -> some View {
+        Text(text)
+            .font(.footnote.weight(.semibold))
+            .foregroundColor(accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .contentSurface(inRow: true)
     }
 
     private func shuffleButton(label: String, action: @escaping () -> Void) -> some View {
@@ -421,21 +476,40 @@ struct DailyHubView: View {
                 action()
             }
             .accessibilityLabel(label)
+            .accessibilityAddTraits(.isButton)
     }
 
-    private func openLabel(_ title: String, symbol: String) -> some View {
-        Label(title, systemImage: symbol)
-            .font(.caption.weight(.semibold))
+    /// The capsules under a card, side by side, wrapping onto a second line where they do not fit.
+    /// (The companion apps' iOS 15 floor gets one plain line.)
+    @ViewBuilder
+    private func capsuleRow<Content: View>(centered: Bool = false, @ViewBuilder content: () -> Content) -> some View {
+        if #available(iOS 16.0, *) {
+            WrappingHStack(spacing: 8, lineSpacing: 8, alignment: centered ? .center : .leading) {
+                content()
+            }
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+        } else {
+            HStack(spacing: 8) { content() }
+                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+        }
+    }
+
+    /// One door under a card: a capsule on the card's surface, accent symbol and title (the summary
+    /// doors' grammar, `TabDoorCapsule`). A Button, never a link (`one-link-per-list-row`).
+    private func doorCapsule(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: symbol)
+                    .font(.footnote.weight(.semibold))
+                Text(title)
+                    .font(.footnote.weight(.semibold))
+                    .lineLimit(1)
+            }
             .foregroundColor(accent)
-            .padding(.top, 2)
-    }
-
-    private func openRow(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
-        Button {
-            settings.hapticFeedback()
-            action()
-        } label: {
-            openLabel(title, symbol: symbol)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .contentSurface(inRow: true)
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -449,6 +523,414 @@ struct DailyHubView: View {
         }
     }
     #endif
+}
+
+/// A run of views laid out left to right, wrapping onto new lines where the width runs out: the Today
+/// cards' capsules, which fit one line in English and need two in a longer language or a larger text size.
+@available(iOS 16.0, *)
+struct WrappingHStack: Layout {
+    var spacing: CGFloat = 8
+    var lineSpacing: CGFloat = 8
+    var alignment: HorizontalAlignment = .leading
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let lines = lines(for: subviews, width: proposal.width ?? .infinity)
+        let height = lines.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(lines.count - 1, 0))
+        let width = lines.map(\.width).max() ?? 0
+        return CGSize(width: proposal.width ?? width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for line in lines(for: subviews, width: bounds.width) {
+            var x: CGFloat
+            switch alignment {
+            case .center: x = bounds.minX + (bounds.width - line.width) / 2
+            case .trailing: x = bounds.maxX - line.width
+            default: x = bounds.minX
+            }
+            for index in line.indices {
+                let size = subviews[index].sizeThatFits(.unspecified)
+                subviews[index].place(at: CGPoint(x: x, y: y + (line.height - size.height) / 2),
+                                      proposal: ProposedViewSize(width: min(size.width, bounds.width), height: size.height))
+                x += min(size.width, bounds.width) + spacing
+            }
+            y += line.height + lineSpacing
+        }
+    }
+
+    private struct Line {
+        var indices: [Int] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    private func lines(for subviews: Subviews, width: CGFloat) -> [Line] {
+        var lines: [Line] = []
+        var current = Line()
+        for index in subviews.indices {
+            let size = subviews[index].sizeThatFits(.unspecified)
+            let itemWidth = min(size.width, width)
+            let needed = current.indices.isEmpty ? itemWidth : current.width + spacing + itemWidth
+            if !current.indices.isEmpty, needed > width {
+                lines.append(current)
+                current = Line()
+            }
+            current.width = current.indices.isEmpty ? itemWidth : current.width + spacing + itemWidth
+            current.height = max(current.height, size.height)
+            current.indices.append(index)
+        }
+        if !current.indices.isEmpty { lines.append(current) }
+        return lines
+    }
+}
+
+// MARK: - The Islam tab's TODAY section
+
+/// Where a TODAY tile or row leads, pushed from the Islam tab's List (`islamTodayDestination`).
+enum IslamTodayDoor {
+    case today
+    case dua(DuaCollection)
+    #if HAS_QURAN
+    case word(WordOfDayEntry)
+    #endif
+}
+
+/// The Islam tab's first section (Abu, 2026-11-27: "Islam tab should have at the top name of the day,
+/// word of the day, and dua of the day. I'm thinking name and word of the day can be tiles next to each
+/// other and then dua above or below. Then have the button to open today view. Then remove the bottom
+/// reminder of the day."). The day's dua as a short card, the Name of Allah and the Word of the Day as
+/// two tiles side by side under it, and the door to the Today screen. It replaces the Reminder of the
+/// Day at the tab's foot, which now lives on the Today screen.
+///
+/// The dua leads (his "above or below" was left open): the Quran and Hadith tabs open on the day's TEXT
+/// too, readable at the top of their summaries, and two tiles under a paragraph close the card neatly
+/// where a paragraph under two tiles hung below them.
+///
+/// Every piece renders only once its pack is in memory (the dua parses off-main on appear, the names and
+/// the words are parsed at launch), so the resources below never wait on it. Buttons, never links: one
+/// row holds both tiles (`one-link-per-list-row`), and the host List owns the destination.
+struct IslamTodaySection: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var names = NamesViewModel.shared
+
+    @Binding var openDoor: IslamTodayDoor?
+    /// The Today row; off where Simple Mode moves Today into the ⋯ menu (`.cardTodayPills`), so the
+    /// tab never offers it twice.
+    var showsTodayDoor: Bool = true
+    /// False while the host's stack is mid-push: a tap then does nothing (two pushes in one frame).
+    var canOpen: () -> Bool = { true }
+
+    @State private var hisnLibrary: HisnDuasStore.Library? = HisnDuasStore.shared.libraryIfLoaded
+    #if HAS_QURAN
+    @State private var wordReady = WordOfDayStore.shared.isLoaded
+    #endif
+
+    private var accent: Color { settings.accentColor.color }
+
+    private var dua: (entry: HisnDuasStore.Entry, category: HisnDuasStore.Category?, library: HisnDuasStore.Library)? {
+        guard let library = hisnLibrary, let entry = HisnDuasStore.shared.duaOfTheDay() else { return nil }
+        return (entry, library.categories.first { $0.id == entry.categoryID }, library)
+    }
+
+    private var name: NameOfAllah? {
+        NamesViewModel.nameOfTheDay(in: names.namesOfAllah)
+    }
+
+    #if HAS_QURAN
+    private var word: WordOfDayEntry? {
+        guard settings.showWordOfTheDay, WordOfDayStore.isBundled, wordReady else { return nil }
+        return WordOfDayStore.shared.entryIfLoaded()
+    }
+    #endif
+
+    private var hasTiles: Bool {
+        #if HAS_QURAN
+        return name != nil || word != nil
+        #else
+        return name != nil
+        #endif
+    }
+
+    var body: some View {
+        Section(header: SectionIconHeader(String(localized: "TODAY"), icon: "sun.horizon.fill")) {
+            if let dua {
+                duaRow(dua.entry, category: dua.category, library: dua.library)
+            }
+            if hasTiles {
+                tilesRow
+            }
+            if showsTodayDoor {
+                todayRow
+            }
+        }
+        .task {
+            if hisnLibrary == nil, HisnDuasStore.isBundled {
+                hisnLibrary = await Task.detached(priority: .userInitiated) { HisnDuasStore.shared.loaded() }.value
+            }
+            #if HAS_QURAN
+            if !wordReady, WordOfDayStore.isBundled {
+                await WordOfDayStore.shared.waitUntilLoaded()
+                wordReady = true
+            }
+            #endif
+            #if DEBUG
+            // `-islamOpenToday` pushes the Today screen from this section, `-openWordOfDay` today's word.
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-islamOpenToday") {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                openDoor = .today
+            }
+            #if HAS_QURAN
+            if args.contains("-openWordOfDay"), let word {
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                openDoor = .word(word)
+            }
+            #endif
+            #endif
+        }
+    }
+
+    private func open(_ door: IslamTodayDoor) {
+        settings.hapticFeedback()
+        guard openDoor == nil, canOpen() else { return }
+        openDoor = door
+    }
+
+    // MARK: Dua
+
+    /// The day's dua, short: its situation, the Arabic and the meaning, three lines each at most. The
+    /// whole of it, with its source and recitation, is a tap away among the duas for that situation.
+    private func duaRow(_ entry: HisnDuasStore.Entry, category: HisnDuasStore.Category?, library: HisnDuasStore.Library) -> some View {
+        Button {
+            if let category {
+                open(.dua(HisnDuaLibraryView.collection(for: category, library: library)))
+            } else {
+                open(.today)
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    AccentIconChip(systemImage: "hands.sparkles.fill", size: 24)
+                    Text("DUA OF THE DAY")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .layoutPriority(1)
+                    Spacer(minLength: 8)
+                    if let category {
+                        Text(category.displayLabel)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(accent)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+                    Image(systemName: "chevron.forward")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+
+                Text.islamArabic(entry.arabic, highlightAllah: settings.highlightAllahNamesIslam)
+                    .font(.custom(settings.nonQuranArabicFontName, size: 22))
+                    .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                    .multilineTextAlignment(.trailing)
+                    .lineSpacing(6)
+                    .lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
+                    .environment(\.layoutDirection, .leftToRight)
+
+                Text(entry.translation)
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .leftToRightContent()
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the duas for this situation")
+    }
+
+    // MARK: Tiles
+
+    private var tilesRow: some View {
+        HStack(alignment: .top, spacing: 10) {
+            if let name {
+                DailyPickTile(
+                    label: String(localized: "NAME OF ALLAH"),
+                    systemImage: "signature",
+                    arabic: Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
+                        .font(.custom(settings.nonQuranArabicFontName, size: 30)),
+                    arabicUsesCustomFace: settings.islamUsesCustomArabicFace,
+                    title: name.transliteration,
+                    subtitle: name.meaning
+                ) {
+                    settings.hapticFeedback()
+                    guard openDoor == nil, canOpen() else { return }
+                    AppNavigation.shared.openIslam(.names(name.number))
+                }
+            }
+            #if HAS_QURAN
+            if let word {
+                DailyPickTile(
+                    label: String(localized: "WORD OF THE DAY"),
+                    systemImage: "character.book.closed.fill",
+                    arabic: Text(settings.cleanedQuranArabic(word.arabic))
+                        .font(Font.arabic(settings.quranDisplayFontName, size: 30)),
+                    arabicUsesCustomFace: settings.quranDisplayUsesCustomArabicFace,
+                    title: word.meaning,
+                    subtitle: word.transliteration
+                ) {
+                    open(.word(word))
+                }
+            }
+            #endif
+        }
+        .padding(.vertical, 4)
+    }
+
+    // MARK: Today
+
+    private var todayRow: some View {
+        Button {
+            open(.today)
+        } label: {
+            HStack(spacing: 12) {
+                AccentIconChip(systemImage: "sun.horizon.fill")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Today")
+                        .font(.body.weight(.semibold))
+                        .foregroundColor(.primary)
+                    Text("Everything of the day on one screen")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// One of the TODAY section's two tiles (the Name of Allah, the Word of the Day): what it is, the Arabic
+/// large in the accent, the English under it, and one quieter line. Equal halves of one row, so the
+/// subtitle reserves its two lines whether it needs them or not, and the two tiles stand the same height.
+struct DailyPickTile: View {
+    let label: String
+    let systemImage: String
+    let arabic: Text
+    let arabicUsesCustomFace: Bool
+    let title: String
+    let subtitle: String
+    let action: () -> Void
+
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 5) {
+                HStack(spacing: 4) {
+                    Image(systemName: systemImage)
+                    Text(label)
+                }
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+
+                arabic
+                    .arabicFontDesign(custom: arabicUsesCustomFace)
+                    .foregroundColor(appearance.accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.vertical, 2)
+                    // Arabic is centered either way; pinned so a word never mirrors in the Arabic interface.
+                    .environment(\.layoutDirection, .leftToRight)
+
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                    .leftToRightContent()
+
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .modifier(TwoReservedLines())
+                    .leftToRightContent()
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 8)
+            .contentSurface(clear: true, rectangle: true, inRow: true)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Two lines, held even when the text needs one, so side-by-side tiles stand the same height (one line
+/// at most before iOS 16, where `reservesSpace` does not exist: the companion apps' floor).
+private struct TwoReservedLines: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.lineLimit(2, reservesSpace: true)
+        } else {
+            content.lineLimit(2)
+        }
+    }
+}
+
+extension View {
+    /// The ONE destination the Islam tab's TODAY section shares, on the host List.
+    func islamTodayDestination(_ openDoor: Binding<IslamTodayDoor?>) -> some View {
+        pushDestination(isPresented: Binding(
+            get: { openDoor.wrappedValue != nil },
+            set: { if !$0 { openDoor.wrappedValue = nil } }
+        )) {
+            switch openDoor.wrappedValue {
+            case .today: DailyHubView()
+            case .dua(let collection): DuaCollectionView(collection: collection)
+            #if HAS_QURAN
+            case .word(let word):
+                WordOfDayDetailView(word: word) { surahID, ayahID in
+                    AppNavigation.shared.open(.ayah(surahID, ayahID))
+                }
+            #endif
+            case .none: EmptyView()
+            }
+        }
+    }
+}
+
+extension NamesViewModel {
+    /// Today's Name: the same walk through the 99 the Name of Allah widget makes, on the app's day counter.
+    static func nameOfTheDay(in all: [NameOfAllah]) -> NameOfAllah? {
+        guard !all.isEmpty else { return nil }
+        let index = Settings.shared.dailyDayIndex()
+        return all[((index % all.count) + all.count) % all.count]
+    }
 }
 
 extension View {

@@ -1274,12 +1274,14 @@ enum AskAIRetriever {
         return keys
     }
 
-    /// A word with its long vowels single: the Names are written Al-Azeez and Al-Wadood (the Islam tab's
-    /// house style, Scripts/transliteration.py), and a question writes "aziz" or "azeez" alike.
+    /// A word with its long vowels single and dh as z: the Names are written Al-Azeez, Al-Wadood and
+    /// Al-ADheem (the Islam tab's house style, Scripts/transliteration.py: ظ is Dh), and a question writes
+    /// "aziz" or "azeez", "azeem" or "adheem" alike (SpellingFold folds dh/z the same way).
     private static func singleVowels(_ word: String) -> String {
         word.replacingOccurrences(of: "ee", with: "i")
             .replacingOccurrences(of: "oo", with: "u")
             .replacingOccurrences(of: "aa", with: "a")
+            .replacingOccurrences(of: "dh", with: "z")
     }
 
     private static func nameSources(for question: AskAIQuestion, limit: Int) -> [AskAISource] {

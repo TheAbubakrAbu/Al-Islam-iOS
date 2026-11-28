@@ -2484,6 +2484,10 @@ struct HadithChapterView: View {
     @State private var searchFilters = HadithSearchFilters.restored(scope: .oneChapter)
     @State private var showSearchFilterSheet = false
     @State private var isChapterSearchFocused = false
+    /// The search's Compact switch beside the count pill (`CompactResultsToggle`): every match as the
+    /// tab-wide search draws it, the stretch of the narration around the match, instead of the whole
+    /// hadith. Kept, so it is still on in the next chapter.
+    @AppStorage("hadithChapterSearchCompact") private var searchCompact = false
 
     #if os(iOS)
     // Within-chapter AI search: the ONE all-books corpus (no per-book corpus any more - Performance
@@ -3153,7 +3157,7 @@ struct HadithChapterView: View {
 
                                         // No `searchText`: highlighting the digits inside the narration is
                                         // noise - the number is the row's identity here, not a text match.
-                                        chapterRow(match.hadith)
+                                        chapterRow(match.hadith, compact: searchCompact)
                                     },
                                     for: match.hadith
                                 ) { openMatch(match.hadith, scrollProxy: scrollProxy) }
@@ -3172,7 +3176,7 @@ struct HadithChapterView: View {
 
                         ForEach(aiOnly, id: \.row) { hadith in
                             Section {
-                                selectableRow(chapterRow(hadith), for: hadith) { openMatch(hadith, scrollProxy: scrollProxy) }
+                                selectableRow(chapterRow(hadith, compact: searchCompact), for: hadith) { openMatch(hadith, scrollProxy: scrollProxy) }
                             }
                         }
                     }
@@ -3186,7 +3190,8 @@ struct HadithChapterView: View {
                         ? String(localized: "Showing \(matches.count) of \(allMatches.count)").localizedDigits
                         : (chapterRanked.isEmpty ? nil : chapterRankedNotice)
                     if !matches.isEmpty || numbered.isEmpty {
-                        Section(header: SectionPillHeader(title: chapterMatchesTitle, count: allMatches.count)) {
+                        Section(header: SectionPillHeader(title: chapterMatchesTitle, count: allMatches.count,
+                                                          compactToggle: allMatches.isEmpty ? nil : $searchCompact)) {
                             if matches.isEmpty {
                                 Text(chapterEmptyMessage)
                                     .font(.subheadline)
@@ -3204,7 +3209,8 @@ struct HadithChapterView: View {
                         Section {
                             // The ranked rows paint the words the engine matched (a corrected spelling, say).
                             selectableRow(
-                                chapterRow(hadith, searchText: chapterRanked.isEmpty || chapterRanked.highlight.isEmpty ? searchText : chapterRanked.highlight),
+                                chapterRow(hadith, searchText: chapterRanked.isEmpty || chapterRanked.highlight.isEmpty ? searchText : chapterRanked.highlight,
+                                           compact: searchCompact),
                                 for: hadith
                             ) { openMatch(hadith, scrollProxy: scrollProxy) }
                         }
@@ -3413,11 +3419,12 @@ struct HadithChapterView: View {
 
     /// A hadith as the reading list and its search draw it, wired for select mode. The selection
     /// is this chapter's, so a number match from ANOTHER chapter takes no part in it.
-    private func chapterRow(_ hadith: HadithBookData.Hadith, searchText: String = "") -> some View {
+    /// `compact`: a search match in the search's Compact mode, drawn as the tab-wide search's row.
+    private func chapterRow(_ hadith: HadithBookData.Hadith, searchText: String = "", compact: Bool = false) -> some View {
         let id = hadith.idInBook
         let selectable = hadith.chapterId == chapter.id
         return HadithRow(
-            book: book, hadith: hadith, searchText: searchText, showsChapterPosition: true,
+            book: book, hadith: hadith, searchText: searchText, compact: compact, showsChapterPosition: true,
             isSelecting: isSelectingHadiths && selectable,
             isSelected: isSelectingHadiths && selectedHadithIDs.contains(id),
             onToggleSelection: {

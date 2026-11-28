@@ -595,7 +595,7 @@ struct TajweedLessonDetailView: View {
     @ViewBuilder
     private var examplesSection: some View {
         if !lesson.examples.isEmpty {
-            Section(header: TajweedLessonHeader(systemImage: "headphones", title: String(localized: "In the Mushaf"),
+            Section(header: TajweedLessonHeader(systemImage: "headphones", title: String(localized: "In the MuSHaf"),
                                                 subtitle: String(localized: "Real ayahs, recited by your reciter. Tap play and listen for the words in the box."),
                                                 accent: accent)
                             .articleAnchor(TajweedLesson.anchor("examples"))) {
@@ -1476,7 +1476,7 @@ extension TajweedLesson {
         passages.append(Passage(heading: String(localized: "Practice Patterns"), anchor: Self.anchor("drills"),
                                 text: drills.map { [$0.caption.localizedDisplay, $0.translit].filter { !$0.isEmpty }.joined(separator: ", ") }
                                     .joined(separator: "\n")))
-        passages.append(Passage(heading: String(localized: "In the Mushaf"), anchor: Self.anchor("examples"),
+        passages.append(Passage(heading: String(localized: "In the MuSHaf"), anchor: Self.anchor("examples"),
                                 text: examples.map { example in
                                     let name = quranData.surah(example.surahId)?.nameTransliteration ?? ""
                                     return ["\(name) \(example.surahId):\(example.ayahNumber)", example.focus.localizedDisplay]

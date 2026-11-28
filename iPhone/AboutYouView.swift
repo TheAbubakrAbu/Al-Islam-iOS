@@ -157,6 +157,7 @@ struct AboutYouView: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.layoutDirection) private var layoutDirection
 
     /// True when Settings replays it as a sheet over the running app: finishing dismisses the sheet
     /// and never moves the reader to another tab.
@@ -189,14 +190,16 @@ struct AboutYouView: View {
             VStack(spacing: 0) {
                 ScrollView(showsIndicators: false) {
                     Group {
+                        // The welcome's own page change (WelcomePages.swift): the question leaves and
+                        // comes back on the leading side, the tailored page on the trailing side.
                         if page == 0 {
                             questionPage
-                                .transition(.asymmetric(insertion: .move(edge: .leading).combined(with: .opacity),
-                                                        removal: .move(edge: .leading).combined(with: .opacity)))
+                                .transition(.welcomePage(enteringFrom: .leading, leavingTo: .leading,
+                                                         layoutDirection: layoutDirection))
                         } else {
                             tailoredPage
-                                .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                                                        removal: .move(edge: .trailing).combined(with: .opacity)))
+                                .transition(.welcomePage(enteringFrom: .trailing, leavingTo: .trailing,
+                                                         layoutDirection: layoutDirection))
                         }
                     }
                     .frame(maxWidth: 560)
@@ -207,10 +210,9 @@ struct AboutYouView: View {
                     .padding(.bottom, 16)
                 }
 
-                actions
-                    .frame(maxWidth: 560)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 16)
+                // Under the page, or handed up to the splash's one bar when this is a page of the
+                // welcome (`WelcomePageBar`).
+                WelcomePageBar(bar: actions)
             }
         }
         .onAppear(perform: applyDebugArguments)
@@ -336,14 +338,16 @@ struct AboutYouView: View {
 
     /// Continue (then Get Started or Start Learning) with Skip under it, and Back beside Skip on the
     /// tailored page. The welcome's bar (WelcomePages.swift), so every page of it ends the same way.
-    private var actions: some View {
+    private var actions: WelcomeActionBar {
         WelcomeActionBar(
             primaryTitle: primaryTitle,
             primaryEnabled: choice != nil,
             primaryAction: {
                 if page == 0, hasSuggestions(choice) {
                     seedSuggestions()
-                    withAnimation(.easeInOut(duration: 0.3)) { page = 1 }
+                    // No `withAnimation`: the steps' transitions carry their own timing, out then in
+                    // (WelcomePages.swift, `welcomePage`), and the bar animates itself.
+                    page = 1
                 } else {
                     finish(saving: true)
                 }
@@ -358,7 +362,7 @@ struct AboutYouView: View {
                 }
             },
             backAction: page == 0 ? nil : {
-                withAnimation(.easeInOut(duration: 0.3)) { page = 0 }
+                page = 0
             }
         )
     }

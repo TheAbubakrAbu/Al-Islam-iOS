@@ -513,6 +513,12 @@ struct SurahView: View {
     @State private var searchText = ""
     /// The search bar's filter buttons (Match, Words, Without, Search In). This search only, never saved.
     @State private var searchFilters = QuranSearchFilters.readerSession()
+    #if os(iOS)
+    /// The search's Compact switch beside the count pill (`CompactResultsToggle`): every match as the
+    /// tab-wide search draws it, one translation and only the lines that match, instead of the full
+    /// reading row. Kept, so a reader who prefers it finds it on in the next surah.
+    @AppStorage("quranSurahSearchCompact") private var searchCompact = false
+    #endif
     @State private var showSearchFilterSheet = false
     /// Scroll-visibility tracking, deliberately NOT observed by this view - see `AyahVisibilityModel`.
     @State private var visibility = AyahVisibilityModel()
@@ -1516,7 +1522,65 @@ struct SurahView: View {
         .rowWash(picked ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
+
+    /// One match in the search's Compact mode: the Quran tab's own search row (`AyahSearchRow`, compact:
+    /// the reference pill, the matching lines, one translation), with this reader's tap. Select mode
+    /// picks it; otherwise the tap ends the search on that ayah, marked, as an AI match's tap does.
+    private func compactSearchRow(_ ayah: Ayah) -> some View {
+        let picked = isSelectingAyahs && isSelectedAyah(ayah.id)
+        return Button {
+            settings.hapticFeedback()
+            if isSelectingAyahs {
+                withAnimation(.easeInOut(duration: 0.1)) {
+                    toggleSelection(surahID: surah.id, ayahID: ayah.id)
+                }
+                return
+            }
+            highlightedAyah = HighlightedAyahRef(surahID: surah.id, ayahID: ayah.id)
+            pendingScrollAfterSearchClear = ayah.id
+            withAnimation {
+                searchText = ""
+                self.endEditing()
+            }
+        } label: {
+            AyahSearchRow(
+                surahName: surah.nameTransliteration,
+                surah: surah.id,
+                ayah: ayah.id,
+                query: searchText,
+                arabic: ayah.displayArabicText(surahId: surah.id, clean: settings.cleanArabicText),
+                transliteration: ayah.textTransliteration,
+                englishSaheeh: ayah.textEnglishSaheeh,
+                englishMustafa: ayah.textEnglishMustafa,
+                page: ayah.page,
+                juz: ayah.juz,
+                favoriteSurahs: Set(settings.favoriteSurahs),
+                bookmarkedAyahs: Set(settings.bookmarkedAyahs.map(\.id)),
+                searchText: $searchText,
+                scrollToSurahID: .constant(surah.id),
+                qiraahRefreshKey: settings.displayQiraah,
+                compact: true,
+                disableTajweedColors: true,
+                oneTranslation: true
+            )
+            .equatable()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .rowWash(picked ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
+        .accessibilityAddTraits(picked ? .isSelected : [])
+    }
     #endif
+
+    /// Whether the search draws its matches as `compactSearchRow`s: searching with Compact on. (A page or
+    /// juz keyword lists dividers instead, in a branch of its own above the rows.) Never on the watch.
+    private var showsCompactSearchRows: Bool {
+        #if os(iOS)
+        return searchCompact && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        #else
+        return false
+        #endif
+    }
 
     #if os(iOS)
     /// The ayah rail's stops (1, 10, 20 ... 280, 286 for al-Baqarah), for a surah of 20 ayahs or more:
@@ -2793,8 +2857,15 @@ struct SurahView: View {
                     }
                     #endif
                     if !searchText.isEmpty {
-                        HStack {
+                        HStack(spacing: 8) {
                             Spacer()
+
+                            #if os(iOS)
+                            // A page or juz keyword lists dividers, not ayahs: nothing to make compact.
+                            if !isDividerKeywordSearch {
+                                CompactResultsToggle(isOn: $searchCompact, verticalPadding: 6)
+                            }
+                            #endif
 
                             Text(String(searchCount).localizedDigits)
                                 .font(.caption.weight(.semibold))
@@ -2904,6 +2975,18 @@ struct SurahView: View {
                         }
                     }
 
+                    // Compact search: the matches as short rows, no dividers between them. The branch
+                    // stands round the ForEach, never inside a row (see `OneRow`).
+                    if showsCompactSearchRows {
+                        #if os(iOS)
+                        ForEach(surahScopedAyahs(filteredAyahs), id: \.key) { entry in
+                            Section {
+                                compactSearchRow(entry.ayah)
+                            }
+                            .id(entry.ayah.id)
+                        }
+                        #endif
+                    } else {
                     // Keyed by SURAH:AYAH, never by `ayah.id` alone, so a surah swap replaces
                     // every row instead of reusing them across surahs (see `SurahScopedAyah`).
                     ForEach(surahScopedAyahs(filteredAyahs), id: \.key) { entry in
@@ -2931,6 +3014,7 @@ struct SurahView: View {
                         #if os(watchOS)
                         .padding(.vertical)
                         #endif
+                    }
                     }
 
                     if let endOfSurahDivider {
@@ -4548,11 +4632,11 @@ struct SurahView: View {
             Button {
                 toggleReadingMode()
             } label: {
-                Label(settings.quranPageMode ? "Read as List" : "Read as Pages",
+                Label(settings.quranPageMode ? "Read as Text List" : "Read as Mushaf Pages",
                       systemImage: settings.quranPageMode ? "list.bullet.rectangle" : "book")
             }
 
-            // The facsimile toggle sits at the TOP level next to "Read as Pages" rather than only inside the
+            // The facsimile toggle sits at the TOP level next to "Read as Mushaf Pages" rather than only inside the
             // Page Text submenu: it is a reading MODE, not a translation choice, and three taps down is where
             // it went unfound. It still writes `mushafPageLanguage`, so the two stay in sync.
             if settings.quranPageMode, MushafPDFLibrary.isAvailable(for: pdfRiwayahTag) {
@@ -4573,7 +4657,7 @@ struct SurahView: View {
                 } label: {
                     // "Read PAGES as ..." - both options stay in page/mushaf mode (they swap what the
                     // page shows, not the reading mode); the bare "Read as Text" read as if it left
-                    // page mode, sitting right under "Read as List".
+                    // page mode, sitting right under "Read as Text List".
                     Label(settings.resolvedMushafPageLanguage.isPDF
                               ? (settings.displayBetaTextConsentNeeded ? "Text Pages (Beta)" : "Text Pages")
                               : "Printed Mushaf",

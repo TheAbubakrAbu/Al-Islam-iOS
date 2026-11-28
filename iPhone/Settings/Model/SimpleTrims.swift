@@ -185,7 +185,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.foldedGroups, surface: .islam, title: "TOOLS and ASK AI", door: .elsewhere("the More Resources row")),
         Entry(.prophetQuote, surface: .islam, title: "The Prophet Muhammad ﷺ quote card", door: .dropped()),
         Entry(.appsSection, surface: .islam, title: "AL-ISLAMIC APPS", door: .settings("the Settings tab's copy")),
-        Entry(.cardTodayPills, surface: .islam, title: "The Today pills on the Reminder of the Day and Dua of the Day cards", door: .moreMenu("Today")),
+        Entry(.cardTodayPills, surface: .islam, title: "The Today row of the TODAY section and the Today pill on the Dua of the Day card", door: .moreMenu("Today")),
         Entry(.dailyHubShuffles, surface: .destinations, title: "The shuffle circles on the Ayah and Hadith of the Day", door: .dropped()),
         Entry(.spotlightCards, surface: .settings, title: "The ONLY IN AL-ISLAM spotlight cards", door: .elsewhere("the All Tips & Tricks row")),
         Entry(.pageTipsRows, surface: .settings, title: "The Tips & Tricks, Unique Features and Beginner Features rows on each settings page", door: .settings("All Tips & Tricks")),

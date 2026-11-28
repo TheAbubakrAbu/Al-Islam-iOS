@@ -154,7 +154,7 @@ struct HamzatulWaslView: View {
             Text("Outside the Quran it is generally written as a plain alif, ا, with no mark: the hadith in this app write امْرِئٍ (a man) and الْأَعْمَالُ (the deeds) this way. It is still easy to spot. An alif is a long vowel, and no word can begin on a vowel, so a plain alif can never really start a word: when one does, it is hamzatul waSl. A hamza that is always said is written أ or إ.")
                 .font(.body)
 
-            Text("Some mushafs, in the Maghribi tradition of Warsh and Qaaloon, mark it with a dot instead of the saad. You can switch the app's Quran to either: Quran Settings → Arabic Text → Hamzat al-Wasl.")
+            Text("Some mushafs, in the Maghribi tradition of Warsh and Qaaloon, mark it with a dot instead of the saad. You can switch the app's Quran to either: Quran Settings → Arabic Text → Hamzat al-WaSl.")
                 .font(.body)
         }
     }
@@ -243,7 +243,7 @@ struct HamzatulWaslView: View {
         } header: {
             Text("STARTING ON IT: THE ARTICLE TAKES A FATHA")
         } footer: {
-            Text("Starting on ٱلۡ, say \u{201C}a\u{201D}. Before a sun letter the laam is not heard and the next letter doubles: ar-Rahman, an-naas.")
+            Text("Starting on ٱلۡ, say \u{201C}a\u{201D}. Before a sun letter the laam is not heard and the next letter doubles: ar-RaHmaan, an-naas.")
         }
     }
 
@@ -377,7 +377,7 @@ struct HamzatulWaslView: View {
     private var moreSection: some View {
         Section {
             NavigationLink(destination: LazyDestination { TajweedHamzatulWaslView() }) {
-                Label("Hamzatul Wasl in Tajweed Foundations", systemImage: "book")
+                Label("Hamzatul WaSl in Tajweed Foundations", systemImage: "book")
                     .font(.body)
                     .foregroundColor(settings.accentColor.color)
             }
@@ -766,7 +766,7 @@ enum WaslData {
         Start(arabic: "ٱلۡقَمَرُ", reading: "al-qamaru", gloss: String(localized: "the moon"), reference: "54:1", group: .article, saidAs: "أَلۡقَمَرُ",
               why: String(localized: "The article: start on a fatha.")),
         Start(arabic: "ٱلصِّرَٰطَ", reading: "aS-Siraata", gloss: String(localized: "the path"), reference: "1:6", group: .article, saidAs: "أَلصِّرَٰطَ",
-              why: String(localized: "The article before a sun letter: \u{201C}aS-Siraata\u{201D}, on a fatha.")),
+              why: String(localized: "The article before a sun letter: \u{201C}aS-SiraaTa\u{201D}, on a fatha.")),
         Start(arabic: "ٱلَّذِينَ", reading: "alladheena", gloss: String(localized: "those who"), reference: "1:7", group: .article, saidAs: "أَلَّذِينَ",
               why: String(localized: "It begins with the article's alif and laam: start on a fatha, \u{201C}alladheena\u{201D}.")),
 
@@ -787,7 +787,7 @@ enum WaslData {
         // Verbs with a damma on the third letter: a damma.
         Start(arabic: "ٱدۡعُ", reading: "ud\u{2019}u", gloss: String(localized: "invite"), reference: "16:125", group: .verbDamma, saidAs: "أُدۡعُ",
               why: String(localized: "A verb whose third letter, the \u{2018}ayn, has a damma: start on a damma.")),
-        Start(arabic: "ٱنظُرۡ", reading: "unZur", gloss: String(localized: "look"), reference: "6:65", group: .verbDamma, saidAs: "أُنظُرۡ",
+        Start(arabic: "ٱنظُرۡ", reading: "unDhur", gloss: String(localized: "look"), reference: "6:65", group: .verbDamma, saidAs: "أُنظُرۡ",
               why: String(localized: "The third letter, Zhaa, has a damma: start on a damma.")),
         Start(arabic: "ٱعۡبُدُواْ", reading: "u\u{2019}budoo", gloss: String(localized: "worship"), reference: "2:21", group: .verbDamma, saidAs: "أُعۡبُدُواْ",
               why: String(localized: "The third letter, baa, has a damma: start on a damma.")),
@@ -848,7 +848,7 @@ enum WaslData {
                why: String(localized: "The kaaf's fatha runs into the laam: \u{201C}dhaalikal\u{201D}. The article's own fatha is only for a start.")),
 
         // A long vowel before it.
-        Phrase(arabic: "ٱهۡدِنَا ٱلصِّرَٰطَ", reading: "ihdinaS-Siraata", wrong: ["ihdinaa aS-Siraata", "ihdinaaS-Siraata"],
+        Phrase(arabic: "ٱهۡدِنَا ٱلصِّرَٰطَ", reading: "ihdinaS-Siraata", wrong: ["ihdinaa aS-SiraaTa", "ihdinaaS-SiraaTa"],
                wrongArabic: ["إِهۡدِنَا أَلصِّرَٰطَ", "إِهۡدِنَاصِّرَٰطَ"],
                gloss: String(localized: "guide us to the path"), reference: "1:6", kind: .longVowel,
                saidAs: "إِهۡدِنَ صِّرَٰطَ", spoken: "إِهْدِنَصِّرَاطَ",
@@ -905,7 +905,7 @@ enum WaslData {
     static let tanween: [Phrase] = [
         Phrase(arabic: "نُوحٌ ٱبۡنَهُۥ", reading: "nooHunibnahu", wrong: ["nooHun ibnahu", "nooHubnahu"],
                wrongArabic: ["نُوحُنۡ إِبۡنَهُۥ", "نُوحُبۡنَهُۥ"],
-               gloss: String(localized: "Nooh (called) his son"), reference: "11:42", kind: .tanween,
+               gloss: String(localized: "Nuh (called) his son"), reference: "11:42", kind: .tanween,
                saidAs: "نُوحُنِ بۡنَهُۥ", spoken: "نُوحُنِبْنَهُ",
                why: String(localized: "The tanween\u{2019}s noon takes a kasra and joins on: \u{201C}nooHu-ni-bnahu\u{201D}. The hamza of ٱبۡنَهُۥ is not said.")),
         Phrase(arabic: "خَيۡرًا ٱلۡوَصِيَّةُ", reading: "khayranil-waSiyyatu", wrong: ["khayran al-waSiyyatu", "khayral-waSiyyatu"],
@@ -938,11 +938,11 @@ enum WaslData {
                gloss: String(localized: "a man who invented"), reference: "23:38", kind: .tanween,
                saidAs: "رَجُلُنِ فۡتَرَىٰ", spoken: "رَجُلُنِفْتَرَى",
                why: String(localized: "-un becomes -uni and joins the faa: \u{201C}rajulu-nif-taraa\u{201D}.")),
-        Phrase(arabic: "لُوطٍ ٱلۡمُرۡسَلِينَ", reading: "Lootinil-mursaleen", wrong: ["Lootin al-mursaleen", "Lootil-mursaleen"],
+        Phrase(arabic: "لُوطٍ ٱلۡمُرۡسَلِينَ", reading: "Lootinil-mursaleen", wrong: ["LooTin al-mursaleen", "LooTil-mursaleen"],
                wrongArabic: ["لُوطِنۡ أَلۡمُرۡسَلِينَ", "لُوطِلۡمُرۡسَلِينَ"],
-               gloss: String(localized: "(the people of) Loot, the messengers"), reference: "26:160", kind: .tanween,
+               gloss: String(localized: "(the people of) Lut, the messengers"), reference: "26:160", kind: .tanween,
                saidAs: "لُوطِنِ لۡمُرۡسَلِينَ", spoken: "لُوطِنِلْمُرْسَلِينَ",
-               why: String(localized: "-in becomes -ini: \u{201C}Looti-nil-mursaleen\u{201D}.")),
+               why: String(localized: "-in becomes -ini: \u{201C}LooTi-nil-mursaleen\u{201D}.")),
         Phrase(arabic: "قَرۡيَةٍ ٱسۡتَطۡعَمَآ", reading: "qaryatinis-taT\u{2019}amaa", wrong: ["qaryatin istaT\u{2019}amaa", "qaryatis-taT\u{2019}amaa"],
                wrongArabic: ["قَرۡيَتِنۡ إِسۡتَطۡعَمَآ", "قَرۡيَتِسۡتَطۡعَمَآ"],
                gloss: String(localized: "a town, they asked for food"), reference: "18:77", kind: .tanween,

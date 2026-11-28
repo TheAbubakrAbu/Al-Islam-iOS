@@ -516,6 +516,8 @@ struct ThemesBrowseView: View {
                 settings.cleanSearch(topic.name, whitespace: true).contains(query)
                 || settings.cleanSearch(topic.description, whitespace: true).contains(query)
                 || settings.cleanSearch(topic.category, whitespace: true).contains(query)
+                // The QUL topics' Arabic name, now on the row itself: قلب finds Heart.
+                || (!topic.arabicName.isEmpty && settings.cleanSearch(topic.arabicName, whitespace: true).contains(query))
             }
             return topics.isEmpty ? nil : (group.domain, topics)
         }
@@ -740,6 +742,18 @@ struct ThemesBrowseView: View {
                 )
 
                 Spacer(minLength: 8)
+
+                // The Arabic word on the same row (Abu, 2026-11-27: "Browse by index should mention Arabic
+                // word same page"): the Index, the Topics and the Concepts carry one from the QUL pack,
+                // and it was seen only on the topic's own screen. The app's themes have none.
+                if !topic.arabicName.isEmpty {
+                    Text(topic.arabicName)
+                        .font(Font.arabic(settings.nonQuranArabicFontName, size: 20))
+                        .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                        .foregroundColor(settings.accentColor.color)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
 
                 // The ayah count as a pill rather than bare grey digits - it is the row's one piece of
                 // quantitative information and it reads as a tag, not as trailing punctuation.

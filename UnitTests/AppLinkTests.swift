@@ -340,10 +340,10 @@ final class AppLinkTests: XCTestCase {
     /// never move; every dhikr has its own id and names where it comes from.
     func testTheDhikrListKeepsItsOrderAndCitesEachOne() {
         XCTAssertEqual(Array(commonDhikrItems.prefix(9)).map(\.transliteration), [
-            "SubhaanAllah", "Alhamdulillah", "Allahu Akbar", "La ilaaha illallah", "Astaghfirullah",
-            "La hawla wala quwwata illa billah", "SubhaanAllahi wa bihamdihi, SubhaanAllahil-‘Azeem",
-            "Allahumma salli ‘ala Muhammad wa ‘ala aali Muhammad",
-            "La ilaaha illallah wahdahu la shareeka lah, lahul-mulk wa lahul-hamd, wa huwa ‘ala kulli shay’in qadeer",
+            "SubHaanAllah", "AlHamdulillah", "Allahu Akbar", "La ilaaha illallah", "Astaghfirullah",
+            "La Hawla wala quwwata illa billah", "SubHaanAllahi wa biHamdihi, SubHaanAllahil-‘ADheem",
+            "Allahumma Salli ‘ala Muhammad wa ‘ala aali Muhammad",
+            "La ilaaha illallah waHdahu la shareeka lah, lahul-mulk wa lahul-Hamd, wa huwa ‘ala kulli shay’in qadeer",
         ])
         XCTAssertGreaterThan(commonDhikrItems.count, 20)
         XCTAssertEqual(Set(commonDhikrItems.map(\.id)).count, commonDhikrItems.count)

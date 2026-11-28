@@ -93,8 +93,8 @@ enum ArabicTopicCatalog {
     /// Hamzatul waSl's spellings: the page's other names, and words about each of its three drills,
     /// so any of them finds all four.
     private static let waslNames = [
-        "Hamzatul Wasl", "Hamzat al-Wasl", "Hamzat ul Wasl", "Hamzat al Wasl", "Hamza al-Wasl", "Hamzah al-Wasl",
-        "Wasl", "Wasla", "Waslah", "Connecting Hamza", "Joining Hamza", "Silent Alif", "Alif Wasl",
+        "Hamzatul WaSl", "Hamzat al-WaSl", "Hamzat ul WaSl", "Hamzat al WaSl", "Hamza al-WaSl", "Hamzah al-WaSl",
+        "WaSl", "WaSla", "WaSlah", "Connecting Hamza", "Joining Hamza", "Silent Alif", "Alif WaSl",
         "همزة الوصل", "ٱ",
     ]
 

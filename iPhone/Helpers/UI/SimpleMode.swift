@@ -115,7 +115,7 @@ struct TabDoorCapsule: Identifiable {
 /// A tab's doors as a row of capsules at the foot of its summary (Abu, 2026-11-24: "Instead of hiding
 /// explore and history in top left put it in summary underneath the bottom as a bunch of capsule
 /// buttons. Do that for all tabs so the top left ellipses has as little options as possible"). The
-/// Quran tab's History, Topics and the rest, and the Hadith tab's Topics, Encyclopedia and History. The ⋯
+/// Quran tab's History, Topics and the rest, and the Hadith tab's History, Topics and Encyclopedia. The ⋯
 /// menu keeps how the tab is shown (sort, grid) and the tutorial. The Adhan tab has no summary of this kind
 /// and kept its two calendars in its menu (Abu: "for Adhan we should probably just keep that the top left").
 ///

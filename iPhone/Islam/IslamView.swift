@@ -30,8 +30,9 @@ struct IslamView: View {
     @State private var searchText = ""
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
-    /// The Reminder of the Day card's header door, pushed from the List that hosts the card (G2).
-    @State private var reminderDoor: ReminderOfTheDayCard.HeaderDoor?
+    /// The TODAY section's doors (the Today screen, the day's dua, the Word of the Day), pushed from the
+    /// List that hosts the section (`islamTodayDestination`).
+    @State private var todayDoor: IslamTodayDoor?
     /// The resource row a result asked to scroll to ("Scroll To ..."), consumed once the search clears.
     @State private var scrollTarget: String?
     /// Where `scrollTarget` lands on screen: the top, unless a DEBUG scroll asked for the bottom.
@@ -106,11 +107,12 @@ struct IslamView: View {
         case tajweedFoundations
         case tajweedCourse
 
-        // WORSHIP & REMEMBRANCE: what a Muslim does each day. A row of remembrance (the dhikr, the duas
-        // and the counter for them), then the names He is called on by, how each act of worship is
-        // done, and how the Prophet did his day.
-        case commonAdhkar
+        // WORSHIP & REMEMBRANCE: what a Muslim does each day. A row of remembrance (the duas, the dhikr
+        // and the counter for it), then the names He is called on by, how each act of worship is done,
+        // and how the Prophet did his day. Dua leads so the dhikr sits beside the Tasbih counter it is
+        // counted on (Abu, 2026-11-27: "Dua should come before dhikr so dhikr lines up with tasbih").
         case commonDuas
+        case commonAdhkar
         case tasbihCounter
         case namesOfAllah
         case howToGuides
@@ -177,7 +179,7 @@ struct IslamView: View {
             case .tajweedCourse: return "Tajweed Course"
             case .commonAdhkar: return "Dhikr & Remembrances"
             case .commonDuas: return "Dua & Supplications"
-            case .tasbihCounter: return "Tasbeeh Counter"
+            case .tasbihCounter: return "TasbeeH Counter"
             case .zakahCalculator: return "Zakaah Calculator"
             case .inheritanceCalculator: return "Inheritance Calculator"
             case .namesOfAllah: return "99 Names of Allah"
@@ -195,7 +197,7 @@ struct IslamView: View {
             case .sunnahsOfProphet: return "Sunnahs of the Prophet"
             case .provingIslam: return "Proving Islam"
             case .prophetStories: return "Stories of the Prophets"
-            case .sahabahAndSalaf: return "Sahaabah, Ahlul Bayt & Salaf"
+            case .sahabahAndSalaf: return "SaHaabah, Ahlul Bayt & Salaf"
             case .quranPreservation: return "Preservation of the Quran"
             case .hadithScience: return "Science of Hadith"
             case .refutingReligions: return "Refuting Religions"
@@ -214,7 +216,7 @@ struct IslamView: View {
             case .tajweedCourse: return String(localized: "Tajweed Course")
             case .commonAdhkar: return String(localized: "Dhikr & Remembrances")
             case .commonDuas: return String(localized: "Dua & Supplications")
-            case .tasbihCounter: return String(localized: "Tasbeeh Counter")
+            case .tasbihCounter: return String(localized: "TasbeeH Counter")
             case .zakahCalculator: return String(localized: "Zakaah Calculator")
             case .inheritanceCalculator: return String(localized: "Inheritance Calculator")
             case .namesOfAllah: return String(localized: "99 Names of Allah")
@@ -232,7 +234,7 @@ struct IslamView: View {
             case .sunnahsOfProphet: return String(localized: "Sunnahs of the Prophet")
             case .provingIslam: return String(localized: "Proving Islam")
             case .prophetStories: return String(localized: "Stories of the Prophets")
-            case .sahabahAndSalaf: return String(localized: "Sahaabah, Ahlul Bayt & Salaf")
+            case .sahabahAndSalaf: return String(localized: "SaHaabah, Ahlul Bayt & Salaf")
             case .quranPreservation: return String(localized: "Preservation of the Quran")
             case .hadithScience: return String(localized: "Science of Hadith")
             case .refutingReligions: return String(localized: "Refuting Religions")
@@ -292,17 +294,17 @@ struct IslamView: View {
             case .hijriCalendarConverter: return "Convert Hijri and Gregorian dates"
             #if HAS_ADHAN
             case .masjidLocator: return "Find mosques near you"
-            case .halalFoodLocator: return "Find halaal food near you"
+            case .halalFoodLocator: return "Find Halaal food near you"
             #endif
             case .islamicWallpapers: return "Beautiful wallpapers to save"
             case .pillarsAndBasics: return "The Five Pillars and Six Beliefs"
-            case .howToGuides: return "Wudu, salaah, Jumuah, and more"
+            case .howToGuides: return "WuDu, Salaah, Jumuah, and more"
             case .miraclesOfQuran: return "Signs in creation, science, and history"
             case .propheciesOfProphet: return "What he foretold, and what history did"
             case .miraclesOfProphets: return "The signs given to the prophets, and to him"
             case .sunnahsOfProphet: return "What he did each day, from waking to sleeping"
             case .provingIslam: return "The complete case that Islam is true, one line of evidence at a time"
-            case .prophetStories: return "From Aadam to Eesa, told from the Quran and sound hadith"
+            case .prophetStories: return "From Adam to Isa, told from the Quran and sound hadith"
             case .sahabahAndSalaf: return "The Companions, the Prophet\u{2019}s household, and the early generations"
             case .quranPreservation: return "How the Quran was revealed, memorised, written, and kept"
             case .hadithScience: return "How every narration is checked, graded, and preserved"
@@ -330,17 +332,17 @@ struct IslamView: View {
             case .hijriCalendarConverter: return String(localized: "Convert Hijri and Gregorian dates")
             #if HAS_ADHAN
             case .masjidLocator: return String(localized: "Find mosques near you")
-            case .halalFoodLocator: return String(localized: "Find halaal food near you")
+            case .halalFoodLocator: return String(localized: "Find Halaal food near you")
             #endif
             case .islamicWallpapers: return String(localized: "Beautiful wallpapers to save")
             case .pillarsAndBasics: return String(localized: "The Five Pillars and Six Beliefs")
-            case .howToGuides: return String(localized: "Wudu, salaah, Jumuah, and more")
+            case .howToGuides: return String(localized: "WuDu, Salaah, Jumuah, and more")
             case .miraclesOfQuran: return String(localized: "Signs in creation, science, and history")
             case .propheciesOfProphet: return String(localized: "What he foretold, and what history did")
             case .miraclesOfProphets: return String(localized: "The signs given to the prophets, and to him")
             case .sunnahsOfProphet: return String(localized: "What he did each day, from waking to sleeping")
             case .provingIslam: return String(localized: "The complete case that Islam is true, one line of evidence at a time")
-            case .prophetStories: return String(localized: "From Aadam to Eesa, told from the Quran and sound hadith")
+            case .prophetStories: return String(localized: "From Adam to Isa, told from the Quran and sound hadith")
             case .sahabahAndSalaf: return String(localized: "The Companions, the Prophet\u{2019}s household, and the early generations")
             case .quranPreservation: return String(localized: "How the Quran was revealed, memorised, written, and kept")
             case .hadithScience: return String(localized: "How every narration is checked, graded, and preserved")
@@ -368,7 +370,7 @@ struct IslamView: View {
             case .tajweedCourse: return String(localized: "Tajweed\nCourse")
             case .commonAdhkar: return String(localized: "Dhikr &\nRemembrances")
             case .commonDuas: return String(localized: "Dua &\nSupplications")
-            case .tasbihCounter: return String(localized: "Tasbeeh\nCounter")
+            case .tasbihCounter: return String(localized: "TasbeeH\nCounter")
             case .zakahCalculator: return String(localized: "Zakaah\nCalculator")
             case .inheritanceCalculator: return String(localized: "Inheritance\nCalculator")
             case .namesOfAllah: return String(localized: "99 Names\nof Allah")
@@ -386,7 +388,7 @@ struct IslamView: View {
             case .sunnahsOfProphet: return String(localized: "Sunnahs of\nthe Prophet")
             case .provingIslam: return String(localized: "Proving\nIslam")
             case .prophetStories: return String(localized: "Stories of\nthe Prophets")
-            case .sahabahAndSalaf: return String(localized: "Sahaabah, Ahlul\nBayt & Salaf")
+            case .sahabahAndSalaf: return String(localized: "SaHaabah, Ahlul\nBayt & Salaf")
             case .quranPreservation: return String(localized: "Preservation\nof the Quran")
             case .hadithScience: return String(localized: "Science of\nHadith")
             case .refutingReligions: return String(localized: "Refuting\nReligions")
@@ -847,6 +849,20 @@ struct IslamView: View {
             // Simple Mode's tutorial nudge leads the tab (TabTutorials.swift). Elsewhere the nudge is the
             // door leading Need a Hand?, at the tab's foot.
             TutorialNudgeSection(tab: .islam)
+
+            // TODAY: the day's dua, the Name of Allah and the Word of the Day, and the Today screen's
+            // door, at the TOP of the tab (Abu, 2026-11-27: "Islam tab should have at the top name of the
+            // day, word of the day, and dua of the day"). It replaces the Reminder of the Day that sat at
+            // the foot from 2026-10-04 ("Then remove the bottom reminder of the day"); the reminder lives
+            // on the Today screen. A tap while a resource's push is still in flight is dropped.
+            IslamTodaySection(
+                openDoor: Binding(
+                    get: { todayDoor },
+                    set: { new in if new == nil || islamPath.isEmpty { todayDoor = new } }
+                ),
+                showsTodayDoor: !settings.hides(.cardTodayPills),
+                canOpen: { islamPath.isEmpty }
+            )
             #endif
 
             Group {
@@ -863,26 +879,14 @@ struct IslamView: View {
                 #endif
             }
 
-            // Everything past the resources is reading, not doing: the day's reminder, the quote,
-            // the help doors, the other apps. They all sit at the FOOT of the tab, after Ask AI
-            // closes the resources (Abu, 2026-10-04) - the tab opens on what it is for, and the
-            // informational cards are what you scroll down to.
-            //
-            // The Reminder of the Day lives in the Islam tab (Abu, 2026-09-12: "keep it in Islam,
-            // don't have it be a sheet"). It renders only once the corpus has parsed, so the
-            // resource grid never waits on it.
-            #if os(iOS)
-            // A pill tapped while a resource's path push is still in flight (the last resources sit just
-            // above) would be a second push on the stack in the same instant: dropped.
-            ReminderOfTheDaySection(openDoor: Binding(
-                get: { reminderDoor },
-                set: { new in if new == nil || islamPath.isEmpty { reminderDoor = new } }
-            ))
-                .id("reminder")
-            #endif
+            // Everything past the resources is reading, not doing: the quote, the help doors, the other
+            // apps. They all sit at the FOOT of the tab, after Ask AI closes the resources (Abu,
+            // 2026-10-04) - the tab opens on what it is for, and the informational cards are what you
+            // scroll down to. (The Reminder of the Day sat here too until 2026-11-27; the TODAY section
+            // at the top took its place on this tab.)
 
-            // Simple Mode keeps one daily card on the tab (the Reminder of the Day), and leaves the
-            // other apps to the Settings tab's copy of that card (Docs/Product/Simple Mode Guide.md).
+            // Simple Mode keeps the TODAY section on the tab, and leaves the other apps to the Settings
+            // tab's copy of that card (Docs/Product/Simple Mode Guide.md).
             #if os(iOS)
             // Need a Hand?: getting started (while the Start Here guide is not on the tab), the tab's
             // own text size, and when its day turns over. Above the other apps (Abu, 2026-10-04):
@@ -893,6 +897,7 @@ struct IslamView: View {
 
             if !settings.hides(.prophetQuote) {
                 ProphetQuote()
+                    .id("quote")
             }
 
             if !settings.hides(.appsSection) {
@@ -919,7 +924,7 @@ struct IslamView: View {
             // tab is a stack of short sections (five resource groups, then the cards), and the
             // default spacing put a full gap of empty list between each one.
             .compactListSectionSpacing()
-            .reminderCardDestination($reminderDoor)
+            .islamTodayDestination($todayDoor)
             .navigationTitle("Al-Islam")
             .pushDestination(item: $linkedPage) { page in
                 linkedPageView(page, overItsResource: false)
@@ -982,10 +987,9 @@ struct IslamView: View {
             if ProcessInfo.processInfo.arguments.contains("-islamScrollToApps") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { scrollTarget = "apps" }
             }
-            // `-islamScrollToReminder`: bring the Reminder of the Day card under the resources
-            // into a screenshot (there is no scroll tooling for the simulator).
-            if ProcessInfo.processInfo.arguments.contains("-islamScrollToReminder") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { scrollTarget = "reminder" }
+            // `-islamScrollToQuote`: the Prophet's quote card, whole, at the top of the screen.
+            if ProcessInfo.processInfo.arguments.contains("-islamScrollToQuote") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { scrollTarget = "quote" }
             }
             // `-islamScrollToSection <section id>` (the English header, "FAITH & PROOFS" or "ISLAMIC
             // RESOURCES"): bring that section's grid row into a screenshot, its BOTTOM at the screen's
@@ -1619,7 +1623,7 @@ struct IslamView: View {
         // recitation puts one identical bar in EACH column (the Quran tab's rule).
         .applyConditionalListStyle(disableNowPlayingInset: true)
         .compactListSectionSpacing()
-        .reminderCardDestination($reminderDoor)
+        .islamTodayDestination($todayDoor)
         .navigationTitle("Al-Islam")
         // The same More menu, on the same setting, as the iPhone list's: the iPad simply never had
         // the toggle, so it was unreachable on the one layout where it is shown as a sidebar. The gear
@@ -1640,14 +1644,14 @@ struct IslamView: View {
     /// as the tab allows (Abu, 2026-11-24: "so the top left ellipses has as little options as possible").
     @ViewBuilder
     private var islamMoreMenuItems: some View {
-        // Today only while Simple Mode hides the cards' Today pills (`.cardTodayPills`): otherwise the
-        // Reminder of the Day card carries it, and the menu would offer it twice. It pushes through the
-        // same state the card uses.
+        // Today only while Simple Mode hides the Today doors (`.cardTodayPills`): otherwise the TODAY
+        // section's last row carries it, and the menu would offer it twice. It pushes through the same
+        // state the section uses.
         if settings.hides(.cardTodayPills) {
             TabMoreMenuItem(String(localized: "Today"), systemImage: "sun.horizon.fill") {
                 settings.hapticFeedback()
-                guard islamPath.isEmpty else { return }
-                reminderDoor = .hub
+                guard islamPath.isEmpty, todayDoor == nil else { return }
+                todayDoor = .today
             }
         }
         TutorialMenuItem(tab: .islam)
@@ -1907,7 +1911,7 @@ struct IslamView: View {
                 DuaView()
             }
 
-            resourceLink(title: String(localized: "Tasbeeh Counter"), systemImage: "circles.hexagonpath.fill") {
+            resourceLink(title: String(localized: "TasbeeH Counter"), systemImage: "circles.hexagonpath.fill") {
                 TasbihView()
             }
 
@@ -2330,17 +2334,19 @@ struct ProphetQuote: View {
     @Environment(\.appearance) private var appearance
     /// The sweep runs leading to trailing: right to left in Arabic, where `offset(x:)` does not mirror.
     @Environment(\.layoutDirection) private var layoutDirection
-    /// The sweep's horizontal position across the card, in points from its centre. Parked off the leading
-    /// edge until the card appears, then animated once past the trailing edge.
-    @State private var sweepOffset: CGFloat = -600
+    /// Where the sweep is: -1 parked just off the leading edge, 1 just past the trailing edge. A fraction
+    /// of the card's own width, so the whole pass is spent crossing it (`lightSweep`).
+    @State private var sweepProgress: CGFloat = -1
     @State private var rotateRing = false
 
     // "White", not the literal "red": the Arabic's ahmar is the classical word for the fair-skinned, and
     // every standard English rendering of this sermon says white (Abu, 2026-11-09).
-    private let quoteText = "“O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God-consciousness).”"
+    // "God\u{2011}consciousness": a non-breaking hyphen, so the word never splits as "God-" at the end of
+    // one line and "consciousness)." alone on the next (Abu, 2026-11-27: the quote "looks chopped").
+    private let quoteText = "“O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God\u{2011}consciousness).”"
     // 23489 is the ar-Risalah edition's number, the numbering the app's Musnad Ahmad follows since it
     // carries the whole book (2026-11-10), so "ahmad 23489" in the Hadith tab opens this narration.
-    private let attributionText1 = String(localized: "Farewell Pilgrimage\nMusnad Ahmad 23489 (saheeh, al-Albaani)")
+    private let attributionText1 = String(localized: "Farewell Pilgrimage\nMusnad Ahmad 23489 (Sahih, al-Albani)")
     private let attributionText2 = String(localized: "Mina, the middle day of Tashreeq\n12 Dhul-Hijjah 10 AH, March 632 CE")
 
     var body: some View {
@@ -2356,17 +2362,21 @@ struct ProphetQuote: View {
                     ornamentDivider
                     attribution
                 }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 16)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 20)
                 .conditionalGlassEffect(rectangle: true, useColor: 0.16)
                 .overlay(lightSweep)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             }
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 2)
+            // The card IS the row. On the row's own ground it was a card inside a card, its edges
+            // 16 pt in from the row's on every side, which read as a cut-out (Abu, 2026-11-27: "looks
+            // chopped"); the Adhan tab's banners sit in their rows the same way.
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
             .onAppear(perform: startMotion)
             .onDisappear {
-                sweepOffset = -600
+                sweepProgress = -1
                 rotateRing = false
             }
             // On the card, not the Section: a Section's context menu lifts its header with the card
@@ -2377,7 +2387,7 @@ struct ProphetQuote: View {
                     .foregroundStyle(.secondary)
 
                 Button {
-                    UIPasteboard.general.string = "O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God-consciousness).\n\n– Farewell Pilgrimage\nMusnad Ahmad 23489 (saheeh, al-Albaani)\n\nMina, the middle day of Tashreeq\n12 Dhul-Hijjah 10 AH, March 632 CE"
+                    UIPasteboard.general.string = "O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God-consciousness).\n\n– Farewell Pilgrimage\nMusnad Ahmad 23489 (Sahih, al-Albani)\n\nMina, the middle day of Tashreeq\n12 Dhul-Hijjah 10 AH, March 632 CE"
                 } label: {
                     Label("Copy Text", systemImage: "doc.on.doc")
                 }
@@ -2388,21 +2398,34 @@ struct ProphetQuote: View {
 
     /// One pass of light across the card - a narrow diagonal band, brighter at its centre, that never
     /// lingers: it enters from the leading edge and leaves past the trailing edge in about 1.4 s.
+    ///
+    /// The band is twice the card's height before it is tilted. Cut to the card's height, its square
+    /// ends turned 18 degrees and stood inside the card as hard bright wedges at the bottom corners
+    /// (Abu, 2026-11-27: "the animation for prophet quote itself is chopped"). Its travel is the
+    /// card's width, not a fixed 600 pt either side, which spent most of the pass off the card and
+    /// crossed it in a flash.
     private var lightSweep: some View {
-        LinearGradient(
-            colors: [
-                .clear,
-                settings.accentColor.accent2.opacity(0.10),
-                Color.white.opacity(0.22),
-                settings.accentColor.accent2.opacity(0.10),
-                .clear,
-            ],
-            startPoint: .leading,
-            endPoint: .trailing
-        )
-        .frame(width: 140)
-        .rotationEffect(.degrees(18))
-        .offset(x: layoutDirection == .rightToLeft ? -sweepOffset : sweepOffset)
+        GeometryReader { geo in
+            let band: CGFloat = 140
+            // Past the edge by half the band and by the lean of a band as tall as the card.
+            let travel = geo.size.width / 2 + band / 2 + geo.size.height / 2 * tan(18 * .pi / 180) + 8
+            let x = sweepProgress * travel
+            LinearGradient(
+                colors: [
+                    .clear,
+                    settings.accentColor.accent2.opacity(0.10),
+                    Color.white.opacity(0.22),
+                    settings.accentColor.accent2.opacity(0.10),
+                    .clear,
+                ],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            .frame(width: band, height: geo.size.height * 2)
+            .rotationEffect(.degrees(18))
+            .offset(x: layoutDirection == .rightToLeft ? -x : x)
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
         .blendMode(.plusLighter)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -2416,9 +2439,9 @@ struct ProphetQuote: View {
         return
         #else
         guard !AppPerformance.shouldReduceAnimations else { return }
-        sweepOffset = -600
+        sweepProgress = -1
         withAnimation(.easeInOut(duration: 1.4).delay(0.35)) {
-            sweepOffset = 600
+            sweepProgress = 1
         }
         withAnimation(.linear(duration: 8).repeatForever(autoreverses: false)) {
             rotateRing = true
@@ -2443,7 +2466,7 @@ struct ProphetQuote: View {
                 RoundedRectangle(cornerRadius: 24, style: .continuous)
                     .stroke(settings.accentColor.accent2.opacity(0.2), lineWidth: 1)
             )
-            .shadow(color: settings.accentColor.accent2.opacity(0.12), radius: 10, x: 0, y: 3)
+            // No shadow: the card fills its row now, and a shadow past the row's edge is cut flat.
     }
 
     private var quoteBadge: some View {

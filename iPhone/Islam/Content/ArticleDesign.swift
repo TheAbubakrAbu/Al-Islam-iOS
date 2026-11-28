@@ -1024,16 +1024,16 @@ struct HadithGrade: Identifiable, Hashable {
     }
 
     static let all: [HadithGrade] = [
-        HadithGrade(name: "Saheeh", arabic: "صَحِيح", english: "Authentic",
+        HadithGrade(name: "Sahih", arabic: "صَحِيح", english: "Authentic",
                     definition: "An unbroken chain of upright narrators with precise memory from beginning to end, with no irregularity against stronger narrators and no hidden defect.",
                     verdict: "Accepted: a proof in belief and in law", rank: 0),
         HadithGrade(name: "Hasan", arabic: "حَسَن", english: "Good",
-                    definition: "The same conditions, except that a narrator's memory is a little lighter than the saheeh narrator's. Still upright, still connected, still sound.",
-                    verdict: "Accepted: acted upon like the saheeh", rank: 1),
-        HadithGrade(name: "Da‘eef", arabic: "ضَعِيف", english: "Weak",
+                    definition: "The same conditions, except that a narrator's memory is a little lighter than the Sahih narrator's. Still upright, still connected, still sound.",
+                    verdict: "Accepted: acted upon like the Sahih", rank: 1),
+        HadithGrade(name: "Da‘if", arabic: "ضَعِيف", english: "Weak",
                     definition: "Missing one or more of those conditions: a break in the chain, an unknown narrator, a weak memory, or a narrator whose uprightness is in question.",
                     verdict: "Not established as his words", rank: 2),
-        HadithGrade(name: "Mawdoo‘", arabic: "مَوضُوع", english: "Fabricated",
+        HadithGrade(name: "MawDoo‘", arabic: "مَوضُوع", english: "Fabricated",
                     definition: "A report invented and attributed to the Prophet (peace and blessings be upon him), usually exposed by a known liar in its chain or by its matn.",
                     verdict: "Rejected: never narrated except to expose it", rank: 3),
     ]
@@ -1154,7 +1154,7 @@ struct HadithCountLadder: View {
                 }
             }
 
-            ArticleParagraph(verbatim: "Everything short of mutawaatir is called aahaad. Aahaad is a count, not a weakness: most of the Sunnah is aahaad and saheeh, and it is binding.",
+            ArticleParagraph(verbatim: "Everything short of mutawaatir is called aaHaad. AaHaad is a count, not a weakness: most of the Sunnah is aaHaad and Sahih, and it is binding.",
                              textStyle: .caption, secondary: true)
         }
         .padding(.vertical, 12)

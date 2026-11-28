@@ -19,12 +19,19 @@ struct SplashScreen: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.layoutDirection) private var layoutDirection
 
     /// True when the Islam tab's "Learn More" presents this as a sheet over a running app. The sheet shows
     /// the first page alone, its button reads "Done" and dismisses the sheet; on first launch (the
     /// default) the pages run in order and the last clears `firstLaunch`, so the root fades the splash
     /// away itself.
     var presentedAsSheet = false
+
+    init(presentedAsSheet: Bool = false) {
+        self.presentedAsSheet = presentedAsSheet
+        // The sheet has no launch cover over it, so it shows at once (see `enter`).
+        _contentShown = State(initialValue: presentedAsSheet)
+    }
 
     /// The welcome's pages, in order (Abu, 2026-10-19: "for splash screen force them to go through it"):
     /// what the app is, About You, Location and Notifications (the apps with prayer times), then the
@@ -58,6 +65,23 @@ struct SplashScreen: View {
     /// One shimmer sweep across the Al-Islam card after the pop-in settles (the launch screen's
     /// gloss, reused) - the range LaunchLogoCard expects is -220 ... 220.
     @State private var splashShimmer: CGFloat = -220
+    /// The page itself, under the backdrop. Held back on first launch until the launch screen's
+    /// dissolve is mostly over (`enter`).
+    @State private var contentShown: Bool
+    /// The bar under every page, as the page on screen handed it up (`WelcomeBarPreference`).
+    @State private var shownBar: HostedBar?
+    /// The last page has drifted off. The splash then fades away holding only its ground, its dots
+    /// and its bar, which the iCloud offer under it draws in the same places, so the offer's page
+    /// arrives the way each page of the walk did (CloudBackupViews.swift, `isShowing`). Faded out
+    /// whole, the splash's last page and the offer's stood half on top of each other.
+    @State private var lastPageGone = false
+
+    /// A page's bar and which page it came from: About You's Continue and Skip read exactly like
+    /// Simple or Full's, and the actions are not the same.
+    private struct HostedBar: Equatable {
+        let page: Int
+        let bar: WelcomeActionBar
+    }
 
     private var page: Page {
         Self.pages[min(max(pageIndex, 0), Self.pages.count - 1)]
@@ -79,14 +103,23 @@ struct SplashScreen: View {
     /// height leaves once the greeting, the three promises and the button have theirs (`textHeight`, at
     /// the default text size, with air above the family's aura), up to 0.92. It was a fixed 0.74, which
     /// the feature card ran under on the iPhone 17 Pro.
-    private static func heroFraction(height: CGFloat, scale s: CGFloat) -> CGFloat {
+    private static func heroFraction(height: CGFloat, scale s: CGFloat, holdsSecondaryRow: Bool) -> CGFloat {
         // An iPad's greeting and gaps are drawn at its scale; the card and the button are not
-        // (measured on the iPad Pro 11: about 100 pt more per step of scale).
-        let textHeight = 495 + 100 * (s - 1)
+        // (measured on the iPad Pro 11: about 100 pt more per step of scale). The walk's bar keeps
+        // the Skip row's height under Get Started (`WelcomeActionBar.holdsSecondaryRow`).
+        let textHeight = 495 + 100 * (s - 1) + (holdsSecondaryRow ? Self.secondaryRowHeight : 0)
         // The family's height at full size (`appHeroStack`'s `stackHeight`).
-        let fullHero = (275 + (s > 1 ? 24 : 0)) * s
+        let fullHero = (275 + auraClearance + (s > 1 ? 24 : 0)) * s
         return min(0.92, (height - textHeight) / fullHero)
     }
+
+    /// How far the family's outer halo ring reaches below `appHeroStack`'s frame, at full size (the
+    /// ring is 300 across on a 275 stack and sits 10 low), with its stroke. The stack keeps this much
+    /// room under itself, so the ring closes above the button instead of running under it.
+    private static let auraClearance: CGFloat = 26
+
+    /// Skip under the button and the gap above it (`WelcomeActionBar`), at the default text size.
+    private static let secondaryRowHeight: CGFloat = 38
 
     /// Under this the family is too small to stand on its own (a short phone).
     private static let smallestStandingHero: CGFloat = 0.55
@@ -114,10 +147,10 @@ struct SplashScreen: View {
         .spring(response: 0.52, dampingFraction: 0.62, blendDuration: 0)
     }
 
-    /// A page slides in from the trailing edge as the one before leaves by the leading edge.
+    /// The next page drifts in from the trailing side as the one before drifts off toward the leading
+    /// side; the bar under them stays (WelcomePages.swift, `welcomePage`).
     private var pageTransition: AnyTransition {
-        .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
-                    removal: .move(edge: .leading).combined(with: .opacity))
+        .welcomePage(enteringFrom: .trailing, leavingTo: .leading, layoutDirection: layoutDirection)
     }
 
     var body: some View {
@@ -129,26 +162,53 @@ struct SplashScreen: View {
                 ZStack {
                     splashBackdrop(scale: s)
 
-                    Group {
-                        switch page {
-                        case .welcome:
-                            welcomePage(scale: s, column: column, height: geo.size.height)
-                        case .aboutYou:
-                            AboutYouView(isNewInstall: true, embedded: true) { advance() }
-                        case .permissions:
-                            #if HAS_ADHAN
-                            WelcomePermissionsPage { advance() }
-                            #else
-                            EmptyView()
-                            #endif
-                        case .simpleOrFull:
-                            modePage(scale: s, column: column)
+                    VStack(spacing: 0) {
+                        ZStack {
+                            Group {
+                                switch page {
+                                case .welcome:
+                                    welcomePage(scale: s, column: column, height: geo.size.height)
+                                case .aboutYou:
+                                    AboutYouView(isNewInstall: true, embedded: true) { advance() }
+                                case .permissions:
+                                    #if HAS_ADHAN
+                                    WelcomePermissionsPage { advance() }
+                                    #else
+                                    EmptyView()
+                                    #endif
+                                case .simpleOrFull:
+                                    modePage(scale: s, column: column)
+                                }
+                            }
+                            // Each page hands its buttons to the one bar below (WelcomePages.swift).
+                            .environment(\.welcomeBarSlot, pageIndex)
+                            .id(pageIndex)
+                            .transition(pageTransition)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .opacity(lastPageGone ? 0 : 1)
+                        .offset(x: lastPageGone ? welcomePageShift(toward: .leading, layoutDirection) : 0)
+
+                        // The page's bar, outside the page change: from page to page the button stays
+                        // where it is and only its title changes. Before the first page has handed
+                        // its bar up (one pass), page one's is drawn from here.
+                        if let bar = shownBar?.bar ?? (page == .welcome ? welcomeBar : nil) {
+                            bar
+                                .frame(width: column)
+                                .padding(.top, 4)
+                                .padding(.bottom, 16)
                         }
                     }
-                    .id(pageIndex)
-                    .transition(pageTransition)
+                    .opacity(contentShown ? 1 : 0)
                 }
                 .frame(width: geo.size.width, height: geo.size.height)
+                // A new page's title, a choice made, a permission answered: the bar animates the
+                // change itself (`WelcomeActionBar`).
+                .onPreferenceChange(WelcomeBarPreference.self) { bars in
+                    guard let bar = bars[pageIndex] else { return }
+                    let next = HostedBar(page: pageIndex, bar: bar)
+                    if next != shownBar { shownBar = next }
+                }
                 .animation(.easeInOut, value: settings.firstLaunch)
                 .transition(.opacity)
             }
@@ -159,6 +219,7 @@ struct SplashScreen: View {
                 ToolbarItem(placement: .principal) {
                     if !presentedAsSheet {
                         WelcomeProgressDots(count: Self.dotCount, index: pageIndex)
+                            .opacity(contentShown ? 1 : 0)
                     }
                 }
             }
@@ -167,7 +228,7 @@ struct SplashScreen: View {
             // stays - it is the screen's own call to action, and on first launch it reads "Get
             // Started" - but the sheet now also closes from the house X, like every other sheet.
             .sheetDismissToolbarIf(presentedAsSheet)
-            .onAppear(perform: runHeroPopAnimation)
+            .onAppear(perform: enter)
             #if DEBUG
             // `-splashStep N` lands on page N (1 = the welcome, 2 = About You, ...) for screenshots
             // (taps aren't scriptable).
@@ -188,7 +249,7 @@ struct SplashScreen: View {
     /// The greeting and the promises scroll only when they must (a small phone, a large text size, the
     /// sheet); the family row and the button stay put.
     private func welcomePage(scale s: CGFloat, column: CGFloat, height: CGFloat) -> some View {
-        let hero = Self.heroFraction(height: height, scale: s)
+        let hero = Self.heroFraction(height: height, scale: s, holdsSecondaryRow: !presentedAsSheet)
         let scrollsHero = heroScrolls(fraction: hero)
         return VStack(spacing: 0) {
             ScrollView(showsIndicators: false) {
@@ -212,16 +273,19 @@ struct SplashScreen: View {
                     .zIndex(-1)
             }
 
-            // No Skip here: there is nothing on this page to skip, and it did what Get Started does.
-            // The "Learn More" sheet is one page, and Done.
-            WelcomeActionBar(
-                primaryTitle: presentedAsSheet ? String(localized: "Done") : String(localized: "Get Started"),
-                primaryAction: primaryAction
-            )
-            .frame(width: column)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            WelcomePageBar(bar: welcomeBar)
         }
+    }
+
+    /// No Skip here: there is nothing on this page to skip, and it did what Get Started does. Its row
+    /// is held empty, so Get Started stands where every Continue after it does; the "Learn More"
+    /// sheet is one page, and Done, with no walk to line up with.
+    private var welcomeBar: WelcomeActionBar {
+        WelcomeActionBar(
+            primaryTitle: presentedAsSheet ? String(localized: "Done") : String(localized: "Get Started"),
+            primaryAction: primaryAction,
+            holdsSecondaryRow: !presentedAsSheet
+        )
     }
 
     // MARK: Simple or Full
@@ -238,7 +302,7 @@ struct SplashScreen: View {
                     .padding(.bottom, 16)
             }
 
-            WelcomeActionBar(
+            WelcomePageBar(bar: WelcomeActionBar(
                 primaryTitle: String(localized: "Continue"),
                 primaryAction: finishFirstLaunch,
                 secondaryTitle: String(localized: "Skip"),
@@ -247,10 +311,7 @@ struct SplashScreen: View {
                     choosesSimple = false
                     finishFirstLaunch()
                 }
-            )
-            .frame(width: column)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            ))
         }
     }
 
@@ -268,19 +329,50 @@ struct SplashScreen: View {
 
     private func advance() {
         if pageIndex + 1 < Self.pages.count {
-            withAnimation(.easeInOut(duration: 0.32)) { pageIndex += 1 }
+            // Not in a `withAnimation`: its curve would replace the page transition's own timing (out,
+            // then in) with one shared cross-fade, two pages half there at once. The dots and the bar
+            // animate themselves.
+            pageIndex += 1
         } else {
             finishFirstLaunch()
         }
     }
 
-    /// The choice is written once, here, and then the first launch ends as it always has.
+    /// The choice is written once, here, and then the first launch ends as it always has, once the
+    /// last page has left the way every page before it did (`lastPageGone`).
     private func finishFirstLaunch() {
         if settings.simpleMode != choosesSimple {
             settings.simpleMode = choosesSimple
         }
-        withAnimation {
-            settings.firstLaunch = false
+        withAnimation(.easeIn(duration: welcomePageExit)) {
+            lastPageGone = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + welcomePageExit) {
+            withAnimation {
+                settings.firstLaunch = false
+            }
+        }
+    }
+
+    /// On first launch this view is mounted as the launch screen starts its 0.5 s dissolve. Drawn at
+    /// once, the launch's three app cards sat over the greeting and the promises while this page's own
+    /// family popped in lower down: two families on one screen (Abu, 2026-11-27: "looks so ugly and
+    /// chopped"). So the page waits out the dissolve (0.35 s still left the launch cards ghosting
+    /// behind the promises in a recorded frame), then comes in, and the family's pop plays where it
+    /// can be seen.
+    private func enter() {
+        guard !contentShown else {
+            runHeroPopAnimation()
+            return
+        }
+        popCenter = false
+        popLeft = false
+        popRight = false
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            withAnimation(.easeOut(duration: 0.45)) {
+                contentShown = true
+            }
+            runHeroPopAnimation()
         }
     }
 
@@ -319,6 +411,7 @@ struct SplashScreen: View {
         let oxRight: CGFloat = 136 * s
         let oy: CGFloat = -2 * s
         let stackHeight = (275 * s) + (screenScale > 1 ? 24 * s : 0)
+        let clearance = Self.auraClearance * s
 
         return ZStack {
             // Borrow the launch-style glow language for the splash hero only.
@@ -415,6 +508,7 @@ struct SplashScreen: View {
             .accessibilityLabel("Al-Islam on the App Store")
         }
         .frame(height: stackHeight)
+        .padding(.bottom, clearance)
     }
 
     /// A quiet accent wash behind the greeting - the launch screen's glow language at whisper

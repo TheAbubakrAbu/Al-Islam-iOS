@@ -664,7 +664,7 @@ struct HadithView: View {
                     // thread's 1MB stack in QuranView (the simulator's 8MB stack hid it). See `boxed`.
                     if searchText.isEmpty {
                         // Summary tiles are the only form now (the old full-row sections went with the
-                        // removed Summary Mode setting). The doors (Topics, the Encyclopedia, History)
+                        // removed Summary Mode setting). The doors (History, Topics, the Encyclopedia)
                         // are capsules at the foot of the section (Abu, 2026-11-24; items of the ⋯ menu
                         // from 2026-10-11 until then). Its arrow folds it, doors and all, and its trash
                         // puts it away (TabSections.swift); with no section on screen the capsules keep
@@ -1286,17 +1286,19 @@ struct HadithView: View {
         showSummaryTiles && settings.showsTabSection(.hadithSummary)
     }
 
-    /// The summary's doors in their order: Topics and the Encyclopedia where their packs ship, then
-    /// History. Each raises its door through the one guard.
+    /// The summary's doors in their order: History first, as on the Quran tab (Abu, 2026-11-27: "Make
+    /// history come first for Hadith"), then Topics and the Encyclopedia where their packs ship. Each
+    /// raises its door through the one guard.
     private var summaryDoorCapsules: [TabDoorCapsule] {
-        var doors: [TabDoorCapsule] = []
+        var doors: [TabDoorCapsule] = [
+            capsuleDoor(.history, title: String(localized: "History"), systemImage: "clock.arrow.circlepath")
+        ]
         if HadithTopicsStore.isBundled {
             doors.append(capsuleDoor(.topics, title: String(localized: "Topics"), systemImage: "tag.fill"))
         }
         if HadeethEncStore.isBundled {
             doors.append(capsuleDoor(.encyclopedia, title: String(localized: "Encyclopedia"), systemImage: "books.vertical.fill"))
         }
-        doors.append(capsuleDoor(.history, title: String(localized: "History"), systemImage: "clock.arrow.circlepath"))
         return doors
     }
 
@@ -1346,7 +1348,7 @@ struct HadithView: View {
     // MARK: The summary's doors
 
     /// The screens the summary opens through one `@State` + one destination (`openDoor`,
-    /// `summaryDoorDestination`), so exactly one screen opens. Topics, the Encyclopedia and History
+    /// `summaryDoorDestination`), so exactly one screen opens. History, Topics and the Encyclopedia
     /// were three chips under the summary tiles from 2026-09-07 to 2026-10-11 (one row from
     /// 2026-09-16); they are items of the ⋯ More menu now, in both modes (Abu: "put these top left no
     /// matter simple or normal and remove it from summary"). The one-destination plumbing is older

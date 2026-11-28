@@ -184,7 +184,7 @@ struct AlIslamApp: App {
             // the splash fades onto About You, and it fades only on its own way out.
             #if HAS_ICLOUD_BACKUP
             if cloudOfferPresented {
-                CloudOfferView(followsWelcome: sawSplashThisLaunch)
+                CloudOfferView(followsWelcome: sawSplashThisLaunch, isShowing: rootStage != .splash)
                     .opacity(rootStage == .main ? 0 : 1)
                     .allowsHitTesting(rootStage == .cloudOffer)
                     .zIndex(1.7)

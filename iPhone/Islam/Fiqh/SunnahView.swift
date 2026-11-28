@@ -58,7 +58,7 @@ struct SunnahView: View {
         /// The day's order, which is the index's order.
         enum Group: String, CaseIterable, Identifiable {
             case waking = "On waking"
-            case purification = "Wudu and cleanliness"
+            case purification = "WuDu and cleanliness"
             case home = "Dress, home and going out"
             case prayer = "Prayer and the masjid"
             case food = "Eating and drinking"
@@ -146,7 +146,7 @@ struct SunnahView: View {
                         systemImage: "sun.horizon.fill",
                         headline: "There has certainly been for you in the Messenger of Allah an excellent pattern for anyone whose hope is in Allah and the Last Day and [who] remembers Allah often.",
                         source: "Quran 33:21",
-                        message: "A sunnah is something he did, said or approved, and most of his daily ones cost nothing: a few words on waking, the right hand at a meal, two rak‘ahs before Fajr, the siwaak. This library gathers \(Self.entries.count) of them in the order of a day, each with the narration it rests on and how to keep it. Every hadith is quoted from this app's own collections and is saheeh or hasan; where the graders differ, the citation names the grader followed.",
+                        message: "A sunnah is something he did, said or approved, and most of his daily ones cost nothing: a few words on waking, the right hand at a meal, two rak‘ahs before Fajr, the siwaak. This library gathers \(Self.entries.count) of them in the order of a day, each with the narration it rests on and how to keep it. Every hadith is quoted from this app's own collections and is Sahih or hasan; where the graders differ, the citation names the grader followed.",
                         stats: [
                             ResourceHeroStat("\(Self.entries.count)", "sunnahs"),
                             ResourceHeroStat("\(grouped.count)", "groups"),
@@ -175,7 +175,7 @@ struct SunnahView: View {
                                       doors: [.sunnah, .hadith, .prophet, .islam],
                                       openDoor: $openDoor)
 
-                    Section(footer: Text("The list follows what the scholars of the Sunnah count as his daily practice: Khaalid al-Husainaan\u{2019}s \u{201C}More than a Thousand Sunnahs in Every Day and Night\u{201D} and the rulings of IslamQA, Ibn Baaz and Ibn \u{2018}Uthaymeen. The wording is this app\u{2019}s own, and every narration is quoted from the hadith collections bundled in it, saheeh or hasan only.")) {
+                    Section(footer: Text("The list follows what the scholars of the Sunnah count as his daily practice: Khalid al-Husainaan\u{2019}s \u{201C}More than a Thousand Sunnahs in Every Day and Night\u{201D} and the rulings of IslamQA, Ibn Baz and Ibn \u{2018}Uthaymin. The wording is this app\u{2019}s own, and every narration is quoted from the hadith collections bundled in it, Sahih or hasan only.")) {
                         EmptyView()
                     }
                 } else {

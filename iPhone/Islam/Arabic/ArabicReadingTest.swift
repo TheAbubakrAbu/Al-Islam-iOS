@@ -261,7 +261,7 @@ enum ReadingStage: Int, CaseIterable, Identifiable {
         case .marks: return String(localized: "The Vowel Marks")
         case .longSounds: return String(localized: "Long Sounds")
         case .stops: return String(localized: "Stops and Doubles")
-        case .mushaf: return String(localized: "Reading the Mushaf")
+        case .mushaf: return String(localized: "Reading the MuSHaf")
         case .unmarked: return String(localized: "Without Tashkeel")
         }
     }
@@ -593,7 +593,7 @@ struct ReadingTier: Identifiable, Hashable {
             specimen: "ٱلۡ", display: .joined, skills: [.read, .spell, .listen, .build, .gap, .match, .odd], hint: .letterByLetter,
             feature: String(localized: "the article al-")),
         ReadingTier(
-            id: "wasl", stage: .mushaf, title: String(localized: "Hamzat al-Wasl"), arabic: "هَمزَة الوَصل",
+            id: "wasl", stage: .mushaf, title: String(localized: "Hamzat al-WaSl"), arabic: "هَمزَة الوَصل",
             summary: String(localized: "The alif that is only read when you start on it"),
             teaches: [
                 String(localized: "An alif with a small Saad over it is a joining hamza: it is read only when you START on its word. After wa- or fa- it is silent, and the reading runs straight into the next letter."),
@@ -602,7 +602,7 @@ struct ReadingTier: Identifiable, Hashable {
             specimen: "ٱ", display: .joined, skills: [.read, .spell, .listen, .build, .gap, .match, .odd], hint: .letterByLetter,
             feature: String(localized: "a joining hamza")),
         ReadingTier(
-            id: "silent", stage: .mushaf, title: String(localized: "Marks of the Mushaf"), arabic: "عَلَامَات الضَّبط",
+            id: "silent", stage: .mushaf, title: String(localized: "Marks of the MuSHaf"), arabic: "عَلَامَات الضَّبط",
             summary: String(localized: "Letters written and never read, and the noon left bare"),
             teaches: [
                 String(localized: "The mushaf puts a small circle over a letter that is written and never read, such as the alif after the waaw of a plural verb."),

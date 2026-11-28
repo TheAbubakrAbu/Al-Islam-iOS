@@ -17,6 +17,9 @@ struct PrayerCalendarView: View {
     @State private var months: [MonthModel] = []
     @State private var shareItem: ShareItem?
     @State private var isExporting = false
+    /// The calendar opens on today, not on the 1st of the month (Abu, 2026-11-27: "should scroll down
+    /// to today"). Once per visit: rebuilding the later months must not pull the list back.
+    @State private var didLandOnToday = false
 
     /// The `.caf`-style ordering the app uses everywhere else. Shurooq is included because a prayer
     /// calendar without sunrise is far less useful, even though it isn't a prayer.
@@ -28,6 +31,18 @@ struct PrayerCalendarView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            calendarList
+                // The first month is built in the `.task`'s first pass, before the push has finished,
+                // so the list is already standing on today when the screen settles.
+                .onChange(of: months.isEmpty) { isEmpty in
+                    guard !isEmpty else { return }
+                    landOnToday(proxy)
+                }
+        }
+    }
+
+    private var calendarList: some View {
         List {
             if live.currentLocation == nil {
                 Text("Prayer times need a location before a calendar can be built.")
@@ -55,6 +70,20 @@ struct PrayerCalendarView: View {
         // that went through is already counted as a small win by `ActivityView` itself.
         .sheet(item: $shareItem, onDismiss: { AppReviewManager.shared.notePause() }) { item in
             ActivityView(activityItems: [item.url])
+        }
+    }
+
+    /// Puts today second from the top, under yesterday, so the row the wash marks is never the first
+    /// thing hidden under the bar. On the 1st the month's own top already shows it: no move.
+    private func landOnToday(_ proxy: ScrollViewProxy) {
+        guard !didLandOnToday, let days = months.first?.days,
+              let todayIndex = days.firstIndex(where: \.isToday) else { return }
+        didLandOnToday = true
+        guard todayIndex > 0 else { return }
+        let target = days[todayIndex - 1].id
+        // A pass later, once the List holds the month's rows it was just handed.
+        DispatchQueue.main.async {
+            proxy.scrollTo(target, anchor: .top)
         }
     }
 

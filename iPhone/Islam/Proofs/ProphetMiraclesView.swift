@@ -134,7 +134,7 @@ struct ProphetMiraclesView: View {
                         systemImage: "staroflife.fill",
                         headline: "We have already sent Our messengers with clear evidences.",
                         source: "Quran 57:25",
-                        message: "Every prophet was given something his people could not explain away, and it was always chosen to speak to them: sorcery in Egypt, medicine among the people of Eesa, language among the Arabs. Read in that order, the signs given to Muhammad (peace and blessings be upon him) are not an odd claim to assess on their own. They are the last entry in a pattern Muslims, Jews and Christians already accept, and most of them were seen by crowds and reported by named witnesses.",
+                        message: "Every prophet was given something his people could not explain away, and it was always chosen to speak to them: sorcery in Egypt, medicine among the people of Isa, language among the Arabs. Read in that order, the signs given to Muhammad (peace and blessings be upon him) are not an odd claim to assess on their own. They are the last entry in a pattern Muslims, Jews and Christians already accept, and most of them were seen by crowds and reported by named witnesses.",
                         stats: [
                             ResourceHeroStat("\(Self.entries.count)", "articles"),
                             ResourceHeroStat("\(grouped.count)", "groups"),
