@@ -452,7 +452,7 @@ enum LetterTraits {
         id: "istila", name: "Isti'la", arabic: "الاِستِعلَاء", meaning: "Elevation",
         summary: String(localized: "The back of the tongue rises toward the roof of the mouth."),
         detail: [
-            String(localized: "That lift fills the mouth with sound and makes the letter heavy (tafkheem). These seven are heavy whatever vowel they carry, even a kasra."),
+            String(localized: "That lift fills the mouth with sound and makes the letter heavy (tafkheem). These seven are heavy whatever vowel they carry: a kasra makes them lighter, never light."),
         ],
         letters: istilaLetters,
         mnemonic: "خُصَّ ضَغۡطٍ قِظۡ",
@@ -836,6 +836,7 @@ enum LetterTraits {
         detail: [
             String(localized: "These are the seven isti'la letters. The heaviest of them are the four that also clamp the tongue (ص ض ط ظ)."),
             String(localized: "How heavy depends on the vowel: fullest with a fatha followed by an alif, then a fatha, a damma, a sukoon, and lightest (but still heavy) with a kasra."),
+            String(localized: "Put the two together: under a kasra, ق,\u{200E} غ and خ (which raise the tongue without clamping it) are the lightest heavy sounds of all, as in قِيلَ,\u{200E} غِيضَ and خِيفَةٗ. The four that clamp stay clearly heavy even then, ظ included."),
         ],
         letters: weightLetters(.heavy),
         mnemonic: "خُصَّ ضَغۡطٍ قِظۡ",

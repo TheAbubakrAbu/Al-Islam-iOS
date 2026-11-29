@@ -673,11 +673,21 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
         if similar || mutashabihat || qiraah || translation || summarize {
             Menu {
                 if similar {
+                    // How many, and in how many surahs, under the title (Abu, 2026-11-28: "mention it
+                    // all when I hold down an ayah"): from the index, not the sheet's pack.
+                    let similarCount = SimilarAyahIndex.shared.count(surah: surah, ayah: ayah)
                     Button {
                         settings.hapticFeedback()
                         showSimilarAyahsSheet = true
                     } label: {
-                        Label("Similar Ayahs", systemImage: "doc.text.magnifyingglass")
+                        Label {
+                            Text("Similar Ayahs")
+                            if similarCount.ayahs > 0 {
+                                Text(verbatim: SimilarAyahCountText.full(similarCount))
+                            }
+                        } icon: {
+                            Image(systemName: "doc.text.magnifyingglass")
+                        }
                     }
                 }
 

@@ -200,6 +200,18 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
         /// counts it over a narrower family than the tree's (its header says which rows it leaves
         /// out and why), so it can be less than `narrations`.
         let chains: Int
+        /// How few narrators carry it at its narrowest point: the most of its chains that share no
+        /// narrator (the script's `narrowest_all`), never more than `chains`; 0 where the pack counted
+        /// none (a row that only points at another narration). What names it ghareeb, azeez,
+        /// mashhoor or mutawaatir (`HadithNarrowness`).
+        var narrowest: Int = 0
+
+        /// The tree the row opens, or 0: a row with one chain in its family has none (the chain sheet
+        /// draws its chain), and the pack lists it only for its counts.
+        var hasTree: Bool { tree > 0 }
+
+        /// The name the books of the science give a hadith carried by this many at its narrowest point.
+        var narrowness: HadithNarrowness? { HadithNarrowness(narrowest) }
 
         /// The order of a list sorted by the most chains: the script's own (`rank`), so a list the
         /// app sorts stands as the lists the pack ships do.
@@ -265,18 +277,26 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
     /// The row's tree and counts, or nil when the script built none for it (fewer than two chains in
     /// its family). A binary search in the book's block.
     func summary(slug: String, idInBook: Int) -> Summary? {
+        guard let found = reach(slug: slug, idInBook: idInBook), found.hasTree else { return nil }
+        return found
+    }
+
+    /// The row's counts, with or without a tree: every row with a chain is listed (one chain, one
+    /// narration, one book where no other narration of it has a chain), and the rows with none that
+    /// have a tree of their sources (a compilation's). Nil for a row the pack counted nothing for.
+    func reach(slug: String, idInBook: Int) -> Summary? {
         guard let book = slugs.firstIndex(of: slug) else { return nil }
         return withBlock(book, count: counts[book]) { block, count -> Summary? in
             guard let index = block.index(of: idInBook, count: count), let payload = block.payload(at: index, count: count)
             else { return nil }
             var at = payload.startIndex
             var values: [Int] = []
-            for _ in 0..<4 {
+            for _ in 0..<5 {
                 guard let value = Self.varint(payload, &at) else { return nil }
                 values.append(value)
             }
-            guard at == payload.endIndex, values[0] >= 1, values[0] <= treeCount else { return nil }
-            return Summary(tree: values[0], narrations: values[1], books: values[2], chains: values[3])
+            guard at == payload.endIndex, values[0] >= 0, values[0] <= treeCount else { return nil }
+            return Summary(tree: values[0], narrations: values[1], books: values[2], chains: values[3], narrowest: values[4])
         } ?? nil
     }
 
@@ -321,6 +341,17 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
             shift += 7
         }
         return nil
+    }
+
+    /// Every row of a book the pack counted, with or without a tree, in `idInBook` order: the lists of
+    /// one name by the narrowest point (`HadithClass`) read them.
+    func reachRows(slug: String) -> [(idInBook: Int, summary: Summary)] {
+        guard let book = slugs.firstIndex(of: slug) else { return [] }
+        return withBlock(book, count: counts[book]) { block, count in
+            (0..<count).compactMap { index in
+                reach(slug: slug, idInBook: block.id(at: index)).map { (idInBook: block.id(at: index), summary: $0) }
+            }
+        } ?? []
     }
 
     /// Every row of a book that has a tree, in `idInBook` order: for the tests.
@@ -380,6 +411,20 @@ final class HadithIsnadTreeStore: @unchecked Sendable {
         pack?.summary(slug: slug, idInBook: idInBook)
     }
 
+    /// The row's chains, narrations, books and narrowest point, with or without a tree
+    /// (`HadithIsnadTreesPack.reach`): what a hadith row says under its reference.
+    func reach(slug: String, idInBook: Int) -> HadithIsnadTreesPack.Summary? {
+        pack?.reach(slug: slug, idInBook: idInBook)
+    }
+
+    /// The book's block inflated off the main thread as the book opens, so its rows' first question
+    /// is a lookup (the chains store's `prewarm`).
+    func prewarm(slug: String) {
+        DispatchQueue.global(qos: .utility).async {
+            _ = self.pack?.reach(slug: slug, idInBook: 0)
+        }
+    }
+
     func tree(id: Int) -> HadithIsnadTree? { pack?.tree(id: id) }
 
     /// The hadiths with the most chains, most first: a book's, or with no book the shelf's
@@ -409,5 +454,369 @@ final class HadithIsnadTreeStore: @unchecked Sendable {
         ranked = [:]
         lock.unlock()
         loaded?.purge()
+    }
+}
+
+/// What the books of the science call a hadith by how few carry it at its narrowest level (Ibn Hajar,
+/// Nukhbat al-Fikar; the Sciences of Hadith article's `HadithCountLadder` draws the same four): the
+/// count is the pack's (`Summary.narrowest`), over the chains on this shelf, so it describes these
+/// books and is no ruling. Mutawaatir from ten at every level, as-Suyuti's floor; the majority set
+/// no number, so the app says which measure it used wherever it explains the name.
+enum HadithNarrowness: Int, CaseIterable, Identifiable {
+    case ghareeb = 1, azeez, mashhoor, mutawaatir
+
+    /// Ten at every level: as-Suyuti's floor for mutawaatir (al-Azhar al-Mutanaathirah).
+    static let mutawaatirFrom = 10
+
+    init?(_ narrowest: Int) {
+        switch narrowest {
+        case ..<1: return nil
+        case 1: self = .ghareeb
+        case 2: self = .azeez
+        case 3..<Self.mutawaatirFrom: self = .mashhoor
+        default: self = .mutawaatir
+        }
+    }
+
+    var id: Int { rawValue }
+
+    /// The term in the house transliteration (the article's spellings).
+    var title: String {
+        switch self {
+        case .ghareeb: return String(localized: "Ghareeb")
+        case .azeez: return String(localized: "Azeez")
+        case .mashhoor: return String(localized: "Mashhoor")
+        case .mutawaatir: return String(localized: "Mutawaatir")
+        }
+    }
+
+    var arabic: String {
+        switch self {
+        case .ghareeb: return "غَرِيب"
+        case .azeez: return "عَزِيز"
+        case .mashhoor: return "مَشهُور"
+        case .mutawaatir: return "مُتَوَاتِر"
+        }
+    }
+
+    /// Every name short of mutawaatir is aaHaad: carried by ones.
+    var isAaHaad: Bool { self != .mutawaatir }
+
+    /// What the books of the science mean by the name (Nukhbat al-Fikar's ladder).
+    var definition: String {
+        switch self {
+        case .ghareeb: return String(localized: "Carried by a single narrator at some level of its chains.")
+        case .azeez: return String(localized: "Carried by no fewer than two narrators at every level.")
+        case .mashhoor: return String(localized: "Carried by three or more at every level, yet short of mutawaatir.")
+        case .mutawaatir: return String(localized: "Carried at every level by so many that they could not have agreed upon a lie.")
+        }
+    }
+
+    /// The ladder's count for the name, as its step reads: "1", "2", "3+", "10+".
+    var step: String {
+        switch self {
+        case .ghareeb: return "1"
+        case .azeez: return "2"
+        case .mashhoor: return "3+"
+        case .mutawaatir: return "\(Self.mutawaatirFrom)+"
+        }
+    }
+
+    /// What the name means, with the count the pack found: "One narrator at its narrowest point".
+    func meaning(_ narrowest: Int) -> String {
+        switch self {
+        case .ghareeb: return String(localized: "One narrator at its narrowest point")
+        case .azeez: return String(localized: "Two narrators at its narrowest point")
+        case .mashhoor: return String(localized: "\(narrowest) narrators at its narrowest point")
+        case .mutawaatir: return String(localized: "\(narrowest) narrators even at its narrowest point")
+        }
+    }
+}
+
+/// Whose words a report ends with, the first division the books of the science make (Ibn Hajar,
+/// Nukhbat al-Fikar; the Science of Hadith library's terms): marfoo‘, raised to the Prophet ﷺ;
+/// mawqoof, stopped at a Companion; maqToo‘, cut off at a Successor or one after him. It names the
+/// speaker, never the strength: a marfoo‘ report can be sahih or fabricated, and a mawqoof one can
+/// have a flawless chain (Abu, 2026-11-29: "Can we also divide Hadiths by the three? Marfu mawquf and
+/// then the third one and if u touch it it explains what it means").
+///
+/// Read for every row of the shelf by Scripts/build_hadith_attribution.py (HadithAttribution.bin),
+/// erring toward saying nothing: marfoo‘ where the row's chain reaches the Prophet ﷺ or its text
+/// names him (a Companion telling what he said, did or approved, or what he looked like); mawqoof
+/// where the chain stops at a Companion and the text names no Prophet; maqToo‘ where it stops at a
+/// Successor or later and the text names neither the Prophet nor a Companion. A row the script
+/// cannot place carries none.
+enum HadithAttribution: Int, CaseIterable, Identifiable {
+    case marfoo = 1, mawqoof, maqtoo
+
+    var id: Int { rawValue }
+
+    /// The term in the house transliteration (the Science of Hadith library's spellings).
+    var title: String {
+        switch self {
+        case .marfoo: return String(localized: "Marfoo‘")
+        case .mawqoof: return String(localized: "Mawqoof")
+        case .maqtoo: return String(localized: "MaqToo‘")
+        }
+    }
+
+    var arabic: String {
+        switch self {
+        case .marfoo: return "مَرفُوع"
+        case .mawqoof: return "مَوقُوف"
+        case .maqtoo: return "مَقطُوع"
+        }
+    }
+
+    /// What the books of the science mean by it.
+    var meaning: String {
+        switch self {
+        case .marfoo: return String(localized: "Raised to the Prophet ﷺ: his saying, his action, his approval, or a description of him.")
+        case .mawqoof: return String(localized: "Stopped at a Companion: his own saying or deed, not the Prophet's ﷺ.")
+        case .maqtoo: return String(localized: "Cut off at a Successor (taabi‘i) or someone after him: his own saying or deed. It says where the report ends, not that its chain has a gap.")
+        }
+    }
+
+    /// How the app placed this hadith under it.
+    var reason: String {
+        switch self {
+        case .marfoo: return String(localized: "Its chain reaches the Prophet ﷺ, or its words tell of him.")
+        case .mawqoof: return String(localized: "Its chain stops at a Companion, and its words do not name the Prophet ﷺ.")
+        case .maqtoo: return String(localized: "Its chain stops at a Successor or someone later, and its words name neither the Prophet ﷺ nor a Companion.")
+        }
+    }
+}
+
+/// Every row's `HadithAttribution`, two bits a row in its book's order, mapped and read in place:
+/// Resources/Data/Hadith/HadithAttribution.bin, written by Scripts/build_hadith_attribution.py.
+/// Layout (little endian): "HAT1", u8 books; per book u8 slug length, the slug, u32 rows, u32 where
+/// its bits start (from the file's start); then the bits, row r of a book at byte r / 4, bits
+/// (r % 4) * 2 (0 none, 1 marfoo‘, 2 mawqoof, 3 maqToo‘). A book whose row count is not the one the
+/// app opened reads as none, so a stale file says nothing rather than the wrong thing.
+final class HadithAttributionIndex: @unchecked Sendable {
+    static let shared = HadithAttributionIndex()
+
+    private let data: Data?
+    private let books: [String: (rows: Int, start: Int)]
+
+    private init() {
+        let url = Bundle.main.url(forResource: "HadithAttribution", withExtension: "bin", subdirectory: "Data/Hadith")
+            ?? Bundle.main.url(forResource: "HadithAttribution", withExtension: "bin", subdirectory: "Hadith")
+            ?? Bundle.main.url(forResource: "HadithAttribution", withExtension: "bin")
+        guard let url, let mapped = try? Data(contentsOf: url, options: .alwaysMapped), mapped.count > 5,
+              mapped.prefix(4) == Data("HAT1".utf8) else {
+            data = nil
+            books = [:]
+            return
+        }
+        var found: [String: (rows: Int, start: Int)] = [:]
+        let parsed: Bool = mapped.withUnsafeBytes { raw in
+            var at = 4
+            let count = Int(raw[at])
+            at += 1
+            for _ in 0..<count {
+                guard at < raw.count else { return false }
+                let length = Int(raw[at])
+                at += 1
+                guard at + length + 8 <= raw.count,
+                      let slug = String(bytes: raw[at..<(at + length)], encoding: .utf8) else { return false }
+                at += length
+                let rows = Int(raw.loadUnaligned(fromByteOffset: at, as: UInt32.self).littleEndian)
+                let start = Int(raw.loadUnaligned(fromByteOffset: at + 4, as: UInt32.self).littleEndian)
+                at += 8
+                guard start + (rows + 3) / 4 <= raw.count else { return false }
+                found[slug] = (rows, start)
+            }
+            return true
+        }
+        data = parsed ? mapped : nil
+        books = parsed ? found : [:]
+    }
+
+    var isBundled: Bool { data != nil }
+
+    /// How many rows the file holds for a book: the tests hold it to the book's own count.
+    func rowCount(slug: String) -> Int? { books[slug]?.rows }
+
+    /// The row's attribution (`HadithBookData.Hadith.row`, its place in its book); nil for none.
+    func attribution(slug: String, row: Int) -> HadithAttribution? {
+        guard let data, let book = books[slug], row >= 0, row < book.rows else { return nil }
+        let byte = data[data.startIndex + book.start + row / 4]
+        return HadithAttribution(rawValue: Int((byte >> UInt8((row % 4) * 2)) & 0b11))
+    }
+
+    /// How many rows of a book carry each value, by raw value: [none, marfoo‘, mawqoof, maqToo‘].
+    func counts(slug: String) -> [Int] {
+        var counts = [0, 0, 0, 0]
+        guard let data, let book = books[slug] else { return counts }
+        data.withUnsafeBytes { raw in
+            for row in 0..<book.rows {
+                counts[Int((raw[book.start + row / 4] >> UInt8((row % 4) * 2)) & 0b11)] += 1
+            }
+        }
+        return counts
+    }
+
+    /// The rows of a book that carry any of `kinds`, in the book's order.
+    func rows(slug: String, _ kinds: Set<HadithAttribution>) -> [Int] {
+        guard let data, let book = books[slug], !kinds.isEmpty else { return [] }
+        let wanted = Set(kinds.map { UInt8($0.rawValue) })
+        return data.withUnsafeBytes { raw in
+            (0..<book.rows).filter { row in
+                wanted.contains((raw[book.start + row / 4] >> UInt8((row % 4) * 2)) & 0b11)
+            }
+        }
+    }
+}
+
+/// A kind of hadith a search can name and a page can list (Abu, 2026-11-29: "Allow filtering ads
+/// sorting and searching of mutawaatir and whatnot like how we search up ayahs abs pages"): the names
+/// by the narrowest point (aaHaad standing for the three short of mutawaatir) or an attribution.
+/// Typed alone, "mutawaatir", "mawqoof", "aahaad" or "متواتر" offer the page of that kind, as "page 5"
+/// opens a page of the Quran.
+struct HadithClass: Hashable, Identifiable {
+    let names: Set<HadithNarrowness>
+    let attribution: HadithAttribution?
+
+    var id: String {
+        attribution.map { "attribution-\($0.rawValue)" }
+            ?? "narrow-" + names.map { String($0.rawValue) }.sorted().joined(separator: "-")
+    }
+
+    static let aaHaad = HadithClass(names: [.ghareeb, .azeez, .mashhoor], attribution: nil)
+
+    init(names: Set<HadithNarrowness>, attribution: HadithAttribution?) {
+        self.names = names
+        self.attribution = attribution
+    }
+
+    init(_ name: HadithNarrowness) { self.init(names: [name], attribution: nil) }
+    init(_ kind: HadithAttribution) { self.init(names: [], attribution: kind) }
+
+    var isAaHaad: Bool { attribution == nil && names == Self.aaHaad.names }
+
+    var title: String {
+        if let attribution { return attribution.title }
+        if isAaHaad { return String(localized: "AaHaad") }
+        return names.sorted { $0.rawValue > $1.rawValue }.map(\.title).joined(separator: ", ")
+    }
+
+    var arabic: String {
+        if let attribution { return attribution.arabic }
+        if isAaHaad { return "آحَاد" }
+        return names.sorted { $0.rawValue > $1.rawValue }.map(\.arabic).joined(separator: "، ")
+    }
+
+    var definition: String {
+        if let attribution { return attribution.meaning }
+        if isAaHaad { return String(localized: "Every hadith short of mutawaatir: ghareeb, azeez and mashhoor, carried by ones. Most of the Sunnah is aaHaad, and Sahih.") }
+        return names.count == 1 ? names.first!.definition : ""
+    }
+
+    /// The words a search may type for each kind, folded (`fold`): transliterations however spelled,
+    /// and the Arabic.
+    private static let words: [(HadithClass, [String])] = [
+        (HadithClass(.mutawaatir), ["mutawaatir", "mutawatir", "mutawaatar", "mutawatar", "mutawwatir", "tawatur", "tawaatur", "متواتر", "المتواتر"]),
+        (HadithClass(.mashhoor), ["mashhoor", "mashhur", "mashoor", "mashur", "mashhuur", "مشهور", "المشهور"]),
+        (HadithClass(.azeez), ["azeez", "aziz", "aziiz", "عزيز", "العزيز"]),
+        (HadithClass(.ghareeb), ["ghareeb", "gharib", "ghareb", "ghariib", "غريب", "الغريب"]),
+        (HadithClass.aaHaad, ["aahaad", "ahaad", "ahad", "aahad", "ahaadeeth ahad", "احاد", "الاحاد", "آحاد"]),
+        (HadithClass(.marfoo), ["marfoo", "marfu", "marfuu", "marfoo'", "marfu'", "مرفوع", "المرفوع"]),
+        (HadithClass(.mawqoof), ["mawqoof", "mawquf", "mauquf", "mawqouf", "mowquf", "موقوف", "الموقوف"]),
+        (HadithClass(.maqtoo), ["maqtoo", "maqtu", "maqtuu", "maqtoo'", "maqtu'", "مقطوع", "المقطوع"]),
+    ]
+
+    /// Words that may stand beside the kind's name without changing what is asked.
+    private static let filler: Set<String> = ["hadith", "hadiths", "hadeeth", "ahadith", "ahaadeeth", "narration", "narrations",
+                                               "report", "reports", "the", "a", "حديث", "الحديث", "احاديث", "الاحاديث"]
+
+    /// The kind a query names when it names nothing else ("mutawaatir", "mawqoof hadiths", "حديث
+    /// متواتر"); nil for any other query, which searches the words as always.
+    static func parse(_ query: String) -> HadithClass? {
+        let words = fold(query).split(separator: " ").map(String.init).filter { !filler.contains($0) }
+        guard !words.isEmpty, words.count <= 2 else { return nil }
+        let typed = words.joined(separator: " ")
+        return Self.words.first { $0.1.contains(typed) }?.0
+    }
+
+    /// Lowercased, marks and apostrophes off, hamza seats as bare alif: what `words` holds.
+    private static func fold(_ text: String) -> String {
+        let lowered = text.lowercased()
+            .replacingOccurrences(of: "\u{2018}", with: "").replacingOccurrences(of: "\u{2019}", with: "")
+            .replacingOccurrences(of: "'", with: "").replacingOccurrences(of: "`", with: "")
+            .replacingOccurrences(of: "\u{02BF}", with: "").replacingOccurrences(of: "\u{02BE}", with: "")
+        let scalars = lowered.unicodeScalars.filter { !(0x064B...0x065F).contains($0.value) && $0.value != 0x0670 && $0.value != 0x0640 }
+        return String(String.UnicodeScalarView(scalars))
+            .replacingOccurrences(of: "أ", with: "ا").replacingOccurrences(of: "إ", with: "ا")
+            .split(whereSeparator: { $0.isWhitespace || $0 == "-" }).joined(separator: " ")
+    }
+
+    /// The rows of a book of this kind, by `idInBook`, in the book's order: the pack's counts for a
+    /// name, the attribution file's bits for an attribution.
+    @MainActor
+    func rows(in book: HadithCatalogBook) -> [Int] {
+        if let attribution {
+            guard let data = HadithStore.shared.cachedBook(book.slug) ?? HadithStore.shared.book(book) else { return [] }
+            return HadithAttributionIndex.shared.rows(slug: book.slug, [attribution]).compactMap { row in
+                data.hadiths.indices.contains(row) ? data.hadiths[row].idInBook : nil
+            }
+        }
+        guard let pack = HadithIsnadTreeStore.shared.pack else { return [] }
+        return pack.reachRows(slug: book.slug).compactMap { row in
+            row.summary.narrowness.map { names.contains($0) } == true ? row.idInBook : nil
+        }
+    }
+}
+
+/// How many hadiths of each kind the shelf holds: the Kinds of Hadith page under Hadiths With the
+/// Most Chains (`HadithKindsView`). Counted once, a pass over every row of the trees pack and the
+/// attribution file (its door does it off the main thread while it is on screen), then kept.
+struct HadithKindCounts: Sendable {
+    var narrowness: [HadithNarrowness: Int] = [:]
+    var attribution: [HadithAttribution: Int] = [:]
+    /// Rows the pack has no narrowest point for, and rows the attribution file leaves unplaced.
+    var notCounted = 0
+    var unplaced = 0
+
+    /// Every hadith on the shelf: each is placed by whose words it is, or left unplaced.
+    var total: Int { attribution.values.reduce(unplaced, +) }
+
+    func count(_ kind: HadithClass) -> Int {
+        if let attribution = kind.attribution { return self.attribution[attribution] ?? 0 }
+        return kind.names.reduce(0) { $0 + (narrowness[$1] ?? 0) }
+    }
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var cached: HadithKindCounts?
+
+    /// The counts, counted on the first call.
+    static func shelf() -> HadithKindCounts {
+        lock.lock()
+        if let cached {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+        var counts = HadithKindCounts()
+        let index = HadithAttributionIndex.shared
+        let pack = HadithIsnadTreeStore.shared.pack
+        for book in HadithCatalogBook.all {
+            let byAttribution = index.counts(slug: book.slug)
+            counts.unplaced += byAttribution[0]
+            for kind in HadithAttribution.allCases {
+                counts.attribution[kind, default: 0] += byAttribution[kind.rawValue]
+            }
+            var named = 0
+            for row in pack?.reachRows(slug: book.slug) ?? [] {
+                guard let name = row.summary.narrowness else { continue }
+                counts.narrowness[name, default: 0] += 1
+                named += 1
+            }
+            counts.notCounted += max(0, (index.rowCount(slug: book.slug) ?? 0) - named)
+        }
+        lock.lock()
+        cached = counts
+        lock.unlock()
+        return counts
     }
 }

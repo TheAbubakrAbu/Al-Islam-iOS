@@ -599,12 +599,14 @@ private struct TajweedFoundationsHero: View {
     ]
 
     var body: some View {
-        ResourceHero(
-            eyebrow: String(localized: "EVERY RULE, ONE PAGE EACH"),
+        // The words are `IslamIndexHero`'s, which the Islam tab's search also reads.
+        let hero = IslamIndexHero.tajweed
+        return ResourceHero(
+            eyebrow: hero.eyebrow,
             systemImage: "waveform",
-            headline: String(localized: "Those to whom We have given the Book recite it with its true recital."),
-            source: String(localized: "Quran 2:121"),
-            message: String(localized: "The rules of Hafs an Aasim, one topic to a page: where each letter is made and how it sounds, the rules that change it, and how to read them straight off the mushaf. Tap a color to open the rule it marks.")
+            headline: hero.headline,
+            source: hero.source,
+            message: hero.message
         ) {
             colors
         }

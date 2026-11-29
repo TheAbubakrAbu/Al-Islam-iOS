@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 #if canImport(UIKit)
 import UIKit
 
@@ -470,6 +471,46 @@ private struct ReaderPinnedHeader<Content: View>: View {
     }
 }
 
+/// An ayah a link opens while the Quran tab already has a reader open (Abu, 2026-11-28: "If I am in
+/// page mode and I open an ayah from an article or somewhere else instead of exiting page mode and
+/// reopening can u just change the page?"). The tab used to pop its reader and push a new one 0.35 s
+/// later, so the surah list slid past on the way; now it sends the ayah here and the open reader turns
+/// to it with `goTo`, the landing a Choose Surah pick uses (the page in page mode, a scroll in list
+/// mode). A subject, not a published value, so a reader mounted later never replays an old link; the
+/// tab checks `wasTaken` and falls back to the old pop and push when no reader took it.
+@MainActor
+final class ReaderLinkLanding {
+    static let shared = ReaderLinkLanding()
+    private init() {}
+
+    struct Request: Equatable {
+        let token: Int
+        /// The Quran tab that sent it (a Mac can have two windows, each with a reader open).
+        let scope: UUID
+        let surahID: Int
+        let ayahID: Int
+    }
+
+    let requests = PassthroughSubject<Request, Never>()
+    private var nextToken = 0
+    private var lastTaken = 0
+
+    /// Sends the landing; the token says whether a reader took it.
+    func send(scope: UUID, surahID: Int, ayahID: Int) -> Int {
+        nextToken += 1
+        requests.send(Request(token: nextToken, scope: scope, surahID: surahID, ayahID: ayahID))
+        return nextToken
+    }
+
+    func taken(_ request: Request) {
+        lastTaken = max(lastTaken, request.token)
+    }
+
+    func wasTaken(_ token: Int) -> Bool {
+        lastTaken >= token
+    }
+}
+
 struct SurahView: View {
     /// For the title pill's Dynamic Type ceiling (see `NavigationTitlePill`).
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -517,7 +558,10 @@ struct SurahView: View {
     /// The search's Compact switch beside the count pill (`CompactResultsToggle`): every match as the
     /// tab-wide search draws it, one translation and only the lines that match, instead of the full
     /// reading row. Kept, so a reader who prefers it finds it on in the next surah.
-    @AppStorage("quranSurahSearchCompact") private var searchCompact = false
+    /// Since 2026-11-29 the same switch makes the reading list compact too (`AyahRow.compact`, also in
+    /// the title menu; Abu: "a button for list and Quran view and Hadith to make everything compact"):
+    /// one switch, so compact is compact everywhere in the reader.
+    @AppStorage("quranSurahSearchCompact") private var compactRows = false
     #endif
     @State private var showSearchFilterSheet = false
     /// Scroll-visibility tracking, deliberately NOT observed by this view - see `AyahVisibilityModel`.
@@ -560,6 +604,8 @@ struct SurahView: View {
     /// box the list writes as it is built (`ayahListScreen`), like `userTouching`: unobserved, since
     /// it only changes when the list itself is rebuilt, and the bar that reads it is rebuilt with it.
     @State private var listedSearchResults = ListedAyahIDs()
+    /// The ayahs of the mushaf page on screen: page mode's Select All covers these, not the surah.
+    @State private var pageOnScreen = OnScreenAyahRefs()
     /// Ayahs pinning their own display choices (beginner spacing, tajweed, tashkeel, dots, ...) - the bulk
     /// "Settings" menu and the per-ayah menu write the same shared store, so the list rows, the ayah
     /// preview cards and the mushaf page composer all agree, and the choice survives a row being recycled.
@@ -707,6 +753,9 @@ struct SurahView: View {
     /// surah the reader isn't currently showing. Nil in stack navigation, where the surah is swapped in
     /// place instead.
     var onSelectAyah: ((Int, Int?) -> Void)? = nil
+    /// Set on the reader the Quran tab's stack holds, to that tab's id: a link to an ayah turns THIS
+    /// reader to it (`ReaderLinkLanding`). Nil in column navigation, where the link re-points the route.
+    var linkScope: UUID? = nil
 
     /// Set when the user goes to the previous/next surah or picks one - the view swaps the surah **in place**
     /// instead of pushing another `SurahView` onto the stack. `onChange(of: surah.id)` already rebuilds the
@@ -736,12 +785,14 @@ struct SurahView: View {
         surah: Surah,
         ayah: Int? = nil,
         onSelectSurah: ((Int) -> Void)? = nil,
-        onSelectAyah: ((Int, Int?) -> Void)? = nil
+        onSelectAyah: ((Int, Int?) -> Void)? = nil,
+        linkScope: UUID? = nil
     ) {
         self.initialSurah = surah
         self.initialAyah = ayah
         self.onSelectSurah = onSelectSurah
         self.onSelectAyah = onSelectAyah
+        self.linkScope = linkScope
     }
 
     private final class PreparedSurahCache {
@@ -1576,7 +1627,7 @@ struct SurahView: View {
     /// juz keyword lists dividers instead, in a branch of its own above the rows.) Never on the watch.
     private var showsCompactSearchRows: Bool {
         #if os(iOS)
-        return searchCompact && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return compactRows && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         #else
         return false
         #endif
@@ -1654,6 +1705,7 @@ struct SurahView: View {
                                 surah: surah,
                                 ayah: ayah,
                                 renderSettingsSignature: ayahRowRenderSettingsSignature,
+                                compact: compactRows,
                                 scrollDown: $scrollDown,
                                 searchText: $searchText,
                                 arrivalTerm: arrivalTerm(for: ayah.id),
@@ -2083,6 +2135,9 @@ struct SurahView: View {
                     if arrivalTerm != nil { arrivalTerm = nil }
                     if arrivalAyahID != nil { arrivalAyahID = nil }
                 },
+                onScreenAyahs: { refs in
+                    pageOnScreen.refs = refs
+                },
                 // EVERY page-mode sheet is presented by THIS view, the same host the list rows use: a
                 // mushaf page is unmounted whenever it leaves the pager's window, and a view that owns a
                 // live `.sheet` takes that sheet down with it when it goes. The page reports which sheet
@@ -2235,6 +2290,13 @@ struct SurahView: View {
         }
         .onDisappear {
             if rowSheet != nil { AyahSheetPresence.shared.sheetClosed() }
+        }
+        // A link opened an ayah while this reader was the one on the Quran tab's stack: turn to it
+        // here, like a Choose Surah pick, instead of being popped and pushed again (`ReaderLinkLanding`).
+        .onReceive(ReaderLinkLanding.shared.requests) { request in
+            guard request.scope == linkScope, let target = quranData.surah(request.surahID) else { return }
+            ReaderLinkLanding.shared.taken(request)
+            goTo(surah: target, ayah: min(max(request.ayahID, 1), max(1, target.numberOfAyahs)))
         }
         .onAppear {
             quranPlayer.recordReadingHistory(surahNumber: surah.id, surahName: surah.nameTransliteration, ayahNumber: ayah ?? 1)
@@ -2640,7 +2702,7 @@ struct SurahView: View {
                 ? cachedSearchBlobByAyahID
                 : Self.preparedSearchCache(for: surah, settings: settings, ayahs: ayahsForQiraah).searchBlobByAyahID)
             : [:]
-        let filteredAyahs: [Ayah] = {
+        let matchedAyahs: [Ayah] = {
             guard !cleanQuery.isEmpty else { return ayahsForQiraah }
             if isDividerKeywordSearch { return [] }
 
@@ -2711,6 +2773,11 @@ struct SurahView: View {
                 return joinedSilentQuery.map { fallbackBlob.contains($0) } ?? false
             }
         }()
+        // Typed with tashkeel: the ayahs carrying the typed marks first, most marks first, each group in
+        // ayah order (`TashkeelRank`). This list has no order to choose, so the marks choose.
+        let filteredAyahs = TashkeelRank.sorted(matchedAyahs, by: searchText) {
+            [$0.textArabic(for: settings.displayQiraahForArabic, surahID: surah.id)]
+        }
         // What select mode's Select All covers while this query narrows the list (see the box): the
         // results, and the AI MATCHES listed over them, which select on a tap as the rows do.
         if cleanQuery.isEmpty {
@@ -2863,7 +2930,7 @@ struct SurahView: View {
                             #if os(iOS)
                             // A page or juz keyword lists dividers, not ayahs: nothing to make compact.
                             if !isDividerKeywordSearch {
-                                CompactResultsToggle(isOn: $searchCompact, verticalPadding: 6)
+                                CompactResultsToggle(isOn: $compactRows, verticalPadding: 6)
                             }
                             #endif
 
@@ -3721,23 +3788,17 @@ struct SurahView: View {
         }
     }
 
-    /// The selection resolved to real (surah, ayah) pairs, in reading order. Cross-surah: a page-mode
-    /// selection can span a surah boundary, so each ref is looked up in its OWN surah rather than in the
-    /// list's cached ayahs.
-    private var selectedAyahsSorted: [(surah: Surah, ayah: Ayah)] {
-        selectedAyahs
-            .sorted { ($0.surahID, $0.ayahID) < ($1.surahID, $1.ayahID) }
-            .compactMap { ref in
-                guard let s = quranData.surah(ref.surahID),
-                      let a = s.ayahs.first(where: { $0.id == ref.ayahID }) else { return nil }
-                return (surah: s, ayah: a)
-            }
-    }
-
     /// The list's search results while a query narrows it, else nil (the whole surah is listed). The
     /// page reader has a find of its own and never filters by it.
     private var listedSearchResultIDs: [Int]? {
         settings.quranPageMode ? nil : listedSearchResults.ids
+    }
+
+    /// The page reader's on-screen ayahs in page mode, nil in the list (or before the first report,
+    /// when the surah stands in as before).
+    private var pageSelectAllTargets: [HighlightedAyahRef]? {
+        guard settings.quranPageMode, !pageOnScreen.refs.isEmpty else { return nil }
+        return pageOnScreen.refs
     }
 
     /// The ayahs "Select All" acts on: every ayah of the surah currently ON SCREEN (which in page mode is
@@ -3745,7 +3806,12 @@ struct SurahView: View {
     /// a search narrows the list it is the RESULTS, the rows on screen: it used to check the whole
     /// surah behind them, so Select All over five hits read "286 Selected" and Copy took all 286
     /// (2026-11-19).
+    ///
+    /// Page mode: the PAGE on screen (both pages of a spread), whatever surahs it holds (Abu,
+    /// 2026-11-29: "Select all in page mode should only select the whole page"). It took the whole
+    /// surah, "286 Selected" from one page of al-Baqarah.
     private var selectAllTargets: [HighlightedAyahRef] {
+        if let page = pageSelectAllTargets { return page }
         if let listed = listedSearchResultIDs {
             return listed.map { HighlightedAyahRef(surahID: surah.id, ayahID: $0) }
         }
@@ -3759,6 +3825,7 @@ struct SurahView: View {
     /// How many ayahs "Select All" would cover, counted without building the list of them: the bar
     /// renders on every selection change and only needs the number (see `selectionActionBar`).
     private var selectAllTargetCount: Int {
+        if let page = pageSelectAllTargets { return page.count }
         if let listed = listedSearchResultIDs { return listed.count }
         let target = displayedSurah
         if target.id == surah.id { return listAyahs.ayahs.count }
@@ -3772,6 +3839,12 @@ struct SurahView: View {
     /// so "is everything here selected" is two integers rather than a scan of a freshly built array.
     /// A selection that crossed a page boundary into another surah is deliberately not counted.
     private var selectedInDisplayedSurah: Int {
+        // The page: how many of ITS ayahs are checked.
+        if let page = pageSelectAllTargets {
+            return page.reduce(into: 0) { total, ref in
+                if selectedAyahs.contains(ref) { total += 1 }
+            }
+        }
         // Search results: how many of the RESULTS are checked, not how many of the surah.
         if let listed = listedSearchResultIDs {
             let surahID = surah.id
@@ -3800,9 +3873,10 @@ struct SurahView: View {
     /// height the row has. The list reader's bar stands in the search row's place at its own size.
     private func selectionActionBar(inControlsRow: Bool = false) -> some View {
         HStack(spacing: 0) {
+            // What Share would make, without its sheet: one card or the text, by the share sheet's
+            // remembered choice (`ShareAyahSheet.copyAyahsToPasteboard`), as Copy Ayah does for one.
             bulkActionButton(String(localized: "Copy"), systemImage: "doc.on.doc", fillsRow: inControlsRow) {
-                UIPasteboard.general.string = bulkSelectionText()
-                CopyConfirmation.shared.show()
+                ShareAyahSheet.copyAyahsToPasteboard(refs: Array(selectedAyahs), settings: settings, quranData: quranData)
             }
             // The share editor with every selected ayah on one card (was the system sheet with the
             // plain text; Abu, 2026-11-08: "support sharing multiple ayahs in one screen").
@@ -3994,28 +4068,6 @@ struct SurahView: View {
             // The whole equal-width slot is tappable, not just the glyph's own ink.
             .contentShape(Rectangle())
             .accessibilityLabel(title)
-    }
-
-    /// The combined text of every selected ayah: reference, Arabic, and whichever translations the reader
-    /// has enabled - the bulk counterpart of copying a single ayah.
-    private func bulkSelectionText() -> String {
-        selectedAyahsSorted.map { (surah, ayah) in
-            var parts: [String] = ["[\(surah.displayName) \(surah.id):\(ayah.id)]"]
-            parts.append(ayah.displayArabicText(surahId: surah.id, clean: settings.cleanArabicText, qiraahOverride: settings.displayQiraahForArabic))
-            if settings.isHafsDisplay {
-                if settings.showTransliteration, !ayah.textTransliteration.isEmpty {
-                    parts.append(ayah.textTransliteration)
-                }
-                if settings.showEnglishSaheeh, !ayah.textEnglishSaheeh.isEmpty {
-                    parts.append(ayah.textEnglishSaheeh)
-                }
-                if settings.showEnglishMustafa, !ayah.textEnglishMustafa.isEmpty {
-                    parts.append(ayah.textEnglishMustafa)
-                }
-            }
-            return parts.joined(separator: "\n")
-        }
-        .joined(separator: "\n\n")
     }
 
     /// Whether removing the selected bookmarks would delete a note with one of them.
@@ -4634,6 +4686,17 @@ struct SurahView: View {
             } label: {
                 Label(settings.quranPageMode ? "Read as Text List" : "Read as Mushaf Pages",
                       systemImage: settings.quranPageMode ? "list.bullet.rectangle" : "book")
+            }
+
+            // The list's Compact switch, the search's own (`compactRows`): a page has no rows to shrink.
+            if !settings.quranPageMode {
+                Toggle(isOn: Binding(get: { compactRows }, set: { newValue in
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut(duration: 0.2)) { compactRows = newValue }
+                })) {
+                    Label("Compact", systemImage: "rectangle.compress.vertical")
+                }
+                .toggleStyle(.automatic)
             }
 
             // The facsimile toggle sits at the TOP level next to "Read as Mushaf Pages" rather than only inside the
@@ -6067,6 +6130,13 @@ private struct LegendModeToolbar: ViewModifier {
 /// list writes while it is built, without invalidating the view (see `SurahView.listedSearchResults`).
 final class ListedAyahIDs {
     var ids: [Int]?
+}
+
+/// The ayahs on the mushaf page (or spread) on screen, which the page reader reports as it turns
+/// (`SurahPageReader.onScreenAyahs`): a reference, so a turn writes it without invalidating the view
+/// (the anchor's write right after it re-renders the host anyway).
+final class OnScreenAyahRefs {
+    var refs: [HighlightedAyahRef] = []
 }
 
 /// A Bool the view can write from a scroll callback without invalidating itself (see `SurahView`).

@@ -401,7 +401,7 @@ struct HadithBookView: View {
         prepareSemanticCorpus()
         let corpusID = semanticCorpusID
         let slugPrefix = "\(book.slug)|"
-        let accept = filters.gradeTest(for: book, data: data)
+        let accept = filters.narrowingTest(for: book, data: data)
 
         aiSearchTask = Task {
             try? await Task.sleep(nanoseconds: 300_000_000)
@@ -1055,6 +1055,8 @@ struct HadithBookView: View {
             // Hadith Encyclopedia's explanations (HadithExplanations.swift).
             SimilarHadithsStore.shared.prewarm(slug: book.slug)
             HadithExplanationStore.shared.prewarm(slug: book.slug)
+            // And the counts each row says under its reference (HadithIsnadTrees.swift).
+            HadithIsnadTreeStore.shared.prewarm(slug: book.slug)
             // And the text each chapter opens on, so the chapter opens with its rows.
             prewarmChapterLandings(data)
 
@@ -1414,8 +1416,11 @@ struct HadithBookView: View {
     private func rankedMatchesSection(_ data: HadithBookData) -> some View {
         let hadiths = inBookRanked.rows.compactMap { data.hadiths.indices.contains($0) ? data.hadiths[$0] : nil }
         let bestMatch = searchFilters.sort == .relevance
-        Section(header: SectionPillHeader(title: bestMatch ? String(localized: "HADITHS BY BEST MATCH") : String(localized: "CLOSEST HADITHS"),
-                                          count: hadiths.count, overflow: inBookRanked.total > hadiths.count || inBookRanked.hasMore)) {
+        // Best Match keeps the list's own name (the capsule says the order); the closest-words list
+        // under the book's order says what it is.
+        Section(header: SectionPillHeader(title: bestMatch ? String(localized: "MATCHING HADITHS") : String(localized: "CLOSEST HADITHS"),
+                                          count: hadiths.count, overflow: inBookRanked.total > hadiths.count || inBookRanked.hasMore,
+                                          sortMenu: inBookSortMenu)) {
             rankedNotice(exactFoundNothing: inBookMatches.shown.isEmpty)
 
             // The Search All card: every ranked row on screen, and the engine's cap lifted (the
@@ -1449,6 +1454,14 @@ struct HadithBookView: View {
         }
     }
 
+    /// The in-book list's order beside its count (`ResultsSortMenu`): chapter by chapter, or Best Match.
+    private var inBookSortMenu: ResultsSortMenu {
+        ResultsSortMenu(orderTitle: String(localized: "By Chapter"), bestMatch: Binding(
+            get: { searchFilters.sort == .relevance },
+            set: { searchFilters.sort = $0 ? .relevance : .collection }
+        ))
+    }
+
     /// One line above the ranked results saying what was searched for when it was not what was typed.
     @ViewBuilder
     private func rankedNotice(exactFoundNothing: Bool) -> some View {
@@ -1475,6 +1488,7 @@ struct HadithBookView: View {
             if isFirst {
                 Text("MATCHING HADITHS")
                 Spacer()
+                inBookSortMenu
                 CountPill(count: matches.shown.count, overflow: matches.hasMore)
             } else {
                 Text(group.chapter.displayTitle.uppercased())
@@ -2487,6 +2501,8 @@ struct HadithChapterView: View {
     /// The search's Compact switch beside the count pill (`CompactResultsToggle`): every match as the
     /// tab-wide search draws it, the stretch of the narration around the match, instead of the whole
     /// hadith. Kept, so it is still on in the next chapter.
+    /// Since 2026-11-29 the same switch makes the reading rows compact too (`HadithRow.dense`, also in
+    /// the title menu; Abu: "a button for list and Quran view and Hadith to make everything compact").
     @AppStorage("hadithChapterSearchCompact") private var searchCompact = false
 
     #if os(iOS)
@@ -2506,7 +2522,7 @@ struct HadithChapterView: View {
             if !chapterAIHits.isEmpty { chapterAIHits = [] }
             return
         }
-        let accept = filters.gradeTest(for: book, data: bookData)
+        let accept = filters.narrowingTest(for: book, data: bookData)
         let corpusID = HadithSemanticCorpus.id
         if !semanticEngine.isReady(corpusID), !semanticEngine.isBuilding(corpusID), !HadithSemanticCorpus.isGathering {
             // Load-or-build on the first AI-eligible query; `readyCorpora` re-runs this search.
@@ -2677,8 +2693,17 @@ struct HadithChapterView: View {
     }
 
     private var chapterMatchesTitle: String {
-        if chapterRanked.isEmpty { return String(localized: "MATCHING HADITHS") }
-        return searchFilters.sort == .relevance ? String(localized: "HADITHS BY BEST MATCH") : String(localized: "CLOSEST HADITHS")
+        // Best Match keeps the list's own name: the capsule beside the count says the order.
+        if chapterRanked.isEmpty || searchFilters.sort == .relevance { return String(localized: "MATCHING HADITHS") }
+        return String(localized: "CLOSEST HADITHS")
+    }
+
+    /// The chapter list's order beside its count (`ResultsSortMenu`): by number, or Best Match.
+    private var chapterSortMenu: ResultsSortMenu {
+        ResultsSortMenu(orderTitle: String(localized: "By Number"), bestMatch: Binding(
+            get: { searchFilters.sort == .relevance },
+            set: { searchFilters.sort = $0 ? .relevance : .collection }
+        ))
     }
 
     /// One line under the ranked header saying what was searched for when it was not what was typed.
@@ -3061,6 +3086,15 @@ struct HadithChapterView: View {
                 Label("Select Hadiths", systemImage: "checkmark.circle")
             }
 
+            // The chapter's Compact switch, the search's own (`searchCompact`).
+            Toggle(isOn: Binding(get: { searchCompact }, set: { newValue in
+                settings.hapticFeedback()
+                withAnimation(.easeInOut(duration: 0.2)) { searchCompact = newValue }
+            })) {
+                Label("Compact", systemImage: "rectangle.compress.vertical")
+            }
+            .toggleStyle(.automatic)
+
         } label: {
             chapterTitleLabel
                 .frame(maxWidth: .infinity)
@@ -3191,7 +3225,8 @@ struct HadithChapterView: View {
                         : (chapterRanked.isEmpty ? nil : chapterRankedNotice)
                     if !matches.isEmpty || numbered.isEmpty {
                         Section(header: SectionPillHeader(title: chapterMatchesTitle, count: allMatches.count,
-                                                          compactToggle: allMatches.isEmpty ? nil : $searchCompact)) {
+                                                          compactToggle: allMatches.isEmpty ? nil : $searchCompact,
+                                                          sortMenu: allMatches.isEmpty ? nil : chapterSortMenu)) {
                             if matches.isEmpty {
                                 Text(chapterEmptyMessage)
                                     .font(.subheadline)
@@ -3424,7 +3459,9 @@ struct HadithChapterView: View {
         let id = hadith.idInBook
         let selectable = hadith.chapterId == chapter.id
         return HadithRow(
-            book: book, hadith: hadith, searchText: searchText, compact: compact, showsChapterPosition: true,
+            book: book, hadith: hadith, searchText: searchText, compact: compact,
+            // The Compact switch while reading: the whole hadith, smaller (`HadithRow.dense`).
+            dense: searchCompact && !compact, showsChapterPosition: true,
             isSelecting: isSelectingHadiths && selectable,
             isSelected: isSelectingHadiths && selectedHadithIDs.contains(id),
             onToggleSelection: {

@@ -137,6 +137,7 @@ extension Settings {
             showHadithArabic ? "1" : "0",
             showHadithEnglish ? "1" : "0",
             hadithChainFirst ? "1" : "0",
+            showHadithChainCounts ? "1" : "0",
             highlightAllahNamesHadith ? "1" : "0",
             useFontArabic ? "1" : "0",
             nonQuranArabicFontName,
@@ -259,6 +260,11 @@ struct HadithRow: View, Equatable {
     /// (`HadithSearchSnippet`), so a page of results is a page and the match is always in view. The
     /// whole hadith is one tap away. Without a `searchText` the full text renders, as before.
     var compact: Bool = false
+    /// The chapter reader's Compact switch while it READS (Abu, 2026-11-29: "a button for list and
+    /// Quran view and Hadith to make everything compact"): the whole hadith as always, its text a fifth
+    /// smaller (`denseScale`) with less air between the lines and the parts. Not `compact`, which is
+    /// a search result's caption-sized snippet.
+    var dense: Bool = false
     /// Show the "3 -" within-chapter position before the citation. Only the chapter reading
     /// screens pass true: in search results and standalone cards the ordinal is noise ("3 - 1000
     /// Bukhari" answers a question nobody asked outside the chapter).
@@ -288,6 +294,7 @@ struct HadithRow: View, Equatable {
         hadith: HadithBookData.Hadith,
         searchText: String = "",
         compact: Bool = false,
+        dense: Bool = false,
         fontScale: CGFloat = 1,
         showsChapterPosition: Bool = false,
         isSelecting: Bool = false,
@@ -298,6 +305,7 @@ struct HadithRow: View, Equatable {
         self.hadith = hadith
         self.searchText = searchText
         self.compact = compact
+        self.dense = dense
         self.fontScale = fontScale
         self.showsChapterPosition = showsChapterPosition
         self.isSelecting = isSelecting
@@ -318,6 +326,7 @@ struct HadithRow: View, Equatable {
         l.hadith.chapterId == r.hadith.chapterId &&
         l.searchText == r.searchText &&
         l.compact == r.compact &&
+        l.dense == r.dense &&
         l.fontScale == r.fontScale &&
         l.renderSettingsSignature == r.renderSettingsSignature &&
         l.isLastRead == r.isLastRead &&
@@ -337,6 +346,7 @@ struct HadithRow: View, Equatable {
     @State private var showSummarize = false
     @State private var showSelectTextSheet = false
     @State private var showChainSheet = false
+    @State private var showTreeSheet = false
     @State private var showSimilarSheet = false
     @State private var showExplanationSheet = false
     #if DEBUG
@@ -349,6 +359,18 @@ struct HadithRow: View, Equatable {
     /// chains, which the book screen inflates as it appears (or the first row to ask, once).
     private var hasChain: Bool {
         HadithChainStore.shared.hasChain(slug: book.slug, idInBook: hadith.idInBook)
+    }
+
+    /// How widely it is carried, as the pack counted it (HadithIsnadTrees.qpk): its chains, hadiths,
+    /// books and its name by the narrowest point. A binary search in a block inflated once a book.
+    private var reach: HadithIsnadTreesPack.Summary? {
+        HadithIsnadTreeStore.shared.reach(slug: book.slug, idInBook: hadith.idInBook)
+    }
+
+    /// Whose words it ends with, marfoo‘, mawqoof or maqToo‘ (HadithAttribution.bin): two bits read
+    /// in place.
+    private var attribution: HadithAttribution? {
+        HadithAttributionIndex.shared.attribution(slug: book.slug, row: hadith.row)
     }
 
     /// This narration has other rows on the shelf carrying its text, or nearly (SimilarHadiths.swift):
@@ -568,11 +590,15 @@ struct HadithRow: View, Equatable {
     private var arabicFontSize: CGFloat {
         // Compact rows show the full text, so the type drops to caption scale (+2 keeps the Arabic
         // script legible at that size).
-        (compact ? textStyleSize(.caption1) + 2 : settings.hadithArabicFontSize) * fontScale * zoomScale
+        (compact ? textStyleSize(.caption1) + 2 : settings.hadithArabicFontSize * denseScale) * fontScale * zoomScale
     }
 
+    /// How much smaller a dense (compact reading) row sets its text: 0.8, the ayah row's compact
+    /// scale (`AyahRow.compactScale`, which this file does not reach in every target).
+    private var denseScale: CGFloat { dense ? 0.8 : 1 }
+
     private var englishFontSize: CGFloat {
-        (compact ? textStyleSize(.caption2) : settings.hadithEnglishFontSize) * fontScale * zoomScale
+        (compact ? textStyleSize(.caption2) : settings.hadithEnglishFontSize * denseScale) * fontScale * zoomScale
     }
 
     /// Which fields confidently contain the query, and - when none does - which single field gets
@@ -702,7 +728,7 @@ struct HadithRow: View, Equatable {
                                                      wordRule: wordRule) + cross.text,
                 length: HadithSearchSnippet.englishLength)
             : nil
-        return VStack(alignment: .leading, spacing: compact ? 5 : 10) {
+        return VStack(alignment: .leading, spacing: compact ? 5 : (dense ? 6 : 10)) {
             HStack(spacing: 8) {
                 // ONE glass capsule (the ayah row's "S:A" pill language): the hadith's position WITHIN
                 // its chapter first, then the book-wide citation - "3 - 102 Sahih al-Bukhari" is the
@@ -802,31 +828,19 @@ struct HadithRow: View, Equatable {
                 }
             }
 
-            // The scholar verdicts, sunnah.com's way, right under the reference and above the text
-            // (Abu, 2026-10-31: "have the strength of the hadith at the top everywhere", as the similar
-            // sheet's rows draw it). Deliberately OUTSIDE the Arabic/English blocks below: the grading
-            // is part of the hadith, not a display preference, so it renders whenever the hadith has
-            // grades, including with both display toggles off.
-            // A tap on the grade opens the chain it rests on (Abu, 2026-10-27: "if I click on the ruling
-            // ... see chain"), marked by the chain glyph at the line's end.
-            if !compact, !grades.isEmpty, hasChain {
-                Button {
-                    settings.hapticFeedback()
-                    showChainSheet = true
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        HadithGradeLine(grades: grades, font: .footnote)
-                        Image(systemName: "point.3.connected.trianglepath.dotted")
-                            .font(.caption)
-                            .foregroundColor(settings.accentColor.color)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            // How widely it is carried (Abu, 2026-11-28: "for every Hadith mention how many chains and
+            // book it's in ... whether ahad or Aziz or mutawaatir") and whose words it ends with
+            // (2026-11-29, marfoo‘, mawqoof, maqToo‘), under the reference where the grade stood: a
+            // tap on a chip explains it, and the card leads on to the tree of its chains, or its one
+            // chain. Behind Show Chain Counts; a search result keeps to its match.
+            let attributed = self.attribution
+            if !compact, settings.showHadithChainCounts, HadithReachLine.shows(reach, attributed) {
+                let tree = reach?.hasTree ?? false
+                HadithReachLine(reach: reach, attribution: attributed, accent: settings.accentColor.color,
+                                open: isSelecting || !(tree || hasChain) ? nil : {
+                    if tree { showTreeSheet = true } else { showChainSheet = true }
+                })
                 .allowsHitTesting(!isSelecting)
-                .accessibilityHint(Text("Shows the chain of narrators"))
-            } else {
-                HadithGradeLine(grades: grades, font: compact ? .caption2 : .footnote)
             }
 
             // A field that matched (or carries the guaranteed span) is forced visible even when its
@@ -889,7 +903,7 @@ struct HadithRow: View, Equatable {
                 )
                 .arabicFontDesign(custom: arabicUsesCustomFace)
                 .multilineTextAlignment(.trailing)
-                .lineSpacing(compact ? 0 : 6)
+                .lineSpacing(compact ? 0 : (dense ? 3 : 6))
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 // `.trailing` is the RIGHT edge only left to right: the Arabic hugs the right edge in
                 // the Arabic interface too.
@@ -955,6 +969,33 @@ struct HadithRow: View, Equatable {
                 if let englishChain, !settings.hadithChainFirst {
                     englishChainLine(englishChain)
                 }
+            }
+
+            // The scholar verdicts, sunnah.com's way, at the foot of the hadith (Abu, 2026-11-28: "put
+            // the grading back at the bottom rather than at the top"; from 2026-10-31 until then they
+            // stood under the reference). Deliberately OUTSIDE the Arabic/English blocks above: the
+            // grading is part of the hadith, not a display preference, so it renders whenever the
+            // hadith has grades, including with both display toggles off.
+            // A tap on the grade opens the chain it rests on (Abu, 2026-10-27: "if I click on the ruling
+            // ... see chain"), marked by the chain glyph at the line's end.
+            if !compact, !grades.isEmpty, hasChain {
+                Button {
+                    settings.hapticFeedback()
+                    showChainSheet = true
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        HadithGradeLine(grades: grades, font: .footnote)
+                        Image(systemName: "point.3.connected.trianglepath.dotted")
+                            .font(.caption)
+                            .foregroundColor(settings.accentColor.color)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .allowsHitTesting(!isSelecting)
+                .accessibilityHint(Text("Shows the chain of narrators"))
+            } else {
+                HadithGradeLine(grades: grades, font: compact ? .caption2 : .footnote)
             }
 
             // The bookmark's note, shown in the reading row exactly like a noted ayah - quiet, under the text.
@@ -1025,6 +1066,11 @@ struct HadithRow: View, Equatable {
         }
         .sheet(isPresented: $showChainSheet) {
             HadithChainSheet(book: book, hadith: hadith)
+        }
+        .sheet(isPresented: $showTreeSheet) {
+            if let summary = HadithIsnadTreeStore.shared.summary(slug: book.slug, idInBook: hadith.idInBook) {
+                HadithIsnadTreeSheet(book: book, hadith: hadith, summary: summary)
+            }
         }
         .sheet(isPresented: $showSimilarSheet) {
             SimilarHadithsSheet(book: book, hadith: hadith)
@@ -1160,6 +1206,27 @@ struct HadithRow: View, Equatable {
             }
         }
 
+        // Every chain of it as one tree, the counts and its name by the narrowest point under the
+        // title, so a hold says them whatever the row shows.
+        let counted = reach
+        if let counted, counted.hasTree {
+            Button {
+                settings.hapticFeedback()
+                showTreeSheet = true
+            } label: {
+                Label {
+                    Text("Tree of Narrators")
+                    Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution))
+                } icon: {
+                    Image(systemName: "arrow.triangle.branch")
+                }
+            }
+        } else if HadithReachLine.shows(counted, attribution) {
+            // One chain, no tree: what it is called and whose words it ends with, said as a line
+            // of the menu.
+            Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution))
+        }
+
         // The other narrations on the shelf that carry this text, or nearly (SimilarHadithsSheet).
         if hasSimilar {
             Button {
@@ -1181,7 +1248,7 @@ struct HadithRow: View, Equatable {
             }
         }
 
-        if hasChain || hasSimilar || hasExplanation {
+        if hasChain || hasSimilar || hasExplanation || counted?.chains ?? 0 > 0 || attribution != nil {
             Divider()
         }
 

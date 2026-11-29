@@ -97,6 +97,12 @@ final class QiraatVariantsStore: @unchecked Sendable {
 
     static let isBundled: Bool = ThemesPack.url("QiraatVariants") != nil
 
+    /// Whether the table is parsed, so a caller can read it on the spot without a stall.
+    var isLoaded: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return table != nil
+    }
+
     /// Parses the table off the calling thread (the explorer's detached task), once. Without it
     /// the first `junctures` call inflated 949 KB on the main thread from a row build.
     func prewarm() {

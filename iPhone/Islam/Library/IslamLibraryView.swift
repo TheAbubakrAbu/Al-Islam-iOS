@@ -362,7 +362,7 @@ struct IslamLibraryView: View {
             ) { AnyView(QuranTwoWaysArt()) }
         case .hadithScience:
             return ResourceHero(
-                eyebrow: "MUSTALAH AL-HAdIth",
+                eyebrow: "MUSTALAH AL-HADITH",
                 systemImage: "link",
                 headline: "If there comes to you a disobedient one with information, investigate.",
                 source: "Quran 49:6",

@@ -1304,6 +1304,61 @@ final class TajweedStore {
     /// The same rules as `ruleCategories`, each under its own name: a rule painted in another
     /// rule's color by design (`TajweedRuleAlias`) is listed as itself, in the color it is painted.
     func wordRules(surah: Int, ayah: Int, text: String, wordRange: NSRange) -> [TajweedWordRule] {
+        let winners = wordRuleWinners(surah: surah, ayah: ayah, text: text, wordRange: wordRange)
+        let present = Set(winners.compactMap { $0 })
+        let legendOrder = Dictionary(uniqueKeysWithValues: TajweedLegendCategory.allCases.enumerated().map { ($1, $0) })
+        return present.sorted {
+            let (a, b) = (legendOrder[$0.category] ?? 0, legendOrder[$1.category] ?? 0)
+            return a != b ? a < b : $0.id < $1.id
+        }
+    }
+
+    /// The letters of the word each of its rules is painted on (Abu, 2026-11-29: "say which letter has the
+    /// tajweed rule"): every letter, its marks included, holding a character the rule wins, in the word's
+    /// order. A tatweel that only carries a mark (the dagger alif of ٱلرَّحۡمَـٰنِ) belongs to the letter
+    /// before it, and the pause signs are left off.
+    func wordRuleLetters(surah: Int, ayah: Int, text: String, wordRange: NSRange) -> [TajweedWordRule: [TajweedRuleLetter]] {
+        let winners = wordRuleWinners(surah: surah, ayah: ayah, text: text, wordRange: wordRange)
+        guard !winners.isEmpty else { return [:] }
+        let word = (text as NSString).substring(with: wordRange)
+        // The word's letters as (text, first utf16 slot), a tatweel-led grapheme folded into the letter before.
+        var units: [(text: String, start: Int)] = []
+        var offset = 0
+        for character in word {
+            if character.unicodeScalars.first?.value == 0x0640, let last = units.popLast() {
+                units.append((last.text + String(character), last.start))
+            } else {
+                units.append((String(character), offset))
+            }
+            offset += character.utf16.count
+        }
+        var out: [TajweedWordRule: [TajweedRuleLetter]] = [:]
+        for unit in units {
+            var shown = String.UnicodeScalarView()
+            var painted: [TajweedWordRule: Set<Int>] = [:]
+            var slot = unit.start
+            for scalar in unit.text.unicodeScalars {
+                defer { slot += scalar.utf16.count }
+                let v = scalar.value
+                // Pause signs and the tatweel are not part of the letter.
+                if (0x06D6...0x06DB).contains(v) || v == 0x06DE || v == 0x06E9 || v == 0x0640 { continue }
+                if slot < winners.count, let rule = winners[slot] {
+                    painted[rule, default: []].insert(shown.count)
+                }
+                shown.append(scalar)
+            }
+            guard !shown.isEmpty else { continue }
+            let letterText = String(shown)
+            for (rule, indices) in painted where out[rule]?.contains(where: { $0.text == letterText }) != true {
+                out[rule, default: []].append(TajweedRuleLetter(text: letterText, painted: indices))
+            }
+        }
+        return out
+    }
+
+    /// Who paints each utf16 character of `wordRange` (nil: nothing), resolved exactly as
+    /// `attributedText` paints.
+    private func wordRuleWinners(surah: Int, ayah: Int, text: String, wordRange: NSRange) -> [TajweedWordRule?] {
         guard wordRange.location >= 0, wordRange.length > 0 else { return [] }
         // Hide Dots pinned off in the key: the ops are computed on the raw text whatever the display
         // does (keyed on the setting, a reader with dots hidden stored them under another key and
@@ -1348,12 +1403,101 @@ final class TajweedStore {
                 winner[slot] = (op.priority, TajweedWordRule(category: op.category, alias: op.alias))
             }
         }
-        let present = Set(winner.compactMap { $0?.rule })
-        let legendOrder = Dictionary(uniqueKeysWithValues: TajweedLegendCategory.allCases.enumerated().map { ($1, $0) })
-        return present.sorted {
-            let (a, b) = (legendOrder[$0.category] ?? 0, legendOrder[$1.category] ?? 0)
-            return a != b ? a < b : $0.id < $1.id
+        return winner.map { $0?.rule }
+    }
+
+    /// How heavy each letter of the word is read whose weight is a question (Abu, 2026-11-29: "if there is
+    /// a raa that isn't heavy just to make it clear and also let's say lighter heavy like some letters are
+    /// lighter when there is a kasra"): the seven isti'la letters, every raa and the laam of Allah's name,
+    /// decided by the tests the tajweed colors use (`shouldUseHeavyColor`), whatever colors are shown.
+    ///
+    /// A heavy letter under a kasra is at the lowest of the five levels of tafkheem. Of the seven, the
+    /// four that clamp the tongue (ص ض ط ظ) stay clearly heavy there; the three that only raise it
+    /// (ق غ خ) are the lightest heavy sound of all (قِيلَ, غِيضَ, خِيفَةٗ), and still never light. The
+    /// ayah's last letter is stopped on with a sukoon, so its kasra is not heard.
+    func letterWeights(text: String, wordRange: NSRange) -> [TajweedLetterWeight] {
+        guard wordRange.location >= 0, wordRange.length > 0 else { return [] }
+        let clusters = characterClusters(in: text)
+        let wordSlots = wordRange.location..<(wordRange.location + wordRange.length)
+        let finalIndex = indexOfFinalPronouncedArabicLetterCluster(clusters: clusters)
+        var out: [TajweedLetterWeight] = []
+        for index in clusters.indices where wordSlots.contains(clusters[index].utf16Range.lowerBound) {
+            let cluster = clusters[index]
+            guard let base = cluster.primaryArabicLetter else { continue }
+            let stopped = index == finalIndex
+            let shown = String(String.UnicodeScalarView(cluster.text.unicodeScalars.filter {
+                !(0x06D6...0x06DB).contains($0.value) && $0.value != 0x06DE && $0.value != 0x06E9
+            }))
+            let offset = cluster.utf16Range.lowerBound - wordRange.location
+            func add(_ kind: TajweedLetterWeight.Kind, _ reason: String) {
+                out.append(TajweedLetterWeight(letter: shown, base: base, kind: kind, reason: reason, offset: offset))
+            }
+
+            if TajweedRules.heavyBaseLetters.contains(base) {
+                // The saad read as a seen (يَبۡصُۜطُ) is light, and is not one of these.
+                guard isHeavyBaseLetter(clusters: clusters, index: index) else { continue }
+                let clamps = Self.clampedLetters.contains(base)
+                if hasKasraFamily(cluster), !stopped {
+                    if clamps {
+                        add(.heavyLighter, String(localized: "A kasra makes every heavy letter lighter, but this one clamps the tongue, so it stays clearly heavy."))
+                    } else {
+                        add(.heavyLightest, String(localized: "A kasra, on a letter that raises the tongue without clamping it: the lightest heavy sound there is. Keep the back of the tongue up; it is never read light."))
+                    }
+                } else {
+                    add(.heavy, clamps
+                        ? String(localized: "One of the four heaviest letters: the tongue rises and clamps.")
+                        : String(localized: "One of the seven heavy letters: the back of the tongue rises."))
+                }
+            } else if base == "ر" {
+                let heavy = isHeavyRaa(clusters: clusters, index: index)
+                add(heavy ? .heavy : .light, raaWeightReason(clusters: clusters, index: index, heavy: heavy, stopped: stopped))
+            } else if base == "ل", isPronouncedLamOfAllah(clusters: clusters, index: index) {
+                let heavy = shouldUseHeavyAllahLam(clusters: clusters, index: index)
+                add(heavy ? .heavy : .light, heavy
+                    ? String(localized: "The laam of Allah's name is heavy after a fatha or a damma, and when you start on the name.")
+                    : String(localized: "The laam of Allah's name is light after a kasra."))
+            }
         }
+        return out
+    }
+
+    /// The four isti'la letters that also clamp the tongue (itbaq), the heaviest of the seven.
+    private static let clampedLetters: Set<Character> = ["ص", "ض", "ط", "ظ"]
+
+    /// Why a raa is heavy or light, in the terms `isHeavyRaa` decides it by.
+    private func raaWeightReason(clusters: [CharacterClusterInfo], index: Int, heavy: Bool, stopped: Bool) -> String {
+        let cluster = clusters[index]
+        if stopped {
+            if hasFathatayn(cluster) {
+                return String(localized: "At the stop its tanween becomes an alif, and the raa keeps its fatha.")
+            }
+            return heavy
+                ? String(localized: "When you stop on it: the vowel before it is a fatha or a damma, or a long a or oo.")
+                : String(localized: "When you stop on it: the vowel before it is a kasra, or a long ee.")
+        }
+        // مَجۡر۪ىٰهَا (11:41), the one imaalah of Hafs: the raa leans toward ee, marked by the low dot.
+        if !heavy, cluster.contains("\u{06EA}") {
+            return String(localized: "Read with imaalah: its sound leans toward ee.")
+        }
+        if hasKasraFamily(cluster) {
+            return String(localized: "The raa carries a kasra.")
+        }
+        if hasHeavyOpenVowel(cluster) {
+            return String(localized: "The raa carries a fatha or a damma.")
+        }
+        if hasSukoon(cluster) {
+            if case .hamzatWasl = saakinRaaVowelContext(clusters: clusters, index: index) {
+                return String(localized: "It comes right after a hamzat al-wasl, whose kasra does not thin it.")
+            }
+            let previous = previousPronouncedArabicLetterClusterIndex(clusters: clusters, before: index).map { clusters[$0] }
+            if heavy, let previous, hasKasraFamily(previous) {
+                return String(localized: "A kasra comes before it, but a heavy letter follows it in the same word.")
+            }
+            return heavy
+                ? String(localized: "The raa has a sukoon, and the vowel before it is a fatha or a damma.")
+                : String(localized: "The raa has a sukoon, and the vowel before it is a kasra.")
+        }
+        return heavy ? String(localized: "Read heavy here.") : String(localized: "Read light here.")
     }
 
     private struct TajweedProjection {
@@ -4176,6 +4320,13 @@ final class QuranData: ObservableObject {
             [ayahs.map(\.textEnglishSaheeh).joined(separator: " "),
              ayahs.map(\.textEnglishMustafa).joined(separator: " "),
              ayahs.map(\.textTransliteration).joined(separator: " ")].joined(separator: " ")
+        }
+
+        /// The entry's own Arabic, marks and all, in the riwayah the index was built from: what the
+        /// ranked lane reads to put typed tashkeel first (`TashkeelRank`).
+        func arabicText(of entry: VerseIndexEntry) -> String {
+            guard let hit = ayah(of: entry) else { return "" }
+            return hit.ayah.textArabic(for: displayQiraah, surahID: hit.surahID)
         }
 
         /// The tashkeel skeleton of the entry's raw Arabic, computed per candidate for `#` queries.

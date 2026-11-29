@@ -311,16 +311,22 @@ final class QiraatPlaceTests: XCTestCase {
         XCTAssertNotNil(site.readings[1].letters)
     }
 
-    /// Who reads it: an imam where both his compared narrators agree, the narrators otherwise, and
-    /// the two ad-Duris told apart by their imams.
-    func testReaderNamesCompressToImams() {
-        let eight: Set<String> = ["", Settings.Riwayah.shubah, warsh, qalun, Settings.Riwayah.buzzi,
-                                  Settings.Riwayah.qunbul, duri, Settings.Riwayah.susi]
-        XCTAssertEqual(QiraatReaderNames.names([warsh, qalun, Settings.Riwayah.buzzi], compared: eight), ["Nafi", "al-Bazzi"])
-        XCTAssertEqual(QiraatReaderNames.names(["", Settings.Riwayah.shubah], compared: eight), ["Asim"])
-        XCTAssertEqual(QiraatReaderNames.names([duri], compared: eight), ["ad-Duri"])
-        XCTAssertEqual(QiraatReaderNames.names([duri], compared: eight.union([Settings.Riwayah.duriKisai])),
-                       ["ad-Duri (Abu Amr)"])
+    /// Who reads it (Abu, 2026-11-29): a qiraah whose two riwayat both read it as "Asim (Hafs and
+    /// Shu'bah)", a riwayah alone as "Warsh an Nafi", every pair before every lone riwayah, each in the
+    /// classical order of the ten, and the count of riwayat named.
+    func testReaderNamesPairQiraatFirstThenLoneRiwayat() {
+        XCTAssertEqual(QiraatReaderNames.grouped([""]), ["Hafs an Asim"])
+        XCTAssertEqual(QiraatReaderNames.grouped(["", Settings.Riwayah.shubah]), ["Asim (Hafs and Shu\u{2018}bah)"])
+        // Nafi comes before Asim in the ten, but a lone riwayah waits for every pair.
+        XCTAssertEqual(QiraatReaderNames.grouped([warsh, "", Settings.Riwayah.shubah, Settings.Riwayah.buzzi]),
+                       ["Asim (Hafs and Shu\u{2018}bah)", "Warsh an Nafi", "al-Bazzi an Ibn Kathir"])
+        XCTAssertEqual(QiraatReaderNames.grouped([qalun, warsh, duri, Settings.Riwayah.duriKisai]),
+                       ["Nafi (Warsh and Qalun)", "ad-Duri an Abi Amr", "ad-Duri an al-Kisai"])
+        XCTAssertEqual(QiraatReaderNames.grouped([Settings.Riwayah.khalaf, Settings.Riwayah.khallad], marksBeta: true),
+                       ["Hamzah (Khalaf and Khallad, Beta)"])
+        XCTAssertEqual(QiraatReaderNames.grouped([Settings.Riwayah.khalaf], marksBeta: true), ["Khalaf an Hamzah (Beta)"])
+        XCTAssertEqual(QiraatReaderNames.count(["", Settings.Riwayah.shubah, warsh]), "3 riwayat")
+        XCTAssertEqual(QiraatReaderNames.count([warsh]), "1 riwayah")
         XCTAssertEqual(QiraatReaderNames.list(["Nafi", "Ibn Kathir", "Abu Amr"]), "Nafi, Ibn Kathir and Abu Amr")
     }
 

@@ -54,6 +54,23 @@ struct IslamArticle: Identifiable, Equatable, Sendable {
     let foldedTitle: String
 }
 
+/// One of the Qiraat guide's profile pages by its imam's id or its narrator's tag, as `IslamArticles.destination`
+/// opens it. A profile this build no longer carries opens the guide instead of an empty page.
+private struct QiraatProfilePage: View {
+    var master: String? = nil
+    var narrator: String? = nil
+
+    var body: some View {
+        if let master, let profile = QiraatProfiles.master(id: master) {
+            QiraahMasterDetailView(profile: profile)
+        } else if let narrator, let profile = QiraatProfiles.narrator(tag: narrator) {
+            RiwayahNarratorDetailView(profile: profile)
+        } else {
+            QiraatView()
+        }
+    }
+}
+
 enum IslamArticles {
     static let all: [IslamArticle] = load()
 
@@ -321,6 +338,42 @@ enum IslamArticles {
         case "TajweedSukoonView": return AnyView(TajweedSukoonView())
         case "TajweedHamzatulWaslView": return AnyView(TajweedHamzatulWaslView())
         case "TajweedWaqfView": return AnyView(TajweedWaqfView())
+        // The Qiraat guide's pages (2026-11-28): each imam's and each narrator's page, by the `Settings.Riwayah`
+        // name the corpus builder derives the id from (`_page_id`), and the Textual Comparison, which exists on
+        // the iPhone alone. Not catalog articles: routed so a passage the Ask AI chat cites from one opens it.
+        case "QiraahMasterNafiView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.nafiTeacher))
+        case "QiraahMasterIbnKathirView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.ibnKathirTeacher))
+        case "QiraahMasterAbiAmrView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.abiAmrTeacher))
+        case "QiraahMasterIbnAmirView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.ibnAmirTeacher))
+        case "QiraahMasterAsimView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.asimTeacher))
+        case "QiraahMasterHamzahView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.hamzahTeacher))
+        case "QiraahMasterKisaiView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.kisaiTeacher))
+        case "QiraahMasterAbiJafarView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.abiJafarTeacher))
+        case "QiraahMasterYaqubView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.yaqubTeacher))
+        case "QiraahMasterKhalafAshirView": return AnyView(QiraatProfilePage(master: Settings.Riwayah.khalafAshirTeacher))
+        case "RiwayahNarratorWarshView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.warsh))
+        case "RiwayahNarratorQaloonView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.qaloon))
+        case "RiwayahNarratorBuzziView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.buzzi))
+        case "RiwayahNarratorQunbulView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.qunbul))
+        case "RiwayahNarratorDuriView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.duri))
+        case "RiwayahNarratorSusiView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.susi))
+        case "RiwayahNarratorHishamView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.hisham))
+        case "RiwayahNarratorIbnDhakwanView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.ibnDhakwan))
+        case "RiwayahNarratorHafsView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.hafsTag))
+        case "RiwayahNarratorShubahView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.shubah))
+        case "RiwayahNarratorKhalafView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.khalaf))
+        case "RiwayahNarratorKhalladView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.khallad))
+        case "RiwayahNarratorAbuHarithView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.abuHarith))
+        case "RiwayahNarratorDuriKisaiView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.duriKisai))
+        case "RiwayahNarratorIbnWardanView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.ibnWardan))
+        case "RiwayahNarratorIbnJammazView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.ibnJammaz))
+        case "RiwayahNarratorRuwaysView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.ruways))
+        case "RiwayahNarratorRawhView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.rawh))
+        case "RiwayahNarratorIshaqView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.ishaq))
+        case "RiwayahNarratorIdrisView": return AnyView(QiraatProfilePage(narrator: Settings.Riwayah.idris))
+        #if os(iOS)
+        case "QiraatTextAnalysisView": return AnyView(QiraatTextAnalysisView())
+        #endif
         default: return nil
         }
     }

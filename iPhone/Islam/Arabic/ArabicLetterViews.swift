@@ -1001,11 +1001,24 @@ struct ArabicLetterPage: View {
         case .light:
             return String(localized: "\(name) is always pronounced as a light letter, in every position.")
         case .heavy:
-            return String(localized: "\(name) is always pronounced as a heavy letter, in every position. It is one of the letters of isti'la (elevation).")
+            let always = String(localized: "\(name) is always pronounced as a heavy letter, in every position. It is one of the letters of isti'la (elevation).")
+            return heavyUnderKasra[letterData.letter].map { "\(always) \($0)" } ?? always
         case .conditional, .followsPrevious:
             return nil
         }
     }
+
+    /// How each heavy letter fares under a kasra (Abu, 2026-11-29: "some letters are lighter when there is
+    /// a kasra"): every one is at its lightest there, the three that only raise the tongue lightest of all.
+    private static let heavyUnderKasra: [String: String] = [
+        "ق": String(localized: "Under a kasra (قِيلَ) it is at its lightest, and with غ and خ the lightest heavy sound there is: lighter, never light."),
+        "غ": String(localized: "Under a kasra (غِيضَ) it is at its lightest, and with ق and خ the lightest heavy sound there is: lighter, never light."),
+        "خ": String(localized: "Under a kasra (خِيفَةٗ) it is at its lightest, and with ق and غ the lightest heavy sound there is: lighter, never light."),
+        "ص": String(localized: "It clamps the tongue too, so it stays clearly heavy even under a kasra (صِرَٰطَ)."),
+        "ض": String(localized: "It clamps the tongue too, so it stays clearly heavy even under a kasra (ضِيزَىٰٓ)."),
+        "ط": String(localized: "It clamps the tongue too, the heaviest letter of all, so it stays clearly heavy even under a kasra (طِبۡتُمۡ)."),
+        "ظ": String(localized: "It clamps the tongue too, so it stays clearly heavy even under a kasra (ظِلّٗا)."),
+    ]
 
     private var nonArabicBaseSound: String {
         switch letterData.transliteration {
@@ -4139,7 +4152,7 @@ struct LaamAlifHamzaSections: View {
                     note: String(localized: "The earth (Quran 2:11)")
                 )
             } header: {
-                Text("AL + HAMZA WITH FAthAh")
+                Text("AL + HAMZA WITH FATHAH")
             }
 
             Section {

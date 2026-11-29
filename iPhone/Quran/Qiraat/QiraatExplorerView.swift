@@ -517,6 +517,22 @@ struct QiraatExplorerView: View {
             Section {
                 ayahCard(place)
                     .id(Self.topRow)
+            } footer: {
+                // The twelve beta riwayat are one tap away where the count is read (Abu, 2026-11-29: "Qiraat
+                // explorer doesn't support beta riwayaat?"): they were offered only in the options menu
+                // and at the foot of the page.
+                if lockedCount > 0 {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        showUnlock = true
+                    } label: {
+                        Label(String(localized: "Compare all \(Settings.Riwayah.allOptions.count) riwayat: add the \(lockedCount) with beta text"),
+                              systemImage: "flask")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(accent)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
 
             if place.sites.isEmpty {
@@ -662,13 +678,13 @@ struct QiraatExplorerView: View {
                     riwayahTextRow(tag, place: place)
                 }
                 if !place.alikeTags.isEmpty {
-                    Text("Same words as Hafs here: \(QiraatReaderNames.list(place.alikeTags.map(shortName)))")
+                    Text("Same words as Hafs here (\(QiraatReaderNames.count(place.alikeTags))): \(QiraatReaderNames.list(QiraatReaderNames.grouped(place.alikeTags)))")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !place.unavailableTags.isEmpty {
-                    Text("Not a separate ayah in \(QiraatReaderNames.list(place.unavailableTags.map(shortName))).")
+                    Text("Not a separate ayah in \(QiraatReaderNames.list(QiraatReaderNames.grouped(place.unavailableTags))).")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1160,20 +1176,15 @@ struct QiraatSiteReadingRow: View {
         if let label {
             Text(label)
                 .font(.subheadline.weight(.semibold))
-        } else if reading.isHafs {
-            let others = QiraatReaderNames.names(reading.tags.filter { !$0.isEmpty }, compared: compared.subtracting([""]), display: true)
-            Text("Hafs")
-                .font(.subheadline.weight(.semibold))
-            if !others.isEmpty {
-                Text("also \(QiraatReaderNames.list(others))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         } else {
-            Text(QiraatReaderNames.list(QiraatReaderNames.names(reading.tags, compared: compared, display: true)))
+            // Hafs's reading is named like every other (it was "Hafs" with an "also" line): the qiraat
+            // whose two riwayat both read it, then the lone riwayat, and how many riwayat that is.
+            Text(QiraatReaderNames.list(QiraatReaderNames.grouped(reading.tags)))
                 .font(.subheadline.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
+            Text(QiraatReaderNames.count(reading.tags))
+                .font(.caption)
+                .foregroundStyle(.secondary)
         }
     }
 }

@@ -711,13 +711,14 @@ struct IslamPillarsHero: View {
     /// The resource's card (`ResourceHero`), with the building as its picture: the five columns and
     /// the six beliefs under them each open their article.
     var body: some View {
-        ResourceHero(
-            eyebrow: "THE FOUNDATIONS",
+        // The words are `IslamIndexHero`'s, which the Islam tab's search also reads.
+        let hero = IslamIndexHero.pillars
+        return ResourceHero(
+            eyebrow: hero.eyebrow,
             systemImage: "moon.stars.fill",
-            headline: "Indeed, the religion in the sight of Allah is Islam.",
-            source: "Quran 3:19",
-            // No figures: the building under it already counts the five and the six.
-            message: "The five pillars of Islam, the six of eemaan and the three of tawHeed, then the Quran and the hadith, the scholars and the answers to other paths. Tap a pillar to open it."
+            headline: hero.headline,
+            source: hero.source,
+            message: hero.message
         ) {
             building
         }

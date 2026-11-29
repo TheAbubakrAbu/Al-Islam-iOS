@@ -805,6 +805,8 @@ struct QuranView: View {
     }
 
     @State private var path: [QuranRoute] = []
+    /// This tab's id on the links it sends its open reader (`ReaderLinkLanding`).
+    @State private var linkScope = UUID()
     /// Guards the once-per-appearance auto-open of the mushaf when page mode is already on.
     @State private var didAutoOpenMushaf = false
     /// A page-mode re-open asked for before the Quran text had loaded is waiting on it
@@ -993,6 +995,17 @@ struct QuranView: View {
         guard #available(iOS 16.0, *) else { return }
         if path.isEmpty {
             path = [route]
+        } else if path.count == 1 {
+            // One reader is open: it turns to the ayah itself (the page in page mode), the way a Choose
+            // Surah pick lands, rather than being popped to the surah list and pushed again
+            // (`ReaderLinkLanding`). Combine delivers on the spot, so by the next turn of the run loop
+            // the reader has taken it; if it did not (it was mid-pop), the old pop and push.
+            let token = ReaderLinkLanding.shared.send(scope: linkScope, surahID: surahID, ayahID: ayah)
+            DispatchQueue.main.async {
+                guard !ReaderLinkLanding.shared.wasTaken(token) else { return }
+                path = []
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { path = [route] }
+            }
         } else {
             // Swapping the route in place keeps the reader's own state (the page pager stayed on its
             // page under the new surah's header): pop everything, then push once the pop has landed.
@@ -1818,7 +1831,9 @@ struct QuranView: View {
             // private state.
             onSelectAyah: usesColumnNavigation
                 ? { surahID, ayahID in selectQuranRoute(.ayahs(surahID: surahID, ayah: ayahID)) }
-                : nil
+                : nil,
+            // The stack's reader turns to a linked ayah in place (`openFromOutside`); never the picker's.
+            linkScope: usesColumnNavigation || isPicker ? nil : linkScope
         )
         #else
         SurahView(
@@ -5509,8 +5524,10 @@ struct QuranView: View {
         SectionPillHeader(title: String(localized: "TOP AYAH RESULTS"), count: count, icon: "magnifyingglass")
     }
 
-    /// How many ranked ayahs the top section shows.
-    private static let rankedHitLimit = 6
+    /// How many ranked ayahs the top section shows: the best five, then every match in surah order
+    /// below (Abu, 2026-11-29: "Top 5 then the rest"), no Show More of its own. Best Match is where the
+    /// ranked list goes on.
+    private static let rankedHitLimit = 5
     /// One page of the Best Match order (the filter bar's sort), and the step its Show More adds.
     private static let rankedPageSize = 30
 
@@ -5549,8 +5566,21 @@ struct QuranView: View {
     }
 
     private func rankedMainHeader(shown: Int, total: Int) -> some View {
-        SectionPillHeader(title: String(localized: "AYAHS BY BEST MATCH"), count: total, icon: "magnifyingglass",
-                          countText: shown < total ? String(localized: "\(shown) of \(total)") : nil)
+        // The list's name stays put whichever order it is in; the order is the capsule's to say.
+        SectionPillHeader(title: String(localized: "MATCHING AYAHS"), count: total, icon: "magnifyingglass",
+                          countText: shown < total ? String(localized: "\(shown) of \(total)") : nil,
+                          sortMenu: ayahSortMenu())
+    }
+
+    /// The ayah list's order beside its count (`ResultsSortMenu`): by surah, or Best Match. Offered only
+    /// where the ranked lane can answer the query (no operators, Match left on Contains), the rule
+    /// `showsRankedAsMain` keeps: otherwise Best Match would show the very same list.
+    private func ayahSortMenu(verticalPadding: CGFloat = 4) -> ResultsSortMenu? {
+        guard compiledSearch.ranked != nil else { return nil }
+        return ResultsSortMenu(orderTitle: String(localized: "By Surah"), bestMatch: Binding(
+            get: { searchFilters.sort == .relevance },
+            set: { searchFilters.sort = $0 ? .relevance : .mushaf }
+        ), verticalPadding: verticalPadding)
     }
 
     /// The TOP AYAH RESULTS: the ranked lane's best, shown only when it adds something over the
@@ -5647,12 +5677,19 @@ struct QuranView: View {
 
     private func ayahSearchHeader(context: SearchDisplayContext) -> some View {
         HStack {
-            // An ayah found by its name says the name back: the row alone shows "2:255".
+            // An ayah found by its name says the name back: the row alone shows "2:255". The keyword
+            // list is MATCHING AYAHS under TOP AYAH RESULTS, the Hadith tab's pair of names (and short
+            // enough to share its line with the order capsule).
             Text(context.isExactAyahReference
                  ? (NamedAyah.resolve(compiledSearch.navigation)?.title.localizedUppercase ?? String(localized: "AYAH SEARCH RESULTS"))
-                 : String(localized: "AYAH SEARCH RESULTS"))
+                 : String(localized: "MATCHING AYAHS"))
 
             Spacer()
+
+            if !context.isExactAyahReference, let sortMenu = ayahSortMenu(verticalPadding: 6) {
+                sortMenu
+                    .padding(.vertical, -16)
+            }
 
             Text(context.ayahCountDisplayText.localizedDigits)
                 .font(.caption.weight(.semibold))
@@ -5862,8 +5899,10 @@ struct QuranView: View {
             // more words, or a single word the exact scan found nothing for (a likely typo).
             // Best Match asked for the ranked list by name, so that tier's economy does not apply to it.
             guard let rankedQuery else { return }
+            // Typed tashkeel is the ranked lane's to answer (`TashkeelRank`), so that tier runs it too.
             if AppPerformance.shouldAvoidBroadPrewarm, !first.isEmpty, rankedAsked == Self.rankedHitLimit,
-               rankedQuery.split(whereSeparator: { $0.isWhitespace }).count < 2 { return }
+               rankedQuery.split(whereSeparator: { $0.isWhitespace }).count < 2,
+               !TashkeelRank.carriesMarks(rankedQuery) { return }
             guard !Task.isCancelled else { return }
             let ranked = await fetchRankedOffMain(query: rankedQuery, scope: scope, limit: rankedAsked)
             guard !Task.isCancelled else { return }

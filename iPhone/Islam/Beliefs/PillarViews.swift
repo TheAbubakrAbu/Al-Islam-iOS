@@ -501,7 +501,7 @@ struct NamesOfAllahPillarView: View {
                         ArticleParagraph(verbatim: "Note what the hadith does and does not say. It says that ninety-nine of His names carry this promise. It does not say that Allah has only ninety-nine: the scholars are agreed that His names are not limited to any list we hold.")
                     }
 
-                    Section(header: ArticleHeader("WHY THE LIST IS NOT IN THE HAdIth")) {
+                    Section(header: ArticleHeader("WHY THE LIST IS NOT IN THE HADITH")) {
                         ArticleParagraph(verbatim: "The familiar numbered list of ninety-nine names, the one printed on posters and recited in songs, does not come from the narration in Bukhari and Muslim. Those two authentic reports state the count and the promise, and stop there.")
 
                         ArticleParagraph(articleMarkdown: "The enumerated list appears in **Jami‘ at-Tirmidhi 3507**, and scholars of hadith grade that addition **Da‘if (ضَعِيف)**, weak: Ahmad Shaakir, al-Albani and Zubayr Ali Zai all grade it so. At-Tirmidhi himself called the narration ghareeb and noted that the other routes of the hadith do not mention the names, and later scholars such as Ibn Taymiyyah and Ibn Hajar held the enumeration to be the work of a narrator who gathered names from the Quran, not words the Prophet (peace and blessings be upon him) listed himself.")
@@ -535,7 +535,7 @@ struct NamesOfAllahPillarView: View {
                         ArticleParagraph(articleMarkdown: "The word in the hadith is **aHSaaha (أَحصَاهَا)**, to encompass or take account of. The scholars explain it as more than memorizing the words: it is to learn them, to understand what each one means, to worship Allah by what they require, and to call upon Him with them. Nor does the hadith say that Allah has only ninety-nine: the scholars are agreed that His names are not limited to any list we hold.")
                     }
 
-                    Section(header: ArticleHeader("WHY THE LIST IS NOT IN THE HAdIth")) {
+                    Section(header: ArticleHeader("WHY THE LIST IS NOT IN THE HADITH")) {
                         ArticleParagraph(articleMarkdown: "The familiar numbered list of ninety-nine names does not come from the narration in Bukhari and Muslim, which states the count and the promise and stops there. The list appears in **Jami‘ at-Tirmidhi 3507**, an addition the scholars of hadith grade **Da‘if (ضَعِيف)**, weak, held to be the work of a narrator who gathered names from the Quran. So the exact roll of ninety-nine is a scholarly compilation, and is treated as one.")
                     }
                 }
@@ -678,6 +678,38 @@ struct QuranRevealedPillarView: View {
             .shortOnly(.text("The Trustworthy Spirit is Jibril, the angel who brought it down upon the Prophet’s heart.")),
             .markdown("So the Quran is not a book **about** revelation, written by a man. It presents itself, line after line, as the very speech of Allah, delivered to the Prophet word for word, and the Prophet only as the one who conveyed it. The rest of this page asks whether that claim holds: first from the Quran alone, then from the Sunnah."),
             .callout("The Quran’s proofs are not “believe it because it says so.” Each one points to something outside the page that anyone can test: the man’s own life, a challenge that is still open, events that came true, and a text that can be searched for contradiction.", title: "Not a circle", icon: "arrow.triangle.2.circlepath"),
+        ]),
+        // Abu, 2026-11-28: "For the Quran being revealed to Muhammad only the English mention the name
+        // Muhammad so one thing to prove is how do we prove it with just the original Arabic cause the
+        // English is all assumption". Counted from the app's Quran text: مُحَمَّد at 3:144, 33:40, 47:2
+        // and 48:29, أَحْمَد at 61:6; Saheeh International puts his name in square brackets in 257 ayahs.
+        ArticleSection("WHO IS “YOU”? THE PROOF FROM THE ARABIC", [
+            .markdown("An English translation of 26:194 reads “upon your heart, **[O Muhammad]**.” The square brackets are the translator’s: they mark words added to make the English clear. The Arabic says only **‘alaa qalbika (عَلَىٰ قَلْبِكَ)**, “upon your heart,” and in the English this app shows, 257 ayahs carry his name in brackets this way. So the fair question is whether the Arabic, with nothing added, says who “you” is. It does, in its own words."),
+            .stats([
+                ArticleStat("4", "times the Arabic names him Muhammad (مُحَمَّد)"),
+                ArticleStat("1", "time it names him Ahmad (أَحْمَد)"),
+                ArticleStat("257", "ayahs where the English adds his name in brackets"),
+            ]),
+            .markdown("**1. “You” is one man, the one told to recite it.** Arabic marks whom it speaks to. **Qalbika (قَلْبِكَ)** ends in **-ka (كَ)**, which addresses one man; to many it would be **quloobikum (قُلُوبِكُمْ)**, and to a woman **qalbiki (قَلْبِكِ)**. And the ayah that says Jibril brought it down upon “your heart” opens with **qul (قُلْ)**, “say”: the man whose heart received the Quran is the man commanded to recite it to the people."),
+            .ayah("2:97", words: 6...8),
+            .markdown("**2. The Arabic says it was sent down upon Muhammad.** In the surah that bears his name, Allah praises those who believe **bima nuzzila ‘alaa muhammad (بِمَا نُزِّلَ عَلَىٰ مُحَمَّدٍ)**, “in what has been sent down upon Muhammad,” and says it is the truth from their Lord. Nothing here is in brackets: the name is in the Arabic itself."),
+            .ayah("47:2", words: 6...8),
+            .versus(
+                ArticleVersus.Side("2:97", arabic: "نَزَّلَهُۥ عَلَىٰ قَلۡبِكَ", caption: "“brought it down upon **your** heart”"),
+                ArticleVersus.Side("47:2", arabic: "نُزِّلَ عَلَىٰ مُحَمَّدٖ", caption: "“sent down upon **Muhammad**”")
+            ),
+            .text("Set the two side by side and the Arabic answers its own question. The verb is one verb, nazzala, “he sent down,” and nuzzila, “it was sent down.” The word after it is the same, ‘alaa, “upon.” Where one ayah says “your heart,” the other says “Muhammad.”"),
+            .markdown("**3. The Messenger it speaks to is named.** The Quran calls out to **ar-rasool (الرَّسُول)**, the Messenger, and **an-nabi (النَّبِيّ)**, the Prophet, again and again, and it gives that Messenger’s name in the Arabic:"),
+            .ayah("48:29", words: 0...2),
+            .ayah("33:40", words: 2...11),
+            .text("The same ayah closes the door on anyone else: he is khaatam an-nabiyyeen, the seal of the prophets. There is no messenger after him for the “you” of the Quran to be."),
+            .longOnly(.markdown("**4. His own life is told to “you,” and then named.** In Surah al-Ahzab Allah tells the Prophet, in the second person, of his marriage to the former wife of Zayd, his freed slave whom he had adopted as a son, and Zayd is named in the Arabic: **zawwajnaakahaa (زَوَّجْنَاكَهَا)**, “We married her to you.” Three ayahs later the Arabic names the “you,” answering those who said he had married his son’s wife: Muhammad is not the father of any of your men.")),
+            .longOnly(.ayah("33:37", words: 25...30)),
+            .longOnly(.markdown("**Ahmad.** Isa (peace be upon him) gave his people news of a messenger to come after him, and the Arabic gives the name: **ismuhu ahmad (اسْمُهُ أَحْمَدُ)**, “whose name is Ahmad.” Ahmad and Muhammad come from one root, **H-m-d (ح-م-د)**, praise, and the Prophet (peace be upon him) named himself by both (Sahih al-Bukhari 3532, Sahih Muslim 2354).")),
+            .longOnly(.ayah("61:6", words: 17...23)),
+            .longOnly(.text("And when he died, Abu Bakr (may Allah be pleased with him) stood before the people and recited the ayah that names him, “Muhammad is not but a messenger,” and Ibn Abbas said it was as if the people had not known it was revealed until Abu Bakr recited it (Sahih al-Bukhari 1241, 4452).")),
+            .longOnly(.ayah("3:144", words: 0...8)),
+            .text("So the brackets in a translation add nothing to the Quran. They write out in English what the Arabic has already said in its own words: the one upon whose heart it was sent down is one man, the Messenger of Allah and the last of the prophets, and the Arabic gives his name, Muhammad."),
         ]),
         ArticleSection("PART ONE: FROM THE QURAN", [
             .text("Allah answered every explanation the Prophet’s people offered for the Quran, and in answering them He gave the proofs. Nine of them follow, each in the Quran’s own words."),
@@ -1151,7 +1183,7 @@ struct SunnahPillarView: View {
                         ScriptureQuote(quran: "4:80")
                     }
 
-                    Section(header: ArticleHeader("HAdIth LITERATURE")) {
+                    Section(header: ArticleHeader("HADITH LITERATURE")) {
                         ArticleParagraph(articleMarkdown: "The Sunnah is preserved through **Hadith (حَدِيث)**, compilations of the recorded sayings, actions, and approvals of the Prophet Muhammad (peace and blessings be upon him). These narrations were meticulously verified by scholars to ensure their authenticity.")
 
                         ArticleParagraph(verbatim: "Major Hadith collections include:")
@@ -1235,6 +1267,75 @@ struct HadithPillarView: View {
                     ArticleParagraph(verbatim: "Hadiths are indispensable for understanding and implementing the Quran’s teachings, as they provide practical examples of how Prophet Muhammad (peace and blessings be upon him) lived according to Allah’s commands.")
                 }
 
+                // Abu, 2026-11-28: "u didn't mention the obey Allah and obey his messenger mention how many
+                // times this is mentioned it is quite a bit". Counted from the app's own word-by-word Quran
+                // (Morphology root ط و ع, the verb of obeying, with the Messenger as the one obeyed): 13
+                // commands, 5 of them with the verb said twice, 24 ayahs in all; 12 ayahs where an earlier
+                // messenger says "obey me". Imam Ahmad's 33 counts every wording, not only this verb.
+                ArticleOnly(.long) {
+                    Section(header: ArticleHeader("OBEY ALLAH AND OBEY THE MESSENGER")) {
+                        ArticleParagraph(verbatim: "The Quran does not leave the Prophet’s words to choice. Allah (Glorified and Exalted be He) commands obedience to His Messenger again and again, and in the verse that settles every dispute He gives the command twice, once for Himself and once for the Messenger:")
+                        ScriptureQuote(quran: "4:59", words: 3...9)
+
+                        ArticleParagraph(verbatim: "Counted in the Quran’s own words, the verb “obey” (أَطِيعُوا) is commanded for the Messenger in 13 ayahs, and in 5 of them the verb is said twice, “Obey Allah and obey the Messenger” (4:59, 5:92, 24:54, 47:33, 64:12). With the ayahs that promise Paradise to whoever obeys Allah and His Messenger (4:13, 4:69, 48:17), that make obeying him obedience to Allah (4:80), and that record the regret of those who refused (33:66), the word reaches the Messenger in 24 ayahs.")
+                        ArticleStatGrid([
+                            ArticleStat("13", "ayahs that command obeying the Messenger"),
+                            ArticleStat("5", "say “Obey Allah and obey the Messenger,” the verb twice"),
+                            ArticleStat("24", "ayahs that use the word obey of him"),
+                            ArticleStat("33", "places Imam Ahmad counted, in every wording"),
+                        ])
+                        ScriptureQuote(quran: "4:80", words: 0...5)
+
+                        ArticleParagraph(verbatim: "Imam Ahmad (may Allah have mercy on him), counting every wording the command takes, not only this verb, said:")
+                        ScriptureQuote(text: "“I looked through the muSHaf and found obedience to the Messenger of Allah (peace and blessings be upon him) in thirty-three places.” (Imam Ahmad, related by al-FaDl ibn Ziyaad and quoted by Ibn Taymiyyah in aS-Saarim al-Maslool)", arabic: "نَظَرتُ فِي المُصحَفِ فَوَجَدتُ طَاعَةَ الرَّسُولِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ فِي ثَلَاثَةٍ وَثَلَاثِينَ مَوضِعًا", dimmed: true)
+                        ArticleParagraph(verbatim: "Then he recited, again and again, the warning to those who oppose the Messenger’s command:")
+                        ScriptureQuote(quran: "24:63", words: 15...26)
+
+                        ArticleParagraph(verbatim: "Nor was this new with him. Nuh, Hud, Salih, Lut and Shu‘ayb (peace be upon them) each told his people, “So fear Allah and obey me” (26:108, 126, 144, 163, 179), and Isa (peace be upon him) said the same (3:50, 43:63): the word appears in 12 ayahs from the mouths of earlier messengers. Allah sent no messenger except to be obeyed:")
+                        ScriptureQuote(quran: "4:64", words: 0...7)
+                    }
+                }
+
+                ArticleOnly(.short) {
+                    Section(header: ArticleHeader("OBEY ALLAH AND OBEY THE MESSENGER")) {
+                        ArticleParagraph(verbatim: "The Quran does not leave the Prophet’s words to choice. In the verse that settles every dispute, Allah (Glorified and Exalted be He) gives the command twice, once for Himself and once for the Messenger:")
+                        ScriptureQuote(quran: "4:59", words: 3...9)
+
+                        ArticleParagraph(verbatim: "The verb “obey” (أَطِيعُوا) is commanded for the Messenger in 13 ayahs, 5 of them with the verb said twice, “Obey Allah and obey the Messenger” (4:59, 5:92, 24:54, 47:33, 64:12), and the word reaches him in 24 ayahs in all. Imam Ahmad, counting every wording the command takes, found obedience to the Messenger in thirty-three places of the muSHaf.")
+                        ArticleStatGrid([
+                            ArticleStat("13", "ayahs that command obeying the Messenger"),
+                            ArticleStat("5", "say “Obey Allah and obey the Messenger,” the verb twice"),
+                            ArticleStat("24", "ayahs that use the word obey of him"),
+                            ArticleStat("33", "places Imam Ahmad counted, in every wording"),
+                        ])
+                        ScriptureQuote(quran: "4:80", words: 0...5)
+                    }
+                }
+
+                // Abu, 2026-11-28: "Mention in Hadith that all Muslims all sects of Islam believe in Hadith even
+                // the misguided deviant ones ... a modern phenomenon where people have begun to reject Hadith".
+                ArticleOnly(.long) {
+                    Section(header: ArticleHeader("HELD BY EVERY MUSLIM FOR FOURTEEN CENTURIES")) {
+                        ArticleParagraph(verbatim: "Taking the hadith as a source of the religion is not the view of one school. For fourteen centuries every group that called itself Muslim held it: the four schools of Ahl as-Sunnah, and the sects that split from them as well, even those that Ahl as-Sunnah judge to have gone astray. The Shia compiled their own books of reports, such as al-Kaafi of al-Kulayni; the Ibaadis, who grew out of the Khawaarij, have the Musnad of ar-Rabi‘ ibn Habeeb; and the Mu‘tazilah argued over which reports to accept in belief. These sects differed, often badly, over which reports were authentic and whom to trust. None of them said that the Prophet’s word does not bind a Muslim.")
+                        ArticleParagraph(verbatim: "The scholars recorded this as a point no Muslim disputes. Ash-Shawkaani (may Allah have mercy on him) wrote:")
+                        ScriptureQuote(text: "“The proof-worth of the purified Sunnah, and its standing on its own in laying down rulings, is a necessary part of the religion. No one opposes it except one who has no share in the religion of Islam.” (ash-Shawkaani, Irshaad al-FuHool)", arabic: "ثُبُوتُ حُجِّيَّةِ السُّنَّةِ المُطَهَّرَةِ وَاستِقلَالُهَا بِتَشرِيعِ الأَحكَامِ ضَرُورَةٌ دِينِيَّةٌ، وَلَا يُخَالِفُ فِي ذَلِكَ إِلَّا مَن لَا حَظَّ لَهُ فِي دِينِ الإِسلَامِ", dimmed: true)
+
+                        ArticleParagraph(verbatim: "Rejecting the hadith as such is a modern phenomenon. A handful argued for it in the early centuries and left no school behind them: ash-Shafi‘i debated one, and as-SuyooTi answered another in his own time. As a movement it appeared around the turn of the twentieth century, in British India and in Egypt, and it has spread since through print and then the internet. The Prophet (peace and blessings be upon him) foretold it:")
+                        ScriptureQuote(hadith: "abudawud:4605", cite: "Sunan Abi Dawud 4605; graded Sahih by al-Albani", arabic: 34...58, english: 4...41)
+                        ArticleParagraph(verbatim: "The man he describes does not mock the Quran. He praises it, and uses the praise to turn away whatever reaches him from the Prophet.")
+                        ArticleDoorRow(door: .article("HadithRejectorsView"))
+                    }
+                }
+
+                ArticleOnly(.short) {
+                    Section(header: ArticleHeader("HELD BY EVERY MUSLIM FOR FOURTEEN CENTURIES")) {
+                        ArticleParagraph(verbatim: "Taking the hadith as a source of the religion is not the view of one school. For fourteen centuries every group that called itself Muslim held it: the four schools of Ahl as-Sunnah, and the sects that split from them as well, even those that Ahl as-Sunnah judge to have gone astray. The Shia compiled their own books of reports, and the Ibaadis, who grew out of the Khawaarij, have theirs. These sects differed over which reports were authentic and whom to trust, never over whether the Prophet’s word binds a Muslim.")
+                        ArticleParagraph(verbatim: "Rejecting the hadith as such is a modern phenomenon. A handful argued for it in the early centuries and left no school behind them; as a movement it appeared around the turn of the twentieth century, in British India and in Egypt. The Prophet (peace and blessings be upon him) foretold it:")
+                        ScriptureQuote(hadith: "abudawud:4605", cite: "Sunan Abi Dawud 4605; graded Sahih by al-Albani", arabic: 34...58, english: 4...41)
+                        ArticleDoorRow(door: .article("HadithRejectorsView"))
+                    }
+                }
+
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("RELATIONSHIP WITH THE QURAN")) {
                         ArticleParagraph(verbatim: "Hadiths are essential for interpreting and contextualizing the Quran. Allah says in the Quran:")
@@ -1243,18 +1344,38 @@ struct HadithPillarView: View {
                         ArticleParagraph(articleMarkdown: "While the Quran provides general principles, the Hadith clarifies how to implement these teachings. For example, the Quran commands Muslims to pray, and the Hadith describes how the Prophet (peace and blessings be upon him) performed **Salaah (صَلَاة)**. He said:")
                         ScriptureQuote(hadith: "bukhari:631", cite: "Sahih al-Bukhari 631", arabic: 73...76, english: 98...104)
                     }
+                }
 
-                    Section(header: ArticleHeader("TYPES OF HAdIths")) {
-                        ArticleParagraph(verbatim: "There are two main types of Hadiths:")
-
-                        ArticleStep("1. **Hadith Qudsi (حَدِيث قُدسِي), the Sacred Hadith:** These are sayings where the Prophet (peace and blessings be upon him) conveys meanings from Allah (Glorified and Exalted be He), but the wording is his own. Unlike the Quran, which is the exact verbatim word of Allah, Hadith Qudsi reflects divine inspiration shared through the Prophet’s speech. For example, the Prophet said:")
-                        ScriptureQuote(hadith: "bukhari:7405", cite: "Sahih al-Bukhari 7405", arabic: 28...39, english: 4...39)
-                        ArticleParagraph(verbatim: "While the Quran was revealed through the Angel Jibril (Gabriel) and recited exactly as revealed, Hadith Qudsi might have been conveyed to the Prophet through a dream or inspiration. It holds a special status but is not part of the Quran.")
-
-                        ArticleStep("2. **Hadith Nabawi (حَدِيث نَبَوِي), the Prophetic Hadith:** These include the Prophet’s own words, actions, and approvals, reflecting his teachings and practices. For instance, he said:")
+                // Abu, 2026-11-28: "What is Hadith Qudsi put in Islamic pillars and science of Hadith". This
+                // was "TYPES OF HADITHS" (Full only), which gave the minority wording view as fact ("the wording
+                // is his own"); it now says what HadithScienceQudsiView says, both views within the Sunnah.
+                ArticleOnly(.long) {
+                    Section(header: ArticleHeader("WHAT IS A HADITH QUDSI?")) {
+                        ArticleParagraph(articleMarkdown: "Hadiths are of two kinds, told apart by who is speaking. In a **Hadith Nabawi (حَدِيث نَبَوِي)**, a prophetic hadith, the Prophet (peace and blessings be upon him) speaks in his own voice: “I command you,” “do not do this.” For instance, he said:")
                         ScriptureQuote(hadith: "bukhari:5027", cite: "Sahih al-Bukhari 5027", arabic: 36...40, english: 4...17)
-                    }
 
+                        ArticleParagraph(articleMarkdown: "In a **Hadith Qudsi (حَدِيث قُدسِي)**, the sacred hadith, he relates words from his Lord, and Allah (Glorified and Exalted be He) speaks in the first person: “I,” “Me,” “O My servants.” **Qudsi** means holy: the hadith is attributed to **al-Quddoos**, the Most Pure. For example, the Prophet said:")
+                        ScriptureQuote(hadith: "bukhari:7405", cite: "Sahih al-Bukhari 7405", arabic: 28...39, english: 4...39)
+
+                        ArticleParagraph(verbatim: "Because Allah speaks in both, a hadith qudsi is sometimes confused with the Quran. The scholars kept them apart:")
+                        ArticleVersus(ArticleVersus.Side("The Quran", caption: "Allah’s speech in **wording and meaning**, carried by **mass transmission** in every letter, **recited in the prayer** as worship, and a **challenge** no one has met."), ArticleVersus.Side("A hadith qudsi", caption: "Revelation **attributed to Allah**, carried like any hadith by **chains that are graded**, **not recited as Quran** in the prayer, and **may be narrated by meaning**."), quranic: false)
+
+                        ArticleParagraph(verbatim: "Being qudsi gives a report no protection: one presented as qudsi can be Sahih, hasan, weak or even forged, and its chain is weighed like any other. The scholars of the Sunnah agree that its meaning is from Allah, and differ over its wording. Ibn Baz (may Allah have mercy on him) held that its wording is from Allah too; Ibn al-Uthaymin (may Allah have mercy on him) preferred that the Prophet put it in his own words. On either view it stands below the Quran, which alone is recited as worship and guarded letter by letter.")
+                        ArticleDoorRow(door: .article("HadithScienceQudsiView"))
+                    }
+                }
+
+                ArticleOnly(.short) {
+                    Section(header: ArticleHeader("WHAT IS A HADITH QUDSI?")) {
+                        ArticleParagraph(articleMarkdown: "Hadiths are of two kinds, told apart by who is speaking. In a **Hadith Nabawi (حَدِيث نَبَوِي)**, a prophetic hadith, the Prophet (peace and blessings be upon him) speaks in his own voice. In a **Hadith Qudsi (حَدِيث قُدسِي)**, the sacred hadith, he relates words from his Lord, and Allah (Glorified and Exalted be He) speaks in the first person: “I,” “Me,” “O My servants.” For example, the Prophet said:")
+                        ScriptureQuote(hadith: "bukhari:7405", cite: "Sahih al-Bukhari 7405", arabic: 28...39, english: 4...39)
+
+                        ArticleParagraph(verbatim: "A hadith qudsi is revelation, but it is not the Quran: it is not recited in the prayer, it may be narrated by its meaning, and its chain is graded like any other, so one presented as qudsi can be Sahih, hasan, weak or even forged. The scholars of the Sunnah agree that its meaning is from Allah and differ over whether its wording is from Him as well; on either view it stands below the Quran.")
+                        ArticleDoorRow(door: .article("HadithScienceQudsiView"))
+                    }
+                }
+
+                ArticleOnly(.long) {
                     Section(header: ArticleHeader("AUTHENTICITY AND CLASSIFICATION")) {
                         ArticleParagraph(verbatim: "Hadiths were meticulously preserved and classified by scholars based on their authenticity to ensure the teachings of Prophet Muhammad (peace and blessings be upon him) were transmitted accurately. A hadith consists of two critical components:")
                         ArticleStep("1. **Isnaad (إِسنَاد), the Chain of Transmission:** The sequence of narrators who transmitted the hadith. This ensures a direct link back to the Prophet (peace and blessings be upon him).")
@@ -1270,20 +1391,30 @@ struct HadithPillarView: View {
 
                         ArticleParagraph(verbatim: "Scholars classified Hadiths into categories based on their reliability and authenticity. Two questions are asked of every report: how strong is its chain, and how many carried it?")
 
+                        // Abu, 2026-11-28: "clarify that they are in 2 sahih and daif and then within that ...".
+                        ArticleParagraph(articleMarkdown: "The first question ends in one of two verdicts. A report is **maqbool (مَقبُول)**, accepted, or **mardood (مَردُود)**, rejected. The early imams called the two sides simply Sahih and Da‘if; at-Tirmidhi was the first known to make **hasan** a grade of its own, as Ibn Taymiyyah (may Allah have mercy on him) observed, and it sits on the accepted side. Inside each side are its grades and their kinds:")
+
                         // The grades as a scale rather than four bullets (Abu, 2026-09-29: "big text, fancy
-                        // design showing sahih, da'if"). Its words are `HadithGrade.all`, which the corpus
-                        // builder reads too.
+                        // design showing sahih, da'if"), in their two verdicts since 2026-11-28. Its words are
+                        // `HadithGrade.verdicts`, which the corpus builder reads too.
                         HadithGradeLadder()
+
+                        // Abu, 2026-11-28: "Ahad versus mutawaatir" and "Why is ahad spelled that way is it not
+                        // just أحد or is آحاد": it is آحاد, the plural, so both vowels are long.
+                        ArticleParagraph(articleMarkdown: "The second question counts the narrators. A **mutawaatir (مُتَوَاتِر)** report is carried at every level by so many that a shared lie is impossible, and it gives certain knowledge. Every other report is **aaHaad (آحَاد)**, reports of ones: the word is the plural of **aHad (أَحَد)**, one, so it is written with two long vowels. AaHaad is a count, not a grade. An aaHaad report can be Sahih, hasan or Da‘if, and most of the Sunnah, including most of al-Bukhari and Muslim, is aaHaad and Sahih.")
 
                         // The second question, how many carried it, as its own card (2026-11-22).
                         HadithCountLadder()
 
-                        ArticleParagraph(articleMarkdown: "The highest rank of authentic hadith is known as **Muttafaqun Alayh (مُتَّفَق عَلَيه)**, meaning “agreed upon.” These are hadiths narrated by both Imam Bukhari and Imam Muslim in their Sahih collections, indicating the highest level of authenticity.")
+                        ArticleParagraph(verbatim: "Ahl as-Sunnah act on a Sahih aaHaad report in belief as well as in law. The Prophet (peace and blessings be upon him) sent Mu‘adh ibn Jabal alone to teach the people of Yemen tawHeed (Sahih al-Bukhari 1395), and the people of Qubaa’ turned their qiblah in the middle of a prayer on one man’s word (Sahih al-Bukhari 403). The later theologians who kept such reports out of belief have no root in that practice.")
+                        ArticleDoorRow(door: .article("HadithScienceAhadView"))
+
+                        ArticleParagraph(articleMarkdown: "The highest rank of the Sahih is **muttafaq ‘alayh (مُتَّفَق عَلَيه)**, “agreed upon”: a hadith narrated by both Imam al-Bukhari and Imam Muslim in their Sahih collections. Ibn aS-Salaah explains that the agreement is of those two imams, and that the Ummah’s agreement follows, because the Ummah received their two books with acceptance.")
 
                         ArticleParagraph(verbatim: "This detailed grading system ensures that Muslims can confidently rely on the Hadiths as a source of guidance without the risk of fabricated or unreliable narrations.")
                     }
 
-                    Section(header: ArticleHeader("IMPORTANCE OF HAdIths")) {
+                    Section(header: ArticleHeader("IMPORTANCE OF HADITHS")) {
                         ArticleParagraph(verbatim: "The Hadiths are indispensable for:")
                         ArticleStep("1. **Clarifying the Quran:** They explain Quranic commands, such as how to perform Salaah and fast during **Ramadan (رَمَضَان)**.")
                         ArticleStep("2. **Guiding Daily Life:** Hadiths provide moral and ethical lessons, teaching Muslims how to interact with others and live righteously.")
@@ -1306,13 +1437,16 @@ struct HadithPillarView: View {
                         ArticleParagraph(verbatim: "The rigorous analysis of isnaad and matn is crucial because some individuals attempted to fabricate sayings of the Prophet (peace and blessings be upon him), and he warned:")
                         ScriptureQuote(hadith: "bukhari:108", cite: "Sahih al-Bukhari 108", arabic: 27...34, english: 20...35)
 
-                        ArticleParagraph(verbatim: "So every accepted hadith is traced back to the Prophet (peace and blessings be upon him) through a chain whose narrators were individually examined, and reports that fail that test are rejected. By the strength of its chain, every report is graded:")
+                        ArticleParagraph(articleMarkdown: "So every accepted hadith is traced back to the Prophet (peace and blessings be upon him) through a chain whose narrators were individually examined, and every report ends in one of two verdicts: **maqbool (مَقبُول)**, accepted, or **mardood (مَردُود)**, rejected. The early imams called the two sides simply Sahih and Da‘if; hasan, made a grade of its own by at-Tirmidhi, sits on the accepted side:")
 
                         HadithGradeLadder()
+
+                        ArticleParagraph(articleMarkdown: "Every report is also counted. A **mutawaatir (مُتَوَاتِر)** report is carried at every level by so many that a shared lie is impossible. Every other report is **aaHaad (آحَاد)**, the plural of **aHad (أَحَد)**, one, so it is written with two long vowels. AaHaad is a count, not a grade: an aaHaad report can be Sahih, hasan or Da‘if, and Ahl as-Sunnah act on a Sahih one in belief as well as in law.")
+                        ArticleDoorRow(door: .article("HadithScienceAhadView"))
                     }
                 }
 
-                Section(header: ArticleHeader("THE SCIENCES OF HAdIth")) {
+                Section(header: ArticleHeader("THE SCIENCES OF HADITH")) {
                     ArticleParagraph(verbatim: "How a narration is weighed, how the chains were kept, and how to answer those who reject the Sunnah each have a page of their own:")
 
                     ArticleDoorRow(door: .article("HadithSciencesView"))
@@ -1929,7 +2063,7 @@ struct GodView: View {
                         ScriptureQuote(quran: "2:163")
                     }
 
-                    Section(header: ArticleHeader("HAdIth ON BELIEF IN ALLAH")) {
+                    Section(header: ArticleHeader("HADITH ON BELIEF IN ALLAH")) {
                         ArticleParagraph(verbatim: "The Prophet Muhammad (peace and blessings be upon him) explained the essence of belief in Allah. He said:")
                         ScriptureQuote(hadith: "muslim:8a", cite: "Sahih Muslim 8a", arabic: 273...284, english: 399...442)
                     }
@@ -2070,7 +2204,7 @@ struct AngelsView: View {
                         ArticleStep("3. **Connection to Revelation**: Through Angel Jibril, Allah’s guidance was conveyed to humanity.")
                     }
 
-                    Section(header: ArticleHeader("HAdIth ON ANGELS")) {
+                    Section(header: ArticleHeader("HADITH ON ANGELS")) {
                         ArticleParagraph(verbatim: "The Prophet Muhammad (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:7485", cite: "Sahih al-Bukhari 7485", arabic: 39...75, english: 4...69)
                     }

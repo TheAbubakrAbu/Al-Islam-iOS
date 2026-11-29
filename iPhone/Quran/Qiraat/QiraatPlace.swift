@@ -830,25 +830,41 @@ final class QiraatDuelPlacesCache: @unchecked Sendable {
 // MARK: - Who reads it
 
 enum QiraatReaderNames {
-    /// "Nafi, Ibn Kathir, ad-Duri": an imam where every compared narrator of his reads alike (both,
-    /// when both are compared), otherwise the narrators by name, in the classical order of the ten.
-    /// `compared` is every riwayah on the screen, Hafs included. `display`: the names as the reader
-    /// sees them (through the catalog); false keeps the English data.
-    static func names(_ tags: [String], compared: Set<String>, display: Bool = false) -> [String] {
+    /// Who reads a reading, as every qiraat list names them (Abu, 2026-11-29: "if both riwayaat of the
+    /// qiraah have it write the qiraah then riwayaat. So if just hafs say hafs an assim. If hafs and
+    /// shu'bah say assim (hafs and shu'bah) list all double riwayaat qiraat first then solo ones"):
+    /// "Asim (Hafs and Shu'bah)" for a qiraah whose two riwayat both read it, "Warsh an Nafi" for a
+    /// riwayah alone; every pair first, then every lone riwayah, each in the classical order of the
+    /// ten and each pair's riwayat in the app's own order (Hafs before Shu'bah, Warsh before Qalun).
+    /// The "an <imam>" form names the imam, so the two ad-Duris never need telling apart. `marksBeta`
+    /// adds the word card's beta mark, once per qiraah (a qiraah is wholly beta or not).
+    static func grouped(_ tags: [String], marksBeta: Bool = false) -> [String] {
         let group = Set(tags.map(Settings.Riwayah.canonicalTag))
-        let options = Settings.Riwayah.allOptions
-        var out: [String] = []
+        var pairs: [String] = []
+        var solos: [String] = []
         for teacher in classicalTeacherOrder {
-            let narrators = options.filter { $0.teacher == teacher && compared.contains($0.tag) }
-            let reading = narrators.filter { group.contains($0.tag) }
-            guard !reading.isEmpty else { continue }
-            if narrators.count == 2, reading.count == 2 {
-                out.append(display ? teacher.localizedDisplay : teacher)
-            } else {
-                out.append(contentsOf: reading.map { narratorName($0.tag, compared: compared, display: display) })
+            let reading = Settings.Riwayah.allOptions
+                .filter { $0.teacher == teacher && group.contains($0.tag) }
+                .sorted { $0.order < $1.order }
+            if reading.count >= 2 {
+                let imam = teacher.localizedDisplay
+                let first = QiraatProfiles.shortName(of: reading[0].tag).localizedDisplay
+                let second = QiraatProfiles.shortName(of: reading[1].tag).localizedDisplay
+                pairs.append(marksBeta && reading[0].beta
+                    ? String(localized: "\(imam) (\(first) and \(second), Beta)")
+                    : String(localized: "\(imam) (\(first) and \(second))"))
+            } else if let one = reading.first {
+                let name = one.displayLabel(omitsDefaultSuffix: true)
+                solos.append(marksBeta && one.beta ? String(localized: "\(name) (Beta)") : name)
             }
         }
-        return out
+        return pairs + solos
+    }
+
+    /// "8 riwayat", "1 riwayah": how many riwayat a `grouped` list names.
+    static func count(_ tags: [String]) -> String {
+        let count = Set(tags.map(Settings.Riwayah.canonicalTag)).count
+        return count == 1 ? String(localized: "1 riwayah") : String(localized: "\(count) riwayat")
     }
 
     /// The narrator's short name, with his imam when another compared narrator shares it (the two

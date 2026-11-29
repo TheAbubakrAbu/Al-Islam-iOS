@@ -1251,6 +1251,48 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertEqual(spine.frame.height, page.height, accuracy: 0.5, "leaving select mode resized the page")
     }
 
+    /// The page reader's find (Abu, 2026-11-29: "Search in page mode should be like select ayahs should
+    /// be at the bottom and just take up over other stuff and shouldn't change the page format at all").
+    /// The find bar is drawn over the controls row, so the page keeps its band with the find open, with
+    /// the keyboard up or down, and after it closes. It used to be a top inset of its own height, and
+    /// the page re-fitted into a shorter box the moment Search was tapped.
+    func testPageFindLeavesThePageStill() {
+        let app = launch(["-launchTabQuran", "-quranPageMode", "-mushafPageLanguage", "arabic",
+                          "-lastRead", "2:30", "-seedBool", "simpleMode=0,THEfirstLaunch=0,saveLastReadAyah=1"])
+        let search = app.buttons["Search this page"]
+        XCTAssertTrue(search.waitForExistence(timeout: 15), "the page reader never showed its controls row")
+        let spine = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label ENDSWITH %@", "-hand page")).firstMatch
+        XCTAssertTrue(spine.waitForExistence(timeout: 5), "the page is not on screen")
+        let page = spine.frame
+        let row = search.frame
+
+        search.tap()
+        let field = app.textFields["Search this page"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "the find bar never opened")
+        Thread.sleep(forTimeInterval: 1)
+        if abs(spine.frame.height - page.height) > 0.5 { attachScreenshot("Find open page band") }
+        XCTAssertEqual(spine.frame.minY, page.minY, accuracy: 0.5, "opening the find moved the page")
+        XCTAssertEqual(spine.frame.height, page.height, accuracy: 0.5, "opening the find resized the page")
+        // Over the keyboard while typing: above it, below the page's middle.
+        XCTAssertGreaterThan(field.frame.minY, page.midY, "the find bar is not at the bottom")
+        if app.keyboards.firstMatch.exists {
+            XCTAssertLessThanOrEqual(field.frame.maxY, app.keyboards.firstMatch.frame.minY, "the keyboard covers the find bar")
+        }
+        field.typeText("الله\n")
+        Thread.sleep(forTimeInterval: 1)
+        // Keyboard down: the bar sits in the controls row's place.
+        XCTAssertEqual(field.frame.midY, row.midY, accuracy: 4, "the find bar is not in the controls row's place")
+        XCTAssertEqual(spine.frame.minY, page.minY, accuracy: 0.5, "the find moved the page")
+        XCTAssertEqual(spine.frame.height, page.height, accuracy: 0.5, "the find resized the page")
+
+        app.buttons["Close search"].tap()
+        XCTAssertTrue(search.waitForExistence(timeout: 5), "closing the find did not bring the controls row back")
+        Thread.sleep(forTimeInterval: 0.8)
+        XCTAssertTrue(search.isHittable, "the controls row came back unusable")
+        XCTAssertEqual(spine.frame.height, page.height, accuracy: 0.5, "closing the find resized the page")
+    }
+
     /// A hold in select mode selects the run from the ayah checked last through the held one
     /// (2026-11-19): 112:1 checked, a hold on 112:3 checks 112:2 with it, an ayah nothing touched.
     /// A hold on the ayah the run ended at is a slow tap again and unchecks that ayah alone.

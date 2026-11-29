@@ -1166,7 +1166,7 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         "riwayahTajweedHiddenRules", "saveLastListenedAyah", "saveLastListenedSurah", "saveLastReadAyah",
         "searchForSurahs", "shareShowAyahInformation", "shareShowSurahInformation", "showArabicText",
         "showAyahOfTheDay", "showBookmarks", "showEnglishMustafa", "showEnglishSaheeh",
-        "showFavorites", "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters",
+        "showFavorites", "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters", "showSimilarAyahCounts",
         "showPageJuzDividers", "showTajweedBareNuunMeem", "showTajweedColors", "showTajweedGeneralGhunnah",
         "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah", "showTajweedIkhfaa",
         "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246", "showTajweedMaddConnected",
@@ -1449,6 +1449,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         set { Settings.shared.showMuqattaatHelper = newValue }
     }
 
+    var showSimilarAyahCounts: Bool {
+        get { Settings.shared.showSimilarAyahCounts }
+        set { Settings.shared.showSimilarAyahCounts = newValue }
+    }
+
     var showOtherQiraatReciters: Bool {
         get { Settings.shared.showOtherQiraatReciters }
         set { Settings.shared.showOtherQiraatReciters = newValue }
@@ -1670,8 +1675,8 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     static let label = "HadithSettings"
     static let keys: Set<String> = [
         "hadithArabicFontSize", "hadithChainFirst", "hadithEnglishFontSize", "hadithOfTheDayHiddenDate",
-        "hadithSearchHistoryData", "highlightAllahNamesHadith", "showHadithArabic", "showHadithEnglish",
-        "showHadithOfTheDay",
+        "hadithSearchHistoryData", "highlightAllahNamesHadith", "showHadithArabic", "showHadithChainCounts",
+        "showHadithEnglish", "showHadithOfTheDay",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1688,6 +1693,11 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     var hadithChainFirst: Bool {
         get { Settings.shared.hadithChainFirst }
         set { Settings.shared.hadithChainFirst = newValue }
+    }
+
+    var showHadithChainCounts: Bool {
+        get { Settings.shared.showHadithChainCounts }
+        set { Settings.shared.showHadithChainCounts = newValue }
     }
 
     var hadithEnglishFontSize: Double {

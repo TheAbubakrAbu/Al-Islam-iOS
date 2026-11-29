@@ -405,15 +405,22 @@ enum HadithRankedSearch {
     /// rows carrying the most of it. Each list keeps its best `cap` in a bounded heap instead of
     /// sorting every hit of a common word. Ties go to the earlier book, then the earlier row.
     /// Runs on the caller's thread (a detached task) and stops between books when it is cancelled.
-    static func rankShelf(books: [(book: HadithCatalogBook, data: HadithBookData)], query: Query, cap: Int) -> ShelfOutcome {
+    ///
+    /// `marked` is the typed text when it carries tashkeel (`TashkeelRank`): the heaps then keep a
+    /// deeper list, the rows carrying the typed marks are lifted to the front of it, and the best
+    /// `cap` of THAT are kept, so the marks choose among more than the first page.
+    static func rankShelf(books: [(book: HadithCatalogBook, data: HadithBookData)], query: Query, cap: Int,
+                          marked: TashkeelRank.Query? = nil) -> ShelfOutcome {
         let tokenCount = query.tokens.count
         let outranks: (ShelfHit, ShelfHit) -> Bool = { a, b in
             if a.score != b.score { return a.score > b.score }
             if a.bookIndex != b.bookIndex { return a.bookIndex < b.bookIndex }
             return a.row < b.row
         }
-        var strict = TopK<ShelfHit>(capacity: cap, outranks: outranks)
-        var partial = TopK<ShelfHit>(capacity: cap, outranks: outranks)
+        let depth = marked == nil ? cap
+            : max(cap, min(max(cap, 40) * 5, books.reduce(0) { $0 + $1.data.hadiths.count }))
+        var strict = TopK<ShelfHit>(capacity: depth, outranks: outranks)
+        var partial = TopK<ShelfHit>(capacity: depth, outranks: outranks)
         for (index, entry) in books.enumerated() {
             if Task.isCancelled { break }
             for hit in rank(book: entry.book, data: entry.data, query: query) {
@@ -427,8 +434,26 @@ enum HadithRankedSearch {
         }
         let relaxed = strict.offered == 0 && partial.offered > 0
         let chosen = relaxed ? partial : strict
-        return ShelfOutcome(top: chosen.sorted(), total: chosen.offered, relaxed: relaxed,
+        var top = chosen.sorted()
+        if let marked {
+            top = Self.marksFirst(top, marked: marked) { books[$0.bookIndex].data.hadiths[$0.row].arabic }
+            top = Array(top.prefix(cap))
+        }
+        return ShelfOutcome(top: top, total: chosen.offered, relaxed: relaxed,
                             strictCount: strict.offered, partialCount: partial.offered)
+    }
+
+    /// How deep the typed marks re-sort a ranked list: every row of a normal one, the best
+    /// `marksDepth` of a Search All over a common word (each row is a text read).
+    static let marksDepth = 2_000
+
+    /// `rows` (best first) with the ones whose Arabic carries the typed marks lifted to the front, most
+    /// marks first, each group in the order it had (`TashkeelRank`).
+    static func marksFirst<Row>(_ rows: [Row], marked: TashkeelRank.Query, arabic: (Row) -> String) -> [Row] {
+        let head = min(rows.count, marksDepth)
+        let agreed = rows.prefix(head).map { TashkeelRank.score(marked, text: arabic($0)) }
+        guard let order = TashkeelRank.order(of: agreed) else { return rows }
+        return order.map { rows[$0] } + rows[head...]
     }
 
     // MARK: - One book, as a finished list
@@ -463,7 +488,11 @@ enum HadithRankedSearch {
         HadithVocabulary.shared.buildIfNeeded(books: [data])
         guard !Task.isCancelled, let parsed = parse(raw, vocabulary: HadithVocabulary.shared) else { return nil }
         let kept = max(1, min(cap, data.hadiths.count))
-        let depth = accept == nil ? kept : max(1, min(kept * 5, data.hadiths.count))
+        // Typed tashkeel re-sorts a deeper list (`rankShelf`'s rule), so the marks choose among more
+        // than the first page.
+        let marked = TashkeelRank.Query(raw)
+        let depth = accept == nil && marked == nil ? kept
+            : max(1, min(max(kept, 40) * 5, data.hadiths.count))
         let outranks: (Hit, Hit) -> Bool = { a, b in
             a.score != b.score ? a.score > b.score : a.row < b.row
         }
@@ -483,11 +512,15 @@ enum HadithRankedSearch {
         var rows = chosen.sorted().map(\.row)
         var total = chosen.offered
         var hasMore = chosen.offered > rows.count
+        if let marked { rows = marksFirst(rows, marked: marked) { data.hadiths[$0].arabic } }
         if let accept {
             let passed = rows.filter(accept)
             hasMore = hasMore || passed.count > kept
             rows = Array(passed.prefix(kept))
             total = passed.count
+        } else if rows.count > kept {
+            hasMore = true
+            rows = Array(rows.prefix(kept))
         }
         return ScopedOutcome(rows: rows, total: total, relaxed: relaxed,
                              corrections: parsed.corrections, highlight: parsed.highlightQuery, hasMore: hasMore)

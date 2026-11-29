@@ -280,7 +280,7 @@ struct DuaView: View {
                 || Self.translatedNames($0).contains { $0.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(normalizedQuery) }
         }
         // The collection named for the query leads the ones whose subtitle mentions it.
-        return SearchRank.sorted(matched, by: normalizedQuery) { [$0.title, $0.subtitle] + Self.translatedNames($0) }
+        return SearchRank.sorted(matched, by: searchText) { [$0.title, $0.subtitle] + Self.translatedNames($0) }
     }
 
     /// The title and subtitle as a translated interface shows them, after the English, where they differ.
@@ -293,9 +293,12 @@ struct DuaView: View {
     /// itself, not just the folder it lives in.
     private func matchingDuas(for normalizedQuery: String) -> [DuaItem] {
         guard !normalizedQuery.isEmpty else { return [] }
-        return collections.flatMap { collection in
+        let matched = collections.flatMap { collection in
             collection.items.filter { $0.searchBlob.contains(normalizedQuery) }
         }
+        // Typed with tashkeel: the duas carrying the typed marks first (`TashkeelRank`). The typed text,
+        // not the fold, which has dropped them.
+        return TashkeelRank.sorted(matched, by: searchText) { [$0.arabicText] }
     }
 
     #if os(iOS)
@@ -2069,21 +2072,22 @@ struct HisnDuaLibraryView: View {
     }
     #endif
 
-    private static func filter(_ library: HisnDuasStore.Library?, query: String) -> (categories: [HisnDuasStore.Category], matches: [HisnDuasStore.Entry]) {
+    /// `typed` is the search as typed, marks and all, for `TashkeelRank` (`query` is folded).
+    private static func filter(_ library: HisnDuasStore.Library?, query: String, typed: String) -> (categories: [HisnDuasStore.Category], matches: [HisnDuasStore.Entry]) {
         guard let library else { return ([], []) }
         guard !query.isEmpty else { return (library.categories, []) }
         let categories = SearchRank.sorted(library.categories.filter { category in
             (category.label + " " + category.arabic).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(query)
-        }, by: query) { [$0.label, $0.arabic] }
+        }, by: typed) { [$0.label, $0.arabic] }
         let matches = library.entries.filter { entry in
             (entry.translation + " " + entry.transliteration + " " + entry.arabic)
                 .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current).contains(query)
         }
-        return (categories, matches)
+        return (categories, TashkeelRank.sorted(matches, by: typed) { [$0.arabic] })
     }
 
     private func applyFilter() {
-        let result = Self.filter(library, query: query)
+        let result = Self.filter(library, query: query, typed: searchText)
         shownCategories = result.categories
         shownMatches = result.matches
     }

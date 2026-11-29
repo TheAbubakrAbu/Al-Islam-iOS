@@ -23,6 +23,14 @@ import SwiftUI
 // in narrators or add as a filter thing or as another navigation link"): every list can be put in the
 // order of the most chains (`Sort.chains`), each row then saying how many chains its hadith comes
 // down by; the pack counted them (`HadithIsnadTreesPack.Summary.chains`), the list only reads them.
+//
+// Since 2026-11-28 (Abu: "mention how many Hadiths there are too not just chains", "allow me to filter
+// and sort: most books, most chains, most Hadith, allow me to check within a book alone", "list all
+// the Hadiths ... and allow me to tap on it and it will open it", "for every Hadith mention how many
+// chains and book it's in ... whether ahad or Aziz or mutawaatir"): every row says its chains, hadiths
+// and books and its name by the narrowest point (`HadithReachLine`, behind Show Chain Counts), the
+// list sorts by the most hadiths and the most books too and filters by that name, and a tap on a row
+// opens it in its chapter, pushed where the list stands, so the way back is the back button.
 
 /// One narration of a list: where it stands on the shelf, and what its list decorates it with.
 struct HadithListEntry: Identifiable {
@@ -60,6 +68,17 @@ struct HadithListEntry: Identifiable {
     /// book's block, read when the row draws its chains or its list is sorted by them, never kept.
     var tree: HadithIsnadTreesPack.Summary? {
         HadithIsnadTreeStore.shared.summary(slug: book.slug, idInBook: hadith.idInBook)
+    }
+
+    /// The row's counts with or without a tree (one chain, where it is its family's only one): what
+    /// the row says under its reference and what the orders by chains, hadiths and books read.
+    var reach: HadithIsnadTreesPack.Summary? {
+        HadithIsnadTreeStore.shared.reach(slug: book.slug, idInBook: hadith.idInBook)
+    }
+
+    /// Whose words it ends with: marfoo‘, mawqoof or maqToo‘ (`HadithAttributionIndex`), two bits.
+    var attribution: HadithAttribution? {
+        HadithAttributionIndex.shared.attribution(slug: book.slug, row: hadith.row)
     }
 
     /// "Sahih" for the two Sahihs. They carry no grade line by design, because the collections are
@@ -124,7 +143,7 @@ final class HadithListModel: ObservableObject {
     /// by grade, or the hadiths that come down by the most chains first. The verdicts are never
     /// ranked (see `HadithBookData.Hadith.grades`): the grade sort only keeps equal verdicts together.
     enum Sort: String, CaseIterable, Identifiable {
-        case match, book, grade, chains
+        case match, book, grade, chains, hadiths, books
 
         var id: String { rawValue }
 
@@ -134,12 +153,17 @@ final class HadithListModel: ObservableObject {
             case .book: return String(localized: "Book Order")
             case .grade: return String(localized: "Grade")
             case .chains: return String(localized: "Most Chains")
+            case .hadiths: return String(localized: "Most Hadiths")
+            case .books: return String(localized: "Most Books")
             }
         }
+
+        /// The orders read from the pack's counts (`HadithListEntry.reach`).
+        var readsCounts: Bool { self == .chains || self == .hadiths || self == .books }
     }
 
     enum Grouping: String, CaseIterable, Identifiable {
-        case match, book, grade, place, none
+        case match, book, grade, place, narrowness, attribution, none
 
         var id: String { rawValue }
 
@@ -149,6 +173,8 @@ final class HadithListModel: ObservableObject {
             case .book: return String(localized: "By Book")
             case .grade: return String(localized: "By Grade")
             case .place: return String(localized: "By Place in the Chain")
+            case .narrowness: return String(localized: "By Narrowest Point")
+            case .attribution: return String(localized: "By Attribution")
             case .none: return String(localized: "No Groups")
             }
         }
@@ -175,6 +201,12 @@ final class HadithListModel: ObservableObject {
     @Published var role: HadithNarratorRef.Role? { didSet { if role != oldValue { rebuild() } } }
     /// A narrator's list held to one grade; nil shows every grade.
     @Published var grade: HadithGradeCategory? { didSet { if grade != oldValue { rebuild() } } }
+    /// The list held to the hadiths of one name by the narrowest point (ghareeb, azeez, mashhoor,
+    /// mutawaatir); nil shows every one.
+    @Published var narrowness: HadithNarrowness? { didSet { if narrowness != oldValue { rebuild() } } }
+    /// Whose words the rows end with, marfoo‘, mawqoof or maqToo‘ (Abu, 2026-11-29: "divide Hadiths
+    /// by the three"); nil for every row.
+    @Published var attribution: HadithAttribution? { didSet { if attribution != oldValue { rebuild() } } }
     /// The search field's text: the list is held to the narrations whose words carry every word of it.
     @Published var query = "" { didSet { if query != oldValue { search() } } }
     /// The list held to some of its rows by the screen it was opened from, by `HadithListEntry.id`,
@@ -221,7 +253,7 @@ final class HadithListModel: ObservableObject {
 
     /// Whether anything narrows the list: a hidden book, a place, a grade, a search.
     var isNarrowed: Bool {
-        !hiddenBooks.isEmpty || role != nil || grade != nil || matched != nil || held != nil
+        !hiddenBooks.isEmpty || role != nil || grade != nil || narrowness != nil || attribution != nil || matched != nil || held != nil
     }
 
     /// Everything shown again: the books, every place and grade, the search field emptied, and
@@ -230,6 +262,8 @@ final class HadithListModel: ObservableObject {
         hiddenBooks = []
         role = nil
         grade = nil
+        narrowness = nil
+        attribution = nil
         if held != nil { held = nil }
         if !query.isEmpty { query = "" }
     }
@@ -261,6 +295,34 @@ final class HadithListModel: ObservableObject {
 
     func count(grade: HadithGradeCategory) -> Int { entries.reduce(0) { $0 + ($1.category == grade ? 1 : 0) } }
 
+    /// Every row's name by the narrowest point, read once from the pack (a binary search a row) the
+    /// first time the menu or the filter asks: the menu's counts and the filter read it.
+    private(set) lazy var narrownessByRow: [String: HadithNarrowness] = {
+        var out: [String: HadithNarrowness] = [:]
+        for row in entries {
+            if let found = row.reach?.narrowness { out[row.id] = found }
+        }
+        return out
+    }()
+
+    /// How many of the rows carry each name, for the menu.
+    func count(narrowness: HadithNarrowness) -> Int {
+        narrownessByRow.values.reduce(0) { $0 + ($1 == narrowness ? 1 : 0) }
+    }
+
+    /// Every row's attribution, read once (two bits a row) when the menu or the filter first asks.
+    private(set) lazy var attributionByRow: [String: HadithAttribution] = {
+        var out: [String: HadithAttribution] = [:]
+        for row in entries {
+            if let found = row.attribution { out[row.id] = found }
+        }
+        return out
+    }()
+
+    func count(attribution: HadithAttribution) -> Int {
+        attributionByRow.values.reduce(0) { $0 + ($1 == attribution ? 1 : 0) }
+    }
+
     // MARK: Shaping
 
     private func rebuild() {
@@ -268,6 +330,14 @@ final class HadithListModel: ObservableObject {
         if !hiddenBooks.isEmpty { rows = rows.filter { !hiddenBooks.contains($0.book.slug) } }
         if let role { rows = rows.filter { $0.role == role } }
         if let grade { rows = rows.filter { $0.category == grade } }
+        if let narrowness {
+            let names = narrownessByRow
+            rows = rows.filter { names[$0.id] == narrowness }
+        }
+        if let attribution {
+            let kinds = attributionByRow
+            rows = rows.filter { kinds[$0.id] == attribution }
+        }
         if let held { rows = rows.filter { held.ids.contains($0.id) } }
         if let matched { rows = rows.filter { matched.contains($0.id) } }
         shown = rows.count
@@ -283,12 +353,15 @@ final class HadithListModel: ObservableObject {
             }
         case .book:
             return rows.sorted { ($0.bookOrder, $0.hadith.idInBook) < ($1.bookOrder, $1.hadith.idInBook) }
-        case .chains:
-            // The pack's counts and the pack's own order (`Summary.mostChainsFirst`), the shelf's
-            // order within a tie; a row with no tree stands last. The counts are read once, here.
-            let keyed = rows.map { (row: $0, tree: $0.tree) }
+        case .chains, .hadiths, .books:
+            // The pack's counts and, for the chains, the pack's own order (`Summary.mostChainsFirst`);
+            // the most hadiths and the most books put their own count first and then the chains. The
+            // shelf's order within a tie; a row the pack counted nothing for stands last. The counts
+            // are read once, here.
+            let keyed = rows.map { (row: $0, reach: $0.reach) }
+            let order = sort
             return keyed.sorted { a, b in
-                HadithIsnadTreesPack.Summary.mostChainsFirst(a.tree, b.tree)
+                HadithIsnadTreesPack.Summary.first(a.reach, b.reach, by: order)
                     ?? ((a.row.bookOrder, a.row.hadith.idInBook) < (b.row.bookOrder, b.row.hadith.idInBook))
             }.map(\.row)
         case .grade:
@@ -328,6 +401,23 @@ final class HadithListModel: ObservableObject {
                 .compactMap { members in
                     members.first.map { Bucket(id: "book-\($0.book.slug)", title: $0.book.displayTitle, rows: members) }
                 }
+        case .narrowness:
+            // Mutawaatir first, down the ladder to ghareeb; the rows the pack names nothing for last.
+            let names = narrownessByRow
+            let buckets = HadithNarrowness.allCases.reversed().compactMap { name -> Bucket? in
+                let members = rows.filter { names[$0.id] == name }
+                return members.isEmpty ? nil : Bucket(id: "narrow-\(name.rawValue)", title: name.title, rows: members)
+            }
+            let rest = rows.filter { names[$0.id] == nil }
+            return buckets + (rest.isEmpty ? [] : [Bucket(id: "narrow-none", title: String(localized: "Not Counted"), rows: rest)])
+        case .attribution:
+            let kinds = attributionByRow
+            let buckets = HadithAttribution.allCases.compactMap { kind -> Bucket? in
+                let members = rows.filter { kinds[$0.id] == kind }
+                return members.isEmpty ? nil : Bucket(id: "attribution-\(kind.rawValue)", title: kind.title, rows: members)
+            }
+            let rest = rows.filter { kinds[$0.id] == nil }
+            return buckets + (rest.isEmpty ? [] : [Bucket(id: "attribution-none", title: String(localized: "Not Placed"), rows: rest)])
         case .place:
             // From the Prophet ﷺ down to the compiler: the chain's own order.
             return Self.places.compactMap { place in
@@ -444,6 +534,8 @@ struct HadithResolvedList<Header: View>: View {
 
     /// The row whose tree is open: flag and target in one (`PushItemDestination`).
     @State private var pushedTree: HadithListEntry? = nil
+    /// The row opened in its chapter by a tap.
+    @State private var pushedRow: HadithListEntry? = nil
 
     var body: some View {
         List {
@@ -465,11 +557,13 @@ struct HadithResolvedList<Header: View>: View {
                     ForEach(Array(model.sections.enumerated()), id: \.element.id) { index, section in
                         Section {
                             ForEach(section.rows) { row in
-                                // In the order of the most chains a row says how many it has (and on
-                                // the page of them, in any order: the count is its door to the tree).
+                                // Every row says its counts while Show Chain Counts is on, and in an
+                                // order read from them whatever it says (on the page of the most chains
+                                // the count is the door to the tree). A tap opens the row in its chapter.
                                 HadithListRow(entry: row, term: model.matchedQuery,
-                                              tree: model.sort == .chains || opensTrees ? row.tree : nil,
-                                              openTree: opensTrees ? { pushedTree = row } : nil)
+                                              showsCounts: hadithSettings.showHadithChainCounts || model.sort.readsCounts,
+                                              openTree: opensTrees ? { pushedTree = row } : nil,
+                                              open: { pushedRow = row })
                             }
                         } header: {
                             // The app's section header: capitals and the count in its pill.
@@ -505,6 +599,9 @@ struct HadithResolvedList<Header: View>: View {
             if let tree = entry.tree {
                 HadithIsnadTreeView(book: entry.book, hadith: entry.hadith, summary: tree)
             }
+        }
+        .pushDestination(item: $pushedRow) { entry in
+            HadithEntryReader(entry: entry)
         }
         #if DEBUG
         // "-narrationsQuery <words>": the list searched for them as it appears. Headless
@@ -590,6 +687,44 @@ struct HadithResolvedList<Header: View>: View {
                         }
                     } label: {
                         Label("Grade", systemImage: "checkmark.seal")
+                    }
+                    .pickerStyle(.menu)
+                }
+            }
+
+            // The name by the narrowest point, where any row has one.
+            let names = HadithNarrowness.allCases.reversed().filter { model.count(narrowness: $0) > 0 }
+            if !names.isEmpty {
+                Section {
+                    Picker(selection: Binding(get: { model.narrowness }, set: { pick in
+                        settings.hapticFeedback()
+                        withAnimation(.easeInOut) { model.narrowness = pick }
+                    })) {
+                        Text("All").tag(HadithNarrowness?.none)
+                        ForEach(names) { name in
+                            Text(verbatim: "\(name.title) (\(model.count(narrowness: name).formatted()))").tag(Optional(name))
+                        }
+                    } label: {
+                        Label("Narrowest Point", systemImage: "arrow.triangle.branch")
+                    }
+                    .pickerStyle(.menu)
+                }
+            }
+
+            // Whose words the rows end with, where any row is placed.
+            let kinds = HadithAttribution.allCases.filter { model.count(attribution: $0) > 0 }
+            if !kinds.isEmpty {
+                Section {
+                    Picker(selection: Binding(get: { model.attribution }, set: { pick in
+                        settings.hapticFeedback()
+                        withAnimation(.easeInOut) { model.attribution = pick }
+                    })) {
+                        Text("All").tag(HadithAttribution?.none)
+                        ForEach(kinds) { kind in
+                            Text(verbatim: "\(kind.title) (\(model.count(attribution: kind).formatted()))").tag(Optional(kind))
+                        }
+                    } label: {
+                        Label("Attribution", systemImage: "person.line.dotted.person")
                     }
                     .pickerStyle(.menu)
                 }
@@ -726,10 +861,11 @@ private struct HadithOpenInBookRoot: ViewModifier {
 
 // MARK: - One row
 
-/// One resolved narration: its reference pill (bookmarkable, like the reader's), its badges, the grade
-/// line, then the Arabic with the shared words tinted and the English, following the reader's show
-/// toggles. The menu (ellipsis and long press alike) bookmarks, opens in the book, opens the chain,
-/// copies, shares.
+/// One resolved narration: its reference pill (bookmarkable, like the reader's), its badges, its counts,
+/// then the Arabic with the shared words tinted and the English, following the reader's show toggles,
+/// and the grade line at its foot (Abu, 2026-11-28: "put the grading back at the bottom rather than at
+/// the top"). A tap opens it in its chapter. The menu (ellipsis and long press alike) bookmarks, opens
+/// in the book, opens the chain, copies, shares.
 struct HadithListRow: View {
     private var settings: Settings { .shared }
     /// Snapshotted at creation (the `HadithRow` rule): this view observes no settings, so it only redraws
@@ -743,11 +879,13 @@ struct HadithListRow: View {
     let entry: HadithListEntry
     /// The words the list was searched for, painted where the row carries them; "" paints nothing.
     var term = ""
-    /// The row's chains, said under its reference while the list is in the order of the most
-    /// chains; nil says nothing.
-    var tree: HadithIsnadTreesPack.Summary? = nil
-    /// Opens the row's tree of narrators from its chains; nil draws them as a plain line.
+    /// The row's counts under its reference (`HadithReachLine`): Show Chain Counts, or a list in
+    /// an order read from them.
+    var showsCounts = false
+    /// Opens the row's tree of narrators from its counts; nil draws them as a plain line.
     var openTree: (() -> Void)? = nil
+    /// Opens the row in its chapter: a tap anywhere on it but its pill, its counts and its menu.
+    var open: (() -> Void)? = nil
 
     @State private var showShareSheet = false
     @State private var showChainSheet = false
@@ -791,16 +929,29 @@ struct HadithListRow: View {
                 .accessibilityLabel("Hadith Actions")
             }
 
-            chainsLine
-
-            if !grades.isEmpty {
-                HadithGradeLine(grades: grades, font: .footnote)
+            if showsCounts {
+                let reach = entry.reach, attribution = entry.attribution
+                if HadithReachLine.shows(reach, attribution) {
+                    HadithReachLine(reach: reach, attribution: attribution, accent: accent,
+                                    open: reach?.hasTree == true ? openTree : nil)
+                }
             }
 
             if showsArabic { arabicBlock(text.arabic) }
             if showsEnglish { englishBlock(narrator: text.narrator, body: text.text) }
+
+            if !grades.isEmpty {
+                HadithGradeLine(grades: grades, font: .footnote)
+            }
         }
         .padding(.vertical, 4)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard let open else { return }
+            settings.hapticFeedback()
+            open()
+        }
+        .accessibilityAction(named: Text("Open Hadith")) { open?() }
         .contextMenu { menuItems }
         .sheet(isPresented: $showShareSheet) {
             HadithShareSheet(book: entry.book, hadith: entry.hadith)
@@ -892,50 +1043,6 @@ struct HadithListRow: View {
                 .background(Capsule().fill(Color.primary.opacity(0.08)))
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-        }
-    }
-
-    /// How widely the hadith is carried, as the pack counted it: its chains and the books they are
-    /// in. A door to the tree of them all where the list opens trees, a plain line elsewhere; a
-    /// row the pack counted no chains for (one that only points at another narration) says nothing.
-    @ViewBuilder
-    private var chainsLine: some View {
-        if let tree, tree.chains > 0 {
-            let words = String(localized: "\(tree.chains) chains")
-                + (tree.books > 1 ? " · " + String(localized: "\(tree.books) books") : "")
-            let label = HStack(spacing: 5) {
-                Image(systemName: "arrow.triangle.branch")
-                    .font(.caption2.weight(.semibold))
-                    .accessibilityHidden(true)
-                Text(words)
-                    .font(.caption.weight(.semibold))
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                if openTree != nil {
-                    Image(systemName: "chevron.forward")
-                        .font(.caption2.weight(.bold))
-                        .accessibilityHidden(true)
-                }
-            }
-            .foregroundColor(accent)
-            .padding(.horizontal, 9)
-            .frame(height: 26)
-            .background(Capsule().fill(accent.opacity(0.14)))
-            .contentShape(Capsule())
-
-            if let openTree {
-                Button {
-                    settings.hapticFeedback()
-                    openTree()
-                } label: {
-                    label
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens the tree of narrators")
-            } else {
-                label
-            }
         }
     }
 
@@ -1064,6 +1171,347 @@ struct HadithListRow: View {
             showShareSheet = true
         } label: {
             Label("Share Hadith", systemImage: "square.and.arrow.up")
+        }
+    }
+}
+
+// MARK: - A hadith's counts
+
+extension HadithIsnadTreesPack.Summary {
+    /// The order of a list sorted by one of the counts: the chains by the pack's own order
+    /// (`mostChainsFirst`), the hadiths and the books by their own count, then the chains, then the
+    /// other. Nil for a tie, which the list breaks by the shelf's order.
+    static func first(_ a: Self?, _ b: Self?, by sort: HadithListModel.Sort) -> Bool? {
+        switch sort {
+        case .hadiths:
+            let left = (a?.narrations ?? 0, a?.chains ?? 0, a?.books ?? 0)
+            let right = (b?.narrations ?? 0, b?.chains ?? 0, b?.books ?? 0)
+            return left == right ? nil : left > right
+        case .books:
+            let left = (a?.books ?? 0, a?.chains ?? 0, a?.narrations ?? 0)
+            let right = (b?.books ?? 0, b?.chains ?? 0, b?.narrations ?? 0)
+            return left == right ? nil : left > right
+        default:
+            return mostChainsFirst(a, b)
+        }
+    }
+}
+
+/// How widely a hadith is carried, as the pack counted it, under its reference: its chains, the
+/// hadiths and the books they are in, and beside them what the scholars of hadith call it by how few
+/// carry it at its narrowest point, the count in its medallion. The reading rows and every list of
+/// narrations draw it. A door where a tap has somewhere to go (the tree, or the one chain), a plain
+/// line elsewhere.
+struct HadithReachLine: View {
+    /// The row's counts; nil, or no chains, leaves the counts and the name out.
+    let reach: HadithIsnadTreesPack.Summary?
+    /// Whose words it ends with (`HadithAttributionIndex`); nil leaves the chip out.
+    var attribution: HadithAttribution? = nil
+    let accent: Color
+    /// Opens the row's tree of narrators, or its one chain, from the explanations; nil leaves that
+    /// button out.
+    var open: (() -> Void)? = nil
+
+    /// Which chip's explanation is up (Abu, 2026-11-29: "if u touch it it explains what it means
+    /// same as num chains and mutawaatir and stuff"): every chip explains itself, in a card at it.
+    @State private var explaining: Term?
+
+    enum Term: String, Identifiable {
+        case counts, narrowness, attribution
+        var id: String { rawValue }
+    }
+
+    /// Whether the line has anything to show.
+    static func shows(_ reach: HadithIsnadTreesPack.Summary?, _ attribution: HadithAttribution?) -> Bool {
+        (reach?.chains ?? 0) > 0 || attribution != nil
+    }
+
+    /// "43 chains · 52 hadiths · 7 books"; a count of one hadith or one book is left unsaid.
+    static func words(_ reach: HadithIsnadTreesPack.Summary) -> String {
+        // The source language has no plural forms in the catalog: one chain is its own key.
+        var parts = [reach.chains == 1 ? String(localized: "1 chain") : String(localized: "\(reach.chains) chains")]
+        if reach.narrations > 1 { parts.append(String(localized: "\(reach.narrations) hadiths")) }
+        if reach.books > 1 { parts.append(String(localized: "\(reach.books) books")) }
+        return parts.joined(separator: JoinSeparator.dot)
+    }
+
+    /// The name and what it means: "Ghareeb: One narrator at its narrowest point", in the interface's
+    /// punctuation.
+    static func named(_ name: HadithNarrowness, _ narrowest: Int) -> String {
+        name.title + (AppLanguage.isArabicScript ? "\u{060C} " : ": ") + name.meaning(narrowest)
+    }
+
+    /// What VoiceOver reads, and what the hold menus say in two lines.
+    static func spoken(_ reach: HadithIsnadTreesPack.Summary?, attribution: HadithAttribution? = nil) -> String {
+        var parts: [String] = []
+        if let reach, reach.chains > 0 {
+            parts.append(words(reach))
+            if let name = reach.narrowness { parts.append(named(name, reach.narrowest)) }
+        }
+        if let attribution { parts.append(attribution.title) }
+        return parts.joined(separator: JoinSeparator.dot)
+    }
+
+    var body: some View {
+        let counted = (reach?.chains ?? 0) > 0 ? reach : nil
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                chips(counted)
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                if let counted { countsChip(counted) }
+                HStack(spacing: 6) {
+                    if let name = counted?.narrowness { nameChip(name, counted?.narrowest ?? 0) }
+                    if let attribution { attributionChip(attribution) }
+                }
+            }
+        }
+        // One card, at the line: the chip that asked fills it (`HadithTermCard`).
+        .popover(item: $explaining) { term in
+            HadithTermCard(term: term, reach: counted, attribution: attribution, accent: accent,
+                           open: open.map { open in { explaining = nil; open() } })
+                .compactPopover()
+        }
+    }
+
+    @ViewBuilder
+    private func chips(_ counted: HadithIsnadTreesPack.Summary?) -> some View {
+        if let counted { countsChip(counted) }
+        if let name = counted?.narrowness { nameChip(name, counted?.narrowest ?? 0) }
+        if let attribution { attributionChip(attribution) }
+    }
+
+    private func explain(_ term: Term) -> () -> Void {
+        {
+            Settings.shared.hapticFeedback()
+            explaining = term
+        }
+    }
+
+    private func countsChip(_ reach: HadithIsnadTreesPack.Summary) -> some View {
+        Button(action: explain(.counts)) {
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.triangle.branch")
+                    .font(.caption2.weight(.semibold))
+                Text(verbatim: Self.words(reach))
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundColor(accent)
+            .padding(.horizontal, 9)
+            .frame(height: 26)
+            .background(Capsule().fill(accent.opacity(0.14)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: Self.words(reach)))
+        .accessibilityHint(Text("Explains what the counts mean"))
+    }
+
+    /// The name, with the count at the narrowest point in its medallion (the Sciences of Hadith
+    /// card's look).
+    private func nameChip(_ name: HadithNarrowness, _ narrowest: Int) -> some View {
+        Button(action: explain(.narrowness)) {
+            HStack(spacing: 5) {
+                Text(verbatim: narrowest.formatted())
+                    .font(.system(.caption2, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(accent)
+                    .padding(.horizontal, 4)
+                    .frame(minWidth: 18, minHeight: 18)
+                    .background(Circle().strokeBorder(accent.opacity(0.5), lineWidth: 1.2))
+                Text(name.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.primary.opacity(0.8))
+                    .lineLimit(1)
+            }
+            .padding(.leading, 4)
+            .padding(.trailing, 9)
+            .frame(height: 26)
+            .background(Capsule().fill(Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: Self.named(name, narrowest)))
+        .accessibilityHint(Text("Explains what it means"))
+    }
+
+    /// Marfoo‘, Mawqoof or MaqToo‘, with its Arabic: the speaker the report ends with.
+    private func attributionChip(_ kind: HadithAttribution) -> some View {
+        Button(action: explain(.attribution)) {
+            HStack(spacing: 5) {
+                Image(systemName: kind == .marfoo ? "arrow.up.to.line" : "person.fill")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(accent)
+                Text(kind.title)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(.primary.opacity(0.8))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 9)
+            .frame(height: 26)
+            .background(Capsule().fill(Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: kind.title + JoinSeparator.dot + kind.reason))
+        .accessibilityHint(Text("Explains what it means"))
+    }
+}
+
+/// What a chip of a hadith's line means, in a card at the chip: the term and its Arabic, what the
+/// books of the science mean by it, what this hadith has, and how the app knows. The counts and the
+/// name lead to the tree of narrators, where both are seen.
+struct HadithTermCard: View {
+    let term: HadithReachLine.Term
+    let reach: HadithIsnadTreesPack.Summary?
+    let attribution: HadithAttribution?
+    let accent: Color
+    let open: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            switch term {
+            case .counts:
+                heading(String(localized: "Chains of Narrators"), arabic: "الأَسَانِيد")
+                Text("A chain is the narrators named from the Prophet ﷺ down to one compiler, counted once however many narrations repeat it. The hadiths are the narrations of it on this app's shelf, and the books the collections they are in.")
+                    .font(.subheadline)
+                if let reach { here(Self.countsHere(reach)) }
+                note(String(localized: "Counted from the chains in this app's books, so a scholar's count from every book may be higher."))
+            case .narrowness:
+                if let reach, let name = reach.narrowness {
+                    heading(name.title, arabic: name.arabic)
+                    Text(name.definition).font(.subheadline)
+                    here(name.meaning(reach.narrowest) + ".")
+                    ladder(HadithNarrowness.allCases.map { ($0.title, $0.step, $0 == name) })
+                    note(name.isAaHaad
+                         ? String(localized: "Counted from the chains in this app's books: a count of narrators, not a grade. Every name short of mutawaatir is aaHaad, and most of the Sunnah is aaHaad and Sahih.")
+                         : String(localized: "Counted from the chains in this app's books: ten or more at every level, as-Suyuti's measure for mutawaatir. A count of narrators, not a grade."))
+                }
+            case .attribution:
+                if let attribution {
+                    heading(attribution.title, arabic: attribution.arabic)
+                    Text(verbatim: attribution.meaning).font(.subheadline)
+                    here(attribution.reason)
+                    ladder(HadithAttribution.allCases.map { ($0.title, $0.arabic, $0 == attribution) })
+                    note(String(localized: "It names the speaker, not the strength: a marfoo‘ report can be sahih or fabricated, and a mawqoof one can have a flawless chain."))
+                    if attribution == .mawqoof {
+                        // The app reads the chain and the words; the scholars also read the meaning.
+                        note(String(localized: "A Companion telling why an ayah came down, or what was done in the Prophet's time, is marfoo‘ by its meaning for many scholars; the app reads only who is speaking."))
+                    }
+                }
+            }
+            if let open, term != .attribution, let reach {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    open()
+                } label: {
+                    Label(reach.hasTree ? String(localized: "Tree of Narrators") : String(localized: "Chain of Narrators"),
+                          systemImage: "arrow.triangle.branch")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .foregroundColor(accent)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 2)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(16)
+        .frame(width: 320, alignment: .leading)
+    }
+
+    /// "This hadith: 43 chains, over 52 narrations in 7 of this app's books."
+    static func countsHere(_ reach: HadithIsnadTreesPack.Summary) -> String {
+        let chains = reach.chains == 1 ? String(localized: "1 chain") : String(localized: "\(reach.chains) chains")
+        if reach.narrations <= 1 { return String(localized: "This hadith: \(chains), in one narration.") }
+        if reach.books <= 1 { return String(localized: "This hadith: \(chains), over \(reach.narrations) narrations in one book.") }
+        return String(localized: "This hadith: \(chains), over \(reach.narrations) narrations in \(reach.books) books.")
+    }
+
+    private func heading(_ title: String, arabic: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: title)
+                .font(.headline)
+            Spacer(minLength: 4)
+            // The Arabic beside the transliteration; an Arabic-script interface already writes it.
+            if !AppLanguage.isArabicScript {
+                Text(verbatim: arabic)
+                    .font(.headline)
+                    .foregroundColor(accent)
+                    .environment(\.layoutDirection, .rightToLeft)
+            }
+        }
+    }
+
+    private func here(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(accent)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+    }
+
+    /// The steps of the division, this hadith's filled: the four names, or the three speakers.
+    private func ladder(_ steps: [(title: String, detail: String, current: Bool)]) -> some View {
+        HStack(spacing: 4) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                VStack(spacing: 1) {
+                    Text(verbatim: step.detail)
+                        .font(.caption2.weight(.bold))
+                        .monospacedDigit()
+                    Text(verbatim: step.title)
+                        .font(.caption2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .foregroundColor(step.current ? .white : .primary.opacity(0.75))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(step.current ? accent : Color.primary.opacity(0.07)))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension View {
+    /// A popover that stays a popover on the phone (iOS 16.4), where it would otherwise rise as a
+    /// sheet; before 16.4 a sheet at the medium height.
+    @ViewBuilder
+    func compactPopover() -> some View {
+        if #available(iOS 16.4, *) {
+            presentationCompactAdaptation(.popover)
+        } else {
+            presentationDetents([.medium])
+        }
+    }
+}
+
+/// One listed narration opened where its list stands: its chapter, scrolled to it, the reader's own
+/// screen. The book is open already (`HadithListEntry.make` opened it).
+struct HadithEntryReader: View {
+    let entry: HadithListEntry
+
+    var body: some View {
+        if let data = HadithStore.shared.cachedBook(entry.book.slug) ?? HadithStore.shared.book(entry.book),
+           let chapter = data.chapters.first(where: { $0.id == entry.hadith.chapterId }) {
+            HadithChapterView(book: entry.book, bookData: data, chapter: chapter, scrollToHadithId: entry.hadith.idInBook)
+        } else {
+            Text("This hadith could not be opened.")
+                .foregroundStyle(.secondary)
         }
     }
 }

@@ -518,13 +518,26 @@ MERGES["heavy-light-letters"] = {
         "@0", "@1",
         "A heavy letter is said with the back of the tongue raised and a full, deep sound, and it is never thinned, even under a kasrah. A light letter is the opposite: the tongue relaxed and low, with no back-tongue elevation, and a clear, sharp articulation.",
         "@2", "@3", "@4", "@5",
+        # Abu, 2026-11-29: "some letters are lighter when there is a kasra I believe qaaf ghaa and maybe
+        # dhaa? Double check." Tilawa's @-paragraph above already gives the five levels by vowel; this
+        # adds the levels by letter, which put ق غ خ under a kasrah lowest; ظ clamps, so it is one of
+        # the heaviest four.
+        "The letter matters as well as the vowel: the four that clamp the tongue (ص\u200e ض\u200e ط\u200e ظ\u200e) are the heaviest, and ق,\u200e غ and خ, which only raise it, are lighter. So ق,\u200e غ and خ under a kasrah are the lightest heavy sounds of all, while ص,\u200e ض,\u200e ط and ظ stay clearly heavy even then. Lighter is never light: the back of the tongue stays up.",
     ],
-    "keyPoints+": ["Alif follows, never leads: it takes the weight of the letter before it."],
+    "keyPoints+": [
+        "Alif follows, never leads: it takes the weight of the letter before it.",
+        "Under a kasrah a heavy letter is at its lightest, never light; ق,\u200e غ and خ there are the lightest heavy sounds of all.",
+    ],
     "mistakes+": [
         {
             "wrong": "Making an alif heavy by itself, after a light letter.",
             "right": "Let the alif follow the letter before it: full after قَ, thin after كَ.",
             "why": "Alif has no weight of its own. A heavy alif after a light letter thickens a word that should stay thin.",
+        },
+        {
+            "wrong": "Thinning a heavy letter under a kasrah until it sounds light: قِيلَ read like كِيلَ.",
+            "right": "Keep the back of the tongue raised: قِ is lighter than قَ, but it is still a heavy qaaf.",
+            "why": "A kasrah only lowers a heavy letter to its lightest level. Read light, the qaaf turns into another letter.",
         },
     ],
     "words": [
@@ -539,6 +552,16 @@ MERGES["heavy-light-letters"] = {
         {
             "label": "Alif follows the letter before it",
             "items": [("قَالَ", "qala", "heavy, after ق"), ("صَادِق", "sadiq", "heavy, after ص"), ("كَانَ", "kana", "light, after ك"), ("نَاس", "nas", "light, after ن")],
+        },
+        {
+            "label": "Heavy, at its lightest",
+            "note": "Under a kasrah: ق,\u200e غ and خ",
+            "items": [("قِيلَ", "qila"), ("غِيضَ", "ghida"), ("خِيفَةٗ", "khifatan")],
+        },
+        {
+            "label": "Still clearly heavy",
+            "note": "Under a kasrah: ص,\u200e ض,\u200e ط and ظ",
+            "items": [("صِرَٰطَ", "sirata"), ("ضِيزَىٰٓ", "diza"), ("طِبۡتُمۡ", "tibtum"), ("ظِلّٗا", "zillan")],
         },
     ],
     "families": ["heavy", "light", "conditionalWeight", "followsPrevious", "istila", "itbaq"],

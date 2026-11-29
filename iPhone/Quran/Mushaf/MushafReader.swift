@@ -420,6 +420,14 @@ private let mushafBarsCollapsedKey = "mushafBottomBarsCollapsed"
 /// still MOUNTED. An `if` removal snapshots a Liquid Glass background as a hard black box on the way out
 /// (Liquid Glass cannot participate in a removal transition), which is the artifact SurahView's list bars
 /// hit. Used by the top surah header and by the bottom CONTROLS; the footer row never folds.
+/// Where the page reader's controls row sits, for the find bar drawn over it (`findBarOverlay`).
+private struct FindBarSlotKey: PreferenceKey {
+    static var defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
 private struct MushafFoldedChrome: ViewModifier {
     let folded: Bool
     let faded: Bool
@@ -829,6 +837,10 @@ struct SurahPageReader<Controls: View>: View {
     var onExtendSelection: ((Int, Int) -> Void)? = nil
     /// Fires on a real page turn (not the initial seed) - the parent clears its selections and snippet.
     var onPageTurned: (() -> Void)? = nil
+    /// Every ayah on screen, in reading order (the page, or both pages of a spread), reported with the
+    /// anchor: select mode's Select All covers these (Abu, 2026-11-29: "Select all in page mode should
+    /// only select the whole page"). Called before `onPageAnchor`, whose write re-renders the host.
+    var onScreenAyahs: (([HighlightedAyahRef]) -> Void)? = nil
     /// Ask the HOST (`SurahView`) to present a sheet for an ayah on the page. A page NEVER presents a
     /// sheet of its own: a mushaf page is mounted only while it sits inside the pager's window, and
     /// unmounting the view that owns a live `.sheet` dismisses that sheet. Every sheet a page used to
@@ -1441,7 +1453,8 @@ struct SurahPageReader<Controls: View>: View {
         // bar open, the bars folded or select mode on persisted THAT band, the next launch fitted the
         // last-read pages for it, and the first open showed one of them scaled into the real band
         // until the exact fit replaced it (Abu, 2026-10-20: "the first time i open it weird refitting").
-        let plain = !playerActive && !searchActive && !chromeCollapsed && !isSelecting
+        // (The find bar is not in the list since 2026-11-29: it takes no room of the band.)
+        let plain = !playerActive && !chromeCollapsed && !isSelecting
         MushafPageRenderCache.noteVisibleGeometry(band: pageBand, plain: plain)
         // The band a fold (or the find bar) lands on. The pager takes either change in one step (see
         // its `.animation(nil, value:)` pair), so this one report is the whole change, and the page band
@@ -1488,6 +1501,11 @@ struct SurahPageReader<Controls: View>: View {
     /// collapsing into `applyBarsCollapsed` because the DEBUG `-pageTurnScript` "collapse" step and the
     /// chevron both route through one place.
     private func setBarsCollapsed(_ collapsed: Bool) {
+        // The find bar sits over the controls row, which the fold takes away: folding ends the find.
+        if collapsed, searchActive {
+            withTransaction(mushafStillTransaction) { pageSearchFocused = false }
+            searchActive = false
+        }
         applyBarsCollapsed(collapsed)
     }
 
@@ -1542,30 +1560,26 @@ struct SurahPageReader<Controls: View>: View {
         }
     }
 
-    /// Opens the find bar the way an unfold brings the bars back: its room first, in one step (the page
-    /// takes its layout for the shorter band at the tap, normally fitted already, see `noteTwins`), then
-    /// the bar fades into it. It used to slide in with the page riding the sweep, and the page, kept at its
-    /// old layout, shrank into a column three quarters wide for a third of a second before cutting to its
-    /// new fit (Abu, 2026-09-25: "When I click on search please fix that looks awful").
+    /// Opens the find bar over the controls row (`findBarOverlay`): mounted in one step, then faded in as
+    /// the row fades out under it. It takes no room, so the page does not move for it (until 2026-11-29 it
+    /// was a top inset, and the page took a shorter band at the tap; `MushafChromeJump.find` stays for
+    /// twins already stored on devices).
     private func showFindBar() {
         pagerBand.findGeneration &+= 1
         if !findBarRoom {
-            noteJump(.find)
             withTransaction(mushafStillTransaction) { findBarRoom = true }
         }
         withAnimation(.easeOut(duration: mushafChromeFadeIn)) { findBarVisible = true }
     }
 
-    /// Closes the find bar the way a fold clears the bars: the bar fades out where it stands, then its
-    /// room goes and the page switches once to the full band. `immediately` skips the fade, for a close
-    /// that turns the page at the same moment (`jumpToReference`): the band must be settled before the
-    /// turn's slide starts, never change underneath it.
+    /// Closes the find bar: it fades out where it stands (the controls row fading back in under it), then
+    /// it unmounts and the query goes. `immediately` skips the fade, for a close that turns the page at
+    /// the same moment (`jumpToReference`).
     private func hideFindBar(immediately: Bool = false) {
         pagerBand.findGeneration &+= 1
         let generation = pagerBand.findGeneration
         func removeRoom() {
             guard findBarRoom else { return }
-            noteJump(.find)
             withTransaction(mushafStillTransaction) {
                 findBarVisible = false
                 findBarRoom = false
@@ -1856,24 +1870,31 @@ struct SurahPageReader<Controls: View>: View {
         // the list this view is not scoped to one surah, and playback rolling into the next one is still
         // the highlight moving on screen. See `ScreenWakeLock`.
         .keepScreenAwake(while: nowPlaying.isPlaying && nowPlaying.currentAyahNumber != nil)
-        .safeAreaInset(edge: .top, spacing: 0) {
-            // Mounted with its room and faded on its own (`showFindBar`, `hideFindBar`): no insertion
-            // transition, which would slide it in over a page already sitting in its new band.
-            if findBarRoom {
-                pageFindBar(pages: pages, matches: findMatches)
-                    .opacity(findBarVisible ? 1 : 0)
-                    .allowsHitTesting(findBarVisible)
-            }
-        }
         // The keyboard OVERLAYS the page - it must never resize it. A mushaf page is typeset to the height it
         // is given (`MushafPageContent` measures `geo.size.height` and fits the whole page's Arabic into it),
         // so the default keyboard avoidance handed it a half-height box and it re-fit the entire page to that:
         // raising the keyboard visibly shrank the text, and dismissing it grew it back. Ignoring the keyboard
         // inset keeps the page at its real height and lets the keyboard cover the bottom of it instead.
         //
-        // Safe because the only text field in page mode is in the find bar, which is a TOP inset - it stays
-        // above the keyboard on its own. The bottom controls being covered while typing is the intent.
+        // The only text field in page mode is the find bar's, and it is drawn by the overlay below, which
+        // DOES see the keyboard and rises above it. The rest of the bottom chrome being covered while
+        // typing is the intent.
         .ignoresSafeArea(.keyboard, edges: .bottom)
+        // The find bar takes the controls row's PLACE, select mode's way (Abu, 2026-11-29: "Search in page
+        // mode should be like select ayahs should be at the bottom and just take up over other stuff and
+        // shouldn't change the page format at all"). The row stays in the layout, unseen (`controlsRow`),
+        // and reports its slot; the bar is drawn over that slot, so the band the page is fitted into is the
+        // same to the point with the find open or shut. Until then the bar was a TOP inset of its own
+        // height, the band lost it, and every page re-fitted to a shorter box the moment Search was tapped.
+        // Attached OUTSIDE the keyboard-ignoring frame above, so this overlay alone sees the keyboard: its
+        // height (`room`) ends at the keyboard while one is up, and the bar is lifted to sit just above it.
+        .overlayPreferenceValue(FindBarSlotKey.self) { slot in
+            if findBarRoom, let slot {
+                GeometryReader { proxy in
+                    findBarOverlay(pages: pages, matches: findMatches, slot: proxy[slot], room: proxy.size)
+                }
+            }
+        }
         .sheet(item: $headerInfoSurah) { surah in
             SurahInfoSheet(surahName: surah.nameTransliteration, surahNumber: surah.id)
                 .environmentObject(settings)
@@ -2596,6 +2617,22 @@ struct SurahPageReader<Controls: View>: View {
         turnPage(to: index, in: pages, suppressClear: true)
     }
 
+    /// The find bar's side margin inside the controls row's slot: the row's own (`pageBottomControlsBar`
+    /// and the footer pill both pad 24), so the three line up.
+    private static var findBarSideMargin: CGFloat { 24 }
+
+    /// The find bar over the controls row's slot (`FindBarSlotKey`, in this overlay's space), lifted while
+    /// the keyboard is up to sit just above it. `room` is the overlay's own size, which the keyboard
+    /// shortens (the page's never does). Centered on the slot, so the bar covers the row it replaces.
+    private func findBarOverlay(pages: [MushafPage], matches: [MushafFindMatch], slot: CGRect, room: CGSize) -> some View {
+        let lift = max(0, slot.maxY - (room.height - 4))
+        return pageFindBar(pages: pages, matches: matches)
+            .frame(width: slot.width)
+            .position(x: slot.midX, y: slot.midY - lift)
+            .opacity(findBarVisible ? 1 : 0)
+            .allowsHitTesting(findBarVisible)
+    }
+
     /// The in-page find bar: a text field, a match counter with up/down, a close button, and the ways OUT
     /// of this page: widen the find to the whole surah (in place, stepping through it turns pages), which
     /// is offered in both modes, and hand the query to the whole-Quran search, which is Full Mode only
@@ -2613,15 +2650,10 @@ struct SurahPageReader<Controls: View>: View {
         // row goes, and the scope buttons join the field's row, so the bar is one row there.
         let compact = verticalSizeClass == .compact
 
-        // ONE row of room: the field, its counter and arrows, and the X (the scope buttons join it in
-        // compact height). The filter chips and the scope row used to be two more rows of the bar
-        // itself, and the bar's room comes out of the page: on the 17 Pro the band went from 526 to
-        // 402 pt, so the page refitted to three quarters of its size the moment Search was tapped, and
-        // with the Now Playing bar up it went squatter than wide (Abu, 2026-10-23: "Searching quran
-        // mushaf page is messy"). Those rows now HANG below the bar, over the page, while the field is
-        // focused (`findHangingRows`), the keyboard covering the page's lower half anyway; once it goes,
-        // this row alone stays and the page has its height back. The room is still one fixed height,
-        // so the page never refits as the keyboard comes and goes.
+        // ONE row: the field, its counter and arrows, and the X (the scope buttons join it in compact
+        // height), drawn over the controls row (`findBarOverlay`). The filter chips and the scope row
+        // HANG above it, over the page, while the field is focused (`findHangingRows`); once the
+        // keyboard goes, this row alone stays.
         return HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
@@ -2674,29 +2706,18 @@ struct SurahPageReader<Controls: View>: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
         .conditionalGlassEffect(rectangle: true)
-        .padding(.horizontal, settings.defaultView ? 20 : 16)
-        // SYMMETRIC air (user rule, after a round each way: 2pt read as glued to the title, 10pt
-        // as "too much at the top" with none below): the same cushion above the pill and below the
-        // block, so the find bar floats evenly between the title and the surah strip.
-        .padding(.top, 5)
-        .padding(.bottom, 5)
-        // A phone in landscape with the keyboard up: the navigation bar drops to its compact height
-        // under a title pill that stays put, and the reader's content rises about 40 pt with it, so
-        // the bar sat across the pill with its scope buttons hidden behind the title (2026-09-27).
-        // The room is given back for exactly that state (the field focused = the keyboard up); it
-        // costs the page nothing it can use, the keyboard covering most of it anyway.
-        .padding(.top, compact && pageSearchFocused ? 40 : 0)
+        // The controls row's own side margin, so the bar lines up with the footer pill under it.
+        .padding(.horizontal, Self.findBarSideMargin)
         // What comes and goes (the chips and scope rows with the keyboard, the "Go to" rows and the
-        // no-matches note as you type) HANGS below the bar, over the page, instead of growing it: grown,
-        // each keystroke that added or removed a row moved the page's band and refitted the page under
-        // the keyboard (402, 331, 366 pt typing "2:255", 2026-09-25). The bar's own room is one fixed
-        // height, the page-mode rule for anything transient (`jumpPickerOverlay` is the other).
-        .overlay(alignment: .bottom) {
+        // no-matches note as you type) HANGS above the bar, over the page, the bar's own size never
+        // changing: the page-mode rule for anything transient (`jumpPickerOverlay` is the other).
+        .overlay(alignment: .top) {
             findHangingRows(pages: pages, scopeSurah: scopeSurah, searchingSurah: searchingSurah,
                             targets: refTargets,
                             showsNoMatches: hasQuery && matches.isEmpty && refTargets.isEmpty,
                             compact: compact)
-                .alignmentGuide(.bottom) { $0[.top] }
+                .padding(.bottom, 6)
+                .alignmentGuide(.top) { $0[.bottom] }
         }
         .sheet(isPresented: $showFindFilterSheet) {
             QuranSearchFilterSheet(filters: $findFilters, surahs: [], inReader: true)
@@ -2713,15 +2734,13 @@ struct SurahPageReader<Controls: View>: View {
     private func findHangingRows(pages: [MushafPage], scopeSurah: Surah?, searchingSurah: Bool,
                                  targets: [(surah: Surah, ayahID: Int?)], showsNoMatches: Bool,
                                  compact: Bool) -> some View {
+        // Read from the bar upward: the chips sit on it, the scope row above them, and the typed-reference
+        // rows and the no-matches note on top, where they come and go without moving the other two.
         VStack(spacing: 5) {
-            if !compact, pageSearchFocused {
-                // The same buttons as the reader's search bar, edge to edge (the overlay is as wide as
-                // the bar, side padding included), so the row scrolls under the bar's side padding.
-                QuranSearchFilterBar(filters: $findFilters, surahs: [], inReader: true) {
-                    showFindFilterSheet = true
-                }
-                .padding(.vertical, -4)
+            findResultRows(pages: pages, targets: targets, showsNoMatches: showsNoMatches,
+                           searchingSurah: searchingSurah)
 
+            if !compact, pageSearchFocused {
                 // The scope row. The first button is a TOGGLE that always names where it will take you - "Search
                 // this Surah" while the find is on this page, "Search this Page" once it has been widened - so
                 // the label is the action, never a status line you can't act on. In Full Mode the whole-Quran
@@ -2730,11 +2749,15 @@ struct SurahPageReader<Controls: View>: View {
                     findScopeButtons(pages: pages, scopeSurah: scopeSurah, searchingSurah: searchingSurah,
                                      maxWidth: .infinity)
                 }
-                .padding(.horizontal, settings.defaultView ? 20 : 16)
-            }
+                .padding(.horizontal, Self.findBarSideMargin)
 
-            findResultRows(pages: pages, targets: targets, showsNoMatches: showsNoMatches,
-                           searchingSurah: searchingSurah)
+                // The same buttons as the reader's search bar, edge to edge (the overlay is as wide as
+                // the bar, side padding included), so the row scrolls under the bar's side padding.
+                QuranSearchFilterBar(filters: $findFilters, surahs: [], inReader: true) {
+                    showFindFilterSheet = true
+                }
+                .padding(.vertical, -4)
+            }
         }
         // The rows come and go with the keyboard on a fade of their own: the focus writes around them
         // run in the reader's still transaction (no animation), right for the band and wrong for a row
@@ -2776,7 +2799,7 @@ struct SurahPageReader<Controls: View>: View {
                         .conditionalGlassEffect()
                 }
             }
-            .padding(.horizontal, settings.defaultView ? 20 : 16)
+            .padding(.horizontal, Self.findBarSideMargin)
         }
     }
 
@@ -2863,6 +2886,13 @@ struct SurahPageReader<Controls: View>: View {
         MushafPagerProbe.trace("report idx=\(index) page=\(pages[index].page) position=\(position.surah.id):\(position.ayah.id) landing=\(landing.map { "\($0.pageIndex)/\($0.surahID):\($0.ayahID ?? 0)" } ?? "none") first=\(pages[index].firstSurah?.id ?? 0):\(pages[index].firstAyah?.id ?? 0)")
         #endif
         reportSurah(position.surah)
+        if let onScreenAyahs {
+            onScreenAyahs(visiblePageIndices(around: index, in: pages).flatMap { i in
+                pages[i].segments.flatMap { segment in
+                    segment.ayahs.map { HighlightedAyahRef(surahID: segment.surah.id, ayahID: $0.id) }
+                }
+            })
+        }
         reportAnchor(surah: position.surah, ayah: position.ayah, page: pages[index])
     }
 
@@ -3133,8 +3163,12 @@ struct SurahPageReader<Controls: View>: View {
     /// (`applySelecting`); faded through the swap.
     private var controlsRow: some View {
         bottomControls(.bar(selecting: selectRoom))
-            .opacity(selectVisible ? 1 : 0)
-            .allowsHitTesting(selectVisible)
+            // Under the find bar (`findBarOverlay`) the row keeps its place and gives up its looks: it
+            // fades out as the bar fades in over it, and back.
+            .opacity(selectVisible && !findBarVisible ? 1 : 0)
+            .allowsHitTesting(selectVisible && !findBarRoom)
+            .accessibilityHidden(findBarRoom)
+            .anchorPreference(key: FindBarSlotKey.self, value: .bounds) { $0 }
     }
 
     @ViewBuilder

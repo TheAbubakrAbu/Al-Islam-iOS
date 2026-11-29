@@ -494,6 +494,43 @@ def ltr_prose(node):
     return node
 
 
+# Arabic letters, marks and the tatweel: what a list item inside English prose is made of.
+_ARABIC = "؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿"
+# An Arabic item, a comma, and the next Arabic item ("the س, ت, م and ي"), with no mark set yet.
+_ARABIC_COMMA = re.compile(rf"(?<=[{_ARABIC}]),(?!‎)(?= ?[{_ARABIC}])")
+# Two or more Arabic tokens in a row, one space apart ("ق ط ب ج د", "(س ل م)").
+_ARABIC_GROUP = re.compile(rf"(?<![^\s(‎])[{_ARABIC}]+(?: [{_ARABIC}]+)+(?![^\s).,;:!?‎])")
+
+
+def ordered_lists(node):
+    """Arabic items listed inside English read in the order they are written (Abu, 2026-11-29: the
+    lesson's "the س, ت, م and ي are not" showed its letters out of order). A comma between two Arabic
+    items is laid out right to left with them, so "س, ت, م and ي" showed as "م ,ت ,س and ي", and a
+    run of single letters one space apart ("ق ط ب ج د") ran right to left inside the left-to-right
+    sentence. A left-to-right mark after each such comma, and after each letter of such a run, keeps
+    every item in its written place. A run counts only when every token in it is one letter (its marks
+    and a tatweel aside), so an Arabic phrase of several words is never split. Arabic-only strings
+    (drills, ayah text) are left alone."""
+    if isinstance(node, dict):
+        return {key: ordered_lists(value) for key, value in node.items()}
+    if isinstance(node, list):
+        return [ordered_lists(value) for value in node]
+    if not (isinstance(node, str) and _ASCII_LETTER.search(node)):
+        return node
+    text = _ARABIC_COMMA.sub(",‎", node)
+
+    def one_letter(token: str) -> bool:
+        return sum(1 for char in token if unicodedata.category(char) != "Mn") == 1
+
+    def mark(match: re.Match) -> str:
+        tokens = match.group(0).split(" ")
+        if not all(one_letter(token) for token in tokens):
+            return match.group(0)
+        return " ".join(token + "‎" for token in tokens)
+
+    return _ARABIC_GROUP.sub(mark, text)
+
+
 def dashes_left(node, path="") -> list[str]:
     found = []
     if isinstance(node, dict):
@@ -619,7 +656,7 @@ def main() -> None:
                         notes.append(f"lesson {lid} words: {note}")
             check_foundations_fields(lesson, problems, family_ids, legend_ids)
 
-    softened = ltr_prose(ref_last(carry_marks(soften_tree(chapters, soften))))
+    softened = ordered_lists(ltr_prose(ref_last(carry_marks(soften_tree(chapters, soften)))))
     stages = [{"id": s, "titleEn": soften(stage_meta[s]["titleEn"]), "titleAr": stage_meta[s]["titleAr"],
                "blurb": soften(stage_meta[s]["blurbEn"])} for s in stage_order]
     problems += dashes_left(softened, "chapters") + dashes_left(stages, "stages")

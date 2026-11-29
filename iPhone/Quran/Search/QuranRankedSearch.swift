@@ -1494,6 +1494,13 @@ enum QuranRankedSearch {
             if !heard.isEmpty { kept = heard }
         }
         kept.sort { $0.score != $1.score ? $0.score > $1.score : $0.index < $1.index }
+        // Typed with tashkeel: the ayahs carrying the typed marks lead, most marks first, each group
+        // in the order above (`TashkeelRank`). Asked of every kept row before the cut, so the top of
+        // the list is the best of all of them, not of the first page.
+        if query.isArabic, let marked = TashkeelRank.Query(trimmed) {
+            let agreed = kept.map { TashkeelRank.score(marked, text: snapshot.arabicText(of: entries[$0.index])) }
+            if let order = TashkeelRank.order(of: agreed) { kept = order.map { kept[$0] } }
+        }
         var outcome = Outcome()
         outcome.total = kept.count
         outcome.hits = kept.prefix(limit).map { entries[$0.index] }

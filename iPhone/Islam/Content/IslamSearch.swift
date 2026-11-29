@@ -174,7 +174,7 @@ struct IslamArticleGroup: Identifiable {
         case "THE 25 PROPHETS NAMED IN THE QURAN": return "person.wave.2"
         case "THE THREE HOLY MOSQUES":          return "building.2"
         case "QURAN & TAFSIR":                  return "book.closed"
-        case "HAdIth & ITS SCIENCES":           return "books.vertical"
+        case "HADITH & ITS SCIENCES":           return "books.vertical"
         case "THE METHOD":                      return "scalemass"
         case "THE MESSENGER":                   return "person.fill.checkmark"
         case "THE BOOK":                        return "book"
@@ -292,6 +292,32 @@ enum IslamArticleCatalog {
         (pillarsGroups + guidesGroups + provingGroups + prophetGroups).flatMap(\.entries).map { ($0.id, $0) },
         uniquingKeysWith: { a, _ in a })
 
+    /// HADITH & ITS SCIENCES, in Pillars & Beliefs right after QURAN & TAFSIR. Hadith Qudsi joined it on
+    /// 2026-11-28 (Abu: "What is Hadith Qudsi put in Islamic pillars and science of Hadith"): the one
+    /// article Science of Hadith wrote, its home here now and the library borrowing it back
+    /// (`.existing`). Its shared link keeps the library's name, "hadithScience.qudsi", since links to it
+    /// have shipped (`linkHome`).
+    private static let hadithSciencesGroup: IslamArticleGroup = {
+        let title = "HADITH & ITS SCIENCES"
+        let rows = group(title, .pillars, [
+            ("HadithSciencesView", "The Sciences of Hadith", "hadith-sciences",
+             ["mustalah", "mustalah al-hadith", "ulum al-hadith", "usul al-hadith", "isnad", "matn", "sahih", "hasan",
+              "daif", "da'if", "weak", "mawdu", "fabricated", "grading", "grades", "jarh", "tadil", "rijal", "narrators",
+              "mutawatir", "ahad", "aahaad", "maqbul", "maqbool", "mardud", "mardood", "muttafaq alayh", "authentic"]),
+            ("HadithPreservationView", "How the Hadith Were Preserved", "hadith-preservation",
+             ["compilation", "writing hadith", "tadwin", "six books", "kutub as-sittah", "muwatta", "musnad",
+              "umar ibn abd al-aziz", "zuhri", "sahifah", "hammam", "bukhari", "muslim"]),
+            ("HadithRejectorsView", "Answering the Hadith Rejectors", "hadith-rejectors",
+             ["quranist", "quranists", "quran only", "quran alone", "quraniyyun", "ahl al-quran", "hadith rejector",
+              "sunnah rejector", "munkir", "inkar as-sunnah", "parwez", "rashad khalifa", "obey allah and obey the messenger",
+              "obey the messenger"]),
+        ]).entries
+        let qudsi = entry("HadithScienceQudsiView", "Hadith Qudsi", title, .pillars, key: "qudsi",
+                          aliases: ["what is a hadith qudsi", "sacred hadith", "divine hadith", "hadith ilahi", "hadith rabbani", "40 hadith qudsi", "forty hadith qudsi", "o my servants", "i have forbidden oppression", "as my servant thinks of me", "wali", "friend of allah", "descent of allah", "last third of the night", "fatihah divided", "i was sick and you did not visit me", "hidden treasure", "kuntu kanzan", "allah says", "hadith nabawi"],
+                          linkHome: .hadithScience)
+        return IslamArticleGroup(title: title, home: .pillars, entries: [rows[0], qudsi] + rows.dropFirst())
+    }()
+
     /// Pillars & Beliefs, in the order the index shows them.
     static let pillarsGroups: [IslamArticleGroup] = [
         group("THE BASICS", .pillars, [
@@ -391,18 +417,7 @@ enum IslamArticleCatalog {
         ]),
         // Its own group beside the Quran's (Abu, 2026-09-29: "add Hadith sciences ... make that its own
         // link near the Quran stuff like tafsir and seerah").
-        group("HAdIth & ITS SCIENCES", .pillars, [
-            ("HadithSciencesView", "The Sciences of Hadith", "hadith-sciences",
-             ["mustalah", "mustalah al-hadith", "ulum al-hadith", "usul al-hadith", "isnad", "matn", "sahih", "hasan",
-              "daif", "da'if", "weak", "mawdu", "fabricated", "grading", "grades", "jarh", "tadil", "rijal", "narrators",
-              "mutawatir", "ahad", "authentic"]),
-            ("HadithPreservationView", "How the Hadith Were Preserved", "hadith-preservation",
-             ["compilation", "writing hadith", "tadwin", "six books", "kutub as-sittah", "muwatta", "musnad",
-              "umar ibn abd al-aziz", "zuhri", "sahifah", "hammam", "bukhari", "muslim"]),
-            ("HadithRejectorsView", "Answering the Hadith Rejectors", "hadith-rejectors",
-             ["quranist", "quranists", "quran only", "quran alone", "quraniyyun", "ahl al-quran", "hadith rejector",
-              "sunnah rejector", "munkir", "inkar as-sunnah", "parwez", "rashad khalifa"]),
-        ]),
+        hadithSciencesGroup,
         group("THE ISLAMIC CALENDAR", .pillars, [
             ("HijriCalendarView", "Hijri Calendar", "hijri", ["islamic calendar", "lunar", "months", "muharram", "ramadan"]),
             ("SacredMonthsView", "The Sacred Months", "sacred-months", ["ashhur al-hurum", "hurum", "muharram", "rajab", "dhul qadah", "dhul hijjah", "ashura", "nasi", "atirah"]),
@@ -850,14 +865,13 @@ enum IslamArticleCatalog {
                  ["muallaq", "mursal", "munqati", "mudal", "tadlis", "mudallis", "ananah", "mursal khafi", "taliq", "taghliq", "broken chain", "missing link", "hisham ibn ammar", "maazif", "baqiyyah", "abu az-zubayr", "mustakhraj", "ibn ishaq", "taswiyah", "marasil"]),
             .new("HadithScienceRijalView", "The Narrators and Their Critics", "rijal",
                  ["rijal", "jarh", "tadil", "jarh wa tadil", "adalah", "dabt", "thiqah", "saduq", "taqrib", "tahdhib", "mizan", "ibn hajar", "dhahabi", "ibn main", "shubah", "yahya al-qattan", "ibn abi hatim", "narrator criticism", "backbiting", "mukhtalit", "innovators"]),
-            .new("HadithScienceAhadView", "Mutawaatir, AHad and Belief", "ahad",
-                 ["khabar al-wahid", "single narrator", "single report", "aqidah", "creed", "tawatur", "mutawatir lafzi", "mutawatir manawi", "kalam", "mutazilah", "zann", "certainty", "risalah", "ibn al-qayyim", "sawaiq", "albani", "talaqqi bil-qabul", "quba qiblah", "muadh yemen", "fatimah bint qais"]),
+            .new("HadithScienceAhadView", "Mutawaatir, AaHaad and Belief", "ahad",
+                 ["aahaad", "ahad", "akhbar al-ahad", "khabar al-wahid", "single narrator", "single report", "aqidah", "creed", "tawatur", "mutawatir lafzi", "mutawatir manawi", "kalam", "mutazilah", "zann", "certainty", "risalah", "ibn al-qayyim", "sawaiq", "albani", "talaqqi bil-qabul", "quba qiblah", "muadh yemen", "fatimah bint qais"]),
         ]),
         library("THE TEXT AND ITS FORGERS", .hadithScience, [
             .new("HadithScienceFabricationView", "Fabrication, and How It Was Caught", "fabrication",
                  ["mawdu", "mawdoo", "forged hadith", "fake hadith", "fabricated hadith", "whoever lies about me", "seek knowledge even in china", "love of the homeland", "ink of the scholar", "differing of my ummah is a mercy", "lawlaka", "al-manar al-munif", "ibn al-jawzi", "al-mawdu'at", "silsilah ad-da'ifah", "zindiq", "zanadiqah", "storytellers", "khaybar document", "check before sharing"]),
-            .new("HadithScienceQudsiView", "Hadith Qudsi", "qudsi",
-                 ["sacred hadith", "divine hadith", "hadith ilahi", "hadith rabbani", "40 hadith qudsi", "forty hadith qudsi", "o my servants", "i have forbidden oppression", "as my servant thinks of me", "wali", "friend of allah", "descent of allah", "last third of the night", "fatihah divided", "i was sick and you did not visit me", "hidden treasure", "kuntu kanzan", "allah says", "hadith nabawi"]),
+            .existing("HadithScienceQudsiView"),
         ]),
         library("THE BOOKS AND THEIR GRADES", .hadithScience, [
             .existing("HadithPreservationView"),
@@ -950,6 +964,25 @@ enum IslamArticleCatalog {
     }
 
     static let byID: [String: IslamArticleEntry] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+
+    /// The index row a page with no row of its own is filed under for search: the page that leads to
+    /// it. The ten Qiraat imams' and twenty narrators' pages and the Textual Comparison open from The
+    /// 10 Qiraat; the Tajweed Foundations pages from Tajweed. Their text is in the corpus (2026-11-28,
+    /// Abu: "Double check this for everything": a search must reach every page), and a result is
+    /// filed, filtered and ordered as its parent is, but opens the page itself.
+    static func parentID(of id: String) -> String? {
+        guard byID[id] == nil else { return nil }
+        if id.hasPrefix("QiraahMaster") || id.hasPrefix("RiwayahNarrator") || id == "QiraatTextAnalysisView" {
+            return "QiraatView"
+        }
+        if id.hasPrefix("Tajweed") { return "TajweedView" }
+        return nil
+    }
+
+    /// The row a search files an article under: its own, or its parent's (`parentID`).
+    static func searchEntry(for id: String) -> IslamArticleEntry? {
+        byID[id] ?? parentID(of: id).flatMap { byID[$0] }
+    }
 
     private static let byLinkKey: [String: IslamArticleEntry] = Dictionary(all.map { ($0.linkKey.lowercased(), $0) }, uniquingKeysWith: { a, _ in a })
 
@@ -1631,6 +1664,10 @@ enum ArticleBlock {
     /// The classes of report by how many carried it, counted at the narrowest point
     /// (`HadithCountLadder`).
     case countLadder
+    /// One word of an ayah as the canonical readings say it, side by side in Arabic
+    /// (`QiraatReadingsCard`): the ayah, which of its differences in the Qiraat table's order, and the
+    /// bare skeleton the readings share, when they share one. The words come from the table.
+    case readings(String, Int, rasm: String? = nil)
     /// A row that opens another page: an article, a prophecy, a site.
     case door(ArticleDoor)
     /// A prophet's facts card (`ProphetFactsCard`): his Arabic name and his tags, by his key in
@@ -1790,6 +1827,8 @@ struct ArticleBlockView: View {
                 HadithGradeLadder()
             case .countLadder:
                 HadithCountLadder()
+            case .readings(let reference, let index, let rasm):
+                QiraatReadingsCard(reference: reference, index: index, rasm: rasm)
             case .door(let door):
                 ArticleDoorRow(door: door)
             case .facts(let key):
@@ -1821,6 +1860,12 @@ extension ArticleBlock {
         switch self {
         case .door(let door): return door.opens
         case .facts(let key), .mentions(let key): return ProphetFacts.named(key) != nil
+        case .readings:
+            #if os(iOS) && HAS_QURAN
+            return QiraatVariantsStore.isBundled
+            #else
+            return false
+            #endif
         default: return true
         }
     }
@@ -2086,7 +2131,7 @@ enum IslamArticleSearch {
         var snippetIsArabic: Bool = false
 
         var id: String { "\(article.id)#\(sectionIndex)" }
-        var entry: IslamArticleEntry? { IslamArticleCatalog.byID[article.id] }
+        var entry: IslamArticleEntry? { IslamArticleCatalog.searchEntry(for: article.id) }
         var home: IslamArticleHome? { entry?.home }
 
         static func == (l: Self, r: Self) -> Bool { l.id == r.id && l.snippet == r.snippet }
@@ -2161,10 +2206,11 @@ enum IslamArticleSearch {
         let order = IslamArticleCatalog.order
         let articles = IslamArticles.all
             .filter { article in
-                guard let entry = IslamArticleCatalog.byID[article.id] else { return false }
+                guard let entry = IslamArticleCatalog.searchEntry(for: article.id) else { return false }
                 return IslamArticleCatalog.covers(homes, entry) && filters.admits(entry)
             }
-            .sorted { (order[$0.id] ?? .max) < (order[$1.id] ?? .max) }
+            // A page with no row of its own stands right after the row it opens from.
+            .sorted { (rank(of: $0.id, in: order)) < (rank(of: $1.id, in: order)) }
 
         if let reference = query.reference {
             let byID = Dictionary(articles.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -2199,6 +2245,13 @@ enum IslamArticleSearch {
             }.map(\.element)
         }
         return picked.prefix(limit).map { hit(in: $0.article, at: $0.index, for: query) }
+    }
+
+    /// Where an article stands in the index's order: its row, or just after its parent's row.
+    private static func rank(of id: String, in order: [String: Int]) -> Double {
+        if let own = order[id] { return Double(own) }
+        if let parent = IslamArticleCatalog.parentID(of: id), let at = order[parent] { return Double(at) + 0.5 }
+        return .greatestFiniteMagnitude
     }
 
     /// Every section of ONE article whose prose carries the query, in page order: the page's own
@@ -2465,7 +2518,9 @@ struct IslamArticleContentRow: View {
 
     @MainActor
     private var destination: AnyView {
-        if openViaHome, let home = hit.home {
+        // A page with no row of its own (`IslamArticleCatalog.parentID`) opens directly: its home's
+        // index has no row to push it from.
+        if openViaHome, let home = hit.home, IslamArticleCatalog.byID[hit.article.id] != nil {
             return IslamArticleCatalog.homeDestination(
                 home, opening: IslamArticleOpenRequest(id: hit.article.id, section: hit.section.heading,
                                                        long: hit.section.only == .long))
@@ -3132,7 +3187,7 @@ enum ArticleSources {
         ],
         "SalahView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "Sifaat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
+            ArticleSource(title: "Sifat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
             ArticleSource(title: "Ash-SharH al-Mumti'", subtitle: "Ibn al-Uthaymin, commentary on Zad al-Mustaqni'"),
             ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Hajar al-Asqalaani, the hadith of rulings with their grades"),
             ArticleSource(title: "Importance of Prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/12305"),
@@ -4023,7 +4078,7 @@ enum ArticleSources {
         ],
         "HowToPrayView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "Sifaat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
+            ArticleSource(title: "Sifat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
             ArticleSource(title: "Ash-SharH al-Mumti'", subtitle: "Ibn al-Uthaymin, commentary on Zad al-Mustaqni'"),
             ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Hajar al-Asqalaani, the hadith of rulings with their grades"),
             ArticleSource(title: "Description of the Prophet's Prayer", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13340"),
@@ -4109,7 +4164,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-SharH al-Mumti'", subtitle: "Ibn al-Uthaymin, commentary on Zad al-Mustaqni'"),
             ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Hajar al-Asqalaani, the hadith of rulings with their grades"),
-            ArticleSource(title: "Sifaat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
+            ArticleSource(title: "Sifat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
             ArticleSource(title: "How to Call Adhan", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/21376"),
             ArticleSource(title: "Is it valid to recite the adhan with thirteen phrases, including two takbeers at the beginning and without tarjee‘ (repeating) of the Shahaadatayn?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/340598"),
             ArticleSource(title: "Who Should Give Adhan?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/196257"),
@@ -4119,7 +4174,7 @@ enum ArticleSources {
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
             ArticleSource(title: "Ash-SharH al-Mumti'", subtitle: "Ibn al-Uthaymin, commentary on Zad al-Mustaqni'"),
             ArticleSource(title: "Bulugh al-Maram", subtitle: "Ibn Hajar al-Asqalaani, the hadith of rulings with their grades"),
-            ArticleSource(title: "Sifaat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
+            ArticleSource(title: "Sifat Salaat an-Nabi", subtitle: "Al-Albani, the Prophet's prayer described from the Sahih hadith"),
             ArticleSource(title: "Iqaamah: How Is It Done?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/10458"),
             ArticleSource(title: "Is it prescribed to repeat the phrases of the iqaamah twice?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/111893"),
             ArticleSource(title: "Is there a set time for the iqaamah (call immediately before the prayer)?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/97009"),

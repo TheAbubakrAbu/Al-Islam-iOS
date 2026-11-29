@@ -27,11 +27,14 @@ struct HadithIsnadTreeDoor: View {
         } label: {
             // The app's door row (`SettingsRowLabel`): the accent chip, the title over its caption,
             // the chevron. It drew its own bare glyph and chevron until 2026-11-15.
-            // A tree inside one book says only how many narrations it joins ("3 narrations", not
-            // "3 narrations · 1 books").
+            // The counts every hadith row says (`HadithReachLine`), and its name by the narrowest
+            // point; a tree inside one book leaves out "1 books". A row that only points at another
+            // narration counts no chains, and says how many hadiths the tree joins.
             SettingsRowLabel(title: String(localized: "Tree of Narrators"), systemImage: "arrow.triangle.branch",
-                             subtitle: String(localized: "\(summary.narrations) narrations")
-                                + (summary.books == 1 ? "" : " · " + String(localized: "\(summary.books) books")),
+                             subtitle: summary.chains > 0
+                                ? HadithReachLine.words(summary) + (summary.narrowness.map { JoinSeparator.dot + $0.title } ?? "")
+                                : String(localized: "\(summary.narrations) hadiths")
+                                    + (summary.books == 1 ? "" : JoinSeparator.dot + String(localized: "\(summary.books) books")),
                              showsChevron: true)
                 .contentShape(Rectangle())
         }
@@ -716,7 +719,10 @@ final class FittingScrollView: UIScrollView {
 
 /// One narration's tree: the counts and the share above, the tree on its canvas filling the rest of
 /// the page, the zoom buttons over its corner, and the toolbar menu that leaves out the narrations of
-/// similar wording.
+/// similar wording. A switch above the canvas turns the page into the list of every hadith the tree
+/// reaches, by book, each opening in its chapter on a tap (Abu, 2026-11-28: "For similar chains and
+/// tree of narrators list all the Hadiths and the books it's in too like in a list view and allow me
+/// to tap on it and it will open it").
 struct HadithIsnadTreeView: View {
     @Environment(\.appearance) private var appearance
     @Environment(\.colorScheme) private var colorScheme
@@ -739,6 +745,12 @@ struct HadithIsnadTreeView: View {
             case .sameText: return String(localized: "Same Text Only")
             }
         }
+    }
+
+    /// The tree on its canvas, or the hadiths it reaches as a list.
+    enum Mode: String, CaseIterable, Identifiable {
+        case tree, hadiths
+        var id: String { rawValue }
     }
 
     struct Leaf: Identifiable {
@@ -766,6 +778,15 @@ struct HadithIsnadTreeView: View {
     /// is why it is held as plain state and not as a `@StateObject`, whose owner runs on every
     /// change it publishes.
     @State private var zoom = HadithTreeZoom()
+    /// "-isnadTreeHadiths" opens the page on its list: headless verification only.
+    @State private var mode: Mode = {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-isnadTreeHadiths") { return .hadiths }
+        #endif
+        return .tree
+    }()
+    /// The hadiths of the tree as drawn, as the study screens' list: made with the drawing, by book.
+    @State private var list: HadithListModel?
 
     /// A tree laid out with this narration's road first, and its links as the canvas strokes them.
     struct Drawn {
@@ -797,12 +818,25 @@ struct HadithIsnadTreeView: View {
             let layout = HadithIsnadTreeLayout(tree: shown, source: (book.slug, hadith.idInBook), english: true)
             return Drawn(tree: shown, layout: layout, links: layout.links, serial: drawnSerial)
         }
+        // The list: this hadith first in its book, then the shelf's order, grouped by book.
+        let refs = drawn?.tree.refs ?? []
+        list = HadithListModel(requests: refs.map { HadithListEntry.Request(slug: $0.slug, idInBook: $0.idInBook) },
+                               sort: .book, grouping: .book)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            if let drawn {
+            if let drawn, mode == .hadiths, let list {
+                HadithResolvedList(
+                    model: list,
+                    emptyText: String(localized: "No hadith of this tree could be read."),
+                    footnote: String(localized: "Every hadith whose chain is drawn in this tree, by book. Tap one to read it in its chapter.")
+                ) {
+                    EmptyView()
+                }
+                .id(drawn.serial)
+            } else if let drawn {
                 canvas(drawn)
             } else if tree != nil {
                 Text("Every chain here belongs to a narration of similar wording.")
@@ -854,12 +888,12 @@ struct HadithIsnadTreeView: View {
                 let narrations = pruned?.count ?? summary.narrations
                 let books = pruned.map { Set($0.map(\.slug)).count } ?? summary.books
                 HStack(alignment: .firstTextBaseline) {
-                    Text([String(localized: "\(narrations) narrations"), String(localized: "\(books) books"),
-                          String(localized: "\(drawn.layout.roads) roads")].joined(separator: " · "))
+                    Text([String(localized: "\(narrations) hadiths"), String(localized: "\(books) books"),
+                          String(localized: "\(drawn.layout.roads) roads")].joined(separator: JoinSeparator.dot))
                         .font(.caption.weight(.semibold))
                         .foregroundColor(appearance.accent)
                     Spacer()
-                    if #available(iOS 16.0, *) {
+                    if #available(iOS 16.0, *), mode == .tree {
                         let width = HadithIsnadTreeShareCard.width(for: drawn.layout)
                         IsnadShareButton(label: String(localized: "Share"),
                                          title: String(localized: "Tree of Narrators") + " · " + reference,
@@ -873,6 +907,33 @@ struct HadithIsnadTreeView: View {
                     }
                 }
             }
+            if let drawn {
+                // The tree, or the hadiths it reaches: the count is the drawing's.
+                let count = (scope == .sameText && !similar.isEmpty ? drawn.tree.refs.count : summary.narrations)
+                Picker("Show", selection: Binding(get: { mode }, set: { pick in
+                    settings.hapticFeedback()
+                    mode = pick
+                })) {
+                    Text("Tree").tag(Mode.tree)
+                    Text(String(localized: "\(count) Hadiths")).tag(Mode.hadiths)
+                }
+                .pickerStyle(.segmented)
+                .padding(.top, 2)
+            }
+            if let name = summary.narrowness, mode == .tree {
+                // What the scholars of hadith call it by its narrowest point, and by what measure.
+                // The Arabic word beside a transliteration; an Arabic-script interface already writes it.
+                Text(verbatim: (AppLanguage.isArabicScript ? HadithReachLine.named(name, summary.narrowest)
+                                : name.title + " (" + name.arabic + "): " + name.meaning(summary.narrowest)) + ". ")
+                    .font(.caption.weight(.medium))
+                    .foregroundColor(.primary.opacity(0.85))
+                + Text(name.isAaHaad
+                       ? String(localized: "Counted from the chains in this app's books: a count of narrators, not a grade. Every name short of mutawaatir is aaHaad, and most of the Sunnah is aaHaad and Sahih.")
+                       : String(localized: "Counted from the chains in this app's books: ten or more at every level, as-Suyuti's measure for mutawaatir. A count of narrators, not a grade."))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            if mode == .tree {
             DisclosureGroup(isExpanded: $showsAbout) {
                 Text("Drawn ahead of time from the chains the app can read. Narrators are matched by their names as the narrations write them, the written forms of one man joined where a title, a case ending or a shorter form of his name tells them apart and nothing else does; one man may still stand twice, and one written name may be two men. A dashed line marks a narration whose chain, as written, does not name the Prophet ﷺ. Tap a narrator for every narration naming him, a compiler for the narrations his road reaches. Pinch to zoom, drag to move; a double tap steps in and out.")
                     .font(.caption2)
@@ -885,6 +946,7 @@ struct HadithIsnadTreeView: View {
                     .foregroundStyle(.secondary)
             }
             .tint(appearance.accent)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -1019,6 +1081,26 @@ struct HadithIsnadTreeView: View {
     }
 }
 
+/// The tree page as a sheet of its own, for a reading row's counts: the chain sheet's container, so a
+/// narrator's page and a listed hadith push inside it and Open in Book closes it first.
+struct HadithIsnadTreeSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    let book: HadithCatalogBook
+    let hadith: HadithBookData.Hadith
+    let summary: HadithIsnadTreesPack.Summary
+
+    var body: some View {
+        SheetNavigationContainer {
+            HadithIsnadTreeView(book: book, hadith: hadith, summary: summary)
+                .sheetDismissToolbar()
+        }
+        // A pushed list carries a search bar at its foot: the sheet's screens end above it.
+        .environment(\.nowPlayingInSheet, true)
+        .hadithOpenInBook(dismiss: dismiss)
+    }
+}
+
 /// Step in, step out, the whole tree: for a Mac, an iPad with a mouse, and a reader who prefers
 /// buttons to a pinch. A view of its own, so a zoom that reaches an end redraws these three buttons
 /// and not the page behind them.
@@ -1097,24 +1179,54 @@ struct HadithIsnadLeafView: View {
 // list of narrations (`HadithListModel.Sort.chains`).
 
 /// The page's list, made with the page: the pack's rows in the pack's order (`HadithListEntry.make`
-/// reads no text), so the page is whole on the frame it opens.
+/// reads no text), so the page is whole on the frame it opens. One book's own list stands in for the
+/// shelf's when a chip asks for it (Abu, 2026-11-28: "allow me to check within a book alone"): the
+/// pack ranked each book on its own, so a book's list holds every hadith of it with three chains or
+/// more, not only those the shelf's list chose it for.
 @MainActor
 final class HadithMostChainsPage: ObservableObject {
     /// The book whose hadiths these are; nil lists the whole shelf's.
-    let book: HadithCatalogBook?
-    let list: HadithListModel
+    @Published private(set) var book: HadithCatalogBook?
+    @Published private(set) var list: HadithListModel
+    /// The books with a list of their own, in the shelf's order, with how many hadiths each holds.
+    let books: [(book: HadithCatalogBook, count: Int)]
 
     init(book: HadithCatalogBook?) {
         self.book = book
+        list = Self.model(book: book)
+        let store = HadithIsnadTreeStore.shared
+        books = HadithCatalogBook.all.compactMap { catalog in
+            let count = store.mostChains(slug: catalog.slug).count
+            return count > 0 ? (catalog, count) : nil
+        }
+    }
+
+    private static func model(book: HadithCatalogBook?, sort: HadithListModel.Sort = .chains,
+                              grouping: HadithListModel.Grouping = .none) -> HadithListModel {
         let rows = HadithIsnadTreeStore.shared.mostChains(slug: book?.slug)
-        list = HadithListModel(requests: rows.map { HadithListEntry.Request(slug: $0.slug, idInBook: $0.idInBook) },
-                               sort: .chains, grouping: HadithListModel.Grouping.none)
+        return HadithListModel(requests: rows.map { HadithListEntry.Request(slug: $0.slug, idInBook: $0.idInBook) },
+                               sort: sort, grouping: grouping)
+    }
+
+    /// The list of one book, or with nil the shelf's, in the order and groups the list was in, its
+    /// search and its filter by the narrowest point carried over.
+    func show(_ next: HadithCatalogBook?) {
+        guard next?.slug != book?.slug else { return }
+        let old = list
+        let made = Self.model(book: next, sort: old.sort, grouping: old.grouping)
+        made.narrowness = old.narrowness
+        made.attribution = old.attribution
+        made.query = old.query
+        book = next
+        list = made
     }
 }
 
-/// The hadiths with the most chains, the shelf's or one book's: the hero, then the narrations in
-/// the list every study screen shares, searched and narrowed from the bar at its foot.
+/// The hadiths with the most chains, the shelf's or one book's: the hero, the books (a chip shows one
+/// book's own list), then the narrations in the list every study screen shares, sorted by the most
+/// chains, hadiths or books and narrowed from the bar at its foot.
 struct HadithMostChainsView: View {
+    private let settings = Settings.shared
     @StateObject private var page: HadithMostChainsPage
 
     init(book: HadithCatalogBook? = nil) {
@@ -1134,9 +1246,42 @@ struct HadithMostChainsView: View {
                 headline: String(localized: "The Most Widely Carried"),
                 message: String(localized: "Ordered by how many chains carry each hadith on this shelf. Tap a count to see every chain as one tree.")
             ))
+
+            if page.books.count > 1 {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            chip(nil, title: String(localized: "All Books"), count: HadithIsnadTreeStore.shared.mostChainsCount)
+                            ForEach(page.books, id: \.book.slug) { entry in
+                                chip(entry.book, title: entry.book.displayTitle, count: entry.count)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    // Edge to edge inside the card, so a chip slides out under the card's own edge.
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0))
+                } header: {
+                    SectionPillHeader(title: String(localized: "Books").localizedUppercase, count: page.books.count)
+                } footer: {
+                    Text("All Books lists each hadith once, in the book that carries it best. A book on its own lists every hadith of it with three chains or more.")
+                }
+            }
         }
         .navigationTitle(String(localized: "Most Chains"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func chip(_ book: HadithCatalogBook?, title: String, count: Int) -> some View {
+        let chosen = page.book?.slug == book?.slug
+        return Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { page.show(book) }
+        } label: {
+            Text(verbatim: "\(title) \(count.formatted())")
+                .monospacedDigit()
+        }
+        .buttonStyle(.accentChip(filled: chosen))
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 
@@ -1178,6 +1323,214 @@ struct HadithMostChainsDoor: View {
         for book in Set(store.mostChains(slug: slug).map(\.slug)) {
             _ = store.summary(slug: book, idInBook: 1)
         }
+    }
+}
+/// The door under Hadiths With the Most Chains to every kind of hadith the app names (Abu,
+/// 2026-11-29: "add another thing like this underneath most amount of chains"): the kinds a search
+/// could open one at a time ("mutawaatir", "mawqoof"), all on one page with how many of each.
+struct HadithKindsDoor: View {
+    private let settings = Settings.shared
+    let open: () -> Void
+
+    var body: some View {
+        Button {
+            settings.hapticFeedback()
+            open()
+        } label: {
+            SettingsRowLabel(title: String(localized: "Kinds of Hadith"),
+                             systemImage: "square.stack.3d.up.fill",
+                             subtitle: String(localized: "Mutawaatir, Ghareeb, Mawqoof and more"),
+                             showsChevron: true)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // The page's counts, a pass over the whole shelf, made off the main thread while the door is
+        // on screen, so the page is whole on its first frame.
+        .task {
+            await Task.detached(priority: .utility) { _ = HadithKindCounts.shelf() }.value
+        }
+    }
+}
+
+/// Every kind of hadith the app names, with how many of each the shelf holds, each opening its page
+/// (`HadithClassView`): by the narrowest point of the chains, then by whose words the report ends with.
+/// The footers say what is left out of each and why, the unplaced rows' reasons included (Abu,
+/// 2026-11-29, of the 5,874 without an attribution: "Why no label?").
+struct HadithKindsView: View {
+    private let counts = HadithKindCounts.shelf()
+
+    var body: some View {
+        List {
+            Section {
+                ForEach([HadithNarrowness.mutawaatir, .mashhoor, .azeez, .ghareeb]) { name in
+                    kindRow(HadithClass(name))
+                }
+                kindRow(.aaHaad)
+            } header: {
+                Text("BY THE NARROWEST POINT")
+            } footer: {
+                Text("Named by the fewest narrators every chain of a hadith passes through, counted from the chains in this app's books: a count of narrators, not a grade. Of the app's \(counts.total) hadiths, \(counts.notCounted) have no chains to count.")
+            }
+
+            Section {
+                ForEach(HadithAttribution.allCases) { kind in
+                    kindRow(HadithClass(kind))
+                }
+            } header: {
+                Text("BY WHOSE WORDS")
+            } footer: {
+                // Largest reason first (Scripts/build_hadith_attribution.py's tally, 2026-11-29: 4,769
+                // without a chain or a word of the Prophet, then 286, 277, 202, 181 and 159).
+                Text("\(counts.unplaced) hadiths are left unplaced rather than guessed. Most have no chain the app could read and no word of the Prophet ﷺ, such as Muslim's \"the same hadith through another chain\". The rest are a Successor's report that names a Companion, a narrator the chains do not place, rows of Musnad Ahmad whose chain stops short, a Companion's \"the Sunnah is\" or \"we used to\" (which most scholars count as marfoo‘), and rows that only point to another narration.")
+            }
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Kinds of Hadith")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func kindRow(_ kind: HadithClass) -> some View {
+        NavigationLink {
+            LazyDestination { HadithClassView(kind: kind) }
+        } label: {
+            SettingsRowLabel(title: kind.title,
+                             systemImage: kind.attribution == nil ? "arrow.triangle.branch" : "person.line.dotted.person",
+                             subtitle: kind.definition,
+                             // An accessory, held at its size: as the row's value it gave way to the
+                             // two-line definition and read "4:" or "3,...".
+                             accessory: AnyView(
+                                Text(counts.count(kind).formatted())
+                                    .font(.subheadline.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize()
+                             ),
+                             subtitleLineLimit: 3)
+        }
+        .themedListRowBackground()
+    }
+}
+
+/// The hadiths of one kind across the shelf (`HadithClass`): every mutawaatir hadith, every mawqoof
+/// one, and so on, opened from a search that names the kind. A kind of more than `wholeShelfLimit`
+/// rows (ghareeb, marfoo‘) lists one book at a time, the book chips choosing which, so the page is
+/// whole on its first frame; a smaller one starts on All Books.
+@MainActor
+final class HadithClassPage: ObservableObject {
+    static let wholeShelfLimit = 8_000
+
+    let kind: HadithClass
+    @Published private(set) var book: HadithCatalogBook?
+    @Published private(set) var list: HadithListModel
+    /// Every book holding the kind, in the shelf's order, with its rows by `idInBook`.
+    let books: [(book: HadithCatalogBook, rows: [Int])]
+    let total: Int
+
+    var allowsWholeShelf: Bool { total <= Self.wholeShelfLimit }
+
+    init(kind: HadithClass) {
+        self.kind = kind
+        let found = HadithCatalogBook.all.compactMap { catalog -> (book: HadithCatalogBook, rows: [Int])? in
+            let rows = kind.rows(in: catalog)
+            return rows.isEmpty ? nil : (catalog, rows)
+        }
+        books = found
+        total = found.reduce(0) { $0 + $1.rows.count }
+        let start = total <= Self.wholeShelfLimit ? nil : found.first?.book
+        book = start
+        list = Self.model(kind: kind, books: found, book: start, sort: kind.attribution == nil ? .chains : .book,
+                          grouping: start == nil && kind.attribution != nil ? .book : .none)
+    }
+
+    private static func model(kind: HadithClass, books: [(book: HadithCatalogBook, rows: [Int])], book: HadithCatalogBook?,
+                              sort: HadithListModel.Sort, grouping: HadithListModel.Grouping) -> HadithListModel {
+        let chosen = books.filter { book == nil || $0.book.slug == book?.slug }
+        let requests = chosen.flatMap { entry in
+            entry.rows.map { HadithListEntry.Request(slug: entry.book.slug, idInBook: $0) }
+        }
+        return HadithListModel(requests: requests, sort: sort, grouping: grouping)
+    }
+
+    /// One book's list, or with nil the shelf's, its order, groups, filters and search carried over.
+    func show(_ next: HadithCatalogBook?) {
+        guard next?.slug != book?.slug, next != nil || allowsWholeShelf else { return }
+        let old = list
+        let made = Self.model(kind: kind, books: books, book: next, sort: old.sort, grouping: old.grouping)
+        made.narrowness = old.narrowness
+        made.attribution = old.attribution
+        made.query = old.query
+        book = next
+        list = made
+    }
+}
+
+/// The page a search for a kind opens: what the kind means, the books holding it, then its hadiths in
+/// the list every study screen shares, sorted by the most chains, hadiths or books and narrowed from
+/// the bar at its foot.
+struct HadithClassView: View {
+    private let settings = Settings.shared
+    @StateObject private var page: HadithClassPage
+
+    init(kind: HadithClass) {
+        _page = StateObject(wrappedValue: HadithClassPage(kind: kind))
+    }
+
+    var body: some View {
+        let kind = page.kind
+        HadithResolvedList(
+            model: page.list,
+            emptyText: String(localized: "No hadith on this shelf is of this kind."),
+            footnote: kind.attribution != nil
+                ? String(localized: "Read by the app from each chain and its words, and left unsaid where the two do not agree. It names the speaker, not the strength: a marfoo‘ report can be sahih or fabricated, and a mawqoof one can have a flawless chain.")
+                : String(localized: "Each hadith is named by the fewest narrators every chain of it passes through, counted from the chains in this app's books: a count of narrators, not a grade. Mutawaatir from ten at every level, as-Suyuti's measure."),
+            opensTrees: true
+        ) {
+            ResourceHeroSection(ResourceHero(
+                eyebrow: String(localized: "\(page.total) hadiths").localizedUppercase,
+                systemImage: kind.attribution == nil ? "arrow.triangle.branch" : "person.line.dotted.person",
+                headline: kind.title,
+                arabic: kind.arabic,
+                message: kind.definition
+            ))
+
+            if page.books.count > 1 || !page.allowsWholeShelf {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            if page.allowsWholeShelf {
+                                chip(nil, title: String(localized: "All Books"), count: page.total)
+                            }
+                            ForEach(page.books, id: \.book.slug) { entry in
+                                chip(entry.book, title: entry.book.displayTitle, count: entry.rows.count)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0))
+                } header: {
+                    SectionPillHeader(title: String(localized: "Books").localizedUppercase, count: page.books.count)
+                } footer: {
+                    if !page.allowsWholeShelf {
+                        Text("So many hadiths are listed one book at a time. The filters at the foot narrow the book shown.")
+                    }
+                }
+            }
+        }
+        .navigationTitle(kind.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func chip(_ book: HadithCatalogBook?, title: String, count: Int) -> some View {
+        let chosen = page.book?.slug == book?.slug
+        return Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { page.show(book) }
+        } label: {
+            Text(verbatim: "\(title) \(count.formatted())")
+                .monospacedDigit()
+        }
+        .buttonStyle(.accentChip(filled: chosen))
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 }
 #endif

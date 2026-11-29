@@ -53,8 +53,15 @@ def main() -> None:
         if source is None or source[0] not in counts or not 1 <= source[1] <= counts[source[0]]:
             problems.append(f"bad source key {key}")
             continue
-        if not matches or len(matches) > _builder.MAX_MATCHES:
-            problems.append(f"{key}: {len(matches)} rows (must be 1..{_builder.MAX_MATCHES})")
+        if not matches:
+            problems.append(f"{key}: no rows")
+        # Close rows (verified, or scored by QUL) come first, the matcher's related rows after them,
+        # and the related part is never longer than the matcher's own list.
+        close = [(row[2] == 1 or row[5] is not None) if len(row) == 6 else False for row in matches]
+        if close != sorted(close, reverse=True):
+            problems.append(f"{key}: a related row comes before a close one")
+        if close.count(False) > _builder.GENERATED_MAX:
+            problems.append(f"{key}: {close.count(False)} related rows (the matcher lists {_builder.GENERATED_MAX} at most)")
         for row in matches:
             rows += 1
             # row = [targetSurah, targetAyah, verifiedFlag, spans, labels, score]

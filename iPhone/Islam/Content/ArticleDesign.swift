@@ -999,7 +999,252 @@ struct ArticleVersus: View {
     }
 }
 
+// MARK: - One word in the canonical readings
+
+/// One word of an ayah as the canonical readings say it, side by side in Arabic (Abu, 2026-11-28: "For
+/// do the qiraat contradict u say what they say in English but also write out the word and compare in
+/// Arabic"). The words, what each means and who reads it come from the app's Qiraat table
+/// (`QiraatVariantsStore`, QiraatVariants.json.xz), never from a copy in the article. The article names
+/// the ayah, which of its differences (`index`, in the table's order for that ayah), and the bare
+/// skeleton the readings share when they share one, written plainly and drawn without its dots. The
+/// corpus builder reads the same table for the Ask AI text. The watch, which has no table, draws nothing.
+struct QiraatReadingsCard: View {
+    let reference: String
+    let index: Int
+    let rasm: String?
+
+    var body: some View {
+        #if os(iOS) && HAS_QURAN
+        QiraatReadingsCardBody(reference: reference, index: index, rasm: rasm)
+        #else
+        EmptyView()
+        #endif
+    }
+
+    /// The Ten in their classical order (Naafi‘ first, Khalaf last), spelled as the articles spell them.
+    static let readerOrder = [7, 8, 9, 1, 5, 2, 4, 6, 10, 3]
+    static let readerNames: [Int: String] = [
+        1: "Ibn Aamir", 2: "Hamzah", 3: "Khalaf", 4: "al-Kisaa’i", 5: "Aasim",
+        6: "Abu Ja‘far", 7: "Naafi‘", 8: "Ibn Kathir", 9: "Abu Amr", 10: "Ya‘qub",
+    ]
+    static let transmitterNames: [Int: String] = [
+        1: "Hafs", 2: "Shu‘bah", 3: "Qaaloon", 4: "Warsh", 5: "al-Bazzi", 6: "Qunbul", 7: "ad-Doori",
+        8: "as-Soosi", 9: "Hishaam", 10: "Ibn Dhakwaan", 11: "Khalaf", 12: "Khallaad", 13: "ad-Doori",
+        14: "Abu al-Haarith", 15: "Ibn Wardaan", 16: "Ibn Jammaaz", 17: "Ruways", 18: "RawH",
+        19: "Ishaq", 20: "Idris",
+    ]
+}
+
+#if os(iOS) && HAS_QURAN
+private struct QiraatReadingsCardBody: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    let reference: String
+    let index: Int
+    let rasm: String?
+    @State private var juncture: QiraatVariantsStore.Juncture?
+
+    init(reference: String, index: Int, rasm: String?) {
+        self.reference = reference
+        self.index = index
+        self.rasm = rasm
+        // Warm table (the page prewarms it on open): drawn on the first frame, no height change.
+        _juncture = State(initialValue: QiraatVariantsStore.shared.isLoaded
+                          ? Self.find(reference, index) : nil)
+    }
+
+    static func find(_ reference: String, _ index: Int) -> QiraatVariantsStore.Juncture? {
+        let parts = reference.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2 else { return nil }
+        let junctures = QiraatVariantsStore.shared.junctures(surah: parts[0], ayah: parts[1])
+        return junctures.indices.contains(index) ? junctures[index] : nil
+    }
+
+    var body: some View {
+        Group {
+            if let juncture {
+                card(juncture)
+            } else {
+                Color.clear.frame(height: 200)
+            }
+        }
+        .task(id: reference) {
+            guard juncture == nil else { return }
+            let (reference, index) = (reference, index)
+            juncture = await Task.detached(priority: .userInitiated) { Self.find(reference, index) }.value
+        }
+    }
+
+    private func card(_ juncture: QiraatVariantsStore.Juncture) -> some View {
+        let accent = appearance.accent
+        let readings = juncture.readings
+        let hafs = hafsReading(in: juncture)
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Label {
+                    Text(verbatim: readings.count == 2 ? "ONE WORD, TWO READINGS" : "ONE WORD, \(readings.count) READINGS")
+                } icon: {
+                    Image(systemName: "character.book.closed.ar")
+                }
+                    .font(.caption2.weight(.bold))
+                    .tracking(AppLanguage.letterSpacing(1))
+                    .foregroundColor(accent)
+                Spacer(minLength: 8)
+                Text(verbatim: "Quran \(reference)".articleDisplayDigits)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.secondary)
+            }
+
+            let columns = HStack(alignment: .top, spacing: 8) {
+                ForEach(readings) { reading in
+                    column(reading, isHafs: reading.id == hafs?.id, accent: accent)
+                }
+            }
+            let rows = VStack(spacing: 8) {
+                ForEach(readings) { reading in
+                    column(reading, isHafs: reading.id == hafs?.id, accent: accent)
+                }
+            }
+            // Two readings side by side, the way they are compared; stacked past two, or at the
+            // accessibility sizes, where a half-width column cannot hold a 34 pt word.
+            if readings.count <= 2 && !dynamicTypeSize.isAccessibilitySize {
+                columns
+            } else {
+                rows
+            }
+
+            if let rasm {
+                skeleton(rasm, count: readings.count, accent: accent)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 0.6, radius: 16))
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func column(_ reading: QiraatVariantsStore.Reading, isHafs: Bool, accent: Color) -> some View {
+        VStack(spacing: 8) {
+            // Every column keeps the chip's line, so the words sit level whichever one is Hafs's.
+            Text(verbatim: "HAFS")
+                .font(.caption2.weight(.heavy))
+                .tracking(AppLanguage.letterSpacing(0.8))
+                .foregroundColor(accent)
+                .padding(.horizontal, 7)
+                .padding(.vertical, 2)
+                .background(Capsule().strokeBorder(accent.opacity(0.5), lineWidth: 1))
+                .opacity(isHafs ? 1 : 0)
+                .accessibilityHidden(!isHafs)
+
+            Text(reading.text.decomposingAlefMadda)
+                .font(appearance.quranArabicFont(size: 34, relativeTo: .title))
+                .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity)
+
+            Text(verbatim: reading.english)
+                .font(.footnote)
+                .foregroundColor(.primary.opacity(0.85))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Rectangle()
+                .fill(accent.opacity(0.25))
+                .frame(width: 28, height: 1)
+
+            Text(verbatim: readers(of: reading))
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, alignment: .top)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Color.primary.opacity(0.04))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(accent.opacity(isHafs ? 0.45 : 0.18), lineWidth: 1))
+        )
+    }
+
+    /// The bare letters the readings share, drawn as the Companions' copies wrote them: no dots, no
+    /// vowels. A dashed frame, like a line set apart in a manuscript.
+    private func skeleton(_ rasm: String, count: Int, accent: Color) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: "ONE SKELETON")
+                    .font(.caption2.weight(.bold))
+                    .tracking(AppLanguage.letterSpacing(1))
+                    .foregroundColor(accent)
+                Text(verbatim: count == 2
+                     ? "Without its dots and vowels, as Uthman’s copies were written, it carries both."
+                     : "Without its dots and vowels, as Uthman’s copies were written, it carries every one.")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            Text(rasm.removingArabicDots)
+                .font(appearance.quranArabicFont(size: 30, relativeTo: .title2))
+                .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityLabel(Text(verbatim: rasm))
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(accent.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+        )
+    }
+
+    /// "Aasim, al-Kisaa’i, Ya‘qub, Khalaf · Shu‘bah": the imams both of whose transmitters read it, in
+    /// the classical order, then any single transmitter (with his imam) where the two part company.
+    private func readers(of reading: QiraatVariantsStore.Reading) -> String {
+        let imams = QiraatReadingsCard.readerOrder
+            .filter { reading.readers.contains($0) }
+            .compactMap { QiraatReadingsCard.readerNames[$0] }
+        let single = reading.transmitters.compactMap { id -> String? in
+            guard let name = QiraatReadingsCard.transmitterNames[id] else { return nil }
+            guard let imam = QiraatVariantsStore.shared.transmitter(id: id)?.readerID,
+                  let imamName = QiraatReadingsCard.readerNames[imam] else { return name }
+            return "\(name) from \(imamName)"
+        }
+        return (imams + single).joined(separator: ", ")
+    }
+
+    /// The reading the Hafs muSHaf prints: named on Hafs himself where the two of Aasim part company,
+    /// otherwise the one Aasim reads.
+    private func hafsReading(in juncture: QiraatVariantsStore.Juncture) -> QiraatVariantsStore.Reading? {
+        juncture.readings.first { $0.transmitters.contains(1) }
+            ?? juncture.readings.first { $0.readers.contains(5) && !$0.transmitters.contains(2) }
+    }
+}
+#endif
+
 // MARK: - The grades of hadith
+
+/// One kind within a grade: a Sahih in itself or through another route, a weak report by the way it
+/// fails. Its name, its Arabic, and one line on what it means.
+struct HadithGradeKind: Hashable {
+    let name: String
+    let arabic: String
+    let meaning: String
+
+    init(_ name: String, _ arabic: String, _ meaning: String) {
+        self.name = name
+        self.arabic = arabic
+        self.meaning = meaning
+    }
+}
 
 /// One rung of the scale of authenticity. The table below is the ONE copy of these definitions: the
 /// ladder draws it, and the corpus builder reads the same literals for the Ask AI text.
@@ -1008,7 +1253,11 @@ struct HadithGrade: Identifiable, Hashable {
     let arabic: String
     let english: String
     let definition: String
-    let verdict: String
+    /// Its kinds, in the order the scholars give them.
+    let kinds: [HadithGradeKind]
+    /// A line set apart under the kinds (markdown): the highest rank of the Sahih, at-Tirmidhi's
+    /// "hasan Sahih", what can and cannot lift a weak report.
+    let note: String
     /// 0 is the strongest; the colour runs green to red down the ladder.
     let rank: Int
 
@@ -1022,21 +1271,77 @@ struct HadithGrade: Identifiable, Hashable {
         default: return .red
         }
     }
+}
 
-    static let all: [HadithGrade] = [
-        HadithGrade(name: "Sahih", arabic: "صَحِيح", english: "Authentic",
-                    definition: "An unbroken chain of upright narrators with precise memory from beginning to end, with no irregularity against stronger narrators and no hidden defect.",
-                    verdict: "Accepted: a proof in belief and in law", rank: 0),
-        HadithGrade(name: "Hasan", arabic: "حَسَن", english: "Good",
-                    definition: "The same conditions, except that a narrator's memory is a little lighter than the Sahih narrator's. Still upright, still connected, still sound.",
-                    verdict: "Accepted: acted upon like the Sahih", rank: 1),
-        HadithGrade(name: "Da‘if", arabic: "ضَعِيف", english: "Weak",
-                    definition: "Missing one or more of those conditions: a break in the chain, an unknown narrator, a weak memory, or a narrator whose uprightness is in question.",
-                    verdict: "Not established as his words", rank: 2),
-        HadithGrade(name: "MawDoo‘", arabic: "مَوضُوع", english: "Fabricated",
-                    definition: "A report invented and attributed to the Prophet (peace and blessings be upon him), usually exposed by a known liar in its chain or by its matn.",
-                    verdict: "Rejected: never narrated except to expose it", rank: 3),
+/// One of the two verdicts every report ends in (Abu, 2026-11-28: "clarify that they are in 2 sahih and
+/// daif and then within that there's hasan sahih mutawaatir mutafaqeen alyh and then for daif daif
+/// mawdu etc"). The scholars' own division: a report is accepted (maqbool) or rejected (mardood), and
+/// the grades sit inside the two. The early imams named the two sides Sahih and Da‘if; at-Tirmidhi
+/// was the first known to make hasan a grade of its own (Ibn Taymiyyah), on the accepted side.
+struct HadithVerdict: Identifiable, Hashable {
+    /// "Accepted" or "Rejected", set in capitals over the term.
+    let name: String
+    let term: String
+    let arabic: String
+    /// What the verdict means for a Muslim, in one line.
+    let ruling: String
+    let grades: [HadithGrade]
+
+    var id: String { term }
+    /// Green for the accepted side, red for the rejected: the side's own colour, not its first grade's
+    /// (Da‘if heads the rejected side in orange, and "Mardood" in orange read as half accepted).
+    var color: Color { (grades.first?.rank ?? 0) < 2 ? .green : .red }
+}
+
+extension HadithGrade {
+    static let verdicts: [HadithVerdict] = [
+        HadithVerdict(name: "Accepted", term: "Maqbool", arabic: "مَقبُول",
+                      ruling: "Taken as the Prophet’s word: a proof in belief and in law",
+                      grades: [
+            HadithGrade(name: "Sahih", arabic: "صَحِيح", english: "Authentic",
+                        definition: "An unbroken chain of upright narrators with precise memory from beginning to end, with no irregularity against stronger narrators and no hidden defect.",
+                        kinds: [
+                            HadithGradeKind("Li-dhaatihi", "لِذَاتِهِ", "In itself: its own chain meets every condition"),
+                            HadithGradeKind("Li-ghayrihi", "لِغَيرِهِ", "Through another: a hasan chain raised by a second route"),
+                        ],
+                        note: "**Muttafaq ‘alayh (مُتَّفَق عَلَيه)**, “agreed upon”: narrated by both al-Bukhari and Muslim. The highest rank of the Sahih.",
+                        rank: 0),
+            HadithGrade(name: "Hasan", arabic: "حَسَن", english: "Good",
+                        definition: "The same conditions, except that a narrator's memory is a little lighter than the Sahih narrator's. Still upright, still connected, still sound.",
+                        kinds: [
+                            HadithGradeKind("Li-dhaatihi", "لِذَاتِهِ", "In itself: its own chain is good"),
+                            HadithGradeKind("Li-ghayrihi", "لِغَيرِهِ", "Through another: a mildly weak chain raised by others like it"),
+                        ],
+                        note: "At-Tirmidhi’s **hasan Sahih** joins the two grades: on Ibn Hajar’s reading, Sahih by one chain and hasan by another, or a critic weighing it between the two. It is never below hasan.",
+                        rank: 1),
+        ]),
+        HadithVerdict(name: "Rejected", term: "Mardood", arabic: "مَردُود",
+                      ruling: "Not established as his words: not taken as religion",
+                      grades: [
+            HadithGrade(name: "Da‘if", arabic: "ضَعِيف", english: "Weak",
+                        definition: "Missing one or more of those conditions: a break in the chain, an unknown narrator, a weak memory, or a narrator whose uprightness is in question. Not thereby declared a lie, only not established.",
+                        kinds: [
+                            HadithGradeKind("Mursal, munqaTi‘", "مُرسَل، مُنقَطِع", "A broken chain: a narrator is missing"),
+                            HadithGradeKind("Munkar", "مُنكَر", "A weak narrator contradicting reliable ones"),
+                            HadithGradeKind("Matrook", "مَترُوك", "Carried by a narrator accused of lying"),
+                        ],
+                        note: "A mild weakness, such as a poor memory or a small gap, can be raised to hasan li-ghayrihi by routes like it. A **very weak** report (**Da‘if jiddan, ضَعِيف جِدًّا**), munkar or matrook, cannot, however many routes it has.",
+                        rank: 2),
+            HadithGrade(name: "MawDoo‘", arabic: "مَوضُوع", english: "Fabricated",
+                        definition: "A report invented and attributed to the Prophet (peace and blessings be upon him), usually exposed by a known liar in its chain or by its matn. Ibn aS-Salaah called it the worst of the weak.",
+                        kinds: [
+                            HadithGradeKind("Laa aSla lahu", "لَا أَصلَ لَهُ", "“It has no basis”: a saying with no chain at all, only on people’s tongues"),
+                        ],
+                        note: "Never narrated except to expose it. The Prophet ﷺ warned that whoever lies about him deliberately is to take his seat in the Fire.",
+                        rank: 3),
+        ]),
     ]
+
+    /// Every grade, strongest first.
+    static let all: [HadithGrade] = verdicts.flatMap(\.grades)
+
+    /// The line under the scale: how the second question, how many carried it, meets the first.
+    static let scaleFootnote = "Mutawaatir (مُتَوَاتِر) and aaHaad (آحَاد) answer another question: how many carried a report. A mutawaatir report is accepted with certainty and needs no weighing of its narrators; every aaHaad report, most of the Sunnah among them, is weighed on this scale."
 
     /// Counted by how many carried it rather than by how strong they were: the second axis every
     /// grading also has, from the fewest to the most (`HadithCountLadder` draws it; the corpus
@@ -1050,11 +1355,17 @@ struct HadithGrade: Identifiable, Hashable {
 
     /// The count each of those is named by, in `byNumber`'s order: what its medallion shows.
     static let byNumberMarks = ["1", "2", "3+", "∞"]
+
+    /// The line under the count (the corpus builder reads it): what aaHaad is, as a word and as a
+    /// verdict (Abu, 2026-11-28: "Why is ahad spelled that way is it not just أحد or is آحاد"). It is
+    /// آحاد, the plural, written with both long vowels: aaHaad.
+    static let countFootnote = "Everything short of mutawaatir is called aaHaad (آحَاد), the plural of aHad (أَحَد), one: reports carried by ones. AaHaad is a count, not a weakness: most of the Sunnah is aaHaad and Sahih, and it is binding."
 }
 
-/// The scale of hadith grades, strongest at the top: each rung's colour, its Arabic set large, what it
-/// means and what it is worth. The second axis, how many carried it, is its own card
-/// (`HadithCountLadder`).
+/// The scale of hadith grades in its two verdicts, accepted above and rejected below: each side's
+/// name, its Arabic and what it means for a Muslim, then its grades, strongest first, each with its
+/// colour, its Arabic set large, what it means and its kinds. The second axis, how many carried it,
+/// is its own card (`HadithCountLadder`).
 struct HadithGradeLadder: View {
     @Environment(\.appearance) private var appearance
 
@@ -1065,21 +1376,14 @@ struct HadithGradeLadder: View {
         VStack(alignment: .leading, spacing: 10) {
             ArticleEyebrow(text: "THE SCALE OF AUTHENTICITY", systemImage: "checkmark.shield.fill", accent: accent)
 
-            HStack(alignment: .top, spacing: 10) {
-                // The rail: the scale itself, green at the top to red at the foot.
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .fill(LinearGradient(colors: HadithGrade.all.map(\.color),
-                                         startPoint: .top, endPoint: .bottom))
-                    .frame(width: 6)
-                    .accessibilityHidden(true)
+            ArticleParagraph(verbatim: "Every report ends in one of two verdicts: accepted or rejected.",
+                             textStyle: .subheadline, secondary: true)
 
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(HadithGrade.all) { grade in
-                        rung(grade)
-                    }
-                }
+            ForEach(HadithGrade.verdicts) { verdict in
+                side(verdict)
             }
 
+            ArticleParagraph(verbatim: HadithGrade.scaleFootnote, textStyle: .caption, secondary: true)
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 14)
@@ -1088,8 +1392,68 @@ struct HadithGradeLadder: View {
         .padding(.vertical, 3)
     }
 
+    /// One verdict: its heading, what it means, and its grades on a rail of their colours.
+    private func side(_ verdict: HadithVerdict) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verdict.name.uppercased())
+                        .font(.caption2.weight(.bold))
+                        .tracking(AppLanguage.letterSpacing(1.1))
+                        .foregroundColor(.secondary)
+                    Text(verdict.term)
+                        .font(.title2.weight(.bold))
+                        .foregroundColor(verdict.color)
+                }
+
+                Spacer(minLength: 8)
+
+                Text.islamArabic(verdict.arabic, highlightAllah: false)
+                    .font(appearance.islamArabicFont(base: 30, relativeTo: .title))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(verdict.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .accessibilityElement(children: .combine)
+
+            Text(verdict.ruling)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(verdict.color)
+                .padding(.vertical, 3)
+                .padding(.horizontal, 8)
+                .background(Capsule().fill(verdict.color.opacity(0.14)))
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(alignment: .top, spacing: 10) {
+                // The rail: this side of the scale, its strongest grade at the top.
+                RoundedRectangle(cornerRadius: 3, style: .continuous)
+                    .fill(LinearGradient(colors: verdict.grades.map(\.color),
+                                         startPoint: .top, endPoint: .bottom))
+                    .frame(width: 6)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(verdict.grades) { grade in
+                        rung(grade)
+                    }
+                }
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(verdict.color.opacity(0.05))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(verdict.color.opacity(0.28), lineWidth: 1)
+        )
+    }
+
     private func rung(_ grade: HadithGrade) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(grade.name)
@@ -1113,13 +1477,19 @@ struct HadithGradeLadder: View {
 
             ArticleParagraph(verbatim: grade.definition, textStyle: .subheadline)
 
-            Text(grade.verdict)
-                .font(.caption.weight(.semibold))
-                .foregroundColor(grade.color)
-                .padding(.vertical, 3)
-                .padding(.horizontal, 8)
-                .background(Capsule().fill(grade.color.opacity(0.14)))
-                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(grade.kinds, id: \.self) { kind in
+                    kindRow(kind, color: grade.color)
+                }
+            }
+
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: grade.rank == 0 ? "star.fill" : "info.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(grade.color)
+                    .accessibilityHidden(true)
+                ArticleParagraph(articleMarkdown: grade.note, textStyle: .caption, secondary: true)
+            }
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
@@ -1130,13 +1500,42 @@ struct HadithGradeLadder: View {
         )
         .accessibilityElement(children: .combine)
     }
+
+    /// One kind of a grade: its name and Arabic on a line, what it means under them.
+    private func kindRow(_ kind: HadithGradeKind, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .center, spacing: 8) {
+                Text(kind.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(color)
+                Spacer(minLength: 6)
+                Text.islamArabic(kind.arabic, highlightAllah: false)
+                    .font(appearance.islamArabicFont(base: 21, relativeTo: .title3))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            Text(kind.meaning)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 6)
+        .padding(.horizontal, 9)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(color.opacity(0.08))
+        )
+    }
 }
 
 /// The second axis of every grading: a hadith named by how many carried it, counted where its chain
 /// is narrowest (Abu, 2026-11-22, of a card that set the four out as numbered rows: "include those
 /// things for hadith science"). One row a class, its count in a medallion, its Arabic at the far
 /// edge, from one narrator up to mass transmission. It was four lines of small text at the foot of
-/// the scale of authenticity until then, where "ahad" was easy to read as a grade of weakness.
+/// the scale of authenticity until then, where "aaHaad" was easy to read as a grade of weakness.
 struct HadithCountLadder: View {
     @Environment(\.appearance) private var appearance
 
@@ -1154,7 +1553,7 @@ struct HadithCountLadder: View {
                 }
             }
 
-            ArticleParagraph(verbatim: "Everything short of mutawaatir is called aaHaad. AaHaad is a count, not a weakness: most of the Sunnah is aaHaad and Sahih, and it is binding.",
+            ArticleParagraph(verbatim: HadithGrade.countFootnote,
                              textStyle: .caption, secondary: true)
         }
         .padding(.vertical, 12)

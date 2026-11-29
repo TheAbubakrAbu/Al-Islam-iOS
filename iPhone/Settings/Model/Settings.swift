@@ -2881,6 +2881,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }
     /// Shows the spelled-out pronunciation aid above muqatta'at ayahs (e.g. أَلِفۡ لَآم مِيٓمۡ). Off by default.
     @Setting("showMuqattaatHelper") var showMuqattaatHelper = false
+    /// The count under each ayah of the list reader (Abu, 2026-11-28: "in list view for Quran you
+    /// should mention how many similar ayahs in how many surahs (and mention it all when I hold down
+    /// an ayah). Add a setting ... by default turn it on"): how many ayahs Similar Ayahs lists for it
+    /// and in how many surahs, from SimilarAyahCounts.bin. The hold menu names them whatever this says.
+    @Setting("showSimilarAyahCounts") var showSimilarAyahCounts = true
 
     @Setting("shareShowAyahInformation") var showAyahInformation: Bool = true
     @Setting("shareShowSurahInformation") var showSurahInformation: Bool = false
@@ -3504,6 +3509,12 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// they sat from 2026-11-02 until then. Only a narration whose chain the app could read
     /// (HadithChains.qpk) is set apart this way; the rest read as written either way.
     @Setting("hadithChainFirst") var hadithChainFirst: Bool = true
+    /// The line under each hadith's reference (Abu, 2026-11-28: "for every Hadith mention how many
+    /// chains and book it's in ... Add a setting in Quran and Hadith to turn it off though but by
+    /// default turn it on"): its chains, the narrations and books they are in, and its name by the
+    /// narrowest point (ghareeb, azeez, mashhoor, mutawaatir), all counted by the pack
+    /// (HadithIsnadTrees.qpk). On by default; the rows of every list of narrations follow it too.
+    @Setting("showHadithChainCounts") var showHadithChainCounts: Bool = true
     /// Hadith's own "Highlight Allah" toggle, split from the Quran's `highlightAllahNames` so the two
     /// readers can differ. Seeded from the Quran toggle once in `init` so the split changes nothing
     /// until the user actually flips it.

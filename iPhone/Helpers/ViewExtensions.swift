@@ -244,6 +244,24 @@ final class RootAppearance: ObservableObject {
     /// True until the iCloud Backup offer has been taken or declined (the root's `.cloudOffer` stage,
     /// after About You).
     @Published private(set) var needsCloudOffer: Bool
+    /// Bumped by `replayLaunch(welcome:)`: the root raises the launch screen again on each bump.
+    @Published private(set) var launchReplay = 0
+    /// The welcome's pages are being replayed from Settings (Look and Feel): the root shows the splash
+    /// after the launch screen as on a first launch, and the pages open on the reader's own settings.
+    /// Never saved, and `firstLaunch` is never touched, so a replay left halfway does not come back.
+    @Published private(set) var replayingWelcome = false
+
+    /// Settings › Appearance › Look and Feel (Abu, 2026-11-29: "Option to reopen splash and launch
+    /// screen"): the launch screen again, then, with `welcome`, the welcome's pages.
+    func replayLaunch(welcome: Bool) {
+        replayingWelcome = welcome
+        launchReplay += 1
+    }
+
+    /// The replayed welcome's last page has gone (`SplashScreen.finishFirstLaunch`).
+    func endWelcomeReplay() {
+        replayingWelcome = false
+    }
 
     private var cancellable: AnyCancellable?
     private var refreshScheduled = false
@@ -3642,6 +3660,60 @@ struct CompactResultsToggle: View {
     }
 }
 
+/// A search's order, chosen beside its count (Abu, 2026-11-29: "let's have a filter where the hit count
+/// is where we can sort by Surah/book/chapter/number ... or by ranked choices"): the list's own order,
+/// named for what it follows ("By Surah", "By Book", "By Chapter", "By Number"), or Best Match. The same
+/// setting the search filters' sheet holds; the filter row no longer carries it.
+struct ResultsSortMenu: View {
+    @Environment(\.appearance) private var appearance
+    /// The list's own order, as the capsule and the menu name it.
+    let orderTitle: String
+    @Binding var bestMatch: Bool
+    /// The count pill's own vertical padding beside it (`CompactResultsToggle.verticalPadding`).
+    var verticalPadding: CGFloat = 4
+
+    var body: some View {
+        #if os(iOS)
+        Menu {
+            Picker(String(localized: "Order"), selection: Binding(get: { bestMatch }, set: choose)) {
+                Label(orderTitle, systemImage: "list.number").tag(false)
+                Label(String(localized: "Best Match"), systemImage: "star").tag(true)
+            }
+            // A menu row's checkmark is read when the row is built: rebuilt per choice, it never lies.
+            .id(bestMatch)
+        } label: {
+            capsule
+        }
+        .accessibilityLabel(String(localized: "Order"))
+        .accessibilityValue(Text(bestMatch ? String(localized: "Best Match") : orderTitle))
+        #else
+        Button { choose(!bestMatch) } label: { capsule }
+            .buttonStyle(.plain)
+        #endif
+    }
+
+    private func choose(_ value: Bool) {
+        guard value != bestMatch else { return }
+        Settings.shared.hapticFeedback()
+        bestMatch = value
+    }
+
+    private var capsule: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "arrow.up.arrow.down")
+                .font(.caption2.weight(.bold))
+            Text(bestMatch ? String(localized: "Best Match") : orderTitle)
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+        }
+        .foregroundStyle(appearance.accent)
+        .padding(.horizontal, 9)
+        .padding(.vertical, verticalPadding)
+        .contentSurface()
+        .contentShape(Capsule())
+    }
+}
+
 /// A full section header in the Quran tab's visual language: optional leading icon, the title, then on
 /// the right an optional shuffle button, the count pill, and an optional collapse chevron. Pass
 /// `isExpanded` to make the section collapsible (the same chevron.circle control Favorite Surahs and
@@ -3807,6 +3879,8 @@ struct SectionPillHeader: View {
     var englishOnly: Bool = false
     /// A reader search's Compact switch, drawn just left of the count (`CompactResultsToggle`).
     var compactToggle: Binding<Bool>? = nil
+    /// A search's order, drawn just left of the count (`ResultsSortMenu`).
+    var sortMenu: ResultsSortMenu? = nil
 
     /// The count pill's rendered height (caption line height + 2 x 4pt padding) - the shuffle circle
     /// matches it so the two controls read as one family.
@@ -3844,6 +3918,9 @@ struct SectionPillHeader: View {
         // it comes first.
         if englishOnly && EnglishOnly.isShown {
             EnglishOnlyTag()
+        }
+        if let sortMenu {
+            sortMenu
         }
         if let compactToggle {
             CompactResultsToggle(isOn: compactToggle)

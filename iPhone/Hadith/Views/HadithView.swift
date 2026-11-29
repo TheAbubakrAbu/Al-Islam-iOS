@@ -265,7 +265,7 @@ struct HadithView: View {
         }
         prepareAllBooksCorpus()
         // The engine ranks the whole shelf; books and gradings cut what comes back, so ask for more.
-        let narrowed = !filters.books.isEmpty || !filters.grades.isEmpty
+        let narrowed = !filters.books.isEmpty || filters.narrowsRows
 
         globalAITask = Task {
             try? await Task.sleep(nanoseconds: 350_000_000)
@@ -294,9 +294,9 @@ struct HadithView: View {
 
             // The grading reads each row's text block, so it is asked off the main actor.
             let candidates = hits
-            let top: [GlobalHadithHit] = filters.grades.isEmpty ? Array(candidates.prefix(10)) : await Task.detached(priority: .userInitiated) {
+            let top: [GlobalHadithHit] = !filters.narrowsRows ? Array(candidates.prefix(10)) : await Task.detached(priority: .userInitiated) {
                 Array(candidates.filter { hit in
-                    hit.hadith.row < 0 || (filters.gradeTest(for: hit.book, data: hit.data)?(hit.hadith.row) ?? true)
+                    hit.hadith.row < 0 || (filters.narrowingTest(for: hit.book, data: hit.data)?(hit.hadith.row) ?? true)
                 }.prefix(10))
             }.value
             // The rows' text blocks, inflated off the main actor before they show (the ranked and
@@ -393,6 +393,24 @@ struct HadithView: View {
 
     private var referenceResult: HadithReferenceParser.Reference? {
         HadithReferenceParser.parse(searchText)
+    }
+
+    /// A kind of hadith named alone ("mutawaatir", "mawqoof", "aahaad", "متواتر"): a door to every
+    /// hadith of it, as "page 5" goes to a page in the Quran search (Abu, 2026-11-29).
+    private var classQuery: HadithClass? {
+        HadithClass.parse(searchText)
+    }
+
+    private func classSection(_ kind: HadithClass) -> some View {
+        Section(header: Text("HADITHS OF THIS KIND")) {
+            NavigationLink {
+                LazyDestination { HadithClassView(kind: kind) }
+            } label: {
+                SettingsRowLabel(title: String(localized: "Every \(kind.title) Hadith"),
+                                 systemImage: kind.attribution == nil ? "arrow.triangle.branch" : "person.line.dotted.person",
+                                 subtitle: kind.definition, subtitleLineLimit: 3)
+            }
+        }
     }
 
     /// A bare-citation query ("10", or "8a" with sunnah.com's variant letter) - drives the
@@ -685,6 +703,10 @@ struct HadithView: View {
                         boxed(referenceSection(reference))
                     }
 
+                    if let kind = classQuery {
+                        boxed(classSection(kind))
+                    }
+
                     if !searchText.isEmpty {
                         // The Quran search's order: matching books first, then chapters, then hadiths.
                         let results = SearchRank.sorted(HadithCatalogBook.all.filter(matches), by: searchText) {
@@ -692,7 +714,7 @@ struct HadithView: View {
                         }
                         if !results.isEmpty {
                             boxed(bookSection(title: String(localized: "MATCHING BOOKS"), books: results, icon: "magnifyingglass", shuffle: false))
-                        } else if referenceResult == nil, numberQuery == nil,
+                        } else if referenceResult == nil, numberQuery == nil, classQuery == nil,
                                   globalChapterResults.isEmpty, globalHadithResults.isEmpty,
                                   globalRankedHits.isEmpty, globalAIResults.isEmpty {
                             // Said only while NOTHING else answered: over a page of matching hadiths
@@ -729,10 +751,12 @@ struct HadithView: View {
                             ))
                         }
 
+                        let lastGroup = HadithCatalogBook.Group.allCases.last { !filteredBooks(in: $0).isEmpty }
                         ForEach(HadithCatalogBook.Group.allCases, id: \.self) { group in
                             let books = filteredBooks(in: group)
                             if !books.isEmpty {
-                                boxed(bookSection(title: group.rawValue.localizedDisplay, books: books, icon: group.systemImage))
+                                boxed(bookSection(title: group.rawValue.localizedDisplay, books: books, icon: group.systemImage,
+                                                  footer: group == lastGroup ? shelfTotalLine : nil))
                             }
                         }
                     }
@@ -976,6 +1000,10 @@ struct HadithView: View {
                 // `-launchHadithMostChains`: the hadiths with the most chains, through its door.
                 if ProcessInfo.processInfo.arguments.contains("-launchHadithMostChains") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .mostChains }
+                }
+                // `-launchHadithKinds`: every kind of hadith with its count, through its door.
+                if ProcessInfo.processInfo.arguments.contains("-launchHadithKinds") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .kinds }
                 }
                 // `-launchHadithBook bukhari`: the book's chapter list itself, no chapter pushed.
                 if #available(iOS 16.0, *), bookPath.isEmpty,
@@ -1365,6 +1393,8 @@ struct HadithView: View {
         case narrators
         /// The hadiths with the most chains (HadithIsnadTreeView.swift), the section's second door.
         case mostChains
+        /// Every kind of hadith with its count (HadithIsnadTreeView.swift), the section's third.
+        case kinds
         var id: String { rawValue }
     }
 
@@ -1435,6 +1465,7 @@ struct HadithView: View {
         case .hadithRejectors:    HadithRejectorsView()
         case .narrators:    HadithNarratorsIndexView()
         case .mostChains:   HadithMostChainsView()
+        case .kinds:        LazyDestination { HadithKindsView() }
         case .none:         EmptyView()
         }
     }
@@ -1459,6 +1490,15 @@ struct HadithView: View {
                     HadithMostChainsDoor(book: nil, count: ranked) {
                         guard !bookPushInFlight else { return }
                         openDoor = .mostChains
+                    }
+                }
+
+                // Every kind with its count, under the most chains (Abu, 2026-11-29). Offered where
+                // either source of the kinds is bundled.
+                if ranked > 0 || HadithAttributionIndex.shared.isBundled {
+                    HadithKindsDoor {
+                        guard !bookPushInFlight else { return }
+                        openDoor = .kinds
                     }
                 }
             }
@@ -1762,12 +1802,19 @@ struct HadithView: View {
             // and the book-ordered sweep under it stands down.
             let bestMatch = searchFilters.sort == .relevance && !globalRankedHits.isEmpty
             let rankedRows = bestMatch ? globalRankedHits.map { RankedHadithRow(hit: $0) } : rankedHadithSectionRows
+            // Top five, then the rest (Abu, 2026-11-29: "Top 5 then the rest? Let's maybe stick to that
+            // with Quran and Hadith"): beside the book-ordered list the ranked section is the best five
+            // and nothing more, no Show More of its own. Under Best Match the ranked list IS the list,
+            // and it pages on.
+            let rankedShown = bestMatch ? min(globalRankedLimit, rankedRows.count) : min(Self.topHadithCount, rankedRows.count)
             if keywordVisible, !rankedRows.isEmpty {
                 // The pill counts what can be reached (the engine keeps its best forty), with a + when
-                // more matched than that: it used to print the whole tally over forty rows.
-                Section(header: SectionPillHeader(title: bestMatch ? String(localized: "HADITHS BY BEST MATCH") : String(localized: "TOP HADITH RESULTS"),
-                                                  count: rankedRows.count, icon: "magnifyingglass",
-                                                  overflow: globalRankedTotal > rankedRows.count || globalRankedHasMore)) {
+                // more matched than that: it used to print the whole tally over forty rows. The top
+                // five count five.
+                Section(header: SectionPillHeader(title: bestMatch ? String(localized: "MATCHING HADITHS") : String(localized: "TOP HADITH RESULTS"),
+                                                  count: bestMatch ? rankedRows.count : rankedShown, icon: "magnifyingglass",
+                                                  overflow: bestMatch && (globalRankedTotal > rankedRows.count || globalRankedHasMore),
+                                                  sortMenu: bestMatch ? hadithSortMenu : nil)) {
                     rankedHadithNotice
                     // Under Best Match this list IS the hadith list, so it carries the Search All card:
                     // every ranked row on screen, and the engine's cap lifted when more matched than it kept.
@@ -1785,7 +1832,7 @@ struct HadithView: View {
                             }
                         }
                     }
-                    ForEach(rankedRows.prefix(globalRankedLimit)) { row in
+                    ForEach(rankedRows.prefix(rankedShown)) { row in
                         let hit = row.hit
                         NavigationLink {
                             LazyDestination {
@@ -1803,7 +1850,7 @@ struct HadithView: View {
                                       compact: true).equatable()
                         }
                     }
-                    if rankedRows.count > globalRankedLimit {
+                    if bestMatch, rankedRows.count > globalRankedLimit {
                         Button {
                             settings.hapticFeedback()
                             globalRankedLimit += 6
@@ -1820,7 +1867,8 @@ struct HadithView: View {
             if keywordVisible, !bestMatch, !globalHadithResults.isEmpty {
                 // The Quran search's grammar: the TOTAL pill up top, then one section per book with its
                 // own count - so results from different books never read as one undifferentiated list.
-                Section(header: SectionPillHeader(title: String(localized: "MATCHING HADITHS"), count: globalHadithResults.count, icon: "magnifyingglass", overflow: globalHasMoreHadiths)) {
+                Section(header: SectionPillHeader(title: String(localized: "MATCHING HADITHS"), count: globalHadithResults.count, icon: "magnifyingglass", overflow: globalHasMoreHadiths,
+                                                  sortMenu: hadithSortMenu)) {
                     // The Search All card at the head of the list; the Load More card under it stays.
                     // The sweep stops one past its page, so the total is unknown until it has run whole.
                     if globalHasMoreHadiths {
@@ -1876,6 +1924,17 @@ struct HadithView: View {
                 }
             }
         }
+    }
+
+    /// How many ranked hadiths the top section shows above the book-ordered list.
+    static let topHadithCount = 5
+
+    /// The hadith list's order beside its count (`ResultsSortMenu`): book by book, or Best Match.
+    private var hadithSortMenu: ResultsSortMenu {
+        ResultsSortMenu(orderTitle: String(localized: "By Book"), bestMatch: Binding(
+            get: { searchFilters.sort == .relevance },
+            set: { searchFilters.sort = $0 ? .relevance : .collection }
+        ))
     }
 
     /// "ASK AI" with the sparkles glyph - the Quran search's `askAIHeader`, verbatim.
@@ -2350,13 +2409,14 @@ struct HadithView: View {
             // cut it to the forty (or to everything, after Search All) that pass.
             let shelfRows = books.reduce(0) { $0 + $1.data.hadiths.count }
             let keptAfterGrading = max(1, min(rankedLimit, shelfRows))
-            let narrowsRanked = !filters.grades.isEmpty || filters.match != .contains
+            let narrowsRanked = filters.narrowsRows || filters.match != .contains
             let cap = narrowsRanked ? max(1, min(keptAfterGrading * 5, shelfRows)) : keptAfterGrading
             let reduced = AppPerformance.shouldAvoidBroadPrewarm
             // The reduced tier runs the lane only where the exact list cannot answer alone: two or
             // more words, or a single word the sweep found nothing for (a likely typo).
+            // Typed tashkeel is the ranked lane's to answer (`TashkeelRank`), so that tier runs it too.
             if reduced, filters.sort != .relevance, !finalHadiths.isEmpty || !finalChapters.isEmpty,
-               query.split(whereSeparator: { $0.isWhitespace }).count < 2 { return }
+               query.split(whereSeparator: { $0.isWhitespace }).count < 2, !TashkeelRank.carriesMarks(query) { return }
             let scan = Task.detached(priority: reduced ? .utility : .userInitiated) { () -> (top: [HadithRankedSearch.ShelfHit], total: Int, relaxed: Bool, query: HadithRankedSearch.Query, hasMore: Bool)? in
                 #if DEBUG
                 let vocabStarted = DispatchTime.now().uptimeNanoseconds
@@ -2376,7 +2436,8 @@ struct HadithView: View {
                 #endif
                 // One pass over the library (see `HadithRankedSearch.rankShelf`): the rows carrying
                 // every word, or, when none does, the ones carrying the most of them, the best `cap`.
-                let shelf = HadithRankedSearch.rankShelf(books: books, query: parsed, cap: cap)
+                let shelf = HadithRankedSearch.rankShelf(books: books, query: parsed, cap: cap,
+                                                         marked: TashkeelRank.Query(query))
                 let relaxed = shelf.relaxed
                 #if DEBUG
                 if RenderCounter.enabled {
@@ -2533,7 +2594,8 @@ struct HadithView: View {
         icon: String? = nil,
         accentTitle: Bool = false,
         isExpanded: Binding<Bool>? = nil,
-        shuffle: Bool = true
+        shuffle: Bool = true,
+        footer: String? = nil
     ) -> some View {
         let header = SectionPillHeader(
             title: title,
@@ -2566,6 +2628,8 @@ struct HadithView: View {
                         }
                     }
                     .padding(.vertical, 4)
+                } footer: {
+                    if let footer { Text(footer) }
                 }
             } else {
                 ForEach(books) { book in
@@ -2600,10 +2664,25 @@ struct HadithView: View {
                             .tint(.secondary)
                         }
                         .id("hadith-book-\(book.slug)")
+                    } footer: {
+                        // Under the group's last book only: the cards above stay one card apart.
+                        if let footer, book.id == books.last?.id { Text(footer) }
                     }
                 }
             }
         }
+    }
+
+    /// "The app holds 77,039 hadiths in 17 books.", under the last group of books (Abu, 2026-11-29: "Can you
+    /// mention somewhere how many total Hadiths the app has"). Counted from the attribution file's row
+    /// counts, which its tests hold to each book's own count, so no book is opened for it.
+    private var shelfTotalLine: String? {
+        let index = HadithAttributionIndex.shared
+        guard index.isBundled else { return nil }
+        let books = HadithCatalogBook.all
+        let hadiths = books.reduce(0) { $0 + (index.rowCount(slug: $1.slug) ?? 0) }
+        guard hadiths > 0 else { return nil }
+        return String(localized: "The app holds \(hadiths.formatted()) hadiths in \(books.count) books.")
     }
 
     @ViewBuilder

@@ -72,6 +72,9 @@ struct SettingsQuranView: View {
     /// `-launchQuranSettingsThemes` lands on the Highlight Themes screen. DEBUG builds only.
     @State private var autoOpenThemes =
         ProcessInfo.processInfo.arguments.contains("-launchQuranSettingsThemes")
+    /// `-launchQuranSettingsReading` lands on the Reading View screen. DEBUG builds only.
+    @State private var autoOpenReadingView =
+        ProcessInfo.processInfo.arguments.contains("-launchQuranSettingsReading")
     #endif
     #if os(iOS)
     @ObservedObject private var themeHighlights = ThemeHighlights.shared
@@ -105,6 +108,7 @@ struct SettingsQuranView: View {
         .debugPushDestination(isPresented: $autoOpenReciters) { ReciterListView().environmentObject(settings) }
         .debugPushDestination(isPresented: $autoOpenSunnah) { SunnahRemindersView() }
         .debugPushDestination(isPresented: $autoOpenThemes) { ThemeHighlightsView() }
+        .debugPushDestination(isPresented: $autoOpenReadingView) { readingViewsDestination }
         #endif
         .navigationTitle("Quran Settings")
         #if os(iOS)
@@ -452,6 +456,9 @@ struct SettingsQuranView: View {
         Section(header: Text("READING")) {
             highlightAllahGroup
             pageAndJuzDividersGroup
+            #if os(iOS)
+            similarAyahCountsGroup
+            #endif
         }
 
         Section(header: Text("AYAH ACTIONS")) {
@@ -494,6 +501,21 @@ struct SettingsQuranView: View {
         #endif
         #endif
     }
+
+    #if os(iOS)
+    /// The count under each ayah of the list (Abu, 2026-11-28: "in list view for Quran you should
+    /// mention how many similar ayahs in how many surahs ... Add a setting ... by default turn it on").
+    /// The list's alone, like the dividers; the hold menu says it in every layout.
+    private var similarAyahCountsGroup: some View {
+        let inList = ReaderLayout.list.isOnScreen(settings)
+        return SettingsToggle(String(localized: "Show Similar Ayah Counts"),
+                              caption: inList
+                                  ? String(localized: "Beside each ayah's number: how many other ayahs are like it, and in how many surahs. Tap it to read them; holding an ayah names them all.")
+                                  : ReaderLayout.list.elsewhereCaption,
+                              isOn: $quranDisplay.showSimilarAyahCounts)
+            .disabled(!inList)
+    }
+    #endif
 
     /// The List's alone (`ReaderLayout`): a page is its own divider, and its chrome names the page and juz.
     private var pageAndJuzDividersGroup: some View {
@@ -1405,6 +1427,7 @@ extension SettingsSearchEntry {
         .init(title: "Ayah of the Day", path: "Quran Settings → Reading View", keywords: "daily ayah quran tab summary", destination: .quranPage(.readingView)),
         .init(title: "Daily Cards Turn Over at Fajr", path: "Quran Settings → Reading View", keywords: "midnight fajr rollover day change hadith dua reminder name", destination: .quranPage(.readingView)),
         .init(title: "Page and Juz Dividers", path: "Quran Settings → Reading View", keywords: "divider juz page label floating reading", destination: .quranPage(.readingView)),
+        .init(title: "Show Similar Ayah Counts", path: "Quran Settings → Reading View", keywords: "similar ayahs count surahs mutashabihat alike verses repeated list", destination: .quranPage(.readingView)),
         .init(title: "Arabic Text (Quran)", path: "Quran Settings → Arabic Text", keywords: "font size uthmani indopak script clean dots beginner mode spacing", destination: .quranPage(.arabicText)),
         .init(title: "Arabic Font & Size", path: "Quran Settings → Arabic Text", keywords: "uthmani indopak kufi hijazi face font size slider system device", destination: .quranPage(.arabicText)),
         .init(title: "Hijazi Marks & Uthmani Script Style", path: "Quran Settings → Arabic Text", keywords: "hijazi marks style uthmani script madani maghribi warsh typeface variant", destination: .quranPage(.arabicText)),

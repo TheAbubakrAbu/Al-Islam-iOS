@@ -147,6 +147,10 @@ struct SettingsHadithView: View {
                 // the Arabic الله and "Allah" in the English translation and narrator lines, like the Quran.
                 Section(header: Text("READING")) {
                     SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "Colors the majestic and glorious name اللَّه (Allah) in red throughout the hadith texts, in both Arabic and English."), isOn: $hadithSettings.highlightAllahNamesHadith)
+
+                    // Abu, 2026-11-28: "for every Hadith mention how many chains and book it's in ...
+                    // Add a setting ... to turn it off though but by default turn it on".
+                    SettingsToggle(String(localized: "Show Chain Counts"), caption: String(localized: "Under each hadith's reference: how many chains carry it, how many hadiths and books they are in, and what the scholars of hadith call it by its narrowest point (Ghareeb, Azeez, Mashhoor or Mutawaatir), counted from the chains in this app's books."), isOn: $hadithSettings.showHadithChainCounts)
                 }
             }
             .themedListRowBackground()
@@ -267,6 +271,7 @@ extension SettingsSearchEntry {
         .init(title: "Hadith English Font Size", path: "Hadith Settings → English Text", keywords: "hadith english font size slider system device", destination: .hadithPage(.englishText)),
         .init(title: "Highlight Allah (Hadith)", path: "Hadith Settings → Reading View", keywords: "highlight name of allah red color hadith arabic english", destination: .hadithPage(.readingView)),
         .init(title: "Show Hadith of the Day", path: "Hadith Settings → Reading View", keywords: "hadith of the day daily tile summary show hide", destination: .hadithPage(.readingView)),
+        .init(title: "Show Chain Counts", path: "Hadith Settings → Reading View", keywords: "chains narrators books count ghareeb gharib azeez aziz mashhoor mashhur mutawaatir mutawatir ahad aahaad narrowest isnad", destination: .hadithPage(.readingView)),
     ]
 }
 

@@ -103,14 +103,24 @@ struct AyahRow: View, Equatable {
     @State private var zoomScale: CGFloat = 1
     @State private var zoomBase: CGFloat?
 
-    /// The reader's Arabic size times this ayah's pinch zoom.
-    private var arabicSize: CGFloat { CGFloat(settings.fontArabicSize) * zoomScale }
+    /// The reader's Arabic size times this ayah's pinch zoom (and the compact list's scale).
+    private var arabicSize: CGFloat { CGFloat(settings.fontArabicSize) * textScale }
+
+    /// This ayah's pinch zoom, times `compactScale` in a compact list.
+    private var textScale: CGFloat { zoomScale * (compact ? Self.compactScale : 1) }
+
+    /// How much smaller a compact list sets the text (`compact`).
+    static let compactScale: CGFloat = 0.8
 
     let surah: Surah
     let ayah: Ayah
     /// When non-nil (e.g. comparison mode), use this qiraah for Arabic instead of global setting.
     var comparisonQiraahOverride: String? = nil
     var renderSettingsSignature: String = ""
+    /// The reader's Compact switch (Abu, 2026-11-29: "a button for list and Quran view and Hadith to
+    /// make everything compact"): the text a fifth smaller, ONE translation (Saheeh where it is on),
+    /// no transliteration, and less air between the lines. A line a search forces open still shows.
+    var compact: Bool = false
 
     @Binding var scrollDown: Int?
     @Binding var searchText: String
@@ -290,6 +300,7 @@ struct AyahRow: View, Equatable {
         lhs.ayah == rhs.ayah &&
         lhs.comparisonQiraahOverride == rhs.comparisonQiraahOverride &&
         lhs.renderSettingsSignature == rhs.renderSettingsSignature &&
+        lhs.compact == rhs.compact &&
         lhs.scrollDown == rhs.scrollDown &&
         lhs.isHighlighted == rhs.isHighlighted &&
         lhs.themeWash == rhs.themeWash &&
@@ -1068,12 +1079,13 @@ struct AyahRow: View, Equatable {
         let forcedNow = [forcedTranslit, forcedSaheeh, forcedMustafa, forcedArabic]
 
         let showArabic = settings.showArabicText || forcedArabic || latchedForcedLines[3]
-        let showTranslit = hafsOnly && (settings.showTransliteration || forcedTranslit || latchedForcedLines[0])
+        let showTranslit = hafsOnly && ((settings.showTransliteration && !compact) || forcedTranslit || latchedForcedLines[0])
         let showEnglishSaheeh = hafsOnly && (settings.showEnglishSaheeh || forcedSaheeh || latchedForcedLines[1])
+        // Compact: the second translation only where it is the one shown (or a search forces it).
         let showEnglishMustafa = hafsOnly
-            && (settings.showEnglishMustafa || forcedMustafa || latchedForcedLines[2])
+            && ((settings.showEnglishMustafa && !(compact && settings.showEnglishSaheeh)) || forcedMustafa || latchedForcedLines[2])
         let highlightQuery = hasSearch ? queryForInlineHighlight(activeTerm) : ""
-        let fontSizeEN = CGFloat(settings.englishFontSize) * zoomScale
+        let fontSizeEN = CGFloat(settings.englishFontSize) * textScale
 
         // The row's wash (see `wash(...)`). The phone paints it as the row's whole cell from the reader
         // (`SurahView.ayahRowGroup`); the watch draws it here, behind the text.
@@ -1094,7 +1106,7 @@ struct AyahRow: View, Equatable {
             }
             #endif
 
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: compact ? 4 : 8) {
                 HStack(spacing: 4) {
                     Text("\(surah.id):\(ayah.id)")
                         .font(.subheadline.monospacedDigit().weight(.semibold))
@@ -1148,6 +1160,21 @@ struct AyahRow: View, Equatable {
                     #if os(iOS)
                     // Select mode hands the hold to the whole header (below), so it fires once.
                     .highPriorityGesture(actionsHoldGesture, including: isSelecting ? .subviews : .all)
+                    #endif
+
+                    #if os(iOS)
+                    // How many ayahs are like this one, and in how many surahs (Abu, 2026-11-28),
+                    // beside its number: a tap opens Similar Ayahs. Read from the index, two numbers;
+                    // Similar Ayahs reads the Hafs text, so another riwayah shows none.
+                    if settings.showSimilarAyahCounts, hafsOnly, !isSelecting {
+                        let similarCount = SimilarAyahIndex.shared.count(surah: surah.id, ayah: ayah.id)
+                        if similarCount.ayahs > 0 {
+                            SimilarAyahCountChip(count: similarCount, accent: settings.accentColor.color) {
+                                requestSheet(.secondary(.similarAyahs))
+                            }
+                            .padding(.leading, 4)
+                        }
+                    }
                     #endif
 
                     Spacer()
@@ -1496,7 +1523,7 @@ struct AyahRow: View, Equatable {
         // This ayah's pins over the app settings - one resolve for the whole block.
         let choices = displayChoices
 
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: compact ? 6 : 10) {
             if !currentNote.isEmpty {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "note.text")
@@ -1978,11 +2005,21 @@ struct AyahRow: View, Equatable {
         if similar || mutashabihat || qiraah || translation || summarize {
             Menu {
                 if similar {
+                    // How many, and in how many surahs, under the title (Abu, 2026-11-28: "mention it
+                    // all when I hold down an ayah"): from the index, not the sheet's pack.
+                    let similarCount = SimilarAyahIndex.shared.count(surah: surah.id, ayah: ayah.id)
                     Button {
                         settings.hapticFeedback()
                         requestSheet(.secondary(.similarAyahs))
                     } label: {
-                        Label("Similar Ayahs", systemImage: "doc.text.magnifyingglass")
+                        Label {
+                            Text("Similar Ayahs")
+                            if similarCount.ayahs > 0 {
+                                Text(verbatim: SimilarAyahCountText.full(similarCount))
+                            }
+                        } icon: {
+                            Image(systemName: "doc.text.magnifyingglass")
+                        }
                     }
                 }
 

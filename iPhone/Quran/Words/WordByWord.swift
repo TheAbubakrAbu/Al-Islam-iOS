@@ -3197,14 +3197,16 @@ private struct WordRiwayahReading: Identifiable {
 
     var id: String { (options.first?.tag ?? "") + "|" + word }
 
-    /// "Hafs an Asim · Warsh an Nafi (Beta)" - every riwayah sharing this spelling. The Hafs label
-    /// drops its "(default)" here: this list is about who reads what, not about which is selected.
+    /// "Asim (Hafs and Shu'bah), Nafi (Warsh and Qalun) and Ibn Dhakwan an Ibn Amir (Beta)": every
+    /// riwayah sharing this spelling, as the Explorer names them (`QiraatReaderNames.grouped`: a qiraah
+    /// whose two riwayat both read it first, then the lone riwayat).
     var names: String {
-        options.map { option in
-            let label = option.tag.isEmpty ? "Hafs an Asim" : option.label
-            return option.beta ? String(localized: "\(label) (Beta)") : label
-        }
-        .joined(separator: " · ")
+        QiraatReaderNames.list(QiraatReaderNames.grouped(options.map(\.tag), marksBeta: true))
+    }
+
+    /// "4 riwayat": how many riwayat print this spelling.
+    var countLabel: String {
+        QiraatReaderNames.count(options.map(\.tag))
     }
 
     /// "Warsh · Qalun" - the rawis' own names without the "an <imam>" tail, for the by-qiraah grid
@@ -3526,6 +3528,9 @@ private struct WordAcrossRiwayatSection: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
+                        Text(reading.countLabel)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(.secondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
@@ -4306,7 +4311,7 @@ struct WordMeaningSheet: View {
         case .themes:
             themesPage(focus)
         case .tajweed:
-            tajweedPage(rules)
+            tajweedPage(rules, focus: focus)
         case .qiraat:
             if settings.showQiraahDetails {
                 WordAcrossRiwayatSection(
@@ -4390,7 +4395,7 @@ struct WordMeaningSheet: View {
     }
 
     @ViewBuilder
-    private func tajweedPage(_ rules: [TajweedWordRule]) -> some View {
+    private func tajweedPage(_ rules: [TajweedWordRule], focus: Focus) -> some View {
         if !settings.showTajweedColors || !settings.isHafsDisplay {
             StudyCard(title: String(localized: "TAJWEED IN THIS WORD")) {
                 Text("Turn on tajweed colors in Quran Settings to see the rules on each word.")
@@ -4404,20 +4409,30 @@ struct WordMeaningSheet: View {
                     .foregroundStyle(.secondary)
             }
         } else {
-            // The rules this word carries, matching the colors painted on it: a per-word legend.
+            // The rules this word carries, matching the colors painted on it: a per-word legend, each
+            // rule with the letters it is painted on (Abu, 2026-11-29: "say which letter has the tajweed
+            // rule").
+            let letters = TajweedStore.shared.wordRuleLetters(
+                surah: focus.surah.id, ayah: focus.ayah.id, text: focus.rawText, wordRange: focus.range
+            )
             StudyCard(title: String(localized: "TAJWEED IN THIS WORD")) {
-                VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 12) {
                     ForEach(rules) { rule in
-                        HStack(spacing: 10) {
+                        HStack(alignment: .top, spacing: 10) {
                             Circle()
                                 .fill(rule.color)
                                 .frame(width: 12, height: 12)
+                                .padding(.top, 5)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(rule.englishTitle)
                                     .font(.subheadline.weight(.medium))
                                 Text(rule.transliteration)
                                     .font(.caption)
                                     .foregroundColor(.secondary)
+                                if let on = letters[rule], !on.isEmpty {
+                                    letterChips(on, color: rule.color)
+                                        .padding(.top, 5)
+                                }
                             }
                             Spacer()
                             Text(rule.arabicTitle)
@@ -4428,6 +4443,85 @@ struct WordMeaningSheet: View {
                 }
             }
         }
+        // Every raa, heavy letter and laam of Allah's name in the word, heavy or light and why, colors
+        // on or off: the Hafs reading the colors are painted from.
+        if settings.isHafsDisplay {
+            let weights = TajweedStore.shared.letterWeights(text: focus.rawText, wordRange: focus.range)
+            if !weights.isEmpty {
+                StudyCard(title: String(localized: "HEAVY AND LIGHT")) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(weights) { weight in
+                            weightRow(weight)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// "Falls on" and the word's letters a rule is painted on, each in its own chip so no bidi pass can
+    /// reorder Arabic letters run together with Latin punctuation. Only what the rule paints wears its
+    /// color: the dagger alif of رَٰ for a tiny madd, not the raa it sits on.
+    private func letterChips(_ letters: [TajweedRuleLetter], color: Color) -> some View {
+        HStack(spacing: 6) {
+            // Not "On": that key is the switch state ("مفعّل") in every language.
+            Text("Falls on")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            ForEach(Array(letters.enumerated()), id: \.offset) { _, letter in
+                Text(paintedLetter(letter, color: color))
+                    .font(Font.arabic(hafsFontName, size: 20))
+                    .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                    .padding(.horizontal, 9)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(color.opacity(0.14)))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func paintedLetter(_ letter: TajweedRuleLetter, color: Color) -> AttributedString {
+        var out = AttributedString()
+        for (index, scalar) in letter.text.unicodeScalars.enumerated() {
+            var piece = AttributedString(String(scalar))
+            piece.foregroundColor = letter.painted.contains(index) ? color : .primary
+            out += piece
+        }
+        return out
+    }
+
+    /// One letter's weight: the letter in the tafkheem color when heavy (paler at its lightest), plain
+    /// when light, then what it is and why.
+    private func weightRow(_ weight: TajweedLetterWeight) -> some View {
+        let heavyColor = TajweedLegendCategory.tafkhim.color
+        let color: Color = switch weight.kind {
+        case .heavy: heavyColor
+        case .heavyLighter: heavyColor.opacity(0.8)
+        case .heavyLightest: heavyColor.opacity(0.6)
+        case .light: .primary
+        }
+        return HStack(alignment: .top, spacing: 12) {
+            Text(weight.letter)
+                .font(Font.arabic(hafsFontName, size: 24))
+                .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                .foregroundColor(color)
+                .frame(minWidth: 44)
+                .padding(.vertical, 2)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill((weight.kind == .light ? Color.secondary : heavyColor).opacity(0.12))
+                )
+            VStack(alignment: .leading, spacing: 2) {
+                Text(weight.title)
+                    .font(.subheadline.weight(.medium))
+                Text(weight.reason)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func actionButton(_ title: String, system: String, action: @escaping () -> Void) -> some View {

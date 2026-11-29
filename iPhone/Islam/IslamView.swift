@@ -1,5 +1,46 @@
 import SwiftUI
 
+/// The card at the top of three index screens (`ResourceHero`): Pillars & Beliefs, the How-To Guides and
+/// Tajweed Foundations. Kept here, once, because the Islam tab's search reads them as the resource's own
+/// words (`IslamDestination.searchKeywords`): an index screen is no article, so its card was the one
+/// visible text no search reached (Abu, 2026-11-29, quoting what search still skipped: "the headers at
+/// the top of the index screens").
+struct IslamIndexHero {
+    let eyebrow: String
+    let headline: String
+    let source: String
+    let message: String
+
+    var words: [String] { [eyebrow, headline, source, message] }
+
+    /// English, as the page is (Pillars & Beliefs reads English in every language).
+    static let pillars = IslamIndexHero(
+        eyebrow: "THE FOUNDATIONS",
+        headline: "Indeed, the religion in the sight of Allah is Islam.",
+        source: "Quran 3:19",
+        // No figures: the building under it already counts the five and the six.
+        message: "The five pillars of Islam, the six of eemaan and the three of tawHeed, then the Quran and the hadith, the scholars and the answers to other paths. Tap a pillar to open it."
+    )
+
+    /// English, as the guides are.
+    static let guides = IslamIndexHero(
+        eyebrow: "THE ESSENTIALS, IN ORDER",
+        headline: "And I did not create the jinn and mankind except to worship Me.",
+        source: "Quran 51:56",
+        message: "Purify, pray, fast, give and make the pilgrimage: tap a step for its guide, each with the Quran and the Sunnah behind it."
+    )
+
+    /// In the interface language, as the Tajweed Foundations pages are.
+    static var tajweed: IslamIndexHero {
+        IslamIndexHero(
+            eyebrow: String(localized: "EVERY RULE, ONE PAGE EACH"),
+            headline: String(localized: "Those to whom We have given the Book recite it with its true recital."),
+            source: String(localized: "Quran 2:121"),
+            message: String(localized: "The rules of Hafs an Aasim, one topic to a page: where each letter is made and how it sounds, the rules that change it, and how to read them straight off the mushaf. Tap a color to open the rule it marks.")
+        )
+    }
+}
+
 struct IslamView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -417,6 +458,7 @@ struct IslamView: View {
                                               // The course's own words too, so "tajweed course" still lands here where
                                               // the lesson pack is not bundled (`available` drops the course then).
                                               "lessons", "course", "learn", "practice", "beginner", "step by step"]
+                + IslamIndexHero.tajweed.words
             case .tajweedCourse: return ["lessons", "course", "learn", "practice", "beginner", "step by step", "quiz",
                                          "recitation", "tajwid", "tilawa"]
             case .commonAdhkar: return ["dhikr", "adhkar", "azkar", "remembrance", "tasbih", "subhanallah"]
@@ -431,8 +473,8 @@ struct IslamView: View {
             case .halalFoodLocator: return ["restaurant", "halal", "food", "eat", "map"]
             #endif
             case .islamicWallpapers: return ["wallpaper", "background", "lock screen", "calligraphy"]
-            case .pillarsAndBasics: return ["beliefs", "aqeedah", "articles", "basics", "iman", "faith"]
-            case .howToGuides: return ["how to", "guide", "steps", "wudu", "salah", "ghusl"]
+            case .pillarsAndBasics: return ["beliefs", "aqeedah", "articles", "basics", "iman", "faith"] + IslamIndexHero.pillars.words
+            case .howToGuides: return ["how to", "guide", "steps", "wudu", "salah", "ghusl"] + IslamIndexHero.guides.words
             case .miraclesOfQuran: return ["miracles", "miracle", "science", "scientific", "signs", "creation", "embryology", "astronomy", "cosmology", "universe", "ijaz"]
             case .propheciesOfProphet: return ["prophecy", "prophecies", "foretold", "predicted", "prediction", "future", "signs of the hour", "end times", "fulfilled"]
             case .provingIslam: return ["proof", "proofs", "prove", "proving", "evidence", "is islam true", "truth of islam", "apologetics", "dawah", "case for islam", "complete case", "provingislam", "fingerprint", "stylometry", "ijaz"]

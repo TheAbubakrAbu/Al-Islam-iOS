@@ -942,7 +942,8 @@ struct PrayerRingNameLine: View {
 /// The ring is 46 pt and 8 pt from the lines since 2026-11-26. It was 58 and 10, 14 pt more of a widget
 /// that is 160 pt wide on a 17 Pro, and a city of any length was set at the 0.6 floor and still cut
 /// (Abu: "circle is a little too big the city barely has any space"). The lines have that 14 pt now,
-/// and the city is a size down so that more of it is read before it shrinks at all.
+/// and the city is a size down so that more of it is read before it shrinks at all (10 pt since
+/// 2026-11-29, the other lock widgets' city).
 ///
 /// The countdown is a semibold footnote since the same day (Abu: "make the countdown smaller to make
 /// more space"). As a bold headline it was the name line's twin, two equal lines that filled the widget
@@ -965,9 +966,12 @@ struct PrayerRingLockView: View {
                     PrayerRingTimer(entry: entry, next: next)
                         .font(.footnote.weight(.semibold).monospacedDigit())
 
+                    // 10 pt, the city's size on the other lock screen widgets (Abu, 2026-11-29: "the
+                    // location needs to be smaller"). At the footnote it shared the timer's size and a
+                    // city like "Rancho Santa Margarita, CA" was cut at "Margarit...".
                     if !entry.currentCity.isEmpty {
                         Text(entry.currentCity)
-                            .font(.footnote)
+                            .font(.system(size: 10))
                     }
                 }
                 .lineLimit(1)

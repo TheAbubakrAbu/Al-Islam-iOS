@@ -493,6 +493,49 @@ struct TajweedWordRule: Identifiable, Hashable {
     var transliteration: String { alias?.transliteration ?? category.transliteration }
 }
 
+/// One letter of a tapped word whose weight is a question, and how heavy it is read there
+/// (`TajweedStore.letterWeights`): the seven isti'la letters, every raa, the laam of Allah's name.
+struct TajweedLetterWeight: Identifiable, Hashable {
+    enum Kind: Hashable {
+        /// A heavy letter at its full weight.
+        case heavy
+        /// One of the four that clamp (ص ض ط ظ) under a kasra: lighter, still clearly heavy.
+        case heavyLighter
+        /// ق غ خ under a kasra: the lightest heavy sound there is, still never light.
+        case heavyLightest
+        case light
+    }
+
+    /// The letter as written in the word, its marks included.
+    let letter: String
+    /// The bare letter: ر, ق, ل...
+    let base: Character
+    let kind: Kind
+    /// Why, in one sentence.
+    let reason: String
+    /// Its place in the word (utf16), which keeps two of the same letter apart.
+    let offset: Int
+
+    var id: Int { offset }
+
+    var title: String {
+        switch kind {
+        case .heavy: return String(localized: "Heavy")
+        case .heavyLighter: return String(localized: "Heavy, a little lighter")
+        case .heavyLightest: return String(localized: "Heavy, at its lightest")
+        case .light: return String(localized: "Light")
+        }
+    }
+}
+
+/// One letter a word's tajweed rule is painted on (`TajweedStore.wordRuleLetters`): the letter with its
+/// marks, and which of its scalars the rule paints (the dagger alif of رَٰ, not the raa under it).
+struct TajweedRuleLetter: Hashable {
+    let text: String
+    /// Indices into `text.unicodeScalars`.
+    let painted: Set<Int>
+}
+
 // MARK: - Custom rule colors
 
 /// The reader's own color for a tajweed rule, replacing the canonical one wherever that rule paints:

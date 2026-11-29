@@ -68,18 +68,15 @@ struct QuranSearchFilterBar: View {
                    systemImage: "minus.circle", isOn: !filters.excludedWords.isEmpty, action: onOpenSheet)
     }
 
-    /// The short row: the scopes a reader knows at a glance and the one ordering choice, then any
-    /// other filter that is SET (from the sheet), so it can be seen and changed where it acts.
+    /// The short row: the scopes a reader knows at a glance, then any other filter that is SET (from the
+    /// sheet), so it can be seen and changed where it acts. The ayah order is chosen beside the results'
+    /// count since 2026-11-29 (`ResultsSortMenu`), and in the sheet.
     @ViewBuilder
     private var simpleChips: some View {
         divider
         libraryChips
         divider
         revelationChips
-        divider
-        chipButton(title: String(localized: "Best Match"), systemImage: "arrow.up.arrow.down", isOn: filters.sort == .relevance) {
-            filters.sort = filters.sort == .relevance ? .mushaf : .relevance
-        }
 
         if filters.match != .contains { matchMenu }
         if filters.combine != .phrase { combineMenu }
@@ -123,7 +120,6 @@ struct QuranSearchFilterBar: View {
         laneMenu
 
         divider
-        sortMenu
         goToMenu
 
         divider
@@ -198,17 +194,6 @@ struct QuranSearchFilterBar: View {
         } label: {
             chipLabel(title: filters.lane == .all ? String(localized: "Search In") : filters.lane.title,
                       systemImage: "character.book.closed", isOn: filters.lane != .all, isMenu: true)
-        }
-    }
-
-    private var sortMenu: some View {
-        Menu {
-            Picker("Order", selection: $filters.sort) {
-                ForEach(QuranSearchFilters.Sort.allCases) { Text($0.title).tag($0) }
-            }
-        } label: {
-            chipLabel(title: filters.sort.title, systemImage: "arrow.up.arrow.down",
-                      isOn: filters.sort != .mushaf, isMenu: true)
         }
     }
 

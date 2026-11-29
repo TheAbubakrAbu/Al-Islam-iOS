@@ -1128,6 +1128,8 @@ struct AyahActionsSheet: View {
         /// the reciter, which the one-line tile has no room for).
         var accessibilityLabel: String? = nil
         var accessibilityHint: String? = nil
+        /// A number in the tile's corner: how many similar ayahs, on Similar Ayahs.
+        var badge: Int? = nil
         var action: () -> Void = {}
     }
 
@@ -1197,13 +1199,21 @@ struct AyahActionsSheet: View {
         }
 
         // Similar Ayahs reads against the Hafs text like the tafsir, and shows whenever the pack is
-        // bundled (probing THIS ayah would parse 4.5 MB of JSON on every open; the sheet handles the
-        // no-matches case). The Quran tab's rows offered it and the readers didn't.
+        // bundled (the sheet handles the no-matches case). The Quran tab's rows offered it and the
+        // readers didn't. The tile says how many (Abu, 2026-11-29: "I just mean it mentions how many
+        // there are and then u can click on it"): the close matches, from the index, in its corner.
         if canShowTafsir, SimilarAyahsStore.isBundled {
-            list.append(AyahAction(id: "similar", title: String(localized: "Similar Ayahs"), systemImage: "doc.text.magnifyingglass", action: {
-                settings.hapticFeedback()
-                onRequestSheet?(.similarAyahs)
-            }))
+            let similarCount = SimilarAyahIndex.shared.count(surah: surah.id, ayah: ayah.id)
+            let title = String(localized: "Similar Ayahs")
+            list.append(AyahAction(
+                id: "similar", title: title, systemImage: "doc.text.magnifyingglass",
+                accessibilityLabel: similarCount.ayahs > 0 ? title + ", " + SimilarAyahCountText.full(similarCount) : nil,
+                badge: similarCount.ayahs > 0 ? similarCount.ayahs : nil,
+                action: {
+                    settings.hapticFeedback()
+                    onRequestSheet?(.similarAyahs)
+                }
+            ))
         }
 
         // The repeated phrases (mutashabihat) live in the same sheet as Similar Ayahs, on their
@@ -1488,6 +1498,20 @@ struct AyahActionsSheet: View {
                                     customTint: actionTileColor(destructive: item.destructive, tint: item.tint),
                                     inRow: true,
                                     cornerRadius: Self.actionTileCornerRadius)
+            .overlay(alignment: .topTrailing) {
+                if let badge = item.badge {
+                    Text(verbatim: badge.formatted())
+                        .font(.caption2.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 6)
+                        .frame(minWidth: 20, minHeight: 18)
+                        .background(Capsule().fill(actionTileColor(destructive: item.destructive, tint: item.tint)))
+                        .padding(5)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
         if let label = item.accessibilityLabel {
             tile
                 .accessibilityLabel(label)

@@ -20,10 +20,20 @@ SOURCES (both bundled in the sibling Tilawa app, ported with permission)
 WHY MERGE AT BUILD TIME
 -----------------------
 Tilawa layers these at runtime (verified first, generated fallback, online
-last). This app is offline-only, so the layering happens HERE, once: per ayah,
-verified matches ranked by their API score, then generated matches that aren't
-already present, capped at MAX_MATCHES. The pack stores the final display
-order; the Swift store never ranks, merges, or scores.
+last). This app is offline-only, so the layering happens HERE, once. Per ayah,
+in two parts, nothing capped:
+  * the CLOSE matches, the ayahs the two curated tables list: verified rows in
+    the corpus's own order (already score-ranked by the API), then the pairs
+    QUL's table lists (score, best first). These are what the list's count and
+    the menus' counts say, so every one of them is kept (55:13, the refrain of
+    Ar-Rahman, has 31; Abu, 2026-11-29, of the old cap of 12: "Huh why only 12?").
+  * the RELATED rows, the generated matcher's own list (shared phrase, root or
+    theme) less the ayahs above, in its order. The matcher stops at 16 per ayah
+    (TOP_VERSES): without that stop Ayat al-Kursi shares some phrase with 201
+    ayahs and 5:17 with 327, a number that says nothing, so these are shown,
+    never counted.
+The pack stores the final display order; the Swift store never ranks, merges,
+or scores. A row is close when it is verified or carries a QUL score.
 
 OUTPUT FORMAT (version 2)
 -------------------------
@@ -84,10 +94,9 @@ QUL_MATCHING = SOURCES / "QUL" / "matching-ayah.json"
 OUT = ROOT / "Resources" / "Data" / "Quran" / "SimilarAyahs.json.xz"
 DEFAULT_TILAWA = ROOT.parent / "Tilawa"
 
-MAX_MATCHES = 12
-# A QUL-only pair this strong outranks the generated phrase-overlap rows (it carries real shared
-# words with their spans); weaker ones queue behind them.
-QUL_STRONG_SCORE = 60
+# The generated matcher's own stop (Tilawa's build-similar-verses.mjs, TOP_VERSES): its rows are
+# never more than this, and the gate holds the related part of a list to it.
+GENERATED_MAX = 16
 
 _qul_spec = importlib.util.spec_from_file_location("build_qul_packs", ROOT / "Scripts" / "build_qul_packs.py")
 _qul = importlib.util.module_from_spec(_qul_spec)
@@ -129,7 +138,7 @@ def main() -> None:
 
     problems: list[str] = []
     packed: dict[str, list[list]] = {}
-    verified_rows = generated_rows = 0
+    verified_rows = generated_rows = close_rows = 0
 
     if not QUL_MATCHING.exists():
         raise SystemExit(f"source not found: {QUL_MATCHING}")
@@ -176,8 +185,6 @@ def main() -> None:
 
         # Generated fill: the `v` verse list, skipping targets the verified rows cover.
         for entry in generated.get("ayahs", {}).get(key, {}).get("v", []):
-            if len(rows) >= MAX_MATCHES:
-                break
             target = parse_key(entry[0]) if entry else None
             if target is None or not valid(*target):
                 problems.append(f"{key}: bad generated target {entry[:1]}")
@@ -189,8 +196,7 @@ def main() -> None:
             rows.append([target[0], target[1], 0, phrase_spans(entry[1] or "", target), labels[:4], None])
 
         # QUL: spans + score onto rows already listed, new rows for the pairs only it has.
-        strong: list[list] = []
-        weak: list[list] = []
+        qul_only: list[list] = []
         for entry in qul_matching.get(key, []):
             target = parse_key(entry.get("matched_ayah_key", ""))
             if target is None or not valid(*target):
@@ -216,19 +222,21 @@ def main() -> None:
             if target in seen or not spans:
                 continue
             seen.add(target)
-            row = [target[0], target[1], 0, [list(span) for span in spans], ["Shared words"], score]
-            (strong if score >= QUL_STRONG_SCORE else weak).append(row)
-        strong.sort(key=lambda r: -r[5])
-        weak.sort(key=lambda r: -r[5])
-        first_generated = next((i for i, r in enumerate(rows) if r[2] == 0), len(rows))
-        rows[first_generated:first_generated] = strong
-        rows.extend(weak)
-        qul_rows += len(strong) + len(weak)
+            qul_only.append([target[0], target[1], 0, [list(span) for span in spans], ["Shared words"], score])
+        qul_rows += len(qul_only)
+
+        # Close first (verified, then every pair QUL lists, best score first; sorted() is stable, so
+        # equal scores keep the order they came in), then the matcher's related rows in its order.
+        verified_part = [r for r in rows if r[2] == 1]
+        listed = sorted([r for r in rows if r[2] == 0 and r[5] is not None] + qul_only, key=lambda r: -r[5])
+        related = [r for r in rows if r[2] == 0 and r[5] is None]
+        rows = verified_part + listed + related
 
         if rows:
-            packed[key] = rows[:MAX_MATCHES]
-            verified_rows += sum(1 for r in rows[:MAX_MATCHES] if r[2] == 1)
-            generated_rows += sum(1 for r in rows[:MAX_MATCHES] if r[2] == 0)
+            packed[key] = rows
+            verified_rows += len(verified_part)
+            close_rows += len(verified_part) + len(listed)
+            generated_rows += len(related)
 
     if problems:
         print(f"FAILED: {len(problems)} problem(s)", file=sys.stderr)
@@ -240,7 +248,8 @@ def main() -> None:
     blob = xz_compress(body)
     OUT.write_bytes(blob)
 
-    print(f"{len(packed)} ayahs with matches ({verified_rows} verified rows, {generated_rows} generated rows, {qul_rows} added by QUL before the cap)")
+    close_ayahs = sum(1 for rows in packed.values() if rows[0][2] == 1 or rows[0][5] is not None)
+    print(f"{len(packed)} ayahs with matches: {close_rows} close rows on {close_ayahs} ayahs ({verified_rows} verified, {qul_rows} only QUL lists), {generated_rows} related rows")
     print(f"{located} of {phrases} recorded phrases located in their target ayah as token spans; no text stored")
     print(f"{OUT.name}: {len(body):,} raw -> {len(blob):,} xz")
 

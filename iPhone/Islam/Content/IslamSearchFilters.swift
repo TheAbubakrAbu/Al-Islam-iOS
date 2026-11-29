@@ -1087,7 +1087,7 @@ struct IslamScriptureReferenceSection: View {
 
     var body: some View {
         if let link = reference.link, link.opensInThisApp {
-            Section(header: SectionIconHeader(translated ? String(localized: "VERSES & HAdIth") : AppLanguage.article("VERSES & HAdIth"),
+            Section(header: SectionIconHeader(translated ? String(localized: "VERSES & HADITH") : AppLanguage.article("VERSES & HADITH"),
                                               icon: link.openSystemImage)) {
                 Button {
                     Settings.shared.hapticFeedback()

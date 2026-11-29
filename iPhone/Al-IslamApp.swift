@@ -71,7 +71,7 @@ struct AlIslamApp: App {
         if isLaunching {
             return .launch
         }
-        if appearance.firstLaunch { return .splash }
+        if appearance.firstLaunch || appearance.replayingWelcome { return .splash }
         if appearance.needsAboutYou { return .aboutYou }
         return appearance.needsCloudOffer ? .cloudOffer : .main
     }
@@ -203,6 +203,13 @@ struct AlIslamApp: App {
             // the cover never lifts onto the tabs for a frame before the question arrives.
             if appearance.needsAboutYou { aboutYouPresented = true }
             if appearance.needsCloudOffer { cloudOfferPresented = true }
+        }
+        // A replay from Settings › Look and Feel: the launch screen fades in over the running app and
+        // plays as on a cold launch (its warm-up is already done, so the finale follows at once), then
+        // lifts onto the same screen, or onto the welcome's pages when those were asked for too.
+        .onChange(of: appearance.launchReplay) { _ in
+            guard !isLaunching else { return }
+            isLaunching = true
         }
         .onChange(of: rootStage) { stage in
             // Keep the LIVE mirror in sync for escaping tasks (see `AppReveal`) - the environment value

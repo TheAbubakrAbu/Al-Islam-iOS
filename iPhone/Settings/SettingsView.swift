@@ -1560,6 +1560,8 @@ extension SettingsSearchEntry {
         .init(title: "Keep Screen On", path: "Appearance → Look and Feel", keywords: "screen display awake on sleep dim lock auto-lock autolock idle timer turn off stay always quran reading battery", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Simple Mode", path: "Settings", keywords: "simple simpler busy clutter cluttered overwhelming overwhelmed essentials less minimal declutter calm fewer buttons", destination: .simpleMode),
         .init(title: "Need a Hand? on Every Tab", path: "Appearance → Look and Feel", keywords: "help shortcuts need a hand need help praying reading questions rows doors tabs hide show all nagging beginner transliteration", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Play the Launch Screen", path: "Appearance → Look and Feel", keywords: "launch screen opening animation splash intro logo replay again see", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Show the Welcome Again", path: "Appearance → Look and Feel", keywords: "welcome splash onboarding intro first launch pages tutorial walkthrough replay again reopen start over", destination: .appearancePage(.lookAndFeel)),
     ]
 }
 
@@ -1797,12 +1799,22 @@ struct AppearancePageView: View {
 
     @ViewBuilder
     private var lookAndFeelSections: some View {
-        if LaunchTab.isOffered {
-            Section {
+        Section {
+            if LaunchTab.isOffered {
                 LaunchTabPicker()
-            } header: {
-                Text("WHEN THE APP OPENS")
-            } footer: {
+            }
+
+            // Abu, 2026-11-29: "Option to reopen splash and launch screen". The launch screen plays
+            // over the running app and lifts back onto this page; the welcome's pages follow it with
+            // the second row, opening on the reader's own settings (`RootAppearance.replayLaunch`).
+            replayRow(String(localized: "Play the Launch Screen"), systemImage: "play.circle.fill",
+                      subtitle: String(localized: "The opening animation, as when the app starts"), welcome: false)
+            replayRow(String(localized: "Show the Welcome Again"), systemImage: "hand.wave.fill",
+                      subtitle: String(localized: "The first-launch pages, on your own settings"), welcome: true)
+        } header: {
+            Text("WHEN THE APP OPENS")
+        } footer: {
+            if LaunchTab.isOffered {
                 Text(LaunchTabPicker.footer)
             }
         }
@@ -1853,6 +1865,19 @@ struct AppearancePageView: View {
         } header: {
             Text("NEED A HAND?")
         }
+    }
+
+    /// A replay door of WHEN THE APP OPENS: a Button, since it pushes nothing (the root raises its
+    /// launch cover, `RootAppearance.replayLaunch`).
+    private func replayRow(_ title: String, systemImage: String, subtitle: String, welcome: Bool) -> some View {
+        Button {
+            settings.hapticFeedback()
+            RootAppearance.shared.replayLaunch(welcome: welcome)
+        } label: {
+            SettingsRowLabel(title: title, systemImage: systemImage, subtitle: subtitle)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// On while any tab shows its questions. The haptic rides the binding, not an `onChange`: hiding

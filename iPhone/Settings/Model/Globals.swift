@@ -2516,20 +2516,224 @@ enum SearchRank {
 
     /// `items` with the ones whose names answer `text` first, best first. Everything else, and every
     /// tie, keeps the order it came in. The same items come back, always.
-    static func sorted<Item>(_ items: [Item], by text: String, names: (Item) -> [String]) -> [Item] {
-        guard items.count > 1, let query = Query(text) else { return items }
+    ///
+    /// Arabic typed with tashkeel goes first of all (`TashkeelRank`): the rows whose names, or `texts`
+    /// (a dua's Arabic, say, which is no name), carry the typed marks lead, most marks first, and the
+    /// name tiers order each group.
+    static func sorted<Item>(_ items: [Item], by text: String, names: (Item) -> [String],
+                             texts: ((Item) -> [String])? = nil) -> [Item] {
+        guard items.count > 1 else { return items }
+        let query = Query(text)
+        let marked = TashkeelRank.Query(text)
+        guard query != nil || marked != nil else { return items }
         var scores: [Int] = []
+        var marks: [Int] = []
         scores.reserveCapacity(items.count)
         var any = false
         for item in items {
-            let worth = score(query, names: names(item))
+            let itemNames = names(item)
+            let worth = query.map { score($0, names: itemNames) } ?? 0
             if worth > 0 { any = true }
             scores.append(worth)
+            if let marked {
+                let agreed = TashkeelRank.score(marked, texts: itemNames + (texts?(item) ?? []))
+                if agreed > 0 { any = true }
+                marks.append(agreed)
+            }
         }
         guard any else { return items }
         return items.indices
-            .sorted { scores[$0] != scores[$1] ? scores[$0] > scores[$1] : $0 < $1 }
+            .sorted {
+                if marked != nil, marks[$0] != marks[$1] { return marks[$0] > marks[$1] }
+                return scores[$0] != scores[$1] ? scores[$0] > scores[$1] : $0 < $1
+            }
             .map { items[$0] }
+    }
+}
+
+// MARK: - Typed tashkeel first
+
+/// Arabic typed WITH tashkeel: the rows whose own text carries the typed marks come first (Abu,
+/// 2026-11-29: "when I search in Arabic and I write with tashkeel ... match top results for that which
+/// matches with tashkeel or the highest tashkeel count doesn't have to be exact then show all other
+/// matches with no tashkeel so if I say بُ I wanna see that first").
+///
+/// Every search in the app folds the marks away (`Settings.cleanSearch`), so بُ finds every ب, and that
+/// stays: this never changes WHAT a search finds. It reorders what it found. A row's worth is how many of
+/// the typed marks agree with the letters under them, at the occurrence that agrees best: مَلَك (angel)
+/// gives مَلَكٌ 2, مَلِكِ 1 and مُلۡكُ 0. Rows with more come first, and every row with none (other
+/// vowels, or a text with no marks at all, which most hadith texts are) follows in the order it came.
+/// Nothing at all changes for a query typed without marks.
+///
+/// The letters are read the search fold's way (hamza seats and wasla to their letters, ة to ه, ى to ا),
+/// the mushaf's own spellings of a mark are the typed ones (its sukoon ۡ is ْ, its open tanween ࣰ is ً),
+/// and the mushaf's small letters (the dagger alif ٰ, small waw ۥ and yaa ۦ) may be passed over, so
+/// رحمن with marks still lines up with ٱلرَّحۡمَٰنِ.
+enum TashkeelRank {
+    /// One letter and the marks on it, as a bit set.
+    fileprivate struct Letter {
+        var base: UInt32
+        var marks: UInt16
+        /// A letter the mushaf writes small (the dagger alif): a typed query may leave it out.
+        var optional: Bool
+    }
+
+    /// A query read once, for scoring many texts. Nil unless it holds an Arabic letter with a mark.
+    struct Query {
+        fileprivate let letters: [Letter]
+        /// How many marks were typed: the best a row can score.
+        let markCount: Int
+
+        init?(_ text: String) {
+            let letters = TashkeelRank.letters(of: text)
+            let marks = letters.reduce(0) { $0 + $1.marks.nonzeroBitCount }
+            guard marks > 0, letters.contains(where: { $0.base != TashkeelRank.space }) else { return nil }
+            // A space at either end only narrows where the query can land; the search ignores it.
+            var trimmed = letters[...]
+            while trimmed.first?.base == TashkeelRank.space { trimmed = trimmed.dropFirst() }
+            while trimmed.last?.base == TashkeelRank.space { trimmed = trimmed.dropLast() }
+            self.letters = Array(trimmed)
+            markCount = marks
+        }
+    }
+
+    fileprivate static let space: UInt32 = 0x20
+
+    /// True when `text` holds an Arabic letter carrying a mark: the cheap test before any ranking.
+    static func carriesMarks(_ text: String) -> Bool {
+        var sawLetter = false
+        for scalar in text.unicodeScalars {
+            let value = scalar.value
+            if markBit(value) != 0 { if sawLetter { return true } } else if (0x0621...0x064A).contains(value) || value == 0x0671 {
+                sawLetter = true
+            }
+        }
+        return false
+    }
+
+    /// The mark a scalar spells, as one bit, or 0 when it is no mark this ranks by.
+    private static func markBit(_ value: UInt32) -> UInt16 {
+        switch value {
+        case 0x064E: return 1 << 0                  // fatha
+        case 0x064F: return 1 << 1                  // damma
+        case 0x0650: return 1 << 2                  // kasra
+        case 0x0652, 0x06E1: return 1 << 3          // sukoon, and the mushaf's ۡ
+        case 0x0651: return 1 << 4                  // shadda
+        case 0x064B, 0x08F0: return 1 << 5          // fathatan, and the mushaf's open one
+        case 0x064C, 0x08F1: return 1 << 6          // dammatan
+        case 0x064D, 0x08F2: return 1 << 7          // kasratan
+        case 0x0653: return 1 << 8                  // maddah
+        default: return 0
+        }
+    }
+
+    /// The letter a scalar is read as, the search fold's way: nil for a scalar that is no letter here
+    /// (punctuation, the mushaf's stop signs, a hamza or tatweel the fold drops), `space` for whitespace.
+    private static func baseLetter(_ scalar: Unicode.Scalar) -> (base: UInt32, optional: Bool)? {
+        let value = scalar.value
+        switch value {
+        case 0x0671, 0x0622, 0x0623, 0x0625, 0x0672, 0x0673, 0x0675, 0x0649: return (0x0627, false)
+        case 0x0670: return (0x0627, true)                       // dagger alif
+        case 0x0624, 0x0676, 0x0677: return (0x0648, false)
+        case 0x06E5: return (0x0648, true)                       // small waw
+        case 0x0626, 0x0678: return (0x064A, false)
+        case 0x06E6, 0x06E7: return (0x064A, true)               // small yaa
+        case 0x0629: return (0x0647, false)
+        case 0x0621, 0x0674, 0x0640: return nil                  // the fold drops hamza and tatweel
+        case 0x0627...0x064A: return (value, false)
+        default:
+            if scalar.properties.isWhitespace { return (space, false) }
+            if scalar.properties.isAlphabetic || scalar.properties.numericType != nil {
+                // Latin and digits keep their place in the line; lower case, the fold's way.
+                let lowered = scalar.properties.lowercaseMapping.unicodeScalars.first?.value ?? value
+                return (lowered, false)
+            }
+            return nil
+        }
+    }
+
+    fileprivate static func letters(of text: String) -> [Letter] {
+        var out: [Letter] = []
+        out.reserveCapacity(text.unicodeScalars.count / 2)
+        // Marks after a scalar the fold drops (a hamza, a tatweel carrier) belong to no letter.
+        var attached = false
+        for scalar in text.unicodeScalars {
+            let bit = markBit(scalar.value)
+            if bit != 0 {
+                if attached, !out.isEmpty { out[out.count - 1].marks |= bit }
+                continue
+            }
+            guard let letter = baseLetter(scalar) else {
+                // A dropped hamza or tatweel: what follows sits on nothing. Other dropped scalars
+                // (the mushaf's stop signs, small marks) leave the letter before them as it was.
+                if scalar.value == 0x0621 || scalar.value == 0x0674 || scalar.value == 0x0640 { attached = false }
+                continue
+            }
+            if letter.base == space {
+                if out.last?.base != space, !out.isEmpty { out.append(Letter(base: space, marks: 0, optional: false)) }
+                attached = false
+                continue
+            }
+            out.append(Letter(base: letter.base, marks: 0, optional: letter.optional))
+            attached = true
+        }
+        return out
+    }
+
+    /// How many of the typed marks agree with `text` where it agrees best; 0 when the typed letters are
+    /// not in it as one run, or no mark agrees.
+    static func score(_ query: Query, text: String) -> Int {
+        let target = letters(of: text)
+        let typed = query.letters
+        guard let firstBase = typed.first?.base, !target.isEmpty else { return 0 }
+        var best = 0
+        for start in target.indices where target[start].base == firstBase {
+            var t = start
+            var q = 0
+            var agreed = 0
+            while q < typed.count, t < target.count {
+                if target[t].base == typed[q].base {
+                    agreed += (target[t].marks & typed[q].marks).nonzeroBitCount
+                    q += 1
+                    t += 1
+                } else if target[t].optional {
+                    t += 1
+                } else {
+                    break
+                }
+            }
+            guard q == typed.count, agreed > best else { continue }
+            best = agreed
+            if best == query.markCount { break }
+        }
+        return best
+    }
+
+    /// The best score over several texts of one row (its Arabic, a title, a name).
+    static func score<Texts: Sequence>(_ query: Query, texts: Texts) -> Int where Texts.Element == String {
+        var best = 0
+        for text in texts where !text.isEmpty {
+            best = max(best, score(query, text: text))
+            if best == query.markCount { break }
+        }
+        return best
+    }
+
+    /// The positions of `scores` in the order they should be shown: highest first, ties and zeros
+    /// in the order they came. Nil when nothing scored, so a caller keeps its own order untouched.
+    static func order(of scores: [Int]) -> [Int]? {
+        guard scores.contains(where: { $0 > 0 }) else { return nil }
+        return scores.indices.sorted { scores[$0] != scores[$1] ? scores[$0] > scores[$1] : $0 < $1 }
+    }
+
+    /// `items` with the ones whose texts carry the marks typed in `text` first, most marks first.
+    /// Everything else, and every tie, keeps the order it came in. The same items come back, always,
+    /// and exactly `items` when `text` carries no marks.
+    static func sorted<Item>(_ items: [Item], by text: String, texts: (Item) -> [String]) -> [Item] {
+        guard items.count > 1, let query = Query(text) else { return items }
+        let scores = items.map { score(query, texts: texts($0)) }
+        guard let order = order(of: scores) else { return items }
+        return order.map { items[$0] }
     }
 }
 

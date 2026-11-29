@@ -331,7 +331,11 @@ def _tol(word):
 # One spelling, two words: the reading the context shows, where it is not the lexicon's. Each pattern
 # names the word in group w; the lexicon's reading is the default everywhere else.
 AMBIGUOUS = [(re.compile(p), form) for p, form in [
-    # āhād, the hadith term (Ahad, the Name, and "Qul huwallahu ahad" keep the short a)
+    # āhād, the hadith term (Ahad, the Name, and "Qul huwallahu ahad" keep the short a). Written with both
+    # vowels long it can only be the plural, آحاد, whatever follows it: the context rules below missed
+    # "Mutawaatir, AaHaad and Belief" and "So aaHaad is a count" and wrote them aHad, the word for one
+    # (Abu, 2026-11-28: "Why is ahad spelled that way is it not just أحد or is آحاد").
+    (rf'\b(?P<w>[Aa]a[hH]aad)\b', 'āḥād'),
     (rf'{_tol("Akhbar")} al-(?P<w>{_tol("Ahad")})\b', 'āḥād'),
     (rf'\b(?P<w>{_tol("ahad")}|{_tol("Ahad")})(?=\s+(?:report|hadith|narration|chain)s?\b)', 'āḥād'),
     (rf'\b(?:is|are|called|each) (?P<w>{_tol("ahad")})\b', 'āḥād'),
@@ -375,6 +379,20 @@ AMBIGUOUS = [(re.compile(p), form) for p, form in [
     # Maalik al-Mulk, the Name, and maaliki yawmid-deen (al-Fatihah) keep their long a
     (rf'\b(?P<w>{_tol("Malik")}|{_tol("malik")})(?=[ -](?:ul-|al-)?[Mm]ulk)', 'mālik'),
     (rf'\b(?P<w>{_tol("Maliki")}|{_tol("maliki")})(?= [Yy]awm)', 'māliki'),
+    # The two readings of 1:4 set side by side (Abu, 2026-11-28, on "Do the Qiraat Contradict?": the page
+    # read "maaliki ... the rest read maaliki", one word twice, because the lexicon lengthens every maliki).
+    # Beside its Arabic or its gloss, the King reading keeps its short a.
+    (rf'\b(?P<w>{_tol("maliki")})(?=\*{{0,2}} \(مَلِكِ\)|\*{{0,2}}, “King)', 'maliki'),
+    # as-siraaT with a sin, the reading of Qunbul and Ruways, beside aS-SiraaT with a sad
+    (rf'\*\*(?P<w>a[sS]-[sS]iraa?T)(?=\*\* with a sin)', 'as-sirāṭ'),
+    # yaThurna (يَطْهُرْنَ), the ط a capital: written "yathurna" it reads as a ث
+    (rf'\b(?P<w>ya[tT]hurna)\b', 'yaṭhurna'),
+    # Book titles on the scholars' shelves (2026-11-28): سِيرَة, a life, in MukhtaSar Seerat ar-Rasool (the
+    # lexicon reads "seerat" as aS-SiraaT, the path); صِفَة, a description, in Sifat Salaat an-Nabi (not
+    # the plural Sifaat); and دَرء, averting, in Dar’ Ta‘aaruD al-‘Aql wan-Naql (no long a).
+    (rf'\b(?P<w>Seerat|Sirat|SiraaT)(?= ar-[Rr]asool| ar-[Rr]asul)', 'sīrat'),
+    (rf'\b(?P<w>Sifaa?t)(?= Salaa?t)', 'ṣifat'),
+    (rf'\b(?P<w>Daa?r)(?=’ Ta‘aa?ru[dD])', 'dar'),
     (rf'Ali (?P<w>Nuri)', 'nuri'),
     (rf'{_tol("Fath")} al-(?P<w>{_tol("Qadir")})', 'qadīr'),
     (rf'(?:\b[Aa]l-|Abdul-)(?P<w>{_tol("Qadir")})\b', 'qādir'),

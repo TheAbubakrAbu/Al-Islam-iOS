@@ -2007,7 +2007,7 @@ struct AhrufView: View {
                 }
 
                 ArticleOnly(.short) {
-                    Section(header: ArticleHeader("PROPHETIC HAdIth ON THE SEVEN AHRUF")) {
+                    Section(header: ArticleHeader("PROPHETIC HADITH ON THE SEVEN AHRUF")) {
                         ArticleParagraph(verbatim: "Prophet Muhammad (peace and blessings be upon him) said:")
 
                         ScriptureQuote(hadith: "bukhari:4992", cite: "Sahih al-Bukhari 4992, Sahih Muslim 818", arabic: 177...187, english: 204...225)
@@ -2027,7 +2027,7 @@ struct AhrufView: View {
                         ArticleParagraph(verbatim: "Ibn Shihaab az-Zuhri, a narrator of these hadiths, added after one of them in Sahih Muslim (819): “It has reached me that these seven styles are essentially one, not differing about what is permitted and what is forbidden.” The variation lies in how the words are recited, not in what the Quran commands: no Harf permits what another forbids.")
                     }
 
-                    Section(header: ArticleHeader("PROPHETIC HAdIth ON THE SEVEN AHRUF")) {
+                    Section(header: ArticleHeader("PROPHETIC HADITH ON THE SEVEN AHRUF")) {
                         ArticleParagraph(verbatim: "Prophet Muhammad (peace and blessings be upon him) said:")
 
                         ScriptureQuote(hadith: "bukhari:4992", cite: "Sahih al-Bukhari 4992, Sahih Muslim 818", arabic: 177...187, english: 204...225)
@@ -2664,6 +2664,11 @@ struct QiraatContradictView: View {
         }
         .navigationTitle("Do the Qiraat Contradict?")
         .englishArticle().selectableArticleList(article: "QiraatContradictView")
+        #if os(iOS) && HAS_QURAN
+        // The reading cards draw from the Qiraat table: parsed off the main thread while the first
+        // screen is read, so a card scrolled to is drawn whole on its first frame.
+        .task { await Task.detached(priority: .userInitiated) { QiraatVariantsStore.shared.prewarm() }.value }
+        #endif
     }
 
     static let sections: [ArticleSection] = [
@@ -2704,44 +2709,57 @@ struct QiraatContradictView: View {
             .longOnly(.quote(text: "“So there is no incompatibility, opposition, or contradiction in any of the readings” (Ibn al-Jazari, an-Nashr fi al-Qiraa’aat al-Ashr 1/51).", arabic: "فَلَيسَ فِي شَيءٍ مِنَ القِرَاءَاتِ تَنَافٍ وَلَا تَضَادٌّ وَلَا تَنَاقُضٌ", dimmed: true)),
         ]),
         ArticleSection("1. THE SAME WORD, SAID TWO WAYS", [
-            .markdown("The word and its meaning are one; only its sound differs. In al-FaatiHah most of the readers say **aS-SiraaT** with a sad, while Qunbul from Ibn Kathir and Ruways from Ya‘qub say **aS-SiraaT** with a sin. Ibn Kathir reads **rooH al-quds** where the others say **rooH al-qudus**, and in “the ignorant would think them self-sufficient” some say **yaHsabuhum** and others **yaHsibuhum**. These are among the examples Ibn al-Jazari gives for this kind, which he says are simply dialects: nothing in the meaning moves at all."),
+            .markdown("The word and its meaning are one; only its sound differs. In al-FaatiHah most of the readers say **aS-SiraaT** with a sad (ص), while Qunbul from Ibn Kathir and Ruways from Ya‘qub say **as-siraaT** with a sin (س). Ibn Kathir reads **rooH al-quds** where the others say **rooH al-qudus**, and in “the ignorant would think them self-sufficient” some say **yaHsabuhum** and others **yaHsibuhum**. These are among the examples Ibn al-Jazari gives for this kind, which he says are simply dialects: nothing in the meaning moves at all."),
             .ayah("1:6"),
+            .readings("1:6", 0),
+            .text("Set side by side in Arabic, the two differ by one letter, and both mean “the straight path.”"),
+            .longOnly(.readings("2:87", 0, rasm: "القدس")),
+            .longOnly(.readings("2:273", 0, rasm: "يحسبهم")),
         ]),
         ArticleSection("2. TWO MEANINGS, BOTH TRUE OF ONE THING", [
             .text("Here the words differ and so does the sense, but both senses describe the same subject, so the second reading adds a meaning instead of opposing the first. It is as though two aayaat had been joined in one."),
             .ayah("1:4"),
-            .markdown("Aasim, al-Kisaa’i, Ya‘qub, and Khalaf read **maaliki**, “Owner of the Day of Judgement”; the rest read **maaliki**, “King of the Day of Judgement.” Allah is both: He owns that Day and everything in it, and He is its King, whose command alone is obeyed in it."),
+            .readings("1:4", 0, rasm: "ملك"),
+            .markdown("Aasim, al-Kisaa’i, Ya‘qub, and Khalaf read **maaliki (مَالِكِ)**, with a long a: “Owner of the Day of Judgement.” The rest read **maliki (مَلِكِ)**, with a short a: “King of the Day of Judgement.” Allah is both: He owns that Day and everything in it, and He is its King, whose command alone is obeyed in it."),
             .longOnly(.ayah("2:10", words: 9...11)),
-            .longOnly(.markdown("The readers of Kufah read **yakdhiboon**, “because they used to lie”; the others read **yukadhdhiboon**, “because they used to deny.” The hypocrites did both: they lied when they said “we believe,” and they denied the Messenger in their hearts.")),
+            .longOnly(.readings("2:10", 0, rasm: "يكذبون")),
+            .longOnly(.markdown("The readers of Kufah read **yakdhiboon (يَكْذِبُونَ)**, “because they used to lie”; the others read **yukadhdhiboon (يُكَذِّبُونَ)**, with a shaddah on the dhaal, “because they used to deny.” The hypocrites did both: they lied when they said “we believe,” and they denied the Messenger in their hearts.")),
             .longOnly(.ayah("2:259", words: 48...55)),
-            .longOnly(.markdown("Ibn Aamir and the readers of Kufah read **nunshizuha**, “how We raise them up” and set them in place; the rest read **nunshiruha**, “how We bring them to life.” Allah did both to the same bones, and the ayah goes on to say He then clothed them with flesh.")),
+            .longOnly(.readings("2:259", 0, rasm: "ننشرها")),
+            .longOnly(.markdown("Ibn Aamir and the readers of Kufah read **nunshizuha (نُنشِزُهَا)**, with a zaay, “how We raise them up” and set them in place; the rest read **nunshiruha (نُنشِرُهَا)**, with a raa’, “how We bring them to life.” Allah did both to the same bones, and the ayah goes on to say He then clothed them with flesh.")),
             .longOnly(.ayah("49:6", words: 3...7)),
-            .longOnly(.markdown("Most read **fa-tabayyanu**, “investigate”; Hamzah, al-Kisaa’i, and Khalaf read **fa-tathabbatu**, “hold firm and verify.” The one command needs both: do not act on a sinner’s report until you have checked it and are sure.")),
+            .longOnly(.readings("49:6", 0, rasm: "فتبينوا")),
+            .longOnly(.markdown("Most read **fa-tabayyanu (فَتَبَيَّنُوا)**, “investigate”; Hamzah, al-Kisaa’i, and Khalaf read **fa-tathabbatu (فَتَثَبَّتُوا)**, “hold firm and verify.” The one command needs both: do not act on a sinner’s report until you have checked it and are sure.")),
         ]),
         ArticleSection("3. TWO MEANINGS, BOTH TRUE OF TWO THINGS", [
             .text("Here the two readings speak of two different things, so they could not be said of one subject, but each is true of its own, and they meet without any clash."),
             .ayah("2:125", words: 6...10),
-            .markdown("Most read **wa-ttakhidhu**, a command: “And take the standing place of Ibrahim as a place of prayer.” Naafi‘ and Ibn Aamir read **wa-ttakhadhu**, a report: “and they took the standing place of Ibrahim as a place of prayer.” One reading gives the command, the other records that it was carried out. Both are true."),
+            .readings("2:125", 1, rasm: "واتخذوا"),
+            .markdown("Most read **wa-ttakhidhu (وَاتَّخِذُوا)**, with a kasrah on the khaa’, a command: “And take the standing place of Ibrahim as a place of prayer.” Naafi‘ and Ibn Aamir read **wa-ttakhadhu (وَاتَّخَذُوا)**, with a fatHah, a report: “and they took the standing place of Ibrahim as a place of prayer.” One reading gives the command, the other records that it was carried out. Both are true."),
             .longOnly(.ayah("17:102", words: 0...10)),
-            .longOnly(.markdown("This is one of Ibn al-Jazari’s own examples. Musa (peace be upon him) is answering Pharaoh. Most read **la-qad ‘alimta**, “you have certainly known” that none but the Lord of the heavens and the earth sent these signs down; al-Kisaa’i reads **la-qad ‘alimtu**, “I have certainly known.” Pharaoh knew it in himself while denying it, as Allah says of his people that “they rejected them, while their souls were convinced thereof” (Quran 27:14), and Musa knew it with certainty. Each reading is true of its own speaker.")),
+            .longOnly(.readings("17:102", 0, rasm: "علمت")),
+            .longOnly(.markdown("This is one of Ibn al-Jazari’s own examples. Musa (peace be upon him) is answering Pharaoh. Most read **la-qad ‘alimta (عَلِمْتَ)**, “you have certainly known” that none but the Lord of the heavens and the earth sent these signs down; al-Kisaa’i reads **la-qad ‘alimtu (عَلِمْتُ)**, “I have certainly known.” Pharaoh knew it in himself while denying it, as Allah says of his people that “they rejected them, while their souls were convinced thereof” (Quran 27:14), and Musa knew it with certainty. Each reading is true of its own speaker.")),
             .longOnly(.ayah("27:14", words: 0...3)),
             .longOnly(.ayah("3:146", words: 0...6)),
-            .longOnly(.markdown("Most read **qaatala**, “how many a prophet fought, with many devoted men beside him”; Naafi‘, Ibn Kathir, Abu Amr, and Ya‘qub read **qutila**, “how many a prophet was killed, with many devoted men beside him.” Some prophets fought alongside their followers and some were killed among them, and in both cases the believers with them did not weaken, as the ayah goes on to say. The two readings together tell the whole history.")),
+            .longOnly(.readings("3:146", 1, rasm: "قتل")),
+            .longOnly(.markdown("Most read **qaatala (قَاتَلَ)**, “how many a prophet fought, with many devoted men beside him”; Naafi‘, Ibn Kathir, Abu Amr, and Ya‘qub read **qutila (قُتِلَ)**, “how many a prophet was killed, with many devoted men beside him.” Some prophets fought alongside their followers and some were killed among them, and in both cases the believers with them did not weaken, as the ayah goes on to say. The two readings together tell the whole history.")),
         ]),
         ArticleSection("ONE RASM CARRIES THEM ALL", [
             .markdown("The copies of the Quran that Uthman (may Allah be pleased with him) sent to the cities were written in the **rasm (رَسم)**, the bare skeleton of the letters, without the dots that tell ba’ from ta’ or ra’ from zaay, and without vowel marks. Ibn al-Jazari records that the Companions left the copies bare on purpose, so that one written form would hold the readings the Prophet had taught."),
-            .longOnly(.markdown("Look at the examples above with the dots taken away. **ننشزها** and **ننشرها** are one skeleton, differing only by the dot on the zaay. **فتبينوا** and **فتثبتوا** are the same row of teeth. **ملك** is written without its alif, so it carries both **maaliki** and **maaliki**. The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
-            .shortOnly(.markdown("Look at the example above in the bare skeleton: **ملك** is written without its alif, so it carries both **maaliki** and **maaliki**. The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
+            .longOnly(.markdown("Look at the examples above with the dots taken away, as each card’s skeleton shows them. **ننشزها** and **ننشرها** are one skeleton, differing only by the dot on the zaay. **فتبينوا** and **فتثبتوا** are the same row of teeth. **ملك** is written without its alif, so it carries both **maaliki**, “Owner,” and **maliki**, “King.” The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
+            .shortOnly(.markdown("Look at the example above in the bare skeleton: **ملك** is written without its alif, so it carries both **maaliki**, “Owner,” and **maliki**, “King.” The readings are not two texts that have to be reconciled; they are one text, read in the ways it was revealed to be read.")),
             .text("That is the opposite of what a corrupted book looks like. When copyists change a text, the result is two texts that disagree, and a later scholar has to decide which one is original. With the Quran the readings were received from the Prophet first, then written in one rasm the Companions agreed on, and every canonical reading fits inside it. A reading that does not fit the rasm is not counted as Quran at all."),
             .door(.article("CompileView")),
         ]),
         ArticleSection("WHEN THE READINGS TOUCH A RULING", only: .long, [
             .text("The hardest test is an ayah of law, because there a contradiction would show itself as two rulings. Take the ayah about approaching one’s wife after her menses:"),
             .ayah("2:222", words: 10...20),
-            .markdown("Hafs and most of the readers read **Hatta yathurna**, “until they are pure,” meaning the bleeding has stopped. Shu‘bah from Aasim, Hamzah, al-Kisaa’i, and Khalaf read **Hatta yaTTahharna**, “until they have purified themselves,” meaning by the bath. The same ayah then says, in every reading, **“and when they have purified themselves (taTahharna), then come to them.”** So the two readings do not give two rulings; together they give the one ruling the majority of the scholars hold: the bleeding must stop, and she must take the ritual bath."),
+            .readings("2:222", 0, rasm: "يطهرن"),
+            .markdown("Hafs and most of the readers read **Hatta yaThurna (يَطْهُرْنَ)**, “until they are pure,” meaning the bleeding has stopped. Shu‘bah from Aasim, Hamzah, al-Kisaa’i, and Khalaf read **Hatta yaTTahharna (يَطَّهَّرْنَ)**, “until they have purified themselves,” meaning by the bath. The same ayah then says, in every reading, **“and when they have purified themselves (taTahharna), then come to them.”** So the two readings do not give two rulings; together they give the one ruling the majority of the scholars hold: the bleeding must stop, and she must take the ritual bath."),
             .text("Ibn Taymiyyah gives this very ayah, and the two readings of “touched” women in the ayah of wuDu, as examples of readings that agree in one respect and differ in another, each adding to the ruling rather than overturning it."),
-            .markdown("The case people raise most is the washing of the feet in wuDu. In Surah al-Ma’idah, Hafs and others read **wa-arjulakum**, joining the feet to the washed limbs, while Ibn Kathir, Abu Amr, Hamzah, Abu Ja‘far, Khalaf, and Shu‘bah from Aasim read **wa-arjulikum**, beside the wiped head. The Prophet (peace be upon him) washed his feet in every description of his wuDu, and warned those who only wiped them:"),
+            .markdown("The case people raise most is the washing of the feet in wuDu. In Surah al-Ma’idah, Hafs and others read **wa-arjulakum (وَأَرْجُلَكُمْ)**, with a fatHah on the laam, joining the feet to the washed limbs, while Ibn Kathir, Abu Amr, Hamzah, Abu Ja‘far, Khalaf, and Shu‘bah from Aasim read **wa-arjulikum (وَأَرْجُلِكُمْ)**, with a kasrah, beside the wiped head. The Prophet (peace be upon him) washed his feet in every description of his wuDu, and warned those who only wiped them:"),
             .ayah("5:6", words: 12...16),
+            .readings("5:6", 0, rasm: "وارجلكم"),
             .hadith("bukhari:60", cite: "Sahih al-Bukhari 60, Sahih Muslim 241", arabic: 48...51, english: [53...58]),
             .text("Ibn Kathir (may Allah have mercy on him) records the scholars’ explanations of the second reading: that its ending follows the neighbouring word, as Arabic allows; that it refers to wiping over leather socks, which ash-Shafi‘i held and which the Sunnah also established; or that it means a light washing. Then he settles the ruling:"),
             .quote(text: "“On every interpretation, washing the feet is an obligation that cannot be done without, because of the ayah and the hadiths” (Ibn Kathir, Tafsir al-Quran al-Azim 3/53, on 5:6).", arabic: "وَعَلَى كُلِّ تَقدِيرٍ فَالوَاجِبُ غَسلُ الرِّجلَينِ فَرضًا، لَا بُدَّ مِنهُ لِلآيَةِ وَالأَحَادِيثِ", dimmed: true),
@@ -3446,7 +3464,7 @@ struct MadhabView: View {
             .markdown("**What if my madhhab contradicts an authentic hadith?**"),
             .text("Then the hadith is followed, because that is exactly what the four imams commanded. Ash-Shafi‘i and Ahmad are quoted above in “Unity Through Diversity”, and Malik below; Abu Hanifah (may Allah have mercy on him) said:"),
             .quote(text: "“It is not permitted for anyone to take our opinion without knowing where we took it from” (Ibn Abd al-Barr, al-Intiqaa’; Ibn al-Qayyim, I‘laam al-Muwaqqi‘een).", arabic: "لَا يَحِلُّ لِأَحَدٍ أَن يَأخُذَ بِقَولِنَا مَا لَم يَعلَم مِن أَينَ أَخَذنَاهُ", dimmed: true),
-            .text("Al-Albani (may Allah have mercy on him) gathered these statements of the imams in the introduction to Sifaat Salaat an-Nabi, and drew the conclusion the imams themselves drew: leaving an imam’s opinion for the authentic hadith is obedience to the imam, not disloyalty to him. Allah says:"),
+            .text("Al-Albani (may Allah have mercy on him) gathered these statements of the imams in the introduction to Sifat Salaat an-Nabi, and drew the conclusion the imams themselves drew: leaving an imam’s opinion for the authentic hadith is obedience to the imam, not disloyalty to him. Allah says:"),
             .ayah("24:63", words: 15...26),
             .longOnly(.text("Two cautions keep this honest. First, a hadith may be authentic yet abrogated, restricted by another text, or understood by the Companions differently from its first appearance, so the one who acts on it must be able to verify the chain, the abrogation, and the meaning; a layman who meets such a hadith asks a scholar rather than ruling alone. Second, no scholar may set aside an authentic, unabrogated hadith merely because his imam did not act on it, for the imam had an excuse (the next question) and he does not.")),
             .shortOnly(.text("Two cautions keep this honest. First, a hadith may be authentic yet abrogated, restricted by another text, or understood by the Companions differently from its first appearance, so the one who acts on it must be able to verify the chain, the abrogation, and the meaning; a layman who meets such a hadith asks a scholar rather than ruling alone. Second, no scholar may set aside an authentic, unabrogated hadith merely because his imam did not act on it, for the imam had an excuse and he does not.")),

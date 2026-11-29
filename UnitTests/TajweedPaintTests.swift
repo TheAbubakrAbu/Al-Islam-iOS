@@ -1429,3 +1429,63 @@ final class QiraatLetterDiffTests: XCTestCase {
         XCTAssertEqual(both("رَزَقۡنَٰهُمۡ", "رَزَقۡنَٰهُمۡ").1, [])
     }
 }
+
+/// The word card's HEAVY AND LIGHT block (`TajweedStore.letterWeights`, Abu, 2026-11-29): every raa,
+/// heavy letter and laam of Allah's name in a word, read by the tests the colors are painted with, and
+/// a heavy letter under a kasra at its lightest (ق غ خ) or a little lighter (ص ض ط ظ), never light.
+@MainActor
+final class TajweedLetterWeightTests: XCTestCase {
+    /// The weights of the ayah's first word whose bare letters are `letters` (the marks and the
+    /// pause signs dropped, so the test names words plainly).
+    private func weights(_ surah: Int, _ ayah: Int, _ letters: String) async throws -> [TajweedLetterWeight] {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let raw = try XCTUnwrap(data.ayah(surah: surah, ayah: ayah)).rawArabicText(surahId: surah, qiraahOverride: "")
+        func bare(_ word: String) -> String {
+            String(String.UnicodeScalarView(word.unicodeScalars.filter {
+                (0x0621...0x063A).contains($0.value) || (0x0641...0x064A).contains($0.value) || $0.value == 0x0671
+            }))
+        }
+        let ranges = WordTokens.ranges(in: raw)
+        let range = try XCTUnwrap(ranges.first { bare((raw as NSString).substring(with: $0)) == letters },
+                                  "\(surah):\(ayah) has no word \(letters)")
+        return TajweedStore.shared.letterWeights(text: raw, wordRange: range)
+    }
+
+    private func kinds(_ found: [TajweedLetterWeight]) -> [String] {
+        found.map { "\($0.base) \($0.kind)" }
+    }
+
+    func testTheWeightsOfAWord() async throws {
+        // صِرَٰطَ (1:7): the saad under its kasra stays clearly heavy, the raa and the taa are heavy.
+        let w1 = try await weights(1, 7, "صرط")
+        XCTAssertEqual(kinds(w1), ["ص heavyLighter", "ر heavy", "ط heavy"])
+        // غَيۡرِ (1:7): a heavy ghayn, then a light raa under its kasra.
+        let w2 = try await weights(1, 7, "غير")
+        XCTAssertEqual(kinds(w2), ["غ heavy", "ر light"])
+        // قِيلَ (2:11): the qaaf under a kasra is the lightest heavy sound there is.
+        let w3 = try await weights(2, 11, "قيل")
+        XCTAssertEqual(kinds(w3), ["ق heavyLightest"])
+        // ٱللَّهِ after بِسۡمِ (1:1): the laam of the name is light after a kasra.
+        let w4 = try await weights(1, 1, "ٱلله")
+        XCTAssertEqual(kinds(w4), ["ل light"])
+        // ٱلۡفَلَقِ ends 113:1: stopped on with a sukoon, so its kasra is not heard.
+        let w5 = try await weights(113, 1, "ٱلفلق")
+        XCTAssertEqual(kinds(w5).last, "ق heavy")
+    }
+
+    func testRaaReasons() async throws {
+        // ٱرۡكَبُواْ (11:41): a saakin raa right after hamzat al-wasl is heavy.
+        let ride = try await weights(11, 41, "ٱركبوا")
+        XCTAssertEqual(kinds(ride), ["ر heavy"])
+        XCTAssertTrue(ride[0].reason.contains("hamzat al-wasl"), ride[0].reason)
+        // مَجۡر۪ىٰهَا (11:41): the one imaalah of Hafs, a light raa.
+        let course = try await weights(11, 41, "مجرىها")
+        XCTAssertEqual(kinds(course), ["ر light"])
+        XCTAssertTrue(course[0].reason.contains("imaalah"), course[0].reason)
+        // لَبِٱلۡمِرۡصَادِ (89:14): a kasra before the saakin raa, but a heavy saad after it in the word.
+        let watch = try await weights(89, 14, "لبٱلمرصاد")
+        XCTAssertEqual(kinds(watch).first, "ر heavy")
+        XCTAssertTrue(watch[0].reason.contains("heavy letter follows"), watch[0].reason)
+    }
+}

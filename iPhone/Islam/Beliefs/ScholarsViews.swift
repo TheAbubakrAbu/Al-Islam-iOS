@@ -1,25 +1,250 @@
 import SwiftUI
 
-/// One scholar's entry: a bold name with the Arabic, a secondary line of dates and place, and a description.
+/// One book on a scholar's shelf (Abu, 2026-11-28: "For the scholars page mention all their books in
+/// Arabic transliteration and English and make it decorative"): its name as the house style writes it,
+/// its Arabic title, what the title means in English, the field it serves (the colour of its spine) and,
+/// where a page has room, a line on what it is. The corpus builder (Scripts/build_islam_corpus.py) reads
+/// these literals for search and Ask AI, so the arguments stay in this order.
+struct ScholarBook: Hashable {
+    enum Subject: Hashable {
+        case tafsir, hadith, narrators, creed, fiqh, history, heart
+
+        var label: String {
+            switch self {
+            case .tafsir: return "TAFSIR"
+            case .hadith: return "HADITH"
+            case .narrators: return "NARRATORS"
+            case .creed: return "CREED"
+            case .fiqh: return "FIQH"
+            case .history: return "HISTORY"
+            case .heart: return "THE HEART"
+            }
+        }
+
+        var color: Color {
+            switch self {
+            case .tafsir: return .green
+            case .hadith: return .teal
+            case .narrators: return .cyan
+            case .creed: return .indigo
+            case .fiqh: return .orange
+            case .history: return .brown
+            case .heart: return .pink
+            }
+        }
+    }
+
+    let title: String
+    let arabic: String
+    let english: String
+    let subject: Subject
+    /// Whose book, where one entry names several scholars.
+    var by: String? = nil
+    var note: String? = nil
+
+    init(_ title: String, _ arabic: String, _ english: String, _ subject: Subject, by: String? = nil, note: String? = nil) {
+        self.title = title
+        self.arabic = arabic
+        self.english = english
+        self.subject = subject
+        self.by = by
+        self.note = note
+    }
+}
+
+/// A scholar's books as a shelf: each one a row with a cloth spine in its field's colour (two gilt
+/// bands across it), the Arabic title set large, the transliteration and the English under it.
+struct ScholarBookshelf: View {
+    @Environment(\.appearance) private var appearance
+
+    let books: [ScholarBook]
+    var title = "HIS BOOKS"
+
+    init(_ books: [ScholarBook], title: String = "HIS BOOKS") {
+        self.books = books
+        self.title = title
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Image(systemName: "books.vertical.fill")
+                    .font(.caption.weight(.bold))
+                Text(verbatim: title)
+                    .font(.caption.weight(.bold))
+                    .tracking(AppLanguage.letterSpacing(1.1))
+                Spacer(minLength: 8)
+                Text(verbatim: "\(books.count)")
+                    .font(.caption2.weight(.heavy))
+                    .monospacedDigit()
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 2)
+                    .background(Capsule().fill(accent.opacity(0.18)))
+            }
+            .foregroundColor(accent)
+            .padding(.bottom, 8)
+            .accessibilityElement(children: .combine)
+
+            ForEach(Array(books.enumerated()), id: \.offset) { index, book in
+                if index > 0 {
+                    Rectangle()
+                        .fill(accent.opacity(0.14))
+                        .frame(height: 1)
+                        .padding(.leading, 18)
+                }
+                row(book)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 0.45, radius: 14))
+        .padding(.vertical, 4)
+    }
+
+    private func row(_ book: ScholarBook) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            spine(book.subject.color)
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: book.subject.label)
+                        .font(.system(size: 9, weight: .heavy))
+                        .tracking(AppLanguage.letterSpacing(0.8))
+                        .foregroundColor(book.subject.color)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(Capsule().strokeBorder(book.subject.color.opacity(0.55), lineWidth: 1))
+                        .fixedSize()
+                    Text.islamArabic(book.arabic, highlightAllah: appearance.highlightAllahIslam)
+                        .font(appearance.islamArabicFont(base: 21, relativeTo: .title3))
+                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                        .foregroundColor(.primary)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+
+                Text(verbatim: book.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(verbatim: book.by.map { "\(book.english) · by \($0)" } ?? book.english)
+                    .font(.footnote.italic())
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if let note = book.note {
+                    Text(verbatim: note)
+                        .font(.footnote)
+                        .foregroundColor(.primary.opacity(0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 1)
+                }
+            }
+        }
+        .padding(.vertical, 9)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// A book's spine: the cloth in its colour, with a gilt band near each end.
+    private func spine(_ color: Color) -> some View {
+        RoundedRectangle(cornerRadius: 2, style: .continuous)
+            .fill(LinearGradient(colors: [color.opacity(0.95), color.opacity(0.6)],
+                                 startPoint: .leading, endPoint: .trailing))
+            .overlay(
+                VStack {
+                    band
+                    Spacer(minLength: 0)
+                    band
+                }
+                .padding(.vertical, 5)
+            )
+            .frame(width: 8)
+            .frame(minHeight: 44, maxHeight: .infinity)
+            .accessibilityHidden(true)
+    }
+
+    private var band: some View {
+        Rectangle()
+            .fill(Color.yellow.opacity(0.75))
+            .frame(height: 1.5)
+            .padding(.horizontal, 1)
+    }
+}
+
+/// One scholar's entry: his name with the Arabic set large beside it, a line of dates and place, a
+/// description, and his books on a shelf under it when he wrote any.
 struct ScholarEntry: View {
+    @Environment(\.appearance) private var appearance
+
     let name: String
     let arabic: String
     let meta: String
     let description: String
+    var books: [ScholarBook] = []
+
+    init(name: String, arabic: String, meta: String, description: String, books: [ScholarBook] = []) {
+        self.name = name
+        self.arabic = arabic
+        self.meta = meta
+        self.description = description
+        self.books = books
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("**\(name)**, \(arabic)")
-                .font(.body)
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 6) {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    nameText
+                    Spacer(minLength: 8)
+                    arabicText(accent)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    nameText
+                    arabicText(accent)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
 
-            Text(meta)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "calendar")
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(accent)
+                Text(verbatim: meta)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
-            Text(description)
+            Text(verbatim: description)
                 .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !books.isEmpty {
+                // An entry that names several scholars ("Abu Dawud, at-Tirmidhi, ...") shelves their books.
+                ScholarBookshelf(books, title: name.contains(",") || name.contains(" and ") ? "THEIR BOOKS" : "HIS BOOKS")
+                    .padding(.top, 4)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var nameText: some View {
+        Text(verbatim: name)
+            .font(.headline)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func arabicText(_ accent: Color) -> some View {
+        Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
+            .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
+            .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+            .foregroundColor(accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 }
 
@@ -229,7 +454,9 @@ struct SalafScholarsView: View {
 
                     ScholarEntry(name: "Al-Hasan al-BaSri", arabic: "الحَسَن البَصرِي", meta: "d. 110 AH / 728 CE · Basrah", description: "Raised in the house of Umm Salamah, the preacher of Basrah whose sermons on the Hereafter, sincerity, and the decree are the pattern of every later reminder. It was from his circle that WaaSil ibn ATa withdrew to found the Mu‘tazilah, and al-Hasan remained upon the Sunnah.")
 
-                    ScholarEntry(name: "Mujaahid ibn Jabr", arabic: "مُجَاهِدُ بنُ جَبرٍ", meta: "d. 104 AH / 722 CE · Makkah", description: "Who said he read the Quran to Ibn Abbas three times, stopping at every verse to ask about it. His explanations fill the tafsir of at-Tabari.")
+                    ScholarEntry(name: "Mujaahid ibn Jabr", arabic: "مُجَاهِدُ بنُ جَبرٍ", meta: "d. 104 AH / 722 CE · Makkah", description: "Who said he read the Quran to Ibn Abbas three times, stopping at every verse to ask about it. His explanations fill the tafsir of at-Tabari.", books: [
+                        ScholarBook("Tafsir Mujahid", "تَفسِيرُ مُجَاهِد", "The Tafsir of Mujaahid", .tafsir, note: "His explanations of the Quran as his student Ibn Abi Najeeh carried them, later gathered into one book."),
+                    ])
 
                     ScholarEntry(name: "Sa‘id ibn Jubayr, Ikrimah, ATaa’ ibn Abi RabaaH", arabic: "تَلَامِيذُ ابنِ عَبَّاسٍ", meta: "d. 95, 105, 114 AH · Kufah and Makkah", description: "The three other great students of Ibn Abbas. Sa‘id ibn Jubayr was killed by al-Hajjaaj in 95 AH after the revolt of Ibn al-Ash‘ath, and his death is counted a martyrdom; Ikrimah carried his master’s tafsir; ATaa’ was the mufti of Makkah in the Hajj season.")
 
@@ -240,36 +467,108 @@ struct SalafScholarsView: View {
                     ScholarEntry(name: "Umar ibn Abd al-Azeez", arabic: "عُمَرُ بنُ عَبدِ العَزِيزِ", meta: "d. 101 AH / 720 CE · Syria", description: "The just caliph counted among the rightly guided, who ordered the first official writing down of the hadith and returned the wealth of the state to the people.")
 
                     ScholarEntry(name: "Ibn Shihaab az-Zuhri", arabic: "ابنُ شِهَابٍ الزُّهرِيُّ", meta: "d. 124 AH / 742 CE · Madinah", description: "The first to systematically record the hadith of Madinah, the teacher of Malik, and a narrator in the chains of a huge part of the Sunnah.")
+
+                    ArticleParagraph(verbatim: "The Taabi‘oon taught by narration more than by writing books, so most of them left no book of their own. What they said reached us in the books of those who came after them: the tafsir of at-Tabari is full of Mujaahid, and the MuwaTTa’ of Malik of az-Zuhri.")
                 }
 
                 Section(header: ArticleHeader("THE IMAMS OF FIQH")) {
-                    ArticleParagraph(articleMarkdown: "The students of the Taabi‘oon, the **Atbaa‘ at-Taabi‘een**, were the third generation. From them and from the students they taught came the four imams of the schools of fiqh (see “The Madhaahib of Fiqh”): **Abu Hanifah** (80–150 AH), **Malik** (93–179 AH), **ash-Shafi‘i** (150–204 AH), and **Ahmad ibn Hanbal** (164–241 AH). Beside them stood imams of equal rank whose schools did not survive as madhaahib but whose knowledge did:")
+                    ArticleParagraph(articleMarkdown: "The students of the Taabi‘oon, the **Atbaa‘ at-Taabi‘een**, were the third generation. From them and from the students they taught came the four imams of the schools of fiqh (see “The Madhaahib of Fiqh”): **Abu Hanifah** (80–150 AH), **Malik** (93–179 AH), **ash-Shafi‘i** (150–204 AH), and **Ahmad ibn Hanbal** (164–241 AH).")
+
+                    ScholarBookshelf([
+                        ScholarBook("Al-Fiqh al-Akbar", "الفِقهُ الأَكبَر", "The Greater Understanding", .creed, by: "Abu Hanifah", note: "A short creed narrated from him; the scholars differ over how reliably its wording reaches him. His fiqh itself was written down by his students Abu Yusuf and Muhammad ibn al-Hasan."),
+                        ScholarBook("Al-MuwaTTa’", "المُوَطَّأ", "The Well-Trodden Path", .hadith, by: "Malik", note: "The hadith and the practice of Madinah with his own rulings. Before the two Sahihs were written, ash-Shafi‘i counted it the most authentic book after the Book of Allah."),
+                        ScholarBook("Ar-Risaalah", "الرِّسَالَة", "The Treatise", .fiqh, by: "ash-Shafi‘i", note: "The first book written on the principles of fiqh."),
+                        ScholarBook("Al-Umm", "الأُمّ", "The Mother Book", .fiqh, by: "ash-Shafi‘i", note: "His fiqh, chapter by chapter, as he taught it in Egypt."),
+                        ScholarBook("Al-Musnad", "المُسنَد", "The Musnad", .hadith, by: "Ahmad ibn Hanbal", note: "Some 27,000 narrations, arranged by the Companion who narrated each."),
+                        ScholarBook("USool as-Sunnah", "أُصُولُ السُّنَّة", "The Foundations of the Sunnah", .creed, by: "Ahmad ibn Hanbal", note: "The creed of Ahl as-Sunnah in short lines, narrated from him by Abdoos ibn Malik."),
+                        ScholarBook("Az-Zuhd", "الزُّهد", "Detachment from the World", .heart, by: "Ahmad ibn Hanbal"),
+                        ScholarBook("FaDaa’il aS-SaHaabah", "فَضَائِلُ الصَّحَابَة", "The Virtues of the Companions", .hadith, by: "Ahmad ibn Hanbal"),
+                    ], title: "THE FOUR IMAMS’ BOOKS")
+
+                    ArticleParagraph(verbatim: "Beside them stood imams of equal rank whose schools did not survive as madhaahib but whose knowledge did:")
 
                     ScholarEntry(name: "Al-Awzaa‘i", arabic: "الأَوزَاعِي", meta: "88–157 AH · Beirut, Syria", description: "The imam of Syria, whose school was followed in Syria for about two centuries and in Andalusia until the Maliki school replaced it, and who said, “Hold to the narrations of those who came before, even if the people reject you” (al-KhaTeeb al-Baghdaadi, Sharaf ASHaab al-Hadith 6; al-Aajurri, ash-Sharee‘ah 127).")
 
-                    ScholarEntry(name: "Sufyan ath-Thawri", arabic: "سُفيَان الثَّورِي", meta: "97–161 AH · Kufah", description: "Called “the Commander of the Believers in hadith,” a jurist with his own school, and the ascetic who said innovation is more beloved to Iblis than sin, for sin is repented of and innovation is not (al-Laalakaa’i, SharH USool I‘tiqaad Ahl as-Sunnah 238).")
+                    ScholarEntry(name: "Sufyan ath-Thawri", arabic: "سُفيَان الثَّورِي", meta: "97–161 AH · Kufah", description: "Called “the Commander of the Believers in hadith,” a jurist with his own school, and the ascetic who said innovation is more beloved to Iblis than sin, for sin is repented of and innovation is not (al-Laalakaa’i, SharH USool I‘tiqaad Ahl as-Sunnah 238).", books: [
+                        ScholarBook("Tafsir ath-Thawri", "تَفسِيرُ الثَّورِي", "The Tafsir of ath-Thawri", .tafsir, note: "His explanations of the Quran, a part of which survives."),
+                    ])
 
                     ScholarEntry(name: "Al-Layth ibn Sa‘d", arabic: "اللَّيثُ بنُ سَعدٍ", meta: "94–175 AH · Egypt", description: "The imam of Egypt, of whom ash-Shafi‘i said he was a greater jurist than Malik but his students did not preserve his school (adh-Dhahabi, Siyar A‘laam an-Nubalaa’, vol. 8, in his biography).")
 
-                    ScholarEntry(name: "Abdullah ibn al-Mubaarak", arabic: "عَبدُ اللَّهِ بنُ المُبَارَكِ", meta: "118–181 AH · Marw, Khuraasaan", description: "Scholar, merchant, warrior, and ascetic in one; the author of az-Zuhd and al-Jihad, and the man who said, “The isnaad is part of the religion; were it not for the isnaad, anyone would say whatever he wished” (Muqaddimah of Sahih Muslim).")
+                    ScholarEntry(name: "Abdullah ibn al-Mubaarak", arabic: "عَبدُ اللَّهِ بنُ المُبَارَكِ", meta: "118–181 AH · Marw, Khuraasaan", description: "Scholar, merchant, warrior, and ascetic in one; the author of az-Zuhd and al-Jihad, and the man who said, “The isnaad is part of the religion; were it not for the isnaad, anyone would say whatever he wished” (Muqaddimah of Sahih Muslim).", books: [
+                        ScholarBook("Az-Zuhd war-Raqaa’iq", "الزُّهدُ وَالرَّقَائِق", "Detachment from the World and the Softening of Hearts", .heart),
+                        ScholarBook("Kitaab al-Jihaad", "كِتَابُ الجِهَاد", "The Book of Jihad", .hadith),
+                        ScholarBook("Al-Birr waS-Silah", "البِرُّ وَالصِّلَة", "Goodness and Keeping Family Ties", .heart),
+                        ScholarBook("Musnad Ibn al-Mubarak", "مُسنَدُ ابنِ المُبَارَك", "The Musnad of Ibn al-Mubaarak", .hadith),
+                    ])
 
-                    ScholarEntry(name: "Sufyan ibn Uyaynah, Wakee‘, al-FuDayl ibn IyaaD", arabic: "ابنُ عُيَينَةَ، وَكِيعٌ، الفُضَيلُ", meta: "d. 198, 197, 187 AH · Makkah and Kufah", description: "Sufyan ibn Uyaynah, the hadith master of Makkah and teacher of ash-Shafi‘i and Ahmad; Wakee‘ ibn al-JarraaH, the teacher of ash-Shafi‘i and Ahmad in Kufah; and al-FuDayl ibn IyaaD, the repentant highwayman who became the worshipper of the Haram, whose words on sincerity the Salaf passed down.")
+                    ScholarEntry(name: "Sufyan ibn Uyaynah, Wakee‘, al-FuDayl ibn IyaaD", arabic: "ابنُ عُيَينَةَ، وَكِيعٌ، الفُضَيلُ", meta: "d. 198, 197, 187 AH · Makkah and Kufah", description: "Sufyan ibn Uyaynah, the hadith master of Makkah and teacher of ash-Shafi‘i and Ahmad; Wakee‘ ibn al-JarraaH, the teacher of ash-Shafi‘i and Ahmad in Kufah; and al-FuDayl ibn IyaaD, the repentant highwayman who became the worshipper of the Haram, whose words on sincerity the Salaf passed down.", books: [
+                        ScholarBook("Az-Zuhd", "الزُّهد", "Detachment from the World", .heart, by: "Wakee‘"),
+                    ])
                 }
 
-                Section(header: ArticleHeader("THE IMAMS OF HAdIth")) {
+                Section(header: ArticleHeader("THE IMAMS OF HADITH")) {
                     ArticleParagraph(verbatim: "The generation after the four imams gave the nation the collections in which the Sunnah is preserved:")
 
-                    ScholarEntry(name: "Yahya ibn Ma‘een, Ali ibn al-Madeeni, Ishaq ibn Raahwayh", arabic: "أَئِمَّة الجَرح وَالتَّعدِيل", meta: "d. 233, 234, 238 AH · Baghdad, Basrah, Nishapur", description: "The masters of narrator criticism, the companions of Imam Ahmad, and the teachers of al-Bukhari.")
+                    ScholarEntry(name: "Yahya ibn Ma‘een, Ali ibn al-Madeeni, Ishaq ibn Raahwayh", arabic: "أَئِمَّة الجَرح وَالتَّعدِيل", meta: "d. 233, 234, 238 AH · Baghdad, Basrah, Nishapur", description: "The masters of narrator criticism, the companions of Imam Ahmad, and the teachers of al-Bukhari.", books: [
+                        ScholarBook("At-Taareekh", "تَارِيخُ ابنِ مَعِين", "The History of Ibn Ma‘een", .narrators, by: "Yahya ibn Ma‘een", note: "His verdicts on narrators, as his student ad-Doori recorded them."),
+                        ScholarBook("Al-Ilal", "العِلَل", "The Hidden Defects", .narrators, by: "Ali ibn al-Madeeni", note: "The faults hidden in chains that look sound."),
+                        ScholarBook("Musnad Ishaq ibn Rahwayh", "مُسنَدُ إِسحَاقَ بنِ رَاهَوَيه", "The Musnad of Ishaq ibn Raahwayh", .hadith, by: "Ishaq ibn Raahwayh"),
+                    ])
 
-                    ScholarEntry(name: "Muhammad ibn Isma‘il al-Bukhari", arabic: "البُخَارِي", meta: "194–256 AH / 810–870 CE · Bukhara", description: "Who chose about 7,300 hadith from six hundred thousand for his Sahih, the most authentic book after the Quran, praying two units before entering each one.")
+                    ScholarEntry(name: "Muhammad ibn Isma‘il al-Bukhari", arabic: "البُخَارِي", meta: "194–256 AH / 810–870 CE · Bukhara", description: "Who chose about 7,300 hadith from six hundred thousand for his Sahih, the most authentic book after the Quran, praying two units before entering each one.", books: [
+                        ScholarBook("Al-Jami‘ as-Sahih", "الجَامِعُ الصَّحِيح", "The Authentic Collection", .hadith, note: "Known as Sahih al-Bukhari: the most authentic book after the Quran, its chapter headings carrying his fiqh."),
+                        ScholarBook("Al-Adab al-Mufrad", "الأَدَبُ المُفرَد", "Manners, in a Book of Their Own", .hadith, note: "The Prophet’s guidance on manners, with the sayings of the Companions."),
+                        ScholarBook("At-Taareekh al-Kabeer", "التَّارِيخُ الكَبِير", "The Great History", .narrators, note: "The narrators of hadith, one by one."),
+                        ScholarBook("Khalq Af‘aal al-Ibaad", "خَلقُ أَفعَالِ العِبَاد", "The Creation of the Servants’ Deeds", .creed, note: "Against the Jahmiyyah: the Quran is the speech of Allah, uncreated, while our reciting of it is our own deed."),
+                        ScholarBook("Raf‘ al-Yadayn", "جُزءُ رَفعِ اليَدَين", "Raising the Hands in the Prayer", .fiqh),
+                    ])
 
-                    ScholarEntry(name: "Muslim ibn al-Hajjaaj", arabic: "مُسلِم", meta: "204–261 AH / 821–875 CE · Nishapur", description: "Al-Bukhari’s student, whose Sahih is second to his master’s in authenticity and first in arrangement.")
+                    ScholarEntry(name: "Muslim ibn al-Hajjaaj", arabic: "مُسلِم", meta: "204–261 AH / 821–875 CE · Nishapur", description: "Al-Bukhari’s student, whose Sahih is second to his master’s in authenticity and first in arrangement.", books: [
+                        ScholarBook("Al-Musnad as-Sahih", "المُسنَدُ الصَّحِيح", "The Authentic Musnad", .hadith, note: "Known as Sahih Muslim, with every route of a hadith gathered in one place."),
+                        ScholarBook("At-Tamyeez", "التَّميِيز", "Telling Them Apart", .narrators, note: "How the critics tell a narrator’s slip from his sound report."),
+                        ScholarBook("Al-Kuna wal-Asmaa’", "الكُنَى وَالأَسمَاء", "Kunyahs and Names", .narrators),
+                    ])
 
-                    ScholarEntry(name: "Abu Dawud, at-Tirmidhi, an-Nasa’i, Ibn Majah", arabic: "أَصحَاب السُّنَن", meta: "d. 275, 279, 303, 273 AH", description: "The authors of the four Sunan, completing the six books. At-Tirmidhi (a student of al-Bukhari) recorded the grade of each hadith and the opinions of the jurists; an-Nasa’i was the strictest of them in narrators.")
+                    ScholarEntry(name: "Abu Dawud, at-Tirmidhi, an-Nasa’i, Ibn Majah", arabic: "أَصحَاب السُّنَن", meta: "d. 275, 279, 303, 273 AH", description: "The authors of the four Sunan, completing the six books. At-Tirmidhi (a student of al-Bukhari) recorded the grade of each hadith and the opinions of the jurists; an-Nasa’i was the strictest of them in narrators.", books: [
+                        ScholarBook("Sunan Abi Dawud", "سُنَنُ أَبِي دَاوُد", "The Sunan of Abu Dawud", .hadith, by: "Abu Dawud", note: "The hadith of rulings, with his remarks on their chains."),
+                        ScholarBook("Masaa’il al-Imam Ahmad", "مَسَائِلُ الإِمَامِ أَحمَد", "Questions to Imam Ahmad", .fiqh, by: "Abu Dawud"),
+                        ScholarBook("Al-Jaami‘", "الجَامِع", "The Comprehensive Collection", .hadith, by: "at-Tirmidhi", note: "Known as Jami‘ at-Tirmidhi: each hadith with its grade and the jurists who acted on it."),
+                        ScholarBook("Ash-Shamaa’il al-Muhammadiyyah", "الشَّمَائِلُ المُحَمَّدِيَّة", "The Description of Muhammad", .history, by: "at-Tirmidhi", note: "His appearance, his clothing, his food and his manners, hadith by hadith."),
+                        ScholarBook("Al-Mujtaba", "المُجتَبَى", "The Chosen", .hadith, by: "an-Nasa’i", note: "Known as Sunan an-Nasa’i, the shorter Sunan, drawn from his as-Sunan al-Kubra."),
+                        ScholarBook("AD-Du‘afaa’ wal-Matrookoon", "الضُّعَفَاءُ وَالمَترُوكُون", "The Weak and Abandoned Narrators", .narrators, by: "an-Nasa’i"),
+                        ScholarBook("Sunan Ibn Majah", "سُنَنُ ابنِ مَاجَه", "The Sunan of Ibn Majah", .hadith, by: "Ibn Majah", note: "The sixth of the six books."),
+                    ])
 
-                    ScholarEntry(name: "Ad-Darimi, Ibn Khuzaymah, Ibn Hibbaan, ad-DaaraquTni, al-Haakim, al-Bayhaqi", arabic: "الحُفَّاظ", meta: "3rd to 5th century AH", description: "The hadith masters whose Sunan, Sahihs, and Mustadrak preserved what the six left, and whose books on creed (al-Bukhari’s Khalq Af‘aal al-Ibaad, the reply to the Jahmiyyah of Uthman ibn Sa‘id ad-Darimi (d. 280 AH), a different man from the Darimi of the Sunan, Ibn Khuzaymah’s Kitaab at-TawHeed) recorded the Athari creed with its evidences; al-Bayhaqi, though Ash‘ari in creed, preserved in al-Asmaa’ waS-Sifaat the narrations of the Salaf on the attributes.")
+                    ScholarEntry(name: "Ad-Darimi, Ibn Khuzaymah, Ibn Hibbaan, ad-DaaraquTni, al-Haakim, al-Bayhaqi", arabic: "الحُفَّاظ", meta: "3rd to 5th century AH", description: "The hadith masters whose Sunan, Sahihs, and Mustadrak preserved what the six left, and whose books on creed (al-Bukhari’s Khalq Af‘aal al-Ibaad, the reply to the Jahmiyyah of Uthman ibn Sa‘id ad-Darimi (d. 280 AH), a different man from the Darimi of the Sunan, Ibn Khuzaymah’s Kitaab at-TawHeed) recorded the Athari creed with its evidences; al-Bayhaqi, though Ash‘ari in creed, preserved in al-Asmaa’ waS-Sifaat the narrations of the Salaf on the attributes.", books: [
+                        ScholarBook("Sunan ad-Darimi", "سُنَنُ الدَّارِمِيّ", "The Sunan of ad-Darimi", .hadith, by: "Abdullah ad-Darimi"),
+                        ScholarBook("Ar-Radd ‘ala al-Jahmiyyah", "الرَّدُّ عَلَى الجَهمِيَّة", "The Reply to the Jahmiyyah", .creed, by: "Uthman ibn Sa‘id ad-Darimi"),
+                        ScholarBook("Naqd ad-Darimi ‘ala al-Mareesi", "نَقضُ الدَّارِمِيِّ عَلَى المَرِيسِيّ", "Ad-Darimi’s Refutation of al-Mareesi", .creed, by: "Uthman ibn Sa‘id ad-Darimi"),
+                        ScholarBook("Kitaab at-TawHeed", "كِتَابُ التَّوحِيد", "The Book of TawHeed", .creed, by: "Ibn Khuzaymah", note: "The attributes of Allah affirmed, each with its chain."),
+                        ScholarBook("Sahih Ibn Khuzaymah", "صَحِيحُ ابنِ خُزَيمَة", "The Sahih of Ibn Khuzaymah", .hadith, by: "Ibn Khuzaymah"),
+                        ScholarBook("Sahih Ibn Hibban", "صَحِيحُ ابنِ حِبَّان", "The Sahih of Ibn Hibbaan", .hadith, by: "Ibn Hibbaan"),
+                        ScholarBook("Ath-Thiqaat", "الثِّقَات", "The Trustworthy Narrators", .narrators, by: "Ibn Hibbaan"),
+                        ScholarBook("Sunan ad-Daraqutni", "سُنَنُ الدَّارَقُطنِيّ", "The Sunan of ad-DaaraquTni", .hadith, by: "ad-DaaraquTni"),
+                        ScholarBook("Al-Ilal", "العِلَل", "The Hidden Defects", .narrators, by: "ad-DaaraquTni"),
+                        ScholarBook("Al-Mustadrak ‘ala as-Sahihayn", "المُستَدرَكُ عَلَى الصَّحِيحَين", "What the Two Sahihs Left Out", .hadith, by: "al-Haakim", note: "Hadith he judged to meet their conditions; adh-Dhahabi checked his verdicts."),
+                        ScholarBook("As-Sunan al-Kubra", "السُّنَنُ الكُبرَى", "The Great Sunan", .hadith, by: "al-Bayhaqi"),
+                        ScholarBook("Shu‘ab al-Iman", "شُعَبُ الإِيمَان", "The Branches of Faith", .heart, by: "al-Bayhaqi"),
+                        ScholarBook("Dalaa’il an-Nubuwwah", "دَلَائِلُ النُّبُوَّة", "The Proofs of Prophethood", .history, by: "al-Bayhaqi"),
+                        ScholarBook("Al-Asmaa’ waS-Sifaat", "الأَسمَاءُ وَالصِّفَات", "The Names and Attributes", .creed, by: "al-Bayhaqi"),
+                    ])
 
-                    ScholarEntry(name: "Al-Barbahaari, Ibn BaTTah, al-Laalakaa’i, Ibn Abd al-Barr, al-KhaTeeb al-Baghdaadi", arabic: "أَئِمَّة السُّنَّة", meta: "d. 329, 387, 418, 463, 463 AH", description: "Al-Barbahaari and Ibn BaTTah, the Hanbali imams of Iraq, and the Shafi‘i al-Laalakaa’i, who wrote the creed of the Salaf down sect by sect (SharH as-Sunnah, al-Ibaanah, SharH USool I‘tiqaad Ahl as-Sunnah); the Maliki Ibn Abd al-Barr of Andalusia, the hadith master of the West; and al-KhaTeeb, the historian of Baghdad and author of Sharaf ASHaab al-Hadith.")
+                    ScholarEntry(name: "Al-Barbahaari, Ibn BaTTah, al-Laalakaa’i, Ibn Abd al-Barr, al-KhaTeeb al-Baghdaadi", arabic: "أَئِمَّة السُّنَّة", meta: "d. 329, 387, 418, 463, 463 AH", description: "Al-Barbahaari and Ibn BaTTah, the Hanbali imams of Iraq, and the Shafi‘i al-Laalakaa’i, who wrote the creed of the Salaf down sect by sect (SharH as-Sunnah, al-Ibaanah, SharH USool I‘tiqaad Ahl as-Sunnah); the Maliki Ibn Abd al-Barr of Andalusia, the hadith master of the West; and al-KhaTeeb, the historian of Baghdad and author of Sharaf ASHaab al-Hadith.", books: [
+                        ScholarBook("SharH as-Sunnah", "شَرحُ السُّنَّة", "Explaining the Sunnah", .creed, by: "al-Barbahaari"),
+                        ScholarBook("Al-Ibaanah", "الإِبَانَة", "The Clear Statement", .creed, by: "Ibn BaTTah", note: "The creed of the saved group, each point with its narrations."),
+                        ScholarBook("SharH USool I‘tiqaad Ahl as-Sunnah", "شَرحُ أُصُولِ اعتِقَادِ أَهلِ السُّنَّةِ وَالجَمَاعَة", "Explaining the Foundations of the Creed of Ahl as-Sunnah", .creed, by: "al-Laalakaa’i"),
+                        ScholarBook("At-Tamheed", "التَّمهِيد", "The Groundwork", .hadith, by: "Ibn Abd al-Barr", note: "The meanings and the chains of the MuwaTTa’ of Malik."),
+                        ScholarBook("Jami‘ Bayan al-Ilm wa FaDlih", "جَامِعُ بَيَانِ العِلمِ وَفَضلِه", "Knowledge and Its Virtue", .heart, by: "Ibn Abd al-Barr"),
+                        ScholarBook("Al-Isti‘aab", "الاستِيعَاب", "The Full Account", .history, by: "Ibn Abd al-Barr", note: "The lives of the Companions."),
+                        ScholarBook("Taareekh Baghdad", "تَارِيخُ بَغدَاد", "The History of Baghdad", .history, by: "al-KhaTeeb"),
+                        ScholarBook("Al-Kifaayah fi ‘Ilm ar-Riwaayah", "الكِفَايَةُ فِي عِلمِ الرِّوَايَة", "What Suffices in the Science of Narration", .narrators, by: "al-KhaTeeb"),
+                        ScholarBook("Sharaf ASHaab al-Hadith", "شَرَفُ أَصحَابِ الحَدِيث", "The Honour of the People of Hadith", .creed, by: "al-KhaTeeb"),
+                        ScholarBook("IqtiDaa’ al-Ilm al-Amal", "اقتِضَاءُ العِلمِ العَمَلَ", "Knowledge Demands Action", .heart, by: "al-KhaTeeb"),
+                    ])
                 }
 
                 Section(header: ArticleHeader("WHAT MADE THEM THE SALAF")) {
@@ -307,11 +606,14 @@ struct TabariView: View {
                 }
 
                 Section(header: ArticleHeader("HIS WORKS")) {
-                    ArticleParagraph(articleMarkdown: "**Jami‘ al-Bayan ‘an Ta’wil Ay al-Quran (جَامِع البَيَان)**, known as Tafsir at-Tabari: the mother of all books of tafsir. For each verse he gathers the explanations of the Companions and the Taabi‘oon with their chains of narration, weighs them, and gives his judgement with the reasoning from the Arabic language. Later works of tafsir bil-ma’thoor, including Ibn Kathir’s, draw on it.")
-
-                    ArticleParagraph(articleMarkdown: "**Taareekh ar-Rusul wal-Mulook (تَارِيخ الرُّسُل وَالمُلُوك)**, the History of the Prophets and Kings: the great chronicle from the creation to the year 302 AH, in which the reports are given with their chains so that the reader can judge them, since he warned in its introduction that he was a transmitter, not a guarantor, of what he collected.")
-
-                    ArticleParagraph(articleMarkdown: "**Tahdheeb al-Athar**, a hadith work left unfinished; **Ikhtilaaf al-Fuqahaa’** on the differences of the jurists; and **SareeH as-Sunnah (صَرِيح السُّنَّة)**, his short statement of creed.")
+                    ScholarBookshelf([
+                        ScholarBook("Jami‘ al-Bayan ‘an Ta’wil Aay al-Quran", "جَامِعُ البَيَانِ عَن تَأوِيلِ آيِ القُرآن", "The Comprehensive Exposition of the Interpretation of the Verses of the Quran", .tafsir, note: "Known as Tafsir at-Tabari: the mother of all books of tafsir. For each verse he gathers the explanations of the Companions and the Taabi‘oon with their chains, weighs them, and gives his judgement from the Arabic language. Later works of tafsir by narration, Ibn Kathir’s among them, draw on it."),
+                        ScholarBook("Taareekh ar-Rusul wal-Mulook", "تَارِيخُ الرُّسُلِ وَالمُلُوك", "The History of the Messengers and Kings", .history, note: "The great chronicle from the creation to the year 302 AH. He gave each report with its chain so the reader could judge it, warning in his introduction that he was a transmitter of what he collected, not its guarantor."),
+                        ScholarBook("Tahdheeb al-Aathaar", "تَهذِيبُ الآثَار", "The Refinement of the Narrations", .hadith, note: "A hadith work with the fiqh drawn from each narration, left unfinished."),
+                        ScholarBook("Ikhtilaaf al-Fuqahaa’", "اختِلَافُ الفُقَهَاء", "The Differences of the Jurists", .fiqh),
+                        ScholarBook("SareeH as-Sunnah", "صَرِيحُ السُّنَّة", "The Plain Sunnah", .creed, note: "His short statement of the creed of Ahl as-Sunnah."),
+                        ScholarBook("At-TabSeer fi Ma‘aalim ad-Deen", "التَّبصِيرُ فِي مَعَالِمِ الدِّين", "Insight into the Landmarks of the Religion", .creed, note: "A letter on creed to the people of his homeland, Tabaristan."),
+                    ])
                 }
 
                 Section(header: ArticleHeader("HIS CREED")) {
@@ -360,10 +662,23 @@ struct IbnTaymiyyahView: View {
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
-                        ArticleParagraph(articleMarkdown: "**Al-Aqeedah al-WaasiTiyyah (العَقِيدَة الوَاسِطِيَّة)**: the creed of the Salaf in a few pages, written in one sitting for a judge from WaasiT, and examined and approved in three public debates in Damascus in 705 AH.")
-                        ArticleParagraph(articleMarkdown: "**Minhaaj as-Sunnah an-Nabawiyyah (مِنهَاج السُّنَّة النَّبَوِيَّة)**: the reply to the RaafiDi Ibn al-MuTahhar al-Hilli, and the most complete defence of the Companions and the caliphate ever written.")
-                        ArticleParagraph(articleMarkdown: "**Daar’ Ta‘aaruD al-Aql wan-Naql**: showing that sound reason never contradicts authentic revelation, and answering the kalaam theologians on their own ground.")
-                        ArticleParagraph(articleMarkdown: "**IqtiDaa’ aS-SiraaT al-Mustaqeem**: on innovations and on imitating the disbelievers in their festivals. **Al-Jawaab as-Sahih**: the reply to Christianity. **Ar-Radd ‘ala al-ManTiqiyyeen**: the refutation of Greek logic. **Al-Uboodiyyah**, **Al-Furqaan**, **As-Siyaasah ash-Shar‘iyyah**, and hundreds of treatises gathered in the thirty-seven volumes of **Majmoo‘ al-Fataawa (مَجمُوع الفَتَاوَى)**.")
+                        ScholarBookshelf([
+                            ScholarBook("Al-Aqeedah al-WaasiTiyyah", "العَقِيدَةُ الوَاسِطِيَّة", "The Creed for the People of WaasiT", .creed, note: "The creed of the Salaf in a few pages, written in one sitting for a judge from WaasiT, and examined and approved in three public debates in Damascus in 705 AH."),
+                            ScholarBook("Al-Fatwa al-Hamawiyyah al-Kubra", "الفَتوَى الحَمَوِيَّةُ الكُبرَى", "The Great Answer to the People of Hamaah", .creed, note: "On the attributes of Allah, with the words of the Salaf generation by generation."),
+                            ScholarBook("At-Tadmuriyyah", "الرِّسَالَةُ التَّدمُرِيَّة", "The Letter to the People of Tadmur", .creed, note: "The principles of the Names and Attributes and of the decree."),
+                            ScholarBook("Kitaab al-Eemaan", "كِتَابُ الإِيمَان", "The Book of Faith", .creed),
+                            ScholarBook("Minhaaj as-Sunnah an-Nabawiyyah", "مِنهَاجُ السُّنَّةِ النَّبَوِيَّة", "The Way of the Prophetic Sunnah", .creed, note: "The reply to the RaafiDi Ibn al-MuTahhar al-Hilli, and the most complete defence of the Companions and the caliphate ever written."),
+                            ScholarBook("Dar’ Ta‘aaruD al-Aql wan-Naql", "دَرءُ تَعَارُضِ العَقلِ وَالنَّقل", "Averting Conflict between Reason and Revelation", .creed, note: "Showing that sound reason never contradicts authentic revelation, and answering the kalaam theologians on their own ground."),
+                            ScholarBook("Al-Jawaab as-Sahih", "الجَوَابُ الصَّحِيحُ لِمَن بَدَّلَ دِينَ المَسِيح", "The Correct Answer to Those Who Changed the Religion of the Messiah", .creed, note: "His reply to Christianity."),
+                            ScholarBook("Ar-Radd ‘ala al-ManTiqiyyeen", "الرَّدُّ عَلَى المَنطِقِيِّين", "The Refutation of the Logicians", .creed, note: "Against Greek logic."),
+                            ScholarBook("IqtiDaa’ aS-SiraaT al-Mustaqeem", "اقتِضَاءُ الصِّرَاطِ المُستَقِيم", "What the Straight Path Requires", .creed, note: "On innovations, and on imitating the disbelievers in their festivals."),
+                            ScholarBook("Al-Furqaan", "الفُرقَانُ بَينَ أَولِيَاءِ الرَّحمَنِ وَأَولِيَاءِ الشَّيطَان", "The Criterion between the Allies of the Most Merciful and the Allies of ShayTaan", .heart),
+                            ScholarBook("Al-Uboodiyyah", "العُبُودِيَّة", "Servitude to Allah", .heart),
+                            ScholarBook("Muqaddimah fi USool at-Tafsir", "مُقَدِّمَةٌ فِي أُصُولِ التَّفسِير", "An Introduction to the Principles of Tafsir", .tafsir),
+                            ScholarBook("As-Siyaasah ash-Shar‘iyyah", "السِّيَاسَةُ الشَّرعِيَّة", "Governance by the Sharee‘ah", .fiqh),
+                            ScholarBook("AS-Saarim al-Maslool", "الصَّارِمُ المَسلُولُ عَلَى شَاتِمِ الرَّسُول", "The Drawn Sword against Whoever Reviles the Messenger", .fiqh),
+                            ScholarBook("Majmoo‘ al-Fataawa", "مَجمُوعُ الفَتَاوَى", "The Collected Fatwas", .fiqh, note: "Hundreds of his treatises and answers, gathered in thirty-seven volumes."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("HIS STUDENTS")) {
@@ -384,7 +699,14 @@ struct IbnTaymiyyahView: View {
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
-                        ArticleParagraph(articleMarkdown: "**Al-Aqeedah al-WaasiTiyyah**, the creed of the Salaf in a few pages; **Minhaaj as-Sunnah an-Nabawiyyah**, the reply to a RaafiDi book and the fullest defence of the Companions; **Daar’ Ta‘aaruD al-Aql wan-Naql**, showing that sound reason never contradicts authentic revelation; and hundreds of treatises gathered in the thirty-seven volumes of **Majmoo‘ al-Fataawa (مَجمُوع الفَتَاوَى)**.")
+                        ScholarBookshelf([
+                            ScholarBook("Al-Aqeedah al-WaasiTiyyah", "العَقِيدَةُ الوَاسِطِيَّة", "The Creed for the People of WaasiT", .creed),
+                            ScholarBook("Minhaaj as-Sunnah an-Nabawiyyah", "مِنهَاجُ السُّنَّةِ النَّبَوِيَّة", "The Way of the Prophetic Sunnah", .creed),
+                            ScholarBook("Dar’ Ta‘aaruD al-Aql wan-Naql", "دَرءُ تَعَارُضِ العَقلِ وَالنَّقل", "Averting Conflict between Reason and Revelation", .creed),
+                            ScholarBook("Al-Jawaab as-Sahih", "الجَوَابُ الصَّحِيحُ لِمَن بَدَّلَ دِينَ المَسِيح", "The Correct Answer to Those Who Changed the Religion of the Messiah", .creed),
+                            ScholarBook("IqtiDaa’ aS-SiraaT al-Mustaqeem", "اقتِضَاءُ الصِّرَاطِ المُستَقِيم", "What the Straight Path Requires", .creed),
+                            ScholarBook("Majmoo‘ al-Fataawa", "مَجمُوعُ الفَتَاوَى", "The Collected Fatwas", .fiqh),
+                        ])
                     }
 
                     Section(header: ArticleHeader("HIS STUDENTS")) {
@@ -423,10 +745,24 @@ struct IbnQayyimView: View {
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
-                        ArticleParagraph(articleMarkdown: "**Madaarij as-Saalikeen (مَدَارِج السَّالِكِين)**: the stations of the journey to Allah, taking the language of the Sufis and correcting it by the Quran and the Sunnah; his masterpiece on the purification of the heart.")
-                        ArticleParagraph(articleMarkdown: "**Zad al-Ma‘aad (زَاد المَعَاد)**: the guidance of the Prophet (peace be upon him) in every part of life, from worship to medicine, drawn from the seerah and the hadith.")
-                        ArticleParagraph(articleMarkdown: "**I‘laam al-Muwaqqi‘een (إِعلَام المُوَقِّعِين)**: the principles of law and fatwa, and the danger of blind following.")
-                        ArticleParagraph(articleMarkdown: "**Al-Waabil aS-Sayyib** on dhikr; **Ad-Da’ wad-Dawaa’** (al-Jawaab al-Kaafi) on sin and its cure; **Ighaathat al-Lahfaan** on the snares of ShayTaan and the shirk of the grave-worshippers; **Ar-RooH** on the soul; **MiftaaH Daar as-Sa‘aadah** on knowledge; **Al-Fawaa’id**; **Haadi al-ArwaaH** on Paradise; and **al-Kaafiyah ash-Shaafiyah** (an-Nooniyyah), a poem of some six thousand lines on the creed of the Salaf.")
+                        ScholarBookshelf([
+                            ScholarBook("Zaad al-Ma‘aad fi Hady Khayr al-Ibaad", "زَادُ المَعَادِ فِي هَديِ خَيرِ العِبَاد", "Provisions for the Hereafter from the Guidance of the Best of Servants", .fiqh, note: "The guidance of the Prophet (peace be upon him) in every part of life, from worship to medicine, drawn from the seerah and the hadith."),
+                            ScholarBook("Madaarij as-Saalikeen", "مَدَارِجُ السَّالِكِين", "The Ranks of the Wayfarers", .heart, note: "The stations of the journey to Allah, taking the language of the Sufis and correcting it by the Quran and the Sunnah; his masterpiece on the purification of the heart."),
+                            ScholarBook("I‘laam al-Muwaqqi‘een", "إِعلَامُ المُوَقِّعِينَ عَن رَبِّ العَالَمِين", "Informing Those Who Sign on Behalf of the Lord of the Worlds", .fiqh, note: "The principles of law and fatwa, and the danger of blind following."),
+                            ScholarBook("Ad-Daa’ wad-Dawaa’", "الدَّاءُ وَالدَّوَاء", "The Disease and the Cure", .heart, note: "Also called al-Jawaab al-Kaafi: on sin and its cure."),
+                            ScholarBook("Al-Waabil aS-Sayyib", "الوَابِلُ الصَّيِّب", "The Abundant Rain", .heart, note: "On dhikr."),
+                            ScholarBook("Ighaathat al-Lahfaan", "إِغَاثَةُ اللَّهفَان", "Rescuing the Distressed", .heart, note: "On the snares of ShayTaan and the shirk of the grave-worshippers."),
+                            ScholarBook("Ar-RooH", "الرُّوح", "The Soul", .creed),
+                            ScholarBook("Shifaa’ al-Aleel", "شِفَاءُ العَلِيل", "Healing the Sick", .creed, note: "On the decree and wisdom of Allah."),
+                            ScholarBook("AS-Sawaa‘iq al-Mursalah", "الصَّوَاعِقُ المُرسَلَة", "The Unleashed Thunderbolts", .creed, note: "Against the Jahmiyyah and those who empty the attributes of their meaning."),
+                            ScholarBook("Ijtimaa‘ al-Juyoosh al-Islamiyyah", "اجتِمَاعُ الجُيُوشِ الإِسلَامِيَّة", "The Gathering of the Armies of Islam", .creed, note: "The sayings of the Salaf that Allah is above His Throne."),
+                            ScholarBook("MiftaaH Daar as-Sa‘aadah", "مِفتَاحُ دَارِ السَّعَادَة", "The Key to the Abode of Happiness", .heart, note: "On knowledge and its virtue."),
+                            ScholarBook("Haadi al-ArwaaH", "حَادِي الأَروَاحِ إِلَى بِلَادِ الأَفرَاح", "Spurring Souls on to the Lands of Joy", .creed, note: "On Paradise."),
+                            ScholarBook("Jalaa’ al-Afhaam", "جَلَاءُ الأَفهَام", "Clearing the Understanding", .hadith, note: "On sending blessings upon the Prophet (peace be upon him)."),
+                            ScholarBook("‘Uddat aS-Saabireen", "عُدَّةُ الصَّابِرِين", "The Provisions of the Patient", .heart),
+                            ScholarBook("Al-Fawaa’id", "الفَوَائِد", "The Benefits", .heart),
+                            ScholarBook("Al-Kaafiyah ash-Shaafiyah", "الكَافِيَةُ الشَّافِيَة", "The Sufficient and Healing Poem", .creed, note: "Known as an-Nooniyyah: some six thousand lines on the creed of the Salaf."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("HIS WORDS")) {
@@ -442,7 +778,14 @@ struct IbnQayyimView: View {
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
-                        ArticleParagraph(articleMarkdown: "**Madaarij as-Saalikeen** on the heart’s journey to Allah, **Zad al-Ma‘aad** on the guidance of the Prophet (peace be upon him), **I‘laam al-Muwaqqi‘een** on law and fatwa, and **ad-Da’ wad-Dawaa’** on sin and its cure, among many others.")
+                        ScholarBookshelf([
+                            ScholarBook("Zaad al-Ma‘aad fi Hady Khayr al-Ibaad", "زَادُ المَعَادِ فِي هَديِ خَيرِ العِبَاد", "Provisions for the Hereafter from the Guidance of the Best of Servants", .history),
+                            ScholarBook("Madaarij as-Saalikeen", "مَدَارِجُ السَّالِكِين", "The Ranks of the Wayfarers", .heart),
+                            ScholarBook("I‘laam al-Muwaqqi‘een", "إِعلَامُ المُوَقِّعِينَ عَن رَبِّ العَالَمِين", "Informing Those Who Sign on Behalf of the Lord of the Worlds", .fiqh),
+                            ScholarBook("Ad-Daa’ wad-Dawaa’", "الدَّاءُ وَالدَّوَاء", "The Disease and the Cure", .heart),
+                            ScholarBook("Al-Waabil aS-Sayyib", "الوَابِلُ الصَّيِّب", "The Abundant Rain", .heart),
+                            ScholarBook("Al-Kaafiyah ash-Shaafiyah", "الكَافِيَةُ الشَّافِيَة", "The Sufficient and Healing Poem", .creed),
+                        ])
                     }
 
                     Section(header: ArticleHeader("HIS WORDS")) {
@@ -478,10 +821,18 @@ struct DhahabiView: View {
                 }
 
                 Section(header: ArticleHeader("HIS WORKS")) {
-                    ArticleParagraph(articleMarkdown: "**Siyar A‘laam an-Nubalaa’ (سِيَر أَعلَام النُّبَلَاء)**: the biographies of the notable figures of Islam from the Companions to his own time, in some twenty-five volumes, with his own judgements on their knowledge, creed, and character.")
-                    ArticleParagraph(articleMarkdown: "**Taareekh al-Islam (تَارِيخ الإِسلَام)**: the history of Islam by decade with the deaths of the notable men of each, the largest work of its kind.")
-                    ArticleParagraph(articleMarkdown: "**Meezaan al-I‘tidaal**: the criticised narrators of hadith, one by one, with the verdicts of the imams. **Tadhkirat al-HuffaaDh**: the generations of the hadith masters. **Al-Kaashif** on the narrators of the six books. **TalkheeS al-Mustadrak**, his check on al-Haakim’s claims of authenticity.")
-                    ArticleParagraph(articleMarkdown: "**Al-Uluww lil-Aliyy al-Ghaffaar (العُلُوّ)**: the sayings of the Salaf affirming that Allah is above His creation, gathered generation by generation; and **al-Kabaa’ir**, the major sins with their evidences.")
+                    ScholarBookshelf([
+                        ScholarBook("Siyar A‘laam an-Nubalaa’", "سِيَرُ أَعلَامِ النُّبَلَاء", "The Lives of the Noble Figures", .history, note: "The biographies of the notable figures of Islam from the Companions to his own time, in some twenty-five volumes, with his own judgements on their knowledge, creed and character."),
+                        ScholarBook("Taareekh al-Islam", "تَارِيخُ الإِسلَام", "The History of Islam", .history, note: "The history of Islam decade by decade, with the deaths of the notable men of each: the largest work of its kind."),
+                        ScholarBook("Meezaan al-I‘tidaal", "مِيزَانُ الاعتِدَال", "The Balance of Moderation", .narrators, note: "The criticised narrators of hadith, one by one, with the verdicts of the imams."),
+                        ScholarBook("Tadhkirat al-HuffaaDh", "تَذكِرَةُ الحُفَّاظ", "The Memorial of the Hadith Masters", .narrators, note: "The generations of the hadith masters."),
+                        ScholarBook("Al-Kaashif", "الكَاشِف", "The Revealer", .narrators, note: "On the narrators of the six books."),
+                        ScholarBook("TalkheeS al-Mustadrak", "تَلخِيصُ المُستَدرَك", "The Mustadrak Abridged", .hadith, note: "His check on al-Haakim’s claims of authenticity."),
+                        ScholarBook("Ma‘rifat al-Qurraa’ al-Kibar", "مَعرِفَةُ القُرَّاءِ الكِبَار", "Knowing the Great Reciters", .tafsir, note: "The lives of the masters of the Qiraat."),
+                        ScholarBook("Al-Uluww lil-‘Aliyy al-Ghaffaar", "العُلُوُّ لِلعَلِيِّ الغَفَّار", "The Highness of the Most High, the Forgiving", .creed, note: "The sayings of the Salaf affirming that Allah is above His creation, gathered generation by generation."),
+                        ScholarBook("Al-Kabaa’ir", "الكَبَائِر", "The Major Sins", .heart, note: "The major sins, with their evidences."),
+                        ScholarBook("Al-MooqiDhah", "المُوقِظَة", "The Awakener", .narrators, note: "The terms of the science of hadith in a few pages."),
+                    ])
                 }
 
                 Section(header: ArticleHeader("HIS STANDARD")) {
@@ -521,12 +872,20 @@ struct IbnKathirView: View {
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
-                        ArticleParagraph(articleMarkdown: "**Tafsir al-Quran al-Azim (تَفسِير القُرآن العَظِيم)**: the tafsir most read by Muslims today, in which he explains each verse by other verses, then by the hadith with its grade, then by the Companions and Taabi‘oon, and warns against the Israelite reports and weak narrations. He set out the method in his introduction, quoting his teacher Ibn Taymiyyah’s Muqaddimah fi USool at-Tafsir:")
+                        ScholarBookshelf([
+                            ScholarBook("Tafsir al-Quran al-Azim", "تَفسِيرُ القُرآنِ العَظِيم", "Explaining the Mighty Quran", .tafsir, note: "The tafsir most read by Muslims today."),
+                            ScholarBook("Al-Bidaayah wan-Nihaayah", "البِدَايَةُ وَالنِّهَايَة", "The Beginning and the End", .history, note: "The history of the world from the creation, through the prophets, the seerah in great detail, the caliphates and the events of every year to 768 AH, ending with the signs of the Hour and the Hereafter."),
+                            ScholarBook("QiSaS al-Anbiyaa’", "قَصَصُ الأَنبِيَاء", "The Stories of the Prophets", .history, note: "Drawn from al-Bidaayah wan-Nihaayah."),
+                            ScholarBook("As-Seerah an-Nabawiyyah", "السِّيرَةُ النَّبَوِيَّة", "The Life of the Prophet", .history, note: "Drawn from al-Bidaayah wan-Nihaayah."),
+                            ScholarBook("FaDaa’il al-Quran", "فَضَائِلُ القُرآن", "The Virtues of the Quran", .tafsir),
+                            ScholarBook("Jami‘ al-Masanid was-Sunan", "جَامِعُ المَسَانِيدِ وَالسُّنَن", "The Compilation of the Musnads and Sunans", .hadith, note: "The hadith of the ten books arranged by Companion."),
+                            ScholarBook("IkhtiSaar ‘Uloom al-Hadith", "اختِصَارُ عُلُومِ الحَدِيث", "The Sciences of Hadith Abridged", .narrators),
+                            ScholarBook("Musnad al-Faruq", "مُسنَدُ الفَارُوق", "The Narrations of Umar", .hadith, note: "The hadith and sayings of Umar ibn al-KhaTTaab."),
+                            ScholarBook("Tabaqaat ash-Shaafi‘iyyah", "طَبَقَاتُ الشَّافِعِيَّة", "The Generations of the Shafi‘i Scholars", .history),
+                        ])
+
+                        ArticleParagraph(verbatim: "In his tafsir he explains each verse by other verses, then by the hadith with its grade, then by the Companions and Taabi‘oon, and warns against the Israelite reports and weak narrations. He set out the method in his introduction, quoting his teacher Ibn Taymiyyah’s Muqaddimah fi USool at-Tafsir:")
                         ScriptureQuote(text: "“If someone asks: what is the best method of tafsir? The answer is that the soundest method is that the Quran be explained by the Quran; what is left general in one place is explained in another. If that defeats you, then by the Sunnah, for it explains the Quran and clarifies it” (Ibn Taymiyyah, Muqaddimah fi USool at-Tafsir, quoted in the introduction of Tafsir Ibn Kathir).", arabic: "فَإِن قَالَ قَائِلٌ: فَمَا أَحسَنُ طُرُقِ التَّفسِيرِ؟ فَالجَوَابُ: إِنَّ أَصَحَّ الطُّرُقِ فِي ذَلِكَ أَن يُفَسَّرَ القُرآنُ بِالقُرآنِ، فَمَا أُجمِلَ فِي مَكَانٍ فَإِنَّهُ قَد فُسِّرَ فِي مَوضِعٍ آخَرَ، فَإِن أَعيَاكَ ذَلِكَ فَعَلَيكَ بِالسُّنَّةِ فَإِنَّهَا شَارِحَةٌ لِلقُرآنِ وَمُوَضِّحَةٌ لَهُ", dimmed: true)
-
-                        ArticleParagraph(articleMarkdown: "**Al-Bidaayah wan-Nihaayah (البِدَايَة وَالنِّهَايَة)**, “The Beginning and the End”: the history of the world from the creation, through the prophets, the seerah in great detail, the caliphates, and the events of every year to 768 AH, ending with the signs of the Hour and the Hereafter. **QiSaS al-Anbiyaa’** (the stories of the prophets) and **as-Seerah an-Nabawiyyah** are drawn from it.")
-
-                        ArticleParagraph(articleMarkdown: "**Jami‘ al-Masanid was-Sunan**, an arrangement of the hadith of the ten books by Companion; **IkhtiSaar Uloom al-Hadith**, on the science of hadith; **Tabaqaat ash-Shaafi‘iyyah**; and a commentary on Sahih al-Bukhari left unfinished.")
                     }
 
                     Section(header: ArticleHeader("HIS PLACE")) {
@@ -540,8 +899,12 @@ struct IbnKathirView: View {
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
-                        ArticleParagraph(articleMarkdown: "**Tafsir al-Quran al-Azim (تَفسِير القُرآن العَظِيم)**: the tafsir most read by Muslims today, explaining each verse by other verses, then by the hadith with its grade, then by the Companions and Taabi‘oon, and warning against the Israelite reports and weak narrations.")
-                        ArticleParagraph(articleMarkdown: "**Al-Bidaayah wan-Nihaayah (البِدَايَة وَالنِّهَايَة)**: the history of the world from the creation through the prophets, the seerah and the events of every year to his own time, ending with the signs of the Hour; his **QiSaS al-Anbiyaa’** and **as-Seerah an-Nabawiyyah** are drawn from it.")
+                        ScholarBookshelf([
+                            ScholarBook("Tafsir al-Quran al-Azim", "تَفسِيرُ القُرآنِ العَظِيم", "Explaining the Mighty Quran", .tafsir),
+                            ScholarBook("Al-Bidaayah wan-Nihaayah", "البِدَايَةُ وَالنِّهَايَة", "The Beginning and the End", .history),
+                            ScholarBook("QiSaS al-Anbiyaa’", "قَصَصُ الأَنبِيَاء", "The Stories of the Prophets", .history),
+                            ScholarBook("As-Seerah an-Nabawiyyah", "السِّيرَةُ النَّبَوِيَّة", "The Life of the Prophet", .history),
+                        ])
                     }
                 }
 
@@ -569,23 +932,79 @@ struct LaterScholarsView: View {
                 }
 
                 Section(header: ArticleHeader("THE EIGHTH AND NINTH CENTURIES")) {
-                    ScholarEntry(name: "Ibn Rajab al-Hanbali", arabic: "ابنُ رَجَبٍ الحَنبَلِيُّ", meta: "736–795 AH / 1335–1393 CE · Baghdad and Damascus", description: "The student of Ibn al-Qayyim, whose Jami‘ al-Ulum wal-Hikam explains fifty foundational hadith, whose Fath al-Bari on Sahih al-Bukhari was left unfinished, and whose LaTaa’if al-Ma‘aarif and Dhayl Tabaqaat al-Hanaabilah are read to this day. In FaDl Ilm as-Salaf ‘ala Ilm al-Khalaf he wrote that beneficial knowledge is to master the texts of the Quran and the Sunnah and their meanings, bound by what is reported from the Companions, the Taabi‘oon, and those who followed them.")
+                    ScholarEntry(name: "Ibn Rajab al-Hanbali", arabic: "ابنُ رَجَبٍ الحَنبَلِيُّ", meta: "736–795 AH / 1335–1393 CE · Baghdad and Damascus", description: "The student of Ibn al-Qayyim, whose Jami‘ al-Ulum wal-Hikam explains fifty foundational hadith, whose Fath al-Bari on Sahih al-Bukhari was left unfinished, and whose LaTaa’if al-Ma‘aarif and Dhayl Tabaqaat al-Hanaabilah are read to this day. In FaDl Ilm as-Salaf ‘ala Ilm al-Khalaf he wrote that beneficial knowledge is to master the texts of the Quran and the Sunnah and their meanings, bound by what is reported from the Companions, the Taabi‘oon, and those who followed them.", books: [
+                        ScholarBook("Jami‘ al-Ulum wal-Hikam", "جَامِعُ العُلُومِ وَالحِكَم", "The Compendium of Knowledge and Wisdom", .hadith, note: "Fifty foundational hadith explained: an-Nawawi’s forty, and ten he added."),
+                        ScholarBook("Fath al-Bari", "فَتحُ البَارِي", "The Opening from the Creator", .hadith, note: "His commentary on Sahih al-Bukhari, which he did not live to finish."),
+                        ScholarBook("LaTaa’if al-Ma‘aarif", "لَطَائِفُ المَعَارِف", "Subtle Insights", .heart, note: "The months and seasons of the year, and the worship that belongs to each."),
+                        ScholarBook("SharH ‘Ilal at-Tirmidhi", "شَرحُ عِلَلِ التِّرمِذِيّ", "Explaining the Hidden Defects of at-Tirmidhi", .narrators),
+                        ScholarBook("Adh-Dhayl ‘ala Tabaqaat al-Hanaabilah", "الذَّيلُ عَلَى طَبَقَاتِ الحَنَابِلَة", "The Hanbali Scholars, Continued", .history),
+                        ScholarBook("FaDl ‘Ilm as-Salaf ‘ala ‘Ilm al-Khalaf", "فَضلُ عِلمِ السَّلَفِ عَلَى عِلمِ الخَلَف", "The Excellence of the Salaf’s Knowledge over the Later Generations’", .creed),
+                    ])
 
-                    ScholarEntry(name: "Ibn Hajar al-Asqalaani", arabic: "ابنُ حَجَرٍ العَسقَلَانِيُّ", meta: "773–852 AH / 1372–1449 CE · Cairo", description: "The Commander of the Believers in hadith of his age, whose Fath al-Bari on Sahih al-Bukhari is the greatest commentary on any hadith book, with Bulugh al-Maram, Tahdheeb at-Tahdheeb, al-ISaabah on the Companions, and Nukhbat al-Fikar. A Shafi‘i who leaned toward the Ash‘ari school in some matters, he is honoured by all of Ahl as-Sunnah for his service to the Sunnah, and he endorsed the defence of Ibn Taymiyyah.")
+                    ScholarEntry(name: "Ibn Hajar al-Asqalaani", arabic: "ابنُ حَجَرٍ العَسقَلَانِيُّ", meta: "773–852 AH / 1372–1449 CE · Cairo", description: "The Commander of the Believers in hadith of his age, whose Fath al-Bari on Sahih al-Bukhari is the greatest commentary on any hadith book, with Bulugh al-Maram, Tahdheeb at-Tahdheeb, al-ISaabah on the Companions, and Nukhbat al-Fikar. A Shafi‘i who leaned toward the Ash‘ari school in some matters, he is honoured by all of Ahl as-Sunnah for his service to the Sunnah, and he endorsed the defence of Ibn Taymiyyah.", books: [
+                        ScholarBook("Fath al-Bari", "فَتحُ البَارِي بِشَرحِ صَحِيحِ البُخَارِيّ", "The Opening from the Creator: Explaining Sahih al-Bukhari", .hadith, note: "The greatest commentary on any book of hadith, written over some twenty-five years."),
+                        ScholarBook("Bulugh al-Maram", "بُلُوغُ المَرَامِ مِن أَدِلَّةِ الأَحكَام", "Reaching the Goal: The Evidences of the Rulings", .fiqh, note: "The hadith of fiqh, chapter by chapter, with their grades."),
+                        ScholarBook("Nukhbat al-Fikar", "نُخبَةُ الفِكَر", "The Choicest Thoughts", .narrators, note: "The terms of the science of hadith in a few pages, with his own explanation, Nuzhat an-NaDhar."),
+                        ScholarBook("Tahdheeb at-Tahdheeb", "تَهذِيبُ التَّهذِيب", "The Refinement of the Refinement", .narrators, note: "The narrators of the six books, with what the critics said of each."),
+                        ScholarBook("Taqreeb at-Tahdheeb", "تَقرِيبُ التَّهذِيب", "The Refinement Brought Near", .narrators, note: "A verdict on each of those narrators in a single line."),
+                        ScholarBook("Lisaan al-Meezaan", "لِسَانُ المِيزَان", "The Pointer of the Balance", .narrators),
+                        ScholarBook("Al-ISaabah fi Tamyeez aS-SaHaabah", "الإِصَابَةُ فِي تَميِيزِ الصَّحَابَة", "Hitting the Mark in Knowing the Companions", .history),
+                    ])
                 }
 
                 Section(header: ArticleHeader("THE REVIVAL IN NAJD")) {
-                    ScholarEntry(name: "Muhammad ibn Abd al-Wahhaab", arabic: "مُحَمَّدُ بنُ عَبدِ الوَهَّابِ", meta: "1115–1206 AH / 1703–1792 CE · Najd, Arabia", description: "A Hanbali scholar who found the people of Arabia calling upon the dead at graves and trees and returned them to tawHeed with the Quran and Sunnah, in Kitaab at-TawHeed, al-USool ath-Thalaathah, Kashf ash-Shubuhaat, and the NawaaqiD al-Islam. He wrote that he followed Imam Ahmad in fiqh and called to nothing but what the four imams called to. His call, supported by Muhammad ibn Sa‘ood, made the creed of the Salaf the creed of a state and spread its books through the nation.")
+                    ScholarEntry(name: "Muhammad ibn Abd al-Wahhaab", arabic: "مُحَمَّدُ بنُ عَبدِ الوَهَّابِ", meta: "1115–1206 AH / 1703–1792 CE · Najd, Arabia", description: "A Hanbali scholar who found the people of Arabia calling upon the dead at graves and trees and returned them to tawHeed with the Quran and Sunnah, in Kitaab at-TawHeed, al-USool ath-Thalaathah, Kashf ash-Shubuhaat, and the NawaaqiD al-Islam. He wrote that he followed Imam Ahmad in fiqh and called to nothing but what the four imams called to. His call, supported by Muhammad ibn Sa‘ood, made the creed of the Salaf the creed of a state and spread its books through the nation.", books: [
+                        ScholarBook("Kitaab at-TawHeed", "كِتَابُ التَّوحِيد", "The Book of TawHeed", .creed, note: "In full, the Book of TawHeed, Which Is the Right of Allah over His Servants: chapter by chapter, an ayah, a hadith, and the lessons drawn from them."),
+                        ScholarBook("Al-USool ath-Thalaathah", "الأُصُولُ الثَّلَاثَة", "The Three Foundations", .creed, note: "The three questions of the grave: who is your Lord, what is your religion, and who is your Prophet."),
+                        ScholarBook("Al-Qawaa‘id al-Arba‘", "القَوَاعِدُ الأَربَع", "The Four Principles", .creed),
+                        ScholarBook("Kashf ash-Shubuhaat", "كَشفُ الشُّبُهَات", "Clearing Away the Doubts", .creed),
+                        ScholarBook("NawaaqiD al-Islam", "نَوَاقِضُ الإِسلَام", "The Nullifiers of Islam", .creed),
+                        ScholarBook("Masaa’il al-Jaahiliyyah", "مَسَائِلُ الجَاهِلِيَّة", "The Ways of the Days of Ignorance", .creed),
+                        ScholarBook("Adab al-Mashy ila aS-Salaah", "آدَابُ المَشيِ إِلَى الصَّلَاة", "The Manners of Walking to the Prayer", .fiqh),
+                        ScholarBook("MukhtaSar Seerat ar-Rasool", "مُختَصَرُ سِيرَةِ الرَّسُول", "The Messenger’s Life in Brief", .history),
+                    ])
 
-                    ScholarEntry(name: "Muhammad ibn Ali ash-Shawkaani", arabic: "الشَّوكَانِي", meta: "1173–1250 AH / 1759–1834 CE · San‘a, Yemen", description: "The judge of Yemen who left the Zaydi school for the Sunnah, and wrote Nayl al-AwTaar on the hadith of rulings, Fath al-Qadir in tafsir, and Irshaad al-FuHool on the principles of law.")
+                    ScholarEntry(name: "Muhammad ibn Ali ash-Shawkaani", arabic: "الشَّوكَانِي", meta: "1173–1250 AH / 1759–1834 CE · San‘a, Yemen", description: "The judge of Yemen who left the Zaydi school for the Sunnah, and wrote Nayl al-AwTaar on the hadith of rulings, Fath al-Qadir in tafsir, and Irshaad al-FuHool on the principles of law.", books: [
+                        ScholarBook("Nayl al-AwTaar", "نَيلُ الأَوطَار", "Attaining the Goals", .fiqh, note: "The hadith of rulings in al-Muntaqa, explained."),
+                        ScholarBook("Fath al-Qadir", "فَتحُ القَدِير", "The Opening from the All-Powerful", .tafsir),
+                        ScholarBook("Irshaad al-FuHool", "إِرشَادُ الفُحُول", "Guiding the Masters", .fiqh, note: "On the principles of fiqh."),
+                        ScholarBook("As-Sayl al-Jarraar", "السَّيلُ الجَرَّار", "The Overwhelming Torrent", .fiqh),
+                        ScholarBook("Ad-Durr an-NaDeed", "الدُّرُّ النَّضِيد", "The Strung Pearls", .creed, note: "On making the word of tawHeed purely for Allah."),
+                        ScholarBook("Al-Fawaa’id al-Majmoo‘ah", "الفَوَائِدُ المَجمُوعَة", "The Gathered Benefits", .narrators, note: "On fabricated hadith."),
+                        ScholarBook("Al-Badr at-Taali‘", "البَدرُ الطَّالِع", "The Rising Full Moon", .history, note: "The lives of the scholars after the seventh century."),
+                    ])
                 }
 
                 Section(header: ArticleHeader("THE SCHOLARS OF OUR ERA")) {
-                    ScholarEntry(name: "Abd al-Azeez ibn Baz", arabic: "عَبدُ العَزِيزِ بنُ بَازٍ", meta: "1330–1420 AH / 1912–1999 CE · Riyadh", description: "Blind from the age of twenty, the Grand Mufti of Saudi Arabia, known for his gentleness, his charity, and his fataawa, which were spread across the world, and for his patience in answering every questioner.")
+                    ScholarEntry(name: "Abd al-Azeez ibn Baz", arabic: "عَبدُ العَزِيزِ بنُ بَازٍ", meta: "1330–1420 AH / 1912–1999 CE · Riyadh", description: "Blind from the age of twenty, the Grand Mufti of Saudi Arabia, known for his gentleness, his charity, and his fataawa, which were spread across the world, and for his patience in answering every questioner.", books: [
+                        ScholarBook("Majmoo‘ Fataawa wa Maqaalaat Mutanawwi‘ah", "مَجمُوعُ فَتَاوَى وَمَقَالَاتٍ مُتَنَوِّعَة", "Collected Fatwas and Various Articles", .fiqh, note: "His rulings, letters and articles, gathered in some thirty volumes."),
+                        ScholarBook("Fataawa Noor ‘ala ad-Darb", "فَتَاوَى نُورٌ عَلَى الدَّرب", "Light on the Path", .fiqh, note: "His answers on the radio programme of that name."),
+                        ScholarBook("At-TaHqeeq wal-EeDaaH", "التَّحقِيقُ وَالإِيضَاح", "Verification and Clarification", .fiqh, note: "His guide to the rites of Hajj and Umrah."),
+                        ScholarBook("Al-Aqeedah as-Sahihah wa maa YuDaaddhuhaa", "العَقِيدَةُ الصَّحِيحَةُ وَمَا يُضَادُّهَا", "The Correct Creed and What Opposes It", .creed),
+                        ScholarBook("Ad-Duroos al-Muhimmah li-‘Aammat al-Ummah", "الدُّرُوسُ المُهِمَّةُ لِعَامَّةِ الأُمَّة", "Important Lessons for the Whole Nation", .creed),
+                    ])
 
-                    ScholarEntry(name: "Muhammad NaaSir ad-Deen al-Albani", arabic: "مُحَمَّد نَاصِر الدِّين الأَلبَانِي", meta: "1332–1420 AH / 1914–1999 CE · Damascus and Amman", description: "The hadith master of the age, a watchmaker who taught himself in the Dhaahiriyyah library of Damascus and then graded the hadith of the Sunan and hundreds of other works: as-Silsilah as-Sahihah, as-Silsilah ad-Da‘ifah, Irwaa’ al-Ghaleel, and Sifaat Salaat an-Nabi. The grades “Sahih by al-Albani” cited in these pages are his.")
+                    ScholarEntry(name: "Muhammad NaaSir ad-Deen al-Albani", arabic: "مُحَمَّد نَاصِر الدِّين الأَلبَانِي", meta: "1332–1420 AH / 1914–1999 CE · Damascus and Amman", description: "The hadith master of the age, a watchmaker who taught himself in the Dhaahiriyyah library of Damascus and then graded the hadith of the Sunan and hundreds of other works: as-Silsilah as-Sahihah, as-Silsilah ad-Da‘ifah, Irwaa’ al-Ghaleel, and Sifat Salaat an-Nabi. The grades “Sahih by al-Albani” cited in these pages are his.", books: [
+                        ScholarBook("Silsilat al-AHaadeeth as-Sahihah", "سِلسِلَةُ الأَحَادِيثِ الصَّحِيحَة", "The Series of Authentic Hadith", .hadith),
+                        ScholarBook("Silsilat al-AHaadeeth ad-Da‘ifah", "سِلسِلَةُ الأَحَادِيثِ الضَّعِيفَةِ وَالمَوضُوعَة", "The Series of Weak and Fabricated Hadith", .hadith),
+                        ScholarBook("Irwaa’ al-Ghaleel", "إِروَاءُ الغَلِيل", "Quenching the Thirst", .hadith, note: "The hadith of the Hanbali manual Manaar as-Sabeel, graded one by one."),
+                        ScholarBook("Sahih wa Da‘if as-Sunan", "صَحِيحُ وَضَعِيفُ السُّنَن", "The Authentic and the Weak of the Sunan", .hadith, note: "The four Sunan graded hadith by hadith."),
+                        ScholarBook("Sahih al-Jami‘ as-Saghir", "صَحِيحُ الجَامِعِ الصَّغِير", "The Authentic of al-Jami‘ as-Saghir", .hadith),
+                        ScholarBook("Sifat Salaat an-Nabi", "صِفَةُ صَلَاةِ النَّبِيِّ", "The Description of the Prophet’s Prayer", .fiqh, note: "From the opening takbeer to the tasleem, each step with its evidence."),
+                        ScholarBook("AHkaam al-Janaa’iz", "أَحكَامُ الجَنَائِز", "The Rulings on Funerals", .fiqh),
+                        ScholarBook("TaHdheer as-Saajid", "تَحذِيرُ السَّاجِد", "Warning the One Who Prostrates", .creed, note: "Against taking graves as places of prayer."),
+                    ])
 
-                    ScholarEntry(name: "Muhammad ibn Salih al-Uthaymin", arabic: "مُحَمَّدُ بنُ صَالِحٍ العُثَيمِينَ", meta: "1347–1421 AH / 1929–2001 CE · Unayzah", description: "The teacher of the Qaasim, whose explanations of al-WaasiTiyyah, Kitaab at-TawHeed, Riyad as-Salihin, and Bulugh al-Maram, and whose ash-SharH al-Mumti‘ in fiqh, are the textbooks of students of knowledge today, taught with clarity and with an ease of manner remembered by all who sat with him.")
+                    ScholarEntry(name: "Muhammad ibn Salih al-Uthaymin", arabic: "مُحَمَّدُ بنُ صَالِحٍ العُثَيمِينَ", meta: "1347–1421 AH / 1929–2001 CE · Unayzah", description: "The teacher of the Qaasim, whose explanations of al-WaasiTiyyah, Kitaab at-TawHeed, Riyad as-Salihin, and Bulugh al-Maram, and whose ash-SharH al-Mumti‘ in fiqh, are the textbooks of students of knowledge today, taught with clarity and with an ease of manner remembered by all who sat with him.", books: [
+                        ScholarBook("Ash-SharH al-Mumti‘", "الشَّرحُ المُمتِع", "The Delightful Explanation", .fiqh, note: "Of Zaad al-Mustaqni‘, the Hanbali manual, ruling by ruling."),
+                        ScholarBook("Al-Qawl al-Mufeed ‘ala Kitaab at-TawHeed", "القَولُ المُفِيدُ عَلَى كِتَابِ التَّوحِيد", "The Beneficial Word on the Book of TawHeed", .creed),
+                        ScholarBook("SharH al-Aqeedah al-WaasiTiyyah", "شَرحُ العَقِيدَةِ الوَاسِطِيَّة", "Explaining al-Aqeedah al-WaasiTiyyah", .creed),
+                        ScholarBook("Al-Qawaa‘id al-Muthla", "القَوَاعِدُ المُثلَى", "The Exemplary Principles", .creed, note: "On the Names and Attributes of Allah."),
+                        ScholarBook("SharH Riyad as-Salihin", "شَرحُ رِيَاضِ الصَّالِحِين", "Explaining Riyad as-Salihin", .hadith),
+                        ScholarBook("FatH Dhil-Jalaali wal-Ikraam", "فَتحُ ذِي الجَلَالِ وَالإِكرَام", "The Opening from the Lord of Majesty and Honour", .hadith, note: "Explaining Bulugh al-Maram."),
+                        ScholarBook("Tafsir al-Quran al-Karim", "تَفسِيرُ القُرآنِ الكَرِيم", "Explaining the Noble Quran", .tafsir, note: "His tafsir of many surahs, from his lessons."),
+                        ScholarBook("Majmoo‘ Fataawa wa Rasaa’il", "مَجمُوعُ فَتَاوَى وَرَسَائِل", "Collected Fatwas and Treatises", .fiqh),
+                    ])
 
                     ArticleParagraph(articleMarkdown: "Beside these three stood **Muqbil ibn Haadi al-Waadi‘i** in Yemen, **Muhammad Amaan al-Jaami** in Madinah and **Ahmad an-Najmi** in Jaazaan, and their teachers and students. They differed at times in fiqh and in judgement, as scholars do, and were one in creed: the creed of the Salaf.")
                 }

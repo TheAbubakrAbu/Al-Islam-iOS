@@ -459,7 +459,9 @@ struct NamesView: View {
     }
 
     private var filteredNames: [NameOfAllah] {
-        let names = namesData.filteredNames(cleanedQuery: cleanedSearch)
+        // Typed with tashkeel: the names carrying the typed marks first (`TashkeelRank`); the cleaned
+        // query has dropped them.
+        let names = TashkeelRank.sorted(namesData.filteredNames(cleanedQuery: cleanedSearch), by: searchText) { [$0.name] }
         #if os(iOS)
         if let activeTheme {
             return names.filter { NamesDetailsStore.shared.detail($0.number)?.theme == activeTheme }

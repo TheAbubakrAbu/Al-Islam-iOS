@@ -1336,7 +1336,7 @@ struct IstikharahView: View {
                     ArticleLead(articleMarkdown: "In short: **Istikhaarah (اِستِخَارَة)** is asking Allah to choose for you. When a permissible matter is before you and you are unsure, pray two voluntary rak‘ah, then say the Prophet's supplication naming the matter, and go ahead with what your affairs open onto. It is not a dream to wait for; it is a decision entrusted to Allah.")
                 }
 
-                Section(header: ArticleHeader("THE HAdIth")) {
+                Section(header: ArticleHeader("THE HADITH")) {
                     ArticleParagraph(verbatim: "Jabir ibn Abdullah (may Allah be pleased with him) said the Prophet (peace and blessings be upon him) taught them Istikhaarah for every matter as he taught them a surah of the Quran:")
                     ScriptureQuote(hadith: "bukhari:1166", cite: "Sahih al-Bukhari 1166", arabic: 43...53, english: [46...71, 300...312])
                 }
@@ -3549,12 +3549,14 @@ struct GuidesPathHero: View {
 
     /// The resource's card (`ResourceHero`), with the five steps on their path as its picture.
     var body: some View {
-        ResourceHero(
-            eyebrow: "THE ESSENTIALS, IN ORDER",
+        // The words are `IslamIndexHero`'s, which the Islam tab's search also reads.
+        let hero = IslamIndexHero.guides
+        return ResourceHero(
+            eyebrow: hero.eyebrow,
             systemImage: "point.topleft.down.to.point.bottomright.curvepath",
-            headline: "And I did not create the jinn and mankind except to worship Me.",
-            source: "Quran 51:56",
-            message: "Purify, pray, fast, give and make the pilgrimage: tap a step for its guide, each with the Quran and the Sunnah behind it."
+            headline: hero.headline,
+            source: hero.source,
+            message: hero.message
         ) {
             path
                 .padding(.top, 2)

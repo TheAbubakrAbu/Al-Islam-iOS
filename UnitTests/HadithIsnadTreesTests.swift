@@ -252,6 +252,70 @@ final class HadithIsnadTreesTests: XCTestCase {
         XCTAssertEqual(mixed.sections.first?.rows.last?.book.slug, "ibnmajah")
     }
 
+    /// Every row with a chain is counted, with or without a tree, and its narrowest point is the
+    /// script's (Abu, 2026-11-28: "for every Hadith mention how many chains and book it's in ... whether
+    /// ahad or Aziz or mutawaatir"): the hadith of intentions ghareeb through Umar, Alqamah, at-Taymi and
+    /// Yahya; "whoever lies upon me" mutawaatir.
+    func testTheNarrowestPointIsTheScripts() throws {
+        let pack = try pack()
+        XCTAssertEqual(pack.rowCount, HadithIsnadTreeSamples.rowCount)
+        XCTAssertGreaterThan(pack.rowCount, HadithIsnadTreeSamples.treeRowCount)
+        XCTAssertEqual(pack.slugs.reduce(0) { $0 + pack.rows(slug: $1).count }, HadithIsnadTreeSamples.treeRowCount,
+                       "a row without a tree is listed as one with")
+        for sample in HadithIsnadTreeSamples.narrowest {
+            let reach = try XCTUnwrap(pack.reach(slug: sample.slug, idInBook: sample.idInBook), "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(reach.hasTree, sample.hasTree, "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(pack.summary(slug: sample.slug, idInBook: sample.idInBook) != nil, sample.hasTree)
+            XCTAssertEqual(reach.chains, sample.chains)
+            XCTAssertEqual(reach.narrowest, sample.narrowest, "\(sample.slug) \(sample.idInBook)")
+            XCTAssertLessThanOrEqual(reach.narrowest, reach.chains)
+        }
+        for sample in HadithIsnadTreeSamples.all {
+            XCTAssertEqual(pack.reach(slug: sample.slug, idInBook: sample.idInBook)?.narrowest, sample.narrowest,
+                           "\(sample.slug) \(sample.idInBook)")
+        }
+        XCTAssertEqual(pack.reach(slug: "bukhari", idInBook: 1)?.narrowness, .ghareeb)
+        XCTAssertEqual(pack.reach(slug: "muslim", idInBook: 7371)?.narrowness, .mutawaatir)
+        XCTAssertNil(pack.reach(slug: "bukhari", idInBook: 0))
+        // The names by the count, as the Sciences of Hadith card draws them.
+        XCTAssertNil(HadithNarrowness(0))
+        XCTAssertEqual(HadithNarrowness(1), .ghareeb)
+        XCTAssertEqual(HadithNarrowness(2), .azeez)
+        XCTAssertEqual(HadithNarrowness(3), .mashhoor)
+        XCTAssertEqual(HadithNarrowness(9), .mashhoor)
+        XCTAssertEqual(HadithNarrowness(10), .mutawaatir)
+        XCTAssertFalse(HadithNarrowness.mutawaatir.isAaHaad)
+        // Pointing rows count nothing and are named nothing.
+        for pointing in HadithIsnadTreeSamples.pointing {
+            XCTAssertNil(pack.reach(slug: pointing.slug, idInBook: pointing.idInBook)?.narrowness)
+        }
+    }
+
+    /// The orders read from the counts, and the filter by the name (Abu, 2026-11-28: "allow me to filter
+    /// and sort: most books, most chains, most Hadith").
+    @MainActor
+    func testAListSortsByTheMostHadithsAndBooksAndFiltersByTheName() throws {
+        let shelf = Array(HadithIsnadTreeStore.shared.mostChains().prefix(300))
+        XCTAssertFalse(shelf.isEmpty)
+        let model = HadithListModel(requests: shelf.map { HadithListEntry.Request(slug: $0.slug, idInBook: $0.idInBook) },
+                                    sort: .hadiths, grouping: HadithListModel.Grouping.none)
+        let hadiths = (model.sections.first?.rows ?? []).map { $0.reach?.narrations ?? 0 }
+        XCTAssertEqual(hadiths.count, model.entries.count)
+        XCTAssertEqual(hadiths, hadiths.sorted(by: >))
+        model.sort = .books
+        let books = (model.sections.first?.rows ?? []).map { $0.reach?.books ?? 0 }
+        XCTAssertEqual(books, books.sorted(by: >))
+        XCTAssertTrue(model.sorts.contains(.hadiths) && model.sorts.contains(.books))
+        model.narrowness = .mutawaatir
+        XCTAssertGreaterThan(model.shown, 0)
+        XCTAssertEqual(model.shown, model.count(narrowness: .mutawaatir))
+        XCTAssertTrue(model.sections.flatMap(\.rows).allSatisfy { $0.reach?.narrowness == .mutawaatir })
+        XCTAssertTrue(model.isNarrowed)
+        model.reset()
+        XCTAssertNil(model.narrowness)
+        XCTAssertEqual(model.shown, model.entries.count)
+    }
+
     func testTheStoreAnswersAndSurvivesAPurge() throws {
         let store = HadithIsnadTreeStore.shared
         let summary = try XCTUnwrap(store.summary(slug: "bukhari", idInBook: 1))

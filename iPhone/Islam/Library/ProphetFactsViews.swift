@@ -90,7 +90,7 @@ enum LibraryTags {
         "HadithScienceRijalView": [tag(.known, "JarH wa ta‘deel")],
         "HadithScienceAhadView": [tag(.known, "AaHaad is proof in creed")],
         "HadithScienceFabricationView": [tag(.known, "MawDoo‘: how forgeries were caught")],
-        "HadithScienceQudsiView": [tag(.known, "Allah’s words, the Prophet’s wording")],
+        "HadithScienceQudsiView": [tag(.known, "Revelation, but not the Quran")],
         "HadithScienceGradesView": [tag(.known, "Reading a grade line")],
         "HadithScienceOrientalistsView": [tag(.people, "Goldziher, Schacht"), tag(.known, "The Western critics answered")],
 

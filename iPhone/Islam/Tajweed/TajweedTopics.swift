@@ -435,7 +435,7 @@ struct TajweedHeavyLightView: View {
 
                     TajweedLetterStrip(String(localized: "Always Heavy Letters"), letters: LetterTraits.heavy.letters, tint: LetterTraits.heavy.legendColor) { door = .letter($0) }
 
-                    ArticleChecklist([String(localized: "The back of the tongue raised"), String(localized: "A full, deep sound"), String(localized: "No thinning, even with kasrah")],
+                    ArticleChecklist([String(localized: "The back of the tongue raised"), String(localized: "A full, deep sound"), String(localized: "Never thinned, even with kasrah: only lighter")],
                                      title: String(localized: "They are pronounced with:"))
 
                     TajweedWordCard(String(localized: "Always heavy"), words: [
@@ -445,6 +445,32 @@ struct TajweedHeavyLightView: View {
                         TajweedWord("غَفُور", "ghafur"),
                         TajweedWord("خَالِد", "khalid"),
                     ])
+                }
+
+                // Abu, 2026-11-29: "let's say lighter heavy like some letters are lighter when there is a kasra
+                // I believe qaaf ghaa and maybe dhaa? Double check." Checked: the levels by vowel (fatha with
+                // alif down to kasrah) and by letter (the four that clamp, then ق غ خ) put ق غ خ under a
+                // kasrah lowest; ظ clamps, so it is among the heaviest four, not the three.
+                Section(header: ArticleHeader(String(localized: "HOW HEAVY: LIGHTER UNDER A KASRAH"))) {
+                    ArticleParagraph(verbatim: String(localized: "A heavy letter is always heavy, but not always equally heavy. Its vowel sets how full it sounds, from fullest to lightest: a fathah followed by an alif (قَالَ), a fathah (صَبَرُوا), a dammah (قُلۡ), a sukoon (يَقۡطَعُونَ), and a kasrah (قِيلَ). Some teachers read a sukoon at the level of the vowel before it. Under a kasrah the letter is at its lightest, yet still heavy."))
+
+                    ArticleParagraph(verbatim: String(localized: "The letter matters too. The four that clamp the tongue (ص\u{200E} ض\u{200E} ط\u{200E} ظ\u{200E}) are the heaviest, ط most of all. ق,\u{200E} غ and خ only raise the tongue, so they are lighter. Put the two together: ق,\u{200E} غ and خ under a kasrah are the lightest heavy sounds in the Quran, while ص,\u{200E} ض,\u{200E} ط and ظ stay clearly heavy even then."))
+
+                    TajweedWordCard(String(localized: "Heavy, at its lightest"), note: String(localized: "Under a kasrah: ق,\u{200E} غ and خ"), words: [
+                        TajweedWord("قِيلَ", "qila"),
+                        TajweedWord("غِيضَ", "ghida"),
+                        TajweedWord("خِيفَةٗ", "khifatan"),
+                    ])
+
+                    TajweedWordCard(String(localized: "Still clearly heavy"), note: String(localized: "Under a kasrah: ص,\u{200E} ض,\u{200E} ط and ظ"), words: [
+                        TajweedWord("صِرَٰطَ", "sirata"),
+                        TajweedWord("ضِيزَىٰٓ", "diza"),
+                        TajweedWord("طِبۡتُمۡ", "tibtum"),
+                        TajweedWord("ظِلّٗا", "zillan"),
+                    ])
+
+                    TajweedFix(wrong: String(localized: "Thinning the qaaf of قِيلَ until it sounds like a kaaf"),
+                               right: String(localized: "Keep the back of the tongue raised: lighter, never light"))
                 }
 
                 Section(header: ArticleHeader(String(localized: "2. LIGHT LETTERS (تَرقِيق)"))) {
@@ -1520,7 +1546,7 @@ struct TajweedWaqfView: View {
                     TajweedKeyLine(String(localized: "The Golden Rule of Waqf: every vowel at the end of a word becomes a sukun when stopping, except special cases."), systemImage: "star.fill")
                 }
 
-                Section(header: ArticleHeader(String(localized: "1. FINAL DAMMAH, FAthAh, OR KASRAH"))) {
+                Section(header: ArticleHeader(String(localized: "1. FINAL DAMMAH, FATHAH, OR KASRAH"))) {
                     ArticleParagraph(verbatim: String(localized: "When stopping, the vowel is dropped, and the letter becomes saakin."))
 
                     TajweedWordCard(String(localized: "Connected → Stopping"), words: [

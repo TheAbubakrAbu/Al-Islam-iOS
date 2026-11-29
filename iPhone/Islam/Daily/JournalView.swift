@@ -608,7 +608,7 @@ struct JournalView: View {
 
                 let notes = shown.notes
                 if !notes.isEmpty {
-                    Section(header: SectionPillHeader(title: String(localized: "NOTES ON AYAHS AND HAdIths"), count: notes.count)) {
+                    Section(header: SectionPillHeader(title: String(localized: "NOTES ON AYAHS AND HADITHS"), count: notes.count)) {
                         ForEach(notes) { note in
                             marginNoteRow(note)
                         }
@@ -1452,7 +1452,7 @@ struct JournalAttachSheet: View {
                     #if HAS_HADITH
                     let bookmarks = HadithUserData.shared.bookmarks
                     if !bookmarks.isEmpty {
-                        Section(header: SectionPillHeader(title: String(localized: "BOOKMARKED HAdIths"), count: bookmarks.count)) {
+                        Section(header: SectionPillHeader(title: String(localized: "BOOKMARKED HADITHS"), count: bookmarks.count)) {
                             ForEach(bookmarks.prefix(40)) { bookmark in
                                 Button {
                                     Settings.shared.hapticFeedback()

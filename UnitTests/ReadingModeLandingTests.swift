@@ -210,3 +210,18 @@ final class ReadingModeLandingTests: XCTestCase {
         }
     }
 }
+
+/// The printed mushaf ("Printed Mushaf" in page mode's title menu) is offered only where its PDF is in
+/// the app, under `Mushaf PDFs/`. The project's folder reference for it has been turned into a plain
+/// group with no copy into the app three times (Version 4.6.5 Save 27, 4.6.6 Save 3, 4.6.7 Save 6);
+/// each time the option vanished without a word (Abu, 2026-11-29: "What happened to read as mushaf
+/// pdf?"). This fails the next time.
+final class MushafPDFBundleTests: XCTestCase {
+    func testEveryRiwayahHasItsPrintedMushaf() {
+        XCTAssertTrue(MushafPDFLibrary.isAvailable(for: Settings.Riwayah.hafsTag), "Hafs: Mushaf PDFs is not in the app")
+        for tag in [Settings.Riwayah.warsh, Settings.Riwayah.qaloon, Settings.Riwayah.shubah, Settings.Riwayah.idris] {
+            XCTAssertTrue(MushafPDFLibrary.isAvailable(for: tag), "\(tag): its PDF is not in the app")
+        }
+        XCTAssertEqual(MushafPDFLibrary.bundledHafsEditions.count, MushafHafsPDFEdition.allCases.count)
+    }
+}

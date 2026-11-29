@@ -164,6 +164,11 @@ struct HadithSearchFilters: Equatable {
     var books: Set<String> = []
     /// Empty = any grading, and ungraded hadiths too.
     var grades: Set<Grade> = []
+    /// The names by the narrowest point (ghareeb to mutawaatir) to keep; empty keeps every hadith,
+    /// counted or not (Abu, 2026-11-29: "Allow filtering ads sorting and searching of mutawaatir").
+    var narrowness: Set<HadithNarrowness> = []
+    /// Whose words to keep: marfoo‘, mawqoof, maqToo‘; empty keeps every hadith, placed or not.
+    var attribution: Set<HadithAttribution> = []
     var match: Match = .contains
     var words: Words = .phrase
 
@@ -192,24 +197,29 @@ struct HadithSearchFilters: Equatable {
 
     /// Any filter that belongs to the search in hand (the Reset chip's trigger). Kept, not reset, when
     /// the field empties: the row comes back carrying them the next time the field is focused.
-    var hasSessionFilters: Bool { !books.isEmpty || !grades.isEmpty || match != .contains || words != .phrase }
+    var hasSessionFilters: Bool {
+        !books.isEmpty || !grades.isEmpty || !narrowness.isEmpty || !attribution.isEmpty || match != .contains || words != .phrase
+    }
 
     var activeCount: Int {
-        [!books.isEmpty, !grades.isEmpty, match != .contains, words != .phrase, !hiddenKinds.isEmpty, sort != .collection]
+        [!books.isEmpty, !grades.isEmpty, !narrowness.isEmpty, !attribution.isEmpty, match != .contains, words != .phrase,
+         !hiddenKinds.isEmpty, sort != .collection]
             .filter { $0 }.count
     }
 
     /// `activeCount` for one screen: only the controls that screen carries are counted.
     func activeCount(in scope: Scope) -> Int {
         let hidesSomething = scope.kinds.contains { !shows($0, in: scope) }
-        return [scope.choosesBooks && !books.isEmpty, !grades.isEmpty, match != .contains, words != .phrase,
-                hidesSomething, sort != .collection]
+        return [scope.choosesBooks && !books.isEmpty, !grades.isEmpty, !narrowness.isEmpty, !attribution.isEmpty,
+                match != .contains, words != .phrase, hidesSomething, sort != .collection]
             .filter { $0 }.count
     }
 
     mutating func resetSession() {
         books = []
         grades = []
+        narrowness = []
+        attribution = []
         match = .contains
         words = .phrase
     }
@@ -256,6 +266,42 @@ struct HadithSearchFilters: Equatable {
         }
     }
 
+    /// The row test of the narrowest point and the attribution (off main): the pack's counts by the
+    /// row's idInBook, a binary search, and two bits by its row. Nil when neither is asked for.
+    func reachTest(for book: HadithCatalogBook, data: HadithBookData) -> (@Sendable (Int) -> Bool)? {
+        guard !narrowness.isEmpty || !attribution.isEmpty else { return nil }
+        let names = narrowness, kinds = attribution, slug = book.slug
+        let pack = data.pack
+        return { row in
+            if !kinds.isEmpty {
+                guard let kind = HadithAttributionIndex.shared.attribution(slug: slug, row: row), kinds.contains(kind) else { return false }
+            }
+            if !names.isEmpty {
+                guard pack.rows.indices.contains(row),
+                      let name = HadithIsnadTreeStore.shared.reach(slug: slug, idInBook: Int(pack.rows[row].idInBook))?.narrowness,
+                      names.contains(name) else { return false }
+            }
+            return true
+        }
+    }
+
+    /// Whether a filter narrows rows after they are found: a grading, a name by the narrowest point, an
+    /// attribution. The AI and ranked lanes over-fetch then.
+    var narrowsRows: Bool { !grades.isEmpty || !narrowness.isEmpty || !attribution.isEmpty }
+
+    /// The grading, the narrowest point and the attribution as one row test (the AI lanes, which
+    /// read no words): nil when none is asked for.
+    func narrowingTest(for book: HadithCatalogBook, data: HadithBookData) -> (@Sendable (Int) -> Bool)? {
+        both(gradeTest(for: book, data: data), reachTest(for: book, data: data))
+    }
+
+    /// Two row tests as one: both must pass; either alone stands for itself.
+    private func both(_ first: (@Sendable (Int) -> Bool)?, _ second: (@Sendable (Int) -> Bool)?) -> (@Sendable (Int) -> Bool)? {
+        guard let first else { return second }
+        guard let second else { return first }
+        return { first($0) && second($0) }
+    }
+
     // MARK: Words
 
     /// The query as the byte sweep reads it: one needle for a phrase, one per word otherwise, and
@@ -273,7 +319,7 @@ struct HadithSearchFilters: Equatable {
     /// grading, and under Exact the letter-for-letter check of the typed words against the row's own
     /// text. Nil when neither is asked for, so the plain sweep stays the plain sweep.
     func rowTest(for book: HadithCatalogBook, data: HadithBookData, query: String) -> (@Sendable (Int) -> Bool)? {
-        let grade = gradeTest(for: book, data: data)
+        let grade = both(gradeTest(for: book, data: data), reachTest(for: book, data: data))
         guard match == .exact else { return grade }
         let letters = LetterMatch(query, words: words)
         let pack = data.pack
@@ -417,6 +463,8 @@ struct HadithSearchFilters: Equatable {
                 switch parts[0] {
                 case "books": filters.books = Set(values)
                 case "grade": filters.grades = Set(values.compactMap(Grade.init(rawValue:)))
+                case "narrow": filters.narrowness = Set(HadithNarrowness.allCases.filter { values.contains(String(describing: $0)) })
+                case "attribution": filters.attribution = Set(HadithAttribution.allCases.filter { values.contains(String(describing: $0)) })
                 case "match": filters.match = Match(rawValue: parts[1]) ?? .contains
                 case "words": filters.words = Words(rawValue: parts[1]) ?? .phrase
                 case "sort": filters.sort = Sort(rawValue: parts[1]) ?? .collection
@@ -493,18 +541,18 @@ struct HadithSearchFilterBar: View {
                     }
                 }
 
+                // How widely each is carried and whose words it ends with (Abu, 2026-11-29: "Allow
+                // filtering ... of mutawaatir and whatnot"), beside the gradings they sit with.
                 divider
+                narrownessMenu
+                attributionMenu
+
+                // The order is chosen beside the results' count since 2026-11-29 (`ResultsSortMenu`),
+                // and in the sheet: not here.
                 if showsEveryButton {
+                    divider
                     matchMenu
                     wordsMenu
-                    Menu {
-                        Picker("Order", selection: $filters.sort) {
-                            ForEach(HadithSearchFilters.Sort.allCases) { Text($0.title).tag($0) }
-                        }
-                    } label: {
-                        chipLabel(filters.sort.title, systemImage: "arrow.up.arrow.down",
-                                  isOn: filters.sort != .collection, isMenu: true)
-                    }
 
                     divider
                     ForEach(scope.kinds) { kind in
@@ -512,11 +560,9 @@ struct HadithSearchFilterBar: View {
                             filters.toggle(kind, in: scope)
                         }
                     }
-                } else {
-                    // The one ordering choice as a switch, then the Match and Words rules only once set.
-                    chipButton(String(localized: "Best Match"), systemImage: "arrow.up.arrow.down", isOn: filters.sort == .relevance) {
-                        filters.sort = filters.sort == .relevance ? .collection : .relevance
-                    }
+                } else if filters.match != .contains || filters.words != .phrase {
+                    // The Match and Words rules only once set.
+                    divider
                     if filters.match != .contains { matchMenu }
                     if filters.words != .phrase { wordsMenu }
                 }
@@ -558,6 +604,63 @@ struct HadithSearchFilterBar: View {
         } label: {
             chipLabel(filters.words == .phrase ? String(localized: "Words") : filters.words.title,
                       systemImage: "text.word.spacing", isOn: filters.words != .phrase, isMenu: true)
+        }
+    }
+
+    private var narrownessMenu: some View {
+        Menu {
+            Section("Narrowest Point") {
+                ForEach(HadithNarrowness.allCases.reversed()) { name in
+                    Toggle(isOn: Binding(
+                        get: { filters.narrowness.contains(name) },
+                        set: { isOn in
+                            if isOn { filters.narrowness.insert(name) } else { filters.narrowness.remove(name) }
+                        }
+                    )) {
+                        Text(name.title)
+                        Text(name.definition)
+                    }
+                    .toggleStyle(.automatic)
+                }
+            }
+        } label: {
+            chipLabel(Self.title(filters.narrowness.sorted { $0.rawValue > $1.rawValue }.map(\.title),
+                                 none: String(localized: "Narrowest Point")),
+                      systemImage: "arrow.triangle.branch", isOn: !filters.narrowness.isEmpty, isMenu: true)
+        }
+        .modifier(KeepMenuOpen())
+    }
+
+    private var attributionMenu: some View {
+        Menu {
+            Section("Attribution") {
+                ForEach(HadithAttribution.allCases) { kind in
+                    Toggle(isOn: Binding(
+                        get: { filters.attribution.contains(kind) },
+                        set: { isOn in
+                            if isOn { filters.attribution.insert(kind) } else { filters.attribution.remove(kind) }
+                        }
+                    )) {
+                        Text(kind.title)
+                        Text(kind.meaning)
+                    }
+                    .toggleStyle(.automatic)
+                }
+            }
+        } label: {
+            chipLabel(Self.title(filters.attribution.sorted { $0.rawValue < $1.rawValue }.map(\.title),
+                                 none: String(localized: "Attribution")),
+                      systemImage: "person.line.dotted.person", isOn: !filters.attribution.isEmpty, isMenu: true)
+        }
+        .modifier(KeepMenuOpen())
+    }
+
+    /// A menu chip's title: what it holds when it holds one or two, else how many.
+    private static func title(_ picked: [String], none: String) -> String {
+        switch picked.count {
+        case 0: return none
+        case 1, 2: return picked.joined(separator: AppLanguage.isArabicScript ? "\u{060C} " : ", ")
+        default: return String(localized: "\(picked.count) Chosen")
         }
     }
 
@@ -701,6 +804,30 @@ struct HadithSearchFilterSheet: View {
                              + (scope.choosesBooks
                                 ? String(localized: "A reference such as \u{201C}tirmidhi 2516\u{201D} always answers, whatever is chosen here.")
                                 : String(localized: "A hadith looked up by its number always answers, whatever is chosen here."))).localizedDigits)
+                    }
+
+                    Section {
+                        ForEach(HadithNarrowness.allCases.reversed()) { name in
+                            optionRow(name.title, detail: name.definition, isOn: filters.narrowness.contains(name)) {
+                                if filters.narrowness.contains(name) { filters.narrowness.remove(name) } else { filters.narrowness.insert(name) }
+                            }
+                        }
+                    } header: {
+                        header(String(localized: "NARROWEST POINT"))
+                    } footer: {
+                        Text("Pick any number. Each hadith is named by the fewest narrators every chain of it passes through, counted from the chains in this app's books: a count of narrators, not a grade. Mutawaatir from ten at every level, as-Suyuti's measure. With a name chosen, hadiths the app could not count are left out.")
+                    }
+
+                    Section {
+                        ForEach(HadithAttribution.allCases) { kind in
+                            optionRow(kind.title, detail: kind.meaning, isOn: filters.attribution.contains(kind)) {
+                                if filters.attribution.contains(kind) { filters.attribution.remove(kind) } else { filters.attribution.insert(kind) }
+                            }
+                        }
+                    } header: {
+                        header(String(localized: "ATTRIBUTION"))
+                    } footer: {
+                        Text("Whose words a report ends with: the Prophet ﷺ, a Companion, or a Successor or someone later. Read by the app from each chain and its words, and left unsaid where the two do not agree; with one chosen, those hadiths are left out.")
                     }
 
                     Section {

@@ -31,7 +31,16 @@ struct SplashScreen: View {
         self.presentedAsSheet = presentedAsSheet
         // The sheet has no launch cover over it, so it shows at once (see `enter`).
         _contentShown = State(initialValue: presentedAsSheet)
+        // A replay from Settings opens on the reader's own choice, so Continue changes nothing.
+        let replaying = !presentedAsSheet && RootAppearance.shared.replayingWelcome
+        isReplay = replaying
+        _choosesSimple = State(initialValue: replaying && Settings.shared.simpleMode)
     }
+
+    /// The pages replayed from Settings › Look and Feel (`RootAppearance.replayLaunch`): each opens on
+    /// the reader's own settings rather than a new install's suggestions, and the last ends the replay
+    /// instead of the first launch.
+    private let isReplay: Bool
 
     /// The welcome's pages, in order (Abu, 2026-10-19: "for splash screen force them to go through it"):
     /// what the app is, About You, Location and Notifications (the apps with prayer times), then the
@@ -58,6 +67,7 @@ struct SplashScreen: View {
     @State private var pageIndex = 0
     /// The Simple or Full page's choice, Full preselected: the 10-07 "off by default for everyone" stands,
     /// so the question offers Simple Mode rather than deciding it (Docs/Product/Simple Mode Guide.md).
+    /// A replay preselects the mode the reader is in.
     @State private var choosesSimple = false
     @State private var popCenter = false
     @State private var popLeft = false
@@ -169,7 +179,7 @@ struct SplashScreen: View {
                                 case .welcome:
                                     welcomePage(scale: s, column: column, height: geo.size.height)
                                 case .aboutYou:
-                                    AboutYouView(isNewInstall: true, embedded: true) { advance() }
+                                    AboutYouView(isNewInstall: !isReplay, embedded: true) { advance() }
                                 case .permissions:
                                     #if HAS_ADHAN
                                     WelcomePermissionsPage { advance() }
@@ -349,7 +359,11 @@ struct SplashScreen: View {
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + welcomePageExit) {
             withAnimation {
-                settings.firstLaunch = false
+                if isReplay {
+                    RootAppearance.shared.endWelcomeReplay()
+                } else {
+                    settings.firstLaunch = false
+                }
             }
         }
     }

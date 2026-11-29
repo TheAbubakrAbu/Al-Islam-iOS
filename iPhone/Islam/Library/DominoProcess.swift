@@ -137,7 +137,7 @@ struct DominoIntroView: View {
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .longOnly(.markdown("**Doesn’t reasoning about God put reason above revelation?**")),
-            .longOnly(.text("No. Sound reason and authentic revelation never contradict each other, and Ibn Taymiyyah (may Allah have mercy on him) wrote a long work, Daar’ Ta‘aaruD al-Aql wan-Naql, to show it. The Quran itself argues: it asks where creation came from (52:35-36), why the heavens are not in ruin (21:22), and why people will not reason. Reason is the witness that brings a person to the door of revelation. Once he has seen that the message is true, he follows it, including in what reason could never have reached alone, such as the unseen and the details of worship.")),
+            .longOnly(.text("No. Sound reason and authentic revelation never contradict each other, and Ibn Taymiyyah (may Allah have mercy on him) wrote a long work, Dar’ Ta‘aaruD al-Aql wan-Naql, to show it. The Quran itself argues: it asks where creation came from (52:35-36), why the heavens are not in ruin (21:22), and why people will not reason. Reason is the witness that brings a person to the door of revelation. Once he has seen that the message is true, he follows it, including in what reason could never have reached alone, such as the unseen and the details of worship.")),
             .longOnly(.ayah("52:35-36")),
             .longOnly(.ayah("21:22")),
             .longOnly(.markdown("**Why not begin with the Quran?**")),

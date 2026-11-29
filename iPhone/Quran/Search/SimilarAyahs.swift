@@ -34,10 +34,15 @@ struct SimilarAyahMatch: Identifiable {
     /// QUL's 0-100 similarity score, when it listed the pair.
     var score: Int? = nil
 
+    /// One of the ayahs the two curated tables list (verified, or a pair QUL's table scores): the
+    /// count beside the ayah's number and in the menus counts these, every one. The rest are the
+    /// matcher's related ayahs, after them in the list and never counted.
+    var isClose: Bool { verified || score != nil }
+
     var id: String { "\(surah):\(ayah)" }
 }
 
-/// Same load pattern as `WordByWordStore`: lazy, lock-guarded, ~4.5 MB of JSON parsed off the
+/// Same load pattern as `WordByWordStore`: lazy, lock-guarded, ~3.6 MB of JSON parsed off the
 /// hot path on first use, dropped wholesale on `unload()`.
 final class SimilarAyahsStore: @unchecked Sendable {
     static let shared = SimilarAyahsStore()
@@ -130,6 +135,150 @@ final class SimilarAyahsStore: @unchecked Sendable {
     }
 }
 
+// MARK: - Index
+
+/// What a row of the list and the hold menus say about an ayah's similar ayahs, without the sheet's
+/// pack: SimilarAyahIndex.bin (Scripts/build_similar_ayah_index.py) holds, for every ayah, its
+/// CLOSE matches (`SimilarAyahMatch.isClose`) in the sheet's order, every one, mapped and read in
+/// place (Abu, 2026-11-28: "in list view for Quran you should mention how many similar ayahs in how
+/// many surahs"; 2026-11-29, of the old cap of 12: "Huh why only 12?"). The sheet's pack is 3.6 MB
+/// of JSON, parsed when the sheet first opens; this is 45 KB, and a row reads two numbers of it.
+final class SimilarAyahIndex: @unchecked Sendable {
+    static let shared = SimilarAyahIndex()
+
+    struct Match: Hashable {
+        let surah: Int
+        let ayah: Int
+        /// The classical mutashabihat, which the sheet shows first.
+        let verified: Bool
+    }
+
+    private let data: Data?
+    private static let header = 4 + 115 * 2
+    private static let ayahCount = 6236
+
+    private init() {
+        let url = Bundle.main.url(forResource: "SimilarAyahIndex", withExtension: "bin", subdirectory: "Data/Quran")
+            ?? Bundle.main.url(forResource: "SimilarAyahIndex", withExtension: "bin", subdirectory: "Quran")
+            ?? Bundle.main.url(forResource: "SimilarAyahIndex", withExtension: "bin")
+        guard let url, let mapped = try? Data(contentsOf: url, options: .alwaysMapped),
+              mapped.count >= Self.header + (Self.ayahCount + 1) * 4,
+              mapped.prefix(4) == Data("SAI1".utf8) else {
+            data = nil
+            return
+        }
+        data = mapped
+    }
+
+    var isBundled: Bool { data != nil }
+
+    private func u16(_ at: Int) -> Int {
+        guard let data else { return 0 }
+        return data.withUnsafeBytes { Int($0.loadUnaligned(fromByteOffset: at, as: UInt16.self).littleEndian) }
+    }
+
+    private func u32(_ at: Int) -> Int {
+        guard let data else { return 0 }
+        return data.withUnsafeBytes { Int($0.loadUnaligned(fromByteOffset: at, as: UInt32.self).littleEndian) }
+    }
+
+    /// Where the ayah's matches lie, counted in matches; nil for an ayah the Quran does not have.
+    private func range(surah: Int, ayah: Int) -> Range<Int>? {
+        guard data != nil, (1...114).contains(surah), ayah >= 1 else { return nil }
+        let first = u16(4 + (surah - 1) * 2)
+        let next = u16(4 + surah * 2)
+        guard first + ayah - 1 < next else { return nil }
+        let index = first + ayah - 1
+        let base = Self.header + index * 4
+        let start = u32(base), end = u32(base + 4)
+        guard start <= end else { return nil }
+        return start..<end
+    }
+
+    /// How many ayahs are close to this one, and in how many surahs.
+    func count(surah: Int, ayah: Int) -> (ayahs: Int, surahs: Int) {
+        let found = matches(surah: surah, ayah: ayah)
+        return (found.count, Set(found.map(\.surah)).count)
+    }
+
+    /// The close matches Similar Ayahs lists first for this one, in the sheet's order; empty for none.
+    func matches(surah: Int, ayah: Int) -> [Match] {
+        guard let data, let range = range(surah: surah, ayah: ayah), !range.isEmpty else { return [] }
+        let base = Self.header + (Self.ayahCount + 1) * 4
+        guard base + range.upperBound * 4 <= data.count else { return [] }
+        return data.withUnsafeBytes { raw in
+            range.map { n in
+                let at = base + n * 4
+                return Match(surah: Int(raw[at]),
+                             ayah: Int(raw.loadUnaligned(fromByteOffset: at + 1, as: UInt16.self).littleEndian),
+                             verified: raw[at + 3] & 1 != 0)
+            }
+        }
+    }
+}
+
+/// How many ayahs are like this one, and in how many surahs: "5 similar ayahs in 3 surahs", or the
+/// shorter forms where the room runs out.
+/// The source language has no plural forms in the catalog, so one ayah and one surah are their own keys.
+enum SimilarAyahCountText {
+    static func full(_ count: (ayahs: Int, surahs: Int)) -> String {
+        if count.ayahs == 1 { return String(localized: "1 similar ayah in 1 surah") }
+        return count.surahs == 1
+            ? String(localized: "\(count.ayahs) similar ayahs in 1 surah")
+            : String(localized: "\(count.ayahs) similar ayahs in \(count.surahs) surahs")
+    }
+
+    static func short(_ count: (ayahs: Int, surahs: Int)) -> String {
+        String(localized: "\(count.ayahs) similar") + JoinSeparator.dot
+            + (count.surahs == 1 ? String(localized: "1 surah") : String(localized: "\(count.surahs) surahs"))
+    }
+
+    static func shortest(_ count: (ayahs: Int, surahs: Int)) -> String {
+        String(localized: "\(count.ayahs) similar")
+    }
+}
+
+/// The count beside an ayah's number in the list (Abu, 2026-11-28: "in list view for Quran you should
+/// mention how many similar ayahs in how many surahs"): one capsule, the longest wording that fits,
+/// a tap opening Similar Ayahs. Behind Show Similar Ayah Counts (Quran Settings, Reading View).
+struct SimilarAyahCountChip: View {
+    let count: (ayahs: Int, surahs: Int)
+    let accent: Color
+    let open: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            open()
+        } label: {
+            ViewThatFits(in: .horizontal) {
+                label(SimilarAyahCountText.full(count))
+                label(SimilarAyahCountText.short(count))
+                label(SimilarAyahCountText.shortest(count))
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(SimilarAyahCountText.full(count)))
+        .accessibilityHint(Text("Opens Similar Ayahs"))
+    }
+
+    private func label(_ text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "doc.text.magnifyingglass")
+                .font(.caption2.weight(.semibold))
+            Text(verbatim: text)
+                .font(.caption.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+        }
+        .foregroundColor(accent)
+        .padding(.horizontal, 8)
+        .frame(height: 24)
+        .background(Capsule().fill(accent.opacity(0.12)))
+        .fixedSize()
+    }
+}
+
 // MARK: - Sheet
 
 /// The related verses for one ayah, readable in place: reference, why it matched (verified
@@ -205,7 +354,7 @@ struct SimilarAyahsSheet: View {
 
     @State private var tab: Tab
 
-    /// nil while the pack is still parsing. The first open pays a ~4.5 MB JSON parse, so it
+    /// nil while the pack is still parsing. The first open pays a ~3.6 MB JSON parse, so it
     /// happens off the main thread behind a spinner instead of freezing the sheet's slide-up;
     /// every later open is a dictionary hit and resolves before the spinner can appear.
     @State private var matches: [SimilarAyahMatch]?
@@ -243,20 +392,34 @@ struct SimilarAyahsSheet: View {
                                 .foregroundColor(.secondary)
                         } else {
                             let shown = matches.filter { filter.matches($0) }
-                            Section(footer: sourcesFootnote) {
-                                if shown.isEmpty {
-                                    Text("No \(filter.title.lowercased()) matches for this ayah. Try another filter.")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
+                            let close = shown.filter(\.isClose)
+                            let related = shown.filter { !$0.isClose }
+                            if shown.isEmpty {
+                                Text("No \(filter.title.lowercased()) matches for this ayah. Try another filter.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            // Two parts (2026-11-29): the close matches, every one, which are what
+                            // the count beside the ayah's number says; then the matcher's related
+                            // ayahs, shown and never counted.
+                            if !close.isEmpty {
+                                Section {
+                                    matchRows(close)
+                                } header: {
+                                    Text(verbatim: SimilarAyahCountText.full((close.count, Set(close.map(\.surah)).count)))
+                                } footer: {
+                                    Text("Every ayah qurani.ai's similar-ayah corpus (the verified mutashabihat) and the Quranic Universal Library's similar-ayah table list for this one, with the shared words tinted. This is the count beside the ayah's number.")
+                                        .font(.caption2)
                                 }
-                                // The surah and ayah are found before the ForEach, so a row is
-                                // never an `if let` (see `OneRow`).
-                                ForEach(shown.paired { match in
-                                    quranData.surah(match.surah).flatMap { surah in
-                                        surah.ayahs.first(where: { $0.id == match.ayah }).map { (surah: surah, ayah: $0) }
-                                    }
-                                }, id: \.item.id) { pair in
-                                    matchRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah)
+                            }
+                            if !related.isEmpty {
+                                Section {
+                                    matchRows(related)
+                                } header: {
+                                    Text("Related Ayahs")
+                                } footer: {
+                                    Text("Ayahs that share a phrase, a root or a theme with this one, the closest a phrase-overlap matcher finds. Shown here, not counted.")
+                                        .font(.caption2)
                                 }
                             }
                         }
@@ -364,9 +527,16 @@ struct SimilarAyahsSheet: View {
         }
     }
 
-    private var sourcesFootnote: some View {
-        Text("Verified matches come from qurani.ai's similar-ayah corpus; the rest are phrase-overlap matches, with the shared words tinted where the Quranic Universal Library's similar-ayah table places them.")
-            .font(.caption2)
+    /// Rows of matches. The surah and ayah are found before the ForEach, so a row is never an
+    /// `if let` (see `OneRow`).
+    private func matchRows(_ list: [SimilarAyahMatch]) -> some View {
+        ForEach(list.paired { match in
+            quranData.surah(match.surah).flatMap { surah in
+                surah.ayahs.first(where: { $0.id == match.ayah }).map { (surah: surah, ayah: $0) }
+            }
+        }, id: \.item.id) { pair in
+            matchRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah)
+        }
     }
 
     /// The tinted spans of a match, mapped from raw-text token indices onto the text on screen

@@ -425,7 +425,7 @@ struct SalafiyyahView: View {
             .longOnly(.text("Imam al-Awzaa‘i (may Allah have mercy on him), the imam of Syria (d. 157 AH), said:")),
             .longOnly(.quote(text: "“Hold to the narrations of those who came before, even if the people reject you, and beware of the opinions of men, even if they beautify them for you with speech” (al-KhaTeeb al-Baghdaadi, Sharaf ASHaab al-Hadith 6; al-Aajurri, ash-Sharee‘ah 127).", arabic: "عَلَيكَ بِآثَارِ مَن سَلَفَ وَإِن رَفَضَكَ النَّاسُ، وَإِيَّاكَ وَآرَاءَ الرِّجَالِ وَإِن زَخرَفُوهُ لَكَ بِالقَولِ", dimmed: true)),
             .longOnly(.text("Imam Abu Hanifah (may Allah have mercy on him) said:")),
-            .longOnly(.quote(text: "“It is not permitted for anyone to take our saying as long as he does not know where we took it from” (Ibn Abd al-Barr, al-Intiqaa’ fi FaDaa’il al-A’immah ath-Thalaathah al-Fuqahaa’, p. 145; quoted by al-Albani in the introduction to Sifaat Salaat an-Nabi).", arabic: "لَا يَحِلُّ لِأَحَدٍ أَن يَأخُذَ بِقَولِنَا مَا لَم يَعلَم مِن أَينَ أَخَذنَاهُ", dimmed: true)),
+            .longOnly(.quote(text: "“It is not permitted for anyone to take our saying as long as he does not know where we took it from” (Ibn Abd al-Barr, al-Intiqaa’ fi FaDaa’il al-A’immah ath-Thalaathah al-Fuqahaa’, p. 145; quoted by al-Albani in the introduction to Sifat Salaat an-Nabi).", arabic: "لَا يَحِلُّ لِأَحَدٍ أَن يَأخُذَ بِقَولِنَا مَا لَم يَعلَم مِن أَينَ أَخَذنَاهُ", dimmed: true)),
             .longOnly(.text("Imam al-Barbahaari (may Allah have mercy on him) (d. 329 AH) opened his creed with:")),
             .longOnly(.quote(text: "“Know that Islam is the Sunnah and the Sunnah is Islam, and neither of them stands without the other” (al-Barbahaari, SharH as-Sunnah 1).", arabic: "اعلَمُوا أَنَّ الإِسلَامَ هُوَ السُّنَّةُ، وَالسُّنَّةُ هِيَ الإِسلَامُ، وَلَا يَقُومُ أَحَدُهُمَا إِلَّا بِالآخَرِ", dimmed: true)),
             .text("And Shaykh al-Islam Ibn Taymiyyah (may Allah have mercy on him) wrote:"),
@@ -603,7 +603,7 @@ struct SalafiyyahView: View {
             .longOnly(.ayah("47:24")),
             .longOnly(.text("What Salafiyyah rejects is putting reason above revelation. Reason is the tool by which a person recognises that the Quran is from Allah and that Muhammad (peace be upon him) is His Messenger; once it has established that, it submits to what they say, because the One who revealed knows and it does not. Umar (may Allah be pleased with him) showed the balance at the Black Stone:")),
             .longOnly(.hadith("bukhari:1597", cite: "Sahih al-Bukhari 1597", arabic: 28...46, english: [11...42])),
-            .longOnly(.text("His reason told him a stone does nothing; his reason also told him that the Prophet (peace be upon him) is followed. Ibn Taymiyyah devoted his book Daar’ Ta‘aaruD al-Aql wan-Naql to one principle: sound reason never contradicts authentic revelation, so wherever the two seem to clash, either the report is not authentic or the reasoning is not sound.")),
+            .longOnly(.text("His reason told him a stone does nothing; his reason also told him that the Prophet (peace be upon him) is followed. Ibn Taymiyyah devoted his book Dar’ Ta‘aaruD al-Aql wan-Naql to one principle: sound reason never contradicts authentic revelation, so wherever the two seem to clash, either the report is not authentic or the reasoning is not sound.")),
             .longOnly(.markdown("**Why call to Salafiyyah at all? Why not leave people as they are?**")),
             .longOnly(.text("Because the Prophet (peace be upon him) commanded it precisely for a time of differing:")),
             .longOnly(.hadith("tirmidhi:2676", cite: "Jami‘ at-Tirmidhi 2676; graded Sahih by al-Albani", arabic: 61...80, english: [47...88])),
@@ -713,7 +713,7 @@ struct QuranSunnahView: View {
                     ArticleParagraph(verbatim: "Referring to Allah is referring to His Book, and referring to the Messenger after his passing is referring to his Sunnah. Whoever has these two, understood as the Companions understood them, has the whole religion.")
                 }
 
-                Section(header: ArticleHeader("HOW A HAdIth IS TRUSTED")) {
+                Section(header: ArticleHeader("HOW A HADITH IS TRUSTED")) {
                     ArticleParagraph(articleMarkdown: "The Sunnah was preserved through chains of narrators (**isnaad**) examined man by man. A hadith is **Sahih** (authentic) when every narrator is trustworthy and precise, the chain is connected, and the text has no hidden defect or contradiction of stronger reports; **hasan** (good) when slightly below that; **Da‘if** (weak) when a condition fails; and **mawDoo‘** (fabricated) when it is a lie. Only Sahih and hasan reports are evidence. Every hadith quoted in these pages is from those two grades, with the collection and number given so that it can be checked.")
 
                     ScriptureQuote(hadith: "bukhari:108", cite: "Sahih al-Bukhari 108", arabic: 27...34, english: 20...35)
@@ -1598,7 +1598,7 @@ struct BidahView: View {
                         ScriptureQuote(quran: "16:43", words: 8...14)
                         ArticleParagraph(verbatim: "The Companions themselves followed the verdicts of the scholars among them, and the four imams are trusted inheritors of the Sunnah whose schools preserved the fiqh of the Salaf. What the imams forbade was clinging to a man’s opinion after the Prophet’s word is known to oppose it. Ash-Shafi‘i (may Allah have mercy on him) said:")
                         ScriptureQuote(text: "“If the hadith is authentic, then it is my madhhab” (an-Nawawi, al-Majmoo‘, introduction).", arabic: "إِذَا صَحَّ الحَدِيثُ فَهُوَ مَذهَبِي", dimmed: true)
-                        ArticleParagraph(verbatim: "Similar statements from Abu Hanifah, Malik, and Ahmad are gathered by al-Albani in the introduction to Sifaat Salaat an-Nabi. So follow a madhhab or a scholar as a way of reaching the Sunnah, and let the Sunnah, not the man, be the final word.")
+                        ArticleParagraph(verbatim: "Similar statements from Abu Hanifah, Malik, and Ahmad are gathered by al-Albani in the introduction to Sifat Salaat an-Nabi. So follow a madhhab or a scholar as a way of reaching the Sunnah, and let the Sunnah, not the man, be the final word.")
 
                         ArticleParagraph(articleMarkdown: "**How do I avoid bid‘ah?**")
                         ArticleParagraph(verbatim: "Learn the Sunnah, for a person avoids what he can recognise. Take the Quran and the authentic hadith as the reference in every dispute:")
