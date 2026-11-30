@@ -82,6 +82,13 @@ struct ProphetAdamView: View {
 
                         ArticleParagraph(verbatim: "Allah then sent them down to the earth, and He did not send them down abandoned. He promised guidance, and made the response to it the dividing line:")
                         ScriptureQuote(quran: "20:123-124")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("The Garden", "Settled there with his wife", "Allah permitted them everything in it but one tree."),
+                            ArticleMoment("The tree", "ShayTaan whispered until they ate from it", "The Quran says they both ate, and does not blame the woman for it."),
+                            ArticleMoment("The return", "Adam turned back to his Lord", "He did not argue or persist, and Allah taught him the very words with which to do it."),
+                            ArticleMoment("The earth", "Sent down, but not abandoned", "Allah promised guidance, and made the response to it the dividing line."),
+                        ], title: "From the Garden to the earth")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -96,6 +103,9 @@ struct ProphetAdamView: View {
 
                         ArticleParagraph(verbatim: "The scholars differ over the chain of that narration, so what it means is established here by one whose authenticity no one disputes:")
                         ScriptureQuote(hadith: "muslim:2749", cite: "Sahih Muslim 2749", english: 8...44)
+
+                        ArticleVersus(ArticleVersus.Side("Iblis", caption: "He sinned, and refused to repent."),
+                                      ArticleVersus.Side("Adam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false)
                     }
                 }
 
@@ -111,10 +121,20 @@ struct ProphetAdamView: View {
                         ScriptureQuote(quran: "2:37")
 
                         ArticleParagraph(verbatim: "Allah then sent them down to the earth, and He did not send them down abandoned: He promised guidance, and made the response to it the dividing line.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("The Garden", "Settled there with his wife", "Allah permitted them everything in it but one tree."),
+                            ArticleMoment("The tree", "ShayTaan whispered until they ate from it", "The Quran says they both ate, and does not blame the woman for it."),
+                            ArticleMoment("The return", "Adam turned back to his Lord", "He did not argue or persist, and Allah taught him the very words with which to do it."),
+                            ArticleMoment("The earth", "Sent down, but not abandoned", "Allah promised guidance, and made the response to it the dividing line."),
+                        ], title: "From the Garden to the earth")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
                         ArticleStep("1. **Repentance is the way back.** Adam's sin did not end him; his repentance restored him. The difference between Adam and Iblis is not that one sinned and the other did not, it is that one repented and the other refused.")
+
+                        ArticleVersus(ArticleVersus.Side("Iblis", caption: "He sinned, and refused to repent."),
+                                      ArticleVersus.Side("Adam", caption: "He sinned, and he repented. His repentance restored him."), quranic: false)
                     }
                 }
 
@@ -163,10 +183,18 @@ struct ProphetIdrisView: View {
 
                         ArticleParagraph(verbatim: "And Allah names him among those who were patient and righteous:")
                         ScriptureQuote(quran: "21:85-86")
+
+                        ArticleTableCard("Two mentions, both praise", columns: ["Where", "What Allah says of him"], rows: [
+                            ["Quran 19:56-57", "A man of truth and a prophet, raised to a high station"],
+                            ["Quran 21:85-86", "Among those who were patient and righteous"],
+                        ])
                     }
 
                     Section(header: ArticleHeader("WHAT IS AND IS NOT ESTABLISHED")) {
                         ArticleParagraph(verbatim: "Idris is commonly identified with Enoch, and he is often said to have been the first to write with the pen, the first to sew garments, and to have been raised alive to the heavens. None of that is established from the Quran or from an authentic narration. It comes from the reports of the People of the Scripture, and the position of the Salaf toward such reports is neither to affirm nor to deny them. What is authentic is that the Prophet ﷺ met him in the fourth heaven on the night of the Mi‘raaj (Sahih Muslim 162).")
+
+                        ArticleVersus(ArticleVersus.Side("Not established", caption: "That he is Enoch, that he was the first to write with the pen and the first to sew garments, and that he was raised alive to the heavens."),
+                                      ArticleVersus.Side("Authentic", caption: "The Prophet ﷺ met him in the fourth heaven on the night of the Mi‘raaj (Sahih Muslim 162)."), quranic: false)
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said about these reports:")
                         ScriptureQuote(hadith: "bukhari:7362", cite: "Sahih al-Bukhari 7362", english: 28...56)
@@ -249,6 +277,12 @@ struct ProphetNuhView: View {
                         ArticleParagraph(verbatim: "They clung to the idols of their fathers, and Allah names those idols in the Quran. They were the names of righteous men whose images were made after them until they were worshipped:")
                         ScriptureQuote(quran: "71:23")
 
+                        ArticleChainDiagram([
+                            ArticleChainLink("Righteous men", "the idols carried their names"),
+                            ArticleChainLink("Their images", "made after them"),
+                            ArticleChainLink("Idols", "the images came to be worshipped"),
+                        ], caption: "How the idols of Nuh's people began")
+
                         ArticleParagraph(verbatim: "Only at the end, after every approach had failed, did he pray against them:")
                         ScriptureQuote(quran: "71:26-28")
 
@@ -262,6 +296,14 @@ struct ProphetNuhView: View {
 
                         ArticleParagraph(verbatim: "Allah made his descendants the ones who remained on the earth (Quran 37:77), and those who believed with him and boarded the ark were few:")
                         ScriptureQuote(quran: "11:40")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("950 years", "He called his people", "They clung to the idols of their fathers."),
+                            ArticleMoment("At the end", "He prayed against them", "Only after every approach had failed."),
+                            ArticleMoment("The ark", "Allah commanded him to build it", "He built it while his people passed by and laughed."),
+                            ArticleMoment("The flood", "The water rose from the earth and fell from the sky", "He called to his own son, and his son drowned."),
+                            ArticleMoment("After the flood", "His descendants remained on the earth", "Those who believed with him and boarded the ark were few."),
+                        ], title: "The call, the ark, the flood")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -285,6 +327,12 @@ struct ProphetNuhView: View {
                         ScriptureQuote(quran: "71:7")
 
                         ArticleParagraph(verbatim: "They clung to the idols of their fathers, the names of righteous men whose images were made after them until they were worshipped. Only after every approach had failed did he pray against them, and Allah commanded him to build the ark. When the water came, his own son refused to board and drowned: prophethood in a father does not save a son who rejects.")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Righteous men", "the idols carried their names"),
+                            ArticleChainLink("Their images", "made after them"),
+                            ArticleChainLink("Idols", "the images came to be worshipped"),
+                        ], caption: "How the idols of Nuh's people began")
                     }
                 }
 
@@ -349,6 +397,16 @@ struct ProphetHudView: View {
                         ScriptureQuote(quran: "46:24-25")
 
                         ArticleParagraph(verbatim: "They saw a cloud coming toward their valleys and said it was rain. It was a wind Allah loosed against them for seven nights and eight days, and it left them fallen as though they were hollow trunks of palm trees. Hud and those who believed with him were saved.")
+
+                        ArticleVersus(ArticleVersus.Side("What they saw", caption: "A cloud coming toward their valleys. They said it was rain."),
+                                      ArticleVersus.Side("What it was", caption: "A wind Allah loosed against them for seven nights and eight days."), quranic: false)
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Their strength", "a physique and a power no people before them had"),
+                            ArticleChainLink("Hud's warning", "he reminded them whose gift it was, and warned them in the valleys of al-AHqaaf"),
+                            ArticleChainLink("Their answer", "they said their fathers did this, and dared him to bring the punishment"),
+                            ArticleChainLink("The wind", "it left them fallen as though they were hollow trunks of palm trees"),
+                        ], caption: "The story of ‘Ad in four steps")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -363,6 +421,9 @@ struct ProphetHudView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("HIS STORY")) {
                         ArticleParagraph(verbatim: "‘Ad were given a power no people before them had. They answered Hud that their fathers did this, and dared him to bring the punishment. When they saw a cloud coming toward their valleys they said it was rain; it was a wind Allah loosed against them for seven nights and eight days, and Hud and those who believed with him were saved.")
+
+                        ArticleVersus(ArticleVersus.Side("What they saw", caption: "A cloud coming toward their valleys. They said it was rain."),
+                                      ArticleVersus.Side("What it was", caption: "A wind Allah loosed against them for seven nights and eight days."), quranic: false)
                     }
                 }
 
@@ -423,8 +484,19 @@ struct ProphetSalihView: View {
                         ArticleParagraph(verbatim: "The Quran does not give his name; it describes one man whom the people called on to do it, acting for all of them:")
                         ScriptureQuote(quran: "54:29")
 
+                        ArticleVersus(ArticleVersus.Side("Who did it", caption: "One man, whom the people called on to do it. He acted for all of them."),
+                                      ArticleVersus.Side("What the Quran says", caption: "“They” hamstrung her, because they were pleased with it."), quranic: false)
+
                         ArticleParagraph(verbatim: "The wretched one among them was roused to it, and they hamstrung her. Salih gave them three days, and on the third the cry seized them and they lay lifeless in their homes:")
                         ScriptureQuote(quran: "11:67")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("The demand", "They asked for a sign"),
+                            ArticleMoment("The sign", "Allah sent them a she-camel as a trial", "A share of the water was hers alone."),
+                            ArticleMoment("The hamstringing", "The wretched one among them was roused to it", "And they hamstrung her."),
+                            ArticleMoment("Three days", "The time Salih gave them"),
+                            ArticleMoment("The third day", "The cry seized them", "They lay lifeless in their homes."),
+                        ], title: "From the sign to the cry")
 
                         ArticleParagraph(verbatim: "Their dwellings still stand in the rock. When the Prophet (peace and blessings be upon him) passed them with his army on the way to Tabuk, he did not let his companions treat them as a sight to see:")
                         ScriptureQuote(hadith: "bukhari:433", cite: "Sahih al-Bukhari 433", arabic: 33...52, english: 4...21)
@@ -442,6 +514,14 @@ struct ProphetSalihView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("HIS STORY")) {
                         ArticleParagraph(verbatim: "They asked for a sign, and Allah sent them a she-camel as a trial, with a share of the water that was hers alone. The wretched one among them was roused to it and they hamstrung her; Salih gave them three days, and on the third the cry seized them and they lay lifeless in their homes.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("The demand", "They asked for a sign"),
+                            ArticleMoment("The sign", "Allah sent them a she-camel as a trial", "A share of the water was hers alone."),
+                            ArticleMoment("The hamstringing", "The wretched one among them was roused to it", "And they hamstrung her."),
+                            ArticleMoment("Three days", "The time Salih gave them"),
+                            ArticleMoment("The third day", "The cry seized them", "They lay lifeless in their homes."),
+                        ], title: "From the sign to the cry")
                     }
                 }
 
@@ -484,6 +564,7 @@ struct ProphetIbrahimView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ibrahim (peace be upon him) is the friend of Allah and the father of the prophets, who broke his people's idols, was thrown into the fire, and was ready to sacrifice his son.")
+                    ArticleRootCard("khalil")
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -506,6 +587,14 @@ struct ProphetIbrahimView: View {
                         ScriptureQuote(quran: "21:68-69")
 
                         ArticleParagraph(verbatim: "He was thrown in, and the fire was commanded to be cool and safe for him. This is the sign of what tawakkul means: he had no way out and did not need one.")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("He reasoned with them", "his people, and his own father Aazar, carved and worshipped idols"),
+                            ArticleChainLink("He broke the idols", "all but the largest"),
+                            ArticleChainLink("He told them to ask the idols", "he said the largest had done it, and they were forced to admit that idols do not speak"),
+                            ArticleChainLink("They built a fire", "and he was thrown in"),
+                            ArticleChainLink("Cool and safe", "the fire was commanded to be so for him"),
+                        ], caption: "From the idols to the fire")
                     }
 
                     Section(header: ArticleHeader("THE SACRIFICE")) {
@@ -516,6 +605,14 @@ struct ProphetIbrahimView: View {
                         ScriptureQuote(quran: "37:104-107")
 
                         ArticleParagraph(articleMarkdown: "This is what Muslims commemorate every year at **Eid al-ADHa**. The Quran does not name the son in this passage, and the position of the scholars of the Sunnah, and the stronger view, is that he was **Isma‘il**: the good news of Ishaq comes after the account is finished.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("In old age", "Allah gave him a son", "The Quran does not name him in this passage. The stronger view is that he was **Isma‘il**."),
+                            ArticleMoment("The dream", "He was commanded to sacrifice him", "He did not hide it from the boy. He asked him."),
+                            ArticleMoment("The reply", "The son would be found among the patient", "By Allah's will, he said."),
+                            ArticleMoment("The submission", "Both submitted, and he laid him down"),
+                            ArticleMoment("The ransom", "Allah called out", "He ransomed the boy with a great sacrifice. Muslims commemorate this every year at **Eid al-ADHa**."),
+                        ], title: "The sacrifice, step by step")
                     }
 
                     Section(header: ArticleHeader("THE KA‘BAH AND THE CALL")) {
@@ -527,6 +624,9 @@ struct ProphetIbrahimView: View {
 
                         ArticleParagraph(verbatim: "Zamzam sprang there, and the valley he left them in is Makkah. Allah also made him an example in tests, and He tested him and he fulfilled them:")
                         ScriptureQuote(quran: "2:124")
+
+                        ArticleVersus(ArticleVersus.Side("What he left", caption: "His wife Hajar and the infant Isma‘il, in a barren valley with no crop and no water."),
+                                      ArticleVersus.Side("What came of it", caption: "Zamzam sprang there, and the valley he left them in is Makkah."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -559,6 +659,9 @@ struct ProphetIbrahimView: View {
 
                     Section(header: ArticleHeader("THE KA‘BAH AND THE CALL")) {
                         ArticleParagraph(verbatim: "He left his wife Hajar and the infant Isma‘il in a barren valley with no crop and no water. Zamzam sprang there, and the valley he left them in is Makkah, where Allah showed him the site of the House and commanded him to purify it and proclaim the pilgrimage.")
+
+                        ArticleVersus(ArticleVersus.Side("What he left", caption: "His wife Hajar and the infant Isma‘il, in a barren valley with no crop and no water."),
+                                      ArticleVersus.Side("What came of it", caption: "Zamzam sprang there, and the valley he left them in is Makkah."), quranic: false)
                     }
                 }
 
@@ -626,6 +729,14 @@ struct ProphetLutView: View {
 
                         ArticleParagraph(verbatim: "And Allah left their ruin as a clear sign for people who reason:")
                         ScriptureQuote(quran: "29:35")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("For years", "He called his people", "Their answer was to threaten to expel him."),
+                            ArticleMoment("The guests", "The angels came in the form of young men", "His people came running to the house."),
+                            ArticleMoment("That night", "The angels told him to leave before dawn", "With his family. His wife was not with him in faith and stayed behind."),
+                            ArticleMoment("At sunrise", "The cities were overturned", "Stones of baked clay rained down on them."),
+                            ArticleMoment("Afterwards", "Allah left their ruin as a sign"),
+                        ], title: "The call, the night, the sunrise")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -645,6 +756,14 @@ struct ProphetLutView: View {
 
                     Section(header: ArticleHeader("HIS STORY")) {
                         ArticleParagraph(verbatim: "He called them for years, and their answer was to threaten to expel him. The angels came to him as guests, in the form of young men, and his people came running to the house. That night the angels told him to leave with his family before dawn; his wife was not with him in faith and stayed behind, and at sunrise the cities were overturned and stones of baked clay rained down on them.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("For years", "He called his people", "Their answer was to threaten to expel him."),
+                            ArticleMoment("The guests", "The angels came in the form of young men", "His people came running to the house."),
+                            ArticleMoment("That night", "The angels told him to leave before dawn", "With his family. His wife was not with him in faith and stayed behind."),
+                            ArticleMoment("At sunrise", "The cities were overturned", "Stones of baked clay rained down on them."),
+                            ArticleMoment("Afterwards", "Allah left their ruin as a sign"),
+                        ], title: "The call, the night, the sunrise")
                     }
                 }
 
@@ -695,6 +814,13 @@ struct ProphetIsmailView: View {
                     Section(header: ArticleHeader("OVERVIEW")) {
                         ArticleParagraph(articleMarkdown: "**Isma‘il (إِسمَاعِيل)**, Ishmael, is the elder son of Ibrahim, born to Hajar. The Arabs of the Hijaz descend from him, and through him, Prophet Muhammad (peace and blessings be upon him).")
 
+                        ArticleChainDiagram([
+                            ArticleChainLink("Ibrahim", "his father"),
+                            ArticleChainLink("Isma‘il", "the elder son, born to Hajar"),
+                            ArticleChainLink("The Arabs of the Hijaz", "descend from him"),
+                            ArticleChainLink("Prophet Muhammad ﷺ", "through him"),
+                        ], caption: "The line to the last of the prophets")
+
                         ArticleParagraph(verbatim: "Allah praises him for the one quality He mentions first about him:")
                         ScriptureQuote(quran: "19:54-55")
 
@@ -708,6 +834,12 @@ struct ProphetIsmailView: View {
 
                         ArticleParagraph(verbatim: "And when he was grown he raised the foundations of the House with his father, and the two of them prayed while they built:")
                         ScriptureQuote(quran: "2:127")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("As an infant", "Left with his mother Hajar in the valley of Makkah", "Zamzam sprang for him there."),
+                            ArticleMoment("As a boy", "The one his father saw in the dream", "His answer when told of it is the reason he is honoured."),
+                            ArticleMoment("When he was grown", "He raised the foundations of the House with his father", "The two of them prayed while they built."),
+                        ], title: "Three stages of his life")
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) named his own descent from him:")
                         ScriptureQuote(hadith: "muslim:2276", cite: "Sahih Muslim 2276", arabic: 45...64, english: 7...48)
@@ -725,6 +857,13 @@ struct ProphetIsmailView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("OVERVIEW")) {
                         ArticleParagraph(articleMarkdown: "**Isma‘il (إِسمَاعِيل)**, Ishmael, is the elder son of Ibrahim, born to Hajar. The Arabs of the Hijaz descend from him, and through him, Prophet Muhammad (peace and blessings be upon him).")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Ibrahim", "his father"),
+                            ArticleChainLink("Isma‘il", "the elder son, born to Hajar"),
+                            ArticleChainLink("The Arabs of the Hijaz", "descend from him"),
+                            ArticleChainLink("Prophet Muhammad ﷺ", "through him"),
+                        ], caption: "The line to the last of the prophets")
                     }
 
                     Section(header: ArticleHeader("HIS STORY")) {
@@ -781,6 +920,14 @@ struct ProphetIshaqView: View {
                 Section(header: ArticleHeader("OVERVIEW")) {
                     ArticleParagraph(articleMarkdown: "**Ishaq (إِسحَاق)**, Isaac, is the second son of Ibrahim, born to Sarah. From his son Ya‘qub came the twelve tribes and almost every prophet sent to the Children of Israel.")
 
+                    ArticleChainDiagram([
+                        ArticleChainLink("Ibrahim and Sarah", "his parents"),
+                        ArticleChainLink("Ishaq", "the second son of Ibrahim"),
+                        ArticleChainLink("Ya‘qub", "his son"),
+                        ArticleChainLink("The twelve tribes", "came from Ya‘qub"),
+                        ArticleChainLink("The prophets of the Children of Israel", "almost every prophet sent to them"),
+                    ], caption: "What came through Ishaq")
+
                     ArticleParagraph(verbatim: "Allah announced him to Ibrahim as glad tidings, and announced his prophethood in the same breath:")
                     ScriptureQuote(quran: "37:112-113")
                 }
@@ -789,6 +936,9 @@ struct ProphetIshaqView: View {
                     Section(header: ArticleHeader("HIS STORY")) {
                         ArticleParagraph(verbatim: "The angels who were sent to the people of Lut passed by Ibrahim first, and gave the news to Sarah, who was old and barren and laughed in astonishment:")
                         ScriptureQuote(quran: "11:71-73")
+
+                        ArticleVersus(ArticleVersus.Side("Sarah", caption: "Old and barren. She laughed in astonishment at the news."),
+                                      ArticleVersus.Side("The news", caption: "A son, a prophet, and a line of prophets after him."), quranic: false)
 
                         ArticleParagraph(verbatim: "Allah names Ishaq among those He guided, and joins him to his father and his son as a single line of favour:")
                         ScriptureQuote(quran: "6:84")
@@ -842,6 +992,7 @@ struct ProphetYaqubView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ya‘qub (peace be upon him), also called Isra’il, is the father of the twelve tribes, whose patience at losing Yusuf the Quran holds up as beautiful patience.")
+                    ArticleRootCard("sabr")
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -862,11 +1013,20 @@ struct ProphetYaqubView: View {
                         ArticleParagraph(articleMarkdown: "When they brought his shirt stained with false blood, he did not scream or curse. He said what the Quran records as his answer, and the phrase in it, **Sabrun jameel (صَبرٌ جَمِيل)**, beautiful patience, became the name for grief borne without complaint to anyone but Allah:")
                         ScriptureQuote(quran: "12:18")
 
+                        ArticleTermCard("Sabrun jameel", arabic: "صَبرٌ جَمِيل", meaning: "Beautiful patience: grief borne without complaint to anyone but Allah.")
+
                         ArticleParagraph(verbatim: "He wept until his eyes turned white from grief, and he lost his second son too, and still he did not despair:")
                         ScriptureQuote(quran: "12:86-87")
 
                         ArticleParagraph(verbatim: "At the end of his life his concern was not his wealth or his tribe. He gathered his sons and asked them one question:")
                         ScriptureQuote(quran: "2:133")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("The dream", "Yusuf told him of it", "He understood at once what it meant and what his brothers would do."),
+                            ArticleMoment("The shirt", "They brought it stained with false blood", "He did not scream or curse. He answered with beautiful patience."),
+                            ArticleMoment("His grief", "He wept until his eyes turned white", "He lost his second son too, and still he did not despair."),
+                            ArticleMoment("On his deathbed", "He gathered his sons", "He asked them one question: what they would worship after him."),
+                        ], title: "Four moments of his story")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -886,6 +1046,8 @@ struct ProphetYaqubView: View {
                     Section(header: ArticleHeader("HIS STORY")) {
                         ArticleParagraph(articleMarkdown: "Most of what the Quran tells of him is inside the story of his son Yusuf. When Yusuf's brothers brought his shirt stained with false blood, he did not scream or curse, and the phrase in his answer, **Sabrun jameel (صَبرٌ جَمِيل)**, beautiful patience, became the name for grief borne without complaint to anyone but Allah:")
                         ScriptureQuote(quran: "12:18")
+
+                        ArticleTermCard("Sabrun jameel", arabic: "صَبرٌ جَمِيل", meaning: "Beautiful patience: grief borne without complaint to anyone but Allah.")
 
                         ArticleParagraph(verbatim: "He wept until his eyes turned white from grief, and still he did not despair. At the end of his life he gathered his sons and asked them what they would worship after him.")
                     }
@@ -955,6 +1117,17 @@ struct ProphetYusufView: View {
 
                         ArticleParagraph(verbatim: "He was given authority over the storehouses of Egypt. His brothers came seeking food and did not know him, and when he finally told them, he did not take a single thing back from them:")
                         ScriptureQuote(quran: "12:90-92")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("The dream", "He told his father", "His father told him to keep it from his brothers."),
+                            ArticleMoment("The well", "His brothers threw him into the bottom of it", "They came back at nightfall weeping, with a false-bloodied shirt."),
+                            ArticleMoment("Sold in Egypt", "A caravan drew him out", "It sold him for a trifling price, and he grew up in the house of a man of rank."),
+                            ArticleMoment("The locked doors", "The man's wife sought to seduce him", "His answer was one sentence, and he chose prison over her."),
+                            ArticleMoment("Prison", "He remained there several years", "He called two fellow prisoners to tawHeed before he interpreted their dreams."),
+                            ArticleMoment("The king's dream", "Summoned, he refused to leave", "Not until his innocence was established. The women confessed."),
+                            ArticleMoment("Authority", "Over the storehouses of Egypt"),
+                            ArticleMoment("His brothers", "They came seeking food and did not know him", "When he finally told them, he did not take a single thing back from them."),
+                        ], title: "From the well to the storehouses")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -1019,6 +1192,7 @@ struct ProphetAyyubView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ayyub (peace be upon him) lost his health, his wealth and his children, and the Quran names him the model of patience because he never complained of his Lord.")
+                    ArticleRootCard("sabr")
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1035,10 +1209,23 @@ struct ProphetAyyubView: View {
                         ArticleParagraph(verbatim: "The Quran does not describe his illness in detail. It records the moment he finally called on his Lord, and the wording is the lesson: he did not ask for removal, he did not ask why, and he mentioned Allah's mercy before he mentioned his own need:")
                         ScriptureQuote(quran: "21:83-84")
 
+                        ArticleChecklist([
+                            "He did not ask for removal",
+                            "He did not ask why",
+                            "He mentioned Allah's mercy before he mentioned his own need",
+                        ], title: "How Ayyub called on his Lord")
+
                         ArticleParagraph(verbatim: "And Allah's answer came with relief for the body and the family both:")
                         ScriptureQuote(quran: "38:41-44")
 
                         ArticleParagraph(articleMarkdown: "The oath he had sworn (the commentators report that it concerned his wife; the Quran does not give the detail) ends in mercy: he was told to take a bundle of grass and strike once with it so as not to break his oath. The Quran preserves it as an easing, not a punishment.")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Given", "wealth, family and health"),
+                            ArticleChainLink("Taken", "all of it, and he bore it for years"),
+                            ArticleChainLink("He called on his Lord", "and never complained of Him"),
+                            ArticleChainLink("Relief", "for the body and the family both: his family back, and the like of them with them"),
+                        ], caption: "From loss to relief")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -1117,11 +1304,17 @@ struct ProphetShuaybView: View {
                         ArticleParagraph(verbatim: "They answered him with the argument of every people who want religion kept out of their business:")
                         ScriptureQuote(quran: "11:87")
 
+                        ArticleVersus(ArticleVersus.Side("Madyan", caption: "They mocked him for thinking prayer had anything to do with their wealth."),
+                                      ArticleVersus.Side("Shu‘ayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false)
+
                         ArticleParagraph(verbatim: "He told them plainly that he was not asking them for anything, and that he did not want to do himself what he forbade them from. When they refused, the punishment took them:")
                         ScriptureQuote(quran: "11:94")
 
                         ArticleParagraph(articleMarkdown: "Madyan is also where **Musa** (peace be upon him) fled after leaving Egypt, where he watered the flocks of two women and married one of them, and served their father ten years. The Quran does not name that father, and the common identification of him as Shu‘ayb is not established.")
                         ScriptureQuote(quran: "28:27")
+
+                        ArticleVersus(ArticleVersus.Side("Commonly said", caption: "That the father of the two women in Madyan, whom Musa served ten years, was Shu‘ayb."),
+                                      ArticleVersus.Side("What the Quran says", caption: "It does not name that father. The identification of him as Shu‘ayb is not established."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -1136,6 +1329,9 @@ struct ProphetShuaybView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("HIS STORY")) {
                         ArticleParagraph(verbatim: "Their sin was not idolatry alone. They short-changed people in the scales, and Shu‘ayb made the connection that the Quran keeps making: worship and honest dealing are one religion, not two. They mocked him for thinking prayer had anything to do with their wealth, and when they refused, the punishment took them.")
+
+                        ArticleVersus(ArticleVersus.Side("Madyan", caption: "They mocked him for thinking prayer had anything to do with their wealth."),
+                                      ArticleVersus.Side("Shu‘ayb", caption: "Worship and honest dealing are one religion, not two."), quranic: false)
                     }
                 }
 
@@ -1177,6 +1373,7 @@ struct ProphetMusaView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Musa (peace be upon him) is the prophet Allah spoke to directly, who confronted Pharaoh, brought the Children of Israel out of Egypt, and received the Torah.")
+                    ArticleRootCard("kalim")
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1197,6 +1394,14 @@ struct ProphetMusaView: View {
                         ScriptureQuote(quran: "28:15-16")
 
                         ArticleParagraph(verbatim: "He fled to Madyan, watered the flocks of two women, married, and served ten years. On the way back, at the mountain, he saw a fire.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("His birth", "Pharaoh was killing the newborn sons of the Children of Israel"),
+                            ArticleMoment("The river", "His mother was inspired to put him in it", "Allah returned him to her arms to be nursed, and he was raised in Pharaoh's own house."),
+                            ArticleMoment("As a young man", "He struck an Egyptian, and the man died", "It was in defence of an Israelite. He did not excuse it, and asked forgiveness."),
+                            ArticleMoment("Madyan", "He fled there and served ten years", "He watered the flocks of two women, and married."),
+                            ArticleMoment("The way back", "At the mountain, he saw a fire"),
+                        ], title: "From the river to the fire")
                     }
 
                     Section(header: ArticleHeader("THE CALL AND PHARAOH")) {
@@ -1211,6 +1416,14 @@ struct ProphetMusaView: View {
 
                         ArticleParagraph(verbatim: "The magicians were gathered and Musa's staff swallowed what they had made. They knew at once that it was not magic, and they believed on the spot. Pharaoh threatened to crucify them, and their answer is one of the great statements of faith in the Quran:")
                         ScriptureQuote(quran: "20:72-73")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("The magicians were gathered"),
+                            ArticleChainLink("Musa's staff", "swallowed what they had made"),
+                            ArticleChainLink("They knew at once", "that it was not magic"),
+                            ArticleChainLink("They believed on the spot"),
+                            ArticleChainLink("Their answer to Pharaoh", "he threatened to crucify them, and their answer is one of the great statements of faith in the Quran"),
+                        ], caption: "The magicians and the staff")
                     }
 
                     Section(header: ArticleHeader("THE SEA AND THE TORAH")) {
@@ -1218,6 +1431,13 @@ struct ProphetMusaView: View {
                         ScriptureQuote(quran: "26:61-63")
 
                         ArticleParagraph(verbatim: "The sea parted, they crossed, and Pharaoh drowned in it. Allah says his body was preserved as a sign. Musa went to the mountain for forty nights and was given the Torah, and while he was away his people made the calf.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("At night", "He led the Children of Israel out"),
+                            ArticleMoment("At the sea", "The sea ahead, Pharaoh's army behind", "His people said they were caught. He said his Lord was with him and would guide him."),
+                            ArticleMoment("The crossing", "The sea parted and they crossed", "Pharaoh drowned in it. Allah says his body was preserved as a sign."),
+                            ArticleMoment("Forty nights", "On the mountain, he was given the Torah", "While he was away, his people made the calf."),
+                        ], title: "The sea and the Torah")
 
                         ArticleParagraph(verbatim: "He asked to see his Lord, and was answered:")
                         ScriptureQuote(quran: "7:143")
@@ -1319,6 +1539,13 @@ struct ProphetHarunView: View {
                         ScriptureQuote(quran: "20:94")
 
                         ArticleParagraph(verbatim: "He had feared that acting against them would split the people, and he had chosen to hold them together and wait. Musa then prayed for them both.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("The request", "Musa asked for him by name", "He was more eloquent than Musa, and Musa said so."),
+                            ArticleMoment("Before Pharaoh", "The two went together", "They were told together not to fear."),
+                            ArticleMoment("Forty nights", "Musa left him over his people", "In his absence as-Saamiri made the calf. Harun warned them and they would not listen."),
+                            ArticleMoment("Musa's return", "He seized his brother by the head and beard", "Harun had feared that acting against them would split the people. Musa then prayed for them both."),
+                        ], title: "Beside Musa")
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -1376,6 +1603,8 @@ struct ProphetDhulKiflView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Dhul-Kifl (peace be upon him) is named twice in the Quran, both times among the patient and the excellent, and nothing more of his story is given.")
                 }
@@ -1396,6 +1625,9 @@ struct ProphetDhulKiflView: View {
                     ArticleParagraph(articleMarkdown: "His name is often explained as “the one of the portion” or “the one who took on a guarantee,” from **kifl (كِفل)**, a share or a pledge, and he is commonly identified with Ezekiel. He is also said to have pledged to fast by day, stand by night and judge without anger, and to have kept it.")
 
                     ArticleParagraph(verbatim: "None of that is established from the Quran or from an authentic narration. Scholars even differed over whether he was a prophet at all or a righteous man, though the apparent meaning of the verses, since he is listed among prophets, is that he was one.")
+
+                    ArticleVersus(ArticleVersus.Side("Not established", caption: "The explanations of his name, that he was Ezekiel, and the pledge to fast by day, stand by night and judge without anger."),
+                                  ArticleVersus.Side("What the Quran gives", caption: "His name, twice, each time in a list of prophets Allah praises: among the patient and the excellent. No episode of his life is related."), quranic: false)
 
                     ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) gave the rule for reports like these:")
                     ScriptureQuote(hadith: "bukhari:7362", cite: "Sahih al-Bukhari 7362", english: 28...56)
@@ -1457,11 +1689,23 @@ struct ProphetDawudView: View {
                         ArticleParagraph(verbatim: "Allah subjected the mountains and the birds to praise along with him, and softened iron in his hands:")
                         ScriptureQuote(quran: "34:10-11")
 
+                        ArticleChecklist([
+                            "**Kingship and wisdom**, after he killed Jalut",
+                            "**The Zabur**, the Psalms",
+                            "**The mountains and the birds**, subjected to praise along with him",
+                            "**Iron**, softened in his hands",
+                        ], title: "What Dawud was given")
+
                         ArticleParagraph(verbatim: "He made his own armour and ate from the work of his hands. The Prophet (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:2073", cite: "Sahih al-Bukhari 2073", english: 4...19)
 
                         ArticleParagraph(verbatim: "His worship was the measure the Prophet (peace and blessings be upon him) held up as the best, precisely because it was sustainable:")
                         ScriptureQuote(hadith: "bukhari:1131", cite: "Sahih al-Bukhari 1131", english: 5...57)
+
+                        ArticleTableCard("The worship of Dawud", columns: ["Worship", "His measure"], rows: [
+                            ["The night", "He slept half of it, prayed a third, and slept its last sixth"],
+                            ["Fasting", "Every other day"],
+                        ], note: "The Prophet ﷺ called this the most beloved to Allah, not the most extreme.")
 
                         ArticleParagraph(verbatim: "He judged between people, and Allah taught him and his son in a case where they ruled differently and praised them both:")
                         ScriptureQuote(quran: "21:78-79")
@@ -1479,6 +1723,13 @@ struct ProphetDawudView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("WHAT HE WAS GIVEN")) {
                         ArticleParagraph(verbatim: "Allah subjected the mountains and the birds to praise along with him, and softened iron in his hands, and he made his own armour.")
+
+                        ArticleChecklist([
+                            "**Kingship and wisdom**, after he killed Jalut",
+                            "**The Zabur**, the Psalms",
+                            "**The mountains and the birds**, subjected to praise along with him",
+                            "**Iron**, softened in his hands",
+                        ], title: "What Dawud was given")
                     }
                 }
 
@@ -1547,8 +1798,21 @@ struct ProphetSulaymanView: View {
                         ArticleParagraph(verbatim: "Her throne was brought to him in the time it takes to blink, by one who had knowledge of the Scripture, and again his response was about himself and not about the marvel:")
                         ScriptureQuote(quran: "27:40")
 
+                        ArticleTableCard("Four episodes of his story", columns: ["Episode", "What happened", "His response"], rows: [
+                            ["The ant", "He overheard her warn her colony", "Gratitude for the power, not pride"],
+                            ["The hoopoe", "It brought news of a queen in Saba", "He checked the report before acting"],
+                            ["The letter", "He sent it to the queen", "It called her to Islam, not to himself"],
+                            ["The throne", "Brought in the time it takes to blink", "About himself, not about the marvel"],
+                        ])
+
                         ArticleParagraph(verbatim: "She came, saw, and declared her faith along with him. And when Sulayman died, the jinn who had been made to labour for him did not know it until a worm ate through his staff and he fell, which the Quran gives as proof that they do not know the unseen:")
                         ScriptureQuote(quran: "34:14")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Sulayman died", "the jinn made to labour for him did not know it"),
+                            ArticleChainLink("A worm ate through his staff", "and he fell"),
+                            ArticleChainLink("The jinn do not know the unseen", "the Quran gives this as the proof"),
+                        ], caption: "What his death proved")
                     }
 
                     Section(header: ArticleHeader("MAGIC IS NOT HIS")) {
@@ -1556,6 +1820,9 @@ struct ProphetSulaymanView: View {
                         ScriptureQuote(quran: "2:102", words: 0...23)
 
                         ArticleParagraph(articleMarkdown: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet.")
+
+                        ArticleVersus(ArticleVersus.Side("The false association", caption: "Magic, and talismans bearing his name."),
+                                      ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {
@@ -1574,10 +1841,19 @@ struct ProphetSulaymanView: View {
 
                         ArticleParagraph(verbatim: "She came, saw, and declared her faith along with him. And when Sulayman died, the jinn who had been made to labour for him did not know it until a worm ate through his staff and he fell, which the Quran gives as proof that they do not know the unseen:")
                         ScriptureQuote(quran: "34:14")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Sulayman died", "the jinn made to labour for him did not know it"),
+                            ArticleChainLink("A worm ate through his staff", "and he fell"),
+                            ArticleChainLink("The jinn do not know the unseen", "the Quran gives this as the proof"),
+                        ], caption: "What his death proved")
                     }
 
                     Section(header: ArticleHeader("MAGIC IS NOT HIS")) {
                         ArticleParagraph(articleMarkdown: "Sulayman is falsely associated with magic and with talismans bearing his name. Magic is **kufr**, disbelief, and Sulayman did not disbelieve: any amulet, seal or ring sold in his name is a lie against a prophet.")
+
+                        ArticleVersus(ArticleVersus.Side("The false association", caption: "Magic, and talismans bearing his name."),
+                                      ArticleVersus.Side("The truth", caption: "Magic is **kufr**, disbelief, and Sulayman did not disbelieve. Any amulet, seal or ring sold in his name is a lie against a prophet."), quranic: false)
                     }
                 }
 
@@ -1616,6 +1892,8 @@ struct ProphetIlyasView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ilyas (peace be upon him) was sent to a people who worshipped an idol called Ba‘l, and he called them back to Allah alone.")
                 }
@@ -1637,6 +1915,9 @@ struct ProphetIlyasView: View {
                     ScriptureQuote(quran: "6:85")
 
                     ArticleParagraph(verbatim: "Beyond this the Quran and the authentic Sunnah give nothing. The many stories told of him, including that he is still alive, are not established.")
+
+                    ArticleVersus(ArticleVersus.Side("Not established", caption: "The many stories told of him, including that he is still alive."),
+                                  ArticleVersus.Side("What the Quran gives", caption: "He called a people who had taken the idol Ba‘l beside Allah, and they denied him. Allah names him among the guided, in the line of Ibrahim."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("LESSONS")) {
@@ -1673,6 +1954,8 @@ struct ProphetAlyasaView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Alyasa (peace be upon him) is named twice in the Quran, both times among the chosen and the excellent, with no episode of his life related.")
                 }
@@ -1693,6 +1976,9 @@ struct ProphetAlyasaView: View {
                     ArticleParagraph(verbatim: "He is commonly said to have been the companion and successor of Ilyas. That comes from the reports of the People of the Scripture and is not established from the Quran or an authentic narration, so it is neither affirmed nor denied.")
 
                     ArticleParagraph(verbatim: "What Allah does state is his rank, and He states it twice: chosen above the worlds, and among the excellent.")
+
+                    ArticleVersus(ArticleVersus.Side("Not established", caption: "That he was the companion and successor of Ilyas. It is neither affirmed nor denied."),
+                                  ArticleVersus.Side("What Allah states", caption: "His rank, stated twice: chosen above the worlds, and among the excellent."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("LESSONS")) {
@@ -1754,10 +2040,23 @@ struct ProphetYunusView: View {
                         ArticleParagraph(articleMarkdown: "This is the **Dua of Yunus**, and the Prophet (peace and blessings be upon him) said of it:")
                         ScriptureQuote(hadith: "tirmidhi:3505", cite: "Jami‘ at-Tirmidhi 3505; graded Sahih by al-Albani", english: 0...58)
 
+                        ArticleChainDiagram([
+                            ArticleChainLink("Allah's oneness and perfection", "his dua declares these first"),
+                            ArticleChainLink("His own wrong", "only then does he confess"),
+                            ArticleChainLink("The answer", "that order is why it is answered"),
+                        ], caption: "The order of the Dua of Yunus")
+
                         ArticleParagraph(verbatim: "Allah says that had he not been of those who exalt Him, he would have stayed in the whale's belly until the Day of Resurrection. He was cast onto the open shore, ill, and a gourd plant was made to grow over him.")
 
                         ArticleParagraph(verbatim: "And his people, alone among all the nations the Quran mentions, believed before the punishment fell:")
                         ScriptureQuote(quran: "10:98")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("His people", "He called them and they did not answer", "He left them in anger, before he was given permission to."),
+                            ArticleMoment("The ship", "Lots were drawn", "He was thrown into the sea and swallowed by the whale."),
+                            ArticleMoment("In the whale", "He called out in three layers of darkness", "The Quran preserves the exact words."),
+                            ArticleMoment("The shore", "He was cast onto it, ill", "A gourd plant was made to grow over him."),
+                        ], title: "The leaving, the whale, the shore")
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) also forbade anyone to claim superiority over him:")
                         ScriptureQuote(hadith: "bukhari:3416", cite: "Sahih al-Bukhari 3416", english: 4...14)
@@ -1843,6 +2142,9 @@ struct ProphetZakariyaView: View {
                         ArticleParagraph(verbatim: "Allah answered him with the news of a son and even named the child Himself, and said He had given that name to no one before:")
                         ScriptureQuote(quran: "19:7")
 
+                        ArticleVersus(ArticleVersus.Side("The impossibility", caption: "He was old, his bones had weakened, his head was aflame with grey, and his wife had been barren all her life."),
+                                      ArticleVersus.Side("The answer", caption: "News of a son, and Allah named the child Himself: Yahya."), quranic: false)
+
                         ArticleParagraph(verbatim: "He asked for a sign and was given one: he would not speak to people for three nights though he was sound. And the Quran sums up why such people are answered:")
                         ScriptureQuote(quran: "21:89-90")
                     }
@@ -1866,6 +2168,9 @@ struct ProphetZakariyaView: View {
                         ScriptureQuote(quran: "19:2-6")
 
                         ArticleParagraph(verbatim: "Allah answered him with the news of a son, and named the child Himself: Yahya.")
+
+                        ArticleVersus(ArticleVersus.Side("The impossibility", caption: "He was old, his bones had weakened, his head was aflame with grey, and his wife had been barren all her life."),
+                                      ArticleVersus.Side("The answer", caption: "News of a son, and Allah named the child Himself: Yahya."), quranic: false)
                     }
                 }
 
@@ -1903,6 +2208,8 @@ struct ProphetYahyaView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Yahya (peace be upon him) was given wisdom as a child, and Allah greeted him with peace on the day he was born, the day he dies, and the day he is raised.")
                 }
@@ -1919,10 +2226,24 @@ struct ProphetYahyaView: View {
                 Section(header: ArticleHeader("HIS STORY")) {
                     ArticleParagraph(articleMarkdown: "He was given the Scripture and told to take it **with strength** while still a boy, and he was given wisdom as a child. Allah describes him as dutiful to his parents and says plainly that he was not arrogant or disobedient.")
 
+                    ArticleChecklist([
+                        "Allah named him Himself",
+                        "Given the Scripture while still a boy, and told to take it **with strength**",
+                        "Given wisdom as a child",
+                        "Dutiful to his parents",
+                        "Not arrogant or disobedient",
+                    ], title: "What Allah says of Yahya")
+
                     ArticleParagraph(verbatim: "He confirmed Isa (peace be upon him) and was among the first to do so:")
                     ScriptureQuote(quran: "3:39")
 
                     ArticleParagraph(verbatim: "He and his family are described as those who hurried to good deeds and called on Allah in hope and fear (Quran 21:90). The greeting of peace given to him is the same threefold greeting given to Isa.")
+
+                    ArticleTimelineCard([
+                        ArticleMoment("His birth", "Peace on the day he was born"),
+                        ArticleMoment("His death", "Peace on the day he dies"),
+                        ArticleMoment("His resurrection", "Peace on the day he is raised", "The same threefold greeting is given to Isa."),
+                    ], title: "Allah's greeting of peace to Yahya")
                 }
 
                 Section(header: ArticleHeader("LESSONS")) {
@@ -1971,6 +2292,7 @@ struct ProphetIsaView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Isa (peace be upon him) was born to Maryam without a father, given the Injil, raised up by Allah before he could be killed, and will return before the Hour. He is a servant of Allah, not His son.")
+                    ArticleRootCard("masih")
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -1995,6 +2317,14 @@ struct ProphetIsaView: View {
 
                         ArticleParagraph(verbatim: "And he foretold the Messenger to come after him:")
                         ScriptureQuote(quran: "61:6")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("His creation", "Created without a father", "The Quran compares it to the creation of Adam, who had neither father nor mother."),
+                            ArticleMoment("His birth", "Maryam bore him alone under a palm tree", "She had withdrawn to a remote place."),
+                            ArticleMoment("In the cradle", "He spoke as an infant", "Her people had accused her. His first recorded words are **“Indeed, I am the servant of Allah”**."),
+                            ArticleMoment("His signs", "A bird from clay, healing, reviving the dead", "He healed the blind and the leper. The Quran attaches **by Allah's permission** to each one."),
+                            ArticleMoment("His foretelling", "He foretold the Messenger to come after him"),
+                        ], title: "His birth and his signs")
                     }
 
                     Section(header: ArticleHeader("HE WAS NOT CRUCIFIED")) {
@@ -2003,11 +2333,21 @@ struct ProphetIsaView: View {
 
                         ArticleParagraph(verbatim: "He will return before the Day of Judgement, break the cross, and rule by the Sharee‘ah of Muhammad (peace and blessings be upon them both). The Prophet (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:3448", cite: "Sahih al-Bukhari 3448", english: 4...46)
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Neither killed nor crucified", "the Quran states it directly"),
+                            ArticleChainLink("Raised", "Allah raised him to Himself"),
+                            ArticleChainLink("He will return", "before the Day of Judgement"),
+                            ArticleChainLink("He will break the cross", "and rule by the Sharee‘ah of Muhammad ﷺ"),
+                        ], caption: "What happened to Isa, and what is to come")
                     }
 
                     Section(header: ArticleHeader("WHAT MUSLIMS DO NOT BELIEVE")) {
                         ArticleParagraph(articleMarkdown: "Loving and honouring Isa is part of Islam. Claiming he is Allah, or the son of Allah, or one of three, is **shirk**, and the Quran answers it explicitly:")
                         ScriptureQuote(quran: "4:171")
+
+                        ArticleVersus(ArticleVersus.Side("What Muslims reject", caption: "That he is Allah, or the son of Allah, or one of three. To claim it is **shirk**."),
+                                      ArticleVersus.Side("What Muslims hold", caption: "He is a servant of Allah, not His son. Loving and honouring him is part of Islam."), quranic: false)
 
                         ArticleParagraph(verbatim: "And Allah will ask him on the Day of Judgement, and his answer clears him of all of it:")
                         ScriptureQuote(quran: "5:116")
@@ -2043,10 +2383,20 @@ struct ProphetIsaView: View {
 
                         ArticleParagraph(verbatim: "He will return before the Day of Judgement, break the cross, and rule by the Sharee‘ah of Muhammad (peace and blessings be upon them both). The Prophet (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:3448", cite: "Sahih al-Bukhari 3448", english: 4...46)
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("Neither killed nor crucified", "the Quran states it directly"),
+                            ArticleChainLink("Raised", "Allah raised him to Himself"),
+                            ArticleChainLink("He will return", "before the Day of Judgement"),
+                            ArticleChainLink("He will break the cross", "and rule by the Sharee‘ah of Muhammad ﷺ"),
+                        ], caption: "What happened to Isa, and what is to come")
                     }
 
                     Section(header: ArticleHeader("WHAT MUSLIMS DO NOT BELIEVE")) {
                         ArticleParagraph(articleMarkdown: "Loving and honouring Isa is part of Islam. Claiming he is Allah, or the son of Allah, or one of three, is **shirk**.")
+
+                        ArticleVersus(ArticleVersus.Side("What Muslims reject", caption: "That he is Allah, or the son of Allah, or one of three. To claim it is **shirk**."),
+                                      ArticleVersus.Side("What Muslims hold", caption: "He is a servant of Allah, not His son. Loving and honouring him is part of Islam."), quranic: false)
                     }
                 }
 
@@ -2089,6 +2439,7 @@ struct ProphetMuhammadView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Muhammad (peace and blessings be upon him) is the final Messenger, sent to all of humanity, given the Quran, and the example every Muslim follows.")
+                    ArticleRootCard("muhammad")
                 }
 
                 // His tags and Arabic name (`ProphetFacts`, 2026-11-24).
@@ -2098,6 +2449,12 @@ struct ProphetMuhammadView: View {
                     ArticleParagraph(articleMarkdown: "**Muhammad (مُحَمَّد)** is the last of the prophets and the only one sent to all people rather than to one nation. He was born in Makkah in the Year of the Elephant, around 570 CE, received revelation at forty, and died in Madinah in 11 AH. He is named 4 times in the Quran by this name.")
 
                     ScriptureQuote(quran: "33:40", words: 0...11)
+
+                    ArticleTimelineCard([
+                        ArticleMoment("Around 570 CE", "Born in Makkah", "In the Year of the Elephant."),
+                        ArticleMoment("At forty", "Received revelation"),
+                        ArticleMoment("11 AH", "Died in Madinah"),
+                    ], title: "Three moments of his life")
 
                     ArticleParagraph(verbatim: "After him there is no prophet. Anyone claiming prophethood after him is a liar, and this is a matter of creed, not opinion.")
                 }
@@ -2126,6 +2483,9 @@ struct ProphetMuhammadView: View {
 
                         ArticleParagraph(verbatim: "So he is never called upon, never asked for help, and never sought for rescue: those belong to Allah alone. He is loved, obeyed, and sent blessings upon, and Allah commands that:")
                         ScriptureQuote(quran: "33:56")
+
+                        ArticleVersus(ArticleVersus.Side("Not for him", caption: "He is never called upon, never asked for help, and never sought for rescue. Those belong to Allah alone."),
+                                      ArticleVersus.Side("For him", caption: "He is loved, obeyed, and sent blessings upon, and Allah commands that."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("LESSONS")) {

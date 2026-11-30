@@ -2077,13 +2077,13 @@ struct PrayerCalculationListView: View {
         // Now Playing player landed UNDER it (Abu, 2026-10-07). The Quran tab's order is the same.
         .applyConditionalListStyle()
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBar(text: $searchText.animation(.easeInOut))
+            SearchBar(text: $searchText.animation(.easeInOut), placeholder: String(localized: "Search methods"))
                 .padding(.horizontal, 24)
                 .padding(.bottom, BottomBarCushion.standard)
                 .background(Color.white.opacity(0.00001))
         }
         #elseif os(watchOS)
-        .searchable(text: $searchText.animation(.easeInOut))
+        .searchable(text: $searchText.animation(.easeInOut), prompt: Text("Search methods"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.

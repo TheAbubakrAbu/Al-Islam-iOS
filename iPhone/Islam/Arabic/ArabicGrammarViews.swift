@@ -71,6 +71,8 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
 /// The twelve pronouns, each as a word of its own and as the ending it becomes, then what the endings
 /// do on a noun, a verb and a harf, the hu/hi switch, the small waaw and yaa of the mushaf, and إِيَّا.
 struct ArabicPronounsView: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     var body: some View {
         GrammarPage(topic: .pronouns) {
             leadSection
@@ -369,6 +371,8 @@ private struct PronounRow: View {
 /// without it), fathatayn's alif, stopping, the three cases with Quran examples, the cases carried by
 /// letters, the nouns with no tanween, and the nouns whose ending never moves.
 struct ArabicNounView: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     /// The accent for the Basic Grammar link, off the environment so an accent change redraws it (a bare
     /// `Settings.shared` read in a view that observes nothing kept the old colour).
     @Environment(\.appearance) private var appearance
@@ -683,6 +687,8 @@ private struct CaseGrid: View {
 /// The verb: three root letters, the three kinds, the past's endings, the present's front letters,
 /// the command, the present's three states, and the passive.
 struct ArabicVerbView: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     var body: some View {
         GrammarPage(topic: .verb) {
             leadSection
@@ -829,6 +835,8 @@ struct ArabicVerbView: View {
 /// The harf: the jarr harfs, the joining ones, inna and its sisters, the ones that work on a verb,
 /// denying and asking, and calling with يَا.
 struct ArabicHarfView: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     var body: some View {
         GrammarPage(topic: .harf) {
             leadSection
@@ -1248,6 +1256,8 @@ private struct GrammarCard: View {
 /// The three kinds of word, the page's own filled: the noun, verb and harf pages open on it, so each
 /// says where it sits among the other two.
 private struct WordKindsStrip: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     let current: ArabicGrammarTopic
 
     var body: some View {

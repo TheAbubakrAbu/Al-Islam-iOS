@@ -730,6 +730,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                             default: break
                             }
                         }
+                    // The Ayah of the Day's switch, flipped while the Quran tab is on screen: its line
+                    // then ARRIVES above lines that were already drawn, the way it does on a launch
+                    // where the day's pool is ready after the last read (the summary's first hairline,
+                    // 2026-11-29).
+                    case "showAyahOfTheDay": shared.showAyahOfTheDay = kv[1] == "1"
                     case "rawLastRead":
                         // Does a raw UserDefaults write show through the @AppStorage property? (Decides
                         // whether the last-read flush can coalesce its three writes into one publish.)

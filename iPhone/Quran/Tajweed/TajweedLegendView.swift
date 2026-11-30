@@ -1678,6 +1678,7 @@ struct TajweedRuleColorRow: View {
 /// (`TajweedLegendCategory.exampleAyah`) painted by the engine with every rule visible; a riwayah rule
 /// takes the earliest short ayah its print colors with it (`QiraahTajweedStore.exampleAyah`).
 struct TajweedRuleExample: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     /// "Al-Fatihah 1:2".
     let reference: String
     let text: String
@@ -1776,6 +1777,7 @@ enum TajweedLegendExamples {
 /// tiles (open the details), the grid on the details (back to the tiles). The tajweed and the Signs
 /// pages share it, so the two read as one legend.
 struct LegendModeButton: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let showsDetailed: Bool
     let action: () -> Void
 
@@ -1836,6 +1838,7 @@ struct QuranStopSignsLegendView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
 
     /// Every card at once instead of the tiles. Every open starts on the tiles, as the tajweed page does.
     @State private var showsDetailed = false

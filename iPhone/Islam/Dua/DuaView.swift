@@ -703,7 +703,7 @@ struct DuaView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search duas"))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -712,7 +712,7 @@ struct DuaView: View {
             .background(Color.white.opacity(0.00001))
         }
         #else
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search duas"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.
@@ -997,7 +997,7 @@ struct DuaCollectionView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search \(collection.displayTitle)"))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -1006,7 +1006,7 @@ struct DuaCollectionView: View {
             .background(Color.white.opacity(0.00001))
         }
         #else
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search \(collection.displayTitle)"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.

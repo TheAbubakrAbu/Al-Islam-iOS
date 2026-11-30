@@ -94,7 +94,7 @@ struct Prayers2EntryView: View {
                             .foregroundColor(accent)
                             .padding(.horizontal, 3)
                         
-                        Text(entry.currentCity)
+                        WidgetCityText(city: entry.currentCity)
                             .font(.caption2)
                     }
                     

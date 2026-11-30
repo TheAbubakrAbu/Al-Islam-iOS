@@ -1269,6 +1269,7 @@ struct FavoritesView: View {
     @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @State private var editMode: EditMode = .inactive
 
     let type: FavoriteType
@@ -1349,7 +1350,24 @@ struct FavoritesView: View {
         .applyConditionalListStyle()
         .navigationTitle(titleForFavoriteType(type))
         .toolbar {
+            #if os(iOS)
+            // The system's EditButton writes "Edit" and "Done" in the bar. The pencil and the check
+            // say the same without the words (Abu, 2026-11-29: no text in a toolbar, no "Done"), the
+            // pair the Quran tab's khatm editor already toggles between.
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                } label: {
+                    Image(systemName: editMode.isEditing ? "checkmark" : "square.and.pencil")
+                        .font(.body.weight(editMode.isEditing ? .semibold : .regular))
+                }
+                .tint(settings.accentColor.color)
+                .accessibilityLabel(editMode.isEditing ? "Done" : "Edit")
+            }
+            #else
             EditButton()
+            #endif
         }
         .environment(\.editMode, $editMode)
     }
@@ -2355,7 +2373,7 @@ struct ReciterListView: View {
 
     private var reciterSearchControlsInset: some View {
         #if os(iOS)
-        SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+        SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search reciters"))
         #else
         EmptyView()
         #endif
@@ -2789,7 +2807,7 @@ struct ReciterListView: View {
                     .background(Color.white.opacity(0.00001))
             }
             #elseif os(watchOS)
-            .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+            .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search reciters"))
             #endif
             #if os(watchOS)
             // The watch has no floating bottom bar to order against, so it is styled here.

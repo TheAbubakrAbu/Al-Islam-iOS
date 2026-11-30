@@ -11,9 +11,28 @@ For every Swift file under iPhone/ and Apple Watch/ this prints, per file:
     (the compiler already stops `quran.showDuha`; this catches the `Settings.shared.showDuha` escape
     in a body that observes only `QuranDisplay`).
 
+`--stale` holds every View struct to one rule (2026-11-29, after the hadith reader kept its old text
+size until it was left and reopened): a view that DRAWS from a setting is re-rendered when that
+setting changes, by one of two routes, and the scan checks both.
+
+  STALE  the view reads the setting live (in its body, a computed property, a function) and does
+         not observe the slice that owns it. It waits for an ancestor to rebuild it, which works
+         only where one happens to. Fix: observe the slice.
+  HOST   the view takes a snapshot of the setting when it is created (a stored property whose
+         default reads `Settings.shared`, a default parameter of its `init`, a read in the
+         `init`'s body), so it can only be refreshed by being rebuilt, and a view that builds it
+         does not observe the slice. Fix: observe the slice in that host. An Equatable row that
+         takes its inputs this way is meant not to observe: an observer on it would redraw every
+         visible row for one row's change, and would still draw the old snapshot.
+         (A `...Signature` snapshot is the exception when the row observes the slice itself: it
+         is compared in `==`, never drawn, so the row's own observation is enough.)
+
+A member that returns nothing (`hapticFeedback()`, a setter, a toggle) is an action, not something
+the view draws, and is not counted. A deliberate one-time read goes in `ALLOW` below with its reason.
+
     python3 Scripts/qa/settings_observers.py            # the full report
     python3 Scripts/qa/settings_observers.py --backlog  # files still observing Settings, with counts
-    python3 Scripts/qa/settings_observers.py --stale    # exit 1 when a migrated file reads outside its slices
+    python3 Scripts/qa/settings_observers.py --stale    # exit 1 on a STALE or HOST line
 """
 import json, os, re, sys, collections
 
@@ -176,6 +195,245 @@ def struct_extents(text):
     return out
 
 
+# Views whose read is a deliberate one-time read, with the reason. "File.swift:Struct".
+ALLOW = {
+    'LaunchScreen.swift:LaunchScreen': 'hapticOn is read once, in the action that plays the launch haptic',
+    'TajweedTestViews.swift:TajweedTestSessionView': 'the visible rules are read when a round is built, by design',
+    'ProfileDashboard.swift:ActivityAnalyticsView': "today's anchor is read when the page computes its span",
+    'ArticleLength.swift:ArticleLengthQuestion': 'read and written inside the question\'s own button actions',
+    'ArticleLength.swift:ArticleLengthPage': 'read in the action that decides whether to ask',
+    'MapView.swift:MapView': 'the map opens on the home city once: a seed for its own region state',
+    'WidgetGalleryView.swift:WidgetGalleryView': 'DEBUG gallery, opened fresh for each look',
+    'PreviewSupport.swift:AlIslamPreviewContainer': 'Xcode previews only',
+}
+
+VIEW_CONF = re.compile(r'\b(View|ViewModifier|DynamicProperty)\b')
+# A stored property with a default value, on one line: `var x: T = <expr>` / `private let x = <expr>`.
+STORED = re.compile(r'^(?P<indent>[ \t]*)(?P<attrs>(?:@\w+(?:\([^)\n]*\))?[ \t]+)*)'
+                    r'(?:(?:private|fileprivate|internal|public)[ \t]+)?(?:let|var)[ \t]+(?P<name>\w+)\b[^=\n{]*=[ \t]*(?P<expr>[^\n]*)$', re.M)
+EXTENSION = re.compile(r'^(?:private |fileprivate |public )?extension\s+(\w+)[^{\n]*\{', re.M)
+INIT = re.compile(r'^(?P<indent>[ \t]*)(?:(?:private|fileprivate|internal|public)[ \t]+)?init\??\(', re.M)
+
+
+def matching(text, start, open_ch, close_ch):
+    """The index of the bracket that closes the one at `start`."""
+    depth = 0; i = start
+    while i < len(text):
+        if text[i] == open_ch: depth += 1
+        elif text[i] == close_ch:
+            depth -= 1
+            if depth == 0: return i
+        i += 1
+    return len(text) - 1
+
+
+def split_top_level(text):
+    """`text` cut at the commas that are not inside brackets: an initializer's parameters."""
+    parts = []; depth = 0; last = 0
+    for i, c in enumerate(text):
+        if c in '([{<': depth += 1
+        elif c in ')]}>': depth -= 1
+        elif c == ',' and depth == 0:
+            parts.append(text[last:i]); last = i + 1
+    parts.append(text[last:])
+    return parts
+
+
+def is_draw_input(member):
+    """False for an action: a member that returns nothing (a haptic, a setter, a toggle)."""
+    return KIND.get(member) != 'func'
+
+
+def view_structs(path, text):
+    """Every View struct of a file, nested ones cut out of their parents, with what it observes and reads.
+
+    `live` are the slices of the settings it reads when it renders; `snapshots` maps a stored
+    property to the slices of the setting its default captures when the view is created.
+    """
+    extents = struct_extents(text)
+    out = []
+    for name, conf, start, end in extents:
+        if not VIEW_CONF.search(conf): continue
+        body = text[start:end]
+        for _, _, s2, e2 in extents:
+            if s2 > start and e2 <= end:
+                body = body[:s2 - start] + re.sub(r'[^\n]', ' ', body[s2 - start:e2 - start]) + body[e2 - start:]
+        head = body[:body.index('{')] if '{' in body else body
+        decl_line = head.split('\n')[-1] if '\n' in head.rstrip('\n') else head
+        decl_indent = len(text[text.rfind('\n', 0, text.find('struct', start)) + 1:text.find('struct', start)]) \
+            - len(text[text.rfind('\n', 0, text.find('struct', start)) + 1:text.find('struct', start)].lstrip(' \t'))
+        member_indent = decl_indent + 4
+        observed = {m.group(2) for m in OBS_SLICE.finditer(body)}
+        # `@Environment(\\.appearance)` is the root's snapshot of the accent, the theme, the color
+        # scheme and the glass (`AppearanceEnvironment`): every `AppearanceSettings` key is in it, and
+        # a change to one re-renders whoever reads the environment value.
+        if re.search(r'@Environment\(\\\.appearance\)', body): observed.add('AppearanceSettings')
+        live_obs = set(re.findall(r'@ObservedObject (?:private )?var \w+ = (LiveState|ReadingState)\.shared', body))
+        snapshots = {}
+        live_text = body
+        for m in STORED.finditer(body):
+            if len(m.group('indent').expandtabs(4)) != member_indent: continue
+            if m.group('name') == 'settings': continue
+            reads = [r for r in READ.findall(m.group('expr')) if is_draw_input(r)]
+            if not reads: continue
+            # The line is not a live read either way; cut it out of what the body reads.
+            live_text = live_text[:m.start()] + ' ' * (m.end() - m.start()) + live_text[m.end():]
+            # A `@State` (or `@AppStorage`) seeded from a setting is the view's own editing state.
+            if re.search(r'@(State|AppStorage|SceneStorage|FocusState|GestureState)\b', m.group('attrs')): continue
+            needs = {}
+            for r in reads:
+                for o in resolve(r):
+                    if o not in ('LiveState', 'ReadingState'): needs.setdefault(o, []).append(r)
+            if needs: snapshots[m.group('name')] = needs
+        # An initializer reads at creation too: a parameter's default (`accent: AccentColor =
+        # Settings.shared.accentColor`) is a snapshot the caller can hand in instead, a read in its
+        # body (`self.sizeIndex = Settings.shared.arabicLetterSizeIndex`) one it cannot.
+        for m in INIT.finditer(body):
+            if len(m.group('indent').expandtabs(4)) != member_indent: continue
+            close = matching(body, m.end() - 1, '(', ')')
+            brace = body.find('{', close)
+            if brace == -1: continue
+            end_brace = matching(body, brace, '{', '}')
+            for param in split_top_level(body[m.end():close]):
+                if '=' not in param: continue
+                declaration, default = param.split('=', 1)
+                label = (re.findall(r'[A-Za-z_]\w*', declaration) or ['init'])[0]
+                for r in READ.findall(default):
+                    if not is_draw_input(r): continue
+                    for o in resolve(r):
+                        if o not in ('LiveState', 'ReadingState'):
+                            snapshots.setdefault('init' if label == '_' else label, {}).setdefault(o, []).append(r)
+            for line in body[brace:end_brace].split('\n'):
+                if 'State(' in line: continue   # a `@State` seeded from a setting: the view's own state
+                for r in READ.findall(line):
+                    if not is_draw_input(r): continue
+                    for o in resolve(r):
+                        if o not in ('LiveState', 'ReadingState'):
+                            snapshots.setdefault('init', {}).setdefault(o, []).append(r)
+            live_text = live_text[:m.start()] + re.sub(r'[^\n]', ' ', live_text[m.start():end_brace + 1]) + live_text[end_brace + 1:]
+        live = {}; live_state = {}
+        for r in sorted(set(READ.findall(live_text))):
+            if not is_draw_input(r): continue
+            for o in resolve(r):
+                if o in ('LiveState', 'ReadingState'):
+                    if o not in live_obs: live_state.setdefault(o, []).append(r)
+                elif o not in observed: live.setdefault(o, []).append(r)
+        out.append({
+            'path': path, 'name': name, 'start': start, 'end': end, 'observed': observed,
+            'whole': OBS_SETTINGS.search(body) is not None,
+            'private': re.search(r'\b(private|fileprivate)\s+struct\s+' + re.escape(name) + r'\b', text[max(0, start - 4):end]) is not None,
+            'live': live, 'live_state': live_state, 'snapshots': snapshots, 'observes_live': live_obs,
+        })
+    return out
+
+
+def preview_extents(text):
+    """The `#Preview { ... }` blocks of a file: Xcode canvases, which host nothing in the app."""
+    out = []
+    for m in re.finditer(r'^#Preview\b[^{\n]*\{', text, re.M):
+        depth = 0; i = m.end() - 1
+        while i < len(text):
+            if text[i] == '{': depth += 1
+            elif text[i] == '}':
+                depth -= 1
+                if depth == 0: break
+            i += 1
+        out.append((m.start(), i))
+    return out
+
+
+def call_sites(name, text):
+    """(offset, the call's argument text) for every `Name(` in `text` that is not the declaration."""
+    previews = preview_extents(text)
+    for m in re.finditer(r'(?<![\w.])' + re.escape(name) + r'\(', text):
+        line_start = text.rfind('\n', 0, m.start()) + 1
+        if re.match(r'\s*(///|//)', text[line_start:m.start()]): continue
+        if any(a <= m.start() < b for a, b in previews): continue
+        depth = 0; i = m.end() - 1
+        while i < len(text):
+            if text[i] == '(': depth += 1
+            elif text[i] == ')':
+                depth -= 1
+                if depth == 0: break
+            i += 1
+        yield m.start(), text[m.end():i]
+
+
+def stale_report(files):
+    """The STALE and HOST lines (see the module docstring). Returns how many are not allowed."""
+    texts = {}; structs = []; by_name = collections.defaultdict(list)
+    for path in files:
+        if 'Settings/Model/' in path: continue
+        text = open(path, encoding='utf-8', errors='ignore').read()
+        texts[path] = text
+        for v in view_structs(path, text):
+            structs.append(v); by_name[v['name']].append(v)
+
+    def host_at(path, offset):
+        """The View struct whose code holds `offset`: the innermost struct, or the type an extension extends."""
+        inside = [v for v in structs if v['path'] == path and v['start'] <= offset < v['end']]
+        if inside: return min(inside, key=lambda v: v['end'] - v['start'])
+        text = texts[path]
+        for m in EXTENSION.finditer(text):
+            depth = 0; i = m.end() - 1
+            while i < len(text):
+                if text[i] == '{': depth += 1
+                elif text[i] == '}':
+                    depth -= 1
+                    if depth == 0: break
+                i += 1
+            if m.start() <= offset < i:
+                same_file = [v for v in by_name.get(m.group(1), []) if v['path'] == path]
+                candidates = same_file or by_name.get(m.group(1), [])
+                return candidates[0] if candidates else None
+        return None
+
+    bad = 0
+    for v in sorted(structs, key=lambda v: (v['path'], v['start'])):
+        rel = os.path.relpath(v['path'], ROOT)
+        key = f"{os.path.basename(v['path'])}:{v['name']}"
+        allowed = ALLOW.get(key)
+        if v['whole']:
+            continue   # still observes all of Settings: the backlog's business, never stale
+        if v['live']:
+            what = '; '.join(f'{o}: {sorted(set(r))}' for o, r in sorted(v['live'].items()))
+            if allowed: print(f'ALLOW {rel} {v["name"]}: {allowed} ({what})')
+            else:
+                bad += 1
+                print(f'STALE {rel} {v["name"]}: observes {sorted(v["observed"] | v["observes_live"])}, reads ' + what)
+        if v['live_state']:
+            print(f'NOTE  {rel} {v["name"]}: pre-existing (Phase 1 step 6 rule): reads '
+                  + '; '.join(f'{o}: {sorted(set(r))}' for o, r in sorted(v['live_state'].items())))
+        if not v['snapshots']: continue
+        search = {v['path']: texts[v['path']]} if v['private'] else texts
+        for path, text in search.items():
+            for offset, args in call_sites(v['name'], text):
+                if v['path'] == path and v['start'] <= offset < v['end']: continue
+                host = host_at(path, offset)
+                if host is not None and host is v: continue
+                missing = {}
+                for prop, needs in v['snapshots'].items():
+                    if re.search(r'(?<![\w.])' + re.escape(prop) + r'\s*:', args): continue   # handed in, not defaulted
+                    for o, reads in needs.items():
+                        # A render signature is only ever compared (`==`), never drawn: a row that
+                        # observes the slice itself re-renders from live reads, whatever its host does.
+                        if prop.endswith('Signature') and o in v['observed']: continue
+                        if host is None or (o not in host['observed'] and not host['whole']):
+                            missing.setdefault(o, set()).update(reads)
+                if not missing: continue
+                line = text.count('\n', 0, offset) + 1
+                where = f'{os.path.relpath(path, ROOT)}:{line}'
+                who = host['name'] if host else '(no View struct around it)'
+                what = '; '.join(f'{o}: {sorted(r)}' for o, r in sorted(missing.items()))
+                host_key = f"{os.path.basename(path)}:{host['name']}" if host else None
+                reason = allowed or (ALLOW.get(host_key) if host_key else None)
+                if reason: print(f'ALLOW {where} {who} builds {v["name"]}: {reason} ({what})')
+                else:
+                    bad += 1
+                    print(f'HOST  {where} {who} builds {v["name"]}, which snapshots {what}, and does not observe it')
+    return bad
+
+
 def scan(path):
     s = open(path, encoding='utf-8', errors='ignore').read()
     settings_observers = len(OBS_SETTINGS.findall(s))
@@ -200,6 +458,9 @@ def main():
                 if f.endswith('.swift'): files.append(os.path.join(dp, f))
     backlog = '--backlog' in sys.argv; stale_only = '--stale' in sys.argv
     stale = 0; total_observers = 0; files_with = 0
+    if stale_only:
+        stale = stale_report(sorted(files))
+        print(f'{stale} stale views'); sys.exit(1 if stale else 0)
     for path in sorted(files):
         if 'Settings/Model/' in path: continue
         n, slices, needs, unknown = scan(path)
@@ -209,39 +470,10 @@ def main():
         if backlog:
             if n: print(f'{n:3d}  {rel}  needs {sorted(needs)}')
             continue
-        if stale_only:
-            # Per View struct: what it observes against what its own body reads through `settings` or
-            # `Settings.shared`. Code outside any View struct (a store, a helper) reads at action time.
-            s = open(path, encoding='utf-8', errors='ignore').read()
-            for name, conf, start, end in struct_extents(s):
-                if not re.search(r'\b(View|ViewModifier|DynamicProperty)\b', conf): continue
-                body = s[start:end]
-                if 'settings = Settings.shared' not in body and not OBS_SLICE.search(body): continue
-                observed = {m.group(2) for m in OBS_SLICE.finditer(body)}
-                live = set(re.findall(r'@ObservedObject (?:private )?var \w+ = (LiveState|ReadingState)\.shared', body))
-                gaps = {}
-                for r in sorted(set(READ.findall(body))):
-                    for o in resolve(r):
-                        if o in ('LiveState', 'ReadingState'):
-                            if o not in live: gaps.setdefault(o, []).append(r)
-                        elif o not in observed: gaps.setdefault(o, []).append(r)
-                slice_gaps = {o: v for o, v in gaps.items() if o not in ('LiveState', 'ReadingState')}
-                live_gaps = {o: v for o, v in gaps.items() if o in ('LiveState', 'ReadingState')}
-                migrated = re.search(r'^\s*private let settings = Settings\.shared\s*$', body, re.M) is not None
-                if slice_gaps and migrated:
-                    stale += 1
-                    print(f'STALE {rel} {name}: observes {sorted(observed | live)}, reads ' + '; '.join(f'{o}: {v}' for o, v in slice_gaps.items()))
-                elif slice_gaps:
-                    print(f'NOTE  {rel} {name}: never observed Settings; reads ' + '; '.join(f'{o}: {v}' for o, v in slice_gaps.items()))
-                if live_gaps:
-                    print(f'NOTE  {rel} {name}: pre-existing (Phase 1 step 6 rule): reads ' + '; '.join(f'{o}: {v}' for o, v in live_gaps.items()))
-            continue
         print(f'{rel}: settings observers {n}, slices {sorted(slices) or "-"}')
         for o in sorted(needs): print(f'    {o:20s} {sorted(needs[o])}')
         if unknown: print(f'    {"(unresolved)":20s} {sorted(unknown)}')
     if backlog: print(f'\n{total_observers} Settings observers in {files_with} files')
-    if stale_only:
-        print(f'{stale} stale files'); sys.exit(1 if stale else 0)
 
 
 if __name__ == '__main__':

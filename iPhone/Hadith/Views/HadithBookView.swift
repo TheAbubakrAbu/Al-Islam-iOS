@@ -1176,6 +1176,7 @@ struct HadithBookView: View {
                     // Animated with the app-wide gate; the in-book hadith matches already animate at
                     // their debounced apply site, so this covers the chapter-filter diff while typing.
                     text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                    placeholder: String(localized: "Search this book"),
                     onFocusChanged: { focused in
                         withAnimation { isBookSearchFocused = focused }
                         // Leaving the field with a query that found something joins the shared
@@ -2176,6 +2177,8 @@ struct ChapterProgressBar: View {
                 height: 3,
                 color: color
             )
+            // Air between the bar and the chapter's pill under it (`TopProgressBar`).
+            .padding(.bottom, TopProgressBar.readerExtra)
             .transition(.opacity)
         }
     }
@@ -3340,6 +3343,7 @@ struct HadithChapterView: View {
                     .background(Color.white.opacity(0.00001))
             } else {
                 SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                          placeholder: String(localized: "Search this chapter"),
                           onFocusChanged: { focused in
                               withAnimation { isChapterSearchFocused = focused }
                           })
@@ -3628,10 +3632,13 @@ struct HadithChapterView: View {
                 selectedHadithIDs = []
             }
         } label: {
-            Text("Done")
-                .fontWeight(.semibold)
+            // The check, not the word (Abu, 2026-11-29: "DONT SAY DONE ... have check and x mark"):
+            // the sheet toolbar's confirming glyph, in its weight.
+            Image(systemName: "checkmark")
+                .font(.body.weight(.semibold))
         }
         .tint(settings.accentColor.color)
+        .accessibilityLabel("Done")
     }
 
     /// A bare symbol in an equal-width slot, the title for VoiceOver: the surah reader's

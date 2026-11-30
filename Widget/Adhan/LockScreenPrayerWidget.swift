@@ -44,7 +44,7 @@ struct LockScreen2EntryView: View {
                     Image(systemName: "location.fill")
                         .padding(.trailing, -4)
 
-                    Text(entry.currentCity)
+                    WidgetCityText(city: entry.currentCity)
                 }
                 .font(.system(size: 10))
                 .foregroundColor(.secondary)

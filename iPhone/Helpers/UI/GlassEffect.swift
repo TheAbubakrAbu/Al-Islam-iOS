@@ -458,6 +458,26 @@ struct SheetDismissToolbar: ViewModifier {
         }
     }
 }
+
+/// The keyboard bar's "finished typing" control: the sheet toolbar's checkmark, in the same weight and
+/// tint, where a text "Done" stood until 2026-11-29 (Abu: "DONT SAY DONE ... or have text for the
+/// toolbar have check and x mark"). The word is kept for VoiceOver, which has no glyph to read.
+///
+/// The accent is read off `Settings`, not the environment: a keyboard bar is hosted outside the view
+/// that declares it and does not reliably inherit that view's custom environment values.
+struct KeyboardDoneButton: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "checkmark")
+                .font(.body.weight(.semibold))
+        }
+        .tint(Settings.shared.accentColor.color)
+        .accessibilityLabel("Done")
+    }
+}
 #endif
 
 extension View {

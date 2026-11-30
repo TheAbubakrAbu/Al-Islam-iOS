@@ -529,14 +529,16 @@ struct DuaSessionView: View {
                     settings.hapticFeedback()
                     dismiss()
                 } label: {
-                    Text("Done")
-                        .font(.subheadline.weight(.semibold))
+                    // The check, not the word "Done" (Abu, 2026-11-29).
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
                         .foregroundStyle(settings.accentColor.color)
                         .frame(maxWidth: .infinity)
                         .frame(height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Done")
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 16)

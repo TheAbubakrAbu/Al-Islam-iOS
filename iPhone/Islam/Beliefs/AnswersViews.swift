@@ -19,6 +19,19 @@ struct SufismAnswerView: View {
 
                     ArticleParagraph(articleMarkdown: "Over the centuries, however, organised **Tareeqahs (طُرُق)** appeared: a **Tareeqah (طَرِيقَة)**, from ط-ر-ق, is a road, and here an order with its own way of travelling to Allah. Each had a **shaykh (شَيخ)**, an elder or master, a pledge of obedience to him (**bay‘ah (بَيعَة)**, from ب-ي-ع, the pledge sealed by a clasp of hands), set formulas of **dhikr (ذِكر)**, the remembrance of Allah, and ranks of “saints,” and ideas entered that the Salaf never knew: seeking help from the dead, building over graves, dhikr with music and dancing, the shaykh’s word above the text, and the doctrines of **Hulool (حُلُول)**, from ح-ل-ل, to alight and dwell in a place (Allah dwelling in creation), and **waHdat al-wujood (وَحدَة الوُجُود)**, the oneness of being (that creation and Creator are one). Even al-Junayd (d. 297 AH), whom the Sufis take as their imam, tied the whole matter to the Sunnah:")
                     ScriptureQuote(text: "“All the paths are closed to the creation except for the one who follows the footsteps of the Messenger” (al-Junayd, in al-Qushayri, ar-Risaalah).", arabic: "الطُّرُقُ كُلُّهَا مَسدُودَةٌ عَلَى الخَلقِ إِلَّا عَلَى مَنِ اقتَفَى أَثَرَ الرَّسُولِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ", dimmed: true)
+                    ArticleTreeCard("Tareeqah", arabic: "طَرِيقَة", note: "A road, and here an order with its own way of travelling to Allah. Each order had:", branches: [
+                        ArticleBranch("A shaykh", arabic: "شَيخ", "An elder or master."),
+                        ArticleBranch("Bay‘ah", arabic: "بَيعَة", "A pledge of obedience to the shaykh, sealed by a clasp of hands."),
+                        ArticleBranch("Dhikr", arabic: "ذِكر", "Set formulas of the remembrance of Allah."),
+                        ArticleBranch("Ranks of “saints”"),
+                    ])
+                    ArticleTableCard("Ideas the Salaf never knew", columns: ["What entered", "The answer"], rows: [
+                        ["Seeking help from the dead", "No intermediaries between the servant and Allah"],
+                        ["Building over graves", "Graves are not shrines"],
+                        ["Dhikr with music and dancing", "The Prophet ﷺ taught the words, times, and numbers of dhikr"],
+                        ["The shaykh’s word above the text", "The shaykh is not above the text: revelation ended with the Prophet ﷺ"],
+                        ["Hulool and waHdat al-wujood", "Allah is the Creator, separate from and above His creation"],
+                    ])
                 }
 
                 Section(header: ArticleHeader("1. CLOSENESS TO ALLAH IS THROUGH WHAT HE LEGISLATED")) {
@@ -29,6 +42,11 @@ struct SufismAnswerView: View {
                     ScriptureQuote(hadith: "bukhari:6502", cite: "Sahih al-Bukhari 6502", arabic: 45...62, english: 21...65)
 
                     ArticleParagraph(verbatim: "Obligations first, then the voluntary acts the Prophet (peace be upon him) taught. There is no third road of secret litanies, and no rank of wali reached by other than faith and taqwa.")
+                    ArticleChainDiagram([
+                        ArticleChainLink("The obligations", "first"),
+                        ArticleChainLink("The voluntary acts", "those the Prophet ﷺ taught"),
+                        ArticleChainLink("Closeness to Allah", "no rank of wali is reached by other than faith and taqwa"),
+                    ], caption: "How the awliyaa’ of Allah reach Him: there is no third road of secret litanies")
                 }
 
                 Section(header: ArticleHeader("2. NO INTERMEDIARIES BETWEEN THE SERVANT AND ALLAH")) {
@@ -44,6 +62,8 @@ struct SufismAnswerView: View {
 
                     ArticleParagraph(verbatim: "The Companions understood this. In a drought, Umar (may Allah be pleased with him) did not go to the Prophet’s grave, a few steps away, to ask him; he asked the Prophet’s living uncle to supplicate:")
                     ScriptureQuote(hadith: "bukhari:1010", cite: "Sahih al-Bukhari 1010", arabic: 45...59, text: "“O Allah! We used to ask our Prophet to invoke You for rain, and You would bless us with rain, and now we ask his uncle to invoke You for rain. O Allah! Bless us with rain”")
+                    ArticleVersus(ArticleVersus.Side("What Umar did not do", caption: "In a drought he did not go to the Prophet’s grave, a few steps away, to ask him."),
+                                  ArticleVersus.Side("What Umar did", caption: "He asked the Prophet’s living uncle to supplicate for rain."), quranic: false)
 
                     ArticleParagraph(verbatim: "And the Prophet (peace be upon him) taught Ibn Abbas:")
                     ScriptureQuote(hadith: "tirmidhi:2516", cite: "Jami‘ at-Tirmidhi 2516; graded Sahih by al-Albani", arabic: 72...79, english: 38...50)
@@ -97,6 +117,10 @@ struct SufismAnswerView: View {
                     ScriptureQuote(quran: "112:1-4")
 
                     ScriptureQuote(quran: "7:54", words: 0...13)
+                    ArticleTreeCard("Two doctrines the Salaf never knew", note: "Not Islam by any school. Allah is the Creator, separate from and above His creation, and nothing is like Him.", branches: [
+                        ArticleBranch("Hulool", arabic: "حُلُول", "That Allah dwells in creation."),
+                        ArticleBranch("WaHdat al-wujood", arabic: "وَحدَة الوُجُود", "The oneness of being: that everything is Him."),
+                    ])
 
                     ArticleParagraph(verbatim: "His nearness to His servants never means mixing with them: He is above His Throne and near to those who call on Him in a way that befits Him. In this ayah Ibn Kathir explains the “We” as His angels, who are nearer to a man than his jugular vein, as in the ayah of the dying man (Quran 56:85), and notes that there is no need to explain it away as knowledge, since indwelling is excluded by consensus (Tafsir Ibn Kathir, on 50:16):")
                     ScriptureQuote(quran: "50:16")
@@ -194,6 +218,12 @@ struct SufismAnswerView: View {
                 Section(header: ArticleHeader("THE INVITATION")) {
                     ArticleParagraph(verbatim: "What is true in Sufism, sincerity, remembrance, weeping over sin, love of Allah and His Messenger, is all in the Sunnah already, without the additions. The books of Ibn al-Qayyim, especially Madaarij as-Saalikeen and al-Waabil aS-Sayyib, take the whole science of the heart and return it to the Quran and the Sunnah. The one who wants Allah finds Him on the road of His Messenger, and the Prophet (peace be upon him) said of that road, in the hadith qudsi:")
                     ScriptureQuote(hadith: "bukhari:7405", cite: "Sahih al-Bukhari 7405", arabic: 56...74, english: 74...120)
+                    ArticleChecklist([
+                        "Sincerity",
+                        "Remembrance",
+                        "Weeping over sin",
+                        "Love of Allah and His Messenger",
+                    ], title: "What is true in Sufism is all in the Sunnah already")
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -275,6 +305,13 @@ struct ShiaAnswerView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("WHO ARE THE SHIA?")) {
                         ArticleParagraph(articleMarkdown: "**Shia (شِيعَة)** means “party”: the party of Ali. The largest group, the **Twelvers (الاِثنَا عَشَرِيَّة)**, hold that the Prophet (peace be upon him) appointed Ali as his successor by explicit command, that Ali and eleven of his descendants are infallible imams appointed by Allah, that belief in the imamate is a pillar of the religion, that the twelfth imam went into hiding in 260 AH and is still alive, and that most of the Companions, above all Abu Bakr, Umar, and A’ishah, betrayed the Prophet after his death. From these beliefs came the cursing of the Companions, the wailing and self-beating of Ashura, the shrines, temporary marriage (**mut‘ah**), and **taqiyyah**, concealing one’s belief.")
+                        ArticleTableCard("Twelver beliefs and their answers", columns: ["The Twelvers hold", "The answer"], rows: [
+                            ["The Prophet ﷺ appointed Ali by explicit command", "Ali pledged allegiance to Abu Bakr, then Umar, then Uthman"],
+                            ["Ali and eleven of his descendants are infallible imams", "No one after the Prophet ﷺ is infallible"],
+                            ["Belief in the imamate is a pillar of the religion", "It is in neither the Quran nor the Sunnah"],
+                            ["The twelfth imam went into hiding in 260 AH and is still alive", "A hidden imam has no basis in any text"],
+                            ["Most of the Companions betrayed the Prophet ﷺ after his death", "Allah declared Himself pleased with the Companions"],
+                        ])
 
                         ArticleParagraph(articleMarkdown: "**Shia (شِيعَة)** means a party or a body of followers, from the root ش-ي-ع, to follow, spread, and support. The Quran uses the word for those who follow a man upon his way, saying of Ibrahim that he was of the party of Nuh, and for the sects into which people split (Quran 6:159):")
                         ScriptureQuote(quran: "37:83")
@@ -288,12 +325,24 @@ struct ShiaAnswerView: View {
                         ScriptureQuote(quran: "58:22", words: 37...50)
 
                         ArticleParagraph(articleMarkdown: "The Salaf called those who reject the Companions the **RaafiDah (الرَّافِضَة)**, “the rejecters,” from ر-ف-ض, to cast off. The name goes back to Zayd ibn Ali ibn al-Husayn (may Allah have mercy on him), the grandson of al-Husayn, who rose against the Umayyads in Kufah in 122 AH. Those who had gathered to him demanded that he disavow Abu Bakr and Umar; he refused and asked Allah’s mercy on them, so they deserted him, and he said, “You have rejected me” (rafaDtumooni). Those who stayed with him became the **Zaydiyyah**, and those who left became the RaafiDah. Ibn Taymiyyah (Minhaaj as-Sunnah) and Ibn Kathir (al-Bidaayah wan-Nihaayah, events of 122 AH) record the story, ash-Shahrastaani (al-Milal wan-NiHal) records that they cast him off when they learned that he would not disavow the two shaykhs, and al-Ash‘ari (Maqaalaat al-Islaamiyyeen) records that the name was given for their rejection of the caliphates of Abu Bakr and Umar. From then on the Salaf counted honouring the Companions and the Ahlul Bayt (أَهل البَيت, the people of the House: the Prophet’s household and family) together as a mark of the Sunnah, and rejecting the Companions as the mark of the RaafiDah.")
+                        ArticleTimelineCard([
+                            ArticleMoment("37 AH", "**Shee‘at Ali** stand with Ali at Siffeen", "An alignment in a dispute among Muslims, not a creed. Only later did the name narrow to those who held that Ali had been appointed by divine text."),
+                            ArticleMoment("122 AH", "Zayd ibn Ali rises in Kufah", "He refused to disavow Abu Bakr and Umar. Those who deserted him became the **RaafiDah**, “the rejecters”; those who stayed with him, the **Zaydiyyah**."),
+                            ArticleMoment("260 AH", "The twelfth imam", "The Twelvers hold that he went into hiding in this year and is still alive."),
+                        ], title: "The names and their dates")
                     }
                 }
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("WHO ARE THE SHIA?")) {
                         ArticleParagraph(articleMarkdown: "**Shia (شِيعَة)** means “party”: the party of Ali. The largest group, the **Twelvers (الاِثنَا عَشَرِيَّة)**, hold that the Prophet (peace be upon him) appointed Ali as his successor by explicit command, that Ali and eleven of his descendants are infallible imams appointed by Allah, that belief in the imamate is a pillar of the religion, that the twelfth imam went into hiding in 260 AH and is still alive, and that most of the Companions, above all Abu Bakr, Umar, and A’ishah, betrayed the Prophet after his death. From these beliefs came the cursing of the Companions, the wailing and self-beating of Ashura, the shrines, temporary marriage (**mut‘ah**), and **taqiyyah**, concealing one’s belief.")
+                        ArticleTableCard("Twelver beliefs and their answers", columns: ["The Twelvers hold", "The answer"], rows: [
+                            ["The Prophet ﷺ appointed Ali by explicit command", "Ali pledged allegiance to Abu Bakr, then Umar, then Uthman"],
+                            ["Ali and eleven of his descendants are infallible imams", "No one after the Prophet ﷺ is infallible"],
+                            ["Belief in the imamate is a pillar of the religion", "It is in neither the Quran nor the Sunnah"],
+                            ["The twelfth imam went into hiding in 260 AH and is still alive", "A hidden imam has no basis in any text"],
+                            ["Most of the Companions betrayed the Prophet ﷺ after his death", "Allah declared Himself pleased with the Companions"],
+                        ])
 
                         ArticleParagraph(verbatim: "Ahl as-Sunnah are the true partisans of Ali. They love him and his household, the Ahlul Bayt (أَهل البَيت, the people of the House), because the Prophet (peace be upon him) loved them; they love those whom the Prophet and Ali loved, Abu Bakr, Umar, Uthman, A’ishah, and the rest of the Companions; and they do not hate anyone whom the two of them loved. Ali’s own conduct toward Abu Bakr, Umar, and Uthman is set out in section 2 below. A love of Ali that requires hatred of those he loved is not his party. The party that Allah calls successful is defined by faith and by loyalty to Allah and His Messenger, and every Companion and every member of the household is inside it:")
                         ScriptureQuote(quran: "58:22", words: 37...50)
@@ -301,6 +350,7 @@ struct ShiaAnswerView: View {
                 }
 
                 Section(header: ArticleHeader("1. ALLAH PRAISED THE COMPANIONS")) {
+                    ArticleRootCard("sahabah")
                     ArticleParagraph(verbatim: "Allah (Glorified and Exalted be He) declared Himself pleased with the Companions, in verses revealed while they were alive, knowing what they would do:")
                     ScriptureQuote(quran: "9:100", words: 0...12)
 
@@ -314,6 +364,11 @@ struct ShiaAnswerView: View {
                     ScriptureQuote(hadith: "muslim:2531", cite: "Sahih Muslim 2531", arabic: 128...137, english: 177...206)
 
                     ArticleParagraph(verbatim: "A claim that these people apostatised is a claim that Allah praised apostates and the Prophet left his religion in the hands of traitors. It is a claim against Allah and His Messenger before it is a claim against the Companions.")
+                    ArticleChainDiagram([
+                        ArticleChainLink("Allah declared Himself pleased with the Companions", "in verses revealed while they were alive, knowing what they would do"),
+                        ArticleChainLink("A claim that they apostatised", "is a claim that Allah praised apostates and the Prophet ﷺ left his religion in the hands of traitors"),
+                        ArticleChainLink("A claim against Allah and His Messenger", "before it is a claim against the Companions"),
+                    ], caption: "Where the claim against the Companions leads")
                 }
 
                 Section(header: ArticleHeader("2. ALI HIMSELF ON ABU BAKR AND UMAR")) {
@@ -327,6 +382,12 @@ struct ShiaAnswerView: View {
                     ArticleParagraph(verbatim: "Ali gave his daughter Umm Kulthoom, the granddaughter of the Prophet (peace be upon him), in marriage to Umar (Sahih al-Bukhari 2881; Sunan an-Nasa’i 1978), and named three of his own sons Abu Bakr, Umar, and Uthman, as the Shia biographers themselves record (al-Mufeed, al-Irshaad). A man does not marry his daughter to the one who “usurped” his right and name his children after his enemies.")
                     ScriptureQuote(hadith: "bukhari:2881", cite: "Sahih al-Bukhari 2881", arabic: 15...57, english: 0...48)
                     ScriptureQuote(hadith: "nasai:1978", cite: "Sunan an-Nasa’i 1978; graded Sahih by al-Albani", arabic: 34...65, english: 38...83)
+                    ArticleChecklist([
+                        "He ranked Abu Bakr and Umar above himself",
+                        "He gave his daughter Umm Kulthoom in marriage to Umar",
+                        "He named three of his own sons Abu Bakr, Umar, and Uthman",
+                        "He pledged allegiance to Abu Bakr, then Umar, then Uthman, and served under them",
+                    ], title: "Ali’s own conduct toward Abu Bakr, Umar, and Uthman")
                 }
 
                 ArticleOnly(.long) {
@@ -344,6 +405,8 @@ struct ShiaAnswerView: View {
 
                         ArticleParagraph(articleMarkdown: "**Mawla** means beloved, ally, and supporter, the sense in which Allah is the mawla of the believers (Quran 47:11); it is not the word for ruler, and it was said to defend Ali’s honour, not to appoint him. In the same sermon the Prophet (peace be upon him) commanded holding fast to the Book of Allah and reminded the people of the rights of his household (Sahih Muslim 2408), which Ahl as-Sunnah do. If it had been an appointment, the Companions at Saqeefah would have raised it, and Ali, who was not among them there (Sahih al-Bukhari 6830), would have pressed it afterwards; instead he pledged allegiance to Abu Bakr, then Umar, then Uthman, and served under them.")
                         ScriptureQuote(hadith: "bukhari:6830", cite: "Sahih al-Bukhari 6830", arabic: 499...532, english: 869...912)
+                        ArticleVersus(ArticleVersus.Side("“Mawla” does not mean", caption: "Ruler. The word was not said to appoint Ali."),
+                                      ArticleVersus.Side("“Mawla” means", caption: "Beloved, ally, and supporter. At Ghadeer Khumm it was said to defend Ali’s honour."), quranic: false)
                     }
                 }
 
@@ -361,6 +424,8 @@ struct ShiaAnswerView: View {
                         ScriptureQuote(hadith: "tirmidhi:3713", cite: "Jami‘ at-Tirmidhi 3713; graded Sahih by al-Albani", arabic: 40...44, english: 4...14)
 
                         ArticleParagraph(articleMarkdown: "**Mawla** means beloved, ally, and supporter; it is not the word for ruler, and it was said to defend Ali’s honour, not to appoint him. If it had been an appointment, the Companions at Saqeefah would have raised it, and Ali would have pressed it afterwards; instead he pledged allegiance to Abu Bakr, then Umar, then Uthman, and served under them.")
+                        ArticleVersus(ArticleVersus.Side("“Mawla” does not mean", caption: "Ruler. The word was not said to appoint Ali."),
+                                      ArticleVersus.Side("“Mawla” means", caption: "Beloved, ally, and supporter. At Ghadeer Khumm it was said to defend Ali’s honour."), quranic: false)
                     }
                 }
 
@@ -401,6 +466,11 @@ struct ShiaAnswerView: View {
                         ScriptureQuote(hadith: "bukhari:1294", cite: "Sahih al-Bukhari 1294, Sahih Muslim 103", arabic: 29...38, english: 4...27)
 
                         ArticleParagraph(verbatim: "And the doctrine that concealing one’s belief is a virtue has no place in a religion whose Prophet and Companions proclaimed it under torture; the Quran allows hiding faith only under real compulsion (Quran 16:106).")
+                        ArticleTableCard("Three practices and the texts", columns: ["Practice", "What the texts say"], rows: [
+                            ["Mut‘ah", "Temporary marriage was forbidden by the Prophet ﷺ, and Ali himself narrates the prohibition"],
+                            ["Wailing", "The self-beating and wailing of Ashura is what the Prophet ﷺ disowned"],
+                            ["Taqiyyah", "The Quran allows hiding faith only under real compulsion (Quran 16:106)"],
+                        ])
                     }
                 }
 
@@ -414,6 +484,11 @@ struct ShiaAnswerView: View {
 
                         ArticleParagraph(verbatim: "And the doctrine that concealing one’s belief is a virtue has no place in a religion whose Prophet and Companions proclaimed it under torture; the Quran allows hiding faith only under real compulsion (Quran 16:106).")
                         ScriptureQuote(quran: "16:106", words: 6...11)
+                        ArticleTableCard("Three practices and the texts", columns: ["Practice", "What the texts say"], rows: [
+                            ["Mut‘ah", "Temporary marriage was forbidden by the Prophet ﷺ, and Ali himself narrates the prohibition"],
+                            ["Wailing", "The self-beating and wailing of Ashura is what the Prophet ﷺ disowned"],
+                            ["Taqiyyah", "The Quran allows hiding faith only under real compulsion (Quran 16:106)"],
+                        ])
                     }
                 }
 
@@ -422,6 +497,8 @@ struct ShiaAnswerView: View {
                     ScriptureQuote(quran: "15:9")
 
                     ArticleParagraph(verbatim: "The Quran the Shia recite is the same muSHaf Uthman sent to the cities, which shows that the claim is false even by their own practice.")
+                    ArticleVersus(ArticleVersus.Side("Some classical Twelver sources", caption: "Including narrations in al-Kulayni’s al-Kaafi: they claim the Quran was altered and that the true Quran is with the hidden imam."),
+                                  ArticleVersus.Side("Ahl as-Sunnah", caption: "Reject this absolutely and hold every Muslim to Allah’s promise (Quran 15:9). The Quran the Shia recite is the same muSHaf Uthman sent to the cities."), quranic: false)
                 }
 
                 ArticleOnly(.long) {
@@ -630,12 +707,21 @@ struct ChristianityAnswerView: View {
                 }
 
                 Section(header: ArticleHeader("WHAT MUSLIMS BELIEVE ABOUT JESUS")) {
+                    ArticleRootCard("masih")
                     ArticleParagraph(articleMarkdown: "No Muslim is a Muslim without believing in **Isa ibn Maryam (عِيسَى ابنُ مَريَمَ)**: that he is a messenger of Allah and His word, born of the virgin Maryam without a father, that he spoke in the cradle, healed the blind and the leper, and raised the dead by Allah’s permission, that he was neither killed nor crucified but raised alive to heaven, and that he will return before the end of the world. The Prophet (peace be upon him) said:")
                     ScriptureQuote(hadith: "bukhari:3435", cite: "Sahih al-Bukhari 3435", arabic: 34...71, english: 4...81)
 
                     ScriptureQuote(quran: "3:42")
 
                     ScriptureQuote(hadith: "bukhari:3443", cite: "Sahih al-Bukhari 3443", arabic: 31...46, english: 4...39)
+                    ArticleChecklist([
+                        "A messenger of Allah and His word",
+                        "Born of the virgin Maryam without a father",
+                        "He spoke in the cradle",
+                        "He healed the blind and the leper and raised the dead, by Allah’s permission",
+                        "He was neither killed nor crucified, but raised alive to heaven",
+                        "He will return before the end of the world",
+                    ], title: "What every Muslim believes about Isa ibn Maryam")
 
                     ArticleParagraph(verbatim: "So the disagreement is not about whether to honour Jesus, but about what he was.")
                 }
@@ -649,6 +735,11 @@ struct ChristianityAnswerView: View {
                     ScriptureQuote(quran: "3:59")
 
                     ArticleParagraph(verbatim: "The Gospels themselves record Jesus praying to God, saying he could do nothing of himself (John 5:30), not knowing the hour that only the Father knows (Mark 13:32), and calling the Father “the only true God” and himself the one He sent (John 17:3). Nowhere in them does he say “I am God, worship me.”")
+                    ArticleTableCard("Jesus in the Gospels", columns: ["Gospel", "What it records"], rows: [
+                        ["John 5:30", "He said he could do nothing of himself"],
+                        ["Mark 13:32", "He did not know the hour that only the Father knows"],
+                        ["John 17:3", "He called the Father “the only true God” and himself the one He sent"],
+                    ], note: "The Gospels also record Jesus praying to God. Nowhere in them does he say “I am God, worship me.”")
                 }
 
                 Section(header: ArticleHeader("2. GOD HAS NO SON")) {
@@ -668,6 +759,11 @@ struct ChristianityAnswerView: View {
                     ScriptureQuote(quran: "5:73", words: 0...13)
 
                     ArticleParagraph(verbatim: "The word “trinity” is not in the Bible. The doctrine was fixed by councils of bishops at Nicaea in 325 CE and Constantinople in 381 CE, three centuries after Jesus, over the objection of Christians who held that he was created. The commandment Jesus called the first was the one every prophet taught: “Hear, O Israel: the Lord our God, the Lord is one” (Mark 12:29, quoting Deuteronomy 6:4). Muslims hold to that.")
+                    ArticleTimelineCard([
+                        ArticleMoment("Jesus’s time", "The commandment he called the first", "The one every prophet taught: “Hear, O Israel: the Lord our God, the Lord is one” (Mark 12:29, quoting Deuteronomy 6:4)."),
+                        ArticleMoment("325 CE", "Council of bishops at Nicaea"),
+                        ArticleMoment("381 CE", "Council of bishops at Constantinople", "By these councils the doctrine was fixed, three centuries after Jesus, over the objection of Christians who held that he was created."),
+                    ], title: "When the Trinity was fixed")
                 }
 
                 Section(header: ArticleHeader("4. THE CRUCIFIXION AND ORIGINAL SIN")) {
@@ -679,6 +775,8 @@ struct ChristianityAnswerView: View {
                     ScriptureQuote(quran: "6:164", words: 9...19)
 
                     ScriptureQuote(quran: "39:53")
+                    ArticleVersus(ArticleVersus.Side("Original sin", caption: "All mankind inherits Adam’s sin, and God had to sacrifice His son to forgive it."),
+                                  ArticleVersus.Side("The answer", caption: "Adam repented and was forgiven (Quran 2:37). No one carries another’s guilt, and Allah forgives whom He wills, without a victim."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("5. JESUS FORETOLD MUHAMMAD")) {
@@ -688,6 +786,11 @@ struct ChristianityAnswerView: View {
 
                     ArticleParagraph(verbatim: "Jesus promised “another Comforter” who would abide forever and guide to all truth (John 14:16, 16:13); Moses promised a prophet like himself “from among their brethren” (Deuteronomy 18:18), whom Ibn Taymiyyah and Ibn al-Qayyim identified as coming from the children of Ishmael, since no Israelite prophet after Moses came with a law and a nation as he did. And Jesus will return, the Prophet (peace be upon him) said, as a follower of the final revelation:")
                     ScriptureQuote(hadith: "bukhari:3448", cite: "Sahih al-Bukhari 3448, Sahih Muslim 155", arabic: 34...50, english: 4...52)
+                    ArticleChainDiagram([
+                        ArticleChainLink("Moses", "promised a prophet like himself “from among their brethren” (Deuteronomy 18:18), whom Ibn Taymiyyah and Ibn al-Qayyim identified as coming from the children of Ishmael"),
+                        ArticleChainLink("Jesus", "promised “another Comforter” who would abide forever and guide to all truth (John 14:16, 16:13)"),
+                        ArticleChainLink("Muhammad ﷺ", "the one who would come after him, whom Jesus foretold"),
+                    ], caption: "What Moses and Jesus promised")
                 }
 
                 ArticleOnly(.long) {
@@ -835,6 +938,11 @@ struct ChristianityAnswerView: View {
                     ScriptureQuote(quran: "3:64")
 
                     ArticleParagraph(verbatim: "The Quran also notes what is good in them, that among them are priests and monks who are not arrogant (Quran 5:82), and commands kindness and justice to those who do not fight the Muslims (Quran 60:8). The Muslim invites the Christian to the religion of Jesus himself: one God, worshipped alone, and His messenger obeyed.")
+                    ArticleTreeCard("The religion of Jesus himself", note: "What the Muslim invites the Christian to", branches: [
+                        ArticleBranch("One God"),
+                        ArticleBranch("Worshipped alone"),
+                        ArticleBranch("His messenger obeyed"),
+                    ])
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -934,6 +1042,11 @@ struct JudaismAnswerView: View {
                     ScriptureQuote(quran: "2:136")
 
                     ScriptureQuote(quran: "5:44", words: 0...5)
+                    ArticleTreeCard("What Islam affirms", note: "Musa, the Tawrah, and the prophets of the Children of Israel. It forbids distinguishing between them.", branches: [
+                        ArticleBranch("Musa", arabic: "مُوسَى", "One of the five greatest messengers."),
+                        ArticleBranch("The Tawrah", arabic: "التَّورَاة", "Affirmed as revelation."),
+                        ArticleBranch("The prophets", "Ibrahim, Ishaq, Ya‘qub, Yusuf, Dawud, Sulayman, and the others."),
+                    ])
 
                     ArticleParagraph(verbatim: "When the Prophet (peace be upon him) came to Madinah and found the Jews fasting Ashura for the deliverance of Musa, he said, “We have more right to Musa than you,” fasted it, and commanded fasting it (Sahih al-Bukhari 2004). Moses is a Muslim’s prophet, mentioned in the Quran more than any other.")
                     ScriptureQuote(hadith: "bukhari:2004", cite: "Sahih al-Bukhari 2004", arabic: 26...66, english: 0...71)
@@ -947,6 +1060,8 @@ struct JudaismAnswerView: View {
 
                     ArticleParagraph(verbatim: "Believing in Moses and rejecting Jesus and Muhammad is not faith in God; it is choosing among His messengers:")
                     ScriptureQuote(quran: "4:150-151")
+                    ArticleVersus(ArticleVersus.Side("Choosing among His messengers", caption: "Believing in Moses and rejecting Jesus and Muhammad is not faith in God."),
+                                  ArticleVersus.Side("The covenant they gave", caption: "To believe in what Allah would send after Musa."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("2. MUHAMMAD IS IN THEIR SCRIPTURE")) {
@@ -957,15 +1072,24 @@ struct JudaismAnswerView: View {
                     ArticleParagraph(verbatim: "Moses told his people that God would raise up for them “a Prophet from among their brethren, like unto thee,” and put His words in his mouth (Deuteronomy 18:18): Ibn Taymiyyah (al-Jawaab as-Sahih) and Ibn al-Qayyim (Hidaayat al-Hayaara) read “their brethren” as the children of Ishmael, and the prophet like Moses, with a law, a nation, and victory, as Muhammad (peace be upon him), since no Israelite prophet after Moses matched him in that. The rabbi Abdullah ibn Salaam knew on first seeing his face in Madinah that it was not the face of a liar (Jami‘ at-Tirmidhi 2485; graded Sahih by al-Albani), tested him with questions “that only a prophet knows,” and declared, “I testify that you are the Messenger of Allah” (Sahih al-Bukhari 3329).")
                     ScriptureQuote(hadith: "tirmidhi:2485", cite: "Jami‘ at-Tirmidhi 2485; graded Sahih by al-Albani", arabic: 58...72, english: 41...64)
                     ScriptureQuote(hadith: "bukhari:3329", cite: "Sahih al-Bukhari 3329", arabic: 134...138, english: 180...194)
+                    ArticleChainDiagram([
+                        ArticleChainLink("The promise to Moses", "God would raise up “a Prophet from among their brethren, like unto thee,” and put His words in his mouth"),
+                        ArticleChainLink("“Their brethren”", "the children of Ishmael"),
+                        ArticleChainLink("“Like unto thee”", "like Moses, with a law, a nation, and victory; no Israelite prophet after Moses matched him in that"),
+                        ArticleChainLink("Muhammad ﷺ", "the prophet like Moses"),
+                    ], caption: "Deuteronomy 18:18 as Ibn Taymiyyah and Ibn al-Qayyim read it")
                 }
 
                 Section(header: ArticleHeader("3. THE SCRIPTURE WAS CHANGED")) {
+                    ArticleRootCard("tahrif")
                     ScriptureQuote(quran: "5:13", words: 0...15)
 
                     ScriptureQuote(quran: "2:79", words: 0...14)
 
                     ArticleParagraph(verbatim: "The Torah of Moses was revelation; the text that exists today was written down and transmitted by hands after him, as its own tradition concedes for its closing verses (Talmud, Bava Batra 15a) and as academic scholars of the text hold for much more, and it contains the account of Moses’ death and burial. The Quran, by contrast, is guarded by Allah (Quran 15:9), memorised in full by millions, and unchanged since it was revealed.")
                     ScriptureQuote(quran: "15:9")
+                    ArticleVersus(ArticleVersus.Side("The Torah today", caption: "The Torah of Moses was revelation. The text that exists today was written down and transmitted by hands after him, and contains the account of his death and burial."),
+                                  ArticleVersus.Side("The Quran", caption: "Guarded by Allah (Quran 15:9), memorised in full by millions, and unchanged since it was revealed."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("4. NO CHOSEN RACE")) {
@@ -976,11 +1100,21 @@ struct JudaismAnswerView: View {
 
                     ArticleParagraph(verbatim: "Ibrahim, whom both peoples claim, was neither a Jew nor a Christian:")
                     ScriptureQuote(quran: "3:67-68")
+                    ArticleTableCard("Favour is a trust, not a bloodline", columns: ["The matter", "What the Quran says"], rows: [
+                        ["The favour", "The Children of Israel were favoured with prophets and revelation (Quran 2:47)"],
+                        ["Nobility", "Before Allah it is by faith and righteousness alone"],
+                        ["Ibrahim", "Neither a Jew nor a Christian, though both peoples claim him"],
+                    ])
                 }
 
                 Section(header: ArticleHeader("5. WHAT THE QURAN CONDEMNS AND WHAT IT DOES NOT")) {
                     ArticleParagraph(verbatim: "The Quran’s censure is of those who broke the covenant, killed the prophets, and concealed the truth, not of a people as such. It says of the People of the Scripture:")
                     ScriptureQuote(quran: "3:113-114")
+                    ArticleTreeCard("The Quran’s censure", note: "Not of a people as such, but of those who:", branches: [
+                        ArticleBranch("Broke the covenant"),
+                        ArticleBranch("Killed the prophets"),
+                        ArticleBranch("Concealed the truth"),
+                    ])
 
                     ArticleParagraph(verbatim: "Jews who accepted Islam, such as Abdullah ibn Salaam, are among the Companions, and the Prophet (peace be upon him) dealt justly with the Jews of Madinah by treaty, and Umar made fulfilling Allah’s covenant with the People of the Scripture part of his final advice (Sahih al-Bukhari 3162).")
                     ScriptureQuote(hadith: "bukhari:3162", cite: "Sahih al-Bukhari 3162", arabic: 32...39, english: 15...48)
@@ -1251,7 +1385,19 @@ struct HinduismAnswerView: View {
                 Section(header: ArticleHeader("WHAT HINDUISM TEACHES")) {
                     ArticleParagraph(articleMarkdown: "Hinduism is not one creed but a family of traditions from India. Most Hindus worship many deities (Brahma, Vishnu, Shiva, Krishna, Rama, Ganesha, Durga, and others) through **murtis**, images and statues, in temples and homes; many also speak of one supreme reality, **Brahman**, behind them all, and some hold that the deities are its faces. Central are **karma** and **samsara**, the cycle of rebirth in which the soul returns in a new body according to its deeds, and the ordering of society into hereditary **castes**.")
 
+                    ArticleTreeCard("What Hinduism teaches", note: "Not one creed but a family of traditions from India", branches: [
+                        ArticleBranch("Many deities", "Most Hindus worship them through **murtis**: images and statues, in temples and homes."),
+                        ArticleBranch("Brahman", "One supreme reality that many also speak of, behind all the deities. Some hold that the deities are its faces."),
+                        ArticleBranch("Karma and samsara", "The cycle of rebirth, in which the soul returns in a new body according to its deeds."),
+                        ArticleBranch("Castes", "The ordering of society into hereditary castes."),
+                    ])
+
                     ArticleParagraph(articleMarkdown: "Notably, the oldest Hindu scriptures contain statements of one God without image: “He is One, without a second” (Chandogya Upanishad 6:2:1), and a verse whose Sanskrit says **na tasya pratima asti**, “there is no pratima of Him” (Shvetashvatara Upanishad 4:19; Yajurveda 32:3), which Muslims read as “no image” and many Hindu commentators read as “no likeness” or “no equal.” Either reading says the same thing about worship: what has no likeness cannot be represented by a carved one. Islam calls Hindus back to that.")
+
+                    ArticleTableCard("What the oldest Hindu scriptures say", columns: ["Scripture", "Its words"], rows: [
+                        ["Chandogya Upanishad 6:2:1", "“He is One, without a second”"],
+                        ["Shvetashvatara Upanishad 4:19; Yajurveda 32:3", "“There is no pratima of Him”"],
+                    ], note: "Muslims read “no pratima” as “no image,” and many Hindu commentators as “no likeness” or “no equal.” Either reading says the same thing about worship: what has no likeness cannot be represented by a carved one.")
                 }
 
                 Section(header: ArticleHeader("1. THE ARGUMENT OF IBRAHIM")) {
@@ -1262,6 +1408,13 @@ struct HinduismAnswerView: View {
                     ScriptureQuote(quran: "21:66-67")
 
                     ScriptureQuote(quran: "2:170")
+
+                    ArticleChainDiagram([
+                        ArticleChainLink("A people who carved and worshipped images", "Ibrahim grew up among them and challenged them"),
+                        ArticleChainLink("He broke the idols and left the largest"),
+                        ArticleChainLink("They asked who had done it", "He told them to ask the big one, if it could speak"),
+                        ArticleChainLink("They knew it could not speak"),
+                    ], caption: "The argument of Ibrahim against the idols (Quran 21:52-54; 21:66-67)")
                 }
 
                 Section(header: ArticleHeader("2. THE CREATOR IS ONE, AND HAS NO IMAGE")) {
@@ -1278,6 +1431,9 @@ struct HinduismAnswerView: View {
                     ScriptureQuote(quran: "39:3", words: 4...15)
 
                     ScriptureQuote(quran: "2:186", words: 0...10)
+
+                    ArticleVersus(ArticleVersus.Side("The excuse", caption: "The images are only “aids” to reach the one Brahman behind them."),
+                                  ArticleVersus.Side("The Quran’s answer", caption: "The very excuse of the pagans of Makkah, which the Quran rejected (Quran 39:3). Allah is reached directly, without images or intermediaries."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("3. RESURRECTION, NOT REBIRTH")) {
@@ -1289,6 +1445,12 @@ struct HinduismAnswerView: View {
                     ScriptureQuote(quran: "99:7-8")
 
                     ArticleParagraph(verbatim: "The idea of karma reaches for justice, and Islam gives it in full: every deed is recorded and repaid, but by a Judge who knows, not by a blind law, and with a mercy that forgives the one who repents. Nobody is punished for a life he cannot remember.")
+
+                    ArticleTimelineCard([
+                        ArticleMoment("Life", "Each soul lives once"),
+                        ArticleMoment("Death", "It dies once"),
+                        ArticleMoment("Resurrection", "It is raised once to be judged", "With full justice and no forgetting, by a Judge who knows, and with a mercy that forgives the one who repents."),
+                    ], title: "No cycle of rebirth")
                 }
 
                 Section(header: ArticleHeader("4. NO CASTE BEFORE ALLAH")) {
@@ -1297,6 +1459,14 @@ struct HinduismAnswerView: View {
                     ScriptureQuote(quran: "17:70")
 
                     ArticleParagraph(verbatim: "In the Farewell Sermon the Prophet (peace be upon him) declared that no Arab has superiority over a non-Arab, nor a white man over a black man, nor a black man over a white man, except by piety (Musnad Ahmad 23489; graded Sahih by al-Albani). Bilal, an Abyssinian former slave, gave the call to prayer from the roof of the Ka‘bah. There is no priestly caste in Islam and no untouchable; all stand shoulder to shoulder in one row.")
+
+                    ArticleChecklist([
+                        "**The Farewell Sermon:** no Arab has superiority over a non-Arab",
+                        "Nor a white man over a black man, nor a black man over a white man, except by piety",
+                        "**Bilal**, an Abyssinian former slave, gave the call to prayer from the roof of the Ka‘bah",
+                        "No priestly caste in Islam, and no untouchable",
+                        "All stand shoulder to shoulder in one row",
+                    ], title: "Equality before Allah")
                 }
 
                 ArticleOnly(.long) {
@@ -1513,15 +1683,31 @@ struct PaganismAnswerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: paganism, old and new, worships created things: idols, spirits, ancestors, nature, and stars. The Quran shows where idol worship came from, why the pagans' own admission that Allah is the Creator refutes them, and why nothing created deserves worship.")
+                    ArticleRootCard("shirk")
                 }
 
                 Section(header: ArticleHeader("WHAT IS PAGANISM?")) {
                     ArticleParagraph(articleMarkdown: "**Shirk (شِرك)** in its oldest form: the worship of many gods, idols carved from stone and wood, spirits of the dead, sacred trees and stones, the sun, moon, and stars, and the spirits of places. The Arabs of Makkah were pagans of this kind, with 360 idols around the Ka‘bah, and the Quran addressed them first. Modern paganism, whether tribal, “new age,” or a revival of old European and Near Eastern cults, is the same thing with new names.")
 
+                    ArticleTreeCard("What paganism worships", note: "Shirk in its oldest form. Modern paganism is the same thing with new names.", branches: [
+                        ArticleBranch("Many gods"),
+                        ArticleBranch("Idols", "Carved from stone and wood."),
+                        ArticleBranch("Spirits of the dead"),
+                        ArticleBranch("Sacred trees and stones"),
+                        ArticleBranch("The sun, moon, and stars", "Whatever sets and vanishes cannot be a lord, as Ibrahim saw."),
+                        ArticleBranch("The spirits of places"),
+                    ])
+
                     ArticleParagraph(verbatim: "Ibn Abbas (may Allah be pleased with him) explained how it began. The idols of the people of Nuh, Wadd, Suwaa‘, Yaghooth, Ya‘ooq, and NaSr, were the names of righteous men:")
                     ScriptureQuote(hadith: "bukhari:4920", cite: "Sahih al-Bukhari 4920", arabic: 66...91, english: 93...152)
 
                     ArticleParagraph(verbatim: "Every idol began as excess in honouring someone or something Allah created. That is why Islam guards so carefully against the veneration of graves and saints: it is the road paganism took.")
+
+                    ArticleChainDiagram([
+                        ArticleChainLink("Righteous men", "Wadd, Suwaa‘, Yaghooth, Ya‘ooq, and NaSr were their names"),
+                        ArticleChainLink("Excess in honouring them", "Every idol began this way"),
+                        ArticleChainLink("The idols of the people of Nuh", "Bearing the names of those men"),
+                    ], caption: "How idol worship began, as Ibn Abbas explained (Sahih al-Bukhari 4920)")
                 }
 
                 Section(header: ArticleHeader("1. THE PAGANS ADMIT THE CREATOR")) {
@@ -1533,6 +1719,13 @@ struct PaganismAnswerView: View {
                     ScriptureQuote(quran: "23:84-87")
 
                     ArticleParagraph(verbatim: "So the argument of the Quran is: the One you admit created you, provides for you, and saves you at sea is the only One who deserves your worship. Anything else is created like you.")
+
+                    ArticleChainDiagram([
+                        ArticleChainLink("You admit He created you", "The pagans of Makkah did not deny Allah"),
+                        ArticleChainLink("You admit He provides for you"),
+                        ArticleChainLink("You admit He saves you at sea", "They turned to Him alone in the storm"),
+                        ArticleChainLink("He is the only One who deserves your worship", "Anything else is created like you"),
+                    ], caption: "The argument of the Quran to the pagans")
                 }
 
                 Section(header: ArticleHeader("2. NOTHING CREATED DESERVES WORSHIP")) {
@@ -1553,11 +1746,19 @@ struct PaganismAnswerView: View {
                     ScriptureQuote(quran: "10:18")
 
                     ScriptureQuote(quran: "12:40", words: 15...31)
+
+                    ArticleVersus(ArticleVersus.Side("The excuse", caption: "The idols are only a way to reach the High God, or the spirits carry prayers to Him."),
+                                  ArticleVersus.Side("The Quran", caption: "It quotes the excuse and rejects it (Quran 10:18). Allah hears without any intermediary."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("4. THE END OF THE IDOLS")) {
                     ArticleParagraph(verbatim: "When the Prophet (peace be upon him) entered Makkah in 8 AH, he struck the 360 idols around the Ka‘bah with his stick, reciting:")
                     ScriptureQuote(quran: "17:81")
+
+                    ArticleStatGrid([
+                        ArticleStat("8 AH", "the Prophet ﷺ entered Makkah"),
+                        ArticleStat("360", "idols struck around the Ka‘bah"),
+                    ])
 
                     ArticleParagraph(verbatim: "The House built by Ibrahim for the worship of Allah alone was cleansed and has remained so (Sahih al-Bukhari 4287). And the Prophet (peace be upon him) sent Ali to leave no image without effacing it and no raised grave without levelling it (Sahih Muslim 969), closing the road by which idols return.")
                     ScriptureQuote(hadith: "bukhari:4287", cite: "Sahih al-Bukhari 4287", arabic: 25...57, english: 0...47)
@@ -1790,6 +1991,13 @@ struct BuddhismAnswerView: View {
 
                 Section(header: ArticleHeader("WHAT BUDDHISM TEACHES")) {
                     ArticleParagraph(articleMarkdown: "Buddhism follows Siddhartha Gautama, the Buddha (“the awakened one”), who lived in northern India around the fifth century BCE. Its core is the Four Noble Truths: there is suffering, and all conditioned existence is marked by it (**dukkha**), suffering comes from craving, it ends by ending craving, and the way is the Eightfold Path of ethics, meditation, and wisdom. It teaches **karma** and rebirth, denies a permanent self (**anatta**), and aims at **nirvana**, the extinction of craving and of rebirth. It has no Creator God; the Buddha did not teach one. In practice most Buddhists bow to and make offerings before images of the Buddha and of bodhisattvas, and some schools venerate many celestial beings.")
+
+                    ArticleTreeCard("The Four Noble Truths", note: "The core of Buddhism", branches: [
+                        ArticleBranch("Suffering", "There is suffering (**dukkha**), and all conditioned existence is marked by it."),
+                        ArticleBranch("Its cause", "Suffering comes from craving."),
+                        ArticleBranch("Its end", "It ends by ending craving."),
+                        ArticleBranch("The way", "The Eightfold Path of ethics, meditation, and wisdom."),
+                    ])
                 }
 
                 Section(header: ArticleHeader("1. THE WORLD HAS A MAKER AND A PURPOSE")) {
@@ -1815,6 +2023,14 @@ struct BuddhismAnswerView: View {
 
                     ScriptureQuote(hadith: "muslim:2999", cite: "Sahih Muslim 2999", arabic: 39...64, english: 0...73)
 
+                    ArticleChecklist([
+                        "Islam does not deny it",
+                        "It has a reason and an end",
+                        "It purifies",
+                        "It is answered by patience",
+                        "It is followed by ease",
+                    ], title: "What Islam says of suffering")
+
                     ArticleParagraph(verbatim: "The answer to craving is not to extinguish the self but to direct it: to want Allah and the Hereafter more than the world. The Buddha sought to escape the cycle; the believer is not in a cycle, but on a single road to his Lord.")
                 }
 
@@ -1827,6 +2043,12 @@ struct BuddhismAnswerView: View {
                     ScriptureQuote(quran: "23:99-100")
 
                     ArticleParagraph(verbatim: "Justice is real too, and exact, but it is the justice of a Judge who knows every deed, not an impersonal karma that punishes a person for a past he cannot recall.")
+
+                    ArticleTableCard("The self, rebirth, and justice", columns: ["", "Buddhism", "The Quran"], rows: [
+                        ["The self", "Denies a lasting self", "The soul is real, created, and known to its Maker"],
+                        ["After death", "Speaks of rebirth", "One death and one resurrection"],
+                        ["Justice", "An impersonal karma", "The justice of a Judge who knows every deed"],
+                    ])
                 }
 
                 Section(header: ArticleHeader("4. THE MIDDLE WAY IS THE SUNNAH")) {
@@ -1838,6 +2060,9 @@ struct BuddhismAnswerView: View {
                     ScriptureQuote(hadith: "bukhari:5063", cite: "Sahih al-Bukhari 5063", arabic: 119...124, english: 143...161)
 
                     ArticleParagraph(verbatim: "And the goal is not the extinction of the self but its fulfilment: a soul at peace, returning to its Lord, in a Paradise where craving is satisfied, not destroyed.")
+
+                    ArticleVersus(ArticleVersus.Side("The Buddha’s middle way", caption: "He left extreme asceticism, yet his path still turned monks from marriage, property, and the world."),
+                                  ArticleVersus.Side("Islam’s middle way", caption: "Fuller: enjoy what Allah made lawful, in moderation, and worship Him in the midst of life."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("5. SALVATION IS BY MERCY, NOT BY SELF-EFFORT ALONE")) {
@@ -1976,6 +2201,9 @@ struct BuddhismAnswerView: View {
                 Section(header: ArticleHeader("THE INVITATION")) {
                     ArticleParagraph(verbatim: "Islam agrees with the Buddhist that craving for the world enslaves, that compassion is a duty, and that the mind must be disciplined. It adds what he lacks: the One who made him, the reason he suffers, the soul that will meet its Lord, and a mercy to hope in.")
                     ScriptureQuote(quran: "36:60-61")
+
+                    ArticleVersus(ArticleVersus.Side("Islam agrees", caption: "With the Buddhist: craving for the world enslaves, compassion is a duty, and the mind must be disciplined."),
+                                  ArticleVersus.Side("Islam adds", caption: "What he lacks: the One who made him, the reason he suffers, the soul that will meet its Lord, and a mercy to hope in."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -2050,11 +2278,14 @@ struct AtheismAnswerView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: atheism says there is no God and the universe came from nothing or made itself. The Quran answers with the argument that made a Companion's heart nearly fly: nothing comes from nothing, order does not come from chaos, and the very fiTrah of man knows its Maker."),
+            .root("ilhad"),
         ]),
         ArticleSection("WHAT ATHEISM CLAIMS", [
             .text("Atheism denies that there is a Creator. The universe, in this view, either has no cause, or caused itself, or has always existed, and life, consciousness, and moral law arose from matter without purpose. The Quran met this claim in the Arabs who said:"),
             .ayah("45:24"),
             .text("Notice the verdict: “they are only assuming.” Atheism is not the result of knowledge; it is a claim that cannot be proved, since to know there is no God one would have to know everything."),
+            .versus(ArticleVersus.Side("What atheism claims", caption: "There is no Creator. The universe has no cause, or caused itself, or has always existed."),
+                    ArticleVersus.Side("The Quran’s verdict", caption: "“They are only assuming” (Quran 45:24). The claim cannot be proved: to know there is no God, one would have to know everything."), quranic: false),
         ]),
         ArticleSection("1. THE ARGUMENT THAT SHOOK A HEART", [
             .text("Jubayr ibn MuT‘im, still a pagan, came to Madinah and heard the Prophet (peace be upon him) recite Surat at-Tur in the Maghrib prayer. He said that when the Prophet reached these verses, his heart nearly flew (Sahih al-Bukhari 4854):"),
@@ -2062,6 +2293,12 @@ struct AtheismAnswerView: View {
             .hadith("bukhari:4854", cite: "Sahih al-Bukhari 4854", arabic: 22...63, english: [0...78]),
             .text("There are only three possibilities for anything that begins to exist: it came from nothing, it made itself, or something else made it. Nothing produces nothing. A thing cannot make itself before it exists. So the universe, which began, was made by something outside it, uncreated, without beginning, and powerful enough to bring everything into being. That is what Muslims call Allah:"),
             .ayah("57:3"),
+            .chain([
+                ArticleChainLink("It came from nothing", "Nothing produces nothing"),
+                ArticleChainLink("It made itself", "A thing cannot make itself before it exists"),
+                ArticleChainLink("Something else made it", "So the universe, which began, was made by something outside it"),
+                ArticleChainLink("That is what Muslims call Allah", "Uncreated, without beginning, and powerful enough to bring everything into being"),
+            ], caption: "Three possibilities for anything that begins to exist"),
             .text("The question “then who created God?” does not apply: the argument is that whatever begins needs a maker, and Allah did not begin. The Prophet (peace be upon him) taught that this question comes from ShayTaan and is to be cut off:"),
             .hadith("bukhari:3276", cite: "Sahih al-Bukhari 3276, Sahih Muslim 134", arabic: 31...50, english: [4...40]),
         ]),
@@ -2071,14 +2308,26 @@ struct AtheismAnswerView: View {
             .ayah("3:190-191"),
             .text("The constants of physics are balanced so finely that a small change would leave no stars, no chemistry, and no life; a single cell carries a coded library that no chance process writes; and the human eye that reads these words is the product of the very order the atheist says has no author. Ibrahim’s argument, that what sets and vanishes cannot be the lord, is the same argument: the dependent points to the Independent."),
             .ayah("41:53"),
+            .table("Order that points to a Designer", columns: ["Where", "The order in it"], rows: [
+                ["Physics", "Its constants are balanced so finely that a small change would leave no stars, no chemistry, and no life"],
+                ["The cell", "A single cell carries a coded library that no chance process writes"],
+                ["The eye", "The human eye is the product of the very order the atheist says has no author"],
+            ], note: "Ibrahim’s argument, that what sets and vanishes cannot be the lord, is the same argument: the dependent points to the Independent."),
         ]),
         ArticleSection("3. THE FITRAH", [
+            .root("fitrah"),
             .markdown("The **fiTrah (فِطرَة)**, from ف-ط-ر, to originate or split something open anew, is the disposition Allah created every human upon. Belief in a Creator is not taught; it is born in every human being, and atheism is what has to be taught over it:"),
             .ayah("30:30"),
             .hadith("bukhari:1385", cite: "Sahih al-Bukhari 1385", arabic: 31...41, english: [4...31]),
             .ayah("7:172", words: 0...16),
             .text("This is why the atheist in the crashing aircraft prays, and why every people in every age has worshipped something. The Quran describes it in the pagans:"),
             .ayah("29:65"),
+            .checklist([
+                "Belief in a Creator is born in every human being",
+                "Atheism is what has to be taught over it",
+                "The atheist in the crashing aircraft prays",
+                "Every people in every age has worshipped something",
+            ], title: "Belief is born, not taught"),
         ]),
         ArticleSection("4. THE RESURRECTION IS NOT HARDER THAN THE FIRST CREATION", [
             .text("The atheist says a dead body cannot live again. The Quran answers with the man’s own origin:"),
@@ -2086,12 +2335,22 @@ struct AtheismAnswerView: View {
             .ayah("2:28"),
             .ayah("75:36-40"),
             .text("And a world without resurrection is a world without justice, where the murderer and the murdered end the same. The moral sense every human has, that this cannot be right, is itself a witness that there is a Day of reckoning."),
+            .chain([
+                ArticleChainLink("A world without resurrection is a world without justice", "The murderer and the murdered end the same"),
+                ArticleChainLink("The moral sense every human has", "It says this cannot be right"),
+                ArticleChainLink("A witness that there is a Day of reckoning"),
+            ], caption: "The moral sense as a witness"),
         ]),
         ArticleSection("5. WHY THE QURAN?", [
             .text("To know that God exists is the first step; the second is to know what He wants. The Quran presents itself as His word and gives its proof: recited by an unlettered man fourteen centuries ago, preserved unchanged, and free of contradiction, as it challenges its readers to test:"),
             .ayah("21:30"),
             .ayah("23:14"),
             .ayah("4:82"),
+            .tree("The Quran’s proof", note: "It presents itself as the word of God", branches: [
+                ArticleBranch("An unlettered man", "Recited it fourteen centuries ago."),
+                ArticleBranch("Preserved", "Unchanged."),
+                ArticleBranch("No contradiction", "It challenges its readers to test this."),
+            ]),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Who created God?**"),

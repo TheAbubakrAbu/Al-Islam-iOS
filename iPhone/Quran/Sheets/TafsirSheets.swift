@@ -687,6 +687,7 @@ struct SurahInfoSheet: View {
     @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject var quranData = QuranData.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.dismiss) private var dismiss
 
     let surahName: String

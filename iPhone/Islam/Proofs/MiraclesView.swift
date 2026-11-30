@@ -392,6 +392,7 @@ final class MiraclesStore: @unchecked Sendable {
 /// The door into the library: browse by subject (grouped by the background it assumes) or search,
 /// because 202 articles need both.
 struct MiraclesView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     @State private var library: MiraclesStore.Library?
     @State private var searchText = ""
@@ -570,6 +571,7 @@ struct MiraclesView: View {
 /// One subject's articles, grouped by level only when the subject spans more than one: a single header
 /// over the whole list would be noise, not structure.
 struct MiracleCategoryView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let category: MiracleCategory
 
     @State private var articles: [MiracleArticle]?

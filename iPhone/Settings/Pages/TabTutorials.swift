@@ -413,7 +413,7 @@ enum TutorialCatalog {
                                .setting(.islamPage(.arabicText), label: InterfaceText("Arabic Text"))]),
         TutorialStep(id: "islam.further", tab: .islam, systemImage: "lightbulb.fill",
                      title: InterfaceText("Go further"),
-                     detail: InterfaceText("“Today” gathers the day's picks. It is the last row of TODAY at the top of the tab, or in the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it."),
+                     detail: InterfaceText("“Today” gathers the day's picks. “Show All” beside TODAY at the top of the tab opens it, or the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it."),
                      place: InterfaceText("Islam tab"),
                      actions: [.tips(.islam)]),
     ]

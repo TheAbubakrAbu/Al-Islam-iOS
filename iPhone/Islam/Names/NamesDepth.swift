@@ -197,6 +197,7 @@ struct NameDetailView: View {
     @Environment(\.appearance) private var appearance
     #if HAS_QURAN
     @ObservedObject private var quranData = QuranData.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     #endif
 
     let name: NameOfAllah

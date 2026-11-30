@@ -1019,6 +1019,7 @@ struct PageShare {
 /// is share"): the Quran tab's play button and the narrations' filter button sit beside their bars
 /// the same way. A page with only a link shares it on the tap; one with text too opens a menu.
 struct ShareCircleButton: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let share: PageShare
 
     var body: some View {

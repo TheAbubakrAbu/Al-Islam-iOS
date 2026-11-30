@@ -73,7 +73,7 @@ struct ProvingIslamView: View {
             .autoOpenArticle(openArticle, home: .proving)
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [.proving],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch(searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch("Proving Islam", searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle("Proving Islam")

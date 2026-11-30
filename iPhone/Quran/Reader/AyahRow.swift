@@ -103,8 +103,9 @@ struct AyahRow: View, Equatable {
     @State private var zoomScale: CGFloat = 1
     @State private var zoomBase: CGFloat?
 
-    /// The reader's Arabic size times this ayah's pinch zoom (and the compact list's scale).
-    private var arabicSize: CGFloat { CGFloat(settings.fontArabicSize) * textScale }
+    /// The reader's Arabic size times this ayah's pinch zoom (and the compact list's scale). A
+    /// settings preview hands in the size under its slider's thumb (`preview`).
+    private var arabicSize: CGFloat { CGFloat(preview?.arabicSize ?? settings.fontArabicSize) * textScale }
 
     /// This ayah's pinch zoom, times `compactScale` in a compact list.
     private var textScale: CGFloat { zoomScale * (compact ? Self.compactScale : 1) }
@@ -121,6 +122,9 @@ struct AyahRow: View, Equatable {
     /// make everything compact"): the text a fifth smaller, ONE translation (Saheeh where it is on),
     /// no transliteration, and less air between the lines. A line a search forces open still shows.
     var compact: Bool = false
+    /// Set by the settings size pages, which show this row as their preview (`ReaderRowPreview`):
+    /// the sizes under a slider's thumb, read ahead of the stored ones. Nil everywhere else.
+    var preview: ReaderRowPreview? = nil
 
     @Binding var scrollDown: Int?
     @Binding var searchText: String
@@ -301,6 +305,7 @@ struct AyahRow: View, Equatable {
         lhs.comparisonQiraahOverride == rhs.comparisonQiraahOverride &&
         lhs.renderSettingsSignature == rhs.renderSettingsSignature &&
         lhs.compact == rhs.compact &&
+        lhs.preview == rhs.preview &&
         lhs.scrollDown == rhs.scrollDown &&
         lhs.isHighlighted == rhs.isHighlighted &&
         lhs.themeWash == rhs.themeWash &&
@@ -1085,7 +1090,7 @@ struct AyahRow: View, Equatable {
         let showEnglishMustafa = hafsOnly
             && ((settings.showEnglishMustafa && !(compact && settings.showEnglishSaheeh)) || forcedMustafa || latchedForcedLines[2])
         let highlightQuery = hasSearch ? queryForInlineHighlight(activeTerm) : ""
-        let fontSizeEN = CGFloat(settings.englishFontSize) * textScale
+        let fontSizeEN = CGFloat(preview?.englishSize ?? settings.englishFontSize) * textScale
 
         // The row's wash (see `wash(...)`). The phone paints it as the row's whole cell from the reader
         // (`SurahView.ayahRowGroup`); the watch draws it here, behind the text.

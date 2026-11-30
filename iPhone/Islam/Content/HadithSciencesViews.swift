@@ -31,6 +31,7 @@ struct HadithSciencesView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the sciences of hadith (muSTalaH al-hadith) are the rules by which Muslims tell what the Prophet (peace and blessings be upon him) actually said from what was falsely put in his mouth. Every report is weighed by its chain of narrators and by its text, graded on a scale from Sahih (authentic) down to mawDoo‘ (fabricated), and only what passes is taken as religion."),
+            .root("hadith"),
         ]),
         ArticleSection("WHY EVERY REPORT IS CHECKED", [
             .text("A Muslim who follows the Sunnah has to know which reports are really part of it, and the command to verify a report is in the Quran itself. Allah (Glorified and Exalted be He) says:"),
@@ -52,6 +53,13 @@ struct HadithSciencesView: View {
             .longOnly(.text("The same Ibn Seereen put the principle in words every student of hadith knows, and Abdullah ibn al-Mubaarak (d. 181 AH) gave its reason:")),
             .longOnly(.quote(text: "“This knowledge is religion, so look at whom you take your religion from.” (Muhammad ibn Seereen, in the Muqaddimah of Sahih Muslim)", arabic: "إِنَّ هَذَا العِلمَ دِينٌ، فَانظُرُوا عَمَّن تَأخُذُونَ دِينَكُم", dimmed: true)),
             .longOnly(.quote(text: "“The isnaad is part of the religion. Were it not for the isnaad, whoever wished would say whatever he wished.” (Abdullah ibn al-Mubaarak, in the Muqaddimah of Sahih Muslim)", arabic: "الإِسنَادُ مِنَ الدِّينِ، وَلَولَا الإِسنَادُ لَقَالَ مَن شَاءَ مَا شَاءَ", dimmed: true)),
+            .longOnly(.chain([
+                ArticleChainLink("The Quran’s command", "Verify a report: news is weighed by the one who brings it (Quran 49:6)"),
+                ArticleChainLink("The Prophet’s warning", "Against lying about him, which made his Companions careful rather than talkative"),
+                ArticleChainLink("Umar’s second witness", "Asked of Abu Musa, not from doubt, to teach that a word attributed to the Prophet ﷺ is a heavy thing"),
+                ArticleChainLink("The fitnah", "The civil strife divided the Muslims into parties, and they said: “name your men to us”"),
+                ArticleChainLink("The isnaad", "Asking for the chain of narrators became the rule"),
+            ], caption: "From the Quran’s command to asking for the chain")),
             .door(.article("HadithPillarView")),
         ]),
         ArticleSection("THE CHAIN AND THE TEXT", [
@@ -60,9 +68,14 @@ struct HadithSciencesView: View {
             .isnad("Sahih al-Bukhari 1 and Sahih Muslim 1907, read from the Arabic of both: from the Prophet ﷺ through Umar ibn al-KhaTTaab, Alqamah ibn Waqqas al-Laythi and Muhammad ibn Ibrahim at-Taymi to Yahya ibn Sa‘id al-AnSaari, where the chain divides. Al-Bukhari’s road runs through Sufyan ibn Uyaynah and al-Humaydi; Muslim’s through Malik and Abdullah ibn Maslamah al-Qa‘nabi. Death dates from Ibn Hajar’s Taqreeb at-Tahdheeb.", .bukhariFirst),
             .longOnly(.text("Six men stand between al-Bukhari and the Prophet, and each has an entry in the books of narrators: his teachers, his students, his city, his death, and the critics’ verdict on him. The chain can also be checked from outside. Al-Humaydi, the first man in it, left a book of his own, his Musnad, which survives and records this same hadith through this same chain (Musnad al-Humaydi 28); and Muslim narrates it through Malik, al-Layth, Hammaad ibn Zayd, Sufyan, Ibn al-Mubaarak and others, all of them from Yahya ibn Sa‘id (Sahih Muslim 1907).")),
             .text("The critics examine the chain link by link and the text against every other report of it; the five conditions below cover both."),
+            .tree("A hadith", note: "Every hadith has two parts", branches: [
+                ArticleBranch("Isnaad", arabic: "إِسنَاد", "The chain of narrators: who told whom, back to the Prophet ﷺ."),
+                ArticleBranch("Matn", arabic: "مَتن", "What the chain carries: his words or a description of what he did."),
+            ]),
             .door(.article("HadithPreservationView")),
         ]),
         ArticleSection("THE FIVE CONDITIONS OF A SAHIH HADITH", [
+            .root("sahih"),
             .text("Ibn aS-Salaah (d. 643 AH), whose handbook became the reference for everyone after him, defined the authentic hadith in one sentence:"),
             .quote(text: "“The Sahih hadith is the musnad hadith whose chain is connected by the transmission of an upright, precise narrator from an upright, precise narrator to its end, and which is neither shaadh nor mu‘allal.” (Ibn aS-Salaah, Uloom al-Hadith)", arabic: "أَمَّا الحَدِيثُ الصَّحِيحُ: فَهُوَ الحَدِيثُ المُسنَدُ الَّذِي يَتَّصِلُ إِسنَادُهُ بِنَقلِ العَدلِ الضَّابِطِ عَنِ العَدلِ الضَّابِطِ إِلَى مُنتَهَاهُ، وَلَا يَكُونُ شَاذًّا وَلَا مُعَلَّلًا", dimmed: true),
             .checklist([
@@ -113,6 +126,16 @@ struct HadithSciencesView: View {
             .bullet("**Da‘if (ضَعِيف)**, weak: his report is not established by itself."),
             .bullet("**Matrook (مَترُوك)**, abandoned: his report is set aside altogether."),
             .bullet("**Muttaham bil-kadhib (مُتَّهَم بِالكَذِب)**, accused of lying, and at the bottom **kadhdhaab (كَذَّاب)** or **waDDaa‘ (وَضَّاع)**: liar or fabricator."),
+            .table("The critics’ words for a narrator", columns: ["Word", "What it means"], rows: [
+                ["Thiqah", "Trustworthy: the narrator of the Sahih hadith"],
+                ["Sadooq", "Truthful: the usual narrator of the hasan hadith"],
+                ["Maqbool", "Acceptable where another narrator supports him"],
+                ["Majhool", "Unknown: only one narrator took from him, and no one vouched for him"],
+                ["Da‘if", "Weak: his report is not established by itself"],
+                ["Matrook", "Abandoned: his report is set aside altogether"],
+                ["Muttaham bil-kadhib", "Accused of lying"],
+                ["Kadhdhaab or waDDaa‘", "Liar or fabricator: the bottom of the scale"],
+            ], note: "The words of Ibn Hajar’s Taqreeb at-Tahdheeb, which sorts every narrator into one of twelve ranks."),
             .longOnly(.markdown("The scholars counted this criticism a defence of the Sunnah, not backbiting, and did it openly: Ibn al-Mubaarak told a gathering to abandon the hadith of a narrator who reviled the Salaf (Muqaddimah of Sahih Muslim). The great critics include **Shu‘bah ibn al-Hajjaaj** (d. 160 AH), whom Sufyan ath-Thawri called the Commander of the Believers in hadith and who was the first in Iraq to search into the narrators; **Yahya ibn Sa‘id al-QaTTaan** and **Abd ar-RaHmaan ibn Mahdi** (both d. 198 AH); **Yahya ibn Ma‘een** (d. 233 AH), called the imam of al-jarH wat-ta‘deel; **Ali ibn al-Madeeni** (d. 234 AH), of whom al-Bukhari said he never felt small before anyone else; **Ahmad ibn Hanbal** (d. 241 AH); al-Bukhari himself; and **Abu Zur‘ah** (d. 264 AH) and **Abu Haatim** (d. 277 AH) of Rayy.")),
             .shortOnly(.text("The scholars counted this criticism a defence of the Sunnah, not backbiting, and did it openly.")),
             .longOnly(.markdown("Their verdicts fill great reference works: al-Bukhari’s **at-Taareekh al-Kabeer**; **al-JarH wat-Ta‘deel** of Ibn Abi Haatim (d. 327 AH); **Tahdheeb al-Kamaal** of al-Mizzi (d. 742 AH) on the narrators of the six books; **Meezaan al-I‘tidaal** of adh-Dhahabi (d. 748 AH) on the narrators who were criticized; and, from Ibn Hajar (d. 852 AH), **Tahdheeb at-Tahdheeb** with its one-line digest, the **Taqreeb**.")),
@@ -138,6 +161,11 @@ struct HadithSciencesView: View {
             .shortOnly(.markdown("A report is also classed by whose words it ends with. **Marfoo‘ (مَرفُوع)**, “raised,” reaches the Prophet (peace and blessings be upon him): his saying, his action, or his silent approval of what was done in front of him. **Mawqoof (مَوقُوف)**, “stopped,” ends with a Companion. **MaqToo‘ (مَقطُوع)**, “cut off,” ends with a Successor or someone later, like Ibn Seereen’s words above. The last two together are called **athar (أَثَر)**, traces.")),
             // Abu, 2026-11-28: "What is Hadith Qudsi put in Islamic pillars and science of Hadith".
             .shortOnly(.markdown("A **hadith qudsi (حَدِيث قُدسِي)** is a marfoo‘ hadith in which the Prophet relates words from his Lord, with Allah (Glorified and Exalted be He) speaking in the first person: “O My servants.” It is revelation, but it is not the Quran: it is not recited in the prayer, it may be narrated by its meaning, and it is graded by the same rules as any other hadith, so one presented as qudsi can be Sahih, hasan, weak or even forged.")),
+            .tree("Whose words a report ends with", note: "The last two together are called athar, traces", branches: [
+                ArticleBranch("Marfoo‘", arabic: "مَرفُوع", "“Raised”: it reaches the Prophet ﷺ, his saying, his action, or his silent approval."),
+                ArticleBranch("Mawqoof", arabic: "مَوقُوف", "“Stopped”: it ends with a Companion."),
+                ArticleBranch("MaqToo‘", arabic: "مَقطُوع", "“Cut off”: it ends with a Successor or someone later."),
+            ]),
             .door(.article("HadithScienceQudsiView")),
         ]),
         ArticleSection("THE BOOKS OF THE SCIENCE", only: .long, [
@@ -148,6 +176,15 @@ struct HadithSciencesView: View {
             .bullet("**Ibn aS-Salaah** (d. 643 AH), **Uloom al-Hadith**, the “Muqaddimah,” dictated while he taught hadith at the Ashrafiyyah school in Damascus; it gathered what was scattered, and countless scholars versified, abridged, and annotated it."),
             .bullet("**An-Nawawi** (d. 676 AH), **at-Taqreeb wat-Tayseer**, an abridgement of Ibn aS-Salaah, with the commentary of as-SuyooTi (d. 911 AH), **Tadreeb ar-Raawi**."),
             .bullet("**Ibn Hajar al-Asqalaani** (d. 852 AH), **Nukhbat al-Fikar**, the whole science in a few pages, and his own commentary on it, **Nuzhat an-NaDhar**, still among the first texts a student reads."),
+            .timeline([
+                ArticleMoment("Before the handbooks", "Practised before it was a subject of its own", "Ash-Shafi‘i’s ar-Risaalah, Muslim’s introduction to his Sahih, and at-Tirmidhi’s short treatise on hidden defects."),
+                ArticleMoment("d. 360 AH", "Ar-Raamahurmuzi", "**Al-MuHaddith al-FaaSil**: among the first, though it did not cover everything."),
+                ArticleMoment("d. 405 AH", "Al-Haakim an-Naysaaboori", "**Ma‘rifat Uloom al-Hadith**: fuller, but not refined or arranged."),
+                ArticleMoment("d. 463 AH", "Al-KhaTeeb al-Baghdaadi", "**Al-Kifaayah** on the rules of narration and **al-Jaami‘** on its manners."),
+                ArticleMoment("d. 643 AH", "Ibn aS-Salaah", "**Uloom al-Hadith**, the “Muqaddimah”: it gathered what was scattered, and countless scholars versified, abridged, and annotated it."),
+                ArticleMoment("d. 676 AH", "An-Nawawi", "**At-Taqreeb wat-Tayseer**, an abridgement of Ibn aS-Salaah; as-SuyooTi (d. 911 AH) wrote its commentary, **Tadreeb ar-Raawi**."),
+                ArticleMoment("d. 852 AH", "Ibn Hajar al-Asqalaani", "**Nukhbat al-Fikar**, the whole science in a few pages, and his own commentary on it, **Nuzhat an-NaDhar**."),
+            ], title: "The handbooks of the science"),
         ]),
         ArticleSection("HOW THIS APP GRADES", only: .long, [
             .text("Every hadith in the Hadith tab carries its grade line under the text, exactly as the graders gave it and with each grader’s name: al-Albani, Ahmad Shaakir, Shu‘ayb al-Arnaa’ooT, Zubayr Ali Zai, the Darussalam editors, Bashshaar Awwaad Ma‘roof, and others. These are the published verdicts that sunnah.com quotes (see Credits in Settings). The line is part of the hadith, not a display option: it always shows, and it travels with every hadith you share."),
@@ -219,6 +256,7 @@ struct HadithPreservationView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the hadith were not first written down two centuries after the Prophet (peace and blessings be upon him). His Companions memorized them, and some wrote them down in his lifetime; their students kept written collections; a caliph ordered them gathered around the year 100 AH; and the great books of the third century drew on all of this, naming at every step the men who handed each report on."),
+            .root("hadith"),
         ]),
         ArticleSection("WRITTEN IN HIS LIFETIME", [
             .text("Some of the Sunnah was written down in the lifetime of the Prophet (peace and blessings be upon him) himself. Abu Hurayrah (may Allah be pleased with him), the Companion with the most hadith in the collections, said:"),
@@ -310,6 +348,14 @@ struct HadithPreservationView: View {
             .bullet("**Jami‘ at-Tirmidhi**, by Muhammad ibn Isa at-Tirmidhi (d. 279 AH)"),
             .bullet("**Sunan an-Nasa’i**, by Ahmad ibn Shu‘ayb an-Nasa’i (d. 303 AH)"),
             .bullet("**Sunan Ibn Majah**, by Muhammad ibn Yazeed ibn Majah of Qazween (d. 273 AH)"),
+            .table("The six books", columns: ["Book", "Compiler", "Died"], rows: [
+                ["Sahih al-Bukhari", "Muhammad ibn Isma‘il al-Bukhari", "256 AH"],
+                ["Sahih Muslim", "Muslim ibn al-Hajjaaj of Nishapur", "261 AH"],
+                ["Sunan Abi Dawud", "Sulayman ibn al-Ash‘ath as-Sijistaani", "275 AH"],
+                ["Jami‘ at-Tirmidhi", "Muhammad ibn Isa at-Tirmidhi", "279 AH"],
+                ["Sunan an-Nasa’i", "Ahmad ibn Shu‘ayb an-Nasa’i", "303 AH"],
+                ["Sunan Ibn Majah", "Muhammad ibn Yazeed ibn Majah of Qazween", "273 AH"],
+            ], note: "Only the first two set out to include nothing but Sahih hadith."),
             .longOnly(.text("Only the first two set out to include nothing but Sahih hadith. The four Sunan gathered the hadith that jurists use, sound and weaker together, and their authors often said which was which; at-Tirmidhi, as we saw, graded most of his hadith himself. That is why the Sunan carry the graders’ verdicts on this app’s shelf and the two Sahihs do not. Counts of al-Bukhari’s book differ because they count different things:")),
             .shortOnly(.text("Only the first two set out to include nothing but Sahih hadith. The four Sunan gathered the hadith that jurists use, sound and weaker together, and their authors often said which was which.")),
             .longOnly(.stats([
@@ -323,6 +369,7 @@ struct HadithPreservationView: View {
             .markdown("Al-Bukhari named his book **al-Jami‘ al-Musnad as-Sahih al-Mukhtasar min Umoor Rasool Allah wa Sunanihi wa Ayyaamihi**, “the comprehensive, connected, authentic abridgement of the affairs of the Messenger of Allah (peace and blessings be upon him), his Sunnah, and his days.” Every word is a promise: comprehensive of every subject, connected in its chains, authentic, and abridged, because he never claimed to include every Sahih hadith. Ibn aS-Salaah relates that he said:"),
             .quote(text: "“I included in my book al-Jaami‘ only what was Sahih, and I left out other Sahih hadith to avoid tedious length.” (al-Bukhari, related by Ibn aS-Salaah in Uloom al-Hadith)", arabic: "مَا أَدخَلتُ فِي كِتَابِي الجَامِعِ إِلَّا مَا صَحَّ، وَتَرَكتُ مِنَ الصِّحَاحِ لِمَلَالِ الطُّولِ", dimmed: true),
             .markdown("His condition for a connected chain was stricter than Muslim’s. Ibn Hajar explains that al-Bukhari required proof that each narrator had **met** the one he narrated from, at least once, while Muslim accepted two trustworthy narrators who lived at the same time and could have met, provided the narrator was not known to conceal his sources. Al-Bukhari studied under masters of the field such as Ali ibn al-Madeeni and Ahmad ibn Hanbal, and he taught Muslim; ad-DaaraquTni said that were it not for al-Bukhari, Muslim would neither have come nor gone."),
+            .versus(ArticleVersus.Side("Muslim’s condition", caption: "For a connected chain: two trustworthy narrators who lived at the same time and **could have met**, the narrator not being known to conceal his sources."), ArticleVersus.Side("Al-Bukhari’s condition", caption: "For a connected chain: proof that each narrator had **met** the one he narrated from, at least once. The stricter of the two."), quranic: false),
             .text("The limits are just as well known, because the scholars recorded them. Reports that al-Bukhari cites without a chain at the head of a chapter, like Jabir’s journey above, are not part of his condition, as Ibn aS-Salaah points out. And Ibn Hajar lists 110 of al-Bukhari’s connected hadiths that ad-DaaraquTni and other critics questioned, answers them one by one, and notes that most of the objections do not touch the substance of the book, while conceding that a few answers are not convincing. The criticism is not hidden; it is part of the literature."),
         ]),
         ArticleSection("TWO HUNDRED YEARS LATER?", [
@@ -335,6 +382,14 @@ struct HadithPreservationView: View {
             .step("4. **The second century:** Ma‘mar ibn Raashid (d. 154 AH) compiles his Jaami‘ and Malik (d. 179 AH) his MuwaTTa’, both still extant."),
             .step("5. **The early third century:** Abd ar-Razzaaq, Ibn Abi Shaybah, al-Humaydi and Ahmad compile their MuSannafs and Musnads."),
             .step("6. **The later third century (compilers d. 256–303 AH):** the six books, drawing on these written sources and on living teachers, with the chain of every report written out."),
+            .timeline([
+                ArticleMoment("To 11 AH", "Written in his lifetime", "Abdullah ibn Amr writes what he hears, with the Prophet’s permission, and a sermon is written down for Abu Shah."),
+                ArticleMoment("11–60 AH", "The next half century", "Hammaam ibn Munabbih writes his SaHeefah from Abu Hurayrah, who died around 58 AH."),
+                ArticleMoment("Around 100 AH", "Gathered by a caliph’s order", "Umar ibn Abd al-Azeez orders the hadith gathered in writing, and az-Zuhri records them by his order."),
+                ArticleMoment("Second century", "Books that are still extant", "Ma‘mar ibn Raashid (d. 154 AH) compiles his Jaami‘ and Malik (d. 179 AH) his MuwaTTa’."),
+                ArticleMoment("Early third century", "MuSannafs and Musnads", "Compiled by Abd ar-Razzaaq, Ibn Abi Shaybah, al-Humaydi and Ahmad."),
+                ArticleMoment("Later third century", "The six books", "Compilers d. 256–303 AH. They draw on these written sources and on living teachers, with the chain of every report written out."),
+            ], title: "The written record, in order"),
             .longOnly(.text("At no point is there a gap of two centuries: each generation wrote and taught from the one before it, and the great books name their sources. The SaHeefah of Hammaam shows a Companion’s student writing in the first century and Muslim quoting the same collection, through the same chain, in the third. Al-Humaydi’s Musnad shows al-Bukhari’s own teacher recording, through the same chain, the hadith that al-Bukhari placed first in his book (Musnad al-Humaydi 28).")),
             .shortOnly(.text("At no point is there a gap of two centuries: each generation wrote and taught from the one before it, and the great books name their sources.")),
             .callout("A hadith’s age is not measured from the book it appears in. It is measured from its chain, which names who heard it from whom at every step, and those names can be checked: their dates, their teachers, their students, and what others narrated from the same teachers. A late book with a sound chain is the record of an early report.", title: "The Key Idea", icon: "lightbulb.fill"),
@@ -387,6 +442,7 @@ struct HadithRejectorsView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran-only claim fails on the Quran’s own terms. The Quran commands obedience to the Messenger (peace and blessings be upon him) in its own right, calls his teaching the Wisdom, and names revelation to him that its text does not contain; its prayer cannot be prayed from its pages alone, and it reached us through the same transmission the Quranists reject."),
+            .root("sunnah"),
         ]),
         ArticleSection("WHO THE QURANISTS ARE", [
             .markdown("**Quranists (قُرآنِيُّون)**, who often call themselves **Ahl al-Quran (أَهل القُرآن)**, hold that the Quran is the only source of the religion. Some reject every hadith; some accept one only when it agrees with the Quran as they read it; some say the Prophet (peace and blessings be upon him) was obeyed in his lifetime but the records of his Sunnah cannot be trusted. What unites them is that his words and practice, as the Muslims handed them down, carry no authority of their own."),
@@ -401,6 +457,13 @@ struct HadithRejectorsView: View {
             .longOnly(.ayah("35:1", words: 5...12)),
             .longOnly(.text("In Egypt Muhammad Tawfeeq Sidqi argued in al-Manaar in 1906 that Islam is the Quran alone, and later withdrew the claim. In Pakistan Ghulam Ahmed Parwez (1903–1985), of the Tolu-e-Islam movement, recast the prayer as a social order and zakaah as a state levy at a variable rate. In the United States Rashaad Khaleefah (1935–1990) claimed a code of nineteen in the Quran, called the hadith satanic innovations, dropped at-Tawbah 9:128–129 from his translation because they spoiled his count, and in the late 1980s proclaimed himself God’s “Messenger of the Covenant”.")),
             .longOnly(.ayah("9:128-129")),
+            .longOnly(.timeline([
+                ArticleMoment("Ash-Shafi‘i (d. 204 AH)", "A lone voice, answered", "A learned man who rejected every report debated ash-Shafi‘i, who answered him from the Quran until he admitted his error."),
+                ArticleMoment("Lahore, 1901", "Abdullah Chakralawi (d. 1916)", "Declared that the Quran alone binds; his book of “Quranic prayer” took the rak‘ahs from the verse on angels with wings (Quran 35:1)."),
+                ArticleMoment("Egypt, 1906", "Muhammad Tawfeeq Sidqi", "Argued in al-Manaar that Islam is the Quran alone, and later withdrew the claim."),
+                ArticleMoment("Pakistan", "Ghulam Ahmed Parwez (1903–1985)", "Of the Tolu-e-Islam movement: recast the prayer as a social order and zakaah as a state levy at a variable rate."),
+                ArticleMoment("United States", "Rashaad Khaleefah (1935–1990)", "Claimed a code of nineteen in the Quran, dropped at-Tawbah 9:128–129 from his translation, and in the late 1980s proclaimed himself God’s “Messenger of the Covenant”."),
+            ], title: "A modern claim: who argued it")),
         ]),
         ArticleSection("THE PROPHET FORETOLD IT", [
             .text("Abu Raafi‘ (may Allah be pleased with him) reported that the Prophet (peace and blessings be upon him) said:"),
@@ -441,6 +504,15 @@ struct HadithRejectorsView: View {
             .ayah("4:65"),
             .longOnly(.ayah("33:36", words: 0...15)),
             .longOnly(.ayah("9:29", words: 8...13)),
+            .longOnly(.checklist([
+                "**The command is given twice** in the verse that settles disputes (Quran 4:59).",
+                "**Following him** is the proof of loving Allah (Quran 3:31).",
+                "**Obeying him** is obeying Allah (Quran 4:80).",
+                "**Allah sent no messenger** except to be obeyed (Quran 4:64).",
+                "**Faith depends** on accepting his judgment without resentment (Quran 4:65).",
+                "**No choice is left** to a believer once Allah and His Messenger have decided (Quran 33:36).",
+                "The Quran speaks of **what Allah and His Messenger have made unlawful** (Quran 9:29).",
+            ], title: "Obeying the Messenger, verse by verse")),
             .text("Some reply that his only duty was to deliver the message, but the verse they cite says more:"),
             .ayah("24:54", words: 0...16),
             .longOnly(.text("It commands obedience to him and promises guidance to those who obey: delivering was his duty, and obeying is ours. Nor did the duty end with his life. The verse that sends every dispute back to Allah and the Messenger binds every generation, and after his death that can only mean his Sunnah, as ash-Shafi‘i put it to the man who rejected all reports:")),
@@ -470,6 +542,7 @@ struct HadithRejectorsView: View {
             .text("The Sunnah is no rival to the Book. Imam Ahmad would not say that it rules over the Book; he said it explains the Book and makes it clear (Ibn Abd al-Barr, Jami‘ Bayan al-Ilm)."),
         ]),
         ArticleSection("REVELATION OUTSIDE THE RECITED TEXT", [
+            .root("wahy"),
             .text("The Quran goes further: it shows the Prophet (peace and blessings be upon him) acting on instructions from Allah (Glorified and Exalted be He) that appear nowhere in its text, and it calls them Allah’s."),
             .markdown("**The first qiblah.** For sixteen or seventeen months in Madinah the Muslims prayed toward Jerusalem (Sahih al-Bukhari 40), though no verse commands it."),
             .hadith("bukhari:40", cite: "Sahih al-Bukhari 40, Sahih Muslim 525", arabic: 34...52, english: [18...41]),
@@ -497,6 +570,13 @@ struct HadithRejectorsView: View {
             .longOnly(.text("Each time the Quran calls the instruction Allah’s own: His appointment, His informing, His promise, His permission, His prohibition. The Prophet does not speak from desire; it is revelation revealed to him (Quran 53:3-4).")),
             .shortOnly(.text("The Quran shows the same with other instructions that no verse states, and each time it calls the instruction Allah’s own. The Prophet does not speak from desire; it is revelation revealed to him:")),
             .ayah("53:3-4"),
+            .longOnly(.table("Instructions no verse states", columns: ["Instruction", "What happened", "The Quran calls it"], rows: [
+                ["The first qiblah", "Prayer toward Jerusalem, though no verse commands it", "His appointment (2:143)"],
+                ["The secret passed on", "Allah informed the Prophet ﷺ, in words that are not in the Quran", "His informing (66:3)"],
+                ["The promise at Badr", "A promise that no earlier verse contains", "His promise (8:7)"],
+                ["The palm trees", "Cut and burned, though no verse had permitted it", "His permission (59:5)"],
+                ["The nights of Ramadan", "Once unlawful, though no verse states the rule", "His prohibition (2:187)"],
+            ], note: "Each time the Quran calls the instruction Allah’s own.")),
         ]),
         ArticleSection("THE QURAN CANNOT BE PRACTISED ALONE", [
             .longOnly(.text("Allah (Glorified and Exalted be He) commands the prayer throughout the Quran but names its times only in broad strokes (Quran 11:114, 17:78, 2:238), and never says how many prayers there are, how many rak‘ahs, or what is said in them.")),
@@ -596,6 +676,14 @@ struct HadithRejectorsView: View {
             .longOnly(.markdown("**“Al-Bukhari was only a man.”**")),
             .longOnly(.text("He was, and no Muslim claims otherwise. His book is trusted because its method can be checked: every narration stands on a named chain, and the narrators’ records are public. Ad-DaaraquTni criticised some of its narrations and Ibn Hajar answered him point by point, which is a science at work, not blind trust; and many of its hadith appear through other chains in Malik, Ahmad, Muslim and others. The Quranist trusts men too: Chakralawi built his Quranic prayer with Lisaan al-Arab, a dictionary compiled more than four centuries after al-Bukhari.")),
             .longOnly(.door(.article("HadithSciencesView"))),
+            .longOnly(.table("Objections and answers, in brief", columns: ["Objection", "Answer"], rows: [
+                ["Written down two hundred years later", "That is the date of the famous collections, not of the first writing."],
+                ["Nothing was left out of the Book (Quran 6:38)", "The verse is about creatures: the Book there is the record Allah keeps of every creature (Ibn Kathir)."],
+                ["“In what hadith after this will they believe?”", "Hadith means speech or report. The verses address those who reject the Quran."],
+                ["The Prophet forbade writing hadith", "The same sentence tells the Companions to narrate from him. Restricting writing never meant restricting transmission."],
+                ["The hadith contradict each other and the Quran", "Reports that seem to conflict have an old science of their own, mukhtalif al-hadith."],
+                ["Al-Bukhari was only a man", "He was. His book is trusted because its method can be checked."],
+            ])),
         ]),
         ArticleSection("AN INVITATION", [
             .text("To a Muslim drawn to this view by love of the Quran: that love is right, and it is what answers the view. The Quran asks you to follow the one it was revealed to. Ask the people of knowledge, as Allah (Glorified and Exalted be He) commands (Quran 16:43), and learn how the scholars of hadith sifted the sound from the weak. Those who took the Quran alone never agreed on how to pray; those who took it with the Sunnah have prayed the same five prayers for fourteen centuries."),

@@ -29,8 +29,11 @@ struct RiwayatDifferencesView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: all twenty riwayat share one Uthmanic skeleton. What changes on the page is the marks around it: the hamzah kept, eased or dropped, a dot on the joining alef where Hafs writes a small ṣad, and dots under the letters where a vowel tilts.")
+                    ArticleRootCard("riwayah")
                 }
 
                 Section(header: ArticleHeader("ONE SKELETON, DIFFERENT MARKS")) {
@@ -236,12 +239,20 @@ struct RiwayatDifferencesView: View {
                     ])
 
                     ArticleParagraph(verbatim: "Ayah numbers shift too, because each riwayah’s mushaf follows one of the schools of counting ayahs. The words are the same; only where an ayah ends differs. Hafs’s mushaf follows the Kufan count of 6,236 ayahs, Warsh’s and Qaaloon’s the later Madinan count of 6,214, al-Bazzi’s and Qunbul’s the Makkan count of 6,220, and Hishaam’s and Ibn Dhakwaan’s the Syrian count of 6,226. The names follow ad-Daani, for whom the later Madinan count is 6,214 and the earlier 6,217; some books give the two names the other way round.")
+                    ArticleTableCard("The count each mushaf follows", columns: ["The mushaf of", "Count", "Ayahs"], rows: [
+                        ["Hafs", "Kufan", "6,236"],
+                        ["Warsh, Qaaloon", "Later Madinan", "6,214"],
+                        ["al-Bazzi, Qunbul", "Makkan", "6,220"],
+                        ["Hishaam, Ibn Dhakwaan", "Syrian", "6,226"],
+                    ], note: "The words are the same; only where an ayah ends differs.")
                 }
 
                 Section(header: ArticleHeader("THE COLORS OF A RIWAAYAH’S MUSHAF")) {
                     ArticleParagraph(verbatim: "Open the Quran tab in any riwayah but Hafs with tajweed colors on, and the page is colored the way that riwayah’s printed mushaf colors it. Each of the nineteen prints carries a legend box at the foot of its pages: a color for the word or letter that differs from Hafs, one for a letter merged into the next, one for a tilted vowel, and so on, up to the eight colors of Warsh’s. The Legend button in the reader reproduces each print’s box, and the sections below take the rules in the Legend’s order, grouped by what the ear hears: what differs from Hafs; the tilted vowel (imalah and taqlil, above); the lengthenings, Warsh’s two madds; the joins, where a pronoun takes a long vowel (the small wāw after a mīm, above, and the pronoun hā); the letters sounded differently, merged, doubled, hummed or blended; Warsh’s thin rā and thick lām; and last the pauses and the beginnings.")
 
                     ArticleParagraph(verbatim: "Under each rule is every print that marks it, with its own color and the number of words it colors, and an example from the print that colors the most: one ayah of that riwayah’s text with the rule alone lit. Hafs’s mushaf is the exception. It prints no khilaf, since Hafs is the reading the others are measured against, and the app colors it by the ordinary tajweed code on the Legend’s first page.")
+                    ArticleVersus(ArticleVersus.Side("Hafs’s mushaf", caption: "Prints **no khilaf**, since Hafs is the reading the others are measured against. The app colors it by the ordinary tajweed code."),
+                                  ArticleVersus.Side("The nineteen prints", caption: "Each carries its **own legend box**, up to the eight colors of Warsh’s, and the page is colored the way that print colors it."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("WHAT DIFFERS FROM HAFS: THE MAGENTA")) {

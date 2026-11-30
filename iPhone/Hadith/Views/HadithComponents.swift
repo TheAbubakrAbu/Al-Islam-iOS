@@ -154,8 +154,9 @@ extension Settings {
 /// points on one scale, so nothing here parses, ranks, or color-codes them. Renders nothing when the
 /// hadith carries no grading (Bukhari and Muslim carry none by design).
 struct HadithGradeLine: View {
-    /// Read, not observed: the line is rendered by rows whose parents already observe Settings and
-    /// whose `==` folds the accent, so an observation here only bypassed that gate on every publish.
+    /// A snapshot, not an observation: the rows that draw this line observe `AppearanceSettings`
+    /// themselves and build it again when the accent changes (`settings_observers.py --stale` holds
+    /// every host to that), so an observer here would only repeat theirs.
     private let accent: Color = Settings.shared.accentColor.color
 
     let grades: [(name: String, grade: String)]
@@ -241,12 +242,19 @@ struct HadithRow: View, Equatable {
         textStylePointSize(style, at: dynamicTypeSize)
     }
 
-    /// Read as a plain property, NOT observed: every Settings field this body reads is folded into
-    /// `renderSettingsSignature`, and the parents that build rows observe Settings themselves - so an
-    /// appearance change reaches the row through `==`, while an unrelated publish (a last-read
-    /// write, a prayer-time tick) no longer re-lays out every visible hadith. An `@ObservedObject`
-    /// here bypassed the Equatable gate entirely (performance plan, Phase 7 step 7).
-    private var settings: Settings { Settings.shared }
+    /// The row observes the slices its body draws from, as `AyahRow` does. Until 2026-11-29 it
+    /// observed nothing and waited for a parent to rebuild it with a fresh `renderSettingsSignature`,
+    /// which only works where some ancestor happens to observe the hadith settings: the iPad and Mac
+    /// detail column, an opened citation, a sheet holding one hadith and the full-screen reader have
+    /// none, so a size change showed only after leaving and coming back (Abu: "English text doesn't
+    /// change unless I leave"). A slice publishes for its own few keys, never for a last-read write
+    /// or a prayer tick, so `==` still skips this body on everything else (what Phase 7 step 7 was
+    /// protecting, back when the only thing to observe was the whole of `Settings`).
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     /// The row renders ONLY bookmark/note state, so it observes the user-data object - not HadithStore,
     /// whose download/prewarm publishes used to re-render every visible row on every tick.
     @ObservedObject private var userData = HadithUserData.shared
@@ -288,6 +296,10 @@ struct HadithRow: View, Equatable {
     var isSelecting: Bool = false
     var isSelected: Bool = false
     var onToggleSelection: (() -> Void)? = nil
+    /// Set by Hadith Settings' size pages, which show this row as their preview (`ReaderRowPreview`):
+    /// the sizes under a slider's thumb, read ahead of the stored ones, and no swipes or menu. Nil
+    /// everywhere else.
+    var preview: ReaderRowPreview? = nil
 
     init(
         book: HadithCatalogBook,
@@ -299,7 +311,8 @@ struct HadithRow: View, Equatable {
         showsChapterPosition: Bool = false,
         isSelecting: Bool = false,
         isSelected: Bool = false,
-        onToggleSelection: (() -> Void)? = nil
+        onToggleSelection: (() -> Void)? = nil,
+        preview: ReaderRowPreview? = nil
     ) {
         self.book = book
         self.hadith = hadith
@@ -311,6 +324,7 @@ struct HadithRow: View, Equatable {
         self.isSelecting = isSelecting
         self.isSelected = isSelected
         self.onToggleSelection = onToggleSelection
+        self.preview = preview
         self.isLastRead = MainActor.assumeIsolated {
             HadithStore.shared.lastRead(for: book.slug)?.idInBook == hadith.idInBook
         }
@@ -331,7 +345,8 @@ struct HadithRow: View, Equatable {
         l.renderSettingsSignature == r.renderSettingsSignature &&
         l.isLastRead == r.isLastRead &&
         l.isSelecting == r.isSelecting &&
-        l.isSelected == r.isSelected
+        l.isSelected == r.isSelected &&
+        l.preview == r.preview
     }
 
     @State private var showShareSheet = false
@@ -590,7 +605,7 @@ struct HadithRow: View, Equatable {
     private var arabicFontSize: CGFloat {
         // Compact rows show the full text, so the type drops to caption scale (+2 keeps the Arabic
         // script legible at that size).
-        (compact ? textStyleSize(.caption1) + 2 : settings.hadithArabicFontSize * denseScale) * fontScale * zoomScale
+        (compact ? textStyleSize(.caption1) + 2 : (preview?.arabicSize ?? settings.hadithArabicFontSize) * denseScale) * fontScale * zoomScale
     }
 
     /// How much smaller a dense (compact reading) row sets its text: 0.8, the ayah row's compact
@@ -598,7 +613,7 @@ struct HadithRow: View, Equatable {
     private var denseScale: CGFloat { dense ? 0.8 : 1 }
 
     private var englishFontSize: CGFloat {
-        (compact ? textStyleSize(.caption2) : settings.hadithEnglishFontSize * denseScale) * fontScale * zoomScale
+        (compact ? textStyleSize(.caption2) : (preview?.englishSize ?? settings.hadithEnglishFontSize) * denseScale) * fontScale * zoomScale
     }
 
     /// Which fields confidently contain the query, and - when none does - which single field gets
@@ -1020,13 +1035,13 @@ struct HadithRow: View, Equatable {
         // which selects the run up to this hadith, and the menu acted on its one hadith while the
         // bar acted on the picked ones.
         .contextMenu {
-            if !isSelecting { menuContent }
+            if !isSelecting, preview == nil { menuContent }
         }
         // The ayah rows' swipes (2026-09-21): bookmark on the leading edge, copy and share on the
         // trailing one. Inert outside a List (the standalone cards), harmless there. Off while
         // selecting, like the menu.
         .swipeActions(edge: .leading) {
-            if !isSelecting {
+            if !isSelecting, preview == nil {
                 Button {
                     settings.hapticFeedback()
                     withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: book, hadith: hadith) }
@@ -1037,7 +1052,7 @@ struct HadithRow: View, Equatable {
             }
         }
         .swipeActions(edge: .trailing) {
-            if !isSelecting {
+            if !isSelecting, preview == nil {
                 Button {
                     settings.hapticFeedback()
                     showShareSheet = true
@@ -1645,13 +1660,18 @@ enum HadithArabicChunks {
 /// The full Arabic of a hadith in the reading surfaces: one `HighlightedSnippet` per chunk (see
 /// `HadithArabicChunks`), all in the chosen face, stacked with the paragraph spacing of a single text.
 struct HadithArabicText: View {
-    /// Read, not observed (Phase 10.4): every field this body reads is in `hadithRenderSettingsSignature`,
-    /// which the Equatable parents compare, and the other parents observe Settings themselves. Observing
-    /// here bypassed those gates and re-rendered every long-narration chunk on every publish.
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    /// The slices above are the ones this body draws from (the `HadithRow` rule, 2026-11-29): a parent
+    /// that happens to observe them is not something a row can count on. They publish for their own
+    /// few keys, so the chunks of a long narration are not re-laid out for a last-read write or a
+    /// prayer tick, which is what observing all of `Settings` cost before Phase 10.4.
     private var settings: Settings { .shared }
-    /// Snapshotted too: the parent re-rendering is not enough on its own, because SwiftUI skips this
-    /// body when every field it holds compares equal, and an accent, face or Allah-highlight change
-    /// leaves `text`, `term` and `font` as they were. The signature makes that change a field change.
+    /// Snapshotted too, for the parents that DO re-render: SwiftUI skips this body when every field
+    /// it holds compares equal, and an accent, face or Allah-highlight change leaves `text`, `term`
+    /// and `font` as they were. The signature makes that change a field change.
     var renderSettingsSignature: String = Settings.shared.hadithRenderSettingsSignature
 
     let text: String
@@ -1700,7 +1720,11 @@ struct HadithArabicText: View {
 /// a stack of daily rows line up instead of stair-stepping. The English half of each card reserves
 /// its lines the same way (`reservedLineLimit`).
 struct HadithArabicPreview: View {
-    /// Read, not observed: see `HadithArabicText`.
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    /// Reads through the slices observed above: see `HadithArabicText`.
     private var settings: Settings { .shared }
     /// Snapshotted too: the parent re-rendering is not enough on its own, because SwiftUI skips this
     /// body when every field it holds compares equal, and an accent, face or Allah-highlight change

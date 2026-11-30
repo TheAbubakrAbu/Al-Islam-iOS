@@ -297,7 +297,7 @@ struct MoonEntryView: View {
                             HStack(spacing: 3) {
                                 Image(systemName: "location.fill")
 
-                                Text(entry.currentCity)
+                                WidgetCityText(city: entry.currentCity)
                             }
                             .font(.caption2)
                             .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
@@ -357,8 +357,8 @@ struct MoonEntryView: View {
     }
 }
 
-/// Large: the whole sky - the solar arc up top, the moon beneath it with the date and city, and the
-/// day's prayer times along the bottom with the current one accented.
+/// Large: the whole sky - the current prayer over the date and city, the solar arc, the moon beneath
+/// it, and the day's prayer times along the bottom with the current one accented.
 struct SolarMoonBoardEntryView: View {
     var entry: PrayersProvider.Entry
     var skyStyle: Bool = false
@@ -374,25 +374,37 @@ struct SolarMoonBoardEntryView: View {
             let phase = MoonPhase.on(entry.date)
 
             VStack(spacing: 8) {
-                HStack(spacing: 6) {
-                    Image(systemName: current.image)
-                        .font(.subheadline)
+                VStack(spacing: 2) {
+                    HStack(spacing: 6) {
+                        Image(systemName: current.image)
+                            .font(.subheadline)
 
-                    Text(current.displayName.localizedDisplay)
-                        .font(.headline)
+                        Text(current.displayName.localizedDisplay)
+                            .font(.headline)
 
-                    Spacer(minLength: 4)
+                        Spacer(minLength: 4)
 
-                    Text(next.time, style: .timer)
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .multilineTextAlignment(.trailing)
+                        Text(next.time, style: .timer)
+                            .font(.subheadline.weight(.semibold).monospacedDigit())
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .foregroundColor(headerTint)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+
+                    // The date and city on a row of their own under the header, the Solar Arc
+                    // widget's place for them. They were stacked against the trailing edge of the
+                    // moon row until 2026-11-29, in whatever the phase's name left: about 110 pt, of
+                    // which the arrow and the temperature took 60, so even "Irvine, CA" was squeezed
+                    // and a longer city was cut to its first word (Abu: "the city gets squished and
+                    // looks ugly"). The row has the widget's whole width here.
+                    PrayerWidgetContextRow(entry: entry, skyStyle: skyStyle)
                 }
-                .foregroundColor(headerTint)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
 
                 SolarArcGraph(entry: entry, skyStyle: skyStyle)
 
+                // The moon, its phase, and how much of it is lit, on one line now that the date and
+                // city have left it.
                 HStack(spacing: 12) {
                     if skyStyle {
                         MoonPhaseView(date: entry.date, diameter: 40)
@@ -402,20 +414,16 @@ struct SolarMoonBoardEntryView: View {
                             .foregroundColor(.primary)
                     }
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(phase.name)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(skyStyle ? .white : entry.accentColor.color)
+                    Text(phase.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(skyStyle ? .white : entry.accentColor.color)
+                        .layoutPriority(1)
 
-                        Text("\(phase.illuminationPercent)% illuminated")
-                            .font(.caption2)
-                            .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
-                    }
+                    Spacer(minLength: 4)
 
-                    Spacer()
-
-                    // The date and city, stacked against the trailing edge beside the moon.
-                    PrayerWidgetContextRow(entry: entry, skyStyle: skyStyle, stacked: true, alignment: .trailing)
+                    Text("\(phase.illuminationPercent)% illuminated")
+                        .font(.caption)
+                        .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

@@ -802,6 +802,7 @@ private enum AskAICopy {
 private struct AskAIScopeBadge: View {
     let scope: AskAIScope
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     var body: some View {
         Label {

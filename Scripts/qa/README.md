@@ -18,7 +18,8 @@ One at a time:
 | `idle.sh <udid>` | 20 s of publish and render counters per screen; the bar is zero publish lines |
 | `settings_actions.sh <udid> <tag>` | one settings flip per screen (`-settingsProbe`): Settings publishes and body evaluations per label it caused |
 | `settings_probeshots.sh <udid> <tag>` | screenshot pairs around one settings flip per screen; an identical pair is a stale view |
-| `launch.sh <udid> [runs]` | `-launchTiming` medians per start screen |
+| `settings_observers.py --stale` | from the source, no simulator: a view that draws from a setting must observe the slice that owns it (STALE), or take a snapshot and be built by a view that observes it (HOST); exits 1 on either, `ALLOW` in the script holds the deliberate one-time reads |
+| `launch.sh <udid> [runs]` | `-launchTiming` medians per start screen, and a `MISSED` line for any tab the walk behind the cover did not build on every launch |
 | `scroll.sh <udid> [screens] [runs]` | the scroll stopwatch (`-scrollProbe`, ScrollProbe in StressWalker.swift): one six-second scroll per line of `scroll-screens.txt`, one `SCROLLPROBE` line each (frames per second, late ms per second, main-thread ms per second, the List's section and row counts, one full layout pass in ms) |
 | `tripwire.sh <udid>` | lldb backtrace of the first appearance-default read |
 | `tsan.sh <udid>` | the Thread Sanitizer flows (needs a TSan build in `$QA_OUT/dd-tsan`) |

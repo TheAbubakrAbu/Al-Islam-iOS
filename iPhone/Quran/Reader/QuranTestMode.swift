@@ -316,6 +316,7 @@ struct QuranTestModeMenuGate<Content: View>: View {
     /// `hides` reads the Test Mode choices (`quranTestModeHides` and friends), which publish here: without
     /// it, changing what Test Mode hides left a menu built before the change showing the old set.
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
 
     var body: some View {
         if !settings.hides(.playTestMode, unless: testMode.isOn) {

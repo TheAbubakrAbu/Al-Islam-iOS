@@ -263,7 +263,7 @@ struct NextPrayerDateLockView: View {
                         HStack(spacing: 3) {
                             Image(systemName: "location.fill")
 
-                            Text(entry.currentCity)
+                            WidgetCityText(city: entry.currentCity)
                         }
                         .font(.system(size: 10))
                         .foregroundColor(.secondary)

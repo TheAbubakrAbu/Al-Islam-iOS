@@ -27,6 +27,7 @@ Working document for Claude Code sessions. Not user-facing. Abu asked for this o
 | 8 | Leftovers after the plan (player publish batching, notification build off main, tajweed rows off main, launch: download session deferred) | done: 4 of 4 items, see section 14; the launch item is a structural change the simulator cannot time | 2026-09-04 |
 | 9 | Regression counters + sanitizer pass after the three feature batches | done 2026-09-05: idle counters still zero on every tab; a surah start now publishes Settings 3 times (was 6); Main Thread Checker, Thread Sanitizer and Address Sanitizer over 67 screens: zero reports, zero crashes | 2026-09-05 |
 | 13 | Scrolling, every list (section 19) | done 2026-11-13: a scroll stopwatch (`-scrollProbe`, `Scripts/qa/scroll.sh`) and a 67-screen baseline; the ayah reader typesets each ayah once instead of three times (8 to 12% less main thread per second scrolled); five other ideas measured and reverted; then, by Abu's decisions the same day, glass in rows and tiles draws the Classic Look's fill on a hot or 3 GB phone (21 to 34% less main thread there) and the Quran tab opens as a list | 2026-11-13 |
+| 16 | A tab's first open (section 22) | done 2026-11-29: the walk behind the launch screen waits for each tab instead of sleeping 16 ms (it skipped a tab on 2 of 6 launches), and the tips catalogue is built off the main thread (half of the Settings tab's first build); first open of Settings 72 to 96 ms, the same as any later open | 2026-11-29 |
 | Pre | One-day crash triage in Xcode Organizer | not started (Abu does this, not a session) | |
 
 ## Decisions pending Abu
@@ -838,6 +839,60 @@ the Quran and Hadith gears cost the same or more (Quran: opens 413, 267, 246 ms 
 behind an input-free wrapper. `@Environment(\.dismiss)` and the focus-state wrappers belong on the smallest
 view that uses them, never on a tab root or a large card. Not measured: a phone, a Release build.
 
+## 22. Phase 16: a tab's first open (2026-11-29)
+
+Abu: "Mad lag going opening settings for the first time idk why." Measured first, Debug build on the iPhone 17
+Pro simulator (iOS 26.5), with `-launchTiming -stallWatch`, the switches made by `-stressScript`.
+
+**What it was, 1: the walk behind the launch screen skipped tabs.** `warmUnderCover` selects Hadith, Islam and
+Settings in turn so each is built before the reveal. It gave each one fixed frame (a 16 ms sleep) and went on,
+on the belief that a selection builds its tab in the next run-loop pass. It builds it at the next DISPLAY
+update, and when the sleep came back first the walk had already selected the next tab: the one before was
+never built. A trace showed "light tabs walked" logged 128 ms before the Settings root's first body; that
+launch only built Settings because the wait for the Quran text that follows happened to last long enough. In
+six launches one never built Settings and one never built Hadith. A skipped tab is built on its first open
+instead: one main-thread pass of 765 to 867 ms, against 65 to 72 ms for every later open (the same pass that
+Low Power Mode pays on purpose, since it skips the walk; forced here with `-avoidBroadPrewarm`).
+
+**What it was, 2: the tips catalogue.** A CPU sample of that first open (`sample <pid>`) put 455 of its 936
+busy main-thread samples in one place: `TipCatalog.all`, a `static let` of 169 tips, each four to six strings
+looked up twice (the interface's language and English), first read by the Settings tab's card strip in its
+body. Timed on its own it is 675 to 695 ms in a Debug launch.
+
+**The fix.**
+- The walk waits for each light tab to have APPEARED (`LaunchWarmup.markTabBuilt` from the tab roots' `onAppear`,
+  `waitUntilTabBuilt`, a 500 ms cap for a tab that never reports), then gives it the one frame.
+- `TipCatalog.prewarm()` builds the catalogue on a background queue from the app's `init`; nothing in it reads
+  a store or the screen. A reader that arrives during the build waits for that one build.
+
+| | Before | After |
+|---|---|---|
+| Launches with every tab built behind the cover | 4 of 6 | 11 of 11 |
+| First open of Settings, built behind the cover | 85 ms (one run) | 72 to 96 ms |
+| First open of Settings, NOT built (a skipped tab; Low Power Mode) | 765 to 867 ms | 338 to 385 ms |
+| Later opens | 65 to 81 ms | 66 to 98 ms |
+| Launch to reveal | 4.5 to 6.0 s (the two shortest skipped a tab) | 4.7 to 5.3 s |
+
+The not-built row was measured on a busier Mac before (load average 30 to 60) than after (8): read it with
+the sample above, which says about half of that pass was the catalogue. Launch did not get longer although
+every launch now builds every tab, because the Settings build under the cover lost the catalogue (730 to
+824 ms from the Settings root's first body to the walk's next step before, 358 to 413 ms after).
+
+**Rules that fall out.** A walk step waits on a signal from what it built, never on a fixed sleep: a sleep is a
+race with the display. A `static let` table that some screen's first body reads is built before that body,
+off the main thread, whenever nothing in it needs the main thread.
+
+**Tools.** `-avoidBroadPrewarm` (DEBUG): the launch a phone in Low Power Mode has, so a tab's cold first open
+can be timed. `-launchTiming` logs "<tab> tab walked" per light tab and the catalogue's build time.
+`Scripts/qa/launch.sh` prints a `MISSED` line for any tab not built behind the cover on every launch. The
+stall watch's "after beforeWaiting" label is NOT always idle: a pass that began with the loop asleep and went
+straight into a tab build is logged under it (the 546 ms build of one run was); check for a mark inside the
+window before discarding one.
+
+**Not measured:** a phone, a Release build, real Low Power Mode, iOS 27. What Low Power Mode still pays on a
+first open (the 338 to 385 ms here) is the tab's own SwiftUI and UIKit build, which that mode skips at launch
+by design (section 5).
+
 ## Appendix: acceptance checklist per phase
 
 Paste this, with the boxes ticked or explicitly marked "needs real device", into the closing report of every phase session.
@@ -901,3 +956,5 @@ Append one entry per session, newest last. Format: date, phase, steps done (numb
 - 2026-11-13 (Phase 13, Abu: "can we make all scrolling things efficient whether list of quran or hadith or chapters or whatever"): section 19. Measured first: a scroll stopwatch (`ScrollProbe` in iPhone/Helpers/System/StressWalker.swift, hooked from `StressWalker.runIfRequested`; `Scripts/qa/scroll.sh`, `Scripts/qa/scroll-screens.txt`, a row in Scripts/qa/README.md) and a 67-screen baseline on an optimized build that keeps the DEBUG probes. One change kept: the reader's Arabic runs on `OwnedTextContainer` (iPhone/Quran/Words/WordByWord.swift: the container class, `WordByWordTextView.makeUIView` / `updateUIView` / `sizeThatFits`, the coordinator holding the storage, one comment on `ArabicInkBleedHost.keepsContainerOpen`), so an ayah is typeset once per row build, not three times: 8 to 12% less main thread per second scrolled in four surahs, pixel-identical on 11 reader screens, `UnitTests/WordByWordWidthTests` +2 tests (a frame change and a measurement leave the typesetting alone; the row height is the text view's own answer at 320, 402 and 800 pt, on 2:255 read from the app's text). Five ideas measured and reverted (UIKit glass, recycled tile hosts, a glass container per grid row, decoration a frame late, one Text per tile) and one suspect cleared by timing it (`juzStats`, 0.2 ms): the ledger in section 19. Every temporary switch is out of the tree (ViewExtensions, QuranView, SurahRows, Highlighted and GlassEffect are byte-identical to HEAD). Pending Abu: Liquid Glass inside scrolling rows (the top of this file). Unit tests: 660 run, 4 skipped by design; the only two failures were Friday-only test bugs with no part in this work (`PrayerNotificationCategoryTests` looked for a prayer named Dhuhr, which is Jumuah on a Friday; both now resolve the midday name and pass). Not verified: a real device. Everything uncommitted.
 - 2026-11-13, later (Phase 13, Abu's two decisions: "sure do the third option", then "we should use grid everywhere except for maybe quran"): section 19, "Decided the same day". Glass that repeats down a scrolling list draws the Classic Look's fill on a hot or 3 GB phone: `inRow` on `ConditionalGlassEffect` (GlassEffect.swift), `rowLiquidGlass` on the appearance snapshot (ViewExtensions.swift), `shouldPlainRowGlass` on `PerformanceProfile` (Globals.swift), and `inRow: true` at 44 sites in SurahRows, QuranView, AyahRow, ContextMenu, SurahView, SurahHeaders, QuranHistoryRows, WordOfDay, HadithView, HadithBookView, HadithComponents, HadithResolvedList, IslamView, NamesView, ArabicLetterViews and ArabicView. Measured before and after on the optimized build with `-perfTierReduced`, three runs each: 21 to 34% less main thread per second scrolled on the four screens timed (the table in section 19); without the flag, unchanged. The Quran tab's default is a list (`Settings.gridMode`, Settings.swift); `-seedClear` added beside the launch seeds; `Scripts/qa/scroll-screens.txt` resets by unsetting. Verified: `GridModeMigrationTests` (10, two new); screenshots of the defaults (the Quran tab with its choice unset opens as a list, the other tabs as grids) and of the weak-phone look on the 17 Pro simulator; the full unit suite, 662 run, 4 skipped by design, 2 failed on timeouts while other work held the Mac at a load average over 80 (`SearchFixTests.testIndexArrivesForTheRiwayahOnScreenAfterASwitch`, `ViewedLogDeadlockTests.testDebouncedWriteLandsOnMainThread`) and both passed when rerun on a quiet Mac (8 s and 1 s). Not run: the UI tests, which seed or accept either layout. Not verified: a real 3 GB or hot phone, where the fill is drawn for real. Everything uncommitted.
 - 2026-11-25 (Phase 15, Abu: "Lag sometimes when going from Islam to settings"): section 21. Tab roots behind input-free wrappers (Al-IslamApp.swift), `DismissHandle` in QuranView.swift, `DayPreviewFocus` in SkyView.swift. Islam to Settings: longest pass 100 to 125 ms down to 56 to 87 ms in Debug on the simulator; no off-screen tab runs a body on a switch or under a sheet any more. Not measured on a phone.
+- 2026-11-29 (Abu: the hadith "English text doesn't change unless I leave ... fix all settings like this"): section 18's rule for views, tightened. `HadithRow` (and `HadithListRow`, `HadithArabicText`, `HadithArabicPreview`) observed nothing and waited for a parent to rebuild them, on a comment from before the slices existed; that works only where an ancestor observes the hadith settings, and the iPad and Mac detail column, an opened citation, the full-screen reader and the one-hadith sheet have none. They observe their own slices now, as `AyahRow` always has (a slice publishes for its own few keys, so `==` still skips everything else). `Scripts/qa/settings_observers.py --stale` checks the whole app for the same fault from the source, two ways: STALE (reads a setting live, does not observe its slice) and HOST (takes a snapshot at creation, and a view that builds it does not observe the slice: the observer goes on the host, never on an Equatable row that takes its inputs in `init`). It found 22 views of the first kind (the four hadith rows, the accent readers in Helpers, the tajweed legend's examples) and 17 hosts of the second (the Arabic grammar and basics pages, the Miracles and HadeethEnc lists, the calendar); 0 now, with eight deliberate one-time reads in `ALLOW`. `UnitTests/SettingPublishTests.swift` > `SettingRedrawTests` is the bug as a test: a hadith row in a host that observes nothing must grow when its English size does (RED at 630 pt both times without the observer). The Quran and hadith size previews in Settings host the readers' own rows now (`ReaderRowPreview`), so they cannot drift from the reader again.
+- 2026-11-29 (Phase 16, Abu: "Mad lag going opening settings for the first time idk why"): section 22. Two causes, both measured: the walk behind the launch screen gave each light tab a fixed 16 ms and skipped one on 2 of 6 launches (a skipped Settings tab cost one 765 to 867 ms pass on its first open, against 65 to 72 ms later), and half of that pass was `TipCatalog.all` being built in the card strip's body. Files: iPhone/LaunchScreen.swift (`LaunchWarmup.tabGates`, `markTabBuilt`, `waitUntilTabBuilt`), iPhone/Al-IslamApp.swift (`warmUnderCover` waits per tab and logs "<tab> tab walked"; the three light tab roots report `onAppear`; `TipCatalog.prewarm()` in `init`), iPhone/Settings/Pages/TipsAndTricks.swift (`prewarm`), iPhone/Settings/Model/Globals.swift (`-avoidBroadPrewarm`), Scripts/qa/launch.sh (`MISSED`). Verified on the iPhone 17 Pro simulator (iOS 26.5, Debug): 11 of 11 launches build every tab; first open of Settings 72 to 96 ms; reveal 4.7 to 5.3 s. Not measured: a phone, Release, real Low Power Mode, iOS 27. Everything uncommitted.

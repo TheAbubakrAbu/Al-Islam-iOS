@@ -561,7 +561,10 @@ struct TajweedHeavyLightView: View {
                 // The same families the Arabic Alphabet groups its letters by, named in both languages,
                 // so the rule and the letters it belongs to are one tap apart in either direction.
                 Section {
-                    TajweedFamilyRow(LetterTraits.heavy)
+                    // The heavy letters in the alphabet's two halves (2026-11-30): the seven-letter
+                    // family sits on no axis, so its page had no siblings to step to.
+                    TajweedFamilyRow(LetterTraits.heaviest)
+                    TajweedFamilyRow(LetterTraits.heavyRaised)
                     TajweedFamilyRow(LetterTraits.light)
                     TajweedFamilyRow(LetterTraits.conditionalWeight)
                     TajweedFamilyRow(LetterTraits.followsPrevious)

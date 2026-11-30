@@ -351,10 +351,18 @@ extension Settings {
 /// page shows the row the reader will draw, every setting of the page applied, at the size its slider
 /// is at RIGHT NOW. The sliders feed the live size every point the thumb passes
 /// (`FontSizeSlider.onLiveChange`), so the card moves with the thumb while the reader itself still
-/// moves once, on release. Nothing in a preview is tappable: it is a picture of the row, not the row.
+/// moves once, on release.
+///
+/// The Quran and hadith previews ARE the reader's rows since 2026-11-29 (`AyahRow`, `HadithRow`, told
+/// only the thumb's sizes through `ReaderRowPreview`). Until then each was a picture drawn by hand
+/// beside the row, and the picture drifted every time the row changed (Abu: the previews "are
+/// inaccurate"): a Compact reader draws a fifth smaller and the picture did not, and it had no
+/// ayah-end mark, no translation caption, no similar-ayah count and no chain card. Hosting the row
+/// leaves nothing to keep in step. Nothing in a preview is tappable.
 
 /// A header control the reader's rows wear (the ▶ and ⋯), drawn, not wired.
 private struct PreviewHeaderIcon: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let systemName: String
 
     var body: some View {
@@ -369,15 +377,17 @@ private struct PreviewHeaderIcon: View {
     }
 }
 
-/// The Quran reader's row, as Quran Settings previews it: the "S:A" pill, the Arabic through the
-/// reader's own pipeline (`AyahArabicSnippet`: the face, the tajweed colors, beginner spacing, hidden
-/// tashkeel or dots, the riwayah on screen), then the transliteration and translations the reader
-/// shows, numbered the way the reader numbers them.
+/// The Quran reader's row, as Quran Settings previews it: `AyahRow` itself, so the face, the tajweed
+/// colors, beginner spacing, hidden tashkeel or dots, the riwayah on screen, the ayah-end mark, the
+/// lines the reader shows and their captions are the reader's by construction.
 struct QuranReadingPreview: View {
     private let settings = Settings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    /// The list reader's Compact switch (`SurahView.compactRows`, the same key): a Compact reader sets
+    /// its text a fifth smaller, so its preview does too.
+    @AppStorage("quranSurahSearchCompact") private var compactRows = false
     /// The Arabic size while a slider's thumb is down; nil reads the setting.
     var arabicSize: Double? = nil
     /// The English size while a slider's thumb is down; nil reads the setting.
@@ -387,99 +397,84 @@ struct QuranReadingPreview: View {
     private static let surahNumber = 1
     private static let ayahNumber = 2
 
-    private var arabicScale: CGFloat {
-        let current = max(settings.fontArabicSize, 1)
-        return CGFloat((arabicSize ?? current) / current)
-    }
-
     var body: some View {
         if let surah = QuranData.shared.surah(Self.surahNumber),
            let ayah = QuranData.shared.ayah(surah: Self.surahNumber, ayah: Self.ayahNumber) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Text("\(Self.surahNumber):\(Self.ayahNumber)")
-                        .font(.subheadline.monospacedDigit().weight(.semibold))
-                        .foregroundColor(settings.accentColor.color)
-                        .lineLimit(1)
-                        .padding(.horizontal, 8)
-                        .frame(height: 28)
-                        .contentSurface(interactive: false)
-
-                    Text(surah.displayName)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-
-                    Spacer(minLength: 4)
-
-                    if settings.isHafsDisplay, !settings.hides(.ayahPlayMenu) {
-                        PreviewHeaderIcon(systemName: "play.circle")
-                    }
-                    PreviewHeaderIcon(systemName: "ellipsis.circle")
-                }
-
-                if settings.showArabicText {
-                    AyahArabicSnippet(surah: surah, ayah: ayah, scale: arabicScale, lineLimit: nil)
-                }
-
-                englishLines(ayah)
-            }
+            AyahRow(
+                surah: surah,
+                ayah: ayah,
+                renderSettingsSignature: settings.ayahRenderSettingsSignature,
+                compact: compactRows,
+                preview: ReaderRowPreview(arabicSize: arabicSize, englishSize: englishSize),
+                scrollDown: .constant(nil),
+                searchText: .constant("")
+            )
+            .equatable()
             .padding(.vertical, 4)
             .allowsHitTesting(false)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Preview of the reader")
         }
     }
-
-    /// The reader's English lines (`AyahRow.ayahTextBlock`): the ayah number leads the first of them.
-    @ViewBuilder
-    private func englishLines(_ ayah: Ayah) -> some View {
-        if settings.isHafsDisplay {
-            let size = CGFloat(englishSize ?? settings.englishFontSize)
-            let showTranslit = settings.showTransliteration
-            let showSaheeh = settings.showEnglishSaheeh
-            let showMustafa = settings.showEnglishMustafa
-            let prefix = "\(Self.ayahNumber). "
-            if showTranslit {
-                englishLine(prefix + ayah.textTransliteration, size: size)
-            }
-            if showSaheeh {
-                englishLine((showTranslit ? "" : prefix) + ayah.textEnglishSaheeh, size: size)
-            }
-            if showMustafa {
-                englishLine((showTranslit || showSaheeh ? "" : prefix) + ayah.textEnglishMustafa, size: size)
-            }
-        }
-    }
-
-    private func englishLine(_ text: String, size: CGFloat) -> some View {
-        Text(text)
-            .font(.system(size: size))
-            .foregroundColor(.primary)
-            .multilineTextAlignment(.leading)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .leftToRightContent()
-    }
 }
 
-/// A hadith row (`HadithRow`), as Hadith Settings previews it: the citation pill, the Arabic in the
-/// hadith face, the narrator line and the narration, at the live sizes.
+/// A hadith row, as Hadith Settings previews it: `HadithRow` itself on Sahih al-Bukhari 13 (short,
+/// and one every reader knows), so the chain card, the counts, the sizes and the spacing are the
+/// chapter reader's by construction.
 struct HadithReadingPreview: View {
     private let settings = Settings.shared
     @ObservedObject private var hadithSettings = HadithSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    /// The chapter reader's Compact switch (`HadithChapterView.searchCompact`, the same key): a
+    /// Compact reader sets its text a fifth smaller, so its preview does too.
+    @AppStorage("hadithChapterSearchCompact") private var compactReading = false
     var arabicSize: Double? = nil
     var englishSize: Double? = nil
 
-    /// Sahih al-Bukhari 13 as sunnah.com prints it: short, and one every reader knows.
+    #if HAS_HADITH
+    /// The hadith from the bundled pack, looked up once. Nil only if the pack cannot be opened, and
+    /// the page then falls back to `picture`.
+    private static let sample: (book: HadithCatalogBook, hadith: HadithBookData.Hadith)? = {
+        guard let book = HadithCatalogBook.bySlug["bukhari"],
+              let data = HadithStore.shared.book(book),
+              let hadith = data.hadith(referenced: 13) else { return nil }
+        return (book, hadith)
+    }()
+    #endif
+
+    var body: some View {
+        #if HAS_HADITH
+        if let sample = Self.sample {
+            HadithRow(
+                book: sample.book,
+                hadith: sample.hadith,
+                dense: compactReading,
+                showsChapterPosition: true,
+                preview: ReaderRowPreview(arabicSize: arabicSize, englishSize: englishSize)
+            )
+            .equatable()
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Preview of a hadith")
+        } else {
+            picture
+        }
+        #else
+        picture
+        #endif
+    }
+
+    /// The same hadith as sunnah.com prints it, drawn by hand: what the page shows in an app built
+    /// without the hadith books, or if the pack cannot be opened.
     private static let arabic = "عَنْ أَنَسٍ عَنِ النَّبِيِّ صلى الله عليه وسلم قَالَ: لاَ يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ."
     private static let narrator = "Narrated Anas:"
     private static let english = "The Prophet (ﷺ) said, \"None of you will have faith till he wishes for his (Muslim) brother what he likes for himself.\""
 
-    var body: some View {
+    @ViewBuilder
+    private var picture: some View {
         let arabicPoints = CGFloat(arabicSize ?? settings.hadithArabicFontSize)
         let englishPoints = CGFloat(englishSize ?? settings.hadithEnglishFontSize)
         let customFace = settings.hadithArabicWantsCustomFace
@@ -558,6 +553,7 @@ struct IslamReadingPreview: View {
     private let settings = Settings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.dynamicTypeSize) private var inherited
     /// The size the Al-Islam tab reads at; nil follows the device.
     let size: DynamicTypeSize?
@@ -604,6 +600,7 @@ struct AlphabetReadingPreview: View {
     private let settings = Settings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     /// The size the letters read at (the floor the slider sets, over the tab's size).
     let size: DynamicTypeSize
 

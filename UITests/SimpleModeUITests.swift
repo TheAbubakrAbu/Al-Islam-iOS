@@ -83,14 +83,15 @@ final class SimpleModeUITests: XCTestCase {
     /// The Quran tab's doors are capsules under YOUR SUMMARY since 2026-11-24 (Abu: "put it in summary
     /// underneath the bottom as a bunch of capsule buttons ... so the top left ellipses has as little
     /// options as possible"). In Simple the ⋯ menu keeps Today, whose pill Simple hides, beside how the
-    /// tab is shown; Random Surah is a capsule because the SURAHS shuffle hides too.
+    /// tab is shown. Random Surah was a capsule there, the SURAHS shuffle being hidden too, until
+    /// 2026-11-29 (Abu: "Remove random Surah in summary"): the play menu's Play Random Surah is its
+    /// door now.
     func testQuranMoreMenuHoldsTheMovedDoors() {
         let app = launch(["-launchTabQuran", "-seedBool", "simpleMode=1,quranPageMode=0"])
         let more = app.buttons["tabMoreMenu"]
         XCTAssertTrue(more.waitForExistence(timeout: 15), "no More menu on the Quran tab in Simple Mode")
-        for door in ["History", "Random Surah"] {
-            XCTAssertTrue(app.buttons[door].waitForExistence(timeout: 5), "no \(door) capsule on the Quran tab in Simple Mode")
-        }
+        XCTAssertTrue(app.buttons["History"].waitForExistence(timeout: 5), "no History capsule on the Quran tab in Simple Mode")
+        XCTAssertFalse(app.buttons["Random Surah"].exists, "the summary still has a Random Surah capsule")
         XCTAssertTrue(openMoreMenu(app, expecting: ["Today"]), "the Quran More menu did not open")
         XCTAssertTrue(app.buttons["Sort"].waitForExistence(timeout: 5), "the More menu has no Sort")
         XCTAssertTrue(app.buttons["Read as Mushaf Pages"].exists || app.buttons["Read as Text List"].exists,
@@ -171,8 +172,9 @@ final class SimpleModeUITests: XCTestCase {
     }
 
     /// The Islam tab has no Today pill in Simple (the card pills hide), so its ⋯ menu carries a Today item
-    /// there, and it pushes the Daily Hub (Simple Mode v2, Task 9). In Full the TODAY section's last row
-    /// is the door (2026-11-27; the Reminder of the Day's pill before it), and the menu leaves it out.
+    /// there, and it pushes the Daily Hub (Simple Mode v2, Task 9). In Full the TODAY section's header
+    /// carries the door (Show All, 2026-11-29; the section's last row for two days before that, the
+    /// Reminder of the Day's pill before it), and the menu leaves it out.
     func testIslamMoreMenuHasToday() {
         let app = launch(["-launchTabIslam", "-seedBool", "simpleMode=1"])
         XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15), "no More menu on the Islam tab in Simple Mode")

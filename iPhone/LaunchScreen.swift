@@ -82,6 +82,31 @@ final class LaunchWarmup: ObservableObject {
     }
     func markQuranTabLaidOut() { quranTabGate.set() }
 
+    /// One gate for each of the light tabs (Hadith, Islam, Settings), by the tab's name: set when
+    /// that tab's root has appeared, which the walk behind the cover waits for before it moves on.
+    ///
+    /// The walk used to give each of them one fixed frame (a 16 ms sleep) and go on to the next. But
+    /// a selection only becomes a built tab at the next display update, and when the sleep came back
+    /// first the walk had already selected the tab after it: the one before was never built, and its
+    /// first real open paid for the whole tab in front of the reader (Abu, 2026-11-29: "Mad lag going
+    /// opening settings for the first time idk why". A launch trace showed "light tabs walked" logged
+    /// 128 ms BEFORE the Settings root's first body; only the wait for the Quran text that happened to
+    /// follow gave that tab the time to build. Settings is last in the walk, so it lost most often.)
+    private var tabGates: [String: Gate] = [:]
+
+    private func tabGate(_ tab: String) -> Gate {
+        if let gate = tabGates[tab] { return gate }
+        let gate = Gate()
+        tabGates[tab] = gate
+        return gate
+    }
+
+    func markTabBuilt(_ tab: String) { tabGate(tab).set() }
+
+    func waitUntilTabBuilt(_ tab: String, maxWaitNanos: UInt64) async {
+        await tabGate(tab).wait(maxWaitNanos: maxWaitNanos)
+    }
+
     /// Await `isWarm`, but never block the launch longer than `maxWaitNanos` (a safety cap so a failed warm can
     /// never strand the user on the launch screen).
     func waitUntilWarm(maxWaitNanos: UInt64) async {

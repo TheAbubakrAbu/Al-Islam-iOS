@@ -26,6 +26,7 @@ struct PreservationStagesView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran did not arrive as a finished book. Allah sent it down on a single blessed night in Ramadan, and then to the Prophet Muhammad (peace and blessings be upon him) a few aayaat at a time over about twenty-three years, beginning with five aayaat in the cave of Hira and ending in his final months. Much of it came in answer to events and questions, some of it before the Hijrah and some after, and its laws arrived step by step, as the ban on wine shows. Knowing how it came down explains why it reads as it does, and why the people who first heard it could carry it."),
+            .root("wahy"),
         ]),
         ArticleSection("TWENTY-THREE YEARS", [
             .text("The revelation began when the Prophet Muhammad (peace and blessings be upon him) was forty years old and ended shortly before his death. Abdullah ibn Abbas (may Allah be pleased with them both), who was born in Makkah a few years before the Hijrah and was a youth in Madinah when it ended, summed up the whole span in one sentence:"),
@@ -46,6 +47,8 @@ struct PreservationStagesView: View {
             .longOnly(.quote(text: "“Ibn Abbas and others said: Allah sent the Quran down all at once from the Preserved Tablet to the House of Might in the lowest heaven, then it came down in parts, according to events, over twenty-three years to the Messenger of Allah.” (Ibn Kathir, Tafsir al-Quran al-Azim, on 97:1)", arabic: "قَالَ ابنُ عَبَّاسٍ وَغَيرُهُ: أَنزَلَ اللَّهُ القُرآنَ جُملَةً وَاحِدَةً مِنَ اللَّوحِ المَحفُوظِ إِلَى بَيتِ العِزَّةِ مِنَ السَّمَاءِ الدُّنيَا، ثُمَّ نَزَلَ مُفَصَّلًا بِحَسَبِ الوَقَائِعِ فِي ثَلَاثٍ وَعِشرِينَ سَنَةً عَلَى رَسُولِ اللَّهِ", dimmed: true)),
             .longOnly(.text("The report from Ibn Abbas is recorded with its chain by al-Haakim and by an-Nasa’i in his larger Sunan, and al-Haakim graded it Sahih. Some of the Salaf, among them ash-Sha‘bi, read the aayaat a little differently: that the revelation began on Laylat al-Qadr. The two readings do not clash. On either one, the night of Ramadan is when the Quran first came down from on high, and the instalments that followed are what the Companions lived through.")),
             .shortOnly(.text("The scholars of tafsir explain that there were two descents. The first was all at once, from the Preserved Tablet to the lowest heaven, on Laylat al-Qadr, as Ibn Kathir (may Allah have mercy on him) reports from Ibn Abbas. The second was in parts, to the Prophet (peace be upon him), as events required, over the years of his mission.")),
+            .versus(ArticleVersus.Side("The first descent", caption: "**All at once**, from the Preserved Tablet to the lowest heaven, on Laylat al-Qadr."),
+                    ArticleVersus.Side("The second descent", caption: "**In parts**, to the Prophet ﷺ, as events required, over the years of his mission."), quranic: false),
             .callout("The Quran was written in the Preserved Tablet before it came down, and it is still the speech of Allah. He spoke it in truth with letters and sound as He wills; Jibril heard it from Him and brought it down; and it is His uncreated speech, not something created in the Tablet or composed by the angel. The Pure Spirit, Allah says, brought it down **from your Lord** (16:102).", title: "A Point of Creed", icon: "book.closed.fill"),
             .longOnly(.ayah("85:21-22")),
             .ayah("16:102"),
@@ -61,12 +64,24 @@ struct PreservationStagesView: View {
             .longOnly(.ayah("74:1-5")),
             .longOnly(.text("Jabir ibn Abdullah (may Allah be pleased with him) used to say that al-Muddaththir was the first surah revealed (Sahih al-Bukhari 4922), because the Prophet’s words to him began with that second meeting. The scholars, an-Nawawi (may Allah have mercy on him) among them, reconcile the two reports: the opening of al-Alaq is the first revelation without qualification, as A’ishah’s narration shows, and the opening of al-Muddaththir is the first after the pause, and the first command to rise and warn.")),
             .longOnly(.hadith("bukhari:4922", cite: "Sahih al-Bukhari 4922", arabic: 13...128, english: [0...172])),
+            .longOnly(.timeline([
+                ArticleMoment("Before the angel", "It began with dreams", "In the months before the angel came."),
+                ArticleMoment("In the cave", "The first five aayaat (96:1-5)", "The angel commanded him to read and pressed him three times."),
+                ArticleMoment("Then a pause", "Fatrat al-waHy", "The revelation paused for a time, and the Prophet ﷺ longed for it to return."),
+                ArticleMoment("The return", "The opening of al-Muddaththir (74:1-5)", "He saw the same angel seated between the sky and the earth, and hurried home asking to be wrapped."),
+                ArticleMoment("From then on", "The revelation came warmly and in succession"),
+            ], title: "How the revelation began")),
         ]),
         ArticleSection("HOW IT CAME TO HIM", [
             .text("Allah names the ways in which He speaks to a human being:"),
             .ayah("42:51"),
             .longOnly(.text("Revelation can be an inspiration placed in the heart or a true dream; it can be speech from behind a veil, as Allah spoke to Musa; or Allah can send an angel who conveys His words. The Quran came by the third way, every word of it through Jibril (peace be upon him), with the Prophet awake and present. Jibril came to him in different forms. Sometimes he came unseen, with a sound the Prophet likened to the ringing of a bell, which was the hardest form for him; sometimes he came as a man and spoke to him face to face (Sahih al-Bukhari 2). Once Umm Salamah (may Allah be pleased with her) saw the Prophet speaking with a man she took for the Companion DiHyah al-Kalbi, and learned later that it had been Jibril (Sahih al-Bukhari 3634).")),
             .shortOnly(.text("Revelation can be an inspiration placed in the heart or a true dream; it can be speech from behind a veil, as Allah spoke to Musa; or Allah can send an angel who conveys His words. The Quran came by the third way, every word of it through Jibril (peace be upon him), with the Prophet awake and present.")),
+            .tree("Revelation", note: "The ways in which Allah speaks to a human being (42:51)", branches: [
+                ArticleBranch("Inspiration", "Placed in the heart, or a true dream."),
+                ArticleBranch("From behind a veil", "Speech from behind a veil, as Allah spoke to Musa."),
+                ArticleBranch("Through an angel", "Allah can send an angel who conveys His words. The Quran came this way, every word of it through Jibril."),
+            ]),
             .longOnly(.hadith("bukhari:2", cite: "Sahih al-Bukhari 2", arabic: 23...80, english: [6...80])),
             .longOnly(.hadith("bukhari:3634", cite: "Sahih al-Bukhari 3634", arabic: 14...73, english: [0...84])),
             .longOnly(.text("Twice the Prophet saw him as Allah created him. A’ishah said that she was the first of this Ummah to ask the Prophet about the two sightings the Quran mentions (53:13, 81:23), and he told her:")),
@@ -108,6 +123,13 @@ struct PreservationStagesView: View {
             .longOnly(.hadith("bukhari:4993", cite: "Sahih al-Bukhari 4993", arabic: 105...130, english: [175...231])),
             .longOnly(.text("In the usual count 86 surahs are Makkan and 28 Madinan, the headings printed in most copies today, though the scholars differ over a handful. A heading names the surah by the bulk of its aayaat; a Makkan surah may hold a few Madinan aayaat, and the reverse. Knowing which came first matters most where a later ruling replaces an earlier one, which is the subject of its own chapter.")),
             .shortOnly(.text("The difference shows in the text. The Makkan surahs, written to a people who worshipped idols, speak above all of the oneness of Allah, the Resurrection and the prophets who were rejected before, often in short, strong aayaat. The Madinan surahs, written to a community with a city to govern, lay down the laws of worship, marriage, inheritance, trade and war, in aayaat that are often long. In the usual count 86 surahs are Makkan and 28 Madinan.")),
+            .table("Makkan and Madinan", columns: ["Revelation", "Makkan", "Madinan"], rows: [
+                ["Came down", "Before the Hijrah", "After the Hijrah, even if in Makkah itself"],
+                ["Written to", "A people who worshipped idols", "A community with a city to govern"],
+                ["Speaks of", "The oneness of Allah, the Resurrection, the prophets rejected before", "The laws of worship, marriage, inheritance, trade and war"],
+                ["Its aayaat", "Often short and strong", "Often long"],
+                ["Surahs", "86 in the usual count", "28 in the usual count"],
+            ], note: "The soundest definition goes by time, not by place."),
             .door(.article("PreservationNaskhView")),
         ]),
         ArticleSection("STEP BY STEP", [
@@ -120,6 +142,12 @@ struct PreservationStagesView: View {
             .longOnly(.ayah("4:43", words: 0...11)),
             .shortOnly(.text("Faith came first, and the laws followed once hearts were ready for them. Wine is the clearest example, because the Arabs loved it and their poetry praised it. In Madinah came the first ruling, that its sin is greater than its benefit; then a command not to come to prayer drunk; and finally the command to avoid it altogether:")),
             .ayah("5:90-91"),
+            .longOnly(.timeline([
+                ArticleMoment("In Makkah", "Set apart from “good provision”", "An ayah only set intoxicants apart from “good provision” (16:67)."),
+                ArticleMoment("In Madinah", "Its sin is greater than its benefit", "The first ruling (2:219)."),
+                ArticleMoment("Then", "Do not come to prayer drunk", "A command that left only a few hours of the day free (4:43)."),
+                ArticleMoment("Finally", "Avoid it altogether", "The final ayah (5:90-91). The city obeyed it at once."),
+            ], title: "Wine forbidden, step by step")),
             .longOnly(.text("Umar was among those who asked for each step. Each time an ayah came, he was called and it was recited to him, and each time he asked for more until the last one came:")),
             .longOnly(.hadith("abudawud:3670", cite: "Sunan Abi Dawud 3670; graded Sahih by al-Albani", arabic: 24...121, english: [0...143])),
             .longOnly(.text("When the final ayah came, the city obeyed it at once. Anas ibn Malik (may Allah be pleased with him) was pouring for the guests at Abu Talhah’s house when the announcement was made:")),
@@ -145,6 +173,12 @@ struct PreservationStagesView: View {
             .longOnly(.text("The reports fit together once each “last” is read with its scope. The ayah on inheritance at the end of an-Nisaa’ (4:176) was the last on its subject. Surah at-Tawbah was the last of the long surahs to be completed. Surah an-Nasr was the last to come down whole at one time, and Ibn Abbas understood it as the news that the Prophet’s work was done and his death was near (Sahih al-Bukhari 4970). And the passage on riba ending with 2:281 was among the very last aayaat of all. With his death the revelation ended, and nothing has been added to the Quran since.")),
             .longOnly(.ayah("4:176")),
             .longOnly(.hadith("bukhari:4970", cite: "Sahih al-Bukhari 4970", arabic: 57...130, english: [91...272])),
+            .longOnly(.table("Each “last” and its scope", columns: ["What came down", "Last in this sense"], rows: [
+                ["The end of an-Nisaa’", "The ayah on inheritance (4:176): the last on its subject"],
+                ["Surah at-Tawbah", "The last of the long surahs to be completed"],
+                ["Surah an-Nasr", "The last to come down whole at one time"],
+                ["The passage on riba", "Ending with 2:281: among the very last aayaat of all"],
+            ])),
             .shortOnly(.text("The Companions reported the very last revelation each from what he knew, and the reports fit together once each “last” is read with its scope. The passage on riba, which closes with the command to fear a Day when all will be returned to Allah, was among the very last aayaat of all. With his death the revelation ended, and nothing has been added to the Quran since.")),
             .door(.article("PreservationOrderView")),
         ]),
@@ -187,6 +221,7 @@ struct PreservationMemoryView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran was kept first in memory, and it still is. Allah took upon Himself to gather it in the heart of the Prophet Muhammad (peace and blessings be upon him); Jibril reviewed it with him every Ramadan, twice in his last; and the Companions learned it from his mouth, taught it to whole tribes, led the prayer by it and died for it in such numbers that no single loss could take any of it away. From them it passed from teacher to student, recited aloud and checked letter by letter, in chains that reach to the reciters of today."),
+            .root("hifdh"),
         ]),
         ArticleSection("MOVE NOT YOUR TONGUE WITH IT", [
             .text("The first heart in which the Quran was kept was the Prophet’s own. In the early days, as Jibril recited, the Prophet (peace and blessings be upon him) would move his lips with him, hurrying to repeat each word for fear of losing it. Allah told him to stop, and promised to do the keeping Himself:"),
@@ -222,6 +257,14 @@ struct PreservationMemoryView: View {
             .longOnly(.hadith("bukhari:692", cite: "Sahih al-Bukhari 692", arabic: 18...43, english: [0...36])),
             .longOnly(.text("And some of the young had all of it. Abdullah ibn Amr (may Allah be pleased with him) said:")),
             .longOnly(.hadith("ibnmajah:1346", cite: "Sunan Ibn Majah 1346; graded Sahih by al-Albani", arabic: 29...55, english: [0...40])),
+            .longOnly(.table("Learners in the Prophet’s lifetime", columns: ["Companion", "What is told of him"], rows: [
+                ["Abdullah ibn Mas‘ud", "One of the four the Prophet ﷺ named as teachers of the Quran"],
+                ["Ubayy ibn Ka‘b", "The Prophet ﷺ recited to him by name, at Allah’s command"],
+                ["Al-Baraa’ ibn Aazib", "One of the young of Madinah who knew whole surahs before the Prophet ﷺ arrived"],
+                ["Amr ibn Salimah", "As a small boy, memorised what travellers repeated of the new revelation"],
+                ["Saalim", "Led the first emigrants in prayer at Qubaa’, because he knew the most Quran"],
+                ["Abdullah ibn Amr", "One of the young who had all of it"],
+            ])),
         ]),
         ArticleSection("WHO HAD ALL OF IT", [
             .text("Anas named, in two narrations, the Companions who had gathered the whole Quran in the Prophet’s lifetime:"),
@@ -230,6 +273,11 @@ struct PreservationMemoryView: View {
             .longOnly(.text("Read carelessly, the two lists look like a weakness: only four people, and not even the same four. The scholars of hadith read them with care. Anas was an AnSaari of the Khazraj, and the first narration says plainly that he was naming men “all of whom were from the Ansar”; he was speaking of his own people, not counting the whole community. Al-Maazari and al-Qurtubi, as Ibn Hajar reports in his commentary, point out that Anas could only speak of what he knew, and that a report that four people had memorised something does not mean no one else had. Al-Qurtubi adds the decisive fact: seventy men known as “the reciters” were killed at Bi’r Ma‘oonah in the Prophet’s own lifetime.")),
             .shortOnly(.text("Read carelessly, the list looks like a weakness. But Anas was an AnSaari speaking of his own people, and a report that four people had memorised something does not mean no one else had: seventy men known as “the reciters” were killed at Bi’r Ma‘oonah in the Prophet’s own lifetime.")),
             .text("The sources name many others who had the whole Quran by heart before his death, among them Uthman, Ali, Ibn Mas‘ud, Saalim and Abdullah ibn Amr, while a far larger number had large parts of it. And every Companion had some of it, because every Companion prayed: the FaatiHah in every unit of prayer, and other surahs aloud at dawn, sunset and night, five times a day, year after year."),
+            .tree("The Quran in the Companions’ memories", branches: [
+                ArticleBranch("The whole of it", "Those Anas named, and many others: among them Uthman, Ali, Ibn Mas‘ud, Saalim and Abdullah ibn Amr."),
+                ArticleBranch("Large parts of it", "A far larger number."),
+                ArticleBranch("Some of it", "Every Companion, because every Companion prayed."),
+            ]),
             .door(.article("CompileView")),
         ]),
         ArticleSection("THE RECITERS WHO WERE KILLED", [
@@ -279,6 +327,8 @@ struct PreservationMemoryView: View {
             .shortOnly(.text("The same thing happens today. A student who has memorised the Quran recites all of it by heart to a teacher who holds a chain, while the teacher listens for every letter, and when the recitation is complete and correct, the teacher grants an ijaazah, a licence to recite and teach, naming every teacher back to the Prophet.")),
             .longOnly(.text("Alongside the formal chains runs the check of the whole community. The Prophet himself once left out an ayah while leading the prayer, and when a man told him so afterwards, he asked him why he had not reminded him in the prayer (Sunan Abi Dawud 907). An imam who slips today is corrected from the rows behind him before the next ayah, in any mosque in the world, by people who have never met.")),
             .longOnly(.hadith("abudawud:907", cite: "Sunan Abi Dawud 907; graded hasan by al-Albani", arabic: 35...70, english: [14...71])),
+            .longOnly(.versus(ArticleVersus.Side("The formal chain", caption: "A student recites the Quran to a teacher from beginning to end, and the teacher listens and corrects him."),
+                              ArticleVersus.Side("The whole community", caption: "An imam who slips is corrected from the rows behind him before the next ayah, in any mosque in the world."), quranic: false)),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Could the Prophet himself forget an ayah?**"),
@@ -323,6 +373,7 @@ struct PreservationWritingView: View {
             .text("In short: the Quran was written down as it came, not gathered from memory after the fact. The Prophet Muhammad (peace and blessings be upon him) could not read or write, so he kept scribes, and when an ayah came down he called one of them with a board and ink and dictated it. They wrote on whatever would hold ink: palm stalks, flat stones, leather, shoulder blades. For a time he forbade writing anything from him but the Quran, so that nothing would mix with it. By his death all of it was written, spread over many pieces in many hands, and not yet bound into one volume, because revelation could come until his final days."),
         ]),
         ArticleSection("A BOOK FROM THE BEGINNING", [
+            .root("kitab"),
             .markdown("The Quran calls itself a **kitaab (كِتَاب)**, a book, from the root **ك-ت-ب**, to write, from its earliest surahs. The first five aayaat ever revealed praised the Lord “who taught by the pen” (96:4), and one of the earliest surahs opens with an oath by the pen and what is written with it:"),
             .ayah("68:1"),
             .ayah("96:4"),
@@ -351,6 +402,14 @@ struct PreservationWritingView: View {
             .longOnly(.markdown("Zayd was the best known of them, but he was not alone. The scholars call them **kuttab al-waHy (كُتَّاب الوَحي)**, the scribes of revelation, and the historians of the Seerah, Ibn Kathir among them, gave whole chapters to their names. Among those who wrote for the Prophet were Ubayy ibn Ka‘b, said to have been the first to write for him in Madinah, Uthman ibn Affan and Ali ibn Abi Talib (may Allah be pleased with them all). HanDhalah al-Usayyidi is introduced in Sahih Muslim simply as “one of the scribes of the Messenger of Allah” (Sahih Muslim 2750). Mu‘awiyah ibn Abi Sufyan (may Allah be pleased with him) was taken on as a scribe after the conquest of Makkah, at his father’s request (Sahih Muslim 2501), and the Ahl as-Sunnah have honoured him ever since as one of the scribes of the revelation.")),
             .longOnly(.hadith("muslim:2750a", cite: "Sahih Muslim 2750", arabic: 26...57, english: [0...29])),
             .longOnly(.hadith("muslim:2501", cite: "Sahih Muslim 2501", arabic: 43...78, english: [0...51])),
+            .longOnly(.tree("Kuttab al-waHy", arabic: "كُتَّاب الوَحي", note: "The scribes of revelation: among those who wrote for the Prophet ﷺ", branches: [
+                ArticleBranch("Zayd ibn Thaabit", "The best known of them."),
+                ArticleBranch("Ubayy ibn Ka‘b", "Said to have been the first to write for him in Madinah."),
+                ArticleBranch("Uthman ibn Affan"),
+                ArticleBranch("Ali ibn Abi Talib"),
+                ArticleBranch("HanDhalah al-Usayyidi", "Introduced as “one of the scribes of the Messenger of Allah” (Sahih Muslim 2750)."),
+                ArticleBranch("Mu‘awiyah ibn Abi Sufyan", "Taken on as a scribe after the conquest of Makkah, at his father’s request (Sahih Muslim 2501)."),
+            ])),
             .longOnly(.text("Having many scribes meant that no one of them held the text. The Quran was in the memories of the Prophet and of hundreds of Companions before it was on any scribe’s board, and a scribe could only write what everyone was about to hear recited. One scribe learned this in the worst way. Anas ibn Malik (may Allah be pleased with him) tells of him:")),
             .longOnly(.hadith("bukhari:3617", cite: "Sahih al-Bukhari 3617, Sahih Muslim 2781", arabic: 17...98, english: [0...201])),
             .longOnly(.text("His boast, that Muhammad knew only what he had written for him, was the very slander the Quran had already answered. A scribe takes down what is dictated; he does not compose it. The man’s own people buried him three times and found him cast out each morning, until they knew it was not the work of men.")),
@@ -380,6 +439,8 @@ struct PreservationWritingView: View {
             .longOnly(.hadith("abudawud:3646", cite: "Sunan Abi Dawud 3646; graded Sahih by al-Albani", arabic: 33...91, english: [0...88])),
             .longOnly(.text("The order of events is the point. In the years when the written Quran was being formed, it was kept apart, so that no Companion would ever find a saying of the Prophet on a sheet and mistake it for an ayah. Once the Quran was known and distinct, the Sunnah could be written too, and it was.")),
             .shortOnly(.text("He did not forbid narrating his words; he forbade writing them, for a time, beside the revelation, so that no Companion would ever find a saying of the Prophet on a sheet and mistake it for an ayah. Once the Quran was known and distinct, the Sunnah could be written too, and it was.")),
+            .versus(ArticleVersus.Side("For a time", caption: "He forbade **writing** his words beside the revelation, not narrating them, so that no saying of his would be mistaken for an ayah."),
+                    ArticleVersus.Side("Once the Quran was distinct", caption: "The Sunnah could be written too, and it was."), quranic: false),
         ]),
         ArticleSection("COPIES IN THEIR HANDS", [
             .longOnly(.text("Written Quran was not only kept in the Prophet’s house. The Companions had pages of their own, enough that the Prophet made a rule about carrying them:")),
@@ -399,6 +460,11 @@ struct PreservationWritingView: View {
             .longOnly(.text("The revelation came most heavily in his last months (Sahih al-Bukhari 4982), so the written Quran was complete only when he was gone. Within about a year of his death, after al-Yamaamah, Abu Bakr had the pages gathered into one volume, and under Uthman that volume was copied and sent to the cities. Neither project composed anything. Both copied what had been written in the Prophet’s presence and was known by heart by those who had heard it from him.")),
             .longOnly(.hadith("bukhari:4982", cite: "Sahih al-Bukhari 4982, Sahih Muslim 3016", arabic: 27...53, english: [0...40])),
             .shortOnly(.text("Within about a year of his death Abu Bakr had the pages gathered into one volume, and under Uthman that volume was copied and sent to the cities. Neither project composed anything: both copied what had been written in the Prophet’s presence and was known by heart by those who had heard it from him.")),
+            .timeline([
+                ArticleMoment("By the Prophet’s death", "Every ayah had been written", "What did not yet exist was a single bound volume holding all of them in order."),
+                ArticleMoment("Within about a year", "Abu Bakr had the pages gathered into one volume"),
+                ArticleMoment("Under Uthman", "That volume was copied and sent to the cities", "Neither project composed anything: both copied what had been written in the Prophet’s presence and was known by heart."),
+            ], title: "From the pages to the copies"),
             .door(.article("PreservationOrderView")),
             .door(.article("PreservationManuscriptsView")),
         ]),
@@ -448,8 +514,14 @@ struct PreservationOrderView: View {
             .longOnly(.text("The first aayaat ever revealed open the ninety-sixth surah. Al-Baqarah, the second surah, came down in Madinah over several years, and it holds both early Madinan aayaat and what may be the last ayah revealed of all (2:281). Many surahs came down in parts at different times, and their parts were joined as they came. So the order of revelation is history, while the other two orders are the shape of the Book itself, and the question is who gave it that shape.")),
             .longOnly(.ayah("2:281")),
             .shortOnly(.text("The first aayaat ever revealed open the ninety-sixth surah, and many surahs came down in parts at different times, their parts joined as they came. So the order of revelation is history, while the other two orders are the shape of the Book itself.")),
+            .tree("Three orders", note: "Easily confused: the first is history, the other two are the shape of the Book itself", branches: [
+                ArticleBranch("Of revelation", "Which passage came down when."),
+                ArticleBranch("Of the aayaat", "Their order within each surah."),
+                ArticleBranch("Of the surahs", "Their order in the written copy, from al-FaatiHah to an-Naas."),
+            ]),
         ]),
         ArticleSection("THE AAYAAT: PLACED BY THE PROPHET", [
+            .root("ayah"),
             .text("The scholars are agreed that the order of the aayaat within each surah is tawqeefi: fixed by the Prophet (peace be upon him) at Allah’s instruction through Jibril, not chosen by anyone after him. Az-Zarkashi and as-SuyooTi both record the consensus. The evidence is plain in the sound narrations. Zayd ibn Thaabit (may Allah be pleased with him) describes the Companions arranging the written pieces in the Prophet’s presence:"),
             .hadith("tirmidhi:3954", cite: "Jami‘ at-Tirmidhi 3954; graded Sahih by al-Albani", arabic: 33...44, english: [0...14]),
             .longOnly(.text("The Prophet referred to aayaat by their place in their surahs, which only makes sense if the places were known. He sent Umar ibn al-KhaTTaab (may Allah be pleased with him), who kept asking about inheritance where there is no parent or child, to an ayah by its position:")),
@@ -471,10 +543,18 @@ struct PreservationOrderView: View {
             .shortOnly(.text("One exchange shows how strictly the Companions held to this. Al-Baqarah has two aayaat about widows: the first in the order of the copy sets their waiting period at four months and ten days, and the second, six aayaat later, speaks of a year’s maintenance. In the view of most scholars the year was the earlier ruling and the later one replaced it, so the ayah that came down later stands first. Abdullah ibn az-Zubayr (may Allah be pleased with him) raised exactly this with Uthman ibn Affan (may Allah be pleased with him) while the copies were being written:")),
             .hadith("bukhari:4530", cite: "Sahih al-Bukhari 4530", arabic: 17...44, english: [0...61]),
             .text("Uthman’s answer is the whole principle in one line. Had the order been the Companions’ own, the obvious move was to put the later ruling after the earlier, or to leave the replaced ayah out. He did neither, because the place of every ayah had been fixed by the Prophet, and the caliph had no authority to change it. Abrogation itself has its own chapter."),
+            .versus(ArticleVersus.Side("First in the copy", caption: "A widow’s waiting period of **four months and ten days**. In the view of most scholars, this ayah came down later."),
+                    ArticleVersus.Side("Six aayaat later", caption: "**A year’s maintenance**, the earlier ruling in that view, which the other replaced. Uthman would not move it or leave it out."), quranic: false),
             .door(.article("PreservationNaskhView")),
         ]),
         ArticleSection("THE ORDER OF THE SURAHS", [
+            .root("surah"),
             .text("On the order of the surahs the scholars hold three views. The first is that it too was fixed by the Prophet, as al-Kirmaani and Abu Ja‘far an-NaHHaas held. The second is that it was the Companions’ own judgment, the view attributed to Malik and to many of the scholars. The third is that most of it came from the Prophet and some was left to them, the view of al-Bayhaqi and others. The evidence pulls both ways."),
+            .table("Three views on the surahs’ order", columns: ["The view", "Held by"], rows: [
+                ["Fixed by the Prophet ﷺ", "Al-Kirmaani and Abu Ja‘far an-NaHHaas"],
+                ["The Companions’ own judgment", "Attributed to Malik and to many of the scholars"],
+                ["Most from the Prophet ﷺ, some left to them", "Al-Bayhaqi and others"],
+            ], note: "Whichever view is right, the order in Uthman’s copies was agreed by the Companions, and the Ummah has written the Quran in it ever since."),
             .longOnly(.text("On one side, the Companions’ personal copies did not all follow one order. Ibn Mas‘ud’s copy placed some surahs differently from Zayd’s, and one sound report mentions it in passing, describing twenty surahs he paired in prayer:")),
             .longOnly(.hadith("bukhari:4996", cite: "Sahih al-Bukhari 4996, Sahih Muslim 822", arabic: 39...53, english: [41...81])),
             .longOnly(.text("In his arrangement Surah ad-Dukhan stood among the first surahs of the mufaSSal, paired with Amma. And the Prophet himself, in a long night prayer, did not recite the surahs in the order of today’s copy. Hudhayfah ibn al-Yamaan (may Allah be pleased with him) prayed behind him:")),
@@ -567,6 +647,7 @@ struct PreservationScriptView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the copies that Uthman (may Allah be pleased with him) sent to the cities were written in the Arabic script of their day: letter shapes with few dots and no vowel signs, a written reminder for people who had already learned the words from a teacher. Over the next century and a half, scholars added the vowel dots of Abu al-Aswad ad-Du’ali, the letter dots of his students and the vowel signs of al-Khaleel ibn Ahmad, and later copyists marked the aayaat, the parts and the pauses. None of them changed a letter of the Uthmaani writing, which the scholars ruled must be copied as it was first written, and which the printed muSHaf of today still keeps."),
+            .root("rasm"),
         ]),
         ArticleSection("A SCRIPT THAT ASSUMED A TEACHER", [
             .longOnly(.text("Arabic in the time of the Prophet Muhammad (peace and blessings be upon him) was written with far fewer marks than it is today. Several letters shared one shape. In the middle of a word, the small tooth that is now ba, ta, tha, noon or ya was a single stroke, and jeem, ha and kha looked alike, as did dal and dhal, ra and zaay, sin and shin. Dots that tell such letters apart were known, but scribes used them sparingly, and there were no signs at all for the short vowels. It was a script for letters, contracts and records, not yet for books.")),
@@ -603,6 +684,12 @@ struct PreservationScriptView: View {
             .longOnly(.text("Where the copies sent to different cities differed by a letter or a word, each city’s readers recited as its own copy was written. In 9:100 the copy sent to Makkah adds the word min, from, before taHtaha, beneath them, as the phrase appears elsewhere in the Quran, and Ibn Kathir of Makkah recites it so; the other copies and readers have it without. In 57:24 the copies of Madinah and Sham lack the word huwa, and Naafi‘ and Ibn Aamir recite without it. The scholars explain that both wordings were taught from the Prophet (peace be upon him) and divided among the copies, and the books of the rasm list every such place.")),
             .longOnly(.ayah("9:100", words: 16...17)),
             .longOnly(.ayah("57:24", words: 9...9)),
+            .longOnly(.table("How the writing carries the readings", columns: ["Ayah", "In the writing", "In recitation"], rows: [
+                ["2:219", "One shape when written without dots", "**Kabeer**, great, for Hafs; **katheer**, much, for Hamzah and al-Kisaa’i"],
+                ["3:146", "An outline without vowel signs or a long alif", "**Qaatala**, fought, or **qutila**, was killed: both canonical"],
+                ["9:100", "The copy sent to Makkah adds **min**, from", "Ibn Kathir of Makkah recites it so; the other readers do not"],
+                ["57:24", "The copies of Madinah and Sham lack **huwa**", "Naafi‘ and Ibn Aamir recite without it"],
+            ], note: "Where the copies differed, both wordings were taught from the Prophet ﷺ, and the books of the rasm list every such place.")),
             .longOnly(.markdown("The great books of this science drew on the copies themselves and on the reports of those who had seen them: **al-Muqni‘** of Abu Amr ad-Daani (d. 444 AH / 1053 CE, may Allah have mercy on him), the work of his student Abu Dawud Sulayman ibn NajaaH (d. 496 AH / 1103 CE), and ash-ShaaTibi’s poem on the rasm, **Aqeelat Atraab al-QaSaa’id**.")),
             .shortOnly(.text("Some spellings do more than keep an old habit: they hold two canonical readings in one outline. And where the copies sent to different cities differed by a letter or a word, each city’s readers recited as its own copy was written, because both wordings had been taught from the Prophet (peace be upon him).")),
         ]),
@@ -612,11 +699,25 @@ struct PreservationScriptView: View {
             .ayah("9:3", words: 9...14),
             .longOnly(.markdown("Abu al-Aswad chose a scribe and gave him a method that ad-Daani records in his book on dotting, **al-MuHkam**: when you see me open my lips at a letter, put a dot above it; when I round them, put a dot beside it; when I lower them, put a dot beneath it; and when I follow the vowel with a nasal sound, put two dots. The dots were written in a colour different from the ink of the text, usually red, so that no one could mistake them for part of the writing. The scholars call this **naqT al-i‘raab**, the dotting of the vowels and endings.")),
             .shortOnly(.text("Abu al-Aswad chose a scribe and had him put a dot above a letter when he opened his lips, beside it when he rounded them, and beneath it when he lowered them, with two dots for a nasal ending. The dots were written in a colour different from the ink of the text, usually red, so that no one could mistake them for part of the writing.")),
+            .table("Abu al-Aswad’s vowel dots", columns: ["When he", "The scribe put"], rows: [
+                ["Opened his lips", "A dot above the letter"],
+                ["Rounded them", "A dot beside it"],
+                ["Lowered them", "A dot beneath it"],
+                ["Followed with a nasal sound", "Two dots"],
+            ], note: "The dots were written in a colour different from the ink of the text, usually red."),
             .text("It added nothing to the letters. It wrote down, for those who needed it, what every trained reciter already pronounced."),
         ]),
         ArticleSection("DOTS FOR LETTERS, THEN AL-KHALEEL'S SIGNS", [
             .longOnly(.markdown("The next step distinguished the letters themselves. The reports name two students of Abu al-Aswad in Basrah, **NaSr ibn Aasim al-Laythi** and **Yahya ibn Ya‘mur**, who in the time of al-Hajjaaj ibn Yusuf, governor of Iraq for the caliph Abd al-Malik ibn Marwaan, set out the system of **i‘jaam**: one, two or three dots, above or below, that tell ba from ta from tha and jeem from ha from kha. These were written in the ink of the letters, to keep them apart from the red vowel dots. Since dots of this kind already appear in writing of the Companions’ time, their work was to make the dotting complete and consistent, which is why the scholars differ over whether the first copies carried some dots. On either view the copies went out without the full dotting that a reader today expects.")),
             .longOnly(.text("A page now carried two kinds of dot in two colours, and it grew crowded. Al-Khaleel ibn Ahmad al-Faraaheedi of Basrah (d. 170 AH / 786 CE), the founder of Arabic prosody and the author of its first dictionary, replaced the vowel dots with small letters drawn from the sounds themselves: a small slanting alif above the letter for a, a small waw for u, and a small ya beneath for i, later reduced to a stroke; the sign written twice for the nunation of an indefinite ending; the head of a shin, from shadeed, for a doubled letter; and the head of an ‘ayn for the hamzah, which is pronounced close to it. With little change, these are the vowel signs every reader of Arabic uses today.")),
+            .longOnly(.table("Al-Khaleel’s signs", columns: ["For", "He drew"], rows: [
+                ["a", "A small slanting alif above the letter"],
+                ["u", "A small waw"],
+                ["i", "A small ya beneath, later reduced to a stroke"],
+                ["Nunation", "The sign written twice"],
+                ["A doubled letter", "The head of a shin, from shadeed"],
+                ["The hamzah", "The head of an ‘ayn, which is pronounced close to it"],
+            ], note: "With little change, these are the vowel signs every reader of Arabic uses today.")),
             .longOnly(.text("The scholars did not accept these additions without thought. Some of the early generations disliked putting into the muSHaf anything that had not been in Uthman’s copies, and ad-Daani reports that Malik (may Allah have mercy on him) allowed dots in the small copies from which children were taught but not in the master copies. Once it was clear that the marks guarded the text and could not be mistaken for it, the scholars agreed they were permitted. An-Nawawi (d. 676 AH / 1277 CE, may Allah have mercy on him) writes in at-Tibyaan that dotting and vowelling the muSHaf is recommended, because it protects the text from error and distortion.")),
             .shortOnly(.text("Abu al-Aswad’s students in Basrah then made the dots that tell ba from ta from tha complete and consistent, written in the ink of the letters to keep them apart from the red vowel dots. When the page grew crowded, al-Khaleel ibn Ahmad (d. 170 AH / 786 CE) replaced the vowel dots with small signs drawn from the sounds themselves, which with little change are the vowel signs every reader of Arabic uses today. Once it was clear that the marks guarded the text and could not be mistaken for it, the scholars agreed they were permitted.")),
             .chain([
@@ -647,6 +748,11 @@ struct PreservationScriptView: View {
             .longOnly(.text("Ad-Daani adds that no scholar of the ummah differed with him, and Imam Ahmad is reported to have said that departing from the writing of Uthman’s muSHaf in a waw, a ya, an alif or anything else is forbidden. The reasons are not sentiment. The outline is what the canonical readings are measured against, so changing it would erase readings taught from the Prophet (peace be upon him). It is the writing the Companions agreed on together, and departing from it would set a later preference against their consensus. And it is a guard: when every copy must match spellings that ordinary Arabic no longer uses, a copyist’s change stands out at once.")),
             .longOnly(.text("The question returned in the twentieth century, when some proposed printing the muSHaf in modern spelling to help learners. The councils of scholars that considered it, among them the Council of Senior Scholars in Saudi Arabia, kept the rule, and the standard printings of today follow it.")),
             .shortOnly(.text("Ad-Daani adds that no scholar of the ummah differed with him. The reasons are not sentiment: the outline is what the canonical readings are measured against, it is the writing the Companions agreed on together, and when every copy must match spellings that ordinary Arabic no longer uses, a copyist’s change stands out at once.")),
+            .checklist([
+                "**The measure of the readings.** The canonical readings are measured against the outline.",
+                "**The Companions’ agreement.** It is the writing they agreed on together.",
+                "**A guard against change.** Every copy must match spellings that ordinary Arabic no longer uses, so a copyist’s change stands out at once.",
+            ], title: "Why the first writing is kept"),
         ]),
         ArticleSection("FROM CAIRO TO MADINAH", [
             .longOnly(.text("The first printed Qurans were made in Europe, by people who did not recite them. An edition printed in Venice in 1537 or 1538 was so full of errors that it found no readers; its one known copy was rediscovered only in 1987. Gustav Flügel’s Leipzig edition of 1834, whose ayah numbers matched none of the Muslim counts, served Western scholars for a century. Muslims printed their own from the end of the eighteenth century, in Russia, Iran, India and the Ottoman lands, in good faith but with no common standard.")),
@@ -691,6 +797,7 @@ struct PreservationManuscriptsView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: a handful of Quran manuscripts survive from the first Islamic century, and radiocarbon places some of their parchment within a few decades of the Prophet Muhammad (peace and blessings be upon him). They show the Uthmaani text in use almost at once, with the same peculiar spellings in the same places, and only one copy from outside it, erased and written over in San‘a. They cannot show how the text was pronounced, they date parchment rather than ink, and the copies that legend ascribes to Uthman are later than the legend. Their value is as an independent witness to a text that was carried, first of all, in memory."),
+            .root("mushaf"),
         ]),
         ArticleSection("WHAT A MANUSCRIPT CAN PROVE", [
             .longOnly(.text("The Quran calls itself a recitation first, and the Muslims kept it first in memory. But it also speaks of itself as written, in honoured pages:")),
@@ -710,12 +817,19 @@ struct PreservationManuscriptsView: View {
             .longOnly(.markdown("The most studied early copy is one that no single library owns. François Déroche named it the **Codex Parisino-Petropolitanus** after the two cities that hold most of it, Paris and St Petersburg; a leaf is in the Vatican and another in the Khalili Collection in London, about a hundred leaves in all. In his study of it (2009), Déroche identified five copyists sharing the work in the Hijaazi script, and dated the codex on the evidence of its script and spelling to the second half of the seventh century CE. It is a large, planned copy of the standard text, with the ends of the aayaat marked, made by a team rather than by one man for himself.")),
             .longOnly(.text("Copies like these were not private notes. Parchment for a codex of this size meant the skins of many animals, and a team of scribes meant an institution behind them. Within a generation of Uthman (may Allah be pleased with him), someone was investing in large, careful copies of exactly the text the Muslim sources say he sent out.")),
             .shortOnly(.text("The Tübingen manuscript Ma VI 165, about a quarter of the Quran, has parchment dated to 649 to 675 CE, and the Codex Parisino-Petropolitanus in Paris and St Petersburg is a large, planned copy of the standard text made by a team of copyists in the same century. Within a generation of Uthman (may Allah be pleased with him), someone was investing in careful copies of exactly the text the sources say he sent out.")),
+            .longOnly(.table("Three early copies", columns: ["Manuscript", "How it is dated", "What it holds"], rows: [
+                ["Birmingham leaves", "Radiocarbon on the parchment: 568 to 645 CE", "Two leaves, with parts of three surahs"],
+                ["Tübingen Ma VI 165", "Radiocarbon on the parchment: 649 to 675 CE", "77 leaves, about a quarter of the Quran"],
+                ["Paris codex", "Its script and spelling: the second half of the seventh century CE", "About a hundred leaves, the work of five copyists"],
+            ], note: "Radiocarbon dates the parchment, not the ink, and gives a range with a probability, not a date.")),
         ]),
         ArticleSection("SAN‘A AND ITS ERASED TEXT", [
             .longOnly(.text("In 1972 workers restoring the Great Mosque of San‘a in Yemen found, sealed between the roof and the ceiling, a great store of worn parchment and paper: thousands of fragments, most of them from old Qurans, put away rather than thrown out because they bore the words of Allah. Conservation began in the 1980s with German help, and one manuscript from the hoard, catalogued DAM 01-27.1 and now called San‘a 1, became the most discussed Quran manuscript in the world.")),
             .longOnly(.text("It is a palimpsest: its first text was washed off and the parchment written over. The upper text is the standard Quran. The lower text, recovered with ultraviolet photography and later imaging, follows a different line of copying, with words added, missing or in another order. Behnam Sadeghi and Mohsen Goudarzi, who published the lower text of the leaves kept in San‘a (Der Islam, 2012), concluded that it is a copy of the kind the Muslim sources describe for the Companions (may Allah be pleased with them) before Uthman, matching neither Ibn Mas‘ud’s nor Ubayy’s codex as reported, though of the same kind. Asma Hilali, who published her own edition of its leaves (2017), has argued that the lower text may have been written for study or teaching rather than as a finished copy. On any reading, it is the only manuscript known so far whose text is not Uthmaani.")),
             .longOnly(.text("For a Muslim, the striking thing about San‘a 1 is not only its lower text but what was done to it. A copy that differed from Uthman’s had its writing washed away, and the standard text was written over it. On a single parchment, it fits what the sources say happened across the Muslim lands: copies from before the agreement were set aside, and the text the Companions agreed on took their place.")),
             .shortOnly(.text("In 1972 workers restoring the Great Mosque of San‘a found thousands of fragments of old Qurans. One of them, San‘a 1, is a palimpsest whose lower text follows a different line of copying, of the kind the sources describe for the Companions before Uthman: the only manuscript known so far whose text is not Uthmaani. But that text was washed off and the standard one written over it, as the sources say copies from before the agreement were set aside.")),
+            .versus(ArticleVersus.Side("The lower text", caption: "The first text of San‘a 1, washed off: a different line of copying, of the kind the sources describe for the Companions before Uthman."),
+                    ArticleVersus.Side("The upper text", caption: "The standard text, written over it, as the sources say copies from before the agreement were set aside."), quranic: false),
             .door(.article("ProvingPreservationView")),
         ]),
         ArticleSection("THE COPIES ASCRIBED TO UTHMAN", [
@@ -723,6 +837,10 @@ struct PreservationManuscriptsView: View {
             .longOnly(.text("The great Kufic codex kept in Tashkent, often called the Samarkand Quran, carries the legend that Uthman was reading it when he was killed and that its stains are his blood. It was taken to St Petersburg after the Russian conquest of Central Asia, published there in facsimile in 1905, and returned to Tashkent in the 1920s. Specialists date its large Kufic script to a century or more after Uthman.")),
             .longOnly(.text("This costs the Muslims nothing. Their scholars never claimed that the text depends on any surviving object, and the rule of the religion is to say only what is known. A legend that a manuscript was Uthman’s does not make it so, and a manuscript that is later than its legend still witnesses, as both of these do, to the same text.")),
             .shortOnly(.text("Several old manuscripts are honoured as the copies of Uthman himself, among them the codex in the Topkapı Palace in Istanbul and the Samarkand Quran in Tashkent, but specialists date both to a generation or more after him. This costs the Muslims nothing: the text never depended on any surviving object, and a later copy still witnesses to the same text.")),
+            .longOnly(.table("Two codices ascribed to Uthman", columns: ["Codex", "Kept in", "Dated to"], rows: [
+                ["Topkapı codex", "Istanbul", "The Umayyad period, a generation or more after Uthman"],
+                ["Samarkand Quran", "Tashkent", "A century or more after Uthman"],
+            ], note: "A manuscript that is later than its legend still witnesses, as both of these do, to the same text.")),
         ]),
         ArticleSection("WHAT THE EARLY COPIES SHOW", [
             .text("Taken together, the early manuscripts make four points that a late or fluid text could not explain."),
@@ -744,6 +862,12 @@ struct PreservationManuscriptsView: View {
         ]),
         ArticleSection("AN OPEN ARCHIVE", [
             .longOnly(.text("Western scholarship once hoped to do for the Quran what it had done for the Bible: gather the manuscripts and the reported variants and produce a critical edition. In the 1920s and 1930s Gotthelf Bergsträsser in Munich began collecting photographs of early manuscripts for that purpose, and in 1937 Arthur Jeffery published the variants of the Companions’ copies that he had drawn from Ibn Abi Dawud’s Kitaab al-MaSaaHif. Bergsträsser died in 1933 and his successor Otto Pretzl in 1941, and the photographs were long said to have been destroyed in the war. In fact they had been kept, and in the 1990s they passed to the scholars who began, in 2007, the Corpus Coranicum project of the Berlin-Brandenburg Academy of Sciences.")),
+            .longOnly(.timeline([
+                ArticleMoment("1920s and 1930s", "Bergsträsser collects photographs", "In Munich, of early manuscripts, hoping for a critical edition."),
+                ArticleMoment("1937", "Jeffery publishes the variants", "Those of the Companions’ copies, drawn from Ibn Abi Dawud’s Kitaab al-MaSaaHif."),
+                ArticleMoment("1990s", "The photographs are passed on", "Long said to have been destroyed in the war, they had been kept, and passed to the scholars who began Corpus Coranicum."),
+                ArticleMoment("2007", "Corpus Coranicum begins", "A project of the Berlin-Brandenburg Academy of Sciences."),
+            ], title: "From Munich to Corpus Coranicum")),
             .longOnly(.text("Corpus Coranicum has put images and transcriptions of many early manuscripts online, with a database of the variant readings reported in the classical books, and the joint French and German project Coranica carried out radiocarbon tests on early copies, the Tübingen manuscript among them. Its scholars do not write as Muslims, and Muslims need not accept their interpretations. But the archive they built has shown in detail what the Muslim sources had said all along: a single text, standardised within a generation of the Prophet (peace be upon him), copied ever since. The Quran itself invites that kind of examination:")),
             .shortOnly(.text("Western projects such as Corpus Coranicum in Berlin have since put images of many early manuscripts online. Their scholars do not write as Muslims, but the archive they built shows in detail what the Muslim sources had said all along: a single text, standardised within a generation of the Prophet (peace be upon him), copied ever since. The Quran itself invites that kind of examination:")),
             .ayah("4:82"),
@@ -784,6 +908,7 @@ struct PreservationNaskhView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: naskh is Allah lifting a ruling He had revealed and putting another in its place, at a time He knew from the beginning. The Quran names it (2:106, 16:101), the Companions reported its cases, and the scholars found three kinds: a ruling lifted while its words are still recited, words lifted while the ruling remains, and both lifted together. It touches commands and prohibitions, never what Allah tells of Himself, the unseen or history; it is known only from the Prophet Muhammad (peace and blessings be upon him) and his Companions; and it ended with his death. It is not Allah changing His mind."),
+            .root("naskh"),
         ]),
         ArticleSection("WHAT THE WORD MEANS", [
             .longOnly(.markdown("In Arabic, **naskh (نَسخ)** has two senses. It means to remove, as the Arabs said that the sun removed the shade, and it means to copy, as a scribe copies a book; the Quran uses the second sense for the record of deeds (45:29) and the writing on the tablets of Musa (7:154). The scholars of law took the first. In their definition, naskh is **the lifting of a ruling established by revelation, by a later revelation**.")),
@@ -792,6 +917,11 @@ struct PreservationNaskhView: View {
             .shortOnly(.text("In Arabic, naskh means to remove, as the sun removes the shade, and also to copy, as a scribe copies a book. The scholars of law took the first sense: naskh is the lifting of a ruling established by revelation, by a later revelation.")),
             .text("Each part of that definition does work. What is lifted is a ruling, not a fact. It was established by revelation, by the Quran or by the Sunnah, so a custom or a scholar’s opinion is not abrogated in this sense, and nothing but revelation can abrogate. The abrogating text came later, and the two cannot both be acted on; if they can be reconciled, there is no naskh. The earlier text is called mansookh, abrogated, and the later naasikh, abrogating."),
             .longOnly(.text("Much confusion comes from a change in how the word was used. Ibn al-Qayyim (may Allah have mercy on him) explains in I‘laam al-Muwaqqi‘een that the Salaf used naskh more widely than the later scholars: for lifting a ruling entirely, but also for narrowing a general statement, attaching a condition to an unrestricted one, or explaining what was unclear. So when a Companion or one of the Taabi‘oon says that a verse was abrogated, he sometimes means that another verse limited or explained it. Later writers who counted every such remark produced lists of hundreds of abrogated verses. The careful scholars cut them down: as-SuyooTi in al-Itqaan kept about twenty, and Shah Wali Allah ad-Dihlawi (d. 1176 AH / 1762 CE) in al-Fawz al-Kabeer only five.")),
+            .longOnly(.table("Counting the abrogated verses", columns: ["Who counted", "Where", "How many"], rows: [
+                ["Later writers", "Lists counting every remark that a verse was abrogated", "Hundreds"],
+                ["As-SuyooTi", "Al-Itqaan", "About twenty"],
+                ["Shah Wali Allah ad-Dihlawi", "Al-Fawz al-Kabeer", "Only five"],
+            ], note: "The Salaf used naskh more widely than the later scholars: also for narrowing a general statement, attaching a condition, or explaining what was unclear.")),
             .longOnly(.text("The subject has its own classical books, among them those of Abu Ubayd al-Qaasim ibn Sallaam (d. 224 AH / 838 CE), an-NaHHaas, Makki ibn Abi Talib and Ibn al-Jawzi, and every scholar of tafsir and fiqh was expected to know it, because a verse acted on after its ruling was lifted is acted on wrongly.")),
             .shortOnly(.text("Much confusion comes from a change in how the word was used. The Salaf used naskh more widely than the later scholars, for narrowing or explaining a verse as well as for lifting its ruling, so the later lists of hundreds of abrogated verses were cut down by the careful scholars to about twenty, or even five.")),
         ]),
@@ -841,10 +971,17 @@ struct PreservationNaskhView: View {
             .longOnly(.ayah("87:6-7")),
             .longOnly(.hadith("muslim:1050", cite: "Sahih Muslim 1050", arabic: 53...116, english: [46...178])),
             .text("Every case of this kind was reported by the Companions themselves, with chains, in the most rigorous books of hadith. These are not admissions that something slipped away. They are reports of what Allah lifted, in the Prophet’s lifetime and by His own decision, before the final review of the Quran with Jibril and long before it was gathered into one volume."),
+            .tree("Three kinds of naskh", branches: [
+                ArticleBranch("The ruling lifted", "The verse stays in the muSHaf and is recited, but its ruling no longer applies. Example: the widow’s year of maintenance."),
+                ArticleBranch("The words lifted", "Revealed and recited for a time, then lifted from the recitation, while the ruling remained. Example: the verse of stoning."),
+                ArticleBranch("Both lifted", "The words and the ruling alike. Example: the ten sucklings that made a foster relationship."),
+            ]),
             .door(.article("PreservationClaimsView")),
         ]),
         ArticleSection("NOT A CHANGE OF MIND", [
             .markdown("The commonest objection to abrogation, raised first by some of the Jews of Madinah, is that it would mean Allah changed His mind. The Arabic for that is **badaa’ (بَدَاء)**: something becoming apparent that was not known before. It is impossible for Allah, whose knowledge has no beginning and no gap. When He revealed the first ruling, He knew that He would lift it, when He would lift it and what He would put in its place. What changes is what He commands at each time, by a decree written before any of it happened."),
+            .versus(ArticleVersus.Side("Badaa’", caption: "A change of mind: something becoming apparent that was not known before. Impossible for Allah, whose knowledge has no beginning and no gap."),
+                    ArticleVersus.Side("Naskh", caption: "What He commands changes at each time, by a decree written before any of it happened."), quranic: false),
             .text("A good teacher plans a whole course before the first lesson and moves the class to the next exercise when it is ready, and no one says he changed his mind on the day the class moved on. The comparison falls short, as every comparison with Allah does, because a teacher’s plan can fail and Allah’s cannot; but it shows why a later instruction does not imply ignorance earlier."),
             .longOnly(.text("Ibn Kathir (may Allah have mercy on him) answers the objection under 2:106 from the earlier scripture itself. The children of Adam married brother to sister, which was later forbidden; Nuh was permitted every animal after the ark, and later laws forbade some; Ya‘qub was married to two sisters at once, which the Torah later prohibited. A law that moves with the stages of a people is no contradiction in its Lawgiver.")),
             .longOnly(.text("Badaa’ has a chapter of its own in al-Kulayni’s al-Kaafi, the main hadith collection of the Twelver Shia, who apply it among other things to the succession of their imams. Ahl as-Sunnah reject attributing badaa’ to Allah in any form. What He commands changes by His wisdom; what He knows never changes.")),
@@ -865,6 +1002,8 @@ struct PreservationNaskhView: View {
             .longOnly(.markdown("Abrogation touches **commands and prohibitions**. It does not touch **reports**: what Allah tells of Himself, His names and attributes, the angels, the prophets, the past, the Hereafter and what is to come. A report that is true cannot become false, and one that was false could never have come from Allah. So the beliefs of Islam and its basic morals, truthfulness, justice, honouring parents, the prohibition of shirk, were never abrogated, and they are the same in every message Allah sent:")),
             .longOnly(.ayah("42:13", words: 1...23)),
             .shortOnly(.text("Abrogation touches commands and prohibitions. It does not touch reports: what Allah tells of Himself, the unseen, the past and what is to come, since a true report cannot become false. So the beliefs of Islam and its basic morals were never abrogated, and they are the same in every message Allah sent.")),
+            .versus(ArticleVersus.Side("Commands and prohibitions", caption: "Abrogation touches these: a ruling can be lifted by a later revelation."),
+                    ArticleVersus.Side("Reports", caption: "Abrogation never touches these: what Allah tells of Himself, the past and what is to come. A true report cannot become false."), quranic: false),
             .longOnly(.text("The laws, by contrast, differed from one messenger to another, for each community a law and a way (5:48). Naskh within the Quran is the same principle on a smaller scale: the religion is one, and its laws were given in stages.")),
             .longOnly(.ayah("5:48", words: 24...28)),
             .longOnly(.text("One case seems to test the rule. When 2:284 was revealed, saying that Allah will call people to account for what is within themselves whether they show it or hide it, the Companions came to the Prophet (peace be upon him) on their knees, saying that this was beyond their power. He told them to say, we hear and we obey, and they said it until it flowed on their tongues. Then:")),
@@ -925,11 +1064,18 @@ struct PreservationClaimsView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: every claim that the Quran was altered rests on a handful of reports, most of them about the Companions (may Allah be pleased with them), that the Muslims themselves recorded and examined: Ibn Mas‘ud’s copy without the two surahs of refuge, Ubayy’s copy with two prayers of qunoot, Uthman’s burning of the other copies, a sheet eaten by an animal, al-AHzaab once longer, the Shia narrations of taHreef, and al-Hajjaaj’s supposed changes. Read in full, each is a recitation Allah lifted in the lifetime of the Prophet Muhammad (peace and blessings be upon him), a private note in a private copy, one Companion’s view that the others corrected, or a report too weak to carry any claim. Against them stands a text carried by whole generations at once, which no single report can add to or take from."),
+            .root("tahrif"),
         ]),
         ArticleSection("WHO MUST BRING THE PROOF", [
             .text("Every claim that the Quran was changed is, in the end, a claim about evidence, and the Prophet (peace be upon him) laid down the rule for claims:"),
             .hadith("muslim:1711a", cite: "Sahih Muslim 1711, Sahih al-Bukhari 4552", arabic: 30...43, english: [0...27]),
             .markdown("The Quran is established by **tawaatur (تَوَاتُر)**: whole generations reciting the same text at once, in every city, each generation from the one before. No single report can make a verse Quran; that is why a reading carried by one chain, however sound, is not recited as Quran. For the same reason, no single report can unmake one. Whoever says that a surah was dropped or a verse added must bring evidence of the same weight as the text he challenges, and none has ever been brought."),
+            .chain([
+                ArticleChainLink("The Quran is established by tawaatur", "whole generations reciting the same text at once, in every city"),
+                ArticleChainLink("No single report can make a verse Quran", "a reading carried by one chain, however sound, is not recited as Quran"),
+                ArticleChainLink("No single report can unmake one", "for the same reason"),
+                ArticleChainLink("The one who claims a change must bring the proof", "evidence of the same weight as the text he challenges, and none has ever been brought"),
+            ], caption: "Why no single report can add to the Quran or take from it"),
             .longOnly(.text("A second fact changes the whole discussion. Almost every report the critics cite comes from the Muslims’ own books: Ibn Abi Dawud’s Kitaab al-MaSaaHif, Abu Ubayd’s FaDaa’il al-Quran, the collections of hadith, as-SuyooTi’s al-Itqaan. The scholars recorded these reports with their chains, graded them and explained them, openly, for centuries. When Arthur Jeffery set out in 1937 to collect the variants of the Companions’ copies, his main source was a Muslim book. A community hiding a corruption does not publish the evidence for it.")),
             .longOnly(.text("Some claims rest on misreading even sound reports. Zayd ibn Thaabit (may Allah be pleased with him) said that while copying the muSHaf for Uthman he found a verse of al-AHzaab only with Khuzaymah ibn Thaabit:")),
             .longOnly(.hadith("tirmidhi:3104", cite: "Jami‘ at-Tirmidhi 3104; graded Sahih by al-Albani; also Sahih al-Bukhari 4988", arabic: 149...189, english: [224...291])),
@@ -956,6 +1102,11 @@ struct PreservationClaimsView: View {
             .longOnly(.hadith("bukhari:5005", cite: "Sahih al-Bukhari 5005", arabic: 23...57, english: [2...66])),
             .longOnly(.text("Third, Ubayy’s own recitation reached us, and it does not contain these prayers. The readings of Naafi‘ of Madinah, Ibn Kathir of Makkah and Abu Amr of Basrah all run through his students, and every one of them has 114 surahs ending with an-Naas. Nor were the prayers lost. Muslims still say them in qunoot, as a supplication, which is all they ever were.")),
             .shortOnly(.text("The opposite claim is made about Ubayy ibn Ka‘b (may Allah be pleased with him): that his copy had two short prayers after the last surah, which are in fact a supplication of qunoot. But a private copy belonged to its owner, and writing a prayer in it no more made it Quran than a Muslim today makes a dua Quran by writing it inside the cover of his muSHaf. And Ubayy’s own recitation, which reached us through the readings of Naafi‘, Ibn Kathir and Abu Amr, has 114 surahs ending with an-Naas.")),
+            .table("Two copies, two opposite claims", columns: ["The copy of", "Ibn Mas‘ud", "Ubayy ibn Ka‘b"], rows: [
+                ["The report", "He would rub al-Falaq and an-Naas out of his copies", "It had two short prayers after the last surah"],
+                ["What it was", "One man’s view, held before the evidence reached him", "A supplication of qunoot, written in a private copy"],
+                ["His recitation", "The readings through his own students all contain both surahs", "It reached us with 114 surahs, ending with an-Naas"],
+            ]),
         ]),
         ArticleSection("WHY UTHMAN BURNED THE OTHER COPIES", [
             .text("Critics often ask why Uthman (may Allah be pleased with him) would burn copies of the Quran if he had nothing to hide. The answer is in the report of why he acted at all. Hudhayfah ibn al-Yamaan (may Allah be pleased with him) came back from the campaign in Armenia and Azerbaijan alarmed at how the soldiers of Sham and Iraq were quarrelling over their recitations:"),
@@ -965,6 +1116,8 @@ struct PreservationClaimsView: View {
             .longOnly(.hadith("nasai:5064", cite: "Sunan an-Nasa’i 5064; graded Sahih by al-Albani", arabic: 24...51, english: [6...44])),
             .longOnly(.text("He felt passed over for a younger man, and he told his students in Iraq to keep their copies; az-Zuhri adds that the leading Companions disliked his position (Jami‘ at-Tirmidhi 3104; graded Sahih by al-Albani). He never said that Zayd’s copy was wrong, and the readings of Kufah that come down from him are recited today within Uthman’s writing.")),
             .shortOnly(.text("Uthman did not compose a text. He had the sheets gathered under Abu Bakr copied by a committee under Zayd ibn Thaabit, sent the copies to the cities, and ordered the other written materials burned: private copies and pages that mixed the Quran with explanations, prayers and lifted recitations, which would have kept alive the very quarrel Hudhayfah feared. Burning was a respectful way to dispose of them, and the Companions, Ali among them, agreed.")),
+            .versus(ArticleVersus.Side("What was burned", caption: "Private copies, and pages that mixed the Quran with explanations, prayers and lifted recitations."),
+                    ArticleVersus.Side("What was copied", caption: "The sheets gathered under Abu Bakr, copied by a committee under Zayd ibn Thaabit and sent to the cities."), quranic: false),
             .door(.article("CompileView")),
         ]),
         ArticleSection("A SHEET, AN ANIMAL AND THE LENGTH OF AL-AHZAAB", [
@@ -981,6 +1134,12 @@ struct PreservationClaimsView: View {
             .shortOnly(.text("The claim that the Quran was distorted after the Prophet (peace be upon him), by Companions said to have suppressed verses about Ali and his descendants, appears in the classical hadith books of the Twelver Shia, though Shia scholars such as Ibn Baabawayh aS-Sadooq rejected it and most Shia today recite the same muSHaf as every other Muslim. Ahl as-Sunnah judge the claim, from whoever it comes, by what Allah said of His Book:")),
             .ayah("41:41-42", words: 6...21),
             .longOnly(.text("The claim also fails by its own history. Ali (may Allah be pleased with him) ruled as caliph for nearly five years, with every power to bring out a complete Quran if one had been hidden, and he led the prayer and taught from the copies of Uthman, whose work he defended. The reading most of the world recites, Hafs from Aasim, comes through Abu Abd ar-RaHmaan as-Sulami from Ali himself, and the chains of Hamzah and al-Kisaa’i include al-Husayn ibn Ali. The household of the Prophet recited the Quran that every Muslim recites. To claim that they knew of a fuller one and hid it is to accuse them, not the Companions, of betraying the trust.")),
+            .longOnly(.checklist([
+                "**Ali ruled as caliph for nearly five years**, with every power to bring out a complete Quran if one had been hidden.",
+                "**He led the prayer and taught from the copies of Uthman**, whose work he defended.",
+                "**Hafs from Aasim**, the reading most of the world recites, comes through Abu Abd ar-RaHmaan as-Sulami from Ali himself.",
+                "**The chains of Hamzah and al-Kisaa’i** include al-Husayn ibn Ali.",
+            ], title: "The claim fails by its history")),
             .longOnly(.text("The scholars of Ahl as-Sunnah state the ruling plainly: whoever believes that the Quran in the hands of the Muslims is incomplete, that verses were dropped or hidden, has disbelieved, because he denies Allah’s promise to guard it. Al-QaaDi IyaaD records this as agreed in ash-Shifa, and Ibn Taymiyyah says the same in aS-Saarim al-Maslool. The ruling concerns the belief. Judging a particular person is left to the scholars, with care, once its conditions are met.")),
             .shortOnly(.text("The claim also fails by its own history. Ali (may Allah be pleased with him) ruled as caliph for nearly five years, with every power to bring out a complete Quran if one had been hidden, and he led the prayer and taught from the copies of Uthman. Whoever believes that the Quran in the hands of the Muslims is incomplete has disbelieved, because he denies Allah’s promise to guard it.")),
             .door(.article("ShiaAnswerView")),
@@ -990,6 +1149,11 @@ struct PreservationClaimsView: View {
             .longOnly(.text("Other reports describe al-Hajjaaj’s real interest in the muSHaf: in his time the students of Abu al-Aswad completed the dots that tell letters apart, and he is said to have had the letters of the muSHaf counted. Neither changes a letter. And the history makes the claim impossible in any case. Al-Hajjaaj governed Iraq, not Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters. His own provinces were full of memorisers who hated him; he put one of the greatest of them, Sa‘id ibn Jubayr, to death. Aasim, whose reading most Muslims recite, was teaching in Kufah under his rule. A governor who altered the Quran would have been denounced in every city he did not rule, and his alteration would have stopped at his border.")),
             .longOnly(.text("The manuscripts settle it. The Tübingen copy, its parchment dated to 649–675 CE, and the Birmingham leaves were almost certainly written before al-Hajjaaj came to Iraq in 75 AH (694 CE), and their text is the text recited today.")),
             .shortOnly(.text("The history makes the claim impossible in any case. Al-Hajjaaj governed Iraq, not Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters, and the Tübingen copy and the Birmingham leaves, almost certainly written before he came to Iraq, carry the text recited today.")),
+            .checklist([
+                "**An abandoned narrator.** The report’s chain runs through Abbaad ibn Suhayb, whom the hadith critics abandoned as a narrator.",
+                "**Iraq only.** Al-Hajjaaj governed Iraq, not Makkah, Madinah, Sham or Egypt, each with its own copy from Uthman and its own reciters.",
+                "**Older manuscripts.** The Tübingen copy and the Birmingham leaves, almost certainly written before he came to Iraq, carry the text recited today.",
+            ], title: "Why the report cannot stand"),
             .door(.article("PreservationManuscriptsView")),
         ]),
         ArticleSection("COMMON QUESTIONS", [

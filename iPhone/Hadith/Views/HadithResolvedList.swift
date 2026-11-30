@@ -868,12 +868,17 @@ private struct HadithOpenInBookRoot: ViewModifier {
 /// in the book, opens the chain, copies, shares.
 struct HadithListRow: View {
     private var settings: Settings { .shared }
-    /// Snapshotted at creation (the `HadithRow` rule): this view observes no settings, so it only redraws
-    /// when a field it holds changes. The signature folds every hadith display setting its body reads
-    /// (Arabic/English shown, sizes, face, accent, Allah highlight); without it a size or accent change
-    /// left the visible rows as they were (2026-10-28).
+    /// Snapshotted at creation, for the parents that re-render: the signature folds every hadith
+    /// display setting this body reads (Arabic/English shown, sizes, face, accent, Allah highlight),
+    /// so a change to one is a field change (2026-10-28). The row also observes the slices those
+    /// settings live in (below, the `HadithRow` rule of 2026-11-29), because a list whose host
+    /// observes none of them kept its old sizes until it was left and reopened.
     var renderSettingsSignature: String = Settings.shared.hadithRenderSettingsSignature
     @ObservedObject private var userData = HadithUserData.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.hadithOpenInBook) private var openInBook
 
     let entry: HadithListEntry

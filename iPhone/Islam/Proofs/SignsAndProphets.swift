@@ -319,6 +319,9 @@ struct SignArticleSections: View {
     }
 
     var body: some View {
+        // The page's contents first (2026-11-29), each line a jump to its section; nothing on a page
+        // of a section or two.
+        ArticleContentsSection()
         if let lead {
             Section {
                 ArticleLead(lead)

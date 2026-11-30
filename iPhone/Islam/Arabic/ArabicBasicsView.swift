@@ -11,6 +11,8 @@ struct ArabicBasicsView: View {
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
     private let settings = Settings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     var body: some View {
         List {
             Group {
@@ -551,6 +553,7 @@ struct BaaHaaShapesView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     /// The dotless pair: U+066E (dotless baa), haa, and a tatweel so the haa stays in its joining form.
     static let skeleton = "\u{066E}\u{062D}\u{0640}"
 

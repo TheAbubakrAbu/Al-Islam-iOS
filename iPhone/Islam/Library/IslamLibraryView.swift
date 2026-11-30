@@ -100,7 +100,7 @@ struct IslamLibraryView: View {
             .autoOpenArticle(openArticle, home: home)
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [home],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch(searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch(home.title, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle(home.title)

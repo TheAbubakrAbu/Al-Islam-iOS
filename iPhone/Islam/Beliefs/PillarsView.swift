@@ -80,7 +80,7 @@ struct PillarsView: View {
             }
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [.pillars],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch(searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch("Pillars & Beliefs", searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle("Pillars & Beliefs")

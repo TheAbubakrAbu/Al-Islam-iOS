@@ -108,6 +108,12 @@ struct PrayerWidgetContextRow: View {
         .font(font)
         .foregroundColor(skyStyle ? .white.opacity(0.75) : .secondary)
         .lineLimit(1)
+        // Its own height, whatever the column around it offers first. The date may shrink to fit a
+        // narrow WIDTH, and a line that may shrink is also the one a stack squeezes when its first,
+        // equal-share offer is a point short: on the Current Prayer board the date was drawn at three
+        // quarters of the city's size beside a tall, half-empty arc (seen 2026-11-29, once the city
+        // line stopped shrinking and the whole squeeze fell on the date).
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The date keeps its size first (shrinking a little if it must); the place line truncates.
@@ -118,10 +124,46 @@ struct PrayerWidgetContextRow: View {
     }
 }
 
+/// The city as every widget prints it: at the line's own size, never squeezed. A name too long for its
+/// slot is SHORTENED, not shrunk: first the region goes ("Rancho Santa Margarita, CA" becomes "Rancho
+/// Santa Margarita"), then the name ends in an ellipsis.
+///
+/// It used to be a bare `Text` that inherited its layout's `minimumScaleFactor` (0.5 or 0.6 on most
+/// widgets), so a long city was set at half size between a full-size location arrow and a full-size
+/// temperature, and often cut as well (Abu, 2026-11-29: "the city gets squished and looks ugly").
+/// The 0.9 here is only the last few points before the ellipsis; it replaces whatever the layout set.
+struct WidgetCityText: View {
+    let city: String
+
+    /// The city without its region, or nil when there is nothing to drop: no comma (Latin or Arabic),
+    /// or a pair of coordinates standing in for a city that has no name yet ("(21.422, 39.826)").
+    static func withoutRegion(_ city: String) -> String? {
+        guard !city.hasPrefix("("), let comma = city.firstIndex(where: { $0 == "," || $0 == "\u{060C}" }) else { return nil }
+        let name = city[..<comma].trimmingCharacters(in: .whitespaces)
+        return name.count >= 3 ? name : nil
+    }
+
+    var body: some View {
+        Group {
+            if let short = Self.withoutRegion(city) {
+                ViewThatFits(in: .horizontal) {
+                    Text(city)
+                    Text(short)
+                }
+            } else {
+                Text(city)
+            }
+        }
+        .lineLimit(1)
+        .truncationMode(.tail)
+        .minimumScaleFactor(0.9)
+    }
+}
+
 /// The city with the weather to its RIGHT, on one line (Abu, 2026-10-11: "if you mention the temperature
 /// put it to the right of location, if it can't fit then truncate"). The temperature never shrinks or
-/// clips; the city name gives way with a trailing ellipsis. With no city yet, the weather stands alone;
-/// with neither, nothing.
+/// clips; the city name gives way, by `WidgetCityText`'s rule: shortened, never set smaller than the
+/// arrow and the temperature beside it. With no city yet, the weather stands alone; with neither, nothing.
 struct WidgetCityWeatherLine: View {
     let city: String
     let weather: SkyWeather?
@@ -132,8 +174,7 @@ struct WidgetCityWeatherLine: View {
                 HStack(spacing: 3) {
                     Image(systemName: "location.fill")
 
-                    Text(city)
-                        .truncationMode(.tail)
+                    WidgetCityText(city: city)
                 }
             }
             WidgetWeatherChip(weather: weather)
@@ -676,7 +717,7 @@ struct FastingCountdownView: View {
                             .font(.caption2)
                             .foregroundColor(accent)
 
-                        Text(entry.currentCity)
+                        WidgetCityText(city: entry.currentCity)
                             .font(.caption2)
                     }
 
@@ -879,6 +920,9 @@ struct PrayerWindowRing: View {
     /// not: the capacity gauge keeps its 58 pt whatever frame it is given, and framed at 46 it ran
     /// over the lines beside it, so there it is laid out at its own size and scaled.
     var diameter: CGFloat = PrayerWindowRing.gaugeDiameter
+    /// The time to write in the middle in place of the current prayer's symbol: the lock screen's ring
+    /// holds the time it is filling toward (see `PrayerRingLockView`).
+    var clock: Date? = nil
 
     /// The capacity gauge's own size on an iPhone, outside a widget.
     static let gaugeDiameter: CGFloat = 58
@@ -909,19 +953,63 @@ struct PrayerWindowRing: View {
             .tint(tint)
             .frame(width: diameter, height: diameter)
 
-            Image(systemName: current.image)
-                .font(symbolFont)
+            if let clock {
+                PrayerRingClock(time: clock, width: diameter - 14)
+            } else {
+                Image(systemName: current.image)
+                    .font(symbolFont)
+                    .accessibilityHidden(true)
+            }
         }
-        .accessibilityHidden(true)
     }
 }
 
-/// The Prayer Ring widgets' first line: the NEXT prayer's name with the time it comes in beside it
-/// ("Asr 3:45 PM"), the name in `nameFont`, the time a step lighter (Abu, 2026-11-26: "would be fire
-/// if it mentions the time of the next prayer"). One run of text, so the two shrink together where
-/// the line is tight (a long name on the lock screen) and never each on its own. `timeColor` is for
-/// the home screen, where the name wears the accent; nil leaves the time the line's own colour, as
-/// the lock screen's one-colour rendering wants.
+/// A prayer's time set to sit inside a ring: the clock over its AM or PM ("3:45" above a small "PM"),
+/// or the clock alone on a 24-hour phone ("15:45"). One size for every prayer: "12:45" is the widest a
+/// clock gets and is what the size is chosen for, so Dhuhr's time is not set smaller than Asr's.
+@available(iOS 16.0, *)
+struct PrayerRingClock: View {
+    let time: Date
+    /// The room between the ring's strokes.
+    let width: CGFloat
+
+    /// "3:45 PM" as ("3:45", "PM"); a 24-hour "15:45" as ("15:45", nil).
+    static func parts(_ time: Date) -> (clock: String, period: String?) {
+        let formatter = AdhanWidgetDateFormatting.shortTimeFormatter
+        let whole = formatter.string(from: time)
+        for symbol in [formatter.amSymbol, formatter.pmSymbol] {
+            guard let symbol, !symbol.isEmpty, whole.contains(symbol) else { continue }
+            let clock = whole.replacingOccurrences(of: symbol, with: "").trimmingCharacters(in: .whitespaces)
+            return clock.isEmpty ? (whole, nil) : (clock, symbol)
+        }
+        return (whole, nil)
+    }
+
+    var body: some View {
+        let parts = Self.parts(time)
+        VStack(spacing: -2) {
+            Text(parts.clock)
+                .font(.system(size: 11.5, weight: .bold))
+
+            if let period = parts.period {
+                Text(period)
+                    .font(.system(size: 8, weight: .semibold))
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(width: width)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(AdhanWidgetDateFormatting.shortTimeFormatter.string(from: time)))
+    }
+}
+
+/// The home screen Prayer Ring widgets' first line: the NEXT prayer's name with the time it comes in
+/// beside it ("Asr 3:45 PM"), the name in `nameFont`, the time a step lighter and in `timeColor`
+/// (Abu, 2026-11-26: "would be fire if it mentions the time of the next prayer"). One run of text, so
+/// the two shrink together where the line is tight and never each on its own. The lock screen widget
+/// wore it too until 2026-11-29; its column was too narrow for the pair, and its time is inside the
+/// ring now (`PrayerRingClock`).
 @available(iOS 16.0, *)
 struct PrayerRingNameLine: View {
     let next: Prayer
@@ -936,49 +1024,61 @@ struct PrayerRingNameLine: View {
     }
 }
 
-/// Lock screen, rectangular: the ring, then the NEXT prayer's name and time, the live countdown to it
-/// and the city, three lines in the weather widget's grammar (name and countdown bold, the place regular).
+/// Lock screen, rectangular: the ring with the NEXT prayer's time written inside it, that prayer's name
+/// and the live countdown beside it, and the city on a line of its own across the bottom.
 ///
-/// The ring is 46 pt and 8 pt from the lines since 2026-11-26. It was 58 and 10, 14 pt more of a widget
-/// that is 160 pt wide on a 17 Pro, and a city of any length was set at the 0.6 floor and still cut
-/// (Abu: "circle is a little too big the city barely has any space"). The lines have that 14 pt now,
-/// and the city is a size down so that more of it is read before it shrinks at all (10 pt since
-/// 2026-11-29, the other lock widgets' city).
+/// Fourth pass, 2026-11-29 (Abu: "still so chopped ... all 3 text look so ugly"). Until then the ring
+/// held the current prayer's symbol and three lines shared the 92 pt beside it: the name with its time,
+/// the countdown, the city. That column is too narrow for any of them at a size worth reading. "Maghrib
+/// 5:45 PM" shrank to fit while "Asr 3:45 PM" did not (a different size before every prayer, and a
+/// traveler's "Maghrib/Isha" lost its time to an ellipsis), and a city as long as "Rancho Santa
+/// Margarita, CA" was either set at 6 pt or cut. Each pass since 2026-11-26 moved a size and left the
+/// arrangement, so the three lines stayed three unrelated sizes.
 ///
-/// The countdown is a semibold footnote since the same day (Abu: "make the countdown smaller to make
-/// more space"). As a bold headline it was the name line's twin, two equal lines that filled the widget
-/// from top to bottom with the city pressed under them. A subheadline was tried first and was too close
-/// to the headline to read as smaller; at the city's size, a weight heavier, the stack leaves air above
-/// and below, the next prayer and its time read first, and the timer reads as the detail under them.
+/// So each thing has the room it needs now, and one size whatever the prayer:
+/// - the time is inside the ring, the way the lock screen's own alarm widget sets one: the ring fills
+///   toward the time written in it, and the name line no longer has to carry it;
+/// - the name (a headline) and the countdown (a subheadline) have the column to themselves;
+/// - the city has the widget's whole width, where 26 characters fit at 11 pt without shrinking.
+///   `WidgetCityText` drops the region and then truncates a longer one; it never shrinks.
+///
+/// The ring is 44 pt: with the city's line under it that is the widget's 58 pt of content exactly.
 @available(iOS 16.0, *)
 struct PrayerRingLockView: View {
     var entry: PrayersProvider.Entry
 
     var body: some View {
         if let current = entry.currentPrayer, let next = entry.nextPrayer, current.time < next.time {
-            HStack(spacing: 8) {
-                PrayerWindowRing(current: current, next: next, entryDate: entry.date,
-                                 symbolFont: .system(size: 14, weight: .semibold), diameter: 46)
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 8) {
+                    PrayerWindowRing(current: current, next: next, entryDate: entry.date,
+                                     diameter: 44, clock: next.time)
 
-                VStack(alignment: .leading, spacing: 0) {
-                    PrayerRingNameLine(next: next)
+                    VStack(alignment: .leading, spacing: -1) {
+                        Text(next.displayName.localizedDisplay)
+                            .font(.headline)
+                            // For a name the column cannot hold whole (a traveler's "Maghrib/Isha",
+                            // a long translation); every single prayer's name fits at full size.
+                            .minimumScaleFactor(0.7)
 
-                    PrayerRingTimer(entry: entry, next: next)
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-
-                    // 10 pt, the city's size on the other lock screen widgets (Abu, 2026-11-29: "the
-                    // location needs to be smaller"). At the footnote it shared the timer's size and a
-                    // city like "Rancho Santa Margarita, CA" was cut at "Margarit...".
-                    if !entry.currentCity.isEmpty {
-                        Text(entry.currentCity)
-                            .font(.system(size: 10))
+                        PrayerRingTimer(entry: entry, next: next)
+                            .font(.subheadline.weight(.medium).monospacedDigit())
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // At its own height whatever the stack offers. A VStack first offers each child an
+                // equal share (half the widget here), and under that offer the name, the one line
+                // allowed to shrink, was set at its floor although the row then took its 44 pt.
+                .fixedSize(horizontal: false, vertical: true)
+
+                if !entry.currentCity.isEmpty {
+                    WidgetCityText(city: entry.currentCity)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                }
             }
+            .lineLimit(1)
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
         } else {
@@ -1185,12 +1285,21 @@ struct NextPrayerBoardView: View {
                     // The prayer and its countdown on ONE line (the "CURRENT" label above them and the
                     // title-sized timer beneath are gone): the two lines that freed hold the date and
                     // the city, which this layout had no room for (user request, 2026-09-05).
+                    //
+                    // A traveler's combined prayer ("Maghrib/Isha") is too long for this half-width
+                    // column beside its symbol and the countdown: it was set at half size and still
+                    // cut ("Maghrib/Is..."). It drops the symbol, as the lock screen widgets do for a
+                    // combined name, and steps down one size; the name takes its width first.
+                    let combined = current.nameTransliteration.contains("/")
                     HStack(spacing: 5) {
-                        Image(systemName: current.image)
-                            .font(.subheadline)
+                        if !combined {
+                            Image(systemName: current.image)
+                                .font(.subheadline)
+                        }
 
                         Text(current.displayName.localizedDisplay)
-                            .font(.headline)
+                            .font(combined ? .subheadline.weight(.semibold) : .headline)
+                            .layoutPriority(1)
 
                         Spacer(minLength: 4)
 

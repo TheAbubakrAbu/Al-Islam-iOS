@@ -1,0 +1,904 @@
+import SwiftUI
+
+// The diagrams of 2026-11-29 and the contents at the top of every article (Abu: "At the top of each
+// article I want a table of content that allows me to jump down. I want more diagrams and explanations
+// and prettier stuff rather than a wall of text. ... When explaining big important Arabic terms that are
+// core relevant to the article ... break down the word").
+//
+// Four cards join the design kit (ArticleDesign.swift), each a block of a data-backed article and a
+// view a view-based page writes with the same arguments:
+//
+//     .root("salah")                              ArticleRootCard("salah")
+//     .table("Title", columns: [...], rows: [[...]])   ArticleTableCard("Title", columns: ..., rows: ...)
+//     .tree("Trunk", branches: [ArticleBranch(...)])   ArticleTreeCard("Trunk", branches: ...)
+//     .timeline([ArticleMoment(...)], title: "...")    ArticleTimelineCard([...], title: "...")
+//
+// The corpus builder (Scripts/build_islam_corpus.py) reads every one into sentences for the search and
+// the Ask AI, and writes the tables the top of the page reads: each page's contents
+// (`ArticleLengths.contents`), how many diagrams and key terms it has (`ArticleLengths.visuals`), and a
+// view-based page's cards as blocks (`ArticleVisuals`), which is what its Diagrams version draws.
+
+// MARK: - Contents
+
+/// A page's sections as its contents list them.
+enum ArticleContents {
+    struct Entry: Hashable {
+        /// The section's heading as the page writes it, which is what the jump lands on.
+        let heading: String
+        /// The heading as the contents show it, in sentence capitals and the tab's transliteration.
+        let title: String
+    }
+
+    /// Fewer sections than this and the page is short enough to see whole: no contents.
+    static let minimum = 3
+
+    /// The sections `length` shows of `article`, in the page's order, SUMMARY left out (it is the card
+    /// right under the contents). Read from the builder's table, one section a line:
+    /// "LSV|HEADING|Title", the letters saying which versions show it (Long, Short) and whether it has
+    /// a diagram or a key term (V), which is what the Diagrams version lists.
+    static func entries(for article: String, in length: ArticleLength, headings: [String] = []) -> [Entry] {
+        guard let table = ArticleLengths.contents[article] else {
+            // A page outside the builder's table lists its own headings (`headings`), each once.
+            var seen = Set<String>()
+            return headings.filter { seen.insert($0).inserted }.map { Entry(heading: $0, title: title($0)) }
+        }
+        let flag: Character = length == .diagrams ? "V" : length == .short ? "S" : "L"
+        return table.split(separator: "\n").compactMap { line in
+            let parts = line.split(separator: "|", maxSplits: 2, omittingEmptySubsequences: false)
+            guard parts.count == 3, parts[0].contains(flag), parts[1] != "SUMMARY" else { return nil }
+            return Entry(heading: String(parts[1]), title: String(parts[2]))
+        }
+    }
+}
+
+extension ArticleContents {
+    /// A heading in sentence capitals, for a page whose contents the builder did not write: "WHAT CAME
+    /// OF IT" -> "What Came of It". The builder's own titles also carry the tab's transliteration
+    /// (Scripts/build_islam_corpus.py, `contents_title`); these pages' headings are plain English.
+    static func title(_ heading: String) -> String {
+        let small: Set<String> = ["a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on",
+                                  "or", "the", "to", "with"]
+        let words = heading.lowercased().split(separator: " ")
+        return words.enumerated().map { index, word in
+            let text = String(word)
+            if index > 0, index < words.count - 1, small.contains(text) { return text }
+            guard let first = text.firstIndex(where: \.isLetter) else { return text }
+            return text.replacingCharacters(in: first...first, with: text[first].uppercased())
+        }.joined(separator: " ")
+    }
+}
+
+/// The contents of an article, under its switch and above its SUMMARY: every section of the version on
+/// screen, numbered, each a jump to its heading. Drawn by `ArticleLengthSection`; nothing on a page of
+/// a section or two, or one with no article id.
+struct ArticleContentsSection: View {
+    @Environment(\.articleLengthControl) private var control
+
+    var body: some View {
+        // A branch round a whole Section: the List still counts the page's rows off their types.
+        if let control {
+            let entries = ArticleContents.entries(for: control.article, in: control.length, headings: control.headings)
+            if entries.count >= ArticleContents.minimum {
+                Section {
+                    ArticleContentsCard(entries: entries, jump: control.jump)
+                        // A new list for another version: it opens folded again.
+                        .id(control.length)
+                }
+            }
+        }
+    }
+}
+
+/// The contents' card: the first few sections, and the rest behind "Show All" on a long page, so the
+/// summary under it stays on the first screen.
+private struct ArticleContentsCard: View {
+    @Environment(\.appearance) private var appearance
+
+    let entries: [ArticleContents.Entry]
+    let jump: (String) -> Void
+
+    @State private var expanded = false
+
+    /// A page of up to this many sections lists them all; a longer one folds after `folded`.
+    private static let unfolded = 7
+    private static let folded = 5
+
+    private var folds: Bool { entries.count > Self.unfolded }
+
+    var body: some View {
+        let accent = appearance.accent
+        let shown = folds && !expanded ? Array(entries.prefix(Self.folded)) : entries
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline) {
+                ArticleEyebrow(text: AppLanguage.article("CONTENTS"), systemImage: "list.bullet", accent: accent)
+                Spacer(minLength: 8)
+                Text(verbatim: "\(entries.count) \(AppLanguage.article("sections"))")
+                    .font(.caption.monospacedDigit())
+                    .foregroundColor(.secondary)
+            }
+            .padding(.bottom, 6)
+
+            ForEach(Array(shown.enumerated()), id: \.element) { index, entry in
+                row(entry, number: index + 1, accent: accent)
+            }
+
+            if folds {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    withAnimation(.easeInOut(duration: 0.22)) { expanded.toggle() }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(verbatim: expanded ? AppLanguage.article("Show Less")
+                                                : "\(AppLanguage.article("Show All")) \(entries.count)")
+                            .font(.footnote.weight(.semibold))
+                        Image(systemName: "chevron.down")
+                            .font(.caption2.weight(.bold))
+                            .rotationEffect(.degrees(expanded ? 180 : 0))
+                    }
+                    .foregroundColor(accent)
+                    .padding(.top, 8)
+                    .padding(.bottom, 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+            }
+        }
+        .padding(.top, 12)
+        .padding(.bottom, 10)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .padding(.vertical, 2)
+        .articleCardRow()
+    }
+
+    private func row(_ entry: ArticleContents.Entry, number: Int, accent: Color) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            jump(entry.heading)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(verbatim: "\(number)")
+                    .font(.footnote.weight(.bold).monospacedDigit())
+                    .foregroundColor(accent)
+                    .frame(minWidth: 20, alignment: .trailing)
+
+                Text(verbatim: entry.title)
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer(minLength: 6)
+
+                Image(systemName: "arrow.down")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.secondary.opacity(0.7))
+            }
+            .padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(Text(verbatim: entry.title))
+        .accessibilityHint(Text(verbatim: AppLanguage.article("Jumps to this section")))
+    }
+}
+
+// MARK: - The diagrams of a view-based page
+
+#if os(iOS)
+/// A view-based page in its Diagrams version: the page's own List gives way to the list of its cards
+/// the corpus builder wrote (`ArticleVisuals`), drawn as any data-backed article is, and closed by the
+/// page's own sources and its Previous and Next. A data-backed page needs none of this (its
+/// `ArticleSectionsView` leaves its prose out itself) and has no table here, so it stays as it is.
+struct ArticleVisualsPage: ViewModifier {
+    let article: String
+
+    @Environment(\.articleLength) private var length
+
+    func body(content: Content) -> some View {
+        if length == .diagrams, let sections = ArticleVisuals.sections(for: article) {
+            List {
+                Group {
+                    ArticleSectionsView(sections: sections)
+                    ArticleSourcesSection(article: article)
+                }
+                .themedListRowBackground()
+            }
+            .englishArticle()
+            // Half the pages put their title on the List this one stands in for.
+            .navigationTitle(Text(verbatim: ArticleVisuals.titles[article] ?? ""))
+        } else {
+            content
+        }
+    }
+}
+#endif
+
+// MARK: - Word roots
+
+/// Where an Arabic term comes from, as a diagram of its own (Abu, 2026-11-29: "for what is salah i want
+/// u to break down the word salah comes from s l w and it means this ... like a diagram or a square or
+/// rectangle ... show its big and important and not just part of the text"): the word, its root letters
+/// one to a tile, what the root means, then the two meanings the scholars give every term, in the
+/// language and in Islam, and the words that grow from the same root. The words are `ArticleWordRoots`'
+/// (ArticleWordRoots.swift), named by key so a term reads the same on every page that explains it.
+struct ArticleRootCard: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    let key: String
+
+    init(_ key: String) {
+        self.key = key
+    }
+
+    var body: some View {
+        // One container round the lookup, so the row is one view whether the table has the key or not.
+        ZStack {
+            if let entry = ArticleWordRoots.named(key) {
+                card(entry)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // The card is its row, as the lead is: no row ground behind it, edge to edge. On the outermost
+        // view, where the List's cell reads it.
+        .articleCardRow()
+    }
+
+    private func card(_ entry: ArticleWordRoot) -> some View {
+        let accent = appearance.accent
+        return VStack(alignment: .leading, spacing: 14) {
+            ArticleEyebrow(text: AppLanguage.article("WORD ORIGIN"), systemImage: "character.book.closed.fill", accent: accent)
+
+            HStack(alignment: .center, spacing: 12) {
+                Text(verbatim: entry.word)
+                    .font(.title2.weight(.bold))
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer(minLength: 8)
+
+                Text.islamArabic(entry.arabic, highlightAllah: appearance.highlightAllahIslam)
+                    .font(appearance.islamArabicFont(base: 38, relativeTo: .largeTitle))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+
+            rootTiles(entry, accent: accent)
+
+            VStack(alignment: .leading, spacing: 0) {
+                meaning(AppLanguage.article("IN THE LANGUAGE"), entry.language, accent: accent, last: false)
+                meaning(AppLanguage.article("IN ISLAM"), entry.islam, accent: accent, last: true)
+            }
+
+            if !entry.family.isEmpty {
+                family(entry, accent: accent)
+            }
+        }
+        .padding(.vertical, 16)
+        .padding(.horizontal, 15)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 1.1, radius: 20))
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// The root, one letter to a tile, read right to left as it is written, its Latin letter under
+    /// each, and what the root means beside them (under them where the text is large or the screen
+    /// narrow).
+    private func rootTiles(_ entry: ArticleWordRoot, accent: Color) -> some View {
+        let letters = entry.letters
+        let latin = entry.latinLetters
+        let tiles = HStack(spacing: 7) {
+            ForEach(Array(letters.enumerated()), id: \.offset) { index, letter in
+                VStack(spacing: 3) {
+                    Text(verbatim: letter)
+                        .font(appearance.islamArabicFont(base: 30, relativeTo: .title))
+                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .frame(width: Self.tile, height: Self.tile)
+                        .background(
+                            RoundedRectangle(cornerRadius: 13, style: .continuous)
+                                .fill(LinearGradient(colors: [accent.opacity(0.95), accent.opacity(0.68)],
+                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                        )
+                    // Monospaced: its small l has a foot, so "l" is not read as a capital I.
+                    Text(verbatim: index < latin.count ? latin[index] : "")
+                        .font(.system(.footnote, design: .monospaced).weight(.bold))
+                        .foregroundColor(accent)
+                }
+            }
+        }
+        // The first letter of the root on the right, as Arabic is read.
+        .environment(\.layoutDirection, .rightToLeft)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(AppLanguage.article("Root letters")) \(entry.rootLatin)"))
+
+        let sense = VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: AppLanguage.article("THE ROOT MEANS"))
+                .font(.caption2.weight(.bold))
+                .tracking(AppLanguage.letterSpacing(1.1))
+                .foregroundColor(.secondary)
+            Text(verbatim: entry.rootMeaning)
+                .font(.headline)
+                .foregroundColor(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+
+        // Chosen from the size and the platform, never measured (`ViewThatFits` in a List row sizes the
+        // row for its taller choice).
+        let layout = Self.stacks(typeSize) ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                                           : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+        return layout {
+            tiles
+            sense
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(accent.opacity(0.09)))
+    }
+
+    #if os(watchOS)
+    private static let tile: CGFloat = 34
+    private static func stacks(_ size: DynamicTypeSize) -> Bool { true }
+    #else
+    private static let tile: CGFloat = 46
+    private static func stacks(_ size: DynamicTypeSize) -> Bool { size >= .xxLarge }
+    #endif
+
+    /// One of the term's two meanings, on the rail that runs from the language to the religion. The dot
+    /// and the rail are the row's background, so they are exactly as tall as its words: as a sibling in
+    /// an HStack the rail was only offered the row's share of the card, and stopped short beside a long
+    /// paragraph.
+    private func meaning(_ label: String, _ text: String, accent: Color, last: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: label)
+                .font(.caption2.weight(.bold))
+                .tracking(AppLanguage.letterSpacing(1.1))
+                .foregroundColor(last ? accent : .secondary)
+            ArticleParagraph(verbatim: text, textStyle: .subheadline, highlightsAllah: true)
+        }
+        .padding(.bottom, last ? 0 : 12)
+        .padding(.leading, 21)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .topLeading) {
+            VStack(spacing: 0) {
+                Circle()
+                    .fill(last ? accent : accent.opacity(0.45))
+                    .frame(width: 10, height: 10)
+                    .padding(.top, 3)
+                if !last {
+                    Rectangle()
+                        .fill(accent.opacity(0.3))
+                        .frame(width: 2)
+                        .frame(maxHeight: .infinity)
+                }
+            }
+            .frame(width: 10)
+        }
+    }
+
+    /// The words that grow from the same root, each with its Arabic and what it means.
+    private func family(_ entry: ArticleWordRoot, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(verbatim: AppLanguage.article("FROM THE SAME ROOT"))
+                .font(.caption2.weight(.bold))
+                .tracking(AppLanguage.letterSpacing(1.1))
+                .foregroundColor(.secondary)
+
+            ForEach(entry.family, id: \.self) { relative in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: relative.word)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.primary)
+                        Text(verbatim: relative.meaning)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    Spacer(minLength: 8)
+
+                    Text.islamArabic(relative.arabic, highlightAllah: appearance.highlightAllahIslam)
+                        .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
+                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                        .foregroundColor(accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                .padding(.vertical, 7)
+                .padding(.horizontal, 11)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.07)))
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+// MARK: - A card's title
+
+/// The title over a table or a timeline, written as its article wrote it (a sentence, with the tab's
+/// transliteration: "The conditions of wuDu"), so not the tracked capitals of an eyebrow, which a
+/// spelling like that does not survive. The checklist's title is the same weight and colour.
+struct ArticleCardTitle: View {
+    let text: String
+    let systemImage: String
+    let accent: Color
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            Image(systemName: systemImage)
+                .font(.footnote.weight(.bold))
+            Text(verbatim: text.articleDisplayDigits)
+                .font(.subheadline.weight(.bold))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundColor(accent)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+// MARK: - Table
+
+/// A small table: what a paragraph listing "this one is two, that one four" is trying to be. A title,
+/// the header cells, then the rows, the first cell of each naming the row. Where a grid cannot hold its
+/// columns (the largest text sizes, the watch) each row is set as its name over "Header: value" lines.
+struct ArticleTableCard: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    let title: String
+    let columns: [String]
+    let rows: [[String]]
+    var note: String?
+
+    init(_ title: String, columns: [String], rows: [[String]], note: String? = nil) {
+        self.title = title
+        self.columns = columns
+        self.rows = rows
+        self.note = note
+    }
+
+    private var stacks: Bool {
+        #if os(watchOS)
+        return true
+        #else
+        return typeSize.isAccessibilitySize
+        #endif
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 10) {
+            ArticleCardTitle(text: title, systemImage: "tablecells", accent: accent)
+
+            // One container round the two layouts, chosen from the size.
+            ZStack(alignment: .topLeading) {
+                if stacks {
+                    stacked(accent: accent)
+                } else {
+                    grid(accent: accent)
+                }
+            }
+
+            if let note, !note.isEmpty {
+                ArticleParagraph(articleMarkdown: note, textStyle: .caption, secondary: true)
+            }
+        }
+        .padding(.vertical, 13)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 0.55))
+        .padding(.vertical, 3)
+    }
+
+    private func cell(_ row: [String], _ column: Int) -> String {
+        column < row.count ? row[column] : ""
+    }
+
+    /// The columns that hold only short cells (a name, a number): each takes the width of its longest
+    /// cell and never wraps, and the rest share what is left. A Grid offers every column an equal
+    /// share and gives none of it back, so without this a column of numbers sat on a third of the card
+    /// while the sentence beside it wrapped. Never all of them: the last one then fills the card.
+    private var tight: Set<Int> {
+        let limit = columns.count > 3 ? 7 : 12
+        var found = Set(columns.indices.filter { column in
+            ([columns[column]] + rows.map { cell($0, column) }).allSatisfy { $0.replacingOccurrences(of: "**", with: "").count <= limit }
+        })
+        if found.count == columns.count, let last = columns.indices.last { found.remove(last) }
+        return found
+    }
+
+    private func grid(accent: Color) -> some View {
+        let tight = tight
+        return Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 8) {
+            GridRow {
+                ForEach(Array(columns.enumerated()), id: \.offset) { index, column in
+                    Text(verbatim: column.uppercased())
+                        .font(.caption2.weight(.bold))
+                        .tracking(AppLanguage.letterSpacing(0.8))
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: tight.contains(index), vertical: true)
+                        .frame(maxWidth: tight.contains(index) ? nil : .infinity, alignment: .leading)
+                }
+            }
+
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                Rectangle()
+                    .fill(accent.opacity(0.18))
+                    .frame(height: 1)
+                    .gridCellColumns(max(columns.count, 1))
+                    .gridCellUnsizedAxes(.horizontal)
+
+                GridRow {
+                    ForEach(columns.indices, id: \.self) { column in
+                        Text(ArticleMarkdownCache.attributed(cell(row, column)))
+                            .font(column == 0 ? .subheadline.weight(.semibold) : .subheadline)
+                            .foregroundColor(column == 0 ? accent : .primary)
+                            .fixedSize(horizontal: tight.contains(column), vertical: true)
+                            .frame(maxWidth: tight.contains(column) ? nil : .infinity, alignment: .leading)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func stacked(accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(ArticleMarkdownCache.attributed(cell(row, 0)))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(accent)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    ForEach(columns.indices.dropFirst(), id: \.self) { column in
+                        if !cell(row, column).isEmpty {
+                            Text(ArticleMarkdownCache.attributed("**\(columns[column]):** \(cell(row, column))"))
+                                .font(.footnote)
+                                .foregroundColor(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+// MARK: - Tree
+
+/// One kind of the thing a tree divides: its name, its Arabic when it is a term, and a line about it.
+struct ArticleBranch: Hashable {
+    let name: String
+    let arabic: String?
+    let note: String
+
+    init(_ name: String, arabic: String? = nil, _ note: String = "") {
+        self.name = name
+        self.arabic = arabic
+        self.note = note
+    }
+}
+
+/// One thing and the kinds it divides into: TawHeed and its three, the reports and their grades, the
+/// rulings and their five. The trunk in a filled plate, a branch each under it. Two branches, or three
+/// short ones, stand side by side under a crossbar; the rest, and the large text sizes, hang down one
+/// rail.
+struct ArticleTreeCard: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    let trunk: String
+    var arabic: String?
+    var note: String?
+    let branches: [ArticleBranch]
+
+    init(_ trunk: String, arabic: String? = nil, note: String? = nil, branches: [ArticleBranch]) {
+        self.trunk = trunk
+        self.arabic = arabic
+        self.note = note
+        self.branches = branches
+    }
+
+    /// Side by side only where the tiles have room for their words: two branches, or three whose
+    /// names and notes are short (a long transliterated name in a third of the card broke mid-word,
+    /// "Ar-Ru-boobiyyah"). Chosen from the words and the text size, never measured.
+    private var spreads: Bool {
+        #if os(watchOS)
+        return false
+        #else
+        guard typeSize < .xLarge else { return false }
+        switch branches.count {
+        case 2: return branches.allSatisfy { $0.name.count <= 22 }
+        case 3: return branches.allSatisfy { $0.name.count <= 10 && $0.note.count <= 44 }
+        default: return false
+        }
+        #endif
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 0) {
+            plate(accent: accent)
+
+            // One container round the two layouts, chosen from the count and the size.
+            ZStack(alignment: .topLeading) {
+                if spreads {
+                    spread(accent: accent)
+                } else {
+                    rail(accent: accent)
+                }
+            }
+        }
+        .padding(.vertical, 13)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 0.55))
+        .padding(.vertical, 3)
+    }
+
+    private func plate(accent: Color) -> some View {
+        VStack(spacing: 3) {
+            HStack(alignment: .center, spacing: 10) {
+                Text(verbatim: trunk)
+                    .font(.headline)
+                    .foregroundColor(.white)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if let arabic, !arabic.isEmpty {
+                    Text(verbatim: arabic)
+                        .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
+                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                        .foregroundColor(.white.opacity(0.92))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            }
+
+            if let note, !note.isEmpty {
+                Text(verbatim: note)
+                    .font(.caption)
+                    .foregroundColor(.white.opacity(0.88))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(LinearGradient(colors: [accent.opacity(0.95), accent.opacity(0.7)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+        )
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Two or three branches under a crossbar: each cell draws its own piece of the bar (the half
+    /// toward a neighbour) and the drop to its tile, so the bar needs no measuring.
+    private func spread(accent: Color) -> some View {
+        let line = accent.opacity(0.45)
+        return VStack(spacing: 0) {
+            Rectangle()
+                .fill(line)
+                .frame(width: 2, height: 12)
+                .frame(maxWidth: .infinity)
+
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(branches.enumerated()), id: \.offset) { index, branch in
+                    VStack(spacing: 0) {
+                        ZStack(alignment: .top) {
+                            HStack(spacing: 0) {
+                                Rectangle().fill(index > 0 ? line : .clear).frame(height: 2)
+                                Rectangle().fill(index < branches.count - 1 ? line : .clear).frame(height: 2)
+                            }
+                            Rectangle().fill(line).frame(width: 2, height: 12)
+                        }
+
+                        tile(branch, accent: accent)
+                            .padding(.horizontal, 4)
+                    }
+                }
+            }
+            // The outer tiles line up with the plate's edges.
+            .padding(.horizontal, -4)
+        }
+    }
+
+    private func tile(_ branch: ArticleBranch, accent: Color) -> some View {
+        VStack(spacing: 4) {
+            if let arabic = branch.arabic, !arabic.isEmpty {
+                Text(verbatim: arabic)
+                    .font(appearance.islamArabicFont(base: 21, relativeTo: .title3))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+
+            Text(verbatim: branch.name)
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.primary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if !branch.note.isEmpty {
+                Text(ArticleMarkdownCache.attributed(branch.note))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 9)
+        .padding(.horizontal, 7)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.1)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(accent.opacity(0.22), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Any number of branches down one rail, an elbow to each. The rail is each row's background (see
+    /// `ArticleRootCard.meaning`): it runs the row's whole height, however tall the branch's note is.
+    private func rail(accent: Color) -> some View {
+        let line = accent.opacity(0.45)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(branches.enumerated()), id: \.offset) { index, branch in
+                let last = index == branches.count - 1
+                // The name and its Arabic on one line, the note under both at the tile's full width:
+                // beside a long Arabic phrase the note was squeezed into a narrow column.
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text(verbatim: branch.name)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundColor(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Spacer(minLength: 6)
+
+                        if let arabic = branch.arabic, !arabic.isEmpty {
+                            Text(verbatim: arabic)
+                                .font(appearance.islamArabicFont(base: 20, relativeTo: .title3))
+                                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                                .foregroundColor(accent)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                        }
+                    }
+
+                    if !branch.note.isEmpty {
+                        Text(ArticleMarkdownCache.attributed(branch.note))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.vertical, 8)
+                .padding(.horizontal, 11)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.1)))
+                .accessibilityElement(children: .combine)
+                .padding(.top, 8)
+                .padding(.leading, 28)
+                .background(alignment: .topLeading) {
+                    // Down to this branch's elbow, and on past it to the next.
+                    ZStack(alignment: .topLeading) {
+                        Rectangle()
+                            .fill(line)
+                            .frame(width: 2)
+                            .frame(maxHeight: last ? 23 : .infinity, alignment: .top)
+                        Rectangle()
+                            .fill(line)
+                            .frame(width: 16, height: 2)
+                            .padding(.top, 22)
+                    }
+                    .padding(.leading, 12)
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Timeline
+
+/// One event of a timeline: when (a year, an age, a stage), what happened, and a line about it.
+struct ArticleMoment: Hashable {
+    let when: String
+    let title: String
+    let detail: String
+
+    init(_ when: String, _ title: String, _ detail: String = "") {
+        self.when = when
+        self.title = title
+        self.detail = detail
+    }
+}
+
+/// Events in order down a rail, each under its date: a life, a revelation's stages, the steps a
+/// compilation took. Unlike `ArticleChainDiagram` (people handing a report on), every stop carries when.
+struct ArticleTimelineCard: View {
+    @Environment(\.appearance) private var appearance
+
+    let moments: [ArticleMoment]
+    var title: String?
+
+    init(_ moments: [ArticleMoment], title: String? = nil) {
+        self.moments = moments
+        self.title = title
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 0) {
+            if let title, !title.isEmpty {
+                ArticleCardTitle(text: title, systemImage: "calendar.day.timeline.left", accent: accent)
+                    .padding(.bottom, 12)
+            }
+
+            ForEach(Array(moments.enumerated()), id: \.offset) { index, moment in
+                let last = index == moments.count - 1
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: moment.when)
+                        .font(.caption.weight(.bold).monospacedDigit())
+                        .foregroundColor(accent)
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, 8)
+                        .background(Capsule().fill(accent.opacity(0.14)))
+
+                    Text(ArticleMarkdownCache.attributed(moment.title))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if !moment.detail.isEmpty {
+                        Text(ArticleMarkdownCache.attributed(moment.detail))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.bottom, last ? 0 : 14)
+                .padding(.leading, 26)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // The stop and the rail to the next one, as tall as the moment's own words (see
+                // `ArticleRootCard.meaning`).
+                .background(alignment: .topLeading) {
+                    VStack(spacing: 0) {
+                        Circle()
+                            .strokeBorder(accent, lineWidth: 3)
+                            .background(Circle().fill(accent.opacity(0.2)))
+                            .frame(width: 14, height: 14)
+                            .padding(.top, 4)
+                        if !last {
+                            Rectangle()
+                                .fill(accent.opacity(0.35))
+                                .frame(width: 2)
+                                .frame(maxHeight: .infinity)
+                        }
+                    }
+                    .frame(width: 14)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.vertical, 13)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .padding(.vertical, 3)
+    }
+}

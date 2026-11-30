@@ -735,7 +735,7 @@ struct PlayCustomRangeSheet: View {
                     ToolbarItemGroup(placement: .keyboard) {
                         if anyFieldFocused {
                             Spacer(minLength: 0)
-                            Button("Done") { endEditing() }
+                            KeyboardDoneButton { endEditing() }
                         }
                     }
                 }

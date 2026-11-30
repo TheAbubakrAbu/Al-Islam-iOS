@@ -47,7 +47,7 @@ struct ArticleCardGround: View {
 }
 
 /// The small tracked capitals over a card ("IN SHORT", "WHY IT IS STRIKING").
-private struct ArticleEyebrow: View {
+struct ArticleEyebrow: View {
     let text: String
     let systemImage: String
     let accent: Color
@@ -66,7 +66,7 @@ private struct ArticleEyebrow: View {
 }
 
 /// The digits or glyph in a filled accent tile, the `AccentIconChip` grammar with text inside.
-private struct ArticleBadge: View {
+struct ArticleBadge: View {
     let text: String
     let accent: Color
     var size: CGFloat = 28

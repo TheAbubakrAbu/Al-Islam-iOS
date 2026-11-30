@@ -524,7 +524,7 @@ struct LetterFamiliesView: View {
             .themedListRowBackground()
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search families"))
         // The watch has no floating bottom bar to order against, so it is styled here.
         .applyConditionalListStyle()
         #else
@@ -859,6 +859,8 @@ struct LetterFamilyView: View {
 /// rules it triggers in the letters around it, each with a Quran example (Abu, 2026-09-20: "yaa is an
 /// idgham bighunnah letter show that there").
 struct LetterTajweedProfile: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     @Environment(\.appearance) private var appearance
 
     /// The letter the tables are read by (the hamza, for every seat a hamza sits on).

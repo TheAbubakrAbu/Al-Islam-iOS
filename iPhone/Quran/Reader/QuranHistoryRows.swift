@@ -488,6 +488,9 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
         .padding(.vertical, hasDetail || stacked ? 10 : 0)
         // 44 pt, the smallest thing a finger should be asked to hit.
         .frame(maxWidth: .infinity, minHeight: SummaryLineMetrics.minHeight, alignment: .leading)
+        // A whole number of points tall, so the hairline under it starts on a pixel
+        // (`WholePointHeight` has what happened when it did not; the block of lines is rounded too).
+        .modifier(WholePointHeight())
         .contentShape(Rectangle())
     }
 

@@ -1945,7 +1945,7 @@ struct QuranView: View {
             // (SurahView has none). The sort-change transition is already animated at the toggle sites via
             // `withAnimation` in `sortModeButton` / the sort-direction picker.
             #if os(watchOS)
-            .searchable(text: $searchText.animation(.easeInOut))
+            .searchable(text: $searchText.animation(.easeInOut), prompt: Text("Search surahs"))
             #endif
             .onChange(of: searchText) { txt in
                 // A new query starts Best Match at its first page again.
@@ -2592,7 +2592,7 @@ struct QuranView: View {
             text: $searchText,
             focusRequestID: searchFocusRequestID,
             // A Go To button says what the field now reads: a page number, a juz, ...
-            placeholder: searchFilters.goTo?.placeholder.localizedDigits ?? String(localized: "Search"),
+            placeholder: searchFilters.goTo?.placeholder.localizedDigits ?? String(localized: "Search the whole Quran"),
             onSearchButtonClicked: {
                 self.endEditing()
             },
@@ -2962,6 +2962,9 @@ struct QuranView: View {
                             summaryLine(entry, expandersHidden: expandersHidden)
                         }
                     }
+                    // A whole number of points tall, hairlines and all, so the row is exactly as
+                    // tall as its cell and no hairline lands between two pixels (`WholePointHeight`).
+                    .modifier(WholePointHeight())
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                     // The line that closes the block, over the doors, runs the row's whole width:
                     // left to itself the List starts it at the row's first text.
@@ -3076,10 +3079,15 @@ struct QuranView: View {
         return entries
     }
 
-    /// The summary's doors in their order: History, Topics (Browse by Theme), the Planner, a random
-    /// surah while the surah list's own shuffle is not on screen (`surahsHeaderShuffles`), then the
+    /// The summary's doors in their order: History, Topics (Browse by Theme), the Planner, then the
     /// Qiraat Explorer while "Show Riwayah / Qiraah" is on. Each goes through the doors' one guard
     /// (`anyDoorOpen`).
+    ///
+    /// No Random Surah (Abu, 2026-11-29: "Remove random Surah in summary"). It stood here wherever
+    /// the SURAHS header's shuffle was off screen (the Juz, Pages, Sajdah and Broken Letters sorts,
+    /// Simple Mode), a fifth capsule on a line no phone holds five of: the line scrolled sideways
+    /// then, with "Random Surah" cut off at the card's edge. A random surah is the SURAHS header's
+    /// shuffle, a JUZ header's, and the play button's Play Random Surah.
     ///
     /// Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam" (its capsule here is gone;
     /// the Islam tab's TODAY section and the Today screen carry it) and "Call qiraat explorer button just
@@ -3099,29 +3107,10 @@ struct QuranView: View {
                 plannerRequest = true
             })
         }
-        if !surahsHeaderShuffles {
-            doors.append(TabDoorCapsule(String(localized: "Random Surah"), systemImage: "shuffle") {
-                guard !anyDoorOpen, path.isEmpty, let surah = quranData.quran.randomElement() else { return }
-                push(surahID: surah.id)
-            })
-        }
         if settings.showQiraahDetails {
             doors.append(TabDoorCapsule(String(localized: "Qiraat"), systemImage: "arrow.left.and.right.text.vertical") { raiseSummaryDoor(.qiraat) })
         }
         return doors
-    }
-
-    /// Whether the list under the summary leads with `SurahsHeader` and its shuffle, which already opens
-    /// a random surah a little further down the same screen: the sorts that list the surahs one by one,
-    /// outside Simple Mode (`.surahShuffle`). The Juz, Pages, Sajdah and Broken Letters sorts head their
-    /// sections otherwise.
-    private var surahsHeaderShuffles: Bool {
-        guard !settings.hides(.surahShuffle) else { return false }
-        switch settings.quranSortMode {
-        case .surah, .ayahs, .page, .revelation, .words, .letters: return true
-        case .khatm: return !settings.khatmGroupByJuz
-        case .juz, .simpleJuz, .pages, .sajdah, .muqattaat: return false
-        }
     }
 
     /// "YOUR SUMMARY" and the Today pill. One heading for VoiceOver: the sparkle used to be announced

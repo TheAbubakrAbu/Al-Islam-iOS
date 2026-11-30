@@ -620,6 +620,8 @@ struct WordOfDayIndexView: View {
 /// the Arabic on the right in the reader's face, so the list reads as a glossary without opening a row.
 private struct WordIndexRow: View {
     private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     let word: WordOfDayEntry
     let arabic: String
     let query: String

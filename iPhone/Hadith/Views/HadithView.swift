@@ -922,6 +922,7 @@ struct HadithView: View {
                         // part here is only the ~20-book catalog filter; the async sweep results animate
                         // at their apply site.
                         text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                        placeholder: String(localized: "Search every hadith"),
                         onFocusChanged: { focused in
                             withAnimation { isHadithSearchFocused = focused }
                             // A persisted all-books index loads (off-main) the moment the field is
@@ -1264,6 +1265,8 @@ struct HadithView: View {
                         )
                     }
                 }
+                // A whole number of points tall, hairline and all (`WholePointHeight`): the Quran tab's rule.
+                .modifier(WholePointHeight())
                 .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
                 // The line that closes the block, over the doors, runs the row's whole width.
                 .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }

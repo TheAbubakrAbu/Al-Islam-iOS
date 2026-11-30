@@ -6,7 +6,7 @@ import WidgetKit
 ///
 /// WidgetKit can't be driven from simctl (nothing places a widget on the simulator's home or lock screen
 /// headlessly), so this is how a layout change gets looked at before it ships: `-widgetGallery <page>`
-/// opens a page after the reveal (pages: glance, solar, day, grid, tiles, large, largesky, small, lock, ring, dates, tracker)
+/// opens a page after the reveal (pages: glance, solar, day, grid, tiles, large, largesky, small, lock, ring, ringoptions, dates, tracker)
 /// and `-widgetCity "<name>"` swaps in a city, since long names are what break footers. The layouts are
 /// the widget files' own entry views (the Widget/Adhan sources compile into the app for this), fed an
 /// entry built from the app's live prayers the way the provider builds one.
@@ -39,7 +39,7 @@ struct WidgetGalleryView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if items.isEmpty {
                         // Verbatim: a DEBUG line, not for the string catalog or its translators.
-                        Text(verbatim: "No page named \"\(page)\". Pages: glance, solar, day, grid, tiles, large, largesky, small, lock, ring, dates, tracker.")
+                        Text(verbatim: "No page named \"\(page)\". Pages: glance, solar, day, grid, tiles, large, largesky, small, lock, ring, ringoptions, dates, tracker.")
                             .font(.footnote)
                             .foregroundColor(.secondary)
                     }
@@ -270,6 +270,8 @@ struct WidgetGalleryView: View {
             ]
         case "ring":
             return ringItems
+        case "ringoptions":
+            return ringOptionItems
         case "tracker":
             return [
                 Item("Prayer Tracker", .systemSmall) { PrayerTrackerSmallView(entry: entry) },
@@ -324,26 +326,78 @@ struct WidgetGalleryView: View {
         )
     }
 
-    /// `-widgetGallery ring`: the Prayer Ring five hours and half an hour before a prayer (the ring
-    /// fills as the prayer nears), then before each of the day's prayers in turn, since the name and
-    /// its time share one line and the longest name is what that line has to hold.
-    private var ringItems: [Item] {
-        let day = entry.prayers.sorted { $0.time < $1.time }
-        guard day.count >= 2, let first = day.first, let last = day.last else { return [] }
-        let night = ringEntry(current: last, next: first, window: 600, minutesLeft: 300)
-        let soon = ringEntry(current: last, next: first, window: 600, minutesLeft: 30)
-        var items = [
-            Item("5 hours away", .accessoryRectangular) { PrayerRingLockView(entry: night) },
-            Item("30 minutes away", .accessoryRectangular) { PrayerRingLockView(entry: soon) },
-            Item("5 hours away", .systemSmall) { PrayerRingSmallView(entry: night) },
-            Item("30 minutes away", .systemSmall, sky: true) { PrayerRingSmallView(entry: soon, skyStyle: true) },
+    /// A Prayer Ring sample with every word of it chosen: the next prayer by name, the clock time it
+    /// comes in at (the countdown is then however long that is from now, which is how the long and the
+    /// short countdowns both get looked at), how full the ring is, and the city. `entry.prayers` cannot
+    /// give these: it is whatever today and this simulator's place happen to hold.
+    private func ringSample(_ name: String, arabic: String, image: String, hour: Int, minute: Int,
+                            elapsed: Double, city: String) -> PrayersEntry {
+        let now = Date()
+        let calendar = Calendar.current
+        var comes = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now) ?? now
+        if comes <= now.addingTimeInterval(60) { comes = calendar.date(byAdding: .day, value: 1, to: comes) ?? comes }
+        let left = comes.timeIntervalSince(now)
+        let window = left / max(1 - elapsed, 0.02)
+        func prayer(_ name: String, _ arabic: String, _ image: String, _ time: Date) -> Prayer {
+            Prayer(nameArabic: arabic, nameTransliteration: name, nameEnglish: name, time: time,
+                   image: image, rakah: "", sunnahBefore: "", sunnahAfter: "")
+        }
+        return PrayersEntry(
+            date: now,
+            accentColor: entry.accentColor,
+            currentCity: city,
+            prayers: entry.prayers,
+            fullPrayers: entry.fullPrayers,
+            currentPrayer: prayer("Isha", "العِشَاء", "moon", comes.addingTimeInterval(-window)),
+            nextPrayer: prayer(name, arabic, image, comes),
+            hijriOffset: entry.hijriOffset,
+            switchHijriDateAtMaghrib: entry.switchHijriDateAtMaghrib,
+            skyPeriod: entry.skyPeriod,
+            skyColors: entry.skyColors,
+            weather: entry.weather
+        )
+    }
+
+    /// What the Prayer Ring has to hold: the shortest and the longest of each of its four parts. The
+    /// widest clock (12:45), a traveler's combined name, a countdown past ten hours, and cities from
+    /// five letters to one that no lock screen line holds whole.
+    private var ringSamples: [(title: String, entry: PrayersEntry)] {
+        [
+            ("Asr, short city", ringSample("Asr", arabic: "العَصر", image: "sun.min", hour: 15, minute: 45, elapsed: 0.2, city: "Mecca")),
+            ("Maghrib, long city", ringSample("Maghrib", arabic: "المَغرِب", image: "sunset", hour: 17, minute: 45, elapsed: 0.85, city: "Rancho Santa Margarita, CA")),
+            ("Dhuhr, widest clock", ringSample("Dhuhr", arabic: "الظُهر", image: "sun.max", hour: 12, minute: 45, elapsed: 0.5, city: "Irvine, CA")),
+            ("Fajr", ringSample("Fajr", arabic: "الفَجر", image: "sun.horizon", hour: 5, minute: 12, elapsed: 0.65, city: "San Francisco, CA")),
+            ("Traveling, combined", ringSample("Maghrib/Isha", arabic: "المَغرِب/العِشَاء", image: "sunset", hour: 18, minute: 30, elapsed: 0.4, city: "Thiruvananthapuram, India")),
+            ("Shurooq, no city", ringSample("Shurooq", arabic: "الشُرُوق", image: "sunrise", hour: 6, minute: 38, elapsed: 0.95, city: "")),
         ]
-        for (current, next) in zip(day, day.dropFirst()) {
-            let window = max(next.time.timeIntervalSince(current.time) / 60, 2)
-            let sample = ringEntry(current: current, next: next, window: window, minutesLeft: window / 2)
-            items.append(Item("Before \(next.nameTransliteration)", .accessoryRectangular) { PrayerRingLockView(entry: sample) })
+    }
+
+    /// `-widgetGallery ring`: the Prayer Ring lock widget over `ringSamples`, then the two home screen
+    /// ones five hours and half an hour before a prayer (the ring fills as the prayer nears).
+    private var ringItems: [Item] {
+        var items = ringSamples.map { sample in
+            Item(sample.title, .accessoryRectangular) { PrayerRingLockView(entry: sample.entry) }
+        }
+        let day = entry.prayers.sorted { $0.time < $1.time }
+        if day.count >= 2, let first = day.first, let last = day.last {
+            let night = ringEntry(current: last, next: first, window: 600, minutesLeft: 300)
+            let soon = ringEntry(current: last, next: first, window: 600, minutesLeft: 30)
+            items.append(Item("5 hours away", .systemSmall) { PrayerRingSmallView(entry: night) })
+            items.append(Item("30 minutes away", .systemSmall, sky: true) { PrayerRingSmallView(entry: soon, skyStyle: true) })
         }
         return items
+    }
+
+    /// `-widgetGallery ringoptions`: each sample in the arrangement the widget ships (the city across
+    /// the bottom) beside the other one built on 2026-11-29 (three lines beside the ring), for Abu to
+    /// choose between. Delete this page and `PrayerRingLockColumnView` once he has.
+    private var ringOptionItems: [Item] {
+        ringSamples.flatMap { sample in
+            [
+                Item("A · \(sample.title)", .accessoryRectangular) { PrayerRingLockView(entry: sample.entry) },
+                Item("B · \(sample.title)", .accessoryRectangular) { PrayerRingLockColumnView(entry: sample.entry) },
+            ]
+        }
     }
 
     // MARK: The lock screen's date line
@@ -469,6 +523,42 @@ struct WidgetGalleryView: View {
     }
 }
 #if HAS_WEATHER
+/// The Prayer Ring lock widget's OTHER arrangement (2026-11-29), for the `ringoptions` page only: the
+/// ring a little larger with the time inside it, and three lines beside it, the city the third. It is
+/// the reference photo's shape with the sizes put right, and what it cannot do is hold a long city:
+/// the column is about 94 pt, so "Rancho Santa Margarita, CA" loses its region and then its ending.
+/// The widget ships `PrayerRingLockView`; delete this once Abu has chosen.
+@available(iOS 16.0, *)
+private struct PrayerRingLockColumnView: View {
+    var entry: PrayersEntry
+
+    var body: some View {
+        if let current = entry.currentPrayer, let next = entry.nextPrayer, current.time < next.time {
+            HStack(spacing: 8) {
+                PrayerWindowRing(current: current, next: next, entryDate: entry.date, diameter: 46, clock: next.time)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(next.displayName.localizedDisplay)
+                        .font(.system(size: 16, weight: .semibold))
+                        .minimumScaleFactor(0.7)
+
+                    PrayerRingTimer(entry: entry, next: next)
+                        .font(.system(size: 15, weight: .medium).monospacedDigit())
+
+                    if !entry.currentCity.isEmpty {
+                        WidgetCityText(city: entry.currentCity)
+                            .font(.system(size: 11))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+    }
+}
+
 /// "-weatherGallery": every `-fakeWeather` preset over every prayer's sky, drawn with the widgets' own
 /// sky fill (gradient, stars, the weather overlay, the scrim), rendered offscreen to one PNG in the app's
 /// Documents folder (the path is printed as "WEATHER GALLERY"). A review sheet for the weather's look

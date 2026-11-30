@@ -243,6 +243,9 @@ struct SettingsView: View {
     #endif
 
     @State private var showingCredits = false
+    #if os(iOS)
+    @State private var showingLanguagePicker = false
+    #endif
     /// The About sheet behind the ⓘ in the toolbar's trailing slot (`aboutButton`).
     @State private var showingAbout = false
     @State private var selectedDestination: SettingsDestination? = SettingsView.defaultDestination
@@ -758,7 +761,7 @@ struct SettingsView: View {
     /// search works identically in both shapes.
     private var settingsSearchBarInset: some View {
         VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-            SearchBar(text: $settingsSearchText.animation(.easeInOut))
+            SearchBar(text: $settingsSearchText.animation(.easeInOut), placeholder: String(localized: "Search settings"))
                 .onChange(of: settingsSearchText) { text in
                     runSettingsAISearch(query: text)
                 }
@@ -1275,22 +1278,30 @@ struct SettingsView: View {
     }
 
     #if os(iOS)
-    /// The interface language (Arabic, 2026-10-24). iOS keeps the per-app choice in its own Settings
-    /// (Settings > Al-Islam > Language), so this row names the current language and opens that page.
+    /// The interface language (Arabic, 2026-10-24). The row names the language on screen and opens the
+    /// app's own picker (`AppLanguagePickerView`, 2026-11-29). Until then it opened the Settings app's
+    /// page for Al-Islam, where iOS keeps the per-app choice, and that page has no Language row at all
+    /// on a phone with a single preferred language: for those readers this row led nowhere. The picker
+    /// still has the door to that page.
     private var languageRow: some View {
         Button {
             settings.hapticFeedback()
-            openAppSettings()
+            showingLanguagePicker = true
         } label: {
             SettingsRowLabel(
                 title: String(localized: "Language"),
                 systemImage: "globe",
-                subtitle: String(localized: "Chosen in the Settings app"),
+                subtitle: String(localized: "Read the app in another language"),
                 value: Locale(identifier: AppLanguage.code).localizedString(forLanguageCode: AppLanguage.code)?
-                    .localizedCapitalized
+                    .localizedCapitalized,
+                showsChevron: true
             )
         }
         .foregroundStyle(.primary)
+        .sheet(isPresented: $showingLanguagePicker) {
+            AppLanguagePickerView()
+                .smallMediumSheetPresentation()
+        }
     }
     #endif
 
@@ -2603,4 +2614,129 @@ struct VersionNumber: View {
     }
 }
 #endif
+#endif
+
+#if os(iOS)
+// MARK: - Language
+
+/// The interface language, chosen inside the app (Abu, 2026-11-29: "add language picker or a button
+/// to open"). Every language the app ships, each under its OWN name first, since the reader looking
+/// for it may not read the language the list is in; the name in the language on screen sits beneath.
+/// System Default hands the choice back to the phone.
+///
+/// A choice is written where iOS keeps the per-app language (`AppLanguage.choose`), so the Settings
+/// app shows the same one. It takes effect when the app next starts, and the note at the top says so
+/// for as long as the language on screen is not the one chosen. The last row opens the Settings
+/// app's own page, where a change restarts the app by itself; it shows only on a phone with more than
+/// one language, because with one iOS leaves the Language row off that page.
+struct AppLanguagePickerView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    private let choices = AppLanguage.choices
+    private let settingsOffersLanguage = AppLanguage.settingsOffersLanguageRow
+
+    /// The app's own choice, nil while it follows the phone.
+    @State private var chosen: String? = AppLanguage.chosenCode
+
+    /// The language the next launch opens in, and whether that is not the one on screen.
+    private var nextCode: String { chosen ?? AppLanguage.systemCode }
+    private var isPending: Bool { !Self.same(nextCode, AppLanguage.code) }
+
+    private static func same(_ a: String, _ b: String) -> Bool {
+        func base(_ code: String) -> String { code.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? code }
+        return base(a) == base(b)
+    }
+
+    var body: some View {
+        SheetNavigationContainer {
+            List {
+                Group {
+                    if isPending {
+                        Section {
+                            Label {
+                                Text("The new language shows the next time the app opens. Close the app and open it again to switch now.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.primary)
+                            } icon: {
+                                Image(systemName: "arrow.clockwise.circle.fill")
+                                    .foregroundStyle(settings.accentColor.color)
+                            }
+                        }
+                    }
+
+                    Section {
+                        row(title: String(localized: "System Default"),
+                            subtitle: AppLanguage.Choice(code: AppLanguage.systemCode).ownName,
+                            code: nil)
+                    }
+
+                    Section {
+                        ForEach(choices) { choice in
+                            row(title: choice.ownName,
+                                subtitle: choice.ownName == choice.localName ? nil : choice.localName,
+                                code: choice.code)
+                        }
+                    }
+
+                    if settingsOffersLanguage {
+                        Section {
+                            Button {
+                                settings.hapticFeedback()
+                                if let url = URL(string: UIApplication.openSettingsURLString) {
+                                    UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                                }
+                            } label: {
+                                SettingsRowLabel(title: String(localized: "Open Settings"), systemImage: "gear",
+                                                 subtitle: String(localized: "Chosen in the Settings app"))
+                            }
+                            .foregroundStyle(.primary)
+                        }
+                    }
+                }
+                .themedListRowBackground()
+            }
+            .applyConditionalListStyle()
+            .animation(.easeInOut, value: chosen)
+            .navigationTitle("Language")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetDismissToolbar()
+        }
+    }
+
+    /// One language: its own name, the name on screen now beneath it, and the check on the one the
+    /// app is set to. The whole row is the button.
+    private func row(title: String, subtitle: String?, code: String?) -> some View {
+        let isSelected = chosen == code
+        return Button {
+            settings.hapticFeedback()
+            guard chosen != code else { return }
+            AppLanguage.choose(code)
+            chosen = code
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: title)
+                        .font(.body.weight(isSelected ? .semibold : .regular))
+                        .foregroundStyle(isSelected ? settings.accentColor.color : Color.primary)
+
+                    if let subtitle {
+                        Text(verbatim: subtitle)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                Spacer(minLength: 8)
+
+                Image(systemName: "checkmark")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(settings.accentColor.color)
+                    .opacity(isSelected ? 1 : 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
 #endif

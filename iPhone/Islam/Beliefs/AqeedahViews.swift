@@ -23,6 +23,7 @@ struct AqeedahMadhabView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: fiqh may have several valid opinions, but aqeedah is one. The Athari creed, the creed of the Salaf, is the only correct creed: the creed of the Prophet, his Companions, and every prophet before him. The Ash‘ari and Maatureedi schools are later schools of kalaam that erred in parts of it, above all in the attributes of Allah; they are not a second valid creed, but their followers are Muslims, not disbelievers, and are counted within Ahl as-Sunnah in its broad sense. The sects outside it are another matter: the Salaf judged the core doctrines of the Jahmiyyah and of the first Qadariyyah to be disbelief, and every school disavows the Mu‘tazilah and the Khawaarij."),
+            .root("aqeedah"),
         ]),
         ArticleSection("WHAT IS AQEEDAH?", [
             .markdown("**Aqeedah (عَقِيدَة)** comes from the root **ع-ق-د**, “to tie” or “to knot.” The **aqd (عَقد)** is a knot, and a **contract** is called an aqd because it binds. Aqeedah is what the heart is knotted upon: the beliefs a Muslim holds with certainty about Allah, His angels, His books, His messengers, the Last Day, and the divine decree."),
@@ -56,11 +57,18 @@ struct AqeedahMadhabView: View {
             .text("And Shaykh Muhammad ibn Salih al-Uthaymin (may Allah have mercy on him) closed the door on calling them a second valid creed:"),
             .quote(text: "“The Ash‘aris, for example, and the Maatureedees are not counted among Ahl as-Sunnah wal-Jamaa‘ah in this chapter, because they oppose what the Prophet (peace be upon him) and his Companions were upon in taking the attributes of Allah, Glorified and Exalted, upon their reality … and so whoever says that Ahl as-Sunnah wal-Jamaa‘ah are three, Salafis, Ash‘aris, and Maatureedees, is mistaken; that is an error” (Ibn al-Uthaymin, SharH al-Aqeedah al-WaasiTiyyah 1/53).", arabic: "فَالأَشَاعِرَةُ مَثَلًا وَالمَاتُرِيدِيَّةُ لَا يُعَدُّونَ مِن أَهلِ السُّنَّةِ وَالجَمَاعَةِ فِي هَذَا البَابِ، لِأَنَّهُم مُخَالِفُونَ لِمَا كَانَ عَلَيهِ النَّبِيُّ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ وَأَصحَابُهُ فِي إِجرَاءِ صِفَاتِ اللَّهِ سُبحَانَهُ وَتَعَالَى عَلَى حَقِيقَتِهَا … وَلِهَذَا يُخطِئُ مَن يَقُولُ: إِنَّ أَهلَ السُّنَّةِ وَالجَمَاعَةِ ثَلَاثَةٌ: سَلَفِيُّونَ، وَأَشعَرِيُّونَ، وَمَاتُرِيدِيُّونَ، فَهَذَا خَطَأٌ", dimmed: true),
             .text("“This chapter” is the attributes of Allah, and the point of both statements is the same: Ahl as-Sunnah is not a family of three creeds with the Athari one among them. It is the Athari creed, and the others are measured by how near to it or far from it they stand."),
+            .tree("The schools of creed", note: "Measured against the one creed, three ranks", branches: [
+                ArticleBranch("Correct", "The Athari creed, the creed of the Salaf"),
+                ArticleBranch("In error", "Ash‘aris and Maatureedees: still Muslims"),
+                ArticleBranch("Outside", "The sects that Ahl as-Sunnah disavow"),
+            ]),
         ]),
         ArticleSection("TWO ROADS: ATHAR AND KALAAM", [
             .text("Every school of creed in Islamic history walks one of two roads."),
             .markdown("**1. The road of athar (أَثَر, “narration” or “track”)**: creed is taken from the Quran, the Sunnah, and the reports of the Companions, and the mind submits to the text. Whatever Allah affirmed for Himself is affirmed as He said it, without asking how, and whatever He negated is negated."),
             .markdown("**2. The road of kalaam (عِلم الكَلَام, from the root ك-ل-م, speech: “speculative theology,” named for the arguing it consists of)**: creed is argued from rational premises, many of them inherited from Greek philosophy, which entered Muslim lands through the translation movement of the second and third centuries AH. The text is then reinterpreted to fit the conclusions of reason."),
+            .versus(ArticleVersus.Side("Kalaam", arabic: "عِلم الكَلَام", caption: "Creed is **argued from** rational premises, and the text is then reinterpreted to fit the conclusions of reason."),
+                    ArticleVersus.Side("Athar", arabic: "أَثَر", caption: "Creed is **taken from** the Quran, the Sunnah, and the reports of the Companions, and the mind submits to the text."), quranic: false),
             .text("The Salaf (السَّلَف, from the root س-ل-ف: those who have gone before, meaning the first three generations) warned against the second road before it even had a name. Allah (Glorified and Exalted be He) says:"),
             .ayah("3:7", words: 13...25),
             .text("A’ishah (may Allah be pleased with her) said the Prophet (peace be upon him) recited this verse and then said:"),
@@ -81,6 +89,13 @@ struct AqeedahMadhabView: View {
             .quote(text: "“Give me something from the Book of Allah or the Sunnah of the Messenger of Allah so that I may say it” (Hanbal ibn Ishaq, Dhikr MiHnat al-Imam Ahmad; adh-Dhahabi, Siyar 11/241).", arabic: "أَعطُونِي شَيئًا مِن كِتَابِ اللَّهِ أَو سُنَّةِ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ حَتَّى أَقُولَ بِهِ", dimmed: true),
             .longOnly(.markdown("He was released from prison in 221 AH after the flogging, kept to his house under al-Waathiq, and the MiHnah was ended by al-Mutawakkil in 234 AH with the Sunnah intact; the Muslims called him the **Defender of the Sunnah**. Because he did not bend when almost everyone else did, the creed of the Salaf came to be identified with him, though it is older than him and belongs to no one.")),
             .shortOnly(.markdown("The MiHnah ended in 234 AH with the Sunnah intact. Because he did not bend when almost everyone else did, the creed of the Salaf came to be identified with him, though it is older than him and belongs to no one.")),
+            .longOnly(.timeline([
+                ArticleMoment("212 AH", "Al-Ma’moon declared the Mu‘tazili doctrine", "That the Quran is created."),
+                ArticleMoment("218 AH", "Al-Ma’moon began forcing the scholars to profess it"),
+                ArticleMoment("221 AH", "Imam Ahmad was released from prison", "He had been chained, imprisoned for about two years, and flogged until he lost consciousness."),
+                ArticleMoment("Under al-Waathiq", "Imam Ahmad was kept to his house"),
+                ArticleMoment("234 AH", "Al-Mutawakkil ended the MiHnah", "The Sunnah was intact, and the Muslims called Imam Ahmad the **Defender of the Sunnah**."),
+            ], title: "The MiHnah, 218–234 AH")),
             .markdown("**Its method**: the names and attributes of Allah are affirmed as they came, without **taHreef (تَحرِيف)** (changing the meaning), **ta‘Teel (تَعطِيل)** (denying them), **takyeef (تَكيِيف)** (asking how), or **tamtheel (تَمثِيل)** (likening Him to creation). The measure is:"),
             .ayah("42:11", words: 13...18),
             .ayah("7:54", words: 0...13),
@@ -118,6 +133,15 @@ struct AqeedahMadhabView: View {
             .longOnly(.ayah("68:35-36")),
             .longOnly(.step("6. **Faith, and saying “I am a believer, in sha’ Allah.”** The Maatureedees, with the Hanafis, define faith as assent of the heart, with or without the testimony of the tongue, say it neither increases nor decreases, and forbid the phrase as a doubt; the Ash‘aris also make faith assent, but permit the phrase, looking to the state in which a person will die. **The Salaf** say faith is belief, statement, and action, rising and falling, and they said “in sha’ Allah” because complete faith includes doing everything commanded, which no one claims for himself (Ibn Taymiyyah, Majmoo‘ al-Fataawa 7/417); the question on major sins below gives the verses.")),
             .longOnly(.step("7. **The servant’s act.** The Ash‘aris speak of kasb, “acquisition,” in which the servant’s power has no real effect, which is why Ibn Taymiyyah counted them Jabriyyah in the decree (Majmoo‘ al-Fataawa 6/55); the Maatureedees speak of ikhtiyaar, a real choice in the servant, though as-Subki held the two words to mean one thing. **The Salaf** say the servant has a real will and power that truly bring about his act, and that Allah created both, as the verses of at-Takweer say (Quran 81:28–29, below).")),
+            .longOnly(.table("Where the Salaf stand", columns: ["Question", "The Salaf"], rows: [
+                ["Reason", "Reason and the fiTrah recognise much of good and evil, but no one is punished before the message reaches him"],
+                ["Wisdom", "Allah acts with wisdom"],
+                ["Takween", "The creating is other than the created, and Allah does what He wills when He wills"],
+                ["Speech", "Allah speaks when He wills with speech that is heard, and Musa heard Allah Himself"],
+                ["The burden", "Allah does not charge a soul with what it cannot bear or punish one who obeyed Him: He denied both of Himself"],
+                ["Faith", "Belief, statement, and action, rising and falling; they said “in sha’ Allah”"],
+                ["Human acts", "The servant has a real will and power that truly bring about his act, and Allah created both"],
+            ])),
             .text("Weighed against the Salaf, neither school is simply the nearer one. The Maatureedees stand closer on wisdom, on takween, on reason’s grasp of good and evil, and on the limits of the burden. The Ash‘aris stand closer in permitting “in sha’ Allah,” and their early imams, al-Ash‘ari himself and al-Baaqillaani, affirmed the Hand, the Face, and the rising as the Salaf did; Ibn Taymiyyah said the later Ash‘aris drew nearer to the Mu‘tazilah and “opposed their own first ones” (at-Tis‘eeniyyah 1/271)."),
         ]),
         ArticleSection("WHERE BOTH LEAVE THE SALAF", [
@@ -170,6 +194,12 @@ struct AqeedahMadhabView: View {
             .ayah("54:48-49"),
             .longOnly(.text("And He created the servants and what they do (Quran 37:96), while their will is real and lies within His (Quran 81:28–29), as the question on the decree below sets out. So the Salaf judged the two kinds differently. The denial of Allah’s knowledge is disbelief, by the word of Ibn Umar and of the imams above; the later Qadariyyah, who affirm the knowledge, are innovators of the gravest kind, but Imam Ahmad’s texts are explicit in refusing to declare them disbelievers, as The Doctrine and the Person below shows.")),
             .shortOnly(.text("So the Salaf judged the two kinds differently. The denial of Allah’s knowledge is disbelief, by the word of Ibn Umar and of Malik, ash-Shafi‘i, and Ahmad; the later Qadariyyah, who affirm the knowledge, are innovators of the gravest kind, but Imam Ahmad’s texts are explicit in refusing to declare them disbelievers, as The Doctrine and the Person below shows.")),
+            .table("The four levels of the decree", columns: ["Level", "What it is", "Denied by"], rows: [
+                ["Knowledge", "Allah’s knowledge of everything before it is", "The first Qadariyyah"],
+                ["Writing", "His writing of it", "The first Qadariyyah"],
+                ["Will", "His will, without which nothing happens", "The later Qadariyyah"],
+                ["Creating", "His creating of everything, the servants’ acts included", "The later Qadariyyah"],
+            ], note: "The Salaf judged the denial of Allah’s knowledge to be disbelief. The later Qadariyyah, who affirm the knowledge, are innovators of the gravest kind, but Imam Ahmad’s texts refuse to declare them disbelievers."),
         ]),
         ArticleSection("THE JAHMIYYAH: THE DENIERS OF THE ATTRIBUTES", [
             .longOnly(.markdown("The **Jahmiyyah (الجَهمِيَّة)** are named after **Jahm ibn Safwaan (جَهمُ بنُ صَفوَانَ)** of Samarqand, secretary to al-Haarith ibn Surayj in his revolt in Khuraasaan (adh-Dhahabi, Siyar 6/26–27). He took his teaching from **al-Ja‘d ibn Dirham (الجَعدُ بنُ دِرهَمٍ)**, the first man recorded as saying it in Islam. Ibn Taymiyyah adds that al-Ja‘d is said to have taken it, through two men, from Labeed ibn al-A‘Sam, the Jew who worked magic on the Prophet (peace be upon him), though he gives that chain only as “it has been said” (al-Fatwa al-Hamawiyyah, in Majmoo‘ al-Fataawa 5/20). The governor Khalid ibn Abdillah al-Qasri put al-Ja‘d to death on the Day of Sacrifice in WaasiT, saying from the pulpit:")),
@@ -211,6 +241,13 @@ struct AqeedahMadhabView: View {
             .longOnly(.ayah("9:100", words: 0...12)),
             .text("The first three generations did not learn kalaam, did not reinterpret the attributes, and did not say the Quran was created. Whatever creed they did not hold cannot be the creed of Islam, because Islam was complete in their time:"),
             .ayah("5:3", words: 39...49),
+            .chain([
+                ArticleChainLink("Creed is known only through revelation", "Not because a scholar said so"),
+                ArticleChainLink("Those who received it understood it best", "They lived with the one who brought it"),
+                ArticleChainLink("The first three generations did not learn kalaam", "Nor reinterpret the attributes, nor say the Quran was created"),
+                ArticleChainLink("Islam was complete in their time", "A creed they did not hold cannot be the creed of Islam"),
+                ArticleChainLink("The creed of the Salaf is the correct one", "The Athari creed"),
+            ], caption: "Why the creed of the Salaf is the correct one"),
             .longOnly(.text("Shaykh al-Islam Ibn Taymiyyah (may Allah have mercy on him) put it in one sentence:")),
             .longOnly(.quote(text: "“There is no blame on the one who manifests the way of the Salaf, ascribes himself to it, and takes pride in it; rather it is obligatory to accept that from him by agreement, for the way of the Salaf can be nothing but the truth” (Majmoo‘ al-Fataawa 4/149).", arabic: "لَا عَيبَ عَلَى مَن أَظهَرَ مَذهَبَ السَّلَفِ وَانتَسَبَ إِلَيهِ وَاعتَزَى إِلَيهِ، بَل يَجِبُ قَبُولُ ذَلِكَ مِنهُ بِالِاتِّفَاقِ، فَإِنَّ مَذهَبَ السَّلَفِ لَا يَكُونُ إِلَّا حَقًّا", dimmed: true)),
             .text("This is said with fairness. Ash‘aris and Maatureedees are Muslims of Ahl al-Qiblah whose scholars served the religion; the disagreement with them is over specific points of creed, argued with evidence and good manners, not with the enmity owed to the Mu‘tazilah or the Khawaarij. And every Muslim, whatever label he inherited, is invited to the same thing: the Quran and the Sunnah as the Companions understood them."),

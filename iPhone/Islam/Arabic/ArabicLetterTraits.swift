@@ -62,7 +62,7 @@ struct LetterFamily: Identifiable, Hashable {
         }
     }
 
-    /// `name` for display only: the few English names ("Heavy or Light") through the catalog, the
+    /// `name` for display only: the few English names ("Depends on Context") through the catalog, the
     /// romanized terms as they are, and an exit's number in the interface's digits.
     var displayName: String { name.localizedDisplay.localizedDigits }
 
@@ -830,6 +830,9 @@ enum LetterTraits {
         standardArabicLetters.filter { $0.weight == weight }.map(\.letter)
     }
 
+    /// All seven heavy letters as one list: the Heavy and Light topic's strip, the letter quiz and the
+    /// tajweed course name it. The alphabet's Heavy or Light grouping shows it in two halves instead
+    /// (`heaviest`, `heavyRaised`), so it sits on no axis.
     static let heavy = LetterFamily(
         id: "heavy", name: "Tafkheem", arabic: "التَّفخِيم", meaning: "Always Heavy",
         summary: String(localized: "Read full and heavy in every position, whatever vowel they carry."),
@@ -845,6 +848,36 @@ enum LetterTraits {
         keywords: ["heavy", "tafkhim", "tafkheem", "mufakhkham", "thick", "full"]
     )
 
+    // The seven heavy letters in two halves (Abu, 2026-11-30: "divide always heavy into always same
+    // heaviness and heaviness sometimes changes"). All seven lose some weight under a kasra (the ranks
+    // of tafkheem), so the honest line falls where the letter pages already draw it (`heavyUnderKasra`)
+    // and the engine does (heavyLighter / heavyLightest): the four that clamp stay clearly heavy even
+    // then, the three that only raise the tongue are the lightest heavy sounds there are.
+
+    static let heaviest = LetterFamily(
+        id: "heaviest", name: "Heaviest", arabic: "حُرُوف الإِطبَاق", meaning: "Heavy Even Under a Kasra",
+        summary: String(localized: "The four that clamp the tongue: full and heavy with every vowel, and still clearly heavy under a kasra."),
+        detail: [
+            String(localized: "The back of the tongue rises and the tongue presses flat against the roof of the mouth, so these four are the heaviest letters in the language, ط most of all."),
+            String(localized: "Like every heavy letter they are fullest with a fatha followed by an alif and least full with a kasra, yet even then they stay clearly heavy, as in صِرَٰطَ and طِبۡتُمۡ."),
+        ],
+        letters: weightLetters(.heavy).filter { itbaqLetters.contains($0) },
+        systemImage: "rectangle.compress.vertical", lessonID: "heavy-light-letters", legend: .tafkhim,
+        keywords: ["heavy", "heaviest", "tafkhim", "tafkheem", "itbaq", "itbaaq", "clamped", "emphatic", "mufakhkham"]
+    )
+
+    static let heavyRaised = LetterFamily(
+        id: "heavyRaised", name: "Heavy", arabic: "اِستِعلَاء بِلَا إِطبَاق", meaning: "Lightest Under a Kasra",
+        summary: String(localized: "Heavy with every vowel, but under a kasra these three are the lightest heavy sounds of all: lighter, never light."),
+        detail: [
+            String(localized: "The back of the tongue rises without clamping, so these three are heavy but less full than the four that clamp."),
+            String(localized: "Under a kasra they lose the most weight, as in قِيلَ,\u{200E} غِيضَ and خِيفَةٗ, yet they never turn light."),
+        ],
+        letters: weightLetters(.heavy).filter { !itbaqLetters.contains($0) },
+        systemImage: "arrow.up.to.line", lessonID: "heavy-light-letters", legend: .tafkhim,
+        keywords: ["heavy", "tafkhim", "tafkheem", "istila", "isti'la", "raised", "kasra"]
+    )
+
     static let light = LetterFamily(
         id: "light", name: "Tarqeeq", arabic: "التَّرقِيق", meaning: "Always Light",
         summary: String(localized: "Read thin and light in every position."),
@@ -856,8 +889,10 @@ enum LetterTraits {
         keywords: ["light", "tarqiq", "tarqeeq", "muraqqaq", "thin"]
     )
 
+    /// Named "Heavy or Light" until 2026-11-30, the axis's own name, so the grouping read "Heavy or
+    /// Light" twice (Abu: "the second heavy or light for filtering should be called depends on context").
     static let conditionalWeight = LetterFamily(
-        id: "conditionalWeight", name: "Heavy or Light", arabic: "يُفَخَّم وَيُرَقَّق", meaning: "Depends on Context",
+        id: "conditionalWeight", name: "Depends on Context", arabic: "يُفَخَّم وَيُرَقَّق", meaning: "Sometimes Heavy",
         summary: String(localized: "Raa and laam change weight with the vowels around them."),
         detail: [
             String(localized: "Raa is heavy with a fatha or damma and light with a kasra. With a sukoon it follows the vowel before it."),
@@ -1093,8 +1128,9 @@ enum LetterTraits {
         .special: [safeer, qalqalah, leen, inhiraf, takreer, tafashshi, istitalah, ghunnah],
         // The two that need a rule come first (Abu, 2026-09-22: "put heavy or light and follows the
         // letter before at the top then do heavy then do light"): the conditional families are what
-        // the axis is actually FOR, and the two fixed lists read as the reference behind them.
-        .weight: [conditionalWeight, followsPrevious, heavy, light],
+        // the axis is actually FOR, and the fixed lists read as the reference behind them. The heavy
+        // letters come in two halves, heaviest first (2026-11-30, see `heaviest`).
+        .weight: [conditionalWeight, followsPrevious, heaviest, heavyRaised, light],
         // The same family as `.special` lists: one page, reachable from both shelves.
         .qalqalah: [qalqalah],
         .noonSakinah: [idhaar, idghamGhunnah, idghamBilaGhunnah, iqlaab, ikhfaa],

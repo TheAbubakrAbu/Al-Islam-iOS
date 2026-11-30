@@ -1676,6 +1676,23 @@ enum ArticleBlock {
     /// Every surah and ayah that names him (`ProphetMentionsCard`), from the preprocessed table.
     case mentions(String)
 
+    // The diagrams of 2026-11-29 (ArticleDiagrams.swift; Abu: "I want more diagrams and explanations
+    // and prettier stuff rather than a wall of text"). A view-based page writes the same arguments to
+    // the card itself (`ArticleRootCard("salah")`, `ArticleTableCard(...)`), and the corpus builder
+    // reads both spellings.
+
+    /// Where an Arabic term comes from (`ArticleRootCard`): its root letters, what the root means,
+    /// what the word means in the language and in Islam, and its sister words, by its key in
+    /// `ArticleWordRoots` ("salah"). The words live once, in that table.
+    case root(String)
+    /// A small table under a title: the header cells, then each row's cells in the same order
+    /// (`ArticleTableCard`). The first column names the row.
+    case table(String, columns: [String], rows: [[String]], note: String? = nil)
+    /// One thing and the kinds it divides into (`ArticleTreeCard`): the trunk, then a branch each.
+    case tree(String, arabic: String? = nil, note: String? = nil, branches: [ArticleBranch])
+    /// Events in order, each under its date or its stage (`ArticleTimelineCard`).
+    case timeline([ArticleMoment], title: String? = nil)
+
     // The two versions (ArticleLength.swift, 2026-11-25): a block only one of them shows. Unwrapped by
     // `ArticleSection.shown(_:in:)` before any row is made; the corpus builder reads the mark.
 
@@ -1745,8 +1762,9 @@ struct ArticleSectionsView: View {
         // `ArticleBlockView.body`). Rows keep their index in the article as their identity, so a switch
         // between the versions inserts and removes rows instead of redrawing every one.
         let shown = ArticleSection.shown(sections, in: length)
-        // The Short / Full switch first, above SUMMARY: only the sections that open the page have it (a
-        // page can draw its sections in two parts with rows of its own between them).
+        // The switch between the versions first, above SUMMARY, and the page's contents under it: only
+        // the sections that open the page have them (a page can draw its sections in two parts with
+        // rows of its own between them).
         if shown.first?.heading == "SUMMARY" {
             ArticleLengthSection()
         }
@@ -1804,7 +1822,9 @@ struct ArticleBlockView: View {
             case .hadith(let link, let cite, let arabic, let english, let text, let arabicText):
                 ScriptureQuote(hadith: link, cite: cite, arabic: arabic, english: english, text: text, arabicText: arabicText)
             case .lead(let prose):
-                ArticleLead(prose)
+                // A lead with its key term in bold (a how-to guide's, carried into its Diagrams version
+                // by the corpus builder) keeps the bold: plain, its asterisks would be drawn.
+                prose.contains("**") ? ArticleLead(articleMarkdown: prose) : ArticleLead(prose)
             case .step(let prose):
                 ArticleStep(prose)
             case .bullet(let prose):
@@ -1835,6 +1855,14 @@ struct ArticleBlockView: View {
                 if let facts = ProphetFacts.named(key) { ProphetFactsCard(facts: facts) }
             case .mentions(let key):
                 if let facts = ProphetFacts.named(key) { ProphetMentionsCard(facts: facts) }
+            case .root(let key):
+                ArticleRootCard(key)
+            case .table(let title, let columns, let rows, let note):
+                ArticleTableCard(title, columns: columns, rows: rows, note: note)
+            case .tree(let trunk, let arabic, let note, let branches):
+                ArticleTreeCard(trunk, arabic: arabic, note: note, branches: branches)
+            case .timeline(let moments, let title):
+                ArticleTimelineCard(moments, title: title)
             case .longOnly, .shortOnly:
                 // Unwrapped before a row is made (`ArticleSection.shown`).
                 EmptyView()
@@ -1843,10 +1871,11 @@ struct ArticleBlockView: View {
         .articleCardRow(when: isLeadCard)
     }
 
-    /// Whether this block draws as `ArticleLead`, the card that IS its row.
+    /// Whether this block draws as a card that IS its row: `ArticleLead`, and a word's origin
+    /// (`ArticleRootCard`).
     private var isLeadCard: Bool {
         switch block {
-        case .lead: return true
+        case .lead, .root: return true
         case .text: return role == .lead
         default: return false
         }
@@ -1860,6 +1889,7 @@ extension ArticleBlock {
         switch self {
         case .door(let door): return door.opens
         case .facts(let key), .mentions(let key): return ProphetFacts.named(key) != nil
+        case .root(let key): return ArticleWordRoots.named(key) != nil
         case .readings:
             #if os(iOS) && HAS_QURAN
             return QiraatVariantsStore.isBundled
@@ -2792,6 +2822,9 @@ struct AskAISearchSection: View {
 /// the async content hits, and the "Scroll To Article" target. The screen owns the `List`; this
 /// hands it the sections and the bottom bar.
 struct IslamArticleIndexSearch: ViewModifier {
+    /// The screen's own title, in English like the screen: the bar says what it searches ("Search
+    /// How-To Guides"), where every index read a bare "Search" until 2026-11-29.
+    let title: String
     @Binding var searchText: String
     @Binding var barsCollapsed: Bool
     let scrollTarget: String?
@@ -2804,7 +2837,7 @@ struct IslamArticleIndexSearch: ViewModifier {
             .adaptiveSafeArea(edge: .bottom) {
                 // The index screens are article screens: their bar reads English with them.
                 SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
-                          placeholder: AppLanguage.article("Search"))
+                          placeholder: AppLanguage.article("Search \(title)"))
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)
@@ -2822,9 +2855,9 @@ struct IslamArticleIndexSearch: ViewModifier {
 }
 
 extension View {
-    func islamArticleIndexSearch(searchText: Binding<String>, barsCollapsed: Binding<Bool>,
+    func islamArticleIndexSearch(_ title: String, searchText: Binding<String>, barsCollapsed: Binding<Bool>,
                                  scrollTarget: String?, proxy: ScrollViewProxy) -> some View {
-        modifier(IslamArticleIndexSearch(searchText: searchText, barsCollapsed: barsCollapsed,
+        modifier(IslamArticleIndexSearch(title: title, searchText: searchText, barsCollapsed: barsCollapsed,
                                          scrollTarget: scrollTarget, proxy: proxy))
     }
 }
@@ -2890,8 +2923,8 @@ struct ArticleSearchChrome: ViewModifier {
                         // back in at the old spot before the landing hides it again.
                         _ = handle.beginLanding()
                         // Words only the full article has: the full article, under the veil, so the
-                        // landing finds the section drawn.
-                        if section.only == .long { handle.length = .long }
+                        // landing finds the section drawn. The diagrams have no prose to land in.
+                        if section.only == .long || handle.length == .diagrams { handle.length = .long }
                         withAnimation { searchText = "" }
                         scrollTarget = section.landing
                     }

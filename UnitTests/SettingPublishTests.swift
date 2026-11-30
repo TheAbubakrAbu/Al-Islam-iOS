@@ -1,5 +1,7 @@
 import XCTest
 import Combine
+import SwiftUI
+import UIKit
 @testable import iPhone
 
 /// The publish contract of a stored setting (Performance Guide, section 18, Stage 1).
@@ -107,5 +109,70 @@ final class SettingPublishTests: XCTestCase {
         let settings = Settings.shared
         let flipped = !settings.showMuqattaatHelper
         XCTAssertEqual(publishes { UserDefaults.standard.set(flipped, forKey: "showMuqattaatHelper") }, 0)
+    }
+}
+
+/// A setting reaches the row that draws it, whoever its host is (2026-11-29).
+///
+/// `HadithRow` used to observe nothing: it took a snapshot of the hadith settings when it was built
+/// and waited for a parent to build it again. That holds only where some ancestor observes the hadith
+/// settings. The iPad and Mac detail column, an opened citation, the full-screen reader and the sheet
+/// that shows one hadith have no such ancestor, so the hadith kept its old text size until the
+/// screen was left and reopened (Abu: "English text doesn't change unless I leave"). The row
+/// observes its own slices now, as `AyahRow` always has, and this is that promise, tested in the
+/// worst host there is: one that observes nothing and is handed nothing new.
+///
+/// `python3 Scripts/qa/settings_observers.py --stale` holds every other view in the app to the same
+/// rule from the source; this test is the proof that the rule is the right one.
+@MainActor
+final class SettingRedrawTests: XCTestCase {
+    /// A host whose body SwiftUI has no reason to run twice: no observed object, no state, and the
+    /// same two values every time.
+    private struct StillHost: View {
+        let book: HadithCatalogBook
+        let hadith: HadithBookData.Hadith
+
+        var body: some View {
+            HadithRow(book: book, hadith: hadith)
+                .equatable()
+                .frame(width: 340)
+        }
+    }
+
+    func testAHadithRowRedrawsForItsSizeInAHostThatObservesNothing() throws {
+        let book = try XCTUnwrap(HadithCatalogBook.bySlug["bukhari"])
+        let data = try XCTUnwrap(HadithStore.shared.book(book), "Sahih al-Bukhari's pack must open")
+        let hadith = try XCTUnwrap(data.hadith(referenced: 13))
+
+        let settings = Settings.shared
+        let originalSize = settings.hadithEnglishFontSize
+        let originalEnglish = settings.showHadithEnglish
+        defer {
+            settings.hadithEnglishFontSize = originalSize
+            settings.showHadithEnglish = originalEnglish
+        }
+        settings.showHadithEnglish = true
+        settings.hadithEnglishFontSize = 12
+
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let host = UIHostingController(rootView: StillHost(book: book, hadith: hadith))
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+
+        let fitting = CGSize(width: 340, height: CGFloat.greatestFiniteMagnitude)
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        let small = host.sizeThatFits(in: fitting).height
+        XCTAssertGreaterThan(small, 60, "the row must have laid its hadith out")
+
+        // Through the slider's own door: one write, one publish of the slice that owns the key.
+        settings.hadithEnglishFontSize = 30
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        let large = host.sizeThatFits(in: fitting).height
+
+        XCTAssertGreaterThan(large, small + 20,
+                             "the hadith's English went from 12 pt to 30 pt and the row on screen did not grow: it is waiting for a parent to rebuild it")
     }
 }

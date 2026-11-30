@@ -313,9 +313,20 @@ enum AppPerformance {
         #if os(watchOS)
         true
         #else
-        isLowMemoryDevice || isLowPowerMode
+        #if DEBUG
+        if debugAvoidsBroadPrewarm { return true }
+        #endif
+        return isLowMemoryDevice || isLowPowerMode
         #endif
     }
+
+    #if DEBUG && !os(watchOS)
+    /// "-avoidBroadPrewarm": a Low Power Mode launch on the simulator, which cannot enter that mode.
+    /// The walk behind the launch screen builds the Quran tab alone and the prewarm sweeps stand
+    /// down, so the first open of the Hadith, Islam and Settings tabs can be timed the way a phone
+    /// in Low Power Mode pays for it.
+    private static let debugAvoidsBroadPrewarm = ProcessInfo.processInfo.arguments.contains("-avoidBroadPrewarm")
+    #endif
 
     /// The OS accessibility setting. Live like `isLowPowerMode` - the user can flip it any time.
     static var isReduceMotionEnabled: Bool {
@@ -1849,6 +1860,22 @@ struct LazyDestination<Content: View>: View {
     }
 
     var body: Content { build() }
+}
+
+/// A settings page's hold on a reader row it shows as its preview (Abu, 2026-11-29: the previews
+/// "are inaccurate"). The size pages used to draw a picture of the row by hand, and the picture
+/// drifted from the row every time the row changed: no Compact scale, no ayah-end mark, no
+/// translation caption, no chain card. They host the reader's OWN row now (`AyahRow`, `HadithRow`),
+/// so the preview cannot disagree with the reader, and this is the one thing the row is told:
+/// the sizes under a slider's thumb, which are not written until the thumb lifts.
+///
+/// Non-nil also means the row is a picture of itself: it offers no swipe actions and no menu,
+/// because a List reads those off whatever its row contains and the settings row would wear them.
+struct ReaderRowPreview: Equatable {
+    /// The Arabic size while a slider's thumb is down; nil reads the setting.
+    var arabicSize: Double? = nil
+    /// The English size while a slider's thumb is down; nil reads the setting.
+    var englishSize: Double? = nil
 }
 
 /// Pushes `destination` onto the enclosing navigation stack when `isPresented` turns true, through

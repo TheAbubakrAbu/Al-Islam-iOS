@@ -359,6 +359,26 @@ enum TipCatalog {
 
     static let all: [AppTip] = adhan + adhanWeather + notifications + quran + hadith + islam + general
 
+    /// Builds `all` off the main thread, at launch. The catalogue is about 170 tips, each four to six
+    /// strings looked up twice (the interface's language and English, `InterfaceText`), and until
+    /// 2026-11-29 the first thing to read it was the Settings tab's card strip, in its body: half of
+    /// the main thread's time on that tab's first build was this list (455 of 936 busy samples in a
+    /// Debug run; Performance Guide section 22). Nothing here reads a store or the screen, only string
+    /// tables, so any thread may build it; a reader that arrives while it is being built waits for
+    /// the one build instead of starting a second (a `static let` is made once).
+    static func prewarm() {
+        DispatchQueue.global(qos: AppPerformance.isLowPowerMode ? .utility : .userInitiated).async {
+            #if DEBUG
+            let start = Date()
+            #endif
+            _ = all
+            #if DEBUG
+            // "-launchTiming": what the build cost, on the thread it now costs it on.
+            LaunchClock.mark("tips catalogue: \(all.count) tips built off main in \(Int(Date().timeIntervalSince(start) * 1000)) ms,")
+            #endif
+        }
+    }
+
     /// The weather's tip, in Al-Islam alone (`HAS_WEATHER`, like iCloud Backup).
     private static var adhanWeather: [AppTip] {
         #if HAS_WEATHER
@@ -1074,7 +1094,7 @@ enum TipCatalog {
                place: InterfaceText("Islam tab")),
         AppTip(id: "islam.reminder", area: .islam, group: InterfaceText("THE ISLAM TAB"), systemImage: "bookmark.fill",
                title: InterfaceText("Keep a Reminder of the Day"),
-               detail: InterfaceText("Save keeps a Reminder of the Day, with its source, in Saved Reflections. The reminder is on the Today screen, the last row of TODAY at the top of the Islam tab."),
+               detail: InterfaceText("Save keeps a Reminder of the Day, with its source, in Saved Reflections. The reminder is on the Today screen, which “Show All” beside TODAY at the top of the Islam tab opens."),
                place: InterfaceText("Islam tab, Today")),
         // Fajr comes from the app's own prayer calculation: Al-Quran has none, and its day turns
         // over at midnight whatever the switch says (`Settings.dailyFajr`).

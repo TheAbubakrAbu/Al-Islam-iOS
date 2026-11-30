@@ -69,7 +69,7 @@ struct GuidesView: View {
             }
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [.guides],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch(searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch("How-To Guides", searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle("How-To Guides")
@@ -158,6 +158,7 @@ struct GuideSourcesSection: View {
 struct GuideDuaRow: View {
     let dua: DuaItem
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
     @State private var resolved: DuaItem?
 
     init(_ dua: DuaItem) {
@@ -193,6 +194,7 @@ struct HowToPrayView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: prayer (**Salaah, صَلَاة**) is performed facing the Qiblah after purifying yourself, moving through standing, bowing, and prostrating while reciting the Quran and remembering Allah, praying as the Prophet (peace and blessings be upon him) prayed.")
+                    ArticleRootCard("salah")
                 }
 
                 ArticleOnly(.long) {
@@ -202,6 +204,8 @@ struct HowToPrayView: View {
                         ArticleStep("3. **Face the Qiblah (قِبلَة)**: the direction of the Ka‘bah in Makkah.")
                         ArticleStep("4. **Correct time**: each prayer has its own window: Fajr, Dhuhr, Asr, Maghrib, and Isha.")
                         ArticleStep("5. **Intention (Niyyah, نِيَّة)**: intend the specific prayer in the heart; it is not spoken aloud.")
+                        ArticleVersus(ArticleVersus.Side("Men cover in prayer", caption: "From the navel to the knee at least."),
+                                      ArticleVersus.Side("Women cover in prayer", caption: "The whole body except the face and hands, and the feet too in the view of most scholars."), quranic: false)
                     }
                 }
 
@@ -212,11 +216,20 @@ struct HowToPrayView: View {
                         ArticleStep("3. **Face the Qiblah (قِبلَة)**, the direction of the Ka‘bah.")
                         ArticleStep("4. **Pray in its time**: each of the five prayers has its own window.")
                         ArticleStep("5. **Intend (Niyyah, نِيَّة)** the specific prayer in the heart, not aloud.")
+                        ArticleVersus(ArticleVersus.Side("Men cover in prayer", caption: "From the navel to the knee at least."),
+                                      ArticleVersus.Side("Women cover in prayer", caption: "The whole body except the face and hands, and the feet too in the view of most scholars."), quranic: false)
                     }
                 }
 
                 Section(header: ArticleHeader("NUMBER OF UNITS (RAK‘AH)")) {
                     ArticleParagraph(articleMarkdown: "The obligatory **rak‘ah (رَكعَة)** are: **Fajr** 2 · **Dhuhr** 4 · **Asr** 4 · **Maghrib** 3 · **Isha** 4.")
+                    ArticleTableCard("The obligatory rak‘ah", columns: ["Prayer", "Rak‘ah"], rows: [
+                        ["Fajr", "2"],
+                        ["Dhuhr", "4"],
+                        ["Asr", "4"],
+                        ["Maghrib", "3"],
+                        ["Isha", "4"],
+                    ])
                 }
 
                 Section(header: ArticleHeader("STEP BY STEP")) {
@@ -259,6 +272,13 @@ struct HowToPrayView: View {
 
                         ArticleParagraph(verbatim: "And its calm is a mercy. The Prophet (peace and blessings be upon him) would say to Bilal:")
                         ScriptureQuote(hadith: "abudawud:4985", cite: "Sunan Abi Dawud 4985; graded Sahih by al-Albani", arabic: 47...52, english: 45...55)
+                        ArticleChecklist([
+                            "The **first thing** a person will be asked about",
+                            "The **line between belief and disbelief**",
+                            "It **washes a person clean**",
+                            "Praying **in congregation** multiplies it further",
+                            "Its **calm is a mercy**",
+                        ], title: "The weight of the prayer")
                     }
                 }
 
@@ -283,6 +303,7 @@ struct HowToFastView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: to fast (**Sawm, صَوم**) is to abstain from food, drink, and intimacy from dawn (**Fajr**) to sunset (**Maghrib**) with the intention of seeking Allah's pleasure, especially in Ramadan.")
+                    ArticleRootCard("sawm")
                 }
 
                 Section(header: ArticleHeader("1. MAKE THE INTENTION")) {
@@ -335,11 +356,17 @@ struct HowToFastView: View {
                 Section(header: ArticleHeader("WHAT INVALIDATES THE FAST")) {
                     ArticleParagraph(verbatim: "Deliberately eating or drinking, intentional intimacy, and the onset of menstruation or postpartum bleeding break the fast. Eating or drinking by genuine forgetfulness does not; one simply continues fasting. The Prophet (peace and blessings be upon him) said:")
                     ScriptureQuote(hadith: "bukhari:1933", cite: "Sahih al-Bukhari 1933", arabic: 28...37, english: 4...29)
+                    ArticleVersus(ArticleVersus.Side("Breaks the fast", caption: "Deliberately eating or drinking, intentional intimacy, and the onset of menstruation or postpartum bleeding."),
+                                  ArticleVersus.Side("Does not break it", caption: "Eating or drinking by genuine forgetfulness: one simply continues fasting."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("WHO IS EXCUSED")) {
                     ArticleParagraph(articleMarkdown: "The sick, travelers, pregnant and nursing women, and the elderly who cannot fast are excused; missed fasts are made up later, or a **Fidyah (فِديَة)** (feeding a needy person per day) is given by those unable to fast at all. Allah (Glorified and Exalted be He) says:")
                     ScriptureQuote(quran: "2:184", words: 2...18)
+                    ArticleTreeCard("Excused from fasting", note: "The sick, travelers, pregnant and nursing women, and the elderly who cannot fast", branches: [
+                        ArticleBranch("Made up later", "The missed fasts are made up later."),
+                        ArticleBranch("Fidyah", arabic: "فِديَة", "Feeding a needy person per day, given by those unable to fast at all."),
+                    ])
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -375,6 +402,7 @@ struct HowToZakahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Zakaah (زَكَاة)** is the obligatory annual charity of **2.5%** on wealth that reaches the **NiSaab (نِصَاب)** and is held for a full lunar year, given to those Allah named as its recipients.")
+                    ArticleRootCard("zakah")
                 }
 
                 Section(header: ArticleHeader("1. CHECK IF YOU MUST PAY")) {
@@ -383,17 +411,31 @@ struct HowToZakahView: View {
 
                 Section(header: ArticleHeader("2. TOTAL YOUR ZAKAATABLE WEALTH")) {
                     ArticleParagraph(verbatim: "Include cash and savings, gold and silver, money owed to you that you expect back, business merchandise, and investments held for gain. Personal items (your home, car, and everyday belongings) are not counted.")
+                    ArticleVersus(ArticleVersus.Side("Counted", caption: "Cash and savings, gold and silver, money owed to you that you expect back, business merchandise, and investments held for gain."),
+                                  ArticleVersus.Side("Not counted", caption: "Personal items: your home, car, and everyday belongings."), quranic: false)
                 }
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("3. CALCULATE 2.5%")) {
                         ArticleParagraph(articleMarkdown: "If your total is at or above the NiSaab after the year has passed, give **2.5%** (one fortieth) of it. It becomes due the moment the year completes and must not be delayed past that; it may be paid early, so many bring it forward to Ramadan for the extra reward.")
+                        ArticleStatGrid([
+                            ArticleStat("2.5%", "one fortieth of the total"),
+                            ArticleStat("85 g", "of gold: about the NiSaab"),
+                            ArticleStat("595 g", "of silver: about the NiSaab"),
+                            ArticleStat("1 year", "lunar, held in full (Hawl)"),
+                        ])
                     }
                 }
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("3. CALCULATE 2.5%")) {
                         ArticleParagraph(articleMarkdown: "If your total is at or above the NiSaab when the year completes, give **2.5%** (one fortieth) of it, without delay. It may be paid early, as many do in Ramadan.")
+                        ArticleStatGrid([
+                            ArticleStat("2.5%", "one fortieth of the total"),
+                            ArticleStat("85 g", "of gold: about the NiSaab"),
+                            ArticleStat("595 g", "of silver: about the NiSaab"),
+                            ArticleStat("1 year", "lunar, held in full (Hawl)"),
+                        ])
                     }
                 }
 
@@ -431,12 +473,21 @@ struct HowToHajjView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Hajj (حَجّ)** is the pilgrimage to Makkah performed once in a lifetime by those able, over the days of **Dhul-Hijjah**: entering IHraam, standing at Arafah, and completing the rites the Prophet (peace and blessings be upon him) taught.")
+                    ArticleRootCard("hajj")
                 }
 
                 Section(header: ArticleHeader("BEFORE YOU GO")) {
                     ArticleParagraph(articleMarkdown: "Hajj is obligatory once for every Muslim who is physically and financially able. Repent sincerely, settle debts, seek lawful provision, and learn the rites. Hajj takes place from the 8th to the 13th of **Dhul-Hijjah (ذُو الحِجَّة)**.")
+                    ArticleTimelineCard([
+                        ArticleMoment("Day 8", "Mina", "Pray Dhuhr, Asr, Maghrib, Isha, and Fajr there, each at its time, the four-unit prayers shortened to two."),
+                        ArticleMoment("Day 9", "Arafah, then Muzdalifah", "Stand at Arafah in supplication until sunset: this standing is the essence of Hajj. After sunset, move to Muzdalifah for the night."),
+                        ArticleMoment("Day 10", "Eid", "Stone Jamrat al-Aqabah with seven pebbles, offer the sacrifice if performing tamattu' or qiraan, shave or trim the hair, then perform Tawaaf al-IfaaDah and Sa‘i."),
+                        ArticleMoment("Days 11–13", "Tashreeq", "Stay in Mina and stone the three pillars each afternoon. A pilgrim may leave after the 12th if he departs before sunset."),
+                    ], title: "Hajj: 8th to 13th of Dhul-Hijjah")
                 }
 
                 Section(header: ArticleHeader("1. ENTER IHRAAM")) {
@@ -456,6 +507,8 @@ struct HowToHajjView: View {
 
                 Section(header: ArticleHeader("4. DAY 10: EID (YAWM AN-NAHR)")) {
                     ArticleParagraph(articleMarkdown: "Stone the large pillar (**Jamrat al-Aqabah**) with seven pebbles, offer the sacrifice (**Hady, هَدي**) if performing tamattu' or qiraan, shave or trim the hair, then perform **Tawaaf al-IfaaDah** around the Ka‘bah and **Sa‘i (سَعي)** between Safa and Marwah (a qaarin or mufrid who made Sa‘i after the arrival Tawaaf does not repeat it). After the stoning and the shaving, everything but marital relations becomes lawful; after the Tawaaf, all of it.")
+                    ArticleVersus(ArticleVersus.Side("After the stoning and the shaving", caption: "Everything but marital relations becomes lawful."),
+                                  ArticleVersus.Side("After the Tawaaf", caption: "All of it becomes lawful."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("5. DAYS 11–13: TASHREEQ")) {
@@ -487,12 +540,18 @@ struct HowToUmrahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Umrah (عُمرَة)**, the “lesser pilgrimage,” which may be done at any time of year, is IHraam, Tawaaf around the Ka‘bah, Sa‘i between Safa and Marwah, and shaving or trimming the hair.")
+                    ArticleRootCard("umrah")
                 }
 
                 Section(header: ArticleHeader("1. ENTER IHRAAM")) {
                     ArticleParagraph(articleMarkdown: "At the **Meeqaat (مِيقَات)**, bathe, wear the IHraam (two unstitched cloths for men; modest dress for women), make the intention for Umrah with the words “Labbayk Allahumma umratan” (here I am, O Allah, for Umrah), then recite the **Talbiyah (تَلبِيَة)** of the Prophet (peace and blessings be upon him):")
                     ScriptureQuote(hadith: "bukhari:1549", cite: "Sahih al-Bukhari 1549", arabic: 27...42, english: 7...21)
                     ArticleParagraph(verbatim: "In IHraam, avoid perfume, cutting hair or nails, and marital relations.")
+                    ArticleChecklist([
+                        "Perfume",
+                        "Cutting hair or nails",
+                        "Marital relations",
+                    ], title: "Avoided while in IHraam")
                 }
 
                 Section(header: ArticleHeader("2. TAWAAF")) {
@@ -501,10 +560,17 @@ struct HowToUmrahView: View {
 
                 Section(header: ArticleHeader("3. SA‘I")) {
                     ArticleParagraph(articleMarkdown: "Walk seven times between the hills of **Safa (الصَّفَا)** and **Marwah (المَروَة)** (**Sa‘i, سَعي**), starting at Safa and ending at Marwah, remembering Allah and supplicating, as **Hajar** (may Allah be pleased with her) once searched there for water.")
+                    ArticleStatGrid([
+                        ArticleStat("7", "times around the Ka‘bah"),
+                        ArticleStat("2", "rak‘ah behind Maqaam Ibrahim, if able"),
+                        ArticleStat("7", "times between Safa and Marwah"),
+                    ])
                 }
 
                 Section(header: ArticleHeader("4. SHAVE OR TRIM")) {
                     ArticleParagraph(articleMarkdown: "Men shave the head (**Halq, حَلق**) or trim it; women trim a fingertip's length (**TaqSeer, تَقصِير**). With this the Umrah is complete and the pilgrim leaves the state of IHraam.")
+                    ArticleVersus(ArticleVersus.Side("Men", caption: "Shave the head (**Halq**) or trim it."),
+                                  ArticleVersus.Side("Women", caption: "Trim a fingertip's length (**TaqSeer**)."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -544,12 +610,17 @@ struct TayammumView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Tayammum (تَيَمُّم)** is the dry purification Allah allows when water cannot be found or cannot be used: make the intention, strike clean earth once with both palms, and wipe the face and then the hands. It stands in for wuDu and for ghusl alike, and it ends the moment water becomes usable.")
+                    ArticleRootCard("tayammum")
                 }
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("WHEN IT IS ALLOWED")) {
                         ArticleParagraph(verbatim: "Tayammum is permitted in two cases: when there is no water at all (or none to spare after drinking needs), and when water is there but using it would harm you, as with an illness, a wound, or severe cold with no way to warm it. Allah says:")
                         ScriptureQuote(quran: "5:6")
+                        ArticleTreeCard("When tayammum is permitted", note: "Two cases", branches: [
+                            ArticleBranch("No water", "None at all, or none to spare after drinking needs."),
+                            ArticleBranch("Water that would harm", "As with an illness, a wound, or severe cold with no way to warm it."),
+                        ])
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) counted this ease among the special gifts to his ummah:")
                         ScriptureQuote(hadith: "bukhari:335", cite: "Sahih al-Bukhari 335", arabic: 43...83, english: [4...19, 40...75])
                     }
@@ -558,12 +629,17 @@ struct TayammumView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("WHEN IT IS ALLOWED")) {
                         ArticleParagraph(verbatim: "Tayammum is permitted in two cases: when there is no water at all (or none to spare after drinking needs), and when water is there but using it would harm you, as with an illness, a wound, or severe cold with no way to warm it.")
+                        ArticleTreeCard("When tayammum is permitted", note: "Two cases", branches: [
+                            ArticleBranch("No water", "None at all, or none to spare after drinking needs."),
+                            ArticleBranch("Water that would harm", "As with an illness, a wound, or severe cold with no way to warm it."),
+                        ])
                     }
                 }
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("WHAT TO USE")) {
                         ArticleParagraph(articleMarkdown: "Anything that is of the earth's surface and is clean: soil, sand, dust, or a stone or dusty wall. Allah calls it **sa‘eed Tayyib (صَعِيد طَيِّب)**, clean earth. It need not leave visible dust on the hands; a light strike is enough.")
+                        ArticleTermCard("Clean earth", arabic: "صَعِيد طَيِّب", meaning: "**sa‘eed Tayyib**: anything that is of the earth's surface and is clean, such as soil, sand, dust, or a stone or dusty wall.")
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -590,6 +666,11 @@ struct TayammumView: View {
 
                 Section(header: ArticleHeader("WHAT BREAKS IT")) {
                     ArticleParagraph(verbatim: "Everything that breaks wuDu breaks tayammum. In addition, tayammum ends when the excuse ends: when water is found, or when using it is no longer harmful. A prayer already completed with tayammum is valid and is not repeated.")
+                    ArticleChecklist([
+                        "Everything that breaks wuDu",
+                        "Water is found",
+                        "Using water is no longer harmful",
+                    ], title: "What ends tayammum", systemImage: "xmark.circle.fill")
                     ArticleParagraph(verbatim: "Tayammum done in place of ghusl is likewise a full substitute until water can be used; then a ghusl is made.")
                 }
 
@@ -635,6 +716,7 @@ struct AwrahView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: a man’s ‘awrah is from the navel to the knee, in prayer and outside it, and in prayer he also covers his shoulders. A woman covers her whole body in prayer except her face, and before men who are not her maHram she covers her whole body; the scholars of the Sunnah differ only over the face and hands, which Ibn Baz, Ibn al-Uthaymin, and the Permanent Committee hold must be covered and al-Albani holds are better covered. Before her maHrams and other women she shows only what usually shows at home, and between husband and wife there is no ‘awrah."),
+            .root("awrah"),
         ]),
         ArticleSection("WHAT IS THE AWRAH?", [
             .markdown("**Awrah (عَورَة)** is what must be covered from others’ sight. Allah reminds the children of Adam that clothing is His gift for exactly this, and that taqwa is the better garment:"),
@@ -670,6 +752,7 @@ struct AwrahView: View {
             .hadith("bukhari:359", cite: "Sahih al-Bukhari 359, Sahih Muslim 516", arabic: 24...33, english: [4...19]),
             .longOnly(.markdown("The scholars differ over how binding this is. The Hanbali school, and Ibn Baz, hold that covering the shoulders, or at least one of them, is **obligatory** in prayer for whoever is able. Most of the scholars, and Ibn al-Uthaymin, hold that it is a **Sunnah**, because its purpose is to keep the garment secure (ash-SharH al-Mumti‘ 2/168). Ibn Taymiyyah notes the shoulders are covered for the right of the prayer, not because they are ‘awrah. Either way, the believer does not pray with bare shoulders when he can cover them, and he prays in his best clothes, as the ayah of adornment commands.")),
             .shortOnly(.markdown("Covering the shoulders, or at least one of them, is **obligatory** in prayer for whoever is able in the view of the Hanbali school and Ibn Baz, and a **Sunnah** in the view of most of the scholars and Ibn al-Uthaymin. Either way, the believer does not pray with bare shoulders when he can cover them.")),
+            .versus(ArticleVersus.Side("Obligatory", caption: "Covering the shoulders in prayer, or at least one of them, for whoever is able: the Hanbali school and Ibn Baz."), ArticleVersus.Side("A Sunnah", caption: "Covering the shoulders in prayer: most of the scholars and Ibn al-Uthaymin."), quranic: false),
         ]),
         ArticleSection("THE WOMAN IN PRAYER", [
             .text("The Prophet (peace be upon him) said:"),
@@ -680,12 +763,22 @@ struct AwrahView: View {
             .longOnly(.markdown("Her **hands**: Ibn Baz held that they need not be covered, though covering them is better, to be clear of the view that requires it. Her **feet**: Ibn Baz held that covering them is obligatory, as most of the scholars hold; Abu Hanifah held they may show, and Ibn Taymiyyah judged that view stronger (Majmoo‘ al-Fataawa 22/114), with Ibn al-Uthaymin following him. So the cautious course, and the safe one, is a garment long enough to cover the feet, or socks. The often-quoted report of Umm Salamah that a woman’s garment must cover the tops of her feet is weak, as al-Albani showed (Irwaa’ al-Ghaleel 274), so the ruling rests on the general command and the scholars’ reasoning rather than on it.")),
             .shortOnly(.markdown("Her **hands** need not be covered, though covering them is better. Her **feet** must be covered in the view of Ibn Baz and most of the scholars, while Abu Hanifah and Ibn Taymiyyah held they may show; the safe course is a garment long enough to cover them, or socks.")),
             .markdown("If a man who is not her maHram can see her while she prays, as in a mosque without a screen or a public place, she covers her face and hands as she would outside prayer."),
+            .table("What a woman covers in prayer", columns: ["Part", "Ruling"], rows: [
+                ["Body", "Covered, with the hair and the neck, even when she prays alone"],
+                ["Face", "Uncovered, by agreement, when no man who is not her maHram is present"],
+                ["Hands", "Need not be covered, though covering them is better"],
+                ["Feet", "Covered, in the view of Ibn Baz and most of the scholars; Abu Hanifah and Ibn Taymiyyah held they may show"],
+            ], note: "If a man who is not her maHram can see her while she prays, she covers her face and hands as she would outside prayer."),
         ]),
         ArticleSection("THE WOMAN BEFORE MEN WHO ARE NOT HER MAHRAM", [
             .text("Allah commanded the believing women:"),
             .ayah("24:31", words: 7...17),
             .longOnly(.ayah("33:59")),
             .text("Everything of her body is covered before such men, by agreement of the scholars, apart from the face and the hands, over which Ahl as-Sunnah hold two views."),
+            .tree("The face and hands", note: "Before men who are not her maHram, Ahl as-Sunnah hold two views", branches: [
+                ArticleBranch("Must be covered", "Ibn Baz, Ibn al-Uthaymin, and the Permanent Committee."),
+                ArticleBranch("Better covered", "Not ‘awrah: al-Albani, who attributes this to most of the scholars."),
+            ]),
             .longOnly(.markdown("**The first view: the face and hands must be covered.** This is the position of Ibn Baz, Ibn al-Uthaymin, and the Permanent Committee, and Ibn Taymiyyah reports it as the apparent position of Imam Ahmad. Ibn al-Uthaymin opened his treatise on the hijab with it:")),
             .shortOnly(.markdown("**The first view: the face and hands must be covered.** This is the position of Ibn Baz, Ibn al-Uthaymin, and the Permanent Committee, and Ibn Taymiyyah reports it as the apparent position of Imam Ahmad. Among their proofs: when the ayah of the khimaar came down, the women of the Muhajirun did this:")),
             .longOnly(.quote(text: "“A woman’s screening herself from non-maHram men and covering her face is an obligation, proven by the Book of your Lord the Exalted, the Sunnah of your Prophet …, sound reasoning, and consistent analogy” (Ibn al-Uthaymin, Risaalat al-Hijab, p. 9).", arabic: "احتِجَابُ المَرأَةِ عَنِ الرِّجَالِ الأَجَانِبِ وَتَغطِيَةُ وَجهِهَا أَمرٌ وَاجِبٌ، دَلَّ عَلَى وُجُوبِهِ كِتَابُ رَبِّكَ تَعَالَى، وَسُنَّةُ نَبِيِّكَ … وَالِاعتِبَارُ الصَّحِيحُ، وَالقِيَاسُ المُطَّرِدُ", dimmed: true)),
@@ -712,6 +805,7 @@ struct AwrahView: View {
             .longOnly(.markdown("A **maHram** is a man she may never marry: her father and grandfathers, her sons and grandsons, her brothers, her nephews, her uncles, her father-in-law, her stepsons, and the like. The same ayah names them:")),
             .shortOnly(.markdown("A **maHram** is a man she may never marry: her father and grandfathers, her sons and grandsons, her brothers, her nephews, her uncles, her father-in-law, her stepsons, and the like, as the ayah of the khimaar names them. Before them she shows only what usually shows of a woman at home and while she works: the head, the hands, the neck, and the feet, as the Permanent Committee explained.")),
             .longOnly(.ayah("24:31", words: 18...61)),
+            .versus(ArticleVersus.Side("A maHram", caption: "A man she may never marry: her father and grandfathers, her sons and grandsons, her brothers, her nephews, her uncles, her father-in-law, her stepsons, and the like."), ArticleVersus.Side("Not a maHram", caption: "A man who is not on that list, however close the family: **the husband’s brother and cousins** above all."), quranic: false),
             .longOnly(.text("Before them she shows only what usually shows at home, as the Permanent Committee explained:")),
             .longOnly(.quote(text: "“What custom uncovers before those named in the noble ayah is what usually shows of a woman at home and while she works, and which is hard for her to guard: the head, the hands, the neck, and the feet” (al-Lajnah ad-Daa’imah, statement 21302, 17/290-294).", arabic: "وَمَا جَرَتِ العَادَةُ بِكَشفِهِ لِلمَذكُورِينَ فِي الآيَةِ الكَرِيمَةِ هُوَ مَا يَظهَرُ مِنَ المَرأَةِ غَالِبًا فِي البَيتِ، وَحَالَ المِهنَةِ، وَيَشُقُّ عَلَيهَا التَّحَرُّزُ مِنهُ؛ كَانكِشَافِ الرَّأسِ وَاليَدَينِ وَالعُنُقِ وَالقَدَمَينِ", dimmed: true)),
             .text("Ibn Baz added that more modesty than this is better. And a man who is not on that list is not a maHram, however close the family: the husband’s brother and cousins above all, of whom the Prophet (peace be upon him) warned:"),
@@ -795,10 +889,17 @@ struct RawatibView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("THE TWELVE")) {
+                        ArticleTermCard("Sunnah Rawaatib", arabic: "السُّنَن الرَّوَاتِب", meaning: "The twelve voluntary rak‘ah the Prophet ﷺ kept around the five prayers every day.")
                         ArticleBullet("• **Before Fajr**: 2 rak‘ah, kept short.")
                         ArticleBullet("• **Before Dhuhr**: 4 rak‘ah (two by two), and **after Dhuhr**: 2 rak‘ah.")
                         ArticleBullet("• **After Maghrib**: 2 rak‘ah.")
                         ArticleBullet("• **After Isha**: 2 rak‘ah.")
+                        ArticleTableCard("The twelve rawaatib", columns: ["Prayer", "Before", "After"], rows: [
+                            ["Fajr", "2", ""],
+                            ["Dhuhr", "4", "2"],
+                            ["Maghrib", "", "2"],
+                            ["Isha", "", "2"],
+                        ], note: "The two before Fajr are kept short; the four before Dhuhr are prayed two by two.")
                         ArticleParagraph(verbatim: "Ibn Umar (may Allah be pleased with him) recalled ten of them from the Prophet himself, and named where he prayed them:")
                         ScriptureQuote(hadith: "bukhari:1180", cite: "Sahih al-Bukhari 1180", arabic: 22...49, english: 0...42)
                         ScriptureQuote(hadith: "bukhari:1182", cite: "Sahih al-Bukhari 1182", arabic: 22...36, english: 0...17)
@@ -834,10 +935,17 @@ struct RawatibView: View {
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("THE TWELVE")) {
+                        ArticleTermCard("Sunnah Rawaatib", arabic: "السُّنَن الرَّوَاتِب", meaning: "The twelve voluntary rak‘ah the Prophet ﷺ kept around the five prayers every day.")
                         ArticleBullet("• **Before Fajr**: 2 rak‘ah, kept short.")
                         ArticleBullet("• **Before Dhuhr**: 4 rak‘ah (two by two), and **after Dhuhr**: 2 rak‘ah.")
                         ArticleBullet("• **After Maghrib**: 2 rak‘ah.")
                         ArticleBullet("• **After Isha**: 2 rak‘ah.")
+                        ArticleTableCard("The twelve rawaatib", columns: ["Prayer", "Before", "After"], rows: [
+                            ["Fajr", "2", ""],
+                            ["Dhuhr", "4", "2"],
+                            ["Maghrib", "", "2"],
+                            ["Isha", "", "2"],
+                        ], note: "The two before Fajr are kept short; the four before Dhuhr are prayed two by two.")
                     }
 
                     Section(header: ArticleHeader("THE TWO BEFORE FAJR")) {
@@ -876,6 +984,7 @@ struct WitrView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Witr (وِتر)**, the odd-numbered prayer, closes the night's prayer. It is prayed after Isha and before Fajr, as one, three, five or more rak‘ah ending in one, and the Prophet (peace and blessings be upon him) never left it, at home or on a journey.")
+                    ArticleRootCard("witr")
                 }
 
                 ArticleOnly(.long) {
@@ -891,6 +1000,8 @@ struct WitrView: View {
                         ArticleParagraph(verbatim: "From after the Isha prayer until the break of dawn. The best time is the last part of the night for whoever trusts himself to wake; whoever fears he will not should pray it before sleeping.")
                         ScriptureQuote(hadith: "bukhari:998", cite: "Sahih al-Bukhari 998", arabic: 24...28, english: 4...11)
                         ScriptureQuote(hadith: "bukhari:990", cite: "Sahih al-Bukhari 990", arabic: 38...53, english: 16...61)
+                        ArticleVersus(ArticleVersus.Side("If you trust yourself to wake", caption: "Pray Witr in the last part of the night, its best time."),
+                                      ArticleVersus.Side("If you fear you will not", caption: "Pray it before sleeping."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("HOW MANY RAK‘AH")) {
@@ -900,6 +1011,12 @@ struct WitrView: View {
                         ArticleBullet("• **Five, seven or nine**, prayed in one sitting with a tashahhud only at the end (in nine, a tashahhud in the eighth and the ninth), as the Prophet (peace and blessings be upon him) prayed at times.")
                         ArticleBullet("• **Eleven or thirteen**: two by two, then one, which was his usual night prayer:")
                         ScriptureQuote(hadith: "muslim:736a", cite: "Sahih Muslim 736", arabic: 15...43, english: 3...34)
+                        ArticleTableCard("The forms of Witr", columns: ["Rak‘ah", "How it is prayed"], rows: [
+                            ["1", "On its own: valid Witr"],
+                            ["3", "Two with tasleem then one, or three in one sitting with one tashahhud at the end"],
+                            ["5, 7 or 9", "In one sitting, with a tashahhud only at the end (in nine, in the eighth and the ninth)"],
+                            ["11 or 13", "Two by two, then one: the usual night prayer of the Prophet ﷺ"],
+                        ])
                     }
                 }
 
@@ -912,6 +1029,8 @@ struct WitrView: View {
                     Section(header: ArticleHeader("ITS TIME")) {
                         ArticleParagraph(verbatim: "From after the Isha prayer until the break of dawn. The best time is the last part of the night for whoever trusts himself to wake; whoever fears he will not should pray it before sleeping.")
                         ScriptureQuote(hadith: "bukhari:998", cite: "Sahih al-Bukhari 998", arabic: 24...28, english: 4...11)
+                        ArticleVersus(ArticleVersus.Side("If you trust yourself to wake", caption: "Pray Witr in the last part of the night, its best time."),
+                                      ArticleVersus.Side("If you fear you will not", caption: "Pray it before sleeping."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("HOW MANY RAK‘AH")) {
@@ -920,6 +1039,12 @@ struct WitrView: View {
                         ArticleBullet("• **Three**, either as two rak‘ah with tasleem then one, or three in one sitting with one tashahhud at the end (not like Maghrib, with a middle sitting).")
                         ArticleBullet("• **Five, seven or nine**, prayed in one sitting with a tashahhud only at the end (in nine, a tashahhud in the eighth and the ninth), as the Prophet (peace and blessings be upon him) prayed at times.")
                         ArticleBullet("• **Eleven or thirteen**: two by two, then one, which was his usual night prayer.")
+                        ArticleTableCard("The forms of Witr", columns: ["Rak‘ah", "How it is prayed"], rows: [
+                            ["1", "On its own: valid Witr"],
+                            ["3", "Two with tasleem then one, or three in one sitting with one tashahhud at the end"],
+                            ["5, 7 or 9", "In one sitting, with a tashahhud only at the end (in nine, in the eighth and the ninth)"],
+                            ["11 or 13", "Two by two, then one: the usual night prayer of the Prophet ﷺ"],
+                        ])
                     }
                 }
 
@@ -932,6 +1057,7 @@ struct WitrView: View {
                     Section(header: ArticleHeader("THE QUNOOT")) {
                         ArticleParagraph(articleMarkdown: "A supplication (**qunoot, قُنُوت**) in the last rak‘ah, before or after the ruku, is Sunnah. The Prophet (peace and blessings be upon him) taught al-Hasan ibn Ali these words:")
                         ScriptureQuote(hadith: "abudawud:1425", cite: "Sunan Abi Dawud 1425; graded Sahih by al-Albani", arabic: 50...84, english: 32...103)
+                        ArticleTermCard("Qunoot", arabic: "قُنُوت", meaning: "A supplication in the last rak‘ah of Witr, before or after the ruku. It is Sunnah.")
                         ArticleParagraph(verbatim: "After the tasleem he would say this three times, raising his voice on the third (Sunan an-Nasa’i 1734, 1750; graded Sahih by al-Albani):")
                         ScriptureQuote(hadith: "nasai:1734", cite: "Sunan an-Nasa’i 1734; graded Sahih by al-Albani", arabic: 51...65, english: 31...56)
                         ScriptureQuote(hadith: "abudawud:1430", cite: "Sunan Abi Dawud 1430; graded Sahih by al-Albani", arabic: 47...49, english: 14...20)
@@ -950,6 +1076,7 @@ struct WitrView: View {
                     Section(header: ArticleHeader("THE QUNOOT")) {
                         ArticleParagraph(articleMarkdown: "A supplication (**qunoot, قُنُوت**) in the last rak‘ah, before or after the ruku, is Sunnah. The Prophet (peace and blessings be upon him) taught al-Hasan ibn Ali these words:")
                         ScriptureQuote(hadith: "abudawud:1425", cite: "Sunan Abi Dawud 1425; graded Sahih by al-Albani", arabic: 50...84, english: 32...103)
+                        ArticleTermCard("Qunoot", arabic: "قُنُوت", meaning: "A supplication in the last rak‘ah of Witr, before or after the ruku. It is Sunnah.")
                     }
                 }
 
@@ -974,6 +1101,7 @@ struct TahajjudView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Tahajjud (تَهَجُّد)**, or Qiyaam al-Layl, is the voluntary prayer offered after sleeping some of the night, prayed two rak‘ah at a time and closed with Witr. It is the best prayer after the obligatory ones, and the hour in which Allah asks who is calling on Him.")
+                    ArticleRootCard("tahajjud")
                 }
 
                 ArticleOnly(.long) {
@@ -1010,6 +1138,11 @@ struct TahajjudView: View {
                         ScriptureQuote(hadith: "bukhari:1147", cite: "Sahih al-Bukhari 1147", arabic: 42...77, english: 3...61)
                         ArticleParagraph(verbatim: "Long rak‘ah with few in number was his way, and he said of the night prayer that it is offered two by two, ending in one (Sahih al-Bukhari 990).")
                         ScriptureQuote(hadith: "bukhari:990", cite: "Sahih al-Bukhari 990", arabic: 38...53, english: 16...61)
+                        ArticleStatGrid([
+                            ArticleStat("2", "rak‘ah are night prayer"),
+                            ArticleStat("11", "rak‘ah: the habit of the Prophet ﷺ"),
+                            ArticleStat("13", "rak‘ah, at times"),
+                        ])
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -1022,6 +1155,11 @@ struct TahajjudView: View {
                         ArticleStep("4. **Pray two by two**, reciting slowly, with long standing, bowing and prostration. Weeping and reflecting over the aayaat is of its spirit.")
                         ArticleStep("5. **Make dua in prostration and before the end**, for it is the hour of answer.")
                         ArticleStep("6. **Close with Witr**: one rak‘ah, or three, with the qunoot.")
+                        ArticleChainDiagram([
+                            ArticleChainLink("Remembering Allah", "undoes one knot"),
+                            ArticleChainLink("WuDu", "undoes the second"),
+                            ArticleChainLink("Prayer", "undoes the third"),
+                        ], caption: "Satan ties three knots on the sleeper (Sahih al-Bukhari 1142)")
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) would open his night prayer with this supplication:")
                         ScriptureQuote(hadith: "bukhari:1120", cite: "Sahih al-Bukhari 1120", arabic: 38...120, english: 99...309)
                     }
@@ -1041,6 +1179,11 @@ struct TahajjudView: View {
                     Section(header: ArticleHeader("HOW MANY RAK‘AH")) {
                         ArticleParagraph(verbatim: "There is no fixed number; two rak‘ah are night prayer. The Prophet's own habit was eleven, and at times thirteen, long rak‘ah with few in number, and he said of the night prayer that it is offered two by two, ending in one (Sahih al-Bukhari 990).")
                         ScriptureQuote(hadith: "bukhari:990", cite: "Sahih al-Bukhari 990", arabic: 38...53, english: 16...61)
+                        ArticleStatGrid([
+                            ArticleStat("2", "rak‘ah are night prayer"),
+                            ArticleStat("11", "rak‘ah: the habit of the Prophet ﷺ"),
+                            ArticleStat("13", "rak‘ah, at times"),
+                        ])
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -1079,6 +1222,7 @@ struct DuhaView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Salaat aD-DuHa (صَلَاة الضُّحَى)**, the forenoon prayer, is two or more rak‘ah prayed after the sun has risen a spear's length until shortly before Dhuhr. Two rak‘ah discharge the charity owed by every joint of the body each morning.")
+                    ArticleRootCard("duha")
                 }
 
                 ArticleOnly(.long) {
@@ -1101,12 +1245,22 @@ struct DuhaView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("ITS TIME")) {
                         ArticleParagraph(verbatim: "It begins about fifteen to twenty minutes after sunrise, when the sun has risen the height of a spear, and ends a little before the sun reaches its zenith. Its best time is when the morning has grown hot, as the hadith of the young camels describes.")
+                        ArticleTimelineCard([
+                            ArticleMoment("After sunrise", "Its time begins", "About fifteen to twenty minutes after sunrise, when the sun has risen the height of a spear."),
+                            ArticleMoment("The hot morning", "Its best time", "When the morning has grown hot."),
+                            ArticleMoment("Before the zenith", "Its time ends", "A little before the sun reaches its zenith."),
+                        ], title: "The time of DuHa")
                     }
                 }
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("ITS TIME")) {
                         ArticleParagraph(verbatim: "It begins about fifteen to twenty minutes after sunrise, when the sun has risen the height of a spear, and ends a little before the sun reaches its zenith. Its best time is when the morning has grown hot.")
+                        ArticleTimelineCard([
+                            ArticleMoment("After sunrise", "Its time begins", "About fifteen to twenty minutes after sunrise, when the sun has risen the height of a spear."),
+                            ArticleMoment("The hot morning", "Its best time", "When the morning has grown hot."),
+                            ArticleMoment("Before the zenith", "Its time ends", "A little before the sun reaches its zenith."),
+                        ], title: "The time of DuHa")
                     }
                 }
 
@@ -1115,6 +1269,11 @@ struct DuhaView: View {
                         ArticleParagraph(verbatim: "The least is two. The Prophet (peace and blessings be upon him) prayed four and added as Allah willed, and prayed eight on the day Makkah was opened:")
                         ScriptureQuote(hadith: "muslim:719c", cite: "Sahih Muslim 719", arabic: 20...33, english: 0...21)
                         ScriptureQuote(hadith: "bukhari:1176", cite: "Sahih al-Bukhari 1176", arabic: 33...58, english: 19...48)
+                        ArticleStatGrid([
+                            ArticleStat("2", "rak‘ah: the least"),
+                            ArticleStat("4", "the Prophet ﷺ prayed, and added"),
+                            ArticleStat("8", "he prayed the day Makkah was opened"),
+                        ])
                     }
                 }
 
@@ -1154,6 +1313,7 @@ struct TaraweehView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **TaraaweeH (تَرَاوِيح)** is the night prayer of Ramadan, prayed after Isha two rak‘ah at a time and closed with Witr, alone or in congregation. Whoever stands in it out of faith and hope of reward is forgiven his past sins.")
+                    ArticleRootCard("taraweeh")
                 }
 
                 Section(header: ArticleHeader("ITS VIRTUE")) {
@@ -1168,6 +1328,11 @@ struct TaraweehView: View {
                         ScriptureQuote(hadith: "bukhari:1129", cite: "Sahih al-Bukhari 1129", arabic: 65...79, english: 54...80)
                         ArticleParagraph(verbatim: "After his death, Umar (may Allah be pleased with him) gathered the people behind one reciter, Ubayy ibn Ka‘b, and said of it “what an excellent innovation this is” (Sahih al-Bukhari 2010), meaning the gathering behind one imam, a Sunnah the Prophet had begun and left only for fear of its becoming obligatory.")
                         ScriptureQuote(hadith: "bukhari:2010", cite: "Sahih al-Bukhari 2010", arabic: 42...81, english: 45...135)
+                        ArticleTimelineCard([
+                            ArticleMoment("Three nights", "The Prophet ﷺ prayed it in the mosque", "The people gathered behind him."),
+                            ArticleMoment("After that", "He stayed in his house", "Fearing it would be made obligatory upon them."),
+                            ArticleMoment("After his death", "Umar gathered the people behind one reciter", "Ubayy ibn Ka‘b. The gathering behind one imam was a Sunnah the Prophet ﷺ had begun."),
+                        ], title: "How the congregation began")
                     }
 
                     Section(header: ArticleHeader("HOW MANY RAK‘AH")) {
@@ -1175,6 +1340,11 @@ struct TaraweehView: View {
                         ScriptureQuote(hadith: "bukhari:1147", cite: "Sahih al-Bukhari 1147", arabic: 42...77, english: 18...30)
                         ArticleParagraph(verbatim: "The Companions in Umar's time prayed eleven, and later twenty and more with shorter recitation. There is no fixed limit; night prayer is two by two (Sahih al-Bukhari 990). Eleven or thirteen with long, unhurried recitation follows the Prophet most closely; more with shorter recitation is also good. The majority of the scholars, including Ibn Baz and Ibn al-Uthaymin, hold that there is no fixed limit, while some, such as al-Albani, held to eleven; it is a matter of legitimate difference, not of creed.")
                         ScriptureQuote(hadith: "bukhari:990", cite: "Sahih al-Bukhari 990", arabic: 38...53, english: 16...61)
+                        ArticleTableCard("How many rak‘ah", columns: ["Number", "What is said of it"], rows: [
+                            ["11", "The night prayer of the Prophet ﷺ himself, in Ramadan and outside it"],
+                            ["11 or 13", "With long, unhurried recitation, follows the Prophet ﷺ most closely"],
+                            ["More", "With shorter recitation, is also good"],
+                        ], note: "The majority of the scholars, including Ibn Baz and Ibn al-Uthaymin, hold that there is no fixed limit, while some, such as al-Albani, held to eleven.")
                     }
                 }
 
@@ -1183,6 +1353,11 @@ struct TaraweehView: View {
                         ArticleParagraph(verbatim: "The Prophet's own night prayer, in Ramadan and outside it, was eleven rak‘ah:")
                         ScriptureQuote(hadith: "bukhari:1147", cite: "Sahih al-Bukhari 1147", arabic: 42...77, english: 18...30)
                         ArticleParagraph(verbatim: "Eleven or thirteen with long, unhurried recitation follows the Prophet most closely; more with shorter recitation is also good. The majority of the scholars, including Ibn Baz and Ibn al-Uthaymin, hold that there is no fixed limit, while some, such as al-Albani, held to eleven.")
+                        ArticleTableCard("How many rak‘ah", columns: ["Number", "What is said of it"], rows: [
+                            ["11", "The night prayer of the Prophet ﷺ himself, in Ramadan and outside it"],
+                            ["11 or 13", "With long, unhurried recitation, follows the Prophet ﷺ most closely"],
+                            ["More", "With shorter recitation, is also good"],
+                        ], note: "The majority of the scholars, including Ibn Baz and Ibn al-Uthaymin, hold that there is no fixed limit, while some, such as al-Albani, held to eleven.")
                     }
                 }
 
@@ -1224,6 +1399,7 @@ struct JanazahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Salaat al-Janaazah (صَلَاة الجَنَازَة)** is the funeral prayer, prayed standing with four takbeers and no bowing or prostration: al-FaatiHah after the first, the prayers upon the Prophet after the second, supplication for the deceased after the third, and the tasleem after the fourth. It is a collective obligation on the Muslims, and whoever attends until the burial is rewarded with two great mountains.")
+                    ArticleRootCard("janazah")
                 }
 
                 ArticleOnly(.long) {
@@ -1238,6 +1414,10 @@ struct JanazahView: View {
                         ScriptureQuote(hadith: "bukhari:1264", cite: "Sahih al-Bukhari 1264", arabic: 20...40, english: 0...25)
                         ArticleParagraph(verbatim: "Men are shrouded in three cloths; women in three or, according to many scholars, five (the hadith of the five is weak, so al-Albani held that women are shrouded like men), and the funeral is not delayed:")
                         ScriptureQuote(hadith: "muslim:944a", cite: "Sahih Muslim 944", arabic: 38...57, english: 0...37)
+                        ArticleTableCard("The shroud", columns: ["For", "Cloths"], rows: [
+                            ["Men", "Three"],
+                            ["Women", "Three or, according to many scholars, five"],
+                        ], note: "The hadith of the five is weak, so al-Albani held that women are shrouded like men.")
                     }
                 }
 
@@ -1250,6 +1430,8 @@ struct JanazahView: View {
                 Section(header: ArticleHeader("WHERE TO STAND")) {
                     ArticleParagraph(verbatim: "The body is laid in front of the congregation, its right side toward the qiblah. The imam stands at the head of a man and at the middle of a woman, with the rows behind him.")
                     ScriptureQuote(hadith: "bukhari:1332", cite: "Sahih al-Bukhari 1332", arabic: 22...36, english: 0...26)
+                    ArticleVersus(ArticleVersus.Side("For a man", caption: "The imam stands at his head."),
+                                  ArticleVersus.Side("For a woman", caption: "The imam stands at her middle."), quranic: false)
                 }
 
                 ArticleOnly(.long) {
@@ -1292,6 +1474,12 @@ struct JanazahView: View {
 
                 Section(header: ArticleHeader("AFTER THE PRAYER")) {
                     ArticleParagraph(verbatim: "Follow the funeral to the grave in silence and reflection. The deceased is lowered on the right side facing the qiblah with “Bismillah wa ‘ala sunnati Rasoolillah,” the grave is filled, and those present stand and ask forgiveness and steadfastness for him, for he is now being questioned.")
+                    ArticleChainDiagram([
+                        ArticleChainLink("Follow the funeral to the grave", "in silence and reflection"),
+                        ArticleChainLink("The deceased is lowered", "on the right side facing the qiblah, with “Bismillah wa ‘ala sunnati Rasoolillah”"),
+                        ArticleChainLink("The grave is filled"),
+                        ArticleChainLink("Stand and ask for him", "forgiveness and steadfastness, for he is now being questioned"),
+                    ], caption: "After the prayer")
                 }
 
                 ArticleOnly(.long) {
@@ -1334,6 +1522,7 @@ struct IstikharahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Istikhaarah (اِستِخَارَة)** is asking Allah to choose for you. When a permissible matter is before you and you are unsure, pray two voluntary rak‘ah, then say the Prophet's supplication naming the matter, and go ahead with what your affairs open onto. It is not a dream to wait for; it is a decision entrusted to Allah.")
+                    ArticleRootCard("istikharah")
                 }
 
                 Section(header: ArticleHeader("THE HADITH")) {
@@ -1369,6 +1558,8 @@ struct IstikharahView: View {
 
                 Section(header: ArticleHeader("WHEN TO PRAY IT")) {
                     ArticleParagraph(verbatim: "For any permissible matter whose outcome you cannot see: a marriage, a job, a journey, a purchase, a move. It is not prayed over obligations or prohibitions, for those are already decided, nor over trivial daily choices.")
+                    ArticleVersus(ArticleVersus.Side("Pray it for", caption: "Any permissible matter whose outcome you cannot see: a marriage, a job, a journey, a purchase, a move."),
+                                  ArticleVersus.Side("Not for", caption: "Obligations or prohibitions, for those are already decided, nor trivial daily choices."), quranic: false)
                     ArticleParagraph(articleMarkdown: "Consult trustworthy people first or alongside it: the Companions took counsel (**istishaarah**) and sought Allah's choice (**istikhaarah**) together.")
                 }
 
@@ -1418,6 +1609,7 @@ struct KhutbahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: the Jumuah **khuTbah (خُطبَة)** is two addresses given standing on the minbar after the Adhan, with a short sitting between them, before the prayer. Open with the praise of Allah and the testimony, send blessings on the Prophet, counsel the people to fear Allah with the Quran and the authentic Sunnah, keep it short, then come down and lead two rak‘ah aloud.")
+                    ArticleRootCard("khutbah")
                 }
 
                 ArticleOnly(.long) {
@@ -1434,6 +1626,13 @@ struct KhutbahView: View {
                         ArticleStep("3. **Aloud, to the congregation that will pray.** It is given so that the people hear it, by someone who is with them. A recording or a broadcast does not count.")
                         ArticleStep("4. **What it says.** The Hanbali school names four pillars for each khuTbah: praising Allah, sending blessings on the Prophet, reciting at least one ayah, and counselling the people to fear Allah. Others, Ibn Taymiyyah among them, held that no fixed list binds it, only what truly makes it a khuTbah: the praise of Allah, the testimony, and real counsel. Keep all of them and your khuTbah is valid in every view.")
                         ArticleStep("5. **Joined to the prayer.** The two khutbahs follow each other, and the prayer follows them, without a long break.")
+                        ArticleChecklist([
+                            "A khuTbah given before the time of Jumuah",
+                            "A khuTbah given after the prayer",
+                            "A recording or a broadcast",
+                        ], title: "What does not count", systemImage: "xmark.circle.fill")
+                        ArticleVersus(ArticleVersus.Side("The Hanbali school", caption: "Four pillars for each khuTbah: praising Allah, sending blessings on the Prophet ﷺ, reciting at least one ayah, and counselling the people to fear Allah."),
+                                      ArticleVersus.Side("Ibn Taymiyyah and others", caption: "No fixed list binds it, only what truly makes it a khuTbah: the praise of Allah, the testimony, and real counsel."), quranic: false)
                     }
                 }
 
@@ -1449,6 +1648,11 @@ struct KhutbahView: View {
                         ArticleStep("3. **Aloud, to the congregation that will pray.** It is given so that the people hear it, by someone who is with them. A recording or a broadcast does not count.")
                         ArticleStep("4. **What it says.** Praise Allah, send blessings on the Prophet, recite at least one ayah, and counsel the people to fear Allah. Keep all of them and your khuTbah is valid in every view.")
                         ArticleStep("5. **Joined to the prayer.** The two khutbahs follow each other, and the prayer follows them, without a long break.")
+                        ArticleChecklist([
+                            "A khuTbah given before the time of Jumuah",
+                            "A khuTbah given after the prayer",
+                            "A recording or a broadcast",
+                        ], title: "What does not count", systemImage: "xmark.circle.fill")
                     }
                 }
 
@@ -1470,6 +1674,8 @@ struct KhutbahView: View {
                         ArticleStep("8. **In the second khuTbah**, praise Allah again, send blessings on the Prophet, add a brief reminder, and supplicate for the Muslims. Point with your forefinger as you supplicate; do not raise both hands:")
                         ScriptureQuote(hadith: "muslim:873c", cite: "Sahih Muslim 874", arabic: 18...49, english: 0...23)
                         ArticleStep("9. **Come down.** The Iqaamah is given at once, and you lead two rak‘ah aloud: al-A‘la and al-Ghaashiyah, or al-Jumuah and al-Munaafiqoon.")
+                        ArticleVersus(ArticleVersus.Side("First khuTbah", caption: "Begin with the praise of Allah, in the opening the Prophet ﷺ taught, KhuTbat al-Haajah. Then say “Amma ba‘d” and come to your subject."),
+                                      ArticleVersus.Side("Second khuTbah", caption: "Praise Allah again, send blessings on the Prophet ﷺ, add a brief reminder, and supplicate for the Muslims."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("THE OPENING: KHUTBAT AL-HAAJAH")) {
@@ -1530,6 +1736,8 @@ struct KhutbahView: View {
                         ArticleStep("7. **In the second khuTbah**, praise Allah again, send blessings on the Prophet, add a brief reminder, and supplicate for the Muslims. Point with your forefinger as you supplicate; do not raise both hands:")
                         ScriptureQuote(hadith: "muslim:873c", cite: "Sahih Muslim 874", arabic: 18...49, english: 0...23)
                         ArticleStep("8. **Come down.** The Iqaamah is given at once, and you lead two rak‘ah aloud: al-A‘la and al-Ghaashiyah, or al-Jumuah and al-Munaafiqoon.")
+                        ArticleVersus(ArticleVersus.Side("First khuTbah", caption: "Begin with the praise of Allah, in the opening the Prophet ﷺ taught, KhuTbat al-Haajah. Then say “Amma ba‘d” and come to your subject."),
+                                      ArticleVersus.Side("Second khuTbah", caption: "Praise Allah again, send blessings on the Prophet ﷺ, add a brief reminder, and supplicate for the Muslims."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("THE OPENING: KHUTBAT AL-HAAJAH")) {
@@ -1580,6 +1788,7 @@ struct TravelPrayerView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: a traveler shortens the four-rak‘ah prayers to two (**qaSr, قَصر**) and may combine Dhuhr with Asr and Maghrib with Isha (**jam', جَمع**) when moving. Fajr and Maghrib are never shortened. Shortening is Allah's charity to His servants, and the Prophet (peace and blessings be upon him) never prayed four on a journey.")
+                    ArticleRootCard("qasr")
                 }
 
                 ArticleOnly(.long) {
@@ -1594,6 +1803,11 @@ struct TravelPrayerView: View {
                         ArticleParagraph(verbatim: "Whoever leaves his town on a journey that is called travel in ordinary speech. Most scholars set a distance of about 80 km (some 48 miles), by the hadith of the Companions; others say any journey with provisions and a night away. Shortening begins once you have left the buildings of your town and ends when you return to them.")
                         ArticleParagraph(verbatim: "On arrival, if you intend to stay four days or fewer you remain a traveler. If you intend longer, most scholars say you pray in full, while others allow shortening as long as you have not settled, since the Prophet shortened through a stay of nineteen days (Sahih al-Bukhari 1080).")
                         ScriptureQuote(hadith: "bukhari:1080", cite: "Sahih al-Bukhari 1080", arabic: 22...39, english: 0...44)
+                        ArticleTimelineCard([
+                            ArticleMoment("Leaving your town", "Shortening begins", "Once you have left its buildings."),
+                            ArticleMoment("On arrival", "Still a traveler", "If you intend to stay four days or fewer. If you intend longer, most scholars say you pray in full."),
+                            ArticleMoment("Returning", "Shortening ends", "When you return to the buildings of your town."),
+                        ], title: "When a traveler shortens")
                         ArticleParagraph(verbatim: "Anas said of the Farewell Hajj:")
                         ScriptureQuote(hadith: "bukhari:1081", cite: "Sahih al-Bukhari 1081", arabic: 17...43, english: 4...44)
                     }
@@ -1604,9 +1818,17 @@ struct TravelPrayerView: View {
                         ArticleBullet(verbatim: "• The rawaatib are dropped on a journey except the two before Fajr and Witr, which the Prophet (peace and blessings be upon him) never left. Other voluntary prayers remain permitted.")
                         ArticleBullet(verbatim: "• Praying behind a resident imam, the traveler completes four with him: Ibn Abbas called it the Sunnah of Abu al-Qaasim, the Prophet (Musnad Ahmad 1862; graded Sahih by al-Albani). Shortening begins once you have left your town:")
                         ScriptureQuote(hadith: "bukhari:1089", cite: "Sahih al-Bukhari 1089", arabic: 21...33, english: 0...16)
+                        ArticleTableCard("A traveler's rak‘ah", columns: ["Prayer", "Rak‘ah"], rows: [
+                            ["Fajr", "2, as always"],
+                            ["Dhuhr", "2"],
+                            ["Asr", "2"],
+                            ["Maghrib", "3, as always"],
+                            ["Isha", "2"],
+                        ], note: "Praying behind a resident imam, the traveler completes four with him.")
                     }
 
                     Section(header: ArticleHeader("COMBINING (JAM')")) {
+                        ArticleRootCard("jam")
                         ArticleParagraph(verbatim: "Combining is a concession for hardship while actually on the move, not a fixed rule of travel. Dhuhr may be brought to Asr's time or Asr brought forward to Dhuhr's; Maghrib and Isha likewise. Each prayer is prayed complete in itself, one after the other, with one adhan and two iqaamahs.")
                         ScriptureQuote(hadith: "bukhari:1111", cite: "Sahih al-Bukhari 1111", arabic: 23...48, english: 0...54)
                         ScriptureQuote(hadith: "bukhari:1107", cite: "Sahih al-Bukhari 1107", arabic: 23...43, english: 0...24)
@@ -1627,6 +1849,11 @@ struct TravelPrayerView: View {
                     Section(header: ArticleHeader("WHO IS A TRAVELER")) {
                         ArticleParagraph(verbatim: "Whoever leaves his town on a journey that is called travel in ordinary speech. Most scholars set a distance of about 80 km (some 48 miles), by the hadith of the Companions; others say any journey with provisions and a night away. Shortening begins once you have left the buildings of your town and ends when you return to them.")
                         ArticleParagraph(verbatim: "On arrival, if you intend to stay four days or fewer you remain a traveler. If you intend longer, most scholars say you pray in full.")
+                        ArticleTimelineCard([
+                            ArticleMoment("Leaving your town", "Shortening begins", "Once you have left its buildings."),
+                            ArticleMoment("On arrival", "Still a traveler", "If you intend to stay four days or fewer. If you intend longer, most scholars say you pray in full."),
+                            ArticleMoment("Returning", "Shortening ends", "When you return to the buildings of your town."),
+                        ], title: "When a traveler shortens")
                     }
 
                     Section(header: ArticleHeader("SHORTENING (QASR)")) {
@@ -1634,6 +1861,13 @@ struct TravelPrayerView: View {
                         ArticleBullet("• **Fajr**: two, as always. **Maghrib**: three, as always.")
                         ArticleBullet(verbatim: "• The rawaatib are dropped on a journey except the two before Fajr and Witr, which the Prophet (peace and blessings be upon him) never left. Other voluntary prayers remain permitted.")
                         ArticleBullet(verbatim: "• Praying behind a resident imam, the traveler completes four with him.")
+                        ArticleTableCard("A traveler's rak‘ah", columns: ["Prayer", "Rak‘ah"], rows: [
+                            ["Fajr", "2, as always"],
+                            ["Dhuhr", "2"],
+                            ["Asr", "2"],
+                            ["Maghrib", "3, as always"],
+                            ["Isha", "2"],
+                        ], note: "Praying behind a resident imam, the traveler completes four with him.")
                     }
 
                     Section(header: ArticleHeader("COMBINING (JAM')")) {
@@ -1648,6 +1882,8 @@ struct TravelPrayerView: View {
                 Section(header: ArticleHeader("PRAYING IN A VEHICLE")) {
                     ArticleParagraph(verbatim: "Obligatory prayers are prayed standing on the ground facing the qiblah wherever stopping is possible. When it is not (an aircraft or train, with the time about to pass), pray as you are able: standing if you can, otherwise seated, facing the qiblah throughout as far as you can, turning with the vehicle if it turns. Voluntary prayers may be offered seated facing the direction of travel, as the Prophet prayed on his mount:")
                     ScriptureQuote(hadith: "bukhari:1094", cite: "Sahih al-Bukhari 1094", arabic: 19...32, english: 0...18)
+                    ArticleVersus(ArticleVersus.Side("Obligatory prayers", caption: "Standing on the ground, facing the qiblah, wherever stopping is possible. When it is not and the time is about to pass, pray as you are able."),
+                                  ArticleVersus.Side("Voluntary prayers", caption: "May be offered seated, facing the direction of travel, as the Prophet ﷺ prayed on his mount."), quranic: false)
                     ArticleParagraph(verbatim: "Flying has its own guide: planning the prayers around a flight, reading the times in the air, and praying on board:")
                     ArticleDoorRow(door: .article("PlanePrayerView"))
                 }
@@ -1686,6 +1922,7 @@ struct CombinePrayersView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: a traveler may join Dhuhr with Asr, and Maghrib with Isha (**jam', جَمع**), praying the pair one after the other in the time of either one. Fajr is never joined to anything, and Asr is never joined to Maghrib. Each prayer keeps its own rak‘ah and its own iqaamah: joining changes only the time.")
+                    ArticleRootCard("jam")
                 }
 
                 ArticleOnly(.long) {
@@ -1693,6 +1930,8 @@ struct CombinePrayersView: View {
                         ArticleParagraph(verbatim: "Only two pairs are ever joined: Dhuhr with Asr, and Maghrib with Isha. Ibn Abbas (may Allah be pleased with him) said:")
                         ScriptureQuote(hadith: "bukhari:1107", cite: "Sahih al-Bukhari 1107", arabic: 23...43, english: 0...24)
                         ArticleParagraph(verbatim: "The pairs are fixed by what the Prophet (peace and blessings be upon him) did. No report joins Fajr to the Isha before it or to the Dhuhr after it, and none joins Asr to Maghrib, so each of those is prayed in its own time on every journey.")
+                        ArticleVersus(ArticleVersus.Side("Joined", caption: "**Dhuhr with Asr**, and **Maghrib with Isha**. Only these two pairs."),
+                                      ArticleVersus.Side("Never joined", caption: "**Fajr** to anything, and **Asr** to Maghrib."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("EARLY OR LATE")) {
@@ -1701,6 +1940,10 @@ struct CombinePrayersView: View {
                         ArticleParagraph(verbatim: "That is late joining: on the move when Dhuhr came in, he prayed both at the next stop. Mu‘adh ibn Jabal (may Allah be pleased with him) described the other form at Tabuk, Asr brought forward to Dhuhr and Isha brought forward to Maghrib before setting off:")
                         ScriptureQuote(hadith: "tirmidhi:553", cite: "Jami‘ at-Tirmidhi 553; graded Sahih by al-Albani", arabic: 48...82, english: [31...51, 73...93])
                         ArticleParagraph(verbatim: "Early joining is also what every pilgrim does at Arafah, and late joining what he does at Muzdalifah, by agreement of the scholars. So do whichever is easier: if you are stopped when the first time comes in and will be moving through the second, join early; if you are moving through the first, delay it and join when you stop.")
+                        ArticleTreeCard("Joining a pair", note: "In the time of either prayer, whichever is easier", branches: [
+                            ArticleBranch("Jam' taqdeem", "Early joining, in the time of the first: if you are stopped now and will be moving later."),
+                            ArticleBranch("Jam' ta’kheer", "Late joining, in the time of the second: if you are moving now."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -1721,11 +1964,17 @@ struct CombinePrayersView: View {
                         ArticleBullet("• **Dhuhr with Asr**, and **Maghrib with Isha**. Nothing else.")
                         ArticleBullet(verbatim: "• Fajr is never joined to anything, and Asr is never joined to Maghrib.")
                         ScriptureQuote(hadith: "bukhari:1107", cite: "Sahih al-Bukhari 1107", arabic: 23...43, english: 0...24)
+                        ArticleVersus(ArticleVersus.Side("Joined", caption: "**Dhuhr with Asr**, and **Maghrib with Isha**. Only these two pairs."),
+                                      ArticleVersus.Side("Never joined", caption: "**Fajr** to anything, and **Asr** to Maghrib."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("EARLY OR LATE")) {
                         ArticleParagraph(articleMarkdown: "Pray the pair in the time of the first (**jam' taqdeem**) or in the time of the second (**jam' ta’kheer**), whichever is easier: join early if you are stopped now and will be moving later, join late if you are moving now. Anas (may Allah be pleased with him) said:")
                         ScriptureQuote(hadith: "muslim:704b", cite: "Sahih Muslim 704", arabic: 21...44, english: 0...32)
+                        ArticleTreeCard("Joining a pair", note: "In the time of either prayer, whichever is easier", branches: [
+                            ArticleBranch("Jam' taqdeem", "Early joining, in the time of the first: if you are stopped now and will be moving later."),
+                            ArticleBranch("Jam' ta’kheer", "Late joining, in the time of the second: if you are moving now."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -1744,6 +1993,10 @@ struct CombinePrayersView: View {
                     ArticleBullet("• **Maghrib and Isha**: three and two. Maghrib is never shortened.")
                     ArticleBullet("• **Fajr**: two, in its own time.")
                     ArticleBullet(verbatim: "• Joining without traveling, in illness or a resident's real hardship, leaves every prayer at its full length: four and four, three and four.")
+                    ArticleTableCard("Rak‘ah when joining", columns: ["Pair", "Traveling", "Not traveling"], rows: [
+                        ["Dhuhr and Asr", "2 and 2", "4 and 4"],
+                        ["Maghrib and Isha", "3 and 2", "3 and 4"],
+                    ], note: "Maghrib is never shortened. Fajr is two, in its own time.")
                 }
 
                 ArticleOnly(.long) {
@@ -1754,6 +2007,8 @@ struct CombinePrayersView: View {
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) did not join on every journey. At Mina during the Farewell Hajj he shortened and, as the scholars point out, prayed each prayer in its own time. Abdullah ibn Umar (may Allah be pleased with him) said:")
                         ScriptureQuote(hadith: "bukhari:1082", cite: "Sahih al-Bukhari 1082", arabic: 20...31, english: 0...18)
                         ArticleParagraph(verbatim: "Ibn al-Uthaymin put it in one line: for the traveler on the road joining is better, in whichever time is easier; for the traveler who has stopped, not joining is better, unless he is tired, short of water, or otherwise in need of it.")
+                        ArticleVersus(ArticleVersus.Side("Shortening", caption: "Belongs to **travel itself**: every four-rak‘ah prayer, from the time you leave your town until you return."),
+                                      ArticleVersus.Side("Combining", caption: "Belongs to **need**. On the road, join; settled at your destination, it is better to pray each prayer in its own time, though joining stays allowed."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
@@ -1772,6 +2027,8 @@ struct CombinePrayersView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("SHORTENING IS NOT COMBINING")) {
                         ArticleParagraph(verbatim: "Shortening belongs to travel itself: every four-rak‘ah prayer is two from the time you leave your town until you return. Combining belongs to need. On the road, join; settled at your destination, it is better to pray each prayer in its own time, shortened, though joining stays allowed.")
+                        ArticleVersus(ArticleVersus.Side("Shortening", caption: "Belongs to **travel itself**: every four-rak‘ah prayer, from the time you leave your town until you return."),
+                                      ArticleVersus.Side("Combining", caption: "Belongs to **need**. On the road, join; settled at your destination, it is better to pray each prayer in its own time, though joining stays allowed."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
@@ -1813,6 +2070,8 @@ struct PlanePrayerView: View {
                     Section(header: ArticleHeader("PLAN BEFORE YOU FLY")) {
                         ArticleParagraph(verbatim: "A prayer belongs to its time, in the air as on the ground:")
                         ScriptureQuote(quran: "4:103", words: 13...19)
+                        ArticleVersus(ArticleVersus.Side("On the ground", caption: "When the journey allows it: before boarding or after landing, joining Dhuhr with Asr or Maghrib with Isha if that is what makes it possible."),
+                                      ArticleVersus.Side("On the plane", caption: "If a prayer's time will end while you are in the air. The time must not pass."), quranic: false)
                         ArticleStep("1. **Set the prayer times beside the flight.** For each prayer between leaving home and arriving, ask where you will be when its time comes in and where you will be when it ends.")
                         ArticleStep("2. **Use the pairs.** Dhuhr and Asr can be prayed together before boarding or together after landing, and so can Maghrib and Isha, as long as you are on the ground inside the time of one of the two. A pair joined before you leave your own town is prayed in full; past its buildings, as at an airport outside the town, you shorten as well.")
                         ArticleStep("3. **Know what cannot be joined.** Fajr is joined to nothing, Asr is not joined to Maghrib, and Isha is not joined to Fajr. A flight that covers the whole of such a prayer's time means praying it in the air.")
@@ -1828,6 +2087,11 @@ struct PlanePrayerView: View {
                         ArticleParagraph(verbatim: "The scholars gave the same rule for the fast, which ends with the same sunset. Ibn Baz and the Standing Committee ruled that a fasting passenger who can still see the sun does not break his fast, even when he knows the city below has broken theirs, and Ibn al-Uthaymin said of a traveler heading west that he keeps fasting until the sun sets where he is, however long that takes. The Prophet (peace and blessings be upon him) tied it to the sun itself:")
                         ScriptureQuote(hadith: "bukhari:1954", cite: "Sahih al-Bukhari 1954", arabic: 35...50, english: 4...28)
                         ArticleParagraph(verbatim: "In practice: look out of the window, check the flight map for where you are and the local time there, and when the sign is in doubt wait until you are sure the time has come in. A prayer offered before its time does not count.")
+                        ArticleTableCard("The signs, read from the plane", columns: ["Prayer", "Its sign"], rows: [
+                            ["Fajr", "Comes in when the true dawn spreads along the horizon; ends when the sun's edge appears"],
+                            ["Dhuhr", "Comes in when the sun passes its highest point"],
+                            ["Maghrib", "Comes in when the sun's disc has gone from your horizon"],
+                        ], note: "Flying west you follow the sun and the day stretches; flying east you meet the night early.")
                     }
 
                     Section(header: ArticleHeader("FLIGHT MODE IN THIS APP")) {
@@ -1858,6 +2122,11 @@ struct PlanePrayerView: View {
                         ArticleStep("5. **Shorten.** You are a traveler: Dhuhr, Asr and Isha are two rak‘ah each, Maghrib three, Fajr two.")
                         ArticleStep("6. **Voluntary prayers are easier still.** They may be prayed seated, facing wherever the plane is heading, with a nod for the bowing and a lower one for the prostration. Aamir ibn Rabee‘ah (may Allah be pleased with him) said:")
                         ScriptureQuote(hadith: "bukhari:1097", cite: "Sahih al-Bukhari 1097", arabic: 25...54, english: 0...30)
+                        ArticleTableCard("Praying on board", columns: ["Prayer", "How it is prayed"], rows: [
+                            ["Obligatory", "Standing, bowing and prostrating if you can, and facing the qiblah"],
+                            ["Obligatory", "If you truly cannot stand or cannot face it: in your seat, bowing by leaning forward, the prostration lower"],
+                            ["Voluntary", "May be prayed seated, facing wherever the plane is heading"],
+                        ])
                     }
 
                     Section(header: ArticleHeader("WUDU ON BOARD")) {
@@ -1867,6 +2136,11 @@ struct PlanePrayerView: View {
                         ArticleBullet(verbatim: "• If water cannot be used at all (none left, frozen, or not permitted), make tayammum on a surface that carries dust; Ibn al-Uthaymin mentioned the seats.")
                         ArticleBullet(verbatim: "• If there is neither water nor dust and the prayer cannot wait for the ground, pray as you are. Ibn al-Uthaymin ruled so for the passenger, and Ibn Qudaamah and Ibn al-Qayyim held that such a prayer is not repeated, since its owner did what he was commanded as far as he could. The proof is the Companions who prayed with no water before tayammum was revealed and were not told to repeat:")
                         ScriptureQuote(hadith: "bukhari:336", cite: "Sahih al-Bukhari 336", arabic: 34...52, english: 27...57)
+                        ArticleTreeCard("WuDu on board", branches: [
+                            ArticleBranch("Water", "Use the basin, with little water. Wipe over socks you put on while in wuDu instead of washing your feet."),
+                            ArticleBranch("No usable water", "Make tayammum on a surface that carries dust."),
+                            ArticleBranch("Neither water nor dust", "Pray as you are before you let the time pass."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
@@ -1885,6 +2159,8 @@ struct PlanePrayerView: View {
                         ArticleStep("3. **Know what cannot be joined.** Fajr is joined to nothing. A flight that covers all of its time means Fajr in the air.")
                         ArticleStep("4. **Board in wuDu, with your socks on**, so that you can wipe over them instead of washing your feet. Ali (may Allah be pleased with him) gave the traveler's allowance:")
                         ScriptureQuote(hadith: "muslim:276a", cite: "Sahih Muslim 276", arabic: 54...67, english: 37...63)
+                        ArticleVersus(ArticleVersus.Side("On the ground", caption: "When the journey allows it: before boarding or after landing, joining Dhuhr with Asr or Maghrib with Isha if that is what makes it possible."),
+                                      ArticleVersus.Side("On the plane", caption: "If a prayer's time will end while you are in the air. The time must not pass."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("THE TIME IN THE AIR")) {
@@ -1908,12 +2184,22 @@ struct PlanePrayerView: View {
                         ScriptureQuote(quran: "64:16", words: 0...3)
                         ArticleStep("5. **Shorten**: Dhuhr, Asr and Isha are two rak‘ah each.")
                         ArticleStep("6. **Voluntary prayers** may be prayed seated, facing wherever the plane is heading.")
+                        ArticleTableCard("Praying on board", columns: ["Prayer", "How it is prayed"], rows: [
+                            ["Obligatory", "Standing, bowing and prostrating if you can, and facing the qiblah"],
+                            ["Obligatory", "If you truly cannot stand or cannot face it: in your seat, bowing by leaning forward, the prostration lower"],
+                            ["Voluntary", "May be prayed seated, facing wherever the plane is heading"],
+                        ])
                     }
 
                     Section(header: ArticleHeader("WUDU ON BOARD")) {
                         ArticleBullet(verbatim: "• Use the basin, with little water, and wipe over your socks instead of washing your feet.")
                         ArticleBullet(verbatim: "• If water cannot be used at all, make tayammum on a surface that carries dust.")
                         ArticleBullet(verbatim: "• If there is neither, pray as you are before you let the time pass.")
+                        ArticleTreeCard("WuDu on board", branches: [
+                            ArticleBranch("Water", "Use the basin, with little water. Wipe over socks you put on while in wuDu instead of washing your feet."),
+                            ArticleBranch("No usable water", "Make tayammum on a surface that carries dust."),
+                            ArticleBranch("Neither water nor dust", "Pray as you are before you let the time pass."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
@@ -1980,6 +2266,8 @@ struct SickPrayerView: View {
                         ScriptureQuote(hadith: "bukhari:1115", cite: "Sahih al-Bukhari 1115", arabic: 72...90, english: 18...55)
                         ArticleParagraph(verbatim: "The scholars explain that this halving is for the able who choose to sit in voluntary prayer. The one who is unable and does what he can has his full reward, by the hadith that the servant is written the reward of what he used to do in health when illness or travel prevents him (Sahih al-Bukhari 2996).")
                         ScriptureQuote(hadith: "bukhari:2996", cite: "Sahih al-Bukhari 2996", arabic: 50...62, english: 36...62)
+                        ArticleVersus(ArticleVersus.Side("Able, and chooses to sit", caption: "In a voluntary prayer, sitting when standing is possible halves the reward."),
+                                      ArticleVersus.Side("Unable to stand", caption: "Sitting out of inability loses nothing: he does what he can and has his full reward."), quranic: false)
                     }
                 }
 
@@ -1989,12 +2277,23 @@ struct SickPrayerView: View {
                     ArticleBullet(verbatim: "• A wound or cast is wiped over; the rest is washed.")
                     ArticleBullet(verbatim: "• One with incontinence or continuous bleeding makes wuDu for each prayer after its time begins and prays; what escapes afterward does not harm.")
                     ArticleBullet(verbatim: "• Impure clothes or bedding are changed or washed when possible; if not, pray as you are.")
+                    ArticleTableCard("Purification, case by case", columns: ["The difficulty", "What to do"], rows: [
+                        ["Water harms you", "Tayammum on clean earth or a dusty wall"],
+                        ["You cannot move", "Someone may help you make wuDu or tayammum"],
+                        ["A wound or cast", "Wipe over it and wash the rest"],
+                        ["Incontinence, continuous bleeding", "WuDu for each prayer after its time begins; what escapes afterward does not harm"],
+                        ["Impure clothes or bedding", "Change or wash them when possible; if not, pray as you are"],
+                    ])
                 }
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("COMBINING WHEN ILL")) {
                         ArticleParagraph(verbatim: "A sick person for whom praying each prayer in its time is a real hardship may combine Dhuhr with Asr and Maghrib with Isha, at either time, as the traveler does. The scholars draw this from the Prophet's combining in Madinah without fear or travel (Sahih Muslim 705) and from his instruction to the woman with prolonged bleeding.")
                         ScriptureQuote(hadith: "muslim:705b", cite: "Sahih Muslim 705", arabic: 28...66, english: 0...72)
+                        ArticleTreeCard("What may be combined", note: "When praying each prayer in its time is a real hardship", branches: [
+                            ArticleBranch("Dhuhr with Asr", "At either time"),
+                            ArticleBranch("Maghrib with Isha", "At either time"),
+                        ])
                     }
 
                     Section(header: ArticleHeader("COMMON QUESTIONS")) {
@@ -2007,6 +2306,10 @@ struct SickPrayerView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("COMBINING WHEN ILL")) {
                         ArticleParagraph(verbatim: "A sick person for whom praying each prayer in its time is a real hardship may combine Dhuhr with Asr and Maghrib with Isha, at either time, as the traveler does.")
+                        ArticleTreeCard("What may be combined", note: "When praying each prayer in its time is a real hardship", branches: [
+                            ArticleBranch("Dhuhr with Asr", "At either time"),
+                            ArticleBranch("Maghrib with Isha", "At either time"),
+                        ])
                     }
                 }
 
@@ -2060,6 +2363,11 @@ struct MissedPrayerView: View {
                     ArticleStep("3. **Pray it as it would have been prayed**: the same number of rak‘ah, aloud or quietly as its time calls for. A traveler who missed a prayer while traveling makes it up shortened.")
                     ArticleStep("4. **Order is dropped** if the current prayer's time would run out, or if you did not remember the missed one until after it.")
                     ArticleStep("5. **Make wuDu with care** and pray it with the presence of the one grateful to have remembered.")
+                    ArticleTableCard("Keeping the order", columns: ["The order", "When"], rows: [
+                        ["Kept", "You missed Dhuhr and remember at Asr: pray Dhuhr first, then Asr"],
+                        ["Dropped", "The current prayer's time would run out"],
+                        ["Dropped", "You did not remember the missed one until after the current prayer"],
+                    ])
                 }
 
                 ArticleOnly(.long) {
@@ -2067,6 +2375,10 @@ struct MissedPrayerView: View {
                         ArticleParagraph(verbatim: "Leaving the prayer knowingly is among the gravest of sins. Ibn Baz and Ibn Uthaymin held that abandoning it altogether is disbelief; al-Albani held it is not unless its obligation is denied. The Prophet (peace and blessings be upon him) placed it at the boundary of faith:")
                         ScriptureQuote(hadith: "muslim:82a", cite: "Sahih Muslim 82a", arabic: 34...41, english: 21...33)
                         ArticleParagraph(verbatim: "The scholars hold two views on making up what was left deliberately. The majority say: make them up, as many as you can estimate, alongside repentance, and the debt to Allah is paid with the prayers themselves. Others, among them Ibn Taymiyyah and Ibn Hazm, say a prayer deliberately left has no valid make-up, for it was tied to its time, and the door is sincere repentance and abundant voluntary prayer. On both views, repent immediately, guard every remaining prayer, and fill your days with voluntary prayer, for the voluntary completes what the obligatory lacked.")
+                        ArticleTreeCard("Making up what was left deliberately", note: "Two views. On both: repent immediately and guard every remaining prayer.", branches: [
+                            ArticleBranch("The majority", "Make them up, as many as you can estimate, alongside repentance."),
+                            ArticleBranch("Others", "Among them Ibn Taymiyyah and Ibn Hazm: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("PREVENTION")) {
@@ -2089,6 +2401,10 @@ struct MissedPrayerView: View {
                         ArticleParagraph(verbatim: "Leaving the prayer knowingly is among the gravest of sins, and the Prophet (peace and blessings be upon him) placed it at the boundary of faith:")
                         ScriptureQuote(hadith: "muslim:82a", cite: "Sahih Muslim 82a", arabic: 34...41, english: 21...33)
                         ArticleParagraph(verbatim: "The scholars hold two views on making up what was left deliberately. The majority say: make them up, as many as you can estimate, alongside repentance. Others, among them Ibn Taymiyyah and Ibn Hazm, say it has no valid make-up, and the door is sincere repentance and abundant voluntary prayer. On both views, repent immediately and guard every remaining prayer.")
+                        ArticleTreeCard("Making up what was left deliberately", note: "Two views. On both: repent immediately and guard every remaining prayer.", branches: [
+                            ArticleBranch("The majority", "Make them up, as many as you can estimate, alongside repentance."),
+                            ArticleBranch("Others", "Among them Ibn Taymiyyah and Ibn Hazm: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                        ])
                     }
                 }
 
@@ -2113,6 +2429,7 @@ struct SujudSahwView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Sujood as-Sahw (سُجُود السَّهو)** is two prostrations that repair a slip in the prayer: something added, something omitted, or a doubt about the count. For a missed required act, or a doubt where neither side seems more likely, they are made before the tasleem; for an addition, an early tasleem, or a doubt settled on the more likely side, after it. The Prophet (peace and blessings be upon him) forgot in prayer and taught his ummah exactly what to do.")
+                    ArticleRootCard("sahw")
                 }
 
                 ArticleOnly(.long) {
@@ -2128,6 +2445,13 @@ struct SujudSahwView: View {
                         ScriptureQuote(hadith: "bukhari:1224", cite: "Sahih al-Bukhari 1224", arabic: 28...60, english: 0...70)
                         ArticleParagraph(articleMarkdown: "**3. A doubt about the count**: if one side seems more likely, act on it and prostrate after the tasleem. If neither does, build on what you are certain of, the smaller number, and prostrate before the tasleem:")
                         ScriptureQuote(hadith: "muslim:571a", cite: "Sahih Muslim 571", arabic: 37...75, english: 6...83)
+                        ArticleTableCard("Before or after the tasleem", columns: ["The slip", "What you do", "Prostrate"], rows: [
+                            ["Something added", "Complete the prayer", "After"],
+                            ["A required act missed", "Such as the first tashahhud: once upright, continue", "Before"],
+                            ["Doubt, one side more likely", "Act on the more likely side", "After"],
+                            ["Doubt, neither more likely", "Build on the smaller number", "Before"],
+                            ["An early tasleem", "Complete what remains", "After"],
+                        ], note: "A missed pillar (ruku, sujood, al-FaatiHah) is gone back to if you have not reached its place in the next rak‘ah; otherwise that rak‘ah is void and the next stands in for it, with prostration after the tasleem.")
                     }
 
                     Section(header: ArticleHeader("AN EARLY TASLEEM")) {
@@ -2146,6 +2470,13 @@ struct SujudSahwView: View {
                         ArticleParagraph(articleMarkdown: "**2. Something omitted**: a pillar (ruku, sujood, al-FaatiHah) must be gone back to if you have not reached its place in the next rak‘ah; otherwise that rak‘ah is void and the next stands in for it, with prostration after the tasleem. A required act such as the first tashahhud is not returned to once you have stood upright; you continue and prostrate before the tasleem.")
                         ArticleParagraph(articleMarkdown: "**3. A doubt about the count**: if one side seems more likely, act on it and prostrate after the tasleem. If neither does, build on what you are certain of, the smaller number, and prostrate before the tasleem.")
                         ArticleParagraph(verbatim: "And whoever gives the tasleem before the prayer is complete, then realizes, completes what remains and prostrates after the tasleem.")
+                        ArticleTableCard("Before or after the tasleem", columns: ["The slip", "What you do", "Prostrate"], rows: [
+                            ["Something added", "Complete the prayer", "After"],
+                            ["A required act missed", "Such as the first tashahhud: once upright, continue", "Before"],
+                            ["Doubt, one side more likely", "Act on the more likely side", "After"],
+                            ["Doubt, neither more likely", "Build on the smaller number", "Before"],
+                            ["An early tasleem", "Complete what remains", "After"],
+                        ], note: "A missed pillar (ruku, sujood, al-FaatiHah) is gone back to if you have not reached its place in the next rak‘ah; otherwise that rak‘ah is void and the next stands in for it, with prostration after the tasleem.")
                     }
                 }
 
@@ -2154,6 +2485,8 @@ struct SujudSahwView: View {
                     ArticleStep(verbatim: "2. Sit up with “Allahu Akbar,” then prostrate a second time.")
                     ArticleStep(verbatim: "3. If they were before the tasleem, sit and give the tasleem. If after, give the tasleem again; a second tashahhud is not required, though some scholars allow it.")
                     ArticleParagraph(verbatim: "Behind an imam, follow him: you do not prostrate for your own slip while he leads, but you prostrate with him for his, and for a slip in what you pray alone after him.")
+                    ArticleVersus(ArticleVersus.Side("You do not prostrate", caption: "Behind an imam, for your own slip while he leads."),
+                                  ArticleVersus.Side("You prostrate", caption: "With the imam for his slip, and for a slip in what you pray alone after him."), quranic: false)
                 }
 
                 ArticleOnly(.long) {
@@ -2230,10 +2563,19 @@ struct VoluntaryFastsView: View {
                     Section(header: ArticleHeader("ARAFAH AND ASHURA")) {
                         ArticleParagraph(verbatim: "Asked about the fast of the day of Arafah (9 Dhul-Hijjah), the Prophet (peace and blessings be upon him) said it expiates the year before and the year after; and of Ashura (10 Muharram), that it expiates the year before (Sahih Muslim 1162). The pilgrim at Arafah does not fast; everyone else is urged to. The first ten days of Dhul-Hijjah are the best days for good deeds:")
                         ScriptureQuote(hadith: "bukhari:969", cite: "Sahih al-Bukhari 969", english: 4...67, arabicText: "مَا العَمَلُ فِي أَيَّامِ العَشرِ أَفضَلَ مِنَ العَمَلِ فِي هَذِهِ. قَالُوا: وَلاَ الجِهَادُ؟ قَالَ: وَلاَ الجِهَادُ، إِلاَّ رَجُلٌ خَرَجَ يُخَاطِرُ بِنَفسِهِ وَمَالِهِ فَلَم يَرجِع بِشَىءٍ")
+                        ArticleTableCard("What each fast expiates", columns: ["Day", "Date", "Expiates"], rows: [
+                            ["Arafah", "9 Dhul-Hijjah", "The year before and the year after"],
+                            ["Ashura", "10 Muharram", "The year before"],
+                        ], note: "The pilgrim at Arafah does not fast; everyone else is urged to.")
                         ArticleParagraph(verbatim: "When the Prophet (peace and blessings be upon him) came to Madinah he found the Jews fasting Ashura in gratitude for the day Allah saved the Children of Israel from their enemy, the day Musa fasted. He said:")
                         ScriptureQuote(hadith: "bukhari:2004", cite: "Sahih al-Bukhari 2004", arabic: 59...62, english: 48...55)
                         ArticleParagraph(verbatim: "So he fasted it and commanded that it be fasted (Sahih al-Bukhari 2004), and toward the end of his life he intended to add the ninth to it:")
                         ScriptureQuote(hadith: "muslim:1134b", cite: "Sahih Muslim 1134", arabic: 47...52, english: 0...14)
+                        ArticleTimelineCard([
+                            ArticleMoment("Musa", "The day Musa fasted", "The day Allah saved the Children of Israel from their enemy."),
+                            ArticleMoment("In Madinah", "The Prophet ﷺ fasted it and commanded it", "He found the Jews fasting Ashura in gratitude for that day."),
+                            ArticleMoment("End of his life", "He intended to add the ninth to it"),
+                        ], title: "The fast of Ashura")
                     }
 
                     Section(header: ArticleHeader("SHA‘BAAN AND MUHARRAM")) {
@@ -2260,12 +2602,21 @@ struct VoluntaryFastsView: View {
                         ScriptureQuote(hadith: "muslim:1141a", cite: "Sahih Muslim 1141", arabic: 24...28, english: 0...10)
                         ArticleParagraph(verbatim: "Nor should one fast perpetually or wear the body down; the Prophet (peace and blessings be upon him) said to Abdullah ibn Amr that whoever fasts every day has not fasted, and guided him to the fast of Dawud (Sahih al-Bukhari 1979).")
                         ScriptureQuote(hadith: "bukhari:1979", cite: "Sahih al-Bukhari 1979", arabic: 65...98, english: 45...116)
+                        ArticleTreeCard("When not to fast", branches: [
+                            ArticleBranch("Both Eids", "Fasting is forbidden."),
+                            ArticleBranch("Tashreeq", "The three days after Eid al-ADHa: forbidden."),
+                            ArticleBranch("Every day", "One should not fast perpetually."),
+                        ])
                     }
                 }
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("ARAFAH AND ASHURA")) {
                         ArticleParagraph(verbatim: "Asked about the fast of the day of Arafah (9 Dhul-Hijjah), the Prophet (peace and blessings be upon him) said it expiates the year before and the year after; and of Ashura (10 Muharram), that it expiates the year before (Sahih Muslim 1162). The pilgrim at Arafah does not fast; everyone else is urged to.")
+                        ArticleTableCard("What each fast expiates", columns: ["Day", "Date", "Expiates"], rows: [
+                            ["Arafah", "9 Dhul-Hijjah", "The year before and the year after"],
+                            ["Ashura", "10 Muharram", "The year before"],
+                        ], note: "The pilgrim at Arafah does not fast; everyone else is urged to.")
                     }
 
                     Section(header: ArticleHeader("SHA‘BAAN AND MUHARRAM")) {
@@ -2287,6 +2638,11 @@ struct VoluntaryFastsView: View {
                         ArticleParagraph(verbatim: "Fasting is forbidden on the two Eids and on the three days of Tashreeq after Eid al-ADHa:")
                         ScriptureQuote(hadith: "bukhari:1991", cite: "Sahih al-Bukhari 1991", arabic: 21...39, english: 0...38)
                         ArticleParagraph(verbatim: "Nor should one fast perpetually or wear the body down.")
+                        ArticleTreeCard("When not to fast", branches: [
+                            ArticleBranch("Both Eids", "Fasting is forbidden."),
+                            ArticleBranch("Tashreeq", "The three days after Eid al-ADHa: forbidden."),
+                            ArticleBranch("Every day", "One should not fast perpetually."),
+                        ])
                     }
                 }
 
@@ -2311,6 +2667,7 @@ struct ItikafView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **I‘tikaaf (اِعتِكَاف)** is to withdraw into a mosque and remain there for worship, leaving only for what is necessary. The Prophet (peace and blessings be upon him) observed it every year in the last ten nights of Ramadan, seeking Laylat al-Qadr, until he died.")
+                    ArticleRootCard("itikaf")
                 }
 
                 ArticleOnly(.long) {
@@ -2325,6 +2682,11 @@ struct ItikafView: View {
                         ArticleBullet("• **Where**: a mosque in which the congregational prayers are held, so that i‘tikaaf does not make you miss them. The three sacred mosques are the most excellent for it.")
                         ArticleBullet("• **When**: the Sunnah is the last ten nights of Ramadan. Enter the mosque before sunset on the 20th, the eve of the 21st night, and leave after sunset on the last day (or, as some of the Salaf did and Malik preferred, stay until going out to the Eid prayer; al-MuwaTTa, Book of I‘tikaaf). I‘tikaaf outside Ramadan and for a shorter time is also valid.")
                         ScriptureQuote(hadith: "bukhari:2041", cite: "Sahih al-Bukhari 2041", arabic: 25...43, english: 0...28)
+                        ArticleTimelineCard([
+                            ArticleMoment("The 20th of Ramadan", "Enter the mosque before sunset", "It is the eve of the 21st night."),
+                            ArticleMoment("The last ten nights", "Remain in the mosque for worship", "The Sunnah time for i‘tikaaf."),
+                            ArticleMoment("The last day", "Leave after sunset", "Or, as some of the Salaf did and Malik preferred, stay until going out to the Eid prayer."),
+                        ], title: "The last ten nights of Ramadan")
                     }
 
                     Section(header: ArticleHeader("HOW TO OBSERVE IT")) {
@@ -2348,6 +2710,11 @@ struct ItikafView: View {
                     Section(header: ArticleHeader("WHERE AND WHEN")) {
                         ArticleBullet("• **Where**: a mosque in which the congregational prayers are held, so that i‘tikaaf does not make you miss them. The three sacred mosques are the most excellent for it.")
                         ArticleBullet("• **When**: the Sunnah is the last ten nights of Ramadan. Enter the mosque before sunset on the 20th, the eve of the 21st night, and leave after sunset on the last day. I‘tikaaf outside Ramadan and for a shorter time is also valid.")
+                        ArticleTimelineCard([
+                            ArticleMoment("The 20th of Ramadan", "Enter the mosque before sunset", "It is the eve of the 21st night."),
+                            ArticleMoment("The last ten nights", "Remain in the mosque for worship", "The Sunnah time for i‘tikaaf."),
+                            ArticleMoment("The last day", "Leave after sunset"),
+                        ], title: "The last ten nights of Ramadan")
                     }
 
                     Section(header: ArticleHeader("HOW TO OBSERVE IT")) {
@@ -2361,6 +2728,12 @@ struct ItikafView: View {
 
                 Section(header: ArticleHeader("WHAT BREAKS IT")) {
                     ArticleParagraph(verbatim: "Leaving the mosque without need, intimacy, and losing one's mind or faith. Menses and post-natal bleeding require leaving. Illness may compel leaving, after which one returns when able.")
+                    ArticleTableCard("What breaks it, what does not", columns: ["Ruling", "Applies to"], rows: [
+                        ["Permitted", "Leaving for need; visits, speaking and being served"],
+                        ["Breaks it", "Leaving the mosque without need, intimacy, losing one's mind or faith"],
+                        ["Requires leaving", "Menses and post-natal bleeding"],
+                        ["May compel leaving", "Illness; one returns when able"],
+                    ])
                 }
 
                 ArticleOnly(.long) {
@@ -2393,6 +2766,7 @@ struct ZakatFitrView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Zakaat al-FiTr (زَكَاة الفِطر)** is one sa' of staple food, about 2 to 3 kg depending on the food, given for every Muslim in the household before the Eid al-FiTr prayer. It purifies the fasting person from idle talk and feeds the poor on the day of Eid.")
+                    ArticleRootCard("fitr")
                 }
 
                 ArticleOnly(.long) {
@@ -2409,6 +2783,11 @@ struct ZakatFitrView: View {
                         ArticleParagraph(articleMarkdown: "One **sa' (صَاع)**, the Prophet's measure of about four double handfuls, of the staple food of the land: dates, barley, wheat, raisins, rice, or the like. Abu Sa‘id (may Allah be pleased with him) said:")
                         ScriptureQuote(hadith: "bukhari:1506", cite: "Sahih al-Bukhari 1506", arabic: 33...55, english: 0...32)
                         ArticleParagraph(verbatim: "A sa' is a measure of volume, so its weight depends on the food: Ibn Uthaymin weighed it at about 2.04 kg of good wheat, and Ibn Baz put it at about 3 kg; giving 3 kg is safe. The Sunnah is to give food itself. Some scholars allow its value in money when that benefits the poor more; the majority hold to food, as the Prophet legislated it.")
+                        ArticleTableCard("How much is a sa'", columns: ["Measured by", "Amount"], rows: [
+                            ["The hands", "About four double handfuls"],
+                            ["Ibn Uthaymin", "About 2.04 kg of good wheat"],
+                            ["Ibn Baz", "About 3 kg"],
+                        ], note: "A sa' is a measure of volume, so its weight depends on the food. Giving 3 kg is safe.")
                     }
 
                     Section(header: ArticleHeader("WHEN")) {
@@ -2417,6 +2796,13 @@ struct ZakatFitrView: View {
                         ArticleParagraph(verbatim: "The Prophet commanded that it be given before the Eid prayer:")
                         ScriptureQuote(hadith: "bukhari:1509", cite: "Sahih al-Bukhari 1509", arabic: 20...33, english: 0...14)
                         ArticleParagraph(verbatim: "Delaying it past the prayer without excuse is a sin; it must still be given.")
+                        ArticleTimelineCard([
+                            ArticleMoment("A day or two earlier", "It may already be given", "As the Companions did."),
+                            ArticleMoment("Last sunset of Ramadan", "Its time begins"),
+                            ArticleMoment("Morning of Eid", "The best time", "Before the Eid prayer."),
+                            ArticleMoment("The Eid prayer", "Its time ends"),
+                            ArticleMoment("After the prayer", "A sin if delayed without excuse", "It must still be given."),
+                        ], title: "When it is given")
                     }
 
                     Section(header: ArticleHeader("TO WHOM")) {
@@ -2439,6 +2825,13 @@ struct ZakatFitrView: View {
 
                     Section(header: ArticleHeader("WHEN")) {
                         ArticleParagraph(verbatim: "From sunset on the last day of Ramadan until the Eid prayer, best on the morning of Eid; it may be given a day or two earlier. Delaying it past the prayer without excuse is a sin, and it must still be given.")
+                        ArticleTimelineCard([
+                            ArticleMoment("A day or two earlier", "It may already be given"),
+                            ArticleMoment("Last sunset of Ramadan", "Its time begins"),
+                            ArticleMoment("Morning of Eid", "The best time", "Before the Eid prayer."),
+                            ArticleMoment("The Eid prayer", "Its time ends"),
+                            ArticleMoment("After the prayer", "A sin if delayed without excuse", "It must still be given."),
+                        ], title: "When it is given")
                     }
 
                     Section(header: ArticleHeader("TO WHOM")) {
@@ -2469,6 +2862,7 @@ struct UdhiyahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: the **UDHiyah (أُضحِيَة)** is the sacrifice of a sheep, goat, cow or camel on Eid al-ADHa or the three days after it, in worship of Allah alone and in remembrance of Ibrahim (peace be upon him). It is slaughtered after the Eid prayer with “Bismillah, Allahu Akbar,” and its meat is eaten, gifted and given to the poor.")
+                    ArticleRootCard("udhiyah")
                 }
 
                 ArticleOnly(.long) {
@@ -2485,6 +2879,12 @@ struct UdhiyahView: View {
                         ScriptureQuote(hadith: "muslim:1963", cite: "Sahih Muslim 1963", arabic: 21...32, english: 0...28)
                         ArticleBullet("• **Free of defects**: not one-eyed, not visibly sick, not lame, and not emaciated. Al-Baraa’ ibn Aazib narrated the four the Prophet excluded (Sunan Abi Dawud 2802). Choose the best you can; it is a gift to Allah.")
                         ScriptureQuote(hadith: "abudawud:2802", cite: "Sunan Abi Dawud 2802; graded Sahih by al-Albani", arabic: 45...62, english: 44...87)
+                        ArticleTableCard("Kind, age and share", columns: ["Animal", "At least", "For"], rows: [
+                            ["Sheep", "Six months", "One person and his household"],
+                            ["Goat", "One year", "One person and his household"],
+                            ["Cow", "Two years", "Seven may share"],
+                            ["Camel", "Five years", "Seven may share"],
+                        ], note: "Free of defects: not one-eyed, not visibly sick, not lame, and not emaciated.")
                     }
                 }
 
@@ -2498,6 +2898,12 @@ struct UdhiyahView: View {
                         ArticleBullet("• **Kind**: a sheep or goat (for one person and his household), or a cow or camel (which seven may share).")
                         ArticleBullet("• **Age**: a sheep of at least six months, a goat of one year, a cow of two, a camel of five.")
                         ArticleBullet("• **Free of defects**: not one-eyed, not visibly sick, not lame, and not emaciated. Choose the best you can; it is a gift to Allah.")
+                        ArticleTableCard("Kind, age and share", columns: ["Animal", "At least", "For"], rows: [
+                            ["Sheep", "Six months", "One person and his household"],
+                            ["Goat", "One year", "One person and his household"],
+                            ["Cow", "Two years", "Seven may share"],
+                            ["Camel", "Five years", "Seven may share"],
+                        ], note: "Free of defects: not one-eyed, not visibly sick, not lame, and not emaciated.")
                     }
                 }
 
@@ -2510,6 +2916,11 @@ struct UdhiyahView: View {
                     Section(header: ArticleHeader("WHEN")) {
                         ArticleParagraph(verbatim: "After the Eid prayer on the 10th of Dhul-Hijjah, until sunset on the 13th. Slaughtering before the prayer is not a sacrifice:")
                         ScriptureQuote(hadith: "bukhari:5545", cite: "Sahih al-Bukhari 5545", arabic: 28...58, english: 9...70)
+                        ArticleTimelineCard([
+                            ArticleMoment("1 Dhul-Hijjah", "No cutting of hair or nails", "For whoever intends to sacrifice, until the sacrifice."),
+                            ArticleMoment("10 Dhul-Hijjah", "Its time begins after the Eid prayer", "Slaughtering before the prayer is not a sacrifice."),
+                            ArticleMoment("13 Dhul-Hijjah", "Its time ends at sunset"),
+                        ], title: "The days of the sacrifice")
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -2537,6 +2948,11 @@ struct UdhiyahView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("WHEN")) {
                         ArticleParagraph(verbatim: "After the Eid prayer on the 10th of Dhul-Hijjah, until sunset on the 13th. Slaughtering before the prayer is not a sacrifice.")
+                        ArticleTimelineCard([
+                            ArticleMoment("1 Dhul-Hijjah", "No cutting of hair or nails", "For whoever intends to sacrifice, until the sacrifice."),
+                            ArticleMoment("10 Dhul-Hijjah", "Its time begins after the Eid prayer", "Slaughtering before the prayer is not a sacrifice."),
+                            ArticleMoment("13 Dhul-Hijjah", "Its time ends at sunset"),
+                        ], title: "The days of the sacrifice")
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -2577,6 +2993,7 @@ struct BecomeMuslimView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: a person becomes a Muslim by believing in the heart and saying with the tongue: “I bear witness that there is no deity except Allah, and I bear witness that Muhammad is the Messenger of Allah.” No ceremony, witness or scholar is required. Then comes a bath, the prayer, and a life lived on the two testimonies.")
+                    ArticleRootCard("shahadah")
                 }
 
                 ArticleOnly(.long) {
@@ -2599,6 +3016,10 @@ struct BecomeMuslimView: View {
                     ArticleParagraph(verbatim: "Its first half denies every object of worship other than Allah and affirms Him alone; its second half binds you to follow His Messenger. Saying it sincerely, knowing what it means, with no reservation, is what makes a Muslim:")
                     ScriptureQuote(hadith: "muslim:23a", cite: "Sahih Muslim 23a", arabic: 30...47, english: 8...41)
                     ScriptureQuote(hadith: "muslim:26a", cite: "Sahih Muslim 26a", arabic: 43...53, english: 15...29)
+                    ArticleTreeCard("The testimony", note: "Said sincerely, knowing what it means, with no reservation", branches: [
+                        ArticleBranch("Its first half", arabic: "أَشهَدُ أَن لَا إِلَٰهَ إِلَّا اللَّهُ", "Denies every object of worship other than Allah and affirms Him alone."),
+                        ArticleBranch("Its second half", arabic: "وَأَشهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ", "Binds you to follow His Messenger."),
+                    ])
                 }
 
                 ArticleOnly(.long) {
@@ -2613,6 +3034,8 @@ struct BecomeMuslimView: View {
                         ArticleStep("5. **Learn gradually**: the pillars of faith, the Halaal and Haraam, the Quran. Islam was revealed over twenty-three years; the Prophet taught Mu‘adh to begin with the testimony, then the prayer, then the zakaah (Sahih al-Bukhari 1395).")
                         ScriptureQuote(hadith: "bukhari:1395", cite: "Sahih al-Bukhari 1395, Sahih Muslim 19a", arabic: 46...90, english: 9...98)
                         ArticleStep("6. **Find company**: a mosque, a teacher, and believing friends. Keep your name unless it carries a meaning of shirk; changing it is not required.")
+                        ArticleVersus(ArticleVersus.Side("What makes a Muslim", caption: "Believing in the heart and saying the testimony with the tongue, sincerely, knowing what it means."),
+                                      ArticleVersus.Side("Not required", caption: "A ceremony, a witness or a scholar. Said alone, it is valid."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("WHAT IT EARNS YOU")) {
@@ -2646,6 +3069,8 @@ struct BecomeMuslimView: View {
                         ArticleStep("4. **Learn to pray**, beginning at once. The prayer is the first thing Islam asks after the testimony; learn wuDu, al-FaatiHah, and the movements, and pray what you know while you learn the rest.")
                         ArticleStep("5. **Learn gradually**: the pillars of faith, the Halaal and Haraam, the Quran. Islam was revealed over twenty-three years.")
                         ArticleStep("6. **Find company**: a mosque, a teacher, and believing friends. Keep your name unless it carries a meaning of shirk; changing it is not required.")
+                        ArticleVersus(ArticleVersus.Side("What makes a Muslim", caption: "Believing in the heart and saying the testimony with the tongue, sincerely, knowing what it means."),
+                                      ArticleVersus.Side("Not required", caption: "A ceremony, a witness or a scholar. Said alone, it is valid."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("WHAT IT EARNS YOU")) {
@@ -2675,6 +3100,7 @@ struct TawbahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Tawbah (تَوبَة)** is turning back to Allah from sin: stopping it, regretting it, resolving never to return, and returning what was taken from others. It is accepted so long as the soul has not reached the throat and the sun has not risen from the west, and Allah rejoices more at His servant's repentance than a man who finds his lost camel in the desert.")
+                    ArticleRootCard("tawbah")
                 }
 
                 ArticleOnly(.long) {
@@ -2695,6 +3121,10 @@ struct TawbahView: View {
                         ArticleStep("5. **Sincerity**: repentance for Allah's sake, not for fear of people or loss of standing.")
                         ArticleStep("6. **Before it is too late**: while the soul is in the body and before the signs of the Hour. Allah accepts the repentance of His servant until the death rattle (Jami‘ at-Tirmidhi 3537; graded hasan by al-Albani).")
                         ScriptureQuote(hadith: "tirmidhi:3537", cite: "Jami‘ at-Tirmidhi 3537; graded hasan by al-Albani", arabic: 35...42, english: 0...17)
+                        ArticleTreeCard("Repentance is accepted until", branches: [
+                            ArticleBranch("The death rattle", "The soul has not yet reached the throat."),
+                            ArticleBranch("Sunrise from the west", "The sun has not yet risen from there."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("HOW TO REPENT")) {
@@ -2706,6 +3136,8 @@ struct TawbahView: View {
                         ScriptureQuote(hadith: "tirmidhi:1987", cite: "Jami‘ at-Tirmidhi 1987; graded hasan by al-Albani", arabic: 35...46, english: 7...33)
                         ArticleBullet("• **Conceal it**: a sin between you and Allah is not to be told to people. Ask His forgiveness; do not seek theirs for what they never knew.")
                         ArticleBullet("• **Leave what leads to it**: the company, the place, the habit.")
+                        ArticleVersus(ArticleVersus.Side("A sin between you and Allah", caption: "Conceal it. Ask His forgiveness, and do not tell people or seek theirs for what they never knew."),
+                                      ArticleVersus.Side("A wrong done to a person", caption: "Restore it: return the wealth, seek the pardon of the one wronged, or make good the wrong."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("IF YOU FALL AGAIN")) {
@@ -2743,6 +3175,10 @@ struct TawbahView: View {
                         ArticleStep("5. **Sincerity**: repentance for Allah's sake, not for fear of people or loss of standing.")
                         ArticleStep("6. **Before it is too late**: while the soul is in the body and before the signs of the Hour. Allah accepts the repentance of His servant until the death rattle (Jami‘ at-Tirmidhi 3537; graded hasan by al-Albani).")
                         ScriptureQuote(hadith: "tirmidhi:3537", cite: "Jami‘ at-Tirmidhi 3537; graded hasan by al-Albani", arabic: 35...42, english: 0...17)
+                        ArticleTreeCard("Repentance is accepted until", branches: [
+                            ArticleBranch("The death rattle", "The soul has not yet reached the throat."),
+                            ArticleBranch("Sunrise from the west", "The sun has not yet risen from there."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("HOW TO REPENT")) {
@@ -2753,6 +3189,8 @@ struct TawbahView: View {
                         ArticleBullet("• **Follow the sin with a good deed.**")
                         ArticleBullet("• **Conceal it**: a sin between you and Allah is not to be told to people. Ask His forgiveness; do not seek theirs for what they never knew.")
                         ArticleBullet("• **Leave what leads to it**: the company, the place, the habit.")
+                        ArticleVersus(ArticleVersus.Side("A sin between you and Allah", caption: "Conceal it. Ask His forgiveness, and do not tell people or seek theirs for what they never knew."),
+                                      ArticleVersus.Side("A wrong done to a person", caption: "Restore it: return the wealth, seek the pardon of the one wronged, or make good the wrong."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("IF YOU FALL AGAIN")) {
@@ -2781,6 +3219,7 @@ struct MakeDuaView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **Dua (دُعَاء)** is worship itself: calling on Allah alone, with certainty, humility, praise and persistence, at the times and in the states He loves. Every sincere dua is answered: granted, deferred to the Hereafter, or exchanged for a harm turned away.")
+                    ArticleRootCard("dua")
                 }
 
                 ArticleOnly(.long) {
@@ -2818,6 +3257,14 @@ struct MakeDuaView: View {
                         ArticleBullet("• **When traveling, when oppressed, and a father for his child**:")
                         ScriptureQuote(hadith: "tirmidhi:1905", cite: "Jami‘ at-Tirmidhi 1905; graded hasan by al-Albani", arabic: 32...45, english: 0...32)
                         ArticleBullet("• **On the day of Arafah, in Ramadan, and in Laylat al-Qadr**, and at Zamzam for the pilgrim.")
+                        ArticleTableCard("The times of answer", columns: ["When", "The moment"], rows: [
+                            ["The night", "Its last third"],
+                            ["In the prayer", "In prostration, and after the tashahhud before the tasleem"],
+                            ["Around the prayer", "Between the adhan and the iqaamah, and after the obligatory prayers"],
+                            ["Friday", "An hour the scholars place at the end of the day before Maghrib, or between the khuTbah and the prayer"],
+                            ["A person's state", "When traveling, when oppressed, and a father for his child"],
+                            ["Days and places", "The day of Arafah, Ramadan and Laylat al-Qadr; Zamzam for the pilgrim"],
+                        ])
                     }
                 }
 
@@ -2847,6 +3294,14 @@ struct MakeDuaView: View {
                         ArticleBullet("• **An hour on Friday**, which the scholars place at the end of the day before Maghrib or between the khuTbah and the prayer.")
                         ArticleBullet("• **When traveling, when oppressed, and a father for his child.**")
                         ArticleBullet("• **On the day of Arafah, in Ramadan, and in Laylat al-Qadr**, and at Zamzam for the pilgrim.")
+                        ArticleTableCard("The times of answer", columns: ["When", "The moment"], rows: [
+                            ["The night", "Its last third"],
+                            ["In the prayer", "In prostration, and after the tashahhud before the tasleem"],
+                            ["Around the prayer", "Between the adhan and the iqaamah, and after the obligatory prayers"],
+                            ["Friday", "An hour the scholars place at the end of the day before Maghrib, or between the khuTbah and the prayer"],
+                            ["A person's state", "When traveling, when oppressed, and a father for his child"],
+                            ["Days and places", "The day of Arafah, Ramadan and Laylat al-Qadr; Zamzam for the pilgrim"],
+                        ])
                     }
                 }
 
@@ -2862,6 +3317,11 @@ struct MakeDuaView: View {
                     Section(header: ArticleHeader("THE THREE ANSWERS")) {
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) taught that no Muslim makes a dua free of sin and the cutting of ties except that Allah gives him one of three: his request soon, or its storing for the Hereafter, or the turning away of an equal harm (Musnad Ahmad 11133; al-Adab al-Mufrad 710; graded Sahih by al-Albani, Sahih al-Adab al-Mufrad 547). Whoever understands this never counts a dua unanswered.")
                         ScriptureQuote(hadith: "bukhari:7405", cite: "Sahih al-Bukhari 7405", arabic: 28...74, english: 4...39)
+                        ArticleTreeCard("The three answers", note: "Allah gives one of three for a dua free of sin and the cutting of ties", branches: [
+                            ArticleBranch("Granted", "His request, soon."),
+                            ArticleBranch("Stored", "Kept for him in the Hereafter."),
+                            ArticleBranch("Exchanged", "An equal harm is turned away."),
+                        ])
                     }
                 }
 
@@ -2894,6 +3354,7 @@ struct RuqyahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: **ruqyah (رُقيَة)** is reciting the Quran and the Prophet's supplications over someone who is ill or afflicted, yourself first of all, and asking Allah alone for the cure. It is Sunnah when its words are Allah's words, His names or the authentic supplications, understood, and free of shirk, with the heart certain that only Allah cures. It needs no specialist, no amulet and no conversation with the jinn, and it goes hand in hand with medicine.")
+                    ArticleRootCard("ruqyah")
                 }
 
                 ArticleOnly(.long) {
@@ -2932,6 +3393,8 @@ struct RuqyahView: View {
                         ArticleParagraph(verbatim: "Anyone can recite ruqyah: over yourself, your children, your parents, your spouse. You do not need a specialist, and the best ruqyah is the one you recite yourself. Among those who enter Paradise without reckoning are those who do not ask others for it:")
                         ScriptureQuote(hadith: "bukhari:6472", cite: "Sahih al-Bukhari 6472", arabic: 35...51, english: 4...39)
                         ArticleParagraph(verbatim: "Ibn Taymiyyah explained that what they leave is the asking, not the ruqyah. Reciting over yourself and over others was the Prophet's own practice and is a kindness, and asking a righteous person to recite over you is permitted; leaving the asking and reciting yourself is the higher station.")
+                        ArticleVersus(ArticleVersus.Side("Asking for ruqyah", caption: "Permitted, from a righteous person. Among those who enter Paradise without reckoning are those who do not ask for it."),
+                                      ArticleVersus.Side("Reciting it yourself", caption: "The Prophet's own practice, over yourself and over others, and the higher station."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("STEP BY STEP")) {
@@ -3018,6 +3481,11 @@ struct RuqyahView: View {
 
                     Section(header: ArticleHeader("WATER, OIL AND HONEY")) {
                         ArticleParagraph(verbatim: "Reciting into water or olive oil, then drinking it or wiping with it, was permitted by Ibn Baz and the Standing Committee and done by some of the Salaf. Reciting directly over the person and blowing is better, as the Sunnah shows. Blowing into water to take the reciter's own blessing, rather than the Quran's, is forbidden.")
+                        ArticleTreeCard("Reciting over a person, water or oil", branches: [
+                            ArticleBranch("Better", "Reciting directly over the person and blowing, as the Sunnah shows."),
+                            ArticleBranch("Permitted", "Reciting into water or olive oil, then drinking it or wiping with it: so held Ibn Baz and the Standing Committee, and some of the Salaf did it."),
+                            ArticleBranch("Forbidden", "Blowing into water to take the reciter's own blessing, rather than the Quran's."),
+                        ])
                         ArticleParagraph(verbatim: "Take the cures the Sunnah names as well. Honey:")
                         ScriptureQuote(quran: "16:69", words: 9...17)
                         ArticleParagraph(verbatim: "And the black seed:")
@@ -3041,6 +3509,12 @@ struct RuqyahView: View {
                         ScriptureQuote(hadith: "bukhari:2311", cite: "Sahih al-Bukhari 2311", arabic: 271...321, english: [419...471, 489...503])
                         ArticleParagraph(verbatim: "And the last two aayaat of al-Baqarah at night:")
                         ScriptureQuote(hadith: "bukhari:5009", cite: "Sahih al-Bukhari 5009", arabic: 31...40, english: 4...21)
+                        ArticleTableCard("Protection, and when to say it", columns: ["When", "What to say"], rows: [
+                            ["Morning and evening", "The remembrances, with “Bismillahil-ladhi la yaDurru…” three times"],
+                            ["Stopping at a place", "“A‘oodhu bikalimaatillahit-taammaati min sharri ma khalaq”: nothing will harm you until you move on"],
+                            ["Lying down to sleep", "Ayat al-Kursi: a guardian from Allah stays with you until morning"],
+                            ["At night", "The last two aayaat of al-Baqarah"],
+                        ])
                     }
 
                     Section(header: ArticleHeader("WHAT TO AVOID")) {
@@ -3151,6 +3625,12 @@ struct RuqyahView: View {
                             note: "When stopping at a place; nothing will harm you until you move on"
                         ))
                         ArticleParagraph(verbatim: "And recite Ayat al-Kursi when you lie down to sleep, and the last two aayaat of al-Baqarah at night.")
+                        ArticleTableCard("Protection, and when to say it", columns: ["When", "What to say"], rows: [
+                            ["Morning and evening", "The remembrances, with “Bismillahil-ladhi la yaDurru…” three times"],
+                            ["Stopping at a place", "“A‘oodhu bikalimaatillahit-taammaati min sharri ma khalaq”: nothing will harm you until you move on"],
+                            ["Lying down to sleep", "Ayat al-Kursi"],
+                            ["At night", "The last two aayaat of al-Baqarah"],
+                        ])
                     }
 
                     Section(header: ArticleHeader("WHAT TO AVOID")) {
@@ -3195,11 +3675,17 @@ struct EvilEyeGuideView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead(articleMarkdown: "In short: the **evil eye (العَين)** is real, and the Prophet (peace and blessings be upon him) taught everything it needs. So that you do not give it, ask Allah to bless whatever pleases you. To guard against it, keep the morning and evening words of refuge and say them over your children. If it strikes, recite ruqyah, and when the person it came from is known, ask them kindly to wash and pour the water over the one struck. Hang nothing, burn nothing, accuse no one, and trust Allah.")
+                    ArticleRootCard("ayn")
                 }
 
                 Section(header: ArticleHeader("WHAT YOU ARE DEALING WITH")) {
                     ArticleParagraph(verbatim: "The eye is harm that reaches a person, by Allah's leave, from a look or a word of envy, or of admiration that does not remember Allah. It can come from anyone, someone who loves you included, and it never outruns what Allah has decreed:")
                     ScriptureQuote(hadith: "muslim:2188", cite: "Sahih Muslim 2188", arabic: 43...54, english: 0...45)
+                    ArticleTreeCard("One hadith, the whole subject", note: "Sahih Muslim 2188", branches: [
+                        ArticleBranch("The eye", "It is real."),
+                        ArticleBranch("The decree", "It is above the eye."),
+                        ArticleBranch("The cure", "It is a washing."),
+                    ])
                     ArticleParagraph(verbatim: "That one hadith holds the whole subject: the eye is real, the decree is above it, and its cure is a washing. What the eye is and what it is not, with the proofs, is in Pillars & Beliefs:")
                     ArticleDoorRow(door: .article("EvilEyeView"))
                 }
@@ -3215,6 +3701,13 @@ struct EvilEyeGuideView: View {
                         ArticleStep("4. **Guard the heart behind the eye.** If you feel envy, do not speak from it or act on it. Ask Allah for the like of what you saw, and pray for its owner:")
                         ScriptureQuote(hadith: "bukhari:13", cite: "Sahih al-Bukhari 13", arabic: 39...47, english: 4...21)
                         ArticleStep("5. **If you know your eye is quick**, be stricter with yourself: ask blessing every time, without exception, and look away from what stirs it.")
+                        ArticleTableCard("Words of blessing", columns: ["Say", "Meaning"], rows: [
+                            ["Allahumma baarik ‘alayh", "O Allah, send blessing upon him"],
+                            ["Allahumma baarik ‘alayha", "Upon her"],
+                            ["Allahumma baarik feeh", "Bless it"],
+                            ["Baarakallahu feek", "May Allah bless you: said to the person directly"],
+                            ["Ma sha' Allah, la quwwata illa billah", "What Allah willed; there is no power except in Allah. Joined to the blessing."],
+                        ])
                     }
 
                     Section(header: ArticleHeader("GUARD YOURSELF EVERY DAY")) {
@@ -3305,6 +3798,14 @@ struct EvilEyeGuideView: View {
                         ArticleStep("3. **Wash into a vessel**: the face, the hands, the elbows, the knees, the ends of the feet, and the inside of the lower garment, so that the water is caught in a bowl. That is how Aamir washed, in the narration above and in Malik's in al-MuwaTTa; Ibn Majah's has “his hands to the elbows” (Sunan Ibn Majah 3509). The inside of the lower garment is the part of the waist-wrap that lies against the body, as al-QaaDi IyaaD explained it; al-Maaziri described it as the hanging edge next to the right hip, and said most of the scholars held so (SharH Sahih Muslim 14/172-173).")
                         ArticleStep("4. **Pour the water over the one struck**, over the head and back, from behind, in one pour, tipping the vessel out behind him.")
                         ArticleStep("5. **WuDu water serves as well**: the person makes wuDu over a bowl and the one struck washes with that water, as A’ishah described. Ibn al-Uthaymin gave it so: he is asked to make wuDu, what falls from his wuDu is collected, and it is poured over the head and back of the one struck (Majmoo‘ Fataawa Ibn al-Uthaymin 2/119). Ibn Baz said that, in his experience, washing the face, rinsing the mouth and washing the hands is enough by Allah's permission.")
+                        ArticleChecklist([
+                            "The face",
+                            "The hands",
+                            "The elbows",
+                            "The knees",
+                            "The ends of the feet",
+                            "The inside of the lower garment: the part of the waist-wrap that lies against the body",
+                        ], title: "What is washed into the vessel")
                         ArticleParagraph(verbatim: "A fuller order is reported from az-Zuhri, who said he found the scholars describing it so, and an-Nawawi and the Standing Committee give it: the vessel is brought and is not set down on the ground; the person rinses his mouth into it and washes his face into it; then, dipping one hand and pouring over the other side each time, he washes his right palm and his left, his right elbow and his left, his right foot and his left, his right knee and his left, and then the inside of his lower garment; and it is poured over the head of the one struck, from behind, in a single pour (al-Bayhaqi, as-Sunan al-Kubra 9/351-352; SharH Sahih Muslim 14/172). Whoever does what the hadith itself names has done what was commanded.")
                         ArticleParagraph(verbatim: "Ibn al-Uthaymin said that taking the person's urine or stool has no basis; what is reported is the washing of his limbs and of the inside of his garment (Majmoo‘ Fataawa Ibn al-Uthaymin 2/117-118).")
                     }
@@ -3313,6 +3814,8 @@ struct EvilEyeGuideView: View {
                         ArticleParagraph(verbatim: "Then you do not need to know. Ruqyah is a complete treatment, and the Prophet (peace and blessings be upon him) commanded it for the eye without making it depend on finding anyone (Sahih al-Bukhari 5738). Do not go through your guests in your mind, do not ask everyone who visited to wash, and never ask a fortune-teller, a “reader” or a jinn. The Standing Committee ruled that trying to picture the person during the recitation, or asking a jinn who it was, is the work of the devils and sows enmity between people.")
                         ScriptureQuote(hadith: "bukhari:5738", cite: "Sahih al-Bukhari 5738", arabic: 25...37, english: 0...18)
                         ScriptureQuote(hadith: "muslim:2230", cite: "Sahih Muslim 2230", arabic: 36...47, english: 0...20)
+                        ArticleVersus(ArticleVersus.Side("You know who it came from", caption: "Recite ruqyah, and ask them kindly to wash; the water is poured over the one struck."),
+                                      ArticleVersus.Side("You do not know", caption: "You do not need to know: ruqyah is a complete treatment. Never ask a fortune-teller, a “reader” or a jinn."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("WHAT TO AVOID")) {
@@ -3358,6 +3861,13 @@ struct EvilEyeGuideView: View {
                         ArticleStep("2. **Do the same for what is yours.** Your own child, your own home, your own reflection: Ibn al-Qayyim said that a man may give the eye to himself.")
                         ArticleStep("3. **Join “Ma sha' Allah, la quwwata illa billah” to it** (what Allah willed; there is no power except in Allah), as Ibn Baz and the Standing Committee advised.")
                         ArticleStep("4. **Guard the heart behind the eye.** If you feel envy, do not speak from it or act on it. Ask Allah for the like of what you saw, and pray for its owner.")
+                        ArticleTableCard("Words of blessing", columns: ["Say", "Meaning"], rows: [
+                            ["Allahumma baarik ‘alayh", "O Allah, send blessing upon him"],
+                            ["Allahumma baarik ‘alayha", "Upon her"],
+                            ["Allahumma baarik feeh", "Bless it"],
+                            ["Baarakallahu feek", "May Allah bless you: said to the person directly"],
+                            ["Ma sha' Allah, la quwwata illa billah", "What Allah willed; there is no power except in Allah. Joined to the blessing."],
+                        ])
                     }
 
                     Section(header: ArticleHeader("GUARD YOURSELF EVERY DAY")) {
@@ -3423,10 +3933,20 @@ struct EvilEyeGuideView: View {
                         ArticleStep("3. **Wash into a vessel**: the face, the hands, the elbows, the knees, the ends of the feet, and the inside of the lower garment (the part of the waist-wrap that lies against the body), so that the water is caught in a bowl.")
                         ArticleStep("4. **Pour the water over the one struck**, over the head and back, from behind, in one pour, tipping the vessel out behind him.")
                         ArticleStep("5. **WuDu water serves as well**: the person makes wuDu over a bowl and the one struck washes with that water, as A’ishah described.")
+                        ArticleChecklist([
+                            "The face",
+                            "The hands",
+                            "The elbows",
+                            "The knees",
+                            "The ends of the feet",
+                            "The inside of the lower garment: the part of the waist-wrap that lies against the body",
+                        ], title: "What is washed into the vessel")
                     }
 
                     Section(header: ArticleHeader("IF YOU DO NOT KNOW WHO IT WAS")) {
                         ArticleParagraph(verbatim: "Then you do not need to know: ruqyah is a complete treatment. Do not go through your guests in your mind, do not ask everyone who visited to wash, and never ask a fortune-teller, a “reader” or a jinn.")
+                        ArticleVersus(ArticleVersus.Side("You know who it came from", caption: "Recite ruqyah, and ask them kindly to wash; the water is poured over the one struck."),
+                                      ArticleVersus.Side("You do not know", caption: "You do not need to know: ruqyah is a complete treatment. Never ask a fortune-teller, a “reader” or a jinn."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("WHAT TO AVOID")) {

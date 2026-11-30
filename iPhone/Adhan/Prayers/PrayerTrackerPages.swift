@@ -684,6 +684,7 @@ struct MissedPrayersView: View {
 struct TrackerWholeDayMenuItems: View {
     private let settings = Settings.shared
     @ObservedObject private var prayerTracker = PrayerTracker.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
     let day: Date
 
     var body: some View {

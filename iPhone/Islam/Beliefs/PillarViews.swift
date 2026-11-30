@@ -20,6 +20,15 @@ struct GodPillarView: View {
                         ScriptureQuote(hadith: "bukhari:1385", cite: "Sahih al-Bukhari 1385, Sahih Muslim 2658", arabic: 31...49, english: 4...44)
                         ScriptureQuote(quran: "52:35")
                         ArticleParagraph(verbatim: "For the one whose fiTrah has been clouded, a step-by-step method helps, what can be called the Domino Effect. Each answer leads logically to the next, and no step may be skipped. Does a higher power exist beyond the universe? Is it intelligent rather than blind, and powerful rather than weak? An intelligent, powerful, necessary cause is what is meant by God. Then the questions follow in order: is He still involved with creation, did He send revelation, and is the one true religion monotheistic and meant for all people?")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("A higher power", "Whether one exists beyond the universe"),
+                            ArticleChainLink("Its nature", "Whether it is intelligent rather than blind, and powerful rather than weak"),
+                            ArticleChainLink("God", "An intelligent, powerful, necessary cause is what is meant by God."),
+                            ArticleChainLink("His involvement", "Whether He is still involved with creation"),
+                            ArticleChainLink("Revelation", "Whether He sent revelation"),
+                            ArticleChainLink("The one true religion", "Whether it is monotheistic and meant for all people"),
+                        ], caption: "The Domino Effect: each answer leads to the next, and no step may be skipped")
                     }
                 }
 
@@ -44,6 +53,16 @@ struct GodPillarView: View {
                             }
                             .font(.body)
                         }
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("A higher power", "Whether something beyond the universe brought it into being. This comes first."),
+                            ArticleChainLink("Intelligent or blind", "A random, unthinking cause cannot account for order, information, or purpose."),
+                            ArticleChainLink("Powerful or weak", "A weak cause cannot sustain a universe it did not have the power to make."),
+                            ArticleChainLink("God", "An intelligent, powerful, necessary cause is what is meant by God."),
+                            ArticleChainLink("Involved or withdrawn", "Whether He is still involved with creation (theism), or created and withdrew (deism)."),
+                            ArticleChainLink("Revelation", "Whether He sent revelation to guide humanity. If revelation exists, one religion must be objectively true."),
+                            ArticleChainLink("The one true religion", "Monotheistic or polytheistic, for one ethnicity or for all people. If universal and monotheistic, the serious contenders are Islam and Christianity."),
+                        ], caption: "The Domino Effect: each answer leads to the next, and no step may be skipped")
                     }
 
                     Section(header: ArticleHeader("CHRISTIANITY VS. ISLAM")) {
@@ -62,6 +81,9 @@ struct GodPillarView: View {
                                 ArticleBullet(verbatim: "• Is the only universal, unambiguous, monotheistic religion with an intellectually sound and preserved foundation.")
                             }
                         }
+
+                        ArticleVersus(ArticleVersus.Side("Christianity", caption: "The Trinity makes God **three persons in one essence**, and the Bible is **not preserved** in its original language or form."),
+                                      ArticleVersus.Side("Islam", caption: "**Absolute monotheism**, TawHeed, with no partners and no intermediaries, and a Quran **preserved exactly as it was revealed**, in its original Arabic."), quranic: false)
                     }
                 }
 
@@ -119,6 +141,7 @@ struct GodPillarView: View {
                     }
 
                     Section(header: ArticleHeader("FINAL REFLECTION")) {
+                        ArticleRootCard("fitrah")
                         ArticleParagraph(articleMarkdown: "Belief in God is not blind faith; it is the most rational and coherent explanation for existence, morality, consciousness, and design. Every human is born upon the **FiTrah (فِطرَة)**, the natural disposition to believe in one Creator. However, ego, society, and culture often obscure this truth. Islam calls humanity back to this original clarity.")
                         ScriptureQuote(quran: "17:36")
                     }
@@ -165,6 +188,7 @@ struct IslamPillarView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Islam is the submission of the heart and life to Allah alone. It rests on five pillars of practice and six pillars of faith, and it is the one message of every prophet from Adam to Muhammad (peace be upon them).")
+                    ArticleRootCard("islam")
                 }
 
 
@@ -202,10 +226,19 @@ struct IslamPillarView: View {
                     ArticleStep("3. **Zakaah (زَكَاة)**, from the root **z-k-w (ز ك و)**, to purify and to grow: giving a portion of wealth to the needy (typically 2.5% of yearly savings). The word carries both meanings at once: wealth is purified by giving it away, and it grows by being purified.")
                     ArticleStep("4. **Sawm (صَوم)**, from the root **s-w-m (ص و م)**, to abstain or hold back: fasting the month of **Ramadan (رَمَضَان)**, abstaining from food, drink, and marital relations from dawn to sunset while guarding against sin, as spiritual reflection and self-discipline.")
                     ArticleStep("5. **Hajj (حَجّ)**, from the root **h-j-j (ح ج ج)**, to set out with purpose toward something: pilgrimage to Makkah, a once-in-a-lifetime obligation for those physically and financially able, symbolizing unity and submission to Allah.")
+
+                    ArticleTableCard("The five pillars of Islam", columns: ["Pillar", "Its root means", "What it is"], rows: [
+                        ["Shahaadah", "To witness or testify", "The testimony of faith"],
+                        ["Salaah", "To supplicate and to draw near", "Praying five times a day at prescribed times"],
+                        ["Zakaah", "To purify and to grow", "Giving a portion of wealth to the needy"],
+                        ["Sawm", "To abstain or hold back", "Fasting the month of Ramadan"],
+                        ["Hajj", "To set out with purpose", "Pilgrimage to Makkah, once in a lifetime if able"],
+                    ])
                 }
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("THE SIX PILLARS OF EEMAAN")) {
+                        ArticleRootCard("iman")
                         ArticleParagraph(articleMarkdown: "The Six Pillars of **Eemaan (إِيمَان)**, from the root **a-m-n (أ م ن)**, meaning faith, trust, and security, are the core beliefs every Muslim must hold. These are based on the Quran and the teachings of Prophet Muhammad (peace and blessings be upon him). Allah says in the Quran:")
                         ScriptureQuote(quran: "2:285")
 
@@ -219,6 +252,15 @@ struct IslamPillarView: View {
                         ArticleStep("4. **Belief in the Messengers**, **Rusul (رُسُل)** from the root **r-s-l (ر س ل)**, to send: prophets sent to guide humanity, ending with Prophet Muhammad (peace and blessings be upon him).")
                         ArticleStep("5. **Belief in the Last Day**, **Yawm al-Qiyaamah (يَوم القِيَامَة)** from the root **q-w-m (ق و م)**, to stand: the Day of Judgment, when all people will stand before Allah and be held accountable for their deeds.")
                         ArticleStep("6. **Belief in Divine Decree, Qadar (القَدَر)**, from the root **q-d-r (ق د ر)**, to measure out or determine: that everything, good and bad, happens by Allah’s will and wisdom, measured out precisely.")
+
+                        ArticleTreeCard("Eemaan", arabic: "إِيمَان", note: "The six core beliefs every Muslim must hold", branches: [
+                            ArticleBranch("Allah", "**TawHeed**: the oneness of Allah, who has no partners or equals."),
+                            ArticleBranch("The Angels", arabic: "مَلَائِكَة", "Created beings of light who serve Allah and carry out His commands, such as Jibril."),
+                            ArticleBranch("The Books", arabic: "كُتُب", "The divine scriptures revealed by Allah, including the Torah, Gospel, Psalms, and the Quran, the final and unaltered revelation."),
+                            ArticleBranch("The Messengers", arabic: "رُسُل", "Prophets sent to guide humanity, ending with Prophet Muhammad ﷺ."),
+                            ArticleBranch("The Last Day", arabic: "يَوم القِيَامَة", "The Day of Judgment, when all people will stand before Allah and be held accountable for their deeds."),
+                            ArticleBranch("Divine Decree", arabic: "القَدَر", "Everything, good and bad, happens by Allah’s will and wisdom, measured out precisely."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("PROPHETHOOD")) {
@@ -227,6 +269,8 @@ struct IslamPillarView: View {
 
                         ArticleParagraph(verbatim: "However, all previous prophets were sent for their specific people and times. Prophet Muhammad (peace and blessings be upon him) is unique as the final and universal messenger, sent for all of humanity until the end of time. Allah says in the Quran:")
                         ScriptureQuote(quran: "33:40")
+                        ArticleVersus(ArticleVersus.Side("Earlier prophets", caption: "Sent to every nation, each for his **specific people and time**."),
+                                      ArticleVersus.Side("Muhammad ﷺ", caption: "The **final and universal** messenger, sent for all of humanity until the end of time."), quranic: false)
 
                         ArticleParagraph(verbatim: "Regarding Prophet Abraham (peace be upon him), Allah clarifies in the Quran:")
                         ScriptureQuote(quran: "3:67")
@@ -304,6 +348,7 @@ struct MuslimPillarView: View {
 
                 Section(header: ArticleHeader("OVERVIEW")) {
                     ArticleParagraph(articleMarkdown: "A **Muslim (مُسلِم)** is “one who submits.” The word shares the root **s-l-m (س ل م)** with **Islam (إِسلَام)**, a root carrying the meanings of submission, safety, and peace. A Muslim is therefore someone who surrenders to Allah rather than to his own desires or the passing things of this world, turning instead to the One who created him and knows him best.")
+                    ArticleTermCard("Muslim", arabic: "مُسلِم", meaning: "“One who submits”: someone who surrenders to Allah rather than to his own desires or the passing things of this world. The word shares the root **s-l-m** with Islam, a root carrying the meanings of submission, safety, and peace.")
                 }
 
                 ArticleOnly(.long) {
@@ -329,12 +374,18 @@ struct MuslimPillarView: View {
                 Section(header: ArticleHeader("AS THE FIRST GENERATIONS UNDERSTOOD IT")) {
                     ArticleParagraph(articleMarkdown: "The Quran and Sunnah are understood as the first believers understood them: the Companions, **the SaHaabah (صَحَابَة)**; the Prophet's household, **the Ahl al-Bayt (أَهل البَيت)**, which includes his wives; and the righteous first three generations, **the Salaf (السَّلَف)**.")
                     ScriptureQuote(quran: "9:100", words: 0...12)
+                    ArticleTreeCard("The first believers", note: "The Quran and Sunnah are understood as they understood them", branches: [
+                        ArticleBranch("The SaHaabah", arabic: "صَحَابَة", "The Companions"),
+                        ArticleBranch("Ahl al-Bayt", arabic: "أَهل البَيت", "The Prophet’s household, which includes his wives"),
+                        ArticleBranch("The Salaf", arabic: "السَّلَف", "The righteous first three generations"),
+                    ])
                 }
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("WHAT IS A MU’MIN (BELIEVER)?")) {
                         ArticleParagraph(articleMarkdown: "A **Mu’min (مُؤمِن)**, a true believer, is one whose faith lives in the heart and shows in action. Allah describes them:")
                         ScriptureQuote(quran: "8:2")
+                        ArticleTermCard("Mu’min", arabic: "مُؤمِن", meaning: "A true believer: one whose faith lives in the heart and shows in action.")
                     }
 
                     Section(header: ArticleHeader("THE BELIEVERS ARE ONE")) {
@@ -366,6 +417,7 @@ struct AllahPillarView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Allah is the one true God: the sole Creator and Sustainer of all that exists, without partner or equal, known by His Most Beautiful Names and perfect attributes.")
+                    ArticleRootCard("allah")
                 }
 
 
@@ -374,11 +426,19 @@ struct AllahPillarView: View {
 
                     ArticleParagraph(articleMarkdown: "Allah has the Most Beautiful Names, **Al-Asma al-Husna (الأَسمَاء الحُسنَى)**, such as the Most Gracious, the Most Merciful, the All-Knowing, and the King. They describe His perfect qualities, and He is far above any need, limitation, or resemblance to His creation. Allah says:")
                     ScriptureQuote(quran: "7:180")
+                    ArticleTermCard("Al-Asma al-Husna", arabic: "الأَسمَاء الحُسنَى", meaning: "The Most Beautiful Names of Allah, such as the Most Gracious, the Most Merciful, the All-Knowing, and the King. They describe His perfect qualities.")
 
                     ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said:")
                     ScriptureQuote(hadith: "bukhari:2736", cite: "Sahih al-Bukhari 2736, Sahih Muslim 2677", arabic: 28...39, english: 4...19)
 
                     ArticleParagraph(verbatim: "Ahl as-Sunnah affirm these Names and Attributes exactly as Allah and His Messenger affirmed them: without denying their meanings, without asking how, and without likening Him to His creation. Allah says: “There is nothing like unto Him, and He is the Hearing, the Seeing” (Quran 42:11).")
+
+                    ArticleChecklist([
+                        "Exactly as **Allah and His Messenger** affirmed them",
+                        "Without **denying their meanings**",
+                        "Without **asking how**",
+                        "Without **likening Him to His creation**",
+                    ], title: "How Ahl as-Sunnah affirm His Names and Attributes")
                 }
 
                 ArticleOnly(.long) {
@@ -493,6 +553,13 @@ struct NamesOfAllahPillarView: View {
 
                         ArticleParagraph(articleMarkdown: "The word in the hadith is **aHSaaha (أَحصَاهَا)**, to encompass or take account of. The scholars explain it as more than memorizing the words: it is to learn them, to understand what each one means, to worship Allah by what they require, and to call upon Him with them. A name learned and not acted upon has not been encompassed.")
 
+                        ArticleChecklist([
+                            "**Learn** them",
+                            "**Understand** what each one means",
+                            "**Worship Allah** by what they require",
+                            "**Call upon Him** with them",
+                        ], title: "What it means to encompass the Names")
+
                         // Deliberately NOT quoting the famous "or kept to Yourself in the hidden place of
                         // the unseen" dua here: our only copy of it is Mishkat 2452, transmitted by Razin,
                         // which does not meet the app's sahih/hasan-only rule for a quoted proof. The point
@@ -507,6 +574,9 @@ struct NamesOfAllahPillarView: View {
                         ArticleParagraph(articleMarkdown: "The enumerated list appears in **Jami‘ at-Tirmidhi 3507**, and scholars of hadith grade that addition **Da‘if (ضَعِيف)**, weak: Ahmad Shaakir, al-Albani and Zubayr Ali Zai all grade it so. At-Tirmidhi himself called the narration ghareeb and noted that the other routes of the hadith do not mention the names, and later scholars such as Ibn Taymiyyah and Ibn Hajar held the enumeration to be the work of a narrator who gathered names from the Quran, not words the Prophet (peace and blessings be upon him) listed himself.")
 
                         ArticleParagraph(verbatim: "This is why different scholars' lists of the ninety-nine do not perfectly agree, and why some names on the common list are not found as names in the Quran at all. None of this touches the hadith itself, which is authentic. It only means that the exact roll of ninety-nine is a scholarly compilation, and is treated as one.")
+
+                        ArticleVersus(ArticleVersus.Side("The hadith", caption: "Narrated in **Bukhari and Muslim**. It states the count and the promise, and stops there."),
+                                      ArticleVersus.Side("The numbered list", caption: "Appears in **Jami‘ at-Tirmidhi 3507**, an addition the scholars of hadith grade **Da‘if**, weak. It is a scholarly compilation."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("THE NAMES IN THE QURAN")) {
@@ -524,6 +594,12 @@ struct NamesOfAllahPillarView: View {
                         ScriptureQuote(quran: "42:11", words: 13...18)
 
                         ArticleParagraph(articleMarkdown: "Allah also warns against **ilHaad (إِلحَاد)** in His names, the deviation named in 7:180 above: denying a name He affirmed, giving Him a name He never gave Himself, or twisting a name away from its meaning. The safe path is the one the Companions walked, affirming what was revealed and saying no more than it says.")
+
+                        ArticleTreeCard("IlHaad", arabic: "إِلحَاد", note: "Deviation in His names, which Allah warns against (7:180)", branches: [
+                            ArticleBranch("Denying", "Denying a name He affirmed"),
+                            ArticleBranch("Inventing", "Giving Him a name He never gave Himself"),
+                            ArticleBranch("Twisting", "Twisting a name away from its meaning"),
+                        ])
                     }
                 }
 
@@ -533,10 +609,20 @@ struct NamesOfAllahPillarView: View {
                         ScriptureQuote(hadith: "bukhari:2736", cite: "Sahih al-Bukhari 2736", arabic: 28...39, english: 4...19)
 
                         ArticleParagraph(articleMarkdown: "The word in the hadith is **aHSaaha (أَحصَاهَا)**, to encompass or take account of. The scholars explain it as more than memorizing the words: it is to learn them, to understand what each one means, to worship Allah by what they require, and to call upon Him with them. Nor does the hadith say that Allah has only ninety-nine: the scholars are agreed that His names are not limited to any list we hold.")
+
+                        ArticleChecklist([
+                            "**Learn** them",
+                            "**Understand** what each one means",
+                            "**Worship Allah** by what they require",
+                            "**Call upon Him** with them",
+                        ], title: "What it means to encompass the Names")
                     }
 
                     Section(header: ArticleHeader("WHY THE LIST IS NOT IN THE HADITH")) {
                         ArticleParagraph(articleMarkdown: "The familiar numbered list of ninety-nine names does not come from the narration in Bukhari and Muslim, which states the count and the promise and stops there. The list appears in **Jami‘ at-Tirmidhi 3507**, an addition the scholars of hadith grade **Da‘if (ضَعِيف)**, weak, held to be the work of a narrator who gathered names from the Quran. So the exact roll of ninety-nine is a scholarly compilation, and is treated as one.")
+
+                        ArticleVersus(ArticleVersus.Side("The hadith", caption: "Narrated in **Bukhari and Muslim**. It states the count and the promise, and stops there."),
+                                      ArticleVersus.Side("The numbered list", caption: "Appears in **Jami‘ at-Tirmidhi 3507**, an addition the scholars of hadith grade **Da‘if**, weak. It is a scholarly compilation."), quranic: false)
                     }
                 }
 
@@ -561,6 +647,7 @@ struct QuranPillarView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Quran is the literal, final word of Allah, revealed to Prophet Muhammad (peace and blessings be upon him) over 23 years. It is miraculous in its language and perfectly preserved.")
+                    ArticleRootCard("quran")
                 }
 
 
@@ -586,6 +673,13 @@ struct QuranPillarView: View {
 
                         ArticleParagraph(verbatim: "A man who could not write produced, over 23 years, a book their greatest poets could not imitate. That is the argument the Quran makes about itself.")
 
+                        ArticleChainDiagram([
+                            ArticleChainLink("An unlettered man", "The Prophet ﷺ was ummi: he could neither read nor write, and had never studied poetry, scripture, or the sciences of language."),
+                            ArticleChainLink("Masters of the spoken word", "Poetry was the Arabs’ pride, yet they could not place the Quran: none of their categories fit."),
+                            ArticleChainLink("An open challenge", "Produce even a single surah like it (Quran 2:23), made openly to the very people best equipped to meet it."),
+                            ArticleChainLink("Never met", "A man who could not write produced, over 23 years, a book their greatest poets could not imitate."),
+                        ], caption: "The argument the Quran makes about itself")
+
                         ArticleParagraph(verbatim: "Despite its eloquence and poetic nature, the Quran remains simple and easy to understand, allowing millions of Muslims to memorize it entirely. This combination of literary perfection and accessibility is one of the Quran's miracles.")
                     }
                 }
@@ -596,6 +690,12 @@ struct QuranPillarView: View {
                         ScriptureQuote(quran: "2:23")
 
                         ArticleParagraph(articleMarkdown: "What makes the challenge sharper is who it came through. Prophet Muhammad (peace and blessings be upon him) was **ummi (أُمِّيّ)**, unlettered: he could neither read nor write, and had never studied poetry, scripture, or the sciences of language. A man who could not write produced, over 23 years, a book their greatest poets could not imitate, and the challenge was never met.")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("An unlettered man", "The Prophet ﷺ was ummi: he could neither read nor write, and had never studied poetry, scripture, or the sciences of language."),
+                            ArticleChainLink("The challenge", "The greatest poets and linguists of its time were challenged to produce even a single surah like it."),
+                            ArticleChainLink("Never met", "A man who could not write produced, over 23 years, a book their greatest poets could not imitate."),
+                        ], caption: "The challenge, and who it came through")
                     }
                 }
 
@@ -606,6 +706,11 @@ struct QuranPillarView: View {
                     ScriptureQuote(quran: "15:9")
 
                     ArticleParagraph(verbatim: "Millions of Muslims, from children to scholars, continue to memorize the Quran in its entirety, ensuring its unaltered transmission across generations. The Quran's preservation is a testament to its divine origin.")
+
+                    ArticleTreeCard("How the Quran is preserved", note: "Word for word and letter for letter since its revelation", branches: [
+                        ArticleBranch("Memorization", "Memorized in its entirety by millions, from children to scholars"),
+                        ArticleBranch("Writing", "Meticulously recorded in written form"),
+                    ])
                 }
 
                 ArticleOnly(.long) {
@@ -665,6 +770,7 @@ struct QuranRevealedPillarView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the Quran says who sent it, who brought it down, and to whom: Allah, through the angel Jibril, to the heart of Muhammad (peace be upon him). Then it gives proofs anyone can check: it came from a man who could not read or write and who had lived forty years among his people without reciting a line of it; it challenges the world to produce one surah like it; it has no contradiction; it reports the unseen; it corrects the very man who recites it; and it was fulfilled in what it foretold. The Sunnah then shows, through those who were there, how the revelation came to him."),
+            .root("wahy"),
         ]),
         ArticleSection("THE CLAIM THE QURAN MAKES", [
             .text("Most books say nothing about how they came to be. The Quran says it again and again, and it says the same three things every time: it is from Allah, it was brought down by an angel, and it was given to Muhammad (peace be upon him)."),
@@ -676,6 +782,11 @@ struct QuranRevealedPillarView: View {
             .longOnly(.ayah("81:19-24")),
             .longOnly(.ayah("53:2-5")),
             .shortOnly(.text("The Trustworthy Spirit is Jibril, the angel who brought it down upon the Prophet’s heart.")),
+            .chain([
+                ArticleChainLink("Allah", "It is from Him: the very speech of Allah"),
+                ArticleChainLink("Jibril", "The Trustworthy Spirit, the angel who brought it down"),
+                ArticleChainLink("Muhammad ﷺ", "It came down upon his heart, and he only conveyed it"),
+            ], caption: "The three things the Quran says about itself every time"),
             .markdown("So the Quran is not a book **about** revelation, written by a man. It presents itself, line after line, as the very speech of Allah, delivered to the Prophet word for word, and the Prophet only as the one who conveyed it. The rest of this page asks whether that claim holds: first from the Quran alone, then from the Sunnah."),
             .callout("The Quran’s proofs are not “believe it because it says so.” Each one points to something outside the page that anyone can test: the man’s own life, a challenge that is still open, events that came true, and a text that can be searched for contradiction.", title: "Not a circle", icon: "arrow.triangle.2.circlepath"),
         ]),
@@ -736,6 +847,12 @@ struct QuranRevealedPillarView: View {
             .shortOnly(.text("His people said he had made it up. Allah answered that if a man made it up, other men can make one like it, and challenged them to produce a single surah:")),
             .ayah("2:23-24"),
             .text("Quraysh were the masters of Arabic eloquence, and they were desperate to stop him. They fought him, boycotted him, and drove him out of his city, at the cost of their own lives and wealth. Composing a short surah would have ended his call at no cost at all. They never did it, and the challenge is still open."),
+            .longOnly(.chain([
+                ArticleChainLink("A whole Quran like it", "If a man made it up, other men can make one like it."),
+                ArticleChainLink("Ten surahs", "The challenge narrows."),
+                ArticleChainLink("A single surah", "Composing a short surah would have ended his call at no cost at all."),
+                ArticleChainLink("Never met", "Quraysh, the masters of Arabic eloquence, never did it, and the challenge is still open."),
+            ], caption: "The challenge narrows as it goes")),
             .door(.article("ProvingIjazView")),
         ]),
         ArticleSection("4. NO CONTRADICTION IN IT", [
@@ -753,6 +870,10 @@ struct QuranRevealedPillarView: View {
             .ayah("30:2-4", words: 0...12),
             .longOnly(.text("And it said that his uncle Abu Lahab, his bitterest enemy, would burn in the Fire. Abu Lahab lived for years after that surah came down, and he could have refuted it with a single sentence, by declaring that he was a Muslim, even falsely. He died a disbeliever, as the surah said.")),
             .longOnly(.ayah("111:1-3")),
+            .tree("News of the unseen", branches: [
+                ArticleBranch("The past", "Stories of past peoples that he could not have known"),
+                ArticleBranch("The future", "The defeated Byzantines would win within a few years, and they did"),
+            ]),
             .door(.provingIslam),
         ]),
         ArticleSection("6. IT CORRECTS THE MAN WHO RECITES IT", [
@@ -807,6 +928,12 @@ struct QuranRevealedPillarView: View {
             .hadith("bukhari:3", cite: "Sahih al-Bukhari 3", arabic: 278...284, english: [438...454]),
             .longOnly(.text("Then the revelation paused. When it returned, the Prophet saw the same angel again:")),
             .longOnly(.hadith("bukhari:4", cite: "Sahih al-Bukhari 4, Sahih Muslim 161", arabic: 27...68, english: [0...99])),
+            .longOnly(.timeline([
+                ArticleMoment("The cave of Hira", "The angel came to him", "He asked the Prophet ﷺ to read."),
+                ArticleMoment("At home", "He came home trembling", "He asked to be covered, fearing for himself. He did not come down from the mountain announcing a new religion."),
+                ArticleMoment("With Waraqah", "Khadijah took him to her cousin", "Waraqah ibn Nawfal, an old man who knew the earlier scriptures, recognised what he had met."),
+                ArticleMoment("After a pause", "The revelation returned", "The Prophet ﷺ saw the same angel again."),
+            ], title: "How the revelation began")),
         ]),
         ArticleSection("WHAT THE COMPANIONS SAW", [
             .text("Al-Haarith ibn Hishaam asked him how the revelation came, and A’ishah added what she herself saw:"),
@@ -842,6 +969,11 @@ struct QuranRevealedPillarView: View {
             .text("He named the Quran as the sign he had been given, the way earlier prophets had been given their miracles:"),
             .hadith("bukhari:4981", cite: "Sahih al-Bukhari 4981, Sahih Muslim 152", arabic: 24...49, english: [4...47]),
             .text("The staff of Musa and the healing of Isa were seen by the people of their time and then ended. The sign given to Muhammad (peace be upon him) is still here, and can still be examined by anyone who reads it."),
+            .versus(
+                ArticleVersus.Side("Earlier signs", caption: "The staff of Musa and the healing of Isa were seen by the people of their time, and then **ended**."),
+                ArticleVersus.Side("The Quran", caption: "The sign given to Muhammad ﷺ is **still here**, and can still be examined by anyone who reads it."),
+                quranic: false
+            ),
         ]),
         ArticleSection("WHAT HIS PEOPLE KNEW OF HIM", only: .long, [
             .text("When he first called his people openly, from the hill of aS-Safa, he asked them whether they would believe him if he told them an army was behind the hill. Their answer is the testimony of his enemies:"),
@@ -946,8 +1078,11 @@ struct MuqattaatPillarView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the MuqaTTa‘aat are the disconnected letters (like Alif-Lam-Meem) that open twenty-nine surahs, recited letter by letter.")
+                    ArticleRootCard("muqattaat")
                 }
 
                 Section(header: ArticleHeader("WATCH")) {
@@ -962,10 +1097,23 @@ struct MuqattaatPillarView: View {
                     Text(verbatim: "Four surahs are named directly for these letters: Ta Ha, Ya Sin, Sad, and Qaaf. Some also include Noon because Surah al-Qalam opens with Noon.")
                         .font(.body)
                         .foregroundColor(appearance.accent)
+
+                    ArticleTreeCard("Surahs named for their letters", note: "Some also include Noon, because Surah al-Qalam opens with Noon", branches: [
+                        ArticleBranch("Ta Ha", arabic: "طه", "Surah 20"),
+                        ArticleBranch("Ya Sin", arabic: "يسٓ", "Surah 36"),
+                        ArticleBranch("Sad", arabic: "صٓ", "Surah 38"),
+                        ArticleBranch("Qaaf", arabic: "قٓ", "Surah 50"),
+                    ])
                 }
 
                 Section(header: ArticleHeader("PATTERNS")) {
                     ArticleParagraph(verbatim: "There are 14 distinct combinations. The most frequent are Alif Lam Meem and Ha Meem, each appearing six times.")
+
+                    ArticleStatGrid([
+                        ArticleStat("29", "surahs open with them"),
+                        ArticleStat("14", "distinct combinations"),
+                        ArticleStat("6", "times each for the two commonest"),
+                    ])
 
                     ArticleParagraph(verbatim: "The letters used are half of the Arabic alphabet: ا هـ ح ط ي ك ل م ن س ع ص ق ر.")
 
@@ -1032,6 +1180,7 @@ struct ProphetPillarView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Prophet Muhammad (peace and blessings be upon him) is the final messenger of Allah, sent as a mercy to all creation. He conveyed the Quran and embodied it in his character.")
+                    ArticleRootCard("muhammad")
                 }
 
 
@@ -1040,6 +1189,12 @@ struct ProphetPillarView: View {
                         ArticleParagraph(articleMarkdown: "Prophet **Muhammad (مُحَمَّد)**, “the Praised One,” was born in **Makkah (مَكَّة)** (in present-day Saudi Arabia) around 570 CE, into the noble tribe of Quraysh. Orphaned young, he became known as **Al-Ameen (الأَمِين)**, “the Trustworthy,” for his honesty and upright character.")
 
                         ArticleParagraph(articleMarkdown: "At the age of 40, while worshipping in the cave of **Hira (حِرَاء)**, he received his first revelation from Allah (Glorified and Exalted be He) through the angel **Jibril (جِبرِيل)** (Gabriel). This marked the beginning of his prophethood and the revelation of the Quran, the final divine guidance for humanity.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("Around 570 CE", "Born in Makkah", "Into the noble tribe of Quraysh. Orphaned young, he became known as **Al-Ameen**, “the Trustworthy.”"),
+                            ArticleMoment("Age 40", "The first revelation", "In the cave of Hira, through the angel Jibril: the beginning of his prophethood and of the revelation of the Quran."),
+                            ArticleMoment("Age 63", "He passed away in Madinah", "He left behind the Quran and Sunnah as guidance for humanity."),
+                        ], title: "His life in brief")
 
                         ArticleParagraph(articleMarkdown: "In Islamic tradition he is called both a **Rasool (رَسُول)**, “Messenger,” and a **Nabi (نَبِيّ)**, “Prophet.” One common explanation is that a Rasool is sent with a message to a people, while a Nabi receives revelation and reinforces an existing law; the scholars differ on the exact distinction, and the Quran calls Harun and Isma‘il messengers as well (Quran 20:47, 19:54).")
                         ScriptureQuote(quran: "20:47", words: 2...4)
@@ -1108,6 +1263,9 @@ struct ProphetPillarView: View {
                     ArticleParagraph(articleMarkdown: "The teachings and practices of Prophet Muhammad (peace and blessings be upon him) are called the **Sunnah (سُنَّة)**, which serve as a guide for Muslims to live a righteous and balanced life. He perfectly demonstrated how to implement the Quran in daily life.")
 
                     ArticleParagraph(verbatim: "While Muslims deeply love and revere him, worship is reserved for Allah (Glorified and Exalted be He) alone. He is honored as the finest example of humanity, yet never viewed as divine.")
+
+                    ArticleVersus(ArticleVersus.Side("Loved and followed", caption: "Muslims deeply love and revere him, and honor him as **the finest example of humanity**."),
+                                  ArticleVersus.Side("Never worshipped", caption: "He is never viewed as divine: **worship is reserved for Allah alone**."), quranic: false)
                 }
 
                 ArticleOnly(.long) {
@@ -1159,6 +1317,7 @@ struct SunnahPillarView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Sunnah is the way of Prophet Muhammad (peace and blessings be upon him): his words, actions, and approvals. It explains the Quran and is the second source of Islam.")
+                    ArticleRootCard("sunnah")
                 }
 
 
@@ -1172,6 +1331,9 @@ struct SunnahPillarView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("IMPORTANCE")) {
                         ArticleParagraph(verbatim: "The Sunnah provides practical guidance on how to live according to the Quran. It clarifies general commands in the Quran and gives specific instructions. For instance, the Quran commands Muslims to pray, and the Sunnah demonstrates how to perform the prayer.")
+
+                        ArticleVersus(ArticleVersus.Side("The Quran", caption: "Gives the general command: it commands Muslims **to pray**."),
+                                      ArticleVersus.Side("The Sunnah", caption: "Clarifies it with specific instructions: it demonstrates **how to perform the prayer**."), quranic: false)
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:631", cite: "Sahih al-Bukhari 631", arabic: 73...76, english: 98...104)
@@ -1195,6 +1357,12 @@ struct SunnahPillarView: View {
                         ArticleStep(verbatim: "6. Sunan Ibn Majah")
 
                         ArticleParagraph(verbatim: "These collections provide invaluable insights into the life and teachings of the Prophet (peace and blessings be upon him) and serve as a foundation for understanding and implementing the Sunnah.")
+
+                        ArticleChainDiagram([
+                            ArticleChainLink("The major collections", "Among them Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami‘ at-Tirmidhi, Sunan an-Nasa’i, and Sunan Ibn Majah"),
+                            ArticleChainLink("Hadith", "The recorded narrations, meticulously verified by scholars to ensure their authenticity"),
+                            ArticleChainLink("The Prophet ﷺ", "His sayings, actions, and approvals"),
+                        ], caption: "How the Sunnah is preserved, back to its source")
                     }
 
                     Section(header: ArticleHeader("EXAMPLES OF SUNNAH")) {
@@ -1214,6 +1382,9 @@ struct SunnahPillarView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("IMPORTANCE")) {
                         ArticleParagraph(verbatim: "The Sunnah provides practical guidance on how to live according to the Quran. It clarifies general commands in the Quran and gives specific instructions. For instance, the Quran commands Muslims to pray, and the Sunnah demonstrates how to perform the prayer.")
+
+                        ArticleVersus(ArticleVersus.Side("The Quran", caption: "Gives the general command: it commands Muslims **to pray**."),
+                                      ArticleVersus.Side("The Sunnah", caption: "Clarifies it with specific instructions: it demonstrates **how to perform the prayer**."), quranic: false)
 
                         ArticleParagraph(verbatim: "The Prophet (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "bukhari:631", cite: "Sahih al-Bukhari 631", arabic: 73...76, english: 98...104)
@@ -1252,6 +1423,7 @@ struct HadithPillarView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: a Hadith is a recorded saying, action, or approval of Prophet Muhammad (peace and blessings be upon him). Hadiths preserve the Sunnah and clarify how to act on the Quran.")
+                    ArticleRootCard("hadith")
                 }
 
                 Section(header: ArticleHeader("WATCH")) {
@@ -1485,6 +1657,7 @@ struct ShahadahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Shahaadah is the testimony that there is no god but Allah and that Muhammad is His Messenger. It is the doorway into Islam and the foundation of all faith.")
+                    ArticleRootCard("shahadah")
                 }
 
                 ArticleOnly(.long) {
@@ -1493,6 +1666,11 @@ struct ShahadahView: View {
 
                         ArticleParagraph(verbatim: "This simple yet profound statement encapsulates the essence of Islam: the worship of Allah alone and adherence to the teachings of His messenger. Allah (Glorified and Exalted be He) says in the Quran:")
                         ScriptureQuote(quran: "21:25")
+
+                        ArticleTreeCard("The Shahaadah", arabic: "شَهَادَة", note: "The first and most fundamental pillar of Islam", branches: [
+                            ArticleBranch("Allah alone", "Affirms the Oneness of Allah: worship is for Him alone"),
+                            ArticleBranch("His Messenger", "Accepts Muhammad ﷺ as His final Prophet, and adheres to his teachings"),
+                        ])
                     }
                 }
 
@@ -1501,6 +1679,11 @@ struct ShahadahView: View {
                         ArticleParagraph(articleMarkdown: "The **Shahaadah (شَهَادَة)**, from the root **sh-h-d (ش ه د)** meaning “to witness” or “to testify,” is the first and most fundamental pillar of Islam. By declaring it with sincerity, a person affirms the Oneness of Allah (Glorified and Exalted be He) and accepts Muhammad (peace and blessings be upon him) as His final Prophet.")
 
                         ArticleParagraph(verbatim: "This simple yet profound statement encapsulates the essence of Islam: the worship of Allah alone and adherence to the teachings of His messenger.")
+
+                        ArticleTreeCard("The Shahaadah", arabic: "شَهَادَة", note: "The first and most fundamental pillar of Islam", branches: [
+                            ArticleBranch("Allah alone", "Affirms the Oneness of Allah: worship is for Him alone"),
+                            ArticleBranch("His Messenger", "Accepts Muhammad ﷺ as His final Prophet, and adheres to his teachings"),
+                        ])
                     }
                 }
 
@@ -1511,12 +1694,18 @@ struct ShahadahView: View {
                         ScriptureQuote(hadith: "abudawud:499", cite: "Sunan Abi Dawud 499; graded hasan Sahih by al-Albani", arabic: 145...190, english: 154...228)
                         ScriptureQuote(hadith: "muslim:402a", cite: "Sahih Muslim 402, Sahih al-Bukhari 831", arabic: 94...104, english: 106...124)
                         ScriptureQuote(hadith: "muslim:234a", cite: "Sahih Muslim 234", arabic: 111...144, english: 116...171)
+
+                        ArticleVersus(ArticleVersus.Side("First version", arabic: "رَسُولُ ٱللّٰهِ", caption: "Ends “Muhammad is **the messenger of Allah**.” The wording of the adhan and the iqaamah."),
+                                      ArticleVersus.Side("Second version", arabic: "عَبدُهُ وَرَسُولُهُ", caption: "Ends “Muhammad is **His servant and messenger**.” The wording of the tashahhud in every prayer and of the testimony after wuDu."), quranic: false)
                     }
                 }
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("VERSIONS")) {
                         ArticleParagraph(verbatim: "There are two common versions of the Shahaadah, both from the Sunnah: the wording of the adhan and the iqaamah, and the wording of the tashahhud in every prayer and of the testimony after wuDu. The second names the Prophet (peace and blessings be upon him) as Allah's slave before naming him as His Messenger, so that he is never viewed as divine.")
+
+                        ArticleVersus(ArticleVersus.Side("First version", arabic: "رَسُولُ ٱللّٰهِ", caption: "Ends “Muhammad is **the messenger of Allah**.” The wording of the adhan and the iqaamah."),
+                                      ArticleVersus.Side("Second version", arabic: "عَبدُهُ وَرَسُولُهُ", caption: "Ends “Muhammad is **His servant and messenger**.” The wording of the tashahhud in every prayer and of the testimony after wuDu."), quranic: false)
                     }
                 }
 
@@ -1590,10 +1779,17 @@ struct SalahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Salaah is the five daily prayers: a direct connection between the servant and Allah, and the first deed a person will be asked about on the Day of Judgment.")
+                    ArticleRootCard("salah")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
-                    ArticleParagraph(articleMarkdown: "**Salaah (صَلَاة)**, from the root **s-l-w (ص ل و)** carrying the sense of prayer, supplication, and connection, is the second pillar of Islam. It is an act of worship that links a Muslim directly to Allah (Glorified and Exalted be He), performed five times daily at prescribed times as a constant reminder of submission and gratitude.")
+                    ArticleParagraph(articleMarkdown: "**Salaah (صَلَاة)** is the second pillar of Islam. It is an act of worship that links a Muslim directly to Allah (Glorified and Exalted be He), performed five times daily at prescribed times as a constant reminder of submission and gratitude.")
+
+                    ArticleStatGrid([
+                        ArticleStat("5", "prayers every day"),
+                        ArticleStat("17", "obligatory rak‘ah a day"),
+                        ArticleStat("2nd", "pillar of Islam"),
+                    ])
 
                     ArticleParagraph(verbatim: "Allah (Glorified and Exalted be He) says in the Quran:")
                     ScriptureQuote(quran: "20:14")
@@ -1601,6 +1797,14 @@ struct SalahView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("TIMINGS")) {
+                        ArticleTableCard("The five daily prayers", columns: ["Prayer", "Its time", "Rak‘ah"], rows: [
+                            ["Fajr", "Dawn, before sunrise", "2"],
+                            ["Dhuhr", "After the sun passes its zenith", "4"],
+                            ["Asr", "Late afternoon", "4"],
+                            ["Maghrib", "Just after sunset", "3"],
+                            ["Isha", "Night", "4"],
+                        ])
+
                         ArticleParagraph(verbatim: "The five daily prayers are:")
                         ArticleStep("1. **Fajr (Dawn):** Performed before sunrise.")
                         ArticleStep("2. **Dhuhr (Noon):** Performed after the sun passes its zenith.")
@@ -1624,6 +1828,14 @@ struct SalahView: View {
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("TIMINGS")) {
+                        ArticleTableCard("The five daily prayers", columns: ["Prayer", "Its time", "Rak‘ah"], rows: [
+                            ["Fajr", "Dawn, before sunrise", "2"],
+                            ["Dhuhr", "After the sun passes its zenith", "4"],
+                            ["Asr", "Late afternoon", "4"],
+                            ["Maghrib", "Just after sunset", "3"],
+                            ["Isha", "Night", "4"],
+                        ])
+
                         ArticleParagraph(articleMarkdown: "The five daily prayers, each made up of units called **rak‘ah (رَكعَة)**, are:")
                         ArticleStep("1. **Fajr (Dawn):** before sunrise, 2 rak‘ah.")
                         ArticleStep("2. **Dhuhr (Noon):** after the sun passes its zenith, 4 rak‘ah.")
@@ -1701,6 +1913,7 @@ struct SawmView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Sawm is fasting from dawn to sunset, especially in Ramadan, abstaining from food, drink, and desires to draw nearer to Allah and attain God-consciousness.")
+                    ArticleRootCard("sawm")
                 }
 
                 ArticleOnly(.long) {
@@ -1733,6 +1946,12 @@ struct SawmView: View {
                         ScriptureQuote(hadith: "abudawud:2356", cite: "Sunan Abi Dawud 2356; graded hasan Sahih by al-Albani", arabic: 20...45, english: 0...41)
 
                         ArticleParagraph(verbatim: "During the fasting hours, Muslims engage in acts of worship such as prayer, Quran recitation, and charity.")
+
+                        ArticleTimelineCard([
+                            ArticleMoment("Before dawn", "**SuHoor**", "A recommended Sunnah meal, with which the fasting day begins."),
+                            ArticleMoment("The fasting hours", "Fasting and worship", "Acts of worship such as prayer, Quran recitation, and charity."),
+                            ArticleMoment("Sunset", "**IfTaar**", "The fast ends, traditionally broken with dates and water as the Prophet ﷺ did."),
+                        ], title: "The fasting day")
                     }
 
                     Section(header: ArticleHeader("EXEMPTIONS")) {
@@ -1743,12 +1962,24 @@ struct SawmView: View {
                         ArticleStep(verbatim: "4. Women during menstruation.")
                         ArticleParagraph(articleMarkdown: "Those who miss days for a passing reason make them up later; a woman in menstruation or postnatal bleeding must not fast, and makes the days up afterward. Someone who can never fast, such as the very elderly or the chronically ill with no hope of recovery, instead feeds a poor person for each day missed: the **fidya (فِديَة)**, compensation (Quran 2:184).")
                         ScriptureQuote(quran: "2:184", words: 13...18)
+
+                        ArticleTableCard("When a fast is missed", columns: ["Situation", "The ruling"], rows: [
+                            ["A passing reason", "The days are made up later"],
+                            ["Menstruation, postnatal bleeding", "She must not fast, and makes the days up afterward"],
+                            ["Can never fast", "Feeds a poor person for each day missed: the **fidya**"],
+                        ], note: "Those who can never fast are such as the very elderly, or the chronically ill with no hope of recovery.")
                     }
                 }
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("EXEMPTIONS")) {
                         ArticleParagraph(verbatim: "Fasting is mandatory for all capable Muslims, but the sick, travelers, and pregnant or nursing women are exempted, and a woman in menstruation or postnatal bleeding must not fast. Those who miss days for a passing reason make them up later; someone who can never fast, such as the very elderly or the chronically ill with no hope of recovery, instead feeds a poor person for each day missed.")
+
+                        ArticleTableCard("When a fast is missed", columns: ["Situation", "The ruling"], rows: [
+                            ["A passing reason", "The days are made up later"],
+                            ["Menstruation, postnatal bleeding", "She must not fast"],
+                            ["Can never fast", "Feeds a poor person for each day missed"],
+                        ], note: "Those who can never fast are such as the very elderly, or the chronically ill with no hope of recovery.")
                     }
                 }
 
@@ -1791,8 +2022,11 @@ struct ZakahView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Zakaah is an obligatory charity (2.5% of qualifying wealth held for a lunar year) that purifies wealth and supports those in need.")
+                    ArticleRootCard("zakah")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -1807,6 +2041,12 @@ struct ZakahView: View {
                     ArticleStep("1. **Spiritual Purification**: Cleanses the soul from greed and materialism, fostering gratitude to Allah (Glorified and Exalted be He).")
                     ArticleStep("2. **Economic Justice**: Redistributes wealth to support those in need, reducing poverty and inequality.")
                     ArticleStep("3. **Community Strengthening**: Strengthens ties within the Muslim community by helping the less fortunate.")
+
+                    ArticleTreeCard("The purpose of Zakaah", branches: [
+                        ArticleBranch("Spiritual purification", "Cleanses the soul from greed and materialism, fostering gratitude to Allah."),
+                        ArticleBranch("Economic justice", "Redistributes wealth to support those in need, reducing poverty and inequality."),
+                        ArticleBranch("Community strengthening", "Strengthens ties within the Muslim community by helping the less fortunate."),
+                    ])
                 }
 
                 Section(header: ArticleHeader("OBLIGATIONS AND ELIGIBILITY")) {
@@ -1819,6 +2059,13 @@ struct ZakahView: View {
                 Section(header: ArticleHeader("CALCULATION")) {
                     ArticleParagraph(articleMarkdown: "Zakaah is calculated at a standard rate of **2.5%** of one’s total savings and assets that meet the NiSaab threshold. This includes cash, gold, silver, investments, and business assets.")
                     ArticleParagraph(verbatim: "Zakaah falls due when a full lunar year has passed on the wealth, and it must not be delayed once due. It may be paid early, and many choose to bring it forward to Ramadan for the extra reward.")
+
+                    ArticleStatGrid([
+                        ArticleStat("2.5%", "of savings and assets that qualify"),
+                        ArticleStat("85 g", "of gold, the NiSaab by value"),
+                        ArticleStat("595 g", "of silver, the NiSaab by value"),
+                        ArticleStat("1", "full lunar year on the wealth"),
+                    ])
                 }
 
                 Section(header: ArticleHeader("REWARDS OF ZAKAAH")) {
@@ -1852,6 +2099,7 @@ struct HajjView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Hajj is the pilgrimage to the Ka‘bah in Makkah, obligatory once in a lifetime for those able: a journey of submission, forgiveness, and unity.")
+                    ArticleRootCard("hajj")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -1884,6 +2132,12 @@ struct HajjView: View {
                         ScriptureQuote(quran: "2:127")
 
                         ArticleParagraph(verbatim: "The rituals of Hajj also commemorate Hajar's (may Allah be pleased with her) trust in Allah as she searched for water for her infant son, Isma‘il. Her desperate search between the hills of Safa and Marwah is reenacted during Hajj as the Sa‘i.")
+
+                        ArticleTreeCard("Whose faith Hajj commemorates", note: "Ibrahim, his wife Hajar, and their son Isma‘il", branches: [
+                            ArticleBranch("Ibrahim", "Commanded with his son to build the Ka‘bah"),
+                            ArticleBranch("Hajar", "Her search for water is reenacted as Sa‘i"),
+                            ArticleBranch("Isma‘il", "Commanded with Ibrahim to build the Ka‘bah"),
+                        ])
                     }
 
                     Section(header: ArticleHeader("RITUALS OF HAJJ")) {
@@ -1896,6 +2150,16 @@ struct HajjView: View {
                         ArticleStep("6. **Hady (هَدي)**: sacrificing an animal, owed by the pilgrim performing tamattu' or qiraan (Quran 2:196), recalling Prophet Ibrahim’s (peace be upon him) willingness to sacrifice his son for Allah’s command.")
                         ScriptureQuote(quran: "2:196", words: 33...43)
                         ArticleStep("7. **Tawaaf al-IfaaDah (طَوَاف الإِفَاضَة)**: the obligatory circumambulation of the Ka‘bah after the Day of Arafah, a pillar of Hajj. Before leaving Makkah the pilgrim also performs **Tawaaf al-Wadaa' (طَوَاف الوَدَاع)**, the farewell Tawaaf.")
+
+                        ArticleTableCard("The key rites of Hajj", columns: ["Rite", "What is done"], rows: [
+                            ["IHraam", "Entering the sacred state with the intention"],
+                            ["Tawaaf", "Circling the Ka‘bah seven times"],
+                            ["Sa‘i", "Walking between Safa and Marwah"],
+                            ["Arafaat", "Standing in supplication at Arafaat"],
+                            ["Ramy al-Jamaraat", "Throwing pebbles at the pillars in Mina"],
+                            ["Hady", "The sacrifice owed in tamattu' or qiraan"],
+                            ["Tawaaf al-IfaaDah", "The obligatory circling of the Ka‘bah after Arafah"],
+                        ], note: "Sa‘i recalls Hajar’s search for water, and the Hady recalls Ibrahim’s willingness to sacrifice his son.")
                     }
                 }
 
@@ -1909,6 +2173,16 @@ struct HajjView: View {
                         ArticleStep("5. **Ramy al-Jamaraat (رَمي الجَمَرَات)**: throwing pebbles at the pillars in Mina.")
                         ArticleStep("6. **Hady (هَدي)**: the sacrifice owed by the pilgrim performing tamattu' or qiraan, recalling Ibrahim’s (peace be upon him) willingness to sacrifice his son.")
                         ArticleStep("7. **Tawaaf al-IfaaDah (طَوَاف الإِفَاضَة)**: the obligatory circling of the Ka‘bah after Arafah.")
+
+                        ArticleTableCard("The key rites of Hajj", columns: ["Rite", "What is done"], rows: [
+                            ["IHraam", "Entering the sacred state with the intention"],
+                            ["Tawaaf", "Circling the Ka‘bah seven times"],
+                            ["Sa‘i", "Walking between Safa and Marwah"],
+                            ["Arafaat", "Standing in supplication at Arafaat"],
+                            ["Ramy al-Jamaraat", "Throwing pebbles at the pillars in Mina"],
+                            ["Hady", "The sacrifice owed in tamattu' or qiraan"],
+                            ["Tawaaf al-IfaaDah", "The obligatory circling of the Ka‘bah after Arafah"],
+                        ], note: "Sa‘i recalls Hajar’s search for water, and the Hady recalls Ibrahim’s willingness to sacrifice his son.")
                     }
                 }
 
@@ -1951,6 +2225,7 @@ struct GodView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the first pillar of faith is to believe in Allah alone: His Lordship, His sole right to worship, and His perfect Names and attributes.")
+                    ArticleRootCard("tawhid")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -1965,6 +2240,12 @@ struct GodView: View {
                     ArticleStep("1. **TawHeed ar-Ruboobiyyah (تَوحِيد الرُّبُوبِيَّة)**, Oneness of Lordship: Believing that Allah alone is the Creator, Sustainer, and Manager of all that exists.")
                     ArticleStep("2. **TawHeed al-Uloohiyyah (تَوحِيد الأُلُوهِيَّة)**, Oneness of Worship: Worshiping Allah alone without associating partners with Him.")
                     ArticleStep("3. **TawHeed al-Asma wa aS-Sifaat (تَوحِيد الأَسمَاء وَالصِّفَات)**, Oneness of Names and Attributes: Affirming Allah’s names and attributes as mentioned in the Quran and Sunnah, without distorting their meanings, denying them, asking how, or likening Him to His creation.")
+
+                    ArticleTreeCard("TawHeed", arabic: "تَوحِيد", note: "Affirming His Oneness: the three pillars of tawHeed", branches: [
+                        ArticleBranch("Ar-Ruboobiyyah", arabic: "الرُّبُوبِيَّة", "Oneness of Lordship: believing that Allah alone is the Creator, Sustainer, and Manager of all that exists."),
+                        ArticleBranch("Al-Uloohiyyah", arabic: "الأُلُوهِيَّة", "Oneness of Worship: worshiping Allah alone without associating partners with Him."),
+                        ArticleBranch("Al-Asma wa aS-Sifaat", arabic: "الأَسمَاء وَالصِّفَات", "Oneness of Names and Attributes: affirming them as the Quran and Sunnah mention them, without distorting their meanings, denying them, asking how, or likening Him to His creation."),
+                    ])
                 }
 
                 // The three categories in full (Abu, 2026-11-24: "Three pillars of tawheed"; the index
@@ -2012,6 +2293,12 @@ struct GodView: View {
                         ScriptureQuote(quran: "17:57", words: 0...12)
                         ScriptureQuote(quran: "2:165", words: 0...15)
 
+                        ArticleTreeCard("What worship rests on", note: "The believer joins all three", branches: [
+                            ArticleBranch("Love", "Without fear, it leads to carelessness"),
+                            ArticleBranch("Fear", "Alone, it leads to despair"),
+                            ArticleBranch("Hope", "Hope for His mercy"),
+                        ])
+
                         ArticleParagraph(articleMarkdown: "**What breaks it**: directing any act of worship to other than Allah: calling on the dead or the absent for what only Allah can give, sacrificing or making vows to a saint or a jinn, or loving another as one should love Allah. The Prophet (peace be upon him) said:")
                         ScriptureQuote(hadith: "muslim:1978a", cite: "Sahih Muslim 1978", arabic: 84...89, english: 77...85)
                         ArticleParagraph(verbatim: "Showing off in worship is the lesser form of the same fault, which the Prophet feared for his Companions. Both are set out on the page on shirk.")
@@ -2043,6 +2330,14 @@ struct GodView: View {
 
                         ArticleParagraph(articleMarkdown: "**What breaks it** is the four errors that the sentence of al-WaasiTiyyah names: **taHreef**, twisting the meaning (reading “rose over” as “conquered”); **ta‘Teel**, denying the attribute; **takyeef**, describing how it is; and **tamtheel**, likening it to creation. The schools that fell into them, and the Salaf’s answer to each, have their own page:")
                         ArticleDoorRow(door: .article("AqeedahMadhabView"))
+
+                        ArticleTableCard("The four errors that break it", columns: ["Error", "What it is"], rows: [
+                            ["TaHreef", "Twisting the meaning, as in reading “rose over” as “conquered”"],
+                            ["Ta‘Teel", "Denying the attribute"],
+                            ["Takyeef", "Describing how it is"],
+                            ["Tamtheel", "Likening it to creation"],
+                        ])
+
                         ArticleParagraph(verbatim: "The rules the Salaf walked by, Allah’s being above His creation, and the seeing of Allah in the Hereafter are on this pillar’s own page:")
                         ArticleDoorRow(door: .article("AsmaSifatView"))
                     }
@@ -2052,6 +2347,11 @@ struct GodView: View {
                         ScriptureQuote(quran: "19:42")
                         ArticleParagraph(verbatim: "And one ayah carries all three at once:")
                         ScriptureQuote(quran: "19:65")
+                        ArticleTableCard("One ayah carries all three", columns: ["Category", "Its words in the ayah"], rows: [
+                            ["Lordship", "“Lord of the heavens and the earth”"],
+                            ["Right to worship", "“so worship Him”"],
+                            ["Names and attributes", "“Do you know of any similarity to Him?”"],
+                        ])
                         ArticleParagraph(verbatim: "“Lord of the heavens and the earth” is His lordship, “so worship Him” is His right to worship, and “Do you know of any similarity to Him?” is His names and attributes. The headings are a description of what the Quran contains, gathered by the scholars from its aayaat, as “the five pillars” describes a hadith. TawHeed as the message of every messenger, the meaning of la ilaaha illallah, and its conditions have their own page:")
                         ArticleDoorRow(door: .article("TawhidView"))
                     }
@@ -2109,6 +2409,11 @@ struct GodView: View {
                     Section(header: ArticleHeader("HOW THE THREE FIT TOGETHER")) {
                         ArticleParagraph(verbatim: "The three are not three gods or three beliefs; they are three sides of knowing one Lord. The first is the proof of the second: He alone creates and provides, so He alone is worshipped. The third is the light of both: the more a servant knows of Allah’s names, the more he loves, fears, and hopes in Him alone. One ayah carries all three at once:")
                         ScriptureQuote(quran: "19:65")
+                        ArticleTableCard("One ayah carries all three", columns: ["Category", "Its words in the ayah"], rows: [
+                            ["Lordship", "“Lord of the heavens and the earth”"],
+                            ["Right to worship", "“so worship Him”"],
+                            ["Names and attributes", "“Do you know of any similarity to Him?”"],
+                        ])
                         ArticleParagraph(verbatim: "“Lord of the heavens and the earth” is His lordship, “so worship Him” is His right to worship, and “Do you know of any similarity to Him?” is His names and attributes. TawHeed as the message of every messenger, the meaning of la ilaaha illallah, and its conditions have their own page:")
                         ArticleDoorRow(door: .article("TawhidView"))
                     }
@@ -2135,6 +2440,7 @@ struct AngelsView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the angels are unseen beings created from light who never disobey Allah and carry out His commands throughout creation.")
+                    ArticleRootCard("malak")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -2152,6 +2458,12 @@ struct AngelsView: View {
                     ScriptureQuote(quran: "66:6", words: 14...21)
                     ArticleStep("3. **Invisible to Humans**: Although normally unseen, they can appear in human form, as Angel Jibril (Gabriel) did when he visited the Prophet Muhammad (peace and blessings be upon him).")
                     ArticleStep("4. **Lack of Free Will**: Angels exist solely to serve Allah and cannot deviate from their roles.")
+                    ArticleChecklist([
+                        "**Created from light**, unlike humans and jinn",
+                        "**Never disobey Allah**: they do exactly as commanded",
+                        "**Normally unseen**, though they can appear in human form",
+                        "**No free will**: they exist solely to serve Allah",
+                    ], title: "Characteristics of the angels")
                 }
 
                 ArticleOnly(.long) {
@@ -2178,6 +2490,15 @@ struct AngelsView: View {
 
                         ArticleStep("7. **The Keeper of Paradise (خَازِن الجَنَّة)**: an angel appointed over its gates. The authentic hadith calls him only “the keeper”; the name “RiDwaan” is widely known among later scholars but is not established in the Quran or the authentic Sunnah. The Prophet (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "muslim:197", cite: "Sahih Muslim 197", arabic: 31...50, english: 6...57)
+                        ArticleTableCard("The angels and their duties", columns: ["Angel", "Duty"], rows: [
+                            ["Jibril", "Revelation: he conveyed Allah’s messages to the prophets"],
+                            ["Meekaaeel", "Provisions, including rain and sustenance"],
+                            ["Bearer of the Horn", "Will blow the Trumpet to end the world, and again for the resurrection"],
+                            ["Malik", "Guardian of Hellfire"],
+                            ["Kiraaman Kaatibeen", "Record every deed"],
+                            ["Munkar and Nakeer", "Question the deceased in their graves about their faith"],
+                            ["Keeper of Paradise", "Appointed over its gates"],
+                        ], note: "That the Bearer of the Horn is Israfil is the well-known position, though the reports that name Israfil as the one who blows are not sound.")
                     }
                 }
 
@@ -2192,6 +2513,15 @@ struct AngelsView: View {
                         ScriptureQuote(quran: "50:18")
                         ArticleStep("6. **Munkar and Nakeer (مُنكَر وَنَكِير)**: Angels who question the deceased in their graves about their faith.")
                         ArticleStep("7. **The Keeper of Paradise (خَازِن الجَنَّة)**: an angel appointed over its gates.")
+                        ArticleTableCard("The angels and their duties", columns: ["Angel", "Duty"], rows: [
+                            ["Jibril", "Revelation: he conveyed Allah’s messages to the prophets"],
+                            ["Meekaaeel", "Provisions, including rain and sustenance"],
+                            ["Bearer of the Horn", "Will blow the Trumpet to end the world, and again for the resurrection"],
+                            ["Malik", "Guardian of Hellfire"],
+                            ["Kiraaman Kaatibeen", "Record every deed"],
+                            ["Munkar and Nakeer", "Question the deceased in their graves about their faith"],
+                            ["Keeper of Paradise", "Appointed over its gates"],
+                        ], note: "That the Bearer of the Horn is Israfil is the well-known position.")
                     }
                 }
 
@@ -2235,10 +2565,18 @@ struct BooksView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Allah revealed scriptures to His prophets (including the Torah, Psalms, and Gospel), culminating in the Quran, the final and preserved revelation.")
+                    ArticleRootCard("kitab")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
                     ArticleParagraph(verbatim: "Allah (Glorified and Exalted be He) revealed divine scriptures to various prophets. These scriptures were sent to guide humanity to righteousness and worship of Allah alone. They include the Scrolls of Ibrahim (Abraham, peace be upon him), the Torah given to Musa (Moses, peace be upon him), the Psalms given to Dawud (David, peace be upon him), the Gospel given to Isa (Jesus, peace be upon him), and the Quran given to Muhammad (peace and blessings be upon him).")
+                    ArticleTableCard("The revealed scriptures", columns: ["Scripture", "Given to"], rows: [
+                        ["The Scrolls", "Ibrahim"],
+                        ["The Torah", "Musa"],
+                        ["The Psalms", "Dawud"],
+                        ["The Gospel", "Isa"],
+                        ["The Quran", "Muhammad ﷺ"],
+                    ], note: "Each guided its own nation and time, culminating in the Quran, the final and universal revelation.")
 
                     ArticleParagraph(verbatim: "Allah (Glorified and Exalted be He) says in the Quran:")
                     ScriptureQuote(quran: "5:44", words: 0...5)
@@ -2281,6 +2619,8 @@ struct BooksView: View {
                     ArticleStep("2. **Universality:** Previous scriptures were meant for specific nations and times, while the Quran is for all of humanity and all time.")
 
                     ArticleStep("3. **Completeness:** The Quran encompasses all necessary guidance, confirming and completing previous revelations.")
+                    ArticleVersus(ArticleVersus.Side("Earlier scriptures", caption: "Altered or lost. Meant for specific nations and times."),
+                                  ArticleVersus.Side("The Quran", caption: "Perfectly preserved, as promised by Allah. For all of humanity and all time."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -2304,6 +2644,7 @@ struct ProphetsView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Allah sent prophets to call people to worship Him alone, from Adam to the final Messenger, Muhammad.")
+                    ArticleRootCard("nabi")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -2396,6 +2737,7 @@ struct ProphetsView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("PROPHETS AND MESSENGERS")) {
+                        ArticleRootCard("rasul")
                         ArticleParagraph(articleMarkdown: "There is a distinction between a prophet, **Nabi (نَبِيّ)**, and a messenger, **Rasool (رَسُول)**:")
 
                         ArticleStep("1. **Prophet, Nabi (نَبِيّ):** From the root **n-b-a (ن ب أ)**, to bring news. A prophet receives revelation from Allah. One common explanation is that he upholds and reinforces the law of a previous messenger; the scholars differ on the exact distinction between the two terms.")
@@ -2406,6 +2748,8 @@ struct ProphetsView: View {
                         ArticleParagraph(verbatim: "Example: Muhammad (مُحَمَّد) was a messenger who brought the Quran, the final revelation.")
 
                         ArticleParagraph(verbatim: "Every messenger is a prophet, but not every prophet is a messenger. Belief in them is not selective: to reject one prophet is to reject them all, because the One who sent them is One.")
+                        ArticleVersus(ArticleVersus.Side("Prophet (Nabi)", arabic: "نَبِيّ", caption: "Receives revelation from Allah. Not every prophet is a messenger."),
+                                      ArticleVersus.Side("Messenger (Rasool)", arabic: "رَسُول", caption: "Sent with a message to a people, often with a new scripture or divine law. Every messenger is a prophet."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("THE CHILDREN OF ISRAEL")) {
@@ -2422,6 +2766,12 @@ struct ProphetsView: View {
                         ArticleParagraph(verbatim: "So the covenant was withdrawn from them and the message was carried on through the line of Isma‘il (إِسمَاعِيل), in Prophet Muhammad (peace and blessings be upon him). This is the crucial point: the covenant was never about lineage. It was about obedience. It was taken from them because of what they did, and it can be lost by anyone who does the same.")
 
                         ArticleParagraph(verbatim: "This is a warning to the Muslims before it is a criticism of anyone else. Allah does not favour a people for their ancestry. He favours them for their taqwa, and He removes His favour when they abandon it.")
+                        ArticleChainDiagram([
+                            ArticleChainLink("Allah favoured them", "More prophets were sent to the Children of Israel than to any other people"),
+                            ArticleChainLink("The favour came with a covenant", "To worship Allah alone, to uphold the Torah, and to obey the prophets sent to them"),
+                            ArticleChainLink("They broke it repeatedly", "They worshipped the calf, twisted the words of the scripture, and rejected and killed the prophets"),
+                            ArticleChainLink("The covenant was withdrawn", "The message was carried on through the line of Isma‘il, in Prophet Muhammad ﷺ"),
+                        ], caption: "The covenant was about obedience, never about lineage")
                     }
 
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEF IN PROPHETS")) {
@@ -2436,9 +2786,12 @@ struct ProphetsView: View {
 
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("PROPHETS AND MESSENGERS")) {
+                        ArticleRootCard("rasul")
                         ArticleParagraph(articleMarkdown: "There is a distinction between a prophet, **Nabi (نَبِيّ)**, from the root **n-b-a (ن ب أ)**, to bring news, and a messenger, **Rasool (رَسُول)**, from the root **r-s-l (ر س ل)**, to send. A prophet receives revelation from Allah; a messenger is sent with a message to a people, often with a new scripture or divine law. The scholars differ on the exact distinction between the two terms.")
 
                         ArticleParagraph(verbatim: "Every messenger is a prophet, but not every prophet is a messenger. Belief in them is not selective: to reject one prophet is to reject them all, because the One who sent them is One.")
+                        ArticleVersus(ArticleVersus.Side("Prophet (Nabi)", arabic: "نَبِيّ", caption: "Receives revelation from Allah. Not every prophet is a messenger."),
+                                      ArticleVersus.Side("Messenger (Rasool)", arabic: "رَسُول", caption: "Sent with a message to a people, often with a new scripture or divine law. Every messenger is a prophet."), quranic: false)
                     }
 
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEF IN PROPHETS")) {
@@ -2485,6 +2838,13 @@ struct ProphetsView: View {
 
                     Section(header: ArticleHeader("ABOUT THE CHARTS")) {
                         ArticleParagraph(verbatim: "The lineage in the second chart is a reconstruction. The Quran and the authentic Sunnah name the prophets and state some of the relationships between them (Isma‘il and Ishaq as sons of Ibrahim, Ya‘qub as the son of Ishaq, Yusuf as the son of Ya‘qub, Harun as the brother of Musa, Yahya as the son of Zakariya), but most of the intermediate generations, and the identifications of Idris with Enoch and Dhul-Kifl with Ezekiel, come from the reports of the People of the Scripture. Those are neither affirmed nor denied: take the chart as a guide to the names, not as established creed.")
+                        ArticleTableCard("Relationships stated between the prophets", columns: ["Prophet", "Relation"], rows: [
+                            ["Isma‘il and Ishaq", "Sons of Ibrahim"],
+                            ["Ya‘qub", "Son of Ishaq"],
+                            ["Yusuf", "Son of Ya‘qub"],
+                            ["Harun", "Brother of Musa"],
+                            ["Yahya", "Son of Zakariya"],
+                        ], note: "Stated by the Quran and the authentic Sunnah. Most of the intermediate generations in the second chart come from the reports of the People of the Scripture, which are neither affirmed nor denied.")
                     }
 
                     Section(header: ArticleHeader("IMAGE CREDITS")) {
@@ -2522,6 +2882,7 @@ struct DayView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: on the Last Day, Allah will resurrect all people and judge them for their deeds with perfect justice.")
+                    ArticleRootCard("qiyamah")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -2541,12 +2902,19 @@ struct DayView: View {
                         ArticleStep("2. **Resurrection**: All people will rise from their graves to face their Lord. Allah says:")
                         ScriptureQuote(quran: "36:51")
 
-                        ArticleStep("3. **The Reckoning, **Hisaab (حِسَاب)**,**: Every individual’s deeds will be reviewed, and their record of actions will be presented to them. Those who receive their record in their right hand will rejoice, while those who receive it in their left will despair.")
+                        ArticleStep("3. **The Reckoning, Hisaab (حِسَاب)**: Every individual’s deeds will be reviewed, and their record of actions will be presented to them. Those who receive their record in their right hand will rejoice, while those who receive it in their left will despair.")
 
-                        ArticleStep("4. **The Scale, **Meezaan (مِيزَان)**,**: Deeds will be weighed on a divine scale. Good deeds that outweigh bad deeds will lead to Paradise. Allah says:")
+                        ArticleStep("4. **The Scale, Meezaan (مِيزَان)**: Deeds will be weighed on a divine scale. Good deeds that outweigh bad deeds will lead to Paradise. Allah says:")
                         ScriptureQuote(quran: "7:8")
 
-                        ArticleStep("5. **The Bridge, **AS-SiraaT (الصِّرَاط)**,**: A bridge over Hellfire that all people must cross. The righteous will cross safely, while others will fall.")
+                        ArticleStep("5. **The Bridge, AS-SiraaT (الصِّرَاط)**: A bridge over Hellfire that all people must cross. The righteous will cross safely, while others will fall.")
+                        ArticleTimelineCard([
+                            ArticleMoment("The Trumpet", "Blown twice", "First to end all life, and then to resurrect everyone."),
+                            ArticleMoment("Resurrection", "All people rise from their graves", "To face their Lord."),
+                            ArticleMoment("The Reckoning", "**Hisaab**: every individual’s deeds are reviewed", "Those who receive their record in their right hand will rejoice, while those who receive it in their left will despair."),
+                            ArticleMoment("The Scale", "**Meezaan**: deeds are weighed", "Good deeds that outweigh bad deeds will lead to Paradise."),
+                            ArticleMoment("The Bridge", "**AS-SiraaT**: all people must cross it", "A bridge over Hellfire. The righteous will cross safely, while others will fall."),
+                        ], title: "Stages of the Day of Judgment")
                     }
 
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEF IN THE DAY OF JUDGMENT")) {
@@ -2558,6 +2926,12 @@ struct DayView: View {
                         ScriptureQuote(quran: "10:44")
 
                         ArticleStep("4. **Hope and Fear**: Belief in the Day of Judgment inspires hope in Allah’s mercy and fear of His punishment, creating a balance in a Muslim’s spiritual life.")
+                        ArticleTreeCard("Belief in the Day of Judgment", note: "Why it matters", branches: [
+                            ArticleBranch("Accountability", "Every action, no matter how small, will be rewarded or punished."),
+                            ArticleBranch("Moral uprightness", "It encourages leading a righteous life, avoiding sin, and fulfilling obligations to Allah and others."),
+                            ArticleBranch("Justice and fairness", "Every wrong will be rectified, and no one will be wronged."),
+                            ArticleBranch("Hope and fear", "Hope in Allah’s mercy and fear of His punishment, in balance."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("QURANIC EMPHASIS")) {
@@ -2582,6 +2956,13 @@ struct DayView: View {
                         ArticleStep("3. **The Reckoning, Hisaab (حِسَاب)**: Every individual’s deeds will be reviewed, and their record of actions will be given to them in the right hand or in the left.")
                         ArticleStep("4. **The Scale, Meezaan (مِيزَان)**: Deeds will be weighed on a divine scale, and good deeds that outweigh bad deeds will lead to Paradise.")
                         ArticleStep("5. **The Bridge, AS-SiraaT (الصِّرَاط)**: A bridge over Hellfire that all people must cross. The righteous will cross safely, while others will fall.")
+                        ArticleTimelineCard([
+                            ArticleMoment("The Trumpet", "Blown twice", "First to end all life, and then to resurrect everyone."),
+                            ArticleMoment("Resurrection", "All people rise from their graves", "To face their Lord."),
+                            ArticleMoment("The Reckoning", "**Hisaab**: every individual’s deeds are reviewed", "Their record of actions will be given to them in the right hand or in the left."),
+                            ArticleMoment("The Scale", "**Meezaan**: deeds are weighed", "Good deeds that outweigh bad deeds will lead to Paradise."),
+                            ArticleMoment("The Bridge", "**AS-SiraaT**: all people must cross it", "A bridge over Hellfire. The righteous will cross safely, while others will fall."),
+                        ], title: "Stages of the Day of Judgment")
                     }
 
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEF IN THE DAY OF JUDGMENT")) {
@@ -2610,6 +2991,7 @@ struct QadarView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Al-Qadar means everything happens by Allah's knowledge, writing, will, and creation, while people still choose and are accountable.")
+                    ArticleRootCard("qadar")
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
@@ -2636,10 +3018,18 @@ struct QadarView: View {
 
                         ArticleStep("4. **Allah’s Creation, Khalq (خَلق)**: Allah is the Creator of all things, including actions, circumstances, and outcomes. Allah says:")
                         ScriptureQuote(quran: "39:62")
+                        ArticleTreeCard("Qadar", arabic: "قَدَر", note: "The divine decree and its four components", branches: [
+                            ArticleBranch("Knowledge (Ilm)", arabic: "عِلم", "He knows everything that has happened, is happening, and will happen."),
+                            ArticleBranch("Writing (Kitaabah)", arabic: "كِتَابَة", "All things are written in Al-LawH Al-MaHfooDh, the Preserved Tablet."),
+                            ArticleBranch("Will (Mashiah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
+                            ArticleBranch("Creation (Khalq)", arabic: "خَلق", "Allah is the Creator of all things, including actions, circumstances, and outcomes."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("BALANCE BETWEEN FREE WILL AND QADR")) {
                         ArticleParagraph(verbatim: "Islam teaches a balance between divine decree and human free will. While Allah knows and decrees all things, humans are given the freedom to make choices and are held accountable for them. This accountability ensures justice and moral responsibility.")
+                        ArticleVersus(ArticleVersus.Side("Divine decree", caption: "Allah knows and decrees all things."),
+                                      ArticleVersus.Side("Human free will", caption: "Humans are given the freedom to make choices and are held accountable for them."), quranic: false)
 
                         ArticleParagraph(verbatim: "The Prophet Muhammad (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "muslim:2664", cite: "Sahih Muslim 2664", arabic: 51...82, english: 22...87)
@@ -2665,10 +3055,18 @@ struct QadarView: View {
                         ArticleStep("3. **Allah’s Will, Mashiah (مَشِيئَة)**: Whatever Allah wills happens, and whatever He does not will does not happen. Allah says:")
                         ScriptureQuote(quran: "81:29")
                         ArticleStep("4. **Allah’s Creation, Khalq (خَلق)**: Allah is the Creator of all things, including actions, circumstances, and outcomes.")
+                        ArticleTreeCard("Qadar", arabic: "قَدَر", note: "The divine decree and its four components", branches: [
+                            ArticleBranch("Knowledge (Ilm)", arabic: "عِلم", "He knows everything that has happened, is happening, and will happen."),
+                            ArticleBranch("Writing (Kitaabah)", arabic: "كِتَابَة", "All things are written in Al-LawH Al-MaHfooDh, the Preserved Tablet."),
+                            ArticleBranch("Will (Mashiah)", arabic: "مَشِيئَة", "Whatever Allah wills happens, and whatever He does not will does not happen."),
+                            ArticleBranch("Creation (Khalq)", arabic: "خَلق", "Allah is the Creator of all things, including actions, circumstances, and outcomes."),
+                        ])
                     }
 
                     Section(header: ArticleHeader("BALANCE BETWEEN FREE WILL AND QADR")) {
                         ArticleParagraph(verbatim: "Islam teaches a balance between divine decree and human free will. While Allah knows and decrees all things, humans are given the freedom to make choices and are held accountable for them. This accountability ensures justice and moral responsibility.")
+                        ArticleVersus(ArticleVersus.Side("Divine decree", caption: "Allah knows and decrees all things."),
+                                      ArticleVersus.Side("Human free will", caption: "Humans are given the freedom to make choices and are held accountable for them."), quranic: false)
                     }
                 }
 
@@ -2704,12 +3102,18 @@ struct RububiyyahView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: tawHeed ar-ruboobiyyah is to single Allah out in His actions. He alone creates, He alone owns, and He alone governs everything that exists. Every soul is born knowing it, reason proves it, and the Quran argues from it. It is the first of the three pillars of tawHeed, not the whole of it: the idolaters of Makkah affirmed it and were still idolaters, because they would not worship the Lord they affirmed."),
+            .root("rububiyyah"),
         ]),
         ArticleSection("WHAT IT MEANS", [
             .markdown("**Ruboobiyyah (رُبُوبِيَّة)** comes from **Rabb (رَبّ)**, from the root **ر-ب-ب**. In Arabic the rabb of a thing is its owner and master, the one who looks after it and raises it stage by stage until it is complete. Allah is **Rabb al-Aalameen**, the Lord of all the worlds, and these are the first words of praise in the Quran:"),
             .ayah("1:2"),
             .markdown("**TawHeed ar-ruboobiyyah (تَوحِيد الرُّبُوبِيَّة)** is to single Allah out in His actions. Ibn al-Uthaymin (may Allah have mercy on him) defined it in three words:"),
             .quote(text: "“Singling out Allah, Glorified and Exalted is He, in creating, in dominion, and in disposing of affairs” (Ibn al-Uthaymin, SharH Thalaathat al-USool; Majmoo‘ Fataawa wa Rasaa’il 6/34).", arabic: "إِفرَادُ اللَّهِ سُبحَانَهُ وَتَعَالَى بِالخَلقِ، وَالمُلكِ، وَالتَّدبِيرِ", dimmed: true),
+            .tree("TawHeed ar-ruboobiyyah", arabic: "تَوحِيد الرُّبُوبِيَّة", note: "Singling Allah out in His actions", branches: [
+                ArticleBranch("Creation", "**Al-khalq.** He alone creates."),
+                ArticleBranch("Dominion", "**Al-mulk.** He alone owns."),
+                ArticleBranch("Command", "**At-tadbeer.** He alone governs."),
+            ]),
             .text("Each of the three is in the Quran in so many words."),
             .markdown("**1. Creation (al-khalq).** Nothing exists that He did not create, and no one creates besides Him:"),
             .ayah("39:62"),
@@ -2744,6 +3148,12 @@ struct RububiyyahView: View {
             .ayah("20:49-50"),
             .longOnly(.text("And Ibrahim (peace be upon him) silenced the king who claimed to give life and death by asking him to bring the sun up from the west:")),
             .longOnly(.ayah("2:258", words: 12...37)),
+            .table("Four witnesses to the Creator", columns: ["Witness", "What it shows"], rows: [
+                ["The fiTrah", "Every person is born knowing his Lord"],
+                ["Distress", "The knowledge comes to the surface when every other hope is gone"],
+                ["Reason", "A thing that began did not make itself or come from nothing, so it has a maker"],
+                ["The messengers", "The prophets argued from it, and no one could answer them"],
+            ]),
         ]),
         ArticleSection("WHO DENIED IT", only: .long, [
             .text("Few have ever denied the Creator outright, and those who did argued against what they knew. Pharaoh proclaimed himself the most high lord:"),
@@ -2788,6 +3198,12 @@ struct RububiyyahView: View {
             .longOnly(.ayah("42:21", words: 0...11)),
             .longOnly(.text("The Companions explained the first ayah, in the reports at-Tabari and Ibn Kathir collect under it: the People of the Book did not pray to their rabbis and monks; they obeyed them in making the lawful unlawful and the unlawful lawful, and Allah called that taking them as lords.")),
             .shortOnly(.text("The Companions explained this ayah, in the reports at-Tabari and Ibn Kathir collect under it: the People of the Book did not pray to their rabbis and monks; they obeyed them in making the lawful unlawful and the unlawful lawful, and Allah called that taking them as lords.")),
+            .longOnly(.checklist([
+                "**Denying the Creator**, which is atheism, or denying part of what He does",
+                "**Giving His control to another**: to saints, to the stars, or to a charm",
+                "**Claiming His knowledge of the unseen**, as fortune-tellers, diviners and astrologers do",
+                "**Claiming His right to legislate**: making lawful what He forbade, or forbidding what He made lawful",
+            ], title: "What breaks this pillar", icon: "xmark.circle.fill")),
         ]),
         ArticleSection("WHY IT IS NOT ENOUGH", [
             .text("Iblis himself affirmed his Lord. He called Him “my Lord,” swore by His might, and asked Him for respite, and he is the leader of every disbeliever:"),
@@ -2797,6 +3213,12 @@ struct RububiyyahView: View {
             .longOnly(.ayah("16:17")),
             .longOnly(.ayah("7:191")),
             .ayah("22:73"),
+            .chain([
+                ArticleChainLink("Iblis affirmed his Lord", "He called Him “my Lord,” swore by His might, and asked Him for respite"),
+                ArticleChainLink("Yet he is the leader of every disbeliever", "So this pillar is necessary and not sufficient"),
+                ArticleChainLink("It is the proof Allah gives for the second pillar", "What creates nothing and owns nothing cannot be worshipped"),
+                ArticleChainLink("The second pillar: worship", "The Quran rarely mentions His lordship without drawing that conclusion from it"),
+            ], caption: "Why affirming His lordship is not enough"),
             .text("What creates nothing, owns nothing, and cannot take back what a fly has stolen from it cannot be worshipped. The second pillar, worship, has its own page:"),
             .door(.article("UluhiyyahView")),
         ]),
@@ -2864,6 +3286,7 @@ struct UluhiyyahView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: tawHeed al-uloohiyyah is to single Allah out with worship, so that every act of worship, of the heart, the tongue and the body, is for Him alone. It is the meaning of la ilaaha illallah, the message of every messenger, and the pillar the nations fought over. And a deed is worship that Allah accepts only when it is sincere for Him and done the way His Messenger taught."),
+            .root("uluhiyyah"),
         ]),
         ArticleSection("WHAT IT MEANS", [
             .markdown("**Uloohiyyah (أُلُوهِيَّة)** comes from **ilaah (إِلَٰه)**, from the root **أ-ل-ه**: the one hearts turn to in love, awe, hope and need. An ilaah is not simply a powerful being; it is the one who is worshipped. So “there is no ilaah except Allah” means there is nothing rightly worshipped except Him."),
@@ -2908,6 +3331,15 @@ struct UluhiyyahView: View {
             .ayah("76:7"),
             .longOnly(.markdown("**Love (maHabbah)** of the kind owed to Allah alone:")),
             .longOnly(.ayah("2:165", words: 0...15)),
+            .longOnly(.table("Kinds of worship and their proofs", columns: ["Worship", "In Arabic", "Proof given"], rows: [
+                ["Supplication", "du‘aa’", "Sunan Abi Dawud 1479; Quran 40:60"],
+                ["Fear", "khawf", "Quran 3:175"],
+                ["Hope and dread", "raghbah, rahbah", "Quran 21:90"],
+                ["Reliance", "tawakkul", "Quran 5:23"],
+                ["Seeking help", "isti‘aanah", "Quran 1:5"],
+                ["Sacrifice and vows", "dhabH, nadhr", "Quran 108:2 and 76:7"],
+                ["Love", "maHabbah", "Quran 2:165"],
+            ])),
             .text("So a heart that fears a saint as it fears Allah, or a tongue that calls on the dead to rescue it, has given worship away as surely as a forehead that bows to an idol."),
         ]),
         ArticleSection("THE TWO CONDITIONS OF EVERY DEED", [
@@ -2919,6 +3351,10 @@ struct UluhiyyahView: View {
             .longOnly(.text("Al-FuDayl ibn IyaaD (may Allah have mercy on him) explained “that He might test you as to which of you is best in deed” (Quran 67:2) by these two:")),
             .longOnly(.quote(text: "“The most sincere of it and the most correct of it. If a deed is sincere but not correct, it is not accepted; and if it is correct but not sincere, it is not accepted, until it is both sincere and correct. Sincere is when it is for Allah, and correct is when it is upon the Sunnah” (Ibn Abi ad-Dunya, al-IkhlaaS wan-Niyyah 22; Abu Nu‘aym, Hilyat al-Awliya’ 8/95).", arabic: "أَخلَصُهُ وَأَصوَبُهُ. إِنَّ العَمَلَ إِذَا كَانَ خَالِصًا وَلَم يَكُن صَوَابًا لَم يُقبَل، وَإِذَا كَانَ صَوَابًا وَلَم يَكُن خَالِصًا لَم يُقبَل، حَتَّى يَكُونَ خَالِصًا صَوَابًا؛ وَالخَالِصُ: إِذَا كَانَ لِلَّهِ، وَالصَّوَابُ: إِذَا كَانَ عَلَى السُّنَّةِ", dimmed: true)),
             .longOnly(.ayah("67:2", words: 4...7)),
+            .tree("An accepted deed", note: "Worship is accepted on two conditions", branches: [
+                ArticleBranch("IkhlaaS", arabic: "إِخلَاص", "**Sincerity.** The deed is for Allah alone. Shirk spoils it."),
+                ArticleBranch("Mutaaba‘ah", arabic: "مُتَابَعَة", "**Following.** The deed is done the way the Messenger taught. Bid‘ah spoils it."),
+            ]),
             .text("So tawHeed and the Sunnah are two halves of one thing. Shirk spoils the first condition and bid‘ah spoils the second, which is why the scholars who wrote on tawHeed wrote on bid‘ah beside it:"),
             .door(.article("BidahView")),
         ]),
@@ -2930,6 +3366,12 @@ struct UluhiyyahView: View {
             .longOnly(.text("How did a people who knew Allah come to this? Ibn Abbas (may Allah be pleased with them both) explained how the first idols began, among the people of Nuh:")),
             .longOnly(.hadith("bukhari:4920", cite: "Sahih al-Bukhari 4920", arabic: 60...91, english: [76...152])),
             .longOnly(.text("It began with love for righteous men, then images of them where they used to sit, and then, once knowledge faded, worship. That is why the Sunnah guards this pillar at its doors.")),
+            .longOnly(.chain([
+                ArticleChainLink("Love for righteous men"),
+                ArticleChainLink("Images of them", "Where they used to sit"),
+                ArticleChainLink("Knowledge faded"),
+                ArticleChainLink("Worship"),
+            ], caption: "How the first idols began among the people of Nuh, as Ibn Abbas explained")),
         ]),
         ArticleSection("HOW THE PROPHET GUARDED IT", only: .long, [
             .text("He forbade taking graves as places of worship, five days before he died:"),
@@ -2959,6 +3401,8 @@ struct UluhiyyahView: View {
             .hadith("muslim:93b", cite: "Sahih Muslim 93", arabic: 38...52, english: [8...29]),
             .markdown("**Minor shirk** does not take a person out of Islam, but it ruins the deed it enters. Its commonest form is **riyaa’ (رِيَاء)**, worship done to be seen:"),
             .hadith("muslim:2985", cite: "Sahih Muslim 2985", arabic: 34...51, english: [0...36]),
+            .versus(ArticleVersus.Side("Major shirk", caption: "Takes a person out of Islam. Among its forms: calling on other than Allah for what only Allah can give, and sacrificing or vowing to other than Him."),
+                    ArticleVersus.Side("Minor shirk", caption: "Does not take a person out of Islam, but it ruins the deed it enters. Its commonest form is **riyaa’**, worship done to be seen."), quranic: false),
             .text("Its forms, old and new, and their cure, are on the page on shirk:"),
             .door(.article("ShirkView")),
         ]),
@@ -3021,6 +3465,7 @@ struct AsmaSifatView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: tawHeed al-asmaa’ waS-Sifaat is to affirm for Allah every name and attribute He affirmed for Himself or His Messenger affirmed for Him, and to deny what they denied of Him, without twisting the meaning, emptying it, asking how, or likening Him to His creation. The Salaf knew the meanings and left the how to Allah, as Imam Malik put it: the rising is not unknown, and the how is beyond reason."),
+            .root("ism"),
         ]),
         ArticleSection("WHAT IT MEANS", [
             .markdown("A **name (ism, اِسم)** is what Allah is called: ar-RaHmaan, al-Ghafoor, as-Samee‘. An **attribute (Sifah, صِفَة)** is what He is described with: mercy, forgiveness, hearing, His Face, His Hands, His rising over the Throne. **TawHeed al-asmaa’ waS-Sifaat (تَوحِيد الأَسمَاء وَالصِّفَات)** is to single Allah out in them. Ibn al-Uthaymin (may Allah have mercy on him) defined it:"),
@@ -3031,6 +3476,8 @@ struct AsmaSifatView: View {
         ArticleSection("THE RULE IN ONE AYAH", [
             .ayah("42:11", words: 13...18),
             .text("Its first half denies any likeness: nothing is like Him, not in His essence, His attributes, or His actions. Its second half affirms real attributes: He hears and He sees. Whoever denies the attributes to keep the first half has contradicted the second, and whoever likens them to creation to keep the second has contradicted the first. Ahl as-Sunnah hold both halves together, and that is the whole of this pillar."),
+            .versus(ArticleVersus.Side("The ayah’s first half", caption: "Denies any likeness: nothing is like Him, not in His essence, His attributes, or His actions."),
+                    ArticleVersus.Side("The ayah’s second half", caption: "Affirms real attributes: He hears and He sees."), quranic: false),
             .longOnly(.text("And the knowledge of how He is lies beyond every creature:")),
             .longOnly(.ayah("20:110", words: 6...9)),
         ]),
@@ -3056,8 +3503,15 @@ struct AsmaSifatView: View {
             .markdown("**4. Tamtheel (تَمثِيل), likening.** Making His attributes like the attributes of creation: “His Hand is like our hands.”"),
             .longOnly(.ayah("16:74")),
             .text("TaHreef and ta‘Teel are the errors of those who fled likening into denial. Takyeef and tamtheel are the errors of those who fled denial into likening. The way of the Salaf is the middle between them, as it is in everything."),
+            .tree("The four errors", note: "Every deviation in this pillar is one of four", branches: [
+                ArticleBranch("TaHreef", arabic: "تَحرِيف", "**Twisting.** Changing a word or turning it from its meaning."),
+                ArticleBranch("Ta‘Teel", arabic: "تَعطِيل", "**Emptying.** Denying an attribute altogether, or emptying it of any meaning."),
+                ArticleBranch("Takyeef", arabic: "تَكيِيف", "**Asking how.** Describing the manner of an attribute, or asking for it."),
+                ArticleBranch("Tamtheel", arabic: "تَمثِيل", "**Likening.** Making His attributes like the attributes of creation."),
+            ]),
         ]),
         ArticleSection("THE RULES THE SALAF WALKED BY", [
+            .root("sifah"),
             .longOnly(.text("Ibn Taymiyyah set these out in at-Tadmuriyyah, and Ibn al-Uthaymin gathered them in al-Qawaa‘id al-Muthla. Six of them carry most of the subject.")),
             .shortOnly(.text("Ibn Taymiyyah set these out in at-Tadmuriyyah, and Ibn al-Uthaymin gathered them in al-Qawaa‘id al-Muthla. Among them:")),
             .markdown("**1. Every name is beautiful, and every name carries an attribute.** Allah’s names are not empty labels. Al-Ghafoor is the Forgiving because He has forgiveness, and as-Samee‘ is the All-Hearing because He hears:"),
@@ -3074,9 +3528,19 @@ struct AsmaSifatView: View {
             .markdown("**5. The meaning is known; the how is not.** When a man asked Imam Malik (may Allah have mercy on him) how Allah rose over the Throne, he gave the answer that became the rule for every attribute:"),
             .quote(text: "“The rising is not unknown, the ‘how’ is not comprehensible, believing in it is obligatory, and asking about it is an innovation” (al-Bayhaqi, al-Asmaa’ waS-Sifaat 867; al-Laalakaa’i 664).", arabic: "الِاستِوَاءُ غَيرُ مَجهُولٍ، وَالكَيفُ غَيرُ مَعقُولٍ، وَالإِيمَانُ بِهِ وَاجِبٌ، وَالسُّؤَالُ عَنهُ بِدعَةٌ", dimmed: true),
             .markdown("His four clauses answer all four errors. **“Not unknown”**: the word is Arabic and its meaning, rising over, is known, so it is not emptied or twisted. **“The how is not comprehensible”**: the manner is beyond us, so it is not described or likened. **“Believing in it is obligatory”**: Allah said it of Himself, seven times in His Book. **“Asking about it is an innovation”**: the Companions, who knew Allah best, never asked how, and Malik had the questioner sent out of his circle. What Malik said of the rising is said of every attribute: of the Hands, the Face, the descent, the pleasure and the anger."),
+            .table("Imam Malik’s four clauses", columns: ["Clause", "What it answers"], rows: [
+                ["“Not unknown”", "The meaning, rising over, is known, so it is not emptied or twisted"],
+                ["“The how is not comprehensible”", "The manner is beyond us, so it is not described or likened"],
+                ["“Believing in it is obligatory”", "Allah said it of Himself, seven times in His Book"],
+                ["“Asking about it is an innovation”", "The Companions, who knew Allah best, never asked how"],
+            ], note: "What Malik said of the rising is said of every attribute."),
             .longOnly(.markdown("**6. Some attributes are of His essence, and some are of His action.** Attributes of the essence never leave Him: life, knowledge, power, hearing, sight, His Face and His Hands. Attributes of action are tied to His will, and He does them when He wills: His rising over the Throne, His descent, His coming on the Day of Judgement, His speaking, His pleasure and His anger:")),
             .longOnly(.ayah("89:22")),
             .longOnly(.ayah("5:119", words: 16...20)),
+            .longOnly(.tree("Allah’s attributes", note: "Some are of His essence, and some are of His action", branches: [
+                ArticleBranch("Attributes of the essence", "They never leave Him: life, knowledge, power, hearing, sight, His Face and His Hands."),
+                ArticleBranch("Attributes of action", "Tied to His will, and He does them when He wills: His rising over the Throne, His descent, His coming on the Day of Judgement, His speaking, His pleasure and His anger."),
+            ])),
         ]),
         ArticleSection("ALLAH IS ABOVE HIS CREATION", [
             .markdown("The attribute over which the Salaf and the later schools parted most plainly is **al-‘uluw (العُلُوّ)**, Allah’s being above His creation, over His Throne. The texts on it are so many that they cannot be read away:"),
@@ -3091,6 +3555,11 @@ struct AsmaSifatView: View {
             .longOnly(.ayah("57:4", words: 8...35)),
             .shortOnly(.text("And He is with His creation by His knowledge, hearing and sight, wherever they are, without mixing with them.")),
             .text("So His being above and His being with us do not conflict. Ibn Taymiyyah gives the example of the moon in al-Aqeedah al-WaasiTiyyah: it is in the sky, one of the smallest of Allah’s creations, and it is with the traveller wherever he goes. How much more so the Creator, who is above everything and encompasses everything."),
+            .chain([
+                ArticleChainLink("The moon is in the sky", "One of the smallest of Allah’s creations"),
+                ArticleChainLink("And it is with the traveller", "Wherever he goes"),
+                ArticleChainLink("How much more so the Creator", "He is above everything and encompasses everything"),
+            ], caption: "Ibn Taymiyyah’s example: His being above and His being with us do not conflict"),
             .door(.article("AqeedahMadhabView")),
         ]),
         ArticleSection("SEEING ALLAH IN THE HEREAFTER", [
@@ -3346,6 +3815,7 @@ struct FivePillarsOverviewView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Islam is built on five pillars: the testimony that none is worshipped but Allah and that Muhammad is His Messenger, the prayer, the zakaah, the fast of Ramadan, and the pilgrimage to the House. They are the outward frame of the religion, owed by every Muslim who is able, and each has a page of its own after this one."),
+            .root("islam"),
         ]),
         ArticleSection("WHERE THE FIVE COME FROM", [
             .text("The Prophet (peace be upon him) described Islam as a building and named the five pillars it stands on:"),
@@ -3364,6 +3834,13 @@ struct FivePillarsOverviewView: View {
             .door(.article("SawmView")),
             .step("5. **Hajj (حَجّ)**, the pilgrimage to the Ka‘bah in Makkah in the month of Dhul-Hijjah: once in a lifetime, for whoever is able to make the journey."),
             .door(.article("HajjView")),
+            .table("The five pillars", columns: ["Pillar", "What it is", "In brief"], rows: [
+                ["Shahaadah", "The testimony of faith", "The door into Islam; no other deed is accepted without it"],
+                ["Salaah", "The prayer", "Five times every day and night, facing the Ka‘bah"],
+                ["Zakaah", "The obligatory charity", "A set share of certain kinds of wealth, given to the eight kinds of people Allah named"],
+                ["Sawm", "The fast of Ramadan", "Leaving food, drink and marital relations from dawn until sunset"],
+                ["Hajj", "The pilgrimage", "Once in a lifetime, for whoever is able to make the journey"],
+            ]),
         ]),
         ArticleSection("HOW THEY STAND TOGETHER", [
             .text("A building needs all of its pillars, but they do not carry the same weight. The testimony is the foundation: with it a person enters Islam, and without it nothing else is accepted. The prayer comes next, and the Prophet (peace be upon him) made it the line between a person and disbelief:"),
@@ -3399,6 +3876,7 @@ struct SixPillarsOverviewView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: eemaan, faith, rests on six pillars: belief in Allah, His angels, His books, His messengers, the Last Day, and the decree, its good and its bad. The Prophet (peace be upon him) named all six when Jibril asked him what eemaan is, and the Quran names them as well. Each has a page of its own after this one."),
+            .root("iman"),
         ]),
         ArticleSection("WHERE THE SIX COME FROM", [
             .text("After asking about Islam, Jibril asked the Prophet (peace be upon him) about eemaan, and the answer named the six:"),
@@ -3423,6 +3901,14 @@ struct SixPillarsOverviewView: View {
             .door(.article("DayView")),
             .step("6. **Belief in al-Qadar**, the decree: that Allah knows all things, wrote them, willed them and created them, so that nothing happens in His dominion except by His decree, while the servant still chooses and answers for his choice."),
             .door(.article("QadarView")),
+            .table("The six pillars of eemaan", columns: ["Belief in", "What it means"], rows: [
+                ["Allah", "He exists, He alone is Lord, He alone deserves worship, and His names and attributes are as He described them"],
+                ["The angels", "A creation of Allah who never disobey Him and do what they are commanded"],
+                ["The books", "Allah revealed books to His messengers, and the Quran is the last of them"],
+                ["The messengers", "Allah sent one to every nation, and Muhammad ﷺ is the seal of the prophets"],
+                ["The Last Day", "Death, the life of the grave, the resurrection, the reckoning and the scale, Paradise and the Fire"],
+                ["Al-Qadar", "Allah knows all things, wrote them, willed them and created them"],
+            ]),
         ]),
         ArticleSection("WHAT EEMAAN IS", [
             .text("Eemaan, for Ahl as-Sunnah, is belief in the heart, words on the tongue and deeds of the limbs, and it rises and falls: it increases with obedience and decreases with sin. Allah says of the believers:"),
@@ -3433,6 +3919,8 @@ struct SixPillarsOverviewView: View {
         ArticleSection("THE SIX AND THE FIVE", [
             .text("The six pillars of eemaan are what a Muslim believes, and the five pillars of Islam are what he does. Said apart, each word takes in the other; said together, as Jibril asked them, Islam is the outward deeds and eemaan the inward belief. Above both is iHsaan: to worship Allah as though you see Him. The five have their own overview:"),
             .door(.article("FivePillarsOverviewView")),
+            .versus(ArticleVersus.Side("The five pillars of Islam", caption: "What a Muslim does: the outward deeds."),
+                    ArticleVersus.Side("The six pillars of eemaan", caption: "What a Muslim believes: the inward belief."), quranic: false),
         ]),
         ArticleSection("IN SUMMARY", [
             .text("Eemaan rests on six: Allah, His angels, His books, His messengers, the Last Day, and the decree, its good and its bad. The Prophet (peace be upon him) named them when Jibril asked him, and the Quran names them as well. Eemaan is belief, word and deed, and it grows with obedience and wanes with sin."),
@@ -3458,6 +3946,7 @@ struct ThreePillarsOverviewView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: tawHeed, singling Allah out, stands on three pillars. TawHeed ar-ruboobiyyah: Allah alone creates, owns and governs. TawHeed al-uloohiyyah: Allah alone is worshipped. TawHeed al-asmaa’ waS-Sifaat: Allah is described only as He described Himself and as His Messenger described Him, with nothing like Him. A person needs all three, and the second is the one every messenger was sent to call to."),
+            .root("tawhid"),
         ]),
         ArticleSection("THE THREE, ONE BY ONE", [
             .step("1. **TawHeed ar-Ruboobiyyah (تَوحِيد الرُّبُوبِيَّة)**, His Lordship: to single Allah out in His actions. He alone creates, owns and governs all that exists:"),
@@ -3469,11 +3958,21 @@ struct ThreePillarsOverviewView: View {
             .step("3. **TawHeed al-Asmaa’ waS-Sifaat (تَوحِيد الأَسمَاء وَالصِّفَات)**, His names and attributes: to affirm every name and attribute Allah affirmed for Himself or His Messenger affirmed for Him, without twisting their meaning, denying them, asking how they are, or likening them to the creation:"),
             .ayah("42:11", words: 13...18),
             .door(.article("AsmaSifatView")),
+            .tree("TawHeed", arabic: "تَوحِيد", note: "Singling Allah out", branches: [
+                ArticleBranch("Ar-Ruboobiyyah", arabic: "الرُّبُوبِيَّة", "**His Lordship.** He alone creates, owns and governs all that exists."),
+                ArticleBranch("Al-Uloohiyyah", arabic: "الأُلُوهِيَّة", "**His right to worship.** Every act of worship is for Him alone."),
+                ArticleBranch("Al-Asmaa’ waS-Sifaat", arabic: "الأَسمَاء وَالصِّفَات", "**His names and attributes.** He is described only as He described Himself and as His Messenger described Him."),
+            ]),
         ]),
         ArticleSection("ONE AYAH HOLDS ALL THREE", [
             .text("The three were not revealed as a list. They name what the Quran itself contains, gathered from its verses, the way “the five pillars” names what a hadith contains. One ayah carries all three at once:"),
             .ayah("19:65"),
             .text("“Lord of the heavens and the earth” is ruboobiyyah; “so worship Him” is uloohiyyah; “Do you know of any similarity to Him?” is the names and attributes. Surat al-Fatihah opens the same way: “Lord of the worlds” is the first, “It is You we worship” is the second, and “the Entirely Merciful, the Especially Merciful” is the third."),
+            .table("The three pillars in the Quran", columns: ["Pillar", "Quran 19:65", "Surat al-Fatihah"], rows: [
+                ["Ruboobiyyah", "“Lord of the heavens and the earth”", "“Lord of the worlds”"],
+                ["Uloohiyyah", "“so worship Him”", "“It is You we worship”"],
+                ["Names and attributes", "“Do you know of any similarity to Him?”", "“the Entirely Merciful, the Especially Merciful”"],
+            ]),
         ]),
         ArticleSection("WHY THE FIRST IS NOT ENOUGH", [
             .text("The idolaters of Makkah affirmed the first pillar. Asked who created them, they answered “Allah,” and still worshipped others beside Him, so Allah called them people who associate partners with Him:"),
@@ -3506,6 +4005,7 @@ struct HolyMosquesOverviewView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: three mosques stand above all others: Masjid al-Haraam in Makkah, the Prophet's Mosque in Madinah, and Masjid al-AqSa in Jerusalem. They are the only mosques the Prophet (peace be upon him) allowed a journey to be made to for their own sake, and a prayer in the first two is worth many times a prayer anywhere else. Each has a page of its own after this one."),
+            .root("masjid"),
         ]),
         ArticleSection("WHY THESE THREE", [
             .text("The Prophet (peace be upon him) named the three and set them apart from every other place of worship:"),
@@ -3522,11 +4022,21 @@ struct HolyMosquesOverviewView: View {
             .step("3. **Masjid al-AqSa (المَسجِد الأَقصَى)**, the Farthest Mosque in Jerusalem: the first Qiblah, in the land Allah blessed around it, and the place the Prophet (peace be upon him) was taken to by night."),
             .ayah("17:1"),
             .door(.article("AqsaView")),
+            .tree("The three holy mosques", note: "The only mosques a journey is made to for their own sake", branches: [
+                ArticleBranch("Masjid al-Haraam", arabic: "المَسجِد الحَرَام", "**Makkah**, around the Ka‘bah. The first house of worship set up for mankind, and the Qiblah every Muslim faces."),
+                ArticleBranch("Masjid an-Nabawi", arabic: "المَسجِد النَّبَوِي", "**Madinah.** Built by the Prophet ﷺ himself after the Hijrah."),
+                ArticleBranch("Masjid al-AqSa", arabic: "المَسجِد الأَقصَى", "**Jerusalem.** The first Qiblah, and the place the Prophet ﷺ was taken to by night."),
+            ]),
         ]),
         ArticleSection("THE PRAYER IN THEM", [
             .text("A prayer in the Prophet's Mosque is better than a thousand elsewhere, and a prayer in Masjid al-Haraam better than a hundred thousand:"),
             .hadith("ibnmajah:1406", cite: "Sunan Ibn Majah 1406; graded Sahih by al-Albani", arabic: 32...54, english: [0...30]),
             .text("The figure often repeated for Masjid al-AqSa, fifty thousand, comes from a report with a weak chain (Sunan Ibn Majah 1413), so it is not relied on; its page explains why."),
+            .table("A prayer in each mosque", columns: ["Mosque", "A prayer in it"], rows: [
+                ["Masjid al-Haraam", "Better than a hundred thousand elsewhere"],
+                ["The Prophet's Mosque", "Better than a thousand elsewhere"],
+                ["Masjid al-AqSa", "The fifty thousand often repeated comes from a report with a weak chain, so it is not relied on"],
+            ]),
         ]),
         ArticleSection("IN SUMMARY", [
             .text("The three holy mosques are Masjid al-Haraam, the Prophet's Mosque and Masjid al-AqSa: the only mosques a journey is made to for their own sake. Masjid al-Haraam and Masjid al-AqSa were the first two mosques built on earth, and a prayer in Masjid al-Haraam and the Prophet's Mosque is worth a hundred thousand and a thousand prayers elsewhere."),

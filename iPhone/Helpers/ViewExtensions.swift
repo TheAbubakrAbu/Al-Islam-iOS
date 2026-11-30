@@ -1939,8 +1939,9 @@ private struct SelectableArticleList: ViewModifier {
     func body(content: Content) -> some View {
         ScrollViewReader { proxy in
             styled(content, proxy: proxy)
-                // The page's two versions, its switch and the question it asks (ArticleLength.swift).
-                .modifier(ArticleLengthPage(article: article, handle: handle))
+                // The page's versions, its switch and the question it asks, and its contents' jumps
+                // (ArticleLength.swift).
+                .modifier(ArticleLengthPage(article: article, handle: handle, proxy: proxy, fallback: fallback))
                 .environment(\.articleScrollHandle, handle)
                 #if os(iOS)
                 // A page with its search bar shares from beside the bar (Abu, 2026-11-24: "top right
@@ -1974,7 +1975,9 @@ private struct SelectableArticleList: ViewModifier {
         #if os(iOS)
         if let article, pageSearch {
             // The search chrome applies `articleListStyle` itself, around the page AND its results.
-            content.modifier(ArticleSearchChrome(articleID: article, proxy: proxy, handle: handle,
+            // Inside it, a view-based page gives way to its diagrams when that version is chosen.
+            content.modifier(ArticleVisualsPage(article: article))
+                   .modifier(ArticleSearchChrome(articleID: article, proxy: proxy, handle: handle,
                                                  disableNowPlayingInset: disableNowPlayingInset,
                                                  topContentMargin: topContentMargin, veiled: veiled,
                                                  fallback: fallback, page: searchedPage(article), kind: kind,
@@ -2003,6 +2006,7 @@ private struct SelectableArticleList: ViewModifier {
 /// app for anyone who has it, and the App Store for anyone who does not. Pages with no place of their
 /// own to open (the index pages, the tajweed and Arabic lessons) go without.
 private struct ArticleShareLink: ViewModifier {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let articleID: String?
 
     func body(content: Content) -> some View {
@@ -2036,6 +2040,7 @@ private struct ArticleShareLink: ViewModifier {
 /// index pages, the Arabic lessons) have nothing to work from and go without; so does a device
 /// without Apple Intelligence, the OnDeviceAsk rule.
 private struct ArticleAskAI: ViewModifier {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let articleID: String?
     let fallback: IslamArticle?
     /// The page's text built on the tap, for a page that would pay to build it on every render.
@@ -4260,5 +4265,50 @@ extension View {
     /// See `ColumnLayoutMigration`: `migrate` runs only for a boundary crossing the USER caused.
     func columnLayoutMigration(columns: Bool, migrate: @escaping (Bool) -> Void) -> some View {
         modifier(ColumnLayoutMigration(columns: columns, migrate: migrate))
+    }
+}
+
+/// Rounds a view's height UP to a whole number of points: for a List row that draws its own hairlines.
+///
+/// A hairline is one pixel tall, and it is drawn between the two pixel rows its edges round to. The
+/// summary's row is as tall as its text makes it, a fraction of a point more often than not, while
+/// the List's cell is a whole number of points; the row sits centred in the cell, so the difference
+/// moved everything in it by half of itself, and when that was half a pixel each hairline's two
+/// edges rounded either to the SAME pixel row (no line) or to rows two apart (a line twice as
+/// thick). Which text size and how many lines do that is chance: on Abu's phone the line under the
+/// Ayah of the Day was missing while the Hadith of the Day's, the same code, was there (2026-11-29:
+/// "Divided between Hadith of the day and the stuff below but not for quran ayah of the day"); on
+/// the iPhone 17 Pro it went missing at the Extra Small text size, with the hairline after it two
+/// pixels thick.
+///
+/// Used twice on a summary: on each line (`SummaryLineLabel`), so the first hairline starts on a
+/// pixel under text of any height, and on the whole block of lines, whose hairlines add a pixel
+/// each, so the row is exactly its cell's height and nothing in it is shifted. The Islam tab's
+/// TODAY row does the same round its one line (`IslamTodaySection`), which is why this lives here
+/// and not with the summary's rows: the siblings without the Quran folder compile that section.
+/// `SummaryHairlineTests` pins the rounding. (Before iOS 16 there is no `Layout`, and the text
+/// keeps its fraction.)
+struct WholePointHeight: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, watchOS 9.0, *) {
+            WholePointHeightLayout { content }
+        } else {
+            content
+        }
+    }
+}
+
+@available(iOS 16.0, watchOS 9.0, *)
+private struct WholePointHeightLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let child = subviews.first else { return .zero }
+        let size = child.sizeThatFits(proposal)
+        return CGSize(width: size.width, height: size.height.rounded(.up))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // From the top: the fraction of a point that was added sits under the text.
+        subviews.first?.place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
     }
 }

@@ -465,7 +465,7 @@ private struct SearchOverlay: View {
 
     private var searchHeader: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SearchBar(text: $searchText.animation(.easeInOut))
+            SearchBar(text: $searchText.animation(.easeInOut), placeholder: String(localized: "Search a city or address"))
 
             if !searchText.isEmpty {
                 Text(cityItems.count == 1 ? String(localized: "\(cityItems.count) match found") : String(localized: "\(cityItems.count) matches found"))

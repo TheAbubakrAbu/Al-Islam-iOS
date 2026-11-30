@@ -16,27 +16,50 @@ import SwiftUI
 // the long version, each section flagged when only the long version shows it (a hit there opens the page
 // long), and it writes `ArticleLengths.minutes` (ArticleLengths.swift) for the pages written twice: the
 // pages that draw the switch, the first row of the page (`ArticleLengthSection`).
+//
+// A third reading, Diagrams (Abu, 2026-11-29: "add a third option in picker: short full diagrams which
+// shows important diagrams and key terms"): the page's summary card and then nothing but its diagrams
+// and key terms (`ArticleBlock.isVisual`), each under the heading it sits under in the full article. It
+// needs no marks: a data-backed page filters its own blocks (`ArticleSection.shown`), and a view-based
+// page is swapped for the list of its cards the corpus builder writes (`ArticleVisuals`, iPhone only).
 
 /// Which version of an article is on screen.
 enum ArticleLength: String, CaseIterable, Sendable {
     case short, long
+    /// The page's diagrams and key terms alone.
+    case diagrams
 
     /// What every article opens in: Islam Settings, Libraries. Short until the reader says otherwise.
     static var preferred: ArticleLength {
         ArticleLength(rawValue: Settings.shared.islamArticleLengthRaw) ?? .short
     }
 
-    var other: ArticleLength { self == .short ? .long : .short }
+    /// The version whose prose this one reads: the diagrams are the full article's.
+    var prose: ArticleLength { self == .short ? .short : .long }
 }
 
-/// What a page's switch reads and does: the version on screen, how long each takes, the choice, and the
-/// question it asks after one (asked from the switch, so its popover points at it).
+/// What the top of a page reads and does: the version on screen and the ones the page has, how long
+/// each takes, the choice, the question the switch asks after one (asked from the switch, so its
+/// popover points at it), and the jump the contents make to a section.
 struct ArticleLengthControl {
+    /// The page's catalog id.
+    let article: String
     let length: ArticleLength
-    let minutes: ArticleLengths.Minutes
+    /// The versions the switch offers, in its order. One (a page written once, with no diagrams) is
+    /// no switch.
+    let versions: [ArticleLength]
+    /// Nil for a page written once.
+    let minutes: ArticleLengths.Minutes?
+    /// How many diagrams and key terms the page has.
+    let visuals: Int
     let choose: (ArticleLength) -> Void
     /// The version just chosen, while the question about making it the default is up.
     let asking: Binding<ArticleLength?>
+    /// Scrolls the page to a section heading.
+    let jump: (String) -> Void
+    /// The page's own section headings, for a page the builder's contents table does not carry (a
+    /// prophecy, a prophet's sign, a sunnah: `selectableArticleList(fallback:)`).
+    var headings: [String] = []
 }
 
 private struct ArticleLengthKey: EnvironmentKey {
@@ -60,7 +83,7 @@ extension EnvironmentValues {
         set { self[ArticleLengthKey.self] = newValue }
     }
 
-    /// The page's switch, when the page is written twice.
+    /// The top of the page: its switch and its contents, for a page with an article id.
     var articleLengthControl: ArticleLengthControl? {
         get { self[ArticleLengthControlKey.self] }
         set { self[ArticleLengthControlKey.self] = newValue }
@@ -88,7 +111,9 @@ struct ArticleOnly<Content: View>: View {
     }
 
     var body: some View {
-        if length == only {
+        // The diagrams are a list of their own (`ArticleVisualsPage`); a page that has none to swap in
+        // reads as the full article there.
+        if length.prose == only {
             content
         }
     }
@@ -111,12 +136,22 @@ extension ArticleSection {
     /// The sections `length` shows, each with the blocks it shows: a section marked for the other
     /// version is left out, and so is a block marked for it or one that draws no row here (a door this
     /// platform does not have, `drawsRow`). A section left with no rows is left out too.
+    ///
+    /// The diagrams are the full article's, and nothing else of it: each section keeps its diagrams and
+    /// key terms (`ArticleBlock.isVisual`), and SUMMARY its opening card, so the page still says what
+    /// it is about.
     static func shown(_ sections: [ArticleSection], in length: ArticleLength) -> [Shown] {
-        sections.indices.compactMap { index in
+        let prose = length.prose
+        return sections.indices.compactMap { index in
             let section = sections[index]
-            if let only = section.only, only != length { return nil }
+            if let only = section.only, only != prose { return nil }
+            var lead = length == .diagrams && section.heading == "SUMMARY"
             let rows = section.blocks.indices.compactMap { blockIndex -> Row? in
-                guard let block = section.blocks[blockIndex].shown(in: length), block.drawsRow else { return nil }
+                guard let block = section.blocks[blockIndex].shown(in: prose), block.drawsRow else { return nil }
+                if length == .diagrams, !block.isVisual {
+                    guard lead else { return nil }
+                    lead = false
+                }
                 return Row(index: blockIndex, block: block)
             }
             return rows.isEmpty ? nil : Shown(index: index, heading: section.heading, rows: rows)
@@ -129,31 +164,81 @@ extension ArticleBlock {
     /// shows it.
     func shown(in length: ArticleLength) -> ArticleBlock? {
         switch self {
-        case .longOnly(let block): return length == .long ? block.shown(in: length) : nil
-        case .shortOnly(let block): return length == .short ? block.shown(in: length) : nil
+        case .longOnly(let block): return length.prose == .long ? block.shown(in: length) : nil
+        case .shortOnly(let block): return length.prose == .short ? block.shown(in: length) : nil
         default: return self
+        }
+    }
+
+    /// A diagram or a key term: what the Diagrams version of a page keeps. The corpus builder keeps the
+    /// same list (`VISUAL_CASES` in Scripts/build_islam_corpus.py) to count a page's cards and to write
+    /// a view-based page's.
+    var isVisual: Bool {
+        switch self {
+        case .term, .root, .stats, .chain, .timeline, .table, .tree, .isnad, .checklist, .versus,
+             .gradeLadder, .countLadder, .readings, .facts:
+            return true
+        case .longOnly(let block), .shortOnly(let block):
+            return block.isVisual
+        default:
+            return false
         }
     }
 }
 
 // MARK: - The switch
 
-/// The first row of an article written twice, above SUMMARY (Abu, 2026-11-25: "Have a picker or toggle
-/// or something at the top of each page that says short or long"): the two versions side by side across
-/// the page, each with its reading time, the one on screen filled. A data-backed page gets it from
-/// `ArticleSectionsView`; a view-based page puts `ArticleLengthSection()` first in its List, before its
-/// SUMMARY. A page with no switch (one written once) draws nothing here.
+/// The top of an article, above SUMMARY: the switch between its versions (Abu, 2026-11-25: "Have a
+/// picker or toggle or something at the top of each page that says short or long"; 2026-11-29: "add a
+/// third option in picker: short full diagrams") and, under it, the page's contents, each line a jump
+/// to its section (`ArticleContentsSection`). A data-backed page gets both from `ArticleSectionsView`;
+/// a view-based page puts `ArticleLengthSection()` first in its List, before its SUMMARY. A page with
+/// one version draws no switch, and a page of a section or two no contents.
 struct ArticleLengthSection: View {
     @Environment(\.articleLengthControl) private var control
 
     init() {}
 
     var body: some View {
-        // A branch round a whole Section: the List still counts the page's rows off their types.
-        if control != nil {
+        // Branches round whole Sections: the List still counts the page's rows off their types.
+        if let control, control.versions.count > 1 {
             Section {
                 ArticleLengthSwitch()
             }
+            .modifier(ArticleTopSpacing())
+        }
+        ArticleContentsSection()
+    }
+}
+
+/// The switch and the contents under it read as one block: the gap between two sections is the smaller
+/// of the two they ask for, so the switch asks for a small one.
+private struct ArticleTopSpacing: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, watchOS 10.0, *) {
+            content.listSectionSpacing(10)
+        } else {
+            content
+        }
+    }
+}
+
+extension ArticleLength {
+    /// The version's name on the switch. The full article is "Full" beside two others and spelled out
+    /// when there is room.
+    func switchTitle(among count: Int) -> String {
+        switch self {
+        case .short: return "Short"
+        case .long: return count > 2 ? "Full" : "Full Article"
+        case .diagrams: return "Diagrams"
+        }
+    }
+
+    var switchSymbol: String {
+        switch self {
+        case .short: return "text.alignleft"
+        case .long: return "text.justify.leading"
+        case .diagrams: return "point.3.connected.trianglepath.dotted"
         }
     }
 }
@@ -177,25 +262,46 @@ private struct ArticleLengthSwitch: View {
 
     private func track(_ control: ArticleLengthControl) -> some View {
         let accent = appearance.accent
+        // Three across leave no room for a name and its time on one line, and nor do the large text
+        // sizes: the time goes under the name then. Chosen from the count and the size, never measured
+        // (`ViewThatFits` in a List row sizes the row for its taller choice).
+        let stacked = control.versions.count > 2 || typeSize >= .xxLarge
         return HStack(spacing: 3) {
-            ForEach(ArticleLength.allCases, id: \.self) { length in
-                segment(length, control: control, accent: accent)
+            ForEach(control.versions, id: \.self) { length in
+                segment(length, control: control, accent: accent, stacked: stacked)
             }
         }
         .padding(3)
-        .background(Capsule(style: .continuous).fill(accent.opacity(0.08)))
-        .overlay(Capsule(style: .continuous).strokeBorder(accent.opacity(0.16), lineWidth: 0.5))
+        .background(shape(stacked).fill(accent.opacity(0.08)))
+        .overlay(shape(stacked).strokeBorder(accent.opacity(0.16), lineWidth: 0.5))
         .modifier(ArticleLengthQuestion(asking: control.asking))
         .padding(.vertical, 2)
     }
 
-    private func segment(_ length: ArticleLength, control: ArticleLengthControl, accent: Color) -> some View {
+    /// A capsule round one line; two lines sit in a rounded rectangle, whose corners do not cut into
+    /// the names.
+    private func shape(_ stacked: Bool, inset: CGFloat = 0) -> RoundedRectangle {
+        RoundedRectangle(cornerRadius: (stacked ? 18 : 40) - inset, style: .continuous)
+    }
+
+    /// What sits beside or under a version's name: its reading time, or how many cards the diagrams
+    /// are. Nil for the one version of a page written once.
+    private func detail(_ length: ArticleLength, control: ArticleLengthControl) -> (shown: String, spoken: String)? {
+        switch length {
+        case .diagrams:
+            let cards = AppLanguage.article(control.visuals == 1 ? "card" : "cards")
+            return ("\(control.visuals) \(cards)", "\(control.visuals) \(cards)")
+        case .short, .long:
+            guard let minutes = control.minutes else { return nil }
+            let count = length == .short ? minutes.short : minutes.long
+            return ("\(count) \(AppLanguage.article("min"))", "\(count) \(AppLanguage.article("minutes"))")
+        }
+    }
+
+    private func segment(_ length: ArticleLength, control: ArticleLengthControl, accent: Color, stacked: Bool) -> some View {
         let selected = control.length == length
-        let minutes = length == .short ? control.minutes.short : control.minutes.long
-        // Side by side while both halves fit their name and time on one line; the time under the name
-        // in the large text sizes. Chosen from the size, never measured (`ViewThatFits` in a List row
-        // sizes the row for its taller choice).
-        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 6))
+        let detail = detail(length, control: control)
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 1)) : AnyLayout(HStackLayout(spacing: 6))
         return Button {
             guard !selected else { return }
             Settings.shared.hapticFeedback()
@@ -203,27 +309,50 @@ private struct ArticleLengthSwitch: View {
         } label: {
             layout {
                 HStack(spacing: 5) {
-                    Image(systemName: length == .short ? "text.alignleft" : "text.justify.leading")
+                    Image(systemName: length.switchSymbol)
                         .font(.footnote.weight(.semibold))
-                    Text(verbatim: AppLanguage.article(length == .short ? "Short" : "Full Article"))
+                    Text(verbatim: AppLanguage.article(length.switchTitle(among: control.versions.count)))
                         .font(.subheadline.weight(.semibold))
                 }
-                Text(verbatim: "\(minutes) \(AppLanguage.article("min"))")
-                    .font(.footnote.monospacedDigit())
-                    .foregroundColor(selected ? accent.opacity(0.85) : .secondary)
+                if let detail {
+                    Text(verbatim: detail.shown)
+                        .font(.footnote.monospacedDigit())
+                        .foregroundColor(selected ? accent.opacity(0.85) : .secondary)
+                }
             }
             .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .foregroundColor(selected ? accent : .secondary)
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(Capsule(style: .continuous).fill(selected ? accent.opacity(0.18) : Color.clear))
-            .contentShape(Capsule(style: .continuous))
+            .padding(.horizontal, stacked ? 6 : 10)
+            .padding(.vertical, stacked ? 7 : 8)
+            .background(shape(stacked, inset: 3).fill(selected ? accent.opacity(0.18) : Color.clear))
+            .contentShape(shape(stacked, inset: 3))
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(Text(verbatim: AppLanguage.article(length == .short ? "Short version" : "Full article")))
-        .accessibilityValue(Text(verbatim: "\(minutes) \(AppLanguage.article("minutes"))"))
+        .accessibilityLabel(Text(verbatim: AppLanguage.article(length.spokenTitle)))
+        .accessibilityValue(Text(verbatim: detail?.spoken ?? ""))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+extension ArticleLength {
+    fileprivate var spokenTitle: String {
+        switch self {
+        case .short: return "Short version"
+        case .long: return "Full article"
+        case .diagrams: return "Diagrams and key terms"
+        }
+    }
+
+    /// The question the switch asks after this version is chosen, and the answer that makes it the
+    /// setting.
+    fileprivate var question: (title: String, always: String) {
+        switch self {
+        case .short: return ("Open Every Article Short?", "Always Open Short Versions")
+        case .long: return ("Open Every Article in Full?", "Always Open Full Articles")
+        case .diagrams: return ("Open Every Article as Diagrams?", "Always Open Diagrams")
+        }
     }
 }
 
@@ -234,10 +363,11 @@ private struct ArticleLengthQuestion: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog(dialogTitle, isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
+            .confirmationDialog(AppLanguage.article((asking ?? .long).question.title),
+                                isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                                 titleVisibility: .visible) {
                 if let asking {
-                    Button(AppLanguage.article(asking == .long ? "Always Open Full Articles" : "Always Open Short Versions")) {
+                    Button(AppLanguage.article(asking.question.always)) {
                         Settings.shared.islamArticleLengthRaw = asking.rawValue
                     }
                     Button(AppLanguage.article("Don’t Ask Again")) {
@@ -246,23 +376,25 @@ private struct ArticleLengthQuestion: ViewModifier {
                     Button(AppLanguage.article("Just This Article"), role: .cancel) {}
                 }
             } message: {
-                Text(verbatim: AppLanguage.article("Articles open in the length set in Islam Settings, under Libraries, and you can change it there at any time."))
+                Text(verbatim: AppLanguage.article("Articles open in the version set in Islam Settings, under Libraries, and you can change it there at any time."))
             }
-    }
-
-    private var dialogTitle: String {
-        AppLanguage.article(asking == .short ? "Open Every Article Short?" : "Open Every Article in Full?")
     }
 }
 
 // MARK: - The page
 
-/// What `selectableArticleList` adds to a page written twice: the version on screen (each visit opens on
-/// the setting's), the switch's control, and the state of the question the switch asks when it is moved
-/// away from the setting: make that the default? (`ArticleLengthQuestion`, on the switch.)
+/// What `selectableArticleList` adds to an article page: the version on screen (each visit opens on the
+/// setting's), the control the top of the page reads (its switch and its contents), and the state of
+/// the question the switch asks when it is moved away from the setting: make that the default?
+/// (`ArticleLengthQuestion`, on the switch.)
 struct ArticleLengthPage: ViewModifier {
     let article: String?
     @ObservedObject var handle: ArticleScrollHandle
+    /// The page's scroll, for the contents' jumps.
+    let proxy: ScrollViewProxy
+    /// A generated page's own sections (`selectableArticleList(fallback:)`), whose headings are its
+    /// contents.
+    var fallback: IslamArticle? = nil
 
     @Environment(\.articleOpensLong) private var opensLong
     /// The section the page opens on, when it opens on one (a search hit, a link).
@@ -275,27 +407,55 @@ struct ArticleLengthPage: ViewModifier {
 
     private var minutes: ArticleLengths.Minutes? { article.flatMap { ArticleLengths.minutes[$0] } }
 
+    /// How many diagrams and key terms the page has. None on the watch, which keeps to the two
+    /// versions: a third segment does not fit its switch.
+    private var visuals: Int {
+        #if os(iOS)
+        return article.flatMap { ArticleLengths.visuals[$0] } ?? 0
+        #else
+        return 0
+        #endif
+    }
+
+    /// The versions the page has, in the switch's order.
+    private var versions: [ArticleLength] {
+        (minutes == nil ? [.long] : [.short, .long]) + (visuals > 0 ? [.diagrams] : [])
+    }
+
+    /// The version on screen: the handle's, or what stands in for one this page does not have (a page
+    /// written once is its full article; a page with no diagrams opens as the setting did before it
+    /// had that choice, short).
+    private func shown(_ versions: [ArticleLength]) -> ArticleLength {
+        versions.contains(handle.length) ? handle.length : (versions.first ?? .long)
+    }
+
     func body(content: Content) -> some View {
-        let minutes = minutes
+        let versions = versions
+        let length = shown(versions)
         content
-            .environment(\.articleLength, minutes == nil ? .long : handle.length)
-            .environment(\.articleLengthControl, minutes.map { minutes in
-                ArticleLengthControl(length: handle.length, minutes: minutes, choose: { choose($0) }, asking: $asking)
+            .environment(\.articleLength, length)
+            .environment(\.articleLengthControl, article.map { article in
+                ArticleLengthControl(article: article, length: length, versions: versions, minutes: minutes,
+                                     visuals: visuals, choose: { choose($0) }, asking: $asking,
+                                     jump: { jump(to: $0) },
+                                     headings: fallback?.sections.map(\.landing).filter { !$0.isEmpty } ?? [])
             })
             // The page's own: nothing it pushes opens long because this one did.
             .environment(\.articleOpensLong, false)
             .onAppear {
                 guard !opened else { return }
                 opened = true
-                if minutes != nil, opensLong || landsInFullOnly { handle.length = .long }
+                if versions.contains(.long), opensLong || landsOutsideVersion(length) { handle.length = .long }
             }
     }
 
-    /// The page opens on a section only the full article has (any way in: a search hit, a shared
-    /// link, a door), so it opens in full: in the short version the landing would find no heading.
-    private var landsInFullOnly: Bool {
-        guard handle.length == .short, let article, let target = scrollTarget, !target.isEmpty,
-              let page = IslamArticles.all.first(where: { $0.id == article }) else { return false }
+    /// The page opens on a section the version it would open in does not have (any way in: a search
+    /// hit, a shared link, a door), so it opens in full: the landing would find no heading. The short
+    /// version lacks what only the full article has, and the diagrams lack every section without one.
+    private func landsOutsideVersion(_ length: ArticleLength) -> Bool {
+        guard length != .long, let article, let target = scrollTarget, !target.isEmpty else { return false }
+        if length == .diagrams { return true }
+        guard let page = IslamArticles.all.first(where: { $0.id == article }) else { return false }
         let landing = page.sections.filter { $0.landing == target }
         return !landing.isEmpty && landing.allSatisfy { $0.only == .long }
     }
@@ -305,5 +465,10 @@ struct ArticleLengthPage: ViewModifier {
         guard length != ArticleLength.preferred, !Settings.shared.islamArticleLengthNoAsk else { return }
         // After the switch has settled, so the question rises over the version it asks about.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { asking = length }
+    }
+
+    /// The contents' jump: the landing a search result makes (`ArticleScroll.land`), begun at once.
+    private func jump(to heading: String) {
+        ArticleScroll.land(on: heading, proxy: proxy, after: 0, handle: handle)
     }
 }

@@ -152,7 +152,7 @@ struct CountdownEntryView: View {
                                         .font(.caption)
                                         .foregroundColor(accent)
                                     
-                                    Text(entry.currentCity)
+                                    WidgetCityText(city: entry.currentCity)
                                         .font(.caption)
                                 }
                             }
@@ -191,7 +191,7 @@ struct CountdownEntryView: View {
                                     .foregroundColor(accent)
                                     .padding(.horizontal, 3)
                                 
-                                Text(entry.currentCity)
+                                WidgetCityText(city: entry.currentCity)
                                     .font(.caption)
                             }
                             

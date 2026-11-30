@@ -334,7 +334,7 @@ struct TajweedFoundationsView: View {
             .themedListRowBackground()
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search tajweed"))
         // The watch has no floating bottom bar to order against, so it is styled here.
         .applyConditionalListStyle()
         #else

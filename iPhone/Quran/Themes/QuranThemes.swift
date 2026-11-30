@@ -466,6 +466,8 @@ struct ThemesBrowseView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var themeHighlights = ThemeHighlights.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
 
     let onOpenAyah: (Int, Int) -> Void
 

@@ -3312,6 +3312,9 @@ struct SurahView: View {
                                 height: 3,
                                 color: settings.accentColor.color
                             )
+                            // Air between the bar and the pill under it (`TopProgressBar`). Not on a
+                            // phone in landscape, where no pill follows and the rows start 11 pt down.
+                            .padding(.bottom, isCompactHeight ? 0 : TopProgressBar.readerExtra)
                             .transition(.opacity)
                         }
 
@@ -3984,10 +3987,13 @@ struct SurahView: View {
                 selectedAyahs = []
             }
         } label: {
-            Text("Done")
-                .fontWeight(.semibold)
+            // The check, not the word (Abu, 2026-11-29: "DONT SAY DONE ... have check and x mark"):
+            // the sheet toolbar's confirming glyph, in its weight.
+            Image(systemName: "checkmark")
+                .font(.body.weight(.semibold))
         }
         .tint(settings.accentColor.color)
+        .accessibilityLabel("Done")
     }
 
     /// The one selected color when every selected ayah wears the same one - the bar can then show which
@@ -4370,6 +4376,7 @@ struct SurahView: View {
                     // gate. The actual hard crash was elsewhere - duplicate result ids in the global
                     // search's animated apply, fixed in QuranView.
                     text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                    placeholder: String(localized: "Search this surah"),
                     onFocusChanged: { focused in
                         withAnimation {
                             isAyahSearchFocused = focused

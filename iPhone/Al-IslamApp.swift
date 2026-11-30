@@ -42,6 +42,9 @@ struct AlIslamApp: App {
         // read them, so neither root ever parses on the main thread (Tilawa Guide, Phase 1 step 1).
         DailyReminderStore.shared.prewarm()
         WordOfDayStore.prewarm()
+        // The tips catalogue as well: the Settings tab's card strip reads it in its first body, and
+        // building it there was half of that tab's first build (`TipCatalog.prewarm`).
+        TipCatalog.prewarm()
 
         if #unavailable(iOS 26.0) {
             // Pre-Liquid-Glass, a scroll view resting at its bottom edge flips the tab bar to its
@@ -814,9 +817,14 @@ private struct MainTabView: View {
         try? await Task.sleep(nanoseconds: 16_000_000)
         if Task.isCancelled { LaunchWarmup.shared.markWarm(); return }
 
-        // 1) The light tabs, while the Quran text is still decoding off-main. One frame between tabs,
-        //    not a settle: a selection change realizes the tab synchronously in the next run-loop pass
-        //    (which is what a sleep's resume waits behind anyway), so the old settles were pure waiting.
+        // 1) The light tabs, while the Quran text is still decoding off-main. Each is left only once
+        //    its root has APPEARED (`LaunchWarmup.markTabBuilt`, from the tab roots below), then one
+        //    frame for that layout to commit. Until 2026-11-29 this was the one frame alone, on the
+        //    belief that a selection change builds the tab in the next run-loop pass. It builds it at
+        //    the next DISPLAY update, and a 16 ms sleep can come back before that: the walk then
+        //    selected the next tab and the one before was never built at all, so its first real open
+        //    built the whole tab under the reader's thumb (`LaunchWarmup.tabGates` has the trace).
+        //    The cap is for a tab that never reports, and is what the walk did before.
         //    Low Power Mode / low-memory devices: walk ONLY the heavy Quran tab. The other three realize
         //    on their first real visit instead - a small first-tap beat there buys three tab-tree
         //    realizations off the throttled launch window, which on old hardware was a visible slice of
@@ -824,7 +832,9 @@ private struct MainTabView: View {
         if !AppPerformance.shouldAvoidBroadPrewarm {
             for tab in [AppTab.hadith, .islam, .settings] {
                 selectedTab = tab
+                await LaunchWarmup.shared.waitUntilTabBuilt(tab.rawValue, maxWaitNanos: 500_000_000)
                 try? await Task.sleep(nanoseconds: 16_000_000)
+                LaunchClock.mark("\(tab.rawValue) tab walked")
             }
         }
         LaunchClock.mark("light tabs walked")
@@ -1016,16 +1026,25 @@ private struct QuranTabRoot: View {
     var body: some View { QuranView(isActiveTab: isActive) }
 }
 
+// The three light tabs also say when they have appeared: the walk behind the launch cover waits for
+// that before it selects the next one (`LaunchWarmup.markTabBuilt`; the names are `AppTab`'s).
+
 private struct HadithTabRoot: View {
-    var body: some View { HadithView() }
+    var body: some View {
+        HadithView().onAppear { LaunchWarmup.shared.markTabBuilt("hadith") }
+    }
 }
 
 private struct IslamTabRoot: View {
-    var body: some View { IslamView() }
+    var body: some View {
+        IslamView().onAppear { LaunchWarmup.shared.markTabBuilt("islam") }
+    }
 }
 
 private struct SettingsTabRoot: View {
-    var body: some View { SettingsView() }
+    var body: some View {
+        SettingsView().onAppear { LaunchWarmup.shared.markTabBuilt("settings") }
+    }
 }
 
 #if DEBUG

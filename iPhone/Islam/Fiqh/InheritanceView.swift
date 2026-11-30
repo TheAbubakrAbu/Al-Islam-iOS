@@ -795,7 +795,7 @@ struct InheritanceCalculatorView: View {
             ToolbarItemGroup(placement: .keyboard) {
                 if amountFocused {
                     Spacer(minLength: 0)
-                    Button("Done") { amountFocused = false }
+                    KeyboardDoneButton { amountFocused = false }
                 }
             }
         }

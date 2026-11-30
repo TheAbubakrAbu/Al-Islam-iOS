@@ -120,11 +120,16 @@ struct TabDoorCapsule: Identifiable {
 /// and kept its two calendars in its menu (Abu: "for Adhan we should probably just keep that the top left").
 ///
 /// ONE line (Abu, the same day: "try to fit it in one row"), centered, in the first form that fits:
-/// the capsules as drawn; then names only with less padding (the Quran summary's four with the Qiraat
-/// Explorer, which ran one capsule past the edge with nothing to say it was there); then, last, the full
-/// line scrolling sideways (five or more, the accessibility text sizes, a long translation). Every form
-/// is the same height, so `ViewThatFits` is safe in a List row here: its trap is a TALLER option being
-/// measured while the shorter one draws.
+/// the capsules as drawn; then the same capsules drawn closer, symbols kept; then names only (the
+/// Quran summary's four with the Qiraat Explorer, which ran one capsule past the edge with nothing to
+/// say it was there); then, last, the full line scrolling sideways (five or more, the accessibility
+/// text sizes, a long translation). Every form is the same height, so `ViewThatFits` is safe in a List
+/// row here: its trap is a TALLER option being measured while the shorter one draws.
+///
+/// The closer form came on 2026-11-29 (Abu, of a screenshot from the iPhone 17 Pro: "why are the
+/// icons removed"). That phone's row is 334 pt beside the juz index, too narrow for the Quran
+/// summary's four as drawn, so its line had always been names only, while his own wider phone
+/// showed the symbols. Drawn closer the four measure 330 pt.
 ///
 /// `underTiles`: the row closes a summary whose tiles sit right above it, so it sits closer than the
 /// List's default (Abu: "less vertical padding by a little"). He first asked for the separator above it
@@ -138,7 +143,6 @@ struct TabDoorCapsules: View {
     let doors: [TabDoorCapsule]
     var underTiles: Bool = false
 
-    private static let spacing: CGFloat = 7
     /// The List's own leading and trailing row inset here (measured: 16 pt from the card's edge to a
     /// summary tile's), restated because `listRowInsets` sets all four sides at once.
     private static let sideInset: CGFloat = 16
@@ -148,8 +152,9 @@ struct TabDoorCapsules: View {
         OneRow {
             if #available(iOS 16.0, *) {
                 ViewThatFits(in: .horizontal) {
-                    line(compact: false)
-                    line(compact: true)
+                    line(.full)
+                    line(.close)
+                    line(.namesOnly)
                     scrollingLine
                 }
             } else {
@@ -161,9 +166,9 @@ struct TabDoorCapsules: View {
         .modifier(UnderTilesRow(isOn: underTiles, sideInset: Self.sideInset))
     }
 
-    private func line(compact: Bool) -> some View {
-        HStack(spacing: compact ? 6 : Self.spacing) {
-            ForEach(doors) { door in TabDoorCapsuleButton(door: door, compact: compact) }
+    private func line(_ form: TabDoorCapsuleForm) -> some View {
+        HStack(spacing: form.spacing) {
+            ForEach(doors) { door in TabDoorCapsuleButton(door: door, form: form) }
         }
     }
 
@@ -171,7 +176,7 @@ struct TabDoorCapsules: View {
     /// card's rim rather than being cut short of it; the first one still starts at the row's inset.
     private var scrollingLine: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            line(compact: false).padding(.horizontal, Self.sideInset)
+            line(.full).padding(.horizontal, Self.sideInset)
         }
         .padding(.horizontal, -Self.sideInset)
     }
@@ -191,20 +196,51 @@ private struct UnderTilesRow: ViewModifier {
     }
 }
 
-/// One capsule: the accent symbol and the name on the summary tiles' own surface; `compact`, the name
-/// alone with less padding, for a line that would not fit otherwise.
+/// How a line of capsules is drawn, from the roomiest to the tightest (`TabDoorCapsules` takes the
+/// first that fits its row).
+private enum TabDoorCapsuleForm {
+    /// The symbol and the name, as designed.
+    case full
+    /// The same, drawn closer: 10 pt less a capsule and 3 pt less between two.
+    case close
+    /// The name alone.
+    case namesOnly
+
+    /// Between two capsules.
+    var spacing: CGFloat {
+        switch self {
+        case .full: return 7
+        case .close: return 4
+        case .namesOnly: return 6
+        }
+    }
+
+    /// Between a capsule's symbol and its name.
+    var symbolGap: CGFloat { self == .full ? 6 : 4 }
+
+    /// Inside a capsule's two ends.
+    var sidePadding: CGFloat {
+        switch self {
+        case .full: return 12
+        case .close: return 8
+        case .namesOnly: return 10
+        }
+    }
+}
+
+/// One capsule: the accent symbol and the name on the summary tiles' own surface, in the line's form.
 private struct TabDoorCapsuleButton: View {
     @Environment(\.appearance) private var appearance
     let door: TabDoorCapsule
-    var compact: Bool = false
+    var form: TabDoorCapsuleForm = .full
 
     var body: some View {
         Button {
             Settings.shared.hapticFeedback()
             door.action()
         } label: {
-            HStack(spacing: 6) {
-                if !compact {
+            HStack(spacing: form.symbolGap) {
+                if form != .namesOnly {
                     Image(systemName: door.systemImage)
                         .foregroundStyle(appearance.accent)
                 }
@@ -214,7 +250,7 @@ private struct TabDoorCapsuleButton: View {
             }
             .font(.footnote.weight(.semibold))
             .fixedSize()
-            .padding(.horizontal, compact ? 10 : 12)
+            .padding(.horizontal, form.sidePadding)
             .padding(.vertical, 9)
             .contentSurface(clear: true)
             .contentShape(Capsule())

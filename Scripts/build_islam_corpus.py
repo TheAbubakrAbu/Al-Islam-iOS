@@ -85,6 +85,9 @@ OUT = ROOT / "Resources/Data/Islam/IslamArticles.json.deflate"
 LENGTHS_OUT = ROOT / "iPhone/Islam/Content/ArticleLengths.swift"
 # Words a minute, read with the quotes; a version is never under a minute.
 READING_SPEED = 220
+# A view-based page's diagrams and key terms as blocks (2026-11-29, iPhone/Islam/Content/ArticleDiagrams.swift):
+# what its Diagrams version draws. Generated with the pack; iPhone target only.
+VISUALS_OUT = ROOT / "iPhone/Islam/Content/ArticleVisuals.swift"
 
 # A Swift string literal: "..." with backslash escapes, or a """...""" block.
 STR = r'"""(?:.*?)"""|"(?:[^"\\\n]|\\.)*"'
@@ -227,6 +230,48 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_prophet_facts as prophet_facts  # noqa: E402
 PROPHET_MENTIONS = prophet_facts.mentions()
 DESIGN_KIT = Path(__file__).resolve().parent.parent / "iPhone/Islam/Content/ArticleDesign.swift"
+# The diagrams of 2026-11-29 (iPhone/Islam/Content/ArticleDiagrams.swift), each written two ways with the same
+# arguments: a block of a data-backed article (`.root("salah")`) and the card a view-based page draws
+# (`ArticleRootCard("salah")`). A word's origin is read from its entry in ArticleWordRoots.swift; a table as its
+# title and then each row ("Fajr (Time: before sunrise; Rak‘ah: 2)."); a tree as its trunk and then each branch;
+# a timeline as its title and then each moment ("610 CE: The first revelation. In the cave of Hiraa.").
+ROOT_RE = re.compile(r'(?:(?<![\w.])ArticleRootCard\(|(?<!\w)\.root\()\s*"(\w+)"\s*\)')
+TABLE_RE = re.compile(r"(?:(?<![\w.])ArticleTableCard\(|(?<!\w)\.table\()")
+TREE_RE = re.compile(r"(?:(?<![\w.])ArticleTreeCard\(|(?<!\w)\.tree\()\s*(" + STR + r")(?:\s*,\s*arabic:\s*(" + STR
+                     + r"))?(?:\s*,\s*note:\s*(" + STR + r"))?\s*,\s*branches:", re.S)
+BRANCH_RE = re.compile(r"(?<![\w.])ArticleBranch\(\s*(" + STR + r")(?:\s*,\s*arabic:\s*(" + STR + r"))?(?:\s*,\s*(" + STR + r"))?\s*\)", re.S)
+TIMELINE_RE = re.compile(r"(?:(?<![\w.])ArticleTimelineCard\(|(?<!\w)\.timeline\()")
+MOMENT_RE = re.compile(r"(?<![\w.])ArticleMoment\(\s*(" + STR + r")\s*,\s*(" + STR + r")(?:\s*,\s*(" + STR + r"))?\s*\)", re.S)
+WORD_ROOTS = ROOT / "iPhone/Islam/Content/ArticleWordRoots.swift"
+ROOT_ENTRY_RE = re.compile(r'(?<![\w.])ArticleWordRoot\(\s*"(\w+)"\s*,\s*word:\s*(' + STR + r")\s*,\s*arabic:\s*(" + STR + r")\s*,\s*root:\s*("
+                           + STR + r")\s*,\s*latin:\s*(" + STR + r")\s*,\s*means:\s*(" + STR + r")\s*,\s*language:\s*(" + STR
+                           + r")\s*,\s*islam:\s*(" + STR + r")", re.S)
+ROOT_RELATIVE_RE = re.compile(r"\.init\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s*,\s*(" + STR + r")\s*\)", re.S)
+# What the Diagrams version of a page keeps: its diagrams and its key terms (`ArticleBlock.isVisual` in
+# ArticleLength.swift keeps the same list). By block case, and by the card a view-based page draws for it.
+VISUAL_CASES = ["term", "root", "stats", "chain", "timeline", "table", "tree", "isnad", "checklist", "versus",
+                "gradeLadder", "countLadder", "readings", "facts"]
+VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleStatGrid": "stats", "ArticleChainDiagram": "chain",
+                "ArticleTimelineCard": "timeline", "ArticleTableCard": "table", "ArticleTreeCard": "tree", "ArticleIsnadCard": "isnad",
+                "ArticleChecklist": "checklist", "ArticleVersus": "versus", "HadithGradeLadder": "gradeLadder",
+                "HadithCountLadder": "countLadder", "ProphetFactsSection": "facts"}
+VISUAL_CASE_RE = re.compile(r"(?<!\w)\.(" + "|".join(VISUAL_CASES) + r")\b(?=\(|[\s,)\]])")
+VISUAL_VIEW_RE = re.compile(r"(?<![\w.])(" + "|".join(VISUAL_VIEWS) + r")\(")
+# The words a card's arguments may hold besides its literals: the kit's own types and argument labels. Anything
+# else is a value the page works out as it runs, which a generated table cannot carry.
+VISUAL_WORDS = {"ArticleStat", "ArticleChainLink", "ArticleVersus", "Side", "ArticleBranch", "ArticleMoment", "arabic", "caption",
+                "title", "icon", "systemImage", "meaning", "quranic", "true", "false", "nil", "columns", "rows", "note", "isnad",
+                "branches", "prophet"}
+# The page's opening card, plain or with its key term in bold (`ArticleLead(articleMarkdown:)`, the how-to
+# guides' spelling: missed at first, so 24 guides opened their Diagrams version with no summary).
+LEAD_RE = re.compile(r"(?<![\w.])ArticleLead\(\s*(?:verbatim:\s*|articleMarkdown:\s*)?(" + STR + r")\s*\)", re.S)
+# Headings as a contents list shows them: sentence capitals, the small words small, and the tab's
+# transliteration (Scripts/transliteration.py), which ALL-CAPS headings cannot show.
+CONTENTS_SMALL = {"a", "an", "and", "as", "at", "but", "by", "for", "from", "in", "into", "nor", "of", "on", "or", "the", "to",
+                  "with", "vs"}
+CONTENTS_UPPER = {"ce", "bce", "ah", "bh", "ai", "ii", "iii", "iv", "dna", "uk", "us"}
+# The article, alone or after "wa" (and): al-, ar-, as- ... wal-, was- ...
+ARTICLE_PREFIX_RE = re.compile(r"^((?:w)?a(?:l|r|s|sh|t|th|d|dh|z|n))-(?=\w)")
 QUOTE_RE = re.compile(r"(?:ScriptureQuote|(?<!\w)\.quote)\(\s*text:\s*(" + STR + r")", re.S)
 # The same card's Arabic (`arabic:` after the text). It goes to the section's SEARCH-ONLY Arabic
 # (`"arabic"` in the pack, 2026-11-24, Abu: "Searching up Arabic or for verses and Hadiths in Islam
@@ -1030,6 +1075,140 @@ def tajweed_hits(body: str):
     return hits
 
 
+_word_roots_cache = None
+
+
+def word_roots():
+    """ArticleWordRoots.swift's entries by key: {"word", "arabic", "root", "latin", "means", "language", "islam",
+    "family": [(word, Arabic, meaning)]}."""
+    global _word_roots_cache
+    if _word_roots_cache is None:
+        # Without its comments, which spell the call out as an example.
+        src = re.sub(r"^\s*//[^\n]*", "", WORD_ROOTS.read_text(encoding="utf-8"), flags=re.M)
+        found = {}
+        for m in ROOT_ENTRY_RE.finditer(src):
+            call = src[src.index("(", m.start()):article_zones.closing(src, src.index("(", m.start()))]
+            key, *values = m.groups()
+            entry = dict(zip(("word", "arabic", "root", "latin", "means", "language", "islam"), (unquote(v) for v in values)))
+            entry["family"] = [tuple(unquote(x) for x in r) for r in ROOT_RELATIVE_RE.findall(call)]
+            if key in found:
+                raise SystemExit(f"ERROR: ArticleWordRoots.swift has two entries for {key!r}")
+            found[key] = entry
+        if len(found) < 20 or len(found) != len(re.findall(r"(?<![\w.])ArticleWordRoot\(\s*\"", src)):
+            raise SystemExit(f"ERROR: read {len(found)} entries from ArticleWordRoots.swift, not every one it has")
+        _word_roots_cache = found
+    return _word_roots_cache
+
+
+def word_root_text(key: str):
+    """A word-origin card as (sentences, its Arabic). Fails the build on a key the table does not have (a dead
+    card must never ship)."""
+    entry = word_roots().get(key)
+    if entry is None:
+        raise SystemExit(f"ERROR: .root(\"{key}\"): ArticleWordRoots.swift has no such entry")
+    text = (f"{entry['word']} ({entry['arabic']}) comes from the root {entry['root']} ({entry['latin']}): "
+            f"{entry['means'].rstrip('.')}. In the language: {entry['language']} In Islam: {entry['islam']}")
+    if entry["family"]:
+        text += " From the same root: " + "; ".join(f"{w} ({a}), {m}" for w, a, m in entry["family"]) + "."
+    return text, " ".join([entry["arabic"]] + [a for _, a, _ in entry["family"]])
+
+
+def _labelled(call: str, label: str):
+    """Where the argument `label:` of one call begins (just past the colon), outside its string literals, or -1."""
+    m = re.search(r"(?:^|,)\s*" + label + r":\s*", _masked(call))
+    return m.end() if m else -1
+
+
+def table_text(call: str) -> list:
+    """A table card's arguments as sentences: its title, then each row, the first cell naming it."""
+    title = re.match(r"\s*(" + STR + r")", call, re.S)
+    at_columns, at_rows, at_note = _labelled(call, "columns"), _labelled(call, "rows"), _labelled(call, "note")
+    if not title or at_columns < 0 or at_rows < 0:
+        raise SystemExit(f"ERROR: a table card without a title, columns and rows: {call[:80]!r}")
+    columns = [unquote(x) for x in re.findall(STR, call[at_columns:_closing_bracket(call, at_columns) + 1], re.S)]
+    block = call[at_rows:_closing_bracket(call, at_rows) + 1]
+    rows, i = [], 1
+    while True:
+        start = block.find("[", i)
+        if start == -1:
+            break
+        end = _closing_bracket(block, start)
+        rows.append([unquote(x) for x in re.findall(STR, block[start:end + 1], re.S)])
+        i = end + 1
+    if not columns or not rows or any(len(r) != len(columns) for r in rows):
+        raise SystemExit(f"ERROR: table {unquote(title.group(1))!r}: every row needs {len(columns)} cells")
+    lines = [f"{unquote(title.group(1)).rstrip(':')}:"]
+    for row in rows:
+        rest = "; ".join(f"{columns[i]}: {cell}" for i, cell in enumerate(row) if i and cell)
+        lines.append(f"{row[0]} ({rest})." if rest else f"{row[0]}.")
+    if at_note >= 0:
+        note = re.match(r"(" + STR + r")", call[at_note:], re.S)
+        if note:
+            lines.append(unquote(note.group(1)))
+    return lines
+
+
+def contents_title(heading: str) -> str:
+    """A section heading as the contents show it: "NUMBER OF UNITS (RAK‘AH)" -> "Number of Units (Rak‘ah)",
+    "TAWHEED AR-RUBOOBIYYAH" -> "TawHeed ar-Ruboobiyyah"."""
+    import transliteration
+
+    def capital(word):
+        for i, c in enumerate(word):
+            if c.isalpha():
+                return word[:i] + c.upper() + word[i + 1:]
+        return word
+
+    def compound(word):
+        # "self-effort" -> "Self-Effort", "word-by-word" -> "Word-by-Word".
+        parts = word.split("-")
+        return "-".join(p if i and p in CONTENTS_SMALL else capital(p) for i, p in enumerate(parts))
+
+    words = heading.split()
+    out = []
+    for i, word in enumerate(words):
+        low = word.lower()
+        core = low.strip("()[]“”\"',.:;!?")
+        prefix = ARTICLE_PREFIX_RE.match(core)
+        if core in CONTENTS_UPPER:
+            out.append(word.upper())
+        elif i and i < len(words) - 1 and core in CONTENTS_SMALL and not out[-1].endswith((":", ".", "?")):
+            out.append(low)
+        elif prefix:
+            # The Arabic article stays small inside a heading and its word takes the capital.
+            at = low.index(core)
+            out.append(low[:at] + (prefix.group(1) if i else prefix.group(1).capitalize()) + "-" + capital(low[at + prefix.end():]))
+        else:
+            out.append(compound(low))
+    return transliteration.prose(" ".join(out))
+
+
+def view_block(case: str, args: str):
+    """One card of a view-based page as the block that draws the same card (`ArticleTermCard(a)` -> `.term(a)`),
+    or None for a card whose arguments are not all literals."""
+    masked = _masked(args)
+    if any(w not in VISUAL_WORDS for w in re.findall(r"(?<![\w.])[A-Za-z_]\w*", masked)):
+        return None
+    if case in ("gradeLadder", "countLadder"):
+        return f".{case}"
+    if case == "facts":
+        key = re.search(STR, args, re.S)
+        return f".facts({key.group(0)})" if key else None
+
+    def relabel(old, new):
+        nonlocal args, masked
+        m = re.search(r"(?<![\w.])" + old + r":\s*", masked)
+        if m:
+            args = args[:m.start()] + new + args[m.end():]
+            masked = _masked(args)
+
+    if case == "checklist":
+        relabel("systemImage", "icon: ")
+    if case == "isnad":
+        relabel("isnad", "")
+    return f".{case}({args.strip()})"
+
+
 def articles():
     found = []
     for path in SOURCES + TAJWEED_SOURCES + PAGE_SOURCES:
@@ -1173,8 +1352,45 @@ def file_articles(path, tajweed=False):
                     hits.append((m.start(), "heading", '"' + heading + '"'))
                 text = prophet_facts.facts_text(key, PROPHET_MENTIONS) if kind.lower() == "facts" else prophet_facts.mentions_text(key, PROPHET_MENTIONS)
                 hits.append((m.start() + 1, "computed", text))
+            # The diagrams of 2026-11-29 (see ROOT_RE and the regexes after it).
+            for m in ROOT_RE.finditer(body):
+                text, arabic = word_root_text(m.group(1))
+                hits.append((m.start() + 1, "computed", text))
+                hits.append((m.start() + 1, "arabic", arabic))
+            for m in TABLE_RE.finditer(body):
+                call = body[m.end():article_zones.closing(body, m.end() - 1) - 1]
+                for line in table_text(call):
+                    hits.append((m.start() + 1, "computed", line))
+            for m in TREE_RE.finditer(body):
+                arabic = f" ({unquote(m.group(2))})" if m.group(2) else ""
+                note = f" {unquote(m.group(3))}" if m.group(3) else ""
+                hits.append((m.start(1), "computed", f"{unquote(m.group(1))}{arabic}:{note}"))
+            for m in BRANCH_RE.finditer(body):
+                arabic = f" ({unquote(m.group(2))})" if m.group(2) else ""
+                note = f": {unquote(m.group(3))}" if m.group(3) and unquote(m.group(3)) else ""
+                hits.append((m.start(1), "computed", f"{unquote(m.group(1))}{arabic}{note}".rstrip(".") + "."))
+            for m in TIMELINE_RE.finditer(body):
+                call = body[m.end():article_zones.closing(body, m.end() - 1) - 1]
+                at_title = _labelled(call, "title")
+                card_title = re.match(r"(" + STR + r")", call[at_title:], re.S) if at_title >= 0 else None
+                if card_title:
+                    hits.append((m.start() + 1, "computed", f"{unquote(card_title.group(1)).rstrip(':')}:"))
+            for m in MOMENT_RE.finditer(body):
+                detail = f" {unquote(m.group(3))}" if m.group(3) and unquote(m.group(3)) else ""
+                hits.append((m.start(1), "computed", f"{unquote(m.group(1))}: {unquote(m.group(2)).rstrip('.')}.{detail}"))
             if tajweed:
                 hits += tajweed_hits(body)
+            else:
+                # The page's diagrams and key terms, for its contents, its count and its Diagrams version: each
+                # card where it stands, as the block that draws it (a view-based page's) or by its case alone.
+                for m in VISUAL_VIEW_RE.finditer(body):
+                    case = VISUAL_VIEWS[m.group(1)]
+                    args = body[m.end():article_zones.closing(body, m.end() - 1) - 1]
+                    hits.append((m.start(), "visual", (case, view_block(case, args), True)))
+                for m in VISUAL_CASE_RE.finditer(body):
+                    hits.append((m.start(), "visual", (m.group(1), None, False)))
+                for m in LEAD_RE.finditer(body):
+                    hits.append((m.start(), "visual", ("lead", f".lead({m.group(1)})", True)))
             if path in PAGE_SOURCES:
                 hits += page_hits(src, body)
             # A section header IS a Text(...), so it matches twice - keep the heading, drop the twin.
@@ -1188,6 +1404,11 @@ def file_articles(path, tajweed=False):
             marks = article_zones.zones(body)
             words = {"short": 0, "long": 0}
             sections, heading, parts = [], None, {}
+            # The page's contents: every heading a jump can land on (an `ArticleHeader`, a data section), with
+            # the versions that show it and whether it holds a diagram. And its cards, under their headings.
+            anchored = {m.start(1) for m in SECTION_RE.finditer(body)
+                        if "ArticleHeader(" in m.group(0) or m.group(0).startswith("ArticleSection(")}
+            contents, listed, cards, card_count = {}, None, [], 0
 
             def part(only):
                 nonlocal heading, parts
@@ -1200,6 +1421,27 @@ def file_articles(path, tajweed=False):
 
             for pos, kind, literal in hits:
                 only = article_zones.zone_at(marks, pos)
+                if kind == "visual":
+                    case, block, is_view = literal
+                    # A view-based page's card that cannot be carried as a block is not in its Diagrams version.
+                    if only != "short" and heading is not None and not (is_view and block is None):
+                        if case != "lead":
+                            card_count += 1
+                            if listed is not None:
+                                listed["visual"] = True
+                        elif heading != "SUMMARY" or any(c[1] == "lead" for c in cards):
+                            continue  # the one lead card is SUMMARY's
+                        cards.append((heading, case, block))
+                    continue
+                if kind == "heading" and pos in anchored:
+                    listed = contents.setdefault(unquote(literal), {"zones": set(), "long": False, "short": False, "visual": False})
+                    listed["zones"].add(only)
+                elif kind == "heading":
+                    listed = None
+                elif kind != "arabic" and listed is not None:
+                    listed["long" if only != "short" else "short"] = True
+                    if only is None:
+                        listed["short"] = True
                 if kind == "arabic":
                     if literal and only != "short":
                         part(only)["arabic"].append(literal)
@@ -1244,13 +1486,79 @@ def file_articles(path, tajweed=False):
             if marks:
                 article["_minutes"] = tuple(max(1, round(words[v] / READING_SPEED)) for v in ("short", "long"))
                 article["_words"] = (words["short"], words["long"])
+            if not tajweed and path in SOURCES:
+                rows = []
+                for text, entry in contents.items():
+                    if text == title_text:
+                        continue
+                    filled = entry["long"] or entry["short"]
+                    in_long = any(z != "short" for z in entry["zones"]) and (entry["long"] or not filled)
+                    in_short = any(z != "long" for z in entry["zones"]) and (entry["short"] or not filled)
+                    flags = ("L" if in_long else "") + ("S" if in_short else "") + ("V" if entry["visual"] else "")
+                    if flags:
+                        rows.append((flags, text, contents_title(text)))
+                article["_contents"] = rows
+                article["_visuals"] = card_count
+                # A page that draws its sections from data leaves its prose out itself; a page of views is
+                # swapped for this list, so its count is the list's.
+                if "ArticleSectionsView(" not in body:
+                    drawn = [c for c in cards if c[2] is not None]
+                    article["_visuals"] = sum(1 for c in drawn if c[1] != "lead")
+                    if article["_visuals"]:
+                        article["_cards"] = drawn
             found.append(article)
     return found
 
 
 def write_lengths(items) -> None:
-    """ArticleLengths.swift: the reading time of each version of every article written twice."""
+    """ArticleLengths.swift: the reading time of each version of every article written twice, every article's
+    contents and its count of diagrams; and ArticleVisuals.swift, the view-based pages' cards."""
     LENGTHS_OUT.write_text(lengths_text(items))
+    VISUALS_OUT.write_text(visuals_text(items))
+
+
+def swift_literal(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+
+
+def visuals_text(items) -> str:
+    """What ArticleVisuals.swift holds for `items`: each view-based page's lead card and its diagrams and key
+    terms, as the blocks that draw them, under the headings they stand under in the full article."""
+    pages = [a for a in sorted(items, key=lambda a: a["id"]) if a.get("_cards")]
+    names = {a["id"]: a["id"][0].lower() + a["id"][1:] for a in pages}
+    out = ["// Generated by Scripts/build_islam_corpus.py from the view-based articles' cards (ArticleDiagrams.swift). Do not edit.",
+           "", "#if os(iOS)",
+           "/// The Diagrams version of each view-based article: its lead card and its diagrams and key terms, under",
+           "/// the headings they stand under in the full article (`ArticleVisualsPage`).",
+           "enum ArticleVisuals {",
+           "    static func sections(for article: String) -> [ArticleSection]? {",
+           "        switch article {"]
+    out += [f'        case "{a["id"]}": return {names[a["id"]]}' for a in pages]
+    out += ["        default: return nil", "        }", "    }", "",
+            "    /// Each of those pages' navigation titles: the list that stands in for the page carries it.",
+            "    static let titles: [String: String] = ["]
+    out += [f'        "{a["id"]}": {swift_literal(a["title"])},' for a in pages]
+    out += ["    ]"]
+    for a in pages:
+        out += ["", f"    private static let {names[a['id']]}: [ArticleSection] = ["]
+        order = []
+        for heading, _, _ in a["_cards"]:
+            if heading not in order:
+                order.append(heading)
+        for heading in order:
+            out.append(f"        ArticleSection({swift_literal(heading)}, [")
+            for h, _, block in a["_cards"]:
+                if h == heading:
+                    lines = block.split("\n")
+                    # A card written over several lines keeps its own shape, set in from here.
+                    indent = min((len(l) - len(l.lstrip()) for l in lines[1:] if l.strip()), default=0)
+                    out.append("            " + lines[0])
+                    out += ["            " + l[indent:] if l.strip() else "" for l in lines[1:]]
+                    out[-1] += ","
+            out.append("        ]),")
+        out.append("    ]")
+    out += ["}", "#endif", ""]
+    return "\n".join(out)
 
 
 def lengths_text(items) -> str:
@@ -1258,6 +1566,12 @@ def lengths_text(items) -> str:
     rows = [f'        "{a["id"]}": Minutes(short: {a["_minutes"][0]}, long: {a["_minutes"][1]}),'
             for a in sorted(items, key=lambda a: a["id"]) if "_minutes" in a]
     table = "[\n" + "\n".join(rows) + "\n    ]" if rows else "[:]"
+    listed = sorted((a for a in items if a.get("_contents")), key=lambda a: a["id"])
+    contents = [f'        "{a["id"]}": ' + swift_literal("\n".join("|".join(row) for row in a["_contents"])) + ","
+                for a in listed]
+    contents_table = "[\n" + "\n".join(contents) + "\n    ]" if contents else "[:]"
+    counts = [f'        "{a["id"]}": {a["_visuals"]},' for a in sorted(items, key=lambda a: a["id"]) if a.get("_visuals")]
+    counts_table = "[\n" + "\n".join(counts) + "\n    ]" if counts else "[:]"
     return (
         "// Generated by Scripts/build_islam_corpus.py from the articles' marks (ArticleLength.swift). Do not edit.\n\n"
         "enum ArticleLengths {\n"
@@ -1267,7 +1581,13 @@ def lengths_text(items) -> str:
         "        let long: Int\n"
         "    }\n\n"
         "    /// The articles written twice, by catalog id: the pages that draw the switch.\n"
-        f"    static let minutes: [String: Minutes] = {table}\n"
+        f"    static let minutes: [String: Minutes] = {table}\n\n"
+        "    /// Each article's sections in the page's order, one a line, \"LSV|HEADING|Title\": the versions that\n"
+        "    /// show it (Long, Short), whether it holds a diagram or a key term (V), the heading a jump lands on,\n"
+        "    /// and the heading as the contents show it (`ArticleContents`).\n"
+        f"    static let contents: [String: String] = {contents_table}\n\n"
+        "    /// How many diagrams and key terms each article has: the cards its Diagrams version shows.\n"
+        f"    static let visuals: [String: Int] = {counts_table}\n"
         "}\n")
 
 
@@ -1281,8 +1601,8 @@ def main():
         return
     write_lengths(items)
     for a in items:
-        a.pop("_minutes", None)
-        a.pop("_words", None)
+        for key in ("_minutes", "_words", "_contents", "_visuals", "_cards"):
+            a.pop(key, None)
     payload = json.dumps({"version": 1, "articles": items}, ensure_ascii=False).encode()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     # Raw deflate, no zlib header: what `compression_decode_buffer(COMPRESSION_ZLIB)` reads.

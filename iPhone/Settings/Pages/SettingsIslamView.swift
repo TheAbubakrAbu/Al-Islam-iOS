@@ -242,13 +242,16 @@ struct SettingsIslamView: View {
     private var librariesDestination: some View {
         List {
             Group {
-                // Every article is written twice (Abu, 2026-11-25): which one a page opens on. The
-                // switch at the top of each article reads the other for that visit (ArticleLength.swift).
+                // Every article is written twice (Abu, 2026-11-25) and has its diagrams as a third
+                // reading (2026-11-29): which one a page opens on. The switch at the top of each article
+                // reads the others for that visit (ArticleLength.swift). An article with no diagrams
+                // opens short under Diagrams.
                 Section(header: Text("ARTICLES"),
-                        footer: Text("Short keeps each article's core and its key evidence; Full is the whole article. Articles open in the length you pick here, and the switch at the top of each article shows the other one.")) {
+                        footer: Text("Short keeps each article's core and its key evidence; Full is the whole article; Diagrams shows only an article's diagrams and key terms. Articles open in the version you pick here, and the switch at the top of each article shows the others.")) {
                     Picker("Article Length", selection: $islamSettings.islamArticleLengthRaw) {
                         Text("Short").tag(ArticleLength.short.rawValue)
                         Text("Full").tag(ArticleLength.long.rawValue)
+                        Text("Diagrams").tag(ArticleLength.diagrams.rawValue)
                     }
                     .pickerStyle(.segmented)
                     .onChange(of: settings.islamArticleLengthRaw) { _ in settings.hapticFeedback() }
@@ -510,7 +513,7 @@ extension SettingsSearchEntry {
         .init(title: "Hide English Readings", path: "Islam Settings → Arabic Alphabet", keywords: "hide english transliteration readings tashkeel letters practice ba bi bu", destination: .islamPage(.alphabet)),
         .init(title: "Use Quranic Sukoon", path: "Islam Settings → Arabic Alphabet", keywords: "quranic sukoon uthmani jazm letter practice mark", destination: .islamPage(.alphabet)),
         .init(title: "Grid Mode (Al-Islam)", path: "Islam Settings → Libraries", keywords: "grid list tiles rows islam resources layout", destination: .islamPage(.libraries)),
-        .init(title: "Article Length", path: "Islam Settings → Libraries", keywords: "article length short full long version read summary articles stories", destination: .islamPage(.libraries)),
+        .init(title: "Article Length", path: "Islam Settings → Libraries", keywords: "article length short full long version read summary articles stories diagrams key terms cards", destination: .islamPage(.libraries)),
     ] + quranIslamEntries + prayerIslamEntries
 
     /// The Libraries and Reminders controls of the domains an app may not ship.

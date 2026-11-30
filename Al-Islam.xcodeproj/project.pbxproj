@@ -204,6 +204,8 @@
 		7249B78B30770CAF007F1D04 /* AskAITextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B76A30770CAF007F1D04 /* AskAITextTests.swift */; };
 		7249B78C30770CAF007F1D04 /* AyahReferenceParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B76B30770CAF007F1D04 /* AyahReferenceParsingTests.swift */; };
 		7249B78D30770CAF007F1D04 /* AyahRowIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B76C30770CAF007F1D04 /* AyahRowIdentityTests.swift */; };
+		CAB50998AC854F368CCBDF2C /* LetterWeightFamiliesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B366C7C1CA0749578DBE03B7 /* LetterWeightFamiliesTests.swift */; };
+		8C50C89DE9684C7FBD44D5A5 /* SummaryHairlineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003AF215649A4C8A805183BE /* SummaryHairlineTests.swift */; };
 		2C478DC5B3A24A5F88362F2B /* TravelingGapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8321342EAD8441ADB38619DE /* TravelingGapTests.swift */; };
 		B784FC0FD7734A5B81E68A7B /* FlightPrayerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B12607E9953047449138F462 /* FlightPrayerTests.swift */; };
 		94B1F05108EB48528EB07871 /* PlaceLocatorExclusionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F86BFF5FF14E4F0D92EC52A7 /* PlaceLocatorExclusionTests.swift */; };
@@ -724,9 +726,13 @@
 		7E5A000000000000000000A1 /* IslamSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5A000000000000000000A0 /* IslamSearch.swift */; };
 		D27E3EA40BA144D1BD96A6DC /* ArticleLengths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD892BCAA8046D69DEB33FD /* ArticleLengths.swift */; };
 		92EF502D59C94012B41A523D /* ArticleLength.swift in Sources */ = {isa = PBXBuildFile; fileRef = B155918E2E34484AA417E232 /* ArticleLength.swift */; };
+		91E6F8EDEFB34616876F8F53 /* ArticleWordRoots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06438E2091D946909CF3C208 /* ArticleWordRoots.swift */; };
+		501D3026011246BFA0AF90BA /* ArticleDiagrams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DEFA85EAA934F309920037E /* ArticleDiagrams.swift */; };
 		7E5A000000000000000000A2 /* IslamSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5A000000000000000000A0 /* IslamSearch.swift */; };
 		DC6D58EE316249E584B1805B /* ArticleLengths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BD892BCAA8046D69DEB33FD /* ArticleLengths.swift */; };
 		9C7A3EE2A5FA4D21A25B4DA9 /* ArticleLength.swift in Sources */ = {isa = PBXBuildFile; fileRef = B155918E2E34484AA417E232 /* ArticleLength.swift */; };
+		95ED24A19D6E46BEAED607B2 /* ArticleWordRoots.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06438E2091D946909CF3C208 /* ArticleWordRoots.swift */; };
+		28C3EA3AC53B41969E13A155 /* ArticleDiagrams.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DEFA85EAA934F309920037E /* ArticleDiagrams.swift */; };
 		7E5A000000000000000001A1 /* IslamSearchFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5A000000000000000001A0 /* IslamSearchFilters.swift */; };
 		7E5A000000000000000001A2 /* IslamSearchFilters.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5A000000000000000001A0 /* IslamSearchFilters.swift */; };
 		7E5A000000000000000000B1 /* NamesOfAllahFallback.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E5A000000000000000000B0 /* NamesOfAllahFallback.swift */; };
@@ -915,6 +921,7 @@
 		FEE1B4282E2F4ED0AA03ED9D /* QuranRankedSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C3F924E746F407ABF466CE4 /* QuranRankedSearch.swift */; };
 		FFE1CF8E58A24B779B35A0A1 /* AskAICrisisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69ED944CCF3C4DDB990700B8 /* AskAICrisisTests.swift */; };
 		30318FEDCD047403DD7D3E58 /* ResourceArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CA2CDAF8C6604B46286C229 /* ResourceArtwork.swift */; };
+		869732D91F754DD594DD9AE4 /* ArticleVisuals.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3F9D4291E584AF7964A3B7E /* ArticleVisuals.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1174,6 +1181,8 @@
 		7249B76A30770CAF007F1D04 /* AskAITextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAITextTests.swift; sourceTree = "<group>"; };
 		7249B76B30770CAF007F1D04 /* AyahReferenceParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahReferenceParsingTests.swift; sourceTree = "<group>"; };
 		7249B76C30770CAF007F1D04 /* AyahRowIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahRowIdentityTests.swift; sourceTree = "<group>"; };
+		B366C7C1CA0749578DBE03B7 /* LetterWeightFamiliesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterWeightFamiliesTests.swift; sourceTree = "<group>"; };
+		003AF215649A4C8A805183BE /* SummaryHairlineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SummaryHairlineTests.swift; sourceTree = "<group>"; };
 		8321342EAD8441ADB38619DE /* TravelingGapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelingGapTests.swift; sourceTree = "<group>"; };
 		B12607E9953047449138F462 /* FlightPrayerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightPrayerTests.swift; sourceTree = "<group>"; };
 		F86BFF5FF14E4F0D92EC52A7 /* PlaceLocatorExclusionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceLocatorExclusionTests.swift; sourceTree = "<group>"; };
@@ -1486,6 +1495,8 @@
 		7E5A000000000000000000A0 /* IslamSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslamSearch.swift; sourceTree = "<group>"; };
 		9BD892BCAA8046D69DEB33FD /* ArticleLengths.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleLengths.swift; sourceTree = "<group>"; };
 		B155918E2E34484AA417E232 /* ArticleLength.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleLength.swift; sourceTree = "<group>"; };
+		06438E2091D946909CF3C208 /* ArticleWordRoots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleWordRoots.swift; sourceTree = "<group>"; };
+		0DEFA85EAA934F309920037E /* ArticleDiagrams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleDiagrams.swift; sourceTree = "<group>"; };
 		7E5A000000000000000001A0 /* IslamSearchFilters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslamSearchFilters.swift; sourceTree = "<group>"; };
 		7E5A000000000000000000B0 /* NamesOfAllahFallback.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NamesOfAllahFallback.swift; sourceTree = "<group>"; };
 		86B53D4DECCB4120A92C35B7 /* QiraatVariantAudio.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QiraatVariantAudio.swift; sourceTree = "<group>"; };
@@ -1626,6 +1637,7 @@
 		FD08ADCAD06341178BBC6856 /* TongueTwisterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TongueTwisterTests.swift; sourceTree = "<group>"; };
 		FFE176521E9FC2BED65552FF /* SkyScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyScene.swift; sourceTree = "<group>"; };
 		6CA2CDAF8C6604B46286C229 /* ResourceArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceArtwork.swift; sourceTree = "<group>"; };
+		E3F9D4291E584AF7964A3B7E /* ArticleVisuals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArticleVisuals.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1813,11 +1825,14 @@
 				4A4F753DC4B547428BA844E0 /* IslamArticles.swift */,
 				35C1EE7593E84C02BC3DDF48 /* ArticleDesign.swift */,
 				6CA2CDAF8C6604B46286C229 /* ResourceArtwork.swift */,
+				E3F9D4291E584AF7964A3B7E /* ArticleVisuals.swift */,
 				6887E2B91F394D2BBCC7CA6F /* IsnadDiagram.swift */,
 				AD28C98DE6E64AA680D5F750 /* StudyKit.swift */,
 				7E5A000000000000000000A0 /* IslamSearch.swift */,
 				9BD892BCAA8046D69DEB33FD /* ArticleLengths.swift */,
 				B155918E2E34484AA417E232 /* ArticleLength.swift */,
+				06438E2091D946909CF3C208 /* ArticleWordRoots.swift */,
+				0DEFA85EAA934F309920037E /* ArticleDiagrams.swift */,
 				7E5A000000000000000001A0 /* IslamSearchFilters.swift */,
 				D4938E7F42114F01A7D95CD2 /* HadithSciencesViews.swift */,
 				72E8329E2F6F52BA0013428B /* MasjidView.swift */,
@@ -1985,6 +2000,8 @@
 				7249B76B30770CAF007F1D04 /* AyahReferenceParsingTests.swift */,
 				03F9DE499C174D3EABFAD5BB /* AppLinkTests.swift */,
 				7249B76C30770CAF007F1D04 /* AyahRowIdentityTests.swift */,
+				B366C7C1CA0749578DBE03B7 /* LetterWeightFamiliesTests.swift */,
+				003AF215649A4C8A805183BE /* SummaryHairlineTests.swift */,
 				8321342EAD8441ADB38619DE /* TravelingGapTests.swift */,
 				B12607E9953047449138F462 /* FlightPrayerTests.swift */,
 				F86BFF5FF14E4F0D92EC52A7 /* PlaceLocatorExclusionTests.swift */,
@@ -3449,6 +3466,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				30318FEDCD047403DD7D3E58 /* ResourceArtwork.swift in Sources */,
+				869732D91F754DD594DD9AE4 /* ArticleVisuals.swift in Sources */,
 				47D0987CC7B8A0EA1C1FCB3E /* RiwayatColorCode.swift in Sources */,
 				6EC9CE20F6E8C00A0617C1D2 /* ArabicGrammarViews.swift in Sources */,
 				C41FF6F415728598A7A6CFBE /* HamzatulWaslView.swift in Sources */,
@@ -3501,6 +3519,8 @@
 				7E5A000000000000000000A1 /* IslamSearch.swift in Sources */,
 				D27E3EA40BA144D1BD96A6DC /* ArticleLengths.swift in Sources */,
 				92EF502D59C94012B41A523D /* ArticleLength.swift in Sources */,
+				91E6F8EDEFB34616876F8F53 /* ArticleWordRoots.swift in Sources */,
+				501D3026011246BFA0AF90BA /* ArticleDiagrams.swift in Sources */,
 				7E5A000000000000000001A1 /* IslamSearchFilters.swift in Sources */,
 				22FF516D364742B28CC6A89F /* ArticleDesign.swift in Sources */,
 				2331051C6E7748A29B832454 /* IsnadDiagram.swift in Sources */,
@@ -3792,6 +3812,8 @@
 				7E5A000000000000000000A2 /* IslamSearch.swift in Sources */,
 				DC6D58EE316249E584B1805B /* ArticleLengths.swift in Sources */,
 				9C7A3EE2A5FA4D21A25B4DA9 /* ArticleLength.swift in Sources */,
+				95ED24A19D6E46BEAED607B2 /* ArticleWordRoots.swift in Sources */,
+				28C3EA3AC53B41969E13A155 /* ArticleDiagrams.swift in Sources */,
 				7E5A000000000000000001A2 /* IslamSearchFilters.swift in Sources */,
 				40EB4E42381540A292A5F768 /* ArticleDesign.swift in Sources */,
 				4A50591EC7EE47C0A08C514C /* IsnadDiagram.swift in Sources */,
@@ -4026,6 +4048,8 @@
 				7249B78C30770CAF007F1D04 /* AyahReferenceParsingTests.swift in Sources */,
 				6559829AF60B4FE489F63B5F /* AppLinkTests.swift in Sources */,
 				7249B78D30770CAF007F1D04 /* AyahRowIdentityTests.swift in Sources */,
+				CAB50998AC854F368CCBDF2C /* LetterWeightFamiliesTests.swift in Sources */,
+				8C50C89DE9684C7FBD44D5A5 /* SummaryHairlineTests.swift in Sources */,
 				2C478DC5B3A24A5F88362F2B /* TravelingGapTests.swift in Sources */,
 				B784FC0FD7734A5B81E68A7B /* FlightPrayerTests.swift in Sources */,
 				94B1F05108EB48528EB07871 /* PlaceLocatorExclusionTests.swift in Sources */,

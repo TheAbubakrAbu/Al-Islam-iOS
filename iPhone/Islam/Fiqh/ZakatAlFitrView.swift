@@ -132,7 +132,7 @@ struct ZakatAlFitrView: View {
             ToolbarItemGroup(placement: .keyboard) {
                 if focusedField {
                     Spacer(minLength: 0)
-                    Button("Done") { focusedField = false }
+                    KeyboardDoneButton { focusedField = false }
                 }
             }
         }

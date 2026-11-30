@@ -668,6 +668,7 @@ final class HadeethEncStore: @unchecked Sendable {
 // MARK: - The door
 
 struct HadeethEncView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     @State private var library: HadeethEncStore.Library?
     @State private var searchText = ""
@@ -840,6 +841,7 @@ private struct HadeethEncCategoryRow: View {
 }
 
 struct HadeethEncCategoryView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     let category: HadeethEncCategory
 
     @State private var children: [HadeethEncCategory] = []

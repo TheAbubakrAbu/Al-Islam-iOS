@@ -80165,6 +80165,94 @@
         }
       }
     },
+    "A MARK GIVES IT A VOWEL" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الحركة تمنحه صوته"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি চিহ্ন তাকে স্বর দেয়"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EIN ZEICHEN GIBT DEN VOKAL"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UNA MARCA LE DA LA VOCAL"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UN SIGNE LUI DONNE SA VOYELLE"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक निशान उसे हरकत देता है"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TANDA MEMBERI HARAKATNYA"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരു ചിഹ്നം അതിന് സ്വരം നൽകുന്നു"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TANDA MEMBERINYA BARIS"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EEN TEKEN GEEFT DE KLINKER"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ЗНАК ДАЕТ ЕЙ ГЛАСНЫЙ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒரு குறி அதற்கு உயிர் தருகிறது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HAREKE ONA SESİNİ VERİR"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایک علامت اسے حرکت دیتی ہے"
+          }
+        }
+      }
+    },
     "A Madinan who read on both Abu Ja‘far and Naafi." : {
       "localizations" : {
         "ar" : {
@@ -163373,6 +163461,94 @@
         }
       }
     },
+    "Alone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "منفرد"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আলাদা"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aislada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolée"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अकेला"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sendiri"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒറ്റയ്ക്ക്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bersendirian"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отдельно"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தனியாக"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tek Başına"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الگ"
+          }
+        }
+      }
+    },
     "Aloud when listeners are present and you are the one opening; quietly when alone, when reciting silently, in salah, and when someone before you in a circle has already begun." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -198081,6 +198257,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "പേരോ കുറിപ്പോ അനുസരിച്ച് ബുക്ക്മാർക്കുകൾ"
+          }
+        }
+      }
+    },
+    "BOTH IN ONE WORD OF THE AYAH" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كلاهما في كلمة من الآية"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আয়াতের একটি শব্দে দুটোই"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BEIDES IN EINEM WORT DER AYA"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AMBAS COSAS EN UNA PALABRA DE LA ALEYA"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LES DEUX DANS UN MOT DU VERSET"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आयत के एक शब्द में दोनों"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KEDUANYA DALAM SATU KATA AYAT INI"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആയത്തിലെ ഒരു വാക്കിൽ രണ്ടും"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KEDUA-DUANYA DALAM SATU PERKATAAN AYAT INI"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BEIDE IN ÉÉN WOORD VAN DE AYA"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "И ТО И ДРУГОЕ В ОДНОМ СЛОВЕ АЯТА"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஆயத்தின் ஒரு சொல்லில் இரண்டும்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İKİSİ DE ÂYETİN BİR KELİMESİNDE"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آیت کے ایک لفظ میں دونوں"
           }
         }
       }
@@ -289538,6 +289802,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ദുൽഖർനൈൻ"
+          }
+        }
+      }
+    },
+    "Diagrams" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المخططات"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "خاکے"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagram"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rajah"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şemalar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schémas"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "চিত্র"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схемы"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आरेख"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramme"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagramas"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ചിത്രങ്ങൾ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வரைபடம்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagrammen"
           }
         }
       }
@@ -404248,6 +404600,95 @@
         }
       }
     },
+    "Heaviest" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأشدّ تفخيمًا"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সবচেয়ে পুর"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am schwersten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las más enfáticas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les plus emphatiques"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे पुर"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paling Tebal"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഏറ്റവും കനമുള്ളത്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paling Tebal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwaarst"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Самые твердые"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மிகக் கனமானவை"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Kalın"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سب سے پُر"
+          }
+        }
+      }
+    },
     "Heaviest of the seven" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -405042,6 +405483,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "കനമുള്ള ഇഖ്ഫാഅ്"
+          }
+        }
+      }
+    },
+    "Heavy Even Under a Kasra" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفخّمة حتى مع الكسرة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যের থাকলেও পুর"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwer selbst unter einer Kasra"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enfáticas incluso con kasra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emphatiques même sous une kasra"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़ेर के साथ भी पुर"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tebal Bahkan dengan Kasrah"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കസ്റിന് കീഴിലും കനമുള്ളത്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tebal Walaupun Berbaris Bawah"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwaar, zelfs onder een kasra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твердые даже с касрой"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கஸ்ராவின் கீழும் கனமானவை"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esreyle Bile Kalın"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زیر کے ساتھ بھی پُر"
           }
         }
       }
@@ -406720,6 +407250,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "റായ്ക്ക് ഫത്ഹോ ളമ്മോ അവയിലൊന്നിന്റെ തൻവീനോ ഉള്ളപ്പോൾ കനമുള്ളത്: رَبِّ, ٱلۡكَوۡثَرَ, نَذِيرٞ. ശദ്ദ് ഒന്നും മാറ്റുന്നില്ല; കാരണം ശദ്ദുള്ള അക്ഷരം ഇരട്ടി നേരം പിടിക്കുന്ന ഒരൊറ്റ അക്ഷരമാണ്, അതിന്റെ രണ്ട് പകുതികളും അതിൽ എഴുതിയ ഹറകത്തിന്റെ കനം സ്വീകരിക്കുന്നു."
+          }
+        }
+      }
+    },
+    "Heavy with every vowel, but under a kasra these three are the lightest heavy sounds of all: lighter, never light." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفخّمة مع كل حركة، لكنها مع الكسرة أخفّ الأصوات المفخّمة كلها: تخفّ ولا تُرقَّق أبدًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতিটি হরকতে পুর, তবে যেরের সঙ্গে এই তিনটি সব পুর আওয়াজের মধ্যে সবচেয়ে হালকা: হালকা, কিন্তু কখনো বারিক নয়।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwer mit jedem Vokal, doch unter einer Kasra sind diese drei die leichtesten schweren Laute überhaupt: leichter, nie leicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enfáticas con cualquier vocal, pero con kasra estas tres son los sonidos enfáticos más leves de todos: menos enfáticas, nunca ligeras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emphatiques avec toutes les voyelles, mais sous une kasra ces trois sont les sons emphatiques les plus légers de tous : plus légères, jamais légères."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर हरकत के साथ पुर, लेकिन ज़ेर के साथ ये तीनों सबसे हल्की पुर आवाज़ें हैं: हल्के, पर कभी बारीक नहीं।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tebal dengan setiap harakat, tetapi dengan kasrah ketiga huruf ini adalah bunyi tebal yang paling ringan: lebih ringan, tidak pernah tipis."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എല്ലാ സ്വരത്തോടും കനമുള്ളവ, എന്നാൽ കസ്റിന് കീഴിൽ ഈ മൂന്നെണ്ണമാണ് കനമുള്ള ശബ്ദങ്ങളിൽ ഏറ്റവും കനം കുറഞ്ഞവ: കനം കുറയും, ഒരിക്കലും നേർത്തതാകില്ല."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tebal dengan setiap baris, tetapi dengan baris bawah tiga huruf ini ialah bunyi tebal yang paling ringan: lebih ringan, tidak sekali-kali nipis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwaar met elke klinker, maar onder een kasra zijn deze drie de lichtste zware klanken die er zijn: lichter, nooit licht."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твердые с любой огласовкой, но с касрой эти три дают самое слабое твердое звучание из всех: слабее, но никогда не мягко."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒவ்வொரு உயிர்க்குறியுடனும் கனமானவை; ஆனால் கஸ்ராவின் கீழ் இந்த மூன்றும் கனமான ஒலிகளிலேயே கனம் மிகக் குறைந்தவை: கனம் குறையும், ஒருபோதும் மெல்லியதாகாது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her harekeyle kalındır, ama esreyle bu üçü kalın seslerin en hafifidir: daha hafif, asla ince değil."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ہر حرکت کے ساتھ پُر، لیکن زیر کے ساتھ یہ تینوں سب سے ہلکی پُر آوازیں ہیں: ہلکے، مگر کبھی باریک نہیں۔"
           }
         }
       }
@@ -516491,6 +517109,95 @@
         }
       }
     },
+    "Lightest Under a Kasra" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أخفّ ما تكون مع الكسرة"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেরের সঙ্গে সবচেয়ে হালকা"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter einer Kasra am leichtesten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más leves con kasra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus légères sous une kasra"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़ेर के साथ सबसे हल्के"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paling Ringan dengan Kasrah"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കസ്റിന് കീഴിൽ ഏറ്റവും കനം കുറഞ്ഞത്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paling Ringan dengan Baris Bawah"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het lichtst onder een kasra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слабее всего с касрой"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கஸ்ராவின் கீழ் கனம் மிகக் குறைந்தவை"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esreyle En Hafif"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زیر کے ساتھ سب سے ہلکے"
+          }
+        }
+      }
+    },
     "Lightly hide noon or tanween with nasal." : {
       "localizations" : {
         "ar" : {
@@ -516575,6 +517282,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "നൂനിനെയോ തൻവീനിനെയോ ഗുന്നയോടെ നേർത്ത് മറയ്ക്കൽ."
+          }
+        }
+      }
+    },
+    "Like every heavy letter they are fullest with a fatha followed by an alif and least full with a kasra, yet even then they stay clearly heavy, as in صِرَٰطَ and طِبۡتُمۡ." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وهي ككل حرف مفخّم أتمّ ما تكون مع الفتحة التي بعدها ألف وأقلّ ما تكون مع الكسرة، ومع ذلك يبقى تفخيمها واضحًا، كما في: صِرَٰطَ، طِبۡتُمۡ."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সব পুর হরফের মতো এগুলোও যবরের পরে আলিফ থাকলে সবচেয়ে ভরাট আর যেরের সঙ্গে সবচেয়ে কম ভরাট, তবু তখনো স্পষ্টভাবে পুর থাকে, যেমন صِرَٰطَ ও طِبۡتُمۡ।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie jeder schwere Buchstabe sind sie mit einer Fatha und folgendem Alif am vollsten und mit einer Kasra am wenigsten voll, und doch bleiben sie selbst dann deutlich schwer, wie in صِرَٰطَ und طِبۡتُمۡ."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como toda letra enfática, alcanzan su máximo con fatha seguida de alif y su mínimo con kasra, pero aun así siguen claramente enfáticas, como en صِرَٰطَ y طِبۡتُمۡ."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comme toute lettre emphatique, elles sont au plus plein avec une fatha suivie d’un alif et au moins plein avec une kasra, mais même alors elles restent nettement emphatiques, comme dans صِرَٰطَ et طِبۡتُمۡ."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर पुर हर्फ़ की तरह ये भी ज़बर के बाद अलिफ़ होने पर सबसे भरे हुए और ज़ेर के साथ सबसे कम भरे होते हैं, फिर भी तब भी साफ़ तौर पर पुर रहते हैं, जैसे صِرَٰطَ और طِبۡتُمۡ में।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seperti setiap huruf tebal, huruf-huruf ini paling penuh dengan fathah yang diikuti alif dan paling sedikit dengan kasrah, namun tetap jelas tebal, seperti pada صِرَٰطَ dan طِبۡتُمۡ."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എല്ലാ കനമുള്ള അക്ഷരങ്ങളെയും പോലെ, അലിഫ് പിന്തുടരുന്ന ഫത്ഹിനോടെ ഇവ ഏറ്റവും നിറഞ്ഞതും കസ്റിനോടെ ഏറ്റവും കുറഞ്ഞതുമാണ്, എന്നിട്ടും അപ്പോഴും വ്യക്തമായി കനമുള്ളതായി തുടരുന്നു, صِرَٰطَ,‎ طِبۡتُمۡ എന്നിവയിലെന്നപോലെ."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seperti setiap huruf tebal, ia paling penuh dengan baris atas yang diikuti alif dan paling kurang dengan baris bawah, namun masih jelas tebal, seperti dalam صِرَٰطَ dan طِبۡتُمۡ."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoals elke zware letter zijn ze het volst met een fatha gevolgd door een alif en het minst vol met een kasra, en toch blijven ze dan duidelijk zwaar, zoals in صِرَٰطَ en طِبۡتُمۡ."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как и всякая твердая буква, они полнее всего с фатхой, за которой следует алиф, и слабее всего с касрой, но и тогда остаются отчетливо твердыми, как в صِرَٰطَ и طِبۡتُمۡ."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எல்லாக் கனமான எழுத்துகளையும் போலவே, அலிஃப் தொடரும் ஃபத்ஹாவுடன் இவை மிக நிறைவாகவும் கஸ்ராவுடன் மிகக் குறைவாகவும் இருக்கும்; ஆனாலும் அப்போதும் தெளிவாகக் கனமாகவே இருக்கும், صِرَٰطَ,‎ طِبۡتُمۡ போல."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her kalın harf gibi, ardından elif gelen üstünle en dolgun, esreyle en az dolgundurlar; yine de o zaman bile açıkça kalın kalırlar: صِرَٰطَ ve طِبۡتُمۡ gibi."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ہر پُر حرف کی طرح یہ بھی زبر کے بعد الف ہو تو سب سے زیادہ بھرے ہوئے اور زیر کے ساتھ سب سے کم ہوتے ہیں، پھر بھی اس وقت بھی واضح طور پر پُر رہتے ہیں، جیسے صِرَٰطَ اور طِبۡتُمۡ میں۔"
           }
         }
       }
@@ -614648,6 +615443,94 @@
         }
       }
     },
+    "ONE LETTER, FOUR SHAPES" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حرف واحد بأربعة أشكال"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি হরফ, চারটি রূপ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EIN BUCHSTABE, VIER FORMEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UNA LETRA, CUATRO FORMAS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UNE LETTRE, QUATRE FORMES"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक हर्फ़, चार शक्लें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SATU HURUF, EMPAT BENTUK"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരക്ഷരം, നാല് രൂപങ്ങൾ"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SATU HURUF, EMPAT BENTUK"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ÉÉN LETTER, VIER VORMEN"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ОДНА БУКВА, ЧЕТЫРЕ ФОРМЫ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒரே எழுத்து, நான்கு வடிவங்கள்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BİR HARF, DÖRT ŞEKİL"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایک حرف، چار شکلیں"
+          }
+        }
+      }
+    },
     "ONE SHAPE, WHATEVER THE ALIF CARRIES" : {
       "localizations" : {
         "ar" : {
@@ -625945,6 +626828,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഓരോന്നിനും ഒരു അക്ഷരം"
+          }
+        }
+      }
+    },
+    "One letter in four shapes: 'ayn alone, and at the start, in the middle and at the end of a word. Under it, baa with each of the four marks: a fatha says ba, a kasra bi, a damma bu, and a sukoon b. Then a word of the ayah, 'arabiyyan, Arabic, which begins with 'ayn in its start shape." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حرف واحد بأربعة أشكال: العين منفردة، وفي أول الكلمة ووسطها وآخرها. وتحتها الباء مع كل حركة من الحركات الأربع: بالفتحة بَ، وبالكسرة بِ، وبالضمة بُ، وبالسكون بْ. ثم كلمة من الآية، عَرَبِيًّا، وتبدأ بالعين في شكلها في أول الكلمة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "একটি হরফ চারটি রূপে: আইন আলাদা, আর শব্দের শুরুতে, মাঝে ও শেষে। তার নিচে চারটি চিহ্নের প্রতিটির সঙ্গে বা: যবরে বা, যেরে বি, পেশে বু, আর জযমে ব্। তারপর আয়াতের একটি শব্দ, আরাবিয়্যান, আরবি, যা শুরুর রূপে আইন দিয়ে শুরু হয়।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Buchstabe in vier Formen: 'Ayn allein sowie am Anfang, in der Mitte und am Ende eines Wortes. Darunter Ba mit jedem der vier Zeichen: mit Fatha ba, mit Kasra bi, mit Damma bu und mit Sukun b. Dann ein Wort der Aya, 'arabiyyan, arabisch, das mit 'Ayn in seiner Anfangsform beginnt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una letra en cuatro formas: 'ayn aislada, y al inicio, en medio y al final de una palabra. Debajo, ba con cada una de las cuatro marcas: con fatha se dice ba, con kasra bi, con damma bu y con sukun b. Luego una palabra de la aleya, 'arabiyyan, árabe, que empieza con 'ayn en su forma inicial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une lettre sous quatre formes : 'ayn isolée, puis au début, au milieu et à la fin d’un mot. En dessous, ba avec chacun des quatre signes : avec une fatha on dit ba, avec une kasra bi, avec une damma bu et avec un soukoun b. Puis un mot du verset, 'arabiyyan, arabe, qui commence par 'ayn sous sa forme initiale."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक हर्फ़ चार शक्लों में: ऐन अकेला, और शब्द की शुरुआत, बीच और आख़िर में। उसके नीचे चारों निशानों के साथ बा: ज़बर से बा, ज़ेर से बि, पेश से बु और सुकून से ब्। फिर आयत का एक शब्द, अरबिय्यन, अरबी, जो शुरुआती शक्ल वाले ऐन से शुरू होता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satu huruf dalam empat bentuk: 'ain sendiri, serta di awal, tengah, dan akhir kata. Di bawahnya, ba dengan setiap dari empat tanda: dengan fathah dibaca ba, kasrah bi, dammah bu, dan sukun b. Lalu satu kata dari ayat ini, 'arabiyyan, berbahasa Arab, yang diawali 'ain dalam bentuk awalnya."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരക്ഷരം നാല് രൂപങ്ങളിൽ: ഐൻ ഒറ്റയ്ക്ക്, വാക്കിന്റെ തുടക്കത്തിലും മധ്യത്തിലും അവസാനത്തിലും. അതിന് താഴെ നാല് ചിഹ്നങ്ങളോടും കൂടിയ ബാ: ഫത്ഹിനോടെ ബ, കസ്റിനോടെ ബി, ളമ്മിനോടെ ബു, സുകൂനോടെ ബ്. പിന്നെ ആയത്തിലെ ഒരു വാക്ക്, അറബിയ്യൻ, അറബി, അത് തുടക്കരൂപത്തിലുള്ള ഐനിൽ ആരംഭിക്കുന്നു."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satu huruf dalam empat bentuk: 'ain bersendirian, dan di awal, tengah serta akhir perkataan. Di bawahnya, ba dengan setiap satu daripada empat tanda: baris atas dibaca ba, baris bawah bi, baris hadapan bu, dan sukun b. Kemudian satu perkataan daripada ayat ini, 'arabiyyan, berbahasa Arab, yang bermula dengan 'ain dalam bentuk awalnya."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eén letter in vier vormen: 'ayn los, en aan het begin, in het midden en aan het eind van een woord. Daaronder ba met elk van de vier tekens: met fatha ba, met kasra bi, met damma bu en met sukoon b. Dan een woord uit de aya, 'arabiyyan, Arabisch, dat begint met 'ayn in zijn beginvorm."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одна буква в четырех формах: ‘айн отдельно, а также в начале, в середине и в конце слова. Под ней ба с каждым из четырех знаков: с фатхой «ба», с касрой «би», с даммой «бу», с сукуном «б». Затем слово из аята, ‘арабиййан, «арабский», которое начинается с ‘айна в начальной форме."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒரே எழுத்து நான்கு வடிவங்களில்: ஐன் தனியாக, சொல்லின் தொடக்கம், நடு, முடிவில். அதன் கீழே நான்கு குறிகளுடனும் பா: ஃபத்ஹாவுடன் ப, கஸ்ராவுடன் பி, ளம்மாவுடன் பு, சுகூனுடன் ப். பிறகு ஆயத்தின் ஒரு சொல், அரபிய்யன், அரபு, அது தொடக்க வடிவ ஐனுடன் தொடங்குகிறது."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dört şekilde tek bir harf: ayn tek başına, kelimenin başında, ortasında ve sonunda. Altında dört işaretin her biriyle be: üstünle ba, esreyle bi, ötreyle bu, cezmle b. Sonra âyetten bir kelime, arabiyyen, Arapça; baş şeklindeki aynla başlar."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایک حرف چار شکلوں میں: عین الگ، اور لفظ کے شروع، درمیان اور آخر میں۔ اس کے نیچے چاروں علامتوں کے ساتھ ب: زبر سے بَ، زیر سے بِ، پیش سے بُ، اور سکون سے بْ۔ پھر آیت کا ایک لفظ، عَرَبِيًّا، عربی، جو شروع کی شکل والے عین سے شروع ہوتا ہے۔"
           }
         }
       }
@@ -718785,6 +719756,94 @@
         }
       }
     },
+    "Read the app in another language" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اقرأ التطبيق بلغة أخرى"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ایپ کسی اور زبان میں پڑھیں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baca app dalam bahasa lain"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baca aplikasi dalam bahasa lain"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamayı başka bir dilde okuyun"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lire l’app dans une autre langue"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপটি অন্য ভাষায় পড়ুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Читать приложение на другом языке"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐप किसी और भाषा में पढ़ें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App in einer anderen Sprache lesen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lee la app en otro idioma"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആപ്പ് മറ്റൊരു ഭാഷയിൽ വായിക്കൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "செயலியை வேறு மொழியில் படியுங்கள்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lees de app in een andere taal"
+          }
+        }
+      }
+    },
     "Read the hadith" : {
       "localizations" : {
         "ar" : {
@@ -764408,90 +765467,90 @@
       },
       "extractionState" : "stale"
     },
-    "Save keeps a Reminder of the Day, with its source, in Saved Reflections. The reminder is on the Today screen, the last row of TODAY at the top of the Islam tab." : {
+    "Save keeps a Reminder of the Day, with its source, in Saved Reflections. The reminder is on the Today screen, which “Show All” beside TODAY at the top of the Islam tab opens." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحفظ زر «حفظ» تذكرة اليوم مع مصدرها في «التأملات المحفوظة». والتذكرة في شاشة «اليوم»، آخر صف من قسم «اليوم» أعلى تبويب الإسلام."
+            "value" : "يحفظ زر «حفظ» تذكرة اليوم مع مصدرها في «التأملات المحفوظة». والتذكرة في شاشة «اليوم»، ويفتحها زر «عرض الكل» بجانب عنوان قسم «اليوم» أعلى تبويب الإسلام."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«محفوظ کریں» آج کی یاد دہانی کو اس کے ماخذ سمیت «محفوظ تدبرات» میں رکھ لیتا ہے۔ یاد دہانی «آج» کی اسکرین پر ہے، جو اسلام ٹیب کے اوپر «آج» سیکشن کی آخری قطار ہے۔"
+            "value" : "«محفوظ کریں» آج کی یاد دہانی کو اس کے ماخذ سمیت «محفوظ تدبرات» میں رکھ لیتا ہے۔ یاد دہانی «آج» کی اسکرین پر ہے، جسے اسلام ٹیب کے اوپر «آج» سیکشن کے عنوان کے ساتھ «سب دکھائیں» کھولتا ہے۔"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simpan menyimpan Nasihat Hari Ini, beserta sumbernya, di Renungan Tersimpan. Nasihat itu ada di layar Hari Ini, baris terakhir HARI INI di bagian atas tab Islam."
+            "value" : "Simpan menyimpan Nasihat Hari Ini, beserta sumbernya, di Renungan Tersimpan. Nasihat itu ada di layar Hari Ini, yang dibuka lewat Tampilkan Semua di samping HARI INI di bagian atas tab Islam."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simpan menyimpan Tazkirah Hari Ini, bersama sumbernya, dalam Renungan Disimpan. Tazkirah itu ada pada skrin Hari Ini, baris terakhir HARI INI di bahagian atas tab Islam."
+            "value" : "Simpan menyimpan Tazkirah Hari Ini, bersama sumbernya, dalam Renungan Disimpan. Tazkirah itu ada pada skrin Hari Ini, yang dibuka melalui Tunjukkan Semua di sebelah HARI INI di bahagian atas tab Islam."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydet, Günün Öğüdü'nü kaynağıyla birlikte Kaydedilen Tefekkürler'de saklar. Öğüt, İslam sekmesinin en üstündeki BUGÜN bölümünün son satırı olan Bugün ekranındadır."
+            "value" : "Kaydet, Günün Öğüdü'nü kaynağıyla birlikte Kaydedilen Tefekkürler'de saklar. Öğüt, İslam sekmesinin en üstündeki BUGÜN başlığının yanındaki Tümünü Göster ile açılan Bugün ekranındadır."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Enregistrer » garde un « Rappel du jour », avec sa source, dans « Réflexions enregistrées ». Le rappel se trouve sur l’écran « Aujourd’hui », dernière ligne d’AUJOURD’HUI en haut de l’onglet Islam."
+            "value" : "« Enregistrer » garde un « Rappel du jour », avec sa source, dans « Réflexions enregistrées ». Le rappel se trouve sur l’écran « Aujourd’hui », qu’ouvre « Tout afficher », à côté d’AUJOURD’HUI en haut de l’onglet Islam."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“সংরক্ষণ করুন” “আজকের নসিহত” তার সূত্রসহ “সংরক্ষিত ভাবনা”-য় রেখে দেয়। নসিহতটি “আজ” স্ক্রিনে আছে, যা ইসলাম ট্যাবের উপরে “আজ” অংশের শেষ সারি।"
+            "value" : "“সংরক্ষণ করুন” “আজকের নসিহত” তার সূত্রসহ “সংরক্ষিত ভাবনা”-য় রেখে দেয়। নসিহতটি “আজ” স্ক্রিনে আছে, যা ইসলাম ট্যাবের উপরে “আজ” অংশের শিরোনামের পাশের “সব দেখান” খোলে।"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Сохранить» помещает «Напоминание дня» вместе с источником в «Сохраненные размышления». Напоминание находится на экране «Сегодня»: это последняя строка раздела «СЕГОДНЯ» вверху вкладки «Ислам»."
+            "value" : "«Сохранить» помещает «Напоминание дня» вместе с источником в «Сохраненные размышления». Напоминание находится на экране «Сегодня»: его открывает кнопка «Показать все» рядом с заголовком раздела «СЕГОДНЯ» вверху вкладки «Ислам»."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“सहेजें” आज की नसीहत को उसके स्रोत के साथ “सहेजी गई नसीहतें” में रख लेता है। नसीहत “आज” स्क्रीन पर है, जो इस्लाम टैब के ऊपर “आज” हिस्से की आख़िरी पंक्ति है।"
+            "value" : "“सहेजें” आज की नसीहत को उसके स्रोत के साथ “सहेजी गई नसीहतें” में रख लेता है। नसीहत “आज” स्क्रीन पर है, जिसे इस्लाम टैब के ऊपर “आज” हिस्से के शीर्षक के पास “सब दिखाएँ” खोलता है।"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Sichern“ bewahrt eine Erinnerung des Tages mit ihrer Quelle in „Gesicherte Gedanken“ auf. Die Erinnerung steht auf dem Bildschirm „Heute“, der letzten Zeile von „HEUTE“ oben im Islam-Tab."
+            "value" : "„Sichern“ bewahrt eine Erinnerung des Tages mit ihrer Quelle in „Gesicherte Gedanken“ auf. Die Erinnerung steht auf dem Bildschirm „Heute“, den „Alle anzeigen“ neben „HEUTE“ oben im Islam-Tab öffnet."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Guardar” conserva un “Recordatorio del día”, con su fuente, en “Reflexiones guardadas”. El recordatorio está en la pantalla “Hoy”, la última fila de HOY en la parte superior de la pestaña Islam."
+            "value" : "“Guardar” conserva un “Recordatorio del día”, con su fuente, en “Reflexiones guardadas”. El recordatorio está en la pantalla “Hoy”, que se abre con “Mostrar todo”, junto a HOY en la parte superior de la pestaña Islam."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘സേവ് ചെയ്യൂ’ ഒരു ‘ഇന്നത്തെ ഉപദേശം’ അതിന്റെ ഉറവിടം സഹിതം ‘സേവ് ചെയ്ത ചിന്തകൾ’ എന്നതിൽ സൂക്ഷിക്കുന്നു. ഉപദേശം ‘ഇന്ന്’ സ്ക്രീനിലുണ്ട്; ഇസ്ലാം ടാബിന്റെ മുകളിലുള്ള ‘ഇന്ന്’ വിഭാഗത്തിലെ അവസാന വരിയാണ് അത്."
+            "value" : "‘സേവ് ചെയ്യൂ’ ഒരു ‘ഇന്നത്തെ ഉപദേശം’ അതിന്റെ ഉറവിടം സഹിതം ‘സേവ് ചെയ്ത ചിന്തകൾ’ എന്നതിൽ സൂക്ഷിക്കുന്നു. ഉപദേശം ‘ഇന്ന്’ സ്ക്രീനിലുണ്ട്; ഇസ്ലാം ടാബിന്റെ മുകളിലുള്ള ‘ഇന്ന്’ വിഭാഗത്തിന്റെ തലക്കെട്ടിനരികിലുള്ള ‘എല്ലാം കാണിക്കൂ’ അത് തുറക്കുന്നു."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“சேமி” இன்றைய நினைவூட்டலை அதன் மூலத்துடன் “சேமித்த சிந்தனைகள்” பகுதியில் வைத்திருக்கும். நினைவூட்டல் “இன்று” திரையில் உள்ளது; அது இஸ்லாம் தாவலின் மேலே உள்ள “இன்று” பகுதியின் கடைசி வரிசை."
+            "value" : "“சேமி” இன்றைய நினைவூட்டலை அதன் மூலத்துடன் “சேமித்த சிந்தனைகள்” பகுதியில் வைத்திருக்கும். நினைவூட்டல் “இன்று” திரையில் உள்ளது; இஸ்லாம் தாவலின் மேலே உள்ள “இன்று” பகுதியின் தலைப்புக்கு அருகிலுள்ள “அனைத்தையும் காட்டு” அதைத் திறக்கும்."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Bewaar” zet een herinnering van de dag, met de bron, bij “Bewaarde overdenkingen”. De herinnering staat op het scherm “Vandaag”, de laatste rij van VANDAAG bovenaan het tabblad “Islam”."
+            "value" : "“Bewaar” zet een herinnering van de dag, met de bron, bij “Bewaarde overdenkingen”. De herinnering staat op het scherm “Vandaag”, dat “Toon alles” naast VANDAAG bovenaan het tabblad “Islam” opent."
           }
         }
       }
@@ -773078,6 +774137,94 @@
         }
       }
     },
+    "Search a city or address" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث عن مدينة أو عنوان"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کوئی شہر یا پتہ تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari kota atau alamat"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari bandar atau alamat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şehir veya adres arayın"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher une ville ou une adresse"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শহর বা ঠিকানা খুঁজুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск города или адреса"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई शहर या पता खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stadt oder Adresse suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar una ciudad o dirección"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഒരു നഗരമോ വിലാസമോ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நகரத்தையோ முகவரியையோ தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek een stad of adres"
+          }
+        }
+      }
+    },
     "Search a dish, a place, or a city" : {
       "localizations" : {
         "ar" : {
@@ -773338,6 +774485,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ദൃശ്യരീതിയിൽ തിരയൂ"
+          }
+        }
+      }
+    },
+    "Search articles, duas and more" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ابحث في المقالات والأدعية وغيرها"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مضامین، دعائیں اور مزید تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari artikel, doa, dan lainnya"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari artikel, doa dan lain-lain"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makalelerde, dualarda ve daha fazlasında ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des articles, des invocations et plus"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রবন্ধ, দোয়া ও আরও অনেক কিছু খুঁজুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск статей, дуа и другого"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेख, दुआएँ और बहुत कुछ खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikel, Duas und mehr durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar artículos, duas y más"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ലേഖനങ്ങളും ദുആകളും മറ്റും തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கட்டுரைகள், துஆக்கள் மற்றும் பலவற்றைத் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek artikelen, dua’s en meer"
           }
         }
       }
@@ -773782,6 +775017,94 @@
         }
       }
     },
+    "Search dhikr" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في الأذكار"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اذکار تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari zikir"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari zikir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zikirlerde ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des dhikr"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যিকির খুঁজুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск зикров"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अज़कार खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dhikr durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar dhikr"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ദിക്റുകൾ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "திக்ருகளைத் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek dhikr"
+          }
+        }
+      }
+    },
     "Search duas" : {
       "localizations" : {
         "ar" : {
@@ -773954,6 +775277,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "അറബിയിലോ ഇംഗ്ലീഷിലോ എല്ലാ ശേഖരങ്ങളിലും തിരയൂ, അല്ലെങ്കിൽ bukhari 5103 പോലൊരു റഫറൻസ് ടൈപ്പ് ചെയ്യൂ. തിരയുമ്പോൾ, ഫലങ്ങൾക്ക് മുകളിലുള്ള ബട്ടണുകൾ ‘സ്വഹീഹ്’, ‘ഹസൻ’ അല്ലെങ്കിൽ ‘ളഈഫ്’ നിവേദനങ്ങൾ മാത്രം നിലനിർത്തുന്നു."
+          }
+        }
+      }
+    },
+    "Search every hadith" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في كل الأحاديث"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ہر حدیث میں تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari di semua hadis"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari dalam semua hadis"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüm hadislerde ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans tous les hadiths"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সব হাদীসে অনুসন্ধান করুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать по всем хадисам"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर हदीस में खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In allen Hadithen suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en todos los hadices"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "എല്ലാ ഹദീസുകളിലും തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எல்லா ஹதீஸ்களிலும் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in alle hadith"
           }
         }
       }
@@ -774750,6 +776161,94 @@
         }
       }
     },
+    "Search letters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في الحروف"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حروف تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari huruf"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari huruf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Harflerde ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des lettres"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "হরফ খুঁজুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск букв"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हुरूफ़ खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buchstaben durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar letras"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അക്ഷരങ്ങൾ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எழுத்துகளைத் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek letters"
+          }
+        }
+      }
+    },
     "Search masaajid, or a city" : {
       "localizations" : {
         "ar" : {
@@ -774834,6 +776333,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zoek moskeeën of een stad"
+          }
+        }
+      }
+    },
+    "Search methods" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في الطرق"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "طریقے تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari metode"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari kaedah"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yöntemlerde ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des méthodes"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "পদ্ধতি খুঁজুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск методов"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तरीक़े खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Methoden durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar métodos"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "രീതികൾ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "முறைகளைத் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek methoden"
           }
         }
       }
@@ -775098,6 +776685,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "നിസ്കാര ക്രമീകരണത്തിൽ തിരയൂ"
+          }
+        }
+      }
+    },
+    "Search reciters" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في القرّاء"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "قراء تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari qari"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari qari"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kârilerde ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des récitateurs"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কারী খুঁজুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск чтецов"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क़ारी खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rezitatoren durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar recitadores"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഖാരിഉകളെ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "காரிகளைத் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek recitatoren"
           }
         }
       }
@@ -775626,6 +777301,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "തജ്വീദിൽ തിരയൂ"
+          }
+        }
+      }
+    },
+    "Search the 99 Names" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في أسماء الله الحسنى"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللہ کے ننانوے ناموں میں تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari Asmaul Husna"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari Asmaul Husna"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esmâ-ül Hüsnâ'da ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans les 99 noms"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আল্লাহর 99টি নামে অনুসন্ধান করুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск по 99 именам"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अल्लाह के 99 नामों में खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die 99 Namen durchsuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en los 99 nombres"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "99 നാമങ്ങളിൽ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "99 திருநாமங்களில் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in de 99 namen"
           }
         }
       }
@@ -776682,6 +778445,182 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ഈ സൂറത്തിൽ തിരയൂ"
+          }
+        }
+      }
+    },
+    "Search this book" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في هذا الكتاب"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس کتاب میں تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari di kitab ini"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari dalam kitab ini"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kitapta ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans ce livre"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই গ্রন্থে অনুসন্ধান করুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать в этой книге"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस किताब में खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Buch suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en este libro"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ ഗ്രന്ഥത്തിൽ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த நூலில் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in dit boek"
+          }
+        }
+      }
+    },
+    "Search this chapter" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث في هذا الباب"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اس باب میں تلاش کریں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari di bab ini"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cari dalam bab ini"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu bölümde ara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher dans ce chapitre"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "এই অধ্যায়ে অনুসন্ধান করুন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Искать в этой главе"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस बाब में खोजें"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Kapitel suchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar en este capítulo"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഈ അധ്യായത്തിൽ തിരയൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இந்த அத்தியாயத்தில் தேடு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in dit hoofdstuk"
           }
         }
       }
@@ -793047,7 +794986,8 @@
             "value" : "Kort bewaart de kern van elk artikel met het belangrijkste bewijs; Volledig is het hele artikel. Artikelen openen in de lengte die je hier kiest, en de schakelaar bovenaan elk artikel toont de andere versie."
           }
         }
-      }
+      },
+      "extractionState" : "stale"
     },
     "Short keeps each article's core and its key evidence; Full is the whole article. Articles open in the length you pick here, and the switch under each summary shows the other one." : {
       "localizations" : {
@@ -793137,6 +795077,94 @@
         }
       },
       "extractionState" : "stale"
+    },
+    "Short keeps each article's core and its key evidence; Full is the whole article; Diagrams shows only an article's diagrams and key terms. Articles open in the version you pick here, and the switch at the top of each article shows the others." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القصير يبقي جوهر كل مقالة وأهم أدلتها، والكامل هو المقالة كلها، والمخططات تعرض مخططات المقالة ومصطلحاتها الأساسية فقط. تفتح المقالات بالنسخة التي تختارها هنا، ويعرض المفتاح أعلى كل مقالة النسخ الأخرى."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مختصر ہر مضمون کا خلاصہ اور اس کے اہم دلائل رکھتا ہے؛ مکمل پورا مضمون ہے؛ خاکے صرف مضمون کے خاکے اور بنیادی اصطلاحات دکھاتے ہیں۔ مضامین اسی صورت میں کھلتے ہیں جو آپ یہاں چنیں، اور ہر مضمون کے اوپر کا سوئچ باقی صورتیں دکھاتا ہے۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Singkat memuat inti setiap artikel beserta dalil utamanya; Lengkap adalah artikel seutuhnya; Diagram hanya menampilkan diagram dan istilah kunci artikel. Artikel terbuka dalam versi yang Anda pilih di sini, dan sakelar di bagian atas setiap artikel menampilkan versi lainnya."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ringkas mengekalkan inti setiap artikel beserta dalil utamanya; Penuh ialah artikel sepenuhnya; Rajah hanya memaparkan rajah dan istilah utama artikel. Artikel dibuka dalam versi yang anda pilih di sini, dan suis di bahagian atas setiap artikel memaparkan versi yang lain."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısa, her makalenin özünü ve temel delillerini verir; Tam, makalenin tamamıdır; Şemalar yalnızca makalenin şemalarını ve temel terimlerini gösterir. Makaleler burada seçtiğiniz sürümde açılır ve her makalenin en üstündeki düğme diğer sürümleri gösterir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Court garde l’essentiel de chaque article et ses preuves principales. Complet est l’article entier. Schémas n’affiche que les schémas et les termes clés de l’article. Les articles s’ouvrent dans la version choisie ici, et le sélecteur en haut de chaque article affiche les autres."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সংক্ষিপ্ত প্রতিটি প্রবন্ধের মূল কথা ও প্রধান দলিল রাখে; পূর্ণ হলো পুরো প্রবন্ধ; চিত্র শুধু প্রবন্ধের চিত্র ও মূল পরিভাষাগুলো দেখায়। প্রবন্ধগুলো এখানে বেছে নেওয়া সংস্করণে খোলে, আর প্রতিটি প্রবন্ধের ওপরের সুইচটি অন্য সংস্করণগুলো দেখায়।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Краткий вариант даёт суть каждой статьи и главные доводы; полный вариант содержит всю статью; вариант «Схемы» показывает только схемы и ключевые термины статьи. Статьи открываются в выбранном здесь варианте, а переключатель вверху каждой статьи показывает остальные."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘छोटा’ हर लेख का सार और उसके मुख्य प्रमाण देता है; ‘पूरा’ में पूरा लेख है; ‘आरेख’ केवल लेख के आरेख और मुख्य शब्द दिखाता है। लेख उसी रूप में खुलते हैं जो आप यहाँ चुनें, और हर लेख के ऊपर का स्विच बाक़ी रूप दिखाता है।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurz enthält den Kern jedes Artikels mit seinen wichtigsten Belegen; Vollständig ist der ganze Artikel; Diagramme zeigt nur die Diagramme und Schlüsselbegriffe eines Artikels. Artikel öffnen sich in der hier gewählten Fassung, und der Schalter oben in jedem Artikel zeigt die anderen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corto conserva lo esencial de cada artículo y sus pruebas principales; Completo es el artículo entero; Diagramas muestra solo los diagramas y los términos clave del artículo. Los artículos se abren en la versión que elijas aquí, y el selector en la parte superior de cada artículo muestra las demás."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ചുരുക്കം ഓരോ ലേഖനത്തിന്റെയും കാതലും പ്രധാന തെളിവുകളും നൽകുന്നു; പൂർണ്ണം മുഴുവൻ ലേഖനമാണ്; ചിത്രങ്ങൾ ലേഖനത്തിലെ രേഖാചിത്രങ്ങളും പ്രധാന പദങ്ങളും മാത്രം കാണിക്കുന്നു. ഇവിടെ തിരഞ്ഞെടുക്കുന്ന പതിപ്പിലാണ് ലേഖനങ്ങൾ തുറക്കുക, ഓരോ ലേഖനത്തിന്റെയും മുകളിലുള്ള സ്വിച്ച് മറ്റ് പതിപ്പുകൾ കാണിക്കും."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சுருக்கமானது ஒவ்வொரு கட்டுரையின் மையக் கருத்தையும் முக்கிய ஆதாரங்களையும் தருகிறது; முழுமையானது முழுக் கட்டுரை; வரைபடம் கட்டுரையின் வரைபடங்களையும் முக்கியச் சொற்களையும் மட்டும் காட்டும். கட்டுரைகள் இங்கே நீங்கள் தேர்வு செய்யும் பதிப்பில் திறக்கும், ஒவ்வொரு கட்டுரையின் மேலே உள்ள மாற்றி மற்றப் பதிப்புகளைக் காட்டும்."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kort bewaart de kern van elk artikel met het belangrijkste bewijs; Volledig is het hele artikel; Diagrammen toont alleen de diagrammen en kernbegrippen van een artikel. Artikelen openen in de versie die je hier kiest, en de schakelaar bovenaan elk artikel toont de andere."
+          }
+        }
+      }
     },
     "Short remembrances to keep your heart connected to Allah throughout the day." : {
       "localizations" : {
@@ -795960,6 +797988,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "എല്ലാ വിവരണങ്ങളും കാണിക്കൂ"
+          }
+        }
+      }
+    },
+    "Show All on the TODAY section and the Today pill on the Dua of the Day card" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زر «عرض الكل» في قسم «اليوم» وشارة «اليوم» على بطاقة «دعاء اليوم»"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«آج» سیکشن کا «سب دکھائیں» اور «آج کی دعا» کے کارڈ پر «آج» کا لیبل"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan Semua di bagian HARI INI dan tombol Hari Ini pada kartu Doa Hari Ini"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunjukkan Semua dalam bahagian HARI INI dan label Hari Ini pada kad Doa Hari Ini"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BUGÜN bölümündeki Tümünü Göster ve Günün Duası kartındaki Bugün etiketi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bouton Tout afficher de la section AUJOURD’HUI et la pastille Aujourd’hui de la carte Dou’a du jour"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“আজ” অংশের “সব দেখান” এবং “আজকের দোয়া” কার্ডের “আজ” পিল"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка «Показать все» в разделе «СЕГОДНЯ» и плашка «Сегодня» на карточке «Дуа дня»"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“आज” हिस्से का “सब दिखाएँ” और “आज की दुआ” कार्ड पर “आज” का लेबल"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Alle anzeigen“ im Abschnitt „HEUTE“ und die Kapsel „Heute“ auf der Karte „Dua des Tages“"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Mostrar todo” de la sección HOY y la píldora “Hoy” de la tarjeta “Dua del día”"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘ഇന്ന്’ വിഭാഗത്തിലെ ‘എല്ലാം കാണിക്കൂ’ എന്നതും ‘ഇന്നത്തെ ദുആ’ കാർഡിലെ ‘ഇന്ന്’ പില്ലും"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“இன்று” பகுதியின் “அனைத்தையும் காட்டு” பொத்தானும் “இன்றைய துஆ” அட்டையில் உள்ள “இன்று” பொத்தானும்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon alles in de sectie VANDAAG en de pil Vandaag op de kaart Dua van de dag"
           }
         }
       }
@@ -819381,6 +821497,95 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ചില ക്രിയകൾ പ്രത്യേക സാഹചര്യങ്ങളാണ് (ഉദാ. ٱئۡتُوا / ٱئۡتُونِي), അവ ഓരോന്നായി പഠിക്കണം; മൂന്നാം അക്ഷര നിയമത്തിൽ നിന്ന് വ്യത്യസ്തമായി അവ പെരുമാറിയേക്കാം."
+          }
+        }
+      }
+    },
+    "Sometimes Heavy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مفخّم أحيانًا"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "কখনো কখনো পুর"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manchmal schwer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A veces enfática"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parfois emphatique"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कभी-कभी पुर"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kadang Tebal"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ചിലപ്പോൾ കനമുള്ളത്"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kadangkala Tebal"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soms zwaar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Иногда твердо"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சில நேரம் கனமானது"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bazen Kalın"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کبھی پُر"
           }
         }
       }
@@ -854065,6 +856270,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "സിസ്റ്റം"
+          }
+        }
+      }
+    },
+    "System Default" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "افتراضي النظام"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سسٹم ڈیفالٹ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bawaan Sistem"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lalai Sistem"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Varsayılanı"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeur par défaut du système"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "সিস্টেম ডিফল্ট"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как в системе"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम डिफ़ॉल्ट"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemstandard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Predeterminado del sistema"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "സിസ്റ്റം ഡിഫോൾട്ട്"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "சிஸ்டம் இயல்பு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systeemstandaard"
           }
         }
       }
@@ -901210,94 +903503,6 @@
       },
       "extractionState" : "stale"
     },
-    "The Today row of the TODAY section and the Today pill on the Dua of the Day card" : {
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صف «اليوم» في قسم «اليوم» وشارة «اليوم» على بطاقة «دعاء اليوم»"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«آج» سیکشن کی «آج» والی قطار اور «آج کی دعا» کے کارڈ پر «آج» کا لیبل"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baris Hari Ini di bagian HARI INI dan tombol Hari Ini pada kartu Doa Hari Ini"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Baris Hari Ini dalam bahagian HARI INI dan label Hari Ini pada kad Doa Hari Ini"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "BUGÜN bölümündeki Bugün satırı ve Günün Duası kartındaki Bugün etiketi"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La ligne Aujourd’hui de la section AUJOURD’HUI et la pastille Aujourd’hui de la carte Dou’a du jour"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“আজ” অংশের “আজ” সারি এবং “আজকের দোয়া” কার্ডের “আজ” পিল"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Строка «Сегодня» в разделе «СЕГОДНЯ» и плашка «Сегодня» на карточке «Дуа дня»"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“आज” हिस्से की “आज” वाली पंक्ति और “आज की दुआ” कार्ड पर “आज” का लेबल"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Zeile „Heute“ im Abschnitt „HEUTE“ und die Kapsel „Heute“ auf der Karte „Dua des Tages“"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La fila “Hoy” de la sección HOY y la píldora “Hoy” de la tarjeta “Dua del día”"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘ഇന്ന്’ വിഭാഗത്തിലെ ‘ഇന്ന്’ വരിയും ‘ഇന്നത്തെ ദുആ’ കാർഡിലെ ‘ഇന്ന്’ പില്ലും"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“இன்று” பகுதியின் “இன்று” வரிசையும் “இன்றைய துஆ” அட்டையில் உள்ள “இன்று” பொத்தானும்"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De rij Vandaag in de sectie VANDAAG en de pil Vandaag op de kaart Dua van de dag"
-          }
-        }
-      }
-    },
     "The Tongue: Ten Exits" : {
       "localizations" : {
         "ar" : {
@@ -906879,6 +909084,94 @@
         }
       }
     },
+    "The back of the tongue rises and the tongue presses flat against the roof of the mouth, so these four are the heaviest letters in the language, ط most of all." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرتفع أقصى اللسان وينطبق اللسان على الحنك الأعلى، فهذه الأربعة أشدّ الحروف تفخيمًا في اللغة، وأشدّها الطاء."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জিহ্বার পেছনের অংশ ওপরে ওঠে আর জিহ্বা তালুর সঙ্গে চেপে লেগে যায়, তাই এই চারটি ভাষার সবচেয়ে পুর হরফ, আর ط সবার চেয়ে বেশি।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der hintere Teil der Zunge hebt sich und die Zunge presst sich flach gegen den Gaumen, deshalb sind diese vier die schwersten Buchstaben der Sprache, ط am meisten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La parte posterior de la lengua se eleva y la lengua se aprieta contra el paladar, por eso estas cuatro son las letras más enfáticas de la lengua, y ط la que más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’arrière de la langue se lève et la langue se plaque contre le palais : ces quatre lettres sont donc les plus emphatiques de la langue, ط plus que toutes."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़बान का पिछला हिस्सा ऊपर उठता है और ज़बान तालू से सट जाती है, इसलिए ये चार भाषा के सबसे पुर हुरूफ़ हैं, और ط सबसे ज़्यादा।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pangkal lidah terangkat dan lidah menekan rata ke langit-langit mulut, sehingga empat huruf ini adalah huruf paling tebal dalam bahasa Arab, dan ط yang paling tebal."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നാവിന്റെ പിൻഭാഗം ഉയരുകയും നാവ് അണ്ണാക്കിനോട് പരന്ന് അമരുകയും ചെയ്യുന്നു, അതിനാൽ ഈ നാലെണ്ണമാണ് ഭാഷയിലെ ഏറ്റവും കനമുള്ള അക്ഷരങ്ങൾ, അവയിൽ ഏറ്റവും കൂടുതൽ ط."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pangkal lidah terangkat dan lidah menekup rata pada lelangit, maka empat huruf ini ialah huruf paling tebal dalam bahasa Arab, dan ط paling tebal antaranya."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De achterkant van de tong komt omhoog en de tong drukt plat tegen het gehemelte, dus zijn deze vier de zwaarste letters van de taal, ط het meest."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задняя часть языка поднимается, и язык плотно прижимается к нёбу, поэтому эти четыре буквы самые твердые в языке, а ط тверже всех."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நாக்கின் பின்பகுதி உயர்ந்து, நாக்கு மேலண்ணத்தோடு தட்டையாக அழுந்துகிறது; எனவே இந்த நான்கும் மொழியிலேயே மிகக் கனமான எழுத்துகள், அவற்றில் ط மிக அதிகம்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dilin arkası yükselir ve dil damağa yassıca kapanır; bu yüzden bu dördü dilin en kalın harfleridir, en kalını da ط harfidir."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زبان کا پچھلا حصہ اوپر اٹھتا ہے اور زبان تالو سے چپک جاتی ہے، اس لیے یہ چاروں زبان کے سب سے پُر حروف ہیں، اور ط سب سے زیادہ۔"
+          }
+        }
+      }
+    },
     "The back of the tongue rises toward the roof of the mouth" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -907052,6 +909345,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "നാവിന്റെ പിൻഭാഗം അണ്ണാക്കിന് നേരെ ഉയരുന്നു."
+          }
+        }
+      }
+    },
+    "The back of the tongue rises without clamping, so these three are heavy but less full than the four that clamp." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يرتفع أقصى اللسان دون أن ينطبق، فهذه الثلاثة مفخّمة لكنها أقلّ امتلاءً من الأربعة المطبقة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "জিহ্বার পেছনের অংশ ওপরে ওঠে কিন্তু চেপে ধরে না, তাই এই তিনটি পুর, তবে চেপে ধরা চারটির চেয়ে কম ভরাট।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der hintere Teil der Zunge hebt sich, ohne anzupressen, deshalb sind diese drei schwer, aber weniger voll als die vier, die anpressen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La parte posterior de la lengua se eleva sin apretarse, por eso estas tres son enfáticas, pero menos plenas que las cuatro que aprietan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’arrière de la langue se lève sans se plaquer : ces trois lettres sont donc emphatiques, mais moins pleines que les quatre qui plaquent."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़बान का पिछला हिस्सा ऊपर उठता है पर तालू से सटता नहीं, इसलिए ये तीनों पुर हैं, लेकिन सटने वाले चारों से कम भरे।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pangkal lidah terangkat tanpa menjepit, sehingga tiga huruf ini tebal tetapi kurang penuh dibanding empat huruf yang menjepit."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നാവിന്റെ പിൻഭാഗം അമരാതെ ഉയരുന്നു, അതിനാൽ ഈ മൂന്നെണ്ണം കനമുള്ളവയാണെങ്കിലും അമർത്തുന്ന നാലെണ്ണത്തെക്കാൾ നിറവ് കുറഞ്ഞവയാണ്."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pangkal lidah terangkat tanpa menekup, maka tiga huruf ini tebal tetapi kurang penuh berbanding empat huruf yang menekup."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De achterkant van de tong komt omhoog zonder te klemmen, dus zijn deze drie zwaar, maar minder vol dan de vier die klemmen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задняя часть языка поднимается, не прижимаясь, поэтому эти три твердые, но менее полные, чем четыре прижимающие."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நாக்கின் பின்பகுதி இறுக்காமல் உயர்கிறது; எனவே இந்த மூன்றும் கனமானவை, ஆனால் இறுக்கும் நான்கைவிட நிறைவு குறைந்தவை."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dilin arkası damağa kapanmadan yükselir; bu yüzden bu üçü kalındır ama damağa kapanan dördünden daha az dolgundur."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زبان کا پچھلا حصہ اوپر اٹھتا ہے مگر تالو سے چپکتا نہیں، اس لیے یہ تینوں پُر ہیں لیکن چپکنے والے چاروں سے کم بھرے ہوئے۔"
           }
         }
       }
@@ -925236,6 +927617,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "നാല് സുകൂൻ സൂചനകൾ"
+          }
+        }
+      }
+    },
+    "The four that clamp the tongue: full and heavy with every vowel, and still clearly heavy under a kasra." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الأربعة التي ينطبق فيها اللسان: مفخّمة ممتلئة مع كل حركة، ويبقى تفخيمها واضحًا حتى مع الكسرة."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যে চারটি হরফে জিহ্বা চেপে ধরে: প্রতিটি হরকতে ভরাট ও পুর, আর যের থাকলেও স্পষ্টভাবে পুর।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die vier, die die Zunge anpressen: voll und schwer mit jedem Vokal und selbst unter einer Kasra noch deutlich schwer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las cuatro que aprietan la lengua: plenas y enfáticas con cualquier vocal, y todavía claramente enfáticas con kasra."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les quatre qui plaquent la langue : pleines et emphatiques avec toutes les voyelles, et encore nettement emphatiques sous une kasra."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे चार जिनमें ज़बान तालू से सट जाती है: हर हरकत के साथ भरे हुए और पुर, और ज़ेर के साथ भी साफ़ तौर पर पुर।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empat huruf yang menjepit lidah: penuh dan tebal dengan setiap harakat, dan tetap jelas tebal dengan kasrah."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "നാവിനെ അമർത്തുന്ന നാലെണ്ണം: എല്ലാ സ്വരത്തോടും നിറഞ്ഞ് കനമുള്ളവ, കസ്റിന് കീഴിലും വ്യക്തമായി കനമുള്ളവ."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empat huruf yang menekup lidah: penuh dan tebal dengan setiap baris, dan masih jelas tebal walaupun berbaris bawah."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vier die de tong klemmen: vol en zwaar met elke klinker, en zelfs onder een kasra nog duidelijk zwaar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Четыре буквы, которые прижимают язык: полные и твердые с любой огласовкой и отчетливо твердые даже с касрой."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "நாக்கை இறுக்கும் நான்கு: ஒவ்வொரு உயிர்க்குறியுடனும் நிறைவாகவும் கனமாகவும், கஸ்ராவின் கீழும் தெளிவாகக் கனமாகவே இருக்கும்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dili damağa kapatan dört harf: her harekeyle dolgun ve kalın, esreyle bile açıkça kalın."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "وہ چار حروف جن میں زبان تالو سے چپک جاتی ہے: ہر حرکت کے ساتھ بھرے ہوئے اور پُر، اور زیر کے ساتھ بھی واضح طور پر پُر۔"
           }
         }
       }
@@ -949381,6 +951850,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "മദ്ദ് ത്വബീഈ തന്നെ ആ തിരഞ്ഞെടുപ്പുകളിൽ ഒന്നല്ല. അത് രണ്ട് ഹറകത്താണ്, മുസ്ഹഫിൽ മുഴുവനും ഏറ്റവും കൂടുതൽ പ്രയോഗിക്കപ്പെടുന്ന നീളവും അതാണ്: ഈ ആപ്പിന്റെ ആധികാരിക സൂചിക 8,572 വാക്കുകളിൽ അത് അടയാളപ്പെടുത്തുന്നു."
+          }
+        }
+      }
+    },
+    "The new language shows the next time the app opens. Close the app and open it again to switch now." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تظهر اللغة الجديدة عند فتح التطبيق في المرة القادمة. أغلق التطبيق وافتحه من جديد للتبديل الآن."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "نئی زبان اگلی بار ایپ کھولنے پر نظر آئے گی۔ ابھی بدلنے کے لیے ایپ بند کر کے دوبارہ کھولیں۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa baru tampil saat app dibuka lagi. Tutup app lalu buka kembali untuk beralih sekarang."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bahasa baharu dipaparkan apabila aplikasi dibuka semula. Tutup aplikasi dan buka semula untuk menukar sekarang."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni dil, uygulama bir sonraki açılışında görünür. Şimdi geçmek için uygulamayı kapatıp yeniden açın."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nouvelle langue s’affiche à la prochaine ouverture de l’app. Fermez l’app puis rouvrez-la pour changer maintenant."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "অ্যাপটি পরের বার খুললে নতুন ভাষা দেখা যাবে। এখনই বদলাতে অ্যাপটি বন্ধ করে আবার খুলুন।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый язык появится при следующем запуске приложения. Чтобы переключиться сейчас, закройте приложение и откройте его снова."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई भाषा अगली बार ऐप खोलने पर दिखेगी। अभी बदलने के लिए ऐप बंद करके दोबारा खोलें।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die neue Sprache erscheint beim nächsten Öffnen der App. Schließe die App und öffne sie erneut, um jetzt zu wechseln."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nuevo idioma aparece la próxima vez que se abra la app. Cierra la app y vuelve a abrirla para cambiar ahora."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആപ്പ് അടുത്ത തവണ തുറക്കുമ്പോൾ പുതിയ ഭാഷ കാണാം. ഇപ്പോൾ തന്നെ മാറാൻ ആപ്പ് അടച്ച് വീണ്ടും തുറക്കൂ."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "செயலியை அடுத்த முறை திறக்கும்போது புதிய மொழி தெரியும். இப்போதே மாற, செயலியை மூடி மீண்டும் திறக்கவும்."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De nieuwe taal verschijnt wanneer de app opnieuw wordt geopend. Sluit de app en open hem opnieuw om nu te wisselen."
           }
         }
       }
@@ -1068316,6 +1070873,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Onder een kasra (قِيلَ) is hij op zijn lichtst, en met غ en خ de lichtste zware klank die er is: lichter, nooit licht."
+          }
+        }
+      }
+    },
+    "Under a kasra they lose the most weight, as in قِيلَ,‎ غِيضَ and خِيفَةٗ, yet they never turn light." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ومع الكسرة يكون نقص تفخيمها أكبر، كما في: قِيلَ، غِيضَ، خِيفَةٗ، ومع ذلك لا تُرقَّق أبدًا."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "যেরের সঙ্গে এগুলো সবচেয়ে বেশি হালকা হয়, যেমন قِيلَ,‎ غِيضَ ও خِيفَةٗ, তবু কখনো বারিক হয় না।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter einer Kasra verlieren sie am meisten Gewicht, wie in قِيلَ,‎ غِيضَ und خِيفَةٗ, und werden doch nie leicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con kasra son las que más peso pierden, como en قِيلَ,‎ غِيضَ y خِيفَةٗ, pero nunca se vuelven ligeras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous une kasra, ce sont elles qui perdent le plus de poids, comme dans قِيلَ,‎ غِيضَ et خِيفَةٗ, sans jamais devenir légères."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ज़ेर के साथ इनका वज़न सबसे ज़्यादा घटता है, जैसे قِيلَ,‎ غِيضَ और خِيفَةٗ में, फिर भी ये कभी बारीक नहीं होते।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan kasrah, ketebalannya paling banyak berkurang, seperti pada قِيلَ,‎ غِيضَ dan خِيفَةٗ, namun tidak pernah menjadi tipis."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "കസ്റിന് കീഴിൽ ഇവയുടെ കനം ഏറ്റവും കുറയുന്നു, قِيلَ,‎ غِيضَ,‎ خِيفَةٗ എന്നിവയിലെന്നപോലെ, എന്നിട്ടും ഒരിക്കലും നേർത്തതാകുന്നില്ല."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan baris bawah, ketebalannya paling banyak berkurang, seperti dalam قِيلَ,‎ غِيضَ dan خِيفَةٗ, namun tidak sekali-kali menjadi nipis."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onder een kasra verliezen ze het meeste gewicht, zoals in قِيلَ,‎ غِيضَ en خِيفَةٗ, en toch worden ze nooit licht."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "С касрой они теряют больше всего веса, как в قِيلَ,‎ غِيضَ и خِيفَةٗ, но мягкими не становятся никогда."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "கஸ்ராவின் கீழ் இவற்றின் கனம் மிக அதிகமாகக் குறைகிறது, قِيلَ,‎ غِيضَ,‎ خِيفَةٗ போல; ஆனாலும் ஒருபோதும் மெல்லியதாவதில்லை."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esreyle en çok ağırlık kaybeden bunlardır, قِيلَ,‎ غِيضَ ve خِيفَةٗ kelimelerinde olduğu gibi; yine de asla ince olmazlar."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "زیر کے ساتھ ان کا وزن سب سے زیادہ کم ہوتا ہے، جیسے قِيلَ، غِيضَ اور خِيفَةٗ میں، پھر بھی یہ کبھی باریک نہیں ہوتے۔"
           }
         }
       }
@@ -1238787,95 +1241432,6 @@
         }
       }
     },
-    "the Random Surah button under YOUR SUMMARY" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "زر «سورة عشوائية» تحت «ملخّصك»"
-          }
-        },
-        "ur" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "«آپ کا خلاصہ» کے نیچے «بے ترتیب سورت» کا بٹن"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tombol Surah Acak di bawah RINGKASAN ANDA"
-          }
-        },
-        "ms" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "butang Surah Rawak di bawah RINGKASAN ANDA"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ÖZETİNİZ bölümünün altındaki Rastgele Sure düğmesi"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "le bouton « Sourate au hasard » sous VOTRE RÉSUMÉ"
-          }
-        },
-        "bn" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“আপনার সারাংশ”-এর নিচে “যেকোনো একটি সূরা” বোতাম"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "кнопка «Случайная сура» под разделом «ВАША СВОДКА»"
-          }
-        },
-        "hi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“आपका सारांश” के नीचे “रैंडम सूरह” बटन"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "die Taste „Zufällige Sure“ unter „DEINE ÜBERSICHT“"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "el botón “Sura aleatoria” bajo TU RESUMEN"
-          }
-        },
-        "ml" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘നിങ്ങളുടെ സംഗ്രഹം’ എന്നതിന് താഴെയുള്ള ‘ഏതെങ്കിലും സൂറത്ത്’ ബട്ടൺ"
-          }
-        },
-        "ta" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“உங்கள் சுருக்கம்” பகுதியின் கீழே உள்ள “ஏதேனும் ஒரு சூரா” பொத்தான்"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de knop “Willekeurige soera” onder JOUW OVERZICHT"
-          }
-        }
-      }
-    },
     "the Settings tab's copy" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1243297,6 +1245853,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "പ്ലേ മെനുവിലെ ‘അവസാനം കേട്ട സൂറത്ത് കേൾക്കൂ’"
+          }
+        }
+      }
+    },
+    "the play menu's Play Random Surah" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«تشغيل سورة عشوائية» في قائمة التشغيل"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "چلانے کے مینو میں «بے ترتیب سورت چلائیں»"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Putar Surah Acak di menu putar"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mainkan Surah Rawak dalam menu main"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dinleme menüsündeki Rastgele Sure Dinle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écouter une sourate au hasard dans le menu de lecture"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শোনার মেনুর “যেকোনো একটি সূরা শুনুন”"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пункт «Слушать случайную суру» в меню воспроизведения"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्ले मेनू में “रैंडम सूरह सुनें”"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Zufällige Sure anhören“ im Wiedergabemenü"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Reproducir sura aleatoria” en el menú de reproducción"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "പ്ലേ മെനുവിലെ ‘ഏതെങ്കിലും സൂറത്ത് കേൾക്കൂ’"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“கேள்” மெனுவின் “ஏதேனும் ஒரு சூராவைக் கேள்”"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Speel willekeurige soera af” in het afspeelmenu"
           }
         }
       }
@@ -1281073,90 +1283717,90 @@
       },
       "extractionState" : "stale"
     },
-    "“Today” gathers the day's picks. It is the last row of TODAY at the top of the tab, or in the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it." : {
+    "“Today” gathers the day's picks. “Show All” beside TODAY at the top of the tab opens it, or the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يجمع «اليوم» مختارات اليوم، وتجده في آخر صف من قسم «اليوم» أعلى التبويب، أو في قائمة ⋯ في «الوضع المبسّط». وتضم «نصائح وحيل» كل ما سوى ذلك، مع مكان العثور على كلٍّ منه."
+            "value" : "يجمع «اليوم» مختارات اليوم، ويفتحه زر «عرض الكل» بجانب عنوان قسم «اليوم» أعلى التبويب، أو قائمة ⋯ في «الوضع المبسّط». وتضم «نصائح وحيل» كل ما سوى ذلك، مع مكان العثور على كلٍّ منه."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«آج» دن کا منتخب مواد ایک جگہ جمع کرتا ہے۔ یہ ٹیب کے اوپر «آج» سیکشن کی آخری قطار ہے، اور «سادہ موڈ» میں ⋯ مینو میں۔ «تجاویز اور ترکیبیں» میں باقی سب کچھ ہے، ہر ایک کے ساتھ یہ کہ وہ کہاں ملتا ہے۔"
+            "value" : "«آج» دن کا منتخب مواد ایک جگہ جمع کرتا ہے۔ ٹیب کے اوپر «آج» سیکشن کے عنوان کے ساتھ «سب دکھائیں» اسے کھولتا ہے، اور «سادہ موڈ» میں یہ ⋯ مینو میں ہے۔ «تجاویز اور ترکیبیں» میں باقی سب کچھ ہے، ہر ایک کے ساتھ یہ کہ وہ کہاں ملتا ہے۔"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Hari Ini” mengumpulkan pilihan hari ini. Letaknya di baris terakhir HARI INI di bagian atas tab, atau di menu ⋯ saat Mode Sederhana aktif. Kiat & Trik memuat semua hal lainnya, masing-masing beserta tempat menemukannya."
+            "value" : "“Hari Ini” mengumpulkan pilihan hari ini. Bukalah lewat “Tampilkan Semua” di samping HARI INI di bagian atas tab, atau lewat menu ⋯ saat Mode Sederhana aktif. Kiat & Trik memuat semua hal lainnya, masing-masing beserta tempat menemukannya."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Hari Ini” menghimpunkan pilihan hari ini. Ia ialah baris terakhir HARI INI di bahagian atas tab, atau dalam menu ⋯ ketika Mod Ringkas. Petua & Helah memuatkan semua perkara lain, setiap satunya bersama tempat untuk menemuinya."
+            "value" : "“Hari Ini” menghimpunkan pilihan hari ini. Ia dibuka melalui “Tunjukkan Semua” di sebelah HARI INI di bahagian atas tab, atau melalui menu ⋯ ketika Mod Ringkas. Petua & Helah memuatkan semua perkara lain, setiap satunya bersama tempat untuk menemuinya."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Bugün” günün seçkilerini bir araya getirir. Sekmenin en üstündeki BUGÜN bölümünün son satırındadır, Basit Mod'da ise ⋯ menüsünde bulunur. Diğer her şey, nerede bulunacağıyla birlikte İpuçları ve Püf Noktaları'nda yer alır."
+            "value" : "“Bugün” günün seçkilerini bir araya getirir. Sekmenin en üstündeki BUGÜN başlığının yanındaki “Tümünü Göster” ile açılır, Basit Mod'da ise ⋯ menüsünde bulunur. Diğer her şey, nerede bulunacağıyla birlikte İpuçları ve Püf Noktaları'nda yer alır."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "« Aujourd’hui » rassemble les sélections du jour. C’est la dernière ligne d’AUJOURD’HUI, en haut de l’onglet, ou une entrée du menu ⋯ en « Mode simplifié ». « Astuces » réunit tout le reste, chaque astuce indiquant où la trouver."
+            "value" : "« Aujourd’hui » rassemble les sélections du jour. « Tout afficher », à côté d’AUJOURD’HUI en haut de l’onglet, l’ouvre, ou une entrée du menu ⋯ en « Mode simplifié ». « Astuces » réunit tout le reste, chaque astuce indiquant où la trouver."
           }
         },
         "bn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“আজ” দিনের বাছাই করা বিষয়গুলো একসঙ্গে দেখায়। এটি ট্যাবের উপরে “আজ” অংশের শেষ সারি, অথবা “সহজ মোড”-এ ⋯ মেনুতে। বাকি সবকিছু “টিপস ও কৌশল”-এ আছে, প্রতিটি কোথায় পাবেন তা-সহ।"
+            "value" : "“আজ” দিনের বাছাই করা বিষয়গুলো একসঙ্গে দেখায়। ট্যাবের উপরে “আজ” অংশের শিরোনামের পাশের “সব দেখান” এটি খোলে, অথবা “সহজ মোড”-এ ⋯ মেনু। বাকি সবকিছু “টিপস ও কৌশল”-এ আছে, প্রতিটি কোথায় পাবেন তা-সহ।"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "«Сегодня» собирает материалы дня. Это последняя строка раздела «СЕГОДНЯ» вверху вкладки, а в «Упрощенном режиме» эта кнопка находится в меню ⋯. В разделе «Советы и хитрости» есть все остальное, и для каждого указано, где его найти."
+            "value" : "«Сегодня» собирает материалы дня. Его открывает кнопка «Показать все» рядом с заголовком раздела «СЕГОДНЯ» вверху вкладки, а в «Упрощенном режиме» он открывается из меню ⋯. В разделе «Советы и хитрости» есть все остальное, и для каждого указано, где его найти."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“आज” दिन की चुनी हुई चीज़ें एक जगह जमा करता है। यह टैब के ऊपर “आज” हिस्से की आख़िरी पंक्ति है, या “सरल मोड” में ⋯ मेनू में। “टिप्स और ट्रिक्स” में बाक़ी सब कुछ है, हर एक के साथ यह भी कि वह कहाँ मिलता है।"
+            "value" : "“आज” दिन की चुनी हुई चीज़ें एक जगह जमा करता है। टैब के ऊपर “आज” हिस्से के शीर्षक के पास “सब दिखाएँ” इसे खोलता है, या “सरल मोड” में ⋯ मेनू। “टिप्स और ट्रिक्स” में बाक़ी सब कुछ है, हर एक के साथ यह भी कि वह कहाँ मिलता है।"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "„Heute“ sammelt die Auswahl des Tages. Es ist die letzte Zeile von „HEUTE“ oben im Tab, im „Einfachen Modus“ im ⋯-Menü. „Tipps & Tricks“ zeigt alles Weitere, jeweils mit dem Ort, an dem du es findest."
+            "value" : "„Heute“ sammelt die Auswahl des Tages. „Alle anzeigen“ neben „HEUTE“ oben im Tab öffnet es, im „Einfachen Modus“ das ⋯-Menü. „Tipps & Tricks“ zeigt alles Weitere, jeweils mit dem Ort, an dem du es findest."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Hoy” reúne las selecciones del día. Es la última fila de HOY, en la parte superior de la pestaña, o está en el menú ⋯ en el “Modo sencillo”. “Consejos y trucos” reúne todo lo demás, cada cosa con dónde encontrarla."
+            "value" : "“Hoy” reúne las selecciones del día. Lo abre “Mostrar todo”, junto a HOY en la parte superior de la pestaña, o el menú ⋯ en el “Modo sencillo”. “Consejos y trucos” reúne todo lo demás, cada cosa con dónde encontrarla."
           }
         },
         "ml" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘ഇന്ന്’ ദിവസത്തെ തിരഞ്ഞെടുപ്പുകൾ ഒരിടത്ത് കൂട്ടുന്നു. ടാബിന്റെ മുകളിലുള്ള ‘ഇന്ന്’ വിഭാഗത്തിലെ അവസാന വരിയാണ് അത്; ‘ലളിത മോഡ്’ എന്നതിൽ ⋯ മെനുവിലും. ബാക്കിയെല്ലാം ‘നുറുങ്ങുകളും വിദ്യകളും’ എന്നതിലുണ്ട്, ഓരോന്നും എവിടെ കണ്ടെത്താം എന്നതുൾപ്പെടെ."
+            "value" : "‘ഇന്ന്’ ദിവസത്തെ തിരഞ്ഞെടുപ്പുകൾ ഒരിടത്ത് കൂട്ടുന്നു. ടാബിന്റെ മുകളിലുള്ള ‘ഇന്ന്’ വിഭാഗത്തിന്റെ തലക്കെട്ടിനരികിലുള്ള ‘എല്ലാം കാണിക്കൂ’ അത് തുറക്കുന്നു; ‘ലളിത മോഡ്’ എന്നതിൽ ⋯ മെനുവും. ബാക്കിയെല്ലാം ‘നുറുങ്ങുകളും വിദ്യകളും’ എന്നതിലുണ്ട്, ഓരോന്നും എവിടെ കണ്ടെത്താം എന്നതുൾപ്പെടെ."
           }
         },
         "ta" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“இன்று” அன்றைய தேர்வுகளை ஒன்றுசேர்க்கும். அது தாவலின் மேலே உள்ள “இன்று” பகுதியின் கடைசி வரிசை; “எளிய பயன்முறை”யில் ⋯ மெனுவில் இருக்கும். மற்ற அனைத்தும், ஒவ்வொன்றும் எங்கே உள்ளது என்பதுடன், “உதவிக்குறிப்புகள் & உத்திகள்” பகுதியில் உள்ளன."
+            "value" : "“இன்று” அன்றைய தேர்வுகளை ஒன்றுசேர்க்கும். தாவலின் மேலே உள்ள “இன்று” பகுதியின் தலைப்புக்கு அருகிலுள்ள “அனைத்தையும் காட்டு” அதைத் திறக்கும்; “எளிய பயன்முறை”யில் அது ⋯ மெனுவில் இருக்கும். மற்ற அனைத்தும், ஒவ்வொன்றும் எங்கே உள்ளது என்பதுடன், “உதவிக்குறிப்புகள் & உத்திகள்” பகுதியில் உள்ளன."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "“Vandaag” verzamelt de keuzes van de dag. Het is de laatste rij van VANDAAG bovenaan het tabblad, of in de “Eenvoudige modus” in het menu ⋯. “Tips en trucs” bevat al het andere, elk met de plek waar je het vindt."
+            "value" : "“Vandaag” verzamelt de keuzes van de dag. “Toon alles” naast VANDAAG bovenaan het tabblad opent het, of in de “Eenvoudige modus” het menu ⋯. “Tips en trucs” bevat al het andere, elk met de plek waar je het vindt."
           }
         }
       }

@@ -1247,6 +1247,8 @@ private struct TajweedExampleText: View {
     /// paint's task id, so hiding a rule in the lesson's legend sheet repaints the examples instead of
     /// leaving them in the colours they had when the lesson opened.
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
 
     @State private var styled: AttributedString?
 

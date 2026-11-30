@@ -599,13 +599,20 @@ enum IslamTodayDoor {
 /// The Islam tab's first section (Abu, 2026-11-27: "Islam tab should have at the top name of the day,
 /// word of the day, and dua of the day. I'm thinking name and word of the day can be tiles next to each
 /// other and then dua above or below. Then have the button to open today view. Then remove the bottom
-/// reminder of the day."). The day's dua as a short card, the Name of Allah and the Word of the Day as
-/// two tiles side by side under it, and the door to the Today screen. It replaces the Reminder of the
-/// Day at the tab's foot, which now lives on the Today screen.
+/// reminder of the day."). The day's dua, the Name of Allah and the Word of the Day in one short card,
+/// and the door to the Today screen in the section's header. It replaces the Reminder of the Day at
+/// the tab's foot, which now lives on the Today screen.
 ///
 /// The dua leads (his "above or below" was left open): the Quran and Hadith tabs open on the day's TEXT
-/// too, readable at the top of their summaries, and two tiles under a paragraph close the card neatly
-/// where a paragraph under two tiles hung below them.
+/// too, readable at the top of their summaries.
+///
+/// Rebuilt short on 2026-11-29 (Abu: "For Islam top today too big wayyy too big gotta be more compact
+/// especially height wise"). It was three List rows (the dua with three lines of each script, two
+/// 158 pt tiles, a Today row) and stood 484 pt tall, more than half a screen. It is one row now: the
+/// dua two lines of each script, the two tiles three lines each, and the Today row is the header's
+/// Show All. Shown three shapes as real screens (the tiles, a line each, three tiles and no dua
+/// text), he chose the tiles: "B is best but get rid of transliteration and make the height even
+/// smaller".
 ///
 /// Every piece renders only once its pack is in memory (the dua parses off-main on appear, the names and
 /// the words are parsed at launch), so the resources below never wait on it. Buttons, never links: one
@@ -617,10 +624,12 @@ struct IslamTodaySection: View {
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var names = NamesViewModel.shared
+    /// The accessibility sizes give the dua a third line and stack the header's door under its title.
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @Binding var openDoor: IslamTodayDoor?
-    /// The Today row; off where Simple Mode moves Today into the ⋯ menu (`.cardTodayPills`), so the
-    /// tab never offers it twice.
+    /// The header's Show All, the door to the Today screen; off where Simple Mode moves Today into the
+    /// ⋯ menu (`.cardTodayPills`), so the tab never offers it twice.
     var showsTodayDoor: Bool = true
     /// False while the host's stack is mid-push: a tap then does nothing (two pushes in one frame).
     var canOpen: () -> Bool = { true }
@@ -656,16 +665,19 @@ struct IslamTodaySection: View {
         #endif
     }
 
+    private var hasContent: Bool { dua != nil || hasTiles }
+
     var body: some View {
-        Section(header: SectionIconHeader(String(localized: "TODAY"), icon: "sun.horizon.fill")) {
-            if let dua {
-                duaRow(dua.entry, category: dua.category, library: dua.library)
-            }
-            if hasTiles {
-                tilesRow
-            }
-            if showsTodayDoor {
-                todayRow
+        Section(header: header) {
+            // ONE List row for the whole section, with its own spacing inside: a List row is at least
+            // 52 pt on iOS 26 and brings its own insets and separators, and three of them (the dua, the
+            // tiles, the Today door) made the section 490 pt tall, more than half a screen (Abu,
+            // 2026-11-29: "For Islam top today too big wayyy too big gotta be more compact especially
+            // height wise"). In a ForEach of one or none, so a day with nothing loaded yet is no row
+            // and the row is never a bare branch (`OneRow`).
+            ForEach(hasContent ? ["today"] : [], id: \.self) { _ in
+                content
+                    .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
             }
         }
         .task {
@@ -695,51 +707,155 @@ struct IslamTodaySection: View {
         }
     }
 
-    private func open(_ door: IslamTodayDoor) {
-        settings.hapticFeedback()
+    /// Raises a door, unless one is already on its way or the host's stack is mid-push. `haptic`
+    /// false where the control that called gives its own (`SectionHeaderAction`).
+    private func open(_ door: IslamTodayDoor, haptic: Bool = true) {
+        if haptic { settings.hapticFeedback() }
         guard openDoor == nil, canOpen() else { return }
         openDoor = door
     }
 
+    private func openDua(_ category: HisnDuasStore.Category?, library: HisnDuasStore.Library) {
+        if let category {
+            open(.dua(HisnDuaLibraryView.collection(for: category, library: library)))
+        } else {
+            open(.today)
+        }
+    }
+
+    private func openName(_ name: NameOfAllah) {
+        settings.hapticFeedback()
+        guard openDoor == nil, canOpen() else { return }
+        AppNavigation.shared.openIslam(.names(name.number))
+    }
+
+    // MARK: Header
+
+    /// The section's name, and the door to the Today screen at its trailing edge, where the Quran and
+    /// Hadith tabs' summaries carry theirs. It was a row of its own at the section's foot, 64 pt tall.
+    /// "Show All" and not those tabs' Today pill: under a header that already says TODAY the pill
+    /// read "TODAY ... Today".
+    private var header: some View {
+        SectionHeaderLine(String(localized: "TODAY"), icon: "sun.horizon.fill",
+                          forceStacked: dynamicTypeSize.isAccessibilitySize) {
+            if showsTodayDoor {
+                SectionHeaderAction(String(localized: "Show All")) { open(.today, haptic: false) }
+                    .accessibilityHint("Everything of the day on one screen")
+            }
+        }
+    }
+
+    // MARK: Layout
+
+    /// The day's dua, a line, then the Name of Allah and the Word of the Day as two short tiles side
+    /// by side (one under the other at the accessibility sizes, where half a row cannot hold a word).
+    ///
+    /// The line came back the day the section became one row (Abu, 2026-11-29: "Put a divider between
+    /// dua and the other two"): as three rows the List drew it. It is one pixel tall, so everything
+    /// above it ends on a whole point and so does the row (`WholePointHeight`): a dua whose text is a
+    /// fraction of a point tall would start the line between two pixels, where it is drawn as none or
+    /// as two (the summary's lines on the Quran tab, the same day).
+    private var content: some View {
+        VStack(spacing: 0) {
+            if let dua {
+                duaBlock(dua.entry, category: dua.category, library: dua.library)
+                    .modifier(WholePointHeight())
+                if hasTiles {
+                    // 8 pt on each side of the line, as drawn: the dua's last line of text ends
+                    // about that far above its own frame's foot (measured: 7 pt under a line with
+                    // descenders), the tiles' rim starts 8 pt under the line.
+                    Divider()
+                        .padding(.bottom, 8)
+                }
+            }
+            if hasTiles {
+                tiles
+            }
+        }
+        .padding(.vertical, 2)
+        .modifier(WholePointHeight())
+    }
+
+    @ViewBuilder
+    private var tiles: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 8) { tileViews }
+        } else {
+            HStack(spacing: 10) { tileViews }
+                // Every tile the tallest tile's height (the two Arabic faces differ in line height).
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder
+    private var tileViews: some View {
+        if let name {
+            DailyPickTile(
+                label: String(localized: "NAME OF ALLAH"),
+                systemImage: "signature",
+                arabic: Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
+                    .font(.custom(settings.nonQuranArabicFontName, size: DailyPickTile.arabicSize)),
+                arabicUsesCustomFace: settings.islamUsesCustomArabicFace,
+                meaning: name.meaning,
+                spoken: "\(name.transliteration), \(name.meaning)"
+            ) { openName(name) }
+        }
+        #if HAS_QURAN
+        if let word {
+            DailyPickTile(
+                label: String(localized: "WORD OF THE DAY"),
+                systemImage: "character.book.closed.fill",
+                arabic: Text(settings.cleanedQuranArabic(word.arabic))
+                    .font(Font.arabic(settings.quranDisplayFontName, size: DailyPickTile.arabicSize)),
+                arabicUsesCustomFace: settings.quranDisplayUsesCustomArabicFace,
+                meaning: word.meaning,
+                spoken: "\(word.meaning), \(word.transliteration)"
+            ) { open(.word(word)) }
+        }
+        #endif
+    }
+
     // MARK: Dua
 
-    /// The day's dua, short: its situation, the Arabic and the meaning, three lines each at most. The
-    /// whole of it, with its source and recitation, is a tap away among the duas for that situation.
-    private func duaRow(_ entry: HisnDuasStore.Entry, category: HisnDuasStore.Category?, library: HisnDuasStore.Library) -> some View {
-        Button {
-            if let category {
-                open(.dua(HisnDuaLibraryView.collection(for: category, library: library)))
-            } else {
-                open(.today)
-            }
+    /// The day's dua, short: its situation, then the Arabic and the meaning, two lines of each at
+    /// most (three at the accessibility sizes), the Ayah and Hadith of the Day's measure on their
+    /// tabs. The whole of it, with its source and recitation, is a tap away among the duas for that
+    /// situation.
+    private func duaBlock(_ entry: HisnDuasStore.Entry, category: HisnDuasStore.Category?,
+                          library: HisnDuasStore.Library) -> some View {
+        let large = dynamicTypeSize.isAccessibilitySize
+        return Button {
+            openDua(category, library: library)
         } label: {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
-                    AccentIconChip(systemImage: "hands.sparkles.fill", size: 24)
+                    AccentIconChip(systemImage: "hands.sparkles.fill", size: 22)
                     Text("DUA OF THE DAY")
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
+                        .lineLimit(large ? 2 : 1)
                         .layoutPriority(1)
                     Spacer(minLength: 8)
-                    if let category {
-                        Text(category.displayLabel)
-                            .font(.caption2.weight(.semibold))
-                            .foregroundColor(accent)
-                            .lineLimit(1)
-                            .truncationMode(.tail)
+                    // The situation trails the label, cut where the line ends; the accessibility sizes
+                    // have no room beside the label, and write it whole on a line of its own below.
+                    if let category, !large {
+                        situation(category, lines: 1)
                     }
                     Image(systemName: "chevron.forward")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.tertiary)
                 }
 
+                if let category, large {
+                    situation(category, lines: 3)
+                }
+
                 Text.islamArabic(entry.arabic, highlightAllah: settings.highlightAllahNamesIslam)
-                    .font(.custom(settings.nonQuranArabicFontName, size: 22))
+                    .font(.custom(settings.nonQuranArabicFontName, size: 20))
                     .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                     .multilineTextAlignment(.trailing)
-                    .lineSpacing(6)
-                    .lineLimit(3)
+                    .lineSpacing(4)
+                    .lineLimit(large ? 3 : 2)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .fixedSize(horizontal: false, vertical: true)
                     // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
@@ -748,104 +864,61 @@ struct IslamTodaySection: View {
                 Text(entry.translation)
                     .font(.subheadline)
                     .foregroundColor(.primary)
-                    .lineLimit(3)
+                    .lineLimit(large ? 3 : 2)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .leftToRightContent()
             }
-            .padding(.vertical, 6)
+            .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens the duas for this situation")
     }
 
-    // MARK: Tiles
-
-    private var tilesRow: some View {
-        HStack(alignment: .top, spacing: 10) {
-            if let name {
-                DailyPickTile(
-                    label: String(localized: "NAME OF ALLAH"),
-                    systemImage: "signature",
-                    arabic: Text(name.displayArabicName.replacingOccurrences(of: "\n", with: " "))
-                        .font(.custom(settings.nonQuranArabicFontName, size: 30)),
-                    arabicUsesCustomFace: settings.islamUsesCustomArabicFace,
-                    title: name.transliteration,
-                    subtitle: name.meaning
-                ) {
-                    settings.hapticFeedback()
-                    guard openDoor == nil, canOpen() else { return }
-                    AppNavigation.shared.openIslam(.names(name.number))
-                }
-            }
-            #if HAS_QURAN
-            if let word {
-                DailyPickTile(
-                    label: String(localized: "WORD OF THE DAY"),
-                    systemImage: "character.book.closed.fill",
-                    arabic: Text(settings.cleanedQuranArabic(word.arabic))
-                        .font(Font.arabic(settings.quranDisplayFontName, size: 30)),
-                    arabicUsesCustomFace: settings.quranDisplayUsesCustomArabicFace,
-                    title: word.meaning,
-                    subtitle: word.transliteration
-                ) {
-                    open(.word(word))
-                }
-            }
-            #endif
-        }
-        .padding(.vertical, 4)
-    }
-
-    // MARK: Today
-
-    private var todayRow: some View {
-        Button {
-            open(.today)
-        } label: {
-            HStack(spacing: 12) {
-                AccentIconChip(systemImage: "sun.horizon.fill")
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Today")
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(.primary)
-                    Text("Everything of the day on one screen")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
+    /// What the dua is for ("When waking up"), in the accent.
+    private func situation(_ category: HisnDuasStore.Category, lines: Int) -> some View {
+        Text(category.displayLabel)
+            .font(.caption2.weight(.semibold))
+            .foregroundColor(accent)
+            .lineLimit(lines)
+            .truncationMode(.tail)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: lines > 1)
     }
 }
 
-/// One of the TODAY section's two tiles (the Name of Allah, the Word of the Day): what it is, the Arabic
-/// large in the accent, the English under it, and one quieter line. Equal halves of one row, so the
-/// subtitle reserves its two lines whether it needs them or not, and the two tiles stand the same height.
+/// One of the TODAY section's two tiles (the Name of Allah, the Word of the Day): what it is, the
+/// Arabic in the accent, and what it means, on a line each. Equal halves of one row; the row makes the
+/// two the same height.
+///
+/// Three lines since 2026-11-29 (Abu, shown this layout beside two others: "B is best but get rid of
+/// transliteration and make the height even smaller"): the tile was four, with the name's or the
+/// word's transliteration on one of them, and 158 pt tall before that. The transliteration is on the
+/// screen the tile opens, and VoiceOver still says it (`spoken`).
 struct DailyPickTile: View {
+    /// The Arabic's size in a tile.
+    static let arabicSize: CGFloat = 22
+
     let label: String
     let systemImage: String
     let arabic: Text
     let arabicUsesCustomFace: Bool
-    let title: String
-    let subtitle: String
+    /// The English line under the Arabic: one line, drawn smaller on the day a meaning is long
+    /// ("The Lord of Majesty and Generosity") so the tile never grows a line.
+    let meaning: String
+    /// What VoiceOver says after the label, in place of the Arabic: the tile's English, with the
+    /// transliteration the tile no longer draws.
+    let spoken: String
     let action: () -> Void
 
     @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 5) {
+            VStack(spacing: 1) {
                 HStack(spacing: 4) {
                     Image(systemName: systemImage)
                     Text(label)
@@ -860,45 +933,30 @@ struct DailyPickTile: View {
                     .foregroundColor(appearance.accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                    .padding(.vertical, 2)
                     // Arabic is centered either way; pinned so a word never mirrors in the Arabic interface.
                     .environment(\.layoutDirection, .leftToRight)
 
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
+                Text(meaning)
+                    .font(.footnote.weight(.semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
-                    .leftToRightContent()
-
-                Text(subtitle)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .modifier(TwoReservedLines())
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 1)
+                    .minimumScaleFactor(0.7)
+                    .fixedSize(horizontal: false, vertical: true)
                     .leftToRightContent()
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .padding(.horizontal, 8)
+            // From the top, so the two labels stand on one line whatever is under them.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .padding(.vertical, 5)
+            .padding(.horizontal, 6)
             .contentSurface(clear: true, rectangle: true, inRow: true)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(spoken)
         .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// Two lines, held even when the text needs one, so side-by-side tiles stand the same height (one line
-/// at most before iOS 16, where `reservesSpace` does not exist: the companion apps' floor).
-private struct TwoReservedLines: ViewModifier {
-    func body(content: Content) -> some View {
-        if #available(iOS 16.0, *) {
-            content.lineLimit(2, reservesSpace: true)
-        } else {
-            content.lineLimit(2)
-        }
     }
 }
 

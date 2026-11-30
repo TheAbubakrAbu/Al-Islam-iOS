@@ -724,7 +724,7 @@ struct AdhkarView: View {
             // control - it now lives once, in Settings -> Islam Settings -> Arabic Text
             // (Abu, 2026-09-19). The bar is just the search bar again.
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search dhikr"))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -733,7 +733,7 @@ struct AdhkarView: View {
             .background(Color.white.opacity(0.00001))
         }
         #elseif os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search dhikr"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.

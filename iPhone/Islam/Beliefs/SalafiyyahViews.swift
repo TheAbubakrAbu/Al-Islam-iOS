@@ -11,6 +11,7 @@ struct TawhidView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: tawHeed is to single Allah out in everything that belongs to Him alone: in His lordship, in His worship, and in His names and attributes. It is why the messengers were sent and the meaning of “there is no deity except Allah.” Its opposite, shirk, is the one sin Allah has said He will never forgive for the one who dies upon it.")
+                    ArticleRootCard("tawhid")
                 }
 
                 Section(header: ArticleHeader("WHAT IS TAWHEED?")) {
@@ -20,6 +21,12 @@ struct TawhidView: View {
                     ScriptureQuote(hadith: "bukhari:7372", cite: "Sahih al-Bukhari 7372", arabic: 49...102, english: 12...62)
 
                     ArticleParagraph(verbatim: "So tawHeed is not one topic among many. It is the foundation that everything else is built on, and it is the first thing a person is asked about and the first thing he is taught.")
+
+                    ArticleTreeCard("TawHeed", arabic: "تَوحِيد", note: "Singling Allah out in everything that belongs to Him alone", branches: [
+                        ArticleBranch("Ar-Ruboobiyyah", arabic: "الرُّبُوبِيَّة", "His lordship: Allah alone creates, owns, provides and controls all that happens."),
+                        ArticleBranch("Al-Uloohiyyah", arabic: "الأُلُوهِيَّة", "His worship: every act of worship belongs to Him and to no one else."),
+                        ArticleBranch("Al-Asma waS-Sifaat", arabic: "الأَسمَاء وَالصِّفَات", "His names and attributes: He is described as He described Himself."),
+                    ])
                 }
 
                 ArticleOnly(.long) {
@@ -62,6 +69,11 @@ struct TawhidView: View {
                         ScriptureQuote(quran: "43:87")
 
                         ArticleParagraph(verbatim: "Yet Allah still called them disbelievers and fought them, and their blood and wealth were not protected by that belief. Affirming the Creator, on its own, saves nobody. Iblis affirms it. This is why a religion that only argues that God exists has not yet reached the subject.")
+                        ArticleChainDiagram([
+                            ArticleChainLink("The pagans of Makkah already believed in Allah’s lordship", "They were not atheists. Allah puts the question to them and reports their own answer."),
+                            ArticleChainLink("Allah still called them disbelievers", "Their blood and wealth were not protected by that belief."),
+                            ArticleChainLink("Affirming the Creator, on its own, saves nobody", "Iblis affirms it."),
+                        ], caption: "The point most people miss")
                         ArticleParagraph(verbatim: "It is the first of the three pillars of tawHeed, and its proofs and what breaks it today have their own page:")
                         ArticleDoorRow(door: .article("RububiyyahView"))
                     }
@@ -117,11 +129,20 @@ struct TawhidView: View {
 
                         ArticleParagraph(verbatim: "“Lord of the heavens and the earth” is ruboobiyyah; “so worship Him” is uloohiyyah; “Do you know of any similarity to Him?” is the names and attributes. Surat al-Fatihah does the same: “Lord of the worlds” is the first, “It is You we worship” is the second, “the Entirely Merciful, the Especially Merciful” is the third.")
 
+                        ArticleTableCard("The three categories in the Quran", columns: ["Category", "Quran 19:65", "Surat al-Fatihah"], rows: [
+                            ["Ruboobiyyah", "“Lord of the heavens and the earth”", "“Lord of the worlds”"],
+                            ["Uloohiyyah", "“so worship Him”", "“It is You we worship”"],
+                            ["Names and attributes", "“Do you know of any similarity to Him?”", "“the Entirely Merciful, the Especially Merciful”"],
+                        ])
+
                         ArticleParagraph(verbatim: "The division is reported from the Salaf in meaning long before it was a heading: Ibn Abbas, Mujaahid and others read the pagans’ own admission of the Creator against their refusal to worship Him alone, which is the whole point of the distinction. Ibn Jareer at-Tabari, Ibn BaTTah, Ibn Abd al-Barr and Ibn Taymiyyah all argue on exactly this basis, and Ibn al-Qayyim set it out in Madaarij as-Saalikeen. What matters is that the meaning is Quranic, however it is arranged.")
                     }
 
                     Section(header: ArticleHeader("THE WORD: LA ILAAHA ILLA ALLAH")) {
                         ArticleParagraph(articleMarkdown: "**La ilaaha illallah (لَا إِلَٰهَ إِلَّا اللَّه)** is not “there is no god but God.” **Ilaah** means the one who is worshipped, so the sentence is: there is nothing rightly worshipped except Allah. It has two halves: **nafy (نَفي)**, negation, “there is no deity,” which rejects everything worshipped besides Him; and **ithbaat (إِثبَات)**, affirmation, “except Allah,” which gives all of it back to Him alone.")
+
+                        ArticleVersus(ArticleVersus.Side("Nafy: negation", arabic: "نَفي", caption: "“There is no deity” rejects everything worshipped besides Allah."),
+                                      ArticleVersus.Side("Ithbaat: affirmation", arabic: "إِثبَات", caption: "“Except Allah” gives all worship back to Him alone."), quranic: false)
 
                         ArticleParagraph(verbatim: "Ibrahim (peace be upon him) said it as both halves, and Allah called it the word he left behind him:")
                         ScriptureQuote(quran: "43:26-28")
@@ -158,6 +179,16 @@ struct TawhidView: View {
                         ScriptureQuote(quran: "2:165", words: 0...15)
 
                         ArticleParagraph(verbatim: "Wahb ibn Munabbih (may Allah have mercy on him) was asked whether the key to Paradise is not “there is no deity except Allah,” and he answered: “Yes, but every key has teeth. If you come with a key that has teeth, it will open for you; if not, it will not open” (mentioned by al-Bukhari without a chain in the Book of Funerals of his Sahih, in the chapter on the one whose last words are “there is no deity except Allah”). The conditions are those teeth.")
+
+                        ArticleTableCard("The seven conditions of the testimony", columns: ["Condition", "The opposite of"], rows: [
+                            ["Knowledge", "Ignorance"],
+                            ["Certainty", "Doubt"],
+                            ["Acceptance", "Rejection"],
+                            ["Submission", "Leaving it unacted upon"],
+                            ["Truthfulness", "Hypocrisy"],
+                            ["Sincerity", "Showing off"],
+                            ["Love", "Hating what it requires"],
+                        ], note: "The scholars gathered them from the Quran and the Sunnah; each one is a verse.")
                     }
 
                     Section(header: ArticleHeader("WHAT TAWHEED EARNS")) {
@@ -205,6 +236,11 @@ struct TawhidView: View {
                         ScriptureQuote(hadith: "tirmidhi:1535", cite: "Jami‘ at-Tirmidhi 1535; graded Sahih by al-Albani", arabic: 41...48, english: 31...42)
                         ScriptureQuote(hadith: "ibnmajah:2117", cite: "Sunan Ibn Majah 2117; graded hasan Sahih by al-Albani", arabic: 30...46, english: 0...29)
 
+                        ArticleTreeCard("Shirk", arabic: "شِرك", note: "To give any of Allah’s right to another", branches: [
+                            ArticleBranch("Major shirk", arabic: "الشِّرك الأَكبَر", "Takes a person out of Islam. If he dies upon it there is no forgiveness."),
+                            ArticleBranch("Minor shirk", arabic: "الشِّرك الأَصغَر", "Does not take a person out of Islam, but is more serious than any major sin."),
+                        ])
+
                         ArticleParagraph(verbatim: "The full treatment of shirk, its forms today, and its cure is on the Shirk page.")
                     }
                 }
@@ -218,6 +254,11 @@ struct TawhidView: View {
                         ScriptureQuote(quran: "29:61")
 
                         ArticleParagraph(verbatim: "Yet Allah still called them disbelievers and fought them, and their blood and wealth were not protected by that belief. Affirming the Creator, on its own, saves nobody. Iblis affirms it. This is why a religion that only argues that God exists has not yet reached the subject.")
+                        ArticleChainDiagram([
+                            ArticleChainLink("The pagans of Makkah already believed in Allah’s lordship", "They were not atheists. Allah puts the question to them and reports their own answer."),
+                            ArticleChainLink("Allah still called them disbelievers", "Their blood and wealth were not protected by that belief."),
+                            ArticleChainLink("Affirming the Creator, on its own, saves nobody", "Iblis affirms it."),
+                        ], caption: "The point most people miss")
                         ArticleParagraph(verbatim: "It is the first of the three pillars of tawHeed, and its proofs and what breaks it today have their own page:")
                         ArticleDoorRow(door: .article("RububiyyahView"))
                     }
@@ -254,6 +295,9 @@ struct TawhidView: View {
                     Section(header: ArticleHeader("THE WORD: LA ILAAHA ILLA ALLAH")) {
                         ArticleParagraph(articleMarkdown: "**La ilaaha illallah (لَا إِلَٰهَ إِلَّا اللَّه)** is not “there is no god but God.” **Ilaah** means the one who is worshipped, so the sentence is: there is nothing rightly worshipped except Allah. It has two halves: **nafy (نَفي)**, negation, “there is no deity,” which rejects everything worshipped besides Him; and **ithbaat (إِثبَات)**, affirmation, “except Allah,” which gives all of it back to Him alone.")
 
+                        ArticleVersus(ArticleVersus.Side("Nafy: negation", arabic: "نَفي", caption: "“There is no deity” rejects everything worshipped besides Allah."),
+                                      ArticleVersus.Side("Ithbaat: affirmation", arabic: "إِثبَات", caption: "“Except Allah” gives all worship back to Him alone."), quranic: false)
+
                         ArticleParagraph(verbatim: "Ibrahim (peace be upon him) said it as both halves, and Allah called it the word he left behind him:")
                         ScriptureQuote(quran: "43:26-28")
                     }
@@ -264,6 +308,16 @@ struct TawhidView: View {
                         ScriptureQuote(quran: "49:15")
 
                         ArticleParagraph(verbatim: "Wahb ibn Munabbih (may Allah have mercy on him) was asked whether the key to Paradise is not “there is no deity except Allah,” and he answered: “Yes, but every key has teeth. If you come with a key that has teeth, it will open for you; if not, it will not open” (mentioned by al-Bukhari without a chain in the Book of Funerals of his Sahih, in the chapter on the one whose last words are “there is no deity except Allah”). The conditions are those teeth.")
+
+                        ArticleTableCard("The seven conditions of the testimony", columns: ["Condition", "The opposite of"], rows: [
+                            ["Knowledge", "Ignorance"],
+                            ["Certainty", "Doubt"],
+                            ["Acceptance", "Rejection"],
+                            ["Submission", "Leaving it unacted upon"],
+                            ["Truthfulness", "Hypocrisy"],
+                            ["Sincerity", "Showing off"],
+                            ["Love", "Hating what it requires"],
+                        ], note: "The scholars gathered them from the Quran and the Sunnah; each one is a verse.")
                     }
 
                     Section(header: ArticleHeader("WHAT TAWHEED EARNS")) {
@@ -287,6 +341,11 @@ struct TawhidView: View {
                         ArticleParagraph(articleMarkdown: "**Minor shirk (الشِّرك الأَصغَر)** does not take a person out of Islam but is more serious than any major sin, and the Prophet (peace be upon him) feared it for his nation more than he feared the Dajjal:")
                         ScriptureQuote(hadith: "ibnmajah:4204", cite: "Sunan Ibn Majah 4204; graded hasan by al-Albani", arabic: 44...74, english: 18...58)
 
+                        ArticleTreeCard("Shirk", arabic: "شِرك", note: "To give any of Allah’s right to another", branches: [
+                            ArticleBranch("Major shirk", "Takes a person out of Islam. If he dies upon it there is no forgiveness."),
+                            ArticleBranch("Minor shirk", "Does not take a person out of Islam, but is more serious than any major sin."),
+                        ])
+
                         ArticleParagraph(verbatim: "The full treatment of shirk, its forms today, and its cure is on the Shirk page.")
                     }
                 }
@@ -294,6 +353,13 @@ struct TawhidView: View {
                 Section(header: ArticleHeader("HOW TO GUARD IT")) {
                     ArticleParagraph(verbatim: "Learn it, because a person cannot avoid what he cannot recognise; the Prophet (peace be upon him) made tawHeed the heart of thirteen years of calling in Makkah before most of the detailed law came down in Madinah. Ask Allah for it, as Ibrahim (peace be upon him) did after a lifetime upon it: “And keep me and my sons away from worshipping idols” (Quran 14:35). Guard the means, because shirk never begins as shirk; it begins as exaggeration in a righteous man. And say often the words the Prophet (peace be upon him) taught Abu Bakr for it, promising that the little and the much of it would leave the one who says them: “O Allah, I seek refuge in You from associating anything with You knowingly, and I seek Your forgiveness for what I do not know” (al-Adab al-Mufrad 716; graded Sahih by al-Albani).")
                     ScriptureQuote(quran: "14:35")
+
+                    ArticleChecklist([
+                        "**Learn it:** a person cannot avoid what he cannot recognise.",
+                        "**Ask Allah for it,** as Ibrahim did after a lifetime upon it.",
+                        "**Guard the means:** shirk never begins as shirk; it begins as exaggeration in a righteous man.",
+                        "**Say often** the words the Prophet ﷺ taught Abu Bakr, seeking refuge in Allah from associating anything with Him.",
+                    ], title: "How to guard tawHeed")
                 }
 
                 ArticleOnly(.long) {
@@ -403,10 +469,16 @@ struct SalafiyyahView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: Salafiyyah is following the Quran and the Sunnah upon the understanding of the Salaf, the first three generations. It is not a new sect or a party; it is the name for the original Islam, and its creed is the Athari creed."),
+            .root("salaf"),
         ]),
         ArticleSection("WHO ARE THE SALAF?", [
             .markdown("**Salaf (سَلَف)** means “those who came before.” In the religion it means **as-Salaf as-Salih (السَّلَف الصَّالِح)**, the Righteous Predecessors: the Companions (**SaHaabah**), their students (**Taabi‘oon**), and the students of those (**Atbaa‘ at-Taabi‘een**), the three generations the Prophet (peace be upon him) praised:"),
             .hadith("bukhari:2652", cite: "Sahih al-Bukhari 2652", arabic: 29...37, english: [4...23]),
+            .tree("As-Salaf as-Salih", arabic: "السَّلَف الصَّالِح", note: "The Righteous Predecessors: the three generations the Prophet ﷺ praised", branches: [
+                ArticleBranch("SaHaabah", "The Companions."),
+                ArticleBranch("Taabi‘oon", "The students of the Companions."),
+                ArticleBranch("Atbaa‘ at-Taabi‘een", "The students of the Taabi‘oon."),
+            ]),
             .markdown("A **Salafi (سَلَفِي)** is simply one who ascribes himself to the Salaf: who takes his creed, worship, and understanding from them rather than from later opinions. **Salafiyyah (السَّلَفِيَّة)** is that way. It is another name for **Ahl as-Sunnah wal-Jamaa‘ah (أَهل السُّنَّة وَالجَمَاعَة)**, the people of the Sunnah and of the united body; **Ahl al-Hadith (أَهل الحَدِيث)**, the people of hadith; and **Ahl al-Athar (أَهل الأَثَر)**, the people of narration, from the root أ-ث-ر, a track or trace left behind."),
         ]),
         ArticleSection("WHY THE SALAF?", [
@@ -468,6 +540,14 @@ struct SalafiyyahView: View {
             .longOnly(.text("He wrote the same of Ya‘qub al-Fasawi, “I have only known him as a Salafi” (Siyar 13/183); of the vizier Ibn Hubayrah, “Salafi, Athari” (Siyar 20/426); and of Muhammad ibn Yahya az-Zabeedi, “a Hanafi, a Salafi” (Siyar 20/317): Hanafi in fiqh and Salafi in creed, the pairing explained in “The Madhaahib of Aqeedah.” Ibn Taymiyyah’s ruling on whoever takes the name is quoted above, and Ibn Rajab (d. 795 AH) wrote a treatise on the superiority of the Salaf’s knowledge, FaDl Ilm as-Salaf ‘ala Ilm al-Khalaf.")),
             .longOnly(.text("One name in the books is not what it looks like. The hadith master Abu Taahir as-Silafi of Isfahan and Alexandria (d. 576 AH) is “Silafi” with a kasrah, from Silafah, a Persian family nickname about a lip; the name has nothing to do with the Salaf, as adh-Dhahabi and Ibn Khallikaan both explain (Siyar 21/6; Wafayaat al-A‘yaan 1/107), and it proves nothing either way.")),
             .text("So the record is clear. The Companions were the Salaf; the Taabi‘oon called them by that name; the imams told their students to tread the path of their Salaf; and once the schools of kalaam had spread, the scholars called whoever held to the old way “Salafi.” It is a late word for an early thing, like “Ahl as-Sunnah” before it, and what gives it its worth is not its age but what it points to: the Companions, and “those who followed them with good conduct” (Quran 9:100, quoted above)."),
+            .timeline([
+                ArticleMoment("In the Quran", "It praises those who went first in faith", "It does not praise a group by the word “Salaf,” but the people the word later came to mean."),
+                ArticleMoment("The Companions", "They were the Salaf", "So they did not call themselves by that name."),
+                ArticleMoment("Taabi‘oon and imams", "“The Salaf” is already a name", "It names the Companions and those who followed them."),
+                ArticleMoment("Once the sects appeared", "Named by what set them apart", "Every sect still said “Muslim,” so the people of the original way were called Ahl as-Sunnah, Ahl al-Hadith, Ahl al-Athar and, once kalaam had spread, Salafi."),
+                ArticleMoment("As-Sam‘aani, d. 562 AH", "“As-Salafi” has an entry of its own in al-Ansaab", "He defines it as the ascription to the Salaf and to adopting their way."),
+                ArticleMoment("Adh-Dhahabi, d. 748 AH", "The Salafi “is the one upon the madhhab of the Salaf”", "He used the word to praise the imams. Of ad-DaaraquTni (d. 385 AH) he wrote: “he was Salafi.”"),
+            ], title: "The name “Salafi” through the centuries"),
         ]),
         ArticleSection("WHY THE ATHARI CREED IS THE TRUTH", [
             .markdown("The creed of Salafiyyah is the **Athari** creed, the creed of narration (see “The Madhaahib of Aqeedah”). It is the truth for four reasons."),
@@ -484,10 +564,22 @@ struct SalafiyyahView: View {
             .shortOnly(.markdown("**4. It is what the four imams believed.** Abu Hanifah, Malik, ash-Shafi‘i, and Ahmad all affirmed the attributes as they came, said the Quran is Allah’s uncreated speech, and condemned kalaam. When a man asked Imam Malik (may Allah have mercy on him) how Allah rose over His Throne, he gave the rule all four imams followed in every attribute:")),
             .quote(text: "“The rising is not unknown, the ‘how’ is not comprehensible, believing in it is obligatory, and asking about it is an innovation” (al-Bayhaqi, al-Asmaa’ waS-Sifaat 867; al-Laalakaa’i 664).", arabic: "الِاستِوَاءُ غَيرُ مَجهُولٍ، وَالكَيفُ غَيرُ مَعقُولٍ، وَالإِيمَانُ بِهِ وَاجِبٌ، وَالسُّؤَالُ عَنهُ بِدعَةٌ", dimmed: true),
             .text("Every other creed appeared later, is named after a man or a movement, and changes the texts to fit an argument. The way of the Salaf changes nothing and adds nothing."),
+            .checklist([
+                "**Creed can only come from revelation:** it is revealed, or it is not known.",
+                "**The religion was completed in the Companions’ time:** a belief they did not hold cannot be part of Islam now.",
+                "**It is the creed of every prophet:** worship Allah alone and believe in what He revealed, without addition.",
+                "**It is what the four imams believed:** Abu Hanifah, Malik, ash-Shafi‘i, and Ahmad.",
+            ], title: "Four reasons the Athari creed is the truth"),
         ]),
         ArticleSection("WHAT SALAFIYYAH IS NOT", [
             .text("It is not a political party, a modern movement, or a school named after a founder; nobody founded it. It is not harshness; the Salaf were the most merciful of people to the believers. It is not takfeer of Muslims; that is the way of the Khawaarij, whom the Salaf fought. And it is not a claim that a particular group of people are saved by their label; it is a standard that every person, including the one who calls himself Salafi, is measured against."),
             .ayah("12:108"),
+            .table("What Salafiyyah is not", columns: ["It is not", "In fact"], rows: [
+                ["A party or modern movement", "Nor a school named after a founder: nobody founded it"],
+                ["Harshness", "The Salaf were the most merciful of people to the believers"],
+                ["Takfeer of Muslims", "That is the way of the Khawaarij, whom the Salaf fought"],
+                ["Being saved by a label", "It is a standard every person is measured against"],
+            ]),
         ]),
         ArticleSection("SHAYKH MUHAMMAD IBN ABD AL-WAHHAAB", [
             .text("No name is attached to Salafiyyah more often, or more unfairly, than his, so it is worth stating plainly who he was and what he actually said."),
@@ -497,6 +589,8 @@ struct SalafiyyahView: View {
             .quote(text: "“I call Allah to witness, and the angels present with me, and I call you to witness, that I believe what the Saved Sect, Ahl as-Sunnah wal-Jamaa‘ah, believes” (ad-Durar as-Saniyyah 1/29, his letter of creed to the people of al-Qaasim).", arabic: "أُشهِدُ اللَّهَ وَمَن حَضَرَنِي مِنَ المَلَائِكَةِ وَأُشهِدُكُم أَنِّي أَعتَقِدُ مَا اعتَقَدَتهُ الفِرقَةُ النَّاجِيَةُ أَهلُ السُّنَّةِ وَالجَمَاعَةِ", dimmed: true),
             .longOnly(.text("In his letters he stated that he was, by Allah’s grace, a follower and not an innovator; that in the branches of fiqh he was upon the madhhab of Imam Ahmad; and that he did not censure anyone who followed one of the four imams (ad-Durar as-Saniyyah, vol. 1). The accusations circulated against him are answered by his own pen in the same collection: he denied claiming prophethood, denied denying the intercession of the Prophet (peace be upon him), denied burning books of praise for the Prophet, and denied making takfeer of the Muslims in general, writing that he did not declare a person a disbeliever except where the proof had been established against him, and calling such reports the invention of his enemies.")),
             .shortOnly(.text("In his letters he stated that he was a follower and not an innovator, upon the madhhab of Imam Ahmad in the branches of fiqh, and he denied the charges circulated against him, among them making takfeer of the Muslims in general, calling such reports the invention of his enemies (ad-Durar as-Saniyyah, vol. 1).")),
+            .versus(ArticleVersus.Side("What opponents reported", caption: "The charges circulated against him, among them making takfeer of the Muslims in general."),
+                    ArticleVersus.Side("What he wrote himself", caption: "He stated that he was a follower and not an innovator, and denied the charges, calling such reports the invention of his enemies."), quranic: false),
             .text("He is judged, as any scholar is, by his own books and letters, not by what later men did in his name, and not by what his opponents reported of him. That is the rule Allah gave for accepting any report:"),
             .ayah("49:6", words: 0...7),
             .ayah("17:36"),
@@ -519,12 +613,30 @@ struct SalafiyyahView: View {
             .longOnly(.hadith("muslim:2905f", cite: "Sahih Muslim 2905", arabic: 35...84, english: [0...66])),
             .longOnly(.text("If anyone knew what the hadith meant, it was the student of the Companion who narrated it.")),
             .longOnly(.markdown("**Fourth: the history matches.** The rebellion that ended in the killing of Uthman (may Allah be pleased with him) was raised from Egypt and Iraq. The Khawaarij first split off at Harooraa’ near Kufah and Ali (may Allah be pleased with him) fought them at Nahrawaan in Iraq. Al-Husayn (may Allah be pleased with him) was betrayed and killed at Karbala in Iraq by the very people who had written to him. The extremists who deified Ali appeared in Kufah. Ma‘bad al-Juhani began the denial of the decree in Basrah, WaaSil ibn ATaa’ began the Mu‘tazilah there, Jahm ibn Safwaan came out of Khuraasaan, and the BaaTiniyyah and the QaraamiTah rose in Iraq. That is the fitnah the hadith describes, and it came from where he pointed.")),
+            .longOnly(.table("Where the trials emerged", columns: ["Trial", "Where"], rows: [
+                ["Killing of Uthman", "The rebellion was raised from Egypt and Iraq"],
+                ["The Khawaarij", "First split off at Harooraa’ near Kufah; Ali fought them at Nahrawaan in Iraq"],
+                ["Killing of al-Husayn", "Betrayed and killed at Karbala in Iraq"],
+                ["Deifying Ali", "The extremists appeared in Kufah"],
+                ["Denying the decree", "Begun by Ma‘bad al-Juhani in Basrah"],
+                ["The Mu‘tazilah", "Begun by WaaSil ibn ATaa’ in Basrah"],
+                ["Jahm ibn Safwaan", "Came out of Khuraasaan"],
+                ["BaaTiniyyah, QaraamiTah", "Rose in Iraq"],
+            ], note: "That is the fitnah the hadith describes, and it came from where he pointed.")),
             .longOnly(.markdown("**Fifth: a place is not a verdict on a man.** The hadith names no person and no century, so applying it to a named man a thousand years later is speaking about the unseen (Quran 17:36, quoted above). And it is not a curse on a people either: about the very tribes of that region the Prophet (peace be upon him) said:")),
             .longOnly(.hadith("bukhari:2543", cite: "Sahih al-Bukhari 2543", arabic: 74...78, english: [27...39])),
             .longOnly(.text("The same balance runs the other way. Iraq is where the fitnah began, and Iraq is also where Abu Hanifah, Sufyan ath-Thawri, Ahmad ibn Hanbal and countless imams of the Sunnah lived and taught, and the east beyond it gave the ummah al-Bukhari, Muslim, at-Tirmidhi and an-Nasa’i. The hadith speaks of where trials emerge, not of the worth of a people; no land is condemned and no land is a proof.")),
             .longOnly(.markdown("**Sixth: the argument proves nothing either way.** Makkah held three hundred and sixty idols and produced Abu Jahl, and it produced the Messenger of Allah (peace be upon him). Geography settles nothing. A caller is judged by what he calls to, measured against the Book and the Sunnah, which is the whole method of this article. Read Kitaab at-TawHeed: if what is in it is the tawHeed of the Quran, the objection is answered, and if it is not, no hadith about a region was needed to reject it.")),
             .shortOnly(.markdown("**Third: the history matches.** The rebellion that ended in the killing of Uthman (may Allah be pleased with him) was raised from Egypt and Iraq, the Khawaarij first split off near Kufah, al-Husayn (may Allah be pleased with him) was killed at Karbala, and the denial of the decree and the Mu‘tazilah began in Basrah. That is the fitnah the hadith describes, and it came from where he pointed.")),
             .shortOnly(.markdown("**Fourth: a place is not a verdict on a man.** The hadith names no person and no century, so applying it to a named man a thousand years later is speaking about the unseen (Quran 17:36, quoted above). Makkah held three hundred and sixty idols and produced Abu Jahl, and it produced the Messenger of Allah (peace be upon him). A caller is judged by what he calls to, measured against the Book and the Sunnah. Read Kitaab at-TawHeed: if what is in it is the tawHeed of the Quran, the objection is answered, and if it is not, no hadith about a region was needed to reject it.")),
+            .longOnly(.checklist([
+                "**Najd is not a proper name here:** it is any raised ground, and for one in Madinah that is the desert of Iraq and its regions.",
+                "**He named the direction himself,** pointing his hand toward the east.",
+                "**The man who received the hadith applied it to Iraq:** Saalim, the son of the narrator.",
+                "**The history matches:** the fitnah came from where he pointed.",
+                "**A place is not a verdict on a man:** the hadith names no person and no century.",
+                "**The argument proves nothing either way:** a caller is judged by what he calls to.",
+            ], title: "Six answers to the objection")),
         ]),
         ArticleSection("COMMON QUESTIONS", [
             .markdown("**Is Salafiyyah a new sect or group?**"),
@@ -674,6 +786,8 @@ struct QuranSunnahView: View {
                 }
 
                 Section(header: ArticleHeader("THE QURAN")) {
+                    ArticleRootCard("quran")
+
                     ArticleParagraph(articleMarkdown: "The **Quran (القُرآن)** is the speech of Allah, revealed to Muhammad (peace be upon him) through Jibril, preserved letter by letter, and protected by Allah Himself:")
                     ScriptureQuote(quran: "15:9")
 
@@ -684,6 +798,8 @@ struct QuranSunnahView: View {
                 }
 
                 Section(header: ArticleHeader("THE SUNNAH")) {
+                    ArticleRootCard("sunnah")
+
                     ArticleParagraph(articleMarkdown: "The **Sunnah (السُّنَّة)** is the way of the Prophet (peace be upon him): his sayings, actions, and approvals, transmitted in the hadith. It is revelation too, for he did not speak the religion from himself:")
                     ScriptureQuote(quran: "53:3-4")
 
@@ -699,6 +815,12 @@ struct QuranSunnahView: View {
                     ArticleParagraph(verbatim: "The Sunnah explains the Quran. The Quran commands prayer, zakaah, and Hajj; the Sunnah shows how to pray, how much to pay, and what to do at each station. Allah gave the Prophet (peace be upon him) that role:")
                     ScriptureQuote(quran: "16:44", words: 2...9)
 
+                    ArticleTableCard("The Sunnah explains the Quran", columns: ["The Quran commands", "The Sunnah shows"], rows: [
+                        ["Prayer", "How to pray"],
+                        ["Zakaah", "How much to pay"],
+                        ["Hajj", "What to do at each station"],
+                    ])
+
                     ArticleParagraph(verbatim: "The Prophet (peace be upon him) said:")
                     ScriptureQuote(hadith: "bukhari:7280", cite: "Sahih al-Bukhari 7280", arabic: 26...49, english: 4...42)
                 }
@@ -706,6 +828,9 @@ struct QuranSunnahView: View {
                 Section(header: ArticleHeader("THE TWO ARE NEVER SEPARATED")) {
                     ArticleParagraph(verbatim: "Anyone who says “the Quran is enough” has rejected the Quran, because the Quran commands obedience to the Messenger in dozens of verses. And anyone who accepts hadith but reinterprets the Quran by opinion has left the Sunnah, because the Sunnah is the explanation of the Quran. The Prophet (peace be upon him) foretold both errors:")
                     ScriptureQuote(hadith: "bukhari:7288", cite: "Sahih al-Bukhari 7288, Sahih Muslim 1337", arabic: 21...44, english: 4...58)
+
+                    ArticleVersus(ArticleVersus.Side("“The Quran is enough”", caption: "Whoever says it has rejected the Quran, because the Quran commands obedience to the Messenger in dozens of verses."),
+                                  ArticleVersus.Side("The Quran by opinion", caption: "Whoever accepts hadith but reinterprets the Quran by opinion has left the Sunnah, because the Sunnah is the explanation of the Quran."), quranic: false)
 
                     ArticleParagraph(verbatim: "Allah tied the answer to every dispute to the two together:")
                     ScriptureQuote(quran: "4:59", words: 0...17)
@@ -717,6 +842,13 @@ struct QuranSunnahView: View {
                     ArticleParagraph(articleMarkdown: "The Sunnah was preserved through chains of narrators (**isnaad**) examined man by man. A hadith is **Sahih** (authentic) when every narrator is trustworthy and precise, the chain is connected, and the text has no hidden defect or contradiction of stronger reports; **hasan** (good) when slightly below that; **Da‘if** (weak) when a condition fails; and **mawDoo‘** (fabricated) when it is a lie. Only Sahih and hasan reports are evidence. Every hadith quoted in these pages is from those two grades, with the collection and number given so that it can be checked.")
 
                     ScriptureQuote(hadith: "bukhari:108", cite: "Sahih al-Bukhari 108", arabic: 27...34, english: 20...35)
+
+                    ArticleTreeCard("The grades of a hadith", note: "Only Sahih and hasan reports are evidence", branches: [
+                        ArticleBranch("Sahih", "**Authentic:** every narrator is trustworthy and precise, the chain is connected, and the text has no hidden defect or contradiction of stronger reports."),
+                        ArticleBranch("Hasan", "**Good:** slightly below that."),
+                        ArticleBranch("Da‘if", "**Weak:** a condition fails."),
+                        ArticleBranch("MawDoo‘", "**Fabricated:** it is a lie."),
+                    ])
                 }
 
                 ArticleOnly(.long) {
@@ -873,15 +1005,23 @@ struct ShirkView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: shirk is giving any of Allah's rights to other than Him. It is the one sin Allah does not forgive if a person dies upon it, and the opposite of the tawHeed every prophet called to."),
+            .root("shirk"),
         ]),
         ArticleSection("WHAT IS SHIRK?", [
             .markdown("**Shirk (شِرك)** means “association”: making a partner (**shareek**) for Allah in what belongs only to Him. Its opposite is **tawHeed (تَوحِيد)**, singling Allah out. TawHeed has three parts, and shirk can enter each:"),
             .markdown("• **In lordship (ruboobiyyah)**: believing that anyone besides Allah creates, provides, or controls the universe."),
             .markdown("• **In worship (uloohiyyah)**: directing any act of worship to other than Allah: supplication, sacrifice, vows, prostration, fear, hope, reliance, seeking help from the dead or absent in what only Allah can do."),
             .markdown("• **In names and attributes**: giving creation what belongs to Allah alone, such as knowledge of the unseen, or giving Allah the qualities of creation."),
+            .tree("Shirk", arabic: "شِرك", note: "It can enter each of the three parts of tawHeed", branches: [
+                ArticleBranch("In lordship", "Believing that anyone besides Allah creates, provides, or controls the universe."),
+                ArticleBranch("In worship", "Directing any act of worship to other than Allah."),
+                ArticleBranch("In names and attributes", "Giving creation what belongs to Allah alone, or giving Allah the qualities of creation."),
+            ]),
             .text("The pagans of Makkah already believed Allah was the Creator; their shirk was in worship, praying to others so that they would bring them near to Him:"),
             .ayah("39:3", words: 4...32),
             .ayah("31:25"),
+            .versus(ArticleVersus.Side("What the pagans believed", caption: "The pagans of Makkah already believed Allah was the Creator."),
+                    ArticleVersus.Side("Where their shirk was", caption: "In worship: praying to others so that they would bring them near to Him."), quranic: false),
         ]),
         ArticleSection("THE GRAVEST OF ALL SINS", [
             .ayah("4:48"),
@@ -904,8 +1044,20 @@ struct ShirkView: View {
             .markdown("**Major shirk (الشِّرك الأَكبَر)** takes a person out of Islam. It includes: calling upon the dead, saints, or prophets for help, rescue, or children; sacrificing or vowing to other than Allah; prostrating to a grave or a shaykh; believing that anyone besides Allah knows the unseen or controls the universe; and giving anyone the right to make lawful and unlawful in place of Allah:"),
             .ayah("46:5"),
             .ayah("9:31"),
+            .tree("Major shirk", arabic: "الشِّرك الأَكبَر", note: "Takes a person out of Islam", branches: [
+                ArticleBranch("Calling upon the dead", "Or saints, or prophets, for help, rescue, or children."),
+                ArticleBranch("Sacrifice and vows", "To other than Allah."),
+                ArticleBranch("Prostration", "To a grave or a shaykh."),
+                ArticleBranch("The unseen and the universe", "Believing that anyone besides Allah knows the unseen or controls the universe."),
+                ArticleBranch("Lawful and unlawful", "Giving anyone the right to make lawful and unlawful in place of Allah."),
+            ]),
             .markdown("**Minor shirk (الشِّرك الأَصغَر)** does not take one out of Islam but is greater than every other sin: showing off in worship (**riyaa’ (رِيَاء)**, from ر-أ-ي, to see: doing an act so that people will see it), swearing by other than Allah, and saying “what Allah wills and you will.” The Prophet (peace be upon him) said:"),
             .hadith("ahmed:23630", cite: "Musnad Ahmad 23630; graded Sahih by al-Albani, Sahih al-Jami‘ 1555", arabic: 23...38, text: "“The thing I fear most for you is minor shirk.” They said: And what is minor shirk, O Messenger of Allah? He said: “Showing off”"),
+            .tree("Minor shirk", arabic: "الشِّرك الأَصغَر", note: "Does not take one out of Islam, but is greater than every other sin", branches: [
+                ArticleBranch("Showing off", "In worship (riyaa’): doing an act so that people will see it."),
+                ArticleBranch("Swearing", "By other than Allah."),
+                ArticleBranch("Saying", "“What Allah wills and you will.”"),
+            ]),
             .text("Amulets, charms, omens, and going to fortune-tellers also fall under shirk, because they attach the heart to other than Allah for benefit and protection."),
         ]),
         ArticleSection("THE CURE", [
@@ -1096,6 +1248,7 @@ struct KufrView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: kufr is disbelief, the rejection or denial of what Allah revealed. Some actions and beliefs take a person out of Islam; knowing them is a protection, and judging a specific person by them is the work of the scholars, not of individuals.")
+                    ArticleRootCard("kufr")
                 }
 
                 Section(header: ArticleHeader("WHAT IS KUFR?")) {
@@ -1108,6 +1261,15 @@ struct KufrView: View {
 
                 Section(header: ArticleHeader("MAJOR AND MINOR KUFR")) {
                     ArticleParagraph(articleMarkdown: "**Major kufr (الكُفر الأَكبَر)** takes a person out of Islam. **Minor kufr (الكُفر الأَصغَر)** is a grave sin the texts called “kufr” without meaning apostasy, such as ingratitude to a husband or fighting a fellow Muslim. Ahl as-Sunnah keep the two apart, unlike the Khawaarij, who made every major sin major kufr, and unlike the extreme Murji’ah, who said no sin harms one who believes.")
+                    ArticleTreeCard("Kufr", arabic: "كُفر", branches: [
+                        ArticleBranch("Major kufr", arabic: "الكُفر الأَكبَر", "Takes a person **out of Islam**."),
+                        ArticleBranch("Minor kufr", arabic: "الكُفر الأَصغَر", "A **grave sin** the texts called “kufr” without meaning apostasy."),
+                    ])
+                    ArticleTableCard("Sin and kufr: three positions", columns: ["Group", "Its position"], rows: [
+                        ["The Khawaarij", "Made every major sin major kufr"],
+                        ["The extreme Murji’ah", "Said no sin harms one who believes"],
+                        ["Ahl as-Sunnah", "Keep major and minor kufr apart"],
+                    ])
                 }
 
                 Section(header: ArticleHeader("WHAT BREAKS ISLAM")) {
@@ -1137,6 +1299,20 @@ struct KufrView: View {
                     ArticleParagraph(articleMarkdown: "**9. Believing that anyone may leave the Sharee‘ah of Muhammad** (peace be upon him), as some Sufis claimed of their “saints.”")
 
                     ArticleParagraph(articleMarkdown: "**10. Turning away from the religion entirely**, neither learning it nor acting on it.")
+                    ArticleChecklist([
+                        "**1. Shirk in worship**: calling upon, sacrificing to, or prostrating to other than Allah.",
+                        "**2. Taking intermediaries** between oneself and Allah, calling on them and relying on them.",
+                        "**3. Denying the disbelief of the disbelievers**, or believing that a religion other than Islam is acceptable to Allah.",
+                        "**4. Believing that a guidance other than the Prophet’s is better**, or that the judgement of other than Allah is better than His.",
+                        "**5. Hating any part of what the Messenger brought**, even while acting on it.",
+                    ], title: "The nullifiers of Islam: 1 to 5", systemImage: "xmark.circle.fill")
+                    ArticleChecklist([
+                        "**6. Mocking** any part of the religion, its reward, or its punishment.",
+                        "**7. Magic** (siHr), practising it or being pleased with it.",
+                        "**8. Supporting the disbelievers against the Muslims** out of loyalty to their religion.",
+                        "**9. Believing that anyone may leave the Sharee‘ah of Muhammad** ﷺ.",
+                        "**10. Turning away from the religion entirely**, neither learning it nor acting on it.",
+                    ], title: "The nullifiers of Islam: 6 to 10", systemImage: "xmark.circle.fill")
 
                     ArticleParagraph(verbatim: "Beside these stands abandoning the prayer, which the Companions counted as disbelief. The Prophet (peace be upon him) said:")
                     ScriptureQuote(hadith: "muslim:82a", cite: "Sahih Muslim 82a", arabic: 34...41, english: 21...33)
@@ -1157,6 +1333,12 @@ struct KufrView: View {
                     ScriptureQuote(hadith: "bukhari:6103", cite: "Sahih al-Bukhari 6103, Sahih Muslim 60a", arabic: 40...49, english: 4...23)
 
                     ArticleParagraph(verbatim: "So a Muslim who commits a major sin is a sinful believer, not a disbeliever, unless he declares the sin lawful. And judging that a particular person has left Islam belongs to qualified scholars and the Muslim judge, never to individuals or groups on their own. This is the line between Ahl as-Sunnah and the Khawaarij.")
+                    ArticleChainDiagram([
+                        ArticleChainLink("An act that breaks Islam", "Knowing what breaks Islam is one thing; declaring a specific person a disbeliever is another"),
+                        ArticleChainLink("The conditions are met", "He knows the ruling and intends the act"),
+                        ArticleChainLink("The impediments are absent", "No coercion, mistake, or legitimate misunderstanding"),
+                        ArticleChainLink("Qualified scholars and the Muslim judge decide", "Never individuals or groups on their own"),
+                    ], caption: "Before a ruling of kufr applies to a specific person")
                 }
 
                 ArticleOnly(.long) {
@@ -1359,6 +1541,7 @@ struct BidahView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: bid‘ah is a newly invented matter in the religion, in belief or in worship, that the Prophet and his Companions were not upon. Every bid‘ah is misguidance, however good it looks, because the religion was completed.")
+                    ArticleRootCard("bidah")
                 }
 
                 Section(header: ArticleHeader("WHAT IS BID‘AH?")) {
@@ -1366,6 +1549,8 @@ struct BidahView: View {
 
                     ArticleParagraph(articleMarkdown: "It is not about cars, phones, or medicine; those are worldly matters, and the default in worldly things is permission. Bid‘ah is about **worship**, where the default is prohibition until the text permits. Worship is what Allah legislated, not what people find beautiful:")
                     ScriptureQuote(quran: "5:3", words: 39...49)
+                    ArticleVersus(ArticleVersus.Side("Worldly matters", caption: "Cars, phones, medicine. The default is **permission**."),
+                                  ArticleVersus.Side("Worship", caption: "What bid‘ah is about. The default is **prohibition** until the text permits."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("EVERY BID‘AH IS MISGUIDANCE")) {
@@ -1400,6 +1585,13 @@ struct BidahView: View {
                     ScriptureQuote(hadith: "bukhari:1129", cite: "Sahih al-Bukhari 1129, Sahih Muslim 761", arabic: 65...79, english: 54...80)
 
                     ArticleParagraph(articleMarkdown: "Once revelation ended, that fear was gone, so Umar revived a Sunnah the Prophet (peace be upon him) had established. He called it a bid‘ah in the **linguistic** sense, something not seen for a while, not in the religious sense. The Prophet’s words “every innovation is misguidance” are not contradicted by a Companion reviving the Prophet’s own practice.")
+                    ArticleChainDiagram([
+                        ArticleChainLink("The Prophet ﷺ led TaraaweeH", "He led the people in it for three nights"),
+                        ArticleChainLink("He stopped", "only for fear it would be made obligatory"),
+                        ArticleChainLink("Revelation ended", "and that fear was gone"),
+                        ArticleChainLink("Umar gathered the people", "behind one reciter in Ramadan"),
+                        ArticleChainLink("A Sunnah revived", "A bid‘ah in the linguistic sense, not in the religious sense"),
+                    ], caption: "Why Umar’s “excellent bid‘ah” is no proof for “good innovation”")
                 }
 
                 ArticleOnly(.long) {
@@ -1416,6 +1608,10 @@ struct BidahView: View {
                         ScriptureQuote(text: "“Newly invented matters are of two kinds. The first is what is invented that opposes a Book, a Sunnah, a report of the Companions, or a consensus: this is the innovation of misguidance. The second is what is invented of good that opposes none of these: this is a new thing that is not blameworthy. Umar said of the night prayer of Ramadan, ‘What an excellent innovation this is,’ meaning that it was new and had not been done before, and even so, there is nothing in it that rejects what came before” (al-Bayhaqi, Manaaqib ash-Shafi‘i 1/468-469 and al-Madkhal 253, from ar-Rabi‘; Ibn Taymiyyah called its chain Sahih, Majmoo‘ al-Fataawa 20/163).", arabic: "المُحدَثَاتُ مِنَ الأُمُورِ ضَربَانِ: أَحَدُهُمَا مَا أُحدِثَ يُخَالِفُ كِتَابًا أَو سُنَّةً أَو أَثَرًا أَو إِجمَاعًا، فَهَذِهِ البِدعَةُ الضَّلَالَةُ. وَالثَّانِيَةُ مَا أُحدِثَ مِنَ الخَيرِ لَا خِلَافَ فِيهِ لِوَاحِدٍ مِن هَذَا، وَهَذِهِ مُحدَثَةٌ غَيرُ مَذمُومَةٍ، وَقَد قَالَ عُمَرُ رَضِيَ اللَّهُ عَنهُ فِي قِيَامِ شَهرِ رَمَضَانَ: نِعمَتِ البِدعَةُ هَذِهِ، يَعنِي أَنَّهَا مُحدَثَةٌ لَم تَكُن، وَإِذَا كَانَت فَلَيسَ فِيهَا رَدٌّ لِمَا مَضَى", dimmed: true)
 
                         ArticleParagraph(articleMarkdown: "**What he meant.** Read the two together and his meaning is plain. His “praiseworthy” kind is defined by agreement with the Book, the Sunnah, the Companions, and consensus, and the one example he gives for it is Umar’s word about TaraaweeH, a prayer the Prophet (peace be upon him) had himself led in congregation, as the section above shows. So what he calls a praiseworthy innovation is something with a basis in the Sharee‘ah that is new only in the language, which the scholars call **bid‘ah lughawiyyah**. Anything invented in the religion against those sources he calls, in his own words, “the innovation of misguidance.” Nothing in either statement permits adding to worship what the Prophet did not legislate.")
+                        ArticleTreeCard("Ash-Shafi‘i’s two kinds", note: "Nothing in either statement permits adding to worship what the Prophet ﷺ did not legislate", branches: [
+                            ArticleBranch("Praiseworthy", arabic: "بِدعَةٌ مَحمُودَةٌ", "What agrees with the Sunnah: new **only in the language**."),
+                            ArticleBranch("Blameworthy", arabic: "بِدعَةٌ مَذمُومَةٌ", "What opposes the Sunnah: “the innovation of misguidance.”"),
+                        ])
 
                         ArticleParagraph(verbatim: "That is how the scholars of the Sunnah after him read him. Ibn Hajar (may Allah have mercy on him), himself a Shafi‘i, defined the term in his commentary on al-Bukhari:")
                         ScriptureQuote(text: "“What is meant is what was invented and has no basis in the Sharee‘ah, and in the usage of the Sharee‘ah it is called bid‘ah. Whatever has a basis in the Sharee‘ah that points to it is not bid‘ah. So bid‘ah in the usage of the Sharee‘ah is blameworthy, unlike its use in the language” (Ibn Hajar, Fath al-Bari 13/253).", arabic: "وَالمُرَادُ بِهَا مَا أُحدِثَ وَلَيسَ لَهُ أَصلٌ فِي الشَّرعِ، وَيُسَمَّى فِي عُرفِ الشَّرعِ بِدعَةً، وَمَا كَانَ لَهُ أَصلٌ يَدُلُّ عَلَيهِ الشَّرعُ فَلَيسَ بِبِدعَةٍ، فَالبِدعَةُ فِي عُرفِ الشَّرعِ مَذمُومَةٌ، بِخِلَافِ اللُّغَةِ", dimmed: true)
@@ -1455,6 +1651,12 @@ struct BidahView: View {
                         ArticleParagraph(verbatim: "He said “every innovation,” as the Prophet did, and he held to it under the whip in the trial over the createdness of the Quran, refusing to say a word about Allah that the Companions had not said.")
 
                         ArticleParagraph(articleMarkdown: "**One position.** Four imams in four cities, and the same answer: the measure is the Book, the Sunnah, and what the Companions were upon, and what is added to the religion beyond it is rejected. Their schools differ in hundreds of rulings of fiqh, but none of them made room for inventing worship.")
+                        ArticleTableCard("The four imams on bid‘ah", columns: ["Imam", "Died", "What he said"], rows: [
+                            ["Abu Hanifah", "150 AH", "The Book, then the Sunnah, then the sayings of the Companions"],
+                            ["Malik", "179 AH", "“Whatever was not religion that day is not religion today”"],
+                            ["Ash-Shafi‘i", "204 AH", "What opposes the Sunnah is blameworthy"],
+                            ["Ahmad", "241 AH", "“Every innovation is misguidance”"],
+                        ], note: "One position: the measure is the Book, the Sunnah, and what the Companions were upon.")
                     }
 
                     // Bid'ah in belief, with Imam Malik's rule on the rising at its centre (Abu, 2026-11-24:
@@ -1471,6 +1673,12 @@ struct BidahView: View {
                         ScriptureQuote(text: "“The rising is not unknown, the ‘how’ is not comprehensible, believing in it is obligatory, and asking about it is an innovation” (al-Bayhaqi, al-Asmaa’ waS-Sifaat 867; al-Laalakaa’i 664).", arabic: "الِاستِوَاءُ غَيرُ مَجهُولٍ، وَالكَيفُ غَيرُ مَعقُولٍ، وَالإِيمَانُ بِهِ وَاجِبٌ، وَالسُّؤَالُ عَنهُ بِدعَةٌ", dimmed: true)
                         ArticleParagraph(verbatim: "He called a question an innovation because the Companions, who knew Allah and His Book best, never asked how Allah rises over His Throne; so the one who asks it has gone where they did not go. In the narration of Ibn Wahb, whose chain Ibn Hajar graded good (Fath al-Bari 13/406-407), Malik said that the how “is lifted away from Him,” called the questioner a man of innovation, and had him sent out. The same rule that governs worship governs belief: what the Companions did not do, we do not do.")
                         ArticleParagraph(verbatim: "Each clause closes a door that a sect walked through. “The rising is not unknown” closes it on those who emptied the word of meaning or changed it to “conquered.” “The ‘how’ is not comprehensible” closes it on those who pictured it. “Believing in it is obligatory” closes it on those who denied it. And “asking about it is an innovation” closes the door of kalaam, arguing about Allah by philosophy, which the Companions never opened.")
+                        ArticleTreeCard("Malik’s answer on the rising", note: "Each clause closes a door that a sect walked through", branches: [
+                            ArticleBranch("“The rising is not unknown”", "Closes it on those who emptied the word of meaning or changed it to “conquered.”"),
+                            ArticleBranch("“The ‘how’ is not comprehensible”", "Closes it on those who pictured it."),
+                            ArticleBranch("“Believing in it is obligatory”", "Closes it on those who denied it."),
+                            ArticleBranch("“Asking about it is an innovation”", "Closes the door of kalaam, arguing about Allah by philosophy."),
+                        ])
 
                         ArticleParagraph(verbatim: "The Prophet (peace be upon him) himself warned against those who chase such questions. He recited the ayah on the clear and the unclear verses of the Quran (Quran 3:7), and said:")
                         ScriptureQuote(quran: "3:7", words: 13...25)
@@ -1490,6 +1698,10 @@ struct BidahView: View {
                         ScriptureQuote(text: "“Innovation is of two kinds: praiseworthy innovation and blameworthy innovation. What agrees with the Sunnah is praiseworthy, and what opposes the Sunnah is blameworthy.” And he cited as his proof the words of Umar ibn al-KhaTTaab about the night prayer of Ramadan: “What an excellent innovation it is” (Abu Nu‘aym, Hilyat al-Awliya’ 9/113).", arabic: "البِدعَةُ بِدعَتَانِ: بِدعَةٌ مَحمُودَةٌ، وَبِدعَةٌ مَذمُومَةٌ، فَمَا وَافَقَ السُّنَّةَ فَهُوَ مَحمُودٌ، وَمَا خَالَفَ السُّنَّةَ فَهُوَ مَذمُومٌ. وَاحتَجَّ بِقَولِ عُمَرَ بنِ الخَطَّابِ فِي قِيَامِ رَمَضَانَ: نِعمَتِ البِدعَةُ هِيَ", dimmed: true)
 
                         ArticleParagraph(articleMarkdown: "**What he meant.** His “praiseworthy” kind is defined by agreement with the Sunnah, and the one example he gives for it is Umar’s word about TaraaweeH, a prayer the Prophet (peace be upon him) had himself led in congregation, as the section above shows. So what he calls a praiseworthy innovation is something with a basis in the Sharee‘ah that is new only in the language, which the scholars call **bid‘ah lughawiyyah**. In the fuller wording reported by his student ar-Rabi‘ ibn Sulayman, anything invented against a Book, a Sunnah, a report of the Companions, or a consensus he calls “the innovation of misguidance.” Nothing in either statement permits adding to worship what the Prophet did not legislate.")
+                        ArticleTreeCard("Ash-Shafi‘i’s two kinds", note: "Nothing in either statement permits adding to worship what the Prophet ﷺ did not legislate", branches: [
+                            ArticleBranch("Praiseworthy", arabic: "بِدعَةٌ مَحمُودَةٌ", "What agrees with the Sunnah: new **only in the language**."),
+                            ArticleBranch("Blameworthy", arabic: "بِدعَةٌ مَذمُومَةٌ", "What opposes the Sunnah: “the innovation of misguidance.”"),
+                        ])
 
                         ArticleParagraph(verbatim: "That is how the scholars of the Sunnah after him read him. Ibn Hajar (may Allah have mercy on him), himself a Shafi‘i, defined the term in his commentary on al-Bukhari:")
                         ScriptureQuote(text: "“What is meant is what was invented and has no basis in the Sharee‘ah, and in the usage of the Sharee‘ah it is called bid‘ah. Whatever has a basis in the Sharee‘ah that points to it is not bid‘ah. So bid‘ah in the usage of the Sharee‘ah is blameworthy, unlike its use in the language” (Ibn Hajar, Fath al-Bari 13/253).", arabic: "وَالمُرَادُ بِهَا مَا أُحدِثَ وَلَيسَ لَهُ أَصلٌ فِي الشَّرعِ، وَيُسَمَّى فِي عُرفِ الشَّرعِ بِدعَةً، وَمَا كَانَ لَهُ أَصلٌ يَدُلُّ عَلَيهِ الشَّرعُ فَلَيسَ بِبِدعَةٍ، فَالبِدعَةُ فِي عُرفِ الشَّرعِ مَذمُومَةٌ، بِخِلَافِ اللُّغَةِ", dimmed: true)
@@ -1509,6 +1721,12 @@ struct BidahView: View {
                         ScriptureQuote(text: "“The foundations of the Sunnah with us are: holding fast to what the Companions of the Messenger of Allah were upon, taking them as an example, abandoning innovations; and every innovation is misguidance” (Ahmad ibn Hanbal, USool as-Sunnah; al-Laalakaa’i 317).", arabic: "أُصُولُ السُّنَّةِ عِندَنَا: التَّمَسُّكُ بِمَا كَانَ عَلَيهِ أَصحَابُ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ، وَالِاقتِدَاءُ بِهِم، وَتَركُ البِدَعِ، وَكُلُّ بِدعَةٍ فَهِيَ ضَلَالَةٌ", dimmed: true)
 
                         ArticleParagraph(articleMarkdown: "**One position.** Four imams in four cities, and the same answer: the measure is the Book, the Sunnah, and what the Companions were upon, and what is added to the religion beyond it is rejected. Their schools differ in hundreds of rulings of fiqh, but none of them made room for inventing worship.")
+                        ArticleTableCard("The four imams on bid‘ah", columns: ["Imam", "Died", "What he said"], rows: [
+                            ["Abu Hanifah", "150 AH", "The Book, then the Sunnah, then the sayings of the Companions"],
+                            ["Malik", "179 AH", "“Whatever was not religion that day is not religion today”"],
+                            ["Ash-Shafi‘i", "204 AH", "What opposes the Sunnah is blameworthy"],
+                            ["Ahmad", "241 AH", "“Every innovation is misguidance”"],
+                        ], note: "One position: the measure is the Book, the Sunnah, and what the Companions were upon.")
                     }
 
                     Section(header: ArticleHeader("BID‘AH IN BELIEF: IMAM MALIK AND THE RISING")) {
@@ -1534,10 +1752,20 @@ struct BidahView: View {
                     ScriptureQuote(text: "“Innovation is more beloved to Iblis than sin, for sin is repented from, and innovation is not repented from” (Abu Nu‘aym, Hilyat al-Awliya’ 7/26; al-Laalakaa’i 238).", arabic: "البِدعَةُ أَحَبُّ إِلَى إِبلِيسَ مِنَ المَعصِيَةِ، المَعصِيَةُ يُتَابُ مِنهَا، وَالبِدعَةُ لَا يُتَابُ مِنهَا", dimmed: true)
 
                     ArticleParagraph(verbatim: "The sinner knows he is sinning and may repent; the innovator thinks he is worshipping, so he never repents. And an innovation always crowds out a Sunnah: the effort and love that should have gone to what the Prophet (peace be upon him) taught go to what he never taught.")
+                    ArticleVersus(ArticleVersus.Side("The sinner", caption: "Knows he is sinning and **may repent**."),
+                                  ArticleVersus.Side("The innovator", caption: "Thinks he is worshipping, so he **never repents**."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("EXAMPLES")) {
                     ArticleParagraph(verbatim: "Celebrating the Prophet’s birthday (see “The Mawlid”); set congregational dhikr chanted in unison or with movements; fixing acts of worship to times and numbers the Sunnah did not fix, such as special prayers for the night of the fifteenth of Sha‘ban; building over graves and travelling to them for blessing; reciting the intention aloud before prayer; and adding words to the adhan. Each was measured by the Salaf against the same question: did the Prophet and his Companions do it, when they could have?")
+                    ArticleChecklist([
+                        "Celebrating the Prophet’s birthday",
+                        "Set congregational dhikr chanted in unison or with movements",
+                        "Fixing acts of worship to times and numbers the Sunnah did not fix",
+                        "Building over graves and travelling to them for blessing",
+                        "Reciting the intention aloud before prayer",
+                        "Adding words to the adhan",
+                    ], title: "Examples of bid‘ah", systemImage: "xmark.circle.fill")
                 }
 
                 ArticleOnly(.long) {
@@ -1719,11 +1947,21 @@ struct MawlidView: View {
 
                 Section(header: ArticleHeader("THE HISTORY")) {
                     ArticleParagraph(articleMarkdown: "For more than three hundred years after the Prophet’s passing, no Muslim celebrated his birthday: not the Companions who loved him most, not the Taabi‘oon, not Abu Hanifah, Malik, ash-Shafi‘i, or Ahmad. The first to hold it were the **Fatimids (the Ubaydi Ismaa‘eeli Shia)** who ruled Egypt in the fourth century AH; the historian al-Maqreezi lists the mawlid of the Prophet among the festivals they instituted alongside mawlids for Ali, Fatimah, and their own ruler (al-KhiTaT 1/490). It reached the Sunni world when the ruler of Irbil, al-MuDhaffar (d. 630 AH), began holding lavish yearly public celebrations early in the seventh century AH, which Ibn Kathir describes in al-Bidaayah wan-Nihaayah (13/137).")
+                    ArticleTimelineCard([
+                        ArticleMoment("After his passing", "No Muslim celebrated his birthday", "For more than three hundred years: not the Companions, not the Taabi‘oon, not Abu Hanifah, Malik, ash-Shafi‘i, or Ahmad."),
+                        ArticleMoment("Fourth century AH", "The Fatimids were the first to hold it", "The Ubaydi Ismaa‘eeli Shia who ruled Egypt. Al-Maqreezi lists it among the festivals they instituted."),
+                        ArticleMoment("Early seventh century AH", "It reached the Sunni world", "Al-MuDhaffar, the ruler of Irbil (d. 630 AH), began holding lavish yearly public celebrations."),
+                    ], title: "How the Mawlid began")
 
                     ArticleParagraph(verbatim: "The Maliki jurist Taj ad-Deen al-Faakihaani (d. 734 AH) wrote a treatise on it and said:")
                     ScriptureQuote(text: "“I know of no basis for this mawlid in the Book or the Sunnah, and its practice is not reported from any of the scholars of the nation who are the examples in the religion” (al-Faakihaani, al-Mawrid fi Amal al-Mawlid).", arabic: "لَا أَعلَمُ لِهَذَا المَولِدِ أَصلًا فِي كِتَابٍ وَلَا سُنَّةٍ، وَلَا يُنقَلُ عَمَلُهُ عَن أَحَدٍ مِن عُلَمَاءِ الأُمَّةِ الَّذِينَ هُمُ القُدوَةُ فِي الدِّينِ", dimmed: true)
 
                     ArticleParagraph(verbatim: "Shaykh al-Islam Ibn Taymiyyah made the decisive point: the Salaf had every reason and every ability to celebrate it, and did not, so leaving it must be the Sunnah (IqtiDaa’ aS-SiraaT al-Mustaqeem 2/123).")
+                    ArticleChainDiagram([
+                        ArticleChainLink("The Salaf had every reason and every ability", "to celebrate his birthday"),
+                        ArticleChainLink("They did not", "For more than three hundred years no Muslim did"),
+                        ArticleChainLink("So leaving it is the Sunnah", "Ibn Taymiyyah, IqtiDaa’ aS-SiraaT al-Mustaqeem 2/123"),
+                    ], caption: "Ibn Taymiyyah’s decisive point")
                 }
 
                 Section(header: ArticleHeader("THE EVIDENCE")) {
@@ -1736,6 +1974,8 @@ struct MawlidView: View {
                     ScriptureQuote(hadith: "muslim:1162e", cite: "Sahih Muslim 1162", arabic: 41...45, english: 0...14)
 
                     ArticleParagraph(verbatim: "So the Sunnah of honouring his birth is to fast on Mondays, every week of the year. Whoever wants to mark his birth has been shown how.")
+                    ArticleVersus(ArticleVersus.Side("The Mawlid", caption: "A celebration on a date that is **not even certain**."),
+                                  ArticleVersus.Side("The Sunnah", caption: "**Fasting on Mondays**, every week of the year. Monday is the day that is established."), quranic: false)
 
                     ArticleParagraph(verbatim: "The Muslims have two festivals only. When the Prophet (peace be upon him) came to Madinah and found the people celebrating two days from before Islam, he said:")
                     ScriptureQuote(hadith: "abudawud:1134", cite: "Sunan Abi Dawud 1134; graded Sahih by al-Albani", arabic: 45...55, english: 50...71)
@@ -1747,6 +1987,12 @@ struct MawlidView: View {
 
                     ArticleParagraph(verbatim: "The Companions loved him more than anyone ever will, and they showed it by following him, learning his Sunnah, spreading his religion, and sending blessings upon him. Whoever does that every day has honoured his birth more than any gathering could. And the Prophet (peace be upon him) warned against the very exaggeration in praising him that the mawlid poems tend toward:")
                     ScriptureQuote(hadith: "bukhari:3445", cite: "Sahih al-Bukhari 3445", arabic: 36...49, english: 6...35)
+                    ArticleChecklist([
+                        "**Following** him",
+                        "**Learning** his Sunnah",
+                        "**Spreading** his religion",
+                        "**Sending blessings** upon him",
+                    ], title: "How the Companions showed their love")
                 }
 
                 ArticleOnly(.long) {
@@ -1882,6 +2128,7 @@ struct EvilEyeView: View {
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
             .text("In short: the evil eye is real. The Prophet (peace be upon him) said so in those words, and Ahl as-Sunnah have always affirmed it. It is harm that reaches a person, by Allah’s permission and decree, from a look of envy, or of admiration in which Allah is not remembered. It is not a power of its own, not a reason to fear people or hide every blessing, and not something a bead, a hand, a thread, or smoke can turn away. What protects from it and cures it is what the Prophet taught: asking Allah to bless what you admire, the words of refuge, ruqyah, the washing of the one who gave it, and trust in Allah."),
+            .root("ayn"),
         ]),
         ArticleSection("WHAT IS THE EVIL EYE?", [
             .markdown("**Al-‘ayn (العَين)** is the Arabic word for the eye, and the name the Prophet (peace be upon him) gave to the harm that comes through it. The one it comes from is the **aa’in (عَائِن)**; the one it strikes is the **ma‘een (مَعِين)**, also called the **ma‘yoon (مَعيُون)**."),
@@ -1913,6 +2160,13 @@ struct EvilEyeView: View {
             .text("And it happened in front of the Companions. Sahl ibn Hunayf (may Allah be pleased with him) was bathing when Aamir ibn Rabee‘ah, a Companion who had fought at Badr, saw him and said that he had never seen skin like it. Sahl fell to the ground on the spot. The Prophet (peace be upon him) was told, asked whom they suspected, and when Aamir was named, said:"),
             .hadith("ibnmajah:3509", cite: "Sunan Ibn Majah 3509; graded Sahih by al-Albani", arabic: 67...80, english: [63...85]),
             .text("Then he had Aamir wash, the water was poured over Sahl, and Sahl went on his way with nothing wrong with him, as Malik narrates in al-MuwaTTa."),
+            .chain([
+                ArticleChainLink("Aamir ibn Rabee‘ah saw Sahl ibn Hunayf bathing", "and said that he had never seen skin like it"),
+                ArticleChainLink("Sahl fell to the ground", "on the spot"),
+                ArticleChainLink("The Prophet ﷺ was told", "He asked whom they suspected, and Aamir was named"),
+                ArticleChainLink("He had Aamir wash", "and the water was poured over Sahl"),
+                ArticleChainLink("Sahl went on his way", "with nothing wrong with him"),
+            ], caption: "It happened in front of the Companions"),
             .longOnly(.text("An-Nawawi opens his commentary on these hadiths with the words of al-Maaziri:")),
             .longOnly(.quote(text: "“The great body of the scholars took this hadith at its apparent meaning and said: the eye is real. Groups of the innovators denied it” (al-Maaziri, in an-Nawawi’s SharH Sahih Muslim 14/171).", arabic: "أَخَذَ جَمَاهِيرُ العُلَمَاءِ بِظَاهِرِ هَذَا الحَدِيثِ وَقَالُوا: العَينُ حَقٌّ، وَأَنكَرَهُ طَوَائِفُ مِنَ المُبتَدِعَةِ", dimmed: true)),
             .longOnly(.callout("Ibn al-Qayyim said of those who dismiss the eye as imagination that they have little share of revelation or of reason, and that the thinking people of every nation, whatever their religion, do not deny it, though they differ over how it works (Zad al-Ma‘aad 4/152). What the Prophet (peace be upon him) reported is believed, whether or not the mind can trace its workings.", title: "The Creed of Ahl as-Sunnah", icon: "checkmark.seal.fill")),

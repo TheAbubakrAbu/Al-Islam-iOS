@@ -18,7 +18,7 @@ while IFS='|' read -r name args; do
     grep -oE "LAUNCH TIMING .* \+[0-9]+ ms" $out >> $SCR/logs/launch/$name.txt
   done
   echo "== $name ($RUNS runs)"
-  python3 - $SCR/logs/launch/$name.txt <<'PY'
+  python3 - $SCR/logs/launch/$name.txt $RUNS <<'PY'
 import sys, re, collections, statistics
 d = collections.defaultdict(list); order = []
 for line in open(sys.argv[1]):
@@ -29,6 +29,14 @@ for line in open(sys.argv[1]):
     d[k].append(int(m.group(2)))
 for k in order:
     v = d[k]; print(f"   {k:40s} median {int(statistics.median(v)):6d} ms  (n={len(v)}, min {min(v)}, max {max(v)})")
+# A tab the walk behind the cover never built pays for its whole build on its first open instead
+# (the Settings tab, 2026-11-29: a fixed 16 ms per tab lost a race with the display update on some
+# launches). Every tab's root must have run its first body before the reveal, on every launch.
+runs = int(sys.argv[2])
+for tab in ("hadith", "islam", "settings", "quran"):
+    built = len(d.get(f"{tab} root: first body", []))
+    if built < runs:
+        print(f"   MISSED: the {tab} tab was built behind the cover on {built} of {runs} launches")
 PY
 done <<'LIST'
 adhan|

@@ -142,6 +142,100 @@ enum AppLanguage {
 
     private static let rightToLeftLanguages: Set<String> = ["ar", "fa", "ur", "he", "ps", "sd", "ug", "yi", "ckb", "dv"]
 
+    // MARK: Choosing the language inside the app
+
+    /// One language the interface ships in.
+    struct Choice: Identifiable, Equatable {
+        let code: String
+        var id: String { code }
+
+        /// The language in its own words ("Français", "العربية"): the name its own readers look for,
+        /// whatever language the list around it is in.
+        var ownName: String {
+            let locale = Locale(identifier: code)
+            return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
+        }
+
+        /// Its name in the language on screen now ("French").
+        var localName: String {
+            let locale = Locale(identifier: AppLanguage.code)
+            return (locale.localizedString(forLanguageCode: code) ?? code).capitalized(with: locale)
+        }
+    }
+
+    /// Every language the app ships, English first and then in the order they were added, which is
+    /// also roughly by how many readers each has. Anything the bundle holds beyond that list follows.
+    static var choices: [Choice] {
+        let shipped = Bundle.main.localizations.filter { $0 != "Base" }
+        let order = ["en", "ar", "ur", "id", "ms", "tr", "fr", "bn", "ru", "hi", "de", "es", "ml", "ta", "nl"]
+        return (order.filter(shipped.contains) + shipped.filter { !order.contains($0) }.sorted()).map(Choice.init)
+    }
+
+    /// The language chosen for THIS app, nil while it follows the phone. iOS keeps a per-app language
+    /// as `AppleLanguages` in the app's own defaults (it is what Settings > the app > Language writes),
+    /// so the app's own domain is read, not the merged view `UserDefaults.standard` gives, which
+    /// always has the phone's list in it.
+    static var chosenCode: String? {
+        guard let bundleID = Bundle.main.bundleIdentifier,
+              let own = UserDefaults.standard.persistentDomain(forName: bundleID)?["AppleLanguages"] as? [String],
+              let first = own.first else { return nil }
+        return shipped(for: [first])
+    }
+
+    /// The language the phone's own list would give the app.
+    static var systemCode: String {
+        if let code = shipped(for: phoneLanguages) { return code }
+        // The phone's list could not be read: while the app follows the phone, the language on screen IS
+        // the answer.
+        return chosenCode == nil ? code : "en"
+    }
+
+    /// The phone's preferred languages, from the any-application domain. Measured inside the app on the
+    /// simulator (2026-11-29), with the phone at `en-US, ar-US` and French chosen in the app:
+    /// `CFPreferencesCopyAppValue(_, kCFPreferencesAnyApplication)` gave `en-US, ar-US`; `UserDefaults.standard`,
+    /// `Locale.preferredLanguages` and the app's own domain gave `fr`; `CFPreferencesCopyValue` naming the
+    /// user and host, and `persistentDomain(forName: globalDomain)`, gave nothing at all in the sandbox (that
+    /// is what lost a choice's fallbacks and hid the Open Settings row on every phone).
+    private static var phoneLanguages: [String] {
+        if let global = CFPreferencesCopyAppValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication) as? [String],
+           !global.isEmpty {
+            return global
+        }
+        // While the app follows the phone, its own list IS the phone's.
+        return chosenCode == nil ? Locale.preferredLanguages : []
+    }
+
+    /// Whether the Settings app has a Language row on this app's page. iOS offers it only while the phone
+    /// itself lists more than one language (checked 2026-11-29 on iOS 26.5: `en-US` alone, no row at all;
+    /// `en-US, ar-US`, "Preferred Language: Language"), so with one the door there leads nowhere.
+    static var settingsOffersLanguageRow: Bool { phoneLanguages.count > 1 }
+
+    /// The shipped language a list of preferences resolves to, by the system's own matching.
+    private static func shipped(for preferences: [String]) -> String? {
+        guard !preferences.isEmpty else { return nil }
+        let shipped = Bundle.main.localizations.filter { $0 != "Base" }
+        return Bundle.preferredLocalizations(from: shipped, forPreferences: preferences).first
+    }
+
+    /// Sets the app's own language, or (nil) hands it back to the phone. It is the same value the
+    /// Settings app writes, so the two agree. The interface is resolved once, as the process starts
+    /// (`Bundle.main.preferredLocalizations`, and every `String(localized:)` with it), so the choice
+    /// shows the next time the app opens: there is no switching a running app, and an app may not
+    /// quit itself.
+    static func choose(_ code: String?) {
+        guard let code else {
+            UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+            return
+        }
+        // The phone's own languages stay behind the choice, in their order, as the fallbacks.
+        func base(_ tag: String) -> String { tag.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? tag }
+        let rest = phoneLanguages.filter { base($0) != base(code) }
+        UserDefaults.standard.set([code] + rest, forKey: "AppleLanguages")
+        #if DEBUG
+        NSLog("AppLanguage.choose %@ -> %@", code, ([code] + rest).joined(separator: ","))
+        #endif
+    }
+
     /// The Islam tab's articles have no translation yet: in Arabic they read English, laid out left to right
     /// (`ArticleLanguage`), and the few labels inside them whose key a translated screen shares ("Read the
     /// hadith") keep English with them rather than mixing. Everything else on that tab is translated.

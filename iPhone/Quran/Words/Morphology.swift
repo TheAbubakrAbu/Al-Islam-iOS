@@ -380,6 +380,8 @@ struct RootOccurrencesView: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var quranData = QuranData.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
 
     let title: String
     let locations: [WordLocation]

@@ -119,10 +119,14 @@ struct ArabicView: View {
     /// its own before the shelves existed and keeps its own menu button (Abu, 2026-09-22:
     /// "alphabetical order, similar shapes and heavy versus light"), so the Tajweed Rules button
     /// never lands on it and never shows a second check for it. The banner's chip row is the one
-    /// place every rule sits together, Heavy or Light included (`axisBanner`).
+    /// place every rule sits together, Heavy or Light included (`axisBanner`). Sun and Moon Letters
+    /// joined it on 2026-11-30 (Abu: "we should do solar versus lunar as an easy filter").
     private static func shelfAxes(_ shelf: LetterAxis.Shelf) -> [LetterAxis] {
-        shelf.axes.filter { $0 != .weight }
+        shelf.axes.filter { !quickAxes.contains($0) }
     }
+
+    /// The rules with a menu button of their own, above the divider.
+    private static let quickAxes: [LetterAxis] = [.weight, .lamOfAl]
 
     /// True when the active grouping is one of `shelf`'s own axes (its menu button then shows a check).
     private func isOnShelf(_ shelf: LetterAxis.Shelf) -> Bool {
@@ -435,7 +439,7 @@ struct ArabicView: View {
 
     #if os(iOS)
     /// The card the alphabet opens on (`ResourceHero`).
-    private static var hero: ResourceHero<ArabicSunMoonLettersArt> {
+    private static var hero: ResourceHero<ArabicAlphabetArt> {
         ResourceHero(
             eyebrow: String(localized: "THE LANGUAGE OF THE QURAN"),
             systemImage: "textformat.size.ar",
@@ -448,7 +452,7 @@ struct ArabicView: View {
                 ResourceHeroStat("\(ReadingTier.all.count)".localizedDigits, String(localized: "reading tiers")),
             ]
         ) {
-            ArabicSunMoonLettersArt()
+            ArabicAlphabetArt()
         }
     }
     #endif
@@ -501,7 +505,7 @@ struct ArabicView: View {
 
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search letters"))
         // The watch has no floating bottom bar to order against, so it is styled here (the iOS branch
         // styles before its bottom bar; the 2026-10-07 reorder had dropped the watch's call).
         .applyConditionalListStyle()
@@ -577,7 +581,7 @@ struct ArabicView: View {
                 // Settings -> Islam Settings -> Arabic Text. The watch keeps its own in-list section
                 // (`arabicFontPickerSection`, above) - it has no Settings page to move it to.
                 HStack(spacing: 8) {
-                    SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search"))
+                    SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search letters"))
 
                     Menu {
                         groupingMenuItems
@@ -1520,9 +1524,9 @@ struct ArabicView: View {
     }
 
     #if os(iOS)
-    /// The grouping menu, FLAT (Abu, 2026-09-22: "don't make them a menu in a menu"): the three
-    /// groupings this screen has always had, alphabetical, similar shapes and heavy or light, then
-    /// one button per tajweed shelf (Makharij, Sifaat, Tajweed Rules). A shelf button lands on the
+    /// The grouping menu, FLAT (Abu, 2026-09-22: "don't make them a menu in a menu"): the quick
+    /// groupings, alphabetical, similar shapes, heavy or light and (since 2026-11-30) sun and moon
+    /// letters, then one button per tajweed shelf (Makharij, Sifaat, Tajweed Rules). A shelf button lands on the
     /// shelf's remembered axis, and the banner above the letters carries a chip for each axis on that
     /// shelf, so the choice inside a shelf is made on the page, not in a submenu. Each SHELF is named
     /// in English AND Arabic (Abu, 2026-09-20): the Arabic term is the one a teacher will use. The
@@ -1538,7 +1542,9 @@ struct ArabicView: View {
 
         groupingButton(.alphabetical)
         groupingButton(.shape)
-        groupingButton(.axis(.weight))
+        ForEach(Self.quickAxes) { axis in
+            groupingButton(.axis(axis))
+        }
 
         Divider()
 
@@ -1568,13 +1574,14 @@ struct ArabicView: View {
     /// heavy versus light dont include arabic for just the menu there, keep it everywhere else"):
     /// they sit beside Alphabetical Order and Similar Shapes, which have no Arabic term, and the one
     /// Arabic name in the group read as a fourth kind of entry. The Arabic is still on the banner,
-    /// the family header, the axis page and every shelf button below the divider.
+    /// the family header, the axis page and every shelf button below the divider. An axis goes by its
+    /// chip name: "Sun and Moon Letters" took two lines beside the one-line rest.
     private func groupingButton(_ option: Grouping) -> some View {
         Button {
             setGrouping(option)
         } label: {
             Label(
-                option.axis?.title ?? option.title,
+                option.axis?.shortTitle ?? option.title,
                 systemImage: option == grouping ? "checkmark" : option.icon
             )
         }

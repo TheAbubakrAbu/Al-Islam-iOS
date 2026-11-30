@@ -441,6 +441,20 @@ private struct ScrollProgressStrip: View {
     }
 }
 
+/// The air under a progress bar that heads a list (Abu, 2026-11-29: "Any time there is a progress
+/// view at the top in a list or scroll view put some padding between the top and the stuff"). The
+/// bar is drawn over the list's top edge, and a list that opens on a card (the 99 Names, a hadith
+/// book) had the card's rim touching it; under a section header (the Quran tab, Hisn al-Muslim)
+/// the header's own few points were all there was.
+enum TopProgressBar {
+    /// From the list's top edge to whatever the list starts with. The bar is the first 3 pt of it,
+    /// and a card draws its rim 2 pt inside its row: a card's rim stands 7 pt under the bar.
+    static let clearance: CGFloat = 8
+    /// What the two readers add under their bar, which heads a pinned header and not the list. The
+    /// glass pill under it already stood 4 pt off: 3 more is the same 7 pt.
+    static let readerExtra: CGFloat = 3
+}
+
 /// `scrollProgressBar`. The model is plain `@State`, a reference nobody here observes: the list this
 /// wraps is never asked to redraw by its own scrolling.
 private struct ScrollProgressBarModifier: ViewModifier {
@@ -450,10 +464,28 @@ private struct ScrollProgressBarModifier: ViewModifier {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     func body(content: Content) -> some View {
-        content.overlay(alignment: .top) {
-            if shown, systemSettings.showJumpRail {
-                ScrollProgressStrip(model: model, color: appearanceSettings.accentColor.color)
+        let barOn = shown && systemSettings.showJumpRail
+        content
+            .modifier(TopProgressBarClearance(isOn: barOn))
+            .overlay(alignment: .top) {
+                if barOn {
+                    ScrollProgressStrip(model: model, color: appearanceSettings.accentColor.color)
+                }
             }
+    }
+}
+
+/// `TopProgressBar.clearance` at the head of the list's content, while the bar is on. A margin of the
+/// CONTENT, so it scrolls away with the first row and the rows still pass under the bar; nothing
+/// (no change to the list's own margin) while the bar is off. iOS 17+, as the rail's room is.
+private struct TopProgressBarClearance: ViewModifier {
+    let isOn: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *) {
+            content.contentMargins(.top, isOn ? TopProgressBar.clearance : nil, for: .scrollContent)
+        } else {
+            content
         }
     }
 }

@@ -256,6 +256,7 @@ struct SahabahScholarsView: View {
 
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the first scholars of Islam were the Companions, taught directly by the Prophet. Every chain of knowledge in the religion passes through them.")
+                    ArticleRootCard("sahabah")
                 }
 
                 Section(header: ArticleHeader("WHY SCHOLARS MATTER")) {
@@ -274,6 +275,12 @@ struct SahabahScholarsView: View {
                     ScriptureQuote(hadith: "bukhari:100", cite: "Sahih al-Bukhari 100", arabic: 32...60, english: 6...71)
 
                     ArticleParagraph(verbatim: "Knowledge in Islam is not opinion; it is transmission. A scholar is one who carries the Quran and the Sunnah with understanding, from a teacher who carried it from his, back to the Companions and the Prophet (peace be upon him). This is why the scholars of Ahl as-Sunnah are known by their chains and their teachers.")
+                    ArticleChainDiagram([
+                        ArticleChainLink("The scholar", "carries the Quran and the Sunnah with understanding"),
+                        ArticleChainLink("His teacher", "who carried it from his own teacher"),
+                        ArticleChainLink("The Companions", "taught directly by the Prophet ﷺ"),
+                        ArticleChainLink("The Prophet ﷺ", "the chain goes back to him"),
+                    ], caption: "Knowledge is transmission, not opinion")
                 }
 
                 Section(header: ArticleHeader("THE FIRST SCHOLARS")) {
@@ -281,6 +288,14 @@ struct SahabahScholarsView: View {
                     ScriptureQuote(hadith: "tirmidhi:3790", cite: "Jami‘ at-Tirmidhi 3790; graded Sahih by al-Albani", arabic: 31...67, english: 7...101)
 
                     ScriptureQuote(hadith: "bukhari:4999", cite: "Sahih al-Bukhari 4999", arabic: 34...47, english: 22...36)
+                    ArticleTableCard("Singled out for knowledge", columns: ["Field", "Companion"], rows: [
+                        ["Quran recitation", "Ubayy ibn Ka‘b, the master of the reciters"],
+                        ["Tafsir", "Abdullah ibn Abbas, “the Interpreter of the Quran”"],
+                        ["Hadith narration", "Abu Hurayrah, its most prolific narrator"],
+                        ["Lawful and unlawful", "Mu‘adh ibn Jabal, the most knowledgeable in it"],
+                        ["Inheritance law", "Zayd ibn Thaabit, the most knowledgeable in it"],
+                        ["Judging", "Ali ibn Abi Talib, a judge of the highest rank"],
+                    ])
                 }
 
                 Section(header: ArticleHeader("THE RIGHTLY GUIDED CALIPHS")) {
@@ -295,6 +310,12 @@ struct SahabahScholarsView: View {
 
                     ScholarEntry(name: "Ali ibn Abi Talib", arabic: "عَلِيُّ بنُ أَبِي طَالِبٍ", meta: "d. 40 AH / 661 CE · Kufah", description: "Raised in the Prophet’s house and among the first to believe. The Prophet (peace be upon him) gave him the banner at Khaybar, saying Allah would grant victory at his hands (Sahih al-Bukhari 3701). A judge of the highest rank, the teacher of the scholars of Kufah, and the narrator of the hadith on the Khawaarij, whom he fought.")
                     ScriptureQuote(hadith: "bukhari:3701", cite: "Sahih al-Bukhari 3701, Sahih Muslim 2406", arabic: 28...35, english: 4...21)
+                    ArticleTimelineCard([
+                        ArticleMoment("The Prophet ﷺ", "Zayd ibn Thaabit was his scribe of revelation"),
+                        ArticleMoment("Abu Bakr", "Ordered the first collection of the Quran", "He chose Zayd ibn Thaabit to collect it."),
+                        ArticleMoment("Uthman", "Gathered the nation upon one written Quran", "He chose Zayd to head its transcription and sent official copies to the great cities."),
+                        ArticleMoment("Today", "The muSHaf every Muslim reads"),
+                    ], title: "How the Quran was gathered")
                 }
 
                 Section(header: ArticleHeader("THE SCHOLARS AMONG THE COMPANIONS")) {
@@ -331,6 +352,17 @@ struct SahabahScholarsView: View {
                     ScriptureQuote(hadith: "bukhari:5048", cite: "Sahih al-Bukhari 5048, Sahih Muslim 793", arabic: 40...49, english: 7...25)
                     ScriptureQuote(hadith: "tirmidhi:3801", cite: "Jami‘ at-Tirmidhi 3801; graded Sahih by al-Albani", arabic: 40...49, english: 7...25)
                     ScriptureQuote(hadith: "bukhari:6334", cite: "Sahih al-Bukhari 6334, Sahih Muslim 2480", arabic: 25...32, english: 0...30)
+                    ArticleTableCard("Schools rooted in a Companion", columns: ["Companion", "His students", "The school"], rows: [
+                        ["Abdullah ibn Mas‘ud", "Alqamah, al-Aswad, Masrooq", "The Iraqi school of fiqh"],
+                        ["Abdullah ibn Abbas", "Mujaahid, Ikrimah, Sa‘id ibn Jubayr, ATaa’", "The Makkan school of tafsir"],
+                        ["Abdullah ibn Umar", "Naafi‘ and Saalim", "A root of Imam Malik’s Madinan school"],
+                    ], note: "Ibn Mas‘ud’s line ran on through Ibrahim an-Nakha‘i and Hammaad to Abu Hanifah.")
+                    ArticleStatGrid([
+                        ArticleStat("6th", "to accept Islam: Ibn Mas‘ud"),
+                        ArticleStat("2,000+", "hadith narrated from A’ishah"),
+                        ArticleStat("5,000+", "hadith through Abu Hurayrah"),
+                        ArticleStat("10 yrs", "Anas served the Prophet ﷺ"),
+                    ])
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -441,11 +473,15 @@ struct SalafScholarsView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: the Taabi‘oon learned from the Companions, their students became the imams of fiqh and hadith, and together these three generations are the Salaf whose understanding defines Ahl as-Sunnah.")
+                    ArticleRootCard("salaf")
                 }
 
                 Section(header: ArticleHeader("THE TAABI‘OON (SUCCESSORS)")) {
+                    ArticleRootCard("tabiun")
                     ArticleParagraph(articleMarkdown: "The **Taabi‘oon (التَّابِعُون)** met the Companions and took the religion from them. The Prophet (peace be upon him) called them the second best generation (Sahih al-Bukhari 2652).")
                     ScriptureQuote(hadith: "bukhari:2652", cite: "Sahih al-Bukhari 2652, Sahih Muslim 2533", arabic: 29...37, english: 4...23)
                     ArticleParagraph(verbatim: "Among the greatest:")
@@ -473,6 +509,12 @@ struct SalafScholarsView: View {
 
                 Section(header: ArticleHeader("THE IMAMS OF FIQH")) {
                     ArticleParagraph(articleMarkdown: "The students of the Taabi‘oon, the **Atbaa‘ at-Taabi‘een**, were the third generation. From them and from the students they taught came the four imams of the schools of fiqh (see “The Madhaahib of Fiqh”): **Abu Hanifah** (80–150 AH), **Malik** (93–179 AH), **ash-Shafi‘i** (150–204 AH), and **Ahmad ibn Hanbal** (164–241 AH).")
+                    ArticleTimelineCard([
+                        ArticleMoment("80–150 AH", "Abu Hanifah", "Taught by Hammaad, the student of Ibrahim an-Nakha‘i, the jurist of Iraq."),
+                        ArticleMoment("93–179 AH", "Malik", "Taught by Ibn Shihaab az-Zuhri of Madinah."),
+                        ArticleMoment("150–204 AH", "Ash-Shafi‘i", "Taught by Sufyan ibn Uyaynah, the hadith master of Makkah, and by Wakee‘ in Kufah."),
+                        ArticleMoment("164–241 AH", "Ahmad ibn Hanbal", "Also taught by Sufyan ibn Uyaynah and Wakee‘. His companions were the teachers of al-Bukhari."),
+                    ], title: "The four imams and their teachers")
 
                     ScholarBookshelf([
                         ScholarBook("Al-Fiqh al-Akbar", "الفِقهُ الأَكبَر", "The Greater Understanding", .creed, by: "Abu Hanifah", note: "A short creed narrated from him; the scholars differ over how reliably its wording reaches him. His fiqh itself was written down by his students Abu Yusuf and Muhammad ibn al-Hasan."),
@@ -539,6 +581,14 @@ struct SalafScholarsView: View {
                         ScholarBook("AD-Du‘afaa’ wal-Matrookoon", "الضُّعَفَاءُ وَالمَترُوكُون", "The Weak and Abandoned Narrators", .narrators, by: "an-Nasa’i"),
                         ScholarBook("Sunan Ibn Majah", "سُنَنُ ابنِ مَاجَه", "The Sunan of Ibn Majah", .hadith, by: "Ibn Majah", note: "The sixth of the six books."),
                     ])
+                    ArticleTableCard("The authors of the six books", columns: ["Author", "Died", "Known for"], rows: [
+                        ["Al-Bukhari", "256 AH", "His Sahih, the most authentic book after the Quran"],
+                        ["Muslim", "261 AH", "His Sahih, second in authenticity, first in arrangement"],
+                        ["Abu Dawud", "275 AH", "His Sunan, the hadith of rulings"],
+                        ["At-Tirmidhi", "279 AH", "Recorded each hadith’s grade and the jurists’ opinions"],
+                        ["An-Nasa’i", "303 AH", "The strictest of the Sunan authors in narrators"],
+                        ["Ibn Majah", "273 AH", "His Sunan, the sixth of the six books"],
+                    ])
 
                     ScholarEntry(name: "Ad-Darimi, Ibn Khuzaymah, Ibn Hibbaan, ad-DaaraquTni, al-Haakim, al-Bayhaqi", arabic: "الحُفَّاظ", meta: "3rd to 5th century AH", description: "The hadith masters whose Sunan, Sahihs, and Mustadrak preserved what the six left, and whose books on creed (al-Bukhari’s Khalq Af‘aal al-Ibaad, the reply to the Jahmiyyah of Uthman ibn Sa‘id ad-Darimi (d. 280 AH), a different man from the Darimi of the Sunan, Ibn Khuzaymah’s Kitaab at-TawHeed) recorded the Athari creed with its evidences; al-Bayhaqi, though Ash‘ari in creed, preserved in al-Asmaa’ waS-Sifaat the narrations of the Salaf on the attributes.", books: [
                         ScholarBook("Sunan ad-Darimi", "سُنَنُ الدَّارِمِيّ", "The Sunan of ad-Darimi", .hadith, by: "Abdullah ad-Darimi"),
@@ -576,6 +626,13 @@ struct SalafScholarsView: View {
                     ScriptureQuote(hadith: "muslim:2699a", cite: "Sahih Muslim 2699", arabic: 101...125, english: 111...166)
 
                     ArticleParagraph(verbatim: "The Salaf were such gatherings: men who sat before the Companions and passed on what they heard, word for word, with the names of those they heard it from. They did not philosophise the creed, and they did not invent worship. Their agreement is a proof, because the Prophet (peace be upon him) guaranteed their goodness.")
+                    ArticleChainDiagram([
+                        ArticleChainLink("The imams of hadith", "the generation after the four imams, whose collections preserve the Sunnah"),
+                        ArticleChainLink("The four imams of fiqh", "from the third generation and the students they taught"),
+                        ArticleChainLink("Atbaa‘ at-Taabi‘een", "the third generation, the students of the Taabi‘oon"),
+                        ArticleChainLink("The Taabi‘oon", "met the Companions and took the religion from them"),
+                        ArticleChainLink("The Companions", "the teachers of the Taabi‘oon"),
+                    ], caption: "The religion carried by chains of teacher and student")
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
@@ -595,14 +652,28 @@ struct TabariView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: Ibn Jareer at-Tabari (224–310 AH) wrote the greatest early tafsir and the great early history of Islam, gathering the explanations of the Companions and Taabi‘oon with their chains.")
                 }
 
                 Section(header: ArticleHeader("HIS LIFE")) {
                     ArticleParagraph(articleMarkdown: "**Abu Ja‘far Muhammad ibn Jareer at-Tabari (مُحَمَّدُ بنُ جَرِيرٍ الطَّبَرِيُّ)** was born in 224 AH / 839 CE in Aamul in Tabaristan, on the southern shore of the Caspian Sea. He memorised the Quran at seven, led the prayer at eight, and wrote hadith at nine. He travelled to Rayy, Baghdad, Basrah, Kufah, Syria, and Egypt in search of knowledge, then settled in Baghdad, where he taught until his death in 310 AH / 923 CE.")
+                    ArticleTimelineCard([
+                        ArticleMoment("224 AH / 839 CE", "Born in Aamul in Tabaristan", "On the southern shore of the Caspian Sea."),
+                        ArticleMoment("Age seven", "Memorised the Quran"),
+                        ArticleMoment("Age eight", "Led the prayer"),
+                        ArticleMoment("Age nine", "Wrote hadith"),
+                        ArticleMoment("In search of knowledge", "Travelled to Rayy, Baghdad, Basrah, Kufah, Syria, and Egypt"),
+                        ArticleMoment("310 AH / 923 CE", "His death", "He had settled in Baghdad, where he taught until he died."),
+                    ], title: "The life of at-Tabari")
 
                     ArticleParagraph(verbatim: "He never married, ate little, and is said to have written forty pages a day for forty years. He refused gifts from rulers and the office of judge, living from a small income sent by his father from Tabaristan.")
+                    ArticleStatGrid([
+                        ArticleStat("40", "pages a day, it is said"),
+                        ArticleStat("40 yrs", "at that pace, it is said"),
+                    ])
                 }
 
                 Section(header: ArticleHeader("HIS WORKS")) {
@@ -618,6 +689,13 @@ struct TabariView: View {
 
                 Section(header: ArticleHeader("HIS CREED")) {
                     ArticleParagraph(verbatim: "In SareeH as-Sunnah he laid out the belief of Ahl as-Sunnah: that the Quran is the speech of Allah, uncreated; that the believers will see their Lord on the Day of Resurrection; that faith is word and deed and increases and decreases; that the decree, good and bad, is from Allah; and that the best of the nation after its Prophet are Abu Bakr, Umar, Uthman, and Ali. He affirmed the attributes as they came, and his tafsir on the verse of the Throne affirms Allah’s rising without asking how.")
+                    ArticleChecklist([
+                        "The **Quran** is the speech of Allah, uncreated",
+                        "The believers will **see their Lord** on the Day of Resurrection",
+                        "**Faith** is word and deed, and it increases and decreases",
+                        "The **decree**, good and bad, is from Allah",
+                        "The best of the nation after its Prophet: **Abu Bakr, Umar, Uthman, and Ali**",
+                    ], title: "The creed in SareeH as-Sunnah")
 
                     ArticleParagraph(verbatim: "He was a mujtahid whose own school of fiqh, the Jareeriyyah, was followed for a time and then faded, which shows that a man can be an imam of the nation without leaving behind a madhhab.")
                 }
@@ -648,6 +726,11 @@ struct IbnTaymiyyahView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("HIS LIFE")) {
                         ArticleParagraph(articleMarkdown: "**Taqi ad-Deen Ahmad ibn Abd al-Haleem ibn Abd as-Salaam ibn Taymiyyah (أَحمَدُ بنُ عَبدِ الحَلِيمِ بنِ تَيمِيَّةَ)** was born on 10 Rabi‘ al-Awwal 661 AH / 22 January 1263 CE in Harraan, in a family of Hanbali scholars. When the Mongols advanced, the family fled to Damascus in 667 AH, carrying their books on a cart. His father taught at the Umayyad Mosque, and when he died in 682 AH the son, at twenty-one, took his teaching post.")
+                        ArticleTimelineCard([
+                            ArticleMoment("661 AH / 1263 CE", "Born in Harraan", "On 10 Rabi‘ al-Awwal (22 January), in a family of Hanbali scholars."),
+                            ArticleMoment("667 AH", "The family fled to Damascus", "The Mongols were advancing. They carried their books on a cart."),
+                            ArticleMoment("682 AH", "Took his father’s teaching post", "His father, who taught at the Umayyad Mosque, died. The son was twenty-one."),
+                        ], title: "His early years")
 
                         ArticleParagraph(verbatim: "He memorised the Quran as a child and mastered hadith, fiqh, Arabic, tafsir, and the books of the sects and the philosophers, so that he could refute them from their own words. He never married, lived simply, and gave away what he had.")
                     }
@@ -656,6 +739,15 @@ struct IbnTaymiyyahView: View {
                         ArticleParagraph(verbatim: "When the Mongols under Ghazan took Damascus in 699 AH, he went to the Mongol camp himself and demanded the release of the prisoners. In 702 AH, at the battle of ShaqHab, he stood among the soldiers, gave the fatwa that fighting the Mongols was obligatory although they professed Islam, since they ruled by the Yasa of Genghis Khan, and swore to the hesitant that Allah would give victory. The Mongols were defeated.")
 
                         ArticleParagraph(verbatim: "His refutations of grave-worship, of the philosophers, and of the theologians made him enemies among the rulers’ scholars. He was imprisoned in Cairo (705–707 AH) over his creed, in Alexandria in 709 AH, in the citadel of Damascus in 720 AH over a fatwa on divorce, and finally in 726 AH over his ruling that travelling to visit graves is not legislated. Denied ink and paper in the end, he died in the citadel on 20 Dhul-Qa‘dah 728 AH / 26 September 1328 CE. Ibn Kathir records that the crowd at his funeral was beyond counting, the largest Damascus had seen.")
+                        ArticleTimelineCard([
+                            ArticleMoment("699 AH", "Went to the Mongol camp", "The Mongols under Ghazan had taken Damascus. He demanded the release of the prisoners."),
+                            ArticleMoment("702 AH", "The battle of ShaqHab", "He stood among the soldiers and gave the fatwa that fighting the Mongols was obligatory. The Mongols were defeated."),
+                            ArticleMoment("705–707 AH", "Imprisoned in Cairo", "Over his creed."),
+                            ArticleMoment("709 AH", "Imprisoned in Alexandria"),
+                            ArticleMoment("720 AH", "Imprisoned in the citadel of Damascus", "Over a fatwa on divorce."),
+                            ArticleMoment("726 AH", "Imprisoned for the last time", "Over his ruling that travelling to visit graves is not legislated."),
+                            ArticleMoment("728 AH / 1328 CE", "Died in the citadel", "On 20 Dhul-Qa‘dah (26 September), denied ink and paper in the end. The crowd at his funeral was beyond counting."),
+                        ], title: "The Mongols and the trials")
 
                         ArticleParagraph(verbatim: "Ibn al-Qayyim heard him say in prison:")
                         ScriptureQuote(text: "“What can my enemies do to me? My paradise and my garden are in my breast; wherever I go they go with me and never leave me. My imprisonment is seclusion, my killing is martyrdom, and my expulsion from my land is travel” (Ibn al-Qayyim, al-Waabil aS-Sayyib, p. 48).", arabic: "مَا يَصنَعُ أَعدَائِي بِي؟ أَنَا جَنَّتِي وَبُستَانِي فِي صَدرِي، أَينَ رُحتُ فَهِيَ مَعِي لَا تُفَارِقُنِي، إِنَّ حَبسِي خَلوَةٌ، وَقَتلِي شَهَادَةٌ، وَإِخرَاجِي مِن بَلَدِي سِيَاحَةٌ", dimmed: true)
@@ -683,6 +775,15 @@ struct IbnTaymiyyahView: View {
 
                     Section(header: ArticleHeader("HIS STUDENTS")) {
                         ArticleParagraph(articleMarkdown: "His greatest legacy is the men he taught and who kept his company: **Ibn al-Qayyim**, who never left him from 712 AH and was imprisoned with him; **adh-Dhahabi**, the historian of Islam; **Ibn Kathir**, the mufassir and historian; **al-Mizzi**, his older companion and the master of the narrators of the six books; **Ibn Abd al-Haadi**, who wrote his biography; **Ibn MufliH**, the Hanbali jurist; and **al-Bazzaar**, who recorded his manners. Ibn al-Qayyim, adh-Dhahabi, and Ibn Kathir have their own articles here.")
+                        ArticleTableCard("His students and companions", columns: ["Name", "Who he was"], rows: [
+                            ["Ibn al-Qayyim", "Never left him from 712 AH; imprisoned with him"],
+                            ["Adh-Dhahabi", "The historian of Islam"],
+                            ["Ibn Kathir", "The mufassir and historian"],
+                            ["Al-Mizzi", "His older companion; master of the six books’ narrators"],
+                            ["Ibn Abd al-Haadi", "Wrote his biography"],
+                            ["Ibn MufliH", "The Hanbali jurist"],
+                            ["Al-Bazzaar", "Recorded his manners"],
+                        ])
 
                         ArticleParagraph(verbatim: "Adh-Dhahabi wrote that he had not seen anyone like him, and Ibn Hajar al-Asqalaani, who differed with him on some matters, endorsed the book defending him and wrote that his fame needs no description. Like every scholar after the Prophet (peace be upon him), he could err, and the scholars of the Sunnah accepted from him what agreed with the evidence and left what did not, which is exactly what he asked of them.")
                     }
@@ -740,8 +841,16 @@ struct IbnQayyimView: View {
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("HIS LIFE")) {
                         ArticleParagraph(articleMarkdown: "**Shams ad-Deen Muhammad ibn Abi Bakr ibn Ayyub (مُحَمَّدُ بنُ أَبِي بَكرٍ ابنُ قَيِّمِ الجَوزِيَّةِ)** was born in 691 AH / 1292 CE in Damascus. His father was the **qayyim**, the caretaker, of the Jawziyyah school, hence the name Ibn Qayyim al-Jawziyyah. He studied every science of the religion with the scholars of Damascus and, from 712 AH, devoted himself to Ibn Taymiyyah, staying with him until the shaykh died in 728 AH.")
+                        ArticleTermCard("Ibn al-Qayyim", arabic: "ابنُ قَيِّمِ الجَوزِيَّةِ", meaning: "His father was the **qayyim**, the caretaker, of the Jawziyyah school, and he takes his name from him.")
 
                         ArticleParagraph(verbatim: "He was imprisoned with his teacher in the citadel for holding that travelling to visit graves is not legislated, and was released after the shaykh’s death. He spent the prison reading the Quran and in reflection, and later said it opened to him what he could not have gained outside. He taught at the Sadriyyah school, led prayer at the Jawziyyah, performed Hajj many times, and died on 13 Rajab 751 AH / 1350 CE.")
+                        ArticleTimelineCard([
+                            ArticleMoment("691 AH / 1292 CE", "Born in Damascus", "He studied every science of the religion with the scholars of the city."),
+                            ArticleMoment("712 AH", "Devoted himself to Ibn Taymiyyah", "He stayed with him until the shaykh died."),
+                            ArticleMoment("In the citadel", "Imprisoned with his teacher", "For holding that travelling to visit graves is not legislated. He spent the prison reading the Quran and in reflection."),
+                            ArticleMoment("728 AH", "Ibn Taymiyyah died", "He was released after the shaykh’s death."),
+                            ArticleMoment("751 AH / 1350 CE", "Died on 13 Rajab", "He had taught at the Sadriyyah school, led prayer at the Jawziyyah, and performed Hajj many times."),
+                        ], title: "The life of Ibn al-Qayyim")
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
@@ -767,6 +876,11 @@ struct IbnQayyimView: View {
 
                     Section(header: ArticleHeader("HIS WORDS")) {
                         ScriptureQuote(text: "“In the heart is a disorder that nothing gathers except turning to Allah; in it is a loneliness that nothing removes except intimacy with Him in solitude; in it is a sorrow that nothing takes away except the joy of knowing Him and the truthfulness of dealing with Him” (Madaarij as-Saalikeen 3/156).", arabic: "فِي القَلبِ شَعَثٌ لَا يَلُمُّهُ إِلَّا الإِقبَالُ عَلَى اللَّهِ، وَفِيهِ وَحشَةٌ لَا يُزِيلُهَا إِلَّا الأُنسُ بِهِ فِي خَلوَتِهِ، وَفِيهِ حُزنٌ لَا يُذهِبُهُ إِلَّا السُّرُورُ بِمَعرِفَتِهِ وَصِدقِ مُعَامَلَتِهِ", dimmed: true)
+                        ArticleTableCard("His words on the heart", columns: ["In the heart", "Nothing ends it except"], rows: [
+                            ["A disorder", "Turning to Allah"],
+                            ["A loneliness", "Intimacy with Him in solitude"],
+                            ["A sorrow", "The joy of knowing Him and truthfulness in dealing with Him"],
+                        ], note: "Madaarij as-Saalikeen 3/156")
 
                         ArticleParagraph(articleMarkdown: "His students included **Ibn Kathir**, who said he had not seen anyone who worshipped more than him, and **Ibn Rajab al-Hanbali**, the author of Jami‘ al-Ulum wal-Hikam, who studied with him in his last years.")
                     }
@@ -775,6 +889,7 @@ struct IbnQayyimView: View {
                 ArticleOnly(.short) {
                     Section(header: ArticleHeader("HIS LIFE")) {
                         ArticleParagraph(articleMarkdown: "**Shams ad-Deen Muhammad ibn Abi Bakr (مُحَمَّدُ بنُ أَبِي بَكرٍ ابنُ قَيِّمِ الجَوزِيَّةِ)**, born in Damascus in 691 AH / 1292 CE, takes his name from his father, the **qayyim** (caretaker) of the Jawziyyah school. From 712 AH he kept the company of Ibn Taymiyyah until the shaykh died, and he died in 751 AH / 1350 CE.")
+                        ArticleTermCard("Ibn al-Qayyim", arabic: "ابنُ قَيِّمِ الجَوزِيَّةِ", meaning: "His father was the **qayyim**, the caretaker, of the Jawziyyah school, and he takes his name from him.")
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
@@ -790,6 +905,11 @@ struct IbnQayyimView: View {
 
                     Section(header: ArticleHeader("HIS WORDS")) {
                         ScriptureQuote(text: "“In the heart is a disorder that nothing gathers except turning to Allah; in it is a loneliness that nothing removes except intimacy with Him in solitude; in it is a sorrow that nothing takes away except the joy of knowing Him and the truthfulness of dealing with Him” (Madaarij as-Saalikeen 3/156).", arabic: "فِي القَلبِ شَعَثٌ لَا يَلُمُّهُ إِلَّا الإِقبَالُ عَلَى اللَّهِ، وَفِيهِ وَحشَةٌ لَا يُزِيلُهَا إِلَّا الأُنسُ بِهِ فِي خَلوَتِهِ، وَفِيهِ حُزنٌ لَا يُذهِبُهُ إِلَّا السُّرُورُ بِمَعرِفَتِهِ وَصِدقِ مُعَامَلَتِهِ", dimmed: true)
+                        ArticleTableCard("His words on the heart", columns: ["In the heart", "Nothing ends it except"], rows: [
+                            ["A disorder", "Turning to Allah"],
+                            ["A loneliness", "Intimacy with Him in solitude"],
+                            ["A sorrow", "The joy of knowing Him and truthfulness in dealing with Him"],
+                        ], note: "Madaarij as-Saalikeen 3/156")
                     }
                 }
 
@@ -810,6 +930,8 @@ struct DhahabiView: View {
     var body: some View {
         List {
             Group {
+                ArticleLengthSection()
+
                 Section(header: ArticleHeader("SUMMARY")) {
                     ArticleLead("In short: adh-Dhahabi (673–748 AH) was the hadith master and historian who wrote the biographies of the whole nation, judging every narrator and scholar by the standard of the Salaf.")
                 }
@@ -818,6 +940,14 @@ struct DhahabiView: View {
                     ArticleParagraph(articleMarkdown: "**Shams ad-Deen Muhammad ibn Ahmad ibn Uthman adh-Dhahabi (مُحَمَّدُ بنُ أَحمَدَ الذَّهَبِيُّ)** was born in 673 AH / 1274 CE in Damascus to a family of Turkmen origin; his name comes from his father’s trade in gold. He began with the Quran and its readings, then gave himself to hadith, travelling to Ba‘labakk, Aleppo, Cairo, Alexandria, Makkah, and Madinah and hearing from more than a thousand teachers.")
 
                     ArticleParagraph(verbatim: "In Damascus he studied with Ibn Taymiyyah and al-Mizzi, and was appointed to teach hadith at several schools, including Turbat Umm as-Salih, an-Nafeesiyyah, and at-Tankiziyyah. He lost his sight in his last years and died in 748 AH / 1348 CE.")
+                    ArticleTimelineCard([
+                        ArticleMoment("673 AH / 1274 CE", "Born in Damascus", "To a family of Turkmen origin. His name comes from his father’s trade in gold."),
+                        ArticleMoment("His first studies", "The Quran and its readings", "Then he gave himself to hadith."),
+                        ArticleMoment("His travels", "Heard from more than a thousand teachers", "He travelled to Ba‘labakk, Aleppo, Cairo, Alexandria, Makkah, and Madinah."),
+                        ArticleMoment("In Damascus", "Studied with Ibn Taymiyyah and al-Mizzi", "He was appointed to teach hadith at several schools."),
+                        ArticleMoment("His last years", "Lost his sight"),
+                        ArticleMoment("748 AH / 1348 CE", "His death"),
+                    ], title: "The life of adh-Dhahabi")
                 }
 
                 Section(header: ArticleHeader("HIS WORKS")) {
@@ -837,6 +967,14 @@ struct DhahabiView: View {
 
                 Section(header: ArticleHeader("HIS STANDARD")) {
                     ArticleParagraph(articleMarkdown: "Describing the qualities a hadith master needs, he wrote that he must be pious, intelligent, learned in grammar and language, upright, modest, and **Salafi** (Siyar A‘laam an-Nubalaa’ 13/380), and throughout his biographies he praises scholars for being upon the creed of the Salaf and records where others fell into kalaam. Of his teacher Ibn Taymiyyah he wrote that his like had not been seen, while noting his own reservations with fairness; this balance is why his verdicts are trusted by all.")
+                    ArticleChecklist([
+                        "Pious",
+                        "Intelligent",
+                        "Learned in grammar and language",
+                        "Upright",
+                        "Modest",
+                        "**Salafi**",
+                    ], title: "What a hadith master must be")
 
                     ArticleParagraph(verbatim: "He warned the scholars of his time against pride in knowledge, and his short treatises of advice, such as Bayaan Zaghal al-Ilm waT-Talab, show the humility the Salaf demanded of the learned.")
                 }
@@ -869,6 +1007,14 @@ struct IbnKathirView: View {
                         ArticleParagraph(articleMarkdown: "**Imaad ad-Deen Isma‘il ibn Umar ibn Kathir (إِسمَاعِيلُ بنُ عُمَرَ بنِ كَثِيرٍ)** was born in 701 AH / 1301 CE in a village near BuSra in Syria. His father, a preacher, died when he was a small child, and his elder brother brought him to Damascus in 706 AH, where he memorised the Quran and studied with the great scholars of the city.")
 
                         ArticleParagraph(articleMarkdown: "He was the student of **al-Mizzi**, whose daughter he married, of **Ibn Taymiyyah**, whom he loved and defended, and of **adh-Dhahabi**. A Shafi‘i in fiqh, he taught at the Umayyad Mosque and several schools and succeeded adh-Dhahabi at the Umm as-Salih school. He lost his sight at the end of his life and died in Sha‘ban 774 AH / 1373 CE. By his own wish he was buried beside his teacher Ibn Taymiyyah in the Sufi cemetery of Damascus.")
+                        ArticleTimelineCard([
+                            ArticleMoment("701 AH / 1301 CE", "Born in a village near BuSra in Syria", "His father, a preacher, died when he was a small child."),
+                            ArticleMoment("706 AH", "Brought to Damascus by his elder brother", "There he memorised the Quran and studied with the great scholars of the city."),
+                            ArticleMoment("His teachers", "Al-Mizzi, Ibn Taymiyyah and adh-Dhahabi", "He married al-Mizzi’s daughter, and he loved and defended Ibn Taymiyyah."),
+                            ArticleMoment("His teaching", "The Umayyad Mosque and several schools", "He succeeded adh-Dhahabi at the Umm as-Salih school."),
+                            ArticleMoment("End of his life", "Lost his sight"),
+                            ArticleMoment("774 AH / 1373 CE", "Died in Sha‘ban", "By his own wish he was buried beside Ibn Taymiyyah in the Sufi cemetery of Damascus."),
+                        ], title: "The life of Ibn Kathir")
                     }
 
                     Section(header: ArticleHeader("HIS WORKS")) {
@@ -886,10 +1032,19 @@ struct IbnKathirView: View {
 
                         ArticleParagraph(verbatim: "In his tafsir he explains each verse by other verses, then by the hadith with its grade, then by the Companions and Taabi‘oon, and warns against the Israelite reports and weak narrations. He set out the method in his introduction, quoting his teacher Ibn Taymiyyah’s Muqaddimah fi USool at-Tafsir:")
                         ScriptureQuote(text: "“If someone asks: what is the best method of tafsir? The answer is that the soundest method is that the Quran be explained by the Quran; what is left general in one place is explained in another. If that defeats you, then by the Sunnah, for it explains the Quran and clarifies it” (Ibn Taymiyyah, Muqaddimah fi USool at-Tafsir, quoted in the introduction of Tafsir Ibn Kathir).", arabic: "فَإِن قَالَ قَائِلٌ: فَمَا أَحسَنُ طُرُقِ التَّفسِيرِ؟ فَالجَوَابُ: إِنَّ أَصَحَّ الطُّرُقِ فِي ذَلِكَ أَن يُفَسَّرَ القُرآنُ بِالقُرآنِ، فَمَا أُجمِلَ فِي مَكَانٍ فَإِنَّهُ قَد فُسِّرَ فِي مَوضِعٍ آخَرَ، فَإِن أَعيَاكَ ذَلِكَ فَعَلَيكَ بِالسُّنَّةِ فَإِنَّهَا شَارِحَةٌ لِلقُرآنِ وَمُوَضِّحَةٌ لَهُ", dimmed: true)
+                        ArticleTableCard("His method of tafsir", columns: ["Order", "He explains the verse by"], rows: [
+                            ["First", "Other verses of the Quran"],
+                            ["Second", "The hadith, with its grade"],
+                            ["Third", "The Companions and the Taabi‘oon"],
+                        ], note: "He warns against the Israelite reports and weak narrations.")
                     }
 
                     Section(header: ArticleHeader("HIS PLACE")) {
                         ArticleParagraph(verbatim: "Ibn Kathir carried the knowledge of Ibn Taymiyyah and adh-Dhahabi into the two books that every later generation opened first: the tafsir and the history. In his tafsir the creed of the Salaf is stated at every verse of the attributes, and in his history the Companions are defended and the sects are exposed.")
+                        ArticleTreeCard("His two books", note: "The two that every later generation opened first", branches: [
+                            ArticleBranch("The tafsir", "The creed of the Salaf is stated at every verse of the attributes."),
+                            ArticleBranch("The history", "The Companions are defended and the sects are exposed."),
+                        ])
                     }
                 }
 
@@ -950,6 +1105,8 @@ struct LaterScholarsView: View {
                         ScholarBook("Lisaan al-Meezaan", "لِسَانُ المِيزَان", "The Pointer of the Balance", .narrators),
                         ScholarBook("Al-ISaabah fi Tamyeez aS-SaHaabah", "الإِصَابَةُ فِي تَميِيزِ الصَّحَابَة", "Hitting the Mark in Knowing the Companions", .history),
                     ])
+                    ArticleVersus(ArticleVersus.Side("Ibn Rajab’s Fath al-Bari", caption: "His commentary on Sahih al-Bukhari, left unfinished."),
+                                  ArticleVersus.Side("Ibn Hajar’s Fath al-Bari", caption: "On Sahih al-Bukhari too: the greatest commentary on any hadith book."), quranic: false)
                 }
 
                 Section(header: ArticleHeader("THE REVIVAL IN NAJD")) {
@@ -963,6 +1120,12 @@ struct LaterScholarsView: View {
                         ScholarBook("Adab al-Mashy ila aS-Salaah", "آدَابُ المَشيِ إِلَى الصَّلَاة", "The Manners of Walking to the Prayer", .fiqh),
                         ScholarBook("MukhtaSar Seerat ar-Rasool", "مُختَصَرُ سِيرَةِ الرَّسُول", "The Messenger’s Life in Brief", .history),
                     ])
+                    ArticleChainDiagram([
+                        ArticleChainLink("What he found", "the people of Arabia calling upon the dead at graves and trees"),
+                        ArticleChainLink("What he did", "returned them to tawHeed with the Quran and Sunnah"),
+                        ArticleChainLink("Who supported him", "Muhammad ibn Sa‘ood"),
+                        ArticleChainLink("What came of it", "the creed of the Salaf became the creed of a state, and its books spread through the nation"),
+                    ], caption: "The call of Muhammad ibn Abd al-Wahhaab in Najd")
 
                     ScholarEntry(name: "Muhammad ibn Ali ash-Shawkaani", arabic: "الشَّوكَانِي", meta: "1173–1250 AH / 1759–1834 CE · San‘a, Yemen", description: "The judge of Yemen who left the Zaydi school for the Sunnah, and wrote Nayl al-AwTaar on the hadith of rulings, Fath al-Qadir in tafsir, and Irshaad al-FuHool on the principles of law.", books: [
                         ScholarBook("Nayl al-AwTaar", "نَيلُ الأَوطَار", "Attaining the Goals", .fiqh, note: "The hadith of rulings in al-Muntaqa, explained."),
@@ -1007,11 +1170,29 @@ struct LaterScholarsView: View {
                     ])
 
                     ArticleParagraph(articleMarkdown: "Beside these three stood **Muqbil ibn Haadi al-Waadi‘i** in Yemen, **Muhammad Amaan al-Jaami** in Madinah and **Ahmad an-Najmi** in Jaazaan, and their teachers and students. They differed at times in fiqh and in judgement, as scholars do, and were one in creed: the creed of the Salaf.")
+                    ArticleVersus(ArticleVersus.Side("Where they differed", caption: "At times in fiqh and in judgement, as scholars do."),
+                                  ArticleVersus.Side("Where they were one", caption: "In creed: the creed of the Salaf."), quranic: false)
+                    ArticleTimelineCard([
+                        ArticleMoment("736–795 AH", "Ibn Rajab al-Hanbali", "The student of Ibn al-Qayyim."),
+                        ArticleMoment("773–852 AH", "Ibn Hajar al-Asqalaani", "The Commander of the Believers in hadith of his age."),
+                        ArticleMoment("1115–1206 AH", "Muhammad ibn Abd al-Wahhaab", "Returned the people of Arabia to tawHeed."),
+                        ArticleMoment("1173–1250 AH", "Ash-Shawkaani", "The judge of Yemen, who left the Zaydi school for the Sunnah."),
+                        ArticleMoment("1330–1420 AH", "Ibn Baz", "The Grand Mufti of Saudi Arabia."),
+                        ArticleMoment("1332–1420 AH", "Al-Albani", "The hadith master of the age."),
+                        ArticleMoment("1347–1421 AH", "Ibn al-Uthaymin", "The teacher of the Qaasim."),
+                    ], title: "From Ibn Rajab to our era")
                 }
 
                 Section(header: ArticleHeader("HOW TO TAKE FROM THE SCHOLARS")) {
                     ArticleParagraph(verbatim: "A scholar is followed for his evidence, not for himself. A saying famous from Imam Malik, and reported with an authentic chain from the Taabi‘i Mujaahid before him, is that everyone’s words may be accepted or rejected except those of the Prophet (peace be upon him), and every imam said the same. So the Muslim learns from the scholars of the Sunnah with respect, asks them what he does not know, and keeps the Quran and Sunnah as the final word for all of them:")
                     ScriptureQuote(quran: "9:122")
+                    ArticleChecklist([
+                        "Follow a scholar for his **evidence**, not for himself",
+                        "Everyone’s words may be accepted or rejected, except the Prophet’s ﷺ",
+                        "Learn from the scholars of the Sunnah with **respect**",
+                        "**Ask** them what you do not know",
+                        "Keep the **Quran and Sunnah** as the final word for all of them",
+                    ], title: "How to take from the scholars")
                 }
 
                 ArticleOnly(.long) {
