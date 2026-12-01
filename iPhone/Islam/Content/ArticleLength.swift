@@ -137,9 +137,9 @@ extension ArticleSection {
     /// version is left out, and so is a block marked for it or one that draws no row here (a door this
     /// platform does not have, `drawsRow`). A section left with no rows is left out too.
     ///
-    /// The diagrams are the full article's, and nothing else of it: each section keeps its diagrams and
-    /// key terms (`ArticleBlock.isVisual`), and SUMMARY its opening card, so the page still says what
-    /// it is about.
+    /// The diagrams are the full article's without its prose: each section keeps its diagrams and key
+    /// terms (`ArticleBlock.isVisual`) and its links (`showsInDiagrams`), and SUMMARY its opening card,
+    /// so the page still says what it is about.
     static func shown(_ sections: [ArticleSection], in length: ArticleLength) -> [Shown] {
         let prose = length.prose
         return sections.indices.compactMap { index in
@@ -148,7 +148,7 @@ extension ArticleSection {
             var lead = length == .diagrams && section.heading == "SUMMARY"
             let rows = section.blocks.indices.compactMap { blockIndex -> Row? in
                 guard let block = section.blocks[blockIndex].shown(in: prose), block.drawsRow else { return nil }
-                if length == .diagrams, !block.isVisual {
+                if length == .diagrams, !block.showsInDiagrams {
                     guard lead else { return nil }
                     lead = false
                 }
@@ -182,6 +182,21 @@ extension ArticleBlock {
             return block.isVisual
         default:
             return false
+        }
+    }
+
+    /// What the Diagrams version keeps besides the cards: the page's ways on, a door to another page or
+    /// screen, a video, a link to the web, a picture (Abu, 2026-11-30: "for the diagrams picker also show
+    /// other links like for ten qiraat the ten chains ... explore and YouTube videos ... everything
+    /// shown that's not a huge wall of text"). Counted nowhere: the switch's "3 cards" are the cards.
+    var showsInDiagrams: Bool {
+        switch self {
+        case .door, .row:
+            return true
+        case .longOnly(let block), .shortOnly(let block):
+            return block.showsInDiagrams
+        default:
+            return isVisual
         }
     }
 }
@@ -446,6 +461,15 @@ struct ArticleLengthPage: ViewModifier {
                 guard !opened else { return }
                 opened = true
                 if versions.contains(.long), opensLong || landsOutsideVersion(length) { handle.length = .long }
+                #if DEBUG
+                // "-articleJump <HEADING>": what a tap on that line of the contents does, in the version
+                // the page opened in (a section landing, `-articleSection`, always opens the full one).
+                let arguments = ProcessInfo.processInfo.arguments
+                if let index = arguments.firstIndex(of: "-articleJump"), arguments.indices.contains(index + 1) {
+                    let heading = arguments[index + 1]
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { jump(to: heading) }
+                }
+                #endif
             }
     }
 

@@ -39,6 +39,7 @@ struct GuidesView: View {
                         IslamArticleIndexSections(groups: IslamArticleCatalog.guidesGroups)
                     } else {
                         if searchFilters.shows(.askAI) {
+                            SearchTermsSection(searchText: $searchText)
                             AskAISearchSection(query: query)
                         }
 

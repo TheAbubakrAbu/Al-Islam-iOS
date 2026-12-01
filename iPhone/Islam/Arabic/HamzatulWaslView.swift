@@ -1207,7 +1207,7 @@ struct HamzatulWaslPracticeView: View {
         return Button {
             guard chosen == nil else { return }
             Settings.shared.hapticFeedback()
-            chosen = choice.id
+            withAnimation(StudyMotion.settle) { chosen = choice.id }
             if isAnswer { correct += 1 }
         } label: {
             VStack(spacing: 2) {
@@ -1240,6 +1240,7 @@ struct HamzatulWaslPracticeView: View {
                     .stroke(stroke, lineWidth: 2)
             )
             .opacity(answered && !isAnswer && !isWrongPick ? 0.45 : 1)
+            .studyAnswerFeedback(StudyChoiceState(answered: answered, isAnswer: isAnswer, picked: chosen == choice.id))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -310,8 +310,9 @@ struct TashkeelLettersView: View {
                         // Three fixed columns, not an adaptive grid: every family lines up under the
                         // one above it, and a name gets a third of the row instead of a quarter.
                         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
-                        // height on each self-sizing pass, which iOS 26 traps on.
-                        SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 3, spacing: 8) {
+                        // height on each self-sizing pass, which iOS 26 traps on. Right to left, as the
+                        // rows of every mark below read: fatha on the right, then kasra, then damma.
+                        SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 3, spacing: 8, rightToLeft: true) {
                             ForEach(group.marks, id: \.english) { mark in
                                 markChip(mark)
                             }
@@ -403,13 +404,18 @@ struct TashkeelLettersView: View {
     private var lettersSection: some View {
         Section(selectedMark.map { String(localized: "LETTERS WITH \(displayName($0).localizedUppercase)") } ?? String(localized: "LETTERS")) {
             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
-            // each self-sizing pass, which iOS 26 traps on.
-            SummaryTileGrid(adaptiveMinimum: 60, spacing: 6) {
+            // each self-sizing pass, which iOS 26 traps on. Right to left, the alphabet's own order:
+            // baa on the right, then taa, then thaa (Abu, 2026-11-30).
+            SummaryTileGrid(adaptiveMinimum: 60, spacing: 6, rightToLeft: true) {
                 ForEach(letters) { letter in
                     letterTile(letter)
                 }
             }
             .padding(.vertical, 2)
+            #if DEBUG
+            // "-tashkeelScrollTo letters" (see `body`).
+            .id("tashkeelSection_letters")
+            #endif
         }
     }
 
@@ -3765,10 +3771,29 @@ struct StopInfoRow: View {
     }
 }
 
+/// The mushaf's signs wherever a page teaches them: the Arabic Alphabet's QURAN SIGNS, the tajweed
+/// guide, the waqf lesson and article.
+///
+/// On the phone they are the reader Legend's Signs page (Abu, 2026-11-30: "Make Quran signs in Arabic
+/// alphabet look like stop signs in Quran the exact same"): its two groups, its tiles with the sign
+/// large in the Quran face over its name and gist, and its card on a tap (`QuranSignsGrid`). Then,
+/// on its own row, the Legend's door to the waqf lesson, where the page is not that lesson already.
+/// They used to be small chips that opened in place, with an outside "View More" link.
 struct QuranSignsSectionContent: View {
     let accentColor: Color
+    /// The door to the waqf lesson under the tiles; off on the lesson and the article themselves.
     var includeLearnMoreLink: Bool = true
 
+    #if os(iOS)
+    var body: some View {
+        // Two rows in a List: the link never shares a row with the tiles' buttons.
+        QuranSignsGrid(accent: accentColor)
+
+        if includeLearnMoreLink {
+            QuranSignsLearnLink(accent: accentColor)
+        }
+    }
+    #else
     private var signs: [StopSignInfo] { StopSignInfo.all }
 
     private var columns: [GridItem] {
@@ -3802,6 +3827,7 @@ struct QuranSignsSectionContent: View {
             }
         }
     }
+    #endif
 }
 
 #Preview {

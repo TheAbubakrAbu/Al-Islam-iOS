@@ -165,6 +165,9 @@ struct HadithView: View {
     /// More ranked rows may exist than were kept: the engine stopped at its cap, and under a grading
     /// or a Match rule the rows it dropped were never tested, so `globalRankedTotal` is then a floor.
     @State private var globalRankedHasMore = false
+    /// How many ranked rows, from the top, match better than the weakest row of the book-ordered list
+    /// (`ShelfHit.lead`): the TOP HADITH RESULTS show only these.
+    @State private var globalRankedLead = 0
     /// A ranked row's List identity, distinct from the same hadith's row in the book-ordered list.
     private struct RankedHadithRow: Identifiable {
         let hit: GlobalHadithHit
@@ -395,8 +398,9 @@ struct HadithView: View {
         HadithReferenceParser.parse(searchText)
     }
 
-    /// A kind of hadith named alone ("mutawaatir", "mawqoof", "aahaad", "متواتر"): a door to every
-    /// hadith of it, as "page 5" goes to a page in the Quran search (Abu, 2026-11-29).
+    /// A kind of hadith named alone ("mutawaatir", "mawqoof", "aahaad", "متواتر", "agreed upon",
+    /// "qudsi"): a door to every hadith of it, as "page 5" goes to a page in the Quran search (Abu,
+    /// 2026-11-29).
     private var classQuery: HadithClass? {
         HadithClass.parse(searchText)
     }
@@ -406,8 +410,8 @@ struct HadithView: View {
             NavigationLink {
                 LazyDestination { HadithClassView(kind: kind) }
             } label: {
-                SettingsRowLabel(title: String(localized: "Every \(kind.title) Hadith"),
-                                 systemImage: kind.attribution == nil ? "arrow.triangle.branch" : "person.line.dotted.person",
+                SettingsRowLabel(title: kind.everyTitle,
+                                 systemImage: kind.systemImage,
                                  subtitle: kind.definition, subtitleLineLimit: 3)
             }
         }
@@ -485,6 +489,7 @@ struct HadithView: View {
                         Text("• Books, chapters or hadith text, in English or Arabic")
                         Text(String(localized: "• A reference: 'bukhari 5103' or 'muslim 3:12'").localizedDigits)
                         Text("• By meaning: 'controlling anger', or ask a question")
+                        Text("• Commas between terms find the hadiths with all of them: 'buraq, gabriel'")
                         Text("• The buttons above narrow it by book and grade")
                     }
                     .font(.caption)
@@ -708,6 +713,9 @@ struct HadithView: View {
                     }
 
                     if !searchText.isEmpty {
+                        // Terms between commas, above everything they decided (`SearchTags`).
+                        boxed(SearchTermsSection(searchText: $searchText))
+
                         // The Quran search's order: matching books first, then chapters, then hadiths.
                         let results = SearchRank.sorted(HadithCatalogBook.all.filter(matches), by: searchText) {
                             [$0.englishTitle, $0.arabicTitle]
@@ -1981,9 +1989,13 @@ struct HadithView: View {
         guard !globalRankedHits.isEmpty else { return [] }
         let all = globalRankedHits.map { RankedHadithRow(hit: $0) }
         if globalHadithResults.isEmpty || globalRankedRelaxed || !globalRankedCorrections.isEmpty { return all }
-        if globalRankedTotal > globalHadithResults.count { return all }
-        let shown = Set(globalHadithResults.prefix(globalRankedHits.count).map(\.id))
-        return Set(globalRankedHits.map(\.id)) == shown ? [] : all
+        // Only the hadiths that match BETTER than others in the list below (`ShelfHit.lead`): an order
+        // alone is no reason (Abu, 2026-11-30: "ONLY SHOW TOP RESULTS IF THERE IS A NEED"), and
+        // neither is a copy of the list's own first rows.
+        let better = Array(all.prefix(globalRankedLead))
+        guard !better.isEmpty else { return [] }
+        let shown = Set(globalHadithResults.prefix(better.count).map(\.id))
+        return Set(better.map(\.id)) == shown ? [] : better
     }
 
     /// One line above the ranked results saying what was searched for when it was not what was typed.
@@ -2170,6 +2182,7 @@ struct HadithView: View {
         rankedHadithLimit = Self.rankedHadithCap
         isGlobalRankingAll = false
         globalRankedHasMore = false
+        globalRankedLead = 0
         globalHasMoreChapters = false
         globalHasMoreHadiths = false
         globalChapterLimit = 5
@@ -2216,6 +2229,8 @@ struct HadithView: View {
         // Folded exactly as the packs' text was folded (punctuation stripped, script-aware), so
         // "aishah" finds "'A'ishah" - one fold of the query, then byte compares from here on.
         let folded = HadithFold.query(query)
+        // A chapter's name carries every term between commas, or the query as typed.
+        let chapterNeedles = SearchTags.terms(query)?.map { HadithFold.query($0) } ?? [folded]
         // The filters in force for THIS sweep: the chosen books are the whole library it sees (so the
         // Load More cursor stays an index into the same list), the words become needles with the
         // Match rule's word edges, and the grading (plus Exact's letters) is a row test run on text
@@ -2260,7 +2275,7 @@ struct HadithView: View {
                     var found: [(Int, [HadithBookData.Chapter])] = []
                     for (index, entry) in library.enumerated() {
                         guard let entry else { continue }
-                        let chapters = entry.data.chapters.filter { entry.data.matches($0, folded) }
+                        let chapters = entry.data.chapters.filter { chapter in chapterNeedles.allSatisfy { entry.data.matches(chapter, $0) } }
                         if !chapters.isEmpty { found.append((index, chapters)) }
                     }
                     return found
@@ -2412,7 +2427,7 @@ struct HadithView: View {
             // cut it to the forty (or to everything, after Search All) that pass.
             let shelfRows = books.reduce(0) { $0 + $1.data.hadiths.count }
             let keptAfterGrading = max(1, min(rankedLimit, shelfRows))
-            let narrowsRanked = filters.narrowsRows || filters.match != .contains
+            let narrowsRanked = filters.narrowsRows || filters.match != .contains || SearchTags.terms(query) != nil
             let cap = narrowsRanked ? max(1, min(keptAfterGrading * 5, shelfRows)) : keptAfterGrading
             let reduced = AppPerformance.shouldAvoidBroadPrewarm
             // The reduced tier runs the lane only where the exact list cannot answer alone: two or
@@ -2420,7 +2435,7 @@ struct HadithView: View {
             // Typed tashkeel is the ranked lane's to answer (`TashkeelRank`), so that tier runs it too.
             if reduced, filters.sort != .relevance, !finalHadiths.isEmpty || !finalChapters.isEmpty,
                query.split(whereSeparator: { $0.isWhitespace }).count < 2, !TashkeelRank.carriesMarks(query) { return }
-            let scan = Task.detached(priority: reduced ? .utility : .userInitiated) { () -> (top: [HadithRankedSearch.ShelfHit], total: Int, relaxed: Bool, query: HadithRankedSearch.Query, hasMore: Bool)? in
+            let scan = Task.detached(priority: reduced ? .utility : .userInitiated) { () -> (top: [HadithRankedSearch.ShelfHit], total: Int, relaxed: Bool, query: HadithRankedSearch.Query, hasMore: Bool, lead: Int)? in
                 #if DEBUG
                 let vocabStarted = DispatchTime.now().uptimeNanoseconds
                 #endif
@@ -2461,7 +2476,7 @@ struct HadithView: View {
                     top = Array(passed.prefix(keptAfterGrading))
                     total = passed.count
                 }
-                return (top, total, relaxed, parsed, hasMore)
+                return (top, total, relaxed, parsed, hasMore, top.prefix { $0.lead }.count)
             }
             let outcome = await withTaskCancellationHandler(operation: { await scan.value },
                                                             onCancel: { scan.cancel() })
@@ -2506,6 +2521,7 @@ struct HadithView: View {
                 globalRankedCorrections = parsed.corrections
                 globalRankedHighlight = parsed.highlightQuery
                 globalRankedHasMore = ranked.hasMore
+                globalRankedLead = ranked.lead
                 isGlobalRankingAll = false
                 if !rankedHits.isEmpty { persistHadithSearchHistoryIfNeeded(query) }
                 #if DEBUG

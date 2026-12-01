@@ -57,6 +57,35 @@ bottom", all at once instead of cascading:
 - Two-line paragraphs skip the DP and keep the print-style break: first line as full as it
   fits, moving a word down only so the closing line holds at least two tokens.
 
+#### The ayah number rule
+
+No line opens with an ayah's number (2026-11-30: "Never let an ayah number be the first thing
+on the next line. Either put the whole ayah on one line or push the last word on the next line
+too but try ur best to always squeeze it to one line"). Two things make that so:
+
+- **The glue.** The composer sets a space followed by a word joiner (U+2060) between an ayah's
+  last word and its number (`AyahNumberGlue.tracked`, `MushafPageComposer.ayahMarkerGlueString`).
+  TextKit will not break in front of the joiner, so the two are one unbreakable pair in every
+  layout the page ever gets: the fit, the loosening, the final render. On its own that is the
+  fallback: where the number alone used to drop to the next line, the last word now goes down
+  with it. The space is an ordinary space, so it stretches and tightens with every other gap;
+  the model just never breaks at it. (Not a no-break space: TextKit ignores `.tracking` on
+  U+00A0, which left justified lines short of the margin with the number hugging its word.
+  SwiftUI text is the opposite case: CoreText's breaker ignores the joiner, so the one-`Text`
+  list rows use the no-break space, `AyahNumberGlue.string`.)
+- **The squeeze.** In the program above, a line that closes on an ayah's number may run *over*
+  the measure by what its gaps can give (each keeps 62% of its font's bare space,
+  `squeezeFloor`), and is then tightened to fit instead of widened. Starting a line with an
+  ayah's last word and number, when the word alone had room on the line above, carries a fixed
+  penalty, so the program takes the squeeze (or a break somewhere better) first and the carry
+  only when the gaps cannot give enough. A paragraph in which greedy carried a pair down never
+  takes the already-even shortcut, so the squeeze always gets its chance. If TextKit refuses
+  the tightened breaks, the program runs again without the squeeze.
+
+The line count is still pinned, so a squeeze moves a pair up within the lines the page was
+fitted at; it never removes a line. Pages the program does not run on (below) get the glue
+alone.
+
 ### 4. Top every line up to the exact margins: `spaceJustified`
 
 Per line, measure the real laid-out slack and distribute it across that line's spaces as
@@ -83,6 +112,9 @@ Any still-unabsorbed height becomes the symmetric top/bottom band of the centere
 
 - **Pagination** comes from each riwayah's own print's page table when its pack ships one;
   riwayat without a table fall back to Hafs page boundaries through the ayah alignment.
+  The Hafs boundaries are the Hafs printed-mushaf PDF's own (the Madinah 1421 AH pages):
+  `Scripts/mushaf-pdf/sync_pack_pages.py` writes them into `quran.qpk` from the layout the PDF
+  is built on, and `MushafPageOrderTests` pins all 604 page openings.
 - Word/gap widths differ per riwayah (orthography, mark stacks, the Warsh face), which is
   why nothing is measured once for Hafs: every stage measures the riwayah's actual text.
 - The ayah ornament always uses the Hafs Uthmani face; mixed-font lines are exactly where

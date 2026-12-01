@@ -400,7 +400,10 @@ struct StudyChoiceButton<Label: View>: View {
         Button {
             guard state == .idle else { return }
             Settings.shared.hapticFeedback()
-            action()
+            // The pick settles in one transaction: the tiles, and the verdict rows the test shows under
+            // them, ease in instead of popping (Abu, 2026-11-30: "no animations at all when selecting an
+            // answer very ugly").
+            withAnimation(StudyMotion.settle) { action() }
         } label: {
             label()
                 .multilineTextAlignment(.center)
@@ -418,9 +421,105 @@ struct StudyChoiceButton<Label: View>: View {
                         .stroke(stroke, lineWidth: 2)
                 )
                 .opacity(state == .faded ? 0.45 : 1)
+                .studyAnswerFeedback(state)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+    }
+}
+
+// MARK: - Answer motion
+
+/// The animations a settled answer makes, shared by every multiple-choice test.
+enum StudyMotion {
+    /// The transaction a pick runs in: the tiles' colours and the verdict rows that appear under them.
+    /// Nil under Reduce Motion or Low Power Mode, where the rows simply appear; the tiles still cross-fade
+    /// (`StudyAnswerFeedback`), since a colour change is not motion.
+    static var settle: Animation? {
+        AppPerformance.shouldReduceAnimations ? nil : .easeInOut(duration: 0.25)
+    }
+}
+
+/// How an answer tile reacts once its question is settled: its fill, stroke and fade cross-fade in, the
+/// right answer gives a small spring pop, the wrong pick a short shake, and a check or a cross badge
+/// grows in at its top-trailing corner. The pop and the shake are decoration, so Reduce Motion and Low
+/// Power Mode keep only the cross-fade and a plain fade for the badge.
+///
+/// A reset to `.idle` is the next question arriving in the same tiles (the choices are often keyed by
+/// position), so it draws at once: the old colours must not fade out over the new words.
+struct StudyAnswerFeedback: ViewModifier {
+    let state: StudyChoiceState
+    /// The corner badge; off for a tile too small to carry one (a single word, a match-board half).
+    var badge = true
+    /// Fade a reset to `.idle` too: the match board's wrong flash comes apart, it is not a new question.
+    var fadesReset = false
+
+    @State private var popped = false
+    @State private var shakes: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        let reduced = AppPerformance.shouldReduceAnimations
+        return content
+            .overlay(alignment: .topTrailing) {
+                if badge, let symbol = badgeSymbol {
+                    Image(systemName: symbol.name)
+                        .font(.system(size: 15, weight: .bold))
+                        .symbolRenderingMode(.palette)
+                        .foregroundStyle(.white, symbol.color)
+                        .padding(5)
+                        .transition(reduced ? AnyTransition.opacity : AnyTransition.scale(scale: 0.4).combined(with: .opacity))
+                        .accessibilityHidden(true)
+                }
+            }
+            .scaleEffect(popped ? 1.04 : 1)
+            .modifier(StudyShakeEffect(travel: shakes))
+            .animation(state == .idle && !fadesReset ? nil : .easeOut(duration: 0.2), value: state)
+            .onChange(of: state) { settled in
+                guard !AppPerformance.shouldReduceAnimations else { return }
+                switch settled {
+                case .right:
+                    withAnimation(.spring(response: 0.22, dampingFraction: 0.5)) { popped = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) { popped = false }
+                    }
+                case .wrong:
+                    withAnimation(.linear(duration: 0.4)) { shakes += 1 }
+                case .idle, .faded:
+                    break
+                }
+            }
+    }
+
+    private var badgeSymbol: (name: String, color: Color)? {
+        switch state {
+        case .right: return (name: "checkmark.circle.fill", color: Color.green)
+        case .wrong: return (name: "xmark.circle.fill", color: Color.red)
+        case .idle, .faded: return nil
+        }
+    }
+}
+
+/// A side-to-side shake that dies away: three swings per whole step of `travel`, so animating it up by one
+/// shakes once and leaves the view where it was.
+private struct StudyShakeEffect: GeometryEffect {
+    var travel: CGFloat
+
+    var animatableData: CGFloat {
+        get { travel }
+        set { travel = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let phase = travel - travel.rounded(.down)
+        let offset = 8 * (1 - phase) * sin(phase * .pi * 6)
+        return ProjectionTransform(CGAffineTransform(translationX: offset, y: 0))
+    }
+}
+
+extension View {
+    /// The settle animations of one answer tile (`StudyAnswerFeedback`).
+    func studyAnswerFeedback(_ state: StudyChoiceState, badge: Bool = true, fadesReset: Bool = false) -> some View {
+        modifier(StudyAnswerFeedback(state: state, badge: badge, fadesReset: fadesReset))
     }
 }
 
@@ -1025,6 +1124,8 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
         let isPicked = side == .left ? pickedLeft == slot : pickedRight == slot
         let isFlashing = side == .left ? wrongFlash?.left == slot : wrongFlash?.right == slot
         let stroke: Color = isFlashing ? .red : isLocked ? .green : isPicked ? accent : .clear
+        // A made pair pops as it locks, a wrong pair shakes while it flashes.
+        let feedback: StudyChoiceState = isFlashing ? .wrong : isLocked ? .right : .idle
 
         return Button {
             guard !isLocked, !finished, wrongFlash == nil else { return }
@@ -1047,6 +1148,7 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
                         .stroke(stroke, lineWidth: 2)
                 )
                 .opacity(isLocked && !finished ? 0.7 : 1)
+                .studyAnswerFeedback(feedback, badge: false, fadesReset: true)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1065,7 +1167,7 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
             withAnimation(.easeInOut(duration: 0.2)) { _ = locked.insert(leftPair.id) }
             pickedLeft = nil
             pickedRight = nil
-            if locked.count == pairs.count { onFinish(wrongCount) }
+            if locked.count == pairs.count { withAnimation(StudyMotion.settle) { onFinish(wrongCount) } }
         } else {
             wrongCount += 1
             withAnimation(.easeInOut(duration: 0.15)) { wrongFlash = (leftSlot, rightSlot) }
@@ -1106,7 +1208,7 @@ struct StudyWordTapLine: View {
                 Button {
                     guard picked == nil else { return }
                     Settings.shared.hapticFeedback()
-                    onPick(index)
+                    withAnimation(StudyMotion.settle) { onPick(index) }
                 } label: {
                     Text(word)
                         .font(.custom(fontName, size: size))
@@ -1124,6 +1226,9 @@ struct StudyWordTapLine: View {
                                 .stroke(stroke, lineWidth: 2)
                         )
                         .opacity(answered && !isRight && !isWrongPick ? 0.45 : 1)
+                        // No corner badge: a one-word tile is too small to carry one.
+                        .studyAnswerFeedback(StudyChoiceState(answered: answered, isAnswer: isRight, picked: picked == index),
+                                             badge: false)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

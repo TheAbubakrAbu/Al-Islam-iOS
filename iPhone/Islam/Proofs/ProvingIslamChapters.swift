@@ -869,7 +869,7 @@ struct ProvingPreservationView: View {
                 "**The ten readings.** Specialists in the canonical qiraa’aat preserve the recognised ways of reciting it, down to the letter.",
             ], title: "How the Quran Is Kept", icon: "checkmark.seal.fill"),
             .longOnly(.text("A chain of teachers, drawn: the reading most of the world recites, from the Prophet through the Companions and the Successors to Aasim of Kufah and his two narrators. Every reciter with an ijaazah in it can name the teachers between himself and Hafs.")),
-            .longOnly(.isnad("The reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim (d. 127 AH), where it divides into Hafs (d. 180 AH) and Shu‘bah (d. 193 AH).", .hafsReading)),
+            .longOnly(.isnad("The reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim (d. 127 AH / 745 CE), where it divides into Hafs (d. 180 AH / 796–97 CE) and Shu‘bah (d. 193 AH / 808–09 CE).", .hafsReading)),
             .longOnly(.text("The annual review with Jibril is recorded by Abu Hurayrah (may Allah be pleased with him):")),
             .longOnly(.hadith("bukhari:4998", cite: "Sahih al-Bukhari 4998", arabic: 17...35, english: [0...27])),
             .longOnly(.text("And the Prophet made keeping it a constant duty, because memory that is not refreshed fades:")),

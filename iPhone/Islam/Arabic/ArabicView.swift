@@ -478,8 +478,8 @@ struct ArabicView: View {
                 if searchText.isEmpty { ResourceHeroSection(Self.hero) }
                 #endif
                 // The study tools lead the page, above the favorite letters (Abu, 2026-10-20: "make
-                // explore above favorites").
-                if searchText.isEmpty { exploreSection }
+                // explore above favorites"), as titled grids since 2026-11-30 (`shelfSections`).
+                if searchText.isEmpty { shelfSections }
                 favoriteLettersSection
                 #if os(iOS)
                 if !searchText.isEmpty {
@@ -814,8 +814,9 @@ struct ArabicView: View {
         #if os(iOS)
         if isGridMode {
             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
-            // each self-sizing pass, which iOS 26 traps on. At most 46 tiles.
-            SummaryTileGrid(columns: letterGridColumns.count, spacing: 6) {
+            // each self-sizing pass, which iOS 26 traps on. At most 46 tiles. Right to left, in
+            // either interface: alif on the right, as every Arabic grid in the alphabet runs.
+            SummaryTileGrid(columns: letterGridColumns.count, spacing: 6, rightToLeft: true) {
                 ForEach(letters) { letter in
                     ArabicLetterGridTile(
                         letterData: letter,
@@ -838,29 +839,6 @@ struct ArabicView: View {
         }
         #else
         ForEach(letters) { letterRow(for: $0) }
-        #endif
-    }
-
-    /// The numbers follow the letters' display mode, so the screen is either all rows or all tiles.
-    @ViewBuilder
-    private var numberCollection: some View {
-        #if os(iOS)
-        if isGridMode {
-            // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
-            // each self-sizing pass, which iOS 26 traps on. Eleven numerals.
-            SummaryTileGrid(columns: letterGridColumns.count, spacing: 6) {
-                ForEach(numbers, id: \.number) { ArabicNumberGridTile(numberData: $0) }
-            }
-            .padding(.horizontal, -8)
-            // Negative for the same reason the horizontal inset is: the row's own vertical inset
-            // is ~15pt, which put the tiles 17pt below the container's top edge against the 9pt
-            // the -8 leaves at the sides. -6 squares all four up at 9pt.
-            .padding(.vertical, -6)
-        } else {
-            ForEach(numbers, id: \.number) { ArabicNumberRow(numberData: $0) }
-        }
-        #else
-        ForEach(numbers, id: \.number) { ArabicNumberRow(numberData: $0) }
         #endif
     }
 
@@ -894,145 +872,22 @@ struct ArabicView: View {
 
             countedLetterSection(String(localized: "SPECIAL ARABIC LETTERS"), otherArabicLetters)
 
-            letterShapesSection
-
-            #if os(iOS)
-            vowelLettersSection
-            #endif
-
-            hamzatulWaslSection
-
-            grammarSection
-
-            #if os(iOS) && HAS_QURAN
-            quranWordsSection
-            #endif
-
-            #if os(iOS)
-            tongueTwistersSection
-            #endif
-
-            // Tashkeel, Default Tashkeel and Basic Grammar used to be link rows here too. They are
-            // Explore tiles at the top now (Abu, 2026-09-22), so everything there is to STUDY is in
-            // one place; the two shape pages stayed behind, next to the letters they are made of.
-            // The two sections a search result scrolls to carry their id on the HEADER: a Section has
-            // no scroll identity of its own, and the header is the first row of it.
-            Section(header: SectionPillHeader(title: String(localized: "ARABIC NUMBERS"), count: numbers.count).id(ArabicTopicRowID.numbers)) {
-                numberCollection
-            }
-
-            tajweedSection
-
+            // Only letters down here since 2026-11-30: the shapes, the vowel letters, hamzatul waSl,
+            // the drills, the numbers and the Quran signs are tiles in the shelves at the top
+            // (`shelfSections`), and the grammar and Quran Words are Islam resources of their own.
             countedLetterSection(String(localized: "NON-ARABIC LETTERS"), nonArabicArabicScriptLetters, footer: Self.nonArabicLettersFooter)
         }
     }
 
-    /// The shape pages, under the letters they are made of (Abu, 2026-09-22: "take baa on haa
-    /// and laam alif and put it after special letters"). They were Explore tiles for a few hours,
-    /// which put them among the study TOOLS; they are not tools, they are two particular shapes the
-    /// script makes, so they belong beside Special Arabic Letters, not above the alphabet.
-    ///
-    /// One NavigationLink per List ROW here - two links in ONE row would both fire on any tap (see
-    /// `one-link-per-list-row`) - so these are ordinary links, not `door` buttons like the tiles.
-    private var letterShapesSection: some View {
-        Section {
-            // The shape a final yaa and alif maqSoorah share in the mushaf comes after the two
-            // ligatures (Abu, 2026-10-24). Plain print in its tile: there the dots still tell them apart.
-            ForEach(ArabicTopicCatalog.shapes) { topicRow($0) }
-        } header: {
-            Text("LETTER SHAPES")
-        }
-    }
-
-    /// One topic of the catalogue as a link row: the row every section below the letters is made
-    /// of, and the row a search result draws (with the section it sits in as its eyebrow). The same
-    /// `ArabicTopic` feeds both, so a row and its search result can never say different things.
+    /// One topic of the catalogue as a link row: the row a search result draws, with the shelf it
+    /// sits on as its eyebrow. The same `ArabicTopic` feeds the shelf's tile, so a tile and its
+    /// search result can never say different things.
     private func topicRow(_ topic: ArabicTopic, inSearch: Bool = false) -> some View {
         NavigationLink(destination: LazyDestination { ArabicTopicDestination(id: topic.id) }) {
             ArabicTopicLinkLabel(specimen: topic.specimen, title: topic.title, caption: topic.caption,
                                  eyebrow: inSearch ? topic.section.title : nil, face: topic.face)
         }
         .tint(settings.accentColor.color)
-    }
-
-    #if os(iOS)
-    /// Alif, waaw and yaa as vowels or consonants, after the letter shapes (Abu, 2026-10-28: "make a
-    /// section for vowel letters"). The page, then its practice, one link per row. iPhone only, like
-    /// the Reading Test bank every example on it comes from.
-    private var vowelLettersSection: some View {
-        Section {
-            ForEach(ArabicTopicCatalog.vowelLetterTopics) { topicRow($0) }
-        } header: {
-            Text("VOWEL LETTERS")
-        }
-    }
-    #endif
-
-    /// Hamzatul waSl and its drills, after the letter shapes (Abu, 2026-10-27: "have a whole hamzatul
-    /// wasl section in Arabic alphabet with exercises especially tanween then hamzatul wasl"). The page
-    /// first, then each drill on a row of its own, so the practice is one tap from the alphabet.
-    private var hamzatulWaslSection: some View {
-        Section {
-            topicRow(ArabicTopicCatalog.wasl)
-            ForEach(ArabicTopicCatalog.waslDrills) { topicRow($0) }
-        } header: {
-            Text("HAMZATUL WASL")
-        }
-    }
-
-    /// The grammar pages, after hamzatul waSl (Abu, 2026-10-28: "Create another section in Arabic
-    /// Alphabet that is focused on pronouns and endings. And basic noun ... Basic verb. Basic harf").
-    /// One link per row; Basic Grammar stays the Explore tile it was, and each page links to it.
-    private var grammarSection: some View {
-        Section {
-            ForEach(ArabicGrammarTopic.allCases) { topic in
-                NavigationLink(destination: LazyDestination { topic.destination }) {
-                    ArabicTopicLinkLabel(specimen: topic.specimen, title: topic.title, caption: topic.caption,
-                                         preview: topic.preview)
-                }
-                .tint(settings.accentColor.color)
-            }
-        } header: {
-            Text("GRAMMAR")
-        }
-    }
-
-    #if os(iOS) && HAS_QURAN
-    /// The Quran's most common words, after the grammar (Abu, 2026-11-16, after a reel on how few
-    /// words carry the Quran: "do something about this in tajweed and arabic"). A section of its
-    /// own, not an Explore tile: the shelf stays two rows of three.
-    private var quranWordsSection: some View {
-        Section {
-            ForEach(ArabicTopicCatalog.quranWordsTopics) { topicRow($0) }
-        } header: {
-            Text("QURAN WORDS")
-        }
-    }
-    #endif
-
-    #if os(iOS)
-    /// Tongue twisters (Abu, 2026-11-17: "could be a fun exercise to put in tajweed or arabic"): a
-    /// section of its own like Quran Words, so the Explore shelf stays two rows of three.
-    private var tongueTwistersSection: some View {
-        Section {
-            ForEach(ArabicTopicCatalog.tongueTwisterTopics) { topicRow($0) }
-        } header: {
-            Text("TONGUE TWISTERS")
-        }
-    }
-    #endif
-
-    /// One study tool on the Explore shelf.
-    private struct ExploreTile: Identifiable {
-        let id: String
-        let title: String
-        let caption: String
-        /// An Arabic specimen, or a symbol for a tool with no Arabic to show.
-        var specimen: String? = nil
-        var systemImage: String? = nil
-        /// Which face draws the specimen: the reader's, or the Uthmani hand for a shape only it draws.
-        var face: ArabicTopicLinkLabel.Face = .reader
-        let door: ArabicDoor
     }
 
     #if os(iOS)
@@ -1046,194 +901,41 @@ struct ArabicView: View {
     }
     #endif
 
-    /// Every study tool, in the order they are met: the letters' families and look-alikes, the
-    /// test, then the script's own topics, and grammar last.
-    private var exploreTiles: [ExploreTile] {
-        var tiles: [ExploreTile] = [
-            ExploreTile(id: "families", title: String(localized: "Letter Families"), caption: String(localized: "Makhaarij, sifaat, rules"),
-                        specimen: "ص س ز", door: .families),
-            ExploreTile(id: "soundAlikes", title: String(localized: "Sound-Alikes"), caption: String(localized: "Pairs people mix up"),
-                        specimen: "س ص", door: .soundAlikes),
-        ]
-        #if os(iOS)
-        // The Letter Quiz lives on the test's page (one tile opens both); the watch has neither.
-        tiles.append(ExploreTile(id: "readingTest", title: String(localized: "Reading Test"), caption: readingTestCaption,
-                                 systemImage: "text.book.closed.fill", door: .readingTest))
-        #endif
-        // Tashkeel, then Default Tashkeel, then Basic Grammar (Abu, 2026-09-22): the two tashkeel
-        // screens read as a pair, and grammar stays last. Baa on Haa and Laam Alif left the shelf
-        // the same day - they are letter SHAPES, so they sit under the letters, after Special
-        // Arabic Letters (see `letterShapesSection`).
-        tiles += [
-            ExploreTile(id: "tashkeel", title: String(localized: "Tashkeel"), caption: String(localized: "Every mark on every letter"),
-                        specimen: "\u{0628}\u{064E}", door: .tashkeel),
-            ExploreTile(id: "defaultTashkeel", title: String(localized: "Default Tashkeel"), caption: String(localized: "Which mark a letter carries"),
-                        specimen: "\u{0628}\u{064F}", door: .defaultTashkeel),
-            ExploreTile(id: "basics", title: String(localized: "Basic Grammar"), caption: String(localized: "Gender, duals, plurals, and case endings"),
-                        specimen: "ال", door: .basics),
-        ]
-        return tiles
-    }
-
-    /// Three to a row on the phone, two on the watch and at the accessibility text sizes (three
-    /// across truncated every title there: "Letter Fami...", "Default Tas...", 2026-09-27). A row
-    /// left with a single tile draws it wide.
-    private var exploreRows: [[ExploreTile]] {
+    /// Three tiles to a row on the phone, two on the watch and at the accessibility text sizes (three
+    /// across truncated every title there: "Letter Fami...", "Default Tas...", 2026-09-27).
+    private var shelfColumns: Int {
         #if os(watchOS)
-        return exploreTiles.chunked(into: 2)
+        return 2
         #else
-        return exploreTiles.chunked(into: dynamicTypeSize.isAccessibilitySize ? 2 : 3)
+        return dynamicTypeSize.isAccessibilitySize ? 2 : 3
         #endif
     }
 
-    /// The study tools, as tiles at the very top: below twenty-eight letters nobody would find them,
-    /// and ALL of them are here now (Abu, 2026-09-22: "put them all with basic grammar at the top in
-    /// explore"), where the reading topics used to be a section of link rows further down. Two pairs
-    /// were merged the same day so the shelf stays two rows of three and one wide tile: the Letter
-    /// Quiz is on the Reading Test's page, Default Tashkeel on the Tashkeel table's. Buttons writing
-    /// the one `door`, not links: the tiles of a row share a List row.
-    private var exploreSection: some View {
-        Section {
-            ForEach(Array(exploreRows.enumerated()), id: \.offset) { _, row in
-                // One view by its type, as a List row must be (see `OneRow`).
-                OneRow {
-                    if row.count == 1, let tile = row.first {
-                        wideExploreTile(tile)
-                    } else {
-                        HStack(alignment: .top, spacing: 8) {
-                            ForEach(row) { tile in
-                                exploreTile(tile)
-                            }
-                        }
-                        // Equal heights when one caption wraps and its neighbours do not.
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 2)
-                    }
+    /// Everything on the screen that is not a letter, as titled grids at the very top
+    /// (`ArabicTopicCatalog.shelves`; Abu, 2026-11-30: "put it above at the top ... make them pretty
+    /// and make them grid"). Below twenty-eight letters nobody found them. Buttons writing the one
+    /// `door`, not links: the tiles of a row share a List row.
+    private var shelfSections: some View {
+        ForEach(ArabicTopicCatalog.shelves) { shelf in
+            Section {
+                ArabicShelfRows(topics: shelf.topics, columns: shelfColumns, caption: shelfCaption) { topic in
+                    openDoor { door = .topic(topic.id) }
                 }
-            }
-        } header: {
-            Text("EXPLORE")
-        }
-    }
-
-    private func exploreTile(_ tile: ExploreTile) -> some View {
-        Button {
-            settings.hapticFeedback()
-            openDoor { door = tile.door }
-        } label: {
-            VStack(spacing: 3) {
-                exploreSpecimen(tile, base: 22, relativeTo: .title3)
-                    .frame(height: 30)
-
-                Text(tile.title)
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.center)
-                    // A second line at the accessibility sizes, where even two tiles across cannot
-                    // hold "Default Tashkeel" on one.
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                    .minimumScaleFactor(0.6)
-
-                // Two lines at one size: on one line shrinking to fit, the captions of a row came
-                // out at three different sizes and "Gender, duals, plurals, and case endings" still
-                // cut off (2026-09-27).
-                Text(tile.caption)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
-                    // Wrap first, then a light shrink, so the longest caption still fits its two lines.
-                    .minimumScaleFactor(0.8)
-            }
-            // The row fixes its height at the tallest tile; each tile fills it (top-aligned).
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.vertical, 8)
-            .padding(.horizontal, 6)
-            .contentShape(Rectangle())
-            // The same clear glass as the letter tiles under it: a flat accent wash made the shelf
-            // read as foreign to the page (Abu, 2026-10-20: "why they look so different").
-            .contentSurface(clear: true, rectangle: true, inRow: true)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(tile.title). \(tile.caption)")
-        .accessibilityAddTraits(.isButton)
-    }
-
-    /// A tile on a row of its own, laid out sideways so the width is used: the specimen in its box,
-    /// the title and the caption beside it, a chevron at the end.
-    private func wideExploreTile(_ tile: ExploreTile) -> some View {
-        Button {
-            settings.hapticFeedback()
-            openDoor { door = tile.door }
-        } label: {
-            HStack(alignment: .center, spacing: 12) {
-                exploreSpecimen(tile, base: 24, relativeTo: .title2)
-                    .frame(width: 46, height: 46)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(settings.accentColor.color.opacity(0.12))
-                    )
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tile.title)
-                        .font(.body.weight(.semibold))
-                        .foregroundColor(.primary)
-
-                    Text(tile.caption)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                Spacer(minLength: 0)
-
-                Image(systemName: "chevron.forward")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(Color.secondary.opacity(0.6))
-            }
-            .padding(.vertical, 8)
-            .padding(.horizontal, 10)
-            .contentSurface(clear: true, rectangle: true, inRow: true)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(tile.title). \(tile.caption)")
-        .accessibilityAddTraits(.isButton)
-    }
-
-    /// The tile's specimen (or symbol), accent-tinted, in the face the tile asks for.
-    private func exploreSpecimen(_ tile: ExploreTile, base: CGFloat, relativeTo style: Font.TextStyle) -> some View {
-        Group {
-            if let specimen = tile.specimen {
-                Text(specimen)
-                    .font(exploreFont(tile.face, base: base, relativeTo: style))
-                    .arabicFontDesign(custom: exploreUsesCustomFace(tile.face))
-            } else if let systemImage = tile.systemImage {
-                Image(systemName: systemImage)
-                    .font(.title3.weight(.semibold))
+            } header: {
+                // The id on the HEADER, the one row a Section has: `-arabicScrollTo shelf_<first tile>`
+                // brings a shelf to the top (a Section has no scroll identity of its own).
+                SectionIconHeader(shelf.section.title.localizedUppercase, icon: shelf.systemImage)
+                    .id("shelf_" + (shelf.topics.first?.id ?? ""))
             }
         }
-        .foregroundColor(settings.accentColor.color)
-        .lineLimit(1)
-        .minimumScaleFactor(0.4)
     }
 
-    private func exploreFont(_ face: ArabicTopicLinkLabel.Face, base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        switch face {
-        case .uthmani: return Font.arabic(Settings.hafsUthmaniFontName, size: base, relativeTo: style)
-        case .reader where settings.useFontArabic: return settings.scalableIslamArabicFont(base: base, relativeTo: style)
-        case .reader, .plain: return .system(style)
-        }
-    }
-
-    private func exploreUsesCustomFace(_ face: ArabicTopicLinkLabel.Face) -> Bool {
-        switch face {
-        case .uthmani: return true
-        case .reader: return settings.useFontArabic && settings.islamUsesCustomArabicFace
-        case .plain: return false
-        }
+    /// A tile's caption: the catalogue's, but the Reading Test's counts the tiers passed.
+    private func shelfCaption(_ topic: ArabicTopic) -> String {
+        #if os(iOS)
+        if topic.id == ArabicTopicCatalog.readingTest.id { return readingTestCaption }
+        #endif
+        return topic.caption
     }
 
     @ViewBuilder
@@ -1599,25 +1301,7 @@ struct ArabicView: View {
             if !topics.isEmpty {
                 Section(header: SectionPillHeader(title: String(localized: "TOPICS"), count: topics.count)) {
                     ForEach(topics) { topic in
-                        // One view by its type, as a List row must be (see `OneRow`).
-                        OneRow {
-                            switch topic.opens {
-                            case .page:
-                                topicRow(topic, inSearch: true)
-                            case .scroll(let rowID):
-                                // A section of this screen: the row clears the search and scrolls to it,
-                                // the way a letter result's "Scroll To Letter" does.
-                                Button {
-                                    settings.hapticFeedback()
-                                    withAnimation { searchText = "" }
-                                    scrollTarget = rowID
-                                } label: {
-                                    ArabicTopicLinkLabel(specimen: topic.specimen, title: topic.title, caption: topic.caption,
-                                                         eyebrow: topic.section.title, face: topic.face, trailingSymbol: "arrow.down.to.line")
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
+                        topicRow(topic, inSearch: true)
                     }
                 }
             }
@@ -1674,15 +1358,6 @@ struct ArabicView: View {
         standardArabicLetters.first { $0.letter == glyph }
             ?? otherArabicLetters.first { $0.letter == glyph }
             ?? nonArabicArabicScriptLetters.first { $0.letter == glyph }
-    }
-
-    @ViewBuilder
-    private var tajweedSection: some View {
-        Section {
-            QuranSignsSectionContent(accentColor: settings.accentColor.color)
-        } header: {
-            Text("QURAN SIGNS").id(ArabicTopicRowID.signs)
-        }
     }
 }
 
@@ -1752,3 +1427,217 @@ struct ArabicSizeSlider: View {
 /// Shaddah is the exception: on its own it only says "double this letter", and in real words it always carries
 /// a vowel with it, so selecting it reveals the four readings (bare, then with fatha / damma / kasra) and every
 /// letter becomes tappable to see its own three side by side.
+// MARK: - Shelves
+
+/// A shelf's tiles in rows: the alphabet's grids and the Arabic Grammar resource's (2026-11-30).
+/// `columns` to a row; a shelf shorter than a row, and a row left with a single tile, draws its tiles
+/// wide, one to a row, laid out sideways so the width is used. The whole shelf is ONE List row: as
+/// rows of their own, each pair of them showed a hairline seam between their backgrounds even with
+/// the separator hidden (the Islam tab's grid shares one row with its banner for the same reason).
+struct ArabicShelfRows: View {
+    let topics: [ArabicTopic]
+    let columns: Int
+    /// The tile's caption: the topic's own, unless the screen has a live one (the Reading Test's).
+    var caption: (ArabicTopic) -> String = { $0.caption }
+    let open: (ArabicTopic) -> Void
+
+    var body: some View {
+        let rows: [[ArabicTopic]] = topics.count < columns ? topics.map { [$0] } : topics.chunked(into: columns)
+        VStack(spacing: 8) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                if row.count == 1, let topic = row.first {
+                    ArabicShelfTile(topic: topic, caption: caption(topic), wide: true) { open(topic) }
+                } else {
+                    HStack(alignment: .top, spacing: 8) {
+                        ForEach(row) { topic in
+                            ArabicShelfTile(topic: topic, caption: caption(topic)) { open(topic) }
+                        }
+                    }
+                    // Equal heights when one caption wraps and its neighbours do not.
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// One topic as a tile: its specimen in the accent over its title and caption, on the same clear glass
+/// as the letter tiles under it (a flat accent wash made the shelf read as foreign to the page, Abu,
+/// 2026-10-20). Wide, it lies sideways: the specimen in its box, the words beside it, a chevron.
+/// A Button, not a link: the tiles of a row share one List row, and a row may hold only one link.
+struct ArabicShelfTile: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    let topic: ArabicTopic
+    let caption: String
+    var wide = false
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            if wide { wideLabel } else { tileLabel }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(topic.title). \(caption)")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private var tileLabel: some View {
+        VStack(spacing: 3) {
+            specimen(base: 22, relativeTo: .title3)
+                .frame(height: 30)
+
+            // Wrap, never shrink: on one line shrinking to fit, "Alif MaqSoorah or Yaa" came out a size
+            // smaller than its neighbours, and a caption cut off mid-sentence (2026-11-30). A row
+            // takes the height of its tallest tile.
+            Text(topic.title)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.primary)
+                .multilineTextAlignment(.center)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
+                .minimumScaleFactor(0.9)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(caption)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 3)
+                .minimumScaleFactor(0.9)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        // The row fixes its height at the tallest tile; each tile fills it (top-aligned).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 6)
+        .contentShape(Rectangle())
+        .contentSurface(clear: true, rectangle: true, inRow: true)
+    }
+
+    private var wideLabel: some View {
+        HStack(alignment: .center, spacing: 12) {
+            specimen(base: 24, relativeTo: .title2)
+                .frame(width: 46, height: 46)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(appearance.accent.opacity(0.12))
+                )
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(topic.title)
+                    .font(.body.weight(.semibold))
+                    .foregroundColor(.primary)
+
+                Text(caption)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(Color.secondary.opacity(0.6))
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal, 10)
+        .contentSurface(clear: true, rectangle: true, inRow: true)
+        .contentShape(Rectangle())
+    }
+
+    /// The specimen, accent-tinted, in the face the topic asks for.
+    private func specimen(base: CGFloat, relativeTo style: Font.TextStyle) -> some View {
+        Text(topic.specimen)
+            .font(font(base: base, relativeTo: style))
+            .arabicFontDesign(custom: usesCustomFace)
+            .foregroundColor(appearance.accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+    }
+
+    private func font(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        switch topic.face {
+        case .uthmani: return Font.arabic(Settings.hafsUthmaniFontName, size: base, relativeTo: style)
+        case .reader where appearance.useFontArabic: return appearance.islamArabicFont(base: base, relativeTo: style)
+        case .reader, .plain: return .system(style)
+        }
+    }
+
+    private var usesCustomFace: Bool {
+        switch topic.face {
+        case .uthmani: return true
+        case .reader: return appearance.useFontArabic && appearance.islamUsesCustomArabicFace
+        case .plain: return false
+        }
+    }
+}
+
+// MARK: - Numbers and signs
+
+/// The Arabic digits, a page of their own since 2026-11-30 (a section under the letters before; the
+/// NUMBERS & SIGNS shelf opens it). Rows or tiles, as the alphabet is.
+struct ArabicNumbersView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        List {
+            Section {
+                numberCollection
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Arabic Numbers")
+    }
+
+    /// Tiles in the alphabet's grid mode, rows otherwise, so the two pages never disagree.
+    @ViewBuilder
+    private var numberCollection: some View {
+        #if os(iOS)
+        if settings.arabicGridMode {
+            // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
+            // each self-sizing pass, which iOS 26 traps on. Eleven numerals, right to left like the
+            // letters.
+            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4, spacing: 6, rightToLeft: true) {
+                ForEach(numbers, id: \.number) { ArabicNumberGridTile(numberData: $0) }
+            }
+            .padding(.horizontal, -8)
+            // Negative for the same reason the horizontal inset is: the row's own vertical inset
+            // is ~15pt, which put the tiles 17pt below the container's top edge against the 9pt
+            // the -8 leaves at the sides. -6 squares all four up at 9pt.
+            .padding(.vertical, -6)
+        } else {
+            ForEach(numbers, id: \.number) { ArabicNumberRow(numberData: $0) }
+        }
+        #else
+        ForEach(numbers, id: \.number) { ArabicNumberRow(numberData: $0) }
+        #endif
+    }
+}
+
+/// The mushaf's stop and pause marks, a page of their own since 2026-11-30 (the QURAN SIGNS section
+/// under the letters before; the NUMBERS & SIGNS shelf opens it).
+struct QuranSignsView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    var body: some View {
+        List {
+            Section {
+                QuranSignsSectionContent(accentColor: settings.accentColor.color)
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Quran Signs")
+    }
+}

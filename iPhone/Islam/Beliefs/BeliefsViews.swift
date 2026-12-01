@@ -1851,9 +1851,9 @@ struct CompileView: View {
                     ArticleParagraph(verbatim: "Every year in Ramadan, Jibril (Gabriel) reviewed the Quran with Prophet Muhammad (peace and blessings be upon him); in the final year this review occurred twice (al-ArDah al-Aakhirah). Prophet Muhammad (peace and blessings be upon him) taught the Companions the exact wording, pronunciation, and the order in which the surahs and aayaat should be recited.")
 
                     ArticleTimelineCard([
-                        ArticleMoment("The Prophet’s lifetime ﷺ", "Memorized and written down", "The Companions memorized it word for word, scribes such as Zayd ibn Thaabit wrote each passage as it was revealed, and Jibril reviewed it every Ramadan."),
-                        ArticleMoment("12 AH · Abu Bakr", "Gathered into one manuscript", "After the Battle of Yamaamah, at the counsel of Umar, Zayd ibn Thaabit collected it from the written materials and the memorizers."),
-                        ArticleMoment("Uthman", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kufah, Basrah, Sham and Madinah."),
+                        ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "Memorized and written down", "The Companions memorized it word for word, scribes such as Zayd ibn Thaabit wrote each passage as it was revealed, and Jibril reviewed it every Ramadan."),
+                        ArticleMoment("12 AH (633 CE) · Abu Bakr", "Gathered into one manuscript", "After the Battle of Yamaamah, at the counsel of Umar, Zayd ibn Thaabit collected it from the written materials and the memorizers."),
+                        ArticleMoment("c. 25 AH (645 CE) · Uthman", "Copied and sent to the cities", "A committee led by Zayd copied that compilation into standardized copies for Makkah, Kufah, Basrah, Sham and Madinah."),
                     ], title: "Three stages of preservation")
                 }
 
@@ -1928,7 +1928,7 @@ struct CompileView: View {
 
                     Section(header: ArticleHeader("FROM THE PROPHET ﷺ TO THE CITIES")) {
                         ArticleParagraph(verbatim: "The whole road at a glance, from the revelation to the copies that reached each city and the readers who taught from them:")
-                        ArticleIsnadCard("The Quran, the speech of Allah, brought down by Jibril to the Prophet ﷺ, who taught it to his Companions, among them the four he named (Sahih al-Bukhari 4999) with Zayd ibn Thaabit and Ali; gathered into one volume by Zayd at Abu Bakr’s order in 12 AH and kept by Hafsah (Sahih al-Bukhari 4986); copied under Uthman by Zayd, Abdullah ibn az-Zubayr, Sa‘id ibn al-As and Abd ar-RaHmaan ibn al-Haarith (Sahih al-Bukhari 4987); and sent to Madinah, Makkah, Sham, Basrah and Kufah, where the ten readers taught.", isnad: .quranCompilation)
+                        ArticleIsnadCard("The Quran, the speech of Allah, brought down by Jibril to the Prophet ﷺ, who taught it to his Companions, among them the four he named (Sahih al-Bukhari 4999) with Zayd ibn Thaabit and Ali; gathered into one volume by Zayd at Abu Bakr’s order in 12 AH (633 CE) and kept by Hafsah (Sahih al-Bukhari 4986); copied under Uthman by Zayd, Abdullah ibn az-Zubayr, Sa‘id ibn al-As and Abd ar-RaHmaan ibn al-Haarith (Sahih al-Bukhari 4987); and sent to Madinah, Makkah, Sham, Basrah and Kufah, where the ten readers taught.", isnad: .quranCompilation)
                     }
 
                     Section(header: ArticleHeader("CONSENSUS OF THE COMPANIONS")) {
@@ -2099,7 +2099,7 @@ struct TajweedView: View {
                     OpenScreenLink(screen: .tajweedFoundations) {
                         TajweedFoundationsView()
                     } label: {
-                        tajweedRowLabel("Tajweed Foundations", caption: "Every rule on a page of its own, with examples and the letters it applies to")
+                        TajweedDoorLabel(title: "Tajweed Foundations", caption: "Every rule on a page of its own, with examples and the letters it applies to")
                     }
 
                     #if HAS_QURAN
@@ -2107,19 +2107,19 @@ struct TajweedView: View {
                         OpenScreenLink(screen: .tajweedCourse) {
                             TajweedCourseView()
                         } label: {
-                            tajweedRowLabel("Tajweed Course", caption: "The rules taught in order, lesson by lesson, with ayahs to play and a quiz in each")
+                            TajweedDoorLabel(title: "Tajweed Course", caption: "The rules taught in order, lesson by lesson, with ayahs to play and a quiz in each")
                         }
                     }
                     #endif
                     #else
                     NavigationLink(destination: LazyDestination { TajweedFoundationsView() }) {
-                        tajweedRowLabel("Tajweed Foundations", caption: "Every rule on a page of its own, with examples and the letters it applies to")
+                        TajweedDoorLabel(title: "Tajweed Foundations", caption: "Every rule on a page of its own, with examples and the letters it applies to")
                     }
 
                     #if HAS_QURAN
                     if TajweedLessonsStore.isBundled {
                         NavigationLink(destination: LazyDestination { TajweedCourseView() }) {
-                            tajweedRowLabel("Tajweed Course", caption: "The rules taught in order, lesson by lesson")
+                            TajweedDoorLabel(title: "Tajweed Course", caption: "The rules taught in order, lesson by lesson")
                         }
                     }
                     #endif
@@ -2149,9 +2149,18 @@ struct TajweedView: View {
         #endif
     }
 
-    /// A tajweed resource row's face, shared by the iOS `OpenScreenLink` and the Watch's plain link,
-    /// so the two branches can never drift.
-    private func tajweedRowLabel(_ title: String, caption: String) -> some View {
+}
+
+/// The face of the Tajweed article's rows to its other pages, shared by the iOS `OpenScreenLink` and the
+/// Watch's plain link so the two branches can never drift: a view of its own, not a helper of the page,
+/// so the corpus builder can carry the rows into the page's Diagrams version (ArticleVisuals.swift).
+struct TajweedDoorLabel: View {
+    @Environment(\.appearance) private var appearance
+
+    let title: String
+    let caption: String
+
+    var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(verbatim: title)
                 .font(.subheadline.weight(.semibold))
@@ -2416,9 +2425,9 @@ struct AhrufView: View {
 
                         ArticleParagraph(verbatim: "What the copies carry is preserved through oral transmission, ijaazahs, and chains of narration (isnaad).")
                         ArticleTimelineCard([
-                            ArticleMoment("The Prophet’s lifetime ﷺ", "He taught the Companions each Harf personally", "Jibril reviewed the Quran with him every year in Ramadan, and twice in the year he passed away."),
-                            ArticleMoment("About one year later", "Abu Bakr commissioned the first complete compilation", "The Quran was gathered into one manuscript."),
-                            ArticleMoment("Caliphate of Uthman", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkeel, and sent to all the major cities."),
+                            ArticleMoment("To 11 AH (632 CE) · The Prophet ﷺ", "He taught the Companions each Harf personally", "Jibril reviewed the Quran with him every year in Ramadan, and twice in the year he passed away."),
+                            ArticleMoment("12 AH (633 CE) · About a year later", "Abu Bakr commissioned the first complete compilation", "The Quran was gathered into one manuscript."),
+                            ArticleMoment("c. 25 AH (645 CE) · Caliphate of Uthman", "The Ummah was unified upon official copies", "Written in the Uthmanic rasm, a bare skeletal script without dots or tashkeel, and sent to all the major cities."),
                             ArticleMoment("From then on", "Carried by oral transmission", "What the copies carry is preserved through ijaazahs and chains of narration (isnaad)."),
                         ], title: "How the AHruf were preserved")
                     }
@@ -2438,7 +2447,7 @@ struct AhrufView: View {
 
                         ArticleParagraph(verbatim: "Each Qiraah has an unbroken chain (isnaad) from the reciter to his teacher, and his teacher's teacher, back to Prophet Muhammad (peace and blessings be upon him). Here is the chain of the reading of Aasim, which divides into his two narrators, Hafs and Shu‘bah:")
 
-                        ArticleIsnadCard("The reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim (d. 127 AH), where it divides into Hafs (d. 180 AH) and Shu‘bah (d. 193 AH).", isnad: .hafsReading)
+                        ArticleIsnadCard("The reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim (d. 127 AH / 745 CE), where it divides into Hafs (d. 180 AH / 796–97 CE) and Shu‘bah (d. 193 AH / 808–09 CE).", isnad: .hafsReading)
 
                         Text(verbatim: "Learn more in the next section: 10 Qiraat (Canonical Recitations).")
                             .font(.body)
@@ -2480,6 +2489,157 @@ struct QiraatDoorRow: View {
             }
         }
         .padding(.vertical, 3)
+    }
+}
+
+// The Qiraat tools as one set of doors (Abu, 2026-11-30: "Put all the qiraat stuff in preservation of the
+// Quran and in qiraat explorer"). They opened only from inside The 10 Qiraat, the statistics from a row at
+// its very foot. Preservation of the Quran lists them all under THE AHRUF AND THE QIRAAT, The 10 Qiraat
+// under EXPLORE, and the Explorer the three study doors (it is the other two itself).
+
+/// The Explorer's two doors: All Riwayat and Compare Two. Each opens where the Explorer was left, and
+/// builds that place as it comes on screen (`QiraatExplorerView.prewarm`), so the Explorer opens on it.
+struct QiraatExplorerDoors: View {
+    var body: some View {
+        #if HAS_QURAN
+        Self.allRiwayat
+        Self.compareTwo
+        #endif
+    }
+
+    #if HAS_QURAN
+    static var allRiwayat: some View {
+        OpenScreenLink(screen: .qiraatExplorer) {
+            QiraatExplorerView(mode: .ayah)
+        } label: {
+            QiraatDoorRow(systemImage: "arrow.left.and.right.text.vertical", title: "Qiraat Explorer",
+                          subtitle: "Every place the riwaayaat differ, ayah by ayah: what changes, what it means, and all twenty readings side by side")
+        }
+        .onAppear { QiraatExplorerView.prewarm(mode: .ayah) }
+    }
+
+    static var compareTwo: some View {
+        OpenScreenLink(screen: .qiraatExplorer) {
+            QiraatExplorerView(mode: .duel)
+        } label: {
+            QiraatDoorRow(systemImage: "arrow.left.arrow.right", title: "Compare Two Riwaayaat",
+                          subtitle: "Pick any two riwaayaat and step through the places where they part ways")
+        }
+        .onAppear { QiraatExplorerView.prewarm(mode: .duel) }
+    }
+    #endif
+}
+
+/// The ten imams and twenty narrators, every chain as a diagram, and how far each riwaayah's text
+/// differs from Hafs.
+struct QiraatStudyDoors: View {
+    var body: some View {
+        Self.readers
+        Self.chains
+        Self.statistics
+    }
+
+    static var readers: some View {
+        // Hands the open screens on: the narrators' pages it opens walk back into the Explorer.
+        OpenScreensCarryingLink {
+            QiraatReadersView()
+        } label: {
+            QiraatDoorRow(systemImage: "person.2", title: "The 10 Imams and 20 Narrators",
+                          subtitle: "Who each imam and his two narrators were, their cities, and where each reading is recited today")
+        }
+    }
+
+    static var chains: some View {
+        OpenScreenLink(screen: .qiraatIsnadIndex) {
+            QiraatIsnadIndexView()
+        } label: {
+            QiraatDoorRow(systemImage: "point.3.connected.trianglepath.dotted", title: "Chains to the Prophet ﷺ",
+                          subtitle: "Every reading's isnaad as a diagram: narrator, imam, Successors, Companions, the Prophet ﷺ")
+        }
+    }
+
+    static var statistics: some View {
+        NavigationLink(destination: LazyDestination { QiraatTextAnalysisView() }) {
+            QiraatDoorRow(systemImage: "flask", title: "Riwaayah Statistics",
+                          subtitle: "How far each riwaayah's printed text differs from Hafs, counted word by word")
+        }
+    }
+}
+
+/// The ten imams and their twenty narrators on a page of their own, the lists The 10 Qiraat draws in
+/// its sections, so the Explorer and Preservation of the Quran can open them. Every row opens the
+/// imam's or the narrator's page, and the row of a page already on the stack is greyed: a narrator's
+/// page walks him in the Explorer, which lists this page (the no-infinite-chains rule).
+/// Not an article: the corpus builder skips it (`SKIP_VIEWS`), the pages it opens are read already.
+struct QiraatReadersView: View {
+    var body: some View {
+        List {
+            Group {
+                Section(header: ArticleHeader("THE SEVEN QIRAAT (القِرَاءَاتُ السَّبعُ)"),
+                        footer: Text(verbatim: "Collected by Imam Ibn Mujaahid (d. 324 AH) in his Kitaab as-Sab‘ah, one from each great centre of recitation.")) {
+                    ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs)) { master in
+                        masterRow(master)
+                    }
+                }
+
+                Section(header: ArticleHeader("THE THREE COMPLETING QIRAAT (القِرَاءَاتُ الثَّلَاثُ المُتَمِّمَةُ)"),
+                        footer: Text(verbatim: "Set out by Imam Ibn al-Jazari (d. 833 AH) in ad-Durrah al-MuDiyyah. With the seven they are the ten.")) {
+                    ForEach(QiraatProfiles.masters(in: QiraatProfiles.threeIDs)) { master in
+                        masterRow(master)
+                    }
+                }
+
+                Section(header: ArticleHeader("THE 14 RIWAYAAT OF THE SEVEN")) {
+                    ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs)) { master in
+                        ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
+                            narratorRow(narrator, master: master)
+                        }
+                    }
+                }
+
+                Section(header: ArticleHeader("THE 6 RIWAYAAT OF THE THREE"),
+                        footer: Text(verbatim: "All twenty riwaayaat together are the canonical transmissions used in teaching and ijaazah.")) {
+                    ForEach(QiraatProfiles.masters(in: QiraatProfiles.threeIDs)) { master in
+                        ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
+                            narratorRow(narrator, master: master)
+                        }
+                    }
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("The 10 Imams and 20 Narrators")
+        .navigationBarTitleDisplayMode(.inline)
+        .englishArticle()
+    }
+
+    private func masterRow(_ master: QiraahMasterProfile) -> some View {
+        OpenScreenLink(screen: .qiraahMaster, id: master.id) {
+            QiraahMasterDetailView(profile: master)
+        } label: {
+            QiraatProfileRow(
+                title: master.id,
+                arabic: master.arabic,
+                detail: "\(master.city), died \(master.diedAH) AH",
+                note: QiraatProfiles.recitedTodayShort(master: master.id),
+                ordinal: QiraatProfiles.ordinal(ofMaster: master.id)
+            )
+        }
+    }
+
+    private func narratorRow(_ narrator: RiwayahNarratorProfile, master: QiraahMasterProfile) -> some View {
+        OpenScreenLink(screen: .riwayahNarrator, id: narrator.id) {
+            RiwayahNarratorDetailView(profile: narrator)
+        } label: {
+            QiraatProfileRow(
+                title: "\(narrator.name) an \(master.id)",
+                arabic: narrator.arabic,
+                detail: "\(narrator.city), died \(narrator.diedAH) AH",
+                note: QiraatProfiles.recitedTodayShort(narrator: narrator.id),
+                systemImage: "link"
+            )
+        }
     }
 }
 #endif
@@ -2539,27 +2699,9 @@ struct QiraatView: View {
                 // the riwayat actually differ, ayah by ayah, with every reading side by side.
                 #if os(iOS)
                 Section(header: ArticleHeader("EXPLORE")) {
-                    // The explorer reads every riwayah's text, so it comes with the Quran.
-                    #if HAS_QURAN
-                    OpenScreenLink(screen: .qiraatExplorer) {
-                        QiraatExplorerView()
-                    } label: {
-                        QiraatDoorRow(systemImage: "arrow.left.and.right.text.vertical", title: "Qiraat Explorer",
-                                      subtitle: "Every place the riwaayaat differ, ayah by ayah: what changes, what it means, and all twenty readings side by side")
-                    }
-                    OpenScreenLink(screen: .qiraatExplorer) {
-                        QiraatExplorerView(mode: .duel)
-                    } label: {
-                        QiraatDoorRow(systemImage: "arrow.left.arrow.right", title: "Compare Two Riwaayaat",
-                                      subtitle: "Pick any two riwaayaat and step through the places where they part ways")
-                    }
-                    #endif
-                    OpenScreenLink(screen: .qiraatIsnadIndex) {
-                        QiraatIsnadIndexView()
-                    } label: {
-                        QiraatDoorRow(systemImage: "point.3.connected.trianglepath.dotted", title: "Chains to the Prophet ﷺ",
-                                      subtitle: "Every reading's isnaad as a diagram: narrator, imam, Successors, Companions, the Prophet ﷺ")
-                    }
+                    // The explorer reads every riwayah's text, so it comes with the Quran (inside the doors).
+                    QiraatExplorerDoors()
+                    QiraatStudyDoors()
                 }
                 #endif
 
@@ -4302,7 +4444,7 @@ struct AhlusSunnahView: View {
 
                         ScriptureQuote(quran: "42:11", words: 13...18)
 
-                        ArticleBullet("• **Eemaan** consists of belief in the heart, statement of the tongue, and action of the limbs. It increases with obedience and decreases with disobedience.")
+                        ArticleBullet("• **Iman** consists of belief in the heart, statement of the tongue, and action of the limbs. It increases with obedience and decreases with disobedience.")
 
                         ArticleBullet("• **Qadar**: everything occurs by Allah’s knowledge, writing, will, and creation, while the servant has real choice and responsibility.")
 
@@ -4312,7 +4454,7 @@ struct AhlusSunnahView: View {
                         ArticleTableCard("Their creed in brief", columns: ["Matter", "What they hold"], rows: [
                             ["TawHeed", "Allah alone is worshipped, and He alone is the Lord"],
                             ["Names and Attributes", "Affirmed as Allah affirmed them, without tashbeeh or ta‘Teel"],
-                            ["Eemaan", "Belief, statement, and action; it increases and decreases"],
+                            ["Iman", "Belief, statement, and action; it increases and decreases"],
                             ["Qadar", "All occurs by Allah’s knowledge, writing, will, and creation; the servant has real choice"],
                             ["A major sin", "No takfeer of a Muslim for it, unless he deems it lawful"],
                             ["Love", "For all the Companions and the Ahlul Bayt, without exaggeration"],

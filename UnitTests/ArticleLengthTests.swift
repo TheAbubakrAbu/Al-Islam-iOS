@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 @testable import iPhone
 
@@ -83,15 +84,23 @@ final class ArticleLengthTests: XCTestCase {
             ]),
             ArticleSection("DEEP", only: .long, [.root("salah"), .text("prose")]),
             ArticleSection("BRIEF", only: .short, [.root("zakah")]),
+            // Links stay with the cards (2026-11-30): a door, a page's own row, and nothing of the prose.
+            ArticleSection("LINKS", [
+                .text("prose"),
+                .door(.link("https://example.com", title: "A site", subtitle: "Somewhere")),
+                .row { AnyView(EmptyView()) },
+                .longOnly(.door(.link("https://example.com/full", title: "Full", subtitle: "Only in full"))),
+            ]),
         ]
         let shown = ArticleSection.shown(page, in: .diagrams)
-        XCTAssertEqual(shown.map(\.heading), ["SUMMARY", "MIXED", "DEEP"])
+        XCTAssertEqual(shown.map(\.heading), ["SUMMARY", "MIXED", "DEEP", "LINKS"])
         XCTAssertEqual(shown[0].rows.map(\.index), [0], "only the summary's opening card")
         XCTAssertEqual(shown[1].rows.map(\.index), [1, 3], "the full article's cards, not the short version's")
         XCTAssertEqual(shown[2].rows.map(\.index), [0])
+        XCTAssertEqual(shown[3].rows.map(\.index), [1, 2, 3], "the links, the full article's too, and no prose")
         // The two readings are untouched by the third.
-        XCTAssertEqual(ArticleSection.shown(page, in: .long).map(\.heading), ["SUMMARY", "PROSE", "MIXED", "DEEP"])
-        XCTAssertEqual(ArticleSection.shown(page, in: .short).map(\.heading), ["SUMMARY", "PROSE", "MIXED", "BRIEF"])
+        XCTAssertEqual(ArticleSection.shown(page, in: .long).map(\.heading), ["SUMMARY", "PROSE", "MIXED", "DEEP", "LINKS"])
+        XCTAssertEqual(ArticleSection.shown(page, in: .short).map(\.heading), ["SUMMARY", "PROSE", "MIXED", "BRIEF", "LINKS"])
     }
 
     /// Every article lists its sections, each version its own, and a jump always has a heading to land on.

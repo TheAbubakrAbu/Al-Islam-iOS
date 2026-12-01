@@ -20,6 +20,29 @@ inside a vector teal-and-gold frame. Packed: 1.3 MB.
   own digit ornaments. The frame, cartouches, banners and medallions are CoreGraphics paths; the
   labels are Amiri (OFL, `fonts/`).
 - `build.sh`: the whole chain, ending in the packed `.pdf.xz`.
+- `sync_pack_pages.py`: makes the app's page numbers follow this PDF (see "The app follows these
+  pages" below).
+
+## One departure from the print: no line opens with an ayah number
+
+The Madinah print opens 566 lines with the number of the ayah that closed the line above. This PDF
+does not (2026-11-30: "Never let an ayah number be the first thing on the next line"):
+`keepNumbersWithWords` in `mushafgen.swift` moves each such number back up beside its word, and
+the line above is set a little smaller, the way any long line is (533 of them). Where that would
+set the line under 86% of the nominal size, the ayah's last word comes down with its number
+instead (33 of them). Every other word stays on the print's own line, and no line ends up set
+smaller than the tightest line the print's breaks already produce.
+
+## The app follows these pages
+
+`layout.json.xz` is also where the app's page numbers come from: `sync_pack_pages.py` writes each
+ayah's page, and each surah's page range, from it into `Resources/Data/Quran/quran.qpk`
+(`--apply`), and `Scripts/build_surah_page_lengths.py` measures the surah lengths on the same
+lines. Before 2026-11-30 the pack carried the 1441 AH print's pages, which put 56 ayahs on the
+neighbouring page (5:77, 5:83, 5:90, 6:131, parts of ar-Rahman and most of juz 30). The pack is
+built from the engine's `Quran.json`; `sync_pack_pages.py --engine` writes the same numbers there,
+and until that is run a pack rebuilt from the engine would bring the old pages back.
+`MushafPageOrderTests` pins all 604 page openings.
 
 The reader (`MushafPDFReader.swift`) keys this edition's content window to the whole page and
 extracts the `.pdf.xz` into a cache folder stamped with the bundled file's size, so replacing the

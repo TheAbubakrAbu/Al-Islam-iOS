@@ -236,7 +236,11 @@ struct RiwayahDifferencesSection: View {
                     .buttonStyle(.plain)
                 }
 
-                NavigationLink(destination: LazyDestination { QiraatExplorerView(surahWalk: tag) }) {
+                // Greyed when the Explorer is already on the stack: since 2026-11-30 it opens the narrators'
+                // list, so a walk from here would start a second lap of the same screens.
+                OpenScreenLink(screen: .qiraatExplorer) {
+                    QiraatExplorerView(surahWalk: tag)
+                } label: {
                     Label("Step through every place \(name) differs from Hafs", systemImage: "arrow.left.and.right.text.vertical")
                         .font(.body)
                         .foregroundColor(appearance.accent)

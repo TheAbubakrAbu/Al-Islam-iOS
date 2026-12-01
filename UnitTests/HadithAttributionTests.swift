@@ -36,6 +36,75 @@ final class HadithAttributionTests: XCTestCase {
         XCTAssertNil(index.attribution(slug: "nowhere", row: 0))
     }
 
+    /// Hadith qudsi (2026-11-30): the rows the script's rule was checked on by hand, and its count.
+    /// "I am as My servant thinks of Me" and "O My servants" are qudsi; the hadith of intentions, a man
+    /// saying "Allah is more just than that", the prayer's "Rabbana wa lakal-hamd" and a quoted verse
+    /// are not.
+    func testHadithQudsi() throws {
+        let index = HadithAttributionIndex.shared
+        for sample in HadithAttributionSamples.qudsi {
+            let book = try XCTUnwrap(HadithCatalogBook.bySlug[sample.slug])
+            let data = try XCTUnwrap(HadithStore.shared.book(book))
+            let hadith = try XCTUnwrap(data.hadith(numbered: sample.idInBook), "\(sample.slug):\(sample.idInBook)")
+            XCTAssertEqual(index.isQudsi(slug: sample.slug, row: hadith.row), sample.isQudsi, "\(sample.slug):\(sample.idInBook)")
+        }
+        let total = HadithAttributionSamples.rowCounts.keys.reduce(0) { $0 + index.qudsiRows(slug: $1).count }
+        XCTAssertEqual(total, HadithAttributionSamples.qudsiCount)
+        XCTAssertEqual(index.qudsiRows(slug: "qudsi40").count, HadithAttributionSamples.rowCounts["qudsi40"])
+        XCTAssertFalse(index.isQudsi(slug: "bukhari", row: -1))
+    }
+
+    /// Agreed upon (2026-11-30): the hadith of intentions in al-Bukhari, Muslim, Riyad and the Forty;
+    /// "Islam is built on five" though Muslim's chain names its Companion "عبد الله" alone. Not Umar's
+    /// hadith of Jibril (al-Bukhari has it only from Abu Hurayrah), nor Muslim's Introduction.
+    func testAgreedUpon() throws {
+        let index = HadithAttributionIndex.shared
+        for sample in HadithAttributionSamples.agreed {
+            let book = try XCTUnwrap(HadithCatalogBook.bySlug[sample.slug])
+            let data = try XCTUnwrap(HadithStore.shared.book(book))
+            let hadith = try XCTUnwrap(data.hadith(numbered: sample.idInBook), "\(sample.slug):\(sample.idInBook)")
+            XCTAssertEqual(index.isAgreedUpon(slug: sample.slug, row: hadith.row), sample.isAgreed, "\(sample.slug):\(sample.idInBook)")
+        }
+        var total = 0
+        for (slug, rows) in HadithAttributionSamples.rowCounts {
+            total += (0..<rows).filter { index.isAgreedUpon(slug: slug, row: $0) }.count
+        }
+        XCTAssertEqual(total, HadithAttributionSamples.agreedCount)
+        XCTAssertFalse(index.isAgreedUpon(slug: "bukhari", row: -1))
+    }
+
+    /// The grade each verdict names (`HadithVerdictTier`), and the range a row's graders come to: the
+    /// hadith's own grade where a grader gives it beside the chain's, "Hasan Sahih" sahih.
+    func testEachVerdictIsReadForItsRung() {
+        XCTAssertEqual(HadithVerdictTier.of("Sahih"), .sahih)
+        XCTAssertEqual(HadithVerdictTier.of("Hasan Sahih"), .sahih)
+        XCTAssertEqual(HadithVerdictTier.of("Da'if"), .daif)
+        XCTAssertEqual(HadithVerdictTier.of("Very Da'if"), .daif)
+        XCTAssertEqual(HadithVerdictTier.of("Mawdu"), .mawdoo)
+        XCTAssertEqual(HadithVerdictTier.of("Mawdu’"), .mawdoo)
+        XCTAssertEqual(HadithVerdictTier.of("Hasan because of corroborating evidence; this is a Da'if isnad"), .hasan)
+        XCTAssertEqual(HadithVerdictTier.of("Sanad Da'if wal-Hadīth Hasan"), .hasan)
+        XCTAssertEqual(HadithVerdictTier.of("Sahih hadeeth; this is a Da'if isnad"), .sahih)
+        XCTAssertEqual(HadithVerdictTier.of("Sahih lighairihi, but this isnad is Da'if because of the weakness of Jabir al-Ju'fi"), .sahih)
+        XCTAssertEqual(HadithVerdictTier.of("Da'if Munkar, and the Sahih version is 19 days as in a previous hadith."), .daif)
+        XCTAssertEqual(HadithVerdictTier.of("Mauquf Da'if"), .daif)
+        XCTAssertNil(HadithVerdictTier.of("Maqtu"))
+        XCTAssertNil(HadithVerdictTier.of("Mauquf"))
+
+        let mixed = HadithVerdicts(slug: "nasai", grades: [("Al-Albani", "Da'if"), ("Darussalam", "Sahih"), ("Zubair Ali Zai", "Hasan")])
+        XCTAssertEqual(mixed?.lowest, .daif)
+        XCTAssertEqual(mixed?.highest, .sahih)
+        XCTAssertEqual(mixed?.agree, false)
+        XCTAssertEqual(HadithVerdicts(slug: "bukhari", grades: [])?.tiers, [.sahih])
+        XCTAssertEqual(HadithVerdicts(slug: "muslim", grades: [], chapterId: 1)?.tiers, [.sahih])
+        XCTAssertNil(HadithVerdicts(slug: "muslim", grades: [], chapterId: 0), "Muslim's Introduction is his own words")
+        XCTAssertNil(HadithVerdicts(slug: "ahmed", grades: []))
+        XCTAssertNil(HadithVerdicts(slug: "abudawud", grades: [("", "Maqtu")]))
+        // The search's grade filter reads the same rungs.
+        XCTAssertEqual(HadithSearchFilters.classes(slug: "tirmidhi", grades: [("", "Hasan because of corroborating evidence; this is a Da'if isnad")]), [.hasan])
+        XCTAssertEqual(HadithSearchFilters.classes(slug: "tirmidhi", grades: [("", "Hasan Sahih")]), [.sahih, .hasan])
+    }
+
     func testTheTotalsAndTheRowsOfAKind() {
         let index = HadithAttributionIndex.shared
         var totals = [0, 0, 0, 0]
@@ -65,6 +134,10 @@ final class HadithAttributionTests: XCTestCase {
         XCTAssertEqual(counts.total, totals.reduce(0, +))
         XCTAssertEqual(counts.total, HadithCatalogBook.all.reduce(0) { $0 + (HadithAttributionIndex.shared.rowCount(slug: $1.slug) ?? 0) })
         XCTAssertGreaterThan(counts.count(HadithClass(.mutawaatir)), 0)
+        // The marks' sections (2026-11-30): what the attribution file marks, every book's copy.
+        XCTAssertEqual(counts.count(HadithClass(.agreed)), HadithAttributionSamples.agreedCount)
+        XCTAssertEqual(counts.count(HadithClass(.qudsi)), HadithAttributionSamples.qudsiCount)
+        XCTAssertEqual(counts.marks[.qudsi]?["qudsi40"], HadithAttributionSamples.rowCounts["qudsi40"])
     }
 
     /// A kind typed alone opens its page; anything else searches its words.
@@ -76,6 +149,12 @@ final class HadithAttributionTests: XCTestCase {
         XCTAssertEqual(HadithClass.parse("Marfu‘"), HadithClass(.marfoo))
         XCTAssertEqual(HadithClass.parse("maqtoo'"), HadithClass(.maqtoo))
         XCTAssertEqual(HadithClass.parse("ahad"), HadithClass.aaHaad)
+        XCTAssertEqual(HadithClass.parse("Agreed upon"), HadithClass(.agreed))
+        XCTAssertEqual(HadithClass.parse("muttafaq ‘alayh"), HadithClass(.agreed))
+        XCTAssertEqual(HadithClass.parse("حديث متفق عليه"), HadithClass(.agreed))
+        XCTAssertEqual(HadithClass.parse("hadith qudsi"), HadithClass(.qudsi))
+        XCTAssertEqual(HadithClass.parse("الأحاديث القدسية"), HadithClass(.qudsi))
+        XCTAssertNotEqual(HadithClass(.agreed).id, HadithClass(.qudsi).id)
         XCTAssertNil(HadithClass.parse("prayer"))
         XCTAssertNil(HadithClass.parse("mutawaatir prayer at night"))
         XCTAssertNil(HadithClass.parse(""))
@@ -88,6 +167,13 @@ final class HadithAttributionTests: XCTestCase {
         }
         let malik = try XCTUnwrap(HadithCatalogBook.bySlug["malik"])
         XCTAssertTrue(HadithClass(.mawqoof).rows(in: malik).contains(19))
+        // A mark's page lists by idInBook: the hadith of intentions, not Jibril's hadith from Abu Hurayrah.
+        let agreed = HadithClass(.agreed).rows(in: bukhari)
+        XCTAssertTrue(agreed.contains(1))
+        XCTAssertTrue(agreed.contains(8))
+        XCTAssertFalse(agreed.contains(50))
+        let qudsi40 = try XCTUnwrap(HadithCatalogBook.bySlug["qudsi40"])
+        XCTAssertEqual(HadithClass(.qudsi).rows(in: qudsi40).count, HadithAttributionSamples.rowCounts["qudsi40"])
     }
 
     private func attribution(_ slug: String, _ idInBook: Int) -> HadithAttribution? {

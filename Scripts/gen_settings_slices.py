@@ -34,7 +34,7 @@ SLICES = {
         {'firstLaunch', 'aboutYouVersionSeen', 'cloudOfferVersionSeen', 'startHereHidden', 'startHereVisitedRaw',
          'helpDoorsHiddenRaw', 'helpDoorsCollapsedRaw', 'tabSectionChoicesRaw', 'tabSectionsCollapsedRaw', 'launchTabRaw', 'launchTabChosen', 'hapticOn', 'keepScreenOnRaw',
          'advancedSettings', 'simpleMode', 'gridMode', 'gridModeArabicRaw', 'gridModeNamesRaw', 'gridModeIslamRaw',
-         'gridModeSettingsRaw', 'dailyRolloverAtFajr', 'showJumpRail', 'tutorialNudgesSeenRaw'}),
+         'gridModeSettingsRaw', 'dailyRolloverAtFajr', 'showJumpRail', 'showJuzRail', 'tutorialNudgesSeenRaw'}),
     'AdhanSettings': (
         'Prayer times, notifications, nagging, adhan sounds, travel, calculation, the sky and the '
         'permission alerts: the Adhan tab and its settings pages.',
@@ -56,7 +56,7 @@ SLICES = {
         'the reciter, sort and list options, test mode.',
         {'reciter', 'reciterId', 'reciteType', 'showBookmarks', 'showFavorites', 'quranPageMode', 'mushafFitPage',
          'mushafTwoPageSpread', 'mushafPageLanguage', 'mushafPDFAppearance', 'mushafHafsPDFEdition',
-         'showMuqattaatHelper', 'showAyahInformation', 'showSurahInformation', 'beginnerMode', 'quranSortModeRaw',
+         'showMuqattaatHelper', 'showSimilarAyahCounts', 'showAyahInformation', 'showSurahInformation', 'beginnerMode', 'quranSortModeRaw',
          'quranSortDirectionRaw', 'khatmGroupByJuz', 'searchForSurahs', 'saveLastReadAyah', 'saveLastListenedSurah',
          'saveLastListenedAyah', 'showAyahOfTheDay', 'showWordOfTheDay', 'displayQiraah', 'qiraatComparisonMode',
          'showOtherQiraatReciters', 'betaQiraatEnabled', 'acceptedBetaQiraatNotice', 'riwayahTajweedHiddenRules',
@@ -75,7 +75,7 @@ SLICES = {
          'recitationSpeed'}),
     'HadithSettings': (
         'The Hadith tab: languages, sizes, Allah highlight, the daily hadith, search history.',
-        {'showHadithArabic', 'showHadithEnglish', 'highlightAllahNamesHadith', 'hadithArabicFontSize',
+        {'showHadithArabic', 'showHadithEnglish', 'highlightAllahNamesHadith', 'showHadithChainCounts', 'hadithArabicFontSize',
          'hadithEnglishFontSize', 'showHadithOfTheDay', 'hadithOfTheDayHiddenDate', 'hadithSearchHistoryData',
          'hadithChainFirst'}),
     'IslamSettings': (

@@ -213,3 +213,35 @@ final class QuranRankedSearchTests: XCTestCase {
         }
     }
 }
+
+// MARK: - Asc / Desc (Abu, 2026-11-30: "Asc and desc should work for ayah search")
+
+extension QuranRankedSearchTests {
+    /// Desc lists the very same ayahs from the other end, and a second page carries on backwards.
+    @MainActor
+    func testDescendingListIsTheAscendingListReversed() async throws {
+        let snapshot = try await snapshot()
+        let ascending = snapshot.search(term: "صبر", limit: .max)
+        let descending = snapshot.search(term: "صبر", limit: .max, descending: true)
+        XCTAssertGreaterThan(ascending.count, 20)
+        XCTAssertEqual(descending.map(\.id), ascending.reversed().map(\.id))
+
+        let firstPage = snapshot.search(term: "صبر", limit: 10, descending: true)
+        let secondPage = snapshot.search(term: "صبر", limit: 10, offset: 10, descending: true)
+        XCTAssertEqual((firstPage + secondPage).map(\.id), descending.prefix(20).map(\.id))
+        XCTAssertEqual(firstPage.first?.surah, ascending.last?.surah)
+    }
+
+    /// Best Match keeps its ranking under Desc: the same rows, the same better-than-the-list lead.
+    /// Only rows that score the same swap ends, so the two orders differ somewhere in a long list.
+    @MainActor
+    func testDescendingOnlyBreaksTies() async throws {
+        let snapshot = try await snapshot()
+        let up = QuranRankedSearch.search("patience", snapshot: snapshot, limit: 400)
+        let down = QuranRankedSearch.search("patience", snapshot: snapshot, limit: 400, descending: true)
+        XCTAssertEqual(Set(up.hits.map(\.id)), Set(down.hits.map(\.id)))
+        XCTAssertEqual(up.total, down.total)
+        XCTAssertEqual(up.lead, down.lead)
+        XCTAssertNotEqual(up.hits.map(\.id), down.hits.map(\.id))
+    }
+}

@@ -1213,6 +1213,47 @@ let hijriMonths: [HijriMonth] = [
     HijriMonth(number: 12, english: "Dhul Hijjah",    arabic: "ذُو الحِجَّة",     isSacred: true,  note: String(localized: "A sacred month. Hajj is performed, and Eid al-Adha is on the 10th.")),
 ]
 
+/// What sits between an ayah's last word and its number ornament wherever the two flow in one run
+/// of text, so that a line can never OPEN with the number: the last word goes down with it (Abu,
+/// 2026-11-30: "Never let an ayah number be the first thing on the next line. Either put the whole
+/// ayah on one line or push the last word on the next line too but try ur best to always squeeze it
+/// to one line").
+///
+/// Two forms, because the two text engines disagree (measured 2026-11-30, `Uthmani.ttf`):
+///
+/// - `string`, a no-break space, for text SwiftUI or CoreText breaks (`Text`, a drawn share card).
+///   The Quranic faces draw it with their space glyph, so nothing gets wider.
+/// - `tracked`, a space followed by a word joiner, for a run TextKit breaks and the app sets gap by
+///   gap (the mushaf page, the tappable list text). TextKit will not break in front of the joiner,
+///   and the space is an ordinary space, so it takes `.tracking` like every other gap. A no-break
+///   space cannot do this job there: TextKit ignores tracking on U+00A0, so the gap would neither
+///   stretch with a justified line nor close up in a tightened one (lines stopped short of the
+///   margin with the number hugging its word). And the joiner cannot do the other job: CoreText's
+///   own breaker ignores it and breaks after the space.
+///
+/// The renderers that set their own lines also TIGHTEN a line to keep the pair on it before they
+/// let it wrap: the mushaf page (`MushafPageComposer.balanceParagraph`), the tappable list text
+/// (`AyahNumberSqueeze`) and the word-by-word study rows.
+enum AyahNumberGlue {
+    static let string = "\u{00A0}"
+    static let tracked = " \u{2060}"
+    /// The word joiner that follows the glue's space in a `tracked` run.
+    static let joiner: UInt16 = 0x2060
+    /// The number as it trails its ayah in text SwiftUI breaks: the glue, then the digits.
+    static func suffix(_ arabicNumber: String) -> String { string + arabicNumber }
+    /// The same for a run TextKit breaks and the app tracks.
+    static func trackedSuffix(_ arabicNumber: String) -> String { tracked + arabicNumber }
+    /// Whether the character at `index` of a `tracked` run is a space a line may break at: a space,
+    /// and not the glue's (which the joiner follows).
+    static func isBreakableSpace(_ text: NSString, at index: Int) -> Bool {
+        guard text.character(at: index) == 0x20 else { return false }
+        return index + 1 >= text.length || text.character(at: index + 1) != joiner
+    }
+    /// The least a word gap keeps of its font's own space when a line is tightened to hold an ayah's
+    /// number. Below this share of the bare space the words start to read as one.
+    static let squeezeFloor: CGFloat = 0.62
+}
+
 func arabicNumberString(from number: Int) -> String {
     let arabicNumbers = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
     return String(number).map { ch -> String in
@@ -2575,6 +2616,34 @@ enum SearchRank {
                 return scores[$0] != scores[$1] ? scores[$0] > scores[$1] : $0 < $1
             }
             .map { items[$0] }
+    }
+}
+
+// MARK: - Several terms, every one
+
+/// Terms separated by commas, every one required (Abu, 2026-11-30: "separate key terms by tags. Like
+/// buraq, Aisha and it searches for stuff that has both"). Two or more terms between commas (the Latin
+/// comma, the Arabic ، or a full-width one) ask for the results that carry EVERY term, each as it was
+/// typed (a term of several words is one phrase), in any order and anywhere in the result. A single
+/// term with a comma at its end is still one term, and a query with digits is a reference or a count
+/// ("2:43, 110", "bukhari 1, 2"), never terms. The Quran, Hadith and Islam searches all read it here.
+enum SearchTags {
+    static let separators: Set<Character> = [",", "\u{060C}", "\u{FF0C}", "\u{3001}"]
+
+    /// The terms, trimmed, in the order typed; nil unless there are two or more.
+    static func terms(_ query: String) -> [String]? {
+        guard query.contains(where: { separators.contains($0) }),
+              !query.unicodeScalars.contains(where: { CharacterSet.decimalDigits.contains($0) }) else { return nil }
+        let parts = query.split(whereSeparator: { separators.contains($0) })
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        return parts.count > 1 ? parts : nil
+    }
+
+    /// The query with its commas taken out, for the lanes that read plain words (the AI lanes).
+    static func plain(_ query: String) -> String {
+        String(query.map { separators.contains($0) ? " " : $0 })
+            .split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
     }
 }
 

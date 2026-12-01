@@ -276,6 +276,8 @@ struct SheetPresentationModifier: ViewModifier {
             .environment(\.nowPlayingInSheet, true)
             .interactiveDismissDisabled(settling || dismissDisabled)
             .onPreferenceChange(NowPlayingBarProvidedKey.self) { listDrawsNowPlaying = $0 }
+            // The content came to need the room (`sheetPrefersLarge`): lift once, as the keyboard does.
+            .onPreferenceChange(SheetPrefersLargeKey.self) { if $0 { isLarge = true } }
             // A plain inset since 2026-11-01: the sheet's content ends above the player. It was the
             // iOS 26 `safeAreaBar` for its scroll-edge fade, which never showed in a sheet, so the text
             // ran under the player in full ink (Abu: "it gets cut off, it's not a safe area inset").
@@ -337,6 +339,22 @@ struct SheetPresentationModifier: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// A sheet's content asking for the large detent (`View.sheetPrefersLarge`).
+struct SheetPrefersLargeKey: PreferenceKey {
+    static var defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+extension View {
+    /// Lifts the standard sheet this view is in (`smallMediumSheetPresentation`) to its large detent
+    /// the moment `prefers` turns true: for content that comes to need the room after the sheet
+    /// opened (Share Ayah switched from its text to its card, which is drawn at its real size). Only
+    /// the change lifts it, so a sheet dragged back down to medium afterwards stays where it was put.
+    func sheetPrefersLarge(_ prefers: Bool) -> some View {
+        preference(key: SheetPrefersLargeKey.self, value: prefers)
     }
 }
 

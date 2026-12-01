@@ -29,10 +29,72 @@ final class IslamLibraryCatalogTests: XCTestCase {
     }
 
     func testABorrowedPageKeepsItsHome() {
-        let entry = IslamArticleCatalog.byID["ChristianityAnswerView"]
-        XCTAssertEqual(entry?.home, .pillars, "listing it in Refuting Religions must not move it")
+        let entry = IslamArticleCatalog.byID["QuranRevealedPillarView"]
+        XCTAssertEqual(entry?.home, .pillars, "listing it in Preservation of the Quran must not move it")
+        XCTAssertTrue(IslamArticleCatalog.members[.preservation]?.contains("QuranRevealedPillarView") == true)
         XCTAssertTrue(IslamArticleCatalog.members[.religions]?.contains("ChristianityAnswerView") == true)
         XCTAssertTrue(IslamArticleCatalog.members[.hadithScience]?.contains("HadithSciencesView") == true)
+    }
+
+    // MARK: Pages that left Pillars & Beliefs (2026-11-30)
+
+    /// Abu: "Now that we have full Islamic resources for certain things we should remove them from where
+    /// they originally were". ANSWERING OTHER PATHS, HADITH & ITS SCIENCES and the rows a library is about
+    /// now belong to that library: listed there once, in the section that lists them, searched and walked
+    /// there, gone from Pillars, and opened by the links that shipped before the move.
+    @MainActor
+    func testThePagesThatLeftPillarsLiveInTheirLibrary() {
+        let moved = IslamArticleCatalog.movedFromPillars
+        XCTAssertEqual(moved.count, 23)
+        let pillarIDs = Set(IslamArticleCatalog.pillarsGroups.flatMap(\.entries).map(\.id))
+        XCTAssertFalse(IslamArticleCatalog.pillarsGroups.contains { $0.title == "ANSWERING OTHER PATHS" })
+        XCTAssertFalse(IslamArticleCatalog.pillarsGroups.contains { $0.title == "HADITH & ITS SCIENCES" })
+        for page in moved {
+            XCTAssertFalse(pillarIDs.contains(page.id), "\(page.id) is still in Pillars & Beliefs")
+            XCTAssertEqual(IslamArticleCatalog.byID[page.id]?.home, page.home, page.id)
+            XCTAssertNotEqual(page.home, .pillars, page.id)
+            // Filed under the library section that lists it, which is the section its row names.
+            let section = IslamArticleCatalog.groups(for: page.home).first { $0.title == page.group }
+            XCTAssertTrue(section?.entries.contains { $0.id == page.id } == true, "\(page.id) is not in \(page.group)")
+            XCTAssertEqual(IslamArticleCatalog.entry(linkKey: page.linkKey)?.id, page.id)
+            XCTAssertNotNil(IslamArticles.destination(for: page.id), "\(page.id) does not open")
+            XCTAssertTrue(ArticleReadingOrder.home(of: page.id).walks(page.id), "\(page.id) has no Previous and Next")
+        }
+        // The links that shipped still open their pages.
+        XCTAssertEqual(IslamArticleCatalog.entry(linkKey: "pillars.christianity")?.id, "ChristianityAnswerView")
+        XCTAssertEqual(IslamArticleCatalog.entry(linkKey: "pillars.hadith-sciences")?.id, "HadithSciencesView")
+        XCTAssertEqual(IslamArticleCatalog.entry(linkKey: "pillars.sahabah")?.id, "SahabahView")
+        XCTAssertEqual(IslamArticleCatalog.entry(linkKey: "pillars.compile")?.id, "CompileView")
+        XCTAssertEqual(IslamArticleCatalog.entry(linkKey: "hadithScience.qudsi")?.id, "HadithScienceQudsiView")
+        XCTAssertEqual(IslamArticleCatalog.entry(linkKey: "pillars.qiraat")?.id, "QiraatView")
+        XCTAssertEqual(IslamArticleCatalog.entry(linkKey: "pillars.riwayat-differences")?.id, "RiwayatDifferencesView")
+        // Searched in its library, no longer in Pillars & Beliefs.
+        XCTAssertFalse(IslamArticleSearch.titleHits("christianity", homes: [.pillars]).contains { $0.id == "ChristianityAnswerView" })
+        XCTAssertTrue(IslamArticleSearch.titleHits("christianity", homes: [.religions]).contains { $0.id == "ChristianityAnswerView" })
+        // Answering the Hadith Rejectors is Science of Hadith's, and Refuting Religions still lists it.
+        XCTAssertEqual(IslamArticleCatalog.byID["HadithRejectorsView"]?.home, .hadithScience)
+        XCTAssertTrue(IslamArticleCatalog.members[.religions]?.contains("HadithRejectorsView") == true)
+    }
+
+    /// Abu, 2026-11-30: "Put all the qiraat stuff in preservation of the Quran and in qiraat explorer". The
+    /// four qiraat pages are Preservation of the Quran's own part, in their old order, Pillars' QURAN &
+    /// TAFSIR keeps the rest, and the imams', narrators' and statistics pages are filed with The 10 Qiraat
+    /// there.
+    func testTheQiraatPagesArePreservations() {
+        let qiraat = ["AhrufView", "QiraatView", "QiraatContradictView", "RiwayatDifferencesView"]
+        let part = IslamArticleCatalog.preservationGroups.first { $0.title == "THE AHRUF AND THE QIRAAT" }
+        XCTAssertEqual(part?.entries.map(\.id), qiraat)
+        for id in qiraat {
+            XCTAssertEqual(IslamArticleCatalog.byID[id]?.home, .preservation, id)
+            XCTAssertEqual(IslamArticleCatalog.byID[id]?.group, "THE AHRUF AND THE QIRAAT", id)
+        }
+        let quran = IslamArticleCatalog.pillarsGroups.first { $0.title == "QURAN & TAFSIR" }
+        XCTAssertEqual(quran?.entries.map(\.id), ["TafsirView", "TajweedView", "MuqattaatPillarView", "QuranWordsPillarView", "JuzView"])
+        XCTAssertFalse(IslamArticleCatalog.preservationGroups.contains { group in
+            group.title != "THE AHRUF AND THE QIRAAT" && group.entries.contains { qiraat.contains($0.id) }
+        }, "a qiraat page is listed twice in Preservation of the Quran")
+        XCTAssertEqual(IslamArticleCatalog.searchEntry(for: "QiraatTextAnalysisView")?.home, .preservation)
+        XCTAssertEqual(IslamArticleCatalog.searchEntry(for: "RiwayahNarratorHafsView")?.home, .preservation)
     }
 
     func testALibrarySearchReachesTheBorrowedPages() {
@@ -173,7 +235,7 @@ final class IslamLibraryCatalogTests: XCTestCase {
     func testEachCountedSetOpensOnItsOverview() {
         let heads = Dictionary(uniqueKeysWithValues: IslamArticleCatalog.pillarsGroups.map { ($0.title, $0.entries.first?.id) })
         XCTAssertEqual(heads["THE 5 PILLARS OF ISLAM"], "FivePillarsOverviewView")
-        XCTAssertEqual(heads["THE 6 PILLARS OF EEMAAN (FAITH)"], "SixPillarsOverviewView")
+        XCTAssertEqual(heads["THE 6 PILLARS OF IMAN (FAITH)"], "SixPillarsOverviewView")
         XCTAssertEqual(heads["THE 3 PILLARS OF TAWHEED"], "ThreePillarsOverviewView")
         XCTAssertEqual(heads["THE THREE HOLY MOSQUES"], "HolyMosquesOverviewView")
         let overviews = IslamArticleCatalog.all.filter { $0.id.hasSuffix("OverviewView") }

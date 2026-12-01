@@ -265,6 +265,7 @@
    "hadithOfTheDayHiddenDate",
    "highlightAllahNamesHadith",
    "showHadithArabic",
+   "showHadithChainCounts",
    "showHadithEnglish",
    "showHadithOfTheDay"
   ],
@@ -276,6 +277,7 @@
    "hadithSearchHistoryData",
    "highlightAllahNamesHadith",
    "showHadithArabic",
+   "showHadithChainCounts",
    "showHadithEnglish",
    "showHadithOfTheDay"
   ]
@@ -426,6 +428,7 @@
    "showMuqattaatHelper",
    "showOtherQiraatReciters",
    "showPageJuzDividers",
+   "showSimilarAyahCounts",
    "showSurahInformation",
    "showTajweedColors",
    "showTajweedDroppedLetter",
@@ -513,6 +516,7 @@
    "showMuqattaatHelper",
    "showOtherQiraatReciters",
    "showPageJuzDividers",
+   "showSimilarAyahCounts",
    "showTajweedBareNuunMeem",
    "showTajweedColors",
    "showTajweedGeneralGhunnah",
@@ -560,6 +564,7 @@
    "launchTabChosen",
    "launchTabRaw",
    "showJumpRail",
+   "showJuzRail",
    "simpleMode",
    "startHereHidden",
    "startHereVisitedRaw",
@@ -585,6 +590,7 @@
    "launchTabChosen",
    "quranGridMode",
    "showJumpRail",
+   "showJuzRail",
    "simpleMode",
    "startHereHidden",
    "startHereVisited",

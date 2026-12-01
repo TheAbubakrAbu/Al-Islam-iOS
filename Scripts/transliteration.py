@@ -180,8 +180,11 @@ def lexicon():
     return _LEX
 
 
-# Words English already owns, kept as English writes them (see the docstring).
+# Words English already owns, kept as English writes them (see the docstring). Iman joined on 2026-11-30
+# (Abu: "Iman should be Iman not eemaan cause that's one of the common words"); a recited line still reads
+# its own Arabic (lil-eemaani in 3:193).
 ENGLISH_OWNED = set('''allah islam islamic islamically muslim muslims quran quranic quranist quranists hadith hadiths
+    iman
     sunnah sunnahs sunni sunnis shia ramadan imam imams imamate dua duas eid eids hajj makkah makkan madinah madinan
     dawah jumuah isha adhan fajr dhuhr asr maghrib jinn jinns sufi sufis sufism hijab hijabs niqab niqabs jihad
     iraq iraqi islamqa tilawa mecca medina qurans surah surahs surat abbasid abbasids'''.split())

@@ -1615,7 +1615,8 @@ struct TajweedWaqfView: View {
                 }
 
                 Section(header: ArticleHeader(String(localized: "WAQF SYMBOLS"))) {
-                    QuranSignsSectionContent(accentColor: appearance.accent)
+                    // This page is the waqf lesson the tiles' door leads to.
+                    QuranSignsSectionContent(accentColor: appearance.accent, includeLearnMoreLink: false)
 
                     ArticleParagraph(verbatim: String(localized: "These symbols guide meaning, not breathing convenience."))
                 }

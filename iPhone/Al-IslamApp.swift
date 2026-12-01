@@ -524,6 +524,21 @@ private struct MainTabView: View {
                 await QuranData.shared.waitUntilLoaded()
                 ShareAyahSheet.debugRenderGallery(tag: tag)
             }
+            // "-shareHadithGallery <tag> [-shareHadithSample slug:id]": a narration's share card on every
+            // design and with each choice the sheet offers, as PNGs in Documents/sharecards/<tag>
+            // (ShareHadith.swift).
+            .task {
+                let arguments = ProcessInfo.processInfo.arguments
+                guard let index = arguments.firstIndex(of: "-shareHadithGallery") else { return }
+                let tag = arguments.indices.contains(index + 1) ? arguments[index + 1] : "hadith"
+                var sample = "bukhari:1"
+                if let at = arguments.firstIndex(of: "-shareHadithSample"), arguments.indices.contains(at + 1) { sample = arguments[at + 1] }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                for one in sample.split(separator: ",") {
+                    HadithShareSheet.debugRenderGallery(tag: tag, sample: String(one))
+                }
+                NSLog("SHARE HADITH GALLERY DONE %@", tag)
+            }
             // "-auditJuzTables": `QuranData.juzList` against quran.qpk's per-ayah juz (Quality Guide A4).
             .task {
                 guard ProcessInfo.processInfo.arguments.contains("-auditJuzTables") else { return }

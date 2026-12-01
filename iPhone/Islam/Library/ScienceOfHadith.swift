@@ -419,12 +419,12 @@ struct HadithScienceRijalView: View {
         ArticleSection("THE GREAT CRITICS", [
             .longOnly(.text("The science passed from teacher to student like the hadiths themselves, each generation of critics learning from the one before:")),
             .longOnly(.chain([
-                ArticleChainLink("Shu‘bah ibn al-Hajjaaj (d. 160 AH) and Malik ibn Anas (d. 179 AH)", "The first to search out narrators in Iraq, and the strict examiner of Madinah"),
-                ArticleChainLink("Yahya ibn Sa‘id al-QaTTaan and Abd ar-RaHmaan ibn Mahdi (both d. 198 AH)", "Shu‘bah’s students, the two pillars of criticism in Basrah"),
-                ArticleChainLink("Yahya ibn Ma‘een (d. 233), Ali ibn al-Madeeni (d. 234) and Ahmad ibn Hanbal (d. 241 AH)", "Their students, who set the verdicts down in words and books"),
-                ArticleChainLink("Al-Bukhari (d. 256), Abu Zur‘ah (d. 264) and Abu Haatim (d. 277 AH)", "The students of those three"),
-                ArticleChainLink("Muslim, Abu Dawud, at-Tirmidhi and an-Nasa’i (d. 303 AH)", "The great compilers, critics in their own right"),
-                ArticleChainLink("Ad-DaaraquTni (d. 385 AH)", "The master of hidden defects in the fourth century"),
+                ArticleChainLink("Shu‘bah ibn al-Hajjaaj (d. 160 AH / 776–77 CE) and Malik ibn Anas (d. 179 AH / 795 CE)", "The first to search out narrators in Iraq, and the strict examiner of Madinah"),
+                ArticleChainLink("Yahya ibn Sa‘id al-QaTTaan and Abd ar-RaHmaan ibn Mahdi (both d. 198 AH / 813–14 CE)", "Shu‘bah’s students, the two pillars of criticism in Basrah"),
+                ArticleChainLink("Yahya ibn Ma‘een (d. 233 AH / 847–48 CE), Ali ibn al-Madeeni (d. 234 AH / 848–49 CE) and Ahmad ibn Hanbal (d. 241 AH / 855 CE)", "Their students, who set the verdicts down in words and books"),
+                ArticleChainLink("Al-Bukhari (d. 256 AH / 870 CE), Abu Zur‘ah (d. 264 AH / 877–78 CE) and Abu Haatim (d. 277 AH / 890–91 CE)", "The students of those three"),
+                ArticleChainLink("Muslim, Abu Dawud, at-Tirmidhi and an-Nasa’i (d. 303 AH / 915 CE)", "The great compilers, critics in their own right"),
+                ArticleChainLink("Ad-DaaraquTni (d. 385 AH / 995 CE)", "The master of hidden defects in the fourth century"),
             ], caption: "The critics, generation by generation")),
             .longOnly(.text("They did not all weigh alike, and the later scholars said so openly. Adh-Dhahabi (may Allah have mercy on him) divided the critics into three: the strict, quick to criticise and slow to praise, such as Yahya ibn Ma‘een and Abu Haatim; the moderate and fair, such as al-Bukhari, Ahmad, Abu Zur‘ah and Ibn Adi; and the lenient, such as at-Tirmidhi and al-Haakim. The rule that follows is practical. When a strict critic praises a man, his praise is worth holding on to; when he alone criticises a man others praise, his criticism is examined. When a lenient critic declares a man trustworthy or a hadith Sahih, the verdict needs support.")),
             .longOnly(.text("Ibn Hibbaan’s book of trustworthy narrators, ath-Thiqaat, is the best-known case of leniency. He counted a narrator trustworthy until something was known against him, and so included many men known to almost no one, and the critics after him did not follow him in that.")),
@@ -439,14 +439,14 @@ struct HadithScienceRijalView: View {
         ArticleSection("THE BOOKS OF THE NARRATORS", only: .long, [
             .text("The verdicts were collected into books of several kinds: histories of narrators by generation and city, such as al-Bukhari’s at-Taareekh al-Kabeer and the Tabaqaat of Ibn Sa‘d; books of the trustworthy, such as those of al-Ijli and Ibn Hibbaan; books of the weak, such as those of al-Uqayli and Ibn Hibbaan’s al-MajrooHeen; and the great works that set praise and criticism side by side, beginning with Ibn Abi Haatim’s al-JarH wat-Ta‘deel, which gathers the verdicts of his father Abu Haatim, of Abu Zur‘ah and of those before them. Two families of books then grew, each built on the one before it:"),
             .chain([
-                ArticleChainLink("Al-Kamaal fi Asmaa’ ar-Rijaal", "Abd al-Ghani al-Maqdisi (d. 600 AH): every narrator of the six books"),
-                ArticleChainLink("Tahdheeb al-Kamaal", "Al-Mizzi (d. 742 AH): corrected and greatly expanded, with each man’s teachers and students"),
-                ArticleChainLink("Tahdheeb at-Tahdheeb", "Ibn Hajar (d. 852 AH): abridged, with verdicts al-Mizzi left out"),
+                ArticleChainLink("Al-Kamaal fi Asmaa’ ar-Rijaal", "Abd al-Ghani al-Maqdisi (d. 600 AH / 1203 CE): every narrator of the six books"),
+                ArticleChainLink("Tahdheeb al-Kamaal", "Al-Mizzi (d. 742 AH / 1341 CE): corrected and greatly expanded, with each man’s teachers and students"),
+                ArticleChainLink("Tahdheeb at-Tahdheeb", "Ibn Hajar (d. 852 AH / 1449 CE): abridged, with verdicts al-Mizzi left out"),
                 ArticleChainLink("Taqreeb at-Tahdheeb", "Ibn Hajar: one line for each narrator, with his rank"),
             ], caption: "The narrators of the six books"),
             .chain([
-                ArticleChainLink("Al-Kaamil fi Du‘afaa’ ar-Rijaal", "Ibn Adi (d. 365 AH): the criticised narrators, with the reports held against them"),
-                ArticleChainLink("Meezaan al-I‘tidaal", "Adh-Dhahabi (d. 748 AH): everyone who was ever criticised, with a judgement on the criticism"),
+                ArticleChainLink("Al-Kaamil fi Du‘afaa’ ar-Rijaal", "Ibn Adi (d. 365 AH / 975–76 CE): the criticised narrators, with the reports held against them"),
+                ArticleChainLink("Meezaan al-I‘tidaal", "Adh-Dhahabi (d. 748 AH / 1348 CE): everyone who was ever criticised, with a judgement on the criticism"),
                 ArticleChainLink("Lisaan al-Meezaan", "Ibn Hajar: the Meezaan’s men outside the six books, with additions"),
             ], caption: "The criticised narrators"),
             .text("Ibn Adi’s method shows how the critics argued. Under each man he lists the reports he alone narrated or got wrong, so that the reader sees the evidence for the verdict and not only the verdict. A student today usually starts with a narrator’s single line in the Taqreeb, turns to Tahdheeb at-Tahdheeb or Tahdheeb al-Kamaal to see who said what about him, and to the Meezaan if he was ever criticised."),
@@ -1195,11 +1195,11 @@ struct HadithScienceOrientalistsView: View {
             .hadith("bukhari:7498", cite: "Sahih al-Bukhari 7498", arabic: 30...46, english: [4...35]),
             .text("Its chain in al-Bukhari runs through Abdullah ibn al-Mubaarak from Ma‘mar from Hammaam from Abu Hurayrah. A text written in the first century, quoted word for word in the third, is the opposite of a chain that grew backwards."),
             .chain([
-                ArticleChainLink("Al-Bukhari", "Quotes the hadith in the third century"),
+                ArticleChainLink("Al-Bukhari", "Quotes the hadith in the third century AH (9th century CE)"),
                 ArticleChainLink("Abdullah ibn al-Mubaarak"),
                 ArticleChainLink("Ma‘mar"),
-                ArticleChainLink("Hammaam ibn Munabbih", "Wrote it in his SaHeefah, in the first century"),
-                ArticleChainLink("Abu Hurayrah", "Died around 58 AH"),
+                ArticleChainLink("Hammaam ibn Munabbih", "Wrote it in his SaHeefah, in the first century AH (7th century CE)"),
+                ArticleChainLink("Abu Hurayrah", "Died around 58 AH (678 CE)"),
             ], caption: "Sahih al-Bukhari 7498: a text written in the first century, quoted word for word in the third"),
         ]),
         ArticleSection("THE ANSWER FROM THEIR OWN METHOD", [

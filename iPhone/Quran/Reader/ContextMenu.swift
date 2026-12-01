@@ -208,6 +208,210 @@ func ayahPlayFromMenuItems(
 }
 
 #if os(iOS)
+/// A surah's play menu, row for row, wherever a surah is played from: the list reader's play button,
+/// the page reader's footer and its folded top strip, and the About this Surah sheet (Abu, 2026-11-30:
+/// "Needs to be consistency in play Surah button as well as choose reciter like genuinely"). The list
+/// and page readers each carried their own copy of this menu, and the sheet a third, smaller one with
+/// its own words ("Play 2×", "Play Forever", a RECITER card with "Change"); one list means the rows,
+/// their order and their wording cannot drift apart again.
+///
+/// Choose Reciter leads, then Other Options, Play Ayah by Ayah, Play Last Listened, and Play Surah
+/// at the bottom (the user-picked order; hosts keep declared order with `fixedMenuOrder`). With more
+/// than one surah on screen (`onScreen`: page 604 carries 112, 113 and 114), Play Surah and Play Ayah
+/// by Ayah ask which. Test Mode is not here: it is a way of READING, so it sits with the other reading
+/// modes in the title menu (Abu, 2026-11-30: "Should test mode be at the top instead of the bottom
+/// player icon?").
+struct SurahPlaybackMenuItems: View {
+    private let settings = Settings.shared
+    /// The riwayah (`isHafsDisplay`), Simple Mode's trims and the last listened surah, which the rows
+    /// read: observed here so a menu built before one changed never shows the old rows.
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var quranContent = QuranContent.shared
+    private var quranPlayer: QuranPlayer { .shared }
+
+    let surah: Surah
+    /// Every surah on screen, in reading order. Empty or one: the rows act on `surah`.
+    var onScreen: [Surah] = []
+    /// Opens the reciter list (the host owns the sheet). Nil leaves the row out, as About this Surah
+    /// does: its own reciter button sits right beside the play button (Abu, 2026-11-30).
+    var onChooseReciter: (() -> Void)?
+    /// Opens the custom range sheet (the host owns it). Nil leaves the row out.
+    var onPlayCustomRange: (() -> Void)?
+    /// Fires once playback has started from any row, so a sheet can close itself.
+    var onStarted: (() -> Void)? = nil
+
+    private static let repeatCounts = [20, 15, 10, 5, 3, 2]
+
+    private var asksWhichSurah: Bool { onScreen.count > 1 }
+
+    /// "112: Al-Ikhlas", as the surah grid writes it.
+    private static func choiceTitle(_ surah: Surah) -> String {
+        "\(surah.id): \(surah.displayName)".localizedDigits
+    }
+
+    var body: some View {
+        let canResumeLast = settings.lastListenedSurah?.surahNumber == surah.id
+
+        // The reciter first, with a divider under it, so every play menu opens on who will recite.
+        if let onChooseReciter {
+            Button {
+                settings.hapticFeedback()
+                onChooseReciter()
+            } label: {
+                ChooseReciterMenuLabel()
+            }
+
+            Divider()
+        }
+
+        Text("Surah Playback")
+            .foregroundStyle(.secondary)
+
+        // Simple Mode drops Other Options: Play Custom Range is the play button's hold, the repeats live
+        // in that range's sheet, and the random picks go.
+        if !settings.hides(.playOtherOptions) {
+            Menu {
+                Text("More Playback")
+                    .foregroundStyle(.secondary)
+
+                // Ayah-level playback in a Hafs display only: the ayah audio is Hafs-numbered, so in
+                // Warsh the highlight ran an ayah ahead for the whole surah (Quality Guide A5).
+                if settings.isHafsDisplay {
+                    if let onPlayCustomRange {
+                        Button {
+                            settings.hapticFeedback()
+                            onPlayCustomRange()
+                        } label: {
+                            Label("Play Custom Range", systemImage: "slider.horizontal.3")
+                        }
+                    }
+
+                    Button {
+                        settings.hapticFeedback()
+                        let ayahs = surah.ayahs.filter {
+                            $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id)
+                        }
+                        if let randomAyah = ayahs.randomElement() {
+                            quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: randomAyah.id,
+                                                 continueRecitation: true)
+                            onStarted?()
+                        }
+                    } label: {
+                        Label("Play Random Ayah", systemImage: "shuffle.circle")
+                    }
+                }
+
+                Button {
+                    settings.hapticFeedback()
+                    // One who recorded this surah, reading this riwayah where possible (R3): picked from
+                    // all of them, a partial reciter was saved as the choice and the surah then failed.
+                    guard let reciter = QuranPlayer.randomReciter(recording: surah.id,
+                                                                  displayQiraah: settings.displayQiraahForArabic) else { return }
+                    settings.setSelectedReciter(reciter)
+                    quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
+                    onStarted?()
+                } label: {
+                    Label("Play Random Reciter", systemImage: "person.wave.2")
+                }
+
+                Menu {
+                    Text("Repeat Count")
+                        .foregroundStyle(.secondary)
+
+                    Button {
+                        settings.hapticFeedback()
+                        quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
+                                              repeatCount: QuranPlayer.infiniteRepeat)
+                        onStarted?()
+                    } label: {
+                        Label("Repeat Forever", systemImage: "infinity")
+                    }
+
+                    ForEach(Self.repeatCounts, id: \.self) { n in
+                        Button {
+                            settings.hapticFeedback()
+                            quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration,
+                                                  repeatCount: n)
+                            onStarted?()
+                        } label: {
+                            Label("Repeat \(n)×", systemImage: "\(n).circle")
+                        }
+                    }
+                } label: {
+                    Label("Repeat Surah", systemImage: "repeat")
+                }
+            } label: {
+                Label("Other Options", systemImage: "ellipsis.circle")
+            }
+        }
+
+        if settings.isHafsDisplay {
+            if asksWhichSurah {
+                Menu {
+                    ForEach(onScreen, id: \.id) { candidate in
+                        Button {
+                            settings.hapticFeedback()
+                            quranPlayer.playAyah(surahNumber: candidate.id, ayahNumber: 1, continueRecitation: true)
+                            onStarted?()
+                        } label: {
+                            Text(Self.choiceTitle(candidate))
+                        }
+                    }
+                } label: {
+                    Label("Play Ayah by Ayah", systemImage: "list.number")
+                }
+            } else {
+                Button {
+                    settings.hapticFeedback()
+                    quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: 1, continueRecitation: true)
+                    onStarted?()
+                } label: {
+                    Label("Play Ayah by Ayah", systemImage: "list.number")
+                }
+            }
+        }
+
+        if canResumeLast, let last = settings.lastListenedSurah {
+            Button {
+                settings.hapticFeedback()
+                quranPlayer.playSurah(surahNumber: last.surahNumber, surahName: last.surahName,
+                                      certainReciter: true)
+                onStarted?()
+            } label: {
+                Label("Play Last Listened", systemImage: "play.fill")
+            }
+        }
+
+        // Play Surah at the visual BOTTOM, nearest the thumb on a bottom bar. No reciter caption: the
+        // Choose Reciter row already names the reciter (Abu, 2026-09-21: "no point in saying the name
+        // twice").
+        if asksWhichSurah {
+            Menu {
+                ForEach(onScreen, id: \.id) { candidate in
+                    Button {
+                        settings.hapticFeedback()
+                        quranPlayer.playSurah(surahNumber: candidate.id, surahName: candidate.nameTransliteration)
+                        onStarted?()
+                    } label: {
+                        Text(Self.choiceTitle(candidate))
+                    }
+                }
+            } label: {
+                Label("Play Surah", systemImage: "memories")
+            }
+        } else {
+            Button {
+                settings.hapticFeedback()
+                quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
+                onStarted?()
+            } label: {
+                Label(canResumeLast ? "Play from Beginning" : "Play Surah", systemImage: "memories")
+            }
+        }
+    }
+}
+
 /// The "Apply Settings" menu body, shared by the list row's ellipsis menu, the ayah actions sheet's tile
 /// and the multi-select bar (Abu, 2026-09-05): one checkmark row per display option, each flipping the
 /// EFFECTIVE state of every ayah in `refs` (see `AyahDisplayOverrides.toggle`), several at once, and a
@@ -502,6 +706,17 @@ struct AyahTafsirEntry: Identifiable {
     var id: String { author }
 }
 
+/// One group of a whole-surah tafsir (`TafsirStore.surahGroups`): ayahs `start...end`, and whether the
+/// edition has a passage for them (read with `entry` at `start`).
+struct TafsirSurahGroup: Identifiable, Equatable {
+    let start: Int
+    let end: Int
+    let hasTafsir: Bool
+
+    var id: Int { start }
+    var range: ClosedRange<Int> { start...end }
+}
+
 /// The tafsir data layer: six memory-mapped bundled packs (Resources/Data/Tafsir/*.tpk), one per
 /// edition. Everything is on disk inside the app, so every read is synchronous and offline - there
 /// is no fetch, no cache to warm, and no download machinery. Opening a pack costs its ~75 KB ayah
@@ -542,6 +757,35 @@ final class TafsirStore {
     func entry(author: TafsirAuthor, surah: Int, ayah: Int) -> AyahTafsirEntry? {
         guard let entry = pack(author)?.entry(surah: surah, ayah: ayah) else { return nil }
         return AyahTafsirEntry(author: author.rawValue, groupVerse: entry.groupVerse, content: entry.content)
+    }
+
+    /// One edition's tafsir for a WHOLE surah, in the edition's own groups, every ayah accounted for
+    /// (Abu, 2026-11-30: "tafsir of full surah ... different tafsirs have different groupings but I want
+    /// ALL the ayahs"). Each group is a run of ayahs that share one passage (the pack's group bounds), so
+    /// a passage is read once, under all the ayahs it explains; a run of ayahs the edition says nothing
+    /// about is a group with no passage, so no ayah is ever skipped. Read from the index alone: the
+    /// passages themselves are decoded as each group comes on screen (`entry`).
+    func surahGroups(author: TafsirAuthor, surah: Int, ayahCount: Int) -> [TafsirSurahGroup] {
+        guard ayahCount > 0 else { return [] }
+        let pack = pack(author)
+        var groups: [TafsirSurahGroup] = []
+        var ayah = 1
+        while ayah <= ayahCount {
+            if let bounds = pack?.group(surah: surah, ayah: ayah) {
+                // The group runs from THIS ayah: a passage whose bounds start earlier was already
+                // read with the group before it, and its end never runs past the surah.
+                let end = min(max(bounds.end, ayah), ayahCount)
+                groups.append(TafsirSurahGroup(start: ayah, end: end, hasTafsir: true))
+                ayah = end + 1
+            } else if let last = groups.last, !last.hasTafsir, last.end == ayah - 1 {
+                groups[groups.count - 1] = TafsirSurahGroup(start: last.start, end: ayah, hasTafsir: false)
+                ayah += 1
+            } else {
+                groups.append(TafsirSurahGroup(start: ayah, end: ayah, hasTafsir: false))
+                ayah += 1
+            }
+        }
+        return groups
     }
 
     /// Delete the pre-pack download cache, once. Before the editions shipped inside the app they
@@ -1046,7 +1290,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                     surahNumber: surah,
                     ayahNumber: ayah
                 )
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: ShareAyahSheet.opensLarge())
             }
             .sheet(isPresented: $showTafsirSheet) {
                 if let surahObj = surahObj {

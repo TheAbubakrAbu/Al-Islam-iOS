@@ -21,7 +21,7 @@ struct ArabicBasicsView: View {
                 pluralsSection
                 casesSection
                 #if os(iOS)
-                // The four grammar pages of the alphabet's GRAMMAR section (2026-10-28).
+                // The other pages of the Arabic Grammar resource (a section of the alphabet until 2026-11-30).
                 ArabicGrammarLinksSection(current: nil)
                 #endif
             }
@@ -940,4 +940,65 @@ struct LaamAlifShapesView: View {
     AlIslamPreviewContainer(embedInNavigation: true) {
         ArabicBasicsView()
     }
+}
+
+// MARK: - The Arabic Grammar resource
+
+/// The Arabic Grammar resource (Islam tab, 2026-11-30; Abu: "Maybe some stuff should be taken out and
+/// be its own islamic resource like arabic grammar"): Basic Grammar to start, then the grammar pages,
+/// a section of the Arabic Alphabet until then. Tiles in the alphabet's shelf style (`ArabicShelfRows`),
+/// two across so every title fits whole. Each page still ends in links to the others
+/// (`ArabicGrammarLinksSection`).
+struct ArabicGrammarView: View {
+    /// One push for every tile: the tiles of a row share a List row (see `ArabicDoor`).
+    @State private var door: ArabicDoor?
+
+    var body: some View {
+        List {
+            Group {
+                #if os(iOS)
+                ResourceHeroSection(Self.hero)
+                #endif
+
+                Section {
+                    ArabicShelfRows(topics: [ArabicTopicCatalog.basics], columns: 2) { open($0) }
+                } header: {
+                    SectionIconHeader(String(localized: "START HERE"), icon: "flag")
+                }
+
+                Section {
+                    ArabicShelfRows(topics: ArabicTopicCatalog.grammar, columns: 2) { open($0) }
+                } header: {
+                    SectionIconHeader(String(localized: "WORDS AND ENDINGS"), icon: "square.grid.2x2")
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Arabic Grammar")
+        .arabicDoorDestination($door)
+    }
+
+    /// A second tap before the first push settles is dropped (the hazard `ArabicView.anyDoorOpen` names).
+    private func open(_ topic: ArabicTopic) {
+        guard door == nil else { return }
+        door = .topic(topic.id)
+    }
+
+    #if os(iOS)
+    private static var hero: ResourceHero<EmptyView> {
+        ResourceHero(
+            eyebrow: String(localized: "ARABIC GRAMMAR"),
+            systemImage: "character.textbox.ar",
+            headline: String(localized: "Every word is a noun, a verb or a harf"),
+            message: String(localized: "Arabic grammar starts there. Then come the endings that show what a word is doing, the pronouns that join onto words, and the little words between them. Enough to recognize the grammar in what you recite, not a full course."),
+            stats: [
+                ResourceHeroStat("\(ArabicTopicCatalog.grammarShelf.count)".localizedDigits, String(localized: "pages")),
+                ResourceHeroStat("3".localizedDigits, String(localized: "kinds of word")),
+            ]
+        ) {
+            EmptyView()
+        }
+    }
+    #endif
 }

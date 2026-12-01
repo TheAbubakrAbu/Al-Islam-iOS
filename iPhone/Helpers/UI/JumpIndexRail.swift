@@ -369,9 +369,9 @@ extension View {
     /// the same edge (measured 2026-11-10 on the Musnad's chapters, 19 pt). No stops is no room, so
     /// it stays on the List while a search hides the rail.
     ///
-    /// No room either while the rails are switched off (`Settings.showJumpRail`).
-    func jumpIndexRailRoom(_ items: [JumpIndexItem]) -> some View {
-        modifier(JumpIndexRailRoom(items: items))
+    /// No room either while the rail's switch is off (`JumpRailSwitch`).
+    func jumpIndexRailRoom(_ items: [JumpIndexItem], following railSwitch: JumpRailSwitch = .lists) -> some View {
+        modifier(JumpIndexRailRoom(items: items, railSwitch: railSwitch))
     }
 
     /// A `JumpIndexRail` down the trailing edge of a List that jumps by row id (the reader's ayahs, a
@@ -380,7 +380,7 @@ extension View {
     /// top at once, unanimated so a drag along the rail keeps up; when the finger lifts, the same row
     /// once more, after the rows a far jump passed over have measured themselves (a lazy List lands
     /// the first time on estimated heights). No `items` draws nothing, and neither does a rail
-    /// switched off (`Settings.showJumpRail`). The List takes the same `items` in
+    /// switched off (`Settings.showJumpRail`, off by default). The List takes the same `items` in
     /// `jumpIndexRailRoom`, so its rows clear the labels.
     ///
     /// With the rail comes the bar under the navigation bar that says how far down the list is
@@ -397,15 +397,32 @@ extension View {
     /// under the navigation bar (Abu, 2026-11-15: "For all places with the right hand buttons have a
     /// progress view at the top showing how far we are"): the Quran tab, a book's chapters, the 99
     /// Names and Hisn al-Muslim draw it here, wherever their rail shows. `shown` is the screen's own
-    /// rule for the rail (stops to show, no search typed); the rails' switch is watched here. An
-    /// overlay, so the rows do not move for it.
+    /// rule for the rail (stops to show, no search typed); the rail's switch (`railSwitch`) is
+    /// watched here. An overlay, so the rows do not move for it.
     ///
     /// It fills by ROWS, not by points scrolled (`ListProgressProbe`): a lazy list only guesses the
     /// height of the rows it has not laid out, and guesses low for a grid's tiles, so the scrolled
     /// share of the content ran ahead of the truth (measured 2026-11-15 on the Quran grid: 36% shown
     /// at surah 17, where 23% of the list lay above).
-    func scrollProgressBar(_ shown: Bool) -> some View {
-        modifier(ScrollProgressBarModifier(shown: shown))
+    func scrollProgressBar(_ shown: Bool, following railSwitch: JumpRailSwitch = .lists) -> some View {
+        modifier(ScrollProgressBarModifier(shown: shown, railSwitch: railSwitch))
+    }
+}
+
+/// Which switch a rail, and the progress bar that comes with it, answers to (Abu, 2026-11-30: "for
+/// right hand rail maybe lets turn it off by default for everything except juz"). The Quran tab's
+/// 1 to 30 has its own, on by default (`Settings.showJuzRail`); every other rail shares
+/// `Settings.showJumpRail`, off by default. Read inside the modifiers, which observe
+/// `SystemSettings`, so a flip in Settings reaches a list that is already open.
+enum JumpRailSwitch {
+    case juz
+    case lists
+
+    func isOn(_ settings: SystemSettings) -> Bool {
+        switch self {
+        case .juz: return settings.showJuzRail
+        case .lists: return settings.showJumpRail
+        }
     }
 }
 
@@ -459,12 +476,13 @@ enum TopProgressBar {
 /// wraps is never asked to redraw by its own scrolling.
 private struct ScrollProgressBarModifier: ViewModifier {
     let shown: Bool
+    let railSwitch: JumpRailSwitch
     @State private var model = ScrollProgressModel()
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     func body(content: Content) -> some View {
-        let barOn = shown && systemSettings.showJumpRail
+        let barOn = shown && railSwitch.isOn(systemSettings)
         content
             .modifier(TopProgressBarClearance(isOn: barOn))
             .overlay(alignment: .top) {
@@ -596,22 +614,24 @@ private struct ListProgressProbe: UIViewRepresentable {
     }
 }
 
-/// `jumpIndexRailRoom`: it watches the rails' switch itself, so a screen that carries a rail needs
+/// `jumpIndexRailRoom`: it watches the rail's switch itself, so a screen that carries a rail needs
 /// no observation of its own for it and gives the room back the moment the switch goes off.
 private struct JumpIndexRailRoom: ViewModifier {
     let items: [JumpIndexItem]
+    let railSwitch: JumpRailSwitch
     @ObservedObject private var systemSettings = SystemSettings.shared
 
     func body(content: Content) -> some View {
         if #available(iOS 17.0, *) {
-            content.safeAreaPadding(.trailing, JumpIndexRail.listRoom(for: systemSettings.showJumpRail ? items : []))
+            content.safeAreaPadding(.trailing, JumpIndexRail.listRoom(for: railSwitch.isOn(systemSettings) ? items : []))
         } else {
             content
         }
     }
 }
 
-/// `jumpIndexRail`: the rail itself, under the same switch.
+/// `jumpIndexRail`: the rail itself, under the same switch (`JumpRailSwitch.lists`: the Quran tab's
+/// juz rail is built by hand in `QuranView`).
 private struct JumpIndexRailOverlay<ID: Hashable>: ViewModifier {
     let items: [JumpIndexItem]
     let accessibilityName: String
@@ -631,7 +651,7 @@ private struct JumpIndexRailOverlay<ID: Hashable>: ViewModifier {
 
     private func rail(_ content: Content) -> some View {
         content.overlay(alignment: .trailing) {
-            if systemSettings.showJumpRail, !items.isEmpty {
+            if JumpRailSwitch.lists.isOn(systemSettings), !items.isEmpty {
                 JumpIndexRail(
                     items: items,
                     accent: appearanceSettings.accentColor.color,

@@ -49,6 +49,7 @@ struct ProvingIslamView: View {
                         goFurtherSection
                     } else {
                         if searchFilters.shows(.askAI) {
+                            SearchTermsSection(searchText: $searchText)
                             AskAISearchSection(query: query)
                         }
 

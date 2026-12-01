@@ -240,11 +240,37 @@ struct OpenScreenLink<Destination: View, Label: View>: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityHint(alreadyHereCaption ?? screen.alreadyHereCaption)
             } else {
-                NavigationLink(destination: LazyDestination(build: destination)) {
+                NavigationLink(destination: LazyDestination(build: destination).carryingOpenScreens(openScreens, openScreenInstances)) {
                     label()
                 }
             }
         }
+    }
+}
+
+/// A plain push that hands the open screens on, for a door to a screen with no `OpenScreen` case of its
+/// own (a list of pages) that leads on to screens that have one.
+struct OpenScreensCarryingLink<Destination: View, Label: View>: View {
+    @Environment(\.openScreens) private var openScreens
+    @Environment(\.openScreenInstances) private var openScreenInstances
+
+    @ViewBuilder let destination: () -> Destination
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        NavigationLink(destination: LazyDestination(build: destination).carryingOpenScreens(openScreens, openScreenInstances)) {
+            label()
+        }
+    }
+}
+
+extension View {
+    /// The open screens handed to a pushed screen BY HAND. A screen pushed onto a navigation stack takes
+    /// its environment from the stack, not from the link that pushed it, so the set never reached the
+    /// next screen and every corridor stayed walkable (found 2026-11-30 on iOS 27: Warsh's page, then
+    /// Nafi's, showed Warsh's row live; the Qiraat Explorer's doors back to itself were live too).
+    func carryingOpenScreens(_ screens: Set<OpenScreen>, _ instances: Set<OpenScreenInstance>) -> some View {
+        environment(\.openScreens, screens).environment(\.openScreenInstances, instances)
     }
 }
 #endif

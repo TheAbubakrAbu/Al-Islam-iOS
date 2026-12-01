@@ -648,7 +648,8 @@ struct QuranView: View {
         return (nil, nil)
     }
 
-    /// Verse hits sorted by surah, then ayah (search results are always grouped by surah).
+    /// Verse hits by surah, then ayah, in the order the scan returned them: al-Fatihah first, or an-Nas
+    /// first under Desc (`searchListsDescending`). Search results are always grouped by surah.
     /// Deduped by entry id as the last line of defense: a duplicate id inside a `ForEach` is undefined
     /// behavior, and during an ANIMATED List update (results apply with `withAnimation`) it hard-crashes
     /// the diff - the ayah-search crash that survived the off-main-read fix.
@@ -1093,7 +1094,8 @@ struct QuranView: View {
     // actor (it reads live index arrays whose writers publish on main - reading them from this Task's
     // background thread was the search crash), and the actual scan runs detached on the snapshot's immutable
     // copies, so typing never blocks on it.
-    private func fetchHitsOffMain(query: String, scope: QuranSearchScope?, limit: Int, offset: Int) async -> ([VerseIndexEntry], Bool) {
+    private func fetchHitsOffMain(query: String, scope: QuranSearchScope?, limit: Int, offset: Int,
+                                  descending: Bool) async -> ([VerseIndexEntry], Bool) {
         let quranData = self.quranData
         guard let snapshot = await MainActor.run(body: { quranData.verseSearchSnapshot() }) else {
             return ([], false)
@@ -1104,7 +1106,7 @@ struct QuranView: View {
         // keystroke left every abandoned full-corpus scan running to completion (and fast typing piled
         // them up concurrently, the exact Low-Power-Mode burn the guard was written to prevent).
         let scan = Task.detached(priority: .userInitiated) {
-            let page = snapshot.search(term: query, limit: limit + 1, offset: offset, scope: scope)
+            let page = snapshot.search(term: query, limit: limit + 1, offset: offset, scope: scope, descending: descending)
             let more = page.count > limit
             return (Array(page.prefix(limit)), more)
         }
@@ -1115,14 +1117,14 @@ struct QuranView: View {
         }
     }
 
-    private func fetchAllHitsOffMain(query: String, scope: QuranSearchScope?) async -> [VerseIndexEntry] {
+    private func fetchAllHitsOffMain(query: String, scope: QuranSearchScope?, descending: Bool) async -> [VerseIndexEntry] {
         let quranData = self.quranData
         guard let snapshot = await MainActor.run(body: { quranData.verseSearchSnapshot() }) else {
             return []
         }
 
         let scan = Task.detached(priority: .userInitiated) {
-            snapshot.search(term: query, limit: .max, offset: 0, scope: scope)
+            snapshot.search(term: query, limit: .max, offset: 0, scope: scope, descending: descending)
         }
         return await withTaskCancellationHandler {
             await scan.value
@@ -1132,13 +1134,14 @@ struct QuranView: View {
     }
 
     /// The ranked lane, on the same immutable snapshot and off main like the exact scan.
-    private func fetchRankedOffMain(query: String, scope: QuranSearchScope?, limit: Int) async -> QuranRankedSearch.Outcome? {
+    private func fetchRankedOffMain(query: String, scope: QuranSearchScope?, limit: Int,
+                                    descending: Bool) async -> QuranRankedSearch.Outcome? {
         let quranData = self.quranData
         guard let snapshot = await MainActor.run(body: { quranData.verseSearchSnapshot() }) else {
             return nil
         }
         let scan = Task.detached(priority: AppPerformance.shouldAvoidBroadPrewarm ? .utility : .userInitiated) {
-            QuranRankedSearch.search(query, snapshot: snapshot, limit: limit, scope: scope)
+            QuranRankedSearch.search(query, snapshot: snapshot, limit: limit, scope: scope, descending: descending)
         }
         return await withTaskCancellationHandler {
             await scan.value
@@ -1279,6 +1282,7 @@ struct QuranView: View {
                 Text(String(localized: "• Surah or ayah: a name, a number, 2:255, or any text").localizedDigits)
                 Text(String(localized: "• Go to: page 5, juz 30, hizb 5, ruku 12, or -1 for the last").localizedDigits)
                 Text("• Surah filters: makki, madani, 286 ayahs, >20 pages")
+                Text("• Commas between terms find the ayahs with all of them: 'prayer, zakah'")
             }
             .font(.caption)
             .foregroundStyle(.primary)
@@ -1887,6 +1891,8 @@ struct QuranView: View {
                     // Ask AI sits ABOVE the surah results: the question (and its answer + cited ayahs)
                     // is the most deliberate thing on the page when it's there at all.
                     #if os(iOS)
+                    // Terms between commas, above everything they decided (`SearchTags`).
+                    if !isPicker, context.isSearching { boxed(SearchTermsSection(searchText: $searchText)) }
                     boxed(askAISection(context: context))
                     #endif
                     // Surah matches first, ayah results below - always the same order, so the eye
@@ -1897,7 +1903,7 @@ struct QuranView: View {
                 .themedListRowBackground()
             }
             #if os(iOS)
-            .jumpIndexRailRoom(railItems)
+            .jumpIndexRailRoom(railItems, following: .juz)
             #endif
             .applyConditionalListStyle(disableNowPlayingInset: true)
             // Landscape on a phone: the sensor housing insets this list 62pt on BOTH sides, so the
@@ -1935,7 +1941,7 @@ struct QuranView: View {
                 }
             }
             // With the rail, how far down the list is: the bar under the navigation bar.
-            .scrollProgressBar(!railItems.isEmpty)
+            .scrollProgressBar(!railItems.isEmpty, following: .juz)
             #else
             .listSectionIndexVisibilityWhenAvailable(visible: isJuzSort && searchText.isEmpty)
             #endif
@@ -2009,6 +2015,11 @@ struct QuranView: View {
                 guard !supportsSurahSortDirection(mode),
                       settings.quranSortDirection == .surahOrder else { return }
                 settings.quranSortDirection = .ascending
+            }
+            // Asc / Desc orders a search's ayahs too: the list is asked for again, from the other end.
+            .onChange(of: searchListsDescending) { _ in
+                guard !searchText.isEmpty else { return }
+                handleAyahSearchChange(searchText, debounce: false)
             }
             #if os(iOS)
             // The picker's open-time landing on the current surah. Its own channel, not
@@ -3108,7 +3119,11 @@ struct QuranView: View {
             })
         }
         if settings.showQiraahDetails {
-            doors.append(TabDoorCapsule(String(localized: "Qiraat"), systemImage: "arrow.left.and.right.text.vertical") { raiseSummaryDoor(.qiraat) })
+            doors.append(TabDoorCapsule(String(localized: "Qiraat"), systemImage: "arrow.left.and.right.text.vertical") {
+                // The place the Explorer opens on starts building with the tap, under the push.
+                QiraatExplorerView.prewarm()
+                raiseSummaryDoor(.qiraat)
+            })
         }
         return doors
     }
@@ -3568,6 +3583,11 @@ struct QuranView: View {
         settings.quranSortDirection == .descending
     }
 
+    /// A search's lists run the way the Quran tab's Asc / Desc says (Abu, 2026-11-30: "Asc and desc
+    /// should work for ayah search"): the surahs found, and the ayahs in their surah order from an-Nas
+    /// back to al-Fatihah. Best Match keeps its ranking and only breaks ties this way.
+    private var searchListsDescending: Bool { usesDescendingQuranSort }
+
     /// Cache slot for `orderedQuranSurahs`, keyed by everything the order depends on. The browse list's
     /// body re-runs on every player tick while a surah plays, and each pass was re-sorting all 114
     /// surahs and allocating a fresh array - for an order that only changes when the user picks a
@@ -3638,11 +3658,7 @@ struct QuranView: View {
     }
 
     private func orderedSearchSurahs(_ surahs: [Surah]) -> [Surah] {
-        if settings.quranSortDirection == .surahOrder {
-            return surahs
-        }
-
-        return usesDescendingQuranSort ? Array(surahs.reversed()) : surahs
+        searchListsDescending ? Array(surahs.reversed()) : surahs
     }
 
     /// True once any ayah lane (exact scan, Best Match, AI) has rows for the current search.
@@ -4440,9 +4456,10 @@ struct QuranView: View {
     /// iOS and in grid mode too. Shown wherever the list reads in mushaf order, so juz n is one place
     /// in it; hidden while a search is typed, as the system index was. Simple Mode keeps it to the two
     /// Juz sorts (Abu, 2026-10-27: "Hide the 1-30 in simple mode unless in juz mode"). And only
-    /// while the rails are switched on at all (`Settings.showJumpRail`, on unless switched off).
+    /// while its switch is on (`Settings.showJuzRail`, on unless switched off: the one rail that is,
+    /// Abu, 2026-11-30: "turn it off by default for everything except juz").
     private var showsJuzRail: Bool {
-        guard settings.showJumpRail, searchText.isEmpty, !settings.hides(.juzRail, unless: isJuzSort) else { return false }
+        guard settings.showJuzRail, searchText.isEmpty, !settings.hides(.juzRail, unless: isJuzSort) else { return false }
         switch settings.quranSortMode {
         case .surah, .juz, .simpleJuz, .khatm, .pages:
             return true
@@ -5569,19 +5586,28 @@ struct QuranView: View {
         return ResultsSortMenu(orderTitle: String(localized: "By Surah"), bestMatch: Binding(
             get: { searchFilters.sort == .relevance },
             set: { searchFilters.sort = $0 ? .relevance : .mushaf }
+        ), descending: Binding(
+            // The Quran tab's own Asc / Desc, which the sort row (folded away while a query is on the
+            // page) and the More menu set too: one direction for browsing and searching.
+            get: { searchListsDescending },
+            set: { settings.quranSortDirection = $0 ? .descending : .ascending }
         ), verticalPadding: verticalPadding)
     }
 
     /// The TOP AYAH RESULTS: the ranked lane's best, shown only when it adds something over the
-    /// mushaf-ordered list beneath - an order (more matches than it shows), a correction, a partial
-    /// match, or matches the exact scan could not reach at all. With a handful of identical hits the
-    /// list below already says it all, and a second copy on top would be noise.
+    /// mushaf-ordered list beneath - a correction, a partial match, matches the exact scan could not
+    /// reach at all, or ayahs that match BETTER than others in that list (`Outcome.lead`: the word
+    /// standing alone over the word with a prefix, the phrase over its words apart, the typed marks).
+    /// An order alone is no reason (Abu, 2026-11-30: ميزان typed bare listed five ٱلۡمِيزَانَ that were
+    /// no better than the rest, "It provides nothing of value"), and neither is a copy of the list's
+    /// own first rows.
     private func bestAyahHitsForCurrentQuery() -> [VerseIndexEntry] {
         guard let outcome = rankedOutcome, !outcome.hits.isEmpty else { return [] }
         if verseHits.isEmpty || outcome.relaxed || !outcome.corrections.isEmpty { return outcome.hits }
-        if outcome.total > verseHits.count { return outcome.hits }
-        let shown = Set(verseHits.prefix(outcome.hits.count).map(\.id))
-        return Set(outcome.hits.map(\.id)) == shown ? [] : outcome.hits
+        let better = Array(outcome.hits.prefix(outcome.lead))
+        guard !better.isEmpty else { return [] }
+        let shown = Set(verseHits.prefix(better.count).map(\.id))
+        return Set(better.map(\.id)) == shown ? [] : better
     }
 
     /// One line above the ranked results saying what was searched for when it was not what was typed:
@@ -5770,11 +5796,12 @@ struct QuranView: View {
         ayahLoadMoreTask?.cancel()
         let query = compiledSearch.exact
         let scope = searchScope
+        let descending = searchListsDescending
         ayahLoadMoreTask = Task {
-            let allHits = await fetchAllHitsOffMain(query: query, scope: scope)
+            let allHits = await fetchAllHitsOffMain(query: query, scope: scope, descending: descending)
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard query == compiledSearch.exact, scope == searchScope else { return }
+                guard query == compiledSearch.exact, scope == searchScope, descending == searchListsDescending else { return }
                 verseHits = dedupedHits(allHits)
                 hasMoreHits = false
             }
@@ -5798,13 +5825,15 @@ struct QuranView: View {
         ayahLoadMoreTask?.cancel()
         let query = compiledSearch.exact
         let scope = searchScope
+        let descending = searchListsDescending
         let offset = verseHits.count
 
         ayahLoadMoreTask = Task {
-            let (moreHits, moreAvail) = await fetchHitsOffMain(query: query, scope: scope, limit: amount, offset: offset)
+            let (moreHits, moreAvail) = await fetchHitsOffMain(query: query, scope: scope, limit: amount, offset: offset,
+                                                               descending: descending)
             guard !Task.isCancelled else { return }
             await MainActor.run {
-                guard query == compiledSearch.exact, scope == searchScope else { return }
+                guard query == compiledSearch.exact, scope == searchScope, descending == searchListsDescending else { return }
                 // Append only entries not already shown - the index can be rebuilt between pages, which
                 // shifts offsets and lets a page overlap the last one (duplicate ids crash the List diff).
                 let existing = Set(verseHits.map(\.id))
@@ -5831,6 +5860,7 @@ struct QuranView: View {
         let rankedQuery = compiled.ranked
         let scope = searchScope
         let rankedAsked = rankedLimit
+        let descending = searchListsDescending
 
         if quranData.parseSurahCountQuery(from: compiled.navigation) != nil {
             clearAyahSearchState()
@@ -5866,11 +5896,12 @@ struct QuranView: View {
             }
             guard !Task.isCancelled else { return }
             let shouldContinue = await MainActor.run {
-                query == compiledSearch.exact && scope == searchScope
+                query == compiledSearch.exact && scope == searchScope && descending == searchListsDescending
             }
             guard shouldContinue else { return }
 
-            let (first, more) = await fetchHitsOffMain(query: query, scope: scope, limit: hitPageSize, offset: 0)
+            let (first, more) = await fetchHitsOffMain(query: query, scope: scope, limit: hitPageSize, offset: 0,
+                                                       descending: descending)
             guard !Task.isCancelled else { return }
             // The exact page lands the moment it is back; the ranked lane (which on a cold index also
             // builds its corpus lanes) used to hold it until both were done (Tilawa Guide, Phase 4).
@@ -5893,7 +5924,7 @@ struct QuranView: View {
                rankedQuery.split(whereSeparator: { $0.isWhitespace }).count < 2,
                !TashkeelRank.carriesMarks(rankedQuery) { return }
             guard !Task.isCancelled else { return }
-            let ranked = await fetchRankedOffMain(query: rankedQuery, scope: scope, limit: rankedAsked)
+            let ranked = await fetchRankedOffMain(query: rankedQuery, scope: scope, limit: rankedAsked, descending: descending)
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 guard query == compiledSearch.exact, scope == searchScope else { return }

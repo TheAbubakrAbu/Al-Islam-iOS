@@ -502,6 +502,74 @@ struct RecentSearchChips: View {
     }
 }
 
+/// The terms of a search typed between commas (`SearchTags`), over its results (Abu, 2026-11-30:
+/// "separate key terms by tags. Like buraq, Aisha and it searches for stuff that has both"): every
+/// result carries all of them. A chip's ✕ takes its term out of the search, and with one term left the
+/// search is that term alone. Nothing at all for a search without commas.
+///
+/// It says what the commas did in words, "Searching for both" over "buraq and gabriel" (Abu, the same
+/// day: "make it clear that it's searching for both"): the first version, a small grey "Every result has
+/// all of these" over bare chips, read like the recent-search chips it resembles. Chosen over a "+" between
+/// the chips and a one-line sentence without them, which lost each term's ✕.
+struct SearchTermsSection: View {
+    @Environment(\.appearance) private var appearance
+    @Binding var searchText: String
+
+    var body: some View {
+        if let terms = SearchTags.terms(searchText) {
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    headline(terms.count)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+
+                    LeadingChipFlow(spacing: 6, centersRows: true) {
+                        ForEach(Array(terms.enumerated()), id: \.offset) { index, term in
+                            if index > 0 {
+                                Text(String(localized: "search.terms.and", defaultValue: "and",
+                                            comment: "Between two search-term chips: “buraq” and “gabriel”."))
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                            chip(term, removing: index, from: terms)
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    /// "Searching for both", or "Searching for all 3" for more than two.
+    private func headline(_ count: Int) -> Text {
+        count == 2 ? Text("Searching for both") : Text("Searching for all \(count)")
+    }
+
+    private func chip(_ term: String, removing index: Int, from terms: [String]) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            var rest = terms
+            rest.remove(at: index)
+            searchText = rest.joined(separator: ", ")
+        } label: {
+            HStack(spacing: 6) {
+                Text(verbatim: term)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                Image(systemName: "xmark")
+                    .font(.caption2.bold())
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(appearance.accent)
+        .contentSurface(useColor: 0.25, themeTint: false, inRow: true)
+        .accessibilityLabel(Text("Remove \(term)"))
+    }
+}
+
 #Preview {
     SearchBar(text: .constant(""))
 }

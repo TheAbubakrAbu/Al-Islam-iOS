@@ -2095,6 +2095,109 @@ final class OwnedTextContainer: NSTextContainer {
     }
 }
 
+/// The preferred half of the ayah number rule for a run TextKit breaks by itself (the tappable list
+/// text, the ayah preview cards): "try ur best to always squeeze it to one line" (Abu, 2026-11-30).
+///
+/// The glue (`AyahNumberGlue`) already keeps a number from opening a line: the ayah's last word goes
+/// down with it. Where that pair would open a line, and the gaps of the line above can give enough
+/// (each keeps `AyahNumberGlue.squeezeFloor` of its font's space), the line above is tightened and
+/// the pair stays on it: an ayah that fits one line bar its number stays ONE line. Where the gaps
+/// cannot give that much the pair stays below, which is the rule's other half.
+///
+/// The widths are measured, the result is checked against the real layout, and a line that still
+/// will not hold the pair gets its natural gaps back.
+enum AyahNumberSqueeze {
+    static func apply(to storage: NSTextStorage, manager: NSLayoutManager, container: NSTextContainer) {
+        let width = container.size.width - 2 * container.lineFragmentPadding
+        guard width > 1, storage.length > 0 else { return }
+        let string = storage.string as NSString
+        // Nothing to hold together without a glued number in the run.
+        guard string.range(of: AyahNumberGlue.tracked).location != NSNotFound else { return }
+
+        var spaceAdvances: [UIFont: CGFloat] = [:]
+        func spaceAdvance(at index: Int) -> CGFloat {
+            let font = (storage.attribute(.font, at: index, effectiveRange: nil) as? UIFont)
+                ?? UIFont.systemFont(ofSize: UIFont.systemFontSize)
+            if let cached = spaceAdvances[font] { return cached }
+            let advance = (" " as NSString).size(withAttributes: [.font: font]).width
+            spaceAdvances[font] = advance
+            return advance
+        }
+        /// The character range of each laid-out line.
+        func lines() -> [NSRange] {
+            manager.ensureLayout(for: container)
+            var out: [NSRange] = []
+            var glyph = 0
+            while glyph < manager.numberOfGlyphs {
+                var lineGlyphs = NSRange()
+                manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &lineGlyphs)
+                out.append(manager.characterRange(forGlyphRange: lineGlyphs, actualGlyphRange: nil))
+                glyph = NSMaxRange(lineGlyphs)
+            }
+            return out
+        }
+
+        // Lines already settled (tightened, or found unable to give enough) are not looked at again.
+        var settledUpTo = 0
+        // A run carries a number per ayah; a preview card rarely holds more than a handful.
+        for _ in 0..<12 {
+            let laidOut = lines()
+            var acted = false
+            for index in laidOut.indices.dropFirst() {
+                let line = laidOut[index]
+                let above = laidOut[index - 1]
+                guard above.location >= settledUpTo, line.location > 0,
+                      string.character(at: line.location - 1) == 0x20 else { continue }
+                // The token opening this line, up to the next space a line could break at: an
+                // ayah's last word glued to its number?
+                var tokenEnd = line.location
+                var glued = false
+                while tokenEnd < string.length {
+                    let unit = string.character(at: tokenEnd)
+                    if unit == 0x0A || unit == 0x2028 || AyahNumberGlue.isBreakableSpace(string, at: tokenEnd) { break }
+                    if unit == AyahNumberGlue.joiner { glued = true }
+                    tokenEnd += 1
+                }
+                guard glued else { continue }
+                settledUpTo = line.location
+
+                // The line as it would be with the pair on it: the line above (its break space
+                // becomes an inner gap) plus the pair, the glue's own space included.
+                let joined = NSRange(location: above.location, length: tokenEnd - above.location)
+                let gaps = (joined.location..<NSMaxRange(joined)).filter { string.character(at: $0) == 0x20 }
+                guard !gaps.isEmpty else { continue }
+                let natural = storage.attributedSubstring(from: joined).size().width
+                let budget = gaps.reduce(CGFloat(0)) { $0 + spaceAdvance(at: $1) * (1 - AyahNumberGlue.squeezeFloor) }
+                let before = gaps.map { (storage.attribute(.tracking, at: $0, effectiveRange: nil) as? CGFloat) ?? 0 }
+                func write(_ perGap: CGFloat?) {
+                    storage.beginEditing()
+                    for (offset, gap) in gaps.enumerated() {
+                        let range = NSRange(location: gap, length: 1)
+                        let value = before[offset] - (perGap ?? 0)
+                        if value == 0 { storage.removeAttribute(.tracking, range: range) }
+                        else { storage.addAttribute(.tracking, value: value, range: range) }
+                    }
+                    storage.endEditing()
+                }
+                // What the line has to lose, with a little to spare; a run lays out a touch wider in
+                // context than it measures alone, so a refusal earns a firmer try.
+                var need = max(natural - width, 0) + 1.5
+                var held = false
+                for _ in 0..<3 where need <= budget {
+                    write(need / CGFloat(gaps.count))
+                    held = lines().contains { $0.location == above.location && NSMaxRange($0) >= tokenEnd }
+                    if held { break }
+                    need += 2.5
+                }
+                if !held { write(nil) }
+                acted = true
+                break   // the layout changed (or was restored): read the lines afresh
+            }
+            if !acted { return }
+        }
+    }
+}
+
 /// The ayah's Arabic, rendered through TextKit so one word can be hit-tested and lit.
 ///
 /// A SwiftUI `Text` cannot do this: it has no way to ask "which word is under this point". The mushaf
@@ -2192,6 +2295,10 @@ struct WordByWordTextView: UIViewRepresentable {
 
         (view.textContainer as? OwnedTextContainer)?.ownedSize = CGSize(width: width, height: .greatestFiniteMagnitude)
         view.attributedText = lit(attributed)
+        // An ayah whose number would take its last word down to a line of their own is tightened
+        // onto the line above when its gaps can give that much. Costs nothing on the rows it does
+        // not apply to: the layout it reads is the one `sizeThatFits` asks for a moment later.
+        AyahNumberSqueeze.apply(to: view.textStorage, manager: view.layoutManager, container: view.textContainer)
         view.invalidateIntrinsicContentSize()
     }
 
@@ -2492,7 +2599,7 @@ struct WordByWordText: View {
                 layout.wordRanges.append(NSRange(location: range.location + offset, length: range.length))
             }
             offset += (segment.displayText as NSString).length
-                + (" \(segment.ayahNumberArabic)" as NSString).length
+                + (AyahNumberGlue.trackedSuffix(segment.ayahNumberArabic) as NSString).length
             if i < segments.count - 1 { offset += 1 }
         }
         return layout
@@ -2555,7 +2662,7 @@ struct WordByWordText: View {
                             accent: settings.accentColor.color,
                             fg: .primary,
                             preStyledSource: segments[i].preStyled,
-                            trailingSuffix: " \(segments[i].ayahNumberArabic)",
+                            trailingSuffix: AyahNumberGlue.suffix(segments[i].ayahNumberArabic),
                             trailingSuffixFont: .custom(Settings.hafsUthmaniFontName, size: fontSize),
                             trailingSuffixColor: settings.accentColor.color,
                             highlightAllahNames: segments[i].highlightAllahNames
@@ -2707,8 +2814,10 @@ struct WordByWordText: View {
                 body.addAttribute(.foregroundColor, value: accent, range: range)
             }
 
+            // Glued to the ayah's last word, so no line opens with the number: the form TextKit
+            // honours and whose space still takes tracking (`AyahNumberGlue.tracked`).
             body.append(NSAttributedString(
-                string: " \(segment.ayahNumberArabic)",
+                string: AyahNumberGlue.trackedSuffix(segment.ayahNumberArabic),
                 attributes: [
                     .font: markerFont,
                     .foregroundColor: UIColor(settings.accentColor.color),
@@ -2835,7 +2944,7 @@ struct WordByWordInlineText: View {
                     accent: settings.accentColor.color,
                     fg: .primary,
                     preStyledSource: preStyled,
-                    trailingSuffix: " \(ayahNumberArabic)",
+                    trailingSuffix: AyahNumberGlue.suffix(ayahNumberArabic),
                     trailingSuffixFont: .custom(Settings.hafsUthmaniFontName, size: fontSize),
                     trailingSuffixColor: settings.accentColor.color,
                     highlightAllahNames: highlightAllahNames
@@ -3042,30 +3151,68 @@ struct WordByWordInlineText: View {
         return max(arabicWidth, max(glossWidth, latinWidth)) + cellHorizontalPadding * 2
     }
 
-    /// Rows of cell indices, greedily filled in reading order against the measured widths.
-    private func partitionedRows(containerWidth: CGFloat) -> [[WordCell]] {
-        var rows: [[WordCell]] = []
+    /// One row of the flow: its cells and the spacing between them (closed up on a row that keeps
+    /// the ayah's number beside its last word).
+    private struct FlowRow {
+        var cells: [WordCell]
+        var spacing: CGFloat
+    }
+
+    /// Rows of cells, greedily filled in reading order against the measured widths.
+    ///
+    /// The ayah's number never opens a row (Abu, 2026-11-30: "Never let an ayah number be the first
+    /// thing on the next line... try ur best to always squeeze it to one line"). When it does not
+    /// fit, the row closes its spacing up to hold it, down to `AyahNumberGlue.squeezeFloor` of the
+    /// usual spacing; past that the ayah's last word goes down with it.
+    private func partitionedRows(containerWidth: CGFloat) -> [FlowRow] {
+        var rows: [FlowRow] = []
         var row: [WordCell] = []
         var used: CGFloat = 0
+        let room = containerWidth - 2
         for cell in cells {
             let width = cellWidth(cell)
-            if !row.isEmpty, used + cellSpacing + width > containerWidth - 2 {
-                rows.append(row)
-                row = []
-                used = 0
+            if !row.isEmpty, used + cellSpacing + width > room {
+                if cell.isOrnament {
+                    let over = used + cellSpacing + width - room
+                    let gaps = CGFloat(row.count)
+                    if over <= gaps * cellSpacing * (1 - AyahNumberGlue.squeezeFloor) {
+                        // Tightened: the number stays on the row with its word.
+                        row.append(cell)
+                        rows.append(FlowRow(cells: row, spacing: cellSpacing - over / gaps))
+                        row = []
+                        used = 0
+                        continue
+                    }
+                    if row.count > 1, let last = row.popLast() {
+                        // The last word goes down with its number.
+                        rows.append(FlowRow(cells: row, spacing: cellSpacing))
+                        row = [last]
+                        used = cellWidth(last)
+                    }
+                    // (A lone word as wide as the row keeps its number below: nothing else fits.)
+                    else {
+                        rows.append(FlowRow(cells: row, spacing: cellSpacing))
+                        row = []
+                        used = 0
+                    }
+                } else {
+                    rows.append(FlowRow(cells: row, spacing: cellSpacing))
+                    row = []
+                    used = 0
+                }
             }
             used += (row.isEmpty ? 0 : cellSpacing) + width
             row.append(cell)
         }
-        if !row.isEmpty { rows.append(row) }
+        if !row.isEmpty { rows.append(FlowRow(cells: row, spacing: cellSpacing)) }
         return rows
     }
 
     private func flow(containerWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: rowSpacing) {
             ForEach(Array(partitionedRows(containerWidth: containerWidth).enumerated()), id: \.offset) { _, row in
-                HStack(alignment: .top, spacing: cellSpacing) {
-                    ForEach(row) { cell in
+                HStack(alignment: .top, spacing: row.spacing) {
+                    ForEach(row.cells) { cell in
                         cellView(cell)
                     }
                 }

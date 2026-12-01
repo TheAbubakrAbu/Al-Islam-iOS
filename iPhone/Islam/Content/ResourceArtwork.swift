@@ -1506,166 +1506,31 @@ private struct Converge: Shape {
 
 // MARK: - Arabic Alphabet
 
-/// The Arabic Alphabet's drawing, whichever version is on show (DEBUG: `-alphabetArt word` shows the
-/// word-by-word version beside which the default was chosen, 2026-11-30).
-struct ArabicAlphabetArt: View {
-    var body: some View {
-        #if DEBUG
-        if UserDefaults.standard.string(forKey: "alphabetArt") == "word" {
-            ArabicWordLettersArt()
-        } else {
-            ArabicLetterShapesArt()
-        }
-        #else
-        ArabicLetterShapesArt()
-        #endif
-    }
-}
-
-/// Arabic Alphabet: the two things a reader meets before anything else, as the hero's message names
-/// them, and both at work in a word of the ayah above it (Quran 12:2).
-/// - One letter, four shapes: 'ayn alone and at the start, middle and end of a word, the shapes the
-///   alphabet itself records for it (`LetterData.forms`). It changes more than any other letter.
-/// - A mark gives it a vowel: baa with a fatha (ba), a kasra (bi), a damma (bu) and a sukoon (b).
-/// - The ayah's own word, عَرَبِيّٗا ('arabiyyan, Arabic), as the Hafs text spells it: its 'ayn takes
-///   the start shape and a fatha.
+/// Arabic Alphabet: a word of the ayah above it (Quran 12:2), عَرَبِيّٗا ('arabiyyan, Arabic), taken apart
+/// letter by letter, each letter in the shape it has in the word, with its sound and its place. The two
+/// things the hero's message names, how a letter is written at the start, middle and end of a word and
+/// the marks that give it a vowel, both at work in one real word. Raa never joins the letter after it,
+/// so the baa after it starts again; the shaddah doubles the yaa; the last alif is not read as the ayah
+/// runs on.
 ///
-/// Until 2026-11-30 the twenty-eight letters split into sun and moon letters (Abu: "redraw the art for
-/// arabic its lame and not that helpful"): it repeated the alphabet the page lists right under it.
-struct ArabicLetterShapesArt: View {
+/// Chosen 2026-11-30 (Abu: "B") over a version that set 'ayn's four shapes and baa under the four marks
+/// side by side. Until that day the twenty-eight letters split into sun and moon letters (Abu: "redraw
+/// the art for arabic its lame and not that helpful"): it repeated the alphabet the page lists right
+/// under it.
+struct ArabicAlphabetArt: View {
     @Environment(\.appearance) private var appearance
-
-    /// 'ayn's shapes, alone first, so the row reads from the right as Arabic does.
-    private static let shapes: [(glyph: String, label: LocalizedStringKey)] = [
-        ("ع", "Alone"), ("عـ", "Start"), ("ـعـ", "Middle"), ("ـع", "End"),
-    ]
-
-    /// Baa under each of the four marks, with how it is said.
-    private static let marks: [(glyph: String, sound: String, name: LocalizedStringKey)] = [
-        ("بَ", "ba", "Fatha"), ("بِ", "bi", "Kasra"), ("بُ", "bu", "Damma"), ("بْ", "b", "Sukoon"),
-    ]
 
     /// Quran 12:2, cut from the Hafs text: U+0639 064E 0631 064E 0628 0650 064A 0651 0657 0627.
     private static let word = "\u{0639}\u{064E}\u{0631}\u{064E}\u{0628}\u{0650}\u{064A}\u{0651}\u{0657}\u{0627}"
 
-    var body: some View {
-        let accent = appearance.accent
-        return VStack(alignment: .leading, spacing: 9) {
-            VStack(alignment: .leading, spacing: 5) {
-                ArtCaption("ONE LETTER, FOUR SHAPES")
-                HStack(spacing: 5) {
-                    ForEach(Self.shapes.indices, id: \.self) { index in
-                        shapeTile(index, accent: accent)
-                    }
-                }
-                // The alphabet runs from the right in every interface.
-                .environment(\.layoutDirection, .rightToLeft)
-            }
-
-            VStack(alignment: .leading, spacing: 5) {
-                ArtCaption("A MARK GIVES IT A VOWEL")
-                HStack(spacing: 5) {
-                    ForEach(Self.marks.indices, id: \.self) { index in
-                        markTile(index, accent: accent)
-                    }
-                }
-                .environment(\.layoutDirection, .rightToLeft)
-            }
-
-            wordRow(accent: accent)
-        }
-        .artFrame(Text("One letter in four shapes: 'ayn alone, and at the start, in the middle and at the end of a word. Under it, baa with each of the four marks: a fatha says ba, a kasra bi, a damma bu, and a sukoon b. Then a word of the ayah, 'arabiyyan, Arabic, which begins with 'ayn in its start shape."))
-    }
-
-    private func shapeTile(_ index: Int, accent: Color) -> some View {
-        let item = Self.shapes[index]
-        return VStack(spacing: 1) {
-            ArtArabic(item.glyph, size: 25, color: accent, plain: true)
-                .frame(height: 33)
-            Text(item.label)
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-        }
-        .padding(.vertical, 5)
-        .frame(maxWidth: .infinity)
-        .artPanel(accent, radius: 10)
-    }
-
-    private func markTile(_ index: Int, accent: Color) -> some View {
-        let item = Self.marks[index]
-        return VStack(spacing: 1) {
-            ArtArabic(item.glyph, size: 23, plain: true)
-                .frame(height: 31)
-            HStack(spacing: 4) {
-                // How it is said, for a reader who cannot read the script yet: the same in every
-                // language, and left out where the interface already reads in Arabic script.
-                if !AppLanguage.isArabicScript {
-                    Text(verbatim: item.sound)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundColor(accent)
-                }
-                Text(item.name)
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(.secondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            // The tile's own order, whatever the row's: the sound before the mark's name.
-            .environment(\.layoutDirection, AppLanguage.isArabicScript ? .rightToLeft : .leftToRight)
-        }
-        .padding(.vertical, 5)
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.primary.opacity(0.05))
-        )
-    }
-
-    private func wordRow(accent: Color) -> some View {
-        HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                ArtCaption("BOTH IN ONE WORD OF THE AYAH", color: .secondary)
-                HStack(spacing: 5) {
-                    Text(verbatim: "'arabiyyan")
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
-                        .foregroundColor(accent)
-                        .opacity(AppLanguage.isArabicScript ? 0 : 1)
-                    Text("Arabic")
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(.secondary)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            }
-            Spacer(minLength: 6)
-            ArtArabic(Self.word, size: 22, quran: true, color: accent)
-                .frame(height: 34)
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .artPanel(accent, radius: 10)
-    }
-}
-
-#if DEBUG
-/// The version shown beside `ArabicLetterShapesArt` on 2026-11-30 (`-alphabetArt word`): the ayah's word
-/// عَرَبِيّٗا taken apart letter by letter, each in the shape it has in the word, with its sound and its
-/// place. Raa never joins the letter after it, so the baa after it starts again. English only, as
-/// a variant to look at.
-struct ArabicWordLettersArt: View {
-    @Environment(\.appearance) private var appearance
-
-    private static let word = "\u{0639}\u{064E}\u{0631}\u{064E}\u{0628}\u{0650}\u{064A}\u{0651}\u{0657}\u{0627}"
-
-    /// From the right: each letter of the word in its joined shape, with its marks.
-    private static let parts: [(glyph: String, sound: String, place: String)] = [
+    /// From the right: each letter of the word in its joined shape, with its marks, how it is said
+    /// (nil for the alif, which is not read), and where in the word it stands.
+    private static let parts: [(glyph: String, sound: String?, place: LocalizedStringKey)] = [
         ("\u{0639}\u{064E}\u{0640}", "'a", "Start"),
         ("\u{0640}\u{0631}\u{064E}", "ra", "End"),
         ("\u{0628}\u{0650}\u{0640}", "bi", "Start"),
         ("\u{0640}\u{064A}\u{0651}\u{0657}\u{0640}", "yyan", "Middle"),
-        ("\u{0640}\u{0627}", "silent", "End"),
+        ("\u{0640}\u{0627}", nil, "End"),
     ]
 
     var body: some View {
@@ -1673,20 +1538,21 @@ struct ArabicWordLettersArt: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: "ONE WORD OF THE AYAH, LETTER BY LETTER")
-                        .font(.system(size: 9, weight: .heavy))
-                        .tracking(1.4)
-                        .foregroundColor(accent)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                    ArtCaption("ONE WORD OF THE AYAH, LETTER BY LETTER")
                     HStack(spacing: 5) {
-                        Text(verbatim: "'arabiyyan")
-                            .font(.system(size: 13, weight: .bold, design: .rounded))
-                            .foregroundColor(accent)
-                        Text(verbatim: "Arabic")
+                        // The word in Latin letters, for a reader who cannot read the script yet: the
+                        // same in every language, and left out where the interface reads in Arabic script.
+                        if !AppLanguage.isArabicScript {
+                            Text(verbatim: "'arabiyyan")
+                                .font(.system(size: 13, weight: .bold, design: .rounded))
+                                .foregroundColor(accent)
+                        }
+                        Text("Arabic")
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.secondary)
                     }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 6)
                 ArtArabic(Self.word, size: 28, quran: true, color: accent)
@@ -1695,37 +1561,52 @@ struct ArabicWordLettersArt: View {
 
             HStack(spacing: 4) {
                 ForEach(Self.parts.indices, id: \.self) { index in
-                    let item = Self.parts[index]
-                    VStack(spacing: 1) {
-                        ArtArabic(item.glyph, size: 22, quran: true)
-                            .frame(height: 34)
-                        Text(verbatim: item.sound)
-                            .font(.system(size: 11, weight: .bold, design: .rounded))
-                            .foregroundColor(item.sound == "silent" ? .secondary : accent)
-                        Text(verbatim: item.place)
-                            .font(.system(size: 9.5, weight: .medium))
-                            .foregroundColor(.secondary)
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.vertical, 5)
-                    .frame(maxWidth: .infinity)
-                    .artPanel(accent, radius: 10)
+                    letterTile(index, accent: accent)
                 }
             }
+            // The word runs from the right in every interface.
             .environment(\.layoutDirection, .rightToLeft)
 
-            Text(verbatim: "Raa never joins the letter after it, so baa starts again. The shaddah doubles the yaa.")
+            Text("Raa never joins the letter after it, so baa starts again. The shaddah doubles the yaa.")
                 .font(.system(size: 10, weight: .medium))
                 .foregroundColor(.secondary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .artFrame(Text(verbatim: "The word 'arabiyyan, Arabic, letter by letter."))
+        .artFrame(Text("A word of the ayah, 'arabiyyan, Arabic, letter by letter: 'ayn at the start, raa at the end, baa starting again, the yaa doubled in the middle, and a silent alif at the end. Raa never joins the letter after it."))
+    }
+
+    private func letterTile(_ index: Int, accent: Color) -> some View {
+        let item = Self.parts[index]
+        return VStack(spacing: 1) {
+            ArtArabic(item.glyph, size: 22, quran: true)
+                .frame(height: 34)
+            // How each letter is said, as the word in the header: left out in an Arabic-script interface.
+            if !AppLanguage.isArabicScript {
+                if let sound = item.sound {
+                    Text(verbatim: sound)
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(accent)
+                } else {
+                    Text("silent")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(.secondary)
+                }
+            }
+            Text(item.place)
+                .font(.system(size: 9.5, weight: .medium))
+                .foregroundColor(.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity)
+        .artPanel(accent, radius: 10)
+        // The tile's own words in the interface's direction, whatever the row's.
+        .environment(\.layoutDirection, AppLanguage.isArabicScript ? .rightToLeft : .leftToRight)
     }
 }
-#endif
 
 // MARK: - Tajweed Course
 
@@ -2700,8 +2581,7 @@ enum ResourceArtGallery {
         try? FileManager.default.removeItem(at: folder)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let pieces: [(String, AnyView)] = [
-            ("01-alphabet", AnyView(ArabicLetterShapesArt())),
-            ("01b-alphabet-word", AnyView(ArabicWordLettersArt())),
+            ("01-alphabet", AnyView(ArabicAlphabetArt())),
             ("02-course", AnyView(TajweedCoursePathArt(stages: TajweedPathStage.placeholder))),
             ("03-dhikr", AnyView(DhikrFourWordsArt())),
             ("04-dua", AnyView(DuaAnswerHoursArt())),

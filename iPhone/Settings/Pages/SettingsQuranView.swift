@@ -1080,11 +1080,11 @@ struct SettingsQuranView: View {
             QuranReadingPreview(englishSize: liveEnglishSize)
                 .onChange(of: quranDisplay.englishFontSize) { _ in liveEnglishSize = nil }
 
-            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: 13...20,
+            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: 10...20,
                            sample: nil,
                            onLiveChange: { liveEnglishSize = $0 })
             #else
-            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: 13...20,
+            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: 10...20,
                            sample: Settings.englishSizeSample)
             #endif
 
@@ -1232,6 +1232,8 @@ struct SettingsQuranView: View {
                 SettingsRowLabel(title: String(localized: "Qiraat Explorer"), systemImage: "arrow.triangle.branch", tint: SettingsTint.quran)
             }
             .tint(settings.accentColor.color)
+            // Builds the place the Explorer opens on (where it was left) as the row comes on screen.
+            .onAppear { QiraatExplorerView.prewarm() }
             #endif
         }
     }

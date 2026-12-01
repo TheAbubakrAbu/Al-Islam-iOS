@@ -443,7 +443,9 @@ def hadith_references():
 
 # Views that are chrome, not an article: the index screens and the shared pieces.
 SKIP_VIEWS = {"GuidesView", "PillarsView", "TajweedFoundationsView", "DebugArticleLink", "ScriptureQuote", "GuideSourcesSection", "ArticleSourcesSection", "ArticleSource",
-              "IslamArticleIndexSections"}
+              "IslamArticleIndexSections",
+              # The ten imams and twenty narrators as a list (2026-11-30): rows that open their pages, read already.
+              "QiraatReadersView"}
 
 
 def unquote(literal: str) -> str:
@@ -731,8 +733,8 @@ def _qiraat_profiles():
     """QiraatProfiles.swift as its pages and the ten Qiraat page's rows read it: (the seven ids, the three ids,
     the imams by id, the narrators in the file's order, the page notes). `Settings.Riwayah` names come from
     SettingsQuran.swift. An imam is {"key", "arabic", "fullName", "city", "bornAH", "diedAH", "diedCE", "summary",
-    "paragraphs", "hallmarks", "companions", "today"}; a narrator the same without "diedCE" and "companions", with
-    "tag", "name" and "master"."""
+    "paragraphs", "hallmarks", "companions", "today"}; a narrator the same without "companions" (his "diedCE" a
+    string, "796–97" where the AH year spans two), with "tag", "name" and "master"."""
     global _qiraat_profiles_cache
     if _qiraat_profiles_cache is None:
         names = {k: unquote(v) for k, v in re.findall(r"static let (\w+) = (" + STR + r")\n", RIWAYAH_NAMES.read_text(encoding="utf-8"))}
@@ -820,9 +822,22 @@ def _qiraat_chains():
     if _qiraat_chains_cache is None:
         names = {k: unquote(v) for k, v in re.findall(r"static let (\w+) = (" + STR + r")\n", RIWAYAH_NAMES.read_text(encoding="utf-8"))}
         src = tajweed_body(QIRAAT_ISNAD.read_text(encoding="utf-8"))
-        person = r"\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s*,\s*(" + STR + r")\s*\)"
-        node = r"IsnadNode\(name:\s*(" + STR + r"),\s*arabic:\s*(" + STR + r"),\s*detail:\s*(" + STR + r")"
-        unq = lambda found: [tuple(unquote(x) for x in t) for t in found]
+        # A date is written through QiraatIsnad's helpers (2026-11-30, CE beside AH): `died(130, "748")`,
+        # `diedAbout(70, "689")`, `diedText("170 / 148", "786–87 / 765–66")`, read here as the words they make.
+        lit = r"(?:" + STR + r")"
+        date = (r"(?:" + lit + r"|died\(\s*\d+\s*,\s*" + lit + r"\s*\)|diedAbout\(\s*\d+\s*,\s*" + lit
+                + r"\s*\)|diedText\(\s*" + lit + r"\s*,\s*" + lit + r"\s*\))")
+        person = r"\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s*,\s*(" + date + r")\s*\)"
+        node = r"IsnadNode\(name:\s*(" + STR + r"),\s*arabic:\s*(" + STR + r"),\s*detail:\s*(" + date + r")"
+
+        def words(x):
+            call = re.match(r"(died|diedAbout|diedText)\(\s*(\d+|" + STR + r")\s*,\s*(" + STR + r")\s*\)$", x.strip(), re.S)
+            if not call:
+                return unquote(x)
+            ah, ce = unquote(call.group(2)) if call.group(2).startswith('"') else call.group(2), unquote(call.group(3))
+            return f"d. c. {ah} AH (c. {ce} CE)" if call.group(1) == "diedAbout" else f"d. {ah} AH ({ce} CE)"
+
+        unq = lambda found: [tuple(words(x) for x in t) for t in found]
         prophet = unq([re.search(r"static let prophet = " + node, src).groups()])[0]
         companions = {case: unq([t])[0] for case, *t in re.findall(r"case \.(\w+): return " + node, src)}
 
@@ -882,13 +897,13 @@ def _qiraat_chain(master_id: str):
     arabic = [prophet[1]] + [companions[c][1] for c in cases] + [t[1] for t in teachers] + [master["arabic"]]
     if teachers:
         layers.append(["THE IMAM'S TEACHERS", people(teachers)])
-    layers.append(["THE IMAM", [f"{master_id}, {master['city']} · d. {master['diedAH']} AH"]])
+    layers.append(["THE IMAM", [f"{master_id}, {master['city']} · d. {master['diedAH']} AH ({master['diedCE']} CE)"]])
     for n in (n for n in narrators if n["master"] == master_id):
         links, students = roads[n["tag"]]
         layers.append([None, None])
         if links:
             layers.append(["THE LINK" if len(links) == 1 else "THE LINKS", people(reversed(links))])
-        layers.append(["THE NARRATOR", [f"{n['name']}, {n['city']} · d. {n['diedAH']} AH"]])
+        layers.append(["THE NARRATOR", [f"{n['name']}, {n['city']} · d. {n['diedAH']} AH ({n['diedCE']} CE)"]])
         if students:
             layers.append(["HIS STUDENTS", people(students)])
         arabic += [x[1] for x in links] + [n["arabic"]] + [x[1] for x in students]
@@ -900,7 +915,7 @@ def _lifespan(profile, imam: bool) -> str:
     born, died = profile["bornAH"], profile["diedAH"]
     if imam:
         return f"d. {died} AH ({profile['diedCE']} CE)" if born is None else f"{born}\u2013{died} AH (d. {profile['diedCE']} CE)"
-    return f"d. {died} AH" if born is None else f"{born}\u2013{died} AH"
+    return f"d. {died} AH ({profile['diedCE']} CE)" if born is None else f"{born}\u2013{died} AH (d. {profile['diedCE']} CE)"
 
 
 def _page_id(prefix: str, key: str) -> str:
@@ -1209,6 +1224,196 @@ def view_block(case: str, args: str):
     return f".{case}({args.strip()})"
 
 
+# The rows a page draws besides its prose and its cards (Abu, 2026-11-30: "For the diagrams picker also show other
+# links like for ten qiraat the ten chains is fire that and all other links and explore and YouTube videos should be
+# shown. So I want everything shown that's not a huge wall of text"): video links, doors to other pages and
+# screens, links to the web, pictures. A data-backed page's are its `.door` blocks (`ArticleBlock.showsInDiagrams`);
+# a view-based page's are copied whole into its Diagrams version (`link_block`) when they name nothing of the
+# page's own. Not counted as cards.
+LINK_VIEW_RE = re.compile(r"(?<![\w.])(ArticleVideoLink|ArticleDoorRow|OpenScreenLink|NavigationLink|Link|Image)\(")
+DOOR_CASE_RE = re.compile(r"(?<![\w.])\.door\(")
+# Words a copied row may hold that are not the page's own: Swift's, and the one name `ArticleCopiedRow` hands it.
+LINK_SWIFT_WORDS = {"in", "if", "else", "true", "false", "nil", "let", "var", "some", "return", "appearance"}
+
+
+def link_extent(body: str, m) -> int:
+    """The end of the whole row a link call begins: the call, its trailing closures (`label:` too) and the
+    modifiers chained after it, with the `#if` lines among the modifiers."""
+    i = article_zones.closing(body, m.end() - 1)
+    depth = 0
+    while True:
+        k = i + len(re.match(r"\s*", body[i:]).group(0))
+        if body.startswith("{", k):
+            i = article_zones.closing(body, k)
+            continue
+        label = re.match(r"(label|content):\s*\{", body[k:])
+        if label:
+            i = article_zones.closing(body, k + label.end() - 1)
+            continue
+        modifier = re.match(r"\.\w+", body[k:])
+        if modifier:
+            p = k + modifier.end()
+            if body.startswith("(", p):
+                p = article_zones.closing(body, p)
+            q = p + len(re.match(r"[ \t]*", body[p:]).group(0))
+            if body.startswith("{", q):
+                p = article_zones.closing(body, q)
+            i = p
+            continue
+        directive = re.match(r"#(if|elseif|else|endif)\b[^\n]*", body[k:])
+        if directive:
+            word = directive.group(1)
+            after = k + directive.end()
+            following = body[after + len(re.match(r"\s*", body[after:]).group(0)):]
+            if word == "if" and following.startswith("."):
+                depth += 1
+            elif word in ("else", "elseif") and depth:
+                pass
+            elif word == "endif" and depth:
+                depth -= 1
+            else:
+                break
+            i = after
+            continue
+        break
+    if depth:
+        return -1
+    return i
+
+
+def link_conditions(body: str, start: int):
+    """The `#if` conditions a row at `start` stands under, as the lines that open them in the generated file
+    (whose own `#if os(iOS)` is every row's), or None for a row the iPhone never draws."""
+    stack = []
+    for line in body[:start].split("\n"):
+        word = line.strip()
+        if word.startswith("#if "):
+            stack.append([word[4:].strip(), False])
+        elif word.startswith("#elseif"):
+            if stack:
+                stack[-1] = ["?", False]
+        elif word == "#else" and stack:
+            stack[-1][1] = True
+        elif word.startswith("#endif") and stack:
+            stack.pop()
+    lines = []
+    for condition, negated in stack:
+        if condition == "?":
+            return None
+        ios = condition.replace(" ", "") in ("os(iOS)",)
+        watch = "os(watchOS)" in condition.replace(" ", "")
+        if (ios and negated) or (watch and not negated) or condition.replace(" ", "") == "!os(iOS)":
+            return None
+        if ios or watch:
+            continue
+        lines.append(f"#if !({condition})" if negated else f"#if {condition}")
+    return lines
+
+
+FOREACH_RE = re.compile(r"(?<![\w.])ForEach\(")
+_masked_bodies = {}
+
+
+def under_condition(body: str, pos: int) -> bool:
+    """Whether the row at `pos` stands inside an `if` (or `else`, `switch`, `guard`) of the page's: copied without
+    it, the row would show where the page does not draw it (the Tajweed course row only when its lessons ship)."""
+    masked = _masked_bodies.get(id(body))
+    if masked is None or len(masked) != len(body):
+        masked = _masked_bodies[id(body)] = _masked(body)
+    depth, i = 0, pos - 1
+    while i >= 0:
+        c = masked[i]
+        if c == "}":
+            depth += 1
+        elif c == "{":
+            if depth == 0:
+                line = masked[masked.rfind("\n", 0, i) + 1:i]
+                return re.search(r"(?:^|[\s}])(?:if|else|switch|guard|case)\b", line) is not None
+            depth -= 1
+        i -= 1
+    return False
+
+
+def free_names(code: str) -> set:
+    """The names `code` uses that are neither Swift's, a member (`.id`), a type nor an argument label: a page's own
+    values and helpers, which a generated list cannot reach. Read in string interpolations too."""
+    masked = _masked(code)
+    plain = "\n".join(l for l in masked.split("\n") if not l.strip().startswith("#"))
+    plain += "\n" + "\n".join(re.findall(r"\\\((.*?)\)", code))
+    return {w.group(1) for w in re.finditer(r"(?<![\w.#\\])([a-z_]\w*)\b(?!\s*:)", plain)} - LINK_SWIFT_WORDS
+
+
+def foreach_block(body: str, m, bound=()):
+    """(end, Swift expression of [ArticleBlock]) for a `ForEach` of links at `m` (the Qiraat page's imams and
+    narrators): one `.row` a link, as the loop runs. The expression is None when the loop draws anything but
+    one link (or another such loop), or names something of the page's own."""
+    close = article_zones.closing(body, m.end() - 1)
+    collection = body[m.end():close - 1].strip()
+    k = close + len(re.match(r"\s*", body[close:]).group(0))
+    if not body.startswith("{", k):
+        return -1, None
+    end = article_zones.closing(body, k)
+    inner = body[k + 1:end - 1]
+    param = re.match(r"\s*(\w+)\s+in\b", inner)
+    if not param or "$" in collection or free_names(collection) - set(bound):
+        return end, None
+    name = param.group(1)
+    rest = inner[param.end():].strip()
+    nested = FOREACH_RE.match(rest)
+    if nested:
+        sub_end, sub = foreach_block(rest, nested, bound + (name,))
+        if sub is None or rest[sub_end:].strip():
+            return end, None
+        return end, f"({collection}).flatMap {{ {name} in\n    {sub}\n}}"
+    link = LINK_VIEW_RE.match(rest)
+    if not link or link.group(1) in ("Image", "ArticleDoorRow"):
+        return end, None
+    link_end = link_extent(rest, link)
+    if link_end < 0 or rest[link_end:].strip():
+        return end, None
+    code = rest[:link_end]
+    if "$" in _masked(code) or free_names(code) - set(bound) - {name}:
+        return end, None
+    lines = code.split("\n")
+    indent = min((len(l) - len(l.lstrip()) for l in lines[1:] if l.strip()), default=0)
+    lines = [lines[0]] + [l[indent:] if l.strip() else "" for l in lines[1:]]
+    return end, (f"({collection}).map {{ {name} in\n    ArticleBlock.row {{\n        AnyView(ArticleCopiedRow {{ appearance in\n"
+                 + "\n".join("            " + l if l else "" for l in lines) + "\n        })\n    }\n}")
+
+
+def link_block(body: str, m):
+    """(end, block) for the link row at `m`: `.door(...)` for an `ArticleDoorRow`, else `.row { ... }` holding the
+    page's own code. The block is None for a row that names something of the page's own (a loop's value, a
+    helper of the page), which a generated list cannot reach; the end is -1 for one that is not a row."""
+    name = m.group(1)
+    after = body[m.end():m.end() + 40]
+    if name == "NavigationLink" and not after.lstrip().startswith("destination:"):
+        return -1, None
+    if name == "Link" and not after.lstrip().startswith("destination:"):
+        return -1, None
+    end = link_extent(body, m)
+    if end < 0:
+        return -1, None
+    code = body[m.start():end]
+    if name == "Image" and ".focusableImage(" not in code:
+        return -1, None
+    if "$" in _masked(code) or free_names(code) or under_condition(body, m.start()):
+        return end, None
+    conditions = link_conditions(body, m.start())
+    if conditions is None:
+        return end, None
+    if name == "ArticleDoorRow":
+        door = re.match(r"ArticleDoorRow\(\s*door:\s*(.*)\)\s*$", code, re.S)
+        if door and not conditions:
+            return end, f".door({door.group(1).strip()})"
+    lines = code.split("\n")
+    indent = min((len(l) - len(l.lstrip()) for l in lines[1:] if l.strip()), default=0)
+    lines = [lines[0]] + [l[indent:] if l.strip() else "" for l in lines[1:]]
+    inner = conditions + lines + ["#endif"] * len(conditions)
+    # The type spelled out: a section of twenty-five implied `.row { }` took the type checker past its limit.
+    return end, "ArticleBlock.row {\n    AnyView(ArticleCopiedRow { appearance in\n" + "\n".join("        " + l if l else "" for l in inner) + "\n    })\n}"
+
+
 def articles():
     found = []
     for path in SOURCES + TAJWEED_SOURCES + PAGE_SOURCES:
@@ -1391,6 +1596,28 @@ def file_articles(path, tajweed=False):
                     hits.append((m.start(), "visual", (m.group(1), None, False)))
                 for m in LEAD_RE.finditer(body):
                     hits.append((m.start(), "visual", ("lead", f".lead({m.group(1)})", True)))
+                # Its links (`link_block`): a row inside another row (a picture in a door's label) goes with it,
+                # and a loop of links (`foreach_block`) is spliced in as it runs, a row a link.
+                taken_until, loops = -1, []
+                for m in FOREACH_RE.finditer(body):
+                    if m.start() < taken_until:
+                        continue
+                    end, splice = foreach_block(body, m)
+                    if splice is not None and link_conditions(body, m.start()) == [] and not under_condition(body, m.start()):
+                        taken_until = end
+                        loops.append((m.start(), end))
+                        hits.append((m.start(), "visual", ("link", "@splice " + splice, True)))
+                taken_until = -1
+                for m in LINK_VIEW_RE.finditer(body):
+                    if m.start() < taken_until or any(start <= m.start() < end for start, end in loops):
+                        continue
+                    end, block = link_block(body, m)
+                    if end < 0:
+                        continue
+                    taken_until = end
+                    hits.append((m.start(), "visual", ("link", block, True)))
+                for m in DOOR_CASE_RE.finditer(body):
+                    hits.append((m.start(), "visual", ("link", None, False)))
             if path in PAGE_SOURCES:
                 hits += page_hits(src, body)
             # A section header IS a Text(...), so it matches twice - keep the heading, drop the twin.
@@ -1425,7 +1652,12 @@ def file_articles(path, tajweed=False):
                     case, block, is_view = literal
                     # A view-based page's card that cannot be carried as a block is not in its Diagrams version.
                     if only != "short" and heading is not None and not (is_view and block is None):
-                        if case != "lead":
+                        if case == "link":
+                            # A link shows in the Diagrams version (and lists its section there) without
+                            # being counted among the cards.
+                            if listed is not None:
+                                listed["visual"] = True
+                        elif case != "lead":
                             card_count += 1
                             if listed is not None:
                                 listed["visual"] = True
@@ -1503,7 +1735,7 @@ def file_articles(path, tajweed=False):
                 # swapped for this list, so its count is the list's.
                 if "ArticleSectionsView(" not in body:
                     drawn = [c for c in cards if c[2] is not None]
-                    article["_visuals"] = sum(1 for c in drawn if c[1] != "lead")
+                    article["_visuals"] = sum(1 for c in drawn if c[1] not in ("lead", "link"))
                     if article["_visuals"]:
                         article["_cards"] = drawn
             found.append(article)
@@ -1527,9 +1759,9 @@ def visuals_text(items) -> str:
     pages = [a for a in sorted(items, key=lambda a: a["id"]) if a.get("_cards")]
     names = {a["id"]: a["id"][0].lower() + a["id"][1:] for a in pages}
     out = ["// Generated by Scripts/build_islam_corpus.py from the view-based articles' cards (ArticleDiagrams.swift). Do not edit.",
-           "", "#if os(iOS)",
-           "/// The Diagrams version of each view-based article: its lead card and its diagrams and key terms, under",
-           "/// the headings they stand under in the full article (`ArticleVisualsPage`).",
+           "", "#if os(iOS)", "import SwiftUI", "",
+           "/// The Diagrams version of each view-based article: its lead card, its diagrams and key terms, and its",
+           "/// links, videos and pictures, under the headings they stand under in the full article (`ArticleVisualsPage`).",
            "enum ArticleVisuals {",
            "    static func sections(for article: String) -> [ArticleSection]? {",
            "        switch article {"]
@@ -1545,17 +1777,47 @@ def visuals_text(items) -> str:
         for heading, _, _ in a["_cards"]:
             if heading not in order:
                 order.append(heading)
+        def write(block, pad):
+            lines = block.split("\n")
+            # A card written over several lines keeps its own shape, set in from here.
+            indent = min((len(l) - len(l.lstrip()) for l in lines[1:] if l.strip()), default=0)
+            out.append(pad + lines[0])
+            out.extend(pad + l[indent:] if l.strip() else "" for l in lines[1:])
+
         for heading in order:
-            out.append(f"        ArticleSection({swift_literal(heading)}, [")
-            for h, _, block in a["_cards"]:
-                if h == heading:
-                    lines = block.split("\n")
-                    # A card written over several lines keeps its own shape, set in from here.
-                    indent = min((len(l) - len(l.lstrip()) for l in lines[1:] if l.strip()), default=0)
-                    out.append("            " + lines[0])
-                    out += ["            " + l[indent:] if l.strip() else "" for l in lines[1:]]
+            blocks = [block for h, _, block in a["_cards"] if h == heading]
+            if not any(b.startswith("@splice ") for b in blocks):
+                out.append(f"        ArticleSection({swift_literal(heading)}, [")
+                for block in blocks:
+                    write(block, "            ")
                     out[-1] += ","
-            out.append("        ]),")
+                out.append("        ]),")
+                continue
+            # A loop of links runs as the page does (`ArticleVisuals.blocks`): the blocks around it in lists.
+            out.append(f"        ArticleSection({swift_literal(heading)}, ArticleVisuals.blocks(")
+            parts, group = [], []
+            for block in blocks:
+                if block.startswith("@splice "):
+                    if group:
+                        parts.append(group)
+                    parts.append(block[len("@splice "):])
+                    group = []
+                else:
+                    group.append(block)
+            if group:
+                parts.append(group)
+            for n, part in enumerate(parts):
+                if isinstance(part, list):
+                    out.append("            [")
+                    for block in part:
+                        write(block, "                ")
+                        out[-1] += ","
+                    out.append("            ]")
+                else:
+                    write(part, "            ")
+                if n < len(parts) - 1:
+                    out[-1] += ","
+            out.append("        )),")
         out.append("    ]")
     out += ["}", "#endif", ""]
     return "\n".join(out)

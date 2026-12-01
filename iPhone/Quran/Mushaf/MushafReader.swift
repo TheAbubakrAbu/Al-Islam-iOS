@@ -278,7 +278,7 @@ enum MushafPagination {
     /// surah (the named ayah if the page has it, else that surah's first ayah on the page), otherwise the
     /// page's first row.
     ///
-    /// The distinction is the whole point. 64 of the 114 surahs begin partway down a page (al-Falaq opens
+    /// The distinction is the whole point. 58 of the 114 surahs begin partway down a page (al-Falaq opens
     /// on page 604 under al-Ikhlas's last ayahs), and the page's first row is the PREVIOUS surah there.
     /// Reporting that row after Choose Surah picked al-Falaq titled the page al-Ikhlas, saved al-Ikhlas as
     /// the last read, and sent Read as List to al-Ikhlas (Abu, 2026-10-20: "it's a 50/50" - a surah that
@@ -859,11 +859,9 @@ struct SurahPageReader<Controls: View>: View {
     /// Surah/Juz info pill - outside the page/juz jump buttons - goes here, so the pill that names
     /// the position is also the way to jump to a different surah.
     var onChooseSurah: (() -> Void)? = nil
-    /// Opens the custom-range sheet, and starts a random reciter, for the surah the footer is showing. Both
-    /// are owned by the parent (the sheet, and the reciter list), and both exist so the page reader's play
-    /// menu can be the list reader's play menu exactly, rather than a reduced version of it.
+    /// Opens the custom-range sheet for the surah the footer is showing. The parent owns the sheet; the
+    /// play menu (`SurahPlaybackMenuItems`) offers it, as the list reader's does.
     var onPlayCustomRange: (() -> Void)? = nil
-    var onPlayRandomReciter: ((Surah) -> Void)? = nil
     /// The optional tajweed/qiraah controls and the mini player. The reader owns the ordering: these sit
     /// ABOVE the page-navigation footer, which is applied last so it stays pinned at the very bottom.
     /// It asks for them by part (`PageReaderControlsPart`): a wide reader lays the mini player across
@@ -918,7 +916,7 @@ struct SurahPageReader<Controls: View>: View {
     /// Armed by them before they move the index, consumed (cleared) by the first index change after,
     /// whatever page that is - a swipe that beats the turn reads its own page's first row, and a landing
     /// is never applied to a page it was not bound to. Without it the position was always the page's
-    /// first row, which for the 64 surahs that open partway down a page is the surah BEFORE the one
+    /// first row, which for the 58 surahs that open partway down a page is the surah BEFORE the one
     /// just navigated to (the title, header, last read and the list-mode landing all said so).
     @State private var pendingLanding: MushafPageLanding?
     /// Set when `pageIndex` is about to be moved PROGRAMMATICALLY (initial seed, in-place surah swap),
@@ -994,6 +992,8 @@ struct SurahPageReader<Controls: View>: View {
     /// page must never resize - so an inline field at the bottom would be covered by the keyboard it raises.
     @State private var showTypedJump = false
     @State private var typedJumpText = ""
+    /// The folded top strip's Go to Page (`foldedJumpMenu`): the same typed jump, from a menu.
+    @State private var showFoldedPageJump = false
     /// The page geometry captured as the jump picker OPENS; the wheel's predictive warms compose at
     /// THIS geometry. It dates from when the picker sat in the bottom inset and shrank the live page
     /// (fits at the shrunken height all near-missed once it closed). The picker is an overlay now and
@@ -1829,10 +1829,27 @@ struct SurahPageReader<Controls: View>: View {
         // The surah header, PINNED AT THE TOP again (user rule, final position) - but tiny: caption2
         // text (`micro`), clamped dynamic type, and almost no air above or below, so the page loses as
         // little height as possible. One header for the whole pager (it only re-renders when
-        // `headerSurah` names a different surah), and it folds with the collapse.
+        // `headerSurah` names a different surah).
+        //
+        // It does NOT fold any more (Abu, 2026-11-30: "Should collapse stop collapsing the top bar and
+        // only the bottom?"): a folded page keeps it, and it becomes the reader's one bar, with where you
+        // are, the jump menu and play on its right (`topSurahHeader`), so reading folded never means
+        // unfolding to play or to turn somewhere and folding again.
+        //
+        // Over it, as wide as the strip, the progress bar the footer used to hold (`mushafProgressBar`).
+        // It floats in the gap above the strip and takes no height (`topSurahHeader`), so the strip
+        // sits exactly where it sat before the bar came (Abu, 2026-11-30: "make sure the banner didn't
+        // move at all so the height never changed cause of the progress view"). Only where it cannot
+        // float (`progressBarFloats`) is it a row of its own, at the strip's width all the same.
         .safeAreaInset(edge: .top, spacing: 0) {
-            topSurahHeader
-                .modifier(MushafFoldedChrome(folded: bottomBarsCollapsed, faded: barsFaded))
+            VStack(spacing: 0) {
+                if !progressBarFloats {
+                    mushafProgressBar(pages: pages)
+                        .padding(.horizontal, settings.defaultView ? 20 : 16)
+                        .padding(.bottom, verticalSizeClass == .compact ? 0 : TopProgressBar.readerExtra)
+                }
+                topSurahHeader(pages: pages)
+            }
         }
         // The fold takes the WHOLE band - controls row AND footer, so the surah/juz pill and the play
         // button go with it (Abu, 2026-10-07: revert the collapse to "save 1 of version 4.6.5", where
@@ -2899,11 +2916,21 @@ struct SurahPageReader<Controls: View>: View {
     /// The reader's pinned surah header, in its smallest form: revelation symbol, ayah/page summary at
     /// caption2, favourite star - hugging the navigation bar with a hair of padding. Tap for the surah
     /// info sheet; the star keeps its own tap.
+    ///
+    /// Folded, it is the reader's only bar, so it carries what the folded-away footer did (Abu,
+    /// 2026-11-30): the summary moves left, and on the right sit the page (the footer's page line) as a
+    /// jump menu (Choose Surah, Go to Page, Go to Juz), the play button with the footer's menu, and the
+    /// star. It changes with the fold's ROOM (`bottomBarsCollapsed`), never its fade. Folded or not it
+    /// is ONE height: the controls are drawn at the strip's line size, so the fold never moves it.
     @ViewBuilder
-    private var topSurahHeader: some View {
+    private func topSurahHeader(pages: [MushafPage]) -> some View {
         if let surah = headerSurah {
-            SurahSectionHeader(surah: surah, compact: true, micro: true)
-                .padding(.horizontal, 10)
+            let folded = bottomBarsCollapsed && pages.indices.contains(pageIndex)
+            SurahSectionHeader(surah: surah, compact: true, micro: true,
+                               trailingControls: folded ? AnyView(foldedStripControls(surah: surah, pages: pages)) : nil)
+                .padding(.horizontal, folded ? 8 : 10)
+                // The same 1 pt folded or not: the strip keeps one height (Abu, 2026-11-30: "make sure
+                // the height is the same before and after"), its controls drawn at the line's size.
                 .padding(.vertical, 1)
                 // Keep the tapped header lit while its info sheet is open; the accent tint marks the
                 // surah loaded in the player.
@@ -2916,6 +2943,15 @@ struct SurahPageReader<Controls: View>: View {
                                 : .clear)
                 )
                 .conditionalGlassEffect(rectangle: true)
+                // The progress bar, exactly as wide as the strip, centred in the air between the strip
+                // and the title pill above it: 4 pt over the glass, about 3.7 under the pill (measured
+                // on the iPhone 17 Pro). An overlay, so it adds no height (see the top inset in `body`).
+                .overlay(alignment: .top) {
+                    if progressBarFloats {
+                        mushafProgressBar(pages: pages)
+                            .offset(y: -(3 + 4))
+                    }
+                }
                 // SYMMETRIC air, and always positive: the collapse wrapper clips this inset, and
                 // pre-iOS-26 the safe area starts flush at the navigation bar's bottom edge - so a
                 // negative pull (or the emoji's ink overshooting its line box) was SHEARED there
@@ -2932,7 +2968,144 @@ struct SurahPageReader<Controls: View>: View {
                 }
                 .animation(.easeInOut(duration: 0.15), value: headerInfoSurah?.id == surah.id)
                 .dynamicTypeSize(.small)
+                // The folded strip's Go to Page: a typed number, the same fast path as the wheel's
+                // keyboard button (the wheel itself hangs off the footer, which is folded away).
+                .alert("Go to Page", isPresented: $showFoldedPageJump) {
+                    TextField("1 – \(pages.last?.page ?? pages.count)".localizedDigits, text: $typedJumpText)
+                        .keyboardType(.numberPad)
+                    Button("Go") { commitTypedJump(target: .page, pages: pages) }
+                    Button("Cancel", role: .cancel) {}
+                }
         }
+    }
+
+    /// The folded strip's right side (`topSurahHeader`): the jump menu, then play.
+    @ViewBuilder
+    private func foldedStripControls(surah: Surah, pages: [MushafPage]) -> some View {
+        let page = pages[pageIndex]
+        // The surah play acts on: the header's while the page holds it, else the page's top surah (the
+        // footer's rule, `pageFooter`).
+        let playSurah = page.segments.contains { $0.surah.id == surah.id } ? surah : (page.displayedSurah ?? surah)
+        HStack(spacing: 6) {
+            foldedJumpMenu(page: page, pages: pages)
+
+            pagePlayControl(surah: playSurah, onScreen: surahsOnScreen(pages: pages)) {
+                foldedPlayLabel
+            }
+            // The label's finger-sized target, taken back out of the row (`foldedPlayLabel`).
+            .padding(.vertical, -Self.foldedHitOutset)
+            .padding(.horizontal, -3)
+        }
+    }
+
+    /// How far the folded strip's controls reach past their frames, above and below: they are drawn at
+    /// the strip's 10 pt line so the strip keeps its height, and a 12 pt target would be a speck.
+    private static var foldedHitOutset: CGFloat { 8 }
+
+    /// Where the page sits, as the footer's page line says it ("Page 42 / 604  7%"), and the way to go
+    /// somewhere else: Choose Surah, Go to Page (typed), and every juz. The page alone: the juz line
+    /// under it made the strip twice as tall (Abu, 2026-11-30: "remove juz just keep it page and make
+    /// sure the height is the same before and after"). Go to Juz stays in the menu.
+    private func foldedJumpMenu(page: MushafPage, pages: [MushafPage]) -> some View {
+        let ranges = MushafPagination.juzRanges(pages, qiraah: settings.displayQiraahForArabic)
+        let juz = page.juz ?? 1
+
+        return Menu {
+            if let onChooseSurah {
+                Button {
+                    settings.hapticFeedback()
+                    onChooseSurah()
+                } label: {
+                    Label("Choose Surah", systemImage: "list.bullet")
+                }
+            }
+
+            Button {
+                settings.hapticFeedback()
+                typedJumpText = ""
+                // UIKit's alert traps on a text size change while it presents; the windows keep theirs
+                // until it is gone (DynamicTypeCoalescer.swift).
+                DynamicTypeCoalescer.holdForAlert()
+                showFoldedPageJump = true
+            } label: {
+                Label("Go to Page", systemImage: "number")
+            }
+
+            Menu {
+                ForEach(ranges.keys.sorted(), id: \.self) { number in
+                    Button {
+                        settings.hapticFeedback()
+                        if let start = ranges[number]?.start {
+                            turnPage(to: start, in: pages, suppressClear: false)
+                        }
+                    } label: {
+                        let title = String(localized: "Juz \(number)").localizedDigits
+                        if number == juz {
+                            Label(title, systemImage: "checkmark")
+                        } else {
+                            Text(title)
+                        }
+                    }
+                }
+            } label: {
+                Label("Go to Juz", systemImage: "square.stack.3d.up")
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Text(pageLine(for: page, in: pages).localizedDigits)
+                    .foregroundStyle(settings.accentColor.accent1)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 7, weight: .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .font(.system(size: 10, weight: .semibold))
+            .monospacedDigit()
+            .lineLimit(1)
+            .padding(.horizontal, 6)
+            // The tint stands 1 pt above and below the line, inside the strip's glass, without making
+            // the line (and so the strip) any taller: a background never sizes its view.
+            .background(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(settings.accentColor.accent1.opacity(0.12))
+                    .padding(.vertical, -1)
+            )
+            // Never truncated ("Page 42 / 604..." lost its percentage): the summary on the left is the
+            // one that gives way, scaling down as it already does in a tight strip.
+            .fixedSize()
+            .padding(.vertical, Self.foldedHitOutset)
+            .contentShape(Rectangle())
+        }
+        .fixedMenuOrder()
+        // The finger-sized target above, taken back out of the row.
+        .padding(.vertical, -Self.foldedHitOutset)
+        // The jump buttons' own label ("%@. Jump to").
+        .accessibilityLabel("\(pageLine(for: page, in: pages)). Jump to")
+    }
+
+    /// The folded strip's play glyph: the footer's play / stop / loading states, small, in a tinted
+    /// circle no taller than the strip's line (the circle stands 1 pt past its frame, as the jump
+    /// menu's tint does). Its target reaches `foldedHitOutset` above and below and 3 pt to the sides,
+    /// which `foldedStripControls` takes back out of the row.
+    private var foldedPlayLabel: some View {
+        Group {
+            if nowPlaying.isLoading {
+                RotatingGearView()
+                    .transition(.opacity)
+            } else {
+                Image(systemName: nowPlaying.isPlaying || nowPlaying.isPaused ? "stop.fill" : "play.fill")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundColor(settings.accentColor.accent2)
+                    .transition(.opacity)
+            }
+        }
+        .frame(width: 7, height: 7)
+        .frame(width: 12, height: 12)
+        .background(Circle().fill(settings.accentColor.accent2.opacity(0.12)).padding(-1))
+        .padding(.vertical, Self.foldedHitOutset)
+        .padding(.horizontal, 3)
+        .contentShape(Rectangle())
+        .accessibilityLabel(nowPlaying.isPlaying || nowPlaying.isPaused ? "Stop" : "Play")
     }
 
     /// The home indicator's bottom inset for the window this reader is in, or 0 where there is none
@@ -3284,23 +3457,29 @@ struct SurahPageReader<Controls: View>: View {
         return String(localized: "Pages \(pages[first].page)–\(pages[last].page) / \(pages.count)  \(share)")
     }
 
-    private func pageLabel(for page: MushafPage, in pages: [MushafPage]) -> String {
+    /// Simple Mode's page pill: "Page 6/604", or "Pages 6–7/604" for an open spread. No spaces round
+    /// the slash, unlike Full Mode's `pageLine`: the pill's 14 pt type has to fit beside the juz pill
+    /// on a phone in all fourteen languages.
+    private func pageCount(for page: MushafPage, in pages: [MushafPage]) -> String {
         let onScreen = visiblePageIndices(around: pageIndex, in: pages)
         guard onScreen.count == 2, let first = onScreen.first, let last = onScreen.last else {
-            return String(localized: "Page \(page.page)")
+            return String(localized: "Page \(page.page)/\(pages.count)")
         }
-        return String(localized: "Pages \(pages[first].page)–\(pages[last].page)")
+        return String(localized: "Pages \(pages[first].page)–\(pages[last].page)/\(pages.count)")
     }
 
     /// The footer row's height. The info panel and the play control both take it, so the two read as one bar
     /// rather than a tall block next to a small button. (A computed property, not a `static let`: a generic type
     /// can't hold static stored properties.)
     ///
-    /// 62 in Full Mode, where the pill stacks two meters, two jumps and the progress bar. 44 in Simple
-    /// Mode, where it holds the two jump buttons alone (Abu, 2026-10-11: "make the height of the button
-    /// and the page/juz thing smaller"): the smallest comfortable tap target, and the play control
-    /// shrinks with it. Flipping the mode is one band change, which the page refits for once.
-    private var footerHeight: CGFloat { ((settings.hides(.mushafMeters) ? 44 : 62) * footerScale).rounded() }
+    /// 50 in both modes: the list reader's search row and play button, so the two readers' bottom rows
+    /// and play buttons are one size. It was 62 while the progress bar rode under the meters; the bar
+    /// went to the top (Abu, 2026-11-30: "Should progress view at the bottom for page be taken to the
+    /// top so it can shrink and be same size as list and also make more room for page?",
+    /// `mushafProgressBar`) and the page has the 12 pt. Simple Mode's was 44 from 2026-10-11 ("make the
+    /// height of the button and the page/juz thing smaller") until the list's play button was the
+    /// measure (Abu, 2026-11-30, asked whether the play button matched list mode: "Yes pls").
+    private var footerHeight: CGFloat { (50 * footerScale).rounded() }
 
     /// The footer's size under a two-page spread on an iPad or in a Mac window: 1.3 times, so its 10 pt
     /// figures become 13 (they read as specks under two full pages; Abu, 2026-09-29: "the page/juz thing
@@ -3317,15 +3496,23 @@ struct SurahPageReader<Controls: View>: View {
                               juzPosition: Int, juzTotal: Int) -> some View {
         VStack(spacing: 6 * footerScale) {
             if settings.hides(.mushafMeters) {
-                // Simple Mode: where this page is, as the two jumps; the meters, the percentages and
-                // the whole-mushaf bar step aside (Docs/Product/Simple Mode Guide.md). A shorter pill too
-                // (`footerHeight`): two buttons need no more.
-                HStack(spacing: 12 * footerScale) {
+                // Simple Mode: where this page is, as the two jumps, each with its count and a ring;
+                // the meter lines, the percentages and the whole-mushaf bar step aside
+                // (Docs/Product/Simple Mode Guide.md). The pill keeps Full Mode's height
+                // (`footerHeight`), the list reader's bottom row.
+                //
+                // The ring in the page pill is how far into the SURAH this page is, the one in the juz
+                // pill how far into the juz: Full Mode's two meters, drawn the way Full Mode draws them
+                // (`meter`), without their words. The words carry the place in the whole mushaf, "Page
+                // 6/604" and "Juz 1/30" (Abu, 2026-11-30: "F is how simple mode should look like but
+                // also mention juz x/y and page x/y").
+                HStack(spacing: 8 * footerScale) {
                     jumpButton(
-                        title: pageLabel(for: page, in: pages),
+                        title: pageCount(for: page, in: pages),
                         target: .page,
                         color: settings.accentColor.accent1,
                         prominent: true,
+                        ring: surahTotal > 0 ? CGFloat(surahPosition) / CGFloat(surahTotal) : nil,
                         seed: {
                             pagePickerSelection = pageIndex
                             pickerBaseGeometry = MushafPageRenderCache.currentGeometry
@@ -3334,10 +3521,11 @@ struct SurahPageReader<Controls: View>: View {
                     )
 
                     jumpButton(
-                        title: String(localized: "Juz \(page.juz ?? 1)"),
+                        title: String(localized: "Juz \(page.juz ?? 1)/30"),
                         target: .juz,
                         color: settings.accentColor.accent2,
                         prominent: true,
+                        ring: juzTotal > 0 ? CGFloat(juzPosition) / CGFloat(juzTotal) : nil,
                         seed: {
                             juzPickerSelection = page.juz ?? 1
                             pickerBaseGeometry = MushafPageRenderCache.currentGeometry
@@ -3350,12 +3538,12 @@ struct SurahPageReader<Controls: View>: View {
                     VStack(alignment: .leading, spacing: 4 * footerScale) {
                         // Plain "Surah", deliberately (user rule: names run too long here); the row
                         // above names it.
-                        meter(label: String(localized: "Surah"), position: surahPosition, total: surahTotal,
-                              color: settings.accentColor.accent1)
+                        meter(text: meterLine(.surah, position: surahPosition, total: surahTotal),
+                              position: surahPosition, total: surahTotal, color: settings.accentColor.accent1)
 
                         if juzTotal > 0 {
-                            meter(label: String(localized: "Juz"), position: juzPosition, total: juzTotal,
-                                  color: settings.accentColor.accent2)
+                            meter(text: meterLine(.juz, position: juzPosition, total: juzTotal),
+                                  position: juzPosition, total: juzTotal, color: settings.accentColor.accent2)
                         }
                     }
 
@@ -3386,18 +3574,12 @@ struct SurahPageReader<Controls: View>: View {
                         )
                     }
                 }
-
-                // Progress through the whole mushaf. A track behind the fill is what makes it legible: the old
-                // hairline had nothing to read against, so it just looked like a stray line.
-                trackedBar(
-                    fraction: pages.count > 0 ? CGFloat(page.page) / CGFloat(pages.count) : 0,
-                    height: 5 * footerScale,
-                    color: settings.accentColor.accent2
-                )
+                // The progress through the whole mushaf that closed this pill is at the top of the
+                // reader now (`mushafProgressBar`).
             }
         }
         .padding(.horizontal, 12 * footerScale)
-        .padding(.vertical, 8 * footerScale)
+        .padding(.vertical, 7 * footerScale)
         .frame(height: footerHeight)
         .frame(maxWidth: .infinity)
         .conditionalGlassEffect(rectangle: true)
@@ -3431,29 +3613,50 @@ struct SurahPageReader<Controls: View>: View {
         return "\(whole)%"
     }
 
-    /// "Surah 12/48" with its own little bar - the two positions the reader actually cares about.
-    ///
-    /// Mirrored for the mushaf: the bar sits to the LEFT of its label and fills right-to-left, so the fill
-    /// starts at the edge nearest the label and grows away from it - the exact mirror of the list-mode
-    /// meter, and the same direction the page text and the page turns run in.
-    private func meter(label: String, position: Int, total: Int, color: Color) -> some View {
-        HStack(spacing: 6) {
-            trackedBar(
-                fraction: total > 0 ? CGFloat(position) / CGFloat(total) : 0,
-                height: 3 * footerScale,
-                color: color
-            )
-            .frame(width: 44 * footerScale)
+    /// Which of the footer's two meters (`meterLine`).
+    private enum MeterKind { case surah, juz }
 
-            Text("\(label) \(position)/\(total)")
-                .font(.system(size: 10 * footerScale, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-                .lineLimit(1)
-                // A tight footer (the wide layout's share on a landscape phone) scales this a little
-                // before it would truncate to "Surah...", the way the jump buttons beside it do.
-                .minimumScaleFactor(0.8)
+    /// A meter's words: "Surah page 12 of 48", "Juz page 6 of 21" (Abu, 2026-11-30: "For Surah/juz
+    /// pages where it says X/20 how can we make it clearer?"). It said "Surah 12/48" and "Juz 6/21"
+    /// beside the jump button's "Juz 1 / 30": one word for two different counts, this page among the
+    /// juz's pages and the juz among the thirty, and nothing to say the 48 were pages. Naming the
+    /// unit says which.
+    private func meterLine(_ kind: MeterKind, position: Int, total: Int) -> String {
+        switch kind {
+        case .surah: return String(localized: "Surah page \(position) of \(total)")
+        case .juz: return String(localized: "Juz page \(position) of \(total)")
         }
+    }
+
+    /// "Surah page 12 of 48" led by a small ring of how far in that is: the two positions the reader
+    /// actually cares about.
+    ///
+    /// A ring, not the 44 pt bar it replaced (Abu, 2026-11-30, choosing among seven footers: "C and D
+    /// are beautiful idk up to u as long as height doesn't increase"). It takes the row's text height
+    /// and a third of the bar's width, and it is the ring Simple Mode's two pills carry
+    /// (`pageInfoPill`), so both modes draw progress one way. It fills counterclockwise from the top,
+    /// the way the page text and the page turns run (`MushafMeterRing`).
+    private func meter(text: String, position: Int, total: Int, color: Color) -> some View {
+        HStack(spacing: 5 * footerScale) {
+            MushafMeterRing(
+                fraction: total > 0 ? CGFloat(position) / CGFloat(total) : 0,
+                color: color,
+                size: 11 * footerScale,
+                lineWidth: 2.2 * footerScale
+            )
+            meterText(text)
+        }
+    }
+
+    private func meterText(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 10 * footerScale, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            // A tight footer (the wide layout's share on a landscape phone) scales this a little
+            // before it would truncate to "Surah...", the way the jump buttons beside it do.
+            .minimumScaleFactor(0.8)
     }
 
     /// A fill over a visible track, so a low value still reads as "a little way in" rather than as nothing.
@@ -3463,11 +3666,52 @@ struct SurahPageReader<Controls: View>: View {
         TrackedBar(fraction: fraction, height: height, color: color, rightToLeft: true)
     }
 
+    /// How far through the whole mushaf the page sits, as a 3 pt bar across the top of the reader under
+    /// the navigation bar: the list reader's bar, in its place and at its size (Abu, 2026-11-30: "Should
+    /// progress view at the bottom for page be taken to the top so it can shrink and be same size as
+    /// list and also make more room for page?"). It was a 5 pt bar inside the footer, which made the
+    /// footer 12 pt taller than the list's bottom row (`footerHeight`).
+    ///
+    /// Each reader's bar measures what that reader holds: the list one surah, this one the mushaf (it
+    /// pages on past the surah's end). It fills right to left like every bar on this screen (`trackedBar`).
+    /// It stays when the bars fold, as the header under it does; Simple Mode drops it with the meters
+    /// (`.mushafMeters`).
+    ///
+    /// As wide as the strip under it, with its round ends showing, and no height of its own: it floats
+    /// in the air above the strip (Abu, 2026-11-30: "instead of taking up whole row should it be the
+    /// same as the actual top banner and make sure it's round also make sure the banner didn't move at
+    /// all"). The callers place it (`progressBarFloats`).
+    @ViewBuilder
+    private func mushafProgressBar(pages: [MushafPage]) -> some View {
+        if !settings.hides(.mushafMeters), pages.indices.contains(pageIndex) {
+            trackedBar(
+                fraction: CGFloat(pages[pageIndex].page) / CGFloat(max(pages.count, 1)),
+                height: 3,
+                color: settings.accentColor.color
+            )
+            .accessibilityHidden(true)
+        }
+    }
+
+    /// Whether the progress bar floats in the air above the strip (an overlay of `topSurahHeader`) or
+    /// takes a row of its own over it. It floats on iOS 26 in portrait, where the strip has 14 pt
+    /// between it and the title pill. Not on a phone in landscape, whose shorter navigation bar leaves
+    /// no such gap, nor before iOS 26, where the safe area starts flush at the navigation bar's bottom
+    /// edge and that air belongs to the bar's own background.
+    private var progressBarFloats: Bool {
+        guard verticalSizeClass != .compact else { return false }
+        if #available(iOS 26.0, *) { return true }
+        return false
+    }
+
     /// The page / juz readouts double as the buttons that open their picker. `seed` sets the wheel to where you
     /// currently are, so opening it and confirming without touching it is a no-op.
     /// `prominent` is Simple Mode's pill, where the two jumps are all it holds and read at a glance.
+    /// `ring`, a fraction, leads the title with a small progress ring (Simple Mode's, `pageInfoPill`).
+    /// A prominent pill's 8 pt sides and 2 pt after the ring are what let the pair fit side by side on a
+    /// phone in every language with the counts in them ("Page 604/604", "Juz 30/30").
     private func jumpButton(title: String, target: PickerTarget, color: Color, prominent: Bool = false,
-                            seed: @escaping () -> Void) -> some View {
+                            ring: CGFloat? = nil, seed: @escaping () -> Void) -> some View {
         let isOpen = activePicker == target
         let size: CGFloat = prominent ? 14 : 10
 
@@ -3479,6 +3723,10 @@ struct SurahPageReader<Controls: View>: View {
             }
         } label: {
             HStack(spacing: 3 * footerScale) {
+                if let ring {
+                    MushafMeterRing(fraction: ring, color: color, size: size * footerScale, lineWidth: 2.2 * footerScale)
+                        .padding(.trailing, 2 * footerScale)
+                }
                 Text(title.localizedDigits)
                 Image(systemName: isOpen ? "chevron.down" : "chevron.up.chevron.down")
                     .font(.system(size: size * 0.6 * footerScale))
@@ -3488,7 +3736,7 @@ struct SurahPageReader<Controls: View>: View {
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .foregroundStyle(color)
-            .padding(.horizontal, (prominent ? 10 : 6) * footerScale)
+            .padding(.horizontal, (prominent ? 8 : 6) * footerScale)
             .padding(.vertical, (prominent ? 5 : 2) * footerScale)
             .background(
                 RoundedRectangle(cornerRadius: prominent ? 8 : 5, style: .continuous)
@@ -3641,24 +3889,21 @@ struct SurahPageReader<Controls: View>: View {
             .filter { seen.insert($0.id).inserted }
     }
 
-    /// A surah row in the "which surah" lists: the number and name, as the surah grid writes them.
-    private static func surahChoiceTitle(_ surah: Surah) -> String {
-        "\(surah.id): \(surah.displayName)"
+    /// The footer's play control: the shared surah play menu (`SurahPlaybackMenuItems`, the list
+    /// reader's and the About this Surah sheet's too) while nothing plays, Stop while something does.
+    /// It acts on the surah the FOOTER is showing, which in page mode is wherever the reader has paged
+    /// to; with more than one surah on screen (`onScreen`) Play Surah and Play Ayah by Ayah ask which.
+    private func pageFooterPlayButton(surah: Surah, onScreen: [Surah]) -> some View {
+        pagePlayControl(surah: surah, onScreen: onScreen) { playControlLabel }
     }
 
-    /// The list reader's play menu, verbatim (user rule: "take the SurahView play menu exactly and put it in
-    /// the mushaf one") - reciter picker on top, then Other Options (custom range, random ayah, random
-    /// reciter, repeat), ayah-by-ayah, last listened, and Play Surah nearest the thumb. It acts on the surah
-    /// the FOOTER is showing, which in page mode is wherever the reader has paged to. With more than one
-    /// surah on screen (`onScreen`: page 604 carries 112, 113 and 114; an open spread can hold more),
-    /// Play Surah and Play Ayah by Ayah open a list of those surahs instead of guessing the meter's one.
+    /// The page reader's play control with any label: the footer's square, or the folded top strip's
+    /// small glyph (`foldedStrip`). One menu for both, so a folded page plays exactly as an open one.
     /// A tap opens the menu at once: no double-tap shortcut since 2026-11-01 (it made every tap wait,
     /// see `ShortcutMenu`); the hold is the one shortcut.
-    private func pageFooterPlayButton(surah: Surah, onScreen: [Surah]) -> some View {
+    private func pagePlayControl<PlayLabel: View>(surah: Surah, onScreen: [Surah],
+                                                  @ViewBuilder label: @escaping () -> PlayLabel) -> some View {
         let idle = !nowPlaying.isLoading && !nowPlaying.isPlaying && !nowPlaying.isPaused
-        let canResumeLast = settings.lastListenedSurah?.surahNumber == surah.id
-        let repeatCounts = [20, 15, 10, 5, 3, 2]
-        let asksWhichSurah = onScreen.count > 1
 
         return Group {
             if idle {
@@ -3675,187 +3920,24 @@ struct SurahPageReader<Controls: View>: View {
                             }
                         }
                 ) {
-                    // Reciter picker pinned to the very top, with a divider under it - the same placement
-                    // as the list reader's play menu, so all the play menus read identically.
-                    if let onChooseReciter {
-                        Button {
-                            settings.hapticFeedback()
-                            onChooseReciter()
-                        } label: {
-                            ChooseReciterMenuLabel()
-                        }
-
-                        Divider()
-                    }
-
-                    // Test Mode, as in the list reader's menu. The printed facsimile is a picture of
-                    // the page and cannot hide one ayah, so there the row says so and stays off. Simple
-                    // Mode trims it, and the divider under it, while it is off.
-                    QuranTestModeMenuGate(settings: settings) {
-                        QuranTestModeMenuSection(settings: settings,
-                                                 available: !settings.resolvedMushafPageLanguage.isPDF)
-
-                        Divider()
-                    }
-
-                    Text("Surah Playback")
-                        .foregroundStyle(.secondary)
-
-                    // Play Surah sits at the visual BOTTOM of every play menu (user-picked order) - the
-                    // primary action lands nearest the thumb, with Play Last Listened just above it.
-                    // Declared order is visual order (`fixedMenuOrder`).
-                    // Simple Mode drops Other Options: Play Custom Range is the play button's hold, the repeats
-                    // live in that range's sheet, and the random picks go.
-                    if !settings.hides(.playOtherOptions) {
-                        Menu {
-                            Text("More Playback")
-                                .foregroundStyle(.secondary)
-
-                            // Ayah-level playback in a Hafs display only: the ayah audio is Hafs-numbered
-                            // (the list reader's menu, Quality Guide A5).
-                            if settings.isHafsDisplay {
-                                if let onPlayCustomRange {
-                                    Button {
-                                        settings.hapticFeedback()
-                                        onPlayCustomRange()
-                                    } label: {
-                                        Label("Play Custom Range", systemImage: "slider.horizontal.3")
-                                    }
-                                }
-
-                                Button {
-                                    settings.hapticFeedback()
-                                    let ayahsForQiraah = surah.ayahs.filter {
-                                        $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id)
-                                    }
-                                    if let randomAyah = ayahsForQiraah.randomElement() {
-                                        quranPlayer.playAyah(
-                                            surahNumber: surah.id,
-                                            ayahNumber: randomAyah.id,
-                                            continueRecitation: true
-                                        )
-                                    }
-                                } label: {
-                                    Label("Play Random Ayah", systemImage: "shuffle.circle")
-                                }
-                            }
-
-                            if let onPlayRandomReciter {
-                                Button {
-                                    settings.hapticFeedback()
-                                    onPlayRandomReciter(surah)
-                                } label: {
-                                    Label("Play Random Reciter", systemImage: "person.wave.2")
-                                }
-                            }
-
-                            Menu {
-                                Text("Repeat Count")
-                                    .foregroundStyle(.secondary)
-
-                                Button {
-                                    settings.hapticFeedback()
-                                    quranPlayer.playSurah(
-                                        surahNumber: surah.id,
-                                        surahName: surah.nameTransliteration,
-                                        repeatCount: QuranPlayer.infiniteRepeat
-                                    )
-                                } label: {
-                                    Label("Repeat Forever", systemImage: "infinity")
-                                }
-
-                                ForEach(repeatCounts, id: \.self) { n in
-                                    Button {
-                                        settings.hapticFeedback()
-                                        quranPlayer.playSurah(
-                                            surahNumber: surah.id,
-                                            surahName: surah.nameTransliteration,
-                                            repeatCount: n
-                                        )
-                                    } label: {
-                                        Label("Repeat \(n)×", systemImage: "\(n).circle")
-                                    }
-                                }
-                            } label: {
-                                Label("Repeat Surah", systemImage: "repeat")
-                            }
-                        } label: {
-                            Label("Other Options", systemImage: "ellipsis.circle")
-                        }
-                    }
-
-                    if settings.isHafsDisplay {
-                        if asksWhichSurah {
-                            Menu {
-                                ForEach(onScreen, id: \.id) { candidate in
-                                    Button {
-                                        settings.hapticFeedback()
-                                        quranPlayer.playAyah(surahNumber: candidate.id, ayahNumber: 1, continueRecitation: true)
-                                    } label: {
-                                        Text(Self.surahChoiceTitle(candidate).localizedDigits)
-                                    }
-                                }
-                            } label: {
-                                Label("Play Ayah by Ayah", systemImage: "list.number")
-                            }
-                        } else {
-                            Button {
-                                settings.hapticFeedback()
-                                quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: 1, continueRecitation: true)
-                            } label: {
-                                Label("Play Ayah by Ayah", systemImage: "list.number")
-                            }
-                        }
-                    }
-
-                    if canResumeLast, let last = settings.lastListenedSurah {
-                        Button {
-                            settings.hapticFeedback()
-                            quranPlayer.playSurah(
-                                surahNumber: last.surahNumber,
-                                surahName: last.surahName,
-                                certainReciter: true
-                            )
-                        } label: {
-                            Label("Play Last Listened", systemImage: "play.fill")
-                        }
-                    }
-
-                    if asksWhichSurah {
-                        Menu {
-                            ForEach(onScreen, id: \.id) { candidate in
-                                Button {
-                                    settings.hapticFeedback()
-                                    quranPlayer.playSurah(surahNumber: candidate.id, surahName: candidate.nameTransliteration)
-                                } label: {
-                                    Text(Self.surahChoiceTitle(candidate).localizedDigits)
-                                }
-                            }
-                        } label: {
-                            Label("Play Surah", systemImage: "memories")
-                        }
-                    } else {
-                        Button {
-                            settings.hapticFeedback()
-                            quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
-                        } label: {
-                            // No reciter caption here: this menu's Choose Reciter row already carries
-                            // it (Abu, 2026-09-21: "no point in saying the name twice").
-                            Label(canResumeLast ? "Play from Beginning" : "Play Surah", systemImage: "memories")
-                        }
-                    }
+                    SurahPlaybackMenuItems(
+                        surah: surah,
+                        onScreen: onScreen,
+                        onChooseReciter: onChooseReciter,
+                        onPlayCustomRange: onPlayCustomRange
+                    )
                 } label: {
-                    playControlLabel
+                    label()
                 }
-                // Without this, a menu popping UPWARD from this bottom-anchored footer renders reversed,
-                // dumping Choose Reciter (declared first, wanted on top) to the bottom.
+                // Declared order is visual order, whichever way the menu opens: up from the footer,
+                // down from the folded strip.
                 .fixedMenuOrder()
             } else {
                 Button {
                     settings.hapticFeedback()
                     quranPlayer.stop()
                 } label: {
-                    playControlLabel
+                    label()
                 }
             }
         }
@@ -3870,7 +3952,7 @@ struct SurahPageReader<Controls: View>: View {
                 RotatingGearView()
                     .transition(.opacity)
             } else {
-                // `stop.fill`, not `xmark.circle.fill`. Both glyphs are resized to 22pt here, but a
+                // `stop.fill`, not `xmark.circle.fill`. Both glyphs are resized to 26pt here, but a
                 // circled symbol spends most of that box on its ring and renders the mark inside it
                 // tiny, so beside the clean `play.fill` triangle it read as a heavy blob with a
                 // shrunken x in it (Abu, 2026-10-07: "WHAT IS THIS UGLY X"). `stop.fill` is a solid
@@ -3883,15 +3965,13 @@ struct SurahPageReader<Controls: View>: View {
                     .transition(.opacity)
             }
         }
-        .frame(width: 22 * footerScale, height: 22 * footerScale)
+        // 26, the list reader's play glyph (`playbackMenuControlLabel` in SurahView), in the same 50 pt
+        // button, so the two readers' play buttons match (Abu, 2026-11-30). It was 22.
+        .frame(width: 26 * footerScale, height: 26 * footerScale)
         // Square, and exactly as tall as the info panel it sits beside.
         .frame(width: footerHeight, height: footerHeight)
         .contentShape(Rectangle())
         .conditionalGlassEffect(rectangle: true)
-        // While Test Mode hides the text, the button that turns it off says so (the list reader's too).
-        .overlay(alignment: .topTrailing) {
-            QuranTestModeBadgeSlot(accent: settings.accentColor.color)
-        }
     }
 }
 
@@ -4839,6 +4919,33 @@ struct MushafComposeConfig {
     }
 }
 
+/// The page reader footer's small progress ring (Full Mode's meters, `meter`, and Simple Mode's two
+/// pills, `pageInfoPill`): a track with the fill over it, from the top and counterclockwise, the way a mushaf runs (`TrackedBar` fills
+/// its bars right to left here for the same reason).
+private struct MushafMeterRing: View {
+    let fraction: CGFloat
+    let color: Color
+    let size: CGFloat
+    let lineWidth: CGFloat
+
+    var body: some View {
+        let clamped = min(max(fraction, 0), 1)
+        ZStack {
+            Circle()
+                .stroke(color.opacity(0.22), lineWidth: lineWidth)
+            Circle()
+                .trim(from: 0, to: clamped)
+                .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .scaleEffect(x: -1, y: 1)
+        }
+        .padding(lineWidth / 2)
+        .frame(width: size, height: size)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Builds the whole mushaf page as one `NSAttributedString` - honouring clean text, beginner letter-spacing,
 /// the chosen Arabic font (including the Basic/system font), and tajweed colours - and measures it so the page
 /// can be shrunk to fit. Rendering through UIKit (rather than a merged SwiftUI `Text`) is what lets individual
@@ -5234,6 +5341,24 @@ struct MushafPageComposer {
     /// reader's header row shows).
     private static let taawwudhText = "أَعُوذُ بِٱللَّهِ مِنَ ٱلشَّيۡطَانِ ٱلرَّجِيمِ"
 
+    /// What ties an ayah's number ornament to the ayah's last word, so a line can never OPEN with the
+    /// number (Abu, 2026-11-30: "Never let an ayah number be the first thing on the next line. Either
+    /// put the whole ayah on one line or push the last word on the next line too but try ur best to
+    /// always squeeze it to one line"): a space followed by a word joiner (`AyahNumberGlue.tracked`).
+    /// TextKit will not break in front of the joiner, and the space stays an ordinary space, so every
+    /// pass that stretches or tightens the gaps treats it like any other (a no-break space would not
+    /// do: TextKit ignores tracking on it). The joiner has no width and belongs to the number's own
+    /// token, which carries no letter, so the word counts and tap indices are what they were.
+    ///
+    /// The glue alone is the fallback half of the rule: the last word goes down with its number. The
+    /// preferred half is `balanceParagraph`'s: it tightens the line above, within `squeezeFloor`, so
+    /// the pair stays on it.
+    static let ayahMarkerGlueString = AyahNumberGlue.tracked
+
+    /// The least a word gap keeps of its font's own space when a line is tightened to hold an ayah's
+    /// number (`balanceParagraph`). Any page-wide loosening sitting on the gap can go entirely.
+    static let squeezeFloor = AyahNumberGlue.squeezeFloor
+
     /// The composed page text plus each ayah's character range for hit-testing.
     /// `width` is the column width, needed only so a surah heading's rule can span the full page. It is
     /// optional because the measurement passes don't have a meaningful one yet and don't care.
@@ -5348,10 +5473,9 @@ struct MushafPageComposer {
                             else { printBreaks.append((start - 1, entry.full)) }
                         } else if entry.offset < tokenStarts.count {
                             printBreaks.append((start + tokenStarts[entry.offset] - 1, entry.full))
-                        } else if entry.offset == tokenStarts.count {
-                            // The line opens with the ayah's number ornament: its leading space.
-                            printBreaks.append((markerStart, entry.full))
                         }
+                        // (An offset equal to the token count is a printed line that OPENS with the
+                        // ayah's number. No such break is taken: the number stays with its word.)
                     }
                 }
                 // The prints ring an ayah's number medallion in magenta when its NUMBERING differs
@@ -5367,7 +5491,9 @@ struct MushafPageComposer {
                 } else {
                     markerColor = accent
                 }
-                result.append(NSAttributedString(string: " \(ayah.idArabic) ", attributes: [
+                // The number is GLUED to the ayah's last word (`ayahMarkerGlueString`): no line can
+                // open with it.
+                result.append(NSAttributedString(string: "\(Self.ayahMarkerGlueString)\(ayah.idArabic) ", attributes: [
                     .font: markerFont(size),
                     .foregroundColor: markerColor,
                     .paragraphStyle: para
@@ -5767,6 +5893,15 @@ struct MushafPageComposer {
 
     /// One paragraph of `balanceLineBreaks`: model the words, solve for the balanced breaks, force them,
     /// verify against a real relayout, and commit the winning tracking to the page text.
+    ///
+    /// THE AYAH NUMBER RULE (Abu, 2026-11-30: "Never let an ayah number be the first thing on the next
+    /// line. Either put the whole ayah on one line or push the last word on the next line too but try ur
+    /// best to always squeeze it to one line"). The glue (`ayahMarkerGlueString`) already keeps a number off
+    /// the head of a line: greedy carries the ayah's last word down with it. This pass does the
+    /// preferred thing where the words allow: a line that closes on an ayah's number may run OVER the
+    /// measure by what its gaps can give (`squeezeFloor`) and is then tightened to fit, so the pair
+    /// stays on the line the word was on; and carrying the pair down when the word alone had room
+    /// costs `carryPenalty`, so the program takes the squeeze, or a break somewhere better, first.
     private static func balanceParagraph(_ paragraph: NSRange, segment: NSRange,
                                          sub: NSAttributedString, subString: NSString,
                                          stack: (storage: NSTextStorage, manager: NSLayoutManager, container: NSTextContainer),
@@ -5784,8 +5919,8 @@ struct MushafPageComposer {
         }
         guard contentEnd > paragraph.location else { return }
 
-        // Words (maximal space-free runs - the ayah ornaments count, lines may break around them) and
-        // the gap runs between them.
+        // Words (maximal space-free runs; an ayah's number ornament is a word of its own) and the gap
+        // runs between them.
         var words: [NSRange] = []
         var gaps: [NSRange] = []
         var scan = paragraph.location
@@ -5803,6 +5938,16 @@ struct MushafPageComposer {
         // Strictly interior gaps: a paragraph opening with a space (never composed, but cheap to refuse)
         // would break the word/gap pairing the model rests on.
         guard words.count >= 3, gaps.count == words.count - 1 else { return }
+        let n = words.count
+        // `breakable[g]`: a line may end after word g. Not when word g + 1 is an ayah's number: the
+        // glue's joiner opens that token (`ayahMarkerGlueString`), and nothing breaks in front of it.
+        let breakable: [Bool] = gaps.indices.map { g in
+            subString.character(at: words[g + 1].location) != AyahNumberGlue.joiner
+        }
+        /// Whether a line may END with word `b`: the paragraph's last word, or one a space follows.
+        func mayEnd(_ b: Int) -> Bool { b >= n - 1 || breakable[b] }
+        /// Word `b` is an ayah's number (the glue ties it to the word before it).
+        func isNumber(_ b: Int) -> Bool { b >= 1 && !breakable[b - 1] }
 
         /// The word index opening each laid-out line of the paragraph, or nil on a layout the model
         /// can't represent (a line starting mid-word).
@@ -5829,6 +5974,10 @@ struct MushafPageComposer {
               words.count > greedyStarts.count else { return }
         let lineCount = greedyStarts.count
 
+        // An ayah's last word that greedy carried down with its number (the glue's doing: before it,
+        // the number alone opened that line). The full pass gets the chance to tighten the line above
+        // and keep the pair there, so the fast path below stands down for this paragraph.
+        let greedyCarries = greedyStarts.dropFirst().contains { $0 < n - 1 && !breakable[$0] }
 
         // Already-even fast path, before any modeling: greedy fills every line but the last, so when
         // stretching the LAST line to the margin needs no more than a hair per gap, the paragraph is
@@ -5839,7 +5988,7 @@ struct MushafPageComposer {
         let lastContent = NSRange(location: words[lastStart].location,
                                   length: contentEnd - words[lastStart].location)
         let lastSlack = width - 1 - sub.attributedSubstring(from: lastContent).size().width
-        if lastSlack / CGFloat(max(words.count - 1 - lastStart, 1)) <= 2.5 { return }
+        if !greedyCarries, lastSlack / CGFloat(max(words.count - 1 - lastStart, 1)) <= 2.5 { return }
 
         // Measured advance width of every word: each word measured STANDALONE from its attributed
         // substring. Valid because a space breaks Arabic joining, so a word shapes identically alone
@@ -5860,29 +6009,44 @@ struct MushafPageComposer {
         // context (word-gap-word pairs) came out identical to this sum on the shipped faces, so the
         // cheap model IS the accurate one; whatever in-context drift remains is the probe loop's job.
         var gapWidths: [CGFloat] = []
+        // What each gap can GIVE when its line is tightened to hold an ayah's number: everything
+        // above `squeezeFloor` of its font's bare space (the page-wide loosening on it included).
+        var gapGives: [CGFloat] = []
         gapWidths.reserveCapacity(gaps.count)
+        gapGives.reserveCapacity(gaps.count)
         for gap in gaps {
             var advance: CGFloat = 0
+            var bare: CGFloat = 0
             for c in gap.location..<NSMaxRange(gap) {
                 let font = (sub.attribute(.font, at: c, effectiveRange: nil) as? UIFont)
                     ?? UIFont.systemFont(ofSize: UIFont.systemFontSize)
                 let tracking = (sub.attribute(.tracking, at: c, effectiveRange: nil) as? CGFloat) ?? 0
-                advance += spaceAdvance(font) + tracking
+                let own = spaceAdvance(font)
+                bare += own
+                advance += own + tracking
             }
             gapWidths.append(advance)
+            gapGives.append(max(advance - bare * squeezeFloor, 0))
         }
 
         // Prefix sums, so any candidate line's natural width is O(1).
         var prefixWord = [CGFloat](repeating: 0, count: words.count + 1)
         for k in 0..<words.count { prefixWord[k + 1] = prefixWord[k] + wordWidths[k] }
         var prefixGap = [CGFloat](repeating: 0, count: words.count)
-        for k in 1..<words.count { prefixGap[k] = prefixGap[k - 1] + gapWidths[k - 1] }
+        var prefixGive = [CGFloat](repeating: 0, count: words.count)
+        for k in 1..<words.count {
+            prefixGap[k] = prefixGap[k - 1] + gapWidths[k - 1]
+            prefixGive[k] = prefixGive[k - 1] + gapGives[k - 1]
+        }
         /// Natural (unwidened) width of a line holding words `a...b`.
         func natural(_ a: Int, _ b: Int) -> CGFloat {
             prefixWord[b + 1] - prefixWord[a] + (prefixGap[b] - prefixGap[a])
         }
-
-        let n = words.count
+        /// What the gaps of a line holding words `a...b` can give up between them.
+        func give(_ a: Int, _ b: Int) -> CGFloat { prefixGive[b] - prefixGive[a] }
+        // How far short of the measure a forced line is filled (or a tightened one closed up): the
+        // headroom that absorbs any advance-rounding disagreement with TextKit.
+        let forceHeadroom: CGFloat = 2.0
 
         // A two-line paragraph (a surah's short tail on the page) reads best print-style, not evened
         // out: evening spreads BOTH lines' gaps wide - the same segment could read tight in one
@@ -5898,13 +6062,22 @@ struct MushafPageComposer {
             // case; it only shifts a word down when greedy would strand the marker alone.
             var k = n - 1
             while k >= 2 {
-                if natural(0, k - 1) <= width, n - k >= 2 {
+                if natural(0, k - 1) <= width, n - k >= 2, mayEnd(k - 1) {
                     overrideStarts = [0, k]
                     break
                 }
                 k -= 1
             }
-            guard let printStyle = overrideStarts else { return }
+            guard var printStyle = overrideStarts else { return }
+            // The closing line would open with an ayah's last word and its number: keep the pair on
+            // the first line instead when tightening it can (the number rule's preferred half), as
+            // long as the closing line still has words of its own.
+            let carried = printStyle[1]
+            if carried < n - 1, !breakable[carried], n - (carried + 2) >= 2, mayEnd(carried + 1),
+               natural(0, carried + 1) - (width - forceHeadroom) <= give(0, carried + 1) {
+                printStyle = [0, carried + 2]
+                overrideStarts = printStyle
+            }
             // Print-style only while the closing line still reads as a SET line. A short surah tail
             // (al-Kawthar's lone closing word plus its marker) left the closing line one word and its
             // marker, and the top-up then stretched that pair across the whole measure - a single
@@ -5921,85 +6094,92 @@ struct MushafPageComposer {
             }
         }
 
-        // The dynamic program: minimal summed squared per-gap widening over every way to set the first
-        // `j` words in `k` lines. A line is admissible when it FITS (natural width within the same 1pt
-        // guard the top-up keeps) - no upper cap on the widening: every line gets stretched to the
-        // margin regardless, so the objective's whole job is to spread the sparseness as evenly as the
-        // words allow instead of leaving it piled on the closing line.
-        let balancedStarts: [Int]
-        if let forced = overrideStarts {
-            balancedStarts = forced
-        } else {
-        let columns = n + 1
-        let unreachable = CGFloat.greatestFiniteMagnitude
-        var cost = [CGFloat](repeating: unreachable, count: (lineCount + 1) * columns)
-        var parent = [Int](repeating: 0, count: (lineCount + 1) * columns)
-        cost[0] = 0
-        for k in 1...lineCount {
-            // Leave at least one word for every line still to come, and one for every line before.
-            for j in k...(n - (lineCount - k)) {
-                var a = j - 1
-                while a >= k - 1 {
-                    let lineNatural = natural(a, j - 1)
-                    // Admit lines up to the FULL measure, not the top-up's 1pt guard: greedy lines sit
-                    // flush against it, and refusing them over a sub-point model disagreement declared
-                    // perfectly settable paragraphs unsolvable. The verification relayout is the
-                    // arbiter of whether a chosen break truly holds.
-                    if lineNatural > width { break }   // growing the line only overfills it further
-                    // A line holding a single token has no gap to stretch - it can never reach
-                    // the full measure, so it is not admissible (step #1: every line fills the
-                    // whole space, no more, no less).
-                    if j - a < 2 { a -= 1; continue }
-                    if cost[(k - 1) * columns + a] < unreachable {
-                        let gapCount = j - 1 - a
-                        // What the top-up will widen each gap by once the line is stretched to the margin.
-                        let widen = max(width - 1 - lineNatural, 0) / CGFloat(max(gapCount, 1))
-                        let candidate = cost[(k - 1) * columns + a] + widen * widen
-                        if candidate < cost[k * columns + j] {
-                            cost[k * columns + j] = candidate
-                            parent[k * columns + j] = a
+        // What tightening costs against stretching, point for point of per-gap change: a line closed
+        // up by a point reads worse than one opened by a point, so the program reaches for the squeeze
+        // only where it keeps a number with its word.
+        let squeezeWeight: CGFloat = 2
+        // What carrying an ayah's last word down with its number costs when the word alone had room on
+        // the line above: half an em of stretch on every gap of a line. High enough that a squeeze
+        // within `squeezeFloor` always wins, finite so the carry stays the fallback.
+        let carryPenalty = (bodySize * 0.5) * (bodySize * 0.5)
+
+        /// The dynamic program: minimal summed squared per-gap change over every way to set the first
+        /// `j` words in `k` lines. A line is admissible when it FITS (natural width within the measure).
+        /// There is no upper cap on the widening: every line gets stretched to the margin regardless, so
+        /// the objective's whole job is to spread the sparseness as evenly as the words allow instead of
+        /// leaving it piled on the closing line. With `squeeze`, a line that closes on an ayah's number
+        /// may also run over the measure by what its gaps can give. Nil when no setting exists (a
+        /// single word that cannot share a line): the paragraph keeps its greedy breaks.
+        func solve(squeeze: Bool) -> [Int]? {
+            let columns = n + 1
+            let unreachable = CGFloat.greatestFiniteMagnitude
+            var cost = [CGFloat](repeating: unreachable, count: (lineCount + 1) * columns)
+            var parent = [Int](repeating: 0, count: (lineCount + 1) * columns)
+            cost[0] = 0
+            for k in 1...lineCount {
+                // Leave at least one word for every line still to come, and one for every line before.
+                // A line never ends on a word the glue ties to the number after it.
+                for j in k...(n - (lineCount - k)) where mayEnd(j - 1) {
+                    var a = j - 1
+                    while a >= k - 1 {
+                        let lineNatural = natural(a, j - 1)
+                        var tighten: CGFloat = 0
+                        // Admit lines up to the FULL measure, not the top-up's 1pt guard: greedy lines sit
+                        // flush against it, and refusing them over a sub-point model disagreement declared
+                        // perfectly settable paragraphs unsolvable. The verification relayout is the
+                        // arbiter of whether a chosen break truly holds.
+                        if lineNatural > width {
+                            // Over the measure: only a line that closes on an ayah's number may be
+                            // tightened to hold it, and only as far as its gaps can give. Growing the
+                            // line only overfills it further, so the scan stops here either way.
+                            guard squeeze, isNumber(j - 1) else { break }
+                            let over = lineNatural - (width - forceHeadroom)
+                            guard over <= give(a, j - 1) else { break }
+                            tighten = over / CGFloat(max(j - 1 - a, 1))
                         }
+                        // A line holding a single token has no gap to stretch: it can never reach
+                        // the full measure, so it is not admissible (step #1: every line fills the
+                        // whole space, no more, no less).
+                        if j - a < 2 { a -= 1; continue }
+                        let before = cost[(k - 1) * columns + a]
+                        if before < unreachable {
+                            var candidate = before
+                            if tighten > 0 {
+                                candidate += (tighten * squeezeWeight) * (tighten * squeezeWeight)
+                            } else {
+                                let gapCount = j - 1 - a
+                                // What the top-up will widen each gap by once the line is stretched to the margin.
+                                let widen = max(width - 1 - lineNatural, 0) / CGFloat(max(gapCount, 1))
+                                candidate += widen * widen
+                            }
+                            // The next line would open with an ayah's last word and its number although
+                            // the word had room here: the fallback, priced so the squeeze comes first.
+                            if j < n - 1, !breakable[j], natural(a, j) <= width { candidate += carryPenalty }
+                            if candidate < cost[k * columns + j] {
+                                cost[k * columns + j] = candidate
+                                parent[k * columns + j] = a
+                            }
+                        }
+                        a -= 1
                     }
-                    a -= 1
                 }
             }
-        }
-        // Unsolvable only when a single word can't fit a line (mid-word wraps) - keep the greedy
-        // breaks; `spaceJustified` still stretches whatever lines have gaps.
-        guard cost[lineCount * columns + n] < unreachable else { return }
+            guard cost[lineCount * columns + n] < unreachable else { return nil }
 
-        var starts = [Int](repeating: 0, count: lineCount)
-        var wordEnd = n
-        var lineIndex = lineCount
-        while lineIndex > 0 {
-            let a = parent[lineIndex * columns + wordEnd]
-            starts[lineIndex - 1] = a
-            wordEnd = a
-            lineIndex -= 1
+            var starts = [Int](repeating: 0, count: lineCount)
+            var wordEnd = n
+            var lineIndex = lineCount
+            while lineIndex > 0 {
+                let a = parent[lineIndex * columns + wordEnd]
+                starts[lineIndex - 1] = a
+                wordEnd = a
+                lineIndex -= 1
+            }
+            return starts
         }
-        balancedStarts = starts
-        }
-        // Greedy already optimal: nothing to force, the top-up alone finishes the page.
-        guard balancedStarts != greedyStarts else { return }
 
-        // Force the chosen breaks: fill each line (except the last - that one is the top-up's) to just
-        // short of the measure, so no following word can still fit on it. The headroom absorbs any
-        // advance-rounding disagreement with TextKit while staying far narrower than any word; the
-        // probe loop's surcharge below absorbs everything bigger.
         let baseTracking: [CGFloat] = gaps.map {
             (sub.attribute(.tracking, at: $0.location, effectiveRange: nil) as? CGFloat) ?? 0
-        }
-        func forcedWrites(headroom: CGFloat, surcharge: [CGFloat]) -> [(gap: Int, extra: CGFloat)] {
-            var writes: [(gap: Int, extra: CGFloat)] = []
-            for line in 0..<(lineCount - 1) {
-                let a = balancedStarts[line]
-                let b = balancedStarts[line + 1] - 1
-                guard b > a else { continue }
-                let extra = (width - headroom - natural(a, b) - surcharge[line]) / CGFloat(b - a)
-                guard extra > 0 else { continue }   // already jammed against the measure - the break holds itself
-                for g in a..<b { writes.append((gap: g, extra: extra)) }
-            }
-            return writes
         }
         // Absolute values (base + extra), so successive attempts overwrite instead of accumulating;
         // the extra goes on the gap run's FIRST character only - one advance bump per gap, exactly
@@ -6018,37 +6198,98 @@ struct MushafPageComposer {
             manager.ensureLayout(for: stack.container)
         }
 
-        // Probe with feedback. A line that comes back broken one word EARLY is truly wider in-context
-        // than any standalone measurement of it (ayah markers and bidi digit runs lay out wider inside
-        // a line than they measure alone), so that line earns a width surcharge - its fill backs off -
-        // and the probe repeats. Backing off never costs fullness: the `spaceJustified` top-up works
-        // from the line's real laid-out slack, so a backed-off line still ends flush at the margin.
+        /// Forces `target`'s breaks and returns the per-gap extras that hold them, or nil when no
+        /// setting of the gaps makes TextKit break there.
+        ///
+        /// Each line (except the last, which is the top-up's) is filled to just short of the
+        /// measure, so no following word can still fit on it; a line the program set OVER the measure
+        /// (tightened to hold an ayah's number, the closing line included) has its gaps closed up to
+        /// the same mark instead. The headroom absorbs any advance-rounding disagreement with TextKit
+        /// while staying far narrower than any word; the surcharge absorbs everything bigger.
+        ///
+        /// Probe with feedback. A line that comes back broken one word EARLY is truly wider in-context
+        /// than any standalone measurement of it (ayah markers and bidi digit runs lay out wider inside
+        /// a line than they measure alone), so that line earns a width surcharge (its fill backs off)
+        /// and the probe repeats. Backing off never costs fullness: the `spaceJustified` top-up works
+        /// from the line's real laid-out slack, so a backed-off line still ends flush at the margin.
+        func force(_ target: [Int]) -> [(gap: Int, extra: CGFloat)]? {
+            var surcharge = [CGFloat](repeating: 0, count: lineCount)
+            for _ in 0..<8 {
+                var writes: [(gap: Int, extra: CGFloat)] = []
+                for line in 0..<lineCount {
+                    let a = target[line]
+                    let b = (line + 1 < lineCount ? target[line + 1] : n) - 1
+                    guard b > a else { continue }
+                    let lineNatural = natural(a, b)
+                    let extra = (width - forceHeadroom - lineNatural - surcharge[line]) / CGFloat(b - a)
+                    if lineNatural > width {
+                        // Tightened to hold an ayah's number: never past what the gaps can give (a
+                        // probe's surcharge may ask a little more of them than the model did).
+                        guard -extra * CGFloat(b - a) <= give(a, b) + 6 else { return nil }
+                    } else {
+                        // The closing line is the top-up's; a line already jammed against the measure
+                        // holds its break by itself.
+                        guard line + 1 < lineCount, extra > 0 else { continue }
+                    }
+                    for g in a..<b { writes.append((gap: g, extra: extra)) }
+                }
+                writeToStorage(writes)
+                guard let got = lineStartWords() else { return nil }
+                if got == target { return writes }
+                // The first line START that diverges names the line above it as the mis-filled one.
+                if let i = (1..<min(got.count, lineCount)).first(where: { got[$0] != target[$0] }) {
+                    if got[i] < target[i] {
+                        // Broke early: the line is wider than measured. Double the surcharge each round so a
+                        // large in-context divergence converges in a few probes (a tightened line has
+                        // little left to give, so it steps finer).
+                        let tightened = natural(target[i - 1], target[i] - 1) > width
+                        surcharge[i - 1] += max(surcharge[i - 1], tightened ? 3 : 8)
+                    } else {
+                        // The next word came back UP: the line lays out NARROWER in context than its words
+                        // measure standalone, so its fill has to reach PAST the nominal measure: let the
+                        // surcharge go negative rather than give up. (Giving up here reverted the whole
+                        // paragraph to greedy breaks, the stranded two-word closing line stretched across
+                        // the full measure, the exact unevenness this pass exists to remove, and it hit
+                        // precisely the riwayat whose glyph metrics drift most from Hafs's.) The relayout
+                        // check above stays the arbiter, and the 8-round cap bounds any oscillation.
+                        surcharge[i - 1] -= 4
+                    }
+                } else if got.count > lineCount, natural(target[lineCount - 1], n - 1) > width {
+                    // Every start agrees and there is a line too many: the tightened closing line ran over.
+                    surcharge[lineCount - 1] += max(surcharge[lineCount - 1], 3)
+                } else {
+                    return nil
+                }
+            }
+            return nil
+        }
+
+        // The breaks to force: the two-line print style when it applies; otherwise the program's,
+        // first with the squeeze and, should TextKit refuse those breaks, without it.
         var winning: [(gap: Int, extra: CGFloat)]?
-        var surcharge = [CGFloat](repeating: 0, count: max(lineCount - 1, 1))
-        for _ in 0..<8 {
-            let writes = forcedWrites(headroom: 2.0, surcharge: surcharge)
-            writeToStorage(writes)
-            guard let got = lineStartWords() else { break }
-            if got == balancedStarts { winning = writes; break }
-            // The first line START that diverges names the line above it as the mis-filled one.
-            guard let i = (1..<min(got.count, lineCount)).first(where: { got[$0] != balancedStarts[$0] }) else { break }
-            if got[i] < balancedStarts[i] {
-                // Broke early: the line is wider than measured. Double the surcharge each round so a
-                // large in-context divergence converges in a few probes.
-                surcharge[i - 1] += max(surcharge[i - 1], 8)
-            } else {
-                // The next word came back UP: the line lays out NARROWER in context than its words
-                // measure standalone, so its fill has to reach PAST the nominal measure - let the
-                // surcharge go negative rather than give up. (Giving up here reverted the whole
-                // paragraph to greedy breaks - the stranded two-word closing line stretched across
-                // the full measure, the exact unevenness this pass exists to remove - and it hit
-                // precisely the riwayat whose glyph metrics drift most from Hafs's.) The relayout
-                // check above stays the arbiter, and the 8-round cap bounds any oscillation.
-                surcharge[i - 1] -= 4
+        var wrote = false
+        if let forced = overrideStarts {
+            // Greedy already is the print style: nothing to force, the top-up alone finishes the page.
+            guard forced != greedyStarts else { return }
+            wrote = true
+            winning = force(forced)
+        } else {
+            var tried: [Int]?
+            for squeeze in [true, false] {
+                guard let starts = solve(squeeze: squeeze), starts != tried else { continue }
+                tried = starts
+                // Greedy already optimal: nothing to force, the top-up alone finishes the page.
+                if starts == greedyStarts { break }
+                wrote = true
+                if let writes = force(starts) {
+                    winning = writes
+                    break
+                }
             }
         }
         guard let winning else {
-            writeToStorage([])   // back to the greedy layout for any later paragraph in this segment
+            // Back to the greedy layout for any later paragraph in this segment.
+            if wrote { writeToStorage([]) }
             return
         }
 
@@ -6736,7 +6977,11 @@ enum MushafPageRenderCache {
     // 15: the baked بِـَٔا ligature (gly025) was removed from Uthmani.ttf, so the baa stays plain and
     // only the hamza and alif carry the madd (`Scripts/patch_bi_hamza_alif_ligature.py`). The unmerged
     // بِـَٔايَٰتِ is 4223 units against the bake's 3820, so every page holding one of its 119 words fits differently.
-    nonisolated private static let fitterVersion = 15
+    // 16: an ayah's number is glued to its last word (`MushafPageComposer.ayahMarkerGlueString`), so a line that
+    // used to open with a number now takes the word down with it and every line below re-breaks; and
+    // 36 pages hold other ayahs since quran.qpk follows the Hafs PDF's pages (the content span covers
+    // that part by itself).
+    nonisolated private static let fitterVersion = 16
 
     nonisolated private static let persistedMetricsSalt: String = {
         let os = ProcessInfo.processInfo.operatingSystemVersion

@@ -9,33 +9,24 @@ import SwiftUI
 /// wasl and only the letter will show up not the section"). Every topic row the screen draws has an
 /// entry here, and the TOPICS result section is built from the matches.
 struct ArabicTopic: Identifiable, Equatable {
-    /// Where the topic sits on the screen: the result row's eyebrow, and a search word in itself.
+    /// Where the topic sits: the shelf it is a tile on (the alphabet's grids, 2026-11-30), or the
+    /// resource it moved to (Arabic Grammar, Quran Words). The result row's eyebrow, and a search word
+    /// in itself.
     enum Section: Equatable {
-        case explore, shapes, vowelLetters, wasl, grammar, quranWords, tongueTwisters, numbers, signs, readingTest
+        case letters, marks, shapes, numbers, practice, grammar, quranWords, readingTest
 
         var title: String {
             switch self {
-            case .explore: return String(localized: "Explore")
+            case .letters: return String(localized: "Letters")
+            case .marks: return String(localized: "Marks")
             case .shapes: return String(localized: "Letter Shapes")
-            case .vowelLetters: return String(localized: "Vowel Letters")
-            case .wasl: return String(localized: "Hamzatul WaSl")
-            case .grammar: return String(localized: "Grammar")
+            case .numbers: return String(localized: "Numbers & Signs")
+            case .practice: return String(localized: "Practice")
+            case .grammar: return String(localized: "Arabic Grammar")
             case .quranWords: return String(localized: "Quran Words")
-            case .tongueTwisters: return String(localized: "Tongue Twisters")
-            case .numbers: return String(localized: "Arabic Numbers")
-            case .signs: return String(localized: "Quran Signs")
             case .readingTest: return String(localized: "Reading Test")
             }
         }
-    }
-
-    /// What a tap on the result does.
-    enum Opens: Equatable {
-        /// Pushes the topic's page (`ArabicTopicDestination` maps the id to the view).
-        case page
-        /// Clears the search and scrolls the alphabet to the row with this id: the topic is a section
-        /// of this very screen and has no page of its own.
-        case scroll(rowID: String)
     }
 
     /// The `-arabicTopic` debug ids, so one switch serves the debug route and the search rows.
@@ -52,13 +43,12 @@ struct ArabicTopic: Identifiable, Equatable {
     /// Words a searcher types for what the page is ABOUT, which the title and caption do not carry
     /// ("tanween" on the Tashkeel table). They rank a notch under a name.
     let keywords: [String]
-    let opens: Opens
     /// Everything the search matches against, folded ONCE here: the matcher runs on every keystroke,
     /// twice a body pass, over every topic.
     fileprivate let haystack: String
 
     init(id: String, section: Section, title: String, caption: String, specimen: String,
-         face: ArabicTopicLinkLabel.Face = .reader, aliases: [String] = [], keywords: [String] = [], opens: Opens = .page) {
+         face: ArabicTopicLinkLabel.Face = .reader, aliases: [String] = [], keywords: [String] = []) {
         self.id = id
         self.section = section
         self.title = title
@@ -67,7 +57,6 @@ struct ArabicTopic: Identifiable, Equatable {
         self.face = face
         self.aliases = aliases
         self.keywords = keywords
-        self.opens = opens
         haystack = ArabicTopicCatalog.fold(([title, caption, section.title, specimen] + aliases + keywords).joined(separator: " "))
     }
 
@@ -99,7 +88,7 @@ enum ArabicTopicCatalog {
     ]
 
     static let families = ArabicTopic(
-        id: "families", section: .explore,
+        id: "families", section: .letters,
         title: String(localized: "Letter Families"), caption: String(localized: "Makhaarij, sifaat, rules"),
         specimen: "ص س ز",
         aliases: ["Makharij", "Sifaat", "Letter Groups", "مخارج", "صفات"],
@@ -107,14 +96,14 @@ enum ArabicTopicCatalog {
                    "heavy", "light", "sun letters", "moon letters", "qalqalah", "noon sakinah", "meem sakinah", "أحكام"])
 
     static let soundAlikes = ArabicTopic(
-        id: "soundAlikes", section: .explore,
+        id: "soundAlikes", section: .letters,
         title: String(localized: "Sound-Alikes"), caption: String(localized: "Pairs people mix up"),
         specimen: "س ص",
         aliases: ["Sound Alikes", "Similar Sounds", "Confused Letters"],
         keywords: ["pairs", "mix up", "minimal pairs"])
 
     static let readingTest = ArabicTopic(
-        id: "readingTest", section: .explore,
+        id: "readingTest", section: .practice,
         title: String(localized: "Reading Test"), caption: String(localized: "21 tiers \u{00B7} letter quiz"),
         specimen: "بَ",
         aliases: ["Qaidah", "Qaida", "Noorani Qaidah"],
@@ -128,7 +117,7 @@ enum ArabicTopicCatalog {
         keywords: ["quiz", "test", "letters", "listen", "forms", "practice"])
 
     static let tashkeel = ArabicTopic(
-        id: "tashkeel", section: .explore,
+        id: "tashkeel", section: .marks,
         title: String(localized: "Tashkeel"), caption: String(localized: "Every mark on every letter"),
         specimen: "\u{0628}\u{064E}",
         aliases: ["Tashkil", "Harakat", "Harakaat", "Diacritics", "تشكيل", "حركات"],
@@ -136,14 +125,14 @@ enum ArabicTopicCatalog {
                    "shaddah", "shadda", "tanween", "tanwin", "madd", "dagger alif", "تنوين", "شدة", "سكون"])
 
     static let defaultTashkeel = ArabicTopic(
-        id: "defaultTashkeel", section: .explore,
+        id: "defaultTashkeel", section: .marks,
         title: String(localized: "Default Tashkeel"), caption: String(localized: "Which mark a letter carries"),
         specimen: "\u{0628}\u{064F}",
         aliases: ["Default Marks"],
         keywords: ["unmarked", "forced marks", "no marks", "bare text", "which vowel"])
 
     static let basics = ArabicTopic(
-        id: "basics", section: .explore,
+        id: "basics", section: .grammar,
         title: String(localized: "Basic Grammar"), caption: String(localized: "Gender, duals, plurals, and case endings"),
         specimen: "ال",
         aliases: ["Grammar", "Nahw", "نحو"],
@@ -172,7 +161,7 @@ enum ArabicTopicCatalog {
         keywords: ["yaa", "ya", "dotless yaa", "ى", "ي", "ياء"])
 
     static let wasl = ArabicTopic(
-        id: "wasl", section: .wasl,
+        id: "wasl", section: .marks,
         title: String(localized: "Hamzatul WaSl"), caption: String(localized: "The hamza you only say at a start"),
         specimen: HamzatulWaslView.specimen, face: .uthmani,
         aliases: waslNames,
@@ -195,6 +184,15 @@ enum ArabicTopicCatalog {
         keywords: ["nouns", "i'raab", "iraab", "irab", "case endings", "nominative", "accusative", "genitive",
                    "damma", "dammatayn", "tanween", "إعراب"])
 
+    static let plurals = ArabicTopic(
+        id: "plurals", section: .grammar,
+        title: ArabicGrammarTopic.plurals.title, caption: ArabicGrammarTopic.plurals.caption,
+        specimen: ArabicGrammarTopic.plurals.specimen,
+        aliases: ["Plurals", "Plural", "Jam'", "Jam", "جمع", "جموع"],
+        keywords: ["dual", "duals", "muthanna", "sound plural", "broken plural", "masculine plural", "feminine plural",
+                   "sound masculine", "sound feminine", "taksir", "jam' taksir", "salim", "saalim", "oona", "eena",
+                   "aat", "men", "women", "مثنى", "جمع المذكر السالم", "جمع المؤنث السالم", "جمع التكسير"])
+
     static let verb = ArabicTopic(
         id: "verb", section: .grammar,
         title: ArabicGrammarTopic.verb.title, caption: ArabicGrammarTopic.verb.caption,
@@ -209,7 +207,8 @@ enum ArabicTopicCatalog {
         aliases: ["Harf", "Particles", "حرف"],
         keywords: ["huruf", "particle", "preposition", "prepositions", "little words", "fi", "min", "wa", "la", "حروف"])
 
-    /// The screen's own sections: no page, the result scrolls the list to them.
+    /// The digits and the mushaf's signs: sections under the letters until 2026-11-30, pages of their
+    /// own since, opened from the NUMBERS & SIGNS shelf (`ArabicNumbersView`, `QuranSignsView`).
     static let numbers = ArabicTopic(
         id: "numbers", section: .numbers,
         title: String(localized: "Arabic Numbers"), caption: String(localized: "The digits 0 to 9 and 10"),
@@ -217,32 +216,64 @@ enum ArabicTopicCatalog {
         specimen: "\u{0661}\u{0662}\u{0663}", face: .plain,
         aliases: ["Numbers", "Digits", "Numerals", "أرقام"],
         keywords: ["number", "counting", "arabic-indic", "zero", "one", "ten",
-                   "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "عدد"],
-        opens: .scroll(rowID: ArabicTopicRowID.numbers))
+                   "٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩", "عدد"])
 
     static let signs = ArabicTopic(
-        id: "signs", section: .signs,
+        id: "signs", section: .numbers,
         title: String(localized: "Quran Signs"), caption: String(localized: "The stop and pause marks of the mushaf"),
         specimen: "مـ",
         aliases: ["Waqf Signs", "Stop Signs", "Pause Marks", "Signs", "علامات الوقف", "وقف"],
-        keywords: ["waqf", "stops", "pause", "pauses", "mushaf marks", "sajdah", "ruku"] + StopSignInfo.all.map(\.title),
-        opens: .scroll(rowID: ArabicTopicRowID.signs))
+        keywords: ["waqf", "stops", "pause", "pauses", "mushaf marks", "sajdah", "ruku"] + StopSignInfo.all.map(\.title))
 
-    /// The Explore tiles, as rows. The Reading Test tile and the Letter Quiz are phone screens.
-    static let explore: [ArabicTopic] = {
+    // MARK: The alphabet's shelves
+
+    /// One titled grid of tiles at the top of the alphabet.
+    struct Shelf: Identifiable {
+        let section: ArabicTopic.Section
+        let systemImage: String
+        let topics: [ArabicTopic]
+
+        var id: String { section.title }
+    }
+
+    /// Everything that is not a letter, as grids above the letters (Abu, 2026-11-30: "Grab all the
+    /// stuff after Arabic letters and put it above at the top. But organize them and make them pretty
+    /// and make them grid"). It used to be one Explore shelf, then a link-row section each further
+    /// down the page under the letters, where nobody scrolled. The grammar and Quran Words left the
+    /// screen the same day for Islam resources of their own; the practice stayed ("leave that in
+    /// Arabic"). What the watch does not have is left out, and a shelf left empty is not drawn.
+    static let shelves: [Shelf] = [
+        Shelf(section: .letters, systemImage: "character.ar", topics: letterTopics),
+        Shelf(section: .marks, systemImage: "textformat.superscript", topics: [tashkeel, defaultTashkeel, wasl]),
+        Shelf(section: .shapes, systemImage: "square.on.circle", topics: shapes),
+        Shelf(section: .numbers, systemImage: "number", topics: [numbers, signs]),
+        Shelf(section: .practice, systemImage: "checklist", topics: practiceTopics),
+    ].filter { !$0.topics.isEmpty }
+
+    /// The letters' own families and look-alikes, then the three that are vowels as well.
+    private static let letterTopics: [ArabicTopic] = {
         var topics = [families, soundAlikes]
         #if os(iOS)
-        topics.append(readingTest)
+        topics.append(vowelLetters)
         #endif
-        topics += [tashkeel, defaultTashkeel, basics]
         return topics
     }()
 
     static let shapes: [ArabicTopic] = [baaHaa, laamAlif, maqsurahYaa]
 
+    /// What is done rather than read: the test, then the drills in the order their pages come on
+    /// the shelves above. Phone screens, all of them.
+    private static let practiceTopics: [ArabicTopic] = {
+        #if os(iOS)
+        return [readingTest, vowelPractice] + waslDrills + tongueTwisterTopics
+        #else
+        return []
+        #endif
+    }()
+
     #if os(iOS)
     static let vowelLetters = ArabicTopic(
-        id: "vowelLetters", section: .vowelLetters,
+        id: "vowelLetters", section: .letters,
         title: String(localized: "Vowel Letters"),
         caption: String(localized: "When alif, waaw and yaa are vowels, and when consonants"),
         specimen: VowelLettersView.specimen, face: .plain,
@@ -250,13 +281,11 @@ enum ArabicTopicCatalog {
         keywords: ["long vowels", "alif waaw yaa", "alif waw ya", "vowel or consonant", "consonant", "leen", "soft letters"])
 
     static let vowelPractice = ArabicTopic(
-        id: "vowelPractice", section: .vowelLetters,
+        id: "vowelPractice", section: .practice,
         title: VowelOrConsonantPracticeView.title(for: nil),
         caption: String(localized: "Is the tinted letter a vowel or a consonant?"),
         specimen: VowelLetterRoles.waaw, face: .plain,
         keywords: ["vowel", "consonant", "practice", "drill", "quiz", "alif", "waaw", "yaa"])
-
-    static let vowelLetterTopics: [ArabicTopic] = [vowelLetters, vowelPractice]
 
     /// The three drills, from the practice screen's own modes.
     static let waslDrills: [ArabicTopic] = HamzatulWaslPracticeView.Mode.allCases.map { mode in
@@ -266,7 +295,7 @@ enum ArabicTopicCatalog {
         case .tanween: own = ["tanween", "tanwin", "noon", "nun", "kasra", "join", "تنوين"]
         case .readOn: own = ["read on", "read it on", "join", "long vowel", "sukoon", "tanween", "vowel"]
         }
-        return ArabicTopic(id: "wasl" + mode.rawValue.prefix(1).uppercased() + mode.rawValue.dropFirst(), section: .wasl,
+        return ArabicTopic(id: "wasl" + mode.rawValue.prefix(1).uppercased() + mode.rawValue.dropFirst(), section: .practice,
                            title: mode.title, caption: mode.caption, specimen: mode.specimen, face: .uthmani,
                            keywords: waslNames + ["practice", "drill", "exercise", "quiz"] + own)
     }
@@ -279,12 +308,14 @@ enum ArabicTopicCatalog {
                     keywords: ["tier", "reading test", "level"] + (tier.feature.map { [$0] } ?? []))
     }
     #else
-    static let vowelLetterTopics: [ArabicTopic] = []
     static let waslDrills: [ArabicTopic] = []
     static let readingTiers: [ArabicTopic] = []
     #endif
 
-    static let grammar: [ArabicTopic] = [pronouns, noun, verb, harf]
+    static let grammar: [ArabicTopic] = [pronouns, noun, plurals, verb, harf]
+
+    /// The Arabic Grammar resource's pages (2026-11-30): Basic Grammar to start, then the topics.
+    static var grammarShelf: [ArabicTopic] { [basics] + grammar }
 
     /// The Quran's most common words (2026-11-16), after the grammar pages: the phone's, and only
     /// where the Quran ships (its rows open the Word Study card).
@@ -306,7 +337,7 @@ enum ArabicTopicCatalog {
     /// Tongue twisters for the letters people mix up (2026-11-17), after Quran Words: the phone's.
     #if os(iOS)
     static let tongueTwisters = ArabicTopic(
-        id: "tongueTwisters", section: .tongueTwisters,
+        id: "tongueTwisters", section: .practice,
         title: String(localized: "Tongue Twisters"),
         caption: String(localized: "The letters people mix up, said fast"),
         specimen: TongueTwistersView.specimen,
@@ -319,17 +350,13 @@ enum ArabicTopicCatalog {
     static let tongueTwisterTopics: [ArabicTopic] = []
     #endif
 
-    /// Every topic, in the order the screen shows them: a tie in the ranking keeps this order.
+    /// Every topic, in the order the screen shows them: a tie in the ranking keeps this order. The
+    /// grammar pages and Quran Words are resources of their own now, but a search here still finds
+    /// them: the row opens the page all the same.
     static let all: [ArabicTopic] = {
-        var topics = explore
-        topics += shapes
-        topics += vowelLetterTopics
-        topics += [wasl]
-        topics += waslDrills
-        topics += grammar
+        var topics = shelves.flatMap(\.topics)
+        topics += grammarShelf
         topics += quranWordsTopics
-        topics += tongueTwisterTopics
-        topics += [numbers, signs]
         #if os(iOS)
         topics += [quiz]
         #endif
@@ -371,17 +398,10 @@ enum ArabicTopicCatalog {
     }
 }
 
-/// The ids the alphabet list's scroll-to results land on: on the section's header, which is a real
-/// row of the List (a `Section` itself has no scroll identity).
-enum ArabicTopicRowID {
-    static let numbers = "section_numbers"
-    static let signs = "section_signs"
-}
-
 // MARK: - Opening a topic
 
-/// The page a topic id opens: the one switch behind the search rows and the `-arabicTopic` debug
-/// route. A scroll topic has no page; its row never asks for one.
+/// The page a topic id opens: the one switch behind the shelf tiles, the search rows and the
+/// `-arabicTopic` debug route.
 struct ArabicTopicDestination: View {
     let id: String
 
@@ -398,8 +418,11 @@ struct ArabicTopicDestination: View {
         case "wasl": HamzatulWaslView()
         case "pronouns": ArabicPronounsView()
         case "noun": ArabicNounView()
+        case "plurals": ArabicPluralsView()
         case "verb": ArabicVerbView()
         case "harf": ArabicHarfView()
+        case "numbers": ArabicNumbersView()
+        case "signs": QuranSignsView()
         #if os(iOS)
         case "readingTest": ReadingTestView()
         case "quiz": LetterQuizView()

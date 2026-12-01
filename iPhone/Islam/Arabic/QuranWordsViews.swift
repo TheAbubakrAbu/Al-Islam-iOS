@@ -48,6 +48,9 @@ struct QuranWordsView: View {
                 if let vocabulary {
                     heroSection(vocabulary)
                     tiersSection(vocabulary)
+                    #if HAS_QURAN
+                    tajweedSection
+                    #endif
                     reviewSection(vocabulary)
                     numbersSection(vocabulary)
                     moreSection
@@ -176,6 +179,24 @@ struct QuranWordsView: View {
         }
     }
 
+    #if HAS_QURAN
+    /// The rules of tajweed counted the way the words are, right under the words (Abu, 2026-11-30,
+    /// making Quran Words an Islam resource: "learn common words of the quran (include the tajweed
+    /// stuff)"). It sat at the foot of THE NUMBERS before, under the chart.
+    private var tajweedSection: some View {
+        Section {
+            OpenScreenLink(screen: .tajweedRuleFrequency) {
+                TajweedRuleFrequencyView()
+            } label: {
+                TajweedLinkLabel(systemImage: "chart.bar.fill", title: String(localized: "How Often Each Tajweed Rule Comes"),
+                                 caption: String(localized: "The same pattern in tajweed: a few rules on every line"))
+            }
+        } header: {
+            StudySectionHeader(String(localized: "TAJWEED"), systemImage: "waveform")
+        }
+    }
+    #endif
+
     @ViewBuilder
     private func reviewSection(_ vocabulary: QuranVocabulary) -> some View {
         let missed = progress.missed.filter { vocabulary.word(key: $0.id) != nil }
@@ -201,15 +222,6 @@ struct QuranWordsView: View {
                 .padding(.vertical, 4)
 
             ArticleDoorRow(door: .article("QuranWordsPillarView"))
-
-            #if HAS_QURAN
-            OpenScreenLink(screen: .tajweedRuleFrequency) {
-                TajweedRuleFrequencyView()
-            } label: {
-                TajweedLinkLabel(systemImage: "chart.bar.fill", title: String(localized: "How Often Each Tajweed Rule Comes"),
-                                 caption: String(localized: "The same pattern in tajweed: a few rules on every line"))
-            }
-            #endif
         } header: {
             StudySectionHeader(String(localized: "THE NUMBERS"), systemImage: "chart.bar")
         } footer: {

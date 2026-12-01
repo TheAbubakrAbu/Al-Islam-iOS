@@ -67,8 +67,9 @@ enum ShareBackdrop: String, CaseIterable, Identifiable {
     var palette: Palette {
         switch self {
         case .classic:
+            // The ground is the lightest the card's lit top reaches under the words (`paintClassic`).
             return Palette(text: .white, arabic: .white, accent: nil, caption: UIColor(white: 1, alpha: 0.62),
-                           allah: Self.rgb(0xFF453A), ground: .black, isDark: true, textShadow: false)
+                           allah: Self.rgb(0xFF453A), ground: Self.rgb(0x24262A), isDark: true, textShadow: false)
         case .frosted:
             return Palette(text: Self.rgb(0x16252B), arabic: Self.rgb(0x0E3B3D), accent: Self.rgb(0x1D5F5B),
                            caption: Self.rgb(0x46585C), allah: Self.rgb(0x9B1B10), ground: Self.rgb(0xC4CCC8),
@@ -91,7 +92,7 @@ enum ShareBackdrop: String, CaseIterable, Identifiable {
     /// Inset from the card edge to the text column.
     func padding(forWidth width: CGFloat) -> CGFloat {
         switch self {
-        case .classic: return 20
+        case .classic: return max(24, (width * 0.074).rounded())
         case .frosted: return max(36, (width * 0.08).rounded() + 18)
         case .nature: return max(24, (width * 0.07).rounded())
         case .editorial: return max(30, (width * 0.075).rounded())
@@ -122,12 +123,13 @@ enum ShareBackdrop: String, CaseIterable, Identifiable {
 
     /// Paints the ground and every decoration that sits UNDER the words (the frosted panel, the
     /// editorial frame and watermark, the geometric lattice). `textFrame` is where the words go;
-    /// `watermark` is the editorial card's large faint Arabic.
-    func paint(canvas: CGRect, textFrame: CGRect, watermark: NSAttributedString?, in cg: CGContext) {
+    /// `watermark` is the editorial card's large faint Arabic; `accent` is the card's accent ink,
+    /// which lights the classic card.
+    func paint(canvas: CGRect, textFrame: CGRect, watermark: NSAttributedString?, accent: UIColor? = nil,
+               rim: Bool = true, in cg: CGContext) {
         switch self {
         case .classic:
-            cg.setFillColor(UIColor.black.cgColor)
-            cg.fill(canvas)
+            paintClassic(canvas: canvas, accent: accent, rim: rim, in: cg)
         case .frosted:
             paintFrosted(canvas: canvas, textFrame: textFrame, in: cg)
         case .nature:
@@ -183,6 +185,108 @@ enum ShareBackdrop: String, CaseIterable, Identifiable {
         cg.addLine(to: CGPoint(x: point.x - size, y: point.y))
         cg.closePath()
         cg.fillPath()
+    }
+
+    /// Black, lit from above: a breath of the accent falls from the top edge and is gone before the
+    /// middle of a short card, and a hairline catches the rim. The glow is sized by the card's width,
+    /// never its height, so a long ayah only lengthens the black (2026-11-30: the card was a flat
+    /// black rectangle, which read as a screenshot of a terminal).
+    private func paintClassic(canvas: CGRect, accent: UIColor?, rim drawsRim: Bool, in cg: CGContext) {
+        let w = canvas.width
+        cg.setFillColor(UIColor.black.cgColor)
+        cg.fill(canvas)
+        Self.fillVertical(CGRect(x: 0, y: 0, width: w, height: min(canvas.height, w * 0.9)),
+                          stops: [(UIColor(white: 1, alpha: 0.055), 0), (UIColor(white: 1, alpha: 0), 1)], in: cg)
+        if let accent {
+            cg.saveGState()
+            cg.clip(to: canvas)
+            Self.fillRadial(center: CGPoint(x: w / 2, y: -w * 0.30), radius: w * 0.95,
+                            stops: [(accent.withAlphaComponent(0.34), 0), (accent.withAlphaComponent(0.10), 0.55),
+                                    (accent.withAlphaComponent(0), 1)], in: cg)
+            cg.restoreGState()
+        }
+        // The rim follows the card's own corners; a swatch is cut to its own shape and has none.
+        guard drawsRim else { return }
+        let rim = UIBezierPath(roundedRect: canvas.insetBy(dx: 0.5, dy: 0.5), cornerRadius: cornerRadius - 0.5)
+        cg.setStrokeColor(UIColor(white: 1, alpha: 0.13).cgColor)
+        cg.setLineWidth(1)
+        cg.addPath(rim.cgPath)
+        cg.strokePath()
+    }
+
+    // MARK: Ornaments
+
+    // Drawn by the composer over the ground, in the card's accent, on every design.
+
+    /// A hairline that fades away from `from` toward `to`.
+    private static func fadingRule(from: CGPoint, to: CGPoint, color: UIColor, in cg: CGContext) {
+        guard let gradient = gradient([(color.withAlphaComponent(0.6), 0), (color.withAlphaComponent(0), 1)]) else { return }
+        cg.saveGState()
+        cg.clip(to: CGRect(x: min(from.x, to.x), y: from.y - 0.5, width: abs(to.x - from.x), height: 1))
+        cg.drawLinearGradient(gradient, start: from, end: to, options: [])
+        cg.restoreGState()
+    }
+
+    /// The rule between the Arabic and what explains it: a diamond between two fading hairlines.
+    static func drawDivider(center: CGPoint, reach: CGFloat, color: UIColor, in cg: CGContext) {
+        diamond(at: center, size: 3, color: color.withAlphaComponent(0.9), in: cg)
+        for side: CGFloat in [-1, 1] {
+            fadingRule(from: CGPoint(x: center.x + side * 9, y: center.y),
+                       to: CGPoint(x: center.x + side * (9 + reach), y: center.y), color: color, in: cg)
+        }
+    }
+
+    /// The flanks of the Arabic reference: a small diamond and a fading hairline on each side of
+    /// words `halfWidth` wide either way from `center`.
+    static func drawFlanks(center: CGPoint, halfWidth: CGFloat, reach: CGFloat, color: UIColor, in cg: CGContext) {
+        for side: CGFloat in [-1, 1] {
+            let inner = center.x + side * (halfWidth + 12)
+            diamond(at: CGPoint(x: inner, y: center.y), size: 2.2, color: color.withAlphaComponent(0.85), in: cg)
+            fadingRule(from: CGPoint(x: inner + side * 6, y: center.y),
+                       to: CGPoint(x: inner + side * (6 + reach), y: center.y), color: color, in: cg)
+        }
+    }
+
+    // MARK: Swatches
+
+    @MainActor private static var swatches: [String: UIImage] = [:]
+
+    /// A small picture of the design for the share sheet's style row: the backdrop painted the way
+    /// a card is, with three bars in its inks where the words go. Cached per design and accent.
+    @MainActor func swatch(accent: UIColor) -> UIImage {
+        let palette = self.palette
+        let ink = ShareInk.readable(palette.accent ?? accent, on: palette.ground, dark: palette.isDark, minimum: 4.5)
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        ink.getRed(&r, green: &g, blue: &b, alpha: &a)
+        let key = "\(rawValue)-\(Int(r * 255))-\(Int(g * 255))-\(Int(b * 255))"
+        if let cached = Self.swatches[key] { return cached }
+
+        // Painted at a third of a card's width so the scenery keeps its proportions, then shown small.
+        let side: CGFloat = 132
+        let canvas = CGRect(x: 0, y: 0, width: side, height: side)
+        let inset = padding(forWidth: side) * 0.8
+        let top = self == .nature ? side * 0.52 : (self == .frosted ? side * 0.26 : inset)
+        let textFrame = CGRect(x: inset, y: top, width: side - 2 * inset, height: side - top - (self == .frosted ? side * 0.26 : inset))
+        let image = UIGraphicsImageRenderer(size: canvas.size).image { context in
+            let cg = context.cgContext
+            paint(canvas: canvas, textFrame: textFrame, watermark: nil, accent: ink, rim: false, in: cg)
+            // The words, as bars: the Arabic's ink over two lines of the translation's.
+            let bars: [(width: CGFloat, color: UIColor)] = [
+                (0.50, palette.arabic), (0.40, palette.text.withAlphaComponent(0.55)), (0.26, ink),
+            ]
+            let height = side * 0.062, gap = side * 0.058
+            let block = CGFloat(bars.count) * height + CGFloat(bars.count - 1) * gap
+            var y = textFrame.midY - block / 2
+            for bar in bars {
+                let rect = CGRect(x: canvas.midX - side * bar.width / 2, y: y, width: side * bar.width, height: height)
+                cg.setFillColor(bar.color.cgColor)
+                cg.addPath(UIBezierPath(roundedRect: rect, cornerRadius: height / 2).cgPath)
+                cg.fillPath()
+                y += height + gap
+            }
+        }
+        Self.swatches[key] = image
+        return image
     }
 
     /// A pale morning sky over two ranges of hills; the words sit on a milky glass panel whose

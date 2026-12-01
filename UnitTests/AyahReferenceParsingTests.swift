@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 @testable import iPhone
 
@@ -112,5 +113,41 @@ final class ShareAyahReferenceLabelTests: XCTestCase {
 
     func testArabicDigitsAndComma() {
         XCTAssertEqual(ShareAyahSheet.referenceLabel(ayahIDs: [1, 2, 5], arabicDigits: true), "١-٢، ٥")
+    }
+}
+
+/// The share card's inks and sizes (`ShareBackdrop`, `ShareAyahSheet.arabicCardScale`).
+final class ShareAyahCardTests: XCTestCase {
+    /// Every design's own inks clear its ground, the classic card's lit top included (its ground
+    /// stopped being pure black on 2026-11-30): the words, the Arabic, the captions and the design's
+    /// accent at 4.5:1, the Allah ink at 3:1, the floor `ShareInk.enforce` holds every other run to.
+    func testEveryDesignsInksClearItsGround() {
+        for backdrop in ShareBackdrop.allCases {
+            let palette = backdrop.palette
+            var inks: [(String, UIColor)] = [("text", palette.text), ("arabic", palette.arabic), ("caption", palette.caption)]
+            if let accent = palette.accent { inks.append(("accent", accent)) }
+            for (name, ink) in inks {
+                XCTAssertGreaterThanOrEqual(ShareInk.contrast(ink, on: palette.ground), 4.5, "\(backdrop.rawValue) \(name)")
+            }
+            XCTAssertGreaterThanOrEqual(ShareInk.contrast(palette.allah, on: palette.ground), 3, "\(backdrop.rawValue) allah")
+        }
+    }
+
+    /// The Arabic is the card's headline for a short ayah and settles toward reading size as the
+    /// passage grows: never larger for more words, and never back at the old card's 1.15.
+    func testArabicShrinksAsThePassageGrows() {
+        var last = CGFloat.greatestFiniteMagnitude
+        for words in [0, 1, 4, 9, 10, 21, 22, 45, 46, 130, 600] {
+            let scale = ShareAyahSheet.arabicCardScale(words: words)
+            XCTAssertLessThanOrEqual(scale, last, "\(words) words")
+            XCTAssertGreaterThan(scale, 1.15, "\(words) words")
+            last = scale
+        }
+    }
+
+    /// A selection long enough to scroll opens the sheet tall whatever was shared last.
+    func testALongSelectionOpensTall() {
+        XCTAssertTrue(ShareAyahSheet.opensLarge(ayahCount: 4))
+        XCTAssertTrue(ShareAyahSheet.opensLarge(ayahCount: ShareAyahSheet.imageAyahLimit + 1))
     }
 }

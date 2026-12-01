@@ -502,8 +502,8 @@ struct TajweedLessonDetailView: View {
                                                 subtitle: String(localized: "What each sign above the line asks of you."), accent: accent)
                             .articleAnchor(TajweedLesson.anchor("extras")),
                     footer: Text("These signs guide the meaning, not your breathing.")) {
-                QuranSignsSectionContent(accentColor: accent)
-                    .padding(.vertical, 4)
+                // A lesson already: no door out to the waqf article under its tiles.
+                QuranSignsSectionContent(accentColor: accent, includeLearnMoreLink: false)
             }
         }
     }
@@ -1420,6 +1420,8 @@ struct TajweedQuizCards: View {
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill((tint ?? accent).opacity(tint == nil ? 0.07 : 0.14)))
             .opacity(answered && !reveal && !wrongPick ? 0.55 : 1)
+            // The pop and the shake; no corner badge, the row already ends in its check or cross.
+            .studyAnswerFeedback(StudyChoiceState(answered: answered, isAnswer: isAnswer, picked: chosen == index), badge: false)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

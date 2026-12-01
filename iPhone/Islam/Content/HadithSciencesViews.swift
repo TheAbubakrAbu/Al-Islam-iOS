@@ -13,7 +13,7 @@ import SwiftUI
 /// The sciences of hadith (mustalah al-hadith): why reports are verified, the chain and the text, the
 /// five conditions of a sahih hadith, the scale of grades, the weighing of narrators, hidden defects,
 /// the classes of report by who is speaking, the classic books of the science, and how this app grades.
-/// First of the HADITH & ITS SCIENCES group, beside How the Hadith Were Preserved.
+/// Science of Hadith, THE FOUNDATIONS (in Pillars & Beliefs until 2026-11-30).
 struct HadithSciencesView: View {
     var body: some View {
         List {
@@ -178,12 +178,12 @@ struct HadithSciencesView: View {
             .bullet("**Ibn Hajar al-Asqalaani** (d. 852 AH), **Nukhbat al-Fikar**, the whole science in a few pages, and his own commentary on it, **Nuzhat an-NaDhar**, still among the first texts a student reads."),
             .timeline([
                 ArticleMoment("Before the handbooks", "Practised before it was a subject of its own", "Ash-Shafi‘i’s ar-Risaalah, Muslim’s introduction to his Sahih, and at-Tirmidhi’s short treatise on hidden defects."),
-                ArticleMoment("d. 360 AH", "Ar-Raamahurmuzi", "**Al-MuHaddith al-FaaSil**: among the first, though it did not cover everything."),
-                ArticleMoment("d. 405 AH", "Al-Haakim an-Naysaaboori", "**Ma‘rifat Uloom al-Hadith**: fuller, but not refined or arranged."),
-                ArticleMoment("d. 463 AH", "Al-KhaTeeb al-Baghdaadi", "**Al-Kifaayah** on the rules of narration and **al-Jaami‘** on its manners."),
-                ArticleMoment("d. 643 AH", "Ibn aS-Salaah", "**Uloom al-Hadith**, the “Muqaddimah”: it gathered what was scattered, and countless scholars versified, abridged, and annotated it."),
-                ArticleMoment("d. 676 AH", "An-Nawawi", "**At-Taqreeb wat-Tayseer**, an abridgement of Ibn aS-Salaah; as-SuyooTi (d. 911 AH) wrote its commentary, **Tadreeb ar-Raawi**."),
-                ArticleMoment("d. 852 AH", "Ibn Hajar al-Asqalaani", "**Nukhbat al-Fikar**, the whole science in a few pages, and his own commentary on it, **Nuzhat an-NaDhar**."),
+                ArticleMoment("d. 360 AH (970–71 CE)", "Ar-Raamahurmuzi", "**Al-MuHaddith al-FaaSil**: among the first, though it did not cover everything."),
+                ArticleMoment("d. 405 AH (1014 CE)", "Al-Haakim an-Naysaaboori", "**Ma‘rifat Uloom al-Hadith**: fuller, but not refined or arranged."),
+                ArticleMoment("d. 463 AH (1071 CE)", "Al-KhaTeeb al-Baghdaadi", "**Al-Kifaayah** on the rules of narration and **al-Jaami‘** on its manners."),
+                ArticleMoment("d. 643 AH (1245 CE)", "Ibn aS-Salaah", "**Uloom al-Hadith**, the “Muqaddimah”: it gathered what was scattered, and countless scholars versified, abridged, and annotated it."),
+                ArticleMoment("d. 676 AH (1277 CE)", "An-Nawawi", "**At-Taqreeb wat-Tayseer**, an abridgement of Ibn aS-Salaah; as-SuyooTi (d. 911 AH / 1505 CE) wrote its commentary, **Tadreeb ar-Raawi**."),
+                ArticleMoment("d. 852 AH (1449 CE)", "Ibn Hajar al-Asqalaani", "**Nukhbat al-Fikar**, the whole science in a few pages, and his own commentary on it, **Nuzhat an-NaDhar**."),
             ], title: "The handbooks of the science"),
         ]),
         ArticleSection("HOW THIS APP GRADES", only: .long, [
@@ -238,7 +238,7 @@ struct HadithSciencesView: View {
 /// write, the Companions' memory and teaching, travel for a single hadith, the first official
 /// collection under 'Umar ibn 'Abd al-'Aziz, the early books that survive (the Sahifah of Hammam), the
 /// six books, al-Bukhari's method, and the answer to “written down two hundred years later”.
-/// Second of the HADITH & ITS SCIENCES group, beside The Sciences of Hadith.
+/// Science of Hadith, THE BOOKS AND THEIR GRADES (in Pillars & Beliefs until 2026-11-30).
 struct HadithPreservationView: View {
     var body: some View {
         List {
@@ -383,12 +383,12 @@ struct HadithPreservationView: View {
             .step("5. **The early third century:** Abd ar-Razzaaq, Ibn Abi Shaybah, al-Humaydi and Ahmad compile their MuSannafs and Musnads."),
             .step("6. **The later third century (compilers d. 256–303 AH):** the six books, drawing on these written sources and on living teachers, with the chain of every report written out."),
             .timeline([
-                ArticleMoment("To 11 AH", "Written in his lifetime", "Abdullah ibn Amr writes what he hears, with the Prophet’s permission, and a sermon is written down for Abu Shah."),
-                ArticleMoment("11–60 AH", "The next half century", "Hammaam ibn Munabbih writes his SaHeefah from Abu Hurayrah, who died around 58 AH."),
-                ArticleMoment("Around 100 AH", "Gathered by a caliph’s order", "Umar ibn Abd al-Azeez orders the hadith gathered in writing, and az-Zuhri records them by his order."),
-                ArticleMoment("Second century", "Books that are still extant", "Ma‘mar ibn Raashid (d. 154 AH) compiles his Jaami‘ and Malik (d. 179 AH) his MuwaTTa’."),
-                ArticleMoment("Early third century", "MuSannafs and Musnads", "Compiled by Abd ar-Razzaaq, Ibn Abi Shaybah, al-Humaydi and Ahmad."),
-                ArticleMoment("Later third century", "The six books", "Compilers d. 256–303 AH. They draw on these written sources and on living teachers, with the chain of every report written out."),
+                ArticleMoment("To 11 AH (632 CE)", "Written in his lifetime", "Abdullah ibn Amr writes what he hears, with the Prophet’s permission, and a sermon is written down for Abu Shah."),
+                ArticleMoment("11–60 AH (632–80 CE)", "The next half century", "Hammaam ibn Munabbih writes his SaHeefah from Abu Hurayrah, who died around 58 AH (678 CE)."),
+                ArticleMoment("Around 100 AH (719 CE)", "Gathered by a caliph’s order", "Umar ibn Abd al-Azeez orders the hadith gathered in writing, and az-Zuhri records them by his order."),
+                ArticleMoment("Second century AH (8th century CE)", "Books that are still extant", "Ma‘mar ibn Raashid (d. 154 AH / 771 CE) compiles his Jaami‘ and Malik (d. 179 AH / 795 CE) his MuwaTTa’."),
+                ArticleMoment("Early third century AH (early 9th century CE)", "MuSannafs and Musnads", "Compiled by Abd ar-Razzaaq, Ibn Abi Shaybah, al-Humaydi and Ahmad."),
+                ArticleMoment("Later third century AH (later 9th century CE)", "The six books", "Compilers d. 256–303 AH (870–915 CE). They draw on these written sources and on living teachers, with the chain of every report written out."),
             ], title: "The written record, in order"),
             .longOnly(.text("At no point is there a gap of two centuries: each generation wrote and taught from the one before it, and the great books name their sources. The SaHeefah of Hammaam shows a Companion’s student writing in the first century and Muslim quoting the same collection, through the same chain, in the third. Al-Humaydi’s Musnad shows al-Bukhari’s own teacher recording, through the same chain, the hadith that al-Bukhari placed first in his book (Musnad al-Humaydi 28).")),
             .shortOnly(.text("At no point is there a gap of two centuries: each generation wrote and taught from the one before it, and the great books name their sources.")),
@@ -623,7 +623,7 @@ struct HadithRejectorsView: View {
         ]),
         ArticleSection("THE SAME CHAINS CARRIED THE QURAN", [
             .text("A Quranist knows that his muSHaf came through Muhammad (peace and blessings be upon him), which verses belong to it, their order and their pronunciation, only because Muslims passed it on from teacher to student. The reading most of the world recites has a chain like any hadith:"),
-            .isnad("The chain of the reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim in Kufah (d. 127 AH), where it divides into his two narrators: Hafs ibn Sulayman (d. 180 AH), whose narration most Muslims recite, and Shu‘bah.", .hafsReading),
+            .isnad("The chain of the reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim in Kufah (d. 127 AH / 745 CE), where it divides into his two narrators: Hafs ibn Sulayman (d. 180 AH / 796–97 CE), whose narration most Muslims recite, and Shu‘bah.", .hafsReading),
             .longOnly(.text("One of Aasim’s teachers in it, Abu Abd ar-RaHmaan as-Sulami, also narrates in Sahih al-Bukhari from Uthman (may Allah be pleased with him) that the best of the Muslims are those who learn the Quran and teach it (Sahih al-Bukhari 5027).")),
             .longOnly(.hadith("bukhari:5027", cite: "Sahih al-Bukhari 5027", arabic: 15...40, english: [0...17])),
             .longOnly(.text("The Quranist recites on his authority and rejects his hadith. Whether al-FaatiHah reads Maliki or Maaliki yawm ad-deen, both of them Quran, is known only by chains, which Ibn al-Jazari gathered in an-Nashr.")),

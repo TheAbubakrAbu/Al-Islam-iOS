@@ -95,8 +95,15 @@ struct IsnadDiagram: View {
     /// screen); an article's chain asks for it (`ArticleIsnad.compact`).
     var compact = false
 
+    /// Each level's count in a pill at its leading edge, and at a fork the number of roads it opens
+    /// into (Abu, 2026-11-30: "For all chains whether riwayah or qiraah or Hadith mention in pills that's
+    /// easy to spot how many are for each link").
+    var showsLevelCounts = true
+
     private var accent: Color { appearance.accent }
     private var isCompact: Bool { hadith || compact }
+    /// The width kept on each side of a level for its count, so the people stay centred.
+    private static let countGutter: CGFloat = 28
     /// The straight part of a link above and below its chevron.
     private var linkHeight: CGFloat { isCompact ? 5 : 14 }
 
@@ -119,10 +126,16 @@ struct IsnadDiagram: View {
                 if !chain.top.isEmpty { connector }
                 branchColumn(branch)
             } else if chain.branches.count > 1 {
-                // Where the one chain becomes several: a stem, a bar, and a leg down to each road.
+                // Where the one chain becomes several: a stem, a bar, and a leg down to each road, the
+                // number of roads on the bar.
                 IsnadBranchSplit(columns: chain.branches.count, spacing: Self.columnSpacing)
                     .stroke(accent.opacity(0.45), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .frame(height: 26)
+                    .overlay {
+                        if showsLevelCounts {
+                            levelCount(chain.branches.count, roads: true)
+                        }
+                    }
                     .padding(.top, 2)
 
                 HStack(alignment: .top, spacing: Self.columnSpacing) {
@@ -276,10 +289,14 @@ struct IsnadDiagram: View {
     /// link itself, so the arrow runs on from it to the narrator who received by it; every other
     /// title stands `gap` above its people, as it always has.
     private func generation<People: View>(_ layer: IsnadLayer, tracking: CGFloat, gap: CGFloat, leads: Bool = false,
-                                          narrow: Bool = false, @ViewBuilder people: () -> People) -> some View {
+                                          narrow: Bool = false, count: Int? = nil,
+                                          @ViewBuilder people: () -> People) -> some View {
         VStack(spacing: 0) {
             if !layer.title.isEmpty {
-                layerTitle(layer.title, subtitle: layer.subtitle, tracking: tracking, narrow: narrow)
+                HStack(spacing: 6) {
+                    layerTitle(layer.title, subtitle: layer.subtitle, tracking: tracking, narrow: narrow)
+                    if let count { levelCount(count) }
+                }
                 if hadith, Self.isArabic(layer.title) {
                     arrowHead
                         .padding(.bottom, 2)
@@ -313,7 +330,8 @@ struct IsnadDiagram: View {
 
             ForEach(Array(branch.layers.enumerated()), id: \.offset) { index, layer in
                 generation(layer, tracking: 0.6, gap: 6, leads: index == 0 && chain.top.isEmpty && chain.branches.count == 1,
-                           narrow: chain.branches.count > 1) {
+                           narrow: chain.branches.count > 1,
+                           count: counts(layer) && countsByTitle(layer) ? layer.nodes.count : nil) {
                     VStack(spacing: 6) {
                         ForEach(layer.nodes) { node in
                             nodeChip(node)
@@ -352,23 +370,69 @@ struct IsnadDiagram: View {
         }
     }
 
+    /// Whether a level is counted: not the Prophet ﷺ, nor the source above him.
+    private func counts(_ layer: IsnadLayer) -> Bool {
+        showsLevelCounts && !layer.nodes.isEmpty && !layer.nodes.allSatisfy { $0.role == .prophet || $0.role == .source }
+    }
+
+    /// A level with a written title ("THE COMPANIONS") carries its count beside the title; one without
+    /// (a hadith chain's, whose title is its word of transmission) in a gutter at its side, with as much
+    /// room kept on the other side so its people stay centred.
+    private func countsByTitle(_ layer: IsnadLayer) -> Bool {
+        !layer.title.isEmpty && !Self.isArabic(layer.title)
+    }
+
     private func layerBlock(_ layer: IsnadLayer, leads: Bool = false) -> some View {
-        generation(layer, tracking: 0.8, gap: 8, leads: leads) {
-            if layer.nodes.count == 1, let node = layer.nodes.first {
-                nodeChip(node)
-                    .frame(maxWidth: isCompact ? 320 : 300)
-            } else {
-                // Centered rows (Abu, 2026-09-25: "some arent centered"): an adaptive grid filled its
-                // columns from the leading edge, so a pair sat at the left of a wide row on iPad and Mac.
-                IsnadCenteredRows(spacing: 8) {
-                    ForEach(layer.nodes) { node in
+        let gutter = counts(layer) && !countsByTitle(layer)
+        return generation(layer, tracking: 0.8, gap: 8, leads: leads,
+                          count: counts(layer) && countsByTitle(layer) ? layer.nodes.count : nil) {
+            HStack(spacing: 6) {
+                if gutter {
+                    levelCount(layer.nodes.count)
+                        .frame(width: Self.countGutter)
+                }
+                Group {
+                    if layer.nodes.count == 1, let node = layer.nodes.first {
                         nodeChip(node)
-                            .frame(maxHeight: .infinity)
+                            .frame(maxWidth: isCompact ? 320 : 300)
+                    } else {
+                        // Centered rows (Abu, 2026-09-25: "some arent centered"): an adaptive grid filled its
+                        // columns from the leading edge, so a pair sat at the left of a wide row on iPad and Mac.
+                        IsnadCenteredRows(spacing: 8) {
+                            ForEach(layer.nodes) { node in
+                                nodeChip(node)
+                                    .frame(maxHeight: .infinity)
+                            }
+                        }
                     }
+                }
+                .frame(maxWidth: .infinity)
+                if gutter {
+                    Color.clear.frame(width: Self.countGutter, height: 1)
                 }
             }
         }
         .frame(maxWidth: .infinity)
+    }
+
+    /// How many stand at a level ("6" Companions), or how many roads a fork opens into: a small
+    /// capsule, the same on the page and in the shared image.
+    private func levelCount(_ count: Int, roads: Bool = false) -> some View {
+        Text(verbatim: count.formatted())
+            .font(.caption.weight(.bold))
+            .monospacedDigit()
+            .foregroundColor(accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 24, minHeight: 22)
+            .background(Capsule().fill(accent.opacity(0.16)))
+            // On a fork it sits over the bar: a ground of its own beneath the tint hides the line.
+            .background(Capsule().fill(roads ? (forImage ? Color.white : Color(uiColor: .systemBackground)) : Color.clear))
+            .overlay(Capsule().strokeBorder(accent.opacity(0.45), lineWidth: 1))
+            .accessibilityLabel(Text(roads
+                                     ? String(localized: "Divides into \(count) roads")
+                                     : (count == 1 ? String(localized: "1 narrator at this level") : String(localized: "\(count) narrators at this level"))))
     }
 
     @ViewBuilder
@@ -586,7 +650,7 @@ private struct IsnadCenteredRows: Layout {
     var maxItemWidth: CGFloat = 200
 
     private func metrics(width: CGFloat, count: Int) -> (columns: Int, itemWidth: CGFloat) {
-        guard count > 0 else { return (1, 0) }
+        guard count > 0, width.isFinite else { return (max(count, 1), maxItemWidth) }
         let fit = max(1, Int((width + spacing) / (minItemWidth + spacing)))
         let columns = min(count, fit)
         let itemWidth = min(maxItemWidth, (width - spacing * CGFloat(columns - 1)) / CGFloat(columns))
@@ -604,7 +668,9 @@ private struct IsnadCenteredRows: Layout {
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.width
+        // An unbounded width is a stack asking how wide the row could be (it sits beside its count
+        // since 2026-11-30): answered as if none were given. `Int(.infinity)` trapped here.
+        let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
             ?? (maxItemWidth * CGFloat(subviews.count) + spacing * CGFloat(max(0, subviews.count - 1)))
         let (columns, itemWidth) = metrics(width: width, count: subviews.count)
         let heights = rows(subviews, columns: columns, itemWidth: itemWidth).map(\.height)
@@ -894,7 +960,7 @@ private struct IsnadPlainList: View {
 #endif
 
 extension ArticleIsnad {
-    private static let prophet = IsnadNode(name: "Prophet Muhammad ﷺ", arabic: "رَسُولُ اللَّهِ ﷺ", detail: "d. 11 AH", role: .prophet)
+    private static let prophet = IsnadNode(name: "Prophet Muhammad ﷺ", arabic: "رَسُولُ اللَّهِ ﷺ", detail: "d. 11 AH (632 CE)", role: .prophet)
 
     private static func node(_ name: String, _ arabic: String, _ detail: String, _ role: IsnadNode.Role) -> IsnadNode {
         IsnadNode(name: name, arabic: arabic, detail: detail, role: role)
@@ -913,21 +979,21 @@ extension ArticleIsnad {
         chain: IsnadChain(
             top: [
                 layer("THE PROPHET ﷺ", prophet),
-                layer("THE COMPANION", node("Umar ibn al-KhaTTaab", "عُمَرُ بنُ الخَطَّابِ", "d. 23 AH, from the minbar", .companion)),
-                layer("THE SUCCESSOR", node("Alqamah ibn Waqqas al-Laythi", "عَلقَمَةُ بنُ وَقَّاصٍ اللَّيثِيُّ", "of Madinah, d. 65–86 AH", .successor)),
-                layer("HIS STUDENT", node("Muhammad ibn Ibrahim at-Taymi", "مُحَمَّدُ بنُ إِبرَاهِيمَ التَّيمِيُّ", "of Madinah, d. 120 AH", .successor)),
-                layer("WHERE THE CHAIN DIVIDES", node("Yahya ibn Sa‘id al-AnSaari", "يَحيَى بنُ سَعِيدٍ الأَنصَارِيُّ", "of Madinah, d. 144 AH or after", .imam)),
+                layer("THE COMPANION", node("Umar ibn al-KhaTTaab", "عُمَرُ بنُ الخَطَّابِ", "from the minbar, d. 23 AH (644 CE)", .companion)),
+                layer("THE SUCCESSOR", node("Alqamah ibn Waqqas al-Laythi", "عَلقَمَةُ بنُ وَقَّاصٍ اللَّيثِيُّ", "of Madinah, d. 65–86 AH (684–705 CE)", .successor)),
+                layer("HIS STUDENT", node("Muhammad ibn Ibrahim at-Taymi", "مُحَمَّدُ بنُ إِبرَاهِيمَ التَّيمِيُّ", "of Madinah, d. 120 AH (738 CE)", .successor)),
+                layer("WHERE THE CHAIN DIVIDES", node("Yahya ibn Sa‘id al-AnSaari", "يَحيَى بنُ سَعِيدٍ الأَنصَارِيُّ", "of Madinah, d. 144 AH (761–62 CE) or after", .imam)),
             ],
             branches: [
                 IsnadBranch(id: "bukhari", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Sufyan ibn Uyaynah", "سُفيَانُ بنُ عُيَينَةَ", "of Makkah, d. 198 AH", .link)),
-                    layer("HIS STUDENT", node("al-Humaydi", "عَبدُ اللَّهِ بنُ الزُّبَيرِ الحُمَيدِيُّ", "of Makkah, d. 219 AH", .link)),
-                    layer("THE COLLECTOR", node("al-Bukhari", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH", .narrator)),
+                    layer("HIS STUDENT", node("Sufyan ibn Uyaynah", "سُفيَانُ بنُ عُيَينَةَ", "of Makkah, d. 198 AH (814 CE)", .link)),
+                    layer("HIS STUDENT", node("al-Humaydi", "عَبدُ اللَّهِ بنُ الزُّبَيرِ الحُمَيدِيُّ", "of Makkah, d. 219 AH (834 CE)", .link)),
+                    layer("THE COLLECTOR", node("al-Bukhari", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH (870 CE)", .narrator)),
                 ]),
                 IsnadBranch(id: "muslim", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "of Madinah, d. 179 AH", .link)),
-                    layer("HIS STUDENT", node("al-Qa‘nabi", "عَبدُ اللَّهِ بنُ مَسلَمَةَ القَعنَبِيُّ", "of Basrah, d. 221 AH", .link)),
-                    layer("THE COLLECTOR", node("Muslim", "مُسلِمُ بنُ الحَجَّاجِ", "d. 261 AH", .narrator)),
+                    layer("HIS STUDENT", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "of Madinah, d. 179 AH (795 CE)", .link)),
+                    layer("HIS STUDENT", node("al-Qa‘nabi", "عَبدُ اللَّهِ بنُ مَسلَمَةَ القَعنَبِيُّ", "of Basrah, d. 221 AH (836 CE)", .link)),
+                    layer("THE COLLECTOR", node("Muslim", "مُسلِمُ بنُ الحَجَّاجِ", "d. 261 AH (875 CE)", .narrator)),
                 ]),
             ]))
 
@@ -958,19 +1024,19 @@ extension ArticleIsnad {
         chain: IsnadChain(
             top: [
                 layer("THE PROPHET ﷺ", prophet),
-                layer("THE COMPANION", node("Abu Hurayrah", "أَبُو هُرَيرَةَ", "d. 57–59 AH", .companion)),
-                layer("WHO WROTE IT DOWN", node("Hammaam ibn Munabbih", "هَمَّامُ بنُ مُنَبِّهٍ", "of San‘a, d. 132 AH", .successor)),
-                layer("HIS STUDENT", node("Ma‘mar ibn Raashid", "مَعمَرُ بنُ رَاشِدٍ", "of Basrah, settled in Yemen, d. 154 AH", .link)),
-                layer("WHERE THE CHAIN DIVIDES", node("Abd ar-Razzaaq aS-San‘aani", "عَبدُ الرَّزَّاقِ الصَّنعَانِيُّ", "author of the MuSannaf, d. 211 AH", .imam)),
+                layer("THE COMPANION", node("Abu Hurayrah", "أَبُو هُرَيرَةَ", "d. 57–59 AH (676–79 CE)", .companion)),
+                layer("WHO WROTE IT DOWN", node("Hammaam ibn Munabbih", "هَمَّامُ بنُ مُنَبِّهٍ", "of San‘a, d. 132 AH (749–50 CE)", .successor)),
+                layer("HIS STUDENT", node("Ma‘mar ibn Raashid", "مَعمَرُ بنُ رَاشِدٍ", "of Basrah, settled in Yemen, d. 154 AH (771 CE)", .link)),
+                layer("WHERE THE CHAIN DIVIDES", node("Abd ar-Razzaaq aS-San‘aani", "عَبدُ الرَّزَّاقِ الصَّنعَانِيُّ", "author of the MuSannaf, d. 211 AH (826–27 CE)", .imam)),
             ],
             branches: [
                 IsnadBranch(id: "bukhari", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Yahya ibn Musa", "يَحيَى بنُ مُوسَى", "of Balkh, d. 240 AH", .link)),
-                    layer("THE COLLECTOR", node("al-Bukhari", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH", .narrator)),
+                    layer("HIS STUDENT", node("Yahya ibn Musa", "يَحيَى بنُ مُوسَى", "of Balkh, d. 240 AH (854–55 CE)", .link)),
+                    layer("THE COLLECTOR", node("al-Bukhari", "مُحَمَّدُ بنُ إِسمَاعِيلَ البُخَارِيُّ", "d. 256 AH (870 CE)", .narrator)),
                 ]),
                 IsnadBranch(id: "muslim", highlighted: true, layers: [
-                    layer("HIS STUDENT", node("Muhammad ibn Raafi‘", "مُحَمَّدُ بنُ رَافِعٍ", "of Nishapur, d. 245 AH", .link)),
-                    layer("THE COLLECTOR", node("Muslim", "مُسلِمُ بنُ الحَجَّاجِ", "d. 261 AH", .narrator)),
+                    layer("HIS STUDENT", node("Muhammad ibn Raafi‘", "مُحَمَّدُ بنُ رَافِعٍ", "of Nishapur, d. 245 AH (859–60 CE)", .link)),
+                    layer("THE COLLECTOR", node("Muslim", "مُسلِمُ بنُ الحَجَّاجِ", "d. 261 AH (875 CE)", .narrator)),
                 ]),
             ]))
 
@@ -982,11 +1048,11 @@ extension ArticleIsnad {
         chain: IsnadChain(
             top: [
                 layer("THE PROPHET ﷺ", prophet),
-                layer("THE COMPANION", node("Abdullah ibn Umar", "عَبدُ اللَّهِ بنُ عُمَرَ", "d. 73 AH", .companion)),
-                layer("HIS FREED SLAVE", node("Naafi‘", "نَافِعٌ مَولَى ابنِ عُمَرَ", "of Madinah, d. 117 AH", .successor)),
-                layer("THE IMAM OF MADINAH", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH", .narrator)),
-                layer("HIS STUDENT", node("ash-Shafi‘i", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH", .link)),
-                layer("HIS STUDENT", node("Ahmad ibn Hanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH", .link)),
+                layer("THE COMPANION", node("Abdullah ibn Umar", "عَبدُ اللَّهِ بنُ عُمَرَ", "d. 73 AH (693 CE)", .companion)),
+                layer("HIS FREED SLAVE", node("Naafi‘", "نَافِعٌ مَولَى ابنِ عُمَرَ", "of Madinah, d. 117 AH (735–36 CE)", .successor)),
+                layer("THE IMAM OF MADINAH", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH (795 CE)", .narrator)),
+                layer("HIS STUDENT", node("ash-Shafi‘i", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH (820 CE)", .link)),
+                layer("HIS STUDENT", node("Ahmad ibn Hanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH (855 CE)", .link)),
             ],
             branches: []))
 
@@ -1003,22 +1069,22 @@ extension ArticleIsnad {
                 layer("BROUGHT DOWN BY", node("Jibril", "جِبرِيلُ عَلَيهِ السَّلَامُ", "the trustworthy Spirit (26:193)", .companion)),
                 layer("TO", prophet),
                 layer("WHO TAUGHT IT TO THE COMPANIONS",
-                      node("Abdullah ibn Mas‘ud", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "d. 32 AH", .companion),
-                      node("Saalim, mawla of Abu Hudhayfah", "سَالِمٌ مَولَى أَبِي حُذَيفَةَ", "fell at al-Yamaamah, 12 AH", .companion),
-                      node("Mu‘adh ibn Jabal", "مُعَاذُ بنُ جَبَلٍ", "d. 18 AH", .companion),
-                      node("Ubayy ibn Ka‘b", "أُبَيُّ بنُ كَعبٍ", "d. 30 AH", .companion),
-                      node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "his scribe, d. 45 AH", .companion),
-                      node("Ali ibn Abi Talib", "عَلِيُّ بنُ أَبِي طَالِبٍ", "d. 40 AH", .companion)),
-                layer("GATHERED INTO ONE VOLUME, 12 AH",
-                      node("Abu Bakr aS-Siddeeq", "أَبُو بَكرٍ الصِّدِّيقُ", "ordered it at Umar's counsel, d. 13 AH", .imam),
+                      node("Abdullah ibn Mas‘ud", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "d. 32 AH (653 CE)", .companion),
+                      node("Saalim, mawla of Abu Hudhayfah", "سَالِمٌ مَولَى أَبِي حُذَيفَةَ", "fell at al-Yamaamah, 12 AH (633 CE)", .companion),
+                      node("Mu‘adh ibn Jabal", "مُعَاذُ بنُ جَبَلٍ", "d. 18 AH (639 CE)", .companion),
+                      node("Ubayy ibn Ka‘b", "أُبَيُّ بنُ كَعبٍ", "d. 30 AH (650–51 CE)", .companion),
+                      node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "his scribe, d. 45 AH (665 CE)", .companion),
+                      node("Ali ibn Abi Talib", "عَلِيُّ بنُ أَبِي طَالِبٍ", "d. 40 AH (661 CE)", .companion)),
+                layer("GATHERED INTO ONE VOLUME, 12 AH (633 CE)",
+                      node("Abu Bakr aS-Siddeeq", "أَبُو بَكرٍ الصِّدِّيقُ", "ordered it at Umar's counsel, d. 13 AH (634 CE)", .imam),
                       node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "gathered it from the written pieces and the memories of men", .link)),
                 layer("KEPT BY", node("Hafsah bint Umar", "حَفصَةُ بِنتُ عُمَرَ", "the sheets passed from Abu Bakr to Umar, then to her", .link)),
-                layer("COPIED UNDER UTHMAN, c. 25 AH",
-                      node("Uthman ibn Affan", "عُثمَانُ بنُ عَفَّانَ", "ordered the copies, d. 35 AH", .imam),
-                      node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "d. 45 AH", .link),
-                      node("Abdullah ibn az-Zubayr", "عَبدُ اللَّهِ بنُ الزُّبَيرِ", "d. 73 AH", .link),
-                      node("Sa‘id ibn al-As", "سَعِيدُ بنُ العَاصِ", "d. c. 59 AH", .link),
-                      node("Abd ar-RaHmaan ibn al-Haarith", "عَبدُ الرَّحمَنِ بنُ الحَارِثِ بنِ هِشَامٍ", "d. 43 AH", .link)),
+                layer("COPIED UNDER UTHMAN, c. 25 AH (c. 645 CE)",
+                      node("Uthman ibn Affan", "عُثمَانُ بنُ عَفَّانَ", "ordered the copies, d. 35 AH (656 CE)", .imam),
+                      node("Zayd ibn Thaabit", "زَيدُ بنُ ثَابِتٍ", "d. 45 AH (665 CE)", .link),
+                      node("Abdullah ibn az-Zubayr", "عَبدُ اللَّهِ بنُ الزُّبَيرِ", "d. 73 AH (692 CE)", .link),
+                      node("Sa‘id ibn al-As", "سَعِيدُ بنُ العَاصِ", "d. c. 59 AH (c. 679 CE)", .link),
+                      node("Abd ar-RaHmaan ibn al-Haarith", "عَبدُ الرَّحمَنِ بنُ الحَارِثِ بنِ هِشَامٍ", "d. 43 AH (663–64 CE)", .link)),
                 layer("SENT TO THE CITIES, AND READ THERE BY",
                       node("Madinah", "المَدِينَةُ", "Naafi‘ and Abu Ja‘far", .student),
                       node("Makkah", "مَكَّةُ", "Ibn Kathir", .student),
@@ -1039,21 +1105,21 @@ extension ArticleIsnad {
             ],
             branches: [
                 IsnadBranch(id: "kufa", highlighted: true, layers: [
-                    layer("THE COMPANION", node("Abdullah ibn Mas‘ud", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "d. 32 AH, taught in Kufah", .companion)),
-                    layer("HIS STUDENT", node("Alqamah ibn Qays", "عَلقَمَةُ بنُ قَيسٍ النَّخَعِيُّ", "d. after 60 AH", .successor)),
-                    layer("HIS STUDENT", node("Ibrahim an-Nakha‘i", "إِبرَاهِيمُ النَّخَعِيُّ", "d. 96 AH", .successor)),
-                    layer("HIS STUDENT", node("Hammaad ibn Abi Sulayman", "حَمَّادُ بنُ أَبِي سُلَيمَانَ", "d. 120 AH", .link)),
-                    layer("THE IMAM", node("Abu Hanifah", "أَبُو حَنِيفَةَ النُّعمَانُ", "d. 150 AH", .narrator)),
+                    layer("THE COMPANION", node("Abdullah ibn Mas‘ud", "عَبدُ اللَّهِ بنُ مَسعُودٍ", "taught in Kufah, d. 32 AH (653 CE)", .companion)),
+                    layer("HIS STUDENT", node("Alqamah ibn Qays", "عَلقَمَةُ بنُ قَيسٍ النَّخَعِيُّ", "d. after 60 AH (after 679 CE)", .successor)),
+                    layer("HIS STUDENT", node("Ibrahim an-Nakha‘i", "إِبرَاهِيمُ النَّخَعِيُّ", "d. 96 AH (714–15 CE)", .successor)),
+                    layer("HIS STUDENT", node("Hammaad ibn Abi Sulayman", "حَمَّادُ بنُ أَبِي سُلَيمَانَ", "d. 120 AH (738 CE)", .link)),
+                    layer("THE IMAM", node("Abu Hanifah", "أَبُو حَنِيفَةَ النُّعمَانُ", "d. 150 AH (767 CE)", .narrator)),
                     layer("HIS STUDENTS",
-                          node("Abu Yusuf", "أَبُو يُوسُفَ", "d. 182 AH", .student),
-                          node("Muhammad ash-Shaybaani", "مُحَمَّدُ بنُ الحَسَنِ الشَّيبَانِيُّ", "d. 189 AH", .student)),
+                          node("Abu Yusuf", "أَبُو يُوسُفَ", "d. 182 AH (798 CE)", .student),
+                          node("Muhammad ash-Shaybaani", "مُحَمَّدُ بنُ الحَسَنِ الشَّيبَانِيُّ", "d. 189 AH (805 CE)", .student)),
                 ]),
                 IsnadBranch(id: "madinah", highlighted: true, layers: [
-                    layer("THE COMPANION", node("Abdullah ibn Umar", "عَبدُ اللَّهِ بنُ عُمَرَ", "d. 73 AH, of Madinah", .companion)),
-                    layer("HIS STUDENT", node("Naafi‘", "نَافِعٌ مَولَى ابنِ عُمَرَ", "d. 117 AH", .successor)),
-                    layer("THE IMAM", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH", .narrator)),
-                    layer("HIS STUDENT", node("ash-Shafi‘i", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH", .narrator)),
-                    layer("HIS STUDENT", node("Ahmad ibn Hanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH", .narrator)),
+                    layer("THE COMPANION", node("Abdullah ibn Umar", "عَبدُ اللَّهِ بنُ عُمَرَ", "of Madinah, d. 73 AH (693 CE)", .companion)),
+                    layer("HIS STUDENT", node("Naafi‘", "نَافِعٌ مَولَى ابنِ عُمَرَ", "d. 117 AH (735–36 CE)", .successor)),
+                    layer("THE IMAM", node("Malik ibn Anas", "مَالِكُ بنُ أَنَسٍ", "d. 179 AH (795 CE)", .narrator)),
+                    layer("HIS STUDENT", node("ash-Shafi‘i", "مُحَمَّدُ بنُ إِدرِيسَ الشَّافِعِيُّ", "d. 204 AH (820 CE)", .narrator)),
+                    layer("HIS STUDENT", node("Ahmad ibn Hanbal", "أَحمَدُ بنُ حَنبَلٍ", "d. 241 AH (855 CE)", .narrator)),
                 ]),
             ]))
 

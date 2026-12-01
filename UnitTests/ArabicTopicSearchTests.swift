@@ -51,16 +51,27 @@ final class ArabicTopicSearchTests: XCTestCase {
         XCTAssertFalse(ids("laam alif").contains("baaHaa"))
     }
 
-    func testSectionsWithoutAPageScroll() {
-        XCTAssertEqual(ArabicTopicCatalog.numbers.opens, .scroll(rowID: ArabicTopicRowID.numbers))
-        XCTAssertEqual(ArabicTopicCatalog.signs.opens, .scroll(rowID: ArabicTopicRowID.signs))
+    func testNumbersAndSignsAreFound() {
         XCTAssertTrue(ids("numbers").contains("numbers"))
         XCTAssertTrue(ids("digits").contains("numbers"))
         XCTAssertTrue(ids("waqf").contains("signs"))
-        XCTAssertTrue(ids("mandatory stop").contains("signs"), "a sign's own name finds the section")
-        for topic in ArabicTopicCatalog.all where topic.opens != .page {
-            XCTAssertTrue(topic.id == "numbers" || topic.id == "signs", topic.id)
+        XCTAssertTrue(ids("mandatory stop").contains("signs"), "a sign's own name finds the page")
+    }
+
+    /// The alphabet's shelves (2026-11-30): every page the screen opens is a tile on exactly one shelf,
+    /// except the grammar and Quran Words, which are Islam resources of their own now.
+    func testEveryScreenTopicIsOnOneShelf() {
+        let shelved = ArabicTopicCatalog.shelves.flatMap(\.topics).map(\.id)
+        XCTAssertEqual(Set(shelved).count, shelved.count, "no tile on two shelves")
+        for expected in ["families", "soundAlikes", "vowelLetters", "tashkeel", "defaultTashkeel", "wasl",
+                         "baaHaa", "laamAlif", "maqsurahYaa", "numbers", "signs",
+                         "readingTest", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"] {
+            XCTAssertTrue(shelved.contains(expected), expected)
         }
+        for moved in ["basics", "pronouns", "noun", "verb", "harf", "quranWords"] {
+            XCTAssertFalse(shelved.contains(moved), "\(moved) is its own resource now")
+        }
+        XCTAssertEqual(ArabicTopicCatalog.grammarShelf.first?.id, "basics", "Basic Grammar leads the grammar resource")
     }
 
     func testShortQueriesAnswerNothingUntilThreeLetters() {

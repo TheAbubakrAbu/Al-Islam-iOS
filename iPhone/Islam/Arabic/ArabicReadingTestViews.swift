@@ -812,6 +812,8 @@ struct ReadingSessionView: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 76)
+            // The built answer settles like a picked choice: a pop when right, a shake when not.
+            .studyAnswerFeedback(buildRight == true ? .right : buildRight == false ? .wrong : .idle)
 
             FlowLayoutView(spacing: 8) {
                 ForEach(question.tiles) { tile in
@@ -852,7 +854,7 @@ struct ReadingSessionView: View {
                     }
 
                     StudyControlButton(title: String(localized: "Check"), systemImage: "checkmark", enabled: !placed.isEmpty, filled: true) {
-                        check(question)
+                        withAnimation(StudyMotion.settle) { check(question) }
                     }
                 }
             }
@@ -942,13 +944,17 @@ struct ReadingSessionView: View {
 
                     HStack(spacing: 8) {
                         StudyControlButton(title: String(localized: "Not Yet"), systemImage: "xmark") {
-                            chosen = 1
-                            tally(false, question)
+                            withAnimation(StudyMotion.settle) {
+                                chosen = 1
+                                tally(false, question)
+                            }
                         }
 
                         StudyControlButton(title: String(localized: "I Read It Right"), systemImage: "checkmark", filled: true) {
-                            chosen = 0
-                            tally(true, question)
+                            withAnimation(StudyMotion.settle) {
+                                chosen = 0
+                                tally(true, question)
+                            }
                         }
                     }
                 }

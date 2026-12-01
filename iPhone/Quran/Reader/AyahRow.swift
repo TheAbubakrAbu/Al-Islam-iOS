@@ -110,8 +110,9 @@ struct AyahRow: View, Equatable {
     /// This ayah's pinch zoom, times `compactScale` in a compact list.
     private var textScale: CGFloat { zoomScale * (compact ? Self.compactScale : 1) }
 
-    /// How much smaller a compact list sets the text (`compact`).
-    static let compactScale: CGFloat = 0.8
+    /// How much smaller a compact list sets the text (`compact`), the Arabic and the English alike:
+    /// a translation at the default size lands on the search rows' footnote size (`AyahSearchRow`).
+    static let compactScale: CGFloat = 0.76
 
     let surah: Surah
     let ayah: Ayah
@@ -119,9 +120,18 @@ struct AyahRow: View, Equatable {
     var comparisonQiraahOverride: String? = nil
     var renderSettingsSignature: String = ""
     /// The reader's Compact switch (Abu, 2026-11-29: "a button for list and Quran view and Hadith to
-    /// make everything compact"): the text a fifth smaller, ONE translation (Saheeh where it is on),
-    /// no transliteration, and less air between the lines. A line a search forces open still shows.
+    /// make everything compact"): the search row's look (Abu, 2026-11-30: "make it also be similar to
+    /// ayah search row ... but don't remove any info"), searching or not. The text a quarter smaller,
+    /// the English secondary and without its "N." (the pill says it), ONE translation where both are
+    /// on (Saheeh, or the Clear Quran when a search matches only it; both when it matches both), and
+    /// less air everywhere: between the lines, around the row (`compactRowTrim`) and between the
+    /// rows (the reader's section spacing). The transliteration, the similar-ayah chip, the note and
+    /// every control stay. A line a search forces open still shows.
     var compact: Bool = false
+
+    /// How much of the List row's own top and bottom inset a compact row takes back, as negative
+    /// padding: the inset is the system's, and this keeps the row's look on iOS 16 too.
+    private static let compactRowTrim: CGFloat = 5
     /// Set by the settings size pages, which show this row as their preview (`ReaderRowPreview`):
     /// the sizes under a slider's thumb, read ahead of the stored ones. Nil everywhere else.
     var preview: ReaderRowPreview? = nil
@@ -562,7 +572,7 @@ struct AyahRow: View, Equatable {
             fg: .primary,
             preStyledSource: preStyled,
             beginnerMode: beginner,
-            trailingSuffix: " \(ayah.idArabic)",
+            trailingSuffix: AyahNumberGlue.suffix(ayah.idArabic),
             trailingSuffixFont: suffixFont,
             trailingSuffixColor: ayahNumberColor,
             highlightAllahNames: displayChoices.highlightAllah,
@@ -1044,20 +1054,22 @@ struct AyahRow: View, Equatable {
             return arrivalTerm
         }()
         let hasSearch = !activeTerm.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        // Without the search operators (& | ! # ^ % $), as the highlight reads it: "patience & prayer"
+        // matched no field whole, so no line it was in was forced open.
         let normalizedQuery = hasSearch
-            ? settings.cleanSearch(activeTerm, whitespace: true).removingArabicDiacriticsAndSigns
+            ? settings.cleanSearch(activeTerm.removingAyahSearchOperators, whitespace: true).removingArabicDiacriticsAndSigns
             : ""
         let matchSources = hasSearch ? normalizedMatchSources() : nil
 
-        let mTranslit = matchSources?.transliteration.contains(normalizedQuery) ?? false
-        let mSaheeh = matchSources?.saheeh.contains(normalizedQuery) ?? false
-        let mMustafa = matchSources?.mustafa.contains(normalizedQuery) ?? false
+        let mTranslit = matchSources.map { Self.field($0.transliteration, carries: normalizedQuery) } ?? false
+        let mSaheeh = matchSources.map { Self.field($0.saheeh, carries: normalizedQuery) } ?? false
+        let mMustafa = matchSources.map { Self.field($0.mustafa, carries: normalizedQuery) } ?? false
         // Guarantee a highlight: the LIST FILTER that put this row on screen normalizes differently than these
         // per-field checks (it also strips silent letters), so a row can match the filter while none of the
         // fields' exact-contains checks fire. When that happens, force the always-shown Arabic field to
         // guarantee at least one highlighted span (HighlightedSnippet's closest-match fallback) - a searched
         // ayah on screen must never render with nothing highlighted.
-        let rawArabicMatch = matchSources?.arabic.contains(normalizedQuery) ?? false
+        let rawArabicMatch = matchSources.map { Self.field($0.arabic, carries: normalizedQuery) } ?? false
         let anyFieldMatched = rawArabicMatch || mTranslit || mSaheeh || mMustafa
         let mArabic = rawArabicMatch || (hasSearch && !anyFieldMatched)
 
@@ -1084,11 +1096,16 @@ struct AyahRow: View, Equatable {
         let forcedNow = [forcedTranslit, forcedSaheeh, forcedMustafa, forcedArabic]
 
         let showArabic = settings.showArabicText || forcedArabic || latchedForcedLines[3]
-        let showTranslit = hafsOnly && ((settings.showTransliteration && !compact) || forcedTranslit || latchedForcedLines[0])
-        let showEnglishSaheeh = hafsOnly && (settings.showEnglishSaheeh || forcedSaheeh || latchedForcedLines[1])
-        // Compact: the second translation only where it is the one shown (or a search forces it).
+        let showTranslit = hafsOnly && (settings.showTransliteration || forcedTranslit || latchedForcedLines[0])
+        // Compact shows ONE translation where both are on: Saheeh, unless a search matches the Clear
+        // Quran alone, which then stands in for it. A search matching both shows both.
+        let saheehForced = forcedSaheeh || latchedForcedLines[1]
+        let mustafaForced = forcedMustafa || latchedForcedLines[2]
+        let bothOn = settings.showEnglishSaheeh && settings.showEnglishMustafa
+        let compactDropsSaheeh = compact && bothOn && mustafaForced && !saheehForced
+        let showEnglishSaheeh = hafsOnly && ((settings.showEnglishSaheeh && !compactDropsSaheeh) || saheehForced)
         let showEnglishMustafa = hafsOnly
-            && ((settings.showEnglishMustafa && !(compact && settings.showEnglishSaheeh)) || forcedMustafa || latchedForcedLines[2])
+            && ((settings.showEnglishMustafa && !(compact && settings.showEnglishSaheeh)) || mustafaForced)
         let highlightQuery = hasSearch ? queryForInlineHighlight(activeTerm) : ""
         let fontSizeEN = CGFloat(preview?.englishSize ?? settings.englishFontSize) * textScale
 
@@ -1299,7 +1316,7 @@ struct AyahRow: View, Equatable {
                     }
                     #endif
                 }
-                .padding(.bottom, settings.showArabicText ? 4 : 2)
+                .padding(.bottom, compact ? 0 : (settings.showArabicText ? 4 : 2))
                 .padding(.trailing, 1)
                 #if os(iOS)
                 // Select mode: a hold anywhere on the header selects, the circle and the gap beside
@@ -1323,9 +1340,12 @@ struct AyahRow: View, Equatable {
                     crossArabic: cross.arabic,
                     crossTranslit: cross.transliteration,
                     crossSaheeh: cross.saheeh,
-                    crossMustafa: cross.mustafa
+                    crossMustafa: cross.mustafa,
+                    // The place only while the reader is searched: reading in order, the title bar
+                    // already says where you are.
+                    showsPlace: hafsOnly && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 )
-                .padding(.bottom, 2)
+                .padding(.bottom, compact ? 0 : 2)
                 .fixedSize(horizontal: false, vertical: true)
                 #if os(iOS)
                 // Keep the row's actions hold on the reading surface. Putting it on the whole row
@@ -1345,6 +1365,8 @@ struct AyahRow: View, Equatable {
         // and the content slid 32 pt right to make room, so every row rewrapped, grew, and the list
         // jumped on the way in and out.
         .animation(.easeInOut(duration: 0.15), value: isSelecting)
+        // Compact takes back part of the List row's own top and bottom inset (`compactRowTrim`).
+        .padding(.vertical, compact ? -Self.compactRowTrim : 0)
         // The reading gutter, OUTERMOST. The whole row moves in by this much.
         .padding(.horizontal, Self.readingGutter)
         #if os(iOS)
@@ -1497,6 +1519,66 @@ struct AyahRow: View, Equatable {
     }
     #endif
 
+    /// Whether a normalized field carries the normalized query: the whole phrase, or, for a query of
+    /// several words, every word of it somewhere in the field (short Latin words aside), the search
+    /// rows' rule (`AyahSearchRow.sourceMatchesQuery`). The list's filter found the row by its words,
+    /// so the line holding them is forced open even when they are not side by side.
+    private static func field(_ source: String, carries query: String) -> Bool {
+        guard !query.isEmpty else { return false }
+        if source.contains(query) { return true }
+        let words = query.split(separator: " ").map(String.init)
+            .filter { $0.count >= ($0.containsArabicLetters ? 2 : 3) }
+        return words.count > 1 && words.allSatisfy { source.contains($0) }
+    }
+
+    /// "Page 2 • Juz 1": where the ayah sits in the mushaf, at the foot of a row while the reader is
+    /// searched, compact or not (Abu, 2026-11-30: "only show page/juz when searching else its
+    /// worthless": reading in order, the place is already known; a match could be anywhere). The
+    /// search rows' own line and words. Nil when the data has neither, and on the watch.
+    private var pageJuzLine: String? {
+        #if os(iOS)
+        switch (ayah.page, ayah.juz) {
+        case let (page?, juz?): return String(localized: "Page \(page) • Juz \(juz)")
+        case let (page?, nil): return String(localized: "Page \(page)")
+        case let (nil, juz?): return String(localized: "Juz \(juz)")
+        default: return nil
+        }
+        #else
+        return nil
+        #endif
+    }
+
+    /// A translation's name with the ayah's place across from it (`pageJuzLine`), or either alone: the
+    /// row's last line, so the place costs no line of its own wherever a translation shows.
+    @ViewBuilder
+    private func footerLine(caption: String?, place: String?) -> some View {
+        if let place {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let caption {
+                    Text(verbatim: caption)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+                // A plain stack, not a `Label`: in this row a `Label` drew the map without its words
+                // (measured 2026-11-30).
+                HStack(spacing: 4) {
+                    Image(systemName: "map")
+                    Text(verbatim: place)
+                        .monospacedDigit()
+                }
+                .lineLimit(1)
+                .fixedSize()
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        } else if let caption {
+            Text(verbatim: caption)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+        }
+    }
+
     /// Shifts UTF-16 spans forward when the rendered line carries an "N. " prefix the spans were not
     /// computed against.
     private static func offsetSpans(_ spans: [NSRange], by offset: Int) -> [NSRange] {
@@ -1519,16 +1601,25 @@ struct AyahRow: View, Equatable {
         crossArabic: [NSRange] = [],
         crossTranslit: [NSRange] = [],
         crossSaheeh: [NSRange] = [],
-        crossMustafa: [NSRange] = []
+        crossMustafa: [NSRange] = [],
+        showsPlace: Bool = false
     ) -> some View {
-        let groupHasEnglishOrTranslit = showTranslit || showEnglishSaheeh || showEnglishMustafa
+        // The first English line opens with the ayah's number, except in a compact row, whose pill
+        // already says it (the search rows' grammar).
+        let groupHasEnglishOrTranslit = !compact && (showTranslit || showEnglishSaheeh || showEnglishMustafa)
         let prefixOnTranslit  = groupHasEnglishOrTranslit && showTranslit
         let prefixOnSaheeh    = groupHasEnglishOrTranslit && !showTranslit && showEnglishSaheeh
         let prefixOnMustafa   = groupHasEnglishOrTranslit && !showTranslit && !showEnglishSaheeh && showEnglishMustafa
         // This ayah's pins over the app settings - one resolve for the whole block.
         let choices = displayChoices
+        // A compact row's English reads in the secondary color under its Arabic, as a search row's does.
+        let englishColor: Color = compact ? .secondary : .primary
+        // The ayah's place rides on the last translation's caption line, or stands alone at the foot.
+        let place = showsPlace ? pageJuzLine : nil
+        let saheehCaption: String? = settings.hides(.translationCaption, unless: showEnglishMustafa)
+            ? nil : "— Saheeh International"
 
-        VStack(alignment: .leading, spacing: compact ? 6 : 10) {
+        VStack(alignment: .leading, spacing: compact ? 4 : 10) {
             if !currentNote.isEmpty {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "note.text")
@@ -1786,7 +1877,7 @@ struct AyahRow: View, Equatable {
                     term: highlightQuery,
                     font: .system(size: fontSizeEN),
                     accent: settings.accentColor.color,
-                    fg: .primary,
+                    fg: englishColor,
                     highlightAllahNames: choices.highlightAllah,
                     guaranteeMatch: matchedTranslit,
                     extraHighlightRanges: Self.offsetSpans(crossTranslit, by: (prefix as NSString).length)
@@ -1809,7 +1900,7 @@ struct AyahRow: View, Equatable {
                         term: highlightQuery,
                         font: .system(size: fontSizeEN),
                         accent: settings.accentColor.color,
-                        fg: .primary,
+                        fg: englishColor,
                         highlightAllahNames: choices.highlightAllah,
                         guaranteeMatch: matchedSaheeh,
                         extraHighlightRanges: Self.offsetSpans(crossSaheeh, by: (prefix as NSString).length)
@@ -1820,11 +1911,7 @@ struct AyahRow: View, Equatable {
                     // left-to-right block; translated, it read as Arabic hugging the left edge.
                     // The leading dash is the attribution mark Abu asked back for the list view
                     // (2026-11-09); both captions had read bare since 4.6.0.
-                    if !settings.hides(.translationCaption, unless: showEnglishMustafa) {
-                        Text(verbatim: "— Saheeh International")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
+                    footerLine(caption: saheehCaption, place: showEnglishMustafa ? nil : place)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1842,16 +1929,14 @@ struct AyahRow: View, Equatable {
                         term: highlightQuery,
                         font: .system(size: fontSizeEN),
                         accent: settings.accentColor.color,
-                        fg: .primary,
+                        fg: englishColor,
                         highlightAllahNames: choices.highlightAllah,
                         guaranteeMatch: matchedMustafa,
                         extraHighlightRanges: Self.offsetSpans(crossMustafa, by: (prefix as NSString).length)
                     )
                     // Always named, Simple Mode or not: it is the translation someone chose over the
                     // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
-                    Text(verbatim: "— Clear Quran (Mustafa Khattab)")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                    footerLine(caption: "— Clear Quran (Mustafa Khattab)", place: place)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1859,11 +1944,18 @@ struct AyahRow: View, Equatable {
                 .leftToRightContent()
                 .quranTestVeiledIfAvailable(testHidesEverything)
             }
+
+            // No translation on screen: the place on a line of its own, where the captions would be.
+            if !showEnglishSaheeh, !showEnglishMustafa, place != nil {
+                footerLine(caption: nil, place: place)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .leftToRightContent()
+            }
         }
         .lineLimit(nil)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
-        .padding(.bottom, 2)
+        .padding(.top, compact ? 2 : 4)
+        .padding(.bottom, compact ? 0 : 2)
         // No `.textSelection(.enabled)` here (it was, since 4.5.0): inside a List it gives only a
         // whole-block Copy/Share on long press, and that long press won over the row's own, so
         // holding the translation showed Copy/Share instead of the ayah actions sheet (Abu,

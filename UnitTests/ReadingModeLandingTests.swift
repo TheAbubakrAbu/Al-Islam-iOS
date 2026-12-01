@@ -85,7 +85,7 @@ final class ReadingModeLandingTests: XCTestCase {
 
     // MARK: the page reader's reading position
 
-    /// A navigation that lands on a surah is positioned IN that surah, on every surah, including the 64
+    /// A navigation that lands on a surah is positioned IN that surah, on every surah, including the 58
     /// that open partway down a page; a swipe (no landing) is positioned at the page's first row. The
     /// Choose Surah coin flip (2026-10-20): al-Falaq picked, the page's first row said al-Ikhlas.
     @MainActor
@@ -109,7 +109,7 @@ final class ReadingModeLandingTests: XCTestCase {
             XCTAssertEqual(swiped?.ayah.id, page.firstAyah?.id)
             if page.firstSurah?.id != surah.id { midPage.append(surah.id) }
         }
-        XCTAssertEqual(midPage.count, 64, "the Madinah mushaf opens 64 surahs partway down a page: \(midPage)")
+        XCTAssertEqual(midPage.count, 58, "the Madinah mushaf (the 1421 AH pages the Hafs PDF is set on) opens 58 surahs partway down a page: \(midPage)")
         XCTAssertTrue(midPage.contains(113), "al-Falaq opens under al-Ikhlas on page 604")
         XCTAssertFalse(midPage.contains(2), "al-Baqarah opens page 2")
     }
@@ -156,7 +156,7 @@ final class ReadingModeLandingTests: XCTestCase {
         XCTAssertTrue(shared.contains(112) && shared.contains(113) && shared.contains(114))
         XCTAssertFalse(shared.contains(1), "al-Fatihah has page 1 to itself")
         XCTAssertFalse(shared.contains(2), "al-Baqarah opens page 2 alone")
-        XCTAssertGreaterThanOrEqual(shared.count, 64)
+        XCTAssertGreaterThanOrEqual(shared.count, 58)
     }
 
     /// On the last page (al-Ikhlas, al-Falaq, an-Nas): a named ayah the page holds is the position; an

@@ -1854,29 +1854,10 @@ struct QuranStopSignsLegendView: View {
     private var detailedBinding: Binding<Bool> { hostedDetailed ?? $showsDetailed }
     private var isDetailed: Bool { detailedBinding.wrappedValue }
 
-    private struct SignSection: Identifiable {
-        let id: String
-        let title: String
-        let signs: [StopSignInfo]
+    /// Whether to stop, then the pause and the marks that are not stops (`StopSignSection.all`).
+    private static var sections: [StopSignSection] { StopSignSection.all }
 
-        /// Two tiles a row.
-        var rows: [SignRow] {
-            stride(from: 0, to: signs.count, by: 2).map { SignRow(signs: Array(signs[$0 ..< min($0 + 2, signs.count)])) }
-        }
-    }
-
-    private struct SignRow: Identifiable {
-        let signs: [StopSignInfo]
-        var id: String { signs.first?.key ?? "" }
-    }
-
-    /// Whether to stop, then the pause and the marks that are not stops (`StopSignInfo.all`'s order).
-    private static let sections: [SignSection] = [
-        SignSection(id: "stop", title: String(localized: "Stop or Read On"), signs: Array(StopSignInfo.all.prefix(6))),
-        SignSection(id: "marks", title: String(localized: "Pauses and Other Marks"), signs: Array(StopSignInfo.all.dropFirst(6))),
-    ]
-
-    private static let tileShape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+    private static var tileShape: RoundedRectangle { StopSignTile.shape }
 
     private var accent: Color { settings.accentColor.color }
 
@@ -1943,7 +1924,7 @@ struct QuranStopSignsLegendView: View {
 
                 ForEach(section.rows) { row in
                     HStack(spacing: 8) {
-                        ForEach(row.signs) { tile($0) }
+                        ForEach(row.signs) { StopSignTile(sign: $0, inspected: $inspectedSign, accent: accent) }
                     }
                     // On one screen a row takes its share of the height; scrolling, its own, and
                     // either way both tiles of a row are as tall as the taller.
@@ -2008,209 +1989,7 @@ struct QuranStopSignsLegendView: View {
     }
 
     private func sectionHeader(_ title: String) -> some View {
-        Text(title)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .textCase(.uppercase)
-            .padding(.leading, 4)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// A grid tile: the sign large on its own plate, which takes whatever height the row has to
-    /// spare, over the sign's name and what it asks in a few words.
-    private func tile(_ sign: StopSignInfo) -> some View {
-        let shape = Self.tileShape
-        return Button {
-            settings.hapticFeedback()
-            inspectedSign = sign.key
-        } label: {
-            VStack(spacing: 5) {
-                GeometryReader { plate in
-                    glyph(sign, size: min(max(plate.size.height * 0.68, 24), 46), fallback: .title.weight(.semibold))
-                        .frame(width: plate.size.width, height: plate.size.height)
-                }
-                .frame(minHeight: 40)
-                .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(accent.opacity(0.14)))
-
-                VStack(spacing: 1) {
-                    Text(sign.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.primary)
-                    Text(sign.gist)
-                        .font(.caption)
-                        .foregroundStyle(Color.secondaryOnGlass)
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .padding(.horizontal, 2)
-            }
-            .padding(6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(shape.fill(accent.opacity(0.08)))
-            .overlay(shape.strokeBorder(accent.opacity(0.25), lineWidth: 1))
-            .contentShape(shape)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows what the sign means")
-        .popover(isPresented: inspectedBinding(sign.key)) {
-            if #available(iOS 16.4, *) {
-                signCard(sign)
-                    .presentationCompactAdaptation(.popover)
-            } else {
-                // Pre-16.4 a popover adapts to a sheet on iPhone anyway: give it a sensible height.
-                signCard(sign)
-                    .smallMediumSheetPresentation()
-            }
-        }
-    }
-
-    private func inspectedBinding(_ key: String) -> Binding<Bool> {
-        Binding(
-            get: { inspectedSign == key },
-            set: { isPresented in
-                if !isPresented, inspectedSign == key { inspectedSign = nil }
-            }
-        )
-    }
-
-    /// The Quran face draws these well under the letters' size (they sit over and between words), so
-    /// beside ج and صلى they read as specks without a lift.
-    private static let glyphScale: [String: CGFloat] = ["mandatory": 1.35, "stopAtOne": 1.3, "ayahEnd": 1.15, "sujood": 1.9, "hizb": 1.9]
-
-    /// The sign in the Quran's own face (SF draws قلى as a word, not the mushaf's ligature), in the
-    /// accent. At its own size whatever frame it is centered in: the Quran face's line is nearly twice
-    /// its letters' height, so a sign fitted into a plate or a badge would shrink to make room for air.
-    /// A fixed size, since the plate and the badge it sits on are sized by the layout, not by the text size.
-    private func glyph(_ sign: StopSignInfo, size: CGFloat, fallback: Font) -> some View {
-        let quranFace = settings.quranDisplayUsesCustomArabicFace
-        let fontName = settings.quranDisplayFontName
-        let scaled = size * (Self.glyphScale[sign.key] ?? 1)
-        return Text(sign.symbol)
-            .font(quranFace ? Font.custom(fontName, fixedSize: scaled) : fallback)
-            .arabicFontDesign(custom: quranFace)
-            .foregroundStyle(accent)
-            .lineLimit(1)
-            .fixedSize()
-            .offset(y: quranFace ? Self.inkLift(sign.symbol, fontName: fontName) * scaled : 0)
-            // The title says it; VoiceOver would spell the glyph's letters.
-            .accessibilityHidden(true)
-    }
-
-    private static var inkLifts: [String: CGFloat] = [:]
-
-    /// How far to move a line of `text` so its INK sits in the middle of its frame, per point of font
-    /// size (down is positive). A centered Text centers its line box, and in the Quran face the ink
-    /// is nowhere near the middle of that: ج and قلى hang off the baseline and touched the bottom of
-    /// their plate while لا floated in the middle of its own.
-    private static func inkLift(_ text: String, fontName: String) -> CGFloat {
-        let key = fontName + "|" + text
-        if let known = inkLifts[key] { return known }
-        var lift: CGFloat = 0
-        let reference: CGFloat = 100
-        if let font = UIFont(name: fontName, size: reference) {
-            let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
-            let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
-            if !ink.isNull, ink.height > 0 {
-                // Both measured up from the baseline: the middle of the ink, the middle of the line box.
-                lift = (ink.midY - (font.ascender + font.descender) / 2) / reference
-            }
-        }
-        inkLifts[key] = lift
-        return lift
-    }
-
-    /// The sign on an accent square, for the cards.
-    private func badge(_ sign: StopSignInfo, glyphSize: CGFloat, fallback: Font, side: CGFloat) -> some View {
-        glyph(sign, size: glyphSize, fallback: fallback)
-            .frame(width: side, height: side)
-            .background(RoundedRectangle(cornerRadius: side * 0.28, style: .continuous).fill(accent.opacity(0.14)))
-    }
-
-    // MARK: Card
-
-    /// A tile's card: the popover on the tiles, one row each on the detailed page.
-    /// Scrolls where the screen has less room beside the tile than the card is tall (a long note
-    /// under a two-line example, a large text size): a popover clips what does not fit, top and bottom.
-    private func signCard(_ sign: StopSignInfo) -> some View {
-        let card = signDetail(sign)
-            .padding(16)
-            .frame(width: 340, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-        return ViewThatFits(in: .vertical) {
-            card
-            ScrollView { card }
-        }
-    }
-
-    /// The sign's names, what it asks, and a place the Hafs mushaf prints it.
-    private func signDetail(_ sign: StopSignInfo) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 14) {
-                badge(sign, glyphSize: 36, fallback: .title.weight(.semibold), side: 68)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(sign.title)
-                        .font(.title3.weight(.semibold))
-                    // In Arabic and Urdu the title already is the Arabic term.
-                    if !AppLanguage.isArabicScript {
-                        if let arabic = sign.arabicName {
-                            Text(arabic)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        if let transliteration = sign.transliteration {
-                            Text(verbatim: transliteration)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-
-                Spacer(minLength: 0)
-            }
-
-            Text(sign.meaning)
-                .font(.subheadline)
-                .fixedSize(horizontal: false, vertical: true)
-
-            if let example = example(for: sign) {
-                example
-                    .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.04)))
-
-                if let note = sign.example?.note {
-                    Text(note)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    /// The example block: the words in the Hafs face, each word carrying the sign in the accent.
-    private func example(for sign: StopSignInfo) -> TajweedRuleExample? {
-        guard let place = sign.example, let phrase = sign.examplePhrase else { return nil }
-        // The whole word that carries the sign, not the sign alone: a mark draws in its letter's color
-        // (a lone accent ۛ came out white), and the word is the place the reciter stops or reads on.
-        // In the UIKit scope over a label-colored base, as the tajweed painter writes its colors.
-        let painted = NSMutableAttributedString(string: phrase, attributes: [.foregroundColor: UIColor.label])
-        let units = phrase as NSString
-        let accentColor = UIColor(accent)
-        for range in WordTokens.ranges(in: phrase) {
-            let carriesSign = (range.location ..< NSMaxRange(range)).contains { sign.marks.contains(UInt32(units.character(at: $0))) }
-            if carriesSign { painted.addAttribute(.foregroundColor, value: accentColor, range: range) }
-        }
-        let styled = (try? AttributedString(painted, including: \.uiKit)) ?? AttributedString(phrase)
-        return TajweedRuleExample(
-            reference: TajweedLegendExamples.reference(surah: place.surah, ayah: place.ayah),
-            text: phrase,
-            styled: styled,
-            fontName: settings.quranArabicFontName(for: nil),
-            size: 28
-        )
+        StopSignsSectionHeader(title: title)
     }
 
     // MARK: Detailed
@@ -2225,7 +2004,7 @@ struct QuranStopSignsLegendView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         sectionHeader(section.title)
                         ForEach(section.signs) { sign in
-                            signDetail(sign)
+                            StopSignDetail(sign: sign, accent: accent)
                                 .padding(14)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(Self.tileShape.fill(accent.opacity(0.06)))
@@ -2277,6 +2056,325 @@ struct QuranStopSignsLegendView: View {
         .buttonStyle(.plain)
         .foregroundStyle(accent)
         .conditionalGlassEffect(rectangle: true)
+    }
+}
+
+// MARK: - The signs, drawn one way everywhere
+
+/// The signs in the Legend's two groups: whether to stop, then the pause and the marks that are not
+/// stops (`StopSignInfo.all`'s order). The reader Legend's Signs page and every other grid of the
+/// signs (`QuranSignsGrid`) draw these.
+struct StopSignSection: Identifiable {
+    let id: String
+    let title: String
+    let signs: [StopSignInfo]
+
+    struct Row: Identifiable {
+        let signs: [StopSignInfo]
+        var id: String { signs.first?.key ?? "" }
+    }
+
+    /// Two tiles a row.
+    var rows: [Row] {
+        stride(from: 0, to: signs.count, by: 2).map { Row(signs: Array(signs[$0 ..< min($0 + 2, signs.count)])) }
+    }
+
+    static let all: [StopSignSection] = [
+        StopSignSection(id: "stop", title: String(localized: "Stop or Read On"), signs: Array(StopSignInfo.all.prefix(6))),
+        StopSignSection(id: "marks", title: String(localized: "Pauses and Other Marks"), signs: Array(StopSignInfo.all.dropFirst(6))),
+    ]
+}
+
+/// A group's heading over its tiles.
+struct StopSignsSectionHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .textCase(.uppercase)
+            .padding(.leading, 4)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The sign in the Quran's own face (SF draws قلى as a word, not the mushaf's ligature), in the
+/// accent. At its own size whatever frame it is centered in: the Quran face's line is nearly twice
+/// its letters' height, so a sign fitted into a plate or a badge would shrink to make room for air.
+/// A fixed size, since the plate and the badge it sits on are sized by the layout, not by the text size.
+struct StopSignGlyph: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    let sign: StopSignInfo
+    let size: CGFloat
+    let fallback: Font
+    let accent: Color
+
+    /// The Quran face draws these well under the letters' size (they sit over and between words), so
+    /// beside ج and صلى they read as specks without a lift.
+    private static let scale: [String: CGFloat] = ["mandatory": 1.35, "stopAtOne": 1.3, "ayahEnd": 1.15, "sujood": 1.9, "hizb": 1.9]
+
+    var body: some View {
+        let settings = Settings.shared
+        let quranFace = settings.quranDisplayUsesCustomArabicFace
+        let fontName = settings.quranDisplayFontName
+        let scaled = size * (Self.scale[sign.key] ?? 1)
+        Text(sign.symbol)
+            .font(quranFace ? Font.custom(fontName, fixedSize: scaled) : fallback)
+            .arabicFontDesign(custom: quranFace)
+            .foregroundStyle(accent)
+            .lineLimit(1)
+            .fixedSize()
+            .offset(y: quranFace ? Self.inkLift(sign.symbol, fontName: fontName) * scaled : 0)
+            // The title says it; VoiceOver would spell the glyph's letters.
+            .accessibilityHidden(true)
+    }
+
+    private static var inkLifts: [String: CGFloat] = [:]
+
+    /// How far to move a line of `text` so its INK sits in the middle of its frame, per point of font
+    /// size (down is positive). A centered Text centers its line box, and in the Quran face the ink
+    /// is nowhere near the middle of that: ج and قلى hang off the baseline and touched the bottom of
+    /// their plate while لا floated in the middle of its own.
+    private static func inkLift(_ text: String, fontName: String) -> CGFloat {
+        let key = fontName + "|" + text
+        if let known = inkLifts[key] { return known }
+        var lift: CGFloat = 0
+        let reference: CGFloat = 100
+        if let font = UIFont(name: fontName, size: reference) {
+            let line = CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: [.font: font]))
+            let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+            if !ink.isNull, ink.height > 0 {
+                // Both measured up from the baseline: the middle of the ink, the middle of the line box.
+                lift = (ink.midY - (font.ascender + font.descender) / 2) / reference
+            }
+        }
+        inkLifts[key] = lift
+        return lift
+    }
+}
+
+/// A sign's tile: the sign large on its own plate, which takes whatever height the tile has to
+/// spare, over the sign's name and what it asks in a few words. A tap opens its card
+/// (`StopSignCard`) as a popover. The reader Legend's Signs page and every other grid of the signs
+/// use this one tile (Abu, 2026-11-30: "Make Quran signs in Arabic alphabet look like stop signs in
+/// Quran the exact same").
+struct StopSignTile: View {
+    static let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+    /// A row of tiles outside the Legend, where nothing shares out a screen's height: what the
+    /// Legend's rows come to on an iPhone 17 Pro, so the two pages draw the same tile.
+    static let rowHeight: CGFloat = 104
+
+    let sign: StopSignInfo
+    /// The key of the sign whose card is up, shared by the grid so only one is ever open.
+    @Binding var inspected: String?
+    let accent: Color
+
+    var body: some View {
+        let shape = Self.shape
+        Button {
+            Settings.shared.hapticFeedback()
+            inspected = sign.key
+        } label: {
+            VStack(spacing: 5) {
+                GeometryReader { plate in
+                    StopSignGlyph(sign: sign, size: min(max(plate.size.height * 0.68, 24), 46),
+                                  fallback: .title.weight(.semibold), accent: accent)
+                        .frame(width: plate.size.width, height: plate.size.height)
+                }
+                .frame(minHeight: 40)
+                .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(accent.opacity(0.14)))
+
+                VStack(spacing: 1) {
+                    Text(sign.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(sign.gist)
+                        .font(.caption)
+                        .foregroundStyle(Color.secondaryOnGlass)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+                .padding(.horizontal, 2)
+            }
+            .padding(6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(shape.fill(accent.opacity(0.08)))
+            .overlay(shape.strokeBorder(accent.opacity(0.25), lineWidth: 1))
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Shows what the sign means")
+        .popover(isPresented: Binding(
+            get: { inspected == sign.key },
+            set: { isPresented in
+                if !isPresented, inspected == sign.key { inspected = nil }
+            }
+        )) {
+            if #available(iOS 16.4, *) {
+                StopSignCard(sign: sign, accent: accent)
+                    .presentationCompactAdaptation(.popover)
+            } else {
+                // Pre-16.4 a popover adapts to a sheet on iPhone anyway: give it a sensible height.
+                StopSignCard(sign: sign, accent: accent)
+                    .smallMediumSheetPresentation()
+            }
+        }
+    }
+}
+
+/// A tile's card, as its popover. Scrolls where the screen has less room beside the tile than the
+/// card is tall (a long note under a two-line example, a large text size): a popover clips what does
+/// not fit, top and bottom.
+struct StopSignCard: View {
+    let sign: StopSignInfo
+    let accent: Color
+
+    var body: some View {
+        let card = StopSignDetail(sign: sign, accent: accent)
+            .padding(16)
+            .frame(width: 340, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView { card }
+        }
+    }
+}
+
+/// The sign's names, what it asks, and a place the Hafs mushaf prints it: the card's body, and one
+/// row each on the Legend's detailed page.
+struct StopSignDetail: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    let sign: StopSignInfo
+    let accent: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 14) {
+                StopSignGlyph(sign: sign, size: 36, fallback: .title.weight(.semibold), accent: accent)
+                    .frame(width: 68, height: 68)
+                    .background(RoundedRectangle(cornerRadius: 68 * 0.28, style: .continuous).fill(accent.opacity(0.14)))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(sign.title)
+                        .font(.title3.weight(.semibold))
+                    // In Arabic and Urdu the title already is the Arabic term.
+                    if !AppLanguage.isArabicScript {
+                        if let arabic = sign.arabicName {
+                            Text(arabic)
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        if let transliteration = sign.transliteration {
+                            Text(verbatim: transliteration)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+
+                Spacer(minLength: 0)
+            }
+
+            Text(sign.meaning)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let example {
+                example
+                    .padding(12)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.04)))
+
+                if let note = sign.example?.note {
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    /// The example block: the words in the Hafs face, each word carrying the sign in the accent.
+    private var example: TajweedRuleExample? {
+        guard let place = sign.example, let phrase = sign.examplePhrase else { return nil }
+        // The whole word that carries the sign, not the sign alone: a mark draws in its letter's color
+        // (a lone accent ۛ came out white), and the word is the place the reciter stops or reads on.
+        // In the UIKit scope over a label-colored base, as the tajweed painter writes its colors.
+        let painted = NSMutableAttributedString(string: phrase, attributes: [.foregroundColor: UIColor.label])
+        let units = phrase as NSString
+        let accentColor = UIColor(accent)
+        for range in WordTokens.ranges(in: phrase) {
+            let carriesSign = (range.location ..< NSMaxRange(range)).contains { sign.marks.contains(UInt32(units.character(at: $0))) }
+            if carriesSign { painted.addAttribute(.foregroundColor, value: accentColor, range: range) }
+        }
+        let styled = (try? AttributedString(painted, including: \.uiKit)) ?? AttributedString(phrase)
+        return TajweedRuleExample(
+            reference: TajweedLegendExamples.reference(surah: place.surah, ayah: place.ayah),
+            text: phrase,
+            styled: styled,
+            fontName: Settings.shared.quranArabicFontName(for: nil),
+            size: 28
+        )
+    }
+}
+
+/// The signs as the reader Legend's Signs page draws them, for a page of its own kind (a List row, a
+/// guide's column): the same two groups, the same tiles, the same cards, each row at the height the
+/// Legend's rows come to. Taps open one card at a time.
+struct QuranSignsGrid: View {
+    let accent: Color
+
+    @State private var inspected: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(StopSignSection.all) { section in
+                StopSignsSectionHeader(title: section.title)
+                    .padding(.top, section.id == StopSignSection.all.first?.id ? 0 : 6)
+
+                ForEach(section.rows) { row in
+                    HStack(spacing: 8) {
+                        ForEach(row.signs) { StopSignTile(sign: $0, inspected: $inspected, accent: accent) }
+                    }
+                    .frame(height: StopSignTile.rowHeight)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        #if DEBUG
+        // "-signsInspect <sign key>" opens that tile's card here too, as on the Legend's page.
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            if let index = args.firstIndex(of: "-signsInspect"), args.indices.contains(index + 1) {
+                let key = args[index + 1]
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { inspected = key }
+            }
+        }
+        #endif
+    }
+}
+
+/// The door from a grid of the signs to the waqf lesson, the Legend's "Learn": a row of its own, so in
+/// a List it never shares a row with the tiles' buttons (one link per row).
+struct QuranSignsLearnLink: View {
+    let accent: Color
+
+    var body: some View {
+        NavigationLink {
+            TajweedWaqfView()
+        } label: {
+            Label("Learn About Waqf", systemImage: "text.book.closed")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(accent)
+        }
     }
 }
 

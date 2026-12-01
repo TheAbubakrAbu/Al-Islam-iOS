@@ -543,11 +543,18 @@ final class QiraatPlacesStore {
 /// and the print flags are exactly the runtime's. Run it in the simulator with beta text on
 /// (`-seedBool betaQiraatEnabled=1`), wait for "QIRAAT PLACES EXPORT done" in the log, then xz the
 /// container's Documents/qiraat-places.json to Resources/Data/Quran/QiraatPlaces.json.xz. Re-run
-/// after any riwayah text or tajweed pack change.
+/// after any riwayah text or tajweed pack change: `QiraatPlaceTests.testTheBundledPlaceIndexMatchesTheTexts`
+/// fails when the index no longer matches (Save 2's print flags left it 905 places stale until 2026-11-30).
 enum QiraatPlacesExport {
     @MainActor
     static func run() async {
         let quranData = QuranData.shared
+        // Without the riwayah texts every riwayah reads as Hafs and the index comes out nearly empty;
+        // they load only while Show Riwayah is on, so ask for them rather than trust the setting.
+        guard await quranData.qiraatTexts() else {
+            NSLog("QIRAAT PLACES EXPORT FAILED: the riwayah texts did not load")
+            return
+        }
         var riwayat: [String: [String: [[Int]]]] = [:]
         var total = 0
         for option in Settings.Riwayah.options where !option.tag.isEmpty {

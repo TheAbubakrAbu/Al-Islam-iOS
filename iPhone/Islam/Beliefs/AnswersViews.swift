@@ -276,7 +276,7 @@ struct SufismAnswerView: View {
 
                         ArticleParagraph(articleMarkdown: "**Sharee‘ah / Tareeqah / Haqeeqah (شَرِيعَة / طَرِيقَة / حَقِيقَة)**: the claimed three levels of the religion: the outer law, the Sufi path, and the inner reality that the elite reach. Answered under Common Questions above.")
 
-                        ArticleParagraph(articleMarkdown: "**IHsaan (إِحسَان)**: “doing well,” from ح-س-ن, beauty and excellence; the third level of the religion in the hadith of Jibril, after Islam and eemaan. The Prophet (peace be upon him) defined it:")
+                        ArticleParagraph(articleMarkdown: "**IHsaan (إِحسَان)**: “doing well,” from ح-س-ن, beauty and excellence; the third level of the religion in the hadith of Jibril, after Islam and iman. The Prophet (peace be upon him) defined it:")
                         ScriptureQuote(hadith: "muslim:8a", cite: "Sahih Muslim 8a", arabic: 297...307, english: 470...489)
 
                         ArticleParagraph(verbatim: "This is the real spiritual path: worship with the presence of the heart, inside the sharee‘ah, needing no order.")
@@ -499,6 +499,82 @@ struct ShiaAnswerView: View {
                     ArticleParagraph(verbatim: "The Quran the Shia recite is the same muSHaf Uthman sent to the cities, which shows that the claim is false even by their own practice.")
                     ArticleVersus(ArticleVersus.Side("Some classical Twelver sources", caption: "Including narrations in al-Kulayni’s al-Kaafi: they claim the Quran was altered and that the true Quran is with the hidden imam."),
                                   ArticleVersus.Side("Ahl as-Sunnah", caption: "Reject this absolutely and hold every Muslim to Allah’s promise (Quran 15:9). The Quran the Shia recite is the same muSHaf Uthman sent to the cities."), quranic: false)
+                }
+
+                // What the imams said about the RaafiDah (Abu, 2026-11-30: "Include Bukhari and Tirmidhi
+                // and other statements about Shias"). Every statement checked against its printed source;
+                // al-Bukhari's line has no و ("الجهمي الرافضي") in either edition, and Malik's words are
+                // the Hilyah's, not Ibn Kathir's paraphrase of them.
+                ArticleOnly(.long) {
+                    Section(header: ArticleHeader("AL-BUKHARI AND THE IMAMS ON THE RAAFIDAH")) {
+                        ArticleParagraph(articleMarkdown: "The imams of Ahl as-Sunnah spoke plainly about the **RaafiDah (الرَّافِضَة)**, the Shia who reject Abu Bakr and Umar (where the name comes from is told under WHO ARE THE SHIA? above). They also kept apart two things that are easily blurred: preferring Ali, which some of the early Muslims did, and rejecting the two shaykhs. Ibn Hajar draws the line:")
+                        ScriptureQuote(text: "“Tashayyu‘ is love of Ali and preferring him over the Companions. Whoever puts him ahead of Abu Bakr and Umar is extreme in it and is called a RaafiDi; otherwise he is a Shee‘i. If cursing or open hatred is added, he is extreme in rafD” (Ibn Hajar, Hady as-Saari, p. 459).", arabic: "وَالتَّشَيُّعُ مَحَبَّةُ عَلِيٍّ وَتَقدِيمُهُ عَلَى الصَّحَابَةِ، فَمَن قَدَّمَهُ عَلَى أَبِي بَكرٍ وَعُمَرَ فَهُوَ غَالٍ فِي تَشَيُّعِهِ، وَيُطلَقُ عَلَيهِ رَافِضِيٌّ، وَإِلَّا فَشِيعِيٌّ، فَإِنِ انضَافَ إِلَى ذَلِكَ السَّبُّ أَوِ التَّصرِيحُ بِالبُغضِ فَغَالٍ فِي الرَّفضِ", dimmed: true)
+                        ArticleParagraph(verbatim: "Imam al-Bukhari, the compiler of the Sahih, wrote in his book against the Jahmiyyah:")
+                        ScriptureQuote(text: "“I do not care whether I pray behind the Jahmi, the RaafiDi, or behind the Jews and the Christians. They are not greeted with salaam, not visited when ill, not married, not taken as witnesses, and their slaughtered animals are not eaten” (al-Bukhari, Khalq Af‘aal al-Ibaad, p. 35).", arabic: "مَا أُبَالِي صَلَّيتُ خَلفَ الجَهمِيِّ الرَّافِضِيِّ أَم صَلَّيتُ خَلفَ اليَهُودِ وَالنَّصَارَى، وَلَا يُسَلَّمُ عَلَيهِم، وَلَا يُعَادُونَ، وَلَا يُنَاكَحُونَ، وَلَا يُشهَدُونَ، وَلَا تُؤكَلُ ذَبَائِحُهُم", dimmed: true)
+                        ArticleParagraph(verbatim: "He meant two groups: right after it he relays Abd ar-RaHmaan ibn Mahdi, “they are two religions, the Jahmiyyah and the RaafiDiyyah.”")
+
+                        ArticleParagraph(verbatim: "A generation before him, Sufyan ath-Thawri said of whoever claims that Ali had more right to the caliphate than Abu Bakr and Umar that")
+                        ScriptureQuote(hadith: "abudawud:4630", cite: "Sunan Abi Dawud 4630; al-Albani: its chain to Sufyan is sahih", arabic: 14...39, english: 24...59)
+
+                        ArticleParagraph(verbatim: "When a man who disparaged the Companions was mentioned to Imam Malik, he recited the end of Surah al-Fath, where Allah says that the Companions’ strength enrages the disbelievers (Quran 48:29), and said:")
+                        ScriptureQuote(text: "“Whoever wakes with rage in his heart against any of the Companions of the Messenger of Allah ﷺ, the verse has struck him” (Abu Nu‘aym, Hilyat al-Awliya’ 6/327; al-Khallaal, as-Sunnah 760).", arabic: "مَن أَصبَحَ فِي قَلبِهِ غَيظٌ عَلَى أَحَدٍ مِن أَصحَابِ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ فَقَد أَصَابَتهُ الآيَةُ", dimmed: true)
+                        ArticleParagraph(verbatim: "Asked about the RaafiDah by name, he said:")
+                        ScriptureQuote(text: "“Do not speak with them and do not narrate from them, for they lie” (Malik, with its chain in Ibn Taymiyyah, Minhaaj as-Sunnah 1/59-60).", arabic: "لَا تُكَلِّمهُم، وَلَا تَروِ عَنهُم، فَإِنَّهُم يَكذِبُونَ", dimmed: true)
+
+                        ArticleParagraph(verbatim: "Imam ash-Shafi‘i accepted the testimony of other people of desires who erred by interpretation (al-Umm 6/222), and singled these out:")
+                        ScriptureQuote(text: "“I have not seen anyone among the people of desires more given to false testimony than the RaafiDah” (Ibn Abi Haatim, Adab ash-Shafi‘i, p. 187; al-KhaTeeb, al-Kifaayah, p. 126).", arabic: "لَم أَرَ أَحَدًا مِن أَصحَابِ الأَهوَاءِ أَشهَدَ بِالزُّورِ مِنَ الرَّافِضَةِ", dimmed: true)
+
+                        ArticleParagraph(verbatim: "Imam Ahmad said who they are, and what reviling the Companions does to a man:")
+                        ScriptureQuote(text: "“I asked my father: Who are the RaafiDah? He said: The one who reviles and curses Abu Bakr and Umar, may Allah have mercy on them both” (Abdullah ibn Ahmad, in al-Khallaal, as-Sunnah 777).", arabic: "قُلتُ لِأَبِي: مَنِ الرَّافِضَةُ؟ قَالَ: الَّذِي يَشتِمُ وَيَسُبُّ أَبَا بَكرٍ وَعُمَرَ رَحِمَهُمَا اللَّهُ", dimmed: true)
+                        ScriptureQuote(text: "“I asked Abu Abdillah about one who reviles Abu Bakr, Umar and A’ishah. He said: I do not consider him to be upon Islam” (al-Marroodhi, in al-Khallaal, as-Sunnah 779).", arabic: "سَأَلتُ أَبَا عَبدِ اللَّهِ عَن مَن يَشتِمُ أَبَا بَكرٍ وَعُمَرَ وَعَائِشَةَ؟ قَالَ: مَا أُرَاهُ عَلَى الإِسلَامِ", dimmed: true)
+
+                        ArticleParagraph(verbatim: "Abu Zur‘ah ar-Raazi gave the reason it is so grave:")
+                        ScriptureQuote(text: "“If you see a man disparaging any of the Companions of the Messenger of Allah ﷺ, know that he is a zindeeq. The Messenger ﷺ is true to us and the Quran is true, and it was the Companions of the Messenger of Allah who conveyed this Quran and the Sunnah to us. They want to discredit our witnesses to annul the Book and the Sunnah; they themselves deserve discrediting more, and they are zanaadiqah” (al-KhaTeeb, al-Kifaayah, p. 49).", arabic: "إِذَا رَأَيتَ الرَّجُلَ يَنتَقِصُ أَحَدًا مِن أَصحَابِ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ فَاعلَم أَنَّهُ زِندِيقٌ، وَذَلِكَ أَنَّ الرَّسُولَ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ عِندَنَا حَقٌّ، وَالقُرآنُ حَقٌّ، وَإِنَّمَا أَدَّى إِلَينَا هَذَا القُرآنَ وَالسُّنَنَ أَصحَابُ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيهِ وَسَلَّمَ، وَإِنَّمَا يُرِيدُونَ أَن يَجرَحُوا شُهُودَنَا لِيُبطِلُوا الكِتَابَ وَالسُّنَّةَ، وَالجَرحُ بِهِم أَولَى وَهُم زَنَادِقَةٌ", dimmed: true)
+                        ArticleParagraph(verbatim: "He and Abu Haatim ar-Raazi recorded, as what they had found the scholars of every land upon, “that the Jahmiyyah are disbelievers, that the RaafiDah have rejected Islam, and that the Khawaarij have gone out of it” (al-Laalakaa’i 321).")
+
+                        ArticleParagraph(verbatim: "These are rulings on doctrines and on those who call to them. Imam Ahmad withheld the funeral prayer and the greeting only from a Jahmi, a Qadari or a RaafiDi who calls others to it (al-Khallaal, as-Sunnah 785). Ibn Taymiyyah ruled that claiming the Companions apostatised after the Prophet ﷺ, all but a dozen or so, is disbelief beyond doubt (aS-Saarim al-Maslool, pp. 586-587), and wrote of the RaafiDah’s sayings:")
+                        ScriptureQuote(text: "“The correct view is that these sayings of theirs, known to contradict what the Messenger brought, are unbelief … but declaring a specific one of them an unbeliever, and ruling that he abides in the Fire, depends on the conditions being met and the impediments being absent” (Ibn Taymiyyah, Majmoo‘ al-Fataawa 28/500).", arabic: "وَالصَّحِيحُ أَنَّ هَذِهِ الأَقوَالَ الَّتِي يَقُولُونَهَا الَّتِي يُعلَمُ أَنَّهَا مُخَالِفَةٌ لِمَا جَاءَ بِهِ الرَّسُولُ كُفرٌ … لَكِنَّ تَكفِيرَ الوَاحِدِ المُعَيَّنِ مِنهُم وَالحُكمَ بِتَخلِيدِهِ فِي النَّارِ مَوقُوفٌ عَلَى ثُبُوتِ شُرُوطِ التَّكفِيرِ وَانتِفَاءِ مَوَانِعِهِ", dimmed: true)
+
+                        ArticleTableCard("What the imams said about the RaafiDah", columns: ["Imam", "What he said"], rows: [
+                            ["Sufyan ath-Thawri (d. 161 AH / 778 CE)", "Whoever holds that Ali had more right to rule than Abu Bakr and Umar has declared the Muhajirun and Ansar wrong"],
+                            ["Malik (d. 179 AH / 795 CE)", "Rage against any Companion is struck by Quran 48:29; do not narrate from the RaafiDah"],
+                            ["Ash-Shafi‘i (d. 204 AH / 820 CE)", "No people of desires are more given to false testimony"],
+                            ["Ahmad (d. 241 AH / 855 CE)", "The RaafiDi reviles Abu Bakr and Umar; whoever reviles them and A’ishah is not upon Islam"],
+                            ["Al-Bukhari (d. 256 AH / 870 CE)", "Praying behind a Jahmi or a RaafiDi is like praying behind Jews and Christians"],
+                            ["Abu Zur‘ah (d. 264 AH / 878 CE)", "Whoever disparages a Companion is a zindeeq attacking the witnesses of the Quran"],
+                        ])
+                    }
+                }
+
+                ArticleOnly(.short) {
+                    Section(header: ArticleHeader("AL-BUKHARI AND THE IMAMS ON THE RAAFIDAH")) {
+                        ArticleParagraph(articleMarkdown: "The imams of Ahl as-Sunnah spoke plainly about the **RaafiDah (الرَّافِضَة)**, the Shia who reject Abu Bakr and Umar. Preferring Ali, which some of the early Muslims did, they called tashayyu‘; putting him ahead of the two shaykhs is rafD, and cursing them is its extreme (Ibn Hajar, Hady as-Saari, p. 459).")
+                        ArticleParagraph(verbatim: "Imam al-Bukhari, the compiler of the Sahih, wrote in his book against the Jahmiyyah:")
+                        ScriptureQuote(text: "“I do not care whether I pray behind the Jahmi, the RaafiDi, or behind the Jews and the Christians. They are not greeted with salaam, not visited when ill, not married, not taken as witnesses, and their slaughtered animals are not eaten” (al-Bukhari, Khalq Af‘aal al-Ibaad, p. 35).", arabic: "مَا أُبَالِي صَلَّيتُ خَلفَ الجَهمِيِّ الرَّافِضِيِّ أَم صَلَّيتُ خَلفَ اليَهُودِ وَالنَّصَارَى، وَلَا يُسَلَّمُ عَلَيهِم، وَلَا يُعَادُونَ، وَلَا يُنَاكَحُونَ، وَلَا يُشهَدُونَ، وَلَا تُؤكَلُ ذَبَائِحُهُم", dimmed: true)
+
+                        ArticleParagraph(verbatim: "Imam Ahmad was asked about one who reviles Abu Bakr, Umar and A’ishah:")
+                        ScriptureQuote(text: "“I do not consider him to be upon Islam” (al-Khallaal, as-Sunnah 779).", arabic: "مَا أُرَاهُ عَلَى الإِسلَامِ", dimmed: true)
+
+                        ArticleParagraph(verbatim: "These are rulings on doctrines and on those who call to them: Ahmad withheld the funeral prayer only from the one who calls others to it (al-Khallaal, as-Sunnah 785), and a specific person is declared a disbeliever only once the conditions are met and the impediments are absent (Ibn Taymiyyah, Majmoo‘ al-Fataawa 28/500).")
+
+                        ArticleTableCard("What the imams said about the RaafiDah", columns: ["Imam", "What he said"], rows: [
+                            ["Malik (d. 179 AH / 795 CE)", "Rage against any Companion is struck by Quran 48:29; do not narrate from the RaafiDah"],
+                            ["Ash-Shafi‘i (d. 204 AH / 820 CE)", "No people of desires are more given to false testimony"],
+                            ["Ahmad (d. 241 AH / 855 CE)", "The RaafiDi reviles Abu Bakr and Umar; whoever reviles them and A’ishah is not upon Islam"],
+                            ["Al-Bukhari (d. 256 AH / 870 CE)", "Praying behind a Jahmi or a RaafiDi is like praying behind Jews and Christians"],
+                            ["Abu Zur‘ah (d. 264 AH / 878 CE)", "Whoever disparages a Companion is a zindeeq attacking the witnesses of the Quran"],
+                        ])
+                    }
+                }
+
+                Section(header: ArticleHeader("AT-TIRMIDHI’S NARRATIONS ON ABU BAKR AND UMAR")) {
+                    ArticleParagraph(verbatim: "No statement of Imam at-Tirmidhi’s own about the Shia has reached us. What he left is what he narrated, and his Jaami‘ ranks Abu Bakr and Umar as the rest of the Sunnah does. The Prophet (peace be upon him) said:")
+                    ScriptureQuote(hadith: "tirmidhi:3662", cite: "Jami‘ at-Tirmidhi 3662; graded Sahih by al-Albani", arabic: 34...40, english: 7...16)
+
+                    ArticleParagraph(verbatim: "Ali himself narrates what the Prophet (peace be upon him) told him about the two:")
+                    ScriptureQuote(hadith: "tirmidhi:3666", cite: "Jami‘ at-Tirmidhi 3666; graded Sahih by al-Albani", arabic: 28...45, english: 5...41)
+
+                    ArticleParagraph(verbatim: "At-Tirmidhi also narrates “Do not abuse my Companions,” grading it hasan sahih (Jami‘ at-Tirmidhi 3861; quoted from al-Bukhari in section 1), and A’ishah’s answer that the dearest of the Companions to the Prophet (peace be upon him) were Abu Bakr, then Umar, then Abu Ubaydah (Jami‘ at-Tirmidhi 3657).")
                 }
 
                 ArticleOnly(.long) {

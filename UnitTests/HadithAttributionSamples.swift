@@ -68,4 +68,12 @@ enum HadithAttributionSamples {
     ]
 
     static let totals: [Int] = [5874, 69988, 660, 517]
+
+    /// Rows checked by hand for hadith qudsi (the script's CHECKED_QUDSI), and how many it marks.
+    static let qudsi: [(slug: String, idInBook: Int, isQudsi: Bool)] = [("ahmed", 2402, false), ("ahmed", 6273, false), ("bukhari", 1, false), ("bukhari", 7123, true), ("muslim", 1455, false), ("muslim", 6410, true), ("qudsi40", 1, true)]
+    static let qudsiCount = 507
+
+    /// Rows checked by hand for agreed upon (the script's CHECKED_AGREED), and how many it marks.
+    static let agreed: [(slug: String, idInBook: Int, isAgreed: Bool)] = [("bukhari", 1, true), ("bukhari", 8, true), ("muslim", 1, false), ("muslim", 21, true), ("muslim", 4791, true), ("muslim", 7371, false), ("nawawi40", 1, true), ("nawawi40", 2, false), ("riyad_assalihin", 1218, true)]
+    static let agreedCount = 8869
 }

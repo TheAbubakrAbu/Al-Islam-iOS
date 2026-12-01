@@ -168,3 +168,67 @@ final class TashkeelRankedLaneTests: XCTestCase {
                              "The typed marks lift rows the plain order left lower")
     }
 }
+
+/// Terms between commas, every one required (Abu, 2026-11-30: "separate key terms by tags. Like buraq,
+/// Aisha and it searches for stuff that has both").
+final class SearchTagsTests: XCTestCase {
+    func testCommasMakeTerms() {
+        XCTAssertEqual(SearchTags.terms("buraq, Aisha"), ["buraq", "Aisha"])
+        XCTAssertEqual(SearchTags.terms("night journey ، عائشة"), ["night journey", "عائشة"], "the Arabic comma too")
+        XCTAssertNil(SearchTags.terms("buraq"))
+        XCTAssertNil(SearchTags.terms("buraq,"), "one term with a comma at its end is one term")
+        XCTAssertNil(SearchTags.terms("2:43, 110"), "a reference, not terms")
+        XCTAssertNil(SearchTags.terms("bukhari 1, 2"))
+        XCTAssertEqual(SearchTags.plain("buraq, aisha"), "buraq aisha")
+    }
+
+    func testTheQuranAsksForEveryTerm() {
+        let compiled = QuranSearchFilters().compile("mercy, patience")
+        XCTAssertEqual(compiled.exact, "mercy & patience", "an AND of the terms, each as typed")
+        XCTAssertNil(compiled.ranked, "the loose-word lane sits terms out")
+        XCTAssertEqual(compiled.semantic, "mercy patience")
+        XCTAssertEqual(QuranSearchFilters().compile("mercy patience").exact, "mercy patience", "no commas, no change")
+    }
+
+    func testTheHadithSweepNeedsEveryTerm() {
+        let needles = HadithSearchFilters().needles(for: "buraq, gabriel")
+        XCTAssertEqual(needles.queries.count, 2)
+        XCTAssertTrue(needles.requireAll)
+        XCTAssertEqual(HadithSearchFilters().needles(for: "buraq gabriel").queries.count, 1, "no commas: one phrase")
+    }
+}
+
+/// The TOP results only when they match better than the list under them (Abu, 2026-11-30: "ONLY SHOW
+/// TOP RESULTS IF THERE IS A NEED ... show ميزان over الميزان cause exact match ... in this case they're
+/// all the same so there's no point").
+final class TopResultsNeedTests: XCTestCase {
+
+    @MainActor
+    func testQuranTopOnlyWhenItMatchesBetter() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        data.ensureVerseSearchIndex()
+        for await ready in data.$isVerseSearchReady.values where ready { break }
+        let snapshot = try XCTUnwrap(data.verseSearchSnapshot())
+        let bare = QuranRankedSearch.search("ميزان", snapshot: snapshot, limit: 5)
+        XCTAssertGreaterThan(bare.total, 5)
+        XCTAssertEqual(bare.lead, 0, "every ayah carries ميزان inside a longer word alike: no Top")
+        let marked = QuranRankedSearch.search("مِيزَانِ", snapshot: snapshot, limit: 5)
+        XCTAssertGreaterThan(marked.lead, 0, "the typed kasra picks ayahs out")
+        XCTAssertLessThan(marked.lead, marked.total)
+    }
+
+    func testHadithTopLeadsWithTheWordStandingAlone() async throws {
+        var books: [(book: HadithCatalogBook, data: HadithBookData)] = []
+        for book in HadithCatalogBook.all {
+            if let data = await HadithStore.shared.openOffMain(book) { books.append((book, data)) }
+        }
+        HadithVocabulary.shared.buildIfNeeded(books: books.map(\.data))
+        let parsed = try XCTUnwrap(HadithRankedSearch.parse("ميزان", vocabulary: HadithVocabulary.shared))
+        let outcome = HadithRankedSearch.rankShelf(books: books, query: parsed, cap: 40)
+        let lead = outcome.top.prefix { $0.lead }
+        XCTAssertFalse(lead.isEmpty, "ميزان standing alone beats والميزان")
+        XCTAssertLessThan(lead.count, outcome.top.count)
+        XCTAssertGreaterThan(lead.last!.quality, outcome.top[lead.count].quality)
+    }
+}

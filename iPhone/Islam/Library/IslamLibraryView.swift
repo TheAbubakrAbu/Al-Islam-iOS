@@ -71,6 +71,7 @@ struct IslamLibraryView: View {
                         relatedSection
                     } else {
                         if searchFilters.shows(.askAI) {
+                            SearchTermsSection(searchText: $searchText)
                             AskAISearchSection(query: query)
                         }
 
@@ -138,7 +139,31 @@ struct IslamLibraryView: View {
                     chapterRow(entry, number: offsets[index] + position + 1, order: order)
                 }
             }
+            if group.title == Self.qiraatGroupTitle {
+                qiraatToolsSection
+            }
         }
+    }
+
+    /// Preservation of the Quran's qiraat part, which the Qiraat tools follow (`qiraatToolsSection`).
+    static let qiraatGroupTitle = "THE AHRUF AND THE QIRAAT"
+
+    /// The Qiraat tools under the qiraat pages (Abu, 2026-11-30: "Put all the qiraat stuff in preservation
+    /// of the Quran and in qiraat explorer"): the Explorer and Compare Two, the ten imams and twenty
+    /// narrators, the chains, and the statistics, which opened only from inside The 10 Qiraat.
+    private var qiraatToolsSection: some View {
+        Section(header: SectionPillHeader(title: "EXPLORE THE QIRAAT", count: Self.qiraatToolCount, icon: "sparkle.magnifyingglass")) {
+            QiraatExplorerDoors()
+            QiraatStudyDoors()
+        }
+    }
+
+    private static var qiraatToolCount: Int {
+        #if HAS_QURAN
+        return 5
+        #else
+        return 3
+        #endif
     }
 
     private func chapterRow(_ entry: IslamArticleEntry, number: Int, order: ArticleReadingOrder) -> some View {
@@ -624,6 +649,7 @@ enum IslamLibraryTaglines {
         "AhrufView": "The seven modes the Quran was revealed in",
         "QiraatView": "The ten canonical recitations and their chains",
         "QiraatContradictView": "Readings that add meaning and never contradict",
+        "RiwayatDifferencesView": "What changes on the page: the hamzah, the dots, the tilted vowels",
         "ProvingPreservationView": "A promise made by a persecuted few, kept for fourteen centuries",
         "HadithPillarView": "What a hadith is, and the scale of grades",
         "HadithSciencesView": "The chain, the text and the five conditions of Sahih",

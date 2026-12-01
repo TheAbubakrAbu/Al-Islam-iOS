@@ -574,8 +574,12 @@ struct AyahQiraahComparisonSheet: View {
     /// milliseconds a place) and swapped in whole, so the rows under it never animate.
     @MainActor
     private func buildPlace() async {
-        let built = await QiraatPlaceBuilder.build(surah: surahNumber, hafsAyah: anchorHafsAyah, tags: placeTags,
-                                                   everyDifference: everyDifference, quranData: quranData)
+        // Kept for the Explorer, whose door here opens on this place (`QiraatPlaceCache`).
+        let surah = surahNumber, ayah = anchorHafsAyah, tags = placeTags, every = everyDifference, data = quranData
+        let key = QiraatPlaceCache.key(surah: surah, ayah: ayah, tags: tags, everyDifference: every)
+        let built = await QiraatPlaceCache.shared.place(key) {
+            await QiraatPlaceBuilder.build(surah: surah, hafsAyah: ayah, tags: tags, everyDifference: every, quranData: data)
+        }
         guard !Task.isCancelled else { return }
         var transaction = Transaction()
         transaction.disablesAnimations = true

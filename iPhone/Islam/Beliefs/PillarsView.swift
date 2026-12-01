@@ -45,6 +45,7 @@ struct PillarsView: View {
                         IslamArticleIndexSections(groups: IslamArticleCatalog.pillarsGroups, unfolded: $unfoldedGroups)
                     } else {
                         if searchFilters.shows(.askAI) {
+                            SearchTermsSection(searchText: $searchText)
                             AskAISearchSection(query: query)
                         }
 
@@ -570,6 +571,7 @@ private struct ScriptureQuoteBody: View, Equatable {
                         .font(.caption.weight(.bold))
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
+                        .multilineTextAlignment(.leading)
                     if opens {
                         Image(systemName: "arrow.up.forward")
                             .font(.caption2.weight(.bold))
@@ -608,6 +610,9 @@ private struct ScriptureQuoteBody: View, Equatable {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundColor(accent)
+        // A Button centers a label's wrapped lines; a two-line citation reads from the leading edge
+        // like the quote above it (Abu, 2026-11-30: "when multiple lines it's centered make it leading").
+        .multilineTextAlignment(.leading)
         #if os(iOS)
         if let link = openLink(citation: citation) {
             Button {
@@ -788,7 +793,7 @@ struct IslamPillarsHero: View {
 
             // The foundation: the six of iman.
             VStack(spacing: 6) {
-                Text("ON THE SIX PILLARS OF EEMAAN")
+                Text("ON THE SIX PILLARS OF IMAN")
                     .font(.system(size: 9, weight: .heavy))
                     .tracking(AppLanguage.letterSpacing(1.4))
                     .foregroundColor(accent)

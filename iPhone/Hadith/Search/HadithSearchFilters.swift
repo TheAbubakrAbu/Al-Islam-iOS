@@ -234,18 +234,23 @@ struct HadithSearchFilters: Equatable {
     // MARK: Grades
 
     /// The classes a row's stored verdicts put it in. Verdicts are sunnah.com's strings ("Sahih",
-    /// "Hasan Sahih", "Da'if (Darussalam)"), read by the words in them and never adjudicated: where
-    /// graders disagree, the hadith sits in both classes. The two Sahihs carry no verdicts by design.
+    /// "Hasan Sahih", "Da'if (Darussalam)"), each read for the one rung it names, as the row colours
+    /// it (`HadithVerdictTier`), and never adjudicated: where graders disagree, the hadith sits in
+    /// every class one of them gave it. A fabricated report is in the weak class. The two Sahihs carry
+    /// no verdicts by design. Until 2026-11-30 every word counted, so "Hasan because of corroborating
+    /// evidence; this is a Da'if isnad" sat among the weak too.
     static func classes(slug: String, grades: [(name: String, grade: String)]) -> Set<Grade> {
         if sahihayn.contains(slug) { return [.sahih] }
         var found: Set<Grade> = []
         for entry in grades {
-            let text = entry.grade.lowercased().filter { $0 != "'" && $0 != "\u{2019}" && $0 != "`" }
-            if text.contains("sahih") || text.contains("saheeh") { found.insert(.sahih) }
-            if text.contains("hasan") { found.insert(.hasan) }
-            if text.contains("daif") || text.contains("daeef") || text.contains("weak") || text.contains("munkar")
-                || text.contains("mawdu") || text.contains("fabricated") || text.contains("batil") {
-                found.insert(.daif)
+            switch HadithVerdictTier.of(entry.grade) {
+            case .sahih:
+                found.insert(.sahih)
+                // At-Tirmidhi's "hasan sahih" is both, as the filter always had it.
+                if entry.grade.lowercased().contains("hasan") { found.insert(.hasan) }
+            case .hasan: found.insert(.hasan)
+            case .daif, .mawdoo: found.insert(.daif)
+            case nil: break
             }
         }
         return found
@@ -306,9 +311,12 @@ struct HadithSearchFilters: Equatable {
 
     /// The query as the byte sweep reads it: one needle for a phrase, one per word otherwise, and
     /// the Match button's word-edge rule for every needle.
+    /// Terms between commas ("buraq, aisha", `SearchTags`) are one needle each, every one required,
+    /// whatever the words button says: the commas already said how they combine.
     func needles(for query: String) -> (queries: [HadithFold.Query], requireAll: Bool, rule: HadithMatchRule) {
-        let whole = HadithFold.query(query)
         let rule = match.byteRule
+        if let terms = SearchTags.terms(query) { return (terms.map { HadithFold.query($0) }, true, rule) }
+        let whole = HadithFold.query(query)
         guard words != .phrase else { return ([whole], true, rule) }
         let parts = query.split(whereSeparator: { $0.isWhitespace }).map(String.init).filter { $0.count >= 2 }
         guard parts.count > 1 else { return ([whole], true, rule) }
@@ -336,7 +344,8 @@ struct HadithSearchFilters: Equatable {
     func rankedRowTest(for book: HadithCatalogBook, data: HadithBookData, query: String) -> (@Sendable (Int) -> Bool)? {
         let rows = rowTest(for: book, data: data, query: query)
         let needles = needles(for: query)
-        guard needles.rule != .contains else { return rows }
+        // Terms between commas are re-tested as well: the lane reads them as loose words.
+        guard needles.rule != .contains || SearchTags.terms(query) != nil else { return rows }
         return { row in
             data.matches(row: row, queries: needles.queries, requireAll: needles.requireAll, rule: needles.rule)
                 && (rows?(row) ?? true)
@@ -369,7 +378,11 @@ struct HadithSearchFilters: Equatable {
         init(_ query: String, words: Words) {
             isArabic = HadithFold.isArabicScript(query)
             let tokens = Self.tokens(query)
-            if words == .phrase || tokens.count < 2 {
+            if let terms = SearchTags.terms(query) {
+                // Terms between commas: each a run of words, every one required.
+                groups = terms.map(Self.tokens).filter { !$0.isEmpty }
+                requireAll = true
+            } else if words == .phrase || tokens.count < 2 {
                 groups = tokens.isEmpty ? [] : [tokens]
                 requireAll = true
             } else {

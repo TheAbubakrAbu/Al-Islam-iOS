@@ -114,7 +114,8 @@ let juzNames = ["الأول","الثاني","الثالث","الرابع","ال�
 
 // MARK: - Line text
 /// The words of an ayah line in reading order, with the rub' mark on its ayah's first word and each
-/// ayah's number ornament right after its last word (or at the line head when the number alone wrapped).
+/// ayah's number ornament right after its last word. (A number whose word is not on the line would go
+/// at the line head, as the print sets it; `keepNumbersWithWords` below leaves no such line.)
 func lineText(_ line: Line) -> String {
     var pieces: [String] = []
     let endSet = Set(line.ends.map { "\($0[0]):\($0[1])" })
@@ -149,6 +150,73 @@ fitSizes.sort()
 let nominal: CGFloat = fitSizes.isEmpty ? 18 : fitSizes[fitSizes.count / 4]
 print(String(format: "nominal text size %.2f (fit sizes p5 %.2f median %.2f p95 %.2f), lines %d", nominal,
              fitSizes[fitSizes.count / 20], fitSizes[fitSizes.count / 2], fitSizes[fitSizes.count * 19 / 20], fitSizes.count))
+
+// MARK: - The ayah number rule
+/// Abu, 2026-11-30: "Never let an ayah number be the first thing on the next line. Either put the whole
+/// ayah on one line or push the last word on the next line too but try ur best to always squeeze it to
+/// one line."
+///
+/// The Madinah print opens 566 lines with the number of the ayah that closed the line above. Here every
+/// such number goes back UP to its word: the line above then holds one ornament more and is set a
+/// little smaller, the way any long line is. Only where that would set the line under `squeezeFloor` of
+/// the nominal size does the ayah's last word come DOWN with its number instead (when the line below
+/// takes the pair more gracefully). The words otherwise stay on the print's lines, and the nominal size
+/// stays the one measured on the print's own lines, so the rest of the mushaf sets exactly as before.
+/// Measured 2026-11-30: 533 numbers go up, 33 take their word down, and no line ends up set smaller
+/// than the tightest line the print's own breaks already produce (77% of nominal).
+let squeezeFloor: CGFloat = 0.86
+func keepNumbersWithWords() {
+    var squeezed = 0, carried = 0
+    var smallest: CGFloat = .greatestFiniteMagnitude
+    func exactFit(_ line: Line) -> CGFloat {
+        let w1 = widthAtUnitSize(lineText(line), fontQuran)
+        return w1 > 0 ? D.measure / w1 : .greatestFiniteMagnitude
+    }
+    for p in allPages {
+        var lines = layout[p]!
+        for i in lines.indices where lines[i].type == "ayah" {
+            let cur = lines[i]
+            let onLine = Set(cur.words.map { "\($0[0]):\($0[1])" })
+            let stray = cur.ends.filter { !onLine.contains("\($0[0]):\($0[1])") }
+            guard !stray.isEmpty else { continue }
+            // The number's word is the last word of the ayah line above, on the same page (every page
+            // of this layout closes on an ayah's number).
+            guard i > 0, lines[i - 1].type == "ayah", let lastWord = lines[i - 1].words.last,
+                  stray.count == 1, stray[0][0] == lastWord[0], stray[0][1] == lastWord[1] else {
+                print("page \(p) line \(i + 1): a number opens the line and its word is not above it; left as printed")
+                continue
+            }
+            let above = lines[i - 1]
+            let kept = cur.ends.filter { onLine.contains("\($0[0]):\($0[1])") }
+            // Up: the line above takes the number.
+            let upAbove = Line(type: above.type, centered: above.centered, surah: above.surah,
+                               words: above.words, ends: above.ends + stray)
+            let upCur = Line(type: cur.type, centered: cur.centered, surah: cur.surah, words: cur.words, ends: kept)
+            let upFit = exactFit(upAbove)
+            // Down: the ayah's last word joins its number at the head of this line.
+            let downAbove = Line(type: above.type, centered: above.centered, surah: above.surah,
+                                 words: Array(above.words.dropLast()), ends: above.ends)
+            let downCur = Line(type: cur.type, centered: cur.centered, surah: cur.surah,
+                               words: [lastWord] + cur.words, ends: stray + kept)
+            let downFit = downAbove.words.isEmpty ? 0 : exactFit(downCur)
+            if upFit >= nominal * squeezeFloor || upFit >= downFit {
+                lines[i - 1] = upAbove; lines[i] = upCur
+                squeezed += 1; smallest = min(smallest, upFit)
+            } else {
+                lines[i - 1] = downAbove; lines[i] = downCur
+                carried += 1; smallest = min(smallest, downFit)
+            }
+        }
+        layout[p] = lines
+        for (i, line) in lines.enumerated() where line.type == "ayah" && !line.words.isEmpty {
+            lineTextCache["\(p):\(i)"] = lineText(line)
+        }
+    }
+    print(String(format: "ayah numbers that opened a line: %d back up beside their word, %d with their word brought down; tightest of those lines %.2f (%.0f%% of nominal)",
+                 squeezed, carried, smallest, smallest / nominal * 100))
+    print(String(format: "(the print's own tightest line: %.2f, %.0f%% of nominal)", fitSizes[0], fitSizes[0] / nominal * 100))
+}
+keepNumbersWithWords()
 
 // MARK: - Drawing helpers
 func stroke(_ ctx: CGContext, _ path: CGPath, _ color: CGColor, _ width: CGFloat) {

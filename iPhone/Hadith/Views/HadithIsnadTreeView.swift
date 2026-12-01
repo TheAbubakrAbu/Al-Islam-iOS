@@ -63,6 +63,18 @@ struct HadithIsnadTreeLayout {
     static let columnPitch: CGFloat = 136
     static let inset: CGFloat = 12
     static let chipCorner: CGFloat = 12
+    /// The strip at the right edge, beside this narration's own road, where each level's count stands
+    /// (Abu, 2026-11-30: "For all chains whether riwayah or qiraah or Hadith mention in pills that's easy
+    /// to spot how many are for each link"). The tree opens at the right, so the counts are in view.
+    static let rail: CGFloat = 40
+
+    /// One level of the tree: its row's centre and how many different narrators stand on it.
+    struct Level: Identifiable {
+        let depth: Int
+        let y: CGFloat
+        let count: Int
+        var id: Int { depth }
+    }
 
     /// A chip with the English under the Arabic needs a line more.
     let chipHeight: CGFloat
@@ -76,6 +88,8 @@ struct HadithIsnadTreeLayout {
     let height: CGFloat
     let roads: Int
     let highlighted: Set<Int>
+    /// Every level below the Prophet ﷺ that has narrators on it, top down.
+    let levels: [Level]
 
     init(tree: HadithIsnadTree, source: (slug: String, idInBook: Int)?, english: Bool = false) {
         self.english = english
@@ -115,18 +129,30 @@ struct HadithIsnadTreeLayout {
             columns[index] = columns[ordered[0]]
         }
         if !nodes.isEmpty { place(0, depth: 0) }
-        let width = CGFloat(max(slot, 1)) * Self.columnPitch + 2 * Self.inset
+        let width = CGFloat(max(slot, 1)) * Self.columnPitch + 2 * Self.inset + Self.rail
         self.width = width
         self.height = CGFloat(deepest) * rowPitch + chipHeight + 2 * Self.inset
         self.roads = slot
         self.highlighted = highlighted
         self.placed = nodes.indices.map { index in
             Placed(id: index, node: nodes[index],
-                   center: CGPoint(x: width - Self.inset - (CGFloat(columns[index]) + 0.5) * Self.columnPitch,
+                   center: CGPoint(x: width - Self.inset - Self.rail - (CGFloat(columns[index]) + 0.5) * Self.columnPitch,
                                    y: Self.inset + CGFloat(depths[index]) * rowPitch + chipHeight / 2),
                    parent: parents[index], highlighted: highlighted.contains(index))
         }
+        // Each row's narrators, a man counted once on a row however many roads he stands on there; a
+        // relation ("أبيه") is a man of his own.
+        var byDepth: [Int: Set<Int>] = [:]
+        for index in nodes.indices where nodes[index].kind == .narrator {
+            byDepth[depths[index], default: []].insert(nodes[index].narratorID.flatMap { $0 > 0 ? $0 : nil } ?? -(index + 1))
+        }
+        self.levels = byDepth.keys.sorted().map { depth in
+            Level(depth: depth, y: Self.inset + CGFloat(depth) * rowPitch + chipHeight / 2, count: byDepth[depth]?.count ?? 0)
+        }
     }
+
+    /// Where a level's count stands: the middle of the rail.
+    var railX: CGFloat { width - Self.inset / 2 - Self.rail / 2 }
 
     var size: CGSize { CGSize(width: width, height: height) }
 
@@ -242,6 +268,11 @@ struct HadithIsnadTreeDiagram: View {
                 chip(placed)
                     .position(placed.center)
             }
+
+            ForEach(layout.levels) { level in
+                levelCount(level.count)
+                    .position(x: layout.railX, y: level.y)
+            }
         }
         .frame(width: layout.width, height: layout.height)
         // The layout's coordinates are plain: the first road sits at the right by construction.
@@ -286,6 +317,21 @@ struct HadithIsnadTreeDiagram: View {
                 chipBody(arabic: compiler, english: english, detail: detail, filled: placed.highlighted, outlined: true, large: false, glyph: nil)
             }
         }
+    }
+
+    /// How many narrators stand on a level: a small capsule in the rail.
+    private func levelCount(_ count: Int) -> some View {
+        Text(verbatim: count.formatted())
+            .font(.caption.weight(.bold))
+            .monospacedDigit()
+            .foregroundColor(forImage ? accent : accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 26, minHeight: 22)
+            .background(Capsule().fill(accent.opacity(forImage ? 0.14 : 0.16)))
+            .overlay(Capsule().strokeBorder(accent.opacity(0.45), lineWidth: 1))
+            .accessibilityLabel(Text(count == 1 ? String(localized: "1 narrator at this level") : String(localized: "\(count) narrators at this level")))
     }
 
     private func chipBody(arabic: String, english: String?, detail: String?, filled: Bool, outlined: Bool, large: Bool, glyph: String?) -> some View {
@@ -927,9 +973,17 @@ struct HadithIsnadTreeView: View {
                                 : name.title + " (" + name.arabic + "): " + name.meaning(summary.narrowest)) + ". ")
                     .font(.caption.weight(.medium))
                     .foregroundColor(.primary.opacity(0.85))
+                // Which narrations it was counted over, so a tree that draws two Companions beside a
+                // count of one says why (2026-11-30), and what the numbers at the right edge are.
+                + Text(verbatim: summary.counted > 0 ? HadithTermCard.countedNote(summary) + " " : "")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
                 + Text(name.isAaHaad
                        ? String(localized: "Counted from the chains in this app's books: a count of narrators, not a grade. Every name short of mutawaatir is aaHaad, and most of the Sunnah is aaHaad and Sahih.")
                        : String(localized: "Counted from the chains in this app's books: ten or more at every level, as-Suyuti's measure for mutawaatir. A count of narrators, not a grade."))
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                + Text(verbatim: " " + String(localized: "The numbers at the right edge count the narrators on each level of the tree."))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -1339,7 +1393,7 @@ struct HadithKindsDoor: View {
         } label: {
             SettingsRowLabel(title: String(localized: "Kinds of Hadith"),
                              systemImage: "square.stack.3d.up.fill",
-                             subtitle: String(localized: "Mutawaatir, Ghareeb, Mawqoof and more"),
+                             subtitle: String(localized: "Mutawaatir, Ghareeb, Agreed Upon and more"),
                              showsChevron: true)
                 .contentShape(Rectangle())
         }
@@ -1383,6 +1437,25 @@ struct HadithKindsView: View {
                 // without a chain or a word of the Prophet, then 286, 277, 202, 181 and 159).
                 Text("\(counts.unplaced) hadiths are left unplaced rather than guessed. Most have no chain the app could read and no word of the Prophet ﷺ, such as Muslim's \"the same hadith through another chain\". The rest are a Successor's report that names a Companion, a narrator the chains do not place, rows of Musnad Ahmad whose chain stops short, a Companion's \"the Sunnah is\" or \"we used to\" (which most scholars count as marfoo‘), and rows that only point to another narration.")
             }
+
+            // Agreed upon, a section of its own (Abu, 2026-11-30: "put agreed upon there too as its own
+            // section"), and the qudsi hadiths, which the page did not list until then.
+            Section {
+                kindRow(HadithClass(.agreed))
+            } header: {
+                Text("IN BOTH SAHIHS")
+            } footer: {
+                let byBook = counts.marks[.agreed] ?? [:]
+                Text("Every book's copy of such a hadith is counted: \(byBook["bukhari"] ?? 0) in al-Bukhari, \(byBook["muslim"] ?? 0) in Muslim, and the rest in the books that carry it too. Taken from the compiler's own word in Riyad as-Salihin, Bulugh al-Maram, Mishkat and the Forty; elsewhere found by matching the wording and the Companion across the two Sahihs.")
+            }
+
+            Section {
+                kindRow(HadithClass(.qudsi))
+            } header: {
+                Text("RELATED FROM ALLAH")
+            } footer: {
+                Text(verbatim: HadithClass(.qudsi).footnote)
+            }
         }
         .applyConditionalListStyle()
         .navigationTitle("Kinds of Hadith")
@@ -1394,7 +1467,7 @@ struct HadithKindsView: View {
             LazyDestination { HadithClassView(kind: kind) }
         } label: {
             SettingsRowLabel(title: kind.title,
-                             systemImage: kind.attribution == nil ? "arrow.triangle.branch" : "person.line.dotted.person",
+                             systemImage: kind.systemImage,
                              subtitle: kind.definition,
                              // An accessory, held at its size: as the row's value it gave way to the
                              // two-line definition and read "4:" or "3,...".
@@ -1438,8 +1511,8 @@ final class HadithClassPage: ObservableObject {
         total = found.reduce(0) { $0 + $1.rows.count }
         let start = total <= Self.wholeShelfLimit ? nil : found.first?.book
         book = start
-        list = Self.model(kind: kind, books: found, book: start, sort: kind.attribution == nil ? .chains : .book,
-                          grouping: start == nil && kind.attribution != nil ? .book : .none)
+        list = Self.model(kind: kind, books: found, book: start, sort: kind.isLabel ? .book : .chains,
+                          grouping: start == nil && kind.isLabel ? .book : .none)
     }
 
     private static func model(kind: HadithClass, books: [(book: HadithCatalogBook, rows: [Int])], book: HadithCatalogBook?,
@@ -1480,17 +1553,15 @@ struct HadithClassView: View {
         HadithResolvedList(
             model: page.list,
             emptyText: String(localized: "No hadith on this shelf is of this kind."),
-            footnote: kind.attribution != nil
-                ? String(localized: "Read by the app from each chain and its words, and left unsaid where the two do not agree. It names the speaker, not the strength: a marfoo‘ report can be sahih or fabricated, and a mawqoof one can have a flawless chain.")
-                : String(localized: "Each hadith is named by the fewest narrators every chain of it passes through, counted from the chains in this app's books: a count of narrators, not a grade. Mutawaatir from ten at every level, as-Suyuti's measure."),
+            footnote: kind.footnote,
             opensTrees: true
         ) {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "\(page.total) hadiths").localizedUppercase,
-                systemImage: kind.attribution == nil ? "arrow.triangle.branch" : "person.line.dotted.person",
+                systemImage: kind.systemImage,
                 headline: kind.title,
                 arabic: kind.arabic,
-                message: kind.definition
+                message: kind.explanation
             ))
 
             if page.books.count > 1 || !page.allowsWholeShelf {

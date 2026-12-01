@@ -255,6 +255,12 @@ struct SurahSectionHeader: View {
     var compact: Bool = false
     /// One step smaller again than `compact` - the page footer pill's row (user rule: caption2 there).
     var micro: Bool = false
+    /// Controls set between the summary and the star: the FOLDED page reader's jump menu and play button
+    /// (`SurahPageReader.topSurahHeader`). With them the summary moves to the leading edge beside the
+    /// symbol, and the star gets a finger-sized target, since the strip is then the reader's only bar.
+    /// The controls must be no taller than the summary line: the folded strip is exactly as tall as the
+    /// unfolded one (Abu, 2026-11-30: "make sure the height is the same before and after").
+    var trailingControls: AnyView? = nil
 
     var body: some View {
         #if os(watchOS)
@@ -270,24 +276,40 @@ struct SurahSectionHeader: View {
 
             HStack(spacing: 22) {
                 watchPlaybackButton
-                favoriteToggle
+                favoriteToggle()
             }
         }
         .padding(.bottom, 2)
         #else
-        // Revelation symbol on the left, ayah/page info centered, favorite star on the right.
-        // The symbol and star share the same size so the centered text sits exactly in the middle.
-        ZStack {
-            ayahSummary
-                .padding(.horizontal, 34)
-                .frame(maxWidth: .infinity, alignment: .center)
-
-            HStack {
+        if let trailingControls {
+            // The folded page's strip: everything pushed to the leading edge, the controls on the right
+            // (Abu, 2026-11-30: "push everything to the left though and then add that to the right").
+            HStack(spacing: 8) {
                 revelationSymbol
 
-                Spacer()
+                ayahSummary
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                favoriteToggle
+                trailingControls
+
+                // A target reaching 7 pt past the star on every side, the row's height untouched.
+                favoriteToggle(hitOutset: 7)
+            }
+        } else {
+            // Revelation symbol on the left, ayah/page info centered, favorite star on the right.
+            // The symbol and star share the same size so the centered text sits exactly in the middle.
+            ZStack {
+                ayahSummary
+                    .padding(.horizontal, 34)
+                    .frame(maxWidth: .infinity, alignment: .center)
+
+                HStack {
+                    revelationSymbol
+
+                    Spacer()
+
+                    favoriteToggle()
+                }
             }
         }
         #endif
@@ -365,14 +387,20 @@ struct SurahSectionHeader: View {
     }
     #endif
 
-    private var favoriteToggle: some View {
+    /// `hitOutset`: how far the tap target reaches past the star, where it is a bar's control rather
+    /// than a mark. Padding that the negative padding after it takes back: the target grows, the
+    /// star's frame (and so the row it sits in) does not.
+    private func favoriteToggle(hitOutset: CGFloat = 0) -> some View {
         Image(systemName: settings.isSurahFavorite(surah: surah.id) ? "star.fill" : "star")
             .foregroundColor(settings.accentColor.color)
             .font(starFont)
+            .padding(hitOutset)
+            .contentShape(Rectangle())
             .onTapGesture {
                 settings.hapticFeedback()
                 settings.toggleSurahFavoriteOrConfirm(surah: surah.id)
             }
+            .padding(-hitOutset)
     }
 }
 

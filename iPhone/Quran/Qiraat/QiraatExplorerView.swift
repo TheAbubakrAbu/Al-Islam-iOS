@@ -85,6 +85,8 @@ struct QiraatExplorerView: View {
         _hafsAyah = State(initialValue: anchor)
         _seekFirstPlace = State(initialValue: false)
         openedFromReader = originTag != nil
+        // The reader's comparison sheet built this very place (`QiraatPlaceCache`).
+        _place = State(initialValue: Self.seeded(mode: .ayah, at: QiraatPlaceRef(surah: surah, ayah: anchor), pair: nil).place)
     }
 
     /// The comparison sheet's Compare Two door: the same ayah with the same two sides, so the walk
@@ -93,28 +95,49 @@ struct QiraatExplorerView: View {
         self.init(surah: surah, ayah: ayah, originTag: originTag)
         _mode = State(initialValue: .duel)
         _pendingPair = State(initialValue: (duelA, duelB))
+        let anchor = QiraahComparison.hafsAnchor(surahID: surah, ayahNumber: ayah, tag: originTag, quranData: QuranData.shared)
+        let seeded = Self.seeded(mode: .duel, at: QiraatPlaceRef(surah: surah, ayah: anchor), pair: (duelA, duelB))
+        _place = State(initialValue: nil)
+        _duel = State(initialValue: seeded.duel)
     }
 
-    /// Opens on the first place in the Quran where a riwayah differs: al-Fatiha's مالك / ملك (1:4), the
-    /// first place in every riwayah set, so it is a constant here and the index (parsed off the main
-    /// thread beside the first build) only corrects it in the rare case it says otherwise.
+    /// Opens where the Explorer was left, in the mode it was left in (Abu, 2026-11-30: "have it remember
+    /// last thing I opened rather than always resetting to Fatiha"; `QiraatExplorerMemory`). The first
+    /// visit opens All Riwayat on the first place in the Quran where a riwayah differs: al-Fatiha's
+    /// مالك / ملك (1:4), the first place in every riwayah set, so it is a constant here and the index
+    /// (parsed off the main thread beside the first build) only corrects it in the rare case it says
+    /// otherwise.
     init() {
-        self.init(mode: .ayah)
+        self.init(mode: QiraatExplorerMemory.mode ?? .ayah)
     }
 
-    /// Opens straight into a mode (the guide's Compare Two door), at its first place.
+    /// Opens straight into a mode (the guide's two doors) where the Explorer was left; the first visit
+    /// opens at the mode's first place. The place a door built as it came on screen (`prewarm`) is up on
+    /// the first frame.
     init(mode: Mode) {
+        let remembered = QiraatExplorerMemory.place
         _mode = State(initialValue: mode)
-        _surahID = State(initialValue: 1)
-        _hafsAyah = State(initialValue: 4)
-        _seekFirstPlace = State(initialValue: true)
+        _surahID = State(initialValue: remembered?.surah ?? 1)
+        _hafsAyah = State(initialValue: remembered?.ayah ?? 4)
+        _seekFirstPlace = State(initialValue: remembered == nil)
         openedFromReader = false
+        if let remembered {
+            let seeded = Self.seeded(mode: mode, at: remembered, pair: nil)
+            _place = State(initialValue: seeded.place)
+            _duel = State(initialValue: seeded.duel)
+        }
     }
 
     /// Walks one riwayah against Hafs (a narrator's page in the Qiraat guide): Compare Two with Hafs on
     /// one side and the riwayah on the other, remembered exactly as if picked here.
     init(surahWalk tag: String) {
         self.init(mode: .duel)
+        // A walk starts at the pair's first place, not where the Explorer was left.
+        _surahID = State(initialValue: 1)
+        _hafsAyah = State(initialValue: 4)
+        _seekFirstPlace = State(initialValue: true)
+        _place = State(initialValue: nil)
+        _duel = State(initialValue: nil)
         // Applied by the first build (see `rebuild`), not here: a View initializer runs again on every
         // re-render of the pushing page (any Settings publish), and writing the defaults from it
         // snapped the pair the user had since picked back to Hafs and the narrator.
@@ -129,16 +152,20 @@ struct QiraatExplorerView: View {
     /// Every riwayah whose text may render, Hafs excluded (it is the reference).
     private var enabledTags: [String] { store.enabledTags }
 
-    private var duelA: String {
-        let tag = Settings.Riwayah.canonicalTag(duelARaw)
-        return tag.isEmpty || enabledTags.contains(tag) ? tag : Settings.Riwayah.hafsTag
-    }
+    private var duelA: String { Self.sideA(duelARaw, enabled: enabledTags) }
 
     /// The stored riwayah while it may render and is not side A, else the first other one.
-    private var duelB: String {
-        let tag = Settings.Riwayah.canonicalTag(duelBRaw)
-        if (tag.isEmpty || enabledTags.contains(tag)) && tag != duelA { return tag }
-        return enabledTags.first { $0 != duelA } ?? Settings.Riwayah.hafsTag
+    private var duelB: String { Self.sideB(duelBRaw, a: duelA, enabled: enabledTags) }
+
+    private static func sideA(_ raw: String, enabled: [String]) -> String {
+        let tag = Settings.Riwayah.canonicalTag(raw)
+        return tag.isEmpty || enabled.contains(tag) ? tag : Settings.Riwayah.hafsTag
+    }
+
+    private static func sideB(_ raw: String, a: String, enabled: [String]) -> String {
+        let tag = Settings.Riwayah.canonicalTag(raw)
+        if (tag.isEmpty || enabled.contains(tag)) && tag != a { return tag }
+        return enabled.first { $0 != a } ?? Settings.Riwayah.hafsTag
     }
 
     /// The riwayat a build reads: every enabled one, or Compare Two's sides other than Hafs.
@@ -549,14 +576,20 @@ struct QiraatExplorerView: View {
             listenSection(place.audioTags, surah: place.surah, ayah: place.hafsAyah)
             textsSection(place)
             moreSection(hasReference: place.hasReference)
+            qiraatSection
         } else {
-            // Nothing built for this place yet: its ayah needs no riwayah, so it is up at once.
+            // Nothing built for this place yet: its ayah needs no riwayah, so it is up at once. No
+            // spinner unless the build runs long enough to see (`showBusy`, 0.6 s here): a door builds its
+            // place as it comes on screen (`prewarm`), so an opening lands on a built place (Abu,
+            // 2026-11-30: "when I open qiraat explorer STILL PROGRESS VIEW FOR LOADING").
             Section {
                 pendingAyahCard
                     .id(Self.topRow)
             }
-            Section {
-                loadingRow
+            if showBusy {
+                Section {
+                    loadingRow
+                }
             }
         }
     }
@@ -763,6 +796,29 @@ struct QiraatExplorerView: View {
         }
     }
 
+    /// Every other qiraat page and tool, under the place (Abu, 2026-11-30: "Put all the qiraat stuff in
+    /// preservation of the Quran and in qiraat explorer"): the ten imams and twenty narrators, the
+    /// chains, the statistics, and the four pages of Preservation of the Quran's THE AHRUF AND THE
+    /// QIRAAT. They are English pages, so the rows read English and the header says so. A page already
+    /// on the stack is greyed (`OpenScreenLink`), and so is a narrator's walk back into the Explorer.
+    private var qiraatSection: some View {
+        Section {
+            QiraatStudyDoors()
+            ForEach(Self.qiraatArticles, id: \.self) { id in
+                ArticleDoorRow(door: .article(id))
+            }
+        } header: {
+            HStack(spacing: 8) {
+                Text("LEARN THE QIRAAT")
+                if EnglishOnly.isShown {
+                    EnglishOnlyTag()
+                }
+            }
+        }
+    }
+
+    private static let qiraatArticles = ["AhrufView", "QiraatView", "QiraatContradictView", "RiwayatDifferencesView"]
+
     /// The explorer's ayah as the READER numbers it: the readings page's preview card draws the ayah
     /// in the displayed riwayah, and under the Hafs number it drew another verse wherever the two
     /// counts have drifted apart. Nil when the displayed riwayah numbers no such ayah.
@@ -830,10 +886,17 @@ struct QiraatExplorerView: View {
 
             listenSection(duel.place.audioTags, surah: duel.place.surah, ayah: duel.place.hafsAyah)
             moreSection(hasReference: duel.place.hasReference)
+            qiraatSection
         } else {
+            // As All Riwayat: the band's ayah alone until a slow build shows the spinner.
             Section {
-                loadingRow
-                    .id(Self.topRow)
+                if showBusy {
+                    loadingRow
+                        .id(Self.topRow)
+                } else {
+                    pendingAyahCard
+                        .id(Self.topRow)
+                }
             }
         }
     }
@@ -908,6 +971,60 @@ struct QiraatExplorerView: View {
         }
     }
 
+    // MARK: Opening on a built place
+
+    /// The place an Explorer opening in `mode` at `ref` would build, if it is built already, and
+    /// Compare Two's view of it. `pair`: the sides it was opened to compare, else the remembered ones.
+    private static func seeded(mode: Mode, at ref: QiraatPlaceRef, pair: (a: String, b: String)?) -> (place: QiraatPlace?, duel: QiraatDuelPlace?) {
+        let request = request(mode: mode, at: ref, pair: pair)
+        guard let place = QiraatPlaceCache.shared.cached(request.key) else { return (nil, nil) }
+        switch mode {
+        case .ayah: return (place, nil)
+        case .duel: return (nil, QiraatPlaceBuilder.duel(a: request.a, b: request.b, place: place))
+        }
+    }
+
+    /// What an Explorer opening in `mode` at `ref` builds: the cache key, the riwayat, the tier and the
+    /// two sides, read the way the screen reads them (its `@AppStorage` keys).
+    private static func request(mode: Mode, at ref: QiraatPlaceRef, pair: (a: String, b: String)?)
+        -> (key: String, tags: [String], every: Bool, a: String, b: String) {
+        let defaults = UserDefaults.standard
+        let enabled = Settings.Riwayah.textOptions.map(\.tag).filter { !$0.isEmpty }
+        let every = defaults.bool(forKey: "qiraatExplorerEveryDifference")
+        let a = sideA(pair?.a ?? defaults.string(forKey: "qiraatExplorerDuelA") ?? Settings.Riwayah.hafsTag, enabled: enabled)
+        let b = sideB(pair?.b ?? defaults.string(forKey: "qiraatExplorerDuelB") ?? Settings.Riwayah.warsh, a: a, enabled: enabled)
+        let tags = mode == .duel ? [a, b].filter { !$0.isEmpty } : enabled
+        return (QiraatPlaceCache.key(surah: ref.surah, ayah: ref.ayah, tags: tags, everyDifference: every), tags, every, a, b)
+    }
+
+    /// Builds, off the main thread, the place a door to the Explorer opens on (where it was left, else
+    /// 1:4), with the place index, so the screen opens on it instead of a spinner. Called as the door
+    /// comes on screen; a place built or building already costs nothing. The first build reads every
+    /// riwayah's text and aligns the surah (335 ms for 19 riwayat in the Debug simulator), a later one
+    /// a few milliseconds.
+    static func prewarm(mode: Mode? = nil) {
+        let mode = mode ?? QiraatExplorerMemory.mode ?? .ayah
+        let ref = QiraatExplorerMemory.place ?? QiraatPlaceRef(surah: 1, ayah: 4)
+        let request = request(mode: mode, at: ref, pair: nil)
+        let store = QiraatPlacesStore.shared
+        let indexNeeded = !store.isIndexLoaded
+        let quranData = QuranData.shared
+        if !quranData.carriesQiraatTexts {
+            // Show Riwayah / Qiraah off: the riwayat's texts come first (`QuranData.qiraatTexts`), and
+            // the place is built once they are in, never from the ayahs without them.
+            Task.detached(priority: .utility) {
+                guard await quranData.qiraatTexts() else { return }
+                await MainActor.run { prewarm(mode: mode) }
+            }
+            return
+        }
+        QiraatPlaceCache.shared.warm(request.key) {
+            if indexNeeded { store.prewarmIndex() }
+            return await QiraatPlaceBuilder.build(surah: ref.surah, hafsAyah: ref.ayah, tags: request.tags,
+                                                  everyDifference: request.every, quranData: quranData)
+        }
+    }
+
     // MARK: Building
 
     /// The place index parses here, off the main thread, beside the first place's build.
@@ -942,8 +1059,11 @@ struct QiraatExplorerView: View {
         // build): a step that lands in a few milliseconds never flashes one.
         buildGeneration &+= 1
         let generation = buildGeneration
+        // An opening with nothing up yet waits longer before it says so: the band's ayah is already on
+        // screen, and a cold first place (the riwayat's texts read in) lands in a few hundred ms.
+        let patience: UInt64 = place == nil && duel == nil ? 600_000_000 : 180_000_000
         let busy = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 180_000_000)
+            try? await Task.sleep(nanoseconds: patience)
             if !Task.isCancelled { showBusy = true }
         }
         defer {
@@ -954,6 +1074,13 @@ struct QiraatExplorerView: View {
         }
 
         async let index: Void = Self.loadIndex(store, needed: !store.isIndexLoaded)
+
+        // Every riwayah's text, which a launch with Show Riwayah / Qiraah off leaves out: without them
+        // the verified riwayat read as missing. At once when they are in; the spinner covers a reload.
+        if !quranData.carriesQiraatTexts {
+            _ = await quranData.qiraatTexts()
+            guard !Task.isCancelled else { return }
+        }
 
         if currentMode == .duel, seekFirstPlace || seekInSurah {
             await index
@@ -975,8 +1102,13 @@ struct QiraatExplorerView: View {
         #if DEBUG
         let started = DispatchTime.now().uptimeNanoseconds
         #endif
-        let built = await QiraatPlaceBuilder.build(surah: surah, hafsAyah: ayah, tags: tags,
-                                                   everyDifference: every, quranData: quranData)
+        // A place built already (a door's `prewarm`, the reader's comparison sheet, a step back) is
+        // taken as it is; one a door is building now is waited for, not built twice.
+        let cacheKey = QiraatPlaceCache.key(surah: surah, ayah: ayah, tags: tags, everyDifference: every)
+        let built = await QiraatPlaceCache.shared.place(cacheKey) {
+            await QiraatPlaceBuilder.build(surah: surah, hafsAyah: ayah, tags: tags,
+                                           everyDifference: every, quranData: quranData)
+        }
         guard !Task.isCancelled else { return }
         #if DEBUG
         if RenderCounter.enabled {
@@ -994,6 +1126,7 @@ struct QiraatExplorerView: View {
             case .duel: duel = QiraatPlaceBuilder.duel(a: a, b: b, place: built)
             }
         }
+        QiraatExplorerMemory.remember(QiraatPlaceRef(surah: surah, ayah: ayah), mode: currentMode)
 
         await index
         guard !Task.isCancelled else { return }
@@ -1277,6 +1410,118 @@ private struct QiraatClipPairRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(playing ? "Stop" : "Hear the verse as \(label) reads it")
+    }
+}
+// MARK: - Opening where it was left
+
+/// Where the Explorer was left, so every door opens there (Abu, 2026-11-30: "have it remember last thing
+/// I opened rather than always resetting to Fatiha"): the last place it showed, by its Hafs number, and
+/// the mode. Written by each build that goes up (`rebuild`). A door that names a place (the reader's
+/// comparison sheet, a narrator's example) still opens on that place, and a narrator's walk at his first.
+enum QiraatExplorerMemory {
+    private static let placeKey = "qiraatExplorerPlace"
+    private static let modeKey = "qiraatExplorerMode"
+
+    /// The remembered place, while it names an ayah of the Quran.
+    static var place: QiraatPlaceRef? {
+        guard let raw = UserDefaults.standard.string(forKey: placeKey) else { return nil }
+        let parts = raw.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2, (1...114).contains(parts[0]), parts[1] >= 1,
+              parts[1] <= (QuranData.shared.surah(parts[0])?.numberOfAyahs ?? 0) else { return nil }
+        return QiraatPlaceRef(surah: parts[0], ayah: parts[1])
+    }
+
+    static var mode: QiraatExplorerView.Mode? {
+        UserDefaults.standard.string(forKey: modeKey).flatMap(QiraatExplorerView.Mode.init(rawValue:))
+    }
+
+    static func remember(_ ref: QiraatPlaceRef, mode: QiraatExplorerView.Mode) {
+        let defaults = UserDefaults.standard
+        let raw = "\(ref.surah):\(ref.ayah)"
+        if defaults.string(forKey: placeKey) != raw { defaults.set(raw, forKey: placeKey) }
+        if defaults.string(forKey: modeKey) != mode.rawValue { defaults.set(mode.rawValue, forKey: modeKey) }
+    }
+}
+
+/// The places built most recently, by place, riwayat and tier, so the Explorer opens on a place a door
+/// built as it came on screen (`QiraatExplorerView.prewarm`) or the reader's comparison sheet built for
+/// its ayah, and a step back lands on a place already built. A place being built is kept as its task, so
+/// an opening waits for it instead of building it twice. A dozen and a half small values, the oldest
+/// dropped first. Emptied whenever the Quran's ayahs are published again (`QuranData.didPublishAyahs`):
+/// a place built from the old ones may lack a riwayah's text.
+final class QiraatPlaceCache: @unchecked Sendable {
+    static let shared = QiraatPlaceCache()
+
+    private static let limit = 16
+    private let lock = NSLock()
+    private var places: [String: QiraatPlace] = [:]
+    private var order: [String] = []
+    private var building: [String: Task<QiraatPlace, Never>] = [:]
+    /// Moves on at every purge: a build that started before it is not kept.
+    private var generation = 0
+    private var observer: NSObjectProtocol?
+
+    private init() {
+        observer = NotificationCenter.default.addObserver(forName: QuranData.didPublishAyahs, object: nil, queue: nil) { [weak self] _ in
+            self?.purge()
+        }
+    }
+
+    static func key(surah: Int, ayah: Int, tags: [String], everyDifference: Bool) -> String {
+        "\(surah):\(ayah)|\(everyDifference ? 1 : 0)|\(tags.joined(separator: ","))"
+    }
+
+    func cached(_ key: String) -> QiraatPlace? {
+        lock.lock(); defer { lock.unlock() }
+        return places[key]
+    }
+
+    /// The place for `key`: kept, being built (awaited), or built now by `build` and kept.
+    func place(_ key: String, build: () async -> QiraatPlace) async -> QiraatPlace {
+        lock.lock()
+        if let place = places[key] {
+            lock.unlock()
+            return place
+        }
+        let task = building[key]
+        let started = generation
+        lock.unlock()
+        if let task { return await task.value }
+        let built = await build()
+        keep(built, for: key, startedIn: started)
+        return built
+    }
+
+    /// Builds the place for `key` off the main thread unless it is kept or being built.
+    func warm(_ key: String, build: @escaping @Sendable () async -> QiraatPlace) {
+        lock.lock(); defer { lock.unlock() }
+        guard places[key] == nil, building[key] == nil else { return }
+        let started = generation
+        building[key] = Task.detached(priority: .utility) { [weak self] in
+            let built = await build()
+            self?.keep(built, for: key, startedIn: started)
+            return built
+        }
+    }
+
+    func purge() {
+        lock.lock(); defer { lock.unlock() }
+        places.removeAll()
+        order.removeAll()
+        building.removeAll()
+        generation &+= 1
+    }
+
+    private func keep(_ place: QiraatPlace, for key: String, startedIn started: Int) {
+        lock.lock(); defer { lock.unlock() }
+        guard started == generation else { return }
+        building[key] = nil
+        places[key] = place
+        order.removeAll { $0 == key }
+        order.append(key)
+        while order.count > Self.limit {
+            places[order.removeFirst()] = nil
+        }
     }
 }
 #endif

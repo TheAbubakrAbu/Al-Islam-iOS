@@ -112,6 +112,29 @@ final class IslamSearchFilterTests: XCTestCase {
         XCTAssertTrue(titles.allSatisfy { $0.group == "THE 25 PROPHETS NAMED IN THE QURAN" })
     }
 
+    // MARK: Several words, and terms between commas (2026-11-30)
+
+    /// Abu: "if I did Bukhari Shia or Shia Bukhari I can see Bukhari quote about Shias/rafidha". A passage
+    /// takes a word from its article's name, and the one most ABOUT the query leads.
+    func testAWordFromTheArticlesNameCounts() {
+        let imams = "AL-BUKHARI AND THE IMAMS ON THE RAAFIDAH"
+        for query in ["Bukhari Shia", "Shia Bukhari", "bukhari rafidha", "rafidah bukhari"] {
+            let first = hits(query).first
+            XCTAssertEqual(first?.article.id, "ShiaAnswerView", query)
+            XCTAssertEqual(first?.section.heading, imams, query)
+        }
+        XCTAssertEqual(hits("Tirmidhi Shia").first?.section.heading, "AT-TIRMIDHI'S NARRATIONS ON ABU BAKR AND UMAR")
+        XCTAssertTrue(hits("Shia Bukhari").first?.snippet.contains("al-Bukhari") ?? false, "the window is about al-Bukhari")
+    }
+
+    func testCommasAskForEveryTerm() {
+        let query = IslamSearchQuery("abu bakr, umar")
+        XCTAssertEqual(query.terms ?? [], [["abu", "bakr"], ["umar"]])
+        XCTAssertNotNil(query.score("abu bakr and umar"))
+        XCTAssertNil(query.score("abu umar bakr"), "abu bakr is one term, its words together")
+        XCTAssertFalse(hits("abu bakr, umar").isEmpty)
+    }
+
     func testBestMatchPutsTheStrongestFirst() {
         var filters = IslamSearchFilters()
         filters.sort = .relevance

@@ -42,9 +42,10 @@ extension View {
 /// parts means copying twice. This sheet asks the question once, with a live preview, and its Copy
 /// button replaces every one of them.
 ///
-/// Built on `HadithShareSheet`'s shape, which is itself `ShareAyahSheet`'s: preview on top, the
-/// include toggles under it, the Image/Text picker, then Copy and Share. The three surfaces are
-/// deliberately identical, so knowing one is knowing all three.
+/// Built on `ShareAyahSheet`'s shape, as `HadithShareSheet` is: what is being made at the top (the
+/// picture, the words or a link), the preview in the room that is left, the card's design, what goes
+/// on it as chips, then Copy and Share (ShareSupport.swift). The three surfaces are deliberately
+/// identical, so knowing one is knowing all three.
 struct NameShareSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -68,6 +69,8 @@ struct NameShareSheet: View {
     @AppStorage("shareNameFontFace") private var shareFontFaceRaw = ""
     /// ShareAyah's `shareAyahLastActionMode`, for names: the sheet reopens in the mode last used.
     @AppStorage("shareNameLastActionMode") private var storedActionModeRaw: String = ActionMode.image.rawValue
+    /// The card's design (`ShareBackdrop`), the Name card's own remembered choice.
+    @AppStorage("shareNameBackdrop") private var storedBackdrop = ShareBackdrop.classic.rawValue
 
     @State private var actionMode: ActionMode = .image
     @State private var generatedImage: UIImage?
@@ -95,11 +98,15 @@ struct NameShareSheet: View {
     private var composed: String { Self.composedText(name) }
 
     private var composedAttributedText: AttributedString {
-        ShareAllahInk.swiftUIText(
-            composed,
-            baseColor: .white,
-            enabled: settings.highlightAllahNamesIslam
-        )
+        var text = AttributedString(composed)
+        guard settings.highlightAllahNamesIslam else { return text }
+        let plain = composed
+        for range in ShareAllahInk.nsRanges(in: plain) {
+            if let swiftRange = Range(range, in: plain), let attributed = Range(swiftRange, in: text) {
+                text[attributed].foregroundColor = .red
+            }
+        }
+        return text
     }
 
     /// The unified composition, honoring the persisted include toggles. Static and defaults-driven
@@ -152,38 +159,9 @@ struct NameShareSheet: View {
 
     var body: some View {
         SheetNavigationContainer {
-            VStack {
-                Spacer()
-
-                preview
-
-                Spacer()
-
-                // The switches choose what goes on the card or in the text; a link carries neither.
-                if actionMode != .link {
-                    ScrollView {
-                        VStack(spacing: 2) {
-                            toggle("Arabic", $includeArabic, disabled: includeArabic && enabledPartCount == 1)
-                            toggle("Transliteration", $includeTransliteration, disabled: includeTransliteration && enabledPartCount == 1)
-                            toggle("Translation", $includeTranslation, disabled: includeTranslation && enabledPartCount == 1)
-
-                            if !name.otherNames.isEmpty {
-                                toggle("Other Names", $includeOtherNames, disabled: includeOtherNames && enabledPartCount == 1)
-                            }
-
-                            #if HAS_QURAN
-                            toggle("First Found", $includeFirstFound, disabled: includeFirstFound && enabledPartCount == 1)
-                            #endif
-
-                            toggle("Description", $includeDescription, disabled: includeDescription && enabledPartCount == 1)
-
-                            // The face shapes the card rather than choosing what goes on it: it is in the
-                            // toolbar menu (`optionsMenu`).
-                        }
-                    }
-                    .frame(maxHeight: 200)
-                }
-
+            VStack(spacing: 0) {
+                // What is being made comes first, the picture, the words or a link; the preview and
+                // the choices under it follow.
                 Picker("Action Mode", selection: $actionMode) {
                     Text("Image").tag(ActionMode.image)
                     Text("Text").tag(ActionMode.text)
@@ -191,22 +169,38 @@ struct NameShareSheet: View {
                 }
                 .pickerStyle(SegmentedPickerStyle())
                 .padding(.horizontal, 16)
-                .padding(.vertical, 4)
+                .padding(.top, 4)
+                .padding(.bottom, 6)
 
-                HStack(spacing: 12) {
-                    actionButton(String(localized: "Copy")) { performCopyOrGenerate() }
-                    actionButton(String(localized: "Share"), isAnimating: isSharing) { performShareOrGenerate() }
+                // The preview takes every point the controls leave it.
+                GeometryReader { slot in
+                    preview(in: slot.size)
+                        .frame(width: slot.size.width, height: slot.size.height)
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom)
-                .sheet(isPresented: $showingActivityView) {
-                    if #available(iOS 16.0, *) {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                            .presentationDetents([.medium])
-                    } else {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
+                .scaleEffect(isSharing ? 0.98 : 1)
+                .animation(.easeInOut(duration: 0.2), value: actionMode)
+                .animation(.easeInOut, value: isSharing)
+
+                // The card's design and what goes on it (or into the text); a link carries neither.
+                // The face shapes the card rather than choosing what goes on it: it is in the
+                // toolbar menu (`optionsMenu`).
+                if actionMode != .link {
+                    VStack(spacing: 12) {
+                        if actionMode == .image { ShareStyleRow(selection: $storedBackdrop) }
+                        includeRow
                     }
+                    .padding(.top, 10)
                 }
+
+                ShareSheetActions(isSharing: isSharing, copy: performCopyOrGenerate, share: performShareOrGenerate)
+                    .sheet(isPresented: $showingActivityView) {
+                        if #available(iOS 16.0, *) {
+                            ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
+                                .presentationDetents([.medium])
+                        } else {
+                            ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
+                        }
+                    }
             }
             .navigationTitle(name.transliteration)
             .toolbar {
@@ -233,6 +227,10 @@ struct NameShareSheet: View {
             }
 
             DispatchQueue.main.async { didFinishInitialSetup = true }
+        }
+        .onChange(of: storedBackdrop) { _ in
+            guard didFinishInitialSetup else { return }
+            generatePreviewImage()
         }
         // Every trigger gated on didFinishInitialSetup, the ayah sheet's rule: onAppear already
         // renders once, and the state seeding used to echo through as a second, discarded render.
@@ -262,52 +260,48 @@ struct NameShareSheet: View {
     }
 
     @ViewBuilder
-    private var preview: some View {
+    private func preview(in slot: CGSize) -> some View {
         ZStack {
-            if actionMode == .link {
+            switch actionMode {
+            case .link:
                 ShareLinkPreview(title: name.transliteration, link: .name(name.number))
-            } else if actionMode == .image {
+            case .image:
                 if let img = generatedImage {
                     // The PREVIOUS image stays on screen while a regeneration runs, dimmed slightly
-                    // so the swap reads as an update, not a teardown - the ayah sheet's fix for the
-                    // jump-and-reflow on every toggle.
-                    Image(uiImage: img)
-                        .resizable()
-                        .scaledToFit()
-                        .cornerRadius(24)
-                        .padding(.horizontal, 16)
-                        .contextMenu { copyMenu(image: img) }
-                        .opacity(isGeneratingImage ? 0.6 : 1)
-                        .animation(.easeInOut(duration: 0.15), value: isGeneratingImage)
-                        .transition(.opacity)
+                    // so the swap reads as an update, not a teardown.
+                    ShareCardPreview(image: img, slot: slot, dimmed: isGeneratingImage) {
+                        ShareCopyMenu(text: composed, image: img)
+                    }
                 } else {
+                    // First render only.
                     ProgressView()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 180)
                 }
-            } else {
-                // The ayah sheet's dark text card. It SCROLLS like the hadith one: a name's
-                // description runs well past an ayah's length.
-                ScrollView {
-                    // The name's English content, its own direction in either interface.
-                    Text(composedAttributedText)
-                        .font(.body)
-                        .textSelection(.enabled)
-                        .lineLimit(nil)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .leftToRightContent()
-                        .padding()
+            case .text:
+                // The name's English content, its own direction in either interface.
+                ShareTextPreview(text: composedAttributedText, slot: slot, leftToRight: true) {
+                    ShareCopyMenu(text: composed, image: generatedImage)
                 }
-                .background(Color.black)
-                .cornerRadius(24)
-                .padding(.horizontal, 16)
-                .contextMenu { copyMenu(image: generatedImage) }
-                .transition(.opacity.combined(with: .scale(scale: 0.98)))
             }
         }
-        .scaleEffect(isSharing ? 0.98 : 1)
-        .animation(.easeInOut, value: actionMode)
-        .animation(.easeInOut, value: isSharing)
+    }
+
+    /// What goes on the card or into the text, one chip each: on is the filled chip, and the last
+    /// one on stays on. They were six switch rows in a 200 pt scroller that cut the fifth in half.
+    private var includeRow: some View {
+        let last = enabledPartCount == 1
+        return CenteredChipFlow(spacing: 8) {
+            ShareIncludeChip("Arabic", isOn: includeArabic, locked: last) { includeArabic = $0 }
+            ShareIncludeChip("Transliteration", isOn: includeTransliteration, locked: last) { includeTransliteration = $0 }
+            ShareIncludeChip("Translation", isOn: includeTranslation, locked: last) { includeTranslation = $0 }
+            if !name.otherNames.isEmpty {
+                ShareIncludeChip("Other Names", isOn: includeOtherNames, locked: last) { includeOtherNames = $0 }
+            }
+            #if HAS_QURAN
+            ShareIncludeChip("First Found", isOn: includeFirstFound, locked: last) { includeFirstFound = $0 }
+            #endif
+            ShareIncludeChip("Description", isOn: includeDescription, locked: last) { includeDescription = $0 }
+        }
+        .padding(.horizontal, 16)
     }
 
     private func regenerate() {
@@ -335,50 +329,6 @@ struct NameShareSheet: View {
         .accessibilityLabel("Share options")
     }
 
-    @ViewBuilder
-    private func toggle(_ title: LocalizedStringKey, _ binding: Binding<Bool>, disabled: Bool) -> some View {
-        Toggle(isOn: binding.animation(.easeInOut)) {
-            Text(title).foregroundColor(.primary)
-        }
-        .tint(settings.accentColor.color)
-        .disabled(disabled)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 4)
-    }
-
-    private func actionButton(_ title: String, isAnimating: Bool = false, action: @escaping () -> Void) -> some View {
-        Button {
-            settings.hapticFeedback()
-            action()
-        } label: {
-            Text(title)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .foregroundColor(.primary)
-                .scaleEffect(isAnimating ? 0.96 : 1)
-        }
-        .conditionalGlassEffect(useColor: 0.25)
-    }
-
-    private func copyMenu(image: UIImage?) -> some View {
-        Group {
-            Text("Copy")
-                .foregroundStyle(.secondary)
-
-            Button {
-                settings.hapticFeedback()
-                UIPasteboard.general.string = composed
-            } label: { Label("Copy Text", systemImage: "doc.on.doc") }
-
-            if let image {
-                Button {
-                    settings.hapticFeedback()
-                    UIPasteboard.general.image = image
-                } label: { Label("Copy Image", systemImage: "doc.on.doc.fill") }
-            }
-        }
-    }
-
     private func animateShare(completion: @escaping () -> Void) {
         withAnimation(.spring(response: 0.2, dampingFraction: 0.7)) { isSharing = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
@@ -396,6 +346,7 @@ struct NameShareSheet: View {
     }
 
     private func performCopyOrGenerate() {
+        settings.hapticFeedback()
         // Copying a Name to take somewhere else is a small win for the review prompt
         // (AppReview.swift), and with this sheet about to close, a moment it may ask at.
         AppReviewManager.shared.celebrate(.small)
@@ -407,7 +358,8 @@ struct NameShareSheet: View {
             UIPasteboard.general.string = composed
             presentationMode.wrappedValue.dismiss()
         case .image:
-            if let img = generatedImage {
+            // Not while a render is in flight: the image on screen then predates the last choice.
+            if !isGeneratingImage, let img = generatedImage {
                 UIPasteboard.general.image = img
                 presentationMode.wrappedValue.dismiss()
             } else {
@@ -426,7 +378,7 @@ struct NameShareSheet: View {
         case .text:
             presentShareSheet(with: [composed])
         case .image:
-            if let img = generatedImage {
+            if !isGeneratingImage, let img = generatedImage {
                 presentShareSheet(with: [img])
             } else {
                 generatePreviewImage { img in presentShareSheet(with: [img]) }
@@ -450,6 +402,7 @@ struct NameShareSheet: View {
         var accent: UIColor
         var highlightAllahNames: Bool
         var screenWidth: CGFloat
+        var backdrop: ShareBackdrop
     }
 
     private func renderInput() -> RenderInput {
@@ -474,7 +427,8 @@ struct NameShareSheet: View {
             highlightAllahNames: settings.highlightAllahNamesIslam,
             // Clamped to a phone-like measure, exactly like the ayah card: on iPad/Mac the SCREEN is
             // 800-1400pt wide even when the window is narrow, and a card that wide reads terribly.
-            screenWidth: min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth)
+            screenWidth: min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth),
+            backdrop: ShareBackdrop(rawValue: storedBackdrop) ?? .classic
         )
     }
 
@@ -507,143 +461,95 @@ struct NameShareSheet: View {
         }
     }
 
-    /// The share card, drawn with `HadithShareSheet.drawImage`'s layout: one attributed string
-    /// composed block by block, measured against a screen-derived canvas, drawn on a black card at
-    /// corner radius 20 with the logo + app-name watermark centered at the foot.
+    /// The share card, composed by the composer the ayah and hadith cards share (ShareCard.swift) on
+    /// the chosen design (`ShareBackdrop`).
     ///
     /// The Name's own grammar, unlike the ayah and hadith cards: the Arabic is the HERO, centered
-    /// and large rather than right-aligned body text, because a Name is one or two words and reads
-    /// as a title. Everything under it is supporting text, the way the fullscreen focus overlay
-    /// already presents a Name.
+    /// and large, because a Name is one or two words and reads as a title. Its transliteration and
+    /// meaning sit under it as a title's lines do, and what is said about it (its other names, where
+    /// it is first found, its description) follows under the rule.
     private static func drawImage(_ input: RenderInput) -> UIImage {
+        let backdrop = input.backdrop
+        let inks = ShareCardInks(backdrop: backdrop, readerAccent: input.accent)
+        let palette = inks.palette
+        let accent = inks.accent
+        let width = ShareCardComposer.width(screenWidth: input.screenWidth)
+
         // Rounded, to match the app's system-font design (the `fontDesign` environment does not
         // reach this UIKit-drawn image, so the design is asked for explicitly).
-        let bodyFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize)
-        // The hero: far larger than the ayah card's 1.15x, because it is a title, not a passage.
-        let heroSize = bodyFont.pointSize * 2.6
-        let heroFont = UIFont(name: input.arabicFontName, size: heroSize)
-            ?? UIFont.roundedSystemFont(ofSize: heroSize)
-        let titleFont = UIFont.roundedSystemFont(ofSize: bodyFont.pointSize * 1.25, weight: .semibold)
-        let captionFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2).pointSize)
+        let base = UIFont.preferredFont(forTextStyle: .body).pointSize
+        let bodyFont = UIFont.roundedSystemFont(ofSize: base)
+        // The hero: far larger than a passage's Arabic, because it is a title.
+        let heroSize = (base * 2.9).rounded()
+        let heroFont = UIFont(name: input.arabicFontName, size: heroSize) ?? UIFont.roundedSystemFont(ofSize: heroSize)
+        let titleFont = UIFont.roundedSystemFont(ofSize: (base * 1.3).rounded(), weight: .semibold)
+        let captionFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize)
 
-        let textColor = UIColor.white
-        // The ayah card's secondary caption color, RESOLVED for a dark card: this runs off the main
-        // thread, where `UITraitCollection.current` is unspecified, and an unresolved secondaryLabel
-        // can come back as near-black on the black card.
-        let secondaryColor = UIColor.secondaryLabel.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
-        let accent = input.accent
+        let center = ShareCardComposer.paragraph(.center)
+        let centerArabic = ShareCardComposer.paragraph(.center, .rightToLeft)
+        // A description long enough to be a paragraph is set from the left, where the eye can find
+        // the next line; a short one is centered under the name like the rest.
+        let descriptionParagraph = ShareCardComposer.paragraph(input.desc.count <= 220 ? .center : .left, .leftToRight, lineSpacing: 3)
 
-        // --- Layout constants (ShareAyah's, unchanged)
-        let padding: CGFloat = 20, spacing: CGFloat = 8, extraSpacing: CGFloat = 30
-        let iPhoneCanvasCap: CGFloat = 500
-        let deviceWidth = input.screenWidth - 50
-        let maxWidth = min(deviceWidth, iPhoneCanvasCap)
-
-        let cent = NSMutableParagraphStyle(); cent.alignment = .center
-        let left = NSMutableParagraphStyle(); left.alignment = .left
-        // The caption lines open on an interface label ("Other Names:"), so they read from the
-        // interface's side; the name's English content keeps `left`.
-        let captionStyle = NSMutableParagraphStyle()
-        captionStyle.alignment = AppLanguage.isRightToLeft ? .right : .left
-        if AppLanguage.isRightToLeft { captionStyle.baseWritingDirection = .rightToLeft }
-
-        let heroAttr  = [NSAttributedString.Key.font: heroFont, .foregroundColor: accent, .paragraphStyle: cent] as [NSAttributedString.Key: Any]
-        let titleAttr = [NSAttributedString.Key.font: titleFont, .foregroundColor: textColor, .paragraphStyle: cent] as [NSAttributedString.Key: Any]
-        let subAttr   = [NSAttributedString.Key.font: bodyFont, .foregroundColor: secondaryColor, .paragraphStyle: cent] as [NSAttributedString.Key: Any]
-        let bodyAttr  = [NSAttributedString.Key.font: bodyFont, .foregroundColor: textColor, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let capAttr   = [NSAttributedString.Key.font: captionFont, .foregroundColor: secondaryColor, .paragraphStyle: captionStyle] as [NSAttributedString.Key: Any]
-        let capAccent = [NSAttributedString.Key.font: captionFont, .foregroundColor: accent, .paragraphStyle: captionStyle] as [NSAttributedString.Key: Any]
-        let centAccent = [NSAttributedString.Key.font: bodyFont, .foregroundColor: accent, .paragraphStyle: cent] as [NSAttributedString.Key: Any]
-
-        let text = NSMutableAttributedString()
-        func append(_ str: String, _ attrs: [NSAttributedString.Key: Any], highlightAllah: Bool = true) {
-            let piece = NSMutableAttributedString(string: str, attributes: attrs)
-            // The Share Ayah card's Allah-name reddening - the live rows highlight the names, so the
-            // shared image must too.
-            ShareAllahInk.apply(
-                to: piece,
-                source: str,
-                enabled: highlightAllah && input.highlightAllahNames
-            )
-            text.append(piece)
-        }
-        func sepIfNeeded(_ gap: String = "\n\n") {
-            if text.length > 0 { append(gap, bodyAttr, highlightAllah: false) }
+        // The classic card's hero takes the reader's accent, as it always has; a design's takes its own Arabic ink.
+        let heroAttr: [NSAttributedString.Key: Any] = [.font: heroFont, .foregroundColor: backdrop == .classic ? accent : palette.arabic,
+                                                       .paragraphStyle: centerArabic]
+        var titleAttr: [NSAttributedString.Key: Any] = [.font: titleFont, .foregroundColor: palette.text, .paragraphStyle: center]
+        var meaningAttr: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.caption, .paragraphStyle: center]
+        var bodyAttr: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.text, .paragraphStyle: descriptionParagraph]
+        var captionAttr: [NSAttributedString.Key: Any] = [.font: captionFont, .foregroundColor: palette.text.withAlphaComponent(0.85), .paragraphStyle: center]
+        if palette.textShadow {
+            // Lines over scenery carry a soft shadow so they read on the sea.
+            let shadow = NSShadow()
+            shadow.shadowOffset = CGSize(width: 0, height: 1)
+            shadow.shadowBlurRadius = 8
+            shadow.shadowColor = UIColor(white: 0, alpha: 0.55)
+            titleAttr[.shadow] = shadow
+            meaningAttr[.shadow] = shadow
+            bodyAttr[.shadow] = shadow
+            captionAttr[.shadow] = shadow
         }
 
-        if !input.arabic.isEmpty {
-            append(input.arabic, heroAttr)
+        var pieces: [ShareCardPiece] = []
+        func add(_ kind: ShareCardPiece.Kind, gap: CGFloat) {
+            pieces.append(ShareCardPiece(kind: kind, gapAbove: pieces.isEmpty ? 0 : gap))
         }
-        if !input.transliteration.isEmpty {
-            // A single break under the hero: the transliteration names the glyph above it.
-            sepIfNeeded("\n")
-            append(input.transliteration, titleAttr, highlightAllah: false)
+        func addText(_ text: NSAttributedString, gap: CGFloat) {
+            add(.text(inks.inked(text)), gap: gap)
         }
-        if !input.translation.isEmpty {
-            sepIfNeeded("\n")
-            append(input.translation, subAttr)
+        /// The Share Ayah card's Allah-name reddening: the live rows highlight the names, so the
+        /// shared image must too.
+        func words(_ string: String, _ attributes: [NSAttributedString.Key: Any], highlightAllah: Bool = true) -> NSAttributedString {
+            let piece = NSMutableAttributedString(string: string, attributes: attributes)
+            ShareAllahInk.apply(to: piece, source: string, enabled: highlightAllah && input.highlightAllahNames, color: palette.allah)
+            return piece
         }
+        func kicker(_ string: String) -> NSAttributedString {
+            ShareCardComposer.kicker(string, color: palette.caption, paragraph: center)
+        }
+
+        // The name, then the lines that read it: the transliteration names the glyph above it.
+        if !input.arabic.isEmpty { addText(words(input.arabic, heroAttr), gap: 0) }
+        if !input.transliteration.isEmpty { addText(words(input.transliteration, titleAttr, highlightAllah: false), gap: 6) }
+        if !input.translation.isEmpty { addText(words(input.translation, meaningAttr), gap: 3) }
+
+        // What is said about it, under the rule.
+        let hasMore = !input.otherNames.isEmpty || !input.firstFound.isEmpty || !input.desc.isEmpty
+        if hasMore, !pieces.isEmpty { add(.rule, gap: 20) }
         if !input.otherNames.isEmpty {
-            sepIfNeeded()
-            append(String(localized: "Other Names:") + " ", capAccent, highlightAllah: false)
-            append(input.otherNames, capAttr)
+            addText(kicker(String(localized: "Other Names")), gap: 18)
+            addText(words(input.otherNames, captionAttr), gap: 5)
         }
         if !input.firstFound.isEmpty {
-            sepIfNeeded(input.otherNames.isEmpty ? "\n\n" : "\n")
-            append(String(localized: "First Found:") + " ", capAccent, highlightAllah: false)
-            append(input.firstFound, capAttr, highlightAllah: false)
+            addText(kicker(String(localized: "First Found")), gap: 18)
+            addText(words(input.firstFound, captionAttr, highlightAllah: false), gap: 5)
         }
         if !input.desc.isEmpty {
-            sepIfNeeded()
-            append(input.desc, bodyAttr)
+            addText(words(input.desc, bodyAttr), gap: 18)
         }
 
-        guard text.length > 0 else { return UIImage() }
-
-        // --- Watermark (the ayah card's, unchanged): the app logo beside the full app name, accent.
-        let wmText = NSAttributedString(string: AppIdentifiers.appFullName, attributes: centAccent)
-        var logo = UIImage(named: AppIdentifiers.appName)
-
-        var wmTextSize = wmText.size()
-        var logoSize = CGSize(width: wmTextSize.height, height: wmTextSize.height)
-        let availWidth = maxWidth - 2*padding
-        let desiredWmW = logoSize.width + spacing + wmTextSize.width
-
-        if desiredWmW > availWidth {
-            let scale = availWidth / desiredWmW
-            wmTextSize = CGSize(width: wmTextSize.width*scale, height: wmTextSize.height*scale)
-            logoSize = CGSize(width: logoSize.width*scale, height: logoSize.height*scale)
-            if let img = logo {
-                let r = UIGraphicsImageRenderer(size: logoSize)
-                logo = r.image { _ in img.draw(in: CGRect(origin: .zero, size: logoSize)) }
-            }
-        }
-
-        let constraint = CGSize(width: availWidth, height: .greatestFiniteMagnitude)
-        var textRect = text.boundingRect(with: constraint, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).integral
-        textRect.size.width  += 2*padding
-        textRect.size.height += logoSize.height + extraSpacing + 25
-
-        let canvas = CGRect(origin: .zero, size: CGSize(width: maxWidth, height: textRect.height))
-
-        let r1 = UIGraphicsImageRenderer(size: canvas.size)
-        let blackCard = r1.image { ctx in
-            UIColor.black.setFill(); ctx.fill(canvas)
-            text.draw(in: CGRect(x: padding, y: padding, width: canvas.width - 2*padding, height: canvas.height))
-
-            let wmY = canvas.height - logoSize.height - extraSpacing/2
-            let wmX = (canvas.width - (logoSize.width + spacing + wmTextSize.width)) / 2
-            if let logo = logo {
-                let rect = CGRect(origin: CGPoint(x: wmX, y: wmY), size: logoSize)
-                ctx.cgContext.addPath(UIBezierPath(roundedRect: rect, cornerRadius: logoSize.height*0.25).cgPath)
-                ctx.cgContext.clip(); logo.draw(in: rect); ctx.cgContext.resetClip()
-            }
-            wmText.draw(in: CGRect(x: wmX + logoSize.width + spacing, y: wmY, width: wmTextSize.width, height: wmTextSize.height))
-        }
-        return UIGraphicsImageRenderer(size: canvas.size).image { _ in
-            UIBezierPath(roundedRect: canvas, cornerRadius: 20).addClip()
-            blackCard.draw(at: .zero)
-        }
+        guard !pieces.isEmpty else { return UIImage() }
+        return ShareCardComposer.render(pieces: pieces, backdrop: backdrop, inks: inks, width: width)
     }
 }
 #endif

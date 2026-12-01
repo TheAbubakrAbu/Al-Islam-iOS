@@ -95,7 +95,7 @@ MAX_PATHS = 64
 # one outnumbers every other narrator the shorter name fits this many to one (`dominant`).
 DOMINANCE = 10
 # Rows whose narrowest point the books of the science name, and two with no tree (one chain each).
-NARROWEST_SAMPLES = [("bukhari", 1), ("muslim", 7371), ("bukhari", 13), ("bukhari", 6675), ("ibnmajah", 1)]
+NARROWEST_SAMPLES = [("bukhari", 1), ("muslim", 7371), ("bukhari", 13), ("bukhari", 6675), ("ibnmajah", 1), ("nasai", 2730)]
 SAMPLE_ROWS = [("bukhari", 1), ("muslim", 7), ("tirmidhi", 1), ("nasai", 1), ("riyad_assalihin", 1), ("nawawi40", 1),
                ("bukhari", 54), ("ibnmajah", 4137)]
 # A hadith is listed among those with the most chains from this many chains up.
@@ -597,6 +597,8 @@ MUTAWAATIR_FROM = 10
 # strict: narrations told in their sense differ in words, and nearly everything fell to one.
 SAME_NARRATION_SCORE = 80
 NARROWEST_CAP = 99
+# The most narrators the pack names at a narrowest point: ghareeb, azeez and the first of the mashhoor.
+NAMED_CUT = 3
 
 
 class Joins:
@@ -641,9 +643,17 @@ class Joins:
 
 
 def narrowest(members, chain_rows, joins):
-    """The most chains of `members` that share no narrator (unit vertex capacities, Edmonds-Karp)."""
+    """The most chains of `members` that share no narrator (unit vertex capacities, Edmonds-Karp), with
+    what the app draws around it (Abu, 2026-11-30: "I still don't get what narrower point means does that
+    mean the companion? ... Should we show narrowest and widest point too? Like how many companions after
+    the prophet (or if no prophet then the first guy in the chain) and how many of the last guys in the
+    chain"): (count, TOP, BOTTOM, CUT). TOP is how many different narrators stand at the head of these
+    chains (the Companions where they reach the Prophet ﷺ), BOTTOM how many at their feet (the compilers'
+    own teachers); both are levels every chain passes, so neither is below the count. CUT is where the
+    count is met nearest the Prophet ﷺ: the narrators of the smallest set every chain passes through, as
+    narrator ids (0 for a relation, "أبيه"), empty when the count reached its cap."""
     if not members:
-        return 0
+        return 0, 0, 0, []
     capacity = defaultdict(int)
     graph = defaultdict(set)
 
@@ -658,24 +668,39 @@ def narrowest(members, chain_rows, joins):
     # or a Successor (or names the Prophet ﷺ only further into its text than the parse reads) is not a
     # road of the Prophetic hadith, and its narrator at the top would stand as a road of his own.
     raised = [key for key in members if chain_rows[key][0]['prophet']]
+    def ident_of(key_part):
+        if key_part[0] == 'n':
+            return ('n', joins.find(key_part[1]))
+        _, text, anchor = key_part
+        if anchor[0] != 'book':
+            anchor = (joins.find(anchor[0]), anchor[1])
+        return ('r', text, anchor)
+
+    heads, feet = set(), set()
     for key in raised or members:
         parsed, _, keys = chain_rows[key]
         book = SLUGS.index(key[0])
         for path in paths(parsed):
             previous = 'S'
             for key_part in path_keys(path, book, keys):
-                if key_part[0] == 'n':
-                    ident = ('n', joins.find(key_part[1]))
-                else:
-                    _, text, anchor = key_part
-                    if anchor[0] != 'book':
-                        anchor = (joins.find(anchor[0]), anchor[1])
-                    ident = ('r', text, anchor)
+                ident = ident_of(key_part)
+                if previous == 'S':
+                    heads.add(ident)
                 link(previous, (ident, 0), infinite)
                 link((ident, 0), (ident, 1), 1)
                 previous = (ident, 1)
             link(previous, 'T', infinite)
+    # The feet are every narration's, raised or not: the compilers' teachers who carried this text,
+    # whether or not the parse saw the Prophet ﷺ named over its chain (the hadith of intentions has
+    # one raised chain to the parse and thirteen narrations).
+    for key in members:
+        parsed, _, keys = chain_rows[key]
+        book = SLUGS.index(key[0])
+        for path in paths(parsed):
+            if path:
+                feet.add(ident_of(path_keys(path, book, keys)[-1]))
     flow = 0
+    reachable = None
     while flow < NARROWEST_CAP:
         came = {'S': None}
         queue = ['S']
@@ -687,6 +712,7 @@ def narrowest(members, chain_rows, joins):
                     came[v] = u
                     queue.append(v)
         if 'T' not in came:
+            reachable = came
             break
         v = 'T'
         while came[v] is not None:
@@ -695,7 +721,14 @@ def narrowest(members, chain_rows, joins):
             capacity[(v, u)] += 1
             v = u
         flow += 1
-    return flow
+    cut = []
+    if reachable is not None:
+        # The source side of the residual graph: a narrator entered but not passed is one the flow
+        # saturated, the first such on every road down from the Prophet ﷺ.
+        cut = sorted(ident[1] if ident[0] == 'n' else 0
+                     for ident in {u[0] for u in reachable if isinstance(u, tuple) and u[1] == 0}
+                     if (ident, 1) not in reachable)
+    return flow, len(heads), len(feet), cut
 
 
 def same_narration(key, member):
@@ -705,33 +738,60 @@ def same_narration(key, member):
 
 
 def narrowest_all(index, roots, chain_rows, counts, family, pointing):
-    """{(slug, id): the narrowest point} for every row the pack lists: 0 where it counts no chains."""
+    """{(slug, id): (the narrowest point, top, bottom, narrations counted, cut)} for every row the pack
+    lists: 0 and nothing else where it counts no chains (`narrowest` says what top, bottom and cut are)."""
     out, cache = {}, {}
     for key in counts:
         if key in pointing or counts[key] == 0:
-            out[key] = 0
+            out[key] = (0, 0, 0, 0, [])
             continue
         members = frozenset(m for m in family(key) if m == key or same_narration(key, m))
+        # How many narrations the count is over (the row and those of its wording): the card says
+        # so, beside the chains the row's line counts, which take in similar wording too.
+        counted = sum(1 for m in members if m in chain_rows)
         tree_id = index[key][0] if key in index else 0
         found = cache.get((tree_id, members))
         if found is None:
             joins = Joins(roots[tree_id - 1]) if tree_id else Joins()
             found = cache[(tree_id, members)] = narrowest(sorted(members), chain_rows, joins)
-        # Never more than the chains the row is said to come down by: one narration's two roads from
-        # two Companions is one chain to the reader, and the row says so.
-        out[key] = min(found, counts[key])
+        flow, top, bottom, cut = found
+        if flow > counts[key]:
+            # Never more than the chains the row is said to come down by: one narration's two roads
+            # from two Companions is one chain to the reader, and the row says so. Its ends are then
+            # left unsaid: two Companions over a narrowest point of one would draw a level that is
+            # not there.
+            out[key] = (counts[key], 0, 0, counted, [])
+        else:
+            # The cut is named only where there are few to name (ghareeb, azeez, three).
+            out[key] = (flow, top, bottom, counted, cut if flow <= NAMED_CUT else [])
     return out
+
+
+def own_length(key, chain_rows):
+    """How many narrators the row's own chain has on its shortest road, the Prophet ﷺ and the compiler
+    left out, twice over plus one when it names the Prophet ﷺ (Abu, 2026-11-30: "how many people in the
+    chain?"); 0 for a row with no chain the app reads."""
+    if key not in chain_rows:
+        return 0
+    parsed = chain_rows[key][0]
+    lengths = [len(path) for path in paths(parsed) if path]
+    if not lengths:
+        return 0
+    return min(lengths) * 2 + (1 if parsed['prophet'] else 0)
 
 
 # MARK: - The pack
 
-def row_values(index, counts, narrow):
-    """{(slug, id): (tree id or 0, narrations, books, chains, narrowest)} for every row the pack
-    lists: the rows with a tree, and the rows with a chain and no tree (one narration, one book)."""
+def row_values(index, counts, narrow, chain_rows):
+    """{(slug, id): (tree id or 0, narrations, books, chains, narrowest, top, bottom, narrations counted,
+    own length, cut count, cut ids...)} for every row the pack lists: the rows with a tree, and the rows
+    with a chain and no tree (one narration, one book)."""
     out = {}
     for key in counts:
         tree_id, narrations, in_books = index.get(key, (0, 1, 1))
-        out[key] = (tree_id, narrations, in_books, counts[key], narrow[key])
+        flow, top, bottom, counted, cut = narrow[key]
+        out[key] = (tree_id, narrations, in_books, counts[key], flow, top, bottom, counted, own_length(key, chain_rows),
+                    len(cut), *cut)
     return out
 
 
@@ -744,7 +804,11 @@ def write_pack(index, trees, counts, shelf_list, books, values):
       block 0..B-1    book n's rows: a row block by idInBook, every row with a tree or a chain; a row's
                       payload varint tree id (0: no tree, its chain is its family's only one), varint
                       narrations in the tree, varint books in it, varint chains (`rank`), varint the
-                      narrowest point (`narrowest_all`)
+                      narrowest point (`narrowest_all`), then (2026-11-30) varint TOP and varint BOTTOM
+                      (how many narrators head and foot the counted chains, 0 where unsaid), varint how
+                      many narrations the narrowest point was counted over, varint the own chain's length (narrators on its shortest road, times two, plus one when it
+                      names the Prophet ﷺ; 0 with no chain), varint how many narrators stand at the
+                      narrowest point by name, and that many varint narrator ids (0 for a relation)
       block B..       the trees, SHARD to a block by tree id (1-based): a row block, a row's payload
                       the tree in preorder (`serialize`)
       the last block  the rows with the most chains, most first: a row block of B + 1 rows, row 0 the
@@ -798,10 +862,10 @@ def verify_pack(values, trees, shelf_list, books):
         for (id_in_book, payload), (_, wanted) in zip(found, expected):
             at = 0
             read = []
-            for _ in range(5):
+            while at < len(payload):
                 value, at = similar.read_varint(payload, at)
                 read.append(value)
-            assert at == len(payload) and read == list(wanted), slug
+            assert at == len(payload) and read == list(wanted) and len(read) == 10 + read[9], slug
     lists = chains.rows_of(blocks[-1], len(SLUGS) + 1)
     assert [row_id for row_id, _ in lists] == list(range(len(SLUGS) + 1))
     at, found = 0, []
@@ -845,6 +909,12 @@ def write_samples(index, roots, names, counts, shelf_list, books, values):
              '    /// the hadith of intentions ghareeb, "whoever lies upon me" mutawaatir; (slug, id, tree?, chains, narrowest).',
              '    static let narrowest: [(slug: String, idInBook: Int, hasTree: Bool, chains: Int, narrowest: Int)] = ['
              + ', '.join(f'("{slug}", {i}, {"true" if values[(slug, i)][0] else "false"}, {values[(slug, i)][3]}, {values[(slug, i)][4]})'
+                         for slug, i in NARROWEST_SAMPLES) + ']',
+             '    /// The same rows\' ends, narrations counted and own chain (2026-11-30): (slug, id, top, bottom,',
+             '    /// counted, own length x2 + raised, cut ids).',
+             '    static let ends: [(slug: String, idInBook: Int, top: Int, bottom: Int, counted: Int, length: Int, cut: [Int])] = ['
+             + ', '.join(f'("{slug}", {i}, {values[(slug, i)][5]}, {values[(slug, i)][6]}, {values[(slug, i)][7]}, {values[(slug, i)][8]}, '
+                         f'[{", ".join(str(n) for n in values[(slug, i)][10:])}])'
                          for slug, i in NARROWEST_SAMPLES) + ']',
              '    /// Rows whose own text only points at another narration: they count no chains.',
              '    static let pointing: [(slug: String, idInBook: Int)] = [("ahmed", 12820), ("ahmed", 1701), ("bukhari", 1162)]',
@@ -891,21 +961,25 @@ def main():
     print('   ' + ' '.join(f'{slug}={per_book[slug]}' for slug in SLUGS))
     counts, shelf_list, books, pointing, family, pointing_rows = rank(index, chain_rows, similar_rows)
     narrow = narrowest_all(index, roots, chain_rows, counts, family, pointing_rows)
-    names_by_count = Counter(min(n, MUTAWAATIR_FROM) for n in narrow.values())
+    names_by_count = Counter(min(n[0], MUTAWAATIR_FROM) for n in narrow.values())
     print(f'narrowest point over {len(narrow)} rows ({time.time() - started:.0f} s): '
           + ' '.join(f'{k}{"+" if k == MUTAWAATIR_FROM else ""}={v}' for k, v in sorted(names_by_count.items())))
+    over = Counter(min(n[3], 5) for n in narrow.values() if n[0])
+    ends = sum(1 for n in narrow.values() if n[0] and n[1])
+    print('   counted over narrations: ' + ' '.join(f'{k}{"+" if k == 5 else ""}={v}' for k, v in sorted(over.items()))
+          + f'; ends given for {ends}, a narrowest point named for {sum(1 for n in narrow.values() if n[4])}')
     pointing = len(pointing_rows)
     if '--narrowest' in sys.argv:
         shelves = {}
         targets = sys.argv[sys.argv.index('--narrowest') + 1:]
         if not targets:
-            top = sorted((key for key in shelf_list), key=lambda k: -narrow[k])[:40]
+            top = sorted((key for key in shelf_list), key=lambda k: -narrow[k][0])[:40]
             targets = [f'{s}:{i}' for s, i in top]
         for target in targets:
             slug, number = target.split(':')
             key = (slug, int(number))
             item = shelves.setdefault(slug, Hadith(slug)).find_id(key[1])
-            print(f'   narrowest {narrow.get(key, "-")!s:>3}, {counts.get(key, "-")!s:>3} chains  {target}  '
+            print(f'   narrowest {narrow.get(key, ("-",))[0]!s:>3} (top {narrow.get(key, (0, "-"))[1]}, bottom {narrow.get(key, (0, 0, "-"))[2]}, over {narrow.get(key, (0, 0, 0, "-"))[3]}, cut {narrow.get(key, (0, 0, 0, 0, []))[4]}), {counts.get(key, "-")!s:>3} chains  {target}  '
                   + ((item.text or item.arabic[-80:])[:90].replace(chr(10), ' ') if item else ''))
         return
     spread = Counter(min(counts[key], 40) // 5 * 5 for key in shelf_list)
@@ -936,7 +1010,7 @@ def main():
         return
     if '--stats' in sys.argv:
         return
-    values = row_values(index, counts, narrow)
+    values = row_values(index, counts, narrow, chain_rows)
     raw = write_pack(index, trees, counts, shelf_list, books, values)
     print(f'{OUT.relative_to(ROOT)}: {len(index)} rows, {len(trees)} trees, {raw} -> {OUT.stat().st_size} bytes, '
           f'read back and verified')

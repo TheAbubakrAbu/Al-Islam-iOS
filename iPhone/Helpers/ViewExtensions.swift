@@ -1265,6 +1265,24 @@ extension View {
         modifier(ThemedListRowBackground())
     }
 
+    /// The gap around one row's Section in a reading list (the ayah list, a hadith chapter): the
+    /// list's own `.compact` (`compactListSectionSpacing`), or a tighter one while the reader's Compact
+    /// switch is on (Abu, 2026-11-30: "make vertical padding and spacing less too as well as spacing
+    /// between ayahs/sections"). Never `.default`: a section asking for it opened a gap three times
+    /// the list's. A value, never a branch, so flipping the switch keeps every row's identity.
+    @ViewBuilder
+    func readerSectionSpacing(compact: Bool) -> some View {
+        #if os(iOS)
+        if #available(iOS 17.0, *) {
+            self.listSectionSpacing(compact ? .custom(6) : .compact)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
     @ViewBuilder
     func compactListSectionSpacing() -> some View {
         #if os(iOS)
@@ -3163,25 +3181,34 @@ struct SummaryTileGrid<Content: View>: View {
     let spacing: CGFloat
     let columnSpacing: CGFloat
     let alignment: VerticalAlignment
+    /// Arabic's reading order: the first cell on the right and each row running leftward, in either
+    /// interface (Abu, 2026-11-30: the Tashkeel page's letters ran "left to right baa taa thaa but it
+    /// should be right to left ... let's be consistent"). Only the ORDER turns: inside each cell the
+    /// interface keeps its own direction, so a tile's English caption, star or chevron stays put.
+    let rightToLeft: Bool
     let content: Content
 
+    @Environment(\.layoutDirection) private var interfaceDirection
+
     init(columns: Int, spacing: CGFloat = 10, columnSpacing: CGFloat? = nil, alignment: VerticalAlignment = .center,
-         @ViewBuilder content: () -> Content) {
+         rightToLeft: Bool = false, @ViewBuilder content: () -> Content) {
         self.columns = columns
         self.adaptiveMinimum = nil
         self.spacing = spacing
         self.columnSpacing = columnSpacing ?? spacing
         self.alignment = alignment
+        self.rightToLeft = rightToLeft
         self.content = content()
     }
 
     init(adaptiveMinimum: CGFloat, spacing: CGFloat = 10, columnSpacing: CGFloat? = nil,
-         alignment: VerticalAlignment = .center, @ViewBuilder content: () -> Content) {
+         alignment: VerticalAlignment = .center, rightToLeft: Bool = false, @ViewBuilder content: () -> Content) {
         self.columns = 1
         self.adaptiveMinimum = adaptiveMinimum
         self.spacing = spacing
         self.columnSpacing = columnSpacing ?? spacing
         self.alignment = alignment
+        self.rightToLeft = rightToLeft
         self.content = content()
     }
 
@@ -3192,15 +3219,23 @@ struct SummaryTileGrid<Content: View>: View {
         OneRow {
             if #available(iOS 16.0, watchOS 9.0, *) {
                 EqualColumnsLayout(columns: columns, adaptiveMinimum: adaptiveMinimum, spacing: spacing,
-                                   columnSpacing: columnSpacing, alignment: alignment) { content }
+                                   columnSpacing: columnSpacing, alignment: alignment) { cells }
             } else {
                 let cellAlignment: Alignment? = alignment == .top ? .top : nil
                 let items = adaptiveMinimum.map {
                     [GridItem(.adaptive(minimum: $0), spacing: columnSpacing, alignment: cellAlignment)]
                 } ?? Array(repeating: GridItem(.flexible(), spacing: columnSpacing, alignment: cellAlignment), count: columns)
-                LazyVGrid(columns: items, alignment: .leading, spacing: spacing) { content }
+                LazyVGrid(columns: items, alignment: .leading, spacing: spacing) { cells }
             }
         }
+        // The grid lays its cells out in this direction; `cells` hands each cell the interface's back.
+        .environment(\.layoutDirection, rightToLeft ? .rightToLeft : interfaceDirection)
+    }
+
+    /// The cells, each in the interface's own direction whichever way the grid runs (a modifier on
+    /// the builder's content reaches every cell, and the layout still sees them one by one).
+    private var cells: some View {
+        content.environment(\.layoutDirection, interfaceDirection)
     }
 }
 
@@ -3674,6 +3709,10 @@ struct ResultsSortMenu: View {
     /// The list's own order, as the capsule and the menu name it.
     let orderTitle: String
     @Binding var bestMatch: Bool
+    /// Which end the list starts from, where the list has a direction to offer (the Quran's ayahs,
+    /// Abu 2026-11-30): true runs it from the end. Best Match keeps its ranking and breaks only ties
+    /// this way. Nil leaves the menu with the order alone.
+    var descending: Binding<Bool>? = nil
     /// The count pill's own vertical padding beside it (`CompactResultsToggle.verticalPadding`).
     var verticalPadding: CGFloat = 4
 
@@ -3685,16 +3724,32 @@ struct ResultsSortMenu: View {
                 Label(String(localized: "Best Match"), systemImage: "star").tag(true)
             }
             // A menu row's checkmark is read when the row is built: rebuilt per choice, it never lies.
-            .id(bestMatch)
+            .id("order-\(bestMatch)")
+
+            if let descending {
+                Picker(String(localized: "Sort Direction"), selection: Binding(get: { descending.wrappedValue }, set: chooseDirection)) {
+                    Label(String(localized: "Ascending"), systemImage: "arrow.up").tag(false)
+                    Label(String(localized: "Descending"), systemImage: "arrow.down").tag(true)
+                }
+                .id("direction-\(descending.wrappedValue)")
+            }
         } label: {
             capsule
         }
         .accessibilityLabel(String(localized: "Order"))
-        .accessibilityValue(Text(bestMatch ? String(localized: "Best Match") : orderTitle))
+        .accessibilityValue(Text(accessibilityValue))
         #else
         Button { choose(!bestMatch) } label: { capsule }
             .buttonStyle(.plain)
         #endif
+    }
+
+    private var accessibilityValue: String {
+        let order = bestMatch ? String(localized: "Best Match") : orderTitle
+        guard let descending else { return order }
+        let direction = descending.wrappedValue ? String(localized: "Descending") : String(localized: "Ascending")
+        // The catalog's "%@, %@" writes the language's own comma (، in Arabic and Urdu).
+        return String(localized: "\(order), \(direction)")
     }
 
     private func choose(_ value: Bool) {
@@ -3703,9 +3758,22 @@ struct ResultsSortMenu: View {
         bestMatch = value
     }
 
+    private func chooseDirection(_ value: Bool) {
+        guard let descending, value != descending.wrappedValue else { return }
+        Settings.shared.hapticFeedback()
+        descending.wrappedValue = value
+    }
+
+    /// With a direction on offer the arrow says which way the list runs (the Quran sort row's arrows:
+    /// up for ascending, down for descending); without one, the plain two-way arrow.
+    private var capsuleSymbol: String {
+        guard let descending else { return "arrow.up.arrow.down" }
+        return descending.wrappedValue ? "arrow.down" : "arrow.up"
+    }
+
     private var capsule: some View {
         HStack(spacing: 4) {
-            Image(systemName: "arrow.up.arrow.down")
+            Image(systemName: capsuleSymbol)
                 .font(.caption2.weight(.bold))
             Text(bestMatch ? String(localized: "Best Match") : orderTitle)
                 .font(.caption.weight(.semibold))

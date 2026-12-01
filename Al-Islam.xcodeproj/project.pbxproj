@@ -542,6 +542,8 @@
 		73C0000000000000000000C3 /* QuranWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C0000000000000000000F1 /* QuranWidgetSnapshot.swift */; };
 		73C0000000000000000000C4 /* QuranWidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73C0000000000000000000F1 /* QuranWidgetSnapshot.swift */; };
 		73E62D9154C0482A962204B4 /* HadithChainSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56434FF04CFA4CB9966C2B25 /* HadithChainSheet.swift */; };
+		9A55F485C25AFF07646BD43E /* ShareHadithChain.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E782C37120474EA964DF49 /* ShareHadithChain.swift */; };
+		181C5DEB15E230764C884AC0 /* ShareHadith.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2E49BC762F41BBBC66D5ACC /* ShareHadith.swift */; };
 		740B5958F8C2495DA645346F /* SimpleMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E7B169528DF4CBA89FB3EF4 /* SimpleMode.swift */; };
 		74775BDEC6C64DD1ADD6B03E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C70A3CEA6B8A402E9E3BF19C /* PrivacyInfo.xcprivacy */; };
 		75432B417A954E0A9BB22564 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 028017367AE445B18447879D /* PrivacyInfo.xcprivacy */; };
@@ -774,6 +776,7 @@
 		96890FFF7A5B4B8382844234 /* PropheciesContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07B74A85389B42F08087D505 /* PropheciesContent.swift */; };
 		98187B436B8F46A4B7EE06D0 /* PermissionsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7A68B6E324F44C18274FB5F /* PermissionsSheet.swift */; };
 		990446BB8D13220C30355807 /* ShareSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DB27302E307C42377A39670 /* ShareSupport.swift */; };
+		70FB51C05CE419B17F53A93C /* ShareCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0805124A3BA11C5B9312E1F5 /* ShareCard.swift */; };
 		9A0FB86B6E2D7F22CB214AC1 /* AppShortcuts.strings in Resources */ = {isa = PBXBuildFile; fileRef = D1B9C31650D185D26639F60C /* AppShortcuts.strings */; };
 		9A3D876A53994B2AB614A2EF /* ArabicLetterTraits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88A9648E7E8049148013630C /* ArabicLetterTraits.swift */; };
 		9A59CC2957034D63A52EC245 /* HadithNarrators.qpk in Resources */ = {isa = PBXBuildFile; fileRef = 92BA9EE8BB27443EAA9ED0C5 /* HadithNarrators.qpk */; };
@@ -1130,11 +1133,14 @@
 		53538982C44CAD7C6E93259E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		5585EDA686964FE6B62D12D2 /* PrayerTrackerWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrayerTrackerWidget.swift; sourceTree = "<group>"; };
 		56434FF04CFA4CB9966C2B25 /* HadithChainSheet.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HadithChainSheet.swift; sourceTree = "<group>"; };
+		D8E782C37120474EA964DF49 /* ShareHadithChain.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShareHadithChain.swift; sourceTree = "<group>"; };
+		C2E49BC762F41BBBC66D5ACC /* ShareHadith.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShareHadith.swift; sourceTree = "<group>"; };
 		5772679CEB3D4ACF92A8FCCB /* ThemeWashTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeWashTests.swift; sourceTree = "<group>"; };
 		57B27BDD3C9C4034AED7D058 /* AskAIPromptTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAIPromptTests.swift; sourceTree = "<group>"; };
 		E85A4DA837D94A0F809F33C4 /* AskAIDepthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAIDepthTests.swift; sourceTree = "<group>"; };
 		5C3F924E746F407ABF466CE4 /* QuranRankedSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranRankedSearch.swift; sourceTree = "<group>"; };
 		5DB27302E307C42377A39670 /* ShareSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareSupport.swift; sourceTree = "<group>"; };
+		0805124A3BA11C5B9312E1F5 /* ShareCard.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShareCard.swift; sourceTree = "<group>"; };
 		5E9CB3C0F9C14DC0A39E84CE /* SunnahContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunnahContent.swift; sourceTree = "<group>"; };
 		61351517E79D496DBB5A1F12 /* QuranVocabularyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranVocabularyTests.swift; sourceTree = "<group>"; };
 		6479343151CA410680F07302 /* SimilarHadithsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarHadithsTests.swift; sourceTree = "<group>"; };
@@ -2395,6 +2401,7 @@
 				72E100012F79000000AAF700 /* FocusOverlay.swift */,
 				72B0E1A12FC1000000AB1A01 /* JumpIndexRail.swift */,
 				5DB27302E307C42377A39670 /* ShareSupport.swift */,
+				0805124A3BA11C5B9312E1F5 /* ShareCard.swift */,
 				72AD00032FB0000000AAF001 /* BannerWindow.swift */,
 				8E7B169528DF4CBA89FB3EF4 /* SimpleMode.swift */,
 				B926A41D233C40C28EE859B5 /* RemovalConfirmation.swift */,
@@ -2649,6 +2656,8 @@
 				7ADD171622F0000000AA0016 /* HadithBookView.swift */,
 				7ADD171822F0000000AA0018 /* HadithComponents.swift */,
 				56434FF04CFA4CB9966C2B25 /* HadithChainSheet.swift */,
+				D8E782C37120474EA964DF49 /* ShareHadithChain.swift */,
+				C2E49BC762F41BBBC66D5ACC /* ShareHadith.swift */,
 				B55F0A38F6D942E38D708BF6 /* HadithExplanationSheet.swift */,
 				EE46A37280304C6198CF054C /* SimilarHadithsSheet.swift */,
 				EB6BADEBC4C74B42BC95CCE3 /* HadithNarratorViews.swift */,
@@ -3474,6 +3483,7 @@
 				BA0DDCF877E9F2EEA5768D4F /* WelcomePages.swift in Sources */,
 				F39F8D93A756D6B21CD235FD /* AppUpdateCheck.swift in Sources */,
 				990446BB8D13220C30355807 /* ShareSupport.swift in Sources */,
+				70FB51C05CE419B17F53A93C /* ShareCard.swift in Sources */,
 				0346161AFF0D5D02EA745ABB /* ResumeListeningIntent.swift in Sources */,
 				7CA4000000000000000000B1 /* CarPlayContent.swift in Sources */,
 				7CA4000000000000000000B2 /* CarPlayScene.swift in Sources */,
@@ -3570,6 +3580,8 @@
 				7ADD171722F0000000AA0017 /* HadithBookView.swift in Sources */,
 				7ADD171922F0000000AA0019 /* HadithComponents.swift in Sources */,
 				73E62D9154C0482A962204B4 /* HadithChainSheet.swift in Sources */,
+				9A55F485C25AFF07646BD43E /* ShareHadithChain.swift in Sources */,
+				181C5DEB15E230764C884AC0 /* ShareHadith.swift in Sources */,
 				CEA14E45C33E455BB04698D5 /* HadithExplanationSheet.swift in Sources */,
 				5FF5E33A46064C1DA91412A3 /* SimilarHadithsSheet.swift in Sources */,
 				9AA3BA302CAD44DA8C235888 /* HadithNarratorViews.swift in Sources */,

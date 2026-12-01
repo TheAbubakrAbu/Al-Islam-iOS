@@ -237,15 +237,15 @@ struct IslamPillarView: View {
                 }
 
                 ArticleOnly(.long) {
-                    Section(header: ArticleHeader("THE SIX PILLARS OF EEMAAN")) {
+                    Section(header: ArticleHeader("THE SIX PILLARS OF IMAN")) {
                         ArticleRootCard("iman")
-                        ArticleParagraph(articleMarkdown: "The Six Pillars of **Eemaan (إِيمَان)**, from the root **a-m-n (أ م ن)**, meaning faith, trust, and security, are the core beliefs every Muslim must hold. These are based on the Quran and the teachings of Prophet Muhammad (peace and blessings be upon him). Allah says in the Quran:")
+                        ArticleParagraph(articleMarkdown: "The Six Pillars of **Iman (إِيمَان)**, from the root **a-m-n (أ م ن)**, meaning faith, trust, and security, are the core beliefs every Muslim must hold. These are based on the Quran and the teachings of Prophet Muhammad (peace and blessings be upon him). Allah says in the Quran:")
                         ScriptureQuote(quran: "2:285")
 
-                        ArticleParagraph(verbatim: "The Prophet Muhammad (peace and blessings be upon him) explained the pillars of Eemaan when he said:")
+                        ArticleParagraph(verbatim: "The Prophet Muhammad (peace and blessings be upon him) explained the pillars of Iman when he said:")
                         ScriptureQuote(hadith: "muslim:8a", cite: "Sahih Muslim 8a", arabic: 273...284, english: 409...442)
 
-                        ArticleParagraph(verbatim: "The Six Pillars of Eemaan are:")
+                        ArticleParagraph(verbatim: "The Six Pillars of Iman are:")
                         ArticleStep("1. **Belief in Allah**, **TawHeed (تَوحِيد)** from the root **w-h-d (و ح د)**, to make one: the oneness of Allah, who has no partners or equals.")
                         ArticleStep("2. **Belief in the Angels**, **Malaaikah (مَلَائِكَة)** from the root **l-a-k (ل أ ك)**, to send with a message: created beings of light who serve Allah and carry out His commands, such as Jibril (Gabriel).")
                         ArticleStep("3. **Belief in the Books**, **Kutub (كُتُب)** from the root **k-t-b (ك ت ب)**, to write or prescribe: the divine scriptures revealed by Allah, including the Torah, Gospel, Psalms, and the Quran, which is the final and unaltered revelation.")
@@ -253,7 +253,7 @@ struct IslamPillarView: View {
                         ArticleStep("5. **Belief in the Last Day**, **Yawm al-Qiyaamah (يَوم القِيَامَة)** from the root **q-w-m (ق و م)**, to stand: the Day of Judgment, when all people will stand before Allah and be held accountable for their deeds.")
                         ArticleStep("6. **Belief in Divine Decree, Qadar (القَدَر)**, from the root **q-d-r (ق د ر)**, to measure out or determine: that everything, good and bad, happens by Allah’s will and wisdom, measured out precisely.")
 
-                        ArticleTreeCard("Eemaan", arabic: "إِيمَان", note: "The six core beliefs every Muslim must hold", branches: [
+                        ArticleTreeCard("Iman", arabic: "إِيمَان", note: "The six core beliefs every Muslim must hold", branches: [
                             ArticleBranch("Allah", "**TawHeed**: the oneness of Allah, who has no partners or equals."),
                             ArticleBranch("The Angels", arabic: "مَلَائِكَة", "Created beings of light who serve Allah and carry out His commands, such as Jibril."),
                             ArticleBranch("The Books", arabic: "كُتُب", "The divine scriptures revealed by Allah, including the Torah, Gospel, Psalms, and the Quran, the final and unaltered revelation."),
@@ -307,8 +307,8 @@ struct IslamPillarView: View {
                 }
 
                 ArticleOnly(.short) {
-                    Section(header: ArticleHeader("THE SIX PILLARS OF EEMAAN")) {
-                        ArticleParagraph(articleMarkdown: "The Six Pillars of **Eemaan (إِيمَان)**, from the root **a-m-n (أ م ن)**, meaning faith, trust, and security, are the core beliefs every Muslim must hold. The Prophet Muhammad (peace and blessings be upon him) explained them when he said:")
+                    Section(header: ArticleHeader("THE SIX PILLARS OF IMAN")) {
+                        ArticleParagraph(articleMarkdown: "The Six Pillars of **Iman (إِيمَان)**, from the root **a-m-n (أ م ن)**, meaning faith, trust, and security, are the core beliefs every Muslim must hold. The Prophet Muhammad (peace and blessings be upon him) explained them when he said:")
                         ScriptureQuote(hadith: "muslim:8a", cite: "Sahih Muslim 8a", arabic: 273...284, english: 409...442)
 
                         ArticleParagraph(verbatim: "Allah sent prophets to every nation to call them to worship Him alone. The Quran is the last of His books and the one He has preserved, and Muhammad (peace and blessings be upon him) is the last of His messengers, sent to all of humanity until the end of time.")
@@ -2229,14 +2229,14 @@ struct GodView: View {
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
-                    ArticleParagraph(articleMarkdown: "Belief in Allah (Glorified and Exalted be He), the One and Only God, is the core of Islamic faith, **Eemaan (إِيمَان)**. He is the Creator and Sustainer of the entire universe. He is eternal, self-sustaining, and has no equal. Allah (Glorified and Exalted be He) says in the Quran:")
+                    ArticleParagraph(articleMarkdown: "Belief in Allah (Glorified and Exalted be He), the One and Only God, is the core of Islamic faith, **Iman (إِيمَان)**. He is the Creator and Sustainer of the entire universe. He is eternal, self-sustaining, and has no equal. Allah (Glorified and Exalted be He) says in the Quran:")
                     ScriptureQuote(quran: "112:1-4")
 
                     ArticleParagraph(articleMarkdown: "This chapter, **Surah Al-Ikhlas (الإِخلَاص)**, summarizes Allah’s Oneness and clarifies that He does not share His divine attributes with any of His creation. Muslims affirm that He is All-Knowing, All-Merciful, and above all limitations.")
                 }
 
                 Section(header: ArticleHeader("MEANING OF BELIEF IN ALLAH")) {
-                    ArticleParagraph(articleMarkdown: "Belief in Allah, **al-Eemaan billah (الإِيمَان بِاللَّه)**, involves affirming His Oneness, **TawHeed (تَوحِيد)**, and understanding His divine attributes. It consists of three core aspects, the three pillars of tawHeed. Each is set out in its own section below, and each has a page of its own under THE 3 PILLARS OF TAWHEED:")
+                    ArticleParagraph(articleMarkdown: "Belief in Allah, **al-Iman billah (الإِيمَان بِاللَّه)**, involves affirming His Oneness, **TawHeed (تَوحِيد)**, and understanding His divine attributes. It consists of three core aspects, the three pillars of tawHeed. Each is set out in its own section below, and each has a page of its own under THE 3 PILLARS OF TAWHEED:")
                     ArticleStep("1. **TawHeed ar-Ruboobiyyah (تَوحِيد الرُّبُوبِيَّة)**, Oneness of Lordship: Believing that Allah alone is the Creator, Sustainer, and Manager of all that exists.")
                     ArticleStep("2. **TawHeed al-Uloohiyyah (تَوحِيد الأُلُوهِيَّة)**, Oneness of Worship: Worshiping Allah alone without associating partners with Him.")
                     ArticleStep("3. **TawHeed al-Asma wa aS-Sifaat (تَوحِيد الأَسمَاء وَالصِّفَات)**, Oneness of Names and Attributes: Affirming Allah’s names and attributes as mentioned in the Quran and Sunnah, without distorting their meanings, denying them, asking how, or likening Him to His creation.")
@@ -2444,7 +2444,7 @@ struct AngelsView: View {
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
-                    ArticleParagraph(articleMarkdown: "Belief in the angels, **Malaaikah (مَلَائِكَة)**, is a fundamental pillar of Islamic faith, **Eemaan (إِيمَان)**. Angels are unseen beings created by Allah (Glorified and Exalted be He) from light. They are sinless, do not have free will, and continuously obey Allah’s commands. Their roles include delivering revelations, recording deeds, and carrying out Allah’s orders in the universe. Allah, however, does not need angels or anything else, as He is completely self-sufficient, **Al-Ghaniyy (الغَنِيّ)**, and sustains all existence, **Al-Qayyoom (القَيُّوم)**. The creation of angels reflects Allah’s wisdom and His divine plan.")
+                    ArticleParagraph(articleMarkdown: "Belief in the angels, **Malaaikah (مَلَائِكَة)**, is a fundamental pillar of Islamic faith, **Iman (إِيمَان)**. Angels are unseen beings created by Allah (Glorified and Exalted be He) from light. They are sinless, do not have free will, and continuously obey Allah’s commands. Their roles include delivering revelations, recording deeds, and carrying out Allah’s orders in the universe. Allah, however, does not need angels or anything else, as He is completely self-sufficient, **Al-Ghaniyy (الغَنِيّ)**, and sustains all existence, **Al-Qayyoom (القَيُّوم)**. The creation of angels reflects Allah’s wisdom and His divine plan.")
 
                     ArticleParagraph(verbatim: "The Prophet Muhammad (peace and blessings be upon him) said:")
                     ScriptureQuote(hadith: "muslim:2996", cite: "Sahih Muslim 2996; English from Riyad as-Salihin 1846", arabic: 34...48, text: "“Angels were created from light, jinns were created from a smokeless flame of fire, and Adam was created from that which you have been told.”")
@@ -2527,7 +2527,7 @@ struct AngelsView: View {
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEF IN ANGELS")) {
-                        ArticleParagraph(verbatim: "Belief in angels is the second pillar of Eemaan and is crucial for a complete understanding of Islam. It has profound implications for a Muslim’s faith:")
+                        ArticleParagraph(verbatim: "Belief in angels is the second pillar of Iman and is crucial for a complete understanding of Islam. It has profound implications for a Muslim’s faith:")
 
                         ArticleStep("1. **Strengthens Taqwa**: Awareness of recording angels motivates Muslims to be mindful of their actions.")
                         ArticleStep("2. **Demonstrates Allah’s Sovereignty**: Angels fulfill Allah’s commands, showcasing His power and control over creation.")
@@ -2606,7 +2606,7 @@ struct BooksView: View {
                     }
 
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEVING IN THE BOOKS")) {
-                        ArticleParagraph(verbatim: "Belief in Allah’s books is a fundamental pillar of Eemaan (faith). The Prophet Muhammad (peace and blessings be upon him) said:")
+                        ArticleParagraph(verbatim: "Belief in Allah’s books is a fundamental pillar of Iman (faith). The Prophet Muhammad (peace and blessings be upon him) said:")
                         ScriptureQuote(hadith: "muslim:8a", cite: "Sahih Muslim 8a", arabic: 273...284, english: 399...442)
 
                         ArticleParagraph(articleMarkdown: "Each scripture taught monotheism, **TawHeed (تَوحِيد)**, and righteousness, serving as a guide for the people of its time. The Quran, as the final revelation, is universal and timeless, applicable to all of humanity until the Day of Judgment.")
@@ -2775,7 +2775,7 @@ struct ProphetsView: View {
                     }
 
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEF IN PROPHETS")) {
-                        ArticleParagraph(articleMarkdown: "Belief in the prophets is a pillar of **Eemaan (إِيمَان)**, faith. The Prophet Muhammad said:")
+                        ArticleParagraph(articleMarkdown: "Belief in the prophets is a pillar of **Iman (إِيمَان)**, faith. The Prophet Muhammad said:")
                         ScriptureQuote(hadith: "muslim:8a", cite: "Sahih Muslim 8a", arabic: 273...284, english: 399...442)
 
                         ArticleParagraph(verbatim: "Muslims believe in every prophet without distinction, rejecting none of them, since they all conveyed the same message: to worship Allah alone. This does not make them equal in rank: Allah raised some above others (Quran 2:253), and Muhammad (peace and blessings be upon him) is the best of them. Allah (Glorified and Exalted be He) says:")
@@ -2795,7 +2795,7 @@ struct ProphetsView: View {
                     }
 
                     Section(header: ArticleHeader("IMPORTANCE OF BELIEF IN PROPHETS")) {
-                        ArticleParagraph(articleMarkdown: "Belief in the prophets is a pillar of **Eemaan (إِيمَان)**, faith. The Prophet Muhammad said:")
+                        ArticleParagraph(articleMarkdown: "Belief in the prophets is a pillar of **Iman (إِيمَان)**, faith. The Prophet Muhammad said:")
                         ScriptureQuote(hadith: "muslim:8a", cite: "Sahih Muslim 8a", arabic: 273...284, english: 399...442)
 
                         ArticleParagraph(verbatim: "Muslims believe in every prophet without distinction, rejecting none of them, since they all conveyed the same message: to worship Allah alone. Allah (Glorified and Exalted be He) says:")
@@ -2886,7 +2886,7 @@ struct DayView: View {
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
-                    ArticleParagraph(articleMarkdown: "Belief in the Last Day, **Yawm al-Qiyaamah (يَوم القِيَامَة)**, the Day of Resurrection, is a cornerstone of Islam and the fifth pillar of **Eemaan (إِيمَان)**, faith. It is the day when Allah (Glorified and Exalted be He) will resurrect all of creation to hold them accountable for their deeds. This belief is essential for understanding the purpose of life and the consequences of human actions.")
+                    ArticleParagraph(articleMarkdown: "Belief in the Last Day, **Yawm al-Qiyaamah (يَوم القِيَامَة)**, the Day of Resurrection, is a cornerstone of Islam and the fifth pillar of **Iman (إِيمَان)**, faith. It is the day when Allah (Glorified and Exalted be He) will resurrect all of creation to hold them accountable for their deeds. This belief is essential for understanding the purpose of life and the consequences of human actions.")
 
                     ArticleParagraph(verbatim: "Allah (Glorified and Exalted be He) says in the Quran:")
                     ScriptureQuote(quran: "99:7-8")
@@ -2995,7 +2995,7 @@ struct QadarView: View {
                 }
 
                 Section(header: ArticleHeader("OVERVIEW")) {
-                    ArticleParagraph(articleMarkdown: "Belief in **Qadar (قَدَر)** (from the root **q-d-r (ق د ر)**, to measure out or decree), or divine decree, is the sixth pillar of **Eemaan (إِيمَان)**, faith. It is the belief that everything occurs by the will, knowledge, and command of Allah (Glorified and Exalted be He). This includes both the good and the bad, as Allah’s wisdom is perfect, and His plans are flawless.")
+                    ArticleParagraph(articleMarkdown: "Belief in **Qadar (قَدَر)** (from the root **q-d-r (ق د ر)**, to measure out or decree), or divine decree, is the sixth pillar of **Iman (إِيمَان)**, faith. It is the belief that everything occurs by the will, knowledge, and command of Allah (Glorified and Exalted be He). This includes both the good and the bad, as Allah’s wisdom is perfect, and His plans are flawless.")
 
                     ArticleParagraph(verbatim: "Allah (Glorified and Exalted be He) says in the Quran:")
                     ScriptureQuote(quran: "57:22")
@@ -3309,7 +3309,7 @@ struct UluhiyyahView: View {
             .text("Worship is far wider than the prayer. Ibn Taymiyyah (may Allah have mercy on him) gave the definition the scholars use:"),
             .quote(text: "“Worship is a comprehensive term for everything Allah loves and is pleased with, of words and deeds, inward and outward” (Ibn Taymiyyah, al-Uboodiyyah).", arabic: "العِبَادَةُ هِيَ اسمٌ جَامِعٌ لِكُلِّ مَا يُحِبُّهُ اللَّهُ وَيَرضَاهُ مِنَ الأَقوَالِ وَالأَعمَالِ البَاطِنَةِ وَالظَّاهِرَةِ", dimmed: true),
             .longOnly(.text("Muhammad ibn Abd al-Wahhaab (may Allah have mercy on him) listed its kinds in al-USool ath-Thalaathah, the short creed that children learn by heart:")),
-            .longOnly(.quote(text: "“The kinds of worship that Allah commanded, such as Islam, eemaan and iHsaan, and among them supplication, fear, hope, reliance, eager desire, dread, humility, awe, turning back to Him, seeking help, seeking refuge, calling for rescue, sacrifice, vows, and the other kinds of worship that Allah commanded: all of them are for Allah the Exalted” (Muhammad ibn Abd al-Wahhaab, al-USool ath-Thalaathah).", arabic: "وَأَنوَاعُ العِبَادَةِ الَّتِي أَمَرَ اللَّهُ بِهَا مِثلُ: الإِسلَامِ، وَالإِيمَانِ، وَالإِحسَانِ، وَمِنهُ: الدُّعَاءُ، وَالخَوفُ، وَالرَّجَاءُ، وَالتَّوَكُّلُ، وَالرَّغبَةُ، وَالرَّهبَةُ، وَالخُشُوعُ، وَالخَشيَةُ، وَالإِنَابَةُ، وَالِاستِعَانَةُ، وَالِاستِعَاذَةُ، وَالِاستِغَاثَةُ، وَالذَّبحُ، وَالنَّذرُ، وَغَيرُ ذَلِكَ مِن أَنوَاعِ العِبَادَةِ الَّتِي أَمَرَ اللَّهُ بِهَا، كُلُّهَا لِلَّهِ تَعَالَى", dimmed: true)),
+            .longOnly(.quote(text: "“The kinds of worship that Allah commanded, such as Islam, iman and iHsaan, and among them supplication, fear, hope, reliance, eager desire, dread, humility, awe, turning back to Him, seeking help, seeking refuge, calling for rescue, sacrifice, vows, and the other kinds of worship that Allah commanded: all of them are for Allah the Exalted” (Muhammad ibn Abd al-Wahhaab, al-USool ath-Thalaathah).", arabic: "وَأَنوَاعُ العِبَادَةِ الَّتِي أَمَرَ اللَّهُ بِهَا مِثلُ: الإِسلَامِ، وَالإِيمَانِ، وَالإِحسَانِ، وَمِنهُ: الدُّعَاءُ، وَالخَوفُ، وَالرَّجَاءُ، وَالتَّوَكُّلُ، وَالرَّغبَةُ، وَالرَّهبَةُ، وَالخُشُوعُ، وَالخَشيَةُ، وَالإِنَابَةُ، وَالِاستِعَانَةُ، وَالِاستِعَاذَةُ، وَالِاستِغَاثَةُ، وَالذَّبحُ، وَالنَّذرُ، وَغَيرُ ذَلِكَ مِن أَنوَاعِ العِبَادَةِ الَّتِي أَمَرَ اللَّهُ بِهَا، كُلُّهَا لِلَّهِ تَعَالَى", dimmed: true)),
             .longOnly(.text("He gave as its proof the ayah, “And the mosques are for Allah, so do not invoke with Allah anyone” (Quran 72:18), and said that whoever directs any of it to other than Allah is a mushrik and a disbeliever, citing Quran 23:117.")),
             .longOnly(.ayah("72:18")),
             .longOnly(.ayah("23:117")),
@@ -3849,7 +3849,7 @@ struct FivePillarsOverviewView: View {
             .ayah("3:97", words: 9...24),
         ]),
         ArticleSection("THE FIVE AND THE REST OF THE RELIGION", [
-            .text("The five are the pillars, not the whole building. In the same conversation Jibril went on to ask about eemaan and iHsaan, and the Prophet (peace be upon him) answered each, then said that Jibril had come to teach them their religion. The six pillars of eemaan are the beliefs the five rest on, and they are the next group in this index:"),
+            .text("The five are the pillars, not the whole building. In the same conversation Jibril went on to ask about iman and iHsaan, and the Prophet (peace be upon him) answered each, then said that Jibril had come to teach them their religion. The six pillars of iman are the beliefs the five rest on, and they are the next group in this index:"),
             .door(.article("SixPillarsOverviewView")),
         ]),
         ArticleSection("IN SUMMARY", [
@@ -3869,17 +3869,17 @@ struct SixPillarsOverviewView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("The 6 Pillars of Eemaan")
+        .navigationTitle("The 6 Pillars of Iman")
         .englishArticle().selectableArticleList(article: "SixPillarsOverviewView")
     }
 
     static let sections: [ArticleSection] = [
         ArticleSection("SUMMARY", [
-            .text("In short: eemaan, faith, rests on six pillars: belief in Allah, His angels, His books, His messengers, the Last Day, and the decree, its good and its bad. The Prophet (peace be upon him) named all six when Jibril asked him what eemaan is, and the Quran names them as well. Each has a page of its own after this one."),
+            .text("In short: iman, faith, rests on six pillars: belief in Allah, His angels, His books, His messengers, the Last Day, and the decree, its good and its bad. The Prophet (peace be upon him) named all six when Jibril asked him what iman is, and the Quran names them as well. Each has a page of its own after this one."),
             .root("iman"),
         ]),
         ArticleSection("WHERE THE SIX COME FROM", [
-            .text("After asking about Islam, Jibril asked the Prophet (peace be upon him) about eemaan, and the answer named the six:"),
+            .text("After asking about Islam, Jibril asked the Prophet (peace be upon him) about iman, and the answer named the six:"),
             .hadith("muslim:8a", cite: "Sahih Muslim 8a", arabic: 267...284, english: [399...442]),
             .text("The Quran names the first five together, and calls disbelief in them straying far:"),
             .ayah("4:136"),
@@ -3901,7 +3901,7 @@ struct SixPillarsOverviewView: View {
             .door(.article("DayView")),
             .step("6. **Belief in al-Qadar**, the decree: that Allah knows all things, wrote them, willed them and created them, so that nothing happens in His dominion except by His decree, while the servant still chooses and answers for his choice."),
             .door(.article("QadarView")),
-            .table("The six pillars of eemaan", columns: ["Belief in", "What it means"], rows: [
+            .table("The six pillars of iman", columns: ["Belief in", "What it means"], rows: [
                 ["Allah", "He exists, He alone is Lord, He alone deserves worship, and His names and attributes are as He described them"],
                 ["The angels", "A creation of Allah who never disobey Him and do what they are commanded"],
                 ["The books", "Allah revealed books to His messengers, and the Quran is the last of them"],
@@ -3910,20 +3910,20 @@ struct SixPillarsOverviewView: View {
                 ["Al-Qadar", "Allah knows all things, wrote them, willed them and created them"],
             ]),
         ]),
-        ArticleSection("WHAT EEMAAN IS", [
-            .text("Eemaan, for Ahl as-Sunnah, is belief in the heart, words on the tongue and deeds of the limbs, and it rises and falls: it increases with obedience and decreases with sin. Allah says of the believers:"),
+        ArticleSection("WHAT IMAN IS", [
+            .text("Iman, for Ahl as-Sunnah, is belief in the heart, words on the tongue and deeds of the limbs, and it rises and falls: it increases with obedience and decreases with sin. Allah says of the believers:"),
             .ayah("8:2"),
             .text("And the Prophet (peace be upon him) counted its branches:"),
             .hadith("bukhari:9", cite: "Sahih al-Bukhari 9", arabic: 40...47, english: [4...45]),
         ]),
         ArticleSection("THE SIX AND THE FIVE", [
-            .text("The six pillars of eemaan are what a Muslim believes, and the five pillars of Islam are what he does. Said apart, each word takes in the other; said together, as Jibril asked them, Islam is the outward deeds and eemaan the inward belief. Above both is iHsaan: to worship Allah as though you see Him. The five have their own overview:"),
+            .text("The six pillars of iman are what a Muslim believes, and the five pillars of Islam are what he does. Said apart, each word takes in the other; said together, as Jibril asked them, Islam is the outward deeds and iman the inward belief. Above both is iHsaan: to worship Allah as though you see Him. The five have their own overview:"),
             .door(.article("FivePillarsOverviewView")),
             .versus(ArticleVersus.Side("The five pillars of Islam", caption: "What a Muslim does: the outward deeds."),
-                    ArticleVersus.Side("The six pillars of eemaan", caption: "What a Muslim believes: the inward belief."), quranic: false),
+                    ArticleVersus.Side("The six pillars of iman", caption: "What a Muslim believes: the inward belief."), quranic: false),
         ]),
         ArticleSection("IN SUMMARY", [
-            .text("Eemaan rests on six: Allah, His angels, His books, His messengers, the Last Day, and the decree, its good and its bad. The Prophet (peace be upon him) named them when Jibril asked him, and the Quran names them as well. Eemaan is belief, word and deed, and it grows with obedience and wanes with sin."),
+            .text("Iman rests on six: Allah, His angels, His books, His messengers, the Last Day, and the decree, its good and its bad. The Prophet (peace be upon him) named them when Jibril asked him, and the Quran names them as well. Iman is belief, word and deed, and it grows with obedience and wanes with sin."),
         ]),
     ]
 }

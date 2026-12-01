@@ -161,7 +161,13 @@ final class HadithIsnadTreesTests: XCTestCase {
         XCTAssertEqual(layout.placed.count, tree.nodes.count)
         let own = layout.placed.filter(\.highlighted)
         XCTAssertGreaterThan(own.count, 2)
-        let rightmost = layout.width - HadithIsnadTreeLayout.inset - HadithIsnadTreeLayout.columnPitch / 2
+        // The count rail stands at the right edge (2026-11-30), the own road beside it.
+        let rightmost = layout.width - HadithIsnadTreeLayout.inset - HadithIsnadTreeLayout.rail - HadithIsnadTreeLayout.columnPitch / 2
+        XCTAssertGreaterThan(layout.railX, rightmost + HadithIsnadTreeLayout.chipWidth / 2, "the counts overlap the own road")
+        XCTAssertFalse(layout.levels.isEmpty)
+        XCTAssertTrue(layout.levels.allSatisfy { $0.count >= 1 && $0.depth >= 1 })
+        // The hadith of intentions: Umar alone at the top.
+        XCTAssertEqual(layout.levels.first?.count, 1)
         for placed in own {
             XCTAssertEqual(placed.center.x, rightmost, accuracy: 0.01, "the own road bends")
         }
@@ -250,6 +256,30 @@ final class HadithIsnadTreesTests: XCTestCase {
         mixed.sort = .chains
         mixed.grouping = .none
         XCTAssertEqual(mixed.sections.first?.rows.last?.book.slug, "ibnmajah")
+    }
+
+    /// What the narrowest point's card draws (2026-11-30): the heads and feet of the counted chains, the
+    /// narrations counted, the own chain's length, and who stands at the narrowest point, as the script
+    /// wrote them. The hadith of intentions stands on Umar alone; a level every chain passes is never
+    /// below the narrowest point.
+    func testTheNarrowestPointsEndsAreTheScripts() throws {
+        let pack = try pack()
+        for sample in HadithIsnadTreeSamples.ends {
+            let reach = try XCTUnwrap(pack.reach(slug: sample.slug, idInBook: sample.idInBook), "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(reach.top, sample.top, "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(reach.bottom, sample.bottom, "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(reach.counted, sample.counted, "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(reach.length * 2 + (reach.raised ? 1 : 0), sample.length, "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(reach.narrowestIDs, sample.cut, "\(sample.slug) \(sample.idInBook)")
+            if reach.top > 0 {
+                XCTAssertGreaterThanOrEqual(reach.top, reach.narrowest)
+                XCTAssertGreaterThanOrEqual(reach.bottom, reach.narrowest)
+            }
+        }
+        let intentions = try XCTUnwrap(pack.reach(slug: "bukhari", idInBook: 1))
+        XCTAssertEqual(intentions.narrowestIDs.count, 1)
+        XCTAssertTrue(intentions.raised)
+        XCTAssertGreaterThan(intentions.length, 3)
     }
 
     /// Every row with a chain is counted, with or without a tree, and its narrowest point is the

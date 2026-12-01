@@ -387,6 +387,16 @@ struct QuranSearchFilters: Equatable {
             return Compiled(navigation: text, exact: words, ranked: words, semantic: words, isShaped: false)
         }
 
+        // Terms between commas ("buraq, aisha"): every term, each as typed, anywhere in the ayah
+        // (`SearchTags`). The ranked lane matches loose words and falls back to the most of them, which
+        // is not what a list of terms asks, so it sits these out and the exact AND list is the answer.
+        if let terms = SearchTags.terms(words) {
+            let excludedTerms = excludedWords.map { "!" + $0 }
+            let exact = (terms.map(applyingMatch(to:)) + excludedTerms).joined(separator: " & ")
+            let plain = SearchTags.plain(words)
+            return Compiled(navigation: plain, exact: exact, ranked: nil, semantic: plain, isShaped: true)
+        }
+
         let exact = shapedExactQuery(words)
         // The ranked lane matches word by word already (every word first, then the most of them),
         // which IS All Words and Any Word; a match mode or an exclusion is beyond it.

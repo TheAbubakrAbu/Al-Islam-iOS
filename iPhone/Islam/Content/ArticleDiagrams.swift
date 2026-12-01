@@ -214,6 +214,31 @@ struct ArticleVisualsPage: ViewModifier {
         }
     }
 }
+
+/// A row a view-based page draws in its own words (a video link, a door to a screen, a link, a picture),
+/// as ArticleVisuals.swift carries it into the page's Diagrams version: the code is the page's, copied
+/// by the corpus builder, and this hands it the one name of the page's own such a row may use.
+struct ArticleCopiedRow<Content: View>: View {
+    @Environment(\.appearance) private var appearance
+
+    private let content: (AppearanceEnvironment) -> Content
+
+    init(@ViewBuilder _ content: @escaping (AppearanceEnvironment) -> Content) {
+        self.content = content
+    }
+
+    var body: some View {
+        content(appearance)
+    }
+}
+
+extension ArticleVisuals {
+    /// A section's blocks where a loop of links stands among them (the Qiraat page's imams and their
+    /// narrators): the blocks before and after it, and the loop's own, a row a link, as the page runs it.
+    static func blocks(_ parts: [ArticleBlock]...) -> [ArticleBlock] {
+        parts.flatMap { $0 }
+    }
+}
 #endif
 
 // MARK: - Word roots

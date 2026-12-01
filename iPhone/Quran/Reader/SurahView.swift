@@ -1573,65 +1573,7 @@ struct SurahView: View {
         .rowWash(picked ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
         .accessibilityAddTraits(picked ? .isSelected : [])
     }
-
-    /// One match in the search's Compact mode: the Quran tab's own search row (`AyahSearchRow`, compact:
-    /// the reference pill, the matching lines, one translation), with this reader's tap. Select mode
-    /// picks it; otherwise the tap ends the search on that ayah, marked, as an AI match's tap does.
-    private func compactSearchRow(_ ayah: Ayah) -> some View {
-        let picked = isSelectingAyahs && isSelectedAyah(ayah.id)
-        return Button {
-            settings.hapticFeedback()
-            if isSelectingAyahs {
-                withAnimation(.easeInOut(duration: 0.1)) {
-                    toggleSelection(surahID: surah.id, ayahID: ayah.id)
-                }
-                return
-            }
-            highlightedAyah = HighlightedAyahRef(surahID: surah.id, ayahID: ayah.id)
-            pendingScrollAfterSearchClear = ayah.id
-            withAnimation {
-                searchText = ""
-                self.endEditing()
-            }
-        } label: {
-            AyahSearchRow(
-                surahName: surah.nameTransliteration,
-                surah: surah.id,
-                ayah: ayah.id,
-                query: searchText,
-                arabic: ayah.displayArabicText(surahId: surah.id, clean: settings.cleanArabicText),
-                transliteration: ayah.textTransliteration,
-                englishSaheeh: ayah.textEnglishSaheeh,
-                englishMustafa: ayah.textEnglishMustafa,
-                page: ayah.page,
-                juz: ayah.juz,
-                favoriteSurahs: Set(settings.favoriteSurahs),
-                bookmarkedAyahs: Set(settings.bookmarkedAyahs.map(\.id)),
-                searchText: $searchText,
-                scrollToSurahID: .constant(surah.id),
-                qiraahRefreshKey: settings.displayQiraah,
-                compact: true,
-                disableTajweedColors: true,
-                oneTranslation: true
-            )
-            .equatable()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .rowWash(picked ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
-        .accessibilityAddTraits(picked ? .isSelected : [])
-    }
     #endif
-
-    /// Whether the search draws its matches as `compactSearchRow`s: searching with Compact on. (A page or
-    /// juz keyword lists dividers instead, in a branch of its own above the rows.) Never on the watch.
-    private var showsCompactSearchRows: Bool {
-        #if os(iOS)
-        return compactRows && !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        #else
-        return false
-        #endif
-    }
 
     #if os(iOS)
     /// The ayah rail's stops (1, 10, 20 ... 280, 286 for al-Baqarah), for a surah of 20 ayahs or more:
@@ -1738,6 +1680,7 @@ struct SurahView: View {
                             // the cell background never reached the List.
                             .rowWash(ayahWash(ayah.id))
                         }
+                        .readerSectionSpacing(compact: compactRows)
                         #else
                         AyahRow(
                             surah: surah,
@@ -2155,14 +2098,10 @@ struct SurahView: View {
                 onChooseSurah: {
                     showSurahPickerSheet = true
                 },
-                // The page reader's play menu is the list reader's play menu exactly, and these are the two
-                // entries in it that need something this view owns: the custom-range sheet, and the reciter
-                // list a random pick comes from.
+                // The page reader's play menu is the list reader's exactly (`SurahPlaybackMenuItems`), and
+                // the custom-range sheet it offers is this view's.
                 onPlayCustomRange: {
                     showCustomRangeSheet = true
-                },
-                onPlayRandomReciter: { target in
-                    playRandomReciter(for: target)
                 },
                 // Both flanking controls beside the search: the footer gives back the width it takes
                 // when the row is light, or the search button is squeezed to a bare glyph.
@@ -2452,7 +2391,7 @@ struct SurahView: View {
             // card of more than a few ayahs is tall and its preview scrolls, so that one opens tall.
             if !selectedAyahs.isEmpty {
                 ShareAyahSheet(refs: selectedAyahs.sorted { ($0.surahID, $0.ayahID) < ($1.surahID, $1.ayahID) })
-                    .smallMediumSheetPresentation(startLarge: selectedAyahs.count > 3)
+                    .smallMediumSheetPresentation(startLarge: ShareAyahSheet.opensLarge(ayahCount: selectedAyahs.count))
             }
         }
         .sheet(isPresented: $showBulkNoteSheet) {
@@ -3042,18 +2981,9 @@ struct SurahView: View {
                         }
                     }
 
-                    // Compact search: the matches as short rows, no dividers between them. The branch
-                    // stands round the ForEach, never inside a row (see `OneRow`).
-                    if showsCompactSearchRows {
-                        #if os(iOS)
-                        ForEach(surahScopedAyahs(filteredAyahs), id: \.key) { entry in
-                            Section {
-                                compactSearchRow(entry.ayah)
-                            }
-                            .id(entry.ayah.id)
-                        }
-                        #endif
-                    } else {
+                    // Compact searches with the reading rows themselves, compact (Abu, 2026-11-30:
+                    // "compact should look the same when searching compared to not searching"); until
+                    // then a compact search drew the Quran tab's search rows instead.
                     // Keyed by SURAH:AYAH, never by `ayah.id` alone, so a surah swap replaces
                     // every row instead of reusing them across surahs (see `SurahScopedAyah`).
                     ForEach(surahScopedAyahs(filteredAyahs), id: \.key) { entry in
@@ -3081,7 +3011,6 @@ struct SurahView: View {
                         #if os(watchOS)
                         .padding(.vertical)
                         #endif
-                    }
                     }
 
                     if let endOfSurahDivider {
@@ -4419,8 +4348,6 @@ struct SurahView: View {
     @ViewBuilder
     private func playButton(proxy: ScrollViewProxy) -> some View {
         let playerIdle = !nowPlaying.isLoading && !nowPlaying.isPlaying && !nowPlaying.isPaused
-        let canResumeLast = settings.lastListenedSurah?.surahNumber == surah.id
-        let repeatCounts  = [20, 15, 10, 5, 3, 2]
 
         if playerIdle {
             // A tap opens the menu AT ONCE and a hold is the one shortcut. No double tap since 2026-11-01
@@ -4434,142 +4361,13 @@ struct SurahView: View {
                     else { showReciterPickerSheet = true }
                 }
             ) {
-                // Reciter picker pinned to the very top, with a divider under it - the page-mode play
-                // menu's placement, mirrored here so the reciter is the first thing the menu offers.
-                Button {
-                    settings.hapticFeedback()
-                    showReciterPickerSheet = true
-                } label: {
-                    ChooseReciterMenuLabel()
-                }
-
-                Divider()
-
-                // Test Mode (Abu, 2026-10-11: "a button for list and page mode in the play button").
-                // Simple Mode trims it, and the divider under it, while it is off.
-                QuranTestModeMenuGate(settings: settings) {
-                    QuranTestModeMenuSection(settings: settings, available: true)
-
-                    Divider()
-                }
-
-                Text("Surah Playback")
-                    .foregroundStyle(.secondary)
-
-                // Play Surah sits at the visual BOTTOM of every play menu (user-picked order) - the
-                // primary action lands nearest the thumb, with Play Last Listened just above it.
-                // Declared order is visual order (`fixedMenuOrder`).
-                // Simple Mode drops Other Options: Play Custom Range is the play button's hold, the repeats
-                // live in that range's sheet, and the random picks go.
-                if !settings.hides(.playOtherOptions) {
-                    Menu {
-                        Text("More Playback")
-                            .foregroundStyle(.secondary)
-
-                        // Ayah-level playback only in a Hafs display, as the ayah menus gate it: the ayah
-                        // audio is Hafs-numbered, so in Warsh (where 2:1 is Hafs 2:1 and 2:2) the
-                        // highlight ran one ayah ahead for the whole surah (Quality Guide A5).
-                        if settings.isHafsDisplay {
-                            Button {
-                                settings.hapticFeedback()
-                                showCustomRangeSheet = true
-                            } label: {
-                                Label("Play Custom Range", systemImage: "slider.horizontal.3")
-                            }
-
-                            Button {
-                                settings.hapticFeedback()
-                                if let randomAyah = surah.ayahs.filter({ $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id) }).randomElement() {
-                                    quranPlayer.playAyah(
-                                        surahNumber: surah.id,
-                                        ayahNumber: randomAyah.id,
-                                        continueRecitation: true
-                                    )
-                                }
-                            } label: {
-                                Label("Play Random Ayah", systemImage: "shuffle.circle")
-                            }
-                        }
-
-                        Button {
-                            settings.hapticFeedback()
-                            playRandomReciterForCurrentSurah()
-                        } label: {
-                            Label("Play Random Reciter", systemImage: "person.wave.2")
-                        }
-
-                        Menu {
-                            Text("Repeat Count")
-                                .foregroundStyle(.secondary)
-
-                            Button {
-                                settings.hapticFeedback()
-                                quranPlayer.playSurah(
-                                    surahNumber: surah.id,
-                                    surahName: surah.nameTransliteration,
-                                    repeatCount: QuranPlayer.infiniteRepeat
-                                )
-                            } label: {
-                                Label("Repeat Forever", systemImage: "infinity")
-                            }
-
-                            ForEach(repeatCounts, id: \.self) { n in
-                                Button {
-                                    settings.hapticFeedback()
-                                    quranPlayer.playSurah(
-                                        surahNumber: surah.id,
-                                        surahName: surah.nameTransliteration,
-                                        repeatCount: n
-                                    )
-                                } label: {
-                                    Label("Repeat \(n)×", systemImage: "\(n).circle")
-                                }
-                            }
-                        } label: {
-                            Label("Repeat Surah", systemImage: "repeat")
-                        }
-                    } label: {
-                        Label("Other Options", systemImage: "ellipsis.circle")
-                    }
-                }
-
-                if settings.isHafsDisplay {
-                    Button {
-                        settings.hapticFeedback()
-                        quranPlayer.playAyah(
-                            surahNumber: surah.id,
-                            ayahNumber: 1,
-                            continueRecitation: true
-                        )
-                    } label: {
-                        Label("Play Ayah by Ayah", systemImage: "list.number")
-                    }
-                }
-
-                if canResumeLast, let last = settings.lastListenedSurah {
-                    Button {
-                        settings.hapticFeedback()
-                        quranPlayer.playSurah(
-                            surahNumber: last.surahNumber,
-                            surahName: last.surahName,
-                            certainReciter: true
-                        )
-                    } label: {
-                        Label("Play Last Listened", systemImage: "play.fill")
-                    }
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playSurah(
-                        surahNumber: surah.id,
-                        surahName: surah.nameTransliteration
-                    )
-                } label: {
-                    // No reciter caption here: this menu's Choose Reciter row already carries it, and
-                    // naming the reciter twice in one menu said nothing new (Abu, 2026-09-21).
-                    Label(canResumeLast ? "Play from Beginning" : "Play Surah", systemImage: "memories")
-                }
+                // The one surah play menu (`SurahPlaybackMenuItems`), shared with the page reader and
+                // the About this Surah sheet so the rows can never drift apart.
+                SurahPlaybackMenuItems(
+                    surah: surah,
+                    onChooseReciter: { showReciterPickerSheet = true },
+                    onPlayCustomRange: { showCustomRangeSheet = true }
+                )
             } label: {
                 playbackMenuControlLabel {
                     playIcon()
@@ -4600,28 +4398,6 @@ struct SurahView: View {
             .frame(width: 50, height: 50)
             .contentShape(Rectangle())
             .conditionalGlassEffect()
-            // While Test Mode hides the text, the button that turns it off says so.
-            .overlay(alignment: .topTrailing) {
-                QuranTestModeBadgeSlot(accent: settings.accentColor.color)
-            }
-    }
-
-    private func playRandomReciterForCurrentSurah() {
-        playRandomReciter(for: surah)
-    }
-
-    /// Takes the surah explicitly so the page reader can ask for the one its FOOTER is showing - in page mode
-    /// the reader roams, and `surah` is only where it was opened.
-    private func playRandomReciter(for target: Surah) {
-        // One who recorded this surah, reading this riwayah where possible (R3): picked from all of
-        // them, a partial reciter was saved as the choice and the surah then failed to play.
-        guard let randomReciter = QuranPlayer.randomReciter(recording: target.id,
-                                                            displayQiraah: settings.displayQiraahForArabic) else { return }
-        settings.setSelectedReciter(randomReciter)
-        quranPlayer.playSurah(
-            surahNumber: target.id,
-            surahName: target.nameTransliteration
-        )
     }
 
     @ViewBuilder
@@ -4795,6 +4571,19 @@ struct SurahView: View {
                               ? "doc.richtext" : "character.book.closed")
                 }
             }
+
+            // Test Mode, at the top with the other ways of reading (Abu, 2026-11-30: "Should test mode be
+            // at the top instead of the bottom player icon?"). It hides TEXT, so it is a reading mode, not
+            // a playback one; and the play button turns into Stop while a recitation runs, which put
+            // Test Mode out of reach exactly while "reveal as it's recited" was doing its work. The
+            // printed facsimile is a picture of the page and cannot hide one ayah, so there the row says
+            // so and stays off. Simple Mode trims it, and its divider, while it is off.
+            QuranTestModeMenuGate(settings: settings) {
+                Divider()
+
+                QuranTestModeMenuSection(settings: settings,
+                                         available: !(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF))
+            }
         } label: {
             surahTitleLabel
                 .frame(maxWidth: .infinity)
@@ -4892,6 +4681,10 @@ struct SurahView: View {
             .padding(.horizontal)
             .padding(.bottom, 6)
             .conditionalGlassEffect()
+            // While Test Mode hides the text, the menu that turns it off says so.
+            .overlay(alignment: .topTrailing) {
+                QuranTestModeBadgeSlot(accent: settings.accentColor.color)
+            }
         }
     }
 
@@ -5718,7 +5511,7 @@ struct ArabicTextRiwayahPicker: View {
 
 #if os(iOS)
 /// Which of the reader's two color codes the legend sheet is showing.
-enum ReaderLegendPage: String {
+enum ReaderLegendPage: String, CaseIterable {
     case tajweed, themes
     /// The mushaf's stop and pause signs (Abu, 2026-11-01: "a third tajweed legend, stopping signs").
     case signs
@@ -5991,8 +5784,16 @@ private struct ReaderLegendSheet: View {
     /// sheet has gone (`ReaderLegendMenu.pendingAyah`).
     private let onOpenAyah: (Int, Int) -> Void
 
+    /// The pages built so far: the one the sheet opened on, then the other two a beat after it is up.
+    /// They are kept, not rebuilt. A switch used to build the new page under the finger, so the
+    /// picker's pill had slid across and sat there ~130 ms before the page cut over in one frame, the
+    /// trailing button and its glass with it (frame capture, Abu 2026-11-30: "still glitched and is
+    /// chopped"). Now every page waits behind the shown one and a switch is a short fade.
+    @State private var mounted: Set<ReaderLegendPage>
+
     init(initialPage: ReaderLegendPage, onOpenAyah: @escaping (Int, Int) -> Void) {
         _page = State(initialValue: initialPage)
+        _mounted = State(initialValue: [initialPage])
         self.onOpenAyah = onOpenAyah
     }
 
@@ -6007,20 +5808,25 @@ private struct ReaderLegendSheet: View {
 
     var body: some View {
         SheetNavigationContainer {
-            Group {
-                switch page {
-                case .tajweed:
-                    TajweedLegendView(showsDismissButton: false, detailed: $tajweedDetailed)
-                case .themes:
-                    ThemeHighlightsView { surahID, ayahID in
-                        // The reader is under this sheet: the ayah is recorded, the sheet closes, and
-                        // the reader turns to it once the sheet has gone.
-                        onOpenAyah(surahID, ayahID)
-                        presentationMode.wrappedValue.dismiss()
+            ZStack {
+                ForEach(ReaderLegendPage.allCases, id: \.self) { candidate in
+                    if mounted.contains(candidate) {
+                        let shown = candidate == page
+                        pageView(candidate)
+                            .opacity(shown ? 1 : 0)
+                            .allowsHitTesting(shown)
+                            .accessibilityHidden(!shown)
+                            .zIndex(shown ? 1 : 0)
                     }
-                case .signs:
-                    QuranStopSignsLegendView(detailed: $signsDetailed)
                 }
+            }
+            // The fade is the pages' alone: the picker's binding stays plain, or its segmented
+            // indicator bounces (memory "picker-no-animated-binding").
+            .animation(.easeInOut(duration: 0.2), value: page)
+            .task {
+                // Once the sheet has finished rising, so building them never slows the open.
+                try? await Task.sleep(nanoseconds: 450_000_000)
+                mounted = Set(ReaderLegendPage.allCases)
             }
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -6042,25 +5848,36 @@ private struct ReaderLegendSheet: View {
             lastPage = newPage.rawValue
         }
     }
+
+    @ViewBuilder
+    private func pageView(_ page: ReaderLegendPage) -> some View {
+        switch page {
+        case .tajweed:
+            TajweedLegendView(showsDismissButton: false, detailed: $tajweedDetailed)
+        case .themes:
+            ThemeHighlightsView { surahID, ayahID in
+                // The reader is under this sheet: the ayah is recorded, the sheet closes, and
+                // the reader turns to it once the sheet has gone.
+                onOpenAyah(surahID, ayahID)
+                presentationMode.wrappedValue.dismiss()
+            }
+        case .signs:
+            QuranStopSignsLegendView(detailed: $signsDetailed)
+        }
+    }
 }
 
-/// The legend sheet's trailing toolbar item: the Compact / Detailed switch of the page on screen, and
-/// on a page without one (`detailed` nil) the same item left empty, so the bar's layout never changes
-/// between pages. Empty means no icon, no touch, nothing for VoiceOver, and on iOS 26 no glass: the
-/// system draws a toolbar item's capsule whatever is inside it.
+/// The legend sheet's trailing toolbar item: the Compact / Detailed switch of the page on screen, the
+/// same item on every page so the bar's layout never changes between them. On a page without one
+/// (`detailed` nil, Themes) it stays, dimmed and disabled, glass and all. It used to empty out there
+/// and hide its glass, and the glass circle then vanished and came back in a single frame on every
+/// switch, one of the pops that made the picker feel broken (Abu, 2026-11-30).
 private struct LegendModeToolbar: ViewModifier {
     let detailed: Binding<Bool>?
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.toolbar {
-                ToolbarItem(placement: .primaryAction) { button }
-                    .sharedBackgroundVisibility(detailed == nil ? .hidden : .automatic)
-            }
-        } else {
-            content.toolbar {
-                ToolbarItem(placement: .primaryAction) { button }
-            }
+        content.toolbar {
+            ToolbarItem(placement: .primaryAction) { button }
         }
     }
 
@@ -6069,9 +5886,8 @@ private struct LegendModeToolbar: ViewModifier {
             guard let detailed else { return }
             withAnimation(.easeInOut(duration: 0.2)) { detailed.wrappedValue.toggle() }
         }
-        .opacity(detailed == nil ? 0 : 1)
         .disabled(detailed == nil)
-        .accessibilityHidden(detailed == nil)
+        .animation(.easeInOut(duration: 0.2), value: detailed == nil)
     }
 }
 

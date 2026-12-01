@@ -81,6 +81,16 @@ struct HadithListEntry: Identifiable {
         HadithAttributionIndex.shared.attribution(slug: book.slug, row: hadith.row)
     }
 
+    /// A hadith qudsi (`HadithAttributionIndex.isQudsi`).
+    var isQudsi: Bool {
+        HadithAttributionIndex.shared.isQudsi(slug: book.slug, row: hadith.row)
+    }
+
+    /// Agreed upon (`HadithAttributionIndex.isAgreedUpon`).
+    var isAgreedUpon: Bool {
+        HadithAttributionIndex.shared.isAgreedUpon(slug: book.slug, row: hadith.row)
+    }
+
     /// "Sahih" for the two Sahihs. They carry no grade line by design, because the collections are
     /// sahih, so their narrations never stand under "No Grade Recorded" (Abu, 2026-11-22: "when it
     /// says no grade reported if it's sahih Bukhari or Muslim that means sahih"). The search filters
@@ -914,31 +924,24 @@ struct HadithListRow: View {
         let showsArabic = (settings.showHadithArabic || !settings.showHadithEnglish) && !text.arabic.isEmpty
         let showsEnglish = settings.showHadithEnglish && !(text.narrator.isEmpty && text.text.isEmpty)
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                pill
-                badges
-                Spacer(minLength: 0)
-                Menu {
-                    menuItems
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .resizable()
-                        .aspectRatio(contentMode: .fit)
-                        .frame(width: 25, height: 25)
-                        .foregroundColor(accent)
-                        // The glass at the pill's 28pt height, as every row's (2026-11-16).
-                        .frame(width: 28, height: 28)
-                        .contentSurface(inRow: true)
-                        .contentShape(Rectangle())
-                }
-                .accessibilityLabel("Hadith Actions")
-            }
-
-            if showsCounts {
-                let reach = entry.reach, attribution = entry.attribution
-                if HadithReachLine.shows(reach, attribution) {
-                    HadithReachLine(reach: reach, attribution: attribution, accent: accent,
-                                    open: reach?.hasTree == true ? openTree : nil)
+            // The citation and the chips as one flow (2026-11-30): the chains and books on the citation's
+            // line where it has room, the actions button over the end of it.
+            let reach = entry.reach, attribution = entry.attribution
+            let verdicts = HadithVerdicts(slug: entry.book.slug, grades: grades, chapterId: entry.hadith.chapterId)
+            let qudsi = entry.isQudsi, agreed = entry.isAgreedUpon
+            if showsCounts, HadithReachLine.shows(reach, attribution, verdicts: verdicts, qudsi: qudsi, agreed: agreed) {
+                HadithReachLine(reach: reach, attribution: attribution, verdicts: verdicts, qudsi: qudsi, agreed: agreed,
+                                accent: accent,
+                                leading: [AnyView(pill)] + (entry.badge != nil ? [AnyView(badges)] : []),
+                                firstLineTrailing: 28 + 8, firstLineSpacing: 8,
+                                open: reach?.hasTree == true ? openTree : nil)
+                    .overlay(alignment: .topTrailing) { actionsMenu }
+            } else {
+                HStack(spacing: 8) {
+                    pill
+                    badges
+                    Spacer(minLength: 0)
+                    actionsMenu
                 }
             }
 
@@ -960,21 +963,36 @@ struct HadithListRow: View {
         .contextMenu { menuItems }
         .sheet(isPresented: $showShareSheet) {
             HadithShareSheet(book: entry.book, hadith: entry.hadith)
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: HadithShareSheet.opensLarge())
         }
         .sheet(isPresented: $showChainSheet) {
             HadithChainSheet(book: entry.book, hadith: entry.hadith)
         }
     }
 
+    private var actionsMenu: some View {
+        Menu {
+            menuItems
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 25, height: 25)
+                .foregroundColor(accent)
+                // The glass at the pill's 28pt height, as every row's (2026-11-16).
+                .frame(width: 28, height: 28)
+                .contentSurface(inRow: true)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Hadith Actions")
+    }
+
     /// The reader's pill: number, book, tinted when bookmarked, and a tap toggles the bookmark.
     private var pill: some View {
         HStack(spacing: 5) {
-            Text(HadithCatalogBook.displayNumber(entry.hadith.displayNumber))
-                .font(.subheadline.monospacedDigit().weight(.semibold))
-
-            Text(entry.book.displayTitle)
-                .font(.caption.weight(.semibold))
+            HadithCitationText(hadith: entry.hadith, book: entry.book,
+                               numberFont: .subheadline.monospacedDigit().weight(.semibold),
+                               titleFont: .caption.weight(.semibold))
         }
         .foregroundColor(accent)
         .lineLimit(1)
@@ -1212,30 +1230,75 @@ struct HadithReachLine: View {
     let reach: HadithIsnadTreesPack.Summary?
     /// Whose words it ends with (`HadithAttributionIndex`); nil leaves the chip out.
     var attribution: HadithAttribution? = nil
+    /// What its graders say (Abu, 2026-11-30: "Should we also put grading like if sahih or daif make it
+    /// color coded"): one rung in its colour, or the range from the lowest to the highest where they
+    /// differ. Nil leaves the chip out (a book that records no grading).
+    var verdicts: HadithVerdicts? = nil
+    /// A hadith qudsi (`HadithAttributionIndex.isQudsi`): "if a Hadith is Hadith qudsi put that as a label".
+    var qudsi: Bool = false
+    /// Agreed upon, in al-Bukhari and Muslim both (`HadithAttributionIndex.isAgreedUpon`). Abu, 2026-11-30:
+    /// "Yes agreed upon is fire".
+    var agreed: Bool = false
     let accent: Color
+    /// The chips a size down (22 pt, caption2): a hadith row under the reader's Compact switch.
+    var small: Bool = false
+    /// Views that open the flow ahead of the chips: a row's citation pill and what stands beside it
+    /// (Abu, 2026-11-30: "if we could fit chains and books there could be fire"). The chips then follow
+    /// on the citation's line as far as it has room, the chains and books first.
+    var leading: [AnyView] = []
+    /// Room kept free at the end of the first line, for the row's actions button laid over it.
+    var firstLineTrailing: CGFloat = 0
+    /// The gap under the first line where `leading` makes it the citation's line.
+    var firstLineSpacing: CGFloat? = nil
+    /// false in select mode: the chips stand still (the leading views keep their own taps).
+    var interactive: Bool = true
     /// Opens the row's tree of narrators, or its one chain, from the explanations; nil leaves that
     /// button out.
     var open: (() -> Void)? = nil
+
+    /// The chips' height and type (`small`).
+    private var chipHeight: CGFloat { small ? 22 : 26 }
+    private var chipFont: Font { small ? .caption2.weight(.semibold) : .caption.weight(.semibold) }
 
     /// Which chip's explanation is up (Abu, 2026-11-29: "if u touch it it explains what it means
     /// same as num chains and mutawaatir and stuff"): every chip explains itself, in a card at it.
     @State private var explaining: Term?
 
     enum Term: String, Identifiable {
-        case counts, narrowness, attribution
+        case counts, narrowness, attribution, grade, qudsi, agreed, length
         var id: String { rawValue }
     }
 
     /// Whether the line has anything to show.
-    static func shows(_ reach: HadithIsnadTreesPack.Summary?, _ attribution: HadithAttribution?) -> Bool {
-        (reach?.chains ?? 0) > 0 || attribution != nil
+    static func shows(_ reach: HadithIsnadTreesPack.Summary?, _ attribution: HadithAttribution?,
+                      verdicts: HadithVerdicts? = nil, qudsi: Bool = false, agreed: Bool = false) -> Bool {
+        (reach?.chains ?? 0) > 0 || attribution != nil || verdicts != nil || qudsi || agreed
     }
 
-    /// "43 chains · 52 hadiths · 7 books"; a count of one hadith or one book is left unsaid.
+    /// What the grade chip says: the one rung, or where graders differ the range from the lowest to
+    /// the highest ("Da'if to Sahih"). Abu chose the range (2026-11-30, "I guess range is best") over
+    /// "Graders differ" and "Lowest: Da'if": it hides no grader's verdict and takes no side.
+    static func gradeWords(_ verdicts: HadithVerdicts) -> String {
+        if verdicts.agree { return verdicts.lowest.title }
+        return String(localized: "\(verdicts.lowest.title) to \(verdicts.highest.title)")
+    }
+
+    /// "4 narrators", the narration's own chain at its shortest road.
+    static func lengthWords(_ length: Int) -> String {
+        length == 1 ? String(localized: "1 narrator") : String(localized: "\(length) narrators")
+    }
+
+    /// "43 chains · 52 hadiths · 7 books"; a count of one book is left unsaid, and so are the hadiths
+    /// when there are as many as chains. Abu, 2026-11-30: "Is chains the same as Hadiths when mentioning
+    /// 5 chains - 5 Hadiths? ... let's only choose one ... unless they do differ then separate them".
+    /// They differ on about one row in eight (7,677 of 58,979): where one chain carries more than one
+    /// narration (a hadith al-Bukhari gives in two chapters by the same chain, Hammam's forty
+    /// narrations by one), or a narration only points at another ("مثله") and counts no chain. The
+    /// explanation card says which it is (`HadithTermCard.countsHere`).
     static func words(_ reach: HadithIsnadTreesPack.Summary) -> String {
         // The source language has no plural forms in the catalog: one chain is its own key.
         var parts = [reach.chains == 1 ? String(localized: "1 chain") : String(localized: "\(reach.chains) chains")]
-        if reach.narrations > 1 { parts.append(String(localized: "\(reach.narrations) hadiths")) }
+        if reach.narrations > 1, reach.narrations != reach.chains { parts.append(String(localized: "\(reach.narrations) hadiths")) }
         if reach.books > 1 { parts.append(String(localized: "\(reach.books) books")) }
         return parts.joined(separator: JoinSeparator.dot)
     }
@@ -1247,43 +1310,49 @@ struct HadithReachLine: View {
     }
 
     /// What VoiceOver reads, and what the hold menus say in two lines.
-    static func spoken(_ reach: HadithIsnadTreesPack.Summary?, attribution: HadithAttribution? = nil) -> String {
+    static func spoken(_ reach: HadithIsnadTreesPack.Summary?, attribution: HadithAttribution? = nil,
+                       verdicts: HadithVerdicts? = nil, qudsi: Bool = false, agreed: Bool = false) -> String {
         var parts: [String] = []
+        if let verdicts { parts.append(gradeWords(verdicts)) }
+        if agreed { parts.append(String(localized: "Agreed upon")) }
+        if qudsi { parts.append(String(localized: "Hadith Qudsi")) }
         if let reach, reach.chains > 0 {
             parts.append(words(reach))
             if let name = reach.narrowness { parts.append(named(name, reach.narrowest)) }
         }
         if let attribution { parts.append(attribution.title) }
+        if let reach, reach.length > 0 { parts.append(lengthWords(reach.length)) }
         return parts.joined(separator: JoinSeparator.dot)
     }
 
     var body: some View {
         let counted = (reach?.chains ?? 0) > 0 ? reach : nil
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
-                chips(counted)
+        // As many rows as the chips need, each chip whole (Abu, 2026-11-30, of the line: "anything else
+        // we can put there?"): up to six now, where two arrangements of three used to do.
+        // After a row's citation (`leading`) the chains and books come first, so they stand on its
+        // line wherever it has room; on a line of its own the grading leads.
+        LeadingChipFlow(spacing: 6, firstRowTrailing: firstLineTrailing,
+                        firstRowSpacing: leading.isEmpty ? nil : firstLineSpacing, centersRows: !leading.isEmpty) {
+            ForEach(leading.indices, id: \.self) { leading[$0] }
+            Group {
+                if !leading.isEmpty, let counted { countsChip(counted) }
+                if let verdicts { gradeChip(verdicts) }
+                if agreed { agreedChip }
+                if qudsi { qudsiChip }
+                if leading.isEmpty, let counted { countsChip(counted) }
+                if let name = counted?.narrowness { nameChip(name, counted?.narrowest ?? 0) }
+                if let attribution { attributionChip(attribution) }
+                if let length = reach?.length, length > 0 { lengthChip(length) }
             }
-            VStack(alignment: .leading, spacing: 6) {
-                if let counted { countsChip(counted) }
-                HStack(spacing: 6) {
-                    if let name = counted?.narrowness { nameChip(name, counted?.narrowest ?? 0) }
-                    if let attribution { attributionChip(attribution) }
-                }
-            }
+            .allowsHitTesting(interactive)
         }
         // One card, at the line: the chip that asked fills it (`HadithTermCard`).
         .popover(item: $explaining) { term in
-            HadithTermCard(term: term, reach: counted, attribution: attribution, accent: accent,
+            HadithTermCard(term: term, reach: term == .length ? reach : counted, attribution: attribution,
+                           verdicts: verdicts, accent: accent,
                            open: open.map { open in { explaining = nil; open() } })
                 .compactPopover()
         }
-    }
-
-    @ViewBuilder
-    private func chips(_ counted: HadithIsnadTreesPack.Summary?) -> some View {
-        if let counted { countsChip(counted) }
-        if let name = counted?.narrowness { nameChip(name, counted?.narrowest ?? 0) }
-        if let attribution { attributionChip(attribution) }
     }
 
     private func explain(_ term: Term) -> () -> Void {
@@ -1299,14 +1368,14 @@ struct HadithReachLine: View {
                 Image(systemName: "arrow.triangle.branch")
                     .font(.caption2.weight(.semibold))
                 Text(verbatim: Self.words(reach))
-                    .font(.caption.weight(.semibold))
+                    .font(chipFont)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             .foregroundColor(accent)
             .padding(.horizontal, 9)
-            .frame(height: 26)
+            .frame(height: chipHeight)
             .background(Capsule().fill(accent.opacity(0.14)))
             .contentShape(Capsule())
             .fixedSize()
@@ -1317,7 +1386,9 @@ struct HadithReachLine: View {
     }
 
     /// The name, with the count at the narrowest point in its medallion (the Sciences of Hadith
-    /// card's look).
+    /// card's look). The medallion sits in the chip's rounded end, 3 pt in all round, and grows into a
+    /// capsule past one digit: a circle drawn around "12" in an 18 pt frame cut into the digits (Abu,
+    /// 2026-11-30: "for the numbers like for mutawaatir the padding is off it's too small").
     private func nameChip(_ name: HadithNarrowness, _ narrowest: Int) -> some View {
         Button(action: explain(.narrowness)) {
             HStack(spacing: 5) {
@@ -1325,17 +1396,17 @@ struct HadithReachLine: View {
                     .font(.system(.caption2, design: .rounded).weight(.bold))
                     .monospacedDigit()
                     .foregroundColor(accent)
-                    .padding(.horizontal, 4)
-                    .frame(minWidth: 18, minHeight: 18)
-                    .background(Circle().strokeBorder(accent.opacity(0.5), lineWidth: 1.2))
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: chipHeight - 6, minHeight: chipHeight - 6)
+                    .background(Capsule().strokeBorder(accent.opacity(0.5), lineWidth: 1.2))
                 Text(name.title)
-                    .font(.caption.weight(.semibold))
+                    .font(chipFont)
                     .foregroundColor(.primary.opacity(0.8))
                     .lineLimit(1)
             }
-            .padding(.leading, 4)
+            .padding(.leading, 3)
             .padding(.trailing, 9)
-            .frame(height: 26)
+            .frame(height: chipHeight)
             .background(Capsule().fill(Color.primary.opacity(0.07)))
             .contentShape(Capsule())
             .fixedSize()
@@ -1353,18 +1424,121 @@ struct HadithReachLine: View {
                     .font(.caption2.weight(.semibold))
                     .foregroundColor(accent)
                 Text(kind.title)
-                    .font(.caption.weight(.semibold))
+                    .font(chipFont)
                     .foregroundColor(.primary.opacity(0.8))
                     .lineLimit(1)
             }
             .padding(.horizontal, 9)
-            .frame(height: 26)
+            .frame(height: chipHeight)
             .background(Capsule().fill(Color.primary.opacity(0.07)))
             .contentShape(Capsule())
             .fixedSize()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: kind.title + JoinSeparator.dot + kind.reason))
+        .accessibilityHint(Text("Explains what it means"))
+    }
+
+    /// The grading, in the colour of what it says: one rung in its own tint, or where graders differ
+    /// the range, each end in its colour.
+    private func gradeChip(_ verdicts: HadithVerdicts) -> some View {
+        let lowest = verdicts.lowest, highest = verdicts.highest
+        return Button(action: explain(.grade)) {
+            HStack(spacing: 5) {
+                if verdicts.agree {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.caption2.weight(.semibold))
+                    Text(verbatim: lowest.title)
+                        .font(chipFont)
+                } else {
+                    Circle().fill(lowest.color).frame(width: 7, height: 7)
+                    (Text(verbatim: lowest.title).foregroundColor(lowest.color)
+                     + Text(verbatim: " " + String(localized: "to", comment: "Between two grades: Da'if to Sahih") + " ").foregroundColor(.secondary)
+                     + Text(verbatim: highest.title).foregroundColor(highest.color))
+                        .font(chipFont)
+                    Circle().fill(highest.color).frame(width: 7, height: 7)
+                }
+            }
+            .lineLimit(1)
+            .foregroundColor(verdicts.agree ? lowest.color : .primary)
+            .padding(.horizontal, 9)
+            .frame(height: chipHeight)
+            .background(Capsule().fill(verdicts.agree ? lowest.color.opacity(0.14) : Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: Self.gradeWords(verdicts)))
+        .accessibilityHint(Text("Explains the grading"))
+    }
+
+    /// Agreed upon: al-Bukhari and Muslim both narrated it, from the same Companion.
+    private var agreedChip: some View {
+        Button(action: explain(.agreed)) {
+            HStack(spacing: 5) {
+                Image(systemName: "books.vertical.fill")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(accent)
+                Text("Agreed upon")
+                    .font(chipFont)
+                    .foregroundColor(.primary.opacity(0.8))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 9)
+            .frame(height: chipHeight)
+            .background(Capsule().fill(Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Agreed upon"))
+        .accessibilityHint(Text("Explains what it means"))
+    }
+
+    /// A hadith qudsi: the Prophet ﷺ relating Allah's words.
+    private var qudsiChip: some View {
+        Button(action: explain(.qudsi)) {
+            HStack(spacing: 5) {
+                Image(systemName: "sparkles")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(accent)
+                Text("Qudsi")
+                    .font(chipFont)
+                    .foregroundColor(.primary.opacity(0.8))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 9)
+            .frame(height: chipHeight)
+            .background(Capsule().fill(Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Hadith Qudsi"))
+        .accessibilityHint(Text("Explains what it means"))
+    }
+
+    /// How many narrators the narration's own chain has (Abu: "how many people in the chain?").
+    private func lengthChip(_ length: Int) -> some View {
+        Button(action: explain(.length)) {
+            HStack(spacing: 5) {
+                Image(systemName: "person.3.sequence")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(accent)
+                Text(verbatim: Self.lengthWords(length))
+                    .font(chipFont)
+                    .monospacedDigit()
+                    .foregroundColor(.primary.opacity(0.8))
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, 9)
+            .frame(height: chipHeight)
+            .background(Capsule().fill(Color.primary.opacity(0.07)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: Self.lengthWords(length)))
         .accessibilityHint(Text("Explains what it means"))
     }
 }
@@ -1376,10 +1550,20 @@ struct HadithTermCard: View {
     let term: HadithReachLine.Term
     let reach: HadithIsnadTreesPack.Summary?
     let attribution: HadithAttribution?
+    var verdicts: HadithVerdicts? = nil
     let accent: Color
     let open: (() -> Void)?
 
     var body: some View {
+        // Its own height where the screen has room, and a scroll where it does not: the narrowest
+        // point's card, with its diagram, stands taller than the room above a chip low on the screen.
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView { card }
+        }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
             switch term {
             case .counts:
@@ -1391,12 +1575,77 @@ struct HadithTermCard: View {
             case .narrowness:
                 if let reach, let name = reach.narrowness {
                     heading(name.title, arabic: name.arabic)
-                    Text(name.definition).font(.subheadline)
-                    here(name.meaning(reach.narrowest) + ".")
+                    // The answer and its picture first, then what the term means (Abu, 2026-11-30: "I
+                    // still don't get what narrower point means does that mean the companion? Explain
+                    // what it means simply there and maybe show a diagram").
+                    here(Self.narrowestHere(reach, name))
+                    if reach.hasEnds {
+                        HadithNarrowestDiagram(reach: reach, accent: accent,
+                                               companions: reach.raised || attribution == .marfoo)
+                    }
+                    Text("The narrowest point is the level of its chains with the fewest narrators. It is often the Companions, but it can be lower down.")
+                        .font(.subheadline)
                     ladder(HadithNarrowness.allCases.map { ($0.title, $0.step, $0 == name) })
+                    if reach.counted > 0 {
+                        note(Self.countedNote(reach))
+                    }
                     note(name.isAaHaad
                          ? String(localized: "Counted from the chains in this app's books: a count of narrators, not a grade. Every name short of mutawaatir is aaHaad, and most of the Sunnah is aaHaad and Sahih.")
                          : String(localized: "Counted from the chains in this app's books: ten or more at every level, as-Suyuti's measure for mutawaatir. A count of narrators, not a grade."))
+                }
+            case .grade:
+                if let verdicts {
+                    if verdicts.agree {
+                        heading(verdicts.lowest.title, arabic: verdicts.lowest.arabic, color: verdicts.lowest.color)
+                        Text(verbatim: verdicts.lowest.meaning).font(.subheadline)
+                    } else {
+                        heading(String(localized: "Graders differ"), arabic: "اختَلَفُوا فِيهِ")
+                        Text("The scholars who graded it reached different verdicts: from \(verdicts.lowest.title) to \(verdicts.highest.title).")
+                            .font(.subheadline)
+                    }
+                    if verdicts.byBook {
+                        here(String(localized: "Its book is one of the two Sahihs: the scholars accept every connected hadith in it as Sahih."))
+                    } else {
+                        VStack(alignment: .leading, spacing: 4) {
+                            ForEach(Array(verdicts.entries.enumerated()), id: \.offset) { _, entry in
+                                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                    Circle().fill(entry.tier?.color ?? Color.secondary).frame(width: 7, height: 7)
+                                    (Text(verbatim: entry.verdict).fontWeight(.semibold).foregroundColor(entry.tier?.color ?? .secondary)
+                                     + Text(verbatim: entry.grader.isEmpty ? "" : "  " + entry.grader).foregroundColor(.secondary))
+                                        .font(.subheadline)
+                                }
+                            }
+                        }
+                    }
+                    gradeLadder(verdicts)
+                    note(verdicts.agree
+                         ? String(localized: "The verdicts are the graders' own, as sunnah.com records them; the colour is the rung each names.")
+                         : String(localized: "Graders weigh a chain differently. The app shows every verdict it has and does not choose between them; the chip runs from the lowest to the highest."))
+                }
+            case .qudsi:
+                heading(String(localized: "Hadith Qudsi"), arabic: "حَدِيث قُدسِي")
+                Text("The Prophet ﷺ relating what Allah said, in words that are not the Quran: its meaning is from Allah and, as most scholars hold, its wording from the Prophet ﷺ. It is not recited in the prayer as the Quran is, and like any hadith it is graded by its chain.")
+                    .font(.subheadline)
+                here(String(localized: "This hadith: the Prophet ﷺ tells what Allah said."))
+                note(String(localized: "Marked from its words: \u{201C}from what he relates from his Lord\u{201D}, or \u{201C}Allah said\u{201D} followed by His own words. A qudsi hadith worded otherwise may be left unmarked."))
+            case .agreed:
+                heading(String(localized: "Agreed Upon"), arabic: "مُتَّفَقٌ عَلَيْهِ")
+                Text("A hadith al-Bukhari and Muslim both narrated, from the same Companion. The scholars rank it highest among sahih hadiths: the two books the Ummah holds most authentic after the Quran agree on it.")
+                    .font(.subheadline)
+                here(String(localized: "This hadith is in Sahih al-Bukhari and Sahih Muslim."))
+                note(String(localized: "Taken from the compiler's own word where the book gives it (an-Nawawi, Ibn Hajar, at-Tabrizi); otherwise found by matching the wording and the Companion across the two books. A hadith the two word very differently may be left unmarked."))
+            case .length:
+                if let reach, reach.length > 0 {
+                    heading(String(localized: "Narrators in the Chain"), arabic: "العُلُوّ وَالنُّزُول")
+                    Text("How many narrators stand between the compiler and the Prophet ﷺ. Fewer is a high chain (‘aalee): fewer links, fewer chances of error, and the scholars travelled for it. More is a low chain (naazil).")
+                        .font(.subheadline)
+                    // Raised by its chain, or by its words: a Companion telling what the Prophet ﷺ said or did.
+                    let raised = reach.raised || attribution == .marfoo
+                    here(raised
+                         ? String(localized: "This narration: \(reach.length) between the compiler and the Prophet ﷺ, by its shortest road.")
+                         : String(localized: "This narration: \(reach.length) from the compiler up to where its chain stops."))
+                    HadithChainLengthDiagram(length: reach.length, raised: raised, accent: accent)
+                    note(String(localized: "Al-Bukhari's highest chains have three narrators: his thulaathiyyaat, twenty-two hadiths."))
                 }
             case .attribution:
                 if let attribution {
@@ -1411,7 +1660,7 @@ struct HadithTermCard: View {
                     }
                 }
             }
-            if let open, term != .attribution, let reach {
+            if let open, term == .counts || term == .narrowness || term == .length, let reach {
                 Button {
                     Settings.shared.hapticFeedback()
                     open()
@@ -1433,27 +1682,82 @@ struct HadithTermCard: View {
         .frame(width: 320, alignment: .leading)
     }
 
-    /// "This hadith: 43 chains, over 52 narrations in 7 of this app's books."
+    /// "This hadith: 43 chains, over 52 narrations in 7 of this app's books." Where every narration has a
+    /// chain of its own the chip gives one number (`HadithReachLine.words`), and this says why.
     static func countsHere(_ reach: HadithIsnadTreesPack.Summary) -> String {
         let chains = reach.chains == 1 ? String(localized: "1 chain") : String(localized: "\(reach.chains) chains")
         if reach.narrations <= 1 { return String(localized: "This hadith: \(chains), in one narration.") }
+        if reach.narrations == reach.chains {
+            if reach.books <= 1 { return String(localized: "This hadith: \(chains), one for each narration, in one book.") }
+            return String(localized: "This hadith: \(chains), one for each narration, in \(reach.books) books.")
+        }
         if reach.books <= 1 { return String(localized: "This hadith: \(chains), over \(reach.narrations) narrations in one book.") }
         return String(localized: "This hadith: \(chains), over \(reach.narrations) narrations in \(reach.books) books.")
     }
 
-    private func heading(_ title: String, arabic: String) -> some View {
+    private func heading(_ title: String, arabic: String, color: Color? = nil) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(verbatim: title)
                 .font(.headline)
+                .foregroundColor(color ?? .primary)
             Spacer(minLength: 4)
             // The Arabic beside the transliteration; an Arabic-script interface already writes it.
             if !AppLanguage.isArabicScript {
                 Text(verbatim: arabic)
                     .font(.headline)
-                    .foregroundColor(accent)
+                    .foregroundColor(color ?? accent)
                     .environment(\.layoutDirection, .rightToLeft)
             }
         }
+    }
+
+    /// "One narrator at its narrowest point: al-Bara' ibn Azib." The names are the narrators pack's,
+    /// where the pack names who stands there (three or fewer).
+    static func narrowestHere(_ reach: HadithIsnadTreesPack.Summary, _ name: HadithNarrowness) -> String {
+        let names = reach.narrowestIDs.compactMap { id -> String? in
+            guard id > 0, let profile = HadithNarratorStore.shared.profile(id: id) else { return nil }
+            let english = profile.english.trimmingCharacters(in: .whitespaces)
+            return english.isEmpty || AppLanguage.isArabicScript ? profile.name : english
+        }
+        let meaning = name.meaning(reach.narrowest)
+        guard !names.isEmpty, names.count == reach.narrowestIDs.count else { return meaning + "." }
+        return meaning + (AppLanguage.isArabicScript ? "\u{060C} " : ": ")
+            + names.joined(separator: AppLanguage.isArabicScript ? "\u{060C} " : ", ") + "."
+    }
+
+    /// Which narrations the narrowest point was counted over: this one alone, or those of its wording,
+    /// and why the chains count beside it can be more.
+    static func countedNote(_ reach: HadithIsnadTreesPack.Summary) -> String {
+        let over = reach.counted == 1
+            ? String(localized: "Counted over this narration's own chain: the app has no other narration with its wording.")
+            : String(localized: "Counted over the \(reach.counted) narrations with this wording.")
+        guard reach.chains > reach.counted || reach.narrations > reach.counted else { return over }
+        return over + " " + String(localized: "The chains beside it also take in similar wording, such as another Companion's narration of the same meaning: to the scholars of hadith that is a separate hadith (a witness, shaahid), so it is counted apart.")
+    }
+
+    /// The four rungs, the ones this hadith's graders name filled in their colours.
+    private func gradeLadder(_ verdicts: HadithVerdicts) -> some View {
+        let named = Set(verdicts.tiers)
+        return HStack(spacing: 4) {
+            ForEach(HadithVerdictTier.allCases.reversed()) { tier in
+                let current = named.contains(tier)
+                VStack(spacing: 1) {
+                    Text(verbatim: tier.arabic)
+                        .font(.caption2.weight(.bold))
+                        .environment(\.layoutDirection, .rightToLeft)
+                    Text(verbatim: tier.title)
+                        .font(.caption2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .foregroundColor(current ? .white : tier.color)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(current ? tier.color : tier.color.opacity(0.12)))
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func here(_ text: String) -> some View {
@@ -1489,6 +1793,132 @@ struct HadithTermCard: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The narrowest point drawn (Abu, 2026-11-30: "maybe show a diagram. Should we show narrowest and widest
+/// point too? Like how many companions after the prophet ... and how many of the last guys in the
+/// chain"): the Prophet ﷺ at the top, a row of dots for the narrators who head the counted chains, the
+/// narrowest level, and a row for those at their feet, the compilers' own teachers. Where the narrowest
+/// point is the top or the bottom row itself, that row is the one marked.
+struct HadithNarrowestDiagram: View {
+    let reach: HadithIsnadTreesPack.Summary
+    let accent: Color
+    /// The chains reach the Prophet ﷺ (by their chain or their words), so those at their head are
+    /// Companions; otherwise they are only the first narrators.
+    let companions: Bool
+
+    /// The most dots a row draws; more are written as a number.
+    private static let dots = 12
+
+    var body: some View {
+        let atTop = reach.narrowest == reach.top
+        let atBottom = !atTop && reach.narrowest == reach.bottom
+        VStack(spacing: 0) {
+            Text("The Prophet ﷺ")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(accent))
+            link
+            level(count: reach.top, title: companions
+                  ? (reach.top == 1 ? String(localized: "Companion") : String(localized: "Companions"))
+                  : (reach.top == 1 ? String(localized: "First narrator") : String(localized: "First narrators")), marked: atTop)
+            if !atTop && !atBottom {
+                link
+                level(count: reach.narrowest, title: String(localized: "Narrowest point"), marked: true, tagged: false)
+            }
+            link
+            level(count: reach.bottom, title: reach.bottom == 1
+                  ? String(localized: "Last narrator, the compiler's teacher")
+                  : String(localized: "Last narrators, the compilers' teachers"), marked: atBottom)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 8)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var link: some View {
+        Rectangle()
+            .fill(accent.opacity(0.4))
+            .frame(width: 2, height: 10)
+    }
+
+    private func level(count: Int, title: String, marked: Bool, tagged: Bool = true) -> some View {
+        VStack(spacing: 3) {
+            HStack(spacing: 3) {
+                ForEach(0..<min(count, Self.dots), id: \.self) { _ in
+                    Circle()
+                        .fill(marked ? accent : accent.opacity(0.45))
+                        .frame(width: 9, height: 9)
+                }
+                if count > Self.dots {
+                    Text(verbatim: "+\(count - Self.dots)")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(accent)
+                }
+            }
+            HStack(spacing: 4) {
+                Text(verbatim: count.formatted())
+                    .font(.caption.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(marked ? .white : accent)
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: 20, minHeight: 18)
+                    .background(Capsule().fill(marked ? accent : accent.opacity(0.14)))
+                Text(verbatim: title)
+                    .font(.caption.weight(marked ? .semibold : .regular))
+                    .foregroundColor(marked ? .primary : .secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                if marked && tagged {
+                    Text("narrowest")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(accent)
+                        .textCase(.uppercase)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+            .strokeBorder(marked ? accent.opacity(0.6) : .clear, lineWidth: 1.5))
+    }
+}
+
+/// A chain's length drawn: the compiler, a dot for each narrator, and the Prophet ﷺ (or where the
+/// chain stops), left to right in reading order.
+struct HadithChainLengthDiagram: View {
+    let length: Int
+    let raised: Bool
+    let accent: Color
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text("Compiler")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+            ForEach(0..<min(length, 14), id: \.self) { index in
+                Capsule().fill(accent.opacity(0.4)).frame(width: 6, height: 2)
+                Circle().fill(accent).frame(width: 9, height: 9)
+            }
+            Capsule().fill(accent.opacity(0.4)).frame(width: 6, height: 2)
+            Text(raised ? String(localized: "The Prophet ﷺ") : String(localized: "Its top"))
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(raised ? accent : .secondary)
+                .lineLimit(1)
+        }
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: HadithReachLine.lengthWords(length)))
     }
 }
 

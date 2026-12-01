@@ -343,8 +343,9 @@ struct QuranTestModeBadgeSlot: View {
     }
 }
 
-/// The small eye-slash on a reader's play button while Test Mode is on, so hidden text always has a
-/// visible reason (and the button that turns it off is the one wearing it).
+/// The small eye-slash on the reader's title while Test Mode is on, so hidden text always has a visible
+/// reason (and the menu that turns it off is the one wearing it; it moved from the play button with the
+/// switch on 2026-11-30).
 struct QuranTestModeBadge: View {
     let accent: Color
 

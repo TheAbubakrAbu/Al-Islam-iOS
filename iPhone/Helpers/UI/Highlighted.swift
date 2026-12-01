@@ -53,6 +53,9 @@ struct HighlightedSnippet: View {
     var trailingSuffix: String = ""
     var trailingSuffixFont: Font? = nil
     var trailingSuffixColor: Color? = nil
+    /// Set after the suffix in the same run, styled and glued however the caller built it (the hadith
+    /// chain's glyph, held to the chain's last word: `HadithRow.chainGlyph`).
+    var trailingText: Text? = nil
     /// Text set BEFORE the source in the same run ("14: " before a book's title), so a title that wraps
     /// carries its number along the first line instead of parking it beside a centred block.
     var leadingPrefix: String = ""
@@ -91,9 +94,11 @@ struct HighlightedSnippet: View {
             || !extraHighlightRanges.isEmpty
         let needsAttributedWork = needsSearchHighlight || highlightAllahNames || preStyledSource != nil
             || !washRanges.isEmpty
-        let suffixText = Text(trailingSuffix)
+        let plainSuffix = Text(trailingSuffix)
             .font(trailingSuffixFont ?? font)
             .foregroundColor(trailingSuffixColor ?? fg)
+        // The three-piece shape the body already interpolates, so the string catalog gains no key.
+        let suffixText = trailingText.map { Text("\(plainSuffix)\($0)\(Text(verbatim: ""))") } ?? plainSuffix
         let prefixText = Text(leadingPrefix)
             .font(leadingPrefixFont ?? font)
             .foregroundColor(leadingPrefixColor ?? fg)

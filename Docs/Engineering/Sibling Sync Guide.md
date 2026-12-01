@@ -180,6 +180,15 @@ path has a `#else` that reads `HadithQuoteSource`; without the Quran it declares
 `Color.uiColor` (into the new `iPhone/Helpers/UI/ShareSupport.swift`). Al-Adhan's 99 Names share sheet needs
 these.
 
+**2026-11-30: the share sheets share more.** Al-Adhan's 99 Names share sheet (`ShareName.swift`) now also needs
+`iPhone/Helpers/UI/ShareCard.swift` (NEW: the card composer every share card uses), `ShareSupport.swift`'s new
+views (`ShareStyleRow`, `ShareIncludeChip`, `ShareCardPreview`, `ShareTextPreview`, `ShareSheetActions`,
+`ShareCopyMenu`), `CenteredChipFlow` (`Helpers/UI/FocusOverlay.swift`) and `ShareBackdrop`/`ShareInk`
+(`iPhone/Quran/Sharing/ShareBackdrop.swift`: UIKit only, nothing of the Quran reader's). If Al-Adhan withholds
+`iPhone/Quran/Sharing/`, carry `ShareBackdrop.swift` alone (or move it under `Helpers/UI`) on the next port.
+Share Hadith moved out of `HadithComponents.swift` into `iPhone/Hadith/Views/ShareHadith.swift` and
+`ShareHadithChain.swift` (both NEW, iPhone target only).
+
 Manifest changes: both exclude `StressWalker.swift` (Al-Islam's root alone runs it); Al-Quran excludes
 `NaggingModeView.swift` and `Resources/Data/Moon`; Al-Adhan excludes `iPhone/Islam/Tajweed/TajweedView.swift`
 (the Tajweed COURSE screen: its lessons need the Quran text; Foundations ships, and the course's model
@@ -272,10 +281,13 @@ Al-Adhan's Quran & Arabic section (Learn until 2026-11-25) has exactly three gri
 Arabic Alphabet, Tajweed Foundations, and Islamic Journal. Al-Adhan does not currently ship
 the Tajweed Course. Islamic Journal should not be rendered as a separate full-width banner.
 Keep this rule synchronized if the companion Islam resource catalog is copied or regenerated.
-`IslamDestination.group` carries it: the journal is a Faith & Knowledge tile where the course
-is bundled and a Quran & Arabic tile where it is not. No section has a banner of its own any
-more; a count that is not a multiple of three closes its grid with a row of two, or one full
-row (`resourceRows`).
+The journal is in Quran & Arabic in every app (`IslamDestination.group`). Where the course is
+bundled (Al-Islam) it is that section's full row under the three tiles, as the 99 Names is
+Worship & Remembrance's (`IslamDestination.fullRowResources`, since 2026-11-30); where it is
+not, it is the third tile. A count that is not a multiple of three closes its grid with a row
+of two, or one full row (`resourceRows`). The Qiraat Explorer is Quran & Arabic's last full row
+while Show Riwayah / Qiraah is on (`IslamDestination.showsQiraatExplorer`, since 2026-11-30), only
+where the Quran ships: it is never listed in Al-Adhan.
 
 ## 9. The 2026-10-29 prep: what the next port starts from
 

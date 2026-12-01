@@ -49,6 +49,13 @@ enum QuranRankedSearch {
         var relaxed = false
         /// Every form the engine matched on (typed, stemmed, corrected), for the result rows' highlight.
         var highlightQuery = ""
+        /// How many hits, from the top, are a BETTER kind of match than the weakest ayah the plain
+        /// list (every ayah carrying the typed text, in mushaf order) holds: the word standing alone
+        /// over the word with a prefix on it, the typed phrase over its words apart, more typed marks
+        /// over fewer. The TOP AYAH RESULTS show only these (Abu, 2026-11-30: "ONLY SHOW TOP RESULTS
+        /// IF THERE IS A NEED ... show ميزان over الميزان cause exact match ... in this case they're all
+        /// the same so there's no point"). What only brevity or position put first is no better.
+        var lead = 0
 
         var isEmpty: Bool { hits.isEmpty }
     }
@@ -107,6 +114,8 @@ enum QuranRankedSearch {
     /// Match quality is multiplied by this before the tie-breakers (at most 26 together) are added,
     /// so they order rows of EQUAL quality and nothing else.
     private static let qualityScale = 32
+    /// A typed mark agreeing outweighs any quality (`Outcome.lead`): the marks order the list first.
+    private static let markKindScale = 1_000_000
 
     private static let fuzzyMinLength = 4
     private static let fuzzyLongWord = 7
@@ -1278,8 +1287,11 @@ enum QuranRankedSearch {
 
     /// The ranked ayahs for `raw`. Runs off the main thread on an immutable snapshot; the first call
     /// after an index build also derives the corpus lanes (a few tens of milliseconds).
+    /// `descending` only breaks ties: two rows that score the same come last-in-the-mushaf first, as
+    /// the Quran tab's Desc lists them (Abu, 2026-11-30: "if a tie then listen to whether it's asc or
+    /// desc"). It never puts a weaker match above a better one.
     static func search(_ raw: String, snapshot: QuranData.VerseSearchSnapshot, limit: Int,
-                       scope: QuranSearchScope? = nil) -> Outcome {
+                       scope: QuranSearchScope? = nil, descending: Bool = false) -> Outcome {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !snapshot.verseIndex.isEmpty else { return Outcome() }
         // The lanes fold translation and transliteration into one text, so a Search In filter on a
@@ -1493,15 +1505,33 @@ enum QuranRankedSearch {
             let heard = kept.filter { !$0.viaSkeleton }
             if !heard.isEmpty { kept = heard }
         }
-        kept.sort { $0.score != $1.score ? $0.score > $1.score : $0.index < $1.index }
+        kept.sort { $0.score != $1.score ? $0.score > $1.score : (descending ? $0.index > $1.index : $0.index < $1.index) }
+        // A row's KIND of match: the typed marks it carries, then its quality, the score above the
+        // tie-breakers (brevity, position and nearness are worth less than `qualityScale` together).
+        var kinds = kept.map { $0.score / qualityScale }
         // Typed with tashkeel: the ayahs carrying the typed marks lead, most marks first, each group
         // in the order above (`TashkeelRank`). Asked of every kept row before the cut, so the top of
         // the list is the best of all of them, not of the first page.
         if query.isArabic, let marked = TashkeelRank.Query(trimmed) {
             let agreed = kept.map { TashkeelRank.score(marked, text: snapshot.arabicText(of: entries[$0.index])) }
-            if let order = TashkeelRank.order(of: agreed) { kept = order.map { kept[$0] } }
+            if let order = TashkeelRank.order(of: agreed) {
+                kinds = order.map { agreed[$0] * markKindScale + kinds[$0] }
+                kept = order.map { kept[$0] }
+            }
+        }
+        // The plain list's rows are the ones carrying the typed text as it was typed (one run, the
+        // exact scan's own test); the weakest kind among them is the floor the top has to beat.
+        let plain = query.phraseBytes
+        var floor: Int?
+        if !plain.isEmpty {
+            for (offset, candidate) in kept.enumerated()
+            where contains(plain, in: lanes.arabic[candidate.index]) || contains(plain, in: lanes.english[candidate.index]) {
+                floor = Swift.min(floor ?? Int.max, kinds[offset])
+            }
         }
         var outcome = Outcome()
+        // The kinds fall as the list goes down, so the better ones are a run from the top.
+        outcome.lead = floor.map { floor in kinds.prefix { $0 > floor }.count } ?? kept.count
         outcome.total = kept.count
         outcome.hits = kept.prefix(limit).map { entries[$0.index] }
         outcome.corrections = corrections

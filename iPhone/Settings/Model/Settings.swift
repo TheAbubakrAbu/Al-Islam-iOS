@@ -4198,14 +4198,20 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     @Setting("hapticOn") var hapticOn: Bool = true
 
-    /// The numbers down the right edge of the long lists (`JumpIndexRail`: the juz on the Quran tab,
+    /// The numbers down the right edge of the long lists other than the Quran tab (`JumpIndexRail`:
     /// a surah's ayahs, a book's chapters, a chapter's hadiths, the 99 Names, Hisn al-Muslim's
-    /// situations). One switch for all of them, ON by default again (Abu, 2026-11-15: "I change my
-    /// mind by default have it true"). It was off from 2026-11-13 until then ("it's too
-    /// overwhelming maybe by default false"), and before the switch existed the rails were always
-    /// on. The same switch carries the progress bar those lists draw under the navigation bar
+    /// situations). OFF by default (Abu, 2026-11-30: "for right hand rail maybe lets turn it off by
+    /// default for everything except juz"); the juz rail has its own switch, `showJuzRail`. History:
+    /// one switch for every rail, the juz included, off from 2026-11-13 ("it's too overwhelming maybe
+    /// by default false"), on from 2026-11-15 ("I change my mind by default have it true"). The same
+    /// switch carries the progress bar those lists draw under the navigation bar
     /// (`scrollProgressBar`). Only the default: a stored choice is kept.
-    @Setting("showJumpRail") var showJumpRail: Bool = true
+    @Setting("showJumpRail") var showJumpRail: Bool = false
+
+    /// The 1 to 30 down the right edge of the Quran tab (`QuranView.showsJuzRail`), with its progress
+    /// bar. ON by default, the one rail that is (Abu, 2026-11-30: "turn it off by default for
+    /// everything except juz"); every other rail follows `showJumpRail`.
+    @Setting("showJuzRail") var showJuzRail: Bool = true
 
     /// When the display may not sleep on its own (Abu, 2026-10-27: "have a setting to always keep the
     /// display on in the app or at least for Quran ... always keep app open, only on Quran, never

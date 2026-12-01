@@ -134,8 +134,8 @@ final class SystemSettings: ObservableObject, SettingsSlice {
         "dailyRolloverAtFajr", "gridModeArabicRaw", "gridModeIslamRaw", "gridModeNamesRaw",
         "gridModeSettingsRaw", "hapticOn", "helpDoorsCollapsed", "helpDoorsHidden",
         "keepScreenOn", "launchTab", "launchTabChosen", "quranGridMode",
-        "showJumpRail", "simpleMode", "startHereHidden", "startHereVisited",
-        "tabSectionChoices", "tabSectionsCollapsed", "tutorialNudgesSeen",
+        "showJumpRail", "showJuzRail", "simpleMode", "startHereHidden",
+        "startHereVisited", "tabSectionChoices", "tabSectionsCollapsed", "tutorialNudgesSeen",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -231,6 +231,11 @@ final class SystemSettings: ObservableObject, SettingsSlice {
     var showJumpRail: Bool {
         get { Settings.shared.showJumpRail }
         set { Settings.shared.showJumpRail = newValue }
+    }
+
+    var showJuzRail: Bool {
+        get { Settings.shared.showJuzRail }
+        set { Settings.shared.showJuzRail = newValue }
     }
 
     var simpleMode: Bool {
@@ -1166,14 +1171,14 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         "riwayahTajweedHiddenRules", "saveLastListenedAyah", "saveLastListenedSurah", "saveLastReadAyah",
         "searchForSurahs", "shareShowAyahInformation", "shareShowSurahInformation", "showArabicText",
         "showAyahOfTheDay", "showBookmarks", "showEnglishMustafa", "showEnglishSaheeh",
-        "showFavorites", "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters", "showSimilarAyahCounts",
-        "showPageJuzDividers", "showTajweedBareNuunMeem", "showTajweedColors", "showTajweedGeneralGhunnah",
-        "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah", "showTajweedIkhfaa",
-        "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246", "showTajweedMaddConnected",
-        "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6", "showTajweedMaddSeparated",
-        "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim", "showTransliteration",
-        "showWordOfTheDay", "tajweedCustomColors", "useFontArabic", "wordByWordInline",
-        "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
+        "showFavorites", "showFullSurahRow", "showMuqattaatHelper", "showOtherQiraatReciters",
+        "showPageJuzDividers", "showSimilarAyahCounts", "showTajweedBareNuunMeem", "showTajweedColors",
+        "showTajweedGeneralGhunnah", "showTajweedHamzatWaslSilent", "showTajweedIdghamBiGhunnahHeavy", "showTajweedIdghamBilaGhunnah",
+        "showTajweedIkhfaa", "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246",
+        "showTajweedMaddConnected", "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6",
+        "showTajweedMaddSeparated", "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim",
+        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "useFontArabic",
+        "wordByWordInline", "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1449,11 +1454,6 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         set { Settings.shared.showMuqattaatHelper = newValue }
     }
 
-    var showSimilarAyahCounts: Bool {
-        get { Settings.shared.showSimilarAyahCounts }
-        set { Settings.shared.showSimilarAyahCounts = newValue }
-    }
-
     var showOtherQiraatReciters: Bool {
         get { Settings.shared.showOtherQiraatReciters }
         set { Settings.shared.showOtherQiraatReciters = newValue }
@@ -1462,6 +1462,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var showPageJuzDividers: Bool {
         get { Settings.shared.showPageJuzDividers }
         set { Settings.shared.showPageJuzDividers = newValue }
+    }
+
+    var showSimilarAyahCounts: Bool {
+        get { Settings.shared.showSimilarAyahCounts }
+        set { Settings.shared.showSimilarAyahCounts = newValue }
     }
 
     var showSurahInformation: Bool {
@@ -1695,11 +1700,6 @@ final class HadithSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.hadithChainFirst = newValue }
     }
 
-    var showHadithChainCounts: Bool {
-        get { Settings.shared.showHadithChainCounts }
-        set { Settings.shared.showHadithChainCounts = newValue }
-    }
-
     var hadithEnglishFontSize: Double {
         get { Settings.shared.hadithEnglishFontSize }
         set { Settings.shared.hadithEnglishFontSize = newValue }
@@ -1718,6 +1718,11 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     var showHadithArabic: Bool {
         get { Settings.shared.showHadithArabic }
         set { Settings.shared.showHadithArabic = newValue }
+    }
+
+    var showHadithChainCounts: Bool {
+        get { Settings.shared.showHadithChainCounts }
+        set { Settings.shared.showHadithChainCounts = newValue }
     }
 
     var showHadithEnglish: Bool {

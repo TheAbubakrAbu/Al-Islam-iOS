@@ -104,22 +104,6 @@ struct AyahTafsirSheet: View {
         )
     }
 
-    /// Language toggle backing: flipping languages jumps to the counterpart author (Ibn Kathir stays Ibn
-    /// Kathir across the flip; the others land on their language's first author).
-    private var languageBinding: Binding<Bool> {
-        Binding(
-            get: { selectedAuthor.isArabic },
-            set: { wantsArabic in
-                guard wantsArabic != selectedAuthor.isArabic else { return }
-                if wantsArabic {
-                    selectedAuthor = selectedAuthor == .ibnKathir ? .ibnKathirArabic : (TafsirAuthor.arabicCases.first ?? .ibnKathirArabic)
-                } else {
-                    selectedAuthor = selectedAuthor == .ibnKathirArabic ? .ibnKathir : (TafsirAuthor.englishCases.first ?? .ibnKathir)
-                }
-            }
-        )
-    }
-
     private var selectedTafsirEntry: AyahTafsirEntry? {
         if let match = viewModel.tafsirs.first(where: { selectedAuthor.matches($0.author) }) {
             return match
@@ -214,30 +198,10 @@ struct AyahTafsirSheet: View {
         return clampedLower...clampedUpper
     }
 
-    /// Two-level author choice: language first, then the three authors of that language (six
-    /// segments in one control were unreadably cramped). Pinned under the bar (see `body`).
+    /// Two-level author choice, pinned under the bar (see `body`): `TafsirEditionPickers`, which the
+    /// whole-surah tafsir shares.
     private var editionPickers: some View {
-        VStack(spacing: 8) {
-            Picker("Language", selection: languageBinding) {
-                Text("English").tag(false)
-                Text("العَرَبِيَّة").tag(true)
-            }
-            .pickerStyle(.segmented)
-
-            Picker("Tafsir", selection: selectedAuthorBinding) {
-                ForEach(selectedAuthor.isArabic ? TafsirAuthor.arabicCases : TafsirAuthor.englishCases) { author in
-                    Text(author.shortTitle).tag(author)
-                }
-            }
-            .pickerStyle(.segmented)
-            // No `.animation(value: selectedAuthor)` here: an animated selection change fights the
-            // segmented control's own slide (slide, snap back, slide again; Quality Guide G8).
-            .onChange(of: selectedAuthor) { _ in settings.hapticFeedback() }
-        }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
-        .background(.ultraThinMaterial)
-        .overlay(Divider(), alignment: .bottom)
+        TafsirEditionPickers(selection: selectedAuthorBinding)
     }
 
     var body: some View {
@@ -251,9 +215,12 @@ struct AyahTafsirSheet: View {
                     ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 16) {
-                            noticeCard
                             arabicAyahsCard
                             comparisonLinks
+                            // Under the ayah, not over it (Abu, 2026-11-30: the notice "should either be
+                            // removed or placed underneath ... same thing with tafsir built into the
+                            // app"): the ayah is what the sheet opens on.
+                            noticeCard
 
                             if let tafsirText = selectedTafsirText {
                                 VStack(alignment: selectedAuthor.isArabic ? .trailing : .leading, spacing: 12) {
@@ -609,28 +576,94 @@ struct AyahTafsirSheet: View {
     }
 }
 
-/// The surah info sheet's source picker as a row of scrolling chips rather than a segmented control:
-/// five sources (Maududi, Ibn Ashur in two languages, Quranpedia's outline, the QUL passage themes)
-/// crushed the segments into "Outline (…" and "Passage…" (Abu, 2026-09-07: "the picker is too
-/// crowded"). Each chip wears the source's short name; the heading under the row still says the full
-/// one. The selected chip scrolls into view when the sheet opens, since the remembered source may be
-/// the last one.
-private struct SurahInfoSourceChips: View {
+/// The tafsir edition choice in two levels: language first, then the three editions of that language
+/// (six segments in one control were unreadably cramped). A material band with a divider at its foot,
+/// pinned under the bar by its host: the ayah tafsir sheet and the whole-surah tafsir.
+///
+/// The same two levels as About this Surah's band, in the same controls: a segment for the language,
+/// chips for the editions (Abu, 2026-11-30: "Either use double picker for all or use picker then
+/// button make it consistent"). The editions were a second segmented control; chips because About
+/// this Surah's four sources cannot be segments ("the picker is too crowded", 2026-09-07), and a
+/// two-way language choice is what a segment is for.
+private struct TafsirEditionPickers: View {
+    private let settings = Settings.shared
+    @Binding var selection: TafsirAuthor
+
+    /// Flipping languages jumps to the counterpart edition (Ibn Kathir stays Ibn Kathir across the
+    /// flip; the others land on their language's first edition).
+    private var languageBinding: Binding<Bool> {
+        Binding(
+            get: { selection.isArabic },
+            set: { wantsArabic in
+                guard wantsArabic != selection.isArabic else { return }
+                if wantsArabic {
+                    selection = selection == .ibnKathir ? .ibnKathirArabic : (TafsirAuthor.arabicCases.first ?? .ibnKathirArabic)
+                } else {
+                    selection = selection == .ibnKathirArabic ? .ibnKathir : (TafsirAuthor.englishCases.first ?? .ibnKathir)
+                }
+            }
+        )
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Picker("Language", selection: languageBinding) {
+                Text("English").tag(false)
+                Text("العَرَبِيَّة").tag(true)
+            }
+            .pickerStyle(.segmented)
+
+            ChoiceChipRow(
+                choices: (selection.isArabic ? TafsirAuthor.arabicCases : TafsirAuthor.englishCases)
+                    .map { ChoiceChipRow<TafsirAuthor>.Choice(id: $0, title: $0.shortTitle) },
+                selection: $selection,
+                // The tafsir under the band is one long text view: swapped in one step, not faded
+                // across a spring (the chip's own fill still eases).
+                animatesSelection: false
+            )
+            // A new language is a new row of chips: rebuilt, so it starts at its own selection.
+            .id(selection.isArabic)
+            .onChange(of: selection) { _ in settings.hapticFeedback() }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(.ultraThinMaterial)
+        .overlay(Divider(), alignment: .bottom)
+    }
+}
+
+/// The second level under a language segment, as a row of scrolling chips rather than a segmented
+/// control: About this Surah's sources and the tafsir editions (`TafsirEditionPickers`) wear the same
+/// row. Five surah info sources crushed segments into "Outline (…" and "Passage…" (Abu, 2026-09-07:
+/// "the picker is too crowded"). The selected chip scrolls into view when the row appears, since the
+/// remembered choice may be the last one.
+private struct ChoiceChipRow<ID: Hashable>: View {
+    struct Choice: Identifiable {
+        let id: ID
+        let title: String
+    }
+
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    let sources: [SurahInfoSource]
-    @Binding var selection: String
+    let choices: [Choice]
+    @Binding var selection: ID
+    /// Whether the new selection lands inside an animation, carrying the content that hangs on it.
+    var animatesSelection = true
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(sources) { source in
-                        let selected = source.name == selection
+                    ForEach(choices) { choice in
+                        let selected = choice.id == selection
                         Button {
-                            withAnimation(.easeInOut) { selection = source.name }
+                            if animatesSelection {
+                                withAnimation(.easeInOut) { selection = choice.id }
+                            } else {
+                                selection = choice.id
+                            }
                         } label: {
-                            Text(source.displayName(short: true, among: sources))
+                            Text(choice.title)
                                 .font(.subheadline.weight(.semibold))
                                 .lineLimit(1)
                                 .padding(.horizontal, 14)
@@ -641,19 +674,21 @@ private struct SurahInfoSourceChips: View {
                                         .fill(selected ? settings.accentColor.color : settings.accentColor.color.opacity(0.12))
                                 )
                                 .contentShape(Capsule())
+                                .animation(.easeInOut(duration: 0.15), value: selected)
                         }
                         .buttonStyle(.plain)
-                        .id(source.name)
+                        .id(choice.id)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
                 .padding(.horizontal, 2)
                 .padding(.vertical, 2)
             }
             // Next turn: on appear the strip's chips are not laid out yet, and an immediate scrollTo
-            // left the chosen source uncentred (Quality Guide G12).
+            // left the chosen choice uncentred (Quality Guide G12).
             .onAppear { DispatchQueue.main.async { proxy.scrollTo(selection, anchor: .center) } }
-            .onChange(of: selection) { name in
-                withAnimation(.easeInOut) { proxy.scrollTo(name, anchor: .center) }
+            .onChange(of: selection) { id in
+                withAnimation(.easeInOut) { proxy.scrollTo(id, anchor: .center) }
             }
         }
     }
@@ -706,6 +741,13 @@ struct SurahInfoSheet: View {
     @State private var singleSummary: SingleSourceSummary?
     #endif
     @AppStorage("quran.surahInfo.source") private var selectedSourceName = ""
+    /// The English | Arabic picker's side (Abu, 2026-11-30: "Add an English Arabic picker for Surah
+    /// info just like tafsir"). Its own value rather than the selected source's language: the outline
+    /// carries both languages and sits on both sides, so it cannot say which side is up.
+    @AppStorage("quran.surahInfo.arabic") private var arabicSide = false
+    #if DEBUG
+    @State private var debugOpenSurahTafsir = false
+    #endif
 
     /// The sources as the sheet DRAWS them: the outlines' ayah headings in the interface's language.
     private var sources: [SurahInfoSource] { sourceList(localized: true) }
@@ -735,8 +777,63 @@ struct SurahInfoSheet: View {
         return list
     }
 
+    /// Quranpedia's outline gives every passage in English AND Arabic, so it belongs to both sides.
+    private static func isBilingual(_ source: SurahInfoSource) -> Bool {
+        source.name.hasPrefix("Outline")
+    }
+
+    /// An Arabic source: its name is (ابن عاشور), or its text opens in Arabic. Only the opening is read:
+    /// this runs on every pass, and a whole source is tens of thousands of letters.
+    private static func isArabicSource(_ source: SurahInfoSource) -> Bool {
+        source.name.isMostlyArabicScript || isArabic(String(source.contents.prefix(400)))
+    }
+
+    /// Whether the surah has sources on both sides; with only one language the picker stays away.
+    private var hasBothLanguages: Bool {
+        let single = sources.filter { !Self.isBilingual($0) }
+        return single.contains(where: Self.isArabicSource) && single.contains { !Self.isArabicSource($0) }
+    }
+
+    /// The sources on the picker's side, in the bundled order: the chips and the text come from these.
+    private var sideSources: [SurahInfoSource] {
+        guard hasBothLanguages else { return sources }
+        return sources.filter { Self.isBilingual($0) || Self.isArabicSource($0) == arabicSide }
+    }
+
     private var selectedSource: SurahInfoSource? {
-        sources.first(where: { $0.name == selectedSourceName }) ?? sources.first
+        sideSources.first(where: { $0.name == selectedSourceName }) ?? sideSources.first
+    }
+
+    /// The language segment. A flip keeps Ibn Ashur on Ibn Ashur (he ships in both languages) and the
+    /// outline on the outline (it is on both sides); anything else lands on the new side's first source.
+    private var languageBinding: Binding<Bool> {
+        Binding(
+            get: { arabicSide },
+            set: { wantsArabic in
+                guard wantsArabic != arabicSide else { return }
+                let current = selectedSource
+                arabicSide = wantsArabic
+                settings.hapticFeedback()
+                if let current, Self.isBilingual(current) { return }
+                let side = sideSources
+                let isIbnAshur: (SurahInfoSource) -> Bool = { $0.name.contains("Ashur") || $0.name.contains("عاشور") }
+                if let current, isIbnAshur(current), let counterpart = side.first(where: isIbnAshur) {
+                    selectedSourceName = counterpart.name
+                } else if let first = side.first {
+                    selectedSourceName = first.name
+                }
+            }
+        )
+    }
+
+    /// The side the remembered source is on, once, as the sheet opens: a reader who last chose
+    /// ابن عاشور opens on the Arabic side with it still chosen.
+    private func seedLanguageSide() {
+        guard hasBothLanguages,
+              let remembered = sources.first(where: { $0.name == selectedSourceName }),
+              !Self.isBilingual(remembered) else { return }
+        let arabic = Self.isArabicSource(remembered)
+        if arabic != arabicSide { arabicSide = arabic }
     }
 
     private var selectedSourceBinding: Binding<String> {
@@ -815,8 +912,11 @@ struct SurahInfoSheet: View {
                                                   onStartedPlaying: dismissAfterStartingPlayback)
                             #endif
 
-                            noticeCard
                             surahHeaderCard
+                            // Under the surah, not over it (Abu, 2026-11-30: "About this Surah ... should
+                            // either be removed or placed underneath Surah row").
+                            noticeCard
+                            surahTafsirDoor
 
                             if let source = selectedSource {
                                 let arabic = Self.isArabic(source.contents)
@@ -866,18 +966,53 @@ struct SurahInfoSheet: View {
                     // The source chips are pinned under the bar, like the tafsir sheet's edition
                     // pickers: Maududi, Ibn Ashur and the outlines are long reads, and switching
                     // between them should never mean scrolling back to the top (Abu, 2026-09-28).
+                    // The language segment sits over them, the tafsir sheet's two levels (language,
+                    // then source); the chips list the chosen language's sources only.
                     .safeAreaInset(edge: .top, spacing: 0) {
-                        if sources.count > 1 {
-                            SurahInfoSourceChips(sources: sources, selection: selectedSourceBinding)
-                                .onChange(of: selectedSourceName) { _ in settings.hapticFeedback() }
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 8)
-                                .background(.ultraThinMaterial)
-                                .overlay(Divider(), alignment: .bottom)
+                        if hasBothLanguages || sideSources.count > 1 {
+                            VStack(spacing: 8) {
+                                if hasBothLanguages {
+                                    Picker("Language", selection: languageBinding) {
+                                        Text("English").tag(false)
+                                        Text("العَرَبِيَّة").tag(true)
+                                    }
+                                    .pickerStyle(.segmented)
+                                }
+
+                                if sideSources.count > 1 {
+                                    ChoiceChipRow(
+                                        choices: sideSources.map {
+                                            ChoiceChipRow<String>.Choice(id: $0.name, title: $0.displayName(short: true, among: sideSources))
+                                        },
+                                        selection: selectedSourceBinding
+                                    )
+                                        .onChange(of: selectedSourceName) { _ in settings.hapticFeedback() }
+                                        // A new side is a new row of chips: rebuilt, so it scrolls to its
+                                        // own selection instead of keeping the last side's offset.
+                                        .id(arabicSide)
+                                }
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(.ultraThinMaterial)
+                            .overlay(Divider(), alignment: .bottom)
                         }
                     }
                     .onChange(of: searchText) { _ in recomputeMatches() }
                     .onChange(of: selectedSourceName) { _ in recomputeMatches() }
+                    .onChange(of: arabicSide) { _ in recomputeMatches() }
+                    .onAppear { seedLanguageSide() }
+                    #if DEBUG
+                    // "-openSurahTafsir" pushes the whole-surah tafsir a beat after the sheet appears
+                    // (the door cannot be tapped headlessly).
+                    .navigationDestination(isPresented: $debugOpenSurahTafsir) {
+                        if let surah = quranData.surah(surahNumber) { SurahTafsirView(surah: surah) }
+                    }
+                    .onAppear {
+                        guard ProcessInfo.processInfo.arguments.contains("-openSurahTafsir") else { return }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { debugOpenSurahTafsir = true }
+                    }
+                    #endif
                     }
                 }
             }
@@ -913,6 +1048,21 @@ struct SurahInfoSheet: View {
                         Image(systemName: "xmark")
                             .font(.body.weight(.semibold))
                     }
+                }
+
+                // Favorite the surah from its own info (Abu, 2026-11-30: "Why is there no option to
+                // favorite Surah in Surah info sheet"): the reader's strip star, the same toggle and the
+                // same confirmation before a removal.
+                ToolbarItem(placement: .primaryAction) {
+                    let isFavorite = settings.isSurahFavorite(surah: surahNumber)
+                    Button {
+                        settings.hapticFeedback()
+                        settings.toggleSurahFavoriteOrConfirm(surah: surahNumber)
+                    } label: {
+                        Image(systemName: isFavorite ? "star.fill" : "star")
+                    }
+                    .tint(settings.accentColor.color)
+                    .accessibilityLabel(isFavorite ? "Unfavorite Surah" : "Favorite Surah")
                 }
             }
             // On-device AI: summarize the surah's FULL background - every bundled source (Maududi,
@@ -976,6 +1126,32 @@ struct SurahInfoSheet: View {
             RoundedRectangle(cornerRadius: 16)
                 .fill(Color.secondary.opacity(0.1))
         )
+    }
+
+    /// The door to the whole surah's tafsir, every ayah in order (`SurahTafsirView`), pushed inside
+    /// this sheet like the tafsir sheet's comparison doors (Abu, 2026-11-30: "a button to open tafsir of
+    /// full surah").
+    @ViewBuilder
+    private var surahTafsirDoor: some View {
+        if let surah = quranData.surah(surahNumber) {
+            NavigationLink(destination: LazyDestination { SurahTafsirView(surah: surah) }) {
+                Label("Tafsir of the Whole Surah", systemImage: "text.book.closed")
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .foregroundStyle(settings.accentColor.accent1)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 12)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(settings.accentColor.accent1.opacity(0.12))
+                    )
+                    .contentShape(Capsule(style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .simultaneousGesture(TapGesture().onEnded { settings.hapticFeedback() })
+        }
     }
 
     @ViewBuilder
@@ -1082,9 +1258,152 @@ struct SurahInfoSheet: View {
     }
 }
 
+/// A whole surah's tafsir, every ayah in order, opened from About this Surah (Abu, 2026-11-30: "a
+/// button to open tafsir of full surah where it just gets the tafsir of EVERY ayah in the Surah ...
+/// different tafsirs have different groupings but I want ALL the ayahs and each time a new ayah is
+/// placed just put the new one below it").
+///
+/// It follows the edition's own groups (`TafsirStore.surahGroups`): the ayahs a passage explains,
+/// one under the next, then that passage, read once. Ibn Kathir explains 2:1-2 together, so 2:1 and
+/// 2:2 stand together above it; as-Sa'di may take them one at a time, and then each ayah has its own.
+/// An ayah the edition says nothing about still appears, with a line saying so: none is skipped. The
+/// edition pickers are the ayah tafsir sheet's, and share its remembered edition.
+struct SurahTafsirView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    let surah: Surah
+
+    @AppStorage("quran.tafsir.author") private var selectedAuthorRawValue = TafsirAuthor.ibnKathir.rawValue
+
+    private var selectedAuthor: TafsirAuthor {
+        TafsirAuthor(rawValue: selectedAuthorRawValue) ?? .ibnKathir
+    }
+
+    private var selectedAuthorBinding: Binding<TafsirAuthor> {
+        Binding(
+            get: { selectedAuthor },
+            set: { selectedAuthorRawValue = $0.rawValue }
+        )
+    }
+
+    /// The groups for the edition on screen: the pack's resident index only, so building them never
+    /// waits on a passage and the page needs no spinner (each passage decodes as its group appears).
+    private var groups: [TafsirSurahGroup] {
+        TafsirStore.shared.surahGroups(author: selectedAuthor, surah: surah.id, ayahCount: surah.numberOfAyahs)
+    }
+
+    var body: some View {
+        let groups = groups
+        ScrollViewReader { proxy in
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 28) {
+                    ForEach(groups) { group in
+                        SurahTafsirGroupView(surah: surah, group: group, author: selectedAuthor)
+                            .id(group.id)
+                    }
+                }
+                .padding()
+                // A new edition is a new set of groups: rebuilt from the top rather than diffed.
+                .id(selectedAuthor)
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                TafsirEditionPickers(selection: selectedAuthorBinding)
+            }
+            .toolbar {
+                // Al-Baqarah runs to 286 ayahs: a jump to any group, by the ayahs it holds.
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        ForEach(groups) { group in
+                            Button {
+                                settings.hapticFeedback()
+                                withAnimation(.easeInOut) { proxy.scrollTo(group.id, anchor: .top) }
+                            } label: {
+                                Text(Self.rangeLabel(group).localizedDigits)
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "list.number")
+                    }
+                    .tint(settings.accentColor.color)
+                    .accessibilityLabel("Go to Ayah")
+                }
+            }
+        }
+        .navigationTitle("Tafsir of the Whole Surah")
+        .navigationBarTitleDisplayMode(.inline)
+        .accentWashedBackground()
+    }
+
+    /// "Ayah 7" or "Ayahs 1-5", the outline's own words.
+    static func rangeLabel(_ group: TafsirSurahGroup) -> String {
+        group.start == group.end ? String(localized: "Ayah \(group.start)")
+                                 : String(localized: "Ayahs \(group.start)-\(group.end)")
+    }
+}
+
+/// One group of the whole-surah tafsir: its ayahs one under the next (the tafsir sheet's card, at its
+/// fixed 80%, which names the reference), then the passage. A view of its own so the passage is read only
+/// once the group is on screen.
+private struct SurahTafsirGroupView: View {
+    private let settings = Settings.shared
+
+    let surah: Surah
+    let group: TafsirSurahGroup
+    let author: TafsirAuthor
+
+    private var ayahs: [Ayah] {
+        surah.ayahs.filter {
+            group.range.contains($0.id) && $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surah.id)
+        }
+    }
+
+    private var content: String? {
+        guard group.hasTafsir,
+              let text = TafsirStore.shared.entry(author: author, surah: surah.id, ayah: group.start)?.content,
+              !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        return text
+    }
+
+    var body: some View {
+        let arabic = author.isArabic
+        VStack(alignment: .leading, spacing: 12) {
+            // The card names the reference itself ("Al-Baqarah 2:1-5"), so no heading over it.
+            AyahPreviewCard(surah: surah, ayahs: ayahs, fixedScale: 0.8)
+
+            if let content {
+                TafsirMarkdownView(
+                    markdown: content,
+                    searchText: "",
+                    accent: settings.accentColor.color,
+                    textAlignment: arabic ? .trailing : .leading
+                )
+                .frame(maxWidth: .infinity, alignment: arabic ? .trailing : .leading)
+                // Pinned left to right, as on the tafsir sheet, so `.trailing` is the right edge for
+                // an Arabic edition whatever the interface's direction.
+                .environment(\.layoutDirection, .leftToRight)
+                .textSelection(.enabled)
+            } else {
+                Text(group.start == group.end
+                     ? "This edition has no tafsir for this ayah."
+                     : "This edition has no tafsir for these ayahs.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 #if os(iOS)
-/// The surah info sheet's playback card: play the surah once, or a chosen number of times. A separate
-/// struct so the player's per-ayah ticks only re-render this card, not the whole markdown sheet.
+/// The surah info sheet's playback: who will recite, and the play button with the readers' own menu
+/// (`SurahPlaybackMenuItems`). It was a card of its own (a wide Play Surah, a Repeat menu of "Play 2×"
+/// rows, a RECITER box with "Change"), and none of it matched the play button the reader puts beside
+/// it (Abu, 2026-11-30: "Needs to be consistency in play Surah button as well as choose reciter like
+/// genuinely"). Now it is the page footer's arrangement: a pill on the left, the square play button
+/// on the right, the same menu behind it, and Stop while anything plays. A separate struct so the
+/// player's per-ayah ticks only re-render this row, not the whole markdown sheet.
 private struct SurahInfoPlaybackCard: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -1096,28 +1415,52 @@ private struct SurahInfoPlaybackCard: View {
 
     let surahNumber: Int
     let surahName: String
-    /// Called right after playback STARTS (once or on repeat) - never on stop. The sheet uses it to close
-    /// itself, so starting a surah leaves you looking at the surah instead of at the info you just read.
+    /// Called right after playback STARTS (from any row of the menu, or a custom range) - never on stop.
+    /// The sheet uses it to close itself, so starting a surah leaves you looking at the surah instead of
+    /// at the info you just read.
     var onStartedPlaying: () -> Void = {}
 
     @State private var showReciterPicker = false
+    @State private var showCustomRange = false
+    /// A range started from the custom range sheet: this sheet closes once that one has gone.
+    @State private var closeAfterRange = false
 
-    private var isPlayingThisSurah: Bool {
-        (nowPlaying.isPlaying || nowPlaying.isPaused) && nowPlaying.currentSurahNumber == surahNumber
-    }
+    /// The row's height: the pill and the square play button share it, as the footer's do.
+    private static let rowHeight: CGFloat = 52
 
     var body: some View {
-        VStack(spacing: 8) {
-            playButtons
+        HStack(spacing: 8) {
             reciterRow
+            playControl
         }
         .reciterPickerSheet(isPresented: $showReciterPicker)
+        .sheet(isPresented: $showCustomRange, onDismiss: {
+            guard closeAfterRange else { return }
+            closeAfterRange = false
+            onStartedPlaying()
+        }) {
+            if let surah = QuranData.shared.surah(surahNumber) {
+                PlayCustomRangeSheet(
+                    surah: surah,
+                    initialStartAyah: 1,
+                    initialEndAyah: PlayCustomRangeSheet.defaultEndAyah(
+                        startAyah: 1,
+                        surah: surah,
+                        displayQiraah: settings.displayQiraahForArabic
+                    ),
+                    onPlay: { selection in
+                        quranPlayer.playCustomRange(selection)
+                        closeAfterRange = true
+                    },
+                    onCancel: { showCustomRange = false }
+                )
+                .environmentObject(settings)
+            }
+        }
     }
 
-    /// Who Play Surah will play, and the way to change it: a full row in the same glass as the buttons
-    /// above it, the reciter's name at body weight under a small RECITER caption, and a chevron. The
-    /// 09-20 version was one line of `.caption` grey text under the buttons - Abu, 2026-09-21: "ugly,
-    /// too small". Opens the reciter list as a sheet over this one.
+    /// Who will recite, in the play menus' own words: "Choose Reciter" over the reciter's name, with the
+    /// headphones (`ChooseReciterMenuLabel`). Opens the reciter list as a sheet over this one.
     private var reciterRow: some View {
         Button {
             settings.hapticFeedback()
@@ -1129,94 +1472,94 @@ private struct SurahInfoPlaybackCard: View {
                     .foregroundColor(settings.accentColor.color)
                     .frame(width: 24)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("RECITER")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    Text(settings.currentReciterDisplayName)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Choose Reciter")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
+
+                    Text(settings.currentReciterDisplayName)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
 
                 Spacer(minLength: 8)
 
-                Text("Change")
-                    .font(.subheadline)
-                    .foregroundColor(settings.accentColor.color)
-
                 Image(systemName: "chevron.forward")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
-            .padding(.vertical, 10)
             .padding(.horizontal, 14)
             .frame(maxWidth: .infinity)
+            .frame(height: Self.rowHeight)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .conditionalGlassEffect(rectangle: true, useColor: 0.12)
+        .conditionalGlassEffect(rectangle: true)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Reciter: \(settings.currentReciterDisplayName)")
         .accessibilityHint("Opens the reciter list")
     }
 
-    private var playButtons: some View {
-        HStack(spacing: 10) {
+    /// The readers' play button: the shared menu while nothing plays, Stop while anything plays.
+    ///
+    /// Without the menu's Choose Reciter row: the reciter button is right beside it (Abu, 2026-11-30:
+    /// "we don't need another choose reciter cause the button is there"). For the same reason the hold
+    /// is Play Custom Range in Hafs and nothing otherwise, where the readers' hold opens the reciter list.
+    @ViewBuilder
+    private var playControl: some View {
+        let idle = !nowPlaying.isLoading && !nowPlaying.isPlaying && !nowPlaying.isPaused
+        if idle, let surah = QuranData.shared.surah(surahNumber) {
+            ShortcutMenu(
+                hold: settings.isHafsDisplay
+                    ? MenuShortcut(String(localized: "Play Custom Range")) {
+                        settings.hapticFeedback()
+                        showCustomRange = true
+                    }
+                    : nil
+            ) {
+                SurahPlaybackMenuItems(
+                    surah: surah,
+                    onChooseReciter: nil,
+                    onPlayCustomRange: { showCustomRange = true },
+                    onStarted: onStartedPlaying
+                )
+            } label: {
+                playLabel
+            }
+            .fixedMenuOrder()
+        } else {
             Button {
                 settings.hapticFeedback()
-                if isPlayingThisSurah {
-                    quranPlayer.stop()
-                } else {
-                    quranPlayer.playSurah(surahNumber: surahNumber, surahName: surahName)
-                    onStartedPlaying()
-                }
+                quranPlayer.stop()
             } label: {
-                Label(isPlayingThisSurah ? "Stop Playing" : "Play Surah",
-                      systemImage: isPlayingThisSurah ? "stop.fill" : "play.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 10)
-                    .contentShape(Rectangle())
+                playLabel
             }
-            .buttonStyle(.plain)
-            .foregroundColor(settings.accentColor.color)
-            .conditionalGlassEffect(rectangle: true, useColor: 0.12)
-
-            Menu {
-                Text("Play the surah this many times")
-                    .foregroundStyle(.secondary)
-
-                ForEach([2, 3, 5, 10, 15, 20], id: \.self) { n in
-                    Button {
-                        settings.hapticFeedback()
-                        quranPlayer.playSurah(surahNumber: surahNumber, surahName: surahName, repeatCount: n)
-                        onStartedPlaying()
-                    } label: {
-                        Label("Play \(n)×", systemImage: "\(n).circle")
-                    }
-                }
-
-                Button {
-                    settings.hapticFeedback()
-                    quranPlayer.playSurah(surahNumber: surahNumber, surahName: surahName, repeatCount: QuranPlayer.infiniteRepeat)
-                    onStartedPlaying()
-                } label: {
-                    Label("Play Forever", systemImage: "infinity")
-                }
-            } label: {
-                Label("Repeat", systemImage: "repeat")
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.vertical, 10)
-                    .padding(.horizontal, 14)
-                    .contentShape(Rectangle())
-            }
-            .foregroundColor(settings.accentColor.color)
-            .conditionalGlassEffect(rectangle: true, useColor: 0.12)
         }
-        .animation(.easeInOut(duration: 0.15), value: isPlayingThisSurah)
+    }
+
+    /// The footer's play square: play, stop or the loading gear, at the footer's 22 pt.
+    private var playLabel: some View {
+        Group {
+            if nowPlaying.isLoading {
+                RotatingGearView()
+                    .transition(.opacity)
+            } else {
+                Image(systemName: nowPlaying.isPlaying || nowPlaying.isPaused ? "stop.fill" : "play.fill")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .foregroundColor(settings.accentColor.accent2)
+                    .transition(.opacity)
+            }
+        }
+        .frame(width: 22, height: 22)
+        .frame(width: Self.rowHeight, height: Self.rowHeight)
+        .contentShape(Rectangle())
+        .conditionalGlassEffect(rectangle: true)
+        .animation(.easeInOut, value: nowPlaying.isPlaying)
+        .animation(.easeInOut, value: nowPlaying.isLoading)
+        .accessibilityLabel(nowPlaying.isPlaying || nowPlaying.isPaused ? "Stop" : "Play")
     }
 }
 #endif

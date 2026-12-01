@@ -1566,7 +1566,8 @@ extension SettingsSearchEntry {
             if #available(iOS 26.0, *) { return true }
             return false
         }),
-        .init(title: "Show Side Numbers", path: "Appearance → Look and Feel", keywords: "side numbers right edge index rail jump scrub scrubber juz 1 30 ayah hadith chapter names list overwhelming busy hide", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Show Juz Numbers", path: "Appearance → Look and Feel", keywords: "juz numbers 1 30 side right edge index rail jump scrub scrubber quran tab surah list overwhelming busy hide", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Show Side Numbers", path: "Appearance → Look and Feel", keywords: "side numbers right edge index rail jump scrub scrubber ayah hadith chapter names hisn list overwhelming busy hide", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Haptic Feedback", path: "Appearance → Look and Feel", keywords: "vibration taptic buzz feedback toggle", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Keep Screen On", path: "Appearance → Look and Feel", keywords: "screen display awake on sleep dim lock auto-lock autolock idle timer turn off stay always quran reading battery", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Simple Mode", path: "Settings", keywords: "simple simpler busy clutter cluttered overwhelming overwhelmed essentials less minimal declutter calm fewer buttons", destination: .simpleMode),
@@ -1847,10 +1848,13 @@ struct AppearancePageView: View {
                 }
             }
 
-            // Every right-edge index at once (`JumpIndexRail`), with the progress bar those lists
-            // draw under the navigation bar. On unless switched off (Abu, 2026-11-15: "I change my
-            // mind by default have it true"; off by default for the two days before).
-            SettingsToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Numbers down the edge of long lists, such as the juz, a surah's ayahs, a chapter's hadiths and the 99 Names. Slide a finger along them to jump. A thin bar under the title shows how far down the list you are."), isOn: $systemSettings.showJumpRail)
+            // The right-edge indexes (`JumpIndexRail`), each with the progress bar its list draws
+            // under the navigation bar, in two switches (Abu, 2026-11-30: "for right hand rail maybe
+            // lets turn it off by default for everything except juz"): the Quran tab's 1 to 30, on
+            // by default, and every other list's, off by default.
+            SettingsToggle(String(localized: "Show Juz Numbers"), caption: String(localized: "The 1 to 30 down the edge of the Quran tab. Slide a finger along them to jump to a juz. A thin bar under the title shows how far down the list you are."), isOn: $systemSettings.showJuzRail)
+
+            SettingsToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Numbers down the edge of other long lists, such as a surah's ayahs, a chapter's hadiths and the 99 Names. Slide a finger along them to jump, with the same thin bar under the title."), isOn: $systemSettings.showJumpRail)
         } header: {
             Text("HOW IT LOOKS")
         }

@@ -2357,7 +2357,7 @@ extension SunnahView {
                       .quran("2:189"),
                   ]),
                   SignSection("HOW TO KEEP IT", [
-                      .text("When you see the crescent of a new month, say: Allahumma ahillahu ‘alayna bil-yumni wal-eemaan, was-salaamati wal-islam, rabbi wa rabbukallah (O Allah, bring it over us with blessing and faith, with safety and Islam; my Lord and your Lord is Allah)."),
+                      .text("When you see the crescent of a new month, say: Allahumma ahillahu ‘alayna bil-yumni wal-iman, was-salaamati wal-islam, rabbi wa rabbukallah (O Allah, bring it over us with blessing and faith, with safety and Islam; my Lord and your Lord is Allah)."),
                       .text("Say it for any month, not only Ramadan; the report says the crescent without limiting it. Look for it at sunset on the twenty-ninth of the month, low in the west above where the sun went down, and if you catch it, say the words there. The report ties the words to the seeing, so they belong to the moment you see it."),
                       .text("Let the last sentence land. Rabbi wa rabbukallah is said to the moon: it is a created thing on its course, and the one who greets it with these words closes the door on any fear or honour owed to it. Then begin the month with what it brings: Ramadan with the fast, Dhul-Hijjah with its ten days, any month with its white days."),
                   ]),

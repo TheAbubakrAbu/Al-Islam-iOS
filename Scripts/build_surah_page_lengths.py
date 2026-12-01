@@ -4,11 +4,14 @@
 Abu, 2026-10-11: "For surahs I don't want just x integer and .5 I want .25, .33, .5, .66, .75, 1 so
 recalculate all the surahs ... try to have it where if we add them all it works properly."
 
-Source of truth: the KFGQPC 15-line layout (1441H print, the 604 pages the app's ayah.page numbers
-come from), as Tilawa ships it: ~/Downloads/Islam/Tilawa/assets/quran/qpc-v4-layout.json. Every page
-lists its line slots; an empty slot is a surah's title or basmala line and belongs to the surah that
-starts below it. Pages 1 and 2 have 8 slots, every other page 15. A surah's exact length is the sum,
-over its pages, of (its slots on the page / the page's slots), so the 114 lengths add up to 604.
+Source of truth: the 15-line layout the Hafs printed-mushaf PDF is set on (the Madinah 1421 AH pages,
+Scripts/mushaf-pdf/layout.json.xz: the same file Scripts/mushaf-pdf builds the PDF from, and the one
+the app's ayah.page numbers follow since 2026-11-30, see Scripts/mushaf-pdf/sync_pack_pages.py). Every
+page lists its 15 lines; a surah's name banner and its basmala are lines of that surah, wherever they
+sit (a banner that closes the page before the surah's text, as an-Nisa's does on page 76, is a line of
+an-Nisa on page 76). Pages 1 and 2 are set on 8 lines, every other page on 15. A surah's exact length
+is the sum, over its pages, of (its lines on the page / the page's lines), so the 114 lengths add up
+to 604.
 
 A length is shown on a grid of quarters and thirds (0, 1/4, 1/3, 1/2, 2/3, 3/4 past the whole pages),
 stored in twelfths. Rounding every surah UP overshoots the Quran by more than five pages, so each surah
@@ -17,7 +20,8 @@ the least total error with the 114 summing to exactly 604 pages. Surahs of the s
 the same way, and no surah is shorter than 1/4.
 
 The script first checks the layout against the app's own quran.qpk: every ayah's first word must sit
-on the page the pack says, or the lengths would describe a different mushaf. It refuses to write if not.
+on the page the pack says, or the lengths would describe a different mushaf. It refuses to write if not
+(run Scripts/mushaf-pdf/sync_pack_pages.py --apply first when the layout has changed).
 
 Usage: python3 Scripts/build_surah_page_lengths.py          (rewrites the region, prints a summary)
        python3 Scripts/build_surah_page_lengths.py --check  (computes and verifies only)
@@ -29,7 +33,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LAYOUT = ROOT.parent / "Tilawa" / "assets" / "quran" / "qpc-v4-layout.json"
+LAYOUT = ROOT / "Scripts" / "mushaf-pdf" / "layout.json.xz"
 PACK = ROOT / "Resources" / "Data" / "Quran" / "quran.qpk"
 TARGET = ROOT / "iPhone" / "Quran" / "Models" / "QuranData.swift"
 BEGIN = "    // BEGIN GENERATED SURAH PAGE LENGTHS\n"
@@ -43,19 +47,21 @@ def layout_lengths(pages):
     share = {s: 0.0 for s in range(1, 115)}
     first_page = {}
     for pn in range(1, TOTAL_PAGES + 1):
-        lines = pages[str(pn)]["lines"]
-        keys = sorted(lines, key=int)
-        owners = [None] * len(keys)
-        for i, k in enumerate(keys):
-            words = lines[k]
-            if not words:
+        # The opening spread is set on 8 lines: its unused slots are not lines of any surah.
+        lines = [line for line in pages[str(pn)] if line["type"] != "empty"]
+        owners = [None] * len(lines)
+        for i, line in enumerate(lines):
+            if line["type"] == "surah":
+                owners[i] = line["surah"]
                 continue
-            surahs = {w["verseKey"].split(":")[0] for w in words}
-            if len(surahs) != 1:
-                sys.exit(f"page {pn} line {k} holds two surahs: {sorted(surahs)}")
-            owners[i] = int(surahs.pop())
-            for w in words:
-                first_page.setdefault(w["verseKey"], pn)
+            surahs = {word[0] for word in line["words"]}
+            if len(surahs) > 1:
+                sys.exit(f"page {pn} line {i + 1} holds two surahs: {sorted(surahs)}")
+            if surahs:
+                owners[i] = surahs.pop()
+            for surah, ayah, _ in line["words"]:
+                first_page.setdefault(f"{surah}:{ayah}", pn)
+        # A basmala belongs to the surah whose text follows it.
         following = None
         for i in range(len(owners) - 1, -1, -1):
             if owners[i] is None:
@@ -63,7 +69,7 @@ def layout_lengths(pages):
             else:
                 following = owners[i]
         if None in owners:
-            sys.exit(f"page {pn} ends on an empty line no surah claims")
+            sys.exit(f"page {pn} ends on a line no surah claims")
         for owner in owners:
             share[owner] += 1 / len(owners)
     return share, first_page
@@ -160,7 +166,7 @@ def label(twelfths):
 
 
 def main():
-    pages = json.loads(LAYOUT.read_text())["pages"]
+    pages = json.loads(lzma.open(LAYOUT).read())["pages"]
     share, first_page = layout_lengths(pages)
     if abs(sum(share.values()) - TOTAL_PAGES) > 1e-6:
         sys.exit(f"layout lengths sum to {sum(share.values())}, not {TOTAL_PAGES}")
@@ -182,7 +188,7 @@ def main():
         rows.append("        " + ", ".join(str(t) for t in picks[start:start + 12]) + ",")
     region = (BEGIN
               + "    /// Each surah's length in twelfths of a page, index = surah id - 1. Generated by\n"
-              + "    /// Scripts/build_surah_page_lengths.py from the KFGQPC 15-line layout; do not edit by hand.\n"
+              + "    /// Scripts/build_surah_page_lengths.py from the Hafs PDF's 15-line layout; do not edit by hand.\n"
               + "    static let pageLengthTwelfths: [Int] = [\n"
               + "\n".join(rows) + "\n"
               + "    ]\n"

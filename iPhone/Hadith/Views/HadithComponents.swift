@@ -149,16 +149,176 @@ extension Settings {
     }
 }
 
-/// The sunnah.com grade line ("Grade: Da'if (Al-Albani) · Da'if (Darussalam)"), rendered wherever a
-/// full hadith shows. Verdicts display VERBATIM - the thousands of distinct nuanced strings are not
-/// points on one scale, so nothing here parses, ranks, or color-codes them. Renders nothing when the
-/// hadith carries no grading (Bukhari and Muslim carry none by design).
-struct HadithGradeLine: View {
-    /// A snapshot, not an observation: the rows that draw this line observe `AppearanceSettings`
-    /// themselves and build it again when the accent changes (`settings_observers.py --stale` holds
-    /// every host to that), so an observer here would only repeat theirs.
-    private let accent: Color = Settings.shared.accentColor.color
+/// What one grader's verdict says, on the four rungs of the scale of authenticity (the Sciences of
+/// Hadith ladder, `HadithGrade`), weakest first so a range reads from low to high (Abu, 2026-11-30: "for
+/// each rating u know how we have it be accent color? Instead color it based off what it says"). The
+/// verdicts stay sunnah.com's own words; this only reads which rung they name, the same way for the
+/// colours, the grade chip and the search's grade filter.
+enum HadithVerdictTier: Int, Comparable, CaseIterable, Identifiable {
+    case mawdoo = 0, daif, hasan, sahih
 
+    var id: Int { rawValue }
+
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    var title: String {
+        switch self {
+        case .sahih: return String(localized: "Sahih")
+        case .hasan: return String(localized: "Hasan")
+        case .daif: return String(localized: "Da'if")
+        case .mawdoo: return String(localized: "MawDoo‘")
+        }
+    }
+
+    var arabic: String {
+        switch self {
+        case .sahih: return "صَحِيح"
+        case .hasan: return "حَسَن"
+        case .daif: return "ضَعِيف"
+        case .mawdoo: return "مَوضُوع"
+        }
+    }
+
+    /// What the rung means, in a line (the ladder's definitions, shortened).
+    var meaning: String {
+        switch self {
+        case .sahih: return String(localized: "Authentic: an unbroken chain of upright narrators with precise memory, and no hidden defect.")
+        case .hasan: return String(localized: "Good: the same, with a narrator's memory a little lighter. Accepted, as the Sahih is.")
+        case .daif: return String(localized: "Weak: a condition is missing, such as a break in the chain or a weak narrator. Not established as his words.")
+        case .mawdoo: return String(localized: "Fabricated: invented and attributed to the Prophet ﷺ.")
+        }
+    }
+
+    /// The ladder's colours, green to red down the scale, each made to read as text in light and dark
+    /// as the accent is (`AccentContrast`).
+    var color: Color {
+        switch self {
+        case .sahih: return Self.colors.sahih
+        case .hasan: return Self.colors.hasan
+        case .daif: return Self.colors.daif
+        case .mawdoo: return Self.colors.mawdoo
+        }
+    }
+
+    /// Worked out once: a dynamic colour made per read would equal only itself and fail every row's `==`.
+    private static let colors: (sahih: Color, hasan: Color, daif: Color, mawdoo: Color) = {
+        #if os(iOS)
+        return (AccentContrast.legibleColor(.systemGreen), AccentContrast.legibleColor(.systemTeal),
+                AccentContrast.legibleColor(.systemOrange), AccentContrast.legibleColor(.systemRed))
+        #else
+        return (.green, .teal, .orange, .red)
+        #endif
+    }()
+
+    // MARK: Reading a verdict
+
+    private static let gradeWords: [String: HadithVerdictTier] = [
+        "sahih": .sahih, "saheeh": .sahih, "hasan": .hasan,
+        "daif": .daif, "daeef": .daif, "weak": .daif, "munkar": .daif, "shadh": .daif, "matruk": .daif, "matrook": .daif,
+    ]
+    private static let fabricatedStems = ["mawdu", "maudu", "mawdoo", "fabricat", "batil", "baatil"]
+    private static let cacheLock = NSLock()
+    nonisolated(unsafe) private static var cache: [String: Int8] = [:]
+
+    /// The rung a verdict names, or nil for one that names none ("Mauquf", "Maqtu"). Where a verdict
+    /// grades the chain and the hadith apart, the hadith's grade is the one: "Hasan because of
+    /// corroborating evidence; this is a Da'if isnad" is hasan, "Sanad Da'if wal-Hadith Sahih" is sahih;
+    /// "Hasan Sahih" is sahih. Otherwise the first grade word, as graders lead with their verdict.
+    /// Scripts/build_hadith_attribution.py's audit read every one of the shelf's 2,326 verdicts this way.
+    static func of(_ verdict: String) -> HadithVerdictTier? {
+        cacheLock.lock()
+        let cached = cache[verdict]
+        cacheLock.unlock()
+        if let cached { return cached < 0 ? nil : HadithVerdictTier(rawValue: Int(cached)) }
+        let found = read(verdict)
+        cacheLock.lock()
+        cache[verdict] = Int8(found?.rawValue ?? -1)
+        cacheLock.unlock()
+        return found
+    }
+
+    private static func read(_ verdict: String) -> HadithVerdictTier? {
+        let folded = verdict.lowercased()
+            .replacingOccurrences(of: "ī", with: "i").replacingOccurrences(of: "ā", with: "a")
+            .filter { $0 != "'" && $0 != "\u{2019}" && $0 != "`" && $0 != "\u{02BB}" }
+        let words = folded.split(whereSeparator: { !$0.isLetter }).map(String.init)
+        if words.contains(where: { word in fabricatedStems.contains { word.hasPrefix($0) } })
+            || folded.contains("no basis") || folded.contains("la asla") {
+            return .mawdoo
+        }
+        func grade(_ index: Int) -> HadithVerdictTier? { words.indices.contains(index) ? gradeWords[words[index]] : nil }
+        let isHadith: (String) -> Bool = { $0 == "hadith" || $0 == "hadeeth" }
+        // The hadith's own verdict: "hadith (is) X", then "X hadith".
+        for index in words.indices where isHadith(words[index]) {
+            if let found = grade(index + 1) ?? (words.indices.contains(index + 1) && words[index + 1] == "is" ? grade(index + 2) : nil) {
+                return found
+            }
+        }
+        for index in words.indices where isHadith(words[index]) {
+            if let found = grade(index - 1) { return found }
+        }
+        // Raised by other routes: the raised grade.
+        for index in words.indices {
+            guard let found = grade(index), found >= .hasan else { continue }
+            let next = words.indices.contains(index + 1) ? words[index + 1] : ""
+            let after = words.indices.contains(index + 2) ? words[index + 2] : ""
+            let third = words.indices.contains(index + 3) ? words[index + 3] : ""
+            if (next == "because" && after == "of" && third.hasPrefix("corroborat")) || next.hasPrefix("lighairi")
+                || (next == "li" && (after.hasPrefix("ghairi") || after.hasPrefix("ghayri"))) {
+                return found
+            }
+        }
+        let named = words.compactMap { gradeWords[$0] }
+        guard let first = named.first else { return nil }
+        let tiers = Set(named)
+        if tiers.count == 1 { return first }
+        if tiers.isSubset(of: [.hasan, .sahih]) { return .sahih }
+        return first
+    }
+}
+
+/// Every grader's verdict on one hadith, and what they come to: one rung when they agree, a range from
+/// the lowest to the highest when they do not. Sahih al-Bukhari and Sahih Muslim carry no grade line by
+/// design: the scholars accepted their connected hadiths as sahih, and the app says so as the book's,
+/// except in Muslim's Introduction (chapter 0), his own words on narrators and reports, which that
+/// acceptance is not of.
+struct HadithVerdicts: Equatable {
+    struct Entry: Equatable {
+        let grader: String
+        let verdict: String
+        let tier: HadithVerdictTier?
+    }
+
+    let entries: [Entry]
+    /// The book's own grade (the two Sahihs), not a grader's.
+    let byBook: Bool
+
+    init?(slug: String, grades: [(name: String, grade: String)], chapterId: Int? = nil) {
+        if slug == "bukhari" || (slug == "muslim" && chapterId != 0) {
+            entries = []
+            byBook = true
+            return
+        }
+        let entries = grades.map { Entry(grader: $0.name, verdict: $0.grade, tier: HadithVerdictTier.of($0.grade)) }
+        guard entries.contains(where: { $0.tier != nil }) else { return nil }
+        self.entries = entries
+        byBook = false
+    }
+
+    /// The rungs named, weakest first.
+    var tiers: [HadithVerdictTier] { byBook ? [.sahih] : Array(Set(entries.compactMap(\.tier))).sorted() }
+    var lowest: HadithVerdictTier { tiers.first ?? .sahih }
+    var highest: HadithVerdictTier { tiers.last ?? .sahih }
+    var agree: Bool { tiers.count == 1 }
+}
+
+/// The sunnah.com grade line ("Grade: Da'if (Al-Albani) · Sahih (Darussalam)"), rendered wherever a
+/// full hadith shows. Verdicts display VERBATIM, each in the colour of the rung it names
+/// (`HadithVerdictTier`: Sahih green, Hasan teal, Da'if orange, MawDoo‘ red); one that names no rung
+/// ("Mauquf") keeps the secondary colour. Until 2026-11-30 every verdict carried the accent, so a weak
+/// grade looked like a strong one. Renders nothing when the hadith carries no grading (Bukhari and
+/// Muslim carry none by design).
+struct HadithGradeLine: View {
     let grades: [(name: String, grade: String)]
     /// Caption-scale for compact (search-result) rows, footnote for reading rows.
     var font: Font = .footnote
@@ -171,11 +331,9 @@ struct HadithGradeLine: View {
             .joined(separator: " · ")
     }
 
-    /// ONE wrapping line - "Grade: Sahih (Al-Albani) · Da'if (Darussalam)" - built from CONCATENATED
-    /// `Text` runs so the coloring is per segment: the VERDICT term carries the accent color, the
-    /// grader's name in parentheses (and the label and separators) stay secondary. Every verdict term
-    /// gets the SAME accent - nothing here ranks or color-codes one verdict against another; the only
-    /// distinction drawn is term-vs-name.
+    /// ONE wrapping line, built from CONCATENATED `Text` runs so the colouring is per segment: each
+    /// verdict in its rung's colour, the grader's name in parentheses (and the label and separators)
+    /// secondary.
     private var line: Text {
         var result = Text("Grade: ").foregroundColor(.secondary)
         if let isolate = Self.verdictRunIsolate { result = result + Text(verbatim: isolate.open) }
@@ -183,7 +341,8 @@ struct HadithGradeLine: View {
             if index > 0 {
                 result = result + Text(" · ").foregroundColor(.secondary)
             }
-            result = result + Text(entry.grade).foregroundColor(accent)
+            let tier = HadithVerdictTier.of(entry.grade)
+            result = result + Text(entry.grade).foregroundColor(tier?.color ?? .secondary).fontWeight(tier == nil ? nil : .semibold)
             if !entry.name.isEmpty {
                 result = result + Text(" (\(entry.name))").foregroundColor(.secondary)
             }
@@ -388,6 +547,16 @@ struct HadithRow: View, Equatable {
         HadithAttributionIndex.shared.attribution(slug: book.slug, row: hadith.row)
     }
 
+    /// A hadith qudsi (HadithAttribution.bin's third bit).
+    private var isQudsi: Bool {
+        HadithAttributionIndex.shared.isQudsi(slug: book.slug, row: hadith.row)
+    }
+
+    /// Agreed upon, in al-Bukhari and Muslim both (HadithAttribution.bin's fourth bit).
+    private var isAgreedUpon: Bool {
+        HadithAttributionIndex.shared.isAgreedUpon(slug: book.slug, row: hadith.row)
+    }
+
     /// This narration has other rows on the shelf carrying its text, or nearly (SimilarHadiths.swift):
     /// the same binary search as `hasChain`, in a book block the book screen inflates as it appears.
     private var hasSimilar: Bool {
@@ -416,37 +585,24 @@ struct HadithRow: View, Equatable {
             : .system(size: arabicFontSize * 0.82)
     }
 
-    /// The chain line's look in a reading row: one soft accent card the width of the text, the chain
-    /// glyph on the first line at the chain's head and a chevron at its far side, the whole card a
-    /// button to the chain sheet (Abu, 2026-11-15: "Make the button for the chains look better looks
-    /// a little off": it was a small glyph hanging beside grey text, which began further in than the
-    /// hadith under it for no reason the eye could see). `leading` is the side the chain starts on:
-    /// the left for English, the right for Arabic, in every interface.
+    /// The chain line's look in a reading row: one soft accent card the width of the text, the whole
+    /// card a button to the chain sheet (Abu, 2026-11-15: "Make the button for the chains look better
+    /// looks a little off": it was a small glyph hanging beside grey text, which began further in than
+    /// the hadith under it for no reason the eye could see). `leading` is the side the chain starts
+    /// on: the left for English, the right for Arabic, in every interface. The chain glyph is part of
+    /// the text, at its end (`chainGlyph`); no chevron (Abu, 2026-11-30: "hide the chevron ... it
+    /// makes it redundant cause theres a button on both sides").
     private func chainCard<Chain: View>(leading: Bool, @ViewBuilder chain: () -> Chain) -> some View {
         let accent = settings.accentColor.color
-        let glyph = Image(systemName: "point.3.connected.trianglepath.dotted")
-            .font(.footnote.weight(.semibold))
-            .foregroundColor(accent)
-        let chevron = Image(systemName: leading ? "chevron.right" : "chevron.left")
-            .font(.caption2.weight(.bold))
-            .foregroundColor(accent.opacity(0.55))
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return Button {
             settings.hapticFeedback()
             showChainSheet = true
         } label: {
-            HStack(alignment: .center, spacing: 8) {
-                if !leading { chevron }
-                // The glyph sits on the first line's baseline, wherever the face puts it.
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    if leading { glyph }
-                    chain()
-                    if !leading { glyph }
-                }
-                if leading { chevron }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
+            chain()
+            .frame(maxWidth: .infinity, alignment: leading ? .leading : .trailing)
+            .padding(.horizontal, dense ? 8 : 10)
+            .padding(.vertical, dense ? 5 : 8)
             .background(shape.fill(accent.opacity(0.08)))
             .overlay(shape.strokeBorder(accent.opacity(0.14), lineWidth: 1))
             .contentShape(shape)
@@ -457,6 +613,19 @@ struct HadithRow: View, Equatable {
         // Select mode: the card is part of the row, and its tap selects with it.
         .allowsHitTesting(!isSelecting)
         .accessibilityHint(Text("Shows the chain of narrators"))
+    }
+
+    /// The chain glyph at the chain's END, the way an ayah's number closes the ayah (Abu, 2026-11-30:
+    /// "put it at the end of the chain similar to how arabic ayah number is at the end ... prevent it
+    /// from being alone on a new line"). A no-break space and a word joiner glue it to the last word,
+    /// so a line too full for it carries that word down with it. The Arabic's right-to-left mark
+    /// keeps it at the LEFT end of the last line whichever way the paragraph runs.
+    private func chainGlyph(arabic: Bool, spaceFont: Font) -> Text {
+        let glue = Text(verbatim: "\u{00A0}\u{2060}").font(spaceFont)
+        let glyph = Text(Image(systemName: "point.3.connected.trianglepath.dotted"))
+            .font((dense ? Font.caption : .footnote).weight(.semibold))
+            .foregroundColor(settings.accentColor.color)
+        return Text("\(glue)\(glyph)\(Text(verbatim: arabic ? "\u{200F}" : ""))")
     }
 
     /// Select mode's circle, in the slot the ⋯ leaves: its 25 pt glyph in its 28 pt square, so the
@@ -483,7 +652,8 @@ struct HadithRow: View, Equatable {
         chainCard(leading: false) {
             arabicText(parts.chain, spans: parts.chainSpans, term: searchText,
                        guarantee: false, font: chainFont,
-                       usesCustomFace: usesCustomFace, color: .secondary)
+                       usesCustomFace: usesCustomFace, color: .secondary,
+                       trailing: chainGlyph(arabic: true, spaceFont: chainFont))
         }
         .accessibilityLabel(Text("Chain of Narrators"))
     }
@@ -496,9 +666,9 @@ struct HadithRow: View, Equatable {
     /// English opens with the last one itself ("Narrated Abu Hurairah:").
     private func englishChainLine(_ line: String) -> some View {
         chainCard(leading: true) {
-            Text(verbatim: line)
-                .font(.system(size: englishFontSize * 0.82))
-                .foregroundStyle(.secondary)
+            let font = Font.system(size: englishFontSize * 0.82)
+            Text("\(Text(verbatim: line).foregroundColor(.secondary))\(chainGlyph(arabic: false, spaceFont: font))\(Text(verbatim: ""))")
+                .font(font)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -508,12 +678,15 @@ struct HadithRow: View, Equatable {
     }
 
     /// The Arabic as the row draws it: the chunked renderer for the longest narrations (the KFGQPC
-    /// faces shape only so much at once), the one-Text snippet otherwise.
+    /// faces shape only so much at once), the one-Text snippet otherwise. `trailing` closes the
+    /// snippet's run (the chain glyph); the chunked renderer, past 4,000 characters, which no chain
+    /// reaches, leaves it off.
     @ViewBuilder
     private func arabicText(_ source: String, spans: [NSRange], term: String, guarantee: Bool,
-                            font: Font, usesCustomFace: Bool, color: Color) -> some View {
+                            font: Font, usesCustomFace: Bool, color: Color,
+                            trailing: Text? = nil) -> some View {
         if HadithArabicChunks.needed(source) {
-            HadithArabicText(text: source, term: term, font: font, lineSpacing: 6,
+            HadithArabicText(text: source, term: term, font: font, lineSpacing: arabicLineSpacing,
                              guaranteeMatch: guarantee, extraHighlightRanges: spans)
         } else {
             HighlightedSnippet(
@@ -522,13 +695,14 @@ struct HadithRow: View, Equatable {
                 font: font,
                 accent: settings.accentColor.color,
                 fg: color,
+                trailingText: trailing,
                 highlightAllahNames: settings.highlightAllahNamesHadith,
                 guaranteeMatch: guarantee,
                 extraHighlightRanges: spans
             )
             .arabicFontDesign(custom: usesCustomFace)
             .multilineTextAlignment(.trailing)
-            .lineSpacing(6)
+            .lineSpacing(arabicLineSpacing)
             .frame(maxWidth: .infinity, alignment: .trailing)
             // `.trailing` is the RIGHT edge only left to right: the Arabic hugs the right edge in
             // the Arabic interface too.
@@ -593,13 +767,127 @@ struct HadithRow: View, Equatable {
         userData.note(slug: book.slug, idInBook: hadith.idInBook)
     }
 
-    /// The hadith's position WITHIN its chapter ("1 -" for the first hadith of a chapter that starts
-    /// at #100), the ayah row's within-surah numbering. The chapter's first row was computed when the
-    /// pack was built, so this is arithmetic - no scan, and nothing left to memoize (it used to walk
-    /// the whole book for the chapter's lowest number, then cache the answer per chapter).
-    private var chapterHadithNumber: Int? {
-        guard showsChapterPosition else { return nil }
-        return HadithStore.shared.cachedBook(book.slug)?.positionInChapter(hadith)
+    /// The citation, in ONE glass capsule (the ayah row's "S:A" pill language): tinted when
+    /// bookmarked, and tapping it toggles the bookmark, exactly like the ayah pill.
+    private var citationPill: some View {
+        HStack(spacing: 5) {
+            // In the chapter reader the chapter's header names the Introduction above the row.
+            HadithCitationText(hadith: hadith, book: book,
+                               numberFont: (smallChrome ? Font.caption2 : .subheadline).monospacedDigit().weight(.semibold),
+                               titleFont: (smallChrome ? Font.caption2 : .caption).weight(.semibold),
+                               qualifiesIntroduction: !showsChapterPosition)
+        }
+        .foregroundColor(settings.accentColor.color)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .padding(.horizontal, smallChrome ? 6 : 8)
+        .frame(minHeight: smallChrome ? 22 : 28, maxHeight: smallChrome ? 22 : 28)
+        .contentSurface(
+            useColor: isBookmarked ? 0.3 : nil,
+            customTint: isBookmarked ? settings.accentColor.color : nil,
+            interactive: false,
+            inRow: true
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            settings.hapticFeedback()
+            // In select mode the pill is part of the row and selects with it: it used to
+            // bookmark the hadith mid-selection.
+            if isSelecting {
+                onToggleSelection?()
+            } else {
+                withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: book, hadith: hadith) }
+            }
+        }
+        // The ayah pill's badge grammar: the bookmark badge when bookmarked (the tinted pill
+        // plus this corner mark IS the bookmarked state - the actions button no longer morphs),
+        // else the book badge for the last-read spot.
+        .overlay(alignment: .topTrailing) {
+            if isBookmarked {
+                Image(systemName: "bookmark.fill")
+                    .font(.caption2)
+                    .foregroundStyle(settings.accentColor.color)
+                    .padding(4)
+                    .offset(x: 8, y: -6)
+            } else if isLastRead {
+                Image(systemName: "book.fill")
+                    .font(.caption2)
+                    .foregroundStyle(settings.accentColor.color)
+                    .padding(4)
+                    .offset(x: 8, y: -6)
+            }
+        }
+    }
+
+    private var showsChapterCapsule: Bool { chapterPlace != nil && !hadith.displayNumber.contains(":") }
+
+    @ViewBuilder
+    private var chapterCapsule: some View {
+        // Where it sits in its chapter, in a grey capsule of its own after the citation: "3 of
+        // 51", the chapter header's count (Abu, 2026-11-30: "Is there a way to clarify for Hadiths
+        // that the first number is the number of the Hadith in the chapter?", then "I like option
+        // D", then "For chapter X of Y make it come after"). Until then the position led the
+        // citation inside the one pill, "3 - 10 Sahih al-Bukhari", and read as part of the
+        // reference. A "C:N" number already says where in its chapter the hadith sits (an uncited
+        // row of a book that cites the rest, H4); the position would only repeat it. The citation's
+        // corner badge reaches 4 pt past it, so the capsule stands a little further off then.
+        if showsChapterCapsule, let place = chapterPlace {
+            Text(String(localized: "\(place.position) of \(place.count)"))
+                .font((smallChrome ? Font.caption2 : .caption).monospacedDigit().weight(.semibold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .padding(.horizontal, smallChrome ? 6 : 8)
+                .frame(height: smallChrome ? 22 : 28)
+                .contentSurface(interactive: false, inRow: true)
+                .padding(.leading, isBookmarked || isLastRead ? 4 : 0)
+                .fixedSize()
+                .accessibilityLabel(Text("Hadith \(place.position) of \(place.count) in this chapter"))
+        }
+    }
+
+    /// The row's actions button, or in select mode its selection mark.
+    @ViewBuilder
+    private var actionsControl: some View {
+        // The context menu, reachable without a long-press - the AyahRow actions button's exact
+        // sizing (icon in a glass square matching the pill's height). Always the ellipsis:
+        // bookmark state lives on the pill (tint + corner badge), the Quran rows' grammar.
+        // Tap = menu, hold = share. No double tap since 2026-11-01: it made every plain tap wait
+        // before the menu opened (`ShortcutMenu`); Copy Hadith is a row of the menu.
+        // Select mode: the circle takes the menu's slot, the same 28 pt square.
+        if isSelecting {
+            selectionMark
+        } else {
+            ShortcutMenu(
+                hold: MenuShortcut(String(localized: "Share Hadith")) {
+                    settings.hapticFeedback()
+                    showShareSheet = true
+                }
+            ) {
+                menuContent
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: smallChrome ? 19 : 25, height: smallChrome ? 19 : 25)
+                    .foregroundColor(settings.accentColor.color)
+                    // The glass is the pill's height (22 / 28), not the glyph's: see AyahRow's
+                    // `headerControlIcon` (2026-11-16).
+                    .frame(width: smallChrome ? 22 : 28, height: smallChrome ? 22 : 28)
+                    .contentSurface(inRow: true)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Hadith Actions")
+            .accessibilityIdentifier("hadithActionsMenu")
+        }
+    }
+
+    /// Where the hadith sits in its chapter: its position and how many the chapter holds ("3 of 51"),
+    /// the ayah row's within-surah numbering. The chapter's first row was computed when the pack was
+    /// built, so this is arithmetic, no scan.
+    private var chapterPlace: (position: Int, count: Int)? {
+        guard showsChapterPosition, hadith.row >= 0, let data = HadithStore.shared.cachedBook(book.slug),
+              let chapter = data.chapter(of: hadith), let position = chapter.position(ofRow: hadith.row) else { return nil }
+        return (position, chapter.rowCount)
     }
 
     private var arabicFontSize: CGFloat {
@@ -608,9 +896,17 @@ struct HadithRow: View, Equatable {
         (compact ? textStyleSize(.caption1) + 2 : (preview?.arabicSize ?? settings.hadithArabicFontSize) * denseScale) * fontScale * zoomScale
     }
 
-    /// How much smaller a dense (compact reading) row sets its text: 0.8, the ayah row's compact
+    /// How much smaller a dense (compact reading) row sets its text: 0.76, the ayah row's compact
     /// scale (`AyahRow.compactScale`, which this file does not reach in every target).
-    private var denseScale: CGFloat { dense ? 0.8 : 1 }
+    private var denseScale: CGFloat { dense ? 0.76 : 1 }
+
+    /// The air between the Arabic's lines in a reading row: less with the Compact switch on.
+    private var arabicLineSpacing: CGFloat { dense ? 2 : 6 }
+
+    /// The search row's small header and chips: a search result (`compact`) and the reader's Compact
+    /// switch (`dense`) alike (Abu, 2026-11-30: compact should "be similar to ayah search row same
+    /// for Hadith but don't remove any info"). Only `compact` cuts the text to its match.
+    private var smallChrome: Bool { compact || dense }
 
     private var englishFontSize: CGFloat {
         (compact ? textStyleSize(.caption2) : (preview?.englishSize ?? settings.hadithEnglishFontSize) * denseScale) * fontScale * zoomScale
@@ -743,119 +1039,38 @@ struct HadithRow: View, Equatable {
                                                      wordRule: wordRule) + cross.text,
                 length: HadithSearchSnippet.englishLength)
             : nil
-        return VStack(alignment: .leading, spacing: compact ? 5 : (dense ? 6 : 10)) {
-            HStack(spacing: 8) {
-                // ONE glass capsule (the ayah row's "S:A" pill language): the hadith's position WITHIN
-                // its chapter first, then the book-wide citation - "3 - 102 Sahih al-Bukhari" is the
-                // 3rd hadith of a chapter that starts at #100. Tinted when bookmarked, and tapping it
-                // toggles the bookmark, exactly like the ayah pill.
-                HStack(spacing: 5) {
-                    // A "C:N" number already says where in its chapter the hadith sits (an uncited row
-                    // of a book that cites the rest, H4); the position would only repeat it.
-                    if let chapterNumber = chapterHadithNumber, !hadith.displayNumber.contains(":") {
-                        Text("\(chapterNumber)")
-                            .font((compact ? Font.caption2 : .subheadline).monospacedDigit().weight(.semibold))
-
-                        Text("-")
-                            .font((compact ? Font.caption2 : .caption).weight(.semibold))
-                            .opacity(0.55)
-                    }
-
-                    Text(HadithCatalogBook.displayNumber(hadith.displayNumber))
-                        .font((compact ? Font.caption2 : .subheadline).monospacedDigit().weight(.semibold))
-
-                    Text(book.displayTitle)
-                        .font((compact ? Font.caption2 : .caption).weight(.semibold))
-                }
-                .foregroundColor(settings.accentColor.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, compact ? 6 : 8)
-                .frame(height: compact ? 22 : 28)
-                .contentSurface(
-                    useColor: isBookmarked ? 0.3 : nil,
-                    customTint: isBookmarked ? settings.accentColor.color : nil,
-                    interactive: false,
-                    inRow: true
-                )
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    settings.hapticFeedback()
-                    // In select mode the pill is part of the row and selects with it: it used to
-                    // bookmark the hadith mid-selection.
-                    if isSelecting {
-                        onToggleSelection?()
-                    } else {
-                        withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: book, hadith: hadith) }
-                    }
-                }
-                // The ayah pill's badge grammar: the bookmark badge when bookmarked (the tinted pill
-                // plus this corner mark IS the bookmarked state - the actions button no longer morphs),
-                // else the book badge for the last-read spot.
-                .overlay(alignment: .topTrailing) {
-                    if isBookmarked {
-                        Image(systemName: "bookmark.fill")
-                            .font(.caption2)
-                            .foregroundStyle(settings.accentColor.color)
-                            .padding(4)
-                            .offset(x: 8, y: -6)
-                    } else if isLastRead {
-                        Image(systemName: "book.fill")
-                            .font(.caption2)
-                            .foregroundStyle(settings.accentColor.color)
-                            .padding(4)
-                            .offset(x: 8, y: -6)
-                    }
-                }
-
-                Spacer(minLength: 0)
-
-                // The context menu, reachable without a long-press - the AyahRow actions button's exact
-                // sizing (icon in a glass square matching the pill's height). Always the ellipsis:
-                // bookmark state lives on the pill (tint + corner badge), the Quran rows' grammar.
-                // Tap = menu, hold = share. No double tap since 2026-11-01: it made every plain tap wait
-                // before the menu opened (`ShortcutMenu`); Copy Hadith is a row of the menu.
-                // Select mode: the circle takes the menu's slot, the same 28 pt square.
-                if isSelecting {
-                    selectionMark
-                } else {
-                    ShortcutMenu(
-                        hold: MenuShortcut(String(localized: "Share Hadith")) {
-                            settings.hapticFeedback()
-                            showShareSheet = true
-                        }
-                    ) {
-                        menuContent
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: compact ? 19 : 25, height: compact ? 19 : 25)
-                            .foregroundColor(settings.accentColor.color)
-                            // The glass is the pill's height (22 / 28), not the glyph's: see AyahRow's
-                            // `headerControlIcon` (2026-11-16).
-                            .frame(width: compact ? 22 : 28, height: compact ? 22 : 28)
-                            .contentSurface(inRow: true)
-                            .contentShape(Rectangle())
-                    }
-                    .accessibilityLabel("Hadith Actions")
-                    .accessibilityIdentifier("hadithActionsMenu")
-                }
-            }
-
+        return VStack(alignment: .leading, spacing: smallChrome ? 5 : 10) {
             // How widely it is carried (Abu, 2026-11-28: "for every Hadith mention how many chains and
             // book it's in ... whether ahad or Aziz or mutawaatir") and whose words it ends with
-            // (2026-11-29, marfoo‘, mawqoof, maqToo‘), under the reference where the grade stood: a
-            // tap on a chip explains it, and the card leads on to the tree of its chains, or its one
-            // chain. Behind Show Chain Counts; a search result keeps to its match.
+            // (2026-11-29, marfoo‘, mawqoof, maqToo‘), with the reference: a tap on a chip explains it,
+            // and the card leads on to the tree of its chains, or its one chain. Behind Show Chain
+            // Counts; a search result keeps to its match. The citation and the chips are one flow
+            // (2026-11-30, "if we could fit chains and books there could be fire"): the chains and books
+            // follow the citation on its line where it has room, the actions button over its end.
             let attributed = self.attribution
-            if !compact, settings.showHadithChainCounts, HadithReachLine.shows(reach, attributed) {
+            let verdicts = HadithVerdicts(slug: book.slug, grades: grades, chapterId: hadith.chapterId)
+            let qudsi = isQudsi, agreed = isAgreedUpon
+            if !compact, settings.showHadithChainCounts,
+               HadithReachLine.shows(reach, attributed, verdicts: verdicts, qudsi: qudsi, agreed: agreed) {
                 let tree = reach?.hasTree ?? false
-                HadithReachLine(reach: reach, attribution: attributed, accent: settings.accentColor.color,
+                HadithReachLine(reach: reach, attribution: attributed, verdicts: verdicts, qudsi: qudsi, agreed: agreed,
+                                accent: settings.accentColor.color,
+                                small: dense,
+                                leading: [AnyView(citationPill)] + (showsChapterCapsule ? [AnyView(chapterCapsule)] : []),
+                                firstLineTrailing: (smallChrome ? 22 : 28) + 8,
+                                firstLineSpacing: smallChrome ? 5 : 8,
+                                interactive: !isSelecting,
                                 open: isSelecting || !(tree || hasChain) ? nil : {
                     if tree { showTreeSheet = true } else { showChainSheet = true }
                 })
-                .allowsHitTesting(!isSelecting)
+                .overlay(alignment: .topTrailing) { actionsControl }
+            } else {
+                HStack(spacing: 8) {
+                    citationPill
+                    chapterCapsule
+                    Spacer(minLength: 0)
+                    actionsControl
+                }
             }
 
             // A field that matched (or carries the guaranteed span) is forced visible even when its
@@ -873,7 +1088,7 @@ struct HadithRow: View, Equatable {
                     ? HadithChainStore.shared.matnStart(slug: book.slug, idInBook: hadith.idInBook, arabic: text.arabic)
                     : nil
                 if let cut, let parts = HadithChainCut.split(text.arabic, at: cut, spans: cross.arabic) {
-                    VStack(alignment: .trailing, spacing: 8) {
+                    VStack(alignment: .trailing, spacing: dense ? 5 : 8) {
                         if settings.hadithChainFirst {
                             arabicChainLine(parts, usesCustomFace: arabicUsesCustomFace)
                         }
@@ -894,7 +1109,7 @@ struct HadithRow: View, Equatable {
                         text: text.arabic,
                         term: searchText,
                         font: arabicFont,
-                        lineSpacing: 6,
+                        lineSpacing: arabicLineSpacing,
                         guaranteeMatch: visibility.guaranteeArabic,
                         extraHighlightRanges: cross.arabic
                     )
@@ -918,7 +1133,7 @@ struct HadithRow: View, Equatable {
                 )
                 .arabicFontDesign(custom: arabicUsesCustomFace)
                 .multilineTextAlignment(.trailing)
-                .lineSpacing(compact ? 0 : (dense ? 3 : 6))
+                .lineSpacing(compact ? 0 : arabicLineSpacing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 // `.trailing` is the RIGHT edge only left to right: the Arabic hugs the right edge in
                 // the Arabic interface too.
@@ -999,7 +1214,7 @@ struct HadithRow: View, Equatable {
                     showChainSheet = true
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        HadithGradeLine(grades: grades, font: .footnote)
+                        HadithGradeLine(grades: grades, font: dense ? .caption : .footnote)
                         Image(systemName: "point.3.connected.trianglepath.dotted")
                             .font(.caption)
                             .foregroundColor(settings.accentColor.color)
@@ -1010,7 +1225,7 @@ struct HadithRow: View, Equatable {
                 .allowsHitTesting(!isSelecting)
                 .accessibilityHint(Text("Shows the chain of narrators"))
             } else {
-                HadithGradeLine(grades: grades, font: compact ? .caption2 : .footnote)
+                HadithGradeLine(grades: grades, font: compact ? .caption2 : (dense ? .caption : .footnote))
             }
 
             // The bookmark's note, shown in the reading row exactly like a noted ayah - quiet, under the text.
@@ -1028,7 +1243,9 @@ struct HadithRow: View, Equatable {
                 .padding(.top, 2)
             }
         }
-        .padding(.vertical, compact ? 2 : 4)
+        // Compact reading takes back part of the List row's own inset as well, the ayah row's
+        // `compactRowTrim`.
+        .padding(.vertical, compact ? 2 : (dense ? -4 : 4))
         // A pinch zooms this hadith in place (`zoomScale`).
         .simultaneousGesture(RowZoomPinch(scale: $zoomScale, base: $zoomBase))
         // Not while selecting (an empty builder shows no menu): there a hold belongs to the host,
@@ -1073,7 +1290,7 @@ struct HadithRow: View, Equatable {
         }
         .sheet(isPresented: $showShareSheet) {
             HadithShareSheet(book: book, hadith: hadith)
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: HadithShareSheet.opensLarge())
         }
         .sheet(isPresented: $showSelectTextSheet) {
             SelectHadithTextSheet(book: book, hadith: hadith)
@@ -1231,15 +1448,15 @@ struct HadithRow: View, Equatable {
             } label: {
                 Label {
                     Text("Tree of Narrators")
-                    Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution))
+                    Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution, qudsi: isQudsi, agreed: isAgreedUpon))
                 } icon: {
                     Image(systemName: "arrow.triangle.branch")
                 }
             }
-        } else if HadithReachLine.shows(counted, attribution) {
+        } else if HadithReachLine.shows(counted, attribution, qudsi: isQudsi, agreed: isAgreedUpon) {
             // One chain, no tree: what it is called and whose words it ends with, said as a line
             // of the menu.
-            Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution))
+            Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution, qudsi: isQudsi, agreed: isAgreedUpon))
         }
 
         // The other narrations on the shelf that carry this text, or nearly (SimilarHadithsSheet).
@@ -2000,7 +2217,7 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
         content.modifier(Attachment(items: AnyView(menuItems), tileAction: gridTileAction))
         .sheet(item: $shareHadith) { hadith in
             HadithShareSheet(book: book, hadith: hadith)
-                .smallMediumSheetPresentation()
+                .smallMediumSheetPresentation(startLarge: HadithShareSheet.opensLarge())
         }
         .sheet(isPresented: $showNoteSheet) {
             NoteEditorSheet(
@@ -2448,794 +2665,7 @@ extension FocusItem {
     }
 }
 
-// MARK: - Share Hadith (custom sheet, image or text - the Share Ayah counterpart)
-
-/// The Share Ayah sheet, for a hadith. Everything structural is mirrored from `ShareAyahSheet`: the
-/// big live preview on top (the previous image STAYS on screen, dimmed, while a regeneration runs, so
-/// the sheet never jumps), the compact option stack in its own 200pt scroller, the Image/Text
-/// segmented picker, and the two glass action buttons feeding a `.sheet`-presented `ActivityView`
-/// that only dismisses this sheet after a COMPLETED share. The card itself is drawn with ShareAyah's
-/// `drawImage` layout - same rounded system fonts, same 1.15x Arabic scale, same padding/spacing
-/// constants, same screen-derived canvas width, same black card at corner radius 20, same
-/// logo + app-name watermark - with the hadith's parts (reference, Arabic, narrator, English, grade,
-/// note) in place of the ayah's.
-struct HadithShareSheet: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var hadithSettings = HadithSettings.shared
-    @ObservedObject private var islamSettings = IslamSettings.shared
-    @ObservedObject private var quranDisplay = QuranDisplay.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    @Environment(\.presentationMode) private var presentationMode
-
-    let book: HadithCatalogBook
-    let hadith: HadithBookData.Hadith
-
-    // What travels with the share - persisted, and shared with Copy Hadith so the two always agree.
-    @AppStorage("shareHadithArabic") private var includeArabic = true
-    @AppStorage("shareHadithEnglish") private var includeEnglish = true
-    @AppStorage("shareHadithReference") private var includeReference = true
-    // There is deliberately NO narrator option (user rule, 2026-08-29): the narrator is PART of the
-    // English - "my father said, then he went to the Prophet..." is often the sentence the body's
-    // "He is greater than us" only makes sense after - so English on means narrator on, always,
-    // exactly as the reading rows do it.
-    // The Share Ayah sheet's applicable options, for hadith: the Arabic face, tashkeel, and the note.
-    @AppStorage("shareHadithFontFace") private var shareFontFaceRaw = ""
-    // DEFAULTS to the app-wide Hide Tashkeel, the way the ayah share sheet is seeded
-    // (`ContextMenu.swift`). It used to default to `false` and never look at the global, so a
-    // reader who had switched Hide Tashkeel on in Settings opened this sheet to find the box
-    // unchecked and the diacritics back - one setting, disagreeing with itself in two places.
-    //
-    // Still `@AppStorage`, deliberately: the key is also read by the static `composedText` below,
-    // which is what the context menu's Copy Hadith calls, and that parity is the reason the two
-    // produce identical text. An `@AppStorage` default only applies while the key is ABSENT, so
-    // this follows the global until the reader touches it here and becomes their own per-share
-    // choice afterwards - and `composedText` reads it through the same absent-key fallback.
-    @AppStorage("shareHadithHideTashkeel") private var hideTashkeel = Settings.shared.cleanArabicText
-    @AppStorage("shareHadithIncludeNote") private var includeNote = true
-    /// ShareAyah's `shareAyahLastActionMode`, for hadith: the sheet reopens in the mode last used.
-    @AppStorage("shareHadithLastActionMode") private var storedActionModeRaw: String = ActionMode.image.rawValue
-
-    // There is deliberately NO grade option: the grading is part of the hadith, not a preference, so
-    // it always travels with the share - in the text AND on the card.
-
-    @State private var actionMode: ActionMode = .image
-    @State private var generatedImage: UIImage?
-    @State private var activityItems: [Any] = []
-    @State private var showingActivityView = false
-    /// Whether the last system share actually completed (vs. cancelled) - see the activity sheet below.
-    @State private var didCompleteShare = false
-    @State private var didInit = false
-    @State private var didFinishInitialSetup = false
-    @State private var isGeneratingImage = false
-    @State private var isSharing = false
-    /// ShareAyah's generation guard: rapid toggle flips overlap renders, and without this the LAST
-    /// render to FINISH won - a stale frame could land over the current options' image.
-    @State private var imageGenerationID = 0
-    private static let shareImageQueue = DispatchQueue(label: "app.shareHadith.imageGeneration", qos: .userInitiated)
-
-    /// The share's Arabic face - defaults to the reading face until the user picks one here.
-    private var shareFace: Settings.IslamArabicFace {
-        Settings.IslamArabicFace(rawValue: shareFontFaceRaw) ?? settings.islamArabicFace
-    }
-
-    private var shareFaceBinding: Binding<Settings.IslamArabicFace> {
-        Binding(get: { shareFace }, set: { shareFontFaceRaw = $0.rawValue })
-    }
-
-    private var noteText: String? {
-        HadithStore.shared.note(slug: book.slug, idInBook: hadith.idInBook)
-    }
-
-    private var composed: String {
-        Self.composedText(book: book, hadith: hadith)
-    }
-
-    /// The ayah sheet's text preview, for hadith: the same Allah-name reddening over a white base, so
-    /// the two share surfaces render the names identically.
-    private var composedAttributedText: AttributedString {
-        ShareAyahSheet.allahHighlightedSwiftUIText(
-            composed,
-            baseColor: .white,
-            enabled: settings.highlightAllahNamesHadith
-        )
-    }
-
-    /// The unified hadith text composition, honoring the persisted include toggles - used by this sheet
-    /// AND by the context menu's Copy Hadith, so copy and share always produce the same thing.
-    static func composedText(book: HadithCatalogBook, hadith: HadithBookData.Hadith) -> String {
-        let defaults = UserDefaults.standard
-        func flag(_ key: String) -> Bool { defaults.object(forKey: key) == nil ? true : defaults.bool(forKey: key) }
-        var parts: [String] = []
-        // One block lookup for all three strings (this runs in a loop when sharing a whole chapter).
-        let text = hadith.allText
-        // Hide Tashkeel strips the diacritics for a cleaner shared text, the Share Ayah option's twin.
-        // Absent means "not chosen here yet", which follows the app-wide setting - the same rule the
-        // sheet's own `@AppStorage` default uses, so Copy Hadith and Share Hadith never disagree.
-        let hideTashkeel = defaults.object(forKey: "shareHadithHideTashkeel") == nil
-            ? Settings.shared.cleanArabicText
-            : defaults.bool(forKey: "shareHadithHideTashkeel")
-        let includeReference = flag("shareHadithReference")
-        let includeArabic = flag("shareHadithArabic") && !text.arabic.isEmpty
-        // The narrator is part of the English (no switch of its own, the reading rows' rule): English
-        // on means the narrator line travels too, always.
-        let includeEnglish = flag("shareHadithEnglish") && (!text.text.isEmpty || !text.narrator.isEmpty)
-        // The Share Ayah grammar: each script's block opens with the reference in ITS OWN script, the
-        // Arabic under "[سُنَن أَبِي داوُد ١٢٠]" and the English under "[Sunan Abi Dawud 120]", so a
-        // reader of either half knows where the hadith is from without reading the other.
-        if includeArabic {
-            let arabic = hideTashkeel ? text.arabic.removingArabicDiacriticsAndSigns : text.arabic
-            parts.append(includeReference
-                ? "\(arabicReference(book: book, hadith: hadith, hideTashkeel: hideTashkeel))\n\(arabic)"
-                : arabic)
-        }
-        if includeEnglish {
-            var english: [String] = []
-            if !text.narrator.isEmpty { english.append(text.narrator) }
-            if !text.text.isEmpty { english.append(text.text) }
-            let block = english.joined(separator: "\n\n")
-            parts.append(includeReference ? "\(englishReference(book: book, hadith: hadith))\n\(block)" : block)
-        } else if includeReference, !includeArabic {
-            // The reference alone (every text part off): the bare English citation, as before; the
-            // Arabic one in the Arabic interface.
-            parts.append(AppLanguage.isArabicScript
-                ? arabicReference(book: book, hadith: hadith, hideTashkeel: hideTashkeel)
-                : englishReference(book: book, hadith: hadith))
-        }
-        // ALWAYS, with no option gating it: whoever receives a hadith must be able to tell sahih from
-        // da'if, so the grading is not something a share can drop.
-        let grades = hadith.grades
-        if !grades.isEmpty { parts.append(String(localized: "Grade: \(HadithGradeLine.joined(grades))")) }
-        if flag("shareHadithIncludeNote"),
-           let note = HadithStore.shared.note(slug: book.slug, idInBook: hadith.idInBook) {
-            parts.append(String(localized: "Note: \(note)"))
-        }
-        return parts.joined(separator: "\n\n")
-    }
-
-    /// "[سُنَن أَبِي داوُد ١٢٠]": the book's Arabic title with the citation in Arabic-Indic digits, the
-    /// ayah share's "[سورة البقرة ٢:١٢٠]" for hadith. A citation's letter suffix ("8a") stays Latin: it
-    /// is sunnah.com's, not Arabic.
-    static func arabicReference(book: HadithCatalogBook, hadith: HadithBookData.Hadith, hideTashkeel: Bool) -> String {
-        "[\(arabicReferenceTitle(book: book, hideTashkeel: hideTashkeel)) \(arabicDigits(hadith.displayNumber))]"
-    }
-
-    /// The Arabic title as the reference prints it: bare when the share hides tashkeel, so the heading
-    /// is as clean as the text under it.
-    static func arabicReferenceTitle(book: HadithCatalogBook, hideTashkeel: Bool) -> String {
-        hideTashkeel ? book.arabicTitle.removingArabicDiacriticsAndSigns : book.arabicTitle
-    }
-
-    /// "[Sunan Abi Dawud 120]", the ayah share's "[Al-Baqarah 2:120]" for hadith.
-    static func englishReference(book: HadithCatalogBook, hadith: HadithBookData.Hadith) -> String {
-        "[\(book.englishTitle) \(hadith.displayNumber)]"
-    }
-
-    /// ASCII digits to Arabic-Indic (٠…٩); everything else passes through.
-    static func arabicDigits(_ ascii: String) -> String {
-        String(ascii.map { ch -> Character in
-            guard ch.isASCII, let digit = ch.wholeNumberValue, let scalar = UnicodeScalar(0x0660 + digit) else { return ch }
-            return Character(scalar)
-        })
-    }
-
-    /// How many include-parts are on - the last one standing can't be turned off (an empty share is nothing).
-    private var enabledPartCount: Int {
-        let text = hadith.allText
-        return [includeReference,
-                includeArabic && !text.arabic.isEmpty,
-                includeEnglish && (!text.text.isEmpty || !text.narrator.isEmpty)].filter { $0 }.count
-    }
-
-    // ShareAyahSheet's exact shape: the big preview on top (image, or the dark text card), the compact
-    // toggle stack, the Image/Text segmented picker, and the Copy/Share glass buttons.
-    var body: some View {
-        let text = hadith.allText
-
-        SheetNavigationContainer {
-            VStack {
-                Spacer()
-
-                ZStack {
-                    if actionMode == .link {
-                        ShareLinkPreview(title: book.displayReference(hadith.displayNumber), link: shareLink)
-                    } else if actionMode == .image {
-                        if let img = generatedImage {
-                            // The PREVIOUS image stays on screen while a regeneration runs (it is never
-                            // nilled mid-flight), dimmed slightly so the swap reads as an update, not a
-                            // teardown - the ayah sheet's fix for the jump-and-reflow on every toggle.
-                            Image(uiImage: img)
-                                .resizable()
-                                .scaledToFit()
-                                .cornerRadius(24)
-                                .padding(.horizontal, 16)
-                                .contextMenu { copyMenu(image: img) }
-                                .opacity(isGeneratingImage ? 0.6 : 1)
-                                .animation(.easeInOut(duration: 0.15), value: isGeneratingImage)
-                                .transition(.opacity)
-                        } else {
-                            // First render only: hold the preview slot at a stable size so the controls
-                            // below don't shift when the image lands.
-                            ProgressView()
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 180)
-                        }
-                    } else {
-                        // The ayah sheet's dark text card, verbatim - except that it SCROLLS: a hadith
-                        // runs many times an ayah's length, and the ayah card's shrink-to-fit would
-                        // render the longest narrations at a few points tall.
-                        ScrollView {
-                            Text(composedAttributedText)
-                                .font(.body)
-                                .textSelection(.enabled)
-                                .lineLimit(nil)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                // With the English in it the preview reads left to right in the Arabic
-                                // interface too, as the shared text does; Arabic alone follows the interface.
-                                .leftToRightContent(includeEnglish && (!text.text.isEmpty || !text.narrator.isEmpty))
-                                .padding()
-                        }
-                        .background(Color.black)
-                        .cornerRadius(24)
-                        .padding(.horizontal, 16)
-                        .contextMenu { copyMenu(image: generatedImage) }
-                        .transition(.opacity.combined(with: .scale(scale: 0.98)))
-                    }
-                }
-                .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut, value: actionMode)
-                .animation(.easeInOut, value: isSharing)
-
-                Spacer()
-
-                // The switches choose what goes on the card or in the text; a link carries neither.
-                if actionMode != .link {
-                    ScrollView {
-                        VStack(spacing: 2) {
-                            toggle("Reference", $includeReference, disabled: includeReference && enabledPartCount == 1)
-
-                            if !text.arabic.isEmpty {
-                                toggle("Arabic", $includeArabic, disabled: includeArabic && enabledPartCount == 1)
-                            }
-
-                            // English carries its narrator line (no separate switch - see the include flags).
-                            if !text.text.isEmpty || !text.narrator.isEmpty {
-                                toggle("English", $includeEnglish, disabled: includeEnglish && enabledPartCount == 1)
-                            }
-
-                            if noteText != nil {
-                                toggle("Include Note", $includeNote, disabled: false)
-                            }
-
-                            // The face and the tashkeel switch shape the card rather than choosing what
-                            // goes on it: they are in the toolbar menu (`optionsMenu`).
-                        }
-                    }
-                    .frame(maxHeight: 200)
-                }
-
-                Picker("Action Mode", selection: $actionMode) {
-                    Text("Image").tag(ActionMode.image)
-                    Text("Text").tag(ActionMode.text)
-                    Text("Link").tag(ActionMode.link)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.vertical, 4)
-
-                HStack(spacing: 12) {
-                    actionButton(String(localized: "Copy")) {
-                        performCopyOrGenerate()
-                    }
-
-                    actionButton(String(localized: "Share"), isAnimating: isSharing) {
-                        performShareOrGenerate()
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.bottom)
-                .sheet(isPresented: $showingActivityView) {
-                    // didCompleteShare gates the auto-dismiss below: cancelling the system sheet must
-                    // not throw away the configured preview.
-                    if #available(iOS 16.0, *) {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                            .presentationDetents([.medium])
-                    } else {
-                        ActivityView(activityItems: activityItems, onComplete: { didCompleteShare = $0 })
-                    }
-                }
-            }
-            .navigationTitle(book.displayReference(hadith.displayNumber))
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    // The options only shape the Arabic: nothing to offer without it, or for a link.
-                    if includeArabic, !text.arabic.isEmpty, actionMode != .link {
-                        optionsMenu
-                    }
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
-            // Full-size before the wash so the background always covers the whole sheet.
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accentWashedBackground()
-        }
-        .accentColor(settings.accentColor.color)
-        .onAppear {
-            guard !didInit else { return }
-            didInit = true
-
-            withAnimation {
-                actionMode = ActionMode.restored(storedActionModeRaw)
-                generatePreviewImage()
-            }
-
-            DispatchQueue.main.async {
-                didFinishInitialSetup = true
-            }
-        }
-        // Every trigger below is gated on didFinishInitialSetup, the ayah sheet's rule: onAppear already
-        // renders once explicitly, and its own state seeding used to echo through as a second, discarded render.
-        .onChange(of: includeReference) { _ in regenerate() }
-        .onChange(of: includeArabic) { _ in regenerate() }
-        .onChange(of: includeEnglish) { _ in regenerate() }
-        .onChange(of: hideTashkeel) { _ in regenerate() }
-        .onChange(of: includeNote) { _ in regenerate() }
-        .onChange(of: shareFontFaceRaw) { _ in regenerate() }
-        .onChange(of: actionMode) { newValue in
-            if didFinishInitialSetup { settings.hapticFeedback() }
-            // A link is a one-off, never the mode the sheet reopens in (`ActionMode.restored`).
-            if newValue != .link { storedActionModeRaw = newValue.rawValue }
-            if newValue == .image && generatedImage == nil { generatePreviewImage() }
-        }
-        .onChange(of: showingActivityView) { open in
-            // Close the whole sheet only after a COMPLETED share. On cancel, stay put with the
-            // configured preview intact.
-            if !open && didCompleteShare {
-                // A finished share with the sheet on its way out: a natural break for the review
-                // prompt (AppReview.swift). `ActivityView` has already counted the share itself.
-                AppReviewManager.shared.notePause()
-                presentationMode.wrappedValue.dismiss()
-            }
-        }
-    }
-
-    private func regenerate() {
-        guard didFinishInitialSetup else { return }
-        settings.hapticFeedback()
-        generatePreviewImage()
-    }
-
-    /// What shapes the Arabic on the card, as the toolbar options menu (Design Grammar 6, the ayah
-    /// share sheet's layout): the face in image mode, and the tashkeel switch.
-    private var optionsMenu: some View {
-        Menu {
-            if actionMode == .image {
-                // The face is a property of the drawn card, not of the text.
-                Picker("Arabic Font", selection: shareFaceBinding) {
-                    Text("Uthmani").tag(Settings.IslamArabicFace.uthmani)
-                    Text("IndoPak").tag(Settings.IslamArabicFace.indopak)
-                    Text("Hijazi").tag(Settings.IslamArabicFace.hijazi)
-                    Text("Kufi").tag(Settings.IslamArabicFace.kufi)
-                    Text("Basic").tag(Settings.IslamArabicFace.basic)
-                }
-                .pickerStyle(.menu)
-            }
-            // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
-            // rows with stray checkmarks (see the memory note on menu toggles).
-            Toggle(isOn: $hideTashkeel) {
-                Label("Hide Tashkeel and Signs", systemImage: "textformat")
-            }
-            .toggleStyle(.automatic)
-        } label: {
-            Image(systemName: "slider.horizontal.3")
-        }
-        .fixedMenuOrder()
-        .tint(settings.accentColor.color)
-        .accessibilityLabel("Share options")
-    }
-
-    @ViewBuilder
-    private func toggle(_ title: LocalizedStringKey, _ binding: Binding<Bool>, disabled: Bool) -> some View {
-        Toggle(isOn: binding.animation(.easeInOut)) {
-            Text(title).foregroundColor(.primary)
-        }
-        .tint(settings.accentColor.color)
-        .disabled(disabled)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 4)
-    }
-
-    /// A secondary option (one that modifies a part) at the same size as the part's own switch: until
-    /// 2026-10-26 it was scaled to 0.8, the one shrunken switch left in the app.
-    @ViewBuilder
-    private func compactToggle(_ title: LocalizedStringKey, _ binding: Binding<Bool>) -> some View {
-        Toggle(title, isOn: binding.animation(.easeInOut))
-            .tint(settings.accentColor.color)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 4)
-    }
-
-    private func actionButton(_ title: String, isAnimating: Bool = false, action: @escaping () -> Void) -> some View {
-        Button {
-            settings.hapticFeedback()
-            action()
-        } label: {
-            Text(title)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .foregroundColor(.primary)
-                .scaleEffect(isAnimating ? 0.96 : 1)
-        }
-        .conditionalGlassEffect(useColor: 0.25)
-    }
-
-    private func copyMenu(image: UIImage?) -> some View {
-        Group {
-            Text("Copy")
-                .foregroundStyle(.secondary)
-
-            Button {
-                settings.hapticFeedback()
-                UIPasteboard.general.string = composed
-            } label: { Label("Copy Text", systemImage: "doc.on.doc") }
-
-            if let image {
-                Button {
-                    settings.hapticFeedback()
-                    UIPasteboard.general.image = image
-                } label: { Label("Copy Image", systemImage: "doc.on.doc.fill") }
-            }
-        }
-    }
-
-    private func animateShare(completion: @escaping () -> Void) {
-        withAnimation(.spring(response: 0.2, dampingFraction: 0.7)) {
-            isSharing = true
-        }
-
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            completion()
-
-            withAnimation(.easeOut(duration: 0.18)) {
-                isSharing = false
-            }
-        }
-    }
-
-    private func presentShareSheet(with items: [Any]) {
-        animateShare {
-            didCompleteShare = false
-            activityItems = items
-            showingActivityView = true
-        }
-    }
-
-    private func performCopyOrGenerate() {
-        // Copying a hadith to take somewhere else is a small win for the review prompt
-        // (AppReview.swift), and with this sheet about to close, a moment it may ask at.
-        AppReviewManager.shared.celebrate(.small)
-        switch actionMode {
-        case .link:
-            UIPasteboard.general.string = shareLink.url.absoluteString
-            presentationMode.wrappedValue.dismiss()
-        case .text:
-            UIPasteboard.general.string = composed
-            presentationMode.wrappedValue.dismiss()
-        case .image:
-            if let img = generatedImage {
-                UIPasteboard.general.image = img
-                presentationMode.wrappedValue.dismiss()
-            } else {
-                generatePreviewImage { img in
-                    UIPasteboard.general.image = img
-                    presentationMode.wrappedValue.dismiss()
-                }
-            }
-        }
-    }
-
-    private func performShareOrGenerate() {
-        switch actionMode {
-        case .link:
-            presentShareSheet(with: [AppLinkShareItem(link: shareLink, title: book.displayReference(hadith.displayNumber))])
-        case .text:
-            presentShareSheet(with: [composed])
-        case .image:
-            if let img = generatedImage {
-                presentShareSheet(with: [img])
-            } else {
-                generatePreviewImage { img in
-                    presentShareSheet(with: [img])
-                }
-            }
-        }
-    }
-
-    /// The Link mode's link (AppLink.swift): the hadith by the number printed beside it, checked
-    /// against the book so the link leads back to this row and no other.
-    private var shareLink: AppLink {
-        AppLink.hadith(hadith, in: book, data: HadithStore.shared.book(book))
-    }
-
-    // MARK: Card rendering
-
-    /// Everything the card is drawn from, captured on the main actor before the render hops queues -
-    /// the ayah sheet's rule: the render queue must never read view state a later toggle could be
-    /// rewriting (and `UIScreen.main` is main-thread-only).
-    private struct RenderInput {
-        /// The Arabic reference's two halves (empty when the reference is off): the title is drawn in
-        /// the share face, the number in the rounded face, the ayah card's split.
-        var arabicReferenceTitle: String
-        var arabicReferenceNumber: String
-        var englishReference: String
-        var arabic: String
-        var narrator: String
-        var english: String
-        var grades: [(name: String, grade: String)]
-        var note: String?
-        var arabicFontName: String
-        var arabicUsesCustomFace: Bool
-        var accent: UIColor
-        var highlightAllahNames: Bool
-        var screenWidth: CGFloat
-    }
-
-    private func renderInput() -> RenderInput {
-        let text = hadith.allText
-        // Hide Tashkeel, the Share Ayah option's twin: strip the diacritics for a cleaner card.
-        let arabicText = includeArabic
-            ? (hideTashkeel ? text.arabic.removingArabicDiacriticsAndSigns : text.arabic)
-            : ""
-        // The KFGQPC faces DROP contextual shaping past a length cliff (every letter renders isolated),
-        // so the longest narrations fall back to the system face on the card too - the live rows' rule,
-        // see `arabicShapingCharacterLimit`. "Basic" is a sentinel with no real UIFont, and lands on the
-        // same rounded-system fallback in `drawImage`.
-        let usesCustomFace = shareFace != .basic && arabicText.count < Settings.arabicShapingCharacterLimit
-        return RenderInput(
-            arabicReferenceTitle: includeReference ? Self.arabicReferenceTitle(book: book, hideTashkeel: hideTashkeel) : "",
-            arabicReferenceNumber: includeReference ? Self.arabicDigits(hadith.displayNumber) : "",
-            englishReference: includeReference ? Self.englishReference(book: book, hadith: hadith) : "",
-            arabic: arabicText,
-            // The narrator travels with the English, never separately (see `composedText`).
-            narrator: includeEnglish ? text.narrator : "",
-            english: includeEnglish ? text.text : "",
-            // No toggle: the grading always travels with the share.
-            grades: hadith.grades,
-            note: includeNote ? noteText : nil,
-            arabicFontName: usesCustomFace ? shareFace.fontName : Settings.systemArabicFontName,
-            arabicUsesCustomFace: usesCustomFace,
-            accent: settings.accentColor.color.uiColor,
-            highlightAllahNames: settings.highlightAllahNamesHadith,
-            // Clamped to a phone-like measure, exactly like the ayah card: on iPad/Mac the SCREEN is
-            // 800-1400pt wide even when the window is narrow, and a card laid out that wide reads terribly.
-            screenWidth: min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth)
-        )
-    }
-
-    /// Renders off the main thread on a serial queue, ShareAyah's way, so toggling never hitches the sheet.
-    private func generatePreviewImage(completion: @escaping (UIImage) -> Void = { _ in }) {
-        let input = renderInput()
-        let generationID = imageGenerationID + 1
-        imageGenerationID = generationID
-        // The previous image deliberately STAYS visible (dimmed via isGeneratingImage) while this render
-        // runs - nilling it here would collapse the preview to zero height and make the sheet jump.
-        isGeneratingImage = true
-        Self.shareImageQueue.async {
-            // Superseded before we even started drawing? Skip the render entirely instead of drawing an
-            // image only to discard it. main.sync is deadlock-free here: nothing on the main thread ever
-            // blocks on this queue.
-            let stillCurrent = DispatchQueue.main.sync { self.imageGenerationID == generationID }
-            guard stillCurrent else { return }
-
-            let img: UIImage = autoreleasepool { Self.drawImage(input) }
-            DispatchQueue.main.async {
-                guard self.imageGenerationID == generationID else { return }
-                // Scoped to the image swap only - an unscoped withAnimation animates the whole sheet's
-                // layout and amplifies the jump.
-                withAnimation(.easeInOut(duration: 0.15)) {
-                    self.generatedImage = img
-                    self.isGeneratingImage = false
-                }
-                if self.actionMode == .image {
-                    self.activityItems = [img]
-                }
-                completion(img)
-            }
-        }
-    }
-
-    /// The share card, drawn with `ShareAyahSheet.drawImage`'s layout: one attributed string composed
-    /// block by block, measured against a screen-derived canvas, drawn on a black card at corner
-    /// radius 20 with the logo + app-name watermark centered at the foot.
-    private static func drawImage(_ input: RenderInput) -> UIImage {
-        // Rounded, to match the app's system-font design (the `fontDesign` environment does not reach
-        // this UIKit-drawn image, so the design is asked for explicitly).
-        let bodyFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize)
-        // The same 1.15x Arabic scale the ayah card uses, with the same rounded-system fallback for the
-        // faces that have no real UIFont.
-        let arabicSize = bodyFont.pointSize * 1.15
-        let arabicFont = UIFont(name: input.arabicFontName, size: arabicSize)
-            ?? UIFont.roundedSystemFont(ofSize: arabicSize)
-        let captionFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2).pointSize)
-        let narratorFont = UIFont.italicSystemFont(ofSize: bodyFont.pointSize * 0.9)
-
-        let textColor = UIColor.white
-        // The ayah card's secondary caption color, RESOLVED for a dark card: this runs off the main
-        // thread, where `UITraitCollection.current` is unspecified, and an unresolved secondaryLabel can
-        // come back as near-black on the black card.
-        let secondaryColor = UIColor.secondaryLabel.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
-        let accent = input.accent
-
-        // --- Layout constants (ShareAyah's, unchanged)
-        let padding: CGFloat = 20, spacing: CGFloat = 8, extraSpacing: CGFloat = 30
-        let iPhoneCanvasCap: CGFloat = 500
-        let deviceWidth = input.screenWidth - 50
-        let maxWidth = min(deviceWidth, iPhoneCanvasCap)
-
-        // Paragraph styles
-        let right = NSMutableParagraphStyle(); right.alignment = .right
-        let left  = NSMutableParagraphStyle(); left.alignment  = .left
-        let cent  = NSMutableParagraphStyle(); cent.alignment  = .center
-
-        // Attr dictionaries
-        let bodyAttr = [NSAttributedString.Key.font: bodyFont, .foregroundColor: textColor, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let arAttr = [NSAttributedString.Key.font: arabicFont, .foregroundColor: textColor, .paragraphStyle: right] as [NSAttributedString.Key: Any]
-        let accentAttr = [NSAttributedString.Key.font: bodyFont, .foregroundColor: accent, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let arAccent = [NSAttributedString.Key.font: arabicFont, .foregroundColor: accent, .paragraphStyle: right] as [NSAttributedString.Key: Any]
-        let narratorAttr = [NSAttributedString.Key.font: narratorFont, .foregroundColor: secondaryColor, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let captionAttr = [NSAttributedString.Key.font: captionFont, .foregroundColor: secondaryColor, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let captionAccentAttr = [NSAttributedString.Key.font: captionFont, .foregroundColor: accent, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let centAccent = [NSAttributedString.Key.font: bodyFont, .foregroundColor: accent, .paragraphStyle: cent] as [NSAttributedString.Key: Any]
-
-        // --- Compose the full attributed text once
-        let text = NSMutableAttributedString()
-        func append(_ str: String, _ attrs: [NSAttributedString.Key: Any], highlightAllah: Bool = true) {
-            let piece = NSMutableAttributedString(string: str, attributes: attrs)
-            // The Share Ayah card's Allah-name reddening (Arabic pattern match + English "Allah") - the
-            // live rows highlight the names, so the shared image must too.
-            ShareAyahSheet.applyAllahHighlight(
-                to: piece,
-                source: str,
-                enabled: highlightAllah && input.highlightAllahNames
-            )
-            text.append(piece)
-        }
-        func sepIfNeeded() { if text.length > 0 { append("\n\n", bodyAttr, highlightAllah: false) } }
-
-        // The ayah card's grammar: each script's block opens with the reference in its own script, in
-        // accent. "[سُنَن أَبِي داوُد ١٢٠]" over the Arabic (the title in the share face, the digits in
-        // the rounded face, exactly the ayah card's "[سورة البقرة ٢:١٢٠]" split), "[Sunan Abi Dawud 120]"
-        // over the narrator and English.
-        if !input.arabic.isEmpty {
-            if !input.arabicReferenceTitle.isEmpty {
-                append("[\(input.arabicReferenceTitle) ", arAccent, highlightAllah: false)
-                append("\(input.arabicReferenceNumber)]", accentAttr, highlightAllah: false)
-                append("\n", bodyAttr, highlightAllah: false)
-            }
-            append(input.arabic, arAttr)
-        }
-
-        if !input.narrator.isEmpty || !input.english.isEmpty {
-            sepIfNeeded()
-            if !input.englishReference.isEmpty {
-                append(input.englishReference, accentAttr, highlightAllah: false)
-                append("\n", bodyAttr, highlightAllah: false)
-            }
-
-            // The narrator sits directly above the English on a single break - the ayah card's grammar
-            // for an attribution line and the text it introduces ("- Saheeh International").
-            if !input.narrator.isEmpty {
-                append(input.narrator, narratorAttr)
-                if !input.english.isEmpty { append("\n", bodyAttr, highlightAllah: false) }
-            }
-
-            if !input.english.isEmpty {
-                append(input.english, bodyAttr)
-            }
-        } else if input.arabic.isEmpty, !input.englishReference.isEmpty {
-            // The reference alone (every text part off): the bare English citation, as before.
-            append(input.englishReference, accentAttr, highlightAllah: false)
-        }
-
-        // The grade line, drawn exactly as `HadithGradeLine` draws it on screen: the verdict term in the
-        // accent color, the grader's name secondary. No ranking, no per-verdict color-coding.
-        if !input.grades.isEmpty {
-            sepIfNeeded()
-            append(String(localized: "Grade: "), captionAttr, highlightAllah: false)
-            if let isolate = HadithGradeLine.verdictRunIsolate { append(isolate.open, captionAttr, highlightAllah: false) }
-            for (index, entry) in input.grades.enumerated() {
-                if index > 0 { append(" · ", captionAttr, highlightAllah: false) }
-                append(entry.grade, captionAccentAttr, highlightAllah: false)
-                if !entry.name.isEmpty {
-                    append(" (\(entry.name))", captionAttr, highlightAllah: false)
-                }
-            }
-            if let isolate = HadithGradeLine.verdictRunIsolate { append(isolate.close, captionAttr, highlightAllah: false) }
-        }
-
-        if let note = input.note {
-            sepIfNeeded()
-            append(String(localized: "- Note"), captionAttr, highlightAllah: false)
-            append("\n", bodyAttr, highlightAllah: false)
-            append(note, bodyAttr)
-        }
-
-        guard text.length > 0 else { return UIImage() }
-
-        // --- Watermark (the ayah card's, unchanged): the app logo beside the full app name, in accent.
-        let wmString = AppIdentifiers.appFullName
-        let wmText = NSAttributedString(string: wmString, attributes: centAccent)
-        var logo = UIImage(named: AppIdentifiers.appName)
-
-        var wmTextSize = wmText.size()
-        var logoSize = CGSize(width: wmTextSize.height, height: wmTextSize.height)
-        let availWidth = maxWidth - 2*padding
-        let desiredWmW = logoSize.width + spacing + wmTextSize.width
-
-        if desiredWmW > availWidth {
-            let scale = availWidth / desiredWmW
-            wmTextSize = CGSize(width: wmTextSize.width*scale, height: wmTextSize.height*scale)
-            logoSize = CGSize(width: logoSize.width*scale, height: logoSize.height*scale)
-            if let img = logo {
-                let r = UIGraphicsImageRenderer(size: logoSize)
-                logo = r.image { _ in img.draw(in: CGRect(origin: .zero, size: logoSize)) }
-            }
-        }
-
-        let constraint = CGSize(width: availWidth, height: .greatestFiniteMagnitude)
-        var textRect = text.boundingRect(with: constraint, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).integral
-        // The longest narrations (Muslim 6843 runs to 31,700 characters) made a card some 20,000 pt
-        // tall, drawn twice at screen scale: about 250 MB a bitmap and a jetsam kill as the sheet
-        // opened (Quality Guide C4). Past `maxCardTextHeight` the text stops at a line and says
-        // where the rest is; the whole card is drawn once, at a scale that keeps the bitmap inside
-        // `maxCardPixels`. An ordinary hadith is untouched on both counts.
-        if textRect.height > Self.maxCardTextHeight {
-            let storage = NSTextStorage(attributedString: text)
-            let layout = NSLayoutManager()
-            storage.addLayoutManager(layout)
-            let container = NSTextContainer(size: CGSize(width: availWidth, height: Self.maxCardTextHeight))
-            container.lineFragmentPadding = 0
-            layout.addTextContainer(container)
-            let shown = layout.characterRange(forGlyphRange: layout.glyphRange(for: container), actualGlyphRange: nil)
-            if shown.length > 0, shown.length < text.length {
-                text.deleteCharacters(in: NSRange(location: shown.length, length: text.length - shown.length))
-                text.append(NSAttributedString(string: "\n\n" + String(localized: "The narration continues in the app."), attributes: captionAttr))
-                textRect = text.boundingRect(with: constraint, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).integral
-            }
-        }
-        textRect.size.width  += 2*padding
-        textRect.size.height += logoSize.height + extraSpacing + 25
-
-        let canvas = CGRect(origin: .zero, size: CGSize(width: maxWidth, height: textRect.height))
-        let format = UIGraphicsImageRendererFormat.preferred()
-        let area = max(1, canvas.width * canvas.height)
-        format.scale = max(1, min(format.scale, (Self.maxCardPixels / area).squareRoot()))
-
-        return UIGraphicsImageRenderer(size: canvas.size, format: format).image { ctx in
-            UIBezierPath(roundedRect: canvas, cornerRadius: 20).addClip()
-            UIColor.black.setFill(); ctx.fill(canvas)
-            text.draw(in: CGRect(x: padding, y: padding, width: canvas.width - 2*padding, height: canvas.height))
-
-            let wmY = canvas.height - logoSize.height - extraSpacing/2
-            let wmX = (canvas.width - (logoSize.width + spacing + wmTextSize.width)) / 2
-            if let logo = logo {
-                let rect = CGRect(origin: CGPoint(x: wmX, y: wmY), size: logoSize)
-                // Saved and restored, not reset: a reset would also drop the card's rounded clip.
-                ctx.cgContext.saveGState()
-                ctx.cgContext.addPath(UIBezierPath(roundedRect: rect, cornerRadius: logoSize.height*0.25).cgPath)
-                ctx.cgContext.clip(); logo.draw(in: rect)
-                ctx.cgContext.restoreGState()
-            }
-            wmText.draw(in: CGRect(x: wmX + logoSize.width + spacing, y: wmY, width: wmTextSize.width, height: wmTextSize.height))
-        }
-    }
-
-    /// The tallest text a share card draws (points) before it stops and points to the app.
-    private static let maxCardTextHeight: CGFloat = 12_000
-    /// The largest bitmap a share card may take, in pixels (4 bytes each): about 96 MB.
-    private static let maxCardPixels: CGFloat = 24_000_000
-}
+// Share Hadith (`HadithShareSheet`, its words and its card) is in ShareHadith.swift.
 
 /// "Select Text" for a hadith - the ayah rows' `SelectAyahTextSheet`, for a narration (2026-09-21).
 ///
@@ -3338,6 +2768,26 @@ struct SelectHadithTextSheet: View {
                 .textCase(nil)
             }
         }
+    }
+}
+
+/// A citation pill's words: the hadith's number, then its book ("10  Sahih al-Bukhari"). A row of Sahih
+/// Muslim's Introduction carries the Introduction's own numbering (1-92, which Book 1's numbers repeat
+/// from 8 on), so outside its chapter it is qualified as sunnah.com cites it, "Introduction 3  Sahih
+/// Muslim". In the chapter reader the chapter's header above says Introduction already, and the pill
+/// says only "3  Sahih Muslim" (Abu, 2026-11-30: "Why does it even say the chapter ... it's at the top").
+struct HadithCitationText: View {
+    let hadith: HadithBookData.Hadith
+    let book: HadithCatalogBook
+    let numberFont: Font
+    let titleFont: Font
+    /// false where the chapter's header names the Introduction above the row.
+    var qualifiesIntroduction: Bool = true
+
+    var body: some View {
+        let number = !qualifiesIntroduction && hadith.isIntroduction ? hadith.citation ?? hadith.displayNumber : hadith.displayNumber
+        Text(HadithCatalogBook.displayNumber(number)).font(numberFont)
+        Text(book.displayTitle).font(titleFont)
     }
 }
 #endif

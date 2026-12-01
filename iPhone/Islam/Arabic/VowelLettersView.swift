@@ -587,7 +587,7 @@ struct VowelOrConsonantPracticeView: View {
         return Button {
             guard chosen == nil else { return }
             Settings.shared.hapticFeedback()
-            chosen = vowel
+            withAnimation(StudyMotion.settle) { chosen = vowel }
             if isAnswer { correct += 1 }
         } label: {
             VStack(spacing: 2) {
@@ -619,6 +619,7 @@ struct VowelOrConsonantPracticeView: View {
                     .stroke(stroke, lineWidth: 2)
             )
             .opacity(answered && !isAnswer && !isWrongPick ? 0.45 : 1)
+            .studyAnswerFeedback(StudyChoiceState(answered: answered, isAnswer: isAnswer, picked: chosen == vowel))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

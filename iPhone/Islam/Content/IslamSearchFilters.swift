@@ -256,6 +256,9 @@ struct IslamSearchQuery: Sendable {
     let combine: IslamSearchFilters.Combine
     /// The ayah or hadith the query names, when it names one. It replaces the word match for passages.
     let reference: IslamScriptureReference?
+    /// Terms between commas ("buraq, aisha", `SearchTags`), each folded into its run of words: every
+    /// term must be there, each as typed. Nil for a query without them.
+    let terms: [[String]]?
 
     init(_ raw: String, filters: IslamSearchFilters = IslamSearchFilters()) {
         self.raw = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -264,9 +267,73 @@ struct IslamSearchQuery: Sendable {
         match = filters.match
         combine = filters.combine
         reference = IslamScriptureReference.parse(self.raw)
+        let folded = SearchTags.terms(self.raw)?
+            .map { IslamArticles.fold($0).split(separator: " ").map(String.init) }
+            .filter { !$0.isEmpty }
+        terms = (folded?.count ?? 0) > 1 ? folded : nil
     }
 
     var isEmpty: Bool { words.isEmpty && reference == nil }
+
+    /// What has to be found: each typed word, or each term between commas (a run of words).
+    var units: [[String]] { terms ?? words.map { [$0] } }
+
+    /// Two or more things to find, so a passage can take some of them from its article's name.
+    var isSeveral: Bool { (terms != nil || combine == .allWords) && units.count > 1 }
+
+    private func occurrences(_ unit: [String], in text: String) -> Int {
+        guard !text.isEmpty, let first = unit.first else { return 0 }
+        return unit.count == 1 ? Self.count(first, in: text, rule: match) : Self.phraseCount(unit, in: text, rule: match)
+    }
+
+    /// How well one passage answers a query of several words or terms (Abu, 2026-11-30: "make it extra
+    /// easy to search so like if I did Bukhari Shia or Shia Bukhari I can see Bukhari quote"). Compared
+    /// in this order: the words its HEADING carries, the words it carries itself, how often.
+    struct Fit: Comparable {
+        var heading = 0
+        var own = 0
+        var count = 0
+        /// The words the passage is ABOUT: the ones its article is named for or its heading carries.
+        /// Across articles this leads: "Bukhari Shia" is about a passage of Answering the Shia headed
+        /// by al-Bukhari (two of two) before one of What are Hadiths? (al-Bukhari is in its aliases).
+        var topic = 0
+
+        static func < (l: Fit, r: Fit) -> Bool {
+            (l.heading, l.own, l.count) < (r.heading, r.own, r.count)
+        }
+    }
+
+    /// How a passage answers the query, or nil when it does not. `context` is its article's title and
+    /// aliases, folded: with several words or terms, one the article is named for counts as found in
+    /// every passage of it ("Bukhari Shia" is answered by a passage of Answering the Shia that names
+    /// al-Bukhari), as long as the passage carries at least one of them itself. A word the article is
+    /// named for says nothing about which of its passages is meant, so it does not count in the heading.
+    func fit(_ folded: String, _ also: String = "", heading: String = "", context: String = "") -> Fit? {
+        guard !words.isEmpty else { return nil }
+        for word in excluded where Self.count(word, in: folded, rule: match) > 0 || Self.count(word, in: also, rule: match) > 0 {
+            return nil
+        }
+        guard terms != nil || combine == .allWords else { return score(folded, also).map { Fit(count: $0) } }
+        let context = isSeveral ? context : ""
+        var fit = Fit()
+        for unit in units {
+            let count = occurrences(unit, in: folded) + occurrences(unit, in: also)
+            let named = occurrences(unit, in: context) > 0
+            if named { fit.topic += 1 }
+            if count > 0 {
+                fit.own += 1
+                fit.count += count
+                // One word keeps its order by how often it comes (the heading counts only with several).
+                if isSeveral, !named, occurrences(unit, in: heading) > 0 {
+                    fit.heading += 1
+                    fit.topic += 1
+                }
+            } else if !named {
+                return nil
+            }
+        }
+        return fit.own > 0 ? fit : nil
+    }
 
     /// How strongly the query matches the folded texts (a passage's English and its quotes' Arabic):
     /// the number of word occurrences, or nil when it does not match at all.
@@ -274,6 +341,15 @@ struct IslamSearchQuery: Sendable {
         guard !words.isEmpty else { return nil }
         for word in excluded where Self.count(word, in: folded, rule: match) > 0 || Self.count(word, in: also, rule: match) > 0 {
             return nil
+        }
+        if let terms {
+            var total = 0
+            for term in terms {
+                let count = occurrences(term, in: folded) + occurrences(term, in: also)
+                if count == 0 { return nil }
+                total += count
+            }
+            return total
         }
         switch combine {
         case .phrase:
@@ -410,12 +486,17 @@ struct IslamSearchQuery: Sendable {
     }
 
     /// Where the query first sits in folded text: the words together as typed when they are there
-    /// ("al-Fiqh al-Akbar", not the first lone "fiqh"), else the first typed word found.
-    func firstRange(in folded: String) -> Range<String.Index>? {
-        if let phrase = Self.phraseRanges(words, in: folded, rule: match, limit: 1).first { return phrase }
-        if combine == .phrase { return nil }
-        for word in words {
-            if let range = Self.firstRange(of: word, in: folded, rule: match) { return range }
+    /// ("al-Fiqh al-Akbar", not the first lone "fiqh"), else the first typed word (or term) found,
+    /// a word the article is not named for (`context`) before one it is: in Answering the Shia,
+    /// "Shia Bukhari" is about where al-Bukhari is named.
+    func firstRange(in folded: String, context: String = "") -> Range<String.Index>? {
+        if terms == nil, let phrase = Self.phraseRanges(words, in: folded, rule: match, limit: 1).first { return phrase }
+        if terms == nil, combine == .phrase { return nil }
+        let named = units.map { !context.isEmpty && occurrences($0, in: context) > 0 }
+        let ordered = units.indices.filter { !named[$0] } + units.indices.filter { named[$0] }
+        for index in ordered {
+            let unit = units[index]
+            if let range = Self.phraseRanges(unit, in: folded, rule: match, limit: 1).first { return range }
         }
         return nil
     }

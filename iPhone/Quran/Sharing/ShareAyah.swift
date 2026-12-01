@@ -298,20 +298,6 @@ struct ShareAyahSheet: View {
         )
     }
 
-    private func persistentCopyBinding(
-        get: @escaping () -> Bool,
-        set: @escaping (Bool) -> Void,
-        update: @escaping (Bool) -> ShareSettings
-    ) -> Binding<Bool> {
-        Binding(
-            get: get,
-            set: { newValue in
-                set(newValue)
-                shareSettings = update(newValue)
-            }
-        )
-    }
-
     private static func shareArabicText(
         surah: Surah,
         ayah: Ayah,
@@ -558,8 +544,16 @@ struct ShareAyahSheet: View {
         return s
     }
 
+    /// The text preview's words: the surface's own ink (the Text's foreground style), the name of
+    /// Allah in red where the reader highlights it.
     private var shareAttributedText: AttributedString {
-        Self.allahHighlightedSwiftUIText(shareText, baseColor: .white, enabled: settings.highlightAllahNames)
+        let source = shareText
+        var text = AttributedString(source)
+        guard settings.highlightAllahNames else { return text }
+        for range in ShareAllahInk.nsRanges(in: source) {
+            if let found = Range(range, in: text) { text[found].foregroundColor = Color.red }
+        }
+        return text
     }
 
     private func combinedName(translit: String, english: String) -> String {
@@ -743,49 +737,50 @@ struct ShareAyahSheet: View {
 
     var body: some View {
         SheetNavigationContainer {
-            VStack {
-                Spacer()
+            VStack(spacing: 0) {
+                // What is being made comes first, the picture, the words or a link; the preview and
+                // the choices under it follow. It sat between the switches and the buttons before.
+                Picker("Action Mode", selection: $actionMode) {
+                    if imageAllowed { Text("Image").tag(ActionMode.image) }
+                    Text("Text").tag(ActionMode.text)
+                    Text("Link").tag(ActionMode.link)
+                }
+                .pickerStyle(SegmentedPickerStyle())
+                .padding(.horizontal, 16)
+                .padding(.top, 4)
+                .padding(.bottom, 6)
 
-                ZStack {
-                    if actionMode == .link {
-                        // The link opens the first ayah of a selection: a link names one place.
-                        ShareLinkPreview(title: ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber), link: shareLink)
-                    } else if actionMode == .image {
-                        if let img = generatedImage {
-                            // The PREVIOUS image stays on screen while a regeneration runs (it is never
-                            // nilled mid-flight), dimmed slightly so the swap reads as an update, not a
-                            // teardown - this is what stopped the sheet's jump-and-reflow on every toggle.
-                            //
-                            // Several ayahs can make a tall card: one taller than about 1.4 of its
-                            // width scrolls at full width rather than shrinking into the slot, where
-                            // a dozen ayahs were unreadable. A short one stays centred like a single.
-                            if isMultiple, img.size.height > img.size.width * 1.4 {
-                                ScrollView {
-                                    previewImage(img)
-                                        .padding(.vertical, 8)
-                                }
+                // The preview takes every point the controls leave it.
+                GeometryReader { slot in
+                    ZStack {
+                        switch actionMode {
+                        case .link:
+                            // The link opens the first ayah of a selection: a link names one place.
+                            ShareLinkPreview(title: ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber),
+                                             link: shareLink)
+                        case .image:
+                            if let img = generatedImage {
+                                // The PREVIOUS image stays on screen while a regeneration runs (it is never
+                                // nilled mid-flight), dimmed slightly so the swap reads as an update, not a
+                                // teardown: this is what stopped the sheet's jump-and-reflow on every toggle.
+                                cardPreview(img, in: slot.size)
                             } else {
-                                previewImage(img)
+                                // First render only.
+                                ProgressView()
                             }
-                        } else {
-                            // First render only: hold the preview slot at a stable size so the controls
-                            // below don't shift when the image lands.
-                            ProgressView()
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 180)
+                        case .text:
+                            // Long text scrolls rather than shrinking to fit; short text rests in the middle.
+                            ScrollView {
+                                textPreview
+                                    .padding(.vertical, 12)
+                                    .frame(maxWidth: .infinity, minHeight: slot.size.height)
+                            }
                         }
-                    } else if refs.count > 3 {
-                        // Long text scrolls rather than shrinking to fit (see the image above).
-                        ScrollView {
-                            textPreview
-                                .padding(.vertical, 8)
-                        }
-                    } else {
-                        textPreview
                     }
+                    .frame(width: slot.size.width, height: slot.size.height)
                 }
                 .scaleEffect(isSharing ? 0.98 : 1)
-                .animation(.easeInOut, value: actionMode)
+                .animation(.easeInOut(duration: 0.2), value: actionMode)
                 .animation(.easeInOut, value: isSharing)
 
                 // Hafs's words standing in for the share riwayah's (`hafsFallbackNotice`), under the
@@ -797,67 +792,9 @@ struct ShareAyahSheet: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 24)
+                        .padding(.top, 4)
                         .transition(.opacity)
                 }
-
-                Spacer()
-
-                // The switches choose what goes on the card or in the text; a link carries neither.
-                if actionMode != .link {
-                    ScrollView {
-                        VStack(spacing: 2) {
-                            if actionMode == .image {
-                                backdropRow
-                            }
-                            toggle("Arabic", persistentCopyBinding(
-                                get: { storedCopyArabic },
-                                set: { storedCopyArabic = $0 },
-                                update: { updatedShareSettings(arabic: $0) }
-                            ),
-                                   disabled: !shareSettings.transliteration && !shareSettings.englishSaheeh && !shareSettings.englishMustafa)
-
-                            toggle("Transliteration", persistentCopyBinding(
-                                get: { storedCopyTransliteration },
-                                set: { storedCopyTransliteration = $0 },
-                                update: { updatedShareSettings(transliteration: $0) }
-                            ),
-                                   disabled: !shareSettings.arabic && !shareSettings.englishSaheeh && !shareSettings.englishMustafa)
-                            toggle("Translation - Saheeh International", persistentCopyBinding(
-                                get: { storedCopyEnglishSaheeh },
-                                set: { storedCopyEnglishSaheeh = $0 },
-                                update: { updatedShareSettings(englishSaheeh: $0) }
-                            ),
-                                   disabled: !shareSettings.arabic && !shareSettings.transliteration && !shareSettings.englishMustafa)
-                            toggle("Translation - Mustafa Khattab", persistentCopyBinding(
-                                get: { storedCopyEnglishMustafa },
-                                set: { storedCopyEnglishMustafa = $0 },
-                                update: { updatedShareSettings(englishMustafa: $0) }
-                            ),
-                                   disabled: !shareSettings.arabic && !shareSettings.transliteration && !shareSettings.englishSaheeh)
-
-                            if noteText != nil {
-                                Toggle("Include Note", isOn: $includeNote.animation(.easeInOut))
-                                    .tint(settings.accentColor.color)
-                                    .padding(.horizontal, 20)
-                                    .padding(.vertical, 4)
-                            }
-
-                            // Everything that shapes the card rather than choosing what goes on it (the
-                            // face, tajweed, the cleanup switches, the information lines, the riwayah) is
-                            // in the toolbar menu: `optionsMenu`.
-                        }
-                    }
-                    .frame(maxHeight: 200)
-                }
-
-                Picker("Action Mode", selection: $actionMode) {
-                    if imageAllowed { Text("Image").tag(ActionMode.image) }
-                    Text("Text").tag(ActionMode.text)
-                    Text("Link").tag(ActionMode.link)
-                }
-                .pickerStyle(SegmentedPickerStyle())
-                .padding(.horizontal, 16)
-                .padding(.vertical, 4)
 
                 if !imageAllowed {
                     // Past `imageAyahLimit` there is no card, and the sheet says why instead of greying a segment.
@@ -867,20 +804,43 @@ struct ShareAyahSheet: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, 24)
-                        .padding(.vertical, 4)
+                        .padding(.top, 4)
+                }
+
+                // The card's design and what goes on it (or into the text); a link carries neither.
+                // Everything that shapes the card rather than choosing what goes on it (the face,
+                // tajweed, the cleanup switches, the information lines, the riwayah) is in the
+                // toolbar menu: `optionsMenu`.
+                if actionMode != .link {
+                    VStack(spacing: 12) {
+                        if actionMode == .image { styleRow }
+                        includeRow
+                    }
+                    .padding(.top, 10)
                 }
 
                 HStack(spacing: 12) {
-                    actionButton(String(localized: "Copy")) {
+                    Button {
                         performCopyOrGenerate()
+                    } label: {
+                        Label("Copy", systemImage: "doc.on.doc")
+                            .font(.headline)
                     }
+                    .buttonStyle(.glassAction(tinted: false))
 
-                    actionButton(String(localized: "Share"), isAnimating: isSharing)  {
+                    Button {
+                        settings.hapticFeedback()
                         performShareOrGenerate()
+                    } label: {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                            .font(.headline)
+                            .scaleEffect(isSharing ? 0.96 : 1)
                     }
+                    .buttonStyle(.glassAction)
                 }
                 .padding(.horizontal, 16)
-                .padding(.bottom)
+                .padding(.top, 14)
+                .padding(.bottom, 12)
                 .sheet(isPresented: $showingActivityView) {
                     // didCompleteShare gates the auto-dismiss below: cancelling the share sheet used to
                     // dismiss ShareAyahSheet too, throwing away the user's configured preview ("it reset").
@@ -905,6 +865,9 @@ struct ShareAyahSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .accentWashedBackground()
         }
+        // Switched to the card in a sheet that opened at the medium detent (on Text): the card is
+        // drawn at its real size, so the sheet rises to show it.
+        .sheetPrefersLarge(didFinishInitialSetup && actionMode == .image && imageAllowed)
         .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
@@ -1009,89 +972,115 @@ struct ShareAyahSheet: View {
         }
     }
 
-    @ViewBuilder
-    /// The image card's design, one chip per backdrop; the choice is remembered and Copy Image
-    /// from the actions sheet follows it.
-    private var backdropRow: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(ShareBackdrop.allCases) { backdrop in
-                    let selected = storedBackdrop == backdrop.rawValue
-                    Button {
-                        settings.hapticFeedback()
-                        withAnimation(.easeInOut) { storedBackdrop = backdrop.rawValue }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: backdrop.symbol)
-                            Text(backdrop.title)
-                        }
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(selected ? .white : .primary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(selected ? settings.accentColor.color : Color.primary.opacity(0.08)))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
+    /// The image card's design: one small picture per backdrop (`ShareStyleRow`). The choice is
+    /// remembered and Copy Image from the actions sheet follows it.
+    private var styleRow: some View {
+        ShareStyleRow(selection: $storedBackdrop)
+    }
+
+    /// How many of the four parts (Arabic, transliteration, the two translations) are on. The last
+    /// one on stays on: a card or a text of nothing is not a share.
+    private var includedPartCount: Int {
+        [shareSettings.arabic, shareSettings.transliteration, shareSettings.englishSaheeh, shareSettings.englishMustafa]
+            .filter { $0 }.count
+    }
+
+    /// What goes on the card or into the text, one chip each: on is the filled chip. The two
+    /// translations share a chip that opens their two switches, so the row stays three chips wide
+    /// on a phone. They were four full-width switches in a 200 pt scroller that cut the fourth in
+    /// half and left the card a thumbnail above them (Abu, 2026-11-30: "prettier and simpler").
+    private var includeRow: some View {
+        // Wrapped and centered: an ayah with a note has a fourth chip, which takes a second row
+        // rather than running off the edge of a phone.
+        CenteredChipFlow(spacing: 8) {
+            includeChip("Arabic", isOn: shareSettings.arabic) { on in
+                storedCopyArabic = on
+                shareSettings = updatedShareSettings(arabic: on)
             }
-            .padding(.horizontal, 20)
+            includeChip("Transliteration", isOn: shareSettings.transliteration) { on in
+                storedCopyTransliteration = on
+                shareSettings = updatedShareSettings(transliteration: on)
+            }
+            translationChip
+            if noteText != nil {
+                Button {
+                    withAnimation(.easeInOut) { includeNote.toggle() }
+                } label: {
+                    ShareIncludeChipLabel(title: "Note", isOn: includeNote)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(includeNote ? .isSelected : [])
+            }
         }
-        .padding(.vertical, 4)
+        .padding(.horizontal, 16)
     }
 
-    private func previewImage(_ img: UIImage) -> some View {
-        Image(uiImage: img)
-            .resizable()
-            .scaledToFit()
-            .cornerRadius(24)
-            .padding(.horizontal, 16)
-            .contextMenu { copyMenu(image: img) }
-            .opacity(isGeneratingImage ? 0.6 : 1)
-            .animation(.easeInOut(duration: 0.15), value: isGeneratingImage)
-            .transition(.opacity)
+    private func includeChip(_ title: LocalizedStringKey, isOn: Bool, set: @escaping (Bool) -> Void) -> some View {
+        Button {
+            // The last part on stays on.
+            guard !isOn || includedPartCount > 1 else { return }
+            withAnimation(.easeInOut) { set(!isOn) }
+        } label: {
+            ShareIncludeChipLabel(title: title, isOn: isOn)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
+    /// The translations' chip: filled while either is included, and a menu of the two switches,
+    /// which stays open so both can be flipped in one visit.
+    private var translationChip: some View {
+        Menu {
+            // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
+            // rows with stray checkmarks.
+            Toggle("Saheeh International", isOn: Binding(
+                get: { shareSettings.englishSaheeh },
+                set: { on in
+                    storedCopyEnglishSaheeh = on
+                    withAnimation(.easeInOut) { shareSettings = updatedShareSettings(englishSaheeh: on) }
+                }
+            ))
+            .toggleStyle(.automatic)
+            .disabled(shareSettings.englishSaheeh && includedPartCount == 1)
+            Toggle("Clear Quran (Mustafa Khattab)", isOn: Binding(
+                get: { shareSettings.englishMustafa },
+                set: { on in
+                    storedCopyEnglishMustafa = on
+                    withAnimation(.easeInOut) { shareSettings = updatedShareSettings(englishMustafa: on) }
+                }
+            ))
+            .toggleStyle(.automatic)
+            .disabled(shareSettings.englishMustafa && includedPartCount == 1)
+        } label: {
+            ShareIncludeChipLabel(title: "Translation", isOn: shareSettings.englishSaheeh || shareSettings.englishMustafa, isMenu: true)
+        }
+        .fixedMenuOrder()
+        .modifier(ShareMenuStaysOpen())
+    }
+
+    /// The card in the preview slot (`ShareCardPreview`): at its own size where the slot has the
+    /// room, scaled to fit where it does not, scrolling where that would leave it unreadable.
+    private func cardPreview(_ img: UIImage, in slot: CGSize) -> some View {
+        ShareCardPreview(image: img, slot: slot, dimmed: isGeneratingImage) { copyMenu(image: img) }
+    }
+
+    /// The text as it will be pasted, on a surface of the sheet's own (it was white on a black
+    /// slab, shrunk until it fit).
     private var textPreview: some View {
         Text(shareAttributedText)
             .font(.body)
+            .foregroundStyle(.primary)
             .textSelection(.enabled)
             // With a transliteration or a translation in it the preview reads left to
             // right in the Arabic interface too, as the shared text does; Arabic alone
             // follows the interface.
             .leftToRightContent(shareSettings.transliteration || shareSettings.englishSaheeh || shareSettings.englishMustafa)
-            .padding()
-            .background(Color.black)
-            .cornerRadius(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18)
+            .contentSurface(cornerRadius: 22)
             .padding(.horizontal, 16)
             .contextMenu { copyMenu(image: generatedImage) }
-            .lineLimit(nil)
-            .minimumScaleFactor(0.1)
-            .transition(.opacity.combined(with: .scale(scale: 0.98)))
-    }
-
-    private func toggle(_ title: LocalizedStringKey, _ binding: Binding<Bool>, disabled: Bool) -> some View {
-        Toggle(isOn: binding.animation(.easeInOut)) {
-            Text(title).foregroundColor(.primary)
-        }
-        .tint(settings.accentColor.color)
-        .disabled(disabled)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 4)
-    }
-
-    private func actionButton(_ title: String, isAnimating: Bool = false, action: @escaping () -> Void) -> some View {
-        Button {
-            settings.hapticFeedback()
-            action()
-        } label: {
-            Text(title)
-                .frame(maxWidth: .infinity)
-                .padding()
-                .foregroundColor(.primary)
-                .scaleEffect(isAnimating ? 0.96 : 1)
-        }
-        .conditionalGlassEffect(useColor: 0.25)
+            .transition(.opacity)
     }
 
     private func copyMenu(image: UIImage?) -> some View {
@@ -1283,6 +1272,16 @@ extension ShareAyahSheet {
     private static let copyActionModeKey = "shareAyahLastActionMode"
 
     private static let shareIncludeRiwayahKey = "shareIncludeRiwayah"
+
+    /// Whether the sheet opens at full height. It does when it opens on the card, which is drawn at
+    /// its real size and needs the room (at the medium detent it was a thumbnail a third of its
+    /// size), and for a selection long enough that its preview scrolls. Text and Link fit the
+    /// medium detent, and the full height is a drag away either way.
+    static func opensLarge(ayahCount: Int = 1) -> Bool {
+        if ayahCount > 3 { return true }
+        let raw = UserDefaults.standard.string(forKey: copyActionModeKey) ?? ActionMode.image.rawValue
+        return ActionMode.restored(raw) == .image
+    }
 
     /// What "Copy Ayah" copies right now ("as image" / "as text"). The actions sheet showed it as a
     /// caption under a half-width row until 2026-09-22; that row is a grid tile now, and the tile
@@ -1506,363 +1505,295 @@ extension ShareAyahSheet {
                     noteText: noteText, screenWidth: screenWidth, backdrop: backdrop)
     }
 
-    /// The card of one ayah or of several (the reader's Select Ayahs bar). One ayah keeps the layout
-    /// it always had; several are drawn per surah as one Arabic passage with the ayah numbers inline,
-    /// the way a mushaf line reads, then the transliteration and the translations as numbered lines
-    /// under the same reference. `qiraah` is the riwayah the face and the riwayah line follow; each
-    /// entry carries the riwayah its own Arabic is read in.
+    /// The card of one ayah or of several (the reader's Select Ayahs bar), laid out as a quote
+    /// rather than a transcript (2026-11-30): the Arabic is the headline, centered and sized by its
+    /// length; a small Arabic reference crowns it; a diamond rule parts it from the translation;
+    /// and ONE citation under the translation carries what three bracketed headers and the
+    /// "- Translator" lines used to repeat. Several ayahs are drawn per surah as one Arabic passage
+    /// with the ayah numbers inline, the way a mushaf line reads, then the transliteration and the
+    /// translations as numbered lines. `qiraah` is the riwayah the face and the riwayah line
+    /// follow; each entry carries the riwayah its own Arabic is read in.
+    ///
+    /// The card is a column of pieces (`ShareCardPiece`), each measured and drawn on its own by the
+    /// composer the hadith and Name cards share (`ShareCardComposer`), so a rule or an ornament can
+    /// sit between two runs of words; it was one attributed string until then.
     static func composeCard(entries: [ShareAyahEntry], shareSettings: ShareSettings, settings: Settings,
                             qiraah: String, includeNote: Bool, noteText: String?, screenWidth: CGFloat,
                             backdrop: ShareBackdrop) -> UIImage {
         let first = entries[0]
-        let surah = first.surah, ayah = first.ayah, hafsAyah = first.hafsAyah, arabicTail = first.tail
-        // Rounded, to match the app's system-font design (the `fontDesign` environment does not reach this
-        // UIKit-drawn image, so the design is asked for explicitly).
-        let bodyFont   = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize)
-        let selectedArabicFontName = shareSettings.shareArabicFont.isEmpty ? settings.fontArabic : shareSettings.shareArabicFont
-        let arabicFontName = Settings.quranArabicFontName(selectedFontName: selectedArabicFontName, qiraah: qiraah, style: settings.arabicScriptStyle)
-        // Dots-hidden text renders in the chosen face too (the ttfs carry real dotless glyphs now).
-        // The "Basic" sentinel has no real UIFont - it falls back to the ROUNDED system face at the
-        // same 1.15x Arabic scale (the bare bodyFont fallback silently shrank Basic Arabic).
-        let arabicFont = UIFont(name: arabicFontName, size: bodyFont.pointSize * 1.15)
-            ?? UIFont.roundedSystemFont(ofSize: bodyFont.pointSize * 1.15)
-        let arabicNumberFont = UIFont(name: Settings.hafsUthmaniFontName, size: bodyFont.pointSize * 1.15) ?? arabicFont
-        let captionFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2).pointSize)
+        let groups = Self.surahGroups(entries)
+        let single = entries.count == 1
+        let showsInfo = settings.showAyahInformation
+        let wantsEnglish = shareSettings.englishSaheeh || shareSettings.englishMustafa
+        let bothEnglish = shareSettings.englishSaheeh && shareSettings.englishMustafa
+        let anyLatin = shareSettings.transliteration || wantsEnglish
 
-        // The backdrop's inks: the classic card keeps the reader's accent, the designs carry their own.
-        // The accent is dynamic (4.5:1 in each appearance), so it is resolved for the card's ground,
-        // not the phone's: the light variant is the dark one, made for white.
+        // --- The column
+        let iPhoneCanvasCap: CGFloat = 500
+        let maxWidth = min(screenWidth - 50, iPhoneCanvasCap)
+
+        // --- The backdrop's inks: the classic card keeps the reader's accent, the designs carry
+        // their own. The accent is dynamic (4.5:1 in each appearance), so it is resolved for the
+        // card's ground, not the phone's: the light variant is the dark one, made for white.
         let palette = backdrop.palette
-        let textColor      = palette.text
-        let arabicColor    = palette.arabic
-        let secondaryColor = palette.caption
         let accent = ShareInk.readable(palette.accent ?? settings.accentColor.color.uiColor,
                                        on: palette.ground, dark: palette.isDark, minimum: 4.5)
 
-        // --- Layout constants
-        let spacing: CGFloat = 8, extraSpacing: CGFloat = 30
-        let iPhoneCanvasCap: CGFloat = 500
-        let deviceWidth = screenWidth - 50
-        let maxWidth = min(deviceWidth, iPhoneCanvasCap)
-        let padding = backdrop.padding(forWidth: maxWidth)
-        let headroom = backdrop.headroom(forWidth: maxWidth)
+        // --- The Arabic, resolved first: how much of it there is sets how large it is drawn.
+        let arabicTexts: [String] = shareSettings.arabic ? entries.map { entry in
+            Self.shareArabicText(
+                surah: entry.surah,
+                ayah: entry.ayah,
+                cleanArabic: effectiveCleanArabic(shareSettings),
+                hideArabicDots: effectiveHideArabicDots(shareSettings),
+                qiraahOverride: entry.arabicQiraah,
+                tail: entry.tail
+            )
+        } : []
+        let arabicWords = arabicTexts.reduce(0) { $0 + $1.split(whereSeparator: { $0.isWhitespace }).count }
 
-        // Paragraph styles
-        let right = NSMutableParagraphStyle();  right.alignment = .right
-        let left  = NSMutableParagraphStyle();  left.alignment  = .left
-        let cent  = NSMutableParagraphStyle();  cent.alignment  = .center
+        // --- Faces. Rounded, to match the app's system-font design (the `fontDesign` environment
+        // does not reach this UIKit-drawn image, so the design is asked for explicitly).
+        let base = UIFont.preferredFont(forTextStyle: .body).pointSize
+        let bodyFont = UIFont.roundedSystemFont(ofSize: base)
+        let selectedArabicFontName = shareSettings.shareArabicFont.isEmpty ? settings.fontArabic : shareSettings.shareArabicFont
+        let arabicFontName = Settings.quranArabicFontName(selectedFontName: selectedArabicFontName, qiraah: qiraah, style: settings.arabicScriptStyle)
+        // Dots-hidden text renders in the chosen face too (the ttfs carry real dotless glyphs now).
+        // The "Basic" sentinel has no real UIFont: it falls back to the ROUNDED system face at the
+        // same Arabic scale.
+        let arabicSize = (base * arabicCardScale(words: arabicWords)).rounded()
+        let arabicFont = UIFont(name: arabicFontName, size: arabicSize) ?? UIFont.roundedSystemFont(ofSize: arabicSize)
+        // The ayah number's ring is the Uthmani face's, whatever face the words are in.
+        let arabicNumberFont = UIFont(name: Settings.hafsUthmaniFontName, size: arabicSize) ?? arabicFont
+        let headingSize = (base * 1.12).rounded()
+        let headingFont = UIFont(name: arabicFontName, size: headingSize) ?? UIFont.roundedSystemFont(ofSize: headingSize, weight: .semibold)
+        // Digits in the Uthmani face are ayah rings, so the reference's numbers take the system's.
+        let headingNumberFont = UIFont.roundedSystemFont(ofSize: (base * 0.82).rounded(), weight: .semibold)
+        let transliterationFont = UIFont.roundedSystemFont(ofSize: (base * 0.94).rounded())
+        let citationFont = UIFont.roundedSystemFont(ofSize: (base * 0.94).rounded(), weight: .semibold)
+        let kickerFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2).pointSize, weight: .semibold)
+        let captionFont = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption1).pointSize)
 
-        // Attr dictionaries
-        var bodyAttr = [NSAttributedString.Key.font: bodyFont, .foregroundColor: textColor] as [NSAttributedString.Key: Any]
+        // --- Paragraphs
+        func paragraph(_ alignment: NSTextAlignment, _ direction: NSWritingDirection = .natural,
+                       lineSpacing: CGFloat = 0, paragraphSpacing: CGFloat = 0) -> NSParagraphStyle {
+            let style = NSMutableParagraphStyle()
+            style.alignment = alignment
+            style.baseWritingDirection = direction
+            style.lineSpacing = lineSpacing
+            style.paragraphSpacing = paragraphSpacing
+            return style
+        }
+        // One ayah's translation reads as a quote, centered under the Arabic, until it is long
+        // enough to be a paragraph (about seven lines): then, and for the numbered lines of
+        // several ayahs, it is set left, where the eye can find the next line.
+        let longestLatin = entries.map { entry in
+            max(shareSettings.transliteration ? entry.hafsAyah.textTransliteration.count : 0,
+                shareSettings.englishSaheeh ? entry.hafsAyah.textEnglishSaheeh.count : 0,
+                shareSettings.englishMustafa ? entry.hafsAyah.textEnglishMustafa.count : 0)
+        }.max() ?? 0
+        let centersLatin = single && longestLatin <= 280 && (noteText.map { !includeNote || $0.count <= 280 } ?? true)
+        let latinAlignment: NSTextAlignment = centersLatin ? .center : .left
+        let arabicParagraph = paragraph(.center, .rightToLeft, lineSpacing: (arabicSize * 0.1).rounded())
+        // An explicit left-to-right paragraph: the natural one resolves to the right edge when the
+        // interface is Arabic.
+        let latinParagraph = paragraph(latinAlignment, .leftToRight, lineSpacing: 3, paragraphSpacing: single ? 0 : 6)
+        let labelParagraph = paragraph(latinAlignment, .leftToRight)
+        let centerParagraph = paragraph(.center)
+
+        // --- Attributes
+        var bodyAttr: [NSAttributedString.Key: Any] = [.font: bodyFont, .foregroundColor: palette.text, .paragraphStyle: latinParagraph]
+        var transliterationAttr: [NSAttributedString.Key: Any] = [.font: transliterationFont, .foregroundColor: palette.text.withAlphaComponent(0.8), .paragraphStyle: latinParagraph]
         if palette.textShadow {
-            // Translation lines over scenery carry a soft shadow so they read on the sky.
+            // Lines over scenery carry a soft shadow so they read on the sea.
             let shadow = NSShadow()
             shadow.shadowOffset = CGSize(width: 0, height: 1)
             shadow.shadowBlurRadius = 8
             shadow.shadowColor = UIColor(white: 0, alpha: 0.55)
             bodyAttr[.shadow] = shadow
+            transliterationAttr[.shadow] = shadow
         }
-        // The transliteration and the translations: an explicit left-to-right paragraph, because the
-        // default (natural) one resolves to the right edge when the interface is Arabic.
-        let englishParagraph = NSMutableParagraphStyle()
-        englishParagraph.alignment = .left
-        englishParagraph.baseWritingDirection = .leftToRight
-        var englishBodyAttr = bodyAttr
-        englishBodyAttr[.paragraphStyle] = englishParagraph
-        let arAttr = [NSAttributedString.Key.font: arabicFont, .foregroundColor: arabicColor, .paragraphStyle: right] as [NSAttributedString.Key: Any]
-        let arNumberAttr = [NSAttributedString.Key.font: arabicNumberFont, .foregroundColor: arabicColor, .paragraphStyle: right] as [NSAttributedString.Key: Any]
-        let accentAttr = [NSAttributedString.Key.font: bodyFont, .foregroundColor: accent, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let arAccent = [NSAttributedString.Key.font: arabicFont, .foregroundColor: accent, .paragraphStyle: right] as [NSAttributedString.Key: Any]
-        let centAccent = [NSAttributedString.Key.font: bodyFont, .foregroundColor: accent, .paragraphStyle: cent] as [NSAttributedString.Key: Any]
-        let captionAttr = [NSAttributedString.Key.font: captionFont, .foregroundColor: secondaryColor, .paragraphStyle: left] as [NSAttributedString.Key: Any]
-        let captionCentAttr = [NSAttributedString.Key.font: captionFont, .foregroundColor: secondaryColor, .paragraphStyle: cent] as [NSAttributedString.Key: Any]
+        let arAttr: [NSAttributedString.Key: Any] = [.font: arabicFont, .foregroundColor: palette.arabic, .paragraphStyle: arabicParagraph]
+        let arNumberAttr: [NSAttributedString.Key: Any] = [.font: arabicNumberFont, .foregroundColor: palette.arabic, .paragraphStyle: arabicParagraph]
+        let headingParagraph = paragraph(.center, .rightToLeft)
+        let headingNameAttr: [NSAttributedString.Key: Any] = [.font: headingFont, .foregroundColor: accent, .paragraphStyle: headingParagraph]
+        let headingNumberAttr: [NSAttributedString.Key: Any] = [.font: headingNumberFont, .foregroundColor: accent, .paragraphStyle: headingParagraph]
+        let labelAttr: [NSAttributedString.Key: Any] = [.font: citationFont, .foregroundColor: accent, .paragraphStyle: labelParagraph]
+        let citationAttr: [NSAttributedString.Key: Any] = [.font: citationFont, .foregroundColor: accent, .paragraphStyle: centerParagraph]
+        let captionAttr: [NSAttributedString.Key: Any] = [.font: captionFont, .foregroundColor: palette.caption, .paragraphStyle: centerParagraph]
 
-        // --- Compose full attributed text once
-        let text = NSMutableAttributedString()
-        func append(_ str: String, _ attrs: [NSAttributedString.Key: Any], highlightAllah: Bool = true) {
-            text.append(Self.allahHighlightedAttributedString(str, attributes: attrs, enabled: highlightAllah && settings.highlightAllahNames,
-                                                              color: palette.allah))
+        // --- The pieces, top to bottom
+        var pieces: [ShareCardPiece] = []
+        func add(_ kind: ShareCardPiece.Kind, gap: CGFloat) {
+            pieces.append(ShareCardPiece(kind: kind, gapAbove: pieces.isEmpty ? 0 : gap))
         }
-        func sepIfNeeded() { if text.length > 0 { append("\n\n", bodyAttr, highlightAllah: false) } }
-
-        if entries.count == 1 {
-            // Arabic
-            if shareSettings.arabic {
-                let arabicText = Self.shareArabicText(
-                    surah: surah,
-                    ayah: ayah,
-                    cleanArabic: effectiveCleanArabic(shareSettings),
-                    hideArabicDots: effectiveHideArabicDots(shareSettings),
-                    qiraahOverride: qiraah,
-                    tail: arabicTail
-                )
-
-                if settings.showAyahInformation {
-                    append("[\(Settings.shared.cleanedQuranArabic(surah.nameArabic)) ", arAccent, highlightAllah: false)
-                    append("\(surah.idArabic):\(ayah.idArabic)]", accentAttr, highlightAllah: false)
-                    append("\n", bodyAttr, highlightAllah: false)
-                }
-
-                if let tajweedText = Self.shareArabicImageAttributedText(
-                    surah: surah,
-                    ayah: ayah,
-                    shareSettings: shareSettings,
-                    settings: settings,
-                    qiraah: qiraah,
-                    font: arabicFont,
-                    paragraphStyle: right,
-                    textColor: arabicColor,
-                    allahColor: palette.allah
-                ) {
-                    text.append(tajweedText)
-                } else {
-                    append(arabicText, arAttr)
-                }
-                if !settings.showAyahInformation {
-                    append(" \(ayah.idArabic)", arNumberAttr, highlightAllah: false)
-                }
-            }
-
-            // Transliteration (always offered; the text itself follows Hafs numbering)
-            if shareSettings.transliteration {
-                let trLabelName = (!shareSettings.englishSaheeh && !shareSettings.englishMustafa)
-                    ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish)
-                    : surah.nameTransliteration
-
-                sepIfNeeded()
-
-                if settings.showAyahInformation {
-                    append("[\(trLabelName) \(surah.id):\(hafsAyah.id)]", accentAttr, highlightAllah: false)
-                    append("\n", bodyAttr, highlightAllah: false)
-                }
-
-                append(settings.showAyahInformation ? hafsAyah.textTransliteration : "\(hafsAyah.textTransliteration) (\(hafsAyah.id))", englishBodyAttr)
-            }
-
-            let wantsAnyEnglish = shareSettings.englishSaheeh || shareSettings.englishMustafa
-            if wantsAnyEnglish {
-                let enHeaderName = (!shareSettings.transliteration)
-                    ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish)
-                    : surah.nameEnglish
-
-                sepIfNeeded()
-
-                if settings.showAyahInformation {
-                    append("[\(enHeaderName) \(surah.id):\(hafsAyah.id)]", accentAttr, highlightAllah: false)
-                    append("\n", bodyAttr, highlightAllah: false)
-                }
-
-                if shareSettings.englishSaheeh {
-                    if settings.showAyahInformation {
-                        append("- Saheeh International", captionAttr, highlightAllah: false)
-                        append("\n", bodyAttr, highlightAllah: false)
-                    }
-                    append(settings.showAyahInformation ? hafsAyah.textEnglishSaheeh : "\(hafsAyah.textEnglishSaheeh) (\(hafsAyah.id))", englishBodyAttr)
-                }
-
-                if shareSettings.englishMustafa {
-                    if shareSettings.englishSaheeh { append("\n\n", bodyAttr, highlightAllah: false) }
-
-                    if settings.showAyahInformation {
-                        append("- Clear Quran (Mustafa Khattab)", captionAttr, highlightAllah: false)
-                        append("\n", bodyAttr, highlightAllah: false)
-                    }
-                    append(settings.showAyahInformation ? hafsAyah.textEnglishMustafa : "\(hafsAyah.textEnglishMustafa) (\(hafsAyah.id))", englishBodyAttr)
-                }
-            }
-
-            if includeNote, let note = noteText {
-                sepIfNeeded()
-                append("- \(String(localized: "Note"))", captionAttr, highlightAllah: false)
-                append("\n", bodyAttr, highlightAllah: false)
-                append(note, bodyAttr)
-            }
-
-            if shareSettings.includeQiraah {
-                sepIfNeeded()
-                let labels = Self.qiraahLabels(displayQiraah: qiraah)
-                append(String(localized: "Riwayah: \(labels.english) – \(labels.arabic)"), captionCentAttr, highlightAllah: false)
-            }
-            if settings.showSurahInformation {
-                if shareSettings.includeQiraah { append("\n", bodyAttr, highlightAllah: false) } else { sepIfNeeded() }
-                append("\(surah.ayahCountLabel()) – \(surah.pageCountLabel) – \(surah.type.capitalized.localizedDisplay) \(surah.type == "makkan" ? "🕋" : "🕌")", captionCentAttr, highlightAllah: false)
-            }
-        } else {
-            // Several ayahs: per surah, one passage with the ayah numbers inline, then the
-            // transliteration and the translations numbered line by line under the same reference.
-            // A note belongs to one ayah, so none is drawn here.
-            let groups = Self.surahGroups(entries)
-
-            if shareSettings.arabic {
-                for group in groups {
-                    sepIfNeeded()
-                    if settings.showAyahInformation {
-                        append("[\(Settings.shared.cleanedQuranArabic(group.surah.nameArabic)) ", arAccent, highlightAllah: false)
-                        append("\(group.surah.idArabic):\(Self.referenceLabel(ayahIDs: group.entries.map { $0.ayah.id }, arabicDigits: true))]",
-                               accentAttr, highlightAllah: false)
-                        append("\n", bodyAttr, highlightAllah: false)
-                    }
-                    for (index, entry) in group.entries.enumerated() {
-                        if index > 0 { append(" ", arAttr, highlightAllah: false) }
-                        if let tajweedText = Self.shareArabicImageAttributedText(
-                            surah: group.surah,
-                            ayah: entry.ayah,
-                            shareSettings: shareSettings,
-                            settings: settings,
-                            qiraah: entry.arabicQiraah,
-                            font: arabicFont,
-                            paragraphStyle: right,
-                            textColor: arabicColor,
-                            allahColor: palette.allah
-                        ) {
-                            text.append(tajweedText)
-                        } else {
-                            append(Self.shareArabicText(
-                                surah: group.surah,
-                                ayah: entry.ayah,
-                                cleanArabic: effectiveCleanArabic(shareSettings),
-                                hideArabicDots: effectiveHideArabicDots(shareSettings),
-                                qiraahOverride: entry.arabicQiraah,
-                                tail: entry.tail
-                            ), arAttr)
-                        }
-                        // The ayah's number after its words, as the single card draws it without a header.
-                        append(" \(entry.ayah.idArabic)", arNumberAttr, highlightAllah: false)
-                    }
-                }
-            }
-
-            if shareSettings.transliteration {
-                for group in groups {
-                    let trLabelName = (!shareSettings.englishSaheeh && !shareSettings.englishMustafa)
-                        ? combinedName(translit: group.surah.nameTransliteration, english: group.surah.nameEnglish)
-                        : group.surah.nameTransliteration
-
-                    sepIfNeeded()
-
-                    if settings.showAyahInformation {
-                        append("[\(trLabelName) \(group.surah.id):\(Self.referenceLabel(ayahIDs: group.entries.map { $0.hafsAyah.id }))]",
-                               accentAttr, highlightAllah: false)
-                        append("\n", bodyAttr, highlightAllah: false)
-                    }
-                    for (index, entry) in group.entries.enumerated() {
-                        if index > 0 { append("\n", bodyAttr, highlightAllah: false) }
-                        append("\(entry.hafsAyah.id). \(entry.hafsAyah.textTransliteration)", englishBodyAttr)
-                    }
-                }
-            }
-
-            let wantsAnyEnglish = shareSettings.englishSaheeh || shareSettings.englishMustafa
-            if wantsAnyEnglish {
-                for group in groups {
-                    let enHeaderName = (!shareSettings.transliteration)
-                        ? combinedName(translit: group.surah.nameTransliteration, english: group.surah.nameEnglish)
-                        : group.surah.nameEnglish
-
-                    sepIfNeeded()
-
-                    if settings.showAyahInformation {
-                        append("[\(enHeaderName) \(group.surah.id):\(Self.referenceLabel(ayahIDs: group.entries.map { $0.hafsAyah.id }))]",
-                               accentAttr, highlightAllah: false)
-                        append("\n", bodyAttr, highlightAllah: false)
-                    }
-
-                    if shareSettings.englishSaheeh {
-                        if settings.showAyahInformation {
-                            append("- Saheeh International", captionAttr, highlightAllah: false)
-                            append("\n", bodyAttr, highlightAllah: false)
-                        }
-                        for (index, entry) in group.entries.enumerated() {
-                            if index > 0 { append("\n", bodyAttr, highlightAllah: false) }
-                            append("\(entry.hafsAyah.id). \(entry.hafsAyah.textEnglishSaheeh)", englishBodyAttr)
-                        }
-                    }
-
-                    if shareSettings.englishMustafa {
-                        if shareSettings.englishSaheeh { append("\n\n", bodyAttr, highlightAllah: false) }
-
-                        if settings.showAyahInformation {
-                            append("- Clear Quran (Mustafa Khattab)", captionAttr, highlightAllah: false)
-                            append("\n", bodyAttr, highlightAllah: false)
-                        }
-                        for (index, entry) in group.entries.enumerated() {
-                            if index > 0 { append("\n", bodyAttr, highlightAllah: false) }
-                            append("\(entry.hafsAyah.id). \(entry.hafsAyah.textEnglishMustafa)", englishBodyAttr)
-                        }
-                    }
-                }
-            }
-
-            if shareSettings.includeQiraah {
-                sepIfNeeded()
-                let labels = Self.qiraahLabels(displayQiraah: qiraah)
-                append(String(localized: "Riwayah: \(labels.english) – \(labels.arabic)"), captionCentAttr, highlightAllah: false)
-            }
-            // The surah line names ONE surah; a selection that crossed into the next says nothing here.
-            if settings.showSurahInformation, groups.count == 1 {
-                let only = groups[0].surah
-                if shareSettings.includeQiraah { append("\n", bodyAttr, highlightAllah: false) } else { sepIfNeeded() }
-                append("\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay) \(only.type == "makkan" ? "🕋" : "🕌")", captionCentAttr, highlightAllah: false)
-            }
+        /// Words on the card, every run on the card's ground at 3:1 or better: the tajweed colors
+        /// (made for the reader's white or black page) and any custom ones, which the designs' own
+        /// inks already clear.
+        func addText(_ text: NSAttributedString, gap: CGFloat) {
+            let inked = NSMutableAttributedString(attributedString: text)
+            ShareInk.enforce(inked, palette: palette, minimum: 3)
+            add(.text(inked), gap: gap)
         }
-        // Every run on the card's ground at 3:1 or better: the tajweed colors (made for the reader's
-        // white or black page) and any custom ones, which the designs' own inks already clear.
-        ShareInk.enforce(text, palette: palette, minimum: 3)
+        func words(_ string: String, _ attributes: [NSAttributedString.Key: Any], highlightAllah: Bool = true) -> NSAttributedString {
+            Self.allahHighlightedAttributedString(string, attributes: attributes,
+                                                  enabled: highlightAllah && settings.highlightAllahNames, color: palette.allah)
+        }
+        /// A small label over what it names (a translator, the note). Spaced capitals in the Latin
+        /// script only: tracking pulls joined Arabic letters apart.
+        func kicker(_ string: String) -> NSAttributedString {
+            let latin = string.unicodeScalars.allSatisfy { $0.value < 0x250 }
+            var attributes: [NSAttributedString.Key: Any] = [.font: kickerFont, .foregroundColor: palette.caption, .paragraphStyle: labelParagraph]
+            if latin { attributes[.kern] = 0.9 }
+            return NSAttributedString(string: latin ? string.uppercased() : string, attributes: attributes)
+        }
+        /// "2:255" for one ayah, "2:1-5" for a run.
+        func reference(_ group: (surah: Surah, entries: [ShareAyahEntry])) -> String {
+            "\(group.surah.id):\(Self.referenceLabel(ayahIDs: group.entries.map { $0.hafsAyah.id }))"
+        }
+        func latinName(_ surah: Surah) -> String {
+            surah.nameTransliteration.isEmpty ? surah.nameEnglish : surah.nameTransliteration
+        }
 
-        // --- Watermark
-        let wmString = AppIdentifiers.appFullName
-        let wmText = NSAttributedString(string: wmString, attributes: centAccent)
-        var logo = UIImage(named: AppIdentifiers.appName)
-
-        var wmTextSize = wmText.size()
-        var logoSize = CGSize(width: wmTextSize.height, height: wmTextSize.height)
-        let availWidth = maxWidth - 2*padding
-        let desiredWmW = logoSize.width + spacing + wmTextSize.width
-
-        if desiredWmW > availWidth {
-            let scale = availWidth / desiredWmW
-            wmTextSize = CGSize(width: wmTextSize.width*scale, height: wmTextSize.height*scale)
-            logoSize = CGSize(width: logoSize.width*scale, height: logoSize.height*scale)
-            if let img = logo {
-                let r = UIGraphicsImageRenderer(size: logoSize)
-                logo = r.image { _ in img.draw(in: CGRect(origin: .zero, size: logoSize)) }
+        // The Arabic: per surah, its reference between two flanks, then the words. One ayah under
+        // its reference needs no number of its own; otherwise each ayah ends in its ring.
+        if shareSettings.arabic {
+            var index = 0
+            for group in groups {
+                if showsInfo {
+                    let heading = NSMutableAttributedString(
+                        string: "\(Settings.shared.cleanedQuranArabic(group.surah.nameArabic)) ", attributes: headingNameAttr)
+                    heading.append(NSAttributedString(
+                        string: "\(group.surah.idArabic):\(Self.referenceLabel(ayahIDs: group.entries.map { $0.ayah.id }, arabicDigits: true))",
+                        attributes: headingNumberAttr))
+                    add(.heading(heading), gap: 28)
+                }
+                let passage = NSMutableAttributedString()
+                for entry in group.entries {
+                    if passage.length > 0 { passage.append(NSAttributedString(string: " ", attributes: arAttr)) }
+                    if let tajweedText = Self.shareArabicImageAttributedText(
+                        surah: group.surah,
+                        ayah: entry.ayah,
+                        shareSettings: shareSettings,
+                        settings: settings,
+                        qiraah: entry.arabicQiraah,
+                        font: arabicFont,
+                        paragraphStyle: arabicParagraph,
+                        textColor: palette.arabic,
+                        allahColor: palette.allah
+                    ) {
+                        passage.append(tajweedText)
+                    } else {
+                        passage.append(words(arabicTexts[index], arAttr))
+                    }
+                    if !(single && showsInfo) {
+                        // Glued to the ayah's last word: the card never opens a line with a number.
+                        passage.append(NSAttributedString(string: AyahNumberGlue.suffix(entry.ayah.idArabic), attributes: arNumberAttr))
+                    }
+                    index += 1
+                }
+                addText(passage, gap: showsInfo ? 10 : 28)
             }
         }
 
-        let constraint = CGSize(width: availWidth, height: .greatestFiniteMagnitude)
-        var textRect = text.boundingRect(with: constraint, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil).integral
-        textRect.size.width  += 2*padding
-        // The classic card's 20/15 vertical margins, widened with the design's padding.
-        textRect.size.height += logoSize.height + extraSpacing + 25 + 2 * (padding - 20)
+        // The transliteration (always offered; the text itself follows Hafs numbering).
+        if shareSettings.transliteration {
+            for group in groups {
+                var gap: CGFloat = 16
+                if showsInfo, groups.count > 1 {
+                    addText(NSAttributedString(string: "\(latinName(group.surah)) \(reference(group))", attributes: labelAttr), gap: 20)
+                    gap = 5
+                }
+                let lines: String = single
+                    ? (showsInfo ? first.hafsAyah.textTransliteration : "\(first.hafsAyah.textTransliteration) (\(first.hafsAyah.id))")
+                    : group.entries.map { "\($0.hafsAyah.id). \($0.hafsAyah.textTransliteration)" }.joined(separator: "\n")
+                addText(words(lines, transliterationAttr), gap: gap)
+            }
+        }
 
-        let canvas = CGRect(origin: .zero, size: CGSize(width: maxWidth, height: textRect.height + headroom.top + headroom.bottom))
+        // The translations, parted from what is recited by the rule. A translator is named over
+        // its lines only where the citation cannot name it: two translations, or several surahs.
+        if wantsEnglish {
+            if !pieces.isEmpty { add(.rule, gap: 18) }
+            var translations: [(name: String, text: (Ayah) -> String)] = []
+            if shareSettings.englishSaheeh {
+                translations.append((name: "Saheeh International", text: { $0.textEnglishSaheeh }))
+            }
+            if shareSettings.englishMustafa {
+                translations.append((name: "Clear Quran (Mustafa Khattab)", text: { $0.textEnglishMustafa }))
+            }
+            for group in groups {
+                var gap: CGFloat = 18
+                if showsInfo, groups.count > 1 {
+                    addText(NSAttributedString(string: "\(latinName(group.surah)) \(reference(group))", attributes: labelAttr), gap: gap)
+                    gap = 6
+                }
+                for translation in translations {
+                    if showsInfo, bothEnglish || groups.count > 1 {
+                        addText(kicker(translation.name), gap: gap)
+                        gap = 5
+                    }
+                    let lines: String = single
+                        ? (showsInfo ? translation.text(first.hafsAyah) : "\(translation.text(first.hafsAyah)) (\(first.hafsAyah.id))")
+                        : group.entries.map { "\($0.hafsAyah.id). \(translation.text($0.hafsAyah))" }.joined(separator: "\n")
+                    addText(words(lines, bodyAttr), gap: gap)
+                    gap = 18
+                }
+            }
+        }
+
+        // A note belongs to one ayah, so a card of several draws none.
+        if single, includeNote, let note = noteText {
+            addText(kicker(String(localized: "Note")), gap: 18)
+            addText(words(note, bodyAttr), gap: 5)
+        }
+
+        // The citation: where the words are from, once, under them. Several surahs name
+        // themselves over their own lines instead.
+        var hasCitation = false
+        if showsInfo, anyLatin, groups.count == 1 {
+            let group = groups[0]
+            addText(NSAttributedString(string: "\(latinName(group.surah)) \(reference(group))", attributes: citationAttr), gap: 20)
+            var details: [String] = []
+            if !group.surah.nameEnglish.isEmpty, group.surah.nameEnglish != latinName(group.surah) { details.append(group.surah.nameEnglish) }
+            if wantsEnglish, !bothEnglish {
+                details.append(shareSettings.englishSaheeh ? "Saheeh International" : "Clear Quran (Mustafa Khattab)")
+            }
+            if !details.isEmpty {
+                addText(NSAttributedString(string: details.joined(separator: "  ·  "), attributes: captionAttr), gap: 3)
+            }
+            hasCitation = true
+        }
+        if shareSettings.includeQiraah {
+            let labels = Self.qiraahLabels(displayQiraah: qiraah)
+            addText(NSAttributedString(string: String(localized: "Riwayah: \(labels.english) – \(labels.arabic)"), attributes: captionAttr),
+                    gap: hasCitation ? 8 : 20)
+            hasCitation = true
+        }
+        // The surah line names ONE surah; a selection that crossed into the next says nothing here.
+        if settings.showSurahInformation, groups.count == 1 {
+            let only = groups[0].surah
+            addText(NSAttributedString(
+                string: "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay) \(only.type == "makkan" ? "🕋" : "🕌")",
+                attributes: captionAttr), gap: hasCitation ? 4 : 20)
+        }
+
         // The editorial card's watermark: the ayah itself, faint and large, behind the words.
-        let watermark = Self.backdropWatermark(backdrop: backdrop, surah: surah, ayah: ayah, tail: arabicTail, shareSettings: shareSettings,
-                                               qiraah: qiraah, fontName: arabicFontName, width: maxWidth, color: arabicColor)
+        let watermark = Self.backdropWatermark(backdrop: backdrop, surah: first.surah, ayah: first.ayah, tail: first.tail, shareSettings: shareSettings,
+                                               qiraah: qiraah, fontName: arabicFontName, width: maxWidth, color: palette.arabic)
+        // Measured, painted and signed by the composer every share card shares (ShareCard.swift).
+        return ShareCardComposer.render(pieces: pieces, backdrop: backdrop, inks: ShareCardInks(palette: palette, accent: accent),
+                                        width: maxWidth, watermark: watermark)
+    }
 
-        // A long passage (the Select Ayahs bar) makes a tall card: past ~1,800 pt it is drawn at 2x
-        // rather than the screen's 3x, which keeps a thirty-ayah card's bitmap under ~50 MB.
-        let format = UIGraphicsImageRendererFormat.default()
-        if canvas.height > 1800 { format.scale = 2 }
-        let r1 = UIGraphicsImageRenderer(size: canvas.size, format: format)
-        let card = r1.image { ctx in
-            let textFrame = CGRect(x: padding, y: headroom.top + padding, width: canvas.width - 2*padding,
-                                   height: textRect.height - 2*padding)
-            backdrop.paint(canvas: canvas, textFrame: textFrame, watermark: watermark, in: ctx.cgContext)
-            text.draw(in: CGRect(x: padding, y: headroom.top + padding, width: canvas.width - 2*padding, height: canvas.height))
-
-            let wmY = canvas.height - headroom.bottom - (padding - 20) - logoSize.height - extraSpacing/2
-            let wmX = (canvas.width - (logoSize.width + spacing + wmTextSize.width)) / 2
-            if let logo = logo {
-                let rect = CGRect(origin: CGPoint(x: wmX, y: wmY), size: logoSize)
-                ctx.cgContext.addPath(UIBezierPath(roundedRect: rect, cornerRadius: logoSize.height*0.25).cgPath)
-                ctx.cgContext.clip(); logo.draw(in: rect); ctx.cgContext.resetClip()
-            }
-            wmText.draw(in: CGRect(x: wmX + logoSize.width + spacing, y: wmY, width: wmTextSize.width, height: wmTextSize.height))
-        }
-        return UIGraphicsImageRenderer(size: canvas.size, format: format).image { _ in
-            UIBezierPath(roundedRect: canvas, cornerRadius: backdrop.cornerRadius).addClip()
-            card.draw(at: .zero)
+    /// How large the card's Arabic is drawn, as a multiple of the body size: a short ayah is the
+    /// card's headline, a long passage settles toward reading size.
+    static func arabicCardScale(words: Int) -> CGFloat {
+        switch words {
+        case ..<10: return 1.8
+        case ..<22: return 1.6
+        case ..<46: return 1.42
+        default: return 1.26
         }
     }
 
@@ -1971,6 +1902,9 @@ extension ShareAyahSheet {
 
 }
 
+// The include chip (`ShareIncludeChipLabel`), the style row and the card preview are in
+// iPhone/Helpers/UI/ShareSupport.swift; the card's pieces and its composer in ShareCard.swift.
+
 #if DEBUG
 extension ShareAyahSheet {
     /// "-shareCardGallery [tag]": every backdrop for four sample cards, one PNG each in
@@ -1986,6 +1920,11 @@ extension ShareAyahSheet {
             ("kursi", 2, 255, ShareSettings(arabic: true, transliteration: true, englishSaheeh: true, showTajweed: true)),
             ("ikhlas", 112, 1, ShareSettings(arabic: true, englishSaheeh: true, englishMustafa: true)),
             ("tajweed", 2, 5, ShareSettings(arabic: true, showTajweed: true)),
+            // A middling ayah as most are shared (the Arabic and one translation), and the two
+            // shapes with no Arabic on them: the translation alone, and with the transliteration.
+            ("raad", 13, 28, ShareSettings(arabic: true, englishSaheeh: true, showTajweed: true)),
+            ("meaning", 94, 5, ShareSettings(arabic: false, englishSaheeh: true)),
+            ("latin", 2, 152, ShareSettings(arabic: false, transliteration: true, englishMustafa: true)),
         ]
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("sharecards/\(tag)", isDirectory: true)
@@ -1999,6 +1938,11 @@ extension ShareAyahSheet {
                                         qiraah: "", includeNote: false, noteText: nil, screenWidth: 402, backdrop: backdrop)
                 try? image.pngData()?.write(to: folder.appendingPathComponent("\(sample.name)-\(backdrop.rawValue).png"))
             }
+        }
+        // The style row's swatches, as the sheet draws them.
+        for backdrop in ShareBackdrop.allCases {
+            try? backdrop.swatch(accent: settings.accentColor.color.uiColor).pngData()?
+                .write(to: folder.appendingPathComponent("swatch-\(backdrop.rawValue).png"))
         }
         // Several ayahs on one card (the Select Ayahs bar): al-Baqarah 2:1-5 with tajweed and the
         // Saheeh line, on every backdrop.

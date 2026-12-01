@@ -62,6 +62,9 @@ enum HadithRankedSearch {
         let corrections: [Correction]
         /// What the result rows should paint: the typed words with corrections applied.
         let highlightQuery: String
+        /// Terms typed between commas (`SearchTags`), each folded as one run: the book-ordered sweep
+        /// lists the rows carrying every one of them, so that is what `Hit.exact` tests.
+        var terms: [[UInt8]] = []
 
         var isEmpty: Bool { tokens.isEmpty }
     }
@@ -72,6 +75,11 @@ enum HadithRankedSearch {
         /// How many of the query's words landed (in the narration or its chapter): the caller keeps
         /// the rows carrying every word and, only when none does, the ones carrying the most of it.
         let matched: Int
+        /// How the words matched, before the tie-breakers: what `ShelfOutcome`'s lead compares.
+        var quality = 0
+        /// The narration carries the query as typed, as one run: the book-ordered sweep's own test,
+        /// so this row is in the list under the TOP HADITH RESULTS.
+        var exact = false
     }
 
     /// What a relaxed row (fewer than every word of a multi-word query) adds per matched word, on
@@ -167,8 +175,15 @@ enum HadithRankedSearch {
                          variant: variant.map { Array($0.utf8) }, fuzzy: fuzzy.map { Array($0.utf8) })
         }
         // The phrase is the query as typed, small words and all: that is what a narration says.
-        return Query(isArabic: isArabic, phrase: Array(words.joined(separator: " ").utf8), tokens: tokens,
-                     corrections: corrections, highlightQuery: highlight.joined(separator: " "))
+        var query = Query(isArabic: isArabic, phrase: Array(words.joined(separator: " ").utf8), tokens: tokens,
+                          corrections: corrections, highlightQuery: highlight.joined(separator: " "))
+        if let terms = SearchTags.terms(trimmed) {
+            query.terms = terms.map { term in
+                let fold = isArabic ? HadithFold.arabic(term) : HadithFold.english(term)
+                return Array(fold.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").utf8)
+            }.filter { !$0.isEmpty }
+        }
+        return query
     }
 
     /// Deliberately not a real stemmer: ASCII only, length-guarded so short words are never truncated
@@ -366,9 +381,12 @@ enum HadithRankedSearch {
             // Carried by its chapter's name alone, with next to no text of its own: a stub.
             if inText == 0, fold.count / bytesPerLetter < stubLength { return }
             quality += bucket?.bonus ?? 0
-            if tokenCount > 1, find(query.phrase, in: fold, wholeWord: false, wordStart: false).found {
+            let phrased = !query.phrase.isEmpty && find(query.phrase, in: fold, wholeWord: false, wordStart: false).found
+            if tokenCount > 1, phrased {
                 quality += phraseBonusBody
             }
+            let exact = query.terms.isEmpty ? phrased
+                : query.terms.allSatisfy { find($0, in: fold, wholeWord: false, wordStart: false).found }
             var score = quality * qualityScale + authority
             score += max(0, brevityWeight - fold.count / bytesPerLetter / brevityLettersPerPoint)
             if inText > 0 {
@@ -376,7 +394,7 @@ enum HadithRankedSearch {
                 score += min(densityCap, repeats) * densityWeight
                 if inText > 1 { score += max(0, proximityWeight - (last - first) / bytesPerLetter / proximityLettersPerPoint) }
             }
-            hits.append(Hit(row: row, score: score, matched: matched))
+            hits.append(Hit(row: row, score: score, matched: matched, quality: quality, exact: exact))
         }
         return hits
     }
@@ -387,6 +405,10 @@ enum HadithRankedSearch {
         let bookIndex: Int
         let row: Int
         let score: Int
+        var quality = 0
+        var exact = false
+        /// A better kind of match than the weakest row the book-ordered list holds (see `lead`).
+        var lead = false
     }
 
     struct ShelfOutcome {
@@ -421,11 +443,19 @@ enum HadithRankedSearch {
             : max(cap, min(max(cap, 40) * 5, books.reduce(0) { $0 + $1.data.hadiths.count }))
         var strict = TopK<ShelfHit>(capacity: depth, outranks: outranks)
         var partial = TopK<ShelfHit>(capacity: depth, outranks: outranks)
+        // The weakest kind among the rows the book-ordered sweep lists (`Hit.exact`), over every one of
+        // them, not only the kept best.
+        var exactFloor = Int.max
+        var exactCount = 0
         for (index, entry) in books.enumerated() {
             if Task.isCancelled { break }
             for hit in rank(book: entry.book, data: entry.data, query: query) {
                 if hit.matched == tokenCount {
-                    strict.offer(ShelfHit(bookIndex: index, row: hit.row, score: hit.score))
+                    if hit.exact {
+                        exactFloor = min(exactFloor, hit.quality)
+                        exactCount += 1
+                    }
+                    strict.offer(ShelfHit(bookIndex: index, row: hit.row, score: hit.score, quality: hit.quality, exact: hit.exact))
                 } else if tokenCount > 1 {
                     partial.offer(ShelfHit(bookIndex: index, row: hit.row,
                                            score: hit.score + relaxedBonus(matched: hit.matched)))
@@ -435,13 +465,36 @@ enum HadithRankedSearch {
         let relaxed = strict.offered == 0 && partial.offered > 0
         let chosen = relaxed ? partial : strict
         var top = chosen.sorted()
+        var agreed = [Int](repeating: 0, count: top.count)
         if let marked {
-            top = Self.marksFirst(top, marked: marked) { books[$0.bookIndex].data.hadiths[$0.row].arabic }
-            top = Array(top.prefix(cap))
+            let ranked = Self.marksRanked(top, marked: marked) { books[$0.bookIndex].data.hadiths[$0.row].arabic }
+            top = Array(ranked.rows.prefix(cap))
+            agreed = Array(ranked.agreed.prefix(cap))
+        }
+        // The lead (Abu, 2026-11-30: "ONLY SHOW TOP RESULTS IF THERE IS A NEED"): a row's kind is the
+        // typed marks it carries, then its quality; the floor is the weakest kind among the rows the
+        // book-ordered list holds. One of those beyond the kept rows has its marks unread, so it counts
+        // as carrying none. The kinds fall as the list goes down, so the leading rows are a run.
+        if !relaxed {
+            let kind: (Int) -> Int = { agreed[$0] * markKindScale + top[$0].quality }
+            var floor = Int.max
+            var exactKept = 0
+            for index in top.indices where top[index].exact {
+                floor = min(floor, kind(index))
+                exactKept += 1
+            }
+            if exactCount > exactKept { floor = min(floor, exactFloor) }
+            for index in top.indices {
+                guard kind(index) > floor || floor == Int.max else { break }
+                top[index].lead = true
+            }
         }
         return ShelfOutcome(top: top, total: chosen.offered, relaxed: relaxed,
                             strictCount: strict.offered, partialCount: partial.offered)
     }
+
+    /// A typed mark agreeing outweighs any quality: the marks order the list first.
+    private static let markKindScale = 1_000_000
 
     /// How deep the typed marks re-sort a ranked list: every row of a normal one, the best
     /// `marksDepth` of a Search All over a common word (each row is a text read).
@@ -450,10 +503,17 @@ enum HadithRankedSearch {
     /// `rows` (best first) with the ones whose Arabic carries the typed marks lifted to the front, most
     /// marks first, each group in the order it had (`TashkeelRank`).
     static func marksFirst<Row>(_ rows: [Row], marked: TashkeelRank.Query, arabic: (Row) -> String) -> [Row] {
+        marksRanked(rows, marked: marked, arabic: arabic).rows
+    }
+
+    /// `marksFirst`, with how many marks each returned row carries (none read past `marksDepth`).
+    static func marksRanked<Row>(_ rows: [Row], marked: TashkeelRank.Query,
+                                 arabic: (Row) -> String) -> (rows: [Row], agreed: [Int]) {
         let head = min(rows.count, marksDepth)
         let agreed = rows.prefix(head).map { TashkeelRank.score(marked, text: arabic($0)) }
-        guard let order = TashkeelRank.order(of: agreed) else { return rows }
-        return order.map { rows[$0] } + rows[head...]
+        let rest = [Int](repeating: 0, count: rows.count - head)
+        guard let order = TashkeelRank.order(of: agreed) else { return (rows, agreed + rest) }
+        return (order.map { rows[$0] } + rows[head...], order.map { agreed[$0] } + rest)
     }
 
     // MARK: - One book, as a finished list

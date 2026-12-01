@@ -47,13 +47,16 @@ struct RiwayahNarratorProfile: Identifiable, Hashable {
     let city: String
     let bornAH: Int?
     let diedAH: Int
+    /// The CE year of `diedAH`, or the two it straddles ("796–97") when the month is not known: an AH year
+    /// runs 354 days (QiraatIsnad's dates, 2026-11-30).
+    let diedCE: String
     let summary: String
     let paragraphs: [String]
     let hallmarks: [String]
 
     var lifespan: String {
-        guard let bornAH else { return String(localized: "d. \(String(diedAH).localizedDigits) AH") }
-        return String(localized: "\(String(bornAH).localizedDigits)–\(String(diedAH).localizedDigits) AH")
+        guard let bornAH else { return String(localized: "d. \(String(diedAH).localizedDigits) AH (\(diedCE.localizedDigits) CE)") }
+        return String(localized: "\(String(bornAH).localizedDigits)–\(String(diedAH).localizedDigits) AH (d. \(diedCE.localizedDigits) CE)")
     }
 }
 
@@ -439,7 +442,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.hafsTag, name: "Hafs", arabic: "حَفص",
             fullName: String(localized: "Abu Amr Hafs ibn Sulayman al-Asadi al-Kufi"),
-            masterID: Settings.Riwayah.asimTeacher, city: "Kufah", bornAH: 90, diedAH: 180,
+            masterID: Settings.Riwayah.asimTeacher, city: "Kufah", bornAH: 90, diedAH: 180, diedCE: "796–97",
             summary: String(localized: "The narration almost the entire Muslim world recites from today."),
             paragraphs: [
                 String(localized: "Hafs was the stepson of Asim and read on him over many years. Of the two narrators of Asim, Hafs is the one described as the more precise in conveying exactly what Asim taught."),
@@ -456,7 +459,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.shubah, name: "Shu‘bah", arabic: "شُعبَة",
             fullName: String(localized: "Abu Bakr Shu‘bah ibn Ayyash ibn Salim al-Kufi"),
-            masterID: Settings.Riwayah.asimTeacher, city: "Kufah", bornAH: 95, diedAH: 193,
+            masterID: Settings.Riwayah.asimTeacher, city: "Kufah", bornAH: 95, diedAH: 193, diedCE: "808–09",
             summary: String(localized: "Asim's other narrator, famed for his long worship."),
             paragraphs: [
                 String(localized: "Shu‘bah read the Quran on Asim three times over and was one of the great worshippers of his age. Tarikh Baghdad reports that as he lay dying he pointed to a corner of his house and said he had completed the Quran there eighteen thousand times."),
@@ -472,7 +475,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.warsh, name: "Warsh", arabic: "وَرش",
             fullName: String(localized: "Abu Sa‘id Uthman ibn Sa‘id al-Misri"),
-            masterID: Settings.Riwayah.nafiTeacher, city: "Egypt", bornAH: 110, diedAH: 197,
+            masterID: Settings.Riwayah.nafiTeacher, city: "Egypt", bornAH: 110, diedAH: 197, diedCE: "812–13",
             summary: String(localized: "The reading of North and West Africa, and the app's Maghribi script."),
             paragraphs: [
                 String(localized: "Warsh was Egyptian, and travelled to Madinah to read the whole Quran on Nafi several times over before returning to Egypt to teach. Nafi gave him the nickname Warsh, said to be after a kind of white curd, for his fair complexion."),
@@ -490,7 +493,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.qaloon, name: "Qalun", arabic: "قَالُون",
             fullName: String(localized: "Abu Musa Isa ibn Mina az-Zarqi al-Madani"),
-            masterID: Settings.Riwayah.nafiTeacher, city: "Madinah", bornAH: 120, diedAH: 220,
+            masterID: Settings.Riwayah.nafiTeacher, city: "Madinah", bornAH: 120, diedAH: 220, diedCE: "835",
             summary: String(localized: "Nafi's closest Madinan student; the reading of Libya."),
             paragraphs: [
                 String(localized: "Qalun was Nafi's stepson and read on him many times over. The name Qalun was given to him by Nafi himself and is said to be a Byzantine word for 'good', a comment on the quality of his recitation."),
@@ -509,7 +512,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.buzzi, name: "al-Bazzi", arabic: "البَزِّي",
             fullName: String(localized: "Abu al-Hasan Ahmad ibn Muhammad ibn Abd Allah al-Bazzi"),
-            masterID: Settings.Riwayah.ibnKathirTeacher, city: "Makkah", bornAH: 170, diedAH: 250,
+            masterID: Settings.Riwayah.ibnKathirTeacher, city: "Makkah", bornAH: 170, diedAH: 250, diedCE: "864–65",
             summary: String(localized: "Muezzin of the Sacred Mosque and imam of recitation in Makkah."),
             paragraphs: [
                 String(localized: "Al-Bazzi was the muezzin of the Sacred Mosque in Makkah for around forty years and the leading teacher of the Makkan reading in his generation. He received Ibn Kathir's reading through intermediate teachers, Ibn Kathir having died half a century before his birth."),
@@ -525,7 +528,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.qunbul, name: "Qunbul", arabic: "قُنبُل",
             fullName: String(localized: "Abu Amr Muhammad ibn Abd ar-Rahman al-Makhzumi al-Makki"),
-            masterID: Settings.Riwayah.ibnKathirTeacher, city: "Makkah", bornAH: 195, diedAH: 291,
+            masterID: Settings.Riwayah.ibnKathirTeacher, city: "Makkah", bornAH: 195, diedAH: 291, diedCE: "903–04",
             summary: String(localized: "The other Makkan narrator, in whom the leadership of recitation in the Hijaz came to rest."),
             paragraphs: [
                 String(localized: "Qunbul read on al-Qawwas, and through him on the chain back to Ibn Kathir. He led recitation in Makkah for many years and students travelled to him from across the Muslim world."),
@@ -541,7 +544,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.duri, name: "ad-Duri", arabic: "الدُّورِي",
             fullName: String(localized: "Abu Umar Hafs ibn Umar ad-Duri al-Baghdadi"),
-            masterID: Settings.Riwayah.abiAmrTeacher, city: "Baghdad", bornAH: nil, diedAH: 246,
+            masterID: Settings.Riwayah.abiAmrTeacher, city: "Baghdad", bornAH: nil, diedAH: 246, diedCE: "860–61",
             summary: String(localized: "The only man who narrates two of the ten readings."),
             paragraphs: [
                 String(localized: "Ad-Duri took his name from ad-Dur, a district of Baghdad. He is the only narrator among the twenty who transmits two of the ten readings: Abu Amr's, through al-Yazidi, and al-Kisa’i's, on whom he read directly."),
@@ -558,7 +561,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.susi, name: "as-Susi", arabic: "السُّوسِي",
             fullName: String(localized: "Abu Shu‘ayb Salih ibn Ziyad as-Susi"),
-            masterID: Settings.Riwayah.abiAmrTeacher, city: "Raqqa", bornAH: nil, diedAH: 261,
+            masterID: Settings.Riwayah.abiAmrTeacher, city: "Raqqa", bornAH: nil, diedAH: 261, diedCE: "874–75",
             summary: String(localized: "Abu Amr's other narrator, through al-Yazidi."),
             paragraphs: [
                 String(localized: "As-Susi read on Yahya al-Yazidi, Abu Amr's foremost student, and transmitted the Basran reading alongside ad-Duri. He came from as-Sus in Khuzistan and settled in ar-Raqqah on the Euphrates, where he taught; an-Nasa’i, who narrates hadith from him, called him trustworthy."),
@@ -574,7 +577,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.hisham, name: "Hisham", arabic: "هِشَام",
             fullName: String(localized: "Abu al-Walid Hisham ibn Ammar ad-Dimashqi"),
-            masterID: Settings.Riwayah.ibnAmirTeacher, city: "Damascus", bornAH: 153, diedAH: 245,
+            masterID: Settings.Riwayah.ibnAmirTeacher, city: "Damascus", bornAH: 153, diedAH: 245, diedCE: "859–60",
             summary: String(localized: "Khatib, mufti and teacher of recitation in Damascus."),
             paragraphs: [
                 String(localized: "Hisham ibn Ammar was the khatib of Damascus and its mufti, as well as a hadith scholar of standing from whom al-Bukhari narrates. He received the Damascene reading through the chain from Ibn Amir and taught it in the Umayyad Mosque."),
@@ -589,7 +592,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.ibnDhakwan, name: "Ibn Dhakwan", arabic: "ابنُ ذَكوَان",
             fullName: String(localized: "Abu Amr Abdullah ibn Ahmad ibn Bashir ibn Dhakwan"),
-            masterID: Settings.Riwayah.ibnAmirTeacher, city: "Damascus", bornAH: 173, diedAH: 242,
+            masterID: Settings.Riwayah.ibnAmirTeacher, city: "Damascus", bornAH: 173, diedAH: 242, diedCE: "856–57",
             summary: String(localized: "Imam and teacher of recitation in Damascus."),
             paragraphs: [
                 String(localized: "Ibn Dhakwan led the recitation in the Umayyad Mosque and was the leading teacher of the Syrian reading in his generation, alongside Hisham."),
@@ -605,7 +608,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.khalaf, name: "Khalaf", arabic: "خَلَف",
             fullName: String(localized: "Abu Muhammad Khalaf ibn Hisham al-Bazzar al-Baghdadi"),
-            masterID: Settings.Riwayah.hamzahTeacher, city: "Baghdad", bornAH: 150, diedAH: 229,
+            masterID: Settings.Riwayah.hamzahTeacher, city: "Baghdad", bornAH: 150, diedAH: 229, diedCE: "844",
             summary: String(localized: "Narrator of Hamzah, and the tenth imam under his own name."),
             paragraphs: [
                 String(localized: "Khalaf read on Sulaym, Hamzah's student, and is one of Hamzah's two canonical narrators. He is the same Khalaf who later made his own selection and became the tenth of the ten imams, which is why the guide lists him in both places."),
@@ -622,7 +625,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.khallad, name: "Khallad", arabic: "خَلَّاد",
             fullName: String(localized: "Abu Isa Khallad ibn Khalid as-Sayrafi al-Kufi"),
-            masterID: Settings.Riwayah.hamzahTeacher, city: "Kufah", bornAH: nil, diedAH: 220,
+            masterID: Settings.Riwayah.hamzahTeacher, city: "Kufah", bornAH: nil, diedAH: 220, diedCE: "835",
             summary: String(localized: "Hamzah's Kufan narrator, through Sulaym."),
             paragraphs: [
                 String(localized: "Khallad also read on Sulaym and transmitted Hamzah's reading in Kufah. He was regarded as exacting in the details of Hamzah's tajwid, which in this reading are unusually demanding."),
@@ -638,7 +641,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.abuHarith, name: "Abu al-Harith", arabic: "أَبُو الحَارِث",
             fullName: String(localized: "Abu al-Harith al-Layth ibn Khalid al-Baghdadi"),
-            masterID: Settings.Riwayah.kisaiTeacher, city: "Baghdad", bornAH: nil, diedAH: 240,
+            masterID: Settings.Riwayah.kisaiTeacher, city: "Baghdad", bornAH: nil, diedAH: 240, diedCE: "854–55",
             summary: String(localized: "Al-Kisa’i's foremost student in Baghdad."),
             paragraphs: [
                 String(localized: "Abu al-Harith read directly on al-Kisa’i and was counted his most accomplished student. He taught in Baghdad, where the Kufan reading had followed al-Kisa’i to the caliphal capital."),
@@ -653,7 +656,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.duriKisai, name: "ad-Duri", arabic: "الدُّورِي",
             fullName: String(localized: "Abu Umar Hafs ibn Umar ad-Duri al-Baghdadi"),
-            masterID: Settings.Riwayah.kisaiTeacher, city: "Baghdad", bornAH: nil, diedAH: 246,
+            masterID: Settings.Riwayah.kisaiTeacher, city: "Baghdad", bornAH: nil, diedAH: 246, diedCE: "860–61",
             summary: String(localized: "The same ad-Duri, here reading directly on al-Kisa’i."),
             paragraphs: [
                 String(localized: "This is the same Hafs ibn Umar ad-Duri who narrates Abu Amr's reading. Under al-Kisa’i he read directly on the imam rather than through an intermediary, so his two narrations sit at different distances from their sources."),
@@ -669,7 +672,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.ibnWardan, name: "Ibn Wardan", arabic: "ابنُ وَردَان",
             fullName: String(localized: "Abu al-Harith Isa ibn Wardan al-Madani"),
-            masterID: Settings.Riwayah.abiJafarTeacher, city: "Madinah", bornAH: nil, diedAH: 160,
+            masterID: Settings.Riwayah.abiJafarTeacher, city: "Madinah", bornAH: nil, diedAH: 160, diedCE: "776–77",
             summary: String(localized: "A Madinan who read on both Abu Ja‘far and Nafi."),
             paragraphs: [
                 String(localized: "Ibn Wardan read on Abu Ja‘far and also on Nafi, which places him inside both Madinan traditions. He is counted the first of Abu Ja‘far's two narrators."),
@@ -685,7 +688,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.ibnJammaz, name: "Ibn Jammaz", arabic: "ابنُ جَمَّاز",
             fullName: String(localized: "Abu ar-Rabi Sulayman ibn Muslim ibn Jammaz al-Madani"),
-            masterID: Settings.Riwayah.abiJafarTeacher, city: "Madinah", bornAH: nil, diedAH: 170,
+            masterID: Settings.Riwayah.abiJafarTeacher, city: "Madinah", bornAH: nil, diedAH: 170, diedCE: "786–87",
             summary: String(localized: "Abu Ja‘far's second narrator, who also read on Nafi."),
             paragraphs: [
                 String(localized: "Ibn Jammaz read on Abu Ja‘far and, like Ibn Wardan, also on Nafi. He taught in Madinah and is the second of the two narrators through whom Abu Ja‘far's reading reaches us."),
@@ -700,7 +703,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.ruways, name: "Ruways", arabic: "رُوَيس",
             fullName: String(localized: "Abu Abd Allah Muhammad ibn al-Mutawakkil al-Lu'lu'i al-Basri"),
-            masterID: Settings.Riwayah.yaqubTeacher, city: "Basrah", bornAH: nil, diedAH: 238,
+            masterID: Settings.Riwayah.yaqubTeacher, city: "Basrah", bornAH: nil, diedAH: 238, diedCE: "852–53",
             summary: String(localized: "Ya‘qub's leading Basran student."),
             paragraphs: [
                 String(localized: "Ruways read directly on Ya‘qub al-Hadrami and was regarded as the most accomplished of his students. He taught in Basrah and his narration travelled from there."),
@@ -715,7 +718,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.rawh, name: "Rawh", arabic: "رَوح",
             fullName: String(localized: "Abu al-Hasan Rawh ibn Abd al-Mu’min al-Hudhali al-Basri"),
-            masterID: Settings.Riwayah.yaqubTeacher, city: "Basrah", bornAH: nil, diedAH: 234,
+            masterID: Settings.Riwayah.yaqubTeacher, city: "Basrah", bornAH: nil, diedAH: 234, diedCE: "848–49",
             summary: String(localized: "Ya‘qub's other narrator, and a hadith scholar of standing."),
             paragraphs: [
                 String(localized: "Rawh read on Ya‘qub in Basrah and was also a transmitter of hadith whose narrations are cited in the major collections."),
@@ -731,7 +734,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.ishaq, name: "Ishaq", arabic: "إِسحَاق",
             fullName: String(localized: "Abu Ya‘qub Ishaq ibn Ibrahim al-Warraq al-Baghdadi"),
-            masterID: Settings.Riwayah.khalafAshirTeacher, city: "Baghdad", bornAH: nil, diedAH: 286,
+            masterID: Settings.Riwayah.khalafAshirTeacher, city: "Baghdad", bornAH: nil, diedAH: 286, diedCE: "899",
             summary: String(localized: "The narrator who took Khalaf's own selection directly."),
             paragraphs: [
                 String(localized: "Ishaq al-Warraq read on Khalaf al-Bazzar and transmitted the selection Khalaf had made, rather than Khalaf's narration of Hamzah. He taught in Baghdad after Khalaf's death."),
@@ -746,7 +749,7 @@ enum QiraatProfiles {
         RiwayahNarratorProfile(
             id: Settings.Riwayah.idris, name: "Idris", arabic: "إِدرِيس",
             fullName: String(localized: "Abu al-Hasan Idris ibn Abd al-Karim al-Haddad al-Baghdadi"),
-            masterID: Settings.Riwayah.khalafAshirTeacher, city: "Baghdad", bornAH: 189, diedAH: 292,
+            masterID: Settings.Riwayah.khalafAshirTeacher, city: "Baghdad", bornAH: 189, diedAH: 292, diedCE: "904–05",
             summary: String(localized: "The last of the twenty narrators to die."),
             paragraphs: [
                 String(localized: "Idris al-Haddad read on Khalaf al-Bazzar and became the leading teacher of the tenth reading in Baghdad. He was also a trusted transmitter of hadith."),
@@ -775,6 +778,19 @@ struct QiraahMasterDetailView: View {
                                       summary: profile.summary)
                 }
 
+                // The chain first, under the name (Abu, 2026-11-30: "I wanna see the chain easily for every
+                // qiraah and riwayah"): it stood under the biography, the hallmarks and Recited Today.
+                #if os(iOS)
+                QiraatIsnadSection(title: String(localized: "The reading of \(profile.id.localizedDisplay)"),
+                                   subtitle: String(localized: "\(profile.arabic) · the chain of the reading to the Prophet ﷺ"),
+                                   sentence: profile.companions + " " + QiraatIsnad.sentence(master: profile.id),
+                                   chain: QiraatIsnad.chain(master: profile.id))
+                #else
+                Section(header: Text("CHAIN TO THE COMPANIONS")) {
+                    ProseText(text: profile.companions)
+                }
+                #endif
+
                 Section(header: Text("BIOGRAPHY")) {
                     ForEach(profile.paragraphs, id: \.self) { paragraph in
                         ProseText(text: paragraph)
@@ -798,17 +814,6 @@ struct QiraahMasterDetailView: View {
                     ProseText(text: QiraatProfiles.recitedToday(master: profile.id).localizedDisplay)
                 }
 
-                #if os(iOS)
-                QiraatIsnadSection(title: String(localized: "The reading of \(profile.id.localizedDisplay)"),
-                                   subtitle: String(localized: "\(profile.arabic) · the chain of the reading to the Prophet ﷺ"),
-                                   sentence: profile.companions + " " + QiraatIsnad.sentence(master: profile.id),
-                                   chain: QiraatIsnad.chain(master: profile.id))
-                #else
-                Section(header: Text("CHAIN TO THE COMPANIONS")) {
-                    ProseText(text: profile.companions)
-                }
-                #endif
-
                 let riwayat = QiraatProfiles.narrators(ofMaster: profile.id)
                 Section {
                     ForEach(riwayat) { narrator in
@@ -816,7 +821,7 @@ struct QiraahMasterDetailView: View {
                         // a corridor you could walk forever. Arriving here FROM a riwayah greys that
                         // riwayah's row rather than removing it, so the pair always reads as a pair.
                         #if os(iOS)
-                        OpenScreenLink(screen: .riwayahNarrator,
+                        OpenScreenLink(screen: .riwayahNarrator, id: narrator.id,
                                        alreadyHereCaption: String(localized: "You are on \(narrator.name.localizedDisplay)'s page")) {
                             RiwayahNarratorDetailView(profile: narrator)
                         } label: {
@@ -849,6 +854,8 @@ struct QiraahMasterDetailView: View {
         .selectableArticleList()
         #if os(iOS)
         .openScreen(.qiraahMaster)
+        // Which imam, too: a riwayah's row back to ITS imam greys, not every imam's (`OpenScreenInstance`).
+        .openScreen(.qiraahMaster, id: profile.id)
         #endif
     }
 }
@@ -886,6 +893,18 @@ struct RiwayahNarratorDetailView: View {
                                       summary: profile.summary)
                 }
 
+                #if os(iOS)
+                // The chain first, under the name (Abu, 2026-11-30: "I wanna see the chain easily for
+                // every qiraah and riwayah"): teacher by teacher up to the Prophet ﷺ, and the students
+                // below (2026-09-12: "a chain from the narrator, both teacher and student, all the way
+                // to the Prophet, and an image of it"). It stood under the biography and the hallmarks.
+                QiraatIsnadSection(title: String(localized: "\(profile.name.localizedDisplay) an \(profile.masterID.localizedDisplay)"),
+                                   subtitle: String(localized: "\(profile.arabic) · the chain of the narration to the Prophet ﷺ"),
+                                   sentence: QiraatIsnad.sentence(master: profile.masterID, highlighting: profile.id),
+                                   chain: QiraatIsnad.chain(narrator: profile.id))
+                    .id("riwayah-chain")
+                #endif
+
                 Section(header: Text("BIOGRAPHY")) {
                     ForEach(profile.paragraphs, id: \.self) { paragraph in
                         ProseText(text: paragraph)
@@ -912,15 +931,6 @@ struct RiwayahNarratorDetailView: View {
                 }
 
                 #if os(iOS)
-                // The chain: teacher by teacher up to the Prophet ﷺ, and the students below (Abu,
-                // 2026-09-12: "a chain from the narrator, both teacher and student, all the way to
-                // the Prophet, and an image of it").
-                QiraatIsnadSection(title: String(localized: "\(profile.name.localizedDisplay) an \(profile.masterID.localizedDisplay)"),
-                                   subtitle: String(localized: "\(profile.arabic) · the chain of the narration to the Prophet ﷺ"),
-                                   sentence: QiraatIsnad.sentence(master: profile.masterID, highlighting: profile.id),
-                                   chain: QiraatIsnad.chain(narrator: profile.id))
-                    .id("riwayah-chain")
-
                 #if HAS_QURAN
                 // Counted from the app's own 20 texts (iPhone/Quran/Qiraat): not in Al-Adhan.
                 if !profile.id.isEmpty {
@@ -939,7 +949,7 @@ struct RiwayahNarratorDetailView: View {
                         // The other half of the pair: reached FROM this imam's page, the row greys out
                         // instead of offering a second lap.
                         #if os(iOS)
-                        OpenScreenLink(screen: .qiraahMaster,
+                        OpenScreenLink(screen: .qiraahMaster, id: master.id,
                                        alreadyHereCaption: String(localized: "You are on \(master.id.localizedDisplay)'s page")) {
                             QiraahMasterDetailView(profile: master)
                         } label: {
@@ -965,6 +975,9 @@ struct RiwayahNarratorDetailView: View {
         .selectableArticleList()
         #if os(iOS)
         .openScreen(.riwayahNarrator)
+        // Which narrator, too: the imam's page greys the row of the riwayah it was reached from and
+        // leaves the other one live (both were greyed once the guard began to work, 2026-11-30).
+        .openScreen(.riwayahNarrator, id: profile.id)
         #endif
     }
 }
@@ -1116,13 +1129,21 @@ extension View {
 @available(iOS 16.0, watchOS 9.0, *)
 struct LeadingChipFlow: Layout {
     var spacing: CGFloat = 5
+    /// Width left free at the end of the first row, for a button laid over it (a hadith row's actions
+    /// button beside its citation, 2026-11-30).
+    var firstRowTrailing: CGFloat = 0
+    /// The gap under the first row; nil keeps `spacing`.
+    var firstRowSpacing: CGFloat? = nil
+    /// Each item centred on its row's height, for rows of mixed heights (a 28 pt pill among 26 pt chips).
+    var centersRows: Bool = false
 
     private func rows(_ subviews: Subviews, width: CGFloat) -> [[(index: Int, size: CGSize)]] {
         var rows: [[(index: Int, size: CGSize)]] = [[]]
         var x: CGFloat = 0
         for index in subviews.indices {
             let size = subviews[index].sizeThatFits(.unspecified)
-            if !rows[rows.count - 1].isEmpty, x + size.width > width {
+            let limit = rows.count == 1 ? width - firstRowTrailing : width
+            if !rows[rows.count - 1].isEmpty, x + size.width > limit {
                 rows.append([])
                 x = 0
             }
@@ -1130,6 +1151,10 @@ struct LeadingChipFlow: Layout {
             x += size.width + spacing
         }
         return rows
+    }
+
+    private func gap(after row: Int) -> CGFloat {
+        row == 0 ? firstRowSpacing ?? spacing : spacing
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -1146,21 +1171,22 @@ struct LeadingChipFlow: Layout {
             }
             rowWidth += spacing * CGFloat(max(0, row.count - 1))
             widest = max(widest, rowWidth)
-            height += rowHeight + (index > 0 ? spacing : 0)
+            height += rowHeight + (index > 0 ? gap(after: index - 1) : 0)
         }
         return CGSize(width: width == .infinity ? widest : width, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var y = bounds.minY
-        for row in rows(subviews, width: bounds.width) {
+        for (index, row) in rows(subviews, width: bounds.width).enumerated() {
             let rowHeight = row.map(\.size.height).max() ?? 0
             var x = bounds.minX
             for item in row {
-                subviews[item.index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(item.size))
+                let drop = centersRows ? (rowHeight - item.size.height) / 2 : 0
+                subviews[item.index].place(at: CGPoint(x: x, y: y + drop), proposal: ProposedViewSize(item.size))
                 x += item.size.width + spacing
             }
-            y += rowHeight + spacing
+            y += rowHeight + gap(after: index)
         }
     }
 }

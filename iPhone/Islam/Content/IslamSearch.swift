@@ -169,12 +169,11 @@ struct IslamArticleGroup: Identifiable {
         switch title {
         case "THE BASICS":                      return "questionmark.circle"
         case "THE 5 PILLARS OF ISLAM":          return "building.columns"
-        case "THE 6 PILLARS OF EEMAAN (FAITH)":   return "heart"
+        case "THE 6 PILLARS OF IMAN (FAITH)":   return "heart"
         case "THE 3 PILLARS OF TAWHEED":         return "hand.point.up"
         case "THE 25 PROPHETS NAMED IN THE QURAN": return "person.wave.2"
         case "THE THREE HOLY MOSQUES":          return "building.2"
         case "QURAN & TAFSIR":                  return "book.closed"
-        case "HADITH & ITS SCIENCES":           return "books.vertical"
         case "THE METHOD":                      return "scalemass"
         case "THE MESSENGER":                   return "person.fill.checkmark"
         case "THE BOOK":                        return "book"
@@ -185,7 +184,6 @@ struct IslamArticleGroup: Identifiable {
         case "HISTORICAL & BIOGRAPHICAL":       return "clock.arrow.circlepath"
         case "SCHOLARS OF AHL AS-SUNNAH":       return "text.book.closed"
         case "SALAFIYYAH: THE WAY OF THE SALAF": return "arrow.triangle.branch"
-        case "ANSWERING OTHER PATHS":           return "bubble.left.and.bubble.right"
         case "HOW TO WORSHIP":                  return "hands.sparkles"
         case "PURIFICATION & PRAYER":           return "drop"
         case "MORE PRAYERS":                    return "moon.stars"
@@ -217,6 +215,7 @@ struct IslamArticleGroup: Identifiable {
         case "HOW IT CAME DOWN":                return "arrow.down.to.line"
         case "KEPT IN HEARTS AND ON PAGES":     return "heart.text.square"
         case "THE MUSHAF ACROSS THE CENTURIES": return "text.book.closed"
+        case "THE AHRUF AND THE QIRAAT":        return "arrow.left.and.right.text.vertical"
         case "QUESTIONS ANSWERED":              return "questionmark.bubble"
         case "THE FOUNDATIONS":                 return "square.stack.3d.up"
         case "THE CHAIN":                       return "link"
@@ -287,36 +286,110 @@ enum IslamArticleCatalog {
     }
 
     /// The articles a library may list from the other homes, by id (and the prophets' own pages, which
-    /// Stories of the Prophets lists in THE SEAL OF THE PROPHETS as well as in its Prophets view).
+    /// Stories of the Prophets lists in THE SEAL OF THE PROPHETS as well as in its Prophets view), and the
+    /// pages that moved from Pillars & Beliefs into the library that lists them (`movedFromPillars`).
     private static let borrowable: [String: IslamArticleEntry] = Dictionary(
-        (pillarsGroups + guidesGroups + provingGroups + prophetGroups).flatMap(\.entries).map { ($0.id, $0) },
+        ((pillarsGroups + guidesGroups + provingGroups + prophetGroups).flatMap(\.entries) + movedFromPillars).map { ($0.id, $0) },
         uniquingKeysWith: { a, _ in a })
 
-    /// HADITH & ITS SCIENCES, in Pillars & Beliefs right after QURAN & TAFSIR. Hadith Qudsi joined it on
-    /// 2026-11-28 (Abu: "What is Hadith Qudsi put in Islamic pillars and science of Hadith"): the one
-    /// article Science of Hadith wrote, its home here now and the library borrowing it back
-    /// (`.existing`). Its shared link keeps the library's name, "hadithScience.qudsi", since links to it
-    /// have shipped (`linkHome`).
-    private static let hadithSciencesGroup: IslamArticleGroup = {
-        let title = "HADITH & ITS SCIENCES"
-        let rows = group(title, .pillars, [
+    /// Pages that left Pillars & Beliefs on 2026-11-30 for the library that already listed them (Abu: "Now
+    /// that we have full Islamic resources for certain things we should remove them from where they
+    /// originally were ... so it doesn't get crowded"): all of ANSWERING OTHER PATHS (Refuting Religions)
+    /// and HADITH & ITS SCIENCES (Science of Hadith), the Companions, the Ahlul Bayt, the Wives, the
+    /// Caliphates and the scholars of the SaHaabah and the Salaf (SaHaabah, Ahlul Bayt & Salaf), and the
+    /// Compilation of the Quran (Preservation of the Quran). Then the same evening the four qiraat pages, The
+    /// 7 AHruf, The 10 Qiraat, Do the Qiraat Contradict? and How the Riwaayaat Differ on the Page (Abu: "Put
+    /// all the qiraat stuff in preservation of the Quran and in qiraat explorer"), to its THE AHRUF AND THE
+    /// QIRAAT.
+    ///
+    /// Each page now BELONGS to its library, filed under the library section that lists it (its
+    /// `.existing` row there), so its search result, its Previous and Next and the tab's "Scroll To" all
+    /// name the library. The shared links keep the home they shipped with, "pillars.christianity"
+    /// (`linkHome`), as the 25 prophets' pages did; Hadith Qudsi's link already named its library.
+    ///
+    /// Left in Pillars though a library lists them too: THE BASICS (the questions a reader starts with);
+    /// The Seerah, Ahl As-Sunnah and What is Salafiyyah? (each sits in a section about it).
+    static let movedFromPillars: [IslamArticleEntry] = [
+        group("THE PEOPLE OF THE BOOK", .religions, [
+            ("ChristianityAnswerView", "Answering Christianity", "christianity", ["christian", "trinity", "jesus", "bible", "crucifixion"]),
+            ("JudaismAnswerView", "Answering Judaism", "judaism", ["jewish", "jews", "torah", "talmud", "israel"]),
+        ], linkHome: .pillars),
+        group("THE RELIGIONS OF THE EAST", .religions, [
+            ("HinduismAnswerView", "Answering Hinduism", "hinduism", ["hindu", "vedas", "brahman", "karma", "reincarnation"]),
+            ("BuddhismAnswerView", "Answering Buddhism", "buddhism", ["buddha", "buddhist", "nirvana", "dharma"]),
+        ], linkHome: .pillars),
+        group("WITHOUT GOD OR WITHOUT REVELATION", .religions, [
+            ("AtheismAnswerView", "Answering Atheism", "atheism", ["atheist", "agnostic", "secular", "evolution", "science"]),
+            ("PaganismAnswerView", "Answering Paganism", "paganism", ["pagan", "idols", "polytheism", "shamanism", "witchcraft"]),
+        ], linkHome: .pillars),
+        group("NEW PROPHETS AND SECTS", .religions, [
+            ("ShiaAnswerView", "Answering the Shia", "shia", ["shiah", "shias", "shiite", "shiites", "shiism", "rafidah",
+                                                               "rafidha", "rafida", "rafidi", "rafidis", "raafidah", "rawafid",
+                                                               "rawafidh", "twelver", "imamah"]),
+            ("SufismAnswerView", "Answering Sufism", "sufism", ["sufi", "tasawwuf", "tariqah", "dervish"]),
+        ], linkHome: .pillars),
+        group("THE FOUNDATIONS", .hadithScience, [
             ("HadithSciencesView", "The Sciences of Hadith", "hadith-sciences",
              ["mustalah", "mustalah al-hadith", "ulum al-hadith", "usul al-hadith", "isnad", "matn", "sahih", "hasan",
               "daif", "da'if", "weak", "mawdu", "fabricated", "grading", "grades", "jarh", "tadil", "rijal", "narrators",
               "mutawatir", "ahad", "aahaad", "maqbul", "maqbool", "mardud", "mardood", "muttafaq alayh", "authentic"]),
+        ], linkHome: .pillars),
+        group("THE BOOKS AND THEIR GRADES", .hadithScience, [
             ("HadithPreservationView", "How the Hadith Were Preserved", "hadith-preservation",
              ["compilation", "writing hadith", "tadwin", "six books", "kutub as-sittah", "muwatta", "musnad",
               "umar ibn abd al-aziz", "zuhri", "sahifah", "hammam", "bukhari", "muslim"]),
+        ], linkHome: .pillars),
+        // Also listed by Refuting Religions (NEW PROPHETS AND SECTS), where it shows its home's name.
+        group("ANSWERING THE DOUBTS", .hadithScience, [
             ("HadithRejectorsView", "Answering the Hadith Rejectors", "hadith-rejectors",
              ["quranist", "quranists", "quran only", "quran alone", "quraniyyun", "ahl al-quran", "hadith rejector",
               "sunnah rejector", "munkir", "inkar as-sunnah", "parwez", "rashad khalifa", "obey allah and obey the messenger",
               "obey the messenger"]),
-        ]).entries
-        let qudsi = entry("HadithScienceQudsiView", "Hadith Qudsi", title, .pillars, key: "qudsi",
-                          aliases: ["what is a hadith qudsi", "sacred hadith", "divine hadith", "hadith ilahi", "hadith rabbani", "40 hadith qudsi", "forty hadith qudsi", "o my servants", "i have forbidden oppression", "as my servant thinks of me", "wali", "friend of allah", "descent of allah", "last third of the night", "fatihah divided", "i was sick and you did not visit me", "hidden treasure", "kuntu kanzan", "allah says", "hadith nabawi"],
-                          linkHome: .hadithScience)
-        return IslamArticleGroup(title: title, home: .pillars, entries: [rows[0], qudsi] + rows.dropFirst())
-    }()
+        ], linkHome: .pillars),
+        // Written for Science of Hadith and lent to Pillars & Beliefs on 2026-11-28 (Abu: "What is Hadith
+        // Qudsi put in Islamic pillars and science of Hadith"); back to its own library only, its link
+        // "hadithScience.qudsi" as it shipped.
+        group("THE TEXT AND ITS FORGERS", .hadithScience, [
+            ("HadithScienceQudsiView", "Hadith Qudsi", "qudsi",
+             ["what is a hadith qudsi", "sacred hadith", "divine hadith", "hadith ilahi", "hadith rabbani", "40 hadith qudsi", "forty hadith qudsi", "o my servants", "i have forbidden oppression", "as my servant thinks of me", "wali", "friend of allah", "descent of allah", "last third of the night", "fatihah divided", "i was sick and you did not visit me", "hidden treasure", "kuntu kanzan", "allah says", "hadith nabawi"]),
+        ]),
+        group("WHO THEY ARE", .companions, [
+            ("SahabahView", "The SaHaabah (Companions)", "sahabah", ["companions", "abu bakr", "umar", "uthman", "ali"]),
+        ], linkHome: .pillars),
+        group("THE RIGHTLY GUIDED CALIPHS", .companions, [
+            ("CaliphatesView", "The Caliphates", "caliphates", ["khilafah", "caliph", "rashidun", "umayyad", "abbasid", "ottoman"]),
+        ], linkHome: .pillars),
+        group("AHLUL BAYT: THE PROPHET'S HOUSEHOLD", .companions, [
+            ("AhlulBaytView", "The Ahlul Bayt (People of the House)", "ahlulbayt", ["ahl al-bayt", "fatimah", "ali", "hasan", "husayn", "family of the prophet"]),
+            ("WivesView", "The Wives of the Prophet", "wives", ["khadijah", "aisha", "aishah", "mothers of the believers", "ummahat"]),
+        ], linkHome: .pillars),
+        group("COMPANIONS OF NOTE", .companions, [
+            ("SahabahScholarsView", "The Scholars of the SaHaabah", "sahabah-scholars", ["ibn abbas", "ibn masud", "ibn umar", "aishah", "zayd"]),
+        ], linkHome: .pillars),
+        group("THE SALAF AFTER THEM", .companions, [
+            ("SalafScholarsView", "The Salaf and the Imams", "salaf", ["abu hanifah", "malik", "shafii", "ahmad", "imams", "tabiun"]),
+        ], linkHome: .pillars),
+        group("KEPT IN HEARTS AND ON PAGES", .preservation, [
+            ("CompileView", "Compilation of the Quran", "compile", ["preservation", "uthman", "abu bakr", "mushaf"]),
+        ], linkHome: .pillars),
+        // Abu, 2026-11-30: "Put all the qiraat stuff in preservation of the Quran and in qiraat explorer".
+        // The Qiraat tools have their doors under this part (`QiraatToolDoors`).
+        group("THE AHRUF AND THE QIRAAT", .preservation, [
+            ("AhrufView", "The 7 AHruf (Modes)", "ahruf", ["harf", "modes", "seven ahruf"]),
+            ("QiraatView", "The 10 Qiraat (Recitations)", "qiraat", ["qiraah", "riwayah", "hafs", "warsh", "readings"]),
+            // Abu, 2026-11-24: "do the qiraat contradict?"
+            ("QiraatContradictView", "Do the Qiraat Contradict?", "qiraat-contradict",
+             ["contradiction", "contradict", "contradictions", "different readings", "different qurans", "variants",
+              "variant readings", "ikhtilaf", "tanawwu", "tadadd", "maliki", "maaliki", "arjulakum", "arjulikum",
+              "yathurna", "rasm", "ibn al-jazari", "nashr", "4:82"]),
+            ("RiwayatDifferencesView", "How the Riwaayaat Differ on the Page", "riwayat-differences",
+             ["hamzah", "hamza", "hamzat al-wasl", "wasl", "madani", "maghribi", "dot", "dots", "imalah", "taqlil",
+              "tas-hil", "tashil", "ibdal", "naql", "silah", "warsh", "qalun", "qaloon", "susi", "duri", "abu jafar",
+              "hamzah az-zayyat", "kisai", "orthography", "mushaf differences", "dabt",
+              "legend", "colors", "color code", "khilaf", "idgham", "sakt", "ishmam", "ghunnah", "tashdid", "bazzi",
+              "ibn kathir", "madd al-badal", "tarqiq", "taghlidh", "pronoun ha", "ha dhamir"]),
+        ], linkHome: .pillars),
+    ].flatMap(\.entries)
 
     /// Pillars & Beliefs, in the order the index shows them.
     static let pillarsGroups: [IslamArticleGroup] = [
@@ -351,8 +424,8 @@ enum IslamArticleCatalog {
             ("ZakahView", "Zakaah (Annual Charity)", "zakah", ["zakat", "charity", "alms"]),
             ("HajjView", "Hajj (Pilgrimage to Makkah)", "hajj", ["pilgrimage", "mecca", "kaaba"]),
         ]),
-        group("THE 6 PILLARS OF EEMAAN (FAITH)", .pillars, overview: (
-            "SixPillarsOverviewView", "Overview of the 6 Pillars of Eemaan", "six-pillars",
+        group("THE 6 PILLARS OF IMAN (FAITH)", .pillars, overview: (
+            "SixPillarsOverviewView", "Overview of the 6 Pillars of Iman", "six-pillars",
             ["six pillars", "6 pillars", "arkan al-iman", "pillars of iman", "pillars of faith", "articles of faith",
              "hadith of jibril", "hadith jibril", "branches of iman", "iman increases", "ihsan"]), [
             ("GodView", "Belief in Allah", "belief-allah", ["iman", "tawhid", "god"]),
@@ -392,7 +465,6 @@ enum IslamArticleCatalog {
             ("AqsaView", "Masjid Al-AqSa (The Farthest Mosque)", "aqsa", ["jerusalem", "quds", "palestine", "isra"]),
         ]),
         group("QURAN & TAFSIR", .pillars, [
-            ("CompileView", "Compilation of the Quran", "compile", ["preservation", "uthman", "abu bakr", "mushaf"]),
             ("TafsirView", "Tafsir (Exegesis)", "tafsir", ["commentary", "interpretation", "ibn kathir"]),
             ("TajweedView", "Tajweed", "tajweed", ["recitation rules", "pronunciation"]),
             ("MuqattaatPillarView", "MuqaTTa\u{2019}at Letters", "muqattaat", ["muqattaat", "alif lam mim", "disjointed letters", "fawatih"]),
@@ -401,23 +473,7 @@ enum IslamArticleCatalog {
               "lemma", "lemmas", "dictionary words", "roots", "jidhr", "learn arabic", "understand the quran",
               "understanding", "tadabbur", "reflect", "meaning", "kalimah"]),
             ("JuzView", "The 30 Juz (Parts)", "juz", ["ajza", "para", "hizb", "parts of the quran"]),
-            ("AhrufView", "The 7 AHruf (Modes)", "ahruf", ["harf", "modes", "seven ahruf"]),
-            ("QiraatView", "The 10 Qiraat (Recitations)", "qiraat", ["qiraah", "riwayah", "hafs", "warsh", "readings"]),
-            // Abu, 2026-11-24: "do the qiraat contradict?"
-            ("QiraatContradictView", "Do the Qiraat Contradict?", "qiraat-contradict",
-             ["contradiction", "contradict", "contradictions", "different readings", "different qurans", "variants",
-              "variant readings", "ikhtilaf", "tanawwu", "tadadd", "maliki", "maaliki", "arjulakum", "arjulikum",
-              "yathurna", "rasm", "ibn al-jazari", "nashr", "4:82"]),
-            ("RiwayatDifferencesView", "How the Riwaayaat Differ on the Page", "riwayat-differences",
-             ["hamzah", "hamza", "hamzat al-wasl", "wasl", "madani", "maghribi", "dot", "dots", "imalah", "taqlil",
-              "tas-hil", "tashil", "ibdal", "naql", "silah", "warsh", "qalun", "qaloon", "susi", "duri", "abu jafar",
-              "hamzah az-zayyat", "kisai", "orthography", "mushaf differences", "dabt",
-              "legend", "colors", "color code", "khilaf", "idgham", "sakt", "ishmam", "ghunnah", "tashdid", "bazzi",
-              "ibn kathir", "madd al-badal", "tarqiq", "taghlidh", "pronoun ha", "ha dhamir"]),
         ]),
-        // Its own group beside the Quran's (Abu, 2026-09-29: "add Hadith sciences ... make that its own
-        // link near the Quran stuff like tafsir and seerah").
-        hadithSciencesGroup,
         group("THE ISLAMIC CALENDAR", .pillars, [
             ("HijriCalendarView", "Hijri Calendar", "hijri", ["islamic calendar", "lunar", "months", "muharram", "ramadan"]),
             ("SacredMonthsView", "The Sacred Months", "sacred-months", ["ashhur al-hurum", "hurum", "muharram", "rajab", "dhul qadah", "dhul hijjah", "ashura", "nasi", "atirah"]),
@@ -426,18 +482,12 @@ enum IslamArticleCatalog {
         group("HISTORICAL & BIOGRAPHICAL", .pillars, [
             ("SeerahView", "The Seerah (Biography)", "seerah", ["sirah", "biography", "life of the prophet", "hijrah", "badr"]),
             ("FarewellView", "The Farewell (Final) Sermon", "farewell", ["khutbah", "arafah", "last sermon"]),
-            ("AhlulBaytView", "The Ahlul Bayt (People of the House)", "ahlulbayt", ["ahl al-bayt", "fatimah", "ali", "hasan", "husayn", "family of the prophet"]),
-            ("WivesView", "The Wives of the Prophet", "wives", ["khadijah", "aisha", "aishah", "mothers of the believers", "ummahat"]),
-            ("SahabahView", "The SaHaabah (Companions)", "sahabah", ["companions", "abu bakr", "umar", "uthman", "ali"]),
-            ("CaliphatesView", "The Caliphates", "caliphates", ["khilafah", "caliph", "rashidun", "umayyad", "abbasid", "ottoman"]),
             ("MadhabView", "The Madhaahib of Fiqh (Schools of Law)", "madhab", ["madhhab", "hanafi", "maliki", "shafii", "hanbali", "fiqh", "jurisprudence"]),
             ("AqeedahMadhabView", "The Madhaahib of Aqeedah (Schools of Creed)", "aqeedah", ["aqidah", "creed", "athari", "ashari", "maturidi", "theology", "jahmiyyah", "qadariyyah", "mutazilah", "khawarij"]),
             ("AhlusSunnahView", "Ahl As-Sunnah Wal Jama\u{2019}ah", "ahlussunnah", ["ahlus sunnah", "sunni", "jamaah", "saved sect"]),
             ("FiqhAqeedahManhajView", "Fiqh, Aqeedah, and Manhaj", "manhaj", ["methodology", "fiqh", "creed"]),
         ]),
         group("SCHOLARS OF AHL AS-SUNNAH", .pillars, [
-            ("SahabahScholarsView", "The Scholars of the SaHaabah", "sahabah-scholars", ["ibn abbas", "ibn masud", "ibn umar", "aishah", "zayd"]),
-            ("SalafScholarsView", "The Salaf and the Imams", "salaf", ["abu hanifah", "malik", "shafii", "ahmad", "imams", "tabiun"]),
             ("TabariView", "Ibn Jareer at-Tabari", "tabari", ["tabari", "history", "tafsir"]),
             ("IbnTaymiyyahView", "Shaykh al-Islam Ibn Taymiyyah", "ibntaymiyyah", ["ibn taymiyya", "taymiyyah", "shaykh al islam"]),
             ("IbnQayyimView", "Ibn al-Qayyim", "ibnqayyim", ["ibn qayyim", "jawziyyah"]),
@@ -461,16 +511,6 @@ enum IslamArticleCatalog {
              ["evil eye", "ayn", "al-ayn", "al ayn", "nazar", "hasad", "envy", "jealousy", "ain", "ma sha allah",
               "mashallah", "barakallah", "amulet", "taweez", "tamimah", "blue bead", "nazar bead", "hamsa",
               "hand of fatimah", "superstition", "charm"]),
-        ]),
-        group("ANSWERING OTHER PATHS", .pillars, [
-            ("SufismAnswerView", "Answering Sufism", "sufism", ["sufi", "tasawwuf", "tariqah", "dervish"]),
-            ("ShiaAnswerView", "Answering the Shia", "shia", ["shiah", "shiism", "rafidah", "twelver", "imamah"]),
-            ("ChristianityAnswerView", "Answering Christianity", "christianity", ["christian", "trinity", "jesus", "bible", "crucifixion"]),
-            ("JudaismAnswerView", "Answering Judaism", "judaism", ["jewish", "jews", "torah", "talmud", "israel"]),
-            ("HinduismAnswerView", "Answering Hinduism", "hinduism", ["hindu", "vedas", "brahman", "karma", "reincarnation"]),
-            ("PaganismAnswerView", "Answering Paganism", "paganism", ["pagan", "idols", "polytheism", "shamanism", "witchcraft"]),
-            ("BuddhismAnswerView", "Answering Buddhism", "buddhism", ["buddha", "buddhist", "nirvana", "dharma"]),
-            ("AtheismAnswerView", "Answering Atheism", "atheism", ["atheist", "agnostic", "secular", "evolution", "science"]),
         ]),
     ]
 
@@ -839,9 +879,12 @@ enum IslamArticleCatalog {
                  ["rasm", "uthmani rasm", "i'jam", "ijam", "naqt", "tashkil", "harakat", "abu al-aswad ad-duali", "duali", "al-khalil ibn ahmad", "farahidi", "nasr ibn asim", "yahya ibn yamur", "al-muqni", "ad-dani", "juz", "hizb", "ayah numbers", "madinah mushaf", "king fahd complex", "uthman taha", "cairo 1924", "diacritics", "quran spelling"]),
             .new("PreservationManuscriptsView", "The Oldest Manuscripts", "manuscripts",
                  ["birmingham quran", "mingana", "tubingen", "tübingen", "radiocarbon", "carbon dating", "sanaa palimpsest", "sana'a", "codex parisino-petropolitanus", "deroche", "topkapi", "samarkand", "tashkent", "uthman's mushaf", "hijazi script", "kufic", "corpus coranicum", "bergstrasser", "van putten", "wansbrough", "parchment", "palimpsest"]),
+        ]),
+        library("THE AHRUF AND THE QIRAAT", .preservation, [
             .existing("AhrufView"),
             .existing("QiraatView"),
             .existing("QiraatContradictView"),
+            .existing("RiwayatDifferencesView"),
         ]),
         library("QUESTIONS ANSWERED", .preservation, [
             .new("PreservationNaskhView", "Abrogation (Naskh)", "naskh",
@@ -997,6 +1040,13 @@ enum IslamArticleCatalog {
     static let order: [String: Int] = Dictionary(all.enumerated().map { ($1.id, $0) }, uniquingKeysWith: { a, _ in a })
     static let foldedHaystacks: [String: String] = Dictionary(
         all.map { ($0.id, IslamArticles.fold(([$0.title, $0.group] + $0.aliases).joined(separator: " "))) },
+        uniquingKeysWith: { a, _ in a }
+    )
+    /// The title and aliases alone, folded: what an article is NAMED for, which a passage of it may
+    /// lend a query of several words (`IslamSearchQuery.fit`). The index group stays out: it names a
+    /// shelf of articles, not this one.
+    static let foldedNames: [String: String] = Dictionary(
+        all.map { ($0.id, IslamArticles.fold(([$0.title] + $0.aliases).joined(separator: " "))) },
         uniquingKeysWith: { a, _ in a }
     )
     /// Each row's title and aliases folded for spelling (`SpellingFold`), so "yousuf", "ibraheem"
@@ -1693,6 +1743,11 @@ enum ArticleBlock {
     /// Events in order, each under its date or its stage (`ArticleTimelineCard`).
     case timeline([ArticleMoment], title: String? = nil)
 
+    /// A row a view-based page draws in its own words, copied whole into its Diagrams version by the
+    /// corpus builder (ArticleVisuals.swift): a video link, a door to a screen, a link to the web, a
+    /// picture. Never written by hand: a data-backed page has `door` for these.
+    case row(() -> AnyView)
+
     // The two versions (ArticleLength.swift, 2026-11-25): a block only one of them shows. Unwrapped by
     // `ArticleSection.shown(_:in:)` before any row is made; the corpus builder reads the mark.
 
@@ -1863,6 +1918,8 @@ struct ArticleBlockView: View {
                 ArticleTreeCard(trunk, arabic: arabic, note: note, branches: branches)
             case .timeline(let moments, let title):
                 ArticleTimelineCard(moments, title: title)
+            case .row(let make):
+                make()
             case .longOnly, .shortOnly:
                 // Unwrapped before a row is made (`ArticleSection.shown`).
                 EmptyView()
@@ -2065,7 +2122,7 @@ struct ArticleDoorRow: View {
         }
     }
 
-    /// "HADITH & ITS SCIENCES" -> "Hadith & Its Sciences", with the small words kept small.
+    /// "THE BOOKS AND THEIR GRADES" -> "The Books and Their Grades", with the small words kept small.
     static func groupTitle(_ group: String) -> String {
         let small: Set<String> = ["of", "the", "and", "in", "to", "a", "an", "on", "at", "for"]
         return group.lowercased().split(separator: " ").enumerated().map { index, word in
@@ -2255,27 +2312,55 @@ enum IslamArticleSearch {
             }
         }
 
-        var picked: [(article: IslamArticle, index: Int, score: Int)] = []
+        // Several words or terms (Abu, 2026-11-30: "if I did Bukhari Shia or Shia Bukhari I can see
+        // Bukhari quote about Shias"): a passage may take a word from its article's name (`Fit`), the
+        // passages most ABOUT the query lead (`Fit.topic`: words in their article's name or their
+        // heading), and an article's passages come best first. One word keeps the index's order.
+        let several = query.isSeveral
+        var picked: [(article: IslamArticle, index: Int, fit: IslamSearchQuery.Fit, context: String)] = []
         for article in articles {
             // A newer keystroke has already replaced this search: stop walking the articles for it.
             if Task.isCancelled { return [] }
-            var scored: [(index: Int, count: Int)] = []
+            let context = several ? IslamArticleCatalog.foldedNames[article.id] ?? article.foldedTitle : ""
+            let headings = foldedHeadings[article.id] ?? []
+            var scored: [(index: Int, fit: IslamSearchQuery.Fit)] = []
             for (index, section) in article.sections.enumerated() {
-                if let count = query.score(section.folded, section.foldedArabic) { scored.append((index, count)) }
+                let heading = headings.indices.contains(index) ? headings[index] : ""
+                if let fit = query.fit(section.folded, section.foldedArabic, heading: heading, context: context) {
+                    scored.append((index, fit))
+                }
             }
             guard !scored.isEmpty else { continue }
-            let best = scored.sorted { $0.count > $1.count }.prefix(perArticle).sorted { $0.index < $1.index }
-            picked += best.map { (article, $0.index, $0.count) }
-            if filters.sort == .index, picked.count >= limit { break }
+            // Stable: equal passages keep the page's order.
+            var best = Array(scored.enumerated().sorted { a, b in
+                a.element.fit != b.element.fit ? a.element.fit > b.element.fit : a.offset < b.offset
+            }.map(\.element).prefix(perArticle))
+            if !several { best.sort { $0.index < $1.index } }
+            picked += best.map { (article, $0.index, $0.fit, context) }
+            // An article named for the query may come later in the index, so a query of several words
+            // walks them all.
+            if filters.sort == .index, !several, picked.count >= limit { break }
         }
         if filters.sort == .relevance {
             // Stable on ties, so equal scores keep the index's order.
             picked = picked.enumerated().sorted { a, b in
-                a.element.score != b.element.score ? a.element.score > b.element.score : a.offset < b.offset
+                if a.element.fit.topic != b.element.fit.topic { return a.element.fit.topic > b.element.fit.topic }
+                return a.element.fit != b.element.fit ? a.element.fit > b.element.fit : a.offset < b.offset
+            }.map(\.element)
+        } else if several {
+            // The index's order within each level of how much of the query a passage is about.
+            picked = picked.enumerated().sorted { a, b in
+                a.element.fit.topic != b.element.fit.topic ? a.element.fit.topic > b.element.fit.topic : a.offset < b.offset
             }.map(\.element)
         }
-        return picked.prefix(limit).map { hit(in: $0.article, at: $0.index, for: query) }
+        return picked.prefix(limit).map { hit(in: $0.article, at: $0.index, for: query, context: $0.context) }
     }
+
+    /// Each article's section headings, folded once, for `IslamSearchQuery.Fit`.
+    private static let foldedHeadings: [String: [String]] = Dictionary(
+        IslamArticles.all.map { article in (article.id, article.sections.map { IslamArticles.fold($0.heading) }) },
+        uniquingKeysWith: { a, _ in a }
+    )
 
     /// Where an article stands in the index's order: its row, or just after its parent's row.
     private static func rank(of id: String, in order: [String: Int]) -> Double {
@@ -2321,15 +2406,16 @@ enum IslamArticleSearch {
 
     /// The hit for one matching section, its window cut around the match: in the prose when the
     /// match is there, in the quotes' Arabic when only that carries it.
-    private static func hit(in article: IslamArticle, at index: Int, for query: IslamSearchQuery) -> ContentHit {
+    private static func hit(in article: IslamArticle, at index: Int, for query: IslamSearchQuery,
+                            context: String = "") -> ContentHit {
         let section = article.sections[index]
         let flat = section.text.replacingOccurrences(of: "\n", with: " ")
-        if let range = locate(query, in: flat) {
+        if let range = locate(query, in: flat, context: context) {
             return ContentHit(article: article, section: section, sectionIndex: index, snippet: window(flat, around: range))
         }
         if !section.arabic.isEmpty {
             let arabic = section.arabic.replacingOccurrences(of: "\n", with: " \u{2022} ")
-            if let range = locate(query, in: arabic) ?? locate(query, in: arabic, daggerAsAlif: true) {
+            if let range = locate(query, in: arabic, context: context) ?? locate(query, in: arabic, daggerAsAlif: true, context: context) {
                 return ContentHit(article: article, section: section, sectionIndex: index,
                                   snippet: window(arabic, around: range, radius: 70), snippetIsArabic: true)
             }
@@ -2340,10 +2426,11 @@ enum IslamArticleSearch {
     /// Where the query sits in `text` itself, found in its fold and mapped back. `daggerAsAlif` reads
     /// the mushaf's dagger alif as a full alif first (the second Arabic lane, `Section.foldedArabic`);
     /// one scalar for one, so the offsets still fall in `text`.
-    static func locate(_ query: IslamSearchQuery, in text: String, daggerAsAlif: Bool = false) -> Range<String.Index>? {
+    static func locate(_ query: IslamSearchQuery, in text: String, daggerAsAlif: Bool = false,
+                       context: String = "") -> Range<String.Index>? {
         let source = daggerAsAlif ? text.replacingOccurrences(of: "\u{0670}", with: "\u{0627}") : text
         let (folded, origins) = IslamArticles.foldMapped(source)
-        guard let range = query.firstRange(in: folded) else { return nil }
+        guard let range = query.firstRange(in: folded, context: context) else { return nil }
         let scalars = folded.unicodeScalars
         let low = scalars.distance(from: scalars.startIndex, to: range.lowerBound)
         let high = scalars.distance(from: scalars.startIndex, to: range.upperBound)
@@ -3149,7 +3236,7 @@ enum ArticleSources {
         "MuslimPillarView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
             ArticleSource(title: "Al-USool ath-Thalaathah", subtitle: "Muhammad ibn Abd al-Wahhaab, the three fundamental principles"),
-            ArticleSource(title: "SharH USool al-Eemaan", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
+            ArticleSource(title: "SharH USool al-Iman", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
             ArticleSource(title: "Fataawa Arkaan al-Islam", subtitle: "Ibn al-Uthaymin, on the pillars of Islam"),
             ArticleSource(title: "Islam and Muslims", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/20756"),
             ArticleSource(title: "What Are the Pillars of Islam?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13569"),
@@ -3260,7 +3347,7 @@ enum ArticleSources {
         ],
         "AngelsView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "SharH USool al-Eemaan", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
+            ArticleSource(title: "SharH USool al-Iman", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
             ArticleSource(title: "Al-Aqeedah al-WaasiTiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-Uthaymin"),
             ArticleSource(title: "Al-Aqeedah aT-TaHaawiyyah", subtitle: "AT-TaHaawi, with the commentary of Ibn Abi al-Izz al-Hanafi"),
             ArticleSource(title: "Reality of Belief in the Angels", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/9477"),
@@ -3268,7 +3355,7 @@ enum ArticleSources {
         ],
         "BooksView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "SharH USool al-Eemaan", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
+            ArticleSource(title: "SharH USool al-Iman", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
             ArticleSource(title: "Al-Aqeedah al-WaasiTiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-Uthaymin"),
             ArticleSource(title: "Al-Aqeedah aT-TaHaawiyyah", subtitle: "AT-TaHaawi, with the commentary of Ibn Abi al-Izz al-Hanafi"),
             ArticleSource(title: "Belief in the Books of Allah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/9519"),
@@ -3276,7 +3363,7 @@ enum ArticleSources {
         ],
         "ProphetsView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "SharH USool al-Eemaan", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
+            ArticleSource(title: "SharH USool al-Iman", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
             ArticleSource(title: "Al-Aqeedah al-WaasiTiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-Uthaymin"),
             ArticleSource(title: "Al-Aqeedah aT-TaHaawiyyah", subtitle: "AT-TaHaawi, with the commentary of Ibn Abi al-Izz al-Hanafi"),
             ArticleSource(title: "What Is Belief in the Messengers?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/8929"),
@@ -3446,7 +3533,7 @@ enum ArticleSources {
         ],
         "DayView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "SharH USool al-Eemaan", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
+            ArticleSource(title: "SharH USool al-Iman", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
             ArticleSource(title: "Al-Aqeedah al-WaasiTiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-Uthaymin"),
             ArticleSource(title: "Al-Aqeedah aT-TaHaawiyyah", subtitle: "AT-TaHaawi, with the commentary of Ibn Abi al-Izz al-Hanafi"),
             ArticleSource(title: "The reality of belief in the Last Day", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13994"),
@@ -3454,7 +3541,7 @@ enum ArticleSources {
         ],
         "QadarView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "SharH USool al-Eemaan", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
+            ArticleSource(title: "SharH USool al-Iman", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
             ArticleSource(title: "Shifaa’ al-Aleel", subtitle: "Ibn al-Qayyim, on divine decree"),
             ArticleSource(title: "Al-Aqeedah al-WaasiTiyyah", subtitle: "Ibn Taymiyyah, with the commentary of Ibn al-Uthaymin"),
             ArticleSource(title: "What Is Qadar in Islam?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/34732"),
@@ -3464,13 +3551,13 @@ enum ArticleSources {
         "FivePillarsOverviewView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
             ArticleSource(title: "Jami‘ al-Ulum wal-Hikam", subtitle: "Ibn Rajab, on the hadith of Jibril and “Islam is built on five” (hadith 2 and 3 of an-Nawawi's Forty)"),
-            ArticleSource(title: "Al-USool ath-Thalaathah", subtitle: "Muhammad ibn Abd al-Wahhaab, the second principle: Islam, eemaan and iHsaan"),
+            ArticleSource(title: "Al-USool ath-Thalaathah", subtitle: "Muhammad ibn Abd al-Wahhaab, the second principle: Islam, iman and iHsaan"),
             ArticleSource(title: "SharH Thalaathat al-USool", subtitle: "Ibn al-Uthaymin, the pillars of Islam with their evidence"),
         ],
         "SixPillarsOverviewView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),
-            ArticleSource(title: "SharH USool al-Eemaan", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
-            ArticleSource(title: "Kitaab al-Eemaan", subtitle: "Ibn Taymiyyah, on eemaan and Islam said together and apart, and how eemaan rises and falls (Majmoo‘ al-Fataawa, vol. 7)"),
+            ArticleSource(title: "SharH USool al-Iman", subtitle: "Ibn al-Uthaymin, on the six pillars of faith"),
+            ArticleSource(title: "Kitaab al-Iman", subtitle: "Ibn Taymiyyah, on iman and Islam said together and apart, and how iman rises and falls (Majmoo‘ al-Fataawa, vol. 7)"),
             ArticleSource(title: "Jami‘ al-Ulum wal-Hikam", subtitle: "Ibn Rajab, on the hadith of Jibril (hadith 2 of an-Nawawi's Forty)"),
             ArticleSource(title: "What Is the Meaning of Belief in Allah?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/34630"),
         ],

@@ -156,8 +156,9 @@ struct AyahRowSheetContent: View {
                     // The range sheet carries its own detents (it opens at full height).
                     secondary(kind, surah: surah, ayah: ayah)
                 } else {
+                    // The share editor opens tall when it opens on its card (`ShareAyahSheet.opensLarge`).
                     secondary(kind, surah: surah, ayah: ayah)
-                        .smallMediumSheetPresentation()
+                        .smallMediumSheetPresentation(startLarge: kind == .share && ShareAyahSheet.opensLarge())
                 }
             }
         }
@@ -1797,7 +1798,8 @@ private struct StackedSecondaryPresentation: ViewModifier {
         if kind == .customRange {
             content
         } else {
-            content.smallMediumSheetPresentation(startLarge: startLarge)
+            // The share editor opens tall when it opens on its card, whatever the sheet beneath did.
+            content.smallMediumSheetPresentation(startLarge: startLarge || (kind == .share && ShareAyahSheet.opensLarge()))
         }
     }
 }

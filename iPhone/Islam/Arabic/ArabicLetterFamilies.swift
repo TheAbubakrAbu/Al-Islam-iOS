@@ -29,6 +29,9 @@ enum ArabicDoor {
     case baaHaa
     case laamAlif
     case basics
+    /// Any page of the topic catalogue, by its id: the alphabet's shelves and the Arabic Grammar
+    /// resource's grid (2026-11-30). `ArabicTopicDestination` maps the id to the screen.
+    case topic(String)
 }
 
 extension LetterTraits {
@@ -96,6 +99,7 @@ private struct ArabicDoorDestination: ViewModifier {
         case .baaHaa: BaaHaaShapesView()
         case .laamAlif: LaamAlifShapesView()
         case .basics: ArabicBasicsView()
+        case .topic(let id): ArabicTopicDestination(id: id)
         case nil: EmptyView()
         }
     }
@@ -215,7 +219,8 @@ struct LetterTileStrip: View {
     var body: some View {
         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on each
         // self-sizing pass, which iOS 26 traps on.
-        SummaryTileGrid(adaptiveMinimum: Self.tileMinimum, spacing: 8) {
+        // Right to left, as the alphabet's grids all run: the family's first letter on the right.
+        SummaryTileGrid(adaptiveMinimum: Self.tileMinimum, spacing: 8, rightToLeft: true) {
             ForEach(letters, id: \.self) { glyph in
                 if let letter = LetterTraits.letterData(for: glyph) {
                     let open = isOpen(glyph)
@@ -1207,6 +1212,9 @@ private struct SoundAlikeIndexLink: View {
 /// `LetterTraits`, never written by hand, so the comparison cannot drift from the letter pages.
 struct SoundAlikeLettersView: View {
     @Environment(\.appearance) private var appearance
+    /// The interface's own direction, handed back to each letter's column inside the pair's
+    /// right-to-left row.
+    @Environment(\.layoutDirection) private var interfaceDirection
     @ObservedObject private var speech = ArabicSpeech.shared
     @State private var door: ArabicDoor?
 
@@ -1246,8 +1254,12 @@ struct SoundAlikeLettersView: View {
             HStack(alignment: .top, spacing: 10) {
                 ForEach([pair.first, pair.second], id: \.self) { glyph in
                     letterColumn(glyph)
+                        .environment(\.layoutDirection, interfaceDirection)
                 }
             }
+            // Right to left, as every row of letters in the alphabet runs: the pair's first letter
+            // on the right.
+            .environment(\.layoutDirection, .rightToLeft)
             .padding(.vertical, 4)
             .rowSeparatorFromLeadingEdge()
 
@@ -1600,7 +1612,7 @@ struct LetterQuizView: View {
         return Button {
             guard chosen == nil else { return }
             Settings.shared.hapticFeedback()
-            choose(choice.id, in: question)
+            withAnimation(StudyMotion.settle) { choose(choice.id, in: question) }
         } label: {
             VStack(spacing: 2) {
                 if choice.isArabic {
@@ -1636,6 +1648,7 @@ struct LetterQuizView: View {
                     .stroke(stroke, lineWidth: 2)
             )
             .opacity(answered && !isAnswer && !isWrongPick ? 0.45 : 1)
+            .studyAnswerFeedback(StudyChoiceState(answered: answered, isAnswer: isAnswer, picked: chosen == choice.id))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

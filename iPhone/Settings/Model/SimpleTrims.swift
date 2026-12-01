@@ -172,7 +172,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.pageJuzLine, surface: .listReader, title: "The pinned page/juz line", door: .elsewhere("the inline page and juz dividers")),
         Entry(.globalSearch, surface: .listReader, title: "The Global button in the controls row", door: .elsewhere("the Quran tab's search")),
         Entry(.legendPill, surface: .listReader, title: "The Legend pill while nothing on the page is coloured (both readers)", door: .settings("Quran Settings › Arabic Text for tajweed, Highlight Themes for themes")),
-        Entry(.mushafMeters, surface: .pageReader, title: "The footer's meters, percentages and progress bar", door: .dropped()),
+        Entry(.mushafMeters, surface: .pageReader, title: "The page reader's meters, percentages and progress bar", door: .dropped()),
         Entry(.findWholeQuran, surface: .pageReader, title: "Search the whole Quran in the find bar", door: .elsewhere("the Quran tab's search")),
         Entry(.playRandomAyah, surface: .playback, title: "Play Random Ayah in the Quran tab's play menu", door: .dropped()),
         Entry(.playOtherOptions, surface: .playback, title: "Other Options in the readers' play menus", door: .elsewhere("Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped")),

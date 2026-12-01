@@ -954,7 +954,9 @@ struct PrayerWindowRing: View {
             .frame(width: diameter, height: diameter)
 
             if let clock {
-                PrayerRingClock(time: clock, width: diameter - 14)
+                // 8 pt in from the ring's outer edge on each side, past its stroke with room to spare
+                // (Abu, 2026-11-30: the time "padding is off it's too small" at 7).
+                PrayerRingClock(time: clock, width: diameter - 16)
             } else {
                 Image(systemName: current.image)
                     .font(symbolFont)
@@ -966,7 +968,8 @@ struct PrayerWindowRing: View {
 
 /// A prayer's time set to sit inside a ring: the clock over its AM or PM ("3:45" above a small "PM"),
 /// or the clock alone on a 24-hour phone ("15:45"). One size for every prayer: "12:45" is the widest a
-/// clock gets and is what the size is chosen for, so Dhuhr's time is not set smaller than Asr's.
+/// clock gets and is what the size is chosen for, so Dhuhr's time is not set smaller than Asr's. The
+/// digits are the condensed width (2026-11-30): at the regular width "12:45" ran into the ring.
 @available(iOS 16.0, *)
 struct PrayerRingClock: View {
     let time: Date
@@ -989,11 +992,11 @@ struct PrayerRingClock: View {
         let parts = Self.parts(time)
         VStack(spacing: -2) {
             Text(parts.clock)
-                .font(.system(size: 11.5, weight: .bold))
+                .font(.system(size: 11, weight: .bold).width(.condensed))
 
             if let period = parts.period {
                 Text(period)
-                    .font(.system(size: 8, weight: .semibold))
+                    .font(.system(size: 7.5, weight: .semibold))
             }
         }
         .lineLimit(1)
@@ -1042,17 +1045,18 @@ struct PrayerRingNameLine: View {
 /// - the city has the widget's whole width, where 26 characters fit at 11 pt without shrinking.
 ///   `WidgetCityText` drops the region and then truncates a longer one; it never shrinks.
 ///
-/// The ring is 44 pt: with the city's line under it that is the widget's 58 pt of content exactly.
+/// The ring is 40 pt, 4 pt over the city's line: 57 of the widget's 58 pt of content. It was 44 with
+/// the city 1 pt under it until 2026-11-30 (Abu: "vertical padding between city and the circle").
 @available(iOS 16.0, *)
 struct PrayerRingLockView: View {
     var entry: PrayersProvider.Entry
 
     var body: some View {
         if let current = entry.currentPrayer, let next = entry.nextPrayer, current.time < next.time {
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     PrayerWindowRing(current: current, next: next, entryDate: entry.date,
-                                     diameter: 44, clock: next.time)
+                                     diameter: 40, clock: next.time)
 
                     VStack(alignment: .leading, spacing: -1) {
                         Text(next.displayName.localizedDisplay)

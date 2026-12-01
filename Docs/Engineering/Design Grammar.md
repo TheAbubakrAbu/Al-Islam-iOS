@@ -55,7 +55,7 @@ Rules:
 | Row | Part |
 | --- | --- |
 | A door: a row that opens another screen and carries a caption, a value or an accessory | `SettingsRowLabel(title:systemImage:subtitle:value:)`: the accent chip, a body title, a one-line caption (two on a content row: `subtitleLineLimit: 2`), a trailing read-out. `chip:` takes a chip of the row's own (the theme legend), `accessory:` a count pill or an Arabic title. |
-| A switch | `SettingsToggle(title, caption:, systemImage:, isOn:)`: body title, caption inside the label, accent tint, haptic, the flagged page animation. Never a `Toggle` with `.font(.subheadline)` or `.font(.caption)`, never `.scaleEffect` on it (the share sheets' secondary options were 0.8 until 2026-10-26), never `.animation()` on its binding, never a second haptic in the binding's setter. The Adhan tab's optional-prayer switches keep the tab's second accent as their tint. The share sheets' switches are plain accent `Toggle`s at full size in their scroll view, every one padded the same. |
+| A switch | `SettingsToggle(title, caption:, systemImage:, isOn:)`: body title, caption inside the label, accent tint, haptic, the flagged page animation. Never a `Toggle` with `.font(.subheadline)` or `.font(.caption)`, never `.scaleEffect` on it (the share sheets' secondary options were 0.8 until 2026-10-26), never `.animation()` on its binding, never a second haptic in the binding's setter. The Adhan tab's optional-prayer switches keep the tab's second accent as their tint. The hadith and name share sheets' switches are plain accent `Toggle`s at full size in their scroll view, every one padded the same; Share Ayah's are chips (section 6). |
 | A text size | `FontSizeSlider` (one write on release). |
 | An action row (Set Home City, Preview Sound, Restore Default Colors) | Accent text, body size, default button style. Destructive: `role: .destructive`. |
 | A content row (a surah, a book, a chapter, a theme, a name) | One family across the tabs (section 3a): a number pill, a `.subheadline.weight(.semibold)` title, `.caption2` captions in `.secondaryOnGlass`, the Arabic name in the primary colour with its number in the accent. |
@@ -161,6 +161,30 @@ was tried and fades the rows only near the screen's edge, which leaves text behi
   the content. Applied so far: the Qiraat Explorer, the Qiraah Comparison sheet, Select Text, the three share
   sheets (ayah, hadith, name: what to INCLUDE stays under the preview, what shapes the card is in the menu) and
   City Prayer Times (2026-10-27). A choice of CONTENT (which riwayah, which tafsir) stays a row or a control.
+- A share editor (Share Ayah, 2026-11-30) reads top to bottom: the mode's segmented control under the title; the
+  preview in all the room that is left, the card at its real size (the sheet opens at the large detent when it
+  opens on the card, `ShareAyahSheet.opensLarge`); the card's design as painted swatches (`ShareBackdrop.swatch`),
+  never captioned chips; what to include as chips (`ShareIncludeChipLabel`: filled is on, the last one on stays
+  on, the two translations share one chip that opens their switches); then Copy in plain glass beside Share in
+  tinted glass, each with its symbol. The hadith and Name of Allah sheets wear the same shape (2026-11-30, from
+  the shared views in `ShareSupport.swift`: `ShareStyleRow`, `ShareIncludeChip`, `ShareCardPreview`,
+  `ShareTextPreview`, `ShareSheetActions`); each remembers its own design. Share Hadith's chips are the
+  narration's parts, then two menu chips: More (its tags, chapter, the book's full title, the compiler and his
+  date, similar hadiths) and Chain (off, its own chain, or the tree of every chain; vertical or horizontal).
+- The share card (`ShareAyahSheet.composeCard`) is a quote, not a transcript: the Arabic centered and sized by
+  its length (`arabicCardScale`), its Arabic reference above it between two flanks, a diamond rule, the
+  translation (centered up to about seven lines, set left beyond that and for numbered lines), ONE citation
+  under it (surah and number in the accent, the English name and the translator in the caption ink), the app's
+  line last and quiet. No brackets, no "- Translator" lines. Every backdrop draws the same column.
+- All three cards are composed by ONE renderer (`ShareCardComposer`, `ShareCard.swift`): a sheet builds a column
+  of pieces (words, a reference between flanks, the diamond rule, chips, a drawing), the composer measures them,
+  paints the design under them and signs the card. A drawing wider than the column is drawn smaller down to its
+  `minimumScale`, and past that the CARD grows wider (a horizontal chain, a tree), never the words' measure
+  (520 pt at most). The hadith card is the ayah's grammar for a narration: Arabic under its Arabic reference, the
+  rule, the narrator line and English, the grading ALWAYS (each verdict in its rung's colour), then what was
+  asked for, and the citation with its chapter, full title and compiler last. A chain is drawn in the card's
+  inks (`ShareHadithChain.swift`), down the card with the word of transmission on each link, or across it as
+  a snake of equal chips read right to left.
 - A resource's opening is a `ResourceHero`; an article's parts use the article kit (`ArticleDesign.swift`).
 - Dialogs are confirmation dialogs, not alerts (except the two that take text).
 

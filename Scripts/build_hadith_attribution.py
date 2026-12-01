@@ -39,9 +39,15 @@ Rerun after any .hpk rebuild or chains rebuild (HadithAttributionTests holds the
 
     python3 Scripts/build_hadith_attribution.py [--audit KIND N]
 
-Layout (little endian): "HAT1", u8 books; per book u8 slug length, the slug, u32 rows, u32 where its
-bits start; then each book's bits, row r at byte r / 4, bits (r % 4) * 2: 0 unplaced, 1 marfoo',
-2 mawqoof, 3 maqToo'.
+Hadith qudsi (2026-11-30): bit 2 of the row's four bits, by the rule written over `QUDSI_BOOKS`.
+Agreed upon (2026-11-30): bit 3, by the rule written over `AGREED_SAME_COMPANION`.
+
+Layout (little endian): "HAT2", u8 books; per book u8 slug length, the slug, u32 rows, u32 where its
+bits start; then each book's bits, four a row: row r at byte r / 2, bits (r % 2) * 4; the low two 0
+unplaced, 1 marfoo', 2 mawqoof, 3 maqToo'; bit 2 a hadith qudsi; bit 3 agreed upon. ("HAT1" was two
+bits a row.)
+
+    python3 Scripts/build_hadith_attribution.py --audit-agreed 20   # a sample of the agreed rows, nothing written
 """
 import random
 import re
@@ -59,6 +65,9 @@ chains = trees.chains
 OUT = ROOT / "Resources/Data/Hadith/HadithAttribution.bin"
 SAMPLES = ROOT / "UnitTests/HadithAttributionSamples.swift"
 NONE, MARFOO, MAWQOOF, MAQTOO = 0, 1, 2, 3
+# Bit 2 of a row's four: a hadith qudsi (`is_qudsi`). Bit 3: agreed upon (`agreed_upon`).
+QUDSI = 4
+AGREED = 8
 NAMES = {MARFOO: 'marfoo', MAWQOOF: 'mawqoof', MAQTOO: 'maqtoo'}
 
 COMPANION_SHARE, COMPANION_SEEN = 0.6, 3
@@ -69,6 +78,21 @@ NO_ATHAR = {'ahmed'}
 CHECKED = {('bukhari', 1): MARFOO, ('malik', 19): MAWQOOF, ('malik', 1534): MAWQOOF,
            ('aladab_almufrad', 580): MAWQOOF, ('abudawud', 1561): MAQTOO, ('darimi', 256): MAQTOO,
            ('malik', 1470): MAQTOO, ('ahmed', 11749): NONE, ('bukhari', 4557): NONE}
+
+# Qudsi rows checked by hand: "I am as My servant thinks of Me" (bukhari 7405), "O My servants, I have
+# forbidden injustice" (muslim 2577a), a hadith of the qudsi book; not: the hadith of intentions, a man
+# saying "Allah is more just than that" (ahmed 2402), "Rabbana wa lakal-hamd" in the prayer (ahmed
+# 6273), and "Allah says, {Establish the prayer for My remembrance}", a verse (muslim 1455).
+CHECKED_QUDSI = {('bukhari', 7123): True, ('muslim', 6410): True, ('qudsi40', 1): True, ('bukhari', 1): False,
+                 ('ahmed', 2402): False, ('ahmed', 6273): False, ('muslim', 1455): False}
+
+# Agreed-upon rows checked by hand: the hadith of intentions in al-Bukhari (1), Muslim (1907a), Riyad and
+# the Forty; "Islam is built on five" in al-Bukhari (8) and Muslim (16c, whose chain names "عبد الله"
+# alone). Not: Umar's hadith of Jibril in Muslim (8a) and the Forty (2), which al-Bukhari has only from
+# Abu Hurayrah; "whoever lies upon me" in Muslim's Introduction (his own words, not his Sahih).
+CHECKED_AGREED = {('bukhari', 1): True, ('muslim', 4791): True, ('riyad_assalihin', 1218): True, ('nawawi40', 1): True,
+                  ('bukhari', 8): True, ('muslim', 21): True, ('muslim', 1): False, ('nawawi40', 2): False,
+                  ('muslim', 7371): False}
 
 TASHKEEL = re.compile('[ؐ-ًؚ-ٰٟۖ-ۭـ]')
 PROPHET_AR = re.compile(r'رسول الله|رسول اللّه|نبي الله|(?<!\w)(?:نبيه|نبينا|نبيكم)(?!\w)|صلى الله عليه وسلم|ﷺ'
@@ -87,6 +111,25 @@ HONORIFIC = re.compile(r'رضي الله عن')
 HONORIFIC_EN = re.compile(r"\(ra\)|\(r\.a\.?\)|may Allah be pleased with (?:him|her|them)", re.I)
 # "عبد الله" alone, the Kufans' name for Ibn Mas'ud: a Successor's row that names him is not his own word.
 BARE_ABDULLAH = re.compile(r'(?<!\w)[وف]?عبد الله(?! بن)(?!\w)')
+
+# Hadith qudsi (2026-11-30, Abu: "Also if a Hadith is Hadith qudsi put that as a label"): the Prophet ﷺ
+# relating what Allah said, in words that are not the Quran's. The book of forty qudsi hadiths is all of
+# it. Elsewhere a marfoo' row is qudsi when its words say so ("فيما يرويه عن ربه") or when "Allah said",
+# "your Lord said" or "Allah says" is followed by Allah's own words in the first person ("عبدي", "يا ابن
+# آدم", "أنا", "لي") before any quotation of the Quran: a verse ("قال الله تعالى {...}") is the Quran,
+# not a qudsi hadith, and "الله ورسوله أعلم", "الله أكبر" and "اللهم" are someone else speaking. It
+# errs toward none: a qudsi hadith told without those words is left unmarked.
+QUDSI_BOOKS = {'qudsi40'}
+QUDSI_SAYS = re.compile(r'(?:فيما|في ما) (?:يروي|يرويه|روى|يحكي|يحكيه) عن (?:ربه|الله)|(?:يرويه|يروي|يحكيه) عن ربه')
+QUDSI_OPEN = re.compile(r'(?<!\w)(?:قال|يقول|فيقول|ويقول) (?:الله|ربكم|ربك|ربي|الرب)(?! ?ورسوله)(?!\w)'
+                        r'(?: (?:عز وجل|تبارك وتعالى|تعالى|سبحانه وتعالى|سبحانه|جل وعلا))?'
+                        r'|(?<!\w)ان الله (?:عز وجل |تبارك وتعالى |تعالى )?(?:قال|يقول)(?!\w)')
+QUDSI_NOT_AFTER = re.compile(r'^[\s\u200f\u200e:"«“\-،,]*(?:\{|﴿|\(|ورسوله|اكبر|اعلم|اعدل|احق|اعظم|اجل|اكرم|اعز|في كتابه|لنبيه|على لسان)')
+QUDSI_FIRST_PERSON = re.compile(r'(?<!\w)(?:[وف]?[بلك]?(?:عبدي|عبادي|عبيدي|يا ابن ادم|يا بن ادم|ابن ادم|انا|اني|انني|لي|بي|مني|عندي|'
+                                r'رحمتي|غضبي|عزتي|جلالي|اعددت|اوليائي|وليي|وليا|ذكرني|دعاني|سالني|احببته|احببت|نفسي|'
+                                r'كذبني|شتمني|يؤذيني|اجزي|اغفر|غفرت|حرمت|اعطيته|اعطيتك|استجبت|ادخلته|اتيته|تقرب|'
+                                r'خلقي|ظلي|رسولي|كتابي|جنتي|ناري|عرشي|اذهبت|ابتليت|انزلت|اظلمتك|اعلمك|ارض|انظروا))(?!\w)')
+QUDSI_WINDOW = 220
 
 
 def fold(text):
@@ -169,31 +212,235 @@ def classify(slug, item, chain, generation, companions, why):
     return NONE
 
 
+def is_qudsi(slug, item, attribution):
+    """Whether the row is a hadith qudsi (the rule above QUDSI_BOOKS)."""
+    if slug in QUDSI_BOOKS:
+        return True
+    if attribution != MARFOO:
+        return False
+    arabic = fold(item.arabic)
+    if QUDSI_SAYS.search(arabic):
+        return True
+    for match in QUDSI_OPEN.finditer(arabic):
+        after = arabic[match.end():match.end() + QUDSI_WINDOW]
+        if QUDSI_NOT_AFTER.match(after):
+            continue
+        # Allah's own words come before any verse the hadith goes on to quote.
+        spoken = re.split(r'[{﴿]', after, maxsplit=1)[0]
+        if QUDSI_FIRST_PERSON.search(spoken):
+            return True
+    return False
+
+
+# Agreed upon (2026-11-30, Abu: "Yes agreed upon is fire"): muttafaq 'alayh, a hadith al-Bukhari and Muslim
+# both narrated, from the same Companion (the sense Ibn Hajar and an-Nawawi give the term). Muslim's
+# Introduction is his own words, not his Sahih, and counts for neither side. A row is agreed upon when:
+#   - an anthology's compiler says so of it: an-Nawawi's "متفق عليه" in Riyad as-Salihin, Ibn Hajar's in
+#     Bulugh al-Maram ("Agreed upon"), "(Bukhari and Muslim.)" in Mishkat, "[Bukhari & Muslim]" in the
+#     Forty, "related by Muslim (also by al-Bukhari)" in the forty qudsi. Only the compiler's word counts
+#     in these books: where he names one of the two, the row is left unmarked even if the other has it.
+#   - it is a row of al-Bukhari or Muslim and the other Sahih has the same hadith from the same Companion:
+#     a row of the other book on its similar list whose chain names a Companion this row's chain names,
+#     at a similarity of AGREED_SAME_COMPANION or more (the two often word it differently: Muslim's
+#     version of "the angels pray for him while he sits in his place of prayer" carries it inside a
+#     longer hadith); where either chain's Companion is not read, AGREED_UNREAD_COMPANION. Also the
+#     rows of the two Sahihs an anthology's statement quotes (AGREED_QUOTED), and, twice over, a row of
+#     theirs that is the same narration as one found agreed, from the same Companion (al-Bukhari 50, the
+#     hadith of Jibril from Abu Hurayrah, whose similar list does not reach Muslim's, as his 4777 does),
+#     or at AGREED_QUOTED where a Companion is not read (`bare` says when a name does not tell).
+#   - it is any other book's row (not an anthology's) with the same narration (the narrowest point's
+#     measure, `trees.SAME_NARRATION_SCORE`) as an agreed row of al-Bukhari AND one of Muslim, its
+#     Companion the same where both are read.
+# Measured against an-Nawawi's word, his own statements left out of the rule (`--audit-agreed`): of the
+# 488 rows of the two Sahihs that Riyad's "متفق عليه" quotes, 396 are found; of the 336 that Riyad gives to
+# one of the two, 23 are called agreed, and the ones read by hand were each a hadith the other Sahih does
+# carry from the same Companion (Riyad names the book whose wording it quotes). Thirty agreed rows drawn
+# at random and read by hand: 29 right, the one doubtful an-Nasa'i's "eat sahur" from Abu Hurayrah, which
+# the two Sahihs have from Anas. Missed by design: a hadith the two word too differently to match (al-
+# Bukhari 50, Jibril's hadith from Abu Hurayrah, 57 against his own 4777). A row whose text only points
+# at another ("مثله", "نحوه") is never matched: its words are elsewhere.
+AGREED_SAME_COMPANION = 40
+AGREED_UNREAD_COMPANION = 70
+AGREED_QUOTED = 90
+AGREED_ANTHOLOGIES = {'riyad_assalihin', 'bulugh_almaram', 'mishkat_almasabih', 'nawawi40', 'qudsi40', 'shahwaliullah40'}
+AGREED_AR = re.compile(r'متفق عليه')
+AGREED_EN = re.compile(r'(?<!origin is )(?<!basis is )\bAgreed upon\b', re.I)
+SOURCES_EN = re.compile(r'[\[(]([^\[\]()]*)[\])]|(?:related|reported|transmitted) by ([^.\]]*)', re.I)
+
+
+def states_both(item):
+    """Whether an anthology's compiler says al-Bukhari and Muslim both narrated the row."""
+    if AGREED_AR.search(fold(item.arabic)):
+        return True
+    text = re.sub(r'\s+', ' ', item.text or '').strip()
+    if AGREED_EN.search(text):
+        return True
+    for bracket, sentence in SOURCES_EN.findall(text[-220:]):
+        sources = bracket or sentence
+        if 'Bukh' in sources and re.search(r'\bMuslim\b', sources):
+            return True
+    return False
+
+
+def agreed_upon(chain_rows, shelves, stated):
+    """The rows agreed upon, by the rule over AGREED_SAME_COMPANION; `stated` is the anthology rows whose
+    compilers say so."""
+    similar_rows = trees.read_similar()
+    scores = trees.SCORES
+    sahih = set()
+    for slug in ('bukhari', 'muslim'):
+        sahih |= {(slug, row.idInBook) for row in shelves[slug].rows if slug == 'bukhari' or row.chapterId != 0}
+    tops, pointing = {}, set()
+    for key, (parsed, raw, keys) in chain_rows.items():
+        book = trees.SLUGS.index(key[0])
+        found = set()
+        for path in trees.paths(parsed):
+            if path:
+                part = trees.path_keys(path, book, keys)[0]
+                if part[0] == 'n':
+                    found.add(part[1])
+        tops[key] = found
+        if len(trees.substance(raw, parsed)) < 3:
+            pointing.add(key)
+
+    def score(a, b):
+        tier, value = scores.get((a[0], a[1], b[0], b[1]), (trees.similar.TIER_SIMILAR, 0))
+        return 101 if tier != trees.similar.TIER_SIMILAR else value
+
+    # A bare name does not tell two Companions apart: a name of one or two words that fuller names of
+    # more than one man begin ("عبد الله" alone: Ibn Umar, Ibn Mas'ud, Ibn Amr). The identities pack keeps
+    # such a name apart where it cannot tell whose it is, and Muslim 16c's "عبد الله" is al-Bukhari 8's
+    # Ibn Umar: two chains that differ only by one are read as a Companion not read.
+    trees.shelf_links(chain_rows)
+    going_on = defaultdict(set)
+    for words in set(trees.WORDS.values()):
+        for cut in range(1, min(len(words), 3)):
+            going_on[words[:cut]].add(words[cut:cut + 2])
+
+    def bare(narrator):
+        return len(going_on.get(trees.WORDS.get(narrator, ()), ())) > 1
+
+    def companions(a, b):
+        """True or False where both chains name their Companions, None where either is not read."""
+        if not (tops.get(a) and tops.get(b)):
+            return None
+        if tops[a] & tops[b]:
+            return True
+        return None if any(bare(n) for n in tops[a] | tops[b]) else False
+
+    def members(key, book):
+        return [(slug, i) for slug, i, _ in similar_rows.get(key, []) if slug == book and (slug, i) not in pointing]
+
+    agreed = set()
+    for key in sahih - pointing:
+        other = 'muslim' if key[0] == 'bukhari' else 'bukhari'
+        for member in members(key, other):
+            if member not in sahih:
+                continue
+            same = companions(key, member)
+            if same is False:
+                continue
+            if score(key, member) >= (AGREED_SAME_COMPANION if same else AGREED_UNREAD_COMPANION):
+                agreed.add(key)
+                break
+    for key in stated:
+        agreed.add(key)
+        for book in ('bukhari', 'muslim'):
+            agreed |= {m for m in members(key, book) if m in sahih and score(key, m) >= AGREED_QUOTED}
+    for _ in range(2):
+        found = set()
+        for key in agreed & sahih:
+            for book in ('bukhari', 'muslim'):
+                for m in members(key, book):
+                    same = companions(key, m)
+                    if m in sahih and same is not False and score(key, m) >= (
+                            trees.SAME_NARRATION_SCORE if same else AGREED_QUOTED):
+                        found.add(m)
+        agreed |= found
+    for slug in trees.SLUGS:
+        if slug in ('bukhari', 'muslim') or slug in AGREED_ANTHOLOGIES:
+            continue
+        for row in shelves[slug].rows:
+            key = (slug, row.idInBook)
+            if key in pointing:
+                continue
+            sides = [any(m in agreed and score(key, m) >= trees.SAME_NARRATION_SCORE and companions(key, m) is not False
+                         for m in members(key, book)) for book in ('bukhari', 'muslim')]
+            if all(sides):
+                agreed.add(key)
+    return agreed
+
+
+def measure_agreed(chain_rows, shelves, stated):
+    """The rule held to an-Nawawi's word, his own statements left out of it: of the rows of the two Sahihs
+    a Riyad row quotes (AGREED_QUOTED) where he says "متفق عليه", how many the rest of the rule finds, and
+    of those quoted where he names one of the two ("رواه البخاري", "رواه مسلم"), how many it calls agreed."""
+    similar_rows = trees.read_similar()
+    riyad = shelves['riyad_assalihin']
+    both, one = set(), set()
+    for index, row in enumerate(riyad.rows):
+        key = ('riyad_assalihin', row.idInBook)
+        arabic = fold(riyad.item(index).arabic).replace('\u200f', '')
+        says_both = key in stated
+        says_one = re.search(r'رواه (?:البخار[يى]|مسلم)\s*\)', arabic) and not says_both
+        for slug, i, tier in similar_rows.get(key, []):
+            value = trees.SCORES.get((key[0], key[1], slug, i), (2, 0))
+            if slug not in ('bukhari', 'muslim') or (value[0] == 2 and value[1] < AGREED_QUOTED):
+                continue
+            if slug == 'muslim' and shelves['muslim'].rows[[r.idInBook for r in shelves['muslim'].rows].index(i)].chapterId == 0:
+                continue
+            if says_both:
+                both.add((slug, i))
+            elif says_one and (slug == 'bukhari') == ('البخار' in arabic):
+                one.add((slug, i))
+    both, one = both - one, one - both
+    found = agreed_upon(chain_rows, shelves, {key for key in stated if key[0] != 'riyad_assalihin'})
+    print(f'   held to Riyad: {len(both & found)} of the {len(both)} Sahih rows it calls agreed upon are found; '
+          f'{len(one & found)} of the {len(one)} it gives to one of the two are called agreed')
+
+
 def main():
     chain_rows, _ = trees.read_chains()
     generation, companions = generations(chain_rows)
     why = Counter()
     books = []
     placed = {}
+    qudsi = set()
+    shelves, stated = {}, set()
     for slug in trees.SLUGS:
-        shelf = Hadith(slug)
+        shelf = shelves[slug] = Hadith(slug)
         values = []
         for index, row in enumerate(shelf.rows):
-            value = classify(slug, shelf.item(index), chain_rows.get((slug, row.idInBook)), generation, companions, why)
+            item = shelf.item(index)
+            value = classify(slug, item, chain_rows.get((slug, row.idInBook)), generation, companions, why)
+            if is_qudsi(slug, item, value):
+                qudsi.add((slug, row.idInBook))
+                value |= QUDSI
+            if slug in AGREED_ANTHOLOGIES and states_both(item):
+                stated.add((slug, row.idInBook))
             values.append(value)
-            placed[(slug, row.idInBook)] = (index, value)
+            placed[(slug, row.idInBook)] = (index, value & 3)
         books.append((slug, values))
+    agreed = agreed_upon(chain_rows, shelves, stated)
+    for slug, values in books:
+        for index, row in enumerate(shelves[slug].rows):
+            if (slug, row.idInBook) in agreed:
+                values[index] |= AGREED
     for key, expected in CHECKED.items():
         assert placed[key][1] == expected, (key, placed[key][1], expected)
+    for key, expected in CHECKED_QUDSI.items():
+        assert (key in qudsi) == expected, (key, expected)
+    for key, expected in CHECKED_AGREED.items():
+        assert (key in agreed) == expected, (key, expected)
 
-    header = b'HAT1' + struct.pack('<B', len(books))
+    header = b'HAT2' + struct.pack('<B', len(books))
     table_size = sum(1 + len(slug.encode()) + 8 for slug, _ in books)
     start = len(header) + table_size
     table, bits = b'', b''
     for slug, values in books:
-        packed = bytearray((len(values) + 3) // 4)
+        packed = bytearray((len(values) + 1) // 2)
         for row, value in enumerate(values):
-            packed[row // 4] |= value << ((row % 4) * 2)
+            packed[row // 2] |= value << ((row % 2) * 4)
         table += struct.pack('<B', len(slug.encode())) + slug.encode() + struct.pack('<II', len(values), start + len(bits))
         bits += bytes(packed)
     data = header + table + bits
@@ -208,9 +455,29 @@ def main():
         rows, begin = struct.unpack_from('<II', read, at + 1 + length)
         at += 1 + length + 8
         assert rows == len(values)
-        assert all((read[begin + r // 4] >> ((r % 4) * 2)) & 3 == v for r, v in enumerate(values)), slug
+        assert all((read[begin + r // 2] >> ((r % 2) * 4)) & 15 == v for r, v in enumerate(values)), slug
 
-    totals = Counter(v for _, values in books for v in values)
+    print(f'   qudsi {len(qudsi)}: ' + ' '.join(f'{slug}={n}' for slug, n in Counter(s for s, _ in qudsi).most_common()))
+    print(f'   agreed upon {len(agreed)} ({len(stated)} by the anthologies\' own word): '
+          + ' '.join(f'{slug}={n}' for slug, n in Counter(s for s, _ in agreed).most_common()))
+    if '--audit-agreed' in sys.argv:
+        measure_agreed(chain_rows, shelves, stated)
+        count = int(sys.argv[sys.argv.index('--audit-agreed') + 1])
+        for slug, id_in_book in random.Random(int(sys.argv[sys.argv.index("--audit-agreed") + 2]) if len(sys.argv) > sys.argv.index("--audit-agreed") + 2 else 13).sample(sorted(agreed - stated), min(count, len(agreed - stated))):
+            item = shelves[slug].item(placed[(slug, id_in_book)][0])
+            print(f'-- {slug}:{id_in_book} | {((item.narrator or "") + " " + (item.text or "")).strip()[:160]}'.replace('\n', ' '))
+        return
+    if '--audit-qudsi' in sys.argv:
+        count = int(sys.argv[sys.argv.index('--audit-qudsi') + 1])
+        shelves = {}
+        for slug, id_in_book in random.Random(11).sample(sorted(qudsi), min(count, len(qudsi))):
+            shelf = shelves.setdefault(slug, None) or Hadith(slug)
+            shelves[slug] = shelf
+            item = shelf.item(placed[(slug, id_in_book)][0])
+            print(f'-- {slug}:{id_in_book} | {(item.text or "")[:170]}'.replace('\n', ' '))
+        return
+    values_only = [(slug, [v & 3 for v in values]) for slug, values in books]
+    totals = Counter(v for _, values in values_only for v in values)
     rows = sum(totals.values())
     print(f'{OUT.relative_to(ROOT)}: {rows} rows in {len(books)} books, {len(data)} bytes, read back and verified')
     print(f'   marfoo {totals[MARFOO]}, mawqoof {totals[MAWQOOF]}, maqtoo {totals[MAQTOO]}, unplaced {totals[NONE]}; '
@@ -253,6 +520,16 @@ def main():
         lines.append(f'        "{slug}": {len(values)},')
     lines += ['    ]', '',
               f'    static let totals: [Int] = [{totals[NONE]}, {totals[MARFOO]}, {totals[MAWQOOF]}, {totals[MAQTOO]}]',
+              '',
+              '    /// Rows checked by hand for hadith qudsi (the script\'s CHECKED_QUDSI), and how many it marks.',
+              '    static let qudsi: [(slug: String, idInBook: Int, isQudsi: Bool)] = ['
+              + ', '.join(f'("{slug}", {i}, {"true" if v else "false"})' for (slug, i), v in sorted(CHECKED_QUDSI.items())) + ']',
+              f'    static let qudsiCount = {len(qudsi)}',
+              '',
+              '    /// Rows checked by hand for agreed upon (the script\'s CHECKED_AGREED), and how many it marks.',
+              '    static let agreed: [(slug: String, idInBook: Int, isAgreed: Bool)] = ['
+              + ', '.join(f'("{slug}", {i}, {"true" if v else "false"})' for (slug, i), v in sorted(CHECKED_AGREED.items())) + ']',
+              f'    static let agreedCount = {len(agreed)}',
               '}', '']
     SAMPLES.write_text('\n'.join(lines))
     print(f'{SAMPLES.relative_to(ROOT)} written ({len(picks)} rows)')

@@ -17,7 +17,10 @@ enum HadithIsnadTreeSamples {
     static let rankedInBook: [String: Int] = ["bukhari": 1837, "muslim": 2217, "ibnmajah": 1485, "abudawud": 1627, "tirmidhi": 1427, "nasai": 1612, "malik": 450, "ahmed": 3596, "darimi": 915, "qudsi40": 21, "nawawi40": 28, "shahwaliullah40": 11, "aladab_almufrad": 360, "shamail_muhammadiyah": 187, "riyad_assalihin": 863, "mishkat_almasabih": 1635, "bulugh_almaram": 610]
     /// The narrowest point of a few rows the books of the science name (and two with no tree):
     /// the hadith of intentions ghareeb, "whoever lies upon me" mutawaatir; (slug, id, tree?, chains, narrowest).
-    static let narrowest: [(slug: String, idInBook: Int, hasTree: Bool, chains: Int, narrowest: Int)] = [("bukhari", 1, true, 13, 1), ("muslim", 7371, true, 43, 12), ("bukhari", 13, true, 10, 1), ("bukhari", 6675, true, 22, 2), ("ibnmajah", 1, false, 1, 1)]
+    static let narrowest: [(slug: String, idInBook: Int, hasTree: Bool, chains: Int, narrowest: Int)] = [("bukhari", 1, true, 13, 1), ("muslim", 7371, true, 43, 12), ("bukhari", 13, true, 10, 1), ("bukhari", 6675, true, 22, 2), ("ibnmajah", 1, false, 1, 1), ("nasai", 2730, true, 2, 1)]
+    /// The same rows' ends, narrations counted and own chain (2026-11-30): (slug, id, top, bottom,
+    /// counted, own length x2 + raised, cut ids).
+    static let ends: [(slug: String, idInBook: Int, top: Int, bottom: Int, counted: Int, length: Int, cut: [Int])] = [("bukhari", 1, 1, 1, 1, 13, [112]), ("muslim", 7371, 13, 45, 43, 11, []), ("bukhari", 13, 1, 3, 3, 11, [4]), ("bukhari", 6675, 2, 5, 6, 11, [6, 23]), ("ibnmajah", 1, 1, 1, 1, 9, [2157]), ("nasai", 2730, 1, 1, 1, 12, [80])]
     /// Rows whose own text only points at another narration: they count no chains.
     static let pointing: [(slug: String, idInBook: Int)] = [("ahmed", 12820), ("ahmed", 1701), ("bukhari", 1162)]
     static let all: [Sample] = [

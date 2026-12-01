@@ -5,6 +5,7 @@ import SwiftUI
 /// The alphabet's GRAMMAR section (Abu, 2026-10-28: "Create another section in Arabic Alphabet that is
 /// focused on pronouns and endings. And basic noun section damma, dammatayn and the other tashkeel and
 /// iraab. Basic verb. Basic harf"): four pages after HAMZATUL WASL, one link per row, in his order.
+/// Plurals joined them on 2026-11-30, after the noun it is the plural of (`ArabicPluralsView`).
 ///
 /// The same article grammar as `ArabicBasicsView`, which stays the Explore tile it was: worked rows,
 /// each rule said once in a footer, recognition level, not a grammar course. Every Quran phrase is the
@@ -13,7 +14,7 @@ import SwiftUI
 /// face, written the Quran's way: ۡ for a sukoon, ٱ on the article, and a bare noon where the mushaf
 /// hides it (أَنتَ).
 enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
-    case pronouns, noun, verb, harf
+    case pronouns, noun, plurals, verb, harf
 
     var id: String { rawValue }
 
@@ -22,6 +23,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         switch self {
         case .pronouns: return "هُوَ"
         case .noun: return "ٱسۡمٌ"
+        case .plurals: return "جَمۡعٌ"
         case .verb: return "فِعۡلٌ"
         case .harf: return "حَرۡفٌ"
         }
@@ -31,6 +33,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         switch self {
         case .pronouns: return String(localized: "Pronouns and Endings")
         case .noun: return String(localized: "Basic Noun")
+        case .plurals: return String(localized: "Plurals")
         case .verb: return String(localized: "Basic Verb")
         case .harf: return String(localized: "Basic Harf")
         }
@@ -40,6 +43,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         switch self {
         case .pronouns: return String(localized: "I, you, he: alone and as endings")
         case .noun: return String(localized: "The six endings and i\u{2019}raab")
+        case .plurals: return String(localized: "For men, for women, and broken")
         case .verb: return String(localized: "Past, present, and command")
         case .harf: return String(localized: "In, from, and, not: the little words")
         }
@@ -50,6 +54,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         switch self {
         case .pronouns: return "أَنَا  نَحۡنُ  أَنتَ  هُوَ  هِيَ  هُمۡ"
         case .noun: return "ٱلۡكِتَابُ  كِتَابٌ  كِتَابًا  كِتَابٍ"
+        case .plurals: return "مُسۡلِمُونَ  مُسۡلِمَاتٌ  رِجَالٌ"
         case .verb: return "كَتَبَ  يَكۡتُبُ  ٱكۡتُبۡ"
         case .harf: return "فِي  مِنۡ  إِلَىٰ  عَلَىٰ  إِنَّ  لَمۡ"
         }
@@ -60,6 +65,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         switch self {
         case .pronouns: ArabicPronounsView()
         case .noun: ArabicNounView()
+        case .plurals: ArabicPluralsView()
         case .verb: ArabicVerbView()
         case .harf: ArabicHarfView()
         }
@@ -974,6 +980,722 @@ struct ArabicHarfView: View {
         } footer: {
             Text("The mushaf writes the alif of yaa small and joins it to the next word: يَٰٓأَبَانَا. Before a noun with ٱلۡ, ayyuhaa comes between them: يَٰٓأَيُّهَا ٱلنَّاسُ.")
         }
+    }
+}
+
+// MARK: - Plurals
+
+/// Plurals (Abu, 2026-11-30: "In Arabic alphabet add plurals section where it talks about plurals of
+/// female and male and break it down and show diagrams"): one, two and three or more, then the three
+/// kinds of plural each on its own (the sound masculine, the sound feminine, the broken), the dual, and
+/// every case of all three at a glance.
+///
+/// The diagrams are drawn, not described: the count ladder (`PluralCountLadder`), how each sound plural
+/// is built from its singular (`PluralRecipe`), the cases with naSb and jarr sharing one cell
+/// (`PluralCaseTable`), and the broken plural's root letters kept in colour while the shape around
+/// them changes (`BrokenPluralRow`). Every Quran phrase is the Hafs text's own spelling at its reference
+/// (cut by script from Quran-Tajweed-Engine/sources/Quran.json, stop signs left out, 2026-11-30).
+struct ArabicPluralsView: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        GrammarPage(topic: .plurals) {
+            leadSection
+            ladderSection
+            masculineSection
+            masculineQuranSection
+            noonSection
+            togetherSection
+            feminineSection
+            feminineQuranSection
+            kasraSection
+            thingsSection
+            brokenSection
+            brokenQuranSection
+            dualSection
+            glanceSection
+        }
+    }
+
+    private var leadSection: some View {
+        Section {
+            PluralKindsStrip()
+
+            ArticleLead(String(localized: "Arabic counts one, two, and three or more, and each has its own form. Three or more is the plural (jam\u{2019}), and it comes in three kinds: one for men, one for women, and one that reshapes the word."), eyebrow: String(localized: "IN SHORT"))
+
+            Text("The two sound plurals keep the word whole and add an ending: ـُونَ for men and ـَات for women. The broken plural opens the word up and rebuilds it around the same root letters, the way كِتَاب, a book, becomes كُتُب, books.")
+                .font(.body)
+        }
+    }
+
+    private var ladderSection: some View {
+        Section {
+            PluralCountLadder()
+                #if DEBUG
+                .modifier(GrammarDebugRowID(reading: "ladder"))
+                #endif
+        } header: {
+            Text("ONE, TWO, THREE OR MORE")
+        } footer: {
+            Text("Read each row from the right. One Muslim man is مُسۡلِمٌ, two are مُسۡلِمَانِ, and three or more are مُسۡلِمُونَ. A woman\u{2019}s word keeps its ة as a taa in the dual and trades it for ـَات in the plural. English has one plural for both; Arabic has one for each.")
+        }
+    }
+
+    // MARK: Sound masculine
+
+    private var masculineSection: some View {
+        Section {
+            PluralRecipe(caption: String(localized: "Raf\u{2019}: the doer, or what a sentence is about"), pieces: [
+                .word("مُسۡلِم", reading: "muslim"), .plus, .ending("ـُونَ", reading: "-oona"), .equals,
+                .result("مُسۡلِمُونَ", ending: "ونَ", reading: "muslimoona"),
+            ])
+            #if DEBUG
+            .modifier(GrammarDebugRowID(reading: "masculineRecipe"))
+            #endif
+            PluralRecipe(caption: String(localized: "NaSb and jarr: one ending for both"), pieces: [
+                .word("مُسۡلِم", reading: "muslim"), .plus, .ending("ـِينَ", reading: "-eena"), .equals,
+                .result("مُسۡلِمِينَ", ending: "ينَ", reading: "muslimeena"),
+            ])
+            PluralCaseTable(kinds: [.masculine])
+        } header: {
+            Text("THE SOUND MASCULINE PLURAL")
+        } footer: {
+            Text("Sound (saalim) means the word stays whole and the ending follows it. The waaw is for raf\u{2019}; naSb and jarr share the yaa. The noon after either always carries a fatha. This plural is for men, and mostly for the words that describe them: believer, patient, truthful.")
+        }
+    }
+
+    private var masculineQuranSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "قَدۡ أَفۡلَحَ ٱلۡمُؤۡمِنُونَ", reference: "23:1", reading: "qad aflaHa l-mu\u{2019}minoon",
+                              note: String(localized: "The believers have succeeded: raf\u{2019}, they are the ones who succeed"), focus: ["ونَ"])
+            GrammarExampleRow(arabic: "إِنَّ ٱللَّهَ يُحِبُّ ٱلۡمُتَّقِينَ", reference: "9:4", reading: "inna llaaha yuHibbu l-muttaqeen",
+                              note: String(localized: "Allah loves the righteous: naSb, they are the ones He loves"), focus: ["ينَ"])
+            GrammarExampleRow(arabic: "هُدٗى لِّلۡمُتَّقِينَ", reference: "2:2", reading: "hudan lil-muttaqeen",
+                              note: String(localized: "A guidance for those conscious of Allah: jarr, after li"), focus: ["ينَ"])
+        } header: {
+            Text("IN THE QURAN: ـُونَ AND ـِينَ")
+        } footer: {
+            Text("The same word in two endings: ٱلۡمُؤۡمِنُونَ when the believers do something, ٱلۡمُؤۡمِنِينَ when something is done to them or comes after a harf.")
+        }
+    }
+
+    private var noonSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "ٱلۡمَالُ وَٱلۡبَنُونَ", reference: "18:46", reading: "al-maalu wal-banoon",
+                              note: String(localized: "Wealth and sons: banoon, with its noon"), focus: ["ونَ"])
+            GrammarExampleRow(arabic: "يَٰبَنِيٓ إِسۡرَٰٓءِيلَ", reference: "2:40", reading: "yaa banee israa\u{2019}eel",
+                              note: String(localized: "O Children of Israel: banee, its noon gone before the name that owns it"), focus: ["يٓ"])
+            GrammarExampleRow(arabic: "إِنَّا مُرۡسِلُواْ ٱلنَّاقَةِ", reference: "54:27", reading: "innaa mursilu n-naaqah",
+                              note: String(localized: "We are sending the she-camel: the noon gone, and an alif written but not said"), focus: ["واْ"])
+        } header: {
+            Text("NO NOON BEFORE AN OWNER")
+        } footer: {
+            Text("Followed by the word that owns it (the sons of Israel), the plural drops its noon, the way a noun drops its tanween. After the waaw, the mushaf often writes an alif that is never said.")
+        }
+    }
+
+    private var togetherSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "إِنَّ ٱللَّهَ يُحِبُّ ٱلتَّوَّٰبِينَ وَيُحِبُّ ٱلۡمُتَطَهِّرِينَ", reference: "2:222", reading: "inna llaaha yuHibbu t-tawwaabeena wa yuHibbu l-mutaTahhireen",
+                              note: String(localized: "Allah loves those who repent and those who purify themselves: men and women alike"), focus: ["ينَ"], focusEvery: true)
+            GrammarExampleRow(arabic: "إِنَّ ٱلۡمُسۡلِمِينَ وَٱلۡمُسۡلِمَٰتِ", reference: "33:35", reading: "inna l-muslimeena wal-muslimaati",
+                              note: String(localized: "The Muslim men and the Muslim women: both named, both naSb after inna"), focus: ["ينَ", "تِ"])
+        } header: {
+            Text("MEN AND WOMEN TOGETHER")
+        } footer: {
+            Text("A group of men and women together takes the masculine plural, so the Quran\u{2019}s ـُونَ and ـِينَ speak to women too. The Quran also names both, as in 33:35, which pairs ten words for men with the same ten for women.")
+        }
+    }
+
+    // MARK: Sound feminine
+
+    private var feminineSection: some View {
+        Section {
+            PluralRecipe(caption: String(localized: "The ة goes, and ـَات takes its place"), pieces: [
+                .word("مُسۡلِمَة", reading: "muslimah"), .minus, .ending("ـَة", reading: "-ah"), .plus, .ending("ـَات", reading: "-aat"), .equals,
+                .result("مُسۡلِمَات", ending: "ات", reading: "muslimaat"),
+            ])
+            #if DEBUG
+            .modifier(GrammarDebugRowID(reading: "feminineRecipe"))
+            #endif
+            PluralCaseTable(kinds: [.feminine])
+        } header: {
+            Text("THE SOUND FEMININE PLURAL")
+        } footer: {
+            Text("A word with no ة simply adds ـَات. In raf\u{2019} it ends in a damma, or dammatayn with no ٱلۡ; in naSb and jarr it ends in a kasra, or kasratayn, never a fatha. The mushaf writes its alif small, over the letter before it: ٱلۡمُسۡلِمَٰتِ.")
+        }
+    }
+
+    private var feminineQuranSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "وَٱلۡمُؤۡمِنُونَ وَٱلۡمُؤۡمِنَٰتُ", reference: "9:71", reading: "wal-mu\u{2019}minoona wal-mu\u{2019}minaatu",
+                              note: String(localized: "The believing men and the believing women: both raf\u{2019}"), focus: ["ونَ", "تُ"])
+            GrammarExampleRow(arabic: "فَٱلصَّٰلِحَٰتُ قَٰنِتَٰتٌ", reference: "4:34", reading: "faS-SaaliHaatu qaanitaatun",
+                              note: String(localized: "The righteous women are devoutly obedient: a damma, then dammatayn with no ٱلۡ"), focus: ["تُ", "تٌ"])
+            GrammarExampleRow(arabic: "أَزۡوَٰجًا خَيۡرٗا مِّنكُنَّ مُسۡلِمَٰتٖ", reference: "66:5", reading: "azwaajan khayran minkunna muslimaatin",
+                              note: String(localized: "Wives better than you, Muslim women: the same naSb, fathatayn on wives, kasratayn on muslimaat"), focus: ["جًا", "تٖ"])
+        } header: {
+            Text("IN THE QURAN: ـَات")
+        }
+    }
+
+    private var kasraSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "ٱلَّذِي خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضَ", reference: "6:1", reading: "alladhee khalaqa s-samaawaati wal-arDa",
+                              note: String(localized: "Who created the heavens and the earth: both naSb, a kasra on the heavens and a fatha on the earth"), focus: ["تِ", "ضَ"])
+            GrammarExampleRow(arabic: "فِي خَلۡقِ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ", reference: "3:190", reading: "fee khalqi s-samaawaati wal-arDi",
+                              note: String(localized: "In the creation of the heavens and the earth: both jarr, both a kasra"), focus: ["تِ", "ضِ"])
+        } header: {
+            Text("NASB WITH A KASRA")
+        } footer: {
+            Text("The one surprise of the sound feminine plural: in naSb it takes a kasra, not the fatha other nouns take. In 6:1 the heavens and the earth are both what Allah created, yet only the earth has the fatha. So a kasra on ـَات can be naSb or jarr, and the sentence tells you which.")
+        }
+    }
+
+    private var thingsSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "أَنَّ لَهُمۡ جَنَّٰتٖ", reference: "2:25", reading: "anna lahum jannaatin",
+                              note: String(localized: "That they will have gardens: one garden is jannah"), focus: ["تٖ"])
+            GrammarExampleRow(arabic: "وَيُرۡبِي ٱلصَّدَقَٰتِ", reference: "2:276", reading: "wa yurbee S-Sadaqaat",
+                              note: String(localized: "And He makes charity grow: one charity is Sadaqah"), focus: ["تِ"])
+            GrammarExampleRow(arabic: "وَٱلۡبَٰقِيَٰتُ ٱلصَّٰلِحَٰتُ", reference: "18:46", reading: "wal-baaqiyaatu S-SaaliHaat",
+                              note: String(localized: "The good deeds that last: deeds, not women"), focus: ["تُ"], focusEvery: true)
+        } header: {
+            Text("NOT ONLY FOR WOMEN")
+        } footer: {
+            Text("ـَات is the plural of most words that end in ة, whatever they name: a garden, a charity, a sign (ءَايَة، ءَايَٰت), and of some words with no ة, like سَمَآء, the sky, whose plural is سَمَٰوَٰت. So ـَات tells you the word is plural, not that it is a woman.")
+        }
+    }
+
+    // MARK: Broken
+
+    private var brokenSection: some View {
+        Section {
+            BrokenPluralRow(singular: "كِتَاب", plural: "كُتُب", root: "كتب",
+                            singularPattern: "فِعَال", pluralPattern: "فُعُل",
+                            reading: "kitaab \u{2192} kutub", gloss: String(localized: "book, books"))
+            #if DEBUG
+            .modifier(GrammarDebugRowID(reading: "broken"))
+            #endif
+            BrokenPluralRow(singular: "رَسُول", plural: "رُسُل", root: "رسل",
+                            singularPattern: "فَعُول", pluralPattern: "فُعُل",
+                            reading: "rasool \u{2192} rusul", gloss: String(localized: "messenger, messengers"))
+            BrokenPluralRow(singular: "قَلۡب", plural: "قُلُوب", root: "قلب",
+                            singularPattern: "فَعۡل", pluralPattern: "فُعُول",
+                            reading: "qalb \u{2192} quloob", gloss: String(localized: "heart, hearts"))
+            BrokenPluralRow(singular: "بَيۡت", plural: "بُيُوت", root: "بيت",
+                            singularPattern: "فَعۡل", pluralPattern: "فُعُول",
+                            reading: "bayt \u{2192} buyoot", gloss: String(localized: "house, houses"))
+            BrokenPluralRow(singular: "رَجُل", plural: "رِجَال", root: "رجل",
+                            singularPattern: "فَعُل", pluralPattern: "فِعَال",
+                            reading: "rajul \u{2192} rijaal", gloss: String(localized: "man, men"))
+            BrokenPluralRow(singular: "نَهۡر", plural: "أَنۡهَار", root: "نهر",
+                            singularPattern: "فَعۡل", pluralPattern: "أَفۡعَال",
+                            reading: "nahr \u{2192} anhaar", gloss: String(localized: "river, rivers"))
+        } header: {
+            Text("THE BROKEN PLURAL")
+        } footer: {
+            Text("The root letters, in colour, stay in their order; the vowels and the letters around them change. Each shape is a pattern, written on the root letters ف ع ل as فُعُل، فُعُول، فِعَال and أَفۡعَال, and there are more. No rule says which shape a word takes, so learn the plural with the word. Men, women and things can all take one: رِجَال, men, and نِسَآء, women, which has no singular of its own (one woman is ٱمۡرَأَةٌ).")
+        }
+    }
+
+    private var brokenQuranSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "رِجَالٞ لَّا تُلۡهِيهِمۡ تِجَٰرَةٞ", reference: "24:37", reading: "rijaalun laa tulheehim tijaarah",
+                              note: String(localized: "Men whom no trade distracts: rijaal, with tanween like any single noun"), focus: ["رِجَالٞ"])
+            GrammarExampleRow(arabic: "لِّلرِّجَالِ نَصِيبٞ مِّمَّا ٱكۡتَسَبُواْ وَلِلنِّسَآءِ نَصِيبٞ", reference: "4:32", reading: "lir-rijaali naSeebun mimma ktasaboo, wa lin-nisaa\u{2019}i naSeeb",
+                              note: String(localized: "For men is a share of what they have earned, and for women a share: rijaal and nisaa\u{2019}"), focus: ["رِّجَالِ", "نِّسَآءِ"])
+            GrammarExampleRow(arabic: "خَتَمَ ٱللَّهُ عَلَىٰ قُلُوبِهِمۡ", reference: "2:7", reading: "khatama llaahu \u{2018}alaa quloobihim",
+                              note: String(localized: "Allah has set a seal upon their hearts: quloob, of qalb"), focus: ["قُلُوبِ"])
+            GrammarExampleRow(arabic: "تَجۡرِي مِن تَحۡتِهَا ٱلۡأَنۡهَٰرُ", reference: "2:25", reading: "tajree min taHtiha l-anhaar",
+                              note: String(localized: "Beneath which rivers flow: anhaar, of nahr"), focus: ["ٱلۡأَنۡهَٰرُ"])
+            GrammarExampleRow(arabic: "تِلۡكَ ٱلرُّسُلُ", reference: "2:253", reading: "tilka r-rusul",
+                              note: String(localized: "Those messengers: rusul, of rasool, pointed to with tilka, the word for she"), focus: ["ٱلرُّسُلُ"])
+        } header: {
+            Text("BROKEN PLURALS IN THE QURAN")
+        } footer: {
+            Text("A broken plural takes its case like a single noun: one mark with ٱلۡ, tanween without. It can also be spoken of as she, people included: in 2:253 تِلۡكَ, the pointing word for she, points to the messengers.")
+        }
+    }
+
+    // MARK: Dual
+
+    private var dualSection: some View {
+        Section {
+            PluralRecipe(caption: String(localized: "Raf\u{2019}: ـَانِ"), pieces: [
+                .word("مُسۡلِم", reading: "muslim"), .plus, .ending("ـَانِ", reading: "-aani"), .equals,
+                .result("مُسۡلِمَانِ", ending: "انِ", reading: "muslimaani"),
+            ])
+            #if DEBUG
+            .modifier(GrammarDebugRowID(reading: "dualRecipe"))
+            #endif
+            PluralRecipe(caption: String(localized: "NaSb and jarr: ـَيۡنِ, and the ة opens into a taa"), pieces: [
+                .word("مُسۡلِمَة", reading: "muslimah"), .plus, .ending("ـَيۡنِ", reading: "-ayni"), .equals,
+                .result("مُسۡلِمَتَيۡنِ", ending: "تَيۡنِ", reading: "muslimatayni"),
+            ])
+            GrammarExampleRow(arabic: "وَلِمَنۡ خَافَ مَقَامَ رَبِّهِۦ جَنَّتَانِ", reference: "55:46", reading: "wa liman khaafa maqaama rabbihee jannataan",
+                              note: String(localized: "For whoever fears standing before his Lord, two gardens: raf\u{2019}"), focus: ["تَانِ"])
+            GrammarExampleRow(arabic: "وَوَجَدَ مِن دُونِهِمُ ٱمۡرَأَتَيۡنِ", reference: "28:23", reading: "wa wajada min doonihimu mra\u{2019}atayn",
+                              note: String(localized: "And he found, apart from them, two women: naSb, the ة opened into a taa"), focus: ["تَيۡنِ"])
+        } header: {
+            Text("AND TWO: THE DUAL")
+        } footer: {
+            Text("The dual adds ـَانِ in raf\u{2019} and ـَيۡنِ in naSb and jarr, the noon with a kasra this time. The same endings serve men, women and things, and before an owner the noon drops, as it does in the plural.")
+        }
+    }
+
+    private var glanceSection: some View {
+        Section {
+            PluralCaseTable(kinds: PluralCaseTable.Kind.allCases)
+                #if DEBUG
+                .modifier(GrammarDebugRowID(reading: "glance"))
+                #endif
+        } header: {
+            Text("ALL THREE, IN EVERY CASE")
+        } footer: {
+            Text("The sound plurals share one ending for naSb and jarr: the masculine its yaa, the feminine its kasra. The broken plural keeps all three marks, like a single noun.")
+        }
+    }
+}
+
+/// The three kinds of plural side by side, the noun page's word kinds' cards: the page opens on them.
+private struct PluralKindsStrip: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            GrammarCard(specimen: "مُسۡلِمُونَ", reading: "muslimoona",
+                        title: String(localized: "Sound masculine"), caption: String(localized: "for men: adds an ending"))
+            GrammarCard(specimen: "مُسۡلِمَاتٌ", reading: "muslimaatun",
+                        title: String(localized: "Sound feminine"), caption: String(localized: "for women, and words with ة"))
+            GrammarCard(specimen: "رِجَالٌ", reading: "rijaalun",
+                        title: String(localized: "Broken"), caption: String(localized: "for anyone: reshapes the word"))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Right to left, like the script: the sound masculine first, on the right.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
+    }
+}
+
+/// One, two, and three or more, for a man and for a woman: two rows read from the right, the ending
+/// that changes tinted in each word.
+private struct PluralCountLadder: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    private struct Step {
+        let word: String
+        let ending: String
+        let reading: String
+        let count: String
+    }
+
+    private struct Line {
+        let title: String
+        let arabicTitle: String
+        let steps: [Step]
+    }
+
+    private var lines: [Line] {
+        [
+            Line(title: String(localized: "Masculine"), arabicTitle: "مُذَكَّر", steps: [
+                Step(word: "مُسۡلِمٌ", ending: "", reading: "muslimun", count: String(localized: "one")),
+                Step(word: "مُسۡلِمَانِ", ending: "انِ", reading: "muslimaani", count: String(localized: "two")),
+                Step(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimoona", count: String(localized: "three or more")),
+            ]),
+            Line(title: String(localized: "Feminine"), arabicTitle: "مُؤَنَّث", steps: [
+                Step(word: "مُسۡلِمَةٌ", ending: "ةٌ", reading: "muslimatun", count: String(localized: "one")),
+                Step(word: "مُسۡلِمَتَانِ", ending: "تَانِ", reading: "muslimataani", count: String(localized: "two")),
+                Step(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimaatun", count: String(localized: "three or more")),
+            ]),
+        ]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(lines, id: \.arabicTitle) { line in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Text(line.title.localizedUppercase)
+                            .font(.caption.weight(.semibold))
+                        Text(line.arabicTitle)
+                            .font(.caption)
+                    }
+                    .foregroundColor(.secondary)
+
+                    HStack(alignment: .center, spacing: 4) {
+                        ForEach(Array(line.steps.enumerated()), id: \.offset) { index, step in
+                            if index > 0 {
+                                // Forward in a right-to-left row points left, toward the larger number.
+                                Image(systemName: "chevron.forward")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(appearance.accent.opacity(0.7))
+                                    .accessibilityHidden(true)
+                            }
+                            cell(step)
+                        }
+                    }
+                    // Right to left, like the script: one on the right.
+                    .environment(\.layoutDirection, .rightToLeft)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func cell(_ step: Step) -> some View {
+        let ranges = step.ending.isEmpty ? [] : GrammarTint.ranges(of: [step.ending], in: step.word)
+        return VStack(spacing: 2) {
+            Text(GrammarTint.attributed(step.word, ranges: ranges, color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+
+            if !hideEnglish {
+                Text(verbatim: step.reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+
+            Text(step.count)
+                .font(.caption.weight(.medium))
+                .foregroundColor(appearance.accent)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(appearance.accent.opacity(0.08))
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// How a word is built, drawn as a sum read from the right: the singular, the ending added (and for a
+/// woman's word, the ة taken off), and the plural it makes, its new ending tinted. A reading under
+/// each piece, and a caption naming the case the line is for.
+private struct PluralRecipe: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    enum Piece {
+        case word(String, reading: String)
+        case ending(String, reading: String)
+        case result(String, ending: String, reading: String)
+        case plus, minus, equals
+
+        var reading: String? {
+            switch self {
+            case .word(_, let reading), .ending(_, let reading), .result(_, _, let reading): return reading
+            case .plus: return "+"
+            case .minus: return "\u{2212}"
+            case .equals: return "="
+            }
+        }
+    }
+
+    let caption: String
+    let pieces: [Piece]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(caption)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+                    view(for: piece)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            // Right to left, like the script: the singular first, on the right.
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(caption + ": " + pieces.compactMap(\.reading).joined(separator: " "))
+    }
+
+    @ViewBuilder
+    private func view(for piece: Piece) -> some View {
+        switch piece {
+        case .word(let arabic, let reading):
+            chip(Text(arabic), reading: reading, fill: Color.primary.opacity(0.06), stroke: .clear)
+        case .ending(let arabic, let reading):
+            chip(Text(arabic).foregroundColor(appearance.accent), reading: reading,
+                 fill: appearance.accent.opacity(0.12), stroke: appearance.accent.opacity(0.35))
+        case .result(let arabic, let ending, let reading):
+            chip(Text(GrammarTint.attributed(arabic, ranges: GrammarTint.ranges(of: [ending], in: arabic), color: appearance.accent)),
+                 reading: reading, fill: appearance.accent.opacity(0.08), stroke: appearance.accent.opacity(0.6))
+        case .plus:
+            operatorSymbol("plus")
+        case .minus:
+            operatorSymbol("minus")
+        case .equals:
+            operatorSymbol("equal")
+        }
+    }
+
+    private func chip(_ text: Text, reading: String, fill: Color, stroke: Color) -> some View {
+        VStack(spacing: 2) {
+            text
+                .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .padding(.horizontal, 8)
+                .padding(.vertical, useFontArabic ? 2 : 6)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(fill))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(stroke, lineWidth: 1))
+
+            if !hideEnglish {
+                Text(verbatim: reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        }
+    }
+
+    private func operatorSymbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.caption.weight(.bold))
+            .foregroundColor(.secondary)
+            // One box for all three, so the short minus centres where the plus and equals do.
+            .frame(width: 14, height: 14)
+            // Level with the chips' Arabic, not with their readings under them.
+            .padding(.top, useFontArabic ? 12 : 14)
+    }
+}
+
+/// The three cases of a plural kind in columns read from the right, raf\u{2019} first. Where naSb and jarr
+/// share their ending (both sound plurals) the two columns are one cell, so the diagram says it.
+private struct PluralCaseTable: View {
+    @Environment(\.appearance) private var appearance
+    /// The interface's own direction, for the row names: the table itself runs right to left.
+    @Environment(\.layoutDirection) private var interfaceDirection
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    enum Kind: CaseIterable {
+        case masculine, feminine, broken
+
+        var title: String {
+            switch self {
+            case .masculine: return String(localized: "Sound masculine")
+            case .feminine: return String(localized: "Sound feminine")
+            case .broken: return String(localized: "Broken")
+            }
+        }
+
+        /// Raf\u{2019}, then naSb and jarr: one entry for the two where they share an ending.
+        var cells: [Cell] {
+            switch self {
+            case .masculine:
+                return [Cell(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimoona", mark: String(localized: "waaw")),
+                        Cell(word: "مُسۡلِمِينَ", ending: "ينَ", reading: "muslimeena", mark: String(localized: "yaa, for both"))]
+            case .feminine:
+                return [Cell(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimaatun", mark: String(localized: "dammatayn")),
+                        Cell(word: "مُسۡلِمَاتٍ", ending: "اتٍ", reading: "muslimaatin", mark: String(localized: "kasratayn, for both"))]
+            case .broken:
+                return [Cell(word: "رِجَالٌ", ending: "لٌ", reading: "rijaalun", mark: String(localized: "dammatayn")),
+                        Cell(word: "رِجَالًا", ending: "لًا", reading: "rijaalan", mark: String(localized: "fathatayn")),
+                        Cell(word: "رِجَالٍ", ending: "لٍ", reading: "rijaalin", mark: String(localized: "kasratayn"))]
+            }
+        }
+    }
+
+    struct Cell {
+        let word: String
+        let ending: String
+        let reading: String
+        let mark: String
+    }
+
+    let kinds: [Kind]
+
+    var body: some View {
+        Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+            GridRow {
+                caseName(String(localized: "Raf\u{2019}"))
+                caseName(String(localized: "NaSb"))
+                caseName(String(localized: "Jarr"))
+            }
+
+            ForEach(kinds, id: \.self) { kind in
+                // A lone kind is named by its section; several need their names.
+                if kinds.count > 1 {
+                    Text(kind.title.localizedUppercase)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .environment(\.layoutDirection, interfaceDirection)
+                        .padding(.top, 4)
+                }
+
+                GridRow {
+                    let cells = kind.cells
+                    ForEach(Array(cells.enumerated()), id: \.offset) { index, item in
+                        cell(item)
+                            .gridCellColumns(cells.count == 2 && index == 1 ? 2 : 1)
+                    }
+                }
+            }
+        }
+        // Right to left, like the script: raf\u{2019} first, on the right.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
+    }
+
+    private func caseName(_ name: String) -> some View {
+        Text(name)
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity)
+    }
+
+    private func cell(_ item: Cell) -> some View {
+        VStack(spacing: 1) {
+            Text(GrammarTint.attributed(item.word, ranges: GrammarTint.ranges(of: [item.ending], in: item.word), color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+
+            if !hideEnglish {
+                Text(verbatim: item.reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+
+            Text(item.mark)
+                .font(.caption.weight(.medium))
+                .foregroundColor(appearance.accent)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(appearance.accent.opacity(0.08))
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A broken plural beside its singular, read from the right: the root letters tinted in both, so the
+/// eye sees them stay put while the shape around them changes, and under each the pattern it follows,
+/// written on ف ع ل with those three tinted the same way. Tap to select; the voice says both.
+private struct BrokenPluralRow: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+    @ObservedObject private var selection = ArabicPracticeSelection.shared
+
+    let singular: String
+    let plural: String
+    /// The root letters, bare: each letter of a form whose base is one of these is tinted.
+    let root: String
+    let singularPattern: String
+    let pluralPattern: String
+    let reading: String
+    let gloss: String
+
+    var body: some View {
+        let id = "plural:" + singular
+        let isSelected = selection.isSelected(id)
+
+        return HStack(alignment: .center, spacing: 12) {
+            if isSelected {
+                PracticeListenButton(text: "\(singular)، \(plural)")
+            }
+
+            if !hideEnglish {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: reading)
+                        .font(.subheadline.weight(.semibold))
+                    Text(gloss)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            HStack(alignment: .center, spacing: 10) {
+                form(singular, pattern: singularPattern)
+                // Forward in a right-to-left row points left, from the singular to the plural.
+                Image(systemName: "arrow.forward")
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(.secondary)
+                    .accessibilityHidden(true)
+                form(plural, pattern: pluralPattern)
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
+        .onTapGesture {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut) { selection.toggle(id) }
+        }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(isSelected ? String(localized: "\(reading), \(gloss), selected") : String(localized: "\(reading), \(gloss)"))
+    }
+
+    private func form(_ word: String, pattern: String) -> some View {
+        VStack(spacing: 1) {
+            Text(RootTint.attributed(word, root: root, color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: 24, relativeTo: .title2) : .title2)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+
+            Text(RootTint.attributed(pattern, root: "فعل", color: appearance.accent.opacity(0.75)))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// Tints the letters of a word that belong to its root: each Character (a letter with its marks) whose
+/// base letter is one of `root`'s, so a vowel never splits from its letter.
+enum RootTint {
+    static func attributed(_ word: String, root: String, color: Color) -> AttributedString {
+        let letters = Set(root.unicodeScalars)
+        var attributed = AttributedString()
+        for character in word {
+            var piece = AttributedString(String(character))
+            if let base = character.unicodeScalars.first, letters.contains(base) {
+                piece.foregroundColor = color
+            }
+            attributed += piece
+        }
+        return attributed
     }
 }
 

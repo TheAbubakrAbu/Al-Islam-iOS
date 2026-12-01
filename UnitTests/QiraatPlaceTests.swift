@@ -444,4 +444,90 @@ final class QiraatPlaceTests: XCTestCase {
             XCTAssertEqual(texts(bazziReading.text, bazziReading.letters), ["\u{0645}\u{064F}\u{06E5}"])
         }
     }
+
+    // MARK: The bundled place index (2026-11-30)
+
+    /// The Explorer's bar counts and steps by the bundled index (QiraatPlaces.json.xz) while the page
+    /// is built from the texts and print flags themselves, so a stale index puts "Place 5 of 137" over
+    /// "No riwayah differs". It went stale once: Save 2 (2026-11-11) changed ad-Duri's, Khalaf's and
+    /// Khallad's print flags, 2,022 entries turned letter-level, and the bar counted 905 ayahs where no
+    /// riwayah reads a word differently (Khalaf's عَلَيۡهُمۡ at 2:20). The index has to match what the
+    /// app computes now, entry for entry; when this fails, re-export it (`-exportQiraatPlaces`, see
+    /// `QiraatPlacesExport`).
+    @MainActor
+    func testTheBundledPlaceIndexMatchesTheTexts() async throws {
+        guard QiraatPlacesStore.isBundled else { throw XCTSkip("The place index is not bundled") }
+        try await withRiwayahColumns {
+            let quranData = QuranData.shared
+            let store = QiraatPlacesStore.shared
+            var compared = 0
+            for option in Settings.Riwayah.options where !option.tag.isEmpty {
+                // Every riwayah differs somewhere in al-Baqarah: nothing there means its text is not loaded.
+                guard !QiraatPlacesStore.compute(surah: 2, tag: option.tag, quranData: quranData).isEmpty else { continue }
+                compared += 1
+                for surah in [1, 2, 36, 112] {
+                    let now = QiraatPlacesStore.compute(surah: surah, tag: option.tag, quranData: quranData)
+                    let bundled = store.placesOffMain(surah: surah, tag: option.tag)
+                    for ayah in Set(now.keys).union(bundled.keys).sorted() where now[ayah] != bundled[ayah] {
+                        XCTFail("\(option.tag) at \(surah):\(ayah): the index says \(bundled[ayah].map { "\($0)" } ?? "alike"), the texts say \(now[ayah].map { "\($0)" } ?? "alike"). Re-export the place index (-exportQiraatPlaces).")
+                    }
+                }
+            }
+            if compared == 0 { throw XCTSkip("No riwayah's text loaded in this host") }
+        }
+    }
+
+    // MARK: Opening where it was left (2026-11-30)
+
+    /// Abu: "have it remember last thing I opened rather than always resetting to Fatiha". The place and
+    /// the mode a build put up are where every door opens next; a place that names no ayah is forgotten.
+    func testTheExplorerRemembersWhereItWasLeft() {
+        let defaults = UserDefaults.standard
+        let saved = (defaults.object(forKey: "qiraatExplorerPlace"), defaults.object(forKey: "qiraatExplorerMode"))
+        defer {
+            defaults.set(saved.0, forKey: "qiraatExplorerPlace")
+            defaults.set(saved.1, forKey: "qiraatExplorerMode")
+        }
+        defaults.removeObject(forKey: "qiraatExplorerPlace")
+        defaults.removeObject(forKey: "qiraatExplorerMode")
+        XCTAssertNil(QiraatExplorerMemory.place, "a first visit opens at the first place")
+        XCTAssertNil(QiraatExplorerMemory.mode)
+
+        QiraatExplorerMemory.remember(QiraatPlaceRef(surah: 2, ayah: 10), mode: .duel)
+        XCTAssertEqual(QiraatExplorerMemory.place, QiraatPlaceRef(surah: 2, ayah: 10))
+        XCTAssertEqual(QiraatExplorerMemory.mode, .duel)
+
+        defaults.set("1:8", forKey: "qiraatExplorerPlace")
+        XCTAssertNil(QiraatExplorerMemory.place, "al-Fatihah has seven ayahs")
+        defaults.set("115:1", forKey: "qiraatExplorerPlace")
+        XCTAssertNil(QiraatExplorerMemory.place)
+    }
+
+    /// The place a door built is the one an opening takes, and one being built is waited for, never
+    /// built a second time.
+    func testAPlaceIsBuiltOnceAndKept() async {
+        let cache = QiraatPlaceCache.shared
+        let key = QiraatPlaceCache.key(surah: 112, ayah: 1, tags: ["test-\(UUID().uuidString)"], everyDifference: false)
+        XCTAssertNil(cache.cached(key))
+        let built = place("قُلْ هُوَ ٱللَّهُ أَحَدٌ", [])
+        let counter = BuildCounter()
+        cache.warm(key) {
+            await counter.add()
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            return built
+        }
+        let opened = await cache.place(key) {
+            await counter.add()
+            return built
+        }
+        XCTAssertEqual(opened.key, built.key)
+        let builds = await counter.count
+        XCTAssertEqual(builds, 1, "the opening waited for the door's build")
+        XCTAssertEqual(cache.cached(key)?.hafsText, built.hafsText)
+    }
+}
+
+private actor BuildCounter {
+    private(set) var count = 0
+    func add() { count += 1 }
 }

@@ -1926,7 +1926,7 @@ struct HadithBookView: View {
             settings.hapticFeedback()
             let hadiths = data.hadiths(in: chapter)
             var parts = ["\(book.displayTitle) - \(chapter.displayTitle)"]
-            parts.append(contentsOf: hadiths.map { HadithShareSheet.composedText(book: book, hadith: $0) })
+            parts.append(contentsOf: hadiths.map { HadithShareSheet.composedText(book: book, hadith: $0, shelf: false) })
             presentSystemShareSheet(items: [parts.joined(separator: "\n\n")])
         } label: {
             Label("Share Chapter", systemImage: "square.and.arrow.up")
@@ -2934,6 +2934,7 @@ struct HadithChapterView: View {
         // `-launchHadithOpen abudawud:120 -launchHadithShare` opens the share sheet for the landed hadith.
         .sheet(item: $debugShareHadith) { hadith in
             HadithShareSheet(book: book, hadith: hadith)
+                .smallMediumSheetPresentation(startLarge: HadithShareSheet.opensLarge())
         }
         .onAppear {
             guard ProcessInfo.processInfo.arguments.contains("-launchHadithShare"),
@@ -3194,7 +3195,7 @@ struct HadithChapterView: View {
 
                                         // No `searchText`: highlighting the digits inside the narration is
                                         // noise - the number is the row's identity here, not a text match.
-                                        chapterRow(match.hadith, compact: searchCompact)
+                                        chapterRow(match.hadith)
                                     },
                                     for: match.hadith
                                 ) { openMatch(match.hadith, scrollProxy: scrollProxy) }
@@ -3213,8 +3214,9 @@ struct HadithChapterView: View {
 
                         ForEach(aiOnly, id: \.row) { hadith in
                             Section {
-                                selectableRow(chapterRow(hadith, compact: searchCompact), for: hadith) { openMatch(hadith, scrollProxy: scrollProxy) }
+                                selectableRow(chapterRow(hadith), for: hadith) { openMatch(hadith, scrollProxy: scrollProxy) }
                             }
+                            .readerSectionSpacing(compact: searchCompact)
                         }
                     }
                     #endif
@@ -3247,11 +3249,11 @@ struct HadithChapterView: View {
                         Section {
                             // The ranked rows paint the words the engine matched (a corrected spelling, say).
                             selectableRow(
-                                chapterRow(hadith, searchText: chapterRanked.isEmpty || chapterRanked.highlight.isEmpty ? searchText : chapterRanked.highlight,
-                                           compact: searchCompact),
+                                chapterRow(hadith, searchText: chapterRanked.isEmpty || chapterRanked.highlight.isEmpty ? searchText : chapterRanked.highlight),
                                 for: hadith
                             ) { openMatch(hadith, scrollProxy: scrollProxy) }
                         }
+                        .readerSectionSpacing(compact: searchCompact)
                     }
                 } else {
                     // The Quran ayah list's shape: each hadith is its own Section, with a Previous/Next
@@ -3282,6 +3284,7 @@ struct HadithChapterView: View {
                                 .onAppear { visibility.visibleIDs.insert(hadith.idInBook) }
                                 .onDisappear { visibility.visibleIDs.remove(hadith.idInBook) }
                         }
+                        .readerSectionSpacing(compact: searchCompact)
                     }
 
                     // The chapter's narrators, under its last hadith: everyone its chains name. (In
@@ -3458,14 +3461,15 @@ struct HadithChapterView: View {
 
     /// A hadith as the reading list and its search draw it, wired for select mode. The selection
     /// is this chapter's, so a number match from ANOTHER chapter takes no part in it.
-    /// `compact`: a search match in the search's Compact mode, drawn as the tab-wide search's row.
-    private func chapterRow(_ hadith: HadithBookData.Hadith, searchText: String = "", compact: Bool = false) -> some View {
+    /// The Compact switch draws the whole hadith, smaller and tighter (`HadithRow.dense`), searching or
+    /// not (Abu, 2026-11-30: "compact should look the same when searching compared to not
+    /// searching"); until then a compact search drew the tab-wide search's snippet rows.
+    private func chapterRow(_ hadith: HadithBookData.Hadith, searchText: String = "") -> some View {
         let id = hadith.idInBook
         let selectable = hadith.chapterId == chapter.id
         return HadithRow(
-            book: book, hadith: hadith, searchText: searchText, compact: compact,
-            // The Compact switch while reading: the whole hadith, smaller (`HadithRow.dense`).
-            dense: searchCompact && !compact, showsChapterPosition: true,
+            book: book, hadith: hadith, searchText: searchText,
+            dense: searchCompact, showsChapterPosition: true,
             isSelecting: isSelectingHadiths && selectable,
             isSelected: isSelectingHadiths && selectedHadithIDs.contains(id),
             onToggleSelection: {
@@ -3582,7 +3586,7 @@ struct HadithChapterView: View {
     /// Every selected hadith's share text, in reading order.
     private var selectedHadithsText: String {
         selectedHadiths
-            .map { HadithShareSheet.composedText(book: book, hadith: $0) }
+            .map { HadithShareSheet.composedText(book: book, hadith: $0, shelf: false) }
             .joined(separator: "\n\n")
     }
 

@@ -77,22 +77,33 @@ final class SettingsSliceTests: XCTestCase {
         XCTAssertEqual(UserDefaults.standard.object(forKey: "showMuqattaatHelper") as? Bool, flipped)
     }
 
-    /// The numbers down the edge of the long lists (`JumpIndexRail`) are on until switched off (Abu,
-    /// 2026-11-15: "I change my mind by default have it true"; they were off by default for the two
-    /// days before), and the switch publishes the slice the rails watch, so a flip in Settings
-    /// reaches a list that is already open.
-    func testSideNumbersAreOnUntilSwitchedOff() {
-        let key = "showJumpRail"
-        let stored = UserDefaults.standard.object(forKey: key)
+    /// The numbers down the right edge (`JumpIndexRail`): the Quran tab's 1 to 30 is on until switched
+    /// off, every other list's is off until switched on (Abu, 2026-11-30: "for right hand rail maybe
+    /// lets turn it off by default for everything except juz"). Each switch publishes the slice the
+    /// rails watch, so a flip in Settings reaches a list that is already open, and each one moves
+    /// only its own rails (`JumpRailSwitch`).
+    func testJuzNumbersAreOnAndOtherSideNumbersOffUntilSwitched() {
+        let keys = ["showJumpRail", "showJuzRail"]
+        let stored = keys.map { UserDefaults.standard.object(forKey: $0) }
         defer {
-            if let stored { UserDefaults.standard.set(stored, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+            for (key, value) in zip(keys, stored) {
+                if let value { UserDefaults.standard.set(value, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
+            }
         }
-        UserDefaults.standard.removeObject(forKey: key)
-        XCTAssertTrue(Settings.shared.showJumpRail)
-        XCTAssertTrue(SystemSettings.keys.contains(key))
-        XCTAssertEqual(publishes(of: SystemSettings.shared) { Settings.shared.showJumpRail = false }, 1)
-        XCTAssertFalse(SystemSettings.shared.showJumpRail)
-        XCTAssertEqual(publishes(of: QuranDisplay.shared) { Settings.shared.showJumpRail = true }, 0)
+        keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        XCTAssertTrue(Settings.shared.showJuzRail)
+        XCTAssertFalse(Settings.shared.showJumpRail)
+        XCTAssertTrue(JumpRailSwitch.juz.isOn(SystemSettings.shared))
+        XCTAssertFalse(JumpRailSwitch.lists.isOn(SystemSettings.shared))
+        for key in keys { XCTAssertTrue(SystemSettings.keys.contains(key), key) }
+
+        XCTAssertEqual(publishes(of: SystemSettings.shared) { Settings.shared.showJumpRail = true }, 1)
+        XCTAssertTrue(JumpRailSwitch.lists.isOn(SystemSettings.shared))
+        XCTAssertTrue(JumpRailSwitch.juz.isOn(SystemSettings.shared))
+        XCTAssertEqual(publishes(of: SystemSettings.shared) { Settings.shared.showJuzRail = false }, 1)
+        XCTAssertFalse(JumpRailSwitch.juz.isOn(SystemSettings.shared))
+        XCTAssertTrue(JumpRailSwitch.lists.isOn(SystemSettings.shared))
+        XCTAssertEqual(publishes(of: QuranDisplay.shared) { Settings.shared.showJuzRail = true }, 0)
     }
 
     /// Every `@Setting` on `Settings` belongs to exactly one slice: a new field that nobody assigned

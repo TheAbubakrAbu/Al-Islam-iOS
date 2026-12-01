@@ -253,6 +253,14 @@ final class TafsirPack: @unchecked Sendable {
         )
     }
 
+    /// The run of ayahs that shares this ayah's passage, from the resident index alone: no passage is
+    /// decoded, so a whole surah's groups cost nothing (`TafsirStore.surahGroups`).
+    func group(surah: Int, ayah: Int) -> (start: Int, end: Int)? {
+        guard surah > 0, surah <= 114, ayah > 0, ayah <= 0xFFFF,
+              let record = index[Int32(surah) << 16 | Int32(ayah)] else { return nil }
+        return (Int(record.groupStart), Int(record.groupEnd))
+    }
+
     private func passage(_ id: Int) -> (groupVerse: String?, content: String)? {
         // Binary search the block table by first-passage id.
         guard !blocks.isEmpty, id >= 0 else { return nil }

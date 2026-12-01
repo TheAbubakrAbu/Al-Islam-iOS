@@ -169,7 +169,7 @@ enum ArticleWordRoots {
                         islam: "An attribute of Allah: what He affirmed of Himself in the Quran or the Sunnah. It is affirmed as it came, without denying it, twisting its meaning, asking how, or likening Him to His creation.",
                         family: [.init("WaSf", "وَصف", "describing"),
                                  .init("Sifaat", "صِفَات", "attributes")]),
-        ArticleWordRoot("iman", word: "Eemaan", arabic: "إِيمَان", root: "أ م ن", latin: "’-m-n",
+        ArticleWordRoot("iman", word: "Iman", arabic: "إِيمَان", root: "أ م ن", latin: "’-m-n",
                         means: "To be safe; to trust",
                         language: "Affirming something with trust and acceptance. It comes from amn: safety, the opposite of fear.",
                         islam: "Speech of the tongue, belief of the heart and action of the limbs. It rises with obedience and falls with sin.",
