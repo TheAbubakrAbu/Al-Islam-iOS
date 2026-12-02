@@ -1091,6 +1091,45 @@ enum QuranicInline {
         return result
     }
 
+    /// Every Arabic run in `text`, marks or not: what an article's prose sets in an Arabic face
+    /// (`ArabicInline`). Words joined by a single space are one run.
+    static func arabicRuns(in text: String) -> [(range: NSRange, quranic: Bool)] {
+        let scalars = Array(text.unicodeScalars)
+        var result: [(NSRange, Bool)] = []
+        var offset = 0
+        var i = 0
+        while i < scalars.count {
+            guard isArabic(scalars[i].value) else {
+                offset += scalars[i].utf16.count
+                i += 1
+                continue
+            }
+            let start = offset
+            var marked = false
+            while i < scalars.count {
+                let value = scalars[i].value
+                if isArabic(value) {
+                    marked = marked || isQuranicMark(value)
+                } else if !(value == 0x20 && i + 1 < scalars.count && isArabic(scalars[i + 1].value)) {
+                    break
+                }
+                offset += scalars[i].utf16.count
+                i += 1
+            }
+            result.append((NSRange(location: start, length: offset - start), marked))
+        }
+        return result
+    }
+
+    /// Whether `text` is mostly Arabic: a passage that IS Arabic, not prose quoting it.
+    static func isMostlyArabic(_ text: String) -> Bool {
+        var arabic = 0, other = 0
+        for scalar in text.unicodeScalars where scalar.properties.isAlphabetic {
+            if isArabic(scalar.value) { arabic += 1 } else { other += 1 }
+        }
+        return arabic > other
+    }
+
     #if canImport(UIKit)
     /// The same over a UIKit string: each Quranic run takes the Uthmani face at its own size times `scale`.
     /// (Holding the lines to the text's own height to close the gap the taller face opens made TextKit
@@ -1100,6 +1139,39 @@ enum QuranicInline {
             let size = (string.attribute(.font, at: range.location, effectiveRange: nil) as? UIFont)?.pointSize ?? 17
             guard let face = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale) else { continue }
             string.addAttribute(.font, value: face, range: range)
+        }
+    }
+    #endif
+}
+
+/// Arabic quoted inside an article's English (Abu, 2026-12-01: "when mentioning Arabic from the Quran
+/// or Hadith especially when giving examples please make it bigger and use Arabic font. Do that for
+/// all articles"). Every Arabic run, not only the ones carrying the mushaf's marks, is set in an Arabic
+/// face and larger than the prose round it: the Uthmani face where the run carries a Quranic mark (the
+/// system face cannot draw them), the reader's Islam face otherwise (Uthmani by default; Basic keeps
+/// the system face, still larger). A paragraph that is itself Arabic is left as it is.
+enum ArabicInline {
+    /// The Uthmani and Islam faces draw small for their point size; the system face less so.
+    static let scale: CGFloat = 1.42
+    static let systemScale: CGFloat = 1.22
+
+    #if canImport(UIKit)
+    static func apply(to string: NSMutableAttributedString) {
+        let text = string.string
+        guard !QuranicInline.isMostlyArabic(text) else { return }
+        let face = Settings.shared.islamArabicFace
+        for run in QuranicInline.arabicRuns(in: text) {
+            let size = (string.attribute(.font, at: run.range.location, effectiveRange: nil) as? UIFont)?.pointSize ?? 17
+            let font: UIFont?
+            if run.quranic {
+                font = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale)
+            } else if face == .basic {
+                font = UIFont.roundedSystemFont(ofSize: size * systemScale)
+            } else {
+                font = UIFont(name: face.fontName, size: size * scale)
+            }
+            guard let font else { continue }
+            string.addAttribute(.font, value: font, range: run.range)
         }
     }
     #endif
@@ -1241,6 +1313,16 @@ enum AyahNumberGlue {
     static let joiner: UInt16 = 0x2060
     /// The number as it trails its ayah in text SwiftUI breaks: the glue, then the digits.
     static func suffix(_ arabicNumber: String) -> String { string + arabicNumber }
+    /// The number that closes ayah `id`'s Arabic: Arabic-Indic digits, which the Quran faces ring as
+    /// the mushaf's medallion, or with English Ayah Numbers on, the digits a reader of English knows
+    /// between the ornate Quranic brackets, "﴿22﴾" (Abu, 2026-12-01: "a setting off by default where
+    /// instead of at the end of an ayah in arabic its arabic make it english"). The brackets keep the
+    /// end of the ayah marked once the ring is gone; the Hafs face has none, so they come from the
+    /// system's Arabic face, the right way round in a right-to-left line (logical order U+FD3F, the
+    /// number, U+FD3E). `western` is passed by the composers that run off the main thread.
+    static func number(_ id: Int, western: Bool = Settings.shared.westernAyahNumbers) -> String {
+        western ? "\u{FD3F}\(id)\u{FD3E}" : arabicNumberString(from: id)
+    }
     /// The same for a run TextKit breaks and the app tracks.
     static func trackedSuffix(_ arabicNumber: String) -> String { tracked + arabicNumber }
     /// Whether the character at `index` of a `tracked` run is a space a line may break at: a space,

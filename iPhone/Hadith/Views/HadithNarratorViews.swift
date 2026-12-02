@@ -883,4 +883,307 @@ struct HadithSameChainView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 }
+// MARK: - Narrators & Chains
+
+/// The Hadith tab's Narrators capsule opens this page (Abu, 2026-12-01: "do the same thing for narrators.
+/// What should we call it? Narrators, chains?"): the three doors the NARRATORS section carried under the
+/// books until then (every narrator, the hadiths with the most chains, the kinds of hadith), and the
+/// Islam tab's two articles on how narrators and chains are judged. "Narrators & Chains" because the page
+/// is both: who carried the hadiths, and what their chains show. The capsule says "Narrators", the word
+/// the section wore.
+struct HadithNarratorsHubView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    enum Door: Hashable { case index, mostChains, kinds }
+
+    /// One piece of state for the three doors and one destination on the List (each door is a Button:
+    /// the rows' own prewarm tasks ride on them, and one destination is the tab's rule too).
+    @State private var open: Door?
+
+    var body: some View {
+        let ranked = HadithIsnadTreeStore.shared.mostChainsCount
+        List {
+            ResourceHeroSection(ResourceHero(
+                eyebrow: String(localized: "NARRATORS & CHAINS"),
+                systemImage: "person.text.rectangle.fill",
+                headline: String(localized: "Who carried the hadiths, and how"),
+                message: String(localized: "Every narrator in the chains of the books here, the hadiths that came down by the most chains, and each kind of hadith with how many of each.")
+            ))
+
+            Section {
+                HadithNarratorsDoor { open = .index }
+                // The pack's own list, so the door is offered only where the pack has one.
+                if ranked > 0 {
+                    HadithMostChainsDoor(book: nil, count: ranked) { open = .mostChains }
+                }
+                // Offered where either source of the kinds is bundled.
+                if ranked > 0 || HadithAttributionIndex.shared.isBundled {
+                    HadithKindsDoor { open = .kinds }
+                }
+            } header: {
+                Text("ON THE SHELF")
+            }
+
+            Section {
+                ForEach(Self.reading, id: \.id) { article in
+                    NavigationLink(destination: LazyDestination {
+                        IslamArticles.destination(for: article.id) ?? AnyView(EmptyView())
+                    }) {
+                        SettingsRowLabel(title: article.title, systemImage: article.systemImage, titleLineLimit: 2)
+                    }
+                    .tint(settings.accentColor.color)
+                }
+            } header: {
+                Text("HOW CHAINS ARE JUDGED")
+            } footer: {
+                if EnglishOnly.isShown {
+                    Label("These pages are available in English only.", systemImage: "globe")
+                }
+            }
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Narrators & Chains")
+        .navigationBarTitleDisplayMode(.inline)
+        .pushDestination(item: $open) { door in
+            switch door {
+            case .index: HadithNarratorsIndexView()
+            case .mostChains: HadithMostChainsView()
+            case .kinds: LazyDestination { HadithKindsView() }
+            }
+        }
+        #if DEBUG
+        // The tab's `-launchHadithNarrators`, `-launchHadithMostChains` and `-launchHadithKinds` land
+        // here and go one door further.
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            let door: Door? = args.contains("-launchHadithNarrators") ? .index
+                : args.contains("-launchHadithMostChains") ? .mostChains
+                : args.contains("-launchHadithKinds") ? .kinds : nil
+            guard let door, open == nil else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { open = door }
+        }
+        #endif
+    }
+
+    /// The Islam tab's articles on the narrators and the chains (Hadith & Its Sciences).
+    private static let reading: [TabAboutArticle] = [
+        TabAboutArticle(id: "HadithScienceRijalView", title: String(localized: "The Narrators and Their Critics"), systemImage: "person.2.fill"),
+        TabAboutArticle(id: "HadithScienceBreaksView", title: String(localized: "When the Chain Breaks"), systemImage: "link.badge.plus"),
+        TabAboutArticle(id: "HadithScienceGradesView", title: String(localized: "How to Read a Hadith's Grade"), systemImage: "checkmark.seal.fill"),
+    ]
+}
+
+// MARK: - A narrator's card
+
+/// A narrator's card, at his chip in a chain or a tree, before his page (Abu, 2026-12-01: "Yes do all
+/// of that", of the qiraah card shown wherever someone is named): his name in both scripts and his
+/// generation, how many narrations name him, in how many books, and where in the chain he most often
+/// stands; their grades as one bar; the books he is most in; and the door to all of them. The pack
+/// keeps no years or city for the shelf's narrators (they are numbered by the names the chains write,
+/// Scripts/build_hadith_chains.py), so the card says what the chains count and nothing more.
+struct HadithNarratorCard: View {
+    @Environment(\.appearance) private var appearance
+    let profile: HadithNarratorProfile
+    /// Closes the card and opens his page.
+    let open: () -> Void
+
+    private var accent: Color { appearance.accent }
+
+    var body: some View {
+        // Its own height where the screen has room, and a scroll where it does not.
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView { card }
+        }
+        // The chain's diagram reads right to left in every interface; the card reads as the interface does.
+        .environment(\.layoutDirection, AppLanguage.isRightToLeft ? .rightToLeft : .leftToRight)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            heading
+            HStack(spacing: 6) {
+                tile(profile.narrations, String(localized: "Narrations"))
+                tile(profile.books.count, String(localized: "Books"))
+                if let place = Self.mainPlace(profile) {
+                    tile(place.count, place.title)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            grades
+            books
+            Text("Counted from the chains in this app's books, so a scholar's count from every book may be higher.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button {
+                Settings.shared.hapticFeedback()
+                open()
+            } label: {
+                Label(String(localized: "All \(profile.narrations) Narrations"), systemImage: "person.text.rectangle")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 9)
+                    .foregroundColor(accent)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
+            }
+            .buttonStyle(.plain)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(16)
+        .frame(width: 320, alignment: .leading)
+    }
+
+    /// His English name over his generation, his Arabic name at the far side.
+    private var heading: some View {
+        let generation = HadithNarratorGeneration.label(profile.generation)
+        return HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: profile.english.isEmpty ? profile.name : profile.english)
+                    .font(.headline)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: generation.isEmpty ? String(localized: "Narrator") : generation)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            // The Arabic beside the transliteration; an Arabic-script interface already writes it.
+            if !profile.english.isEmpty && !AppLanguage.isArabicScript {
+                Text(verbatim: profile.name)
+                    .font(appearance.islamArabicFont(base: 19, relativeTo: .headline))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(accent)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.trailing)
+                    .environment(\.layoutDirection, .rightToLeft)
+            }
+        }
+    }
+
+    private func tile(_ value: Int, _ label: String) -> some View {
+        VStack(spacing: 1) {
+            Text(value.formatted())
+                .font(.system(.title3, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundColor(accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(verbatim: label)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 4)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.07)))
+    }
+
+    /// Where in the chain he most often stands, of the page's four places: "From the Prophet ﷺ" for
+    /// a Companion, "Taught the compiler" for a compiler's teacher. Nil when he has no narration.
+    static func mainPlace(_ profile: HadithNarratorProfile) -> (count: Int, title: String)? {
+        let counts: [HadithNarratorRef.Role: Int] = [
+            .top: profile.fromProphet, .end: profile.ends, .teacher: profile.teacher,
+            .link: max(0, profile.narrations - profile.fromProphet - profile.ends - profile.teacher),
+        ]
+        let best = HadithListModel.places.max { (counts[$0.role] ?? 0) < (counts[$1.role] ?? 0) }
+        guard let best, let count = counts[best.role], count > 0 else { return nil }
+        return (count, best.title)
+    }
+
+    /// The grades of his narrations as one bar, each in its rung's colour, and the counts under it.
+    @ViewBuilder
+    private var grades: some View {
+        let present = HadithGradeCategory.allCases.filter { profile.count($0) > 0 }
+        let total = present.reduce(0) { $0 + profile.count($1) }
+        if total > 0 {
+            VStack(alignment: .leading, spacing: 6) {
+                GeometryReader { geometry in
+                    let room = geometry.size.width - 2 * CGFloat(present.count - 1)
+                    HStack(spacing: 2) {
+                        ForEach(present, id: \.rawValue) { category in
+                            Capsule()
+                                .fill(Self.color(category))
+                                .frame(width: max(3, room * CGFloat(profile.count(category)) / CGFloat(total)))
+                        }
+                    }
+                }
+                .frame(height: 8)
+                .clipShape(Capsule())
+                FlowLayout(spacing: 8) {
+                    ForEach(present, id: \.rawValue) { category in
+                        HStack(spacing: 4) {
+                            Circle().fill(Self.color(category)).frame(width: 7, height: 7)
+                            Text(verbatim: "\(profile.count(category).formatted()) \(category.title)")
+                                .font(.caption)
+                                .monospacedDigit()
+                        }
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// A grade's colour: the rung's own for the three, grey for the rest.
+    static func color(_ category: HadithGradeCategory) -> Color {
+        switch category {
+        case .sahih: return HadithVerdictTier.sahih.color
+        case .hasan: return HadithVerdictTier.hasan.color
+        case .daif: return HadithVerdictTier.daif.color
+        case .differ: return Color.secondary.opacity(0.7)
+        case .other: return Color.secondary.opacity(0.45)
+        case .none: return Color.secondary.opacity(0.25)
+        }
+    }
+
+    /// The three books he is most in, with how many there name him.
+    @ViewBuilder
+    private var books: some View {
+        let top = profile.books.sorted { $0.count > $1.count }.prefix(3)
+        if !top.isEmpty {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: String(localized: "Books").localizedUppercase)
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(accent)
+                ForEach(Array(top), id: \.slug) { entry in
+                    HStack(spacing: 6) {
+                        Text(verbatim: HadithCatalogBook.bySlug[entry.slug]?.displayTitle ?? entry.slug)
+                            .font(.caption)
+                            .lineLimit(1)
+                        Spacer(minLength: 4)
+                        Text(entry.count.formatted())
+                            .font(.caption.weight(.semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A narrator's card by his id, as a popover's content: the card, or a line where his profile cannot
+/// be read.
+struct HadithNarratorCardPopover: View {
+    let narratorID: Int
+    let open: () -> Void
+
+    var body: some View {
+        Group {
+            if let profile = HadithNarratorStore.shared.profile(id: narratorID) {
+                HadithNarratorCard(profile: profile, open: open)
+            } else {
+                Text("This narrator's page could not be opened.")
+                    .foregroundStyle(.secondary)
+                    .padding()
+            }
+        }
+        .compactPopover()
+    }
+}
 #endif

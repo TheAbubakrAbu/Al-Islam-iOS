@@ -669,6 +669,9 @@ final class HadeethEncStore: @unchecked Sendable {
 
 struct HadeethEncView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    /// The title of the screen it stands in: Browse by Topic's, when it is that screen's Encyclopedia
+    /// (`HadithTopicsHubView`).
+    var navigationTitleOverride: String? = nil
 
     @State private var library: HadeethEncStore.Library?
     @State private var searchText = ""
@@ -741,7 +744,7 @@ struct HadeethEncView: View {
             }
         }
         .applyConditionalListStyle()
-        .navigationTitle("Hadith Encyclopedia")
+        .navigationTitle(navigationTitleOverride ?? String(localized: "Hadith Encyclopedia"))
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),

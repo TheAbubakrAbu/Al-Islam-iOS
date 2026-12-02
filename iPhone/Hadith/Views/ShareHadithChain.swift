@@ -3,7 +3,12 @@ import UIKit
 
 // A hadith's chain of narrators, and the tree of every chain of it, drawn on its share card
 // (Abu, 2026-11-30: "allow me to share the Hadith Chain whether horizontal or vertical we can choose
-// ... And then a toggle to show the full absolute chain of all Hadiths").
+// ... And then a toggle to show the full absolute chain of all Hadiths"; then, 2026-12-01: "Maybe we
+// should only have one chain of narration type of sharing and it'll be a mix of what we have"). ONE
+// chain now: the tree of every chain of the narration, upright, with this narration's own road
+// straight down the middle from the Prophet ﷺ and the word each of its narrators received it by on
+// its links, the other roads branching off to either side; a narration with no tree, its own chain
+// down the card. The chain across the card, and the tree on its side, are gone.
 //
 // The chain sheet and the tree page draw themselves in SwiftUI on paper (IsnadDiagram.swift,
 // HadithIsnadTreeView.swift). A share card is Core Graphics on one of five grounds, so the same
@@ -11,7 +16,8 @@ import UIKit
 // here reads a pack, it is handed the chain (`IsnadChain`) or the tree's layout
 // (`HadithIsnadTreeLayout`) the pages already build.
 
-/// Which chain a hadith's share carries.
+/// Whether a hadith's share carries a chain. The sheet offers one switch (`.all` when on): the
+/// share draws the tree where the narration has one and its own chain where it has only that.
 enum HadithShareChain: String, CaseIterable {
     /// None.
     case off
@@ -21,11 +27,9 @@ enum HadithShareChain: String, CaseIterable {
     case all
 }
 
-/// Which way a shared chain runs.
+/// How a chain is written in the shared TEXT: a line a road with arrows, or a numbered list.
 enum HadithShareChainLayout: String, CaseIterable {
-    /// From the Prophet ﷺ at the top down to the compiler.
     case vertical
-    /// From the Prophet ﷺ at the right across to the compiler, as the Arabic reads.
     case horizontal
 }
 
@@ -80,6 +84,8 @@ struct ShareChainDrawing {
         var english: String = ""
         var detail: String = ""
         var style: Style = .tinted
+        /// The English runs on to as many as three lines (a group of names in the tree of the qiraat).
+        var wraps = false
     }
 
     struct Link {
@@ -200,150 +206,60 @@ extension ShareChainDrawing {
         out.size = CGSize(width: width, height: ceil(bottom ?? 0))
         return out
     }
-
-    /// The chain across, as the Arabic reads: from the Prophet ﷺ at the right, each narrator to the
-    /// left of the one he received it from. A chain longer than a row snakes: at the row's end it
-    /// turns down, and the next row runs back the other way, so the line from one narrator to the
-    /// next is never broken. Every chip of a road is one width, so the turns stand under each other.
-    /// It is laid out `across` points wide (the card grows to hold it: a row of names a phone's
-    /// width could not hold beside one another), or `width` where that is wider. A chain the
-    /// collector gives by more than one road is drawn road by road, each from the Prophet ﷺ down.
-    static func horizontal(_ chain: IsnadChain, width: CGFloat, type: ShareChainType, across: CGFloat = 640) -> ShareChainDrawing {
-        var out = ShareChainDrawing()
-        let room = max(width, across)
-        let arrow: CGFloat = 28
-        let rowGap: CGFloat = 26
-        let roadGap: CGFloat = 30
-
-        struct Step {
-            var arabic: String
-            var english: String
-            var detail: String
-            var style: Chip.Style
-        }
-
-        let roads: [[(layer: IsnadLayer, foot: Bool)]] = {
-            let top = chain.top.map { ($0, false) }
-            let foot = chain.bottom.map { ($0, true) }
-            if chain.branches.count > 1 {
-                return chain.branches.map { top + $0.layers.map { ($0, false) } + foot }
-            }
-            return [top + (chain.branches.first?.layers ?? []).map { ($0, false) } + foot]
-        }()
-
-        var y: CGFloat = 0
-        var drawn: CGFloat = 0
-        for (roadIndex, road) in roads.enumerated() {
-            if roadIndex > 0 {
-                // A faint rule between two roads.
-                out.links.append(Link(points: [CGPoint(x: room * 0.3, y: y + roadGap / 2), CGPoint(x: room * 0.7, y: y + roadGap / 2)],
-                                      strong: false))
-                y += roadGap
-            }
-            // One chip a generation: narrators the text joins ("فلان وفلان") share theirs.
-            let steps: [Step] = road.compactMap { entry in
-                let nodes = entry.layer.nodes
-                guard !nodes.isEmpty else { return nil }
-                let head = nodes.contains { $0.role == .prophet || $0.role == .source }
-                return Step(arabic: nodes.map(\.arabic).joined(separator: " و "),
-                            english: nodes.map(\.name).filter { !$0.isEmpty }.joined(separator: " & "),
-                            detail: nodes.count == 1 ? (nodes[0].detail ?? "") : "",
-                            style: head || entry.foot ? .filled : .tinted)
-            }
-            guard !steps.isEmpty else { continue }
-            // One width for the road: its widest name, within bounds (a longer one is drawn smaller).
-            let natural = steps.map { max(type.width($0.arabic, type.arabic), type.width($0.english, type.english),
-                                          type.width($0.detail, type.detail)) + 24 }.max() ?? 120
-            let chipWidth = min(190, max(84, natural), room)
-            let perRow = max(1, min(steps.count, Int((room + arrow) / (chipWidth + arrow))))
-            let height = steps.map { type.chipHeight(english: !$0.english.isEmpty, detail: !$0.detail.isEmpty) }.max() ?? 40
-            let rowWidth = CGFloat(perRow) * chipWidth + CGFloat(perRow - 1) * arrow
-            let left = ((room - rowWidth) / 2).rounded()
-            drawn = max(drawn, rowWidth)
-
-            /// Where the chip in `slot` of a row stands: slot 0 at the right on a row read right to
-            /// left, at the left on the row that runs back.
-            func x(slot: Int, row: Int) -> CGFloat {
-                let fromLeft = row.isMultiple(of: 2) ? perRow - 1 - slot : slot
-                return left + CGFloat(fromLeft) * (chipWidth + arrow)
-            }
-            for (index, step) in steps.enumerated() {
-                let row = index / perRow, slot = index % perRow
-                let top = y + CGFloat(row) * (height + rowGap)
-                let frame = CGRect(x: x(slot: slot, row: row), y: top, width: chipWidth, height: height)
-                out.chips.append(Chip(frame: frame, arabic: step.arabic, english: step.english, detail: step.detail, style: step.style))
-                guard index < steps.count - 1 else { continue }
-                if slot < perRow - 1 {
-                    // On along the row: leftward on a row read right to left, rightward on the way back.
-                    let leftward = row.isMultiple(of: 2)
-                    let from = leftward ? frame.minX - 4 : frame.maxX + 4
-                    let to = leftward ? frame.minX - arrow + 4 : frame.maxX + arrow - 4
-                    out.links.append(Link(points: [CGPoint(x: from, y: frame.midY), CGPoint(x: to, y: frame.midY)], arrow: true))
-                } else {
-                    // The turn: down from the row's last chip to the first of the next, under it.
-                    out.links.append(Link(points: [CGPoint(x: frame.midX, y: frame.maxY + 4), CGPoint(x: frame.midX, y: frame.maxY + rowGap - 4)],
-                                          arrow: true))
-                }
-            }
-            let rows = (steps.count + perRow - 1) / perRow
-            y += CGFloat(rows) * height + CGFloat(rows - 1) * rowGap
-        }
-        // As wide as its widest road, so the card grows no wider than the chain needs.
-        let trim = ((room - drawn) / 2).rounded()
-        if trim > 0 {
-            for index in out.chips.indices { out.chips[index].frame.origin.x -= trim }
-            for index in out.links.indices { out.links[index].points = out.links[index].points.map { CGPoint(x: $0.x - trim, y: $0.y) } }
-        }
-        out.size = CGSize(width: max(1, drawn), height: ceil(y))
-        return out
-    }
 }
 
 // MARK: - The tree of every chain
 
 extension ShareChainDrawing {
+    /// The gap between generations a shared tree is laid out with: room for the word on the middle
+    /// road's links when there is a chain to take them from, the page's own 22 points otherwise.
+    static func treeGap(words: Bool) -> CGFloat { words ? 52 : 22 }
+
     /// The tree as its page lays it out (`HadithIsnadTreeLayout`): a row a generation and a column a
-    /// road, this narration's own road a straight line at the right. `horizontal` turns it on its
-    /// side: a column a generation from the Prophet ﷺ at the right, a row a road.
-    static func tree(_ layout: HadithIsnadTreeLayout, labels: HadithIsnadTreeLabels, horizontal: Bool) -> ShareChainDrawing {
+    /// road, this narration's own road straight down the middle. `chain`, the narration's own chain,
+    /// puts the word each narrator of that road received it by on the link into him, as the chain
+    /// down the card carries it (the layout should then have `treeGap(words: true)`), so the shared
+    /// tree is the chain and every other road of it at once.
+    static func tree(_ layout: HadithIsnadTreeLayout, labels: HadithIsnadTreeLabels, chain: IsnadChain? = nil,
+                     type: ShareChainType? = nil) -> ShareChainDrawing {
         typealias Tree = HadithIsnadTreeLayout
         var out = ShareChainDrawing()
         let placed = layout.placed
         guard !placed.isEmpty else { return out }
         let chipWidth = Tree.chipWidth, chipHeight = layout.chipHeight
+        out.size = layout.size
+        for level in layout.levels {
+            out.labels.append(Label(center: CGPoint(x: layout.railX, y: level.y), count: level.count.formatted()))
+        }
 
-        // Where each chip stands. Upright, the page's own places; on its side, its row and column swapped.
-        var centers = placed.map(\.center)
-        var size = layout.size
-        let strip: CGFloat = 30
-        let across = chipWidth + 30, down = chipHeight + 12
-        if horizontal {
-            let depths = placed.map { Int((($0.center.y - Tree.inset - chipHeight / 2) / layout.rowPitch).rounded()) }
-            let roads = placed.map { Int(((layout.width - Tree.inset - Tree.rail - $0.center.x) / Tree.columnPitch - 0.5).rounded()) }
-            let deepest = depths.max() ?? 0
-            let widthAcross = CGFloat(deepest + 1) * across - 30 + 2 * Tree.inset
-            size = CGSize(width: widthAcross, height: strip + CGFloat(max(1, layout.roads)) * down - 12 + 2 * Tree.inset)
-            centers = placed.indices.map { index in
-                CGPoint(x: widthAcross - Tree.inset - chipWidth / 2 - CGFloat(depths[index]) * across,
-                        y: strip + Tree.inset + chipHeight / 2 + CGFloat(roads[index]) * down)
-            }
-            // Each level's count over its column.
-            var seen: Set<Int> = []
-            for index in placed.indices where placed[index].node.kind == .narrator && seen.insert(depths[index]).inserted {
-                if let level = layout.levels.first(where: { $0.depth == depths[index] }) {
-                    out.labels.append(Label(center: CGPoint(x: centers[index].x, y: strip / 2 + 2), count: level.count.formatted()))
+        // The word each narrator of this narration's road received it by, from its own chain: by the
+        // narrator's id, and the compiler's from the chain's foot.
+        var words: [Int: (arabic: String, english: String)] = [:]
+        var compilerWord: (arabic: String, english: String)?
+        if let chain {
+            let layers = chain.top + chain.branches.flatMap(\.layers) + chain.bottom
+            for layer in layers where !layer.title.isEmpty {
+                for node in layer.nodes {
+                    if let id = node.narratorID, words[id] == nil { words[id] = (layer.title, layer.subtitle ?? "") }
                 }
             }
-        } else {
-            for level in layout.levels {
-                out.labels.append(Label(center: CGPoint(x: layout.railX, y: level.y), count: level.count.formatted()))
+            if let foot = (chain.bottom.last ?? layers.last), !foot.title.isEmpty {
+                compilerWord = (foot.title, foot.subtitle ?? "")
             }
         }
-        out.size = size
+        func word(_ item: Tree.Placed) -> (arabic: String, english: String)? {
+            guard item.highlighted else { return nil }
+            switch item.node.kind {
+            case .narrator: return item.node.narratorID.flatMap { words[$0] }
+            case .compiler: return compilerWord
+            case .root: return nil
+            }
+        }
+        let wordHeight = type.map { $0.line($0.verb) } ?? 22
 
         for (index, item) in placed.enumerated() {
             let node = item.node
-            let frame = CGRect(x: centers[index].x - chipWidth / 2, y: centers[index].y - chipHeight / 2, width: chipWidth, height: chipHeight)
+            let frame = CGRect(x: item.center.x - chipWidth / 2, y: item.center.y - chipHeight / 2, width: chipWidth, height: chipHeight)
             switch node.kind {
             case .root:
                 out.chips.append(Chip(frame: frame, arabic: "رَسُولُ اللَّهِ ﷺ", english: HadithIsnadEnglish.prophet, style: .filled))
@@ -367,29 +283,69 @@ extension ShareChainDrawing {
             let above = placed[parent]
             let strong = item.highlighted && above.highlighted
             let dashed = above.node.kind == .root && !node.raised
-            var points: [CGPoint]
-            if horizontal {
-                let start = CGPoint(x: centers[parent].x - chipWidth / 2, y: centers[parent].y)
-                let end = CGPoint(x: centers[index].x + chipWidth / 2, y: centers[index].y)
-                points = [start]
-                if abs(start.y - end.y) >= 0.5 {
-                    let middle = (start.x + end.x) / 2
-                    points += [CGPoint(x: middle, y: start.y), CGPoint(x: middle, y: end.y)]
+            let start = CGPoint(x: above.center.x, y: above.center.y + chipHeight / 2)
+            let end = CGPoint(x: item.center.x, y: item.center.y - chipHeight / 2)
+            if abs(start.x - end.x) < 0.5 {
+                if strong, let said = word(item) {
+                    // Down the middle road: the word on the link, the line broken round it, the arrow
+                    // into the narrator who received it.
+                    let fork = start.y + 9
+                    let center = (fork + end.y) / 2
+                    out.links.append(Link(points: [CGPoint(x: start.x, y: start.y + 2), CGPoint(x: start.x, y: center - wordHeight / 2 - 2)],
+                                          strong: true, dashed: dashed))
+                    out.labels.append(Label(center: CGPoint(x: start.x, y: center), arabic: said.arabic, english: said.english))
+                    out.links.append(Link(points: [CGPoint(x: start.x, y: center + wordHeight / 2 + 2), CGPoint(x: end.x, y: end.y - 2)],
+                                          strong: true, dashed: dashed, arrow: true))
+                } else {
+                    out.links.append(Link(points: [start, end], strong: strong, dashed: dashed))
                 }
-                points.append(end)
             } else {
-                let start = CGPoint(x: centers[parent].x, y: centers[parent].y + chipHeight / 2)
-                let end = CGPoint(x: centers[index].x, y: centers[index].y - chipHeight / 2)
-                points = [start]
-                if abs(start.x - end.x) >= 0.5 {
-                    let middle = (start.y + end.y) / 2
-                    points += [CGPoint(x: start.x, y: middle), CGPoint(x: end.x, y: middle)]
-                }
-                points.append(end)
+                // A fork: down from the narrator, across, and down to the road. Off the middle road
+                // the bar runs high, clear of the word written lower on its link.
+                let bar = above.highlighted && !words.isEmpty ? start.y + 9 : (start.y + end.y) / 2
+                out.links.append(Link(points: [start, CGPoint(x: start.x, y: bar), CGPoint(x: end.x, y: bar), end],
+                                      strong: strong, dashed: dashed))
             }
-            out.links.append(Link(points: points, strong: strong, dashed: dashed))
         }
         // The strong road over the faint ones.
+        out.links.sort { !$0.strong && $1.strong }
+        return out
+    }
+}
+
+// MARK: - The chains of the qiraat
+
+extension ShareChainDrawing {
+    /// A reading's chains as the tree of the ten lays them out (`QiraatTreeLayout`): the riwayah down
+    /// the middle filled, the Companions and the Successors as one chip each with their names, its twin
+    /// narrator branching off beside it, each row's count in the rail. A shared ayah draws its own
+    /// imam's (Abu, 2026-12-01: "would be fire if I could also share qiraah chains").
+    static func qiraat(_ layout: QiraatTreeLayout) -> ShareChainDrawing {
+        var out = ShareChainDrawing()
+        let tree = layout.tree
+        out.size = layout.size
+        for row in layout.rows {
+            out.labels.append(Label(center: CGPoint(x: layout.railX, y: row.center), count: row.count.formatted()))
+        }
+        for (index, node) in tree.nodes.enumerated() {
+            let frame = layout.frames[index]
+            let highlighted = tree.highlighted.contains(index)
+            let style: Chip.Style = highlighted ? .filled : (node.kind == .narrator ? .outlined : .tinted)
+            out.chips.append(Chip(frame: frame, arabic: node.arabic,
+                                  english: node.isGroup ? node.names.joined(separator: ", ") : node.english,
+                                  detail: node.detail, style: style, wraps: node.isGroup))
+            guard let parent = node.parent else { continue }
+            let above = layout.frames[parent]
+            let start = CGPoint(x: above.midX, y: above.maxY)
+            let end = CGPoint(x: frame.midX, y: frame.minY)
+            var points = [start]
+            if abs(start.x - end.x) > 0.5 {
+                let bar = start.y + QiraatTreeLayout.gap / 2
+                points += [CGPoint(x: start.x, y: bar), CGPoint(x: end.x, y: bar)]
+            }
+            points.append(end)
+            out.links.append(Link(points: points, strong: highlighted && tree.highlighted.contains(parent)))
+        }
         out.links.sort { !$0.strong && $1.strong }
         return out
     }
@@ -463,6 +419,30 @@ extension ShareChainDrawing {
                 secondInk = palette.text.withAlphaComponent(0.88)
                 detailInk = palette.caption
             }
+            if chip.wraps {
+                // The name over a short list that runs to as many as four lines, and the years
+                // under it from the first of them to die to the last.
+                let style = NSMutableParagraphStyle()
+                style.alignment = .center
+                style.lineBreakMode = .byWordWrapping
+                let list = NSAttributedString(string: chip.english, attributes: [.font: type.english, .foregroundColor: secondInk, .paragraphStyle: style])
+                let width = chip.frame.width - 14
+                let tallest = 4 * type.line(type.english)
+                let listHeight = min(tallest, ceil(list.boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude),
+                                                                    options: [.usesLineFragmentOrigin], context: nil).height))
+                let nameHeight = type.line(type.arabic)
+                let detailHeight = chip.detail.isEmpty ? 0 : type.line(type.detail)
+                let top = chip.frame.midY - (nameHeight + listHeight + detailHeight) / 2
+                Self.drawLine(chip.arabic, font: type.arabic, color: nameInk, rightToLeft: true,
+                              in: CGRect(x: chip.frame.minX + 7, y: top, width: width, height: nameHeight))
+                list.draw(with: CGRect(x: chip.frame.minX + 7, y: top + nameHeight, width: width, height: listHeight + 2),
+                          options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil)
+                if !chip.detail.isEmpty {
+                    Self.drawLine(chip.detail, font: type.detail, color: detailInk, rightToLeft: false,
+                                  in: CGRect(x: chip.frame.minX + 7, y: top + nameHeight + listHeight, width: width, height: detailHeight))
+                }
+                continue
+            }
             var lines: [(String, UIFont, UIColor, Bool)] = [(chip.arabic, type.arabic, nameInk, true)]
             if !chip.english.isEmpty { lines.append((chip.english, type.english, secondInk, false)) }
             if !chip.detail.isEmpty { lines.append((chip.detail, type.detail, detailInk, Self.isArabic(chip.detail))) }
@@ -494,12 +474,15 @@ extension ShareChainDrawing {
                 continue
             }
             // "حَدَّثَنَا · narrated to us": the Arabic, then its meaning, on one line at the link.
+            // A chain across the card puts the two on lines of their own, over and under its arrow:
+            // an English-only label is drawn without the gap.
             let line = NSMutableAttributedString(string: label.arabic, attributes: [.font: type.verb, .foregroundColor: palette.text.withAlphaComponent(0.85)])
             if !label.english.isEmpty {
-                line.append(NSAttributedString(string: "  " + label.english, attributes: [.font: type.verbEnglish, .foregroundColor: palette.caption]))
+                line.append(NSAttributedString(string: (label.arabic.isEmpty ? "" : "  ") + label.english,
+                                               attributes: [.font: type.verbEnglish, .foregroundColor: palette.caption]))
             }
             let words = line.size()
-            let height = type.line(type.verb)
+            let height = type.line(label.arabic.isEmpty ? type.verbEnglish : type.verb)
             line.draw(with: CGRect(x: label.center.x - ceil(words.width) / 2, y: label.center.y - height / 2, width: ceil(words.width) + 2, height: height + 4),
                       options: [.usesLineFragmentOrigin], context: nil)
         }
@@ -514,8 +497,11 @@ extension ShareChainDrawing {
     private static func drawLine(_ string: String, font: UIFont, color: UIColor, rightToLeft: Bool, in rect: CGRect) {
         var font = font
         let natural = (string as NSString).size(withAttributes: [.font: font]).width
-        if natural > rect.width, natural > 0 {
-            font = font.withSize(font.pointSize * max(0.64, rect.width / natural))
+        // Two points spare: shrunk to the exact width, rounding in the drawing cut the last letters
+        // off ("Kufah · d. 156 AH (773 C…").
+        let room = rect.width - 2
+        if natural > room, natural > 0 {
+            font = font.withSize(font.pointSize * max(0.64, room / natural))
         }
         let style = NSMutableParagraphStyle()
         style.alignment = .center

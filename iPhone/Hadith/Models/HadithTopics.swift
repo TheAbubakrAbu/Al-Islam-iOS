@@ -141,6 +141,64 @@ final class HadithTopicsStore: @unchecked Sendable {
 }
 
 /// The library's front: seven lanes, each listing its subjects with a count.
+/// Browse by Topic and the Hadith Encyclopedia as one screen behind a segmented switch (Abu,
+/// 2026-12-01: "Merge topics and encyclopedia similar to how Quran does it"): the Quran tab's Topics
+/// holds its four corpora the same way (`ThemesBrowseView`). Until then the two were capsules of their
+/// own under the summary. The switch is pinned under the bar, never a row of the list, so changing
+/// corpus from deep in one does not mean scrolling back up; it shows only where both packs ship.
+struct HadithTopicsHubView: View {
+    private let settings = Settings.shared
+
+    enum Family: String, CaseIterable, Identifiable {
+        case topics, encyclopedia
+        var id: String { rawValue }
+
+        var title: String {
+            switch self {
+            case .topics: return String(localized: "Topics")
+            case .encyclopedia: return String(localized: "Encyclopedia")
+            }
+        }
+
+        var isBundled: Bool {
+            switch self {
+            case .topics: return HadithTopicsStore.isBundled
+            case .encyclopedia: return HadeethEncStore.isBundled
+            }
+        }
+    }
+
+    @State private var family: Family
+
+    init(family: Family = .topics) {
+        _family = State(initialValue: family.isBundled ? family : (Family.allCases.first { $0.isBundled } ?? family))
+    }
+
+    var body: some View {
+        Group {
+            switch family {
+            case .topics: HadithTopicsView()
+            case .encyclopedia: HadeethEncView(navigationTitleOverride: String(localized: "Browse by Topic"))
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if Family.allCases.allSatisfy(\.isBundled) {
+                Picker("Corpus", selection: $family) {
+                    ForEach(Family.allCases) { item in
+                        Text(item.title).tag(item)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: family) { _ in settings.hapticFeedback() }
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial)
+                .overlay(Divider(), alignment: .bottom)
+            }
+        }
+    }
+}
+
 struct HadithTopicsView: View {
 
     private let store = HadithTopicsStore.shared

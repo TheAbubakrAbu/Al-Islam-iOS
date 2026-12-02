@@ -711,7 +711,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                     // on iPad/Mac.
                     case "showArabicText", "beginnerMode", "showTajweedColors", "highlightAllahNames",
                          "cleanArabicText", "removeArabicDots", "wordByWordMeanings", "wordByWordInline",
-                         "showQiraahDetails", "showTransliteration", "showEnglishSaheeh", "showEnglishMustafa":
+                         "showQiraahDetails", "showTransliteration", "showEnglishSaheeh", "showEnglishMustafa",
+                         "westernAyahNumbers":
                         let on = kv[1] == "1"
                         withAnimation(.easeInOut) {
                             switch kv[0] {
@@ -721,6 +722,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
                             case "highlightAllahNames": shared.highlightAllahNames = on
                             case "cleanArabicText": shared.cleanArabicText = on
                             case "removeArabicDots": shared.removeArabicDots = on
+                            case "westernAyahNumbers": shared.westernAyahNumbers = on
                             case "wordByWordMeanings": shared.wordByWordMeanings = on
                             case "wordByWordInline": shared.wordByWordInline = on
                             case "showQiraahDetails": shared.showQiraahDetails = on
@@ -3426,6 +3428,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("showTajweedMaddConnected") var showTajweedMaddConnected: Bool = true
     @Setting("cleanArabicText") var cleanArabicText: Bool = false
     @Setting("removeArabicDots") var removeArabicDots: Bool = false
+    /// English Ayah Numbers: each ayah's Arabic ends with "﴿22﴾" instead of the ringed "٢٢"
+    /// (`AyahNumberGlue.number`). Off by default.
+    @Setting("westernAyahNumbers") var westernAyahNumbers: Bool = false
 
     @Setting("showTransliteration") var showTransliteration: Bool = false
     @Setting("showEnglishSaheeh") var showEnglishSaheeh: Bool = true
@@ -3514,6 +3519,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// they sat from 2026-11-02 until then. Only a narration whose chain the app could read
     /// (HadithChains.qpk) is set apart this way; the rest read as written either way.
     @Setting("hadithChainFirst") var hadithChainFirst: Bool = true
+    /// The chain of narrators left out of the reading altogether (Abu, 2026-12-01: "u think we should
+    /// have an option to hide the chain? Not just for sharing but overall"): a narration whose chain
+    /// the app could read opens at its final narrator with no chain line above or beneath it, in the
+    /// Arabic and in the English. The chain is still a tap away (the row's menu, the chains capsule,
+    /// the grading line's chain glyph where the row has one). Off by default; `hadithChainFirst` still
+    /// says where it goes when it is shown.
+    @Setting("hadithChainHidden") var hadithChainHidden: Bool = false
     /// The line under each hadith's reference (Abu, 2026-11-28: "for every Hadith mention how many
     /// chains and book it's in ... Add a setting in Quran and Hadith to turn it off though but by
     /// default turn it on"): its chains, the narrations and books they are in, and its name by the
@@ -4170,12 +4182,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("startHereHidden") var startHereHidden: Bool = false
     /// The Start Here steps already opened, comma separated.
     @Setting("startHereVisited") var startHereVisitedRaw: String = ""
-    /// The Need a Hand? section on each tab (HelpDoors.swift): a few questions, each with the setting
-    /// that answers it. Two sets of raw `HelpDoorArea`s, comma separated, so a tab that is in neither
-    /// shows its questions: the tabs whose section is put away entirely (each tab's settings page
-    /// brings it back, Look and Feel does all four), and the tabs whose section is folded down to its
-    /// header (the arrow beside NEED A HAND?).
+    /// Need a Hand? on each tab (HelpDoors.swift): a few questions, each with the setting that answers
+    /// it, behind a capsule in the tab's row since 2026-12-01. Raw `HelpDoorArea`s, comma separated: the
+    /// tabs whose capsule is put away (each tab's settings page brings it back, Look and Feel does all
+    /// four).
     @Setting("helpDoorsHidden") var helpDoorsHiddenRaw: String = ""
+    /// The tabs whose NEED A HAND? section was folded to its header. Nothing reads it since the section
+    /// left the tabs (2026-12-01); kept so the settings slices and the cloud manifest stay as generated.
     @Setting("helpDoorsCollapsed") var helpDoorsCollapsedRaw: String = ""
     /// The tabs whose first-visit tutorial nudge has been answered (TabTutorials.swift): raw
     /// `TutorialTab`s, comma separated. Written only from a button (Take the Tutorial, the nudge's

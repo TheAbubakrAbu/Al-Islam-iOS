@@ -319,11 +319,12 @@ final class SimpleModeUITests: XCTestCase {
         attachScreenshot("advanced-fold-after")
     }
 
-    /// The Adhan tab's More menu, in Full Mode: the two calendars, and the prayer list's layout, which
-    /// left the PRAYER TIMES header for it (Abu, 2026-10-11: "for prayer have it contain a menu to switch
-    /// between tiles and grid and whatnot and remove it from where it was originally"). The calendars
-    /// stayed in the menu when the other tabs' doors became capsules (Abu, 2026-11-24).
-    func testAdhanMoreMenuHoldsTheCalendarsAndTheLayout() {
+    /// The Adhan tab, in Full Mode: the two calendars are capsules under the location (Abu, 2026-12-01:
+    /// "for adhan add the other two buttons from the top left"), and the More menu keeps the prayer
+    /// list's layout, which left the PRAYER TIMES header for it (Abu, 2026-10-11: "for prayer have it
+    /// contain a menu to switch between tiles and grid and whatnot and remove it from where it was
+    /// originally").
+    func testAdhanCalendarCapsulesAndTheLayoutMenu() {
         // `travelAutomatic` off, and the two persisted "ask me" flags cleared: this simulator's
         // location is far from its saved home, and the "Traveling Mode On" card the automatic check
         // raises closed the open menu under the test (2026-10-11, caught on the recording between Grid
@@ -334,13 +335,19 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Prayer Times Calendar"].exists, "the calendar is still its own toolbar button")
         XCTAssertFalse(app.buttons["TILES"].exists || app.buttons["GRID"].exists,
                        "the PRAYER TIMES header still carries the layout picker")
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Prayer Calendar"]), "the Adhan More menu did not open")
         for item in ["Prayer Calendar", "Hijri Calendar"] {
-            XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "the Adhan More menu has no \(item)")
+            XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "no \(item) capsule under the location")
         }
         // The layout is a submenu (Abu: "have it be a menu that opens the other"): its row names the
-        // layout in use, and the five choices wait inside it.
+        // layout in use, and the five choices wait inside it. Opened by hand, not through
+        // `openMoreMenu`: its row is found by a label prefix, and the menu's other item (Tutorial) is a
+        // capsule on the tab too, so finding it would not prove the menu opened.
         let layoutRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times Layout'")).firstMatch
+        more.tap()
+        if !layoutRow.waitForExistence(timeout: 4) {
+            dismissNotificationBanners()
+            more.tap()
+        }
         XCTAssertTrue(layoutRow.waitForExistence(timeout: 5), "the Adhan More menu has no Prayer Times Layout submenu")
         XCTAssertFalse(app.buttons["Tiles"].exists, "the layouts are listed in the menu itself, not behind the submenu")
         layoutRow.tap()
@@ -348,13 +355,14 @@ final class SimpleModeUITests: XCTestCase {
             XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "the Prayer Times Layout submenu has no \(item)")
         }
         attachScreenshot("adhan-layout-submenu")
-        // Back to the menu's first level for the calendar (a submenu's own back row, or the menu again).
+        // Close the menu, then the capsule really opens the calendar.
         app.tap()
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Prayer Calendar"]), "the Adhan More menu did not reopen")
-        app.buttons["Prayer Calendar"].tap()
+        let capsule = app.buttons["Prayer Calendar"]
+        XCTAssertTrue(capsule.waitForExistence(timeout: 5), "the Prayer Calendar capsule is gone after the menu closed")
+        capsule.tap()
         XCTAssertTrue(app.navigationBars["Prayer Calendar"].waitForExistence(timeout: 10)
                       || app.navigationBars.matching(NSPredicate(format: "identifier CONTAINS[c] 'Calendar'")).firstMatch.waitForExistence(timeout: 5),
-                      "Prayer Calendar from the More menu did not open the calendar")
+                      "the Prayer Calendar capsule did not open the calendar")
     }
 
     /// The Islam tab leads with the menu too, holding the grid or list switch its trailing edge carried.

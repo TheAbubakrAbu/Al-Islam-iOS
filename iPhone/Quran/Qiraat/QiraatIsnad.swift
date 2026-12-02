@@ -34,6 +34,34 @@ enum QiraatIsnad {
         String(localized: "d. \(ah.localizedDigits) AH (\(ce.localizedDigits) CE)")
     }
 
+    /// A group's deaths, the earliest to the latest (Abu, 2026-12-01: "if theres multiple people provide a
+    /// range of dates for them"): "d. 30–61 AH (650–680 CE)", the CE from the first year the earliest
+    /// could have died in to the last the latest could. One year where they all died in it; "" where
+    /// none has a year.
+    static func diedRange(_ people: [IsnadNode]) -> String {
+        let years = people.compactMap { person in person.diedAH.map { (ah: $0, ce: person.diedCE ?? "") } }
+        guard let first = years.min(by: { $0.ah < $1.ah }), let last = years.max(by: { $0.ah < $1.ah }) else { return "" }
+        guard first.ah != last.ah else { return died(first.ah, first.ce) }
+        let ah = (String(first.ah).localizedDigits, String(last.ah).localizedDigits)
+        guard let earliest = years.compactMap({ ceBounds($0.ce)?.lower }).min(),
+              let latest = years.compactMap({ ceBounds($0.ce)?.upper }).max() else {
+            return String(localized: "d. \(ah.0)–\(ah.1) AH")
+        }
+        return String(localized: "d. \(ah.0)–\(ah.1) AH (\(String(earliest).localizedDigits)–\(String(latest).localizedDigits) CE)")
+    }
+
+    /// The years a CE string spans: "747–48" is 747 to 748, "899" is 899 alone.
+    static func ceBounds(_ ce: String) -> (lower: Int, upper: Int)? {
+        let parts = ce.split(separator: "–")
+        guard let first = parts.first, let lower = Int(first) else { return nil }
+        guard parts.count > 1, let tail = Int(parts[1]) else { return (lower, lower) }
+        var scale = 1
+        for _ in parts[1] { scale *= 10 }
+        var upper = lower - lower % scale + tail
+        if upper < lower { upper += scale }
+        return (lower, upper)
+    }
+
     /// An approximate year: "d. c. 70 AH (c. 689 CE)", the CE the larger part of that AH year.
     static func diedAbout(_ ah: Int, _ ce: String) -> String {
         String(localized: "d. c. \(String(ah).localizedDigits) AH (c. \(ce.localizedDigits) CE)")
@@ -48,19 +76,38 @@ enum QiraatIsnad {
 
         var node: IsnadNode {
             switch self {
-            case .ubayy: return IsnadNode(name: "Ubayy ibn Ka'b", arabic: "أُبَيُّ بنُ كَعبٍ", detail: died(30, "650–51"), role: .companion)
-            case .zayd: return IsnadNode(name: "Zayd ibn Thabit", arabic: "زَيدُ بنُ ثَابِتٍ", detail: died(45, "665"), role: .companion)
-            case .uthman: return IsnadNode(name: "Uthman ibn Affan", arabic: "عُثمَانُ بنُ عَفَّانَ", detail: died(35, "656"), role: .companion)
-            case .ali: return IsnadNode(name: "Ali ibn Abi Talib", arabic: "عَلِيُّ بنُ أَبِي طَالِبٍ", detail: died(40, "661"), role: .companion)
-            case .ibnMasud: return IsnadNode(name: "Abdullah ibn Mas'ud", arabic: "عَبدُ اللَّهِ بنُ مَسعُودٍ", detail: died(32, "653"), role: .companion)
-            case .ibnAbbas: return IsnadNode(name: "Abdullah ibn Abbas", arabic: "عَبدُ اللَّهِ بنُ عَبَّاسٍ", detail: died(68, "687"), role: .companion)
-            case .abuHurayrah: return IsnadNode(name: "Abu Hurayrah", arabic: "أَبُو هُرَيرَةَ", detail: died(59, "679"), role: .companion)
-            case .ibnAyyash: return IsnadNode(name: "Abdullah ibn Ayyash", arabic: "عَبدُ اللَّهِ بنُ عَيَّاشٍ", detail: died(64, "683–84"), role: .companion)
-            case .ibnSaib: return IsnadNode(name: "Abdullah ibn as-Sa'ib", arabic: "عَبدُ اللَّهِ بنُ السَّائِبِ", detail: diedAbout(70, "689"), role: .companion)
-            case .umar: return IsnadNode(name: "Umar ibn al-Khattab", arabic: "عُمَرُ بنُ الخَطَّابِ", detail: died(23, "644"), role: .companion)
-            case .abuMusa: return IsnadNode(name: "Abu Musa al-Ash'ari", arabic: "أَبُو مُوسَى الأَشعَرِيُّ", detail: died(44, "664–65"), role: .companion)
-            case .abuDarda: return IsnadNode(name: "Abu ad-Darda", arabic: "أَبُو الدَّردَاءِ", detail: died(32, "652–53"), role: .companion)
-            case .husayn: return IsnadNode(name: "al-Husayn ibn Ali", arabic: "الحُسَينُ بنُ عَلِيٍّ", detail: died(61, "680"), role: .companion)
+            case .ubayy: return IsnadNode(name: "Ubayy ibn Ka'b", arabic: "أُبَيُّ بنُ كَعبٍ", detail: died(30, "650–51"), role: .companion, diedAH: 30, diedCE: "650–51")
+            case .zayd: return IsnadNode(name: "Zayd ibn Thabit", arabic: "زَيدُ بنُ ثَابِتٍ", detail: died(45, "665"), role: .companion, diedAH: 45, diedCE: "665")
+            case .uthman: return IsnadNode(name: "Uthman ibn Affan", arabic: "عُثمَانُ بنُ عَفَّانَ", detail: died(35, "656"), role: .companion, diedAH: 35, diedCE: "656")
+            case .ali: return IsnadNode(name: "Ali ibn Abi Talib", arabic: "عَلِيُّ بنُ أَبِي طَالِبٍ", detail: died(40, "661"), role: .companion, diedAH: 40, diedCE: "661")
+            case .ibnMasud: return IsnadNode(name: "Abdullah ibn Mas'ud", arabic: "عَبدُ اللَّهِ بنُ مَسعُودٍ", detail: died(32, "653"), role: .companion, diedAH: 32, diedCE: "653")
+            case .ibnAbbas: return IsnadNode(name: "Abdullah ibn Abbas", arabic: "عَبدُ اللَّهِ بنُ عَبَّاسٍ", detail: died(68, "687"), role: .companion, diedAH: 68, diedCE: "687")
+            case .abuHurayrah: return IsnadNode(name: "Abu Hurayrah", arabic: "أَبُو هُرَيرَةَ", detail: died(59, "679"), role: .companion, diedAH: 59, diedCE: "679")
+            case .ibnAyyash: return IsnadNode(name: "Abdullah ibn Ayyash", arabic: "عَبدُ اللَّهِ بنُ عَيَّاشٍ", detail: died(64, "683–84"), role: .companion, diedAH: 64, diedCE: "683–84")
+            case .ibnSaib: return IsnadNode(name: "Abdullah ibn as-Sa'ib", arabic: "عَبدُ اللَّهِ بنُ السَّائِبِ", detail: diedAbout(70, "689"), role: .companion, diedAH: 70, diedCE: "689")
+            case .umar: return IsnadNode(name: "Umar ibn al-Khattab", arabic: "عُمَرُ بنُ الخَطَّابِ", detail: died(23, "644"), role: .companion, diedAH: 23, diedCE: "644")
+            case .abuMusa: return IsnadNode(name: "Abu Musa al-Ash'ari", arabic: "أَبُو مُوسَى الأَشعَرِيُّ", detail: died(44, "664–65"), role: .companion, diedAH: 44, diedCE: "664–65")
+            case .abuDarda: return IsnadNode(name: "Abu ad-Darda", arabic: "أَبُو الدَّردَاءِ", detail: died(32, "652–53"), role: .companion, diedAH: 32, diedCE: "652–53")
+            case .husayn: return IsnadNode(name: "al-Husayn ibn Ali", arabic: "الحُسَينُ بنُ عَلِيٍّ", detail: died(61, "680"), role: .companion, diedAH: 61, diedCE: "680")
+            }
+        }
+
+        /// The name the tree of the ten writes in a group's list ("Ubayy", "Ibn Mas'ud").
+        var short: String {
+            switch self {
+            case .ubayy: return "Ubayy"
+            case .zayd: return "Zayd"
+            case .uthman: return "Uthman"
+            case .ali: return "Ali"
+            case .ibnMasud: return "Ibn Mas'ud"
+            case .ibnAbbas: return "Ibn Abbas"
+            case .abuHurayrah: return "Abu Hurayrah"
+            case .ibnAyyash: return "Ibn Ayyash"
+            case .ibnSaib: return "Ibn as-Sa'ib"
+            case .umar: return "Umar"
+            case .abuMusa: return "Abu Musa"
+            case .abuDarda: return "Abu ad-Darda"
+            case .husayn: return "al-Husayn"
             }
         }
     }
@@ -78,8 +125,9 @@ enum QiraatIsnad {
         let students: [IsnadNode]
     }
 
-    private static func successor(_ name: String, _ arabic: String, _ died: String) -> IsnadNode {
-        IsnadNode(name: name, arabic: arabic, detail: died, role: .successor)
+    private static func successor(_ name: String, _ arabic: String, _ ah: Int, _ ce: String, about: Bool = false) -> IsnadNode {
+        IsnadNode(name: name, arabic: arabic, detail: about ? diedAbout(ah, ce) : died(ah, ce), role: .successor,
+                  diedAH: ah, diedCE: ce)
     }
 
     private static func link(_ name: String, _ arabic: String, _ died: String) -> IsnadNode {
@@ -93,61 +141,61 @@ enum QiraatIsnad {
     static let imamChains: [String: ImamChain] = [
         Settings.Riwayah.nafiTeacher: ImamChain(
             teachers: [
-                successor("Abu Ja'far Yazid ibn al-Qa'qa'", "أَبُو جَعفَرٍ يَزِيدُ بنُ القَعقَاعِ", died(130, "748")),
-                successor("Abd ar-Rahman al-A'raj", "عَبدُ الرَّحمَنِ الأَعرَجُ", died(117, "735–36")),
-                successor("Shaybah ibn Nisah", "شَيبَةُ بنُ نِصَاحٍ", died(130, "747–48")),
-                successor("Muslim ibn Jundub", "مُسلِمُ بنُ جُندُبٍ", died(106, "724–25")),
-                successor("Yazid ibn Ruman", "يَزِيدُ بنُ رُومَانَ", died(130, "747–48")),
+                successor("Abu Ja'far Yazid ibn al-Qa'qa'", "أَبُو جَعفَرٍ يَزِيدُ بنُ القَعقَاعِ", 130, "748"),
+                successor("Abd ar-Rahman al-A'raj", "عَبدُ الرَّحمَنِ الأَعرَجُ", 117, "735–36"),
+                successor("Shaybah ibn Nisah", "شَيبَةُ بنُ نِصَاحٍ", 130, "747–48"),
+                successor("Muslim ibn Jundub", "مُسلِمُ بنُ جُندُبٍ", 106, "724–25"),
+                successor("Yazid ibn Ruman", "يَزِيدُ بنُ رُومَانَ", 130, "747–48"),
             ],
             companions: [.ubayy, .zayd, .umar, .ibnAbbas, .abuHurayrah, .ibnAyyash]
         ),
         Settings.Riwayah.ibnKathirTeacher: ImamChain(
             teachers: [
-                successor("Mujahid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", died(104, "722")),
-                successor("Dirbas, mawla of Ibn Abbas", "دِربَاسٌ مَولَى ابنِ عَبَّاسٍ", diedAbout(100, "719")),
+                successor("Mujahid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", 104, "722"),
+                successor("Dirbas, mawla of Ibn Abbas", "دِربَاسٌ مَولَى ابنِ عَبَّاسٍ", 100, "719", about: true),
             ],
             companions: [.ibnSaib, .ibnAbbas, .ubayy, .zayd, .umar]
         ),
         Settings.Riwayah.abiAmrTeacher: ImamChain(
             teachers: [
-                successor("Mujahid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", died(104, "722")),
-                successor("Sa'id ibn Jubayr", "سَعِيدُ بنُ جُبَيرٍ", died(95, "714")),
-                successor("Abu Ja'far al-Madani", "أَبُو جَعفَرٍ المَدَنِيُّ", died(130, "748")),
-                successor("al-Hasan al-Basri", "الحَسَنُ البَصرِيُّ", died(110, "728")),
-                successor("Yahya ibn Ya'mar", "يَحيَى بنُ يَعمَرَ", died(129, "746–47")),
-                successor("Nasr ibn Asim", "نَصرُ بنُ عَاصِمٍ", died(89, "707–08")),
+                successor("Mujahid ibn Jabr", "مُجَاهِدُ بنُ جَبرٍ", 104, "722"),
+                successor("Sa'id ibn Jubayr", "سَعِيدُ بنُ جُبَيرٍ", 95, "714"),
+                successor("Abu Ja'far al-Madani", "أَبُو جَعفَرٍ المَدَنِيُّ", 130, "748"),
+                successor("al-Hasan al-Basri", "الحَسَنُ البَصرِيُّ", 110, "728"),
+                successor("Yahya ibn Ya'mar", "يَحيَى بنُ يَعمَرَ", 129, "746–47"),
+                successor("Nasr ibn Asim", "نَصرُ بنُ عَاصِمٍ", 89, "707–08"),
             ],
             companions: [.umar, .uthman, .ali, .ibnMasud, .abuMusa, .ibnAbbas, .ubayy, .zayd, .abuHurayrah]
         ),
         Settings.Riwayah.ibnAmirTeacher: ImamChain(
             teachers: [
-                successor("al-Mughirah ibn Abi Shihab", "المُغِيرَةُ بنُ أَبِي شِهَابٍ", died(91, "709–10")),
+                successor("al-Mughirah ibn Abi Shihab", "المُغِيرَةُ بنُ أَبِي شِهَابٍ", 91, "709–10"),
             ],
             companions: [.abuDarda, .uthman]
         ),
         Settings.Riwayah.asimTeacher: ImamChain(
             teachers: [
-                successor("Abu Abd ar-Rahman as-Sulami", "أَبُو عَبدِ الرَّحمَنِ السُّلَمِيُّ", died(74, "693–94")),
-                successor("Zirr ibn Hubaysh", "زِرُّ بنُ حُبَيشٍ", died(82, "701–02")),
-                successor("Abu Amr ash-Shaybani", "أَبُو عَمرٍو الشَّيبَانِيُّ", died(95, "713–14")),
+                successor("Abu Abd ar-Rahman as-Sulami", "أَبُو عَبدِ الرَّحمَنِ السُّلَمِيُّ", 74, "693–94"),
+                successor("Zirr ibn Hubaysh", "زِرُّ بنُ حُبَيشٍ", 82, "701–02"),
+                successor("Abu Amr ash-Shaybani", "أَبُو عَمرٍو الشَّيبَانِيُّ", 95, "713–14"),
             ],
             companions: [.uthman, .ali, .ibnMasud, .ubayy, .zayd]
         ),
         Settings.Riwayah.hamzahTeacher: ImamChain(
             teachers: [
-                successor("Sulayman al-A'mash", "سُلَيمَانُ الأَعمَشُ", died(148, "765–66")),
-                successor("Humran ibn A'yan", "حُمرَانُ بنُ أَعيَنَ", died(130, "747–48")),
-                successor("Ibn Abi Layla", "مُحَمَّدُ بنُ أَبِي لَيلَى", died(148, "765–66")),
-                successor("Ja'far as-Sadiq", "جَعفَرٌ الصَّادِقُ", died(148, "765")),
+                successor("Sulayman al-A'mash", "سُلَيمَانُ الأَعمَشُ", 148, "765–66"),
+                successor("Humran ibn A'yan", "حُمرَانُ بنُ أَعيَنَ", 130, "747–48"),
+                successor("Ibn Abi Layla", "مُحَمَّدُ بنُ أَبِي لَيلَى", 148, "765–66"),
+                successor("Ja'far as-Sadiq", "جَعفَرٌ الصَّادِقُ", 148, "765"),
             ],
             companions: [.uthman, .ali, .ubayy, .zayd, .ibnMasud, .husayn]
         ),
         Settings.Riwayah.kisaiTeacher: ImamChain(
             teachers: [
-                successor("Hamzah az-Zayyat", "حَمزَةُ الزَّيَّاتُ", died(156, "773")),
-                successor("Isa ibn Umar al-Hamadani", "عِيسَى بنُ عُمَرَ الهَمَدَانِيُّ", died(156, "772–73")),
-                successor("Ibn Abi Layla", "مُحَمَّدُ بنُ أَبِي لَيلَى", died(148, "765–66")),
-                successor("Abu Bakr ibn Ayyash (Shu'bah)", "أَبُو بَكرِ بنُ عَيَّاشٍ", died(193, "808–09")),
+                successor("Hamzah az-Zayyat", "حَمزَةُ الزَّيَّاتُ", 156, "773"),
+                successor("Isa ibn Umar al-Hamadani", "عِيسَى بنُ عُمَرَ الهَمَدَانِيُّ", 156, "772–73"),
+                successor("Ibn Abi Layla", "مُحَمَّدُ بنُ أَبِي لَيلَى", 148, "765–66"),
+                successor("Abu Bakr ibn Ayyash (Shu'bah)", "أَبُو بَكرِ بنُ عَيَّاشٍ", 193, "808–09"),
             ],
             companions: [.umar, .uthman, .ali, .ubayy, .zayd, .ibnMasud, .ibnAbbas, .abuHurayrah, .husayn]
         ),
@@ -157,9 +205,9 @@ enum QiraatIsnad {
         ),
         Settings.Riwayah.yaqubTeacher: ImamChain(
             teachers: [
-                successor("Sallam ibn Sulayman at-Tawil", "سَلَّامُ بنُ سُلَيمَانَ الطَّوِيلُ", died(171, "787–88")),
-                successor("Shihab ibn Shurnufah", "شِهَابُ بنُ شُرنُفَةَ", died(162, "778–79")),
-                successor("Mahdi ibn Maymun", "مَهدِيُّ بنُ مَيمُونٍ", died(171, "787–88")),
+                successor("Sallam ibn Sulayman at-Tawil", "سَلَّامُ بنُ سُلَيمَانَ الطَّوِيلُ", 171, "787–88"),
+                successor("Shihab ibn Shurnufah", "شِهَابُ بنُ شُرنُفَةَ", 162, "778–79"),
+                successor("Mahdi ibn Maymun", "مَهدِيُّ بنُ مَيمُونٍ", 171, "787–88"),
             ],
             companions: [.umar, .uthman, .ali, .ubayy, .zayd, .ibnMasud, .abuMusa, .ibnAbbas, .abuHurayrah]
         ),
@@ -167,9 +215,9 @@ enum QiraatIsnad {
             teachers: [
                 // Khalaf read on Sulaym, al-A'sha and Abu Zayd al-Ansari; Shu'bah's reading reached him
                 // through al-A'sha and Yahya ibn Adam, not by reading on Shu'bah (Ghayat an-Nihayah, his entry).
-                successor("Sulaym ibn Isa", "سُلَيمُ بنُ عِيسَى", died(188, "803–04")),
-                successor("Ya'qub ibn Khalifah al-A'sha", "يَعقُوبُ بنُ خَلِيفَةَ الأَعشَى", diedAbout(200, "816")),
-                successor("Abu Zayd Sa'id ibn Aws al-Ansari", "أَبُو زَيدٍ سَعِيدُ بنُ أَوسٍ الأَنصَارِيُّ", died(215, "830–31")),
+                successor("Sulaym ibn Isa", "سُلَيمُ بنُ عِيسَى", 188, "803–04"),
+                successor("Ya'qub ibn Khalifah al-A'sha", "يَعقُوبُ بنُ خَلِيفَةَ الأَعشَى", 200, "816", about: true),
+                successor("Abu Zayd Sa'id ibn Aws al-Ansari", "أَبُو زَيدٍ سَعِيدُ بنُ أَوسٍ الأَنصَارِيُّ", 215, "830–31"),
             ],
             companions: [.uthman, .ali, .ibnMasud, .zayd, .ubayy, .husayn]
         ),
@@ -428,6 +476,7 @@ struct QiraatIsnadIndexView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    QiraatTreeDoor()
                 }
 
                 ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs)) { master in
@@ -506,6 +555,518 @@ struct QiraatIsnadPage: View {
         .compactListSectionSpacing()
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - The tree of the ten
+
+/// Every reading's chain in one tree (Abu, 2026-12-01: "would be fire if I could also share qiraah
+/// chains and if I could share one huge tree of narrators showing all 20 qiraat", "Also show the huge
+/// tree of qiraah in qiraat explorer somewhere"): the Prophet ﷺ at the top, then for each of the ten
+/// imams the Companions and the Successors his reading reached him through, the imam, the links to his
+/// narrators (one where two narrators share it: al-Yazidi under Abu Amr), and his two narrators. One
+/// riwayah's road runs straight down the middle (`SpineTreeColumns`), the rest branch off it to
+/// either side ("have the prophet ﷺ be in the middle ... and just make the middle which is the current
+/// Hadith or riwayah"). The Companions and the Successors of one imam are one chip each: they are
+/// the classical record's lists of whom he read on, not a single line, and the same Companion stands
+/// under several imams. Drawn on its page in the Explorer, and on a shared ayah's card for one imam.
+struct QiraatTree {
+    enum Kind { case prophet, companions, successors, imam, link, narrator }
+
+    struct Node {
+        var kind: Kind
+        var arabic: String
+        var english: String
+        var detail: String = ""
+        /// A group's people (the Companions, the Successors), in English.
+        var names: [String] = []
+        /// The imam whose reading this node belongs to (every node below the Prophet ﷺ).
+        var masterID: String? = nil
+        var narratorTag: String? = nil
+        var children: [Int] = []
+        var parent: Int? = nil
+        /// Its row down the tree: the Prophet ﷺ 0, the Companions 1, the Successors 2, the imams 3,
+        /// the links after, the narrators last, so each generation reads across as one line.
+        var row = 0
+        var isGroup: Bool { kind == .companions || kind == .successors }
+    }
+
+    private(set) var nodes: [Node] = []
+    /// The road of the riwayah down the middle, the Prophet ﷺ to its narrator.
+    private(set) var highlighted: Set<Int> = []
+    /// The narrator's row.
+    private(set) var lastRow = 4
+    /// The riwayah down the middle, canonical.
+    let middle: String
+
+    /// `masters`: whose readings are drawn, the ten in their classical order by default (a shared
+    /// ayah's card draws its own imam's alone). `highlighting`: the riwayah down the middle.
+    init(masters ids: [String] = QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs, highlighting tag: String) {
+        let canonical = Settings.Riwayah.canonicalTag(tag)
+        middle = canonical
+        let prophet = QiraatIsnad.prophet
+        nodes.append(Node(kind: .prophet, arabic: prophet.arabic, english: prophet.name, detail: prophet.detail ?? ""))
+        var deepestLink = 0
+        var leaf: Int?
+        for master in QiraatProfiles.masters(in: ids) {
+            guard let chain = QiraatIsnad.imamChains[master.id] else { continue }
+            // A group's years run from the first of them to die to the last.
+            var above = add(Node(kind: .companions, arabic: "الصَّحَابَةُ", english: String(localized: "The Companions"),
+                                 detail: QiraatIsnad.diedRange(chain.companions.map(\.node)),
+                                 names: chain.companions.map(\.short), masterID: master.id, row: 1), under: 0)
+            if !chain.teachers.isEmpty {
+                above = add(Node(kind: .successors, arabic: "التَّابِعُونَ", english: String(localized: "The Successors"),
+                                 detail: QiraatIsnad.diedRange(chain.teachers),
+                                 names: chain.teachers.map(\.name), masterID: master.id, row: 2), under: above)
+            }
+            let imam = add(Node(kind: .imam, arabic: master.arabic, english: master.id.localizedDisplay,
+                                detail: master.city.localizedDisplay + JoinSeparator.dot + QiraatIsnad.died(master.diedAH, String(master.diedCE)),
+                                masterID: master.id, row: 3), under: above)
+            // The links from the imam down, a link two narrators share drawn once.
+            var links: [String: Int] = [:]
+            for narrator in QiraatProfiles.narrators(ofMaster: master.id) {
+                let narratorTag = Settings.Riwayah.canonicalTag(narrator.id)
+                var at = imam
+                var key = ""
+                for (depth, link) in (QiraatIsnad.narratorChains[narratorTag]?.links ?? []).reversed().enumerated() {
+                    key += "|" + link.name
+                    if let known = links[key] {
+                        at = known
+                    } else {
+                        at = add(Node(kind: .link, arabic: link.arabic, english: link.name, detail: link.detail ?? "",
+                                      masterID: master.id, row: 4 + depth), under: at)
+                        links[key] = at
+                    }
+                    deepestLink = max(deepestLink, depth + 1)
+                }
+                let node = add(Node(kind: .narrator, arabic: narrator.arabic, english: narrator.name.localizedDisplay,
+                                    detail: QiraatIsnad.died(narrator.diedAH, narrator.diedCE), masterID: master.id,
+                                    narratorTag: narratorTag), under: at)
+                if narratorTag == canonical { leaf = node }
+            }
+        }
+        lastRow = 4 + deepestLink
+        for index in nodes.indices where nodes[index].kind == .narrator { nodes[index].row = lastRow }
+        var at = leaf
+        while let index = at, highlighted.insert(index).inserted { at = nodes[index].parent }
+    }
+
+    private mutating func add(_ node: Node, under parent: Int) -> Int {
+        var node = node
+        node.parent = parent
+        nodes.append(node)
+        nodes[parent].children.append(nodes.count - 1)
+        return nodes.count - 1
+    }
+
+    /// The road down the middle, in words: "The Prophet ﷺ → the Companions (Uthman, Ali, ...) → the
+    /// Successors (...) → Asim → Hafs". The shared ayah's text carries it.
+    var middleLine: String {
+        let road = nodes.indices.filter { highlighted.contains($0) }.sorted { nodes[$0].row < nodes[$1].row }
+        return road.map { index -> String in
+            let node = nodes[index]
+            return node.isGroup ? "\(node.english) (\(node.names.joined(separator: ", ")))" : node.english
+        }.joined(separator: " → ")
+    }
+}
+
+/// Where the chips of `QiraatTree` stand: a row a generation, a column a road, the middle road
+/// straight down from the Prophet ﷺ (`SpineTreeColumns`), each row's count of people in a pill in the
+/// rail beside it. Shared by the page and the shared images.
+struct QiraatTreeLayout {
+    static let chipWidth: CGFloat = 138
+    static let pitch: CGFloat = 150
+    static let inset: CGFloat = 12
+    static let rail: CGFloat = 40
+    static let gap: CGFloat = 30
+    static let chipHeight: CGFloat = 70
+    /// The Arabic, up to four lines of names, and the years from the first to die to the last.
+    static let groupHeight: CGFloat = 114
+    static let corner: CGFloat = 12
+
+    struct Row {
+        let center: CGFloat
+        let count: Int
+    }
+
+    let tree: QiraatTree
+    /// By node.
+    let frames: [CGRect]
+    let size: CGSize
+    let spineX: CGFloat
+    let rows: [Row]
+
+    init(tree: QiraatTree) {
+        self.tree = tree
+        let columns = SpineTreeColumns(children: tree.nodes.map(\.children), highlighted: tree.highlighted)
+        func x(_ column: CGFloat) -> CGFloat { column > 0 ? Self.rail + column * Self.pitch : column * Self.pitch }
+        let xs = tree.nodes.indices.map { x(columns.column[$0]) }
+        let left = (xs.min() ?? 0) - Self.pitch / 2
+        let right = max((xs.max() ?? 0) + Self.pitch / 2, Self.pitch / 2 + Self.rail)
+        // The two sides equally wide, so the root stands in the middle of the whole (Abu, 2026-12-01:
+        // "have the prophet ﷺ be in the middle").
+        let half = max(-left, right)
+        let lowest = -half, highest = half
+        let shift = Self.inset - lowest
+        // Each row as tall as its tallest chip.
+        var heights = [CGFloat](repeating: Self.chipHeight, count: tree.lastRow + 1)
+        for node in tree.nodes where node.isGroup { heights[node.row] = Self.groupHeight }
+        var tops: [CGFloat] = []
+        var y = Self.inset
+        for height in heights {
+            tops.append(y)
+            y += height + Self.gap
+        }
+        frames = tree.nodes.indices.map { index in
+            let node = tree.nodes[index]
+            let height = node.isGroup ? Self.groupHeight : Self.chipHeight
+            let top = tops[node.row] + (heights[node.row] - height) / 2
+            return CGRect(x: xs[index] + shift - Self.chipWidth / 2, y: top, width: Self.chipWidth, height: height)
+        }
+        size = CGSize(width: highest - lowest + 2 * Self.inset, height: y - Self.gap + Self.inset)
+        spineX = shift
+        // The people on each row, a man counted once however many imams he stands under.
+        var people: [Int: Set<String>] = [:]
+        for node in tree.nodes where node.kind != .prophet {
+            for name in node.isGroup ? node.names : [node.english] { people[node.row, default: []].insert(name) }
+        }
+        rows = people.keys.sorted().map { row in Row(center: tops[row] + heights[row] / 2, count: people[row]?.count ?? 0) }
+    }
+
+    var railX: CGFloat { spineX + (Self.pitch + Self.rail) / 2 }
+
+    func node(at point: CGPoint) -> Int? {
+        frames.indices.first { frames[$0].contains(point) }
+    }
+
+    /// The links: the middle road strong, the rest faint. A fork runs across just under the chip it
+    /// leaves, so a bar never passes a chip lower down; a road with fewer links than the deepest
+    /// drops straight to its narrator's row.
+    var links: (strong: CGPath, faint: CGPath) {
+        let strong = CGMutablePath(), faint = CGMutablePath()
+        for (index, node) in tree.nodes.enumerated() {
+            guard let parent = node.parent else { continue }
+            let above = frames[parent], below = frames[index]
+            let path = tree.highlighted.contains(index) && tree.highlighted.contains(parent) ? strong : faint
+            let start = CGPoint(x: above.midX, y: above.maxY)
+            let end = CGPoint(x: below.midX, y: below.minY)
+            path.move(to: start)
+            if abs(start.x - end.x) > 0.5 {
+                let bar = start.y + Self.gap / 2
+                path.addLine(to: CGPoint(x: start.x, y: bar))
+                path.addLine(to: CGPoint(x: end.x, y: bar))
+            }
+            path.addLine(to: end)
+        }
+        return (strong, faint)
+    }
+}
+
+/// The tree drawn: a chip per node at its frame (the links are the canvas's strokes, or drawn here
+/// for an image), each row's count in the rail.
+struct QiraatTreeDiagram: View {
+    @Environment(\.appearance) private var appearance
+    let layout: QiraatTreeLayout
+    var forImage = false
+
+    private var accent: Color { appearance.accent }
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if forImage {
+                Canvas { context, _ in
+                    let links = layout.links
+                    context.stroke(Path(links.faint), with: .color(accent.opacity(0.4)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                    context.stroke(Path(links.strong), with: .color(accent.opacity(0.9)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                }
+            }
+            ForEach(layout.tree.nodes.indices, id: \.self) { index in
+                chip(index)
+                    .position(x: layout.frames[index].midX, y: layout.frames[index].midY)
+            }
+            ForEach(layout.rows.indices, id: \.self) { row in
+                count(layout.rows[row].count)
+                    .position(x: layout.railX, y: layout.rows[row].center)
+            }
+        }
+        .frame(width: layout.size.width, height: layout.size.height)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func chip(_ index: Int) -> some View {
+        let node = layout.tree.nodes[index]
+        let filled = layout.tree.highlighted.contains(index)
+        let frame = layout.frames[index]
+        let primaryText: Color = forImage ? .black : .primary
+        return VStack(spacing: 2) {
+            Text(node.arabic)
+                .font(appearance.islamArabicFont(base: node.kind == .prophet ? 18 : (node.isGroup ? 14 : 15), relativeTo: .body))
+                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                .foregroundColor(filled ? .white : accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if node.isGroup {
+                Text(node.names.joined(separator: ", "))
+                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                    .foregroundColor(filled ? Color.white.opacity(0.92) : primaryText)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(4)
+                    .minimumScaleFactor(0.75)
+                if !node.detail.isEmpty {
+                    Text(node.detail)
+                        .font(.system(size: 9.5, design: .rounded))
+                        .foregroundColor(filled ? Color.white.opacity(0.85) : primaryText.opacity(0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            } else {
+                Text(node.english)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(filled ? Color.white.opacity(0.92) : primaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if !node.detail.isEmpty {
+                    Text(node.detail)
+                        .font(.system(size: 9.5, design: .rounded))
+                        .foregroundColor(filled ? Color.white.opacity(0.85) : primaryText.opacity(0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            }
+        }
+        .padding(.horizontal, 6)
+        .padding(.vertical, 5)
+        .frame(width: frame.width, height: frame.height)
+        .background(
+            RoundedRectangle(cornerRadius: QiraatTreeLayout.corner, style: .continuous)
+                .fill(filled
+                      ? AnyShapeStyle(LinearGradient(colors: [accent, accent.opacity(0.75)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                      : AnyShapeStyle(accent.opacity(forImage ? 0.12 : 0.1)))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: QiraatTreeLayout.corner, style: .continuous)
+                .strokeBorder(accent.opacity(node.kind == .narrator && !filled ? 0.55 : 0), lineWidth: 1.5)
+        )
+        .accessibilityElement(children: .combine)
+    }
+
+    private func count(_ value: Int) -> some View {
+        Text(verbatim: value.formatted())
+            .font(.caption.weight(.bold))
+            .monospacedDigit()
+            .foregroundColor(accent)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 26, minHeight: 22)
+            .background(Capsule().fill(accent.opacity(0.16)))
+            .overlay(Capsule().strokeBorder(accent.opacity(0.45), lineWidth: 1))
+            .accessibilityLabel(Text(value == 1 ? String(localized: "1 person at this level") : String(localized: "\(value) people at this level")))
+    }
+}
+
+/// The tree framed for sharing as an image, on paper.
+struct QiraatTreeShareCard: View {
+    let layout: QiraatTreeLayout
+
+    static func width(for layout: QiraatTreeLayout) -> CGFloat { max(layout.size.width, 320) + 48 }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 4) {
+                Text("The Ten Qiraat and Their Twenty Riwayat")
+                    .font(.title3.weight(.bold))
+                    .foregroundColor(.black)
+                Text(verbatim: "شَجَرَةُ أَسَانِيدِ القِرَاءَاتِ العَشرِ")
+                    .font(.footnote)
+                    .foregroundColor(Color.black.opacity(0.6))
+            }
+            .multilineTextAlignment(.center)
+
+            QiraatTreeDiagram(layout: layout, forImage: true)
+
+            Text(verbatim: AppIdentifiers.displayName)
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(Color.black.opacity(0.45))
+        }
+        .padding(24)
+        .frame(width: Self.width(for: layout))
+        .background(Color(red: 0.99, green: 0.98, blue: 0.95))
+    }
+}
+
+/// The page of the tree of the ten: what it shows and the share, then the tree on its canvas, the
+/// reader's riwayah down the middle until another is picked from the toolbar. A tap on a chip opens
+/// that reading's chain, or the narrator's.
+struct QiraatTreeView: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.colorScheme) private var colorScheme
+    @State private var zoom = HadithTreeZoom()
+    @State private var middle: String
+    @State private var opened: Opened?
+    /// The chip whose qiraah card is up, and whether it is (kept while the card fades out).
+    @State private var card: Card?
+    @State private var showsCard = false
+    @State private var profile: QiraahMasterProfile?
+
+    private struct Opened: Identifiable, Hashable {
+        let masterID: String?
+        let narratorTag: String?
+        var id: String { (masterID ?? "") + "|" + (narratorTag ?? "") }
+    }
+
+    /// A tapped chip: where it stands on the canvas, and the qiraah card it raises (Abu, 2026-12-01:
+    /// "Yes do all of that", of the Explorer's card shown again wherever a qiraah is named). A
+    /// narrator's chip picks his riwayah out; any other chip of an imam's branch picks out the
+    /// riwayah down the middle where it is his. The chain the chip used to open is the card's door.
+    private struct Card {
+        let anchor: CGRect
+        let qiraah: QiraatReaderNames.Qiraah
+        let badge: String?
+        let opens: Opened
+    }
+
+    private struct CanvasKey: Equatable {
+        let middle: String
+        let appearance: AppearanceEnvironment
+        let colorScheme: ColorScheme
+    }
+
+    init(highlighting tag: String? = nil) {
+        _middle = State(initialValue: Settings.Riwayah.canonicalTag(tag ?? Settings.normalizeLegacyRiwayahTag(Settings.shared.displayQiraah)))
+    }
+
+    var body: some View {
+        let layout = QiraatTreeLayout(tree: QiraatTree(highlighting: middle))
+        VStack(spacing: 0) {
+            header(layout)
+            canvas(layout)
+        }
+        .accentWashedBackground()
+        .navigationTitle("Tree of the Qiraat")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) { middleMenu }
+        }
+        .pushDestination(item: $opened) { opened in
+            if let tag = opened.narratorTag {
+                QiraatIsnadPage(narratorTag: tag)
+            } else {
+                QiraatIsnadPage(masterID: opened.masterID)
+            }
+        }
+        .pushDestination(item: $profile) { profile in
+            QiraahMasterDetailView(profile: profile)
+        }
+    }
+
+    private func header(_ layout: QiraatTreeLayout) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Every one of the twenty riwayat traced to the Prophet ﷺ: the Companions and the Successors each imam read through, the imam, and his two narrators with the links between. \(Settings.Riwayah.option(for: middle).displayLabel(omitsDefaultSuffix: true)) runs down the middle; the numbers beside it count the people on each row. Tap a chip for its chain.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if #available(iOS 16.0, *) {
+                let width = QiraatTreeShareCard.width(for: layout)
+                IsnadShareButton(label: String(localized: "Share the Tree as an Image"),
+                                 title: String(localized: "Tree of the Qiraat"), salt: middle, width: width,
+                                 scale: min(2, 8192 / max(width, layout.size.height + 140)),
+                                 debugArgument: "-shareQiraatTree") {
+                    QiraatTreeShareCard(layout: layout)
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+    }
+
+    private func canvas(_ layout: QiraatTreeLayout) -> some View {
+        let accent = UIColor(appearance.accent)
+        let links = layout.links
+        return HadithZoomableCanvas(
+            contentSize: layout.size,
+            focusX: layout.spineX,
+            key: CanvasKey(middle: middle, appearance: appearance, colorScheme: colorScheme),
+            zoom: zoom,
+            strokes: [HadithCanvasStroke(path: links.faint, color: accent.withAlphaComponent(0.4), width: 1.5),
+                      HadithCanvasStroke(path: links.strong, color: accent.withAlphaComponent(0.9), width: 2.5)],
+            target: { point in target(at: point, in: layout) }
+        ) {
+            QiraatTreeDiagram(layout: layout)
+                .environment(\.injectedAppearance, appearance)
+        }
+        // Another riwayah down the middle: a canvas of its own, opened on it.
+        .id(middle)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The card's arrow at the chip, where it stands on the canvas when tapped.
+        .popover(isPresented: $showsCard, attachmentAnchor: .rect(.rect(card?.anchor ?? .zero))) {
+            if let card {
+                QiraahCard(qiraah: card.qiraah, accent: appearance.accent, focus: .picked(line: nil, badge: card.badge),
+                           openProfile: { profile in
+                               showsCard = false
+                               DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { self.profile = profile }
+                           },
+                           openChain: {
+                               showsCard = false
+                               DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { opened = card.opens }
+                           })
+                    .qiraahCardPresentation()
+            }
+        }
+        .overlay(alignment: .bottomTrailing) { HadithTreeZoomControls(zoom: zoom) }
+        .overlay(alignment: .top) { Divider() }
+    }
+
+    private func target(at point: CGPoint, in layout: QiraatTreeLayout) -> HadithCanvasTarget? {
+        guard let index = layout.node(at: point) else { return nil }
+        let node = layout.tree.nodes[index]
+        guard node.kind != .prophet, let masterID = node.masterID else { return nil }
+        let narratorTag = node.kind == .narrator ? node.narratorTag : nil
+        let next = Opened(masterID: masterID, narratorTag: narratorTag)
+        // A narrator picks himself out; any other chip, the riwayah down the middle if it is this imam's.
+        let middleIsHis = Settings.Riwayah.option(for: middle).teacher == masterID
+        let picked = narratorTag ?? (middleIsHis ? middle : nil)
+        let qiraah = QiraatReaderNames.Qiraah(teacher: masterID, tags: picked.map { [$0] } ?? [], whole: false,
+                                              beta: picked.map { Settings.Riwayah.option(for: $0).beta } ?? false)
+        let badge = picked == middle ? String(localized: "Down the middle") : nil
+        return HadithCanvasTarget(frame: layout.frames[index], cornerRadius: QiraatTreeLayout.corner, open: {
+            Settings.shared.hapticFeedback()
+            opened = next
+        }, anchored: { anchor in
+            Settings.shared.hapticFeedback()
+            card = Card(anchor: anchor, qiraah: qiraah, badge: badge, opens: next)
+            showsCard = true
+        })
+    }
+
+    /// Which riwayah runs down the middle.
+    private var middleMenu: some View {
+        Menu {
+            Picker("Down the Middle", selection: Binding(get: { middle }, set: { tag in
+                Settings.shared.hapticFeedback()
+                middle = tag
+            })) {
+                ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs)) { master in
+                    Section(master.id.localizedDisplay) {
+                        ForEach(QiraatProfiles.narrators(ofMaster: master.id)) { narrator in
+                            Text(narrator.name.localizedDisplay).tag(Settings.Riwayah.canonicalTag(narrator.id))
+                        }
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+        }
+        .accessibilityLabel("Riwayah down the middle")
+    }
+}
+
+/// The door to the tree, beside the chains' index wherever the qiraat are studied.
+struct QiraatTreeDoor: View {
+    var body: some View {
+        NavigationLink(destination: LazyDestination { QiraatTreeView() }) {
+            QiraatDoorRow(systemImage: "arrow.triangle.branch", title: "Tree of the Qiraat",
+                          subtitle: "All twenty riwayat in one tree, from the Prophet ﷺ through the Companions to the ten imams and their narrators")
+        }
     }
 }
 #endif

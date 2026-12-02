@@ -1128,9 +1128,11 @@ enum LetterTraits {
         .special: [safeer, qalqalah, leen, inhiraf, takreer, tafashshi, istitalah, ghunnah],
         // The two that need a rule come first (Abu, 2026-09-22: "put heavy or light and follows the
         // letter before at the top then do heavy then do light"): the conditional families are what
-        // the axis is actually FOR, and the fixed lists read as the reference behind them. The heavy
-        // letters come in two halves, heaviest first (2026-11-30, see `heaviest`).
-        .weight: [conditionalWeight, followsPrevious, heaviest, heavyRaised, light],
+        // the axis is actually FOR, and the fixed lists read as the reference behind them. Alif's
+        // leads raa and laam's (Abu, 2026-12-01: "Follow the letter before should come before
+        // sometimes light sometimes heavy"). The heavy letters come in two halves, heaviest first
+        // (2026-11-30, see `heaviest`).
+        .weight: [followsPrevious, conditionalWeight, heaviest, heavyRaised, light],
         // The same family as `.special` lists: one page, reachable from both shelves.
         .qalqalah: [qalqalah],
         .noonSakinah: [idhaar, idghamGhunnah, idghamBilaGhunnah, iqlaab, ikhfaa],

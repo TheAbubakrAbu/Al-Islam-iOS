@@ -39,6 +39,12 @@ struct AlIslamApp: App {
     /// `tabContent`); flipped by `mountTabsThenWarm`.
     @State private var tabsMounted = false
 
+    #if DEBUG
+    /// `-openRakahCounter`: the Rakah Counter over the tabs once the launch cover lifts, for screenshots
+    /// (with `-rakahCounterPreview N` for its counting screen); a simulator can't scroll to its row.
+    @State private var debugRakahCounter = ProcessInfo.processInfo.arguments.contains("-openRakahCounter")
+    #endif
+
     var body: some Scene {
         WindowGroup {
             // The tabs mount from the first frame UNDER the launch cover (the same trick as the iPhone's
@@ -61,6 +67,13 @@ struct AlIslamApp: App {
                     tabContent { SettingsView() }.tag(WatchTab.settings)
                 }
                 .task { await mountTabsThenWarm() }
+                #if DEBUG
+                .fullScreenCover(isPresented: Binding(get: { debugRakahCounter && !isLaunching },
+                                                      set: { debugRakahCounter = $0 })) {
+                    NavigationStack { RakahCounterView() }
+                        .environmentObject(settings)
+                }
+                #endif
 
                 if isLaunching {
                     LaunchScreen(isLaunching: $isLaunching)

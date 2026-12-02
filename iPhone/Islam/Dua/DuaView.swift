@@ -39,6 +39,21 @@ struct DuaItem: Identifiable, Sendable {
 
     /// Set when the dua's words are a reference; nil when they are its own text.
     var source: Source? = nil
+    /// The whole text a Hisn al-Muslim dua comes from, for its citation's sheet (`DuaSourceSheet`).
+    var narration: DuaNarration? = nil
+
+    /// What the citation opens (Abu, 2026-12-01: "only include the dua part for all duas but if u
+    /// wanna see a source then click on it and it will show u full Hadith or Quran verse"): the whole
+    /// narration a Hisn dua sits in, the whole ayah a Quran dua quotes, the whole narration on the
+    /// shelf a hadith dua quotes. Nil for a dua with nothing behind its citation.
+    var sourceTarget: DuaSourceTarget? {
+        if let narration { return .narration(narration) }
+        switch source {
+        case let .quran(reference, _)?: return .quran(reference: reference)
+        case let .shelf(link, _, _)?: return .shelf(link: link, cite: displayReference ?? reference ?? "")
+        case nil: return nil
+        }
+    }
     /// The app's own line about when or how often the dua is said ("Three times, morning and
     /// evening"), shown after the translation in parentheses. Kept apart from `translation` so a
     /// referenced dua's English stays exactly the shelf's or the Quran's words.
@@ -97,6 +112,7 @@ struct DuaItem: Identifiable, Sendable {
         var filled = DuaItem(arabicText: arabic, transliteration: transliteration, translation: english,
                              reference: reference)
         filled.audioURL = audioURL
+        filled.narration = narration
         filled.identity = id       // the id the unresolved item had, so rows and search keys hold
         filled.source = source      // the note is in `translation` now, so `filled.note` stays nil
         return filled
@@ -131,6 +147,28 @@ struct DuaItem: Identifiable, Sendable {
         if source != nil { return "\(reference ?? "")-\(transliteration)" }
         return "\(reference ?? transliteration)-\(arabicText)"
     }
+}
+
+/// The whole text behind a Hisn al-Muslim dua's citation: the narration the book gives it in (where the
+/// row shows only the words said, `Scripts/hisn_dua_words.py`), or the entry as the book has it.
+struct DuaNarration: Equatable, Sendable {
+    let arabic: String
+    let transliteration: String
+    let translation: String
+    let reference: String
+    /// The book's own line on its virtue, where it has one.
+    let benefits: String
+    /// True where the row shows a part of this text: the sheet then says it is the whole narration.
+    let isExcerpt: Bool
+}
+
+/// What a dua's citation opens (`DuaItem.sourceTarget`, `DuaSourceSheet`).
+enum DuaSourceTarget: Equatable, Sendable {
+    case narration(DuaNarration)
+    /// "2:201", as the dua cites it.
+    case quran(reference: String)
+    /// "bukhari:6306", and the citation as the row shows it.
+    case shelf(link: String, cite: String)
 }
 
 struct DuaCollection: Identifiable, Sendable {
@@ -452,7 +490,8 @@ struct DuaView: View {
                                 searchQuery: searchText,
                                 alwaysTrailing: true,
                                 speechEnabled: true,
-                                source: item.displayReference
+                                source: item.displayReference,
+                                sourceTarget: item.sourceTarget
                             )
                             .equatable()
                             .spokenRowWash(item.arabicText)
@@ -618,6 +657,7 @@ struct DuaView: View {
                             alwaysTrailing: true,
                             speechEnabled: true,
                             source: item.displayReference,
+                            sourceTarget: item.sourceTarget,
                             onScrollTo: Self.collection(of: item).map { collection in
                                 { scrollToCollection(collection) }
                             },
@@ -1056,6 +1096,7 @@ struct DuaCollectionView: View {
                             alwaysTrailing: true,
                             speechEnabled: true,
                             source: item.displayReference,
+                            sourceTarget: item.sourceTarget,
                             rowID: scrollable ? item.id : nil,
                             // Only while searching: with the whole collection showing, the row is already where it lives.
                             onScrollTo: (searching && scrollable) ? {
@@ -1427,6 +1468,28 @@ final class HisnDuasStore: @unchecked Sendable {
         let repeatCount: Int
         let reference: String
         let audio: URL?
+        /// The words a reader says, where the book gives the dua inside the narration that teaches it
+        /// (`Scripts/hisn_dua_words.py`, 2026-12-01): every dua row shows these, and the citation
+        /// opens the whole narration. Nil where the entry is its own dua. The three texts above stay
+        /// the book's whole entry: search and Ask AI read the narration too.
+        var duaArabic: String? = nil
+        var duaTransliteration: String? = nil
+        var duaTranslation: String? = nil
+
+        /// Whether the rows show a part of the entry (the words said) rather than all of it.
+        var isExcerpt: Bool { duaArabic != nil }
+        /// The dua as a row shows it.
+        var saidArabic: String { duaArabic ?? arabic }
+        /// The said words' transliteration; none where the excerpt has none (the entry's own would
+        /// be the narration's).
+        var saidTransliteration: String { isExcerpt ? (duaTransliteration ?? "") : transliteration }
+        var saidTranslation: String { duaTranslation ?? translation }
+
+        /// The whole entry, for the citation's sheet.
+        var narration: DuaNarration {
+            DuaNarration(arabic: arabic, transliteration: transliteration, translation: translation,
+                         reference: reference, benefits: benefits, isExcerpt: isExcerpt)
+        }
 
         /// "Recite 3x · Muslim 4/2083": what the row prints under the dua. Display only (the pack's
         /// `reference` stays as written).
@@ -1439,10 +1502,11 @@ final class HisnDuasStore: @unchecked Sendable {
         }
 
         var asDuaItem: DuaItem {
-            var item = DuaItem(arabicText: arabic, transliteration: transliteration, translation: translation,
+            var item = DuaItem(arabicText: saidArabic, transliteration: saidTransliteration, translation: saidTranslation,
                                reference: sourceLine.isEmpty ? nil : sourceLine)
             item.audioURL = audio
             item.identity = id
+            item.narration = narration
             return item
         }
     }
@@ -1548,7 +1612,10 @@ final class HisnDuasStore: @unchecked Sendable {
                          translation: row["translation"] as? String ?? "", notes: row["notes"] as? String ?? "",
                          benefits: row["benefits"] as? String ?? "", repeatCount: row["repeat"] as? Int ?? 1,
                          reference: row["reference"] as? String ?? "",
-                         audio: (row["audio"] as? String).flatMap { $0.isEmpty ? nil : URL(string: $0) })
+                         audio: (row["audio"] as? String).flatMap { $0.isEmpty ? nil : URL(string: $0) },
+                         duaArabic: (row["duaArabic"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+                         duaTransliteration: (row["duaTransliteration"] as? String).flatMap { $0.isEmpty ? nil : $0 },
+                         duaTranslation: (row["duaTranslation"] as? String).flatMap { $0.isEmpty ? nil : $0 })
         }
         guard !entries.isEmpty else { return nil }
         var byCategory: [String: [Entry]] = [:]
@@ -2147,7 +2214,7 @@ struct HisnDuaOfTheDayCard: View {
             .font(.caption2.weight(.bold))
             .foregroundColor(settings.accentColor.color)
 
-            Text.islamArabic(entry.arabic, highlightAllah: settings.highlightAllahNamesIslam)
+            Text.islamArabic(entry.saidArabic, highlightAllah: settings.highlightAllahNamesIslam)
                 .font(.custom(settings.nonQuranArabicFontName, size: 24))
                 .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                 // The Arabic sits on the right in both interfaces: there the leading edge is the right.
@@ -2156,17 +2223,25 @@ struct HisnDuaOfTheDayCard: View {
                 .frame(maxWidth: .infinity, alignment: layoutDirection == .rightToLeft ? .leading : .trailing)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(entry.translation)
+            Text(entry.saidTranslation)
                 .font(.footnote)
                 .fixedSize(horizontal: false, vertical: true)
                 .leftToRightContent()
 
             HStack {
                 if !entry.sourceLine.isEmpty {
+                    #if os(iOS)
+                    DuaSourceButton(target: .narration(entry.narration)) {
+                        Text(entry.sourceLine)
+                            .font(.caption2)
+                            .lineLimit(2)
+                    }
+                    #else
                     Text(entry.sourceLine)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
+                    #endif
                 }
                 Spacer()
                 if let audio = entry.audio {
@@ -2191,3 +2266,195 @@ struct HisnDuaOfTheDayCard: View {
     }
 }
 #endif
+
+#if os(iOS)
+// MARK: - A dua's source
+
+/// A dua's citation as a button that opens its source (`DuaSourceSheet`): the row shows only the words
+/// said, and the citation is the way to the whole narration or ayah. The sheet hangs on this one
+/// button, never on a Section (`sheet-on-section-double-bridge`). Borderless, so a row with a Listen
+/// button beside it keeps both taps.
+struct DuaSourceButton<Label: View>: View {
+    @Environment(\.appearance) private var appearance
+    let target: DuaSourceTarget
+    @ViewBuilder let label: () -> Label
+
+    @State private var showing = false
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            showing = true
+        } label: {
+            HStack(spacing: 4) {
+                label()
+                    .foregroundStyle(.secondary)
+                Image(systemName: "chevron.forward.circle.fill")
+                    .font(.caption2)
+                    .foregroundStyle(appearance.accent)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint(Text("Shows the full source"))
+        .sheet(isPresented: $showing) {
+            DuaSourceSheet(target: target)
+        }
+    }
+}
+
+/// The whole text behind a dua's citation: the narration a Hisn al-Muslim dua is taught in, the ayah
+/// a Quran dua quotes, the narration on the shelf a hadith dua quotes, each with Open in Quran or Open
+/// in Hadith where the app has the tab.
+struct DuaSourceSheet: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    let target: DuaSourceTarget
+
+    /// A Quran or shelf source's words, read on appear (a hadith pack decompresses a block).
+    @State private var quran: QuranQuoteText?
+    @State private var hadith: HadithQuoteText?
+    @State private var looked = false
+
+    var body: some View {
+        SheetNavigationContainer {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    content
+                }
+                .padding(20)
+                .textSelection(.enabled)
+            }
+            .navigationTitle("Source")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetDismissToolbar()
+        }
+        .smallMediumSheetPresentation()
+        .task { await look() }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch target {
+        case .narration(let narration):
+            eyebrow(narration.isExcerpt ? String(localized: "THE FULL NARRATION") : String(localized: "AS HISN AL-MUSLIM GIVES IT"))
+            arabic(Text.islamArabic(narration.arabic, highlightAllah: settings.highlightAllahNamesIslam)
+                    .font(.custom(settings.nonQuranArabicFontName, size: 24)),
+                   custom: settings.islamUsesCustomArabicFace)
+            if !narration.transliteration.isEmpty, narration.transliteration != "--" {
+                Text(narration.transliteration)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .leftToRightContent()
+            }
+            Text(narration.translation)
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+                .leftToRightContent()
+            if !narration.benefits.isEmpty {
+                Text(narration.benefits)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .leftToRightContent()
+            }
+            citation(narration.reference, prefix: String(localized: "Hisn al-Muslim"))
+
+        case .quran(let reference):
+            eyebrow(String(localized: "THE FULL AYAH"))
+            if let quran {
+                arabic(Text(settings.cleanedQuranArabic(quran.arabic))
+                        .font(Font.arabic(settings.quranDisplayFontName, size: 26)),
+                       custom: settings.quranDisplayUsesCustomArabicFace)
+                Text(quran.english)
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .leftToRightContent()
+            } else if looked {
+                missing
+            }
+            citation(QuranSurahNames.naming("Quran \(reference)"), prefix: nil)
+            if let parsed = QuranQuoteReference(reference),
+               let link = AppLink(key: "quran", value: "\(parsed.surah):\(parsed.runs.first?.lowerBound ?? 1)") {
+                OpenInTabButton(link: link)
+            }
+
+        case let .shelf(link, cite):
+            eyebrow(String(localized: "THE FULL NARRATION"))
+            if let hadith {
+                arabic(Text.islamArabic(hadith.arabic, highlightAllah: settings.highlightAllahNamesIslam)
+                        .font(.custom(settings.nonQuranArabicFontName, size: 22)),
+                       custom: settings.islamUsesCustomArabicFace)
+                if !hadith.narrator.isEmpty {
+                    Text(hadith.narrator)
+                        .font(.subheadline.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .leftToRightContent()
+                }
+                Text(hadith.text)
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .leftToRightContent()
+            } else if looked {
+                missing
+            }
+            citation(cite, prefix: nil)
+            if let parsed = HadithQuoteReference(link),
+               let appLink = AppLink(key: "hadith", value: "\(parsed.slug):\(parsed.numbered.map { "id-\($0)" } ?? parsed.citation.lowercased())") {
+                OpenInTabButton(link: appLink)
+            }
+        }
+    }
+
+    private func eyebrow(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.weight(.bold))
+            .tracking(AppLanguage.letterSpacing(0.8))
+            .foregroundColor(settings.accentColor.color)
+    }
+
+    /// The Arabic on the right in both interfaces.
+    private func arabic(_ text: some View, custom: Bool) -> some View {
+        text
+            .arabicFontDesign(custom: custom)
+            .multilineTextAlignment(.trailing)
+            .lineSpacing(8)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .fixedSize(horizontal: false, vertical: true)
+            .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func citation(_ text: String, prefix: String?) -> some View {
+        Text(prefix.map { "\($0) · \(text)" } ?? text)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .leftToRightContent(!text.isMostlyArabicScript)
+    }
+
+    private var missing: some View {
+        Text("The source's text is not in this app.")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+    }
+
+    private func look() async {
+        switch target {
+        case .narration:
+            break
+        case .quran(let reference):
+            if let parsed = QuranQuoteReference(reference) {
+                quran = await Task.detached(priority: .userInitiated) { QuranQuoteSource.resolve(parsed) }.value
+            }
+        case .shelf(let link, _):
+            if let parsed = HadithQuoteReference(link) {
+                hadith = await HadithQuoteSource.resolve(parsed)
+            }
+        }
+        looked = true
+    }
+}
+#endif
+

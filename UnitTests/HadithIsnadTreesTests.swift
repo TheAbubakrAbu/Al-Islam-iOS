@@ -81,7 +81,11 @@ final class HadithIsnadTreesTests: XCTestCase {
             let slugs = Set(tree.nodes.filter { $0.kind == .compiler }.map(\.slug))
             XCTAssertEqual(slugs.count, sample.books)
             XCTAssertEqual(tree.refs.count, sample.narrations)
-            XCTAssertTrue(tree.refs.contains { $0.slug == sample.slug && $0.idInBook == sample.idInBook } || HadithChainStore.shared.hasChain(slug: sample.slug, idInBook: sample.idInBook) == false,
+            // A chain its compiler gives without his own link, or with another man at its foot, hangs
+            // from no compiler, so a tree leaves it out (Scripts/build_isnad_trees.py, 2026-12-01).
+            let own = HadithChainStore.shared.pack?.code(slug: sample.slug, idInBook: sample.idInBook).flatMap(HadithChainDecoder.parse)
+            XCTAssertTrue(tree.refs.contains { $0.slug == sample.slug && $0.idInBook == sample.idInBook } || own == nil
+                          || own?.suspended == true || own?.foot != nil,
                           "\(sample.slug) \(sample.idInBook) is not in its own tree")
         }
     }
@@ -150,8 +154,10 @@ final class HadithIsnadTreesTests: XCTestCase {
         XCTAssertEqual(checked, 50)
     }
 
-    /// The page's layout: the narration's own road is one straight column at the right edge, the
-    /// root over it, every other node to its left, and no two nodes share a place.
+    /// The page's layout: the narration's own road is one straight column down the middle, the root
+    /// over it (Abu, 2026-12-01: "have the prophet ﷺ be in the middle rather than on the right"), the
+    /// other roads to either side, the counts in the rail beside the own road, and no two nodes share a
+    /// place.
     func testTheLayoutKeepsTheOwnRoadStraight() throws {
         let pack = try pack()
         let sample = try XCTUnwrap(HadithIsnadTreeSamples.all.first)
@@ -161,22 +167,27 @@ final class HadithIsnadTreesTests: XCTestCase {
         XCTAssertEqual(layout.placed.count, tree.nodes.count)
         let own = layout.placed.filter(\.highlighted)
         XCTAssertGreaterThan(own.count, 2)
-        // The count rail stands at the right edge (2026-11-30), the own road beside it.
-        let rightmost = layout.width - HadithIsnadTreeLayout.inset - HadithIsnadTreeLayout.rail - HadithIsnadTreeLayout.columnPitch / 2
-        XCTAssertGreaterThan(layout.railX, rightmost + HadithIsnadTreeLayout.chipWidth / 2, "the counts overlap the own road")
+        let middle = layout.width / 2
+        XCTAssertEqual(layout.spineX, middle, accuracy: 0.01)
+        // The count rail stands beside the own road, clear of its chips and of the roads to its right.
+        XCTAssertGreaterThan(layout.railX - 13, middle + HadithIsnadTreeLayout.chipWidth / 2, "the counts overlap the own road")
+        let right = layout.placed.filter { $0.center.x > middle + 1 }.map { $0.center.x - HadithIsnadTreeLayout.chipWidth / 2 }
+        if let nearest = right.min() { XCTAssertLessThan(layout.railX + 13, nearest, "the counts overlap a road beside it") }
         XCTAssertFalse(layout.levels.isEmpty)
         XCTAssertTrue(layout.levels.allSatisfy { $0.count >= 1 && $0.depth >= 1 })
         // The hadith of intentions: Umar alone at the top.
         XCTAssertEqual(layout.levels.first?.count, 1)
         for placed in own {
-            XCTAssertEqual(placed.center.x, rightmost, accuracy: 0.01, "the own road bends")
+            XCTAssertEqual(placed.center.x, middle, accuracy: 0.01, "the own road bends")
         }
-        XCTAssertEqual(layout.placed[0].center.x, rightmost, accuracy: 0.01, "the root is not over the own road")
+        XCTAssertEqual(layout.placed[0].center.x, middle, accuracy: 0.01, "the root is not over the own road")
+        // Roads on both sides of it.
+        XCTAssertTrue(layout.placed.contains { $0.center.x < middle - 1 })
         let places = layout.placed.map { "\(Int($0.center.x))|\(Int($0.center.y))" }
         XCTAssertEqual(Set(places).count, places.count, "two nodes share a place")
         for placed in layout.placed {
-            XCTAssertLessThanOrEqual(placed.center.x, rightmost + 0.01)
-            XCTAssertGreaterThanOrEqual(placed.center.x, HadithIsnadTreeLayout.inset)
+            XCTAssertLessThanOrEqual(placed.center.x + HadithIsnadTreeLayout.chipWidth / 2, layout.width - HadithIsnadTreeLayout.inset + 0.01)
+            XCTAssertGreaterThanOrEqual(placed.center.x - HadithIsnadTreeLayout.chipWidth / 2, HadithIsnadTreeLayout.inset - 0.01)
             XCTAssertLessThanOrEqual(placed.center.y + layout.chipHeight / 2, layout.height)
         }
         // Pruned to nothing but the own narration's family, the tree keeps at least its own road.

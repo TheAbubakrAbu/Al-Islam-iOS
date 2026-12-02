@@ -43,6 +43,10 @@ struct AdhanView: View {
     /// DEBUG launch argument `-showBigQibla`: the location row opens with the 100 pt compass expanded
     /// (a tap toggles it and taps are not scriptable in the simulator), which is the only state that
     /// starts the heading updates and the GPS refinement burst.
+    #if os(iOS)
+    /// About Prayer (TabAbout.swift), from the About capsule under the location.
+    @State private var showAbout = false
+    #endif
     @State private var showBigQibla: Bool = {
         #if DEBUG
         ProcessInfo.processInfo.arguments.contains("-showBigQibla")
@@ -211,22 +215,28 @@ struct AdhanView: View {
     /// row writes. The watch always draws tiles, so the choice is the phone's alone.
     @AppStorage("prayerDisplayModeV2") private var prayerDisplayModeRawValue: String = PrayerList.PrayerDisplayMode.tiles.rawValue
 
-    /// The tab's ⋯ More menu: the Prayer and Hijri calendars (pushed through `GlanceCalendarPushes`,
-    /// the same doors the glance tiles use, so the menu and the tiles can never stack two pushes), then
-    /// the prayer list's layout as a submenu (Abu, 2026-10-11: "have it be a menu that opens the
-    /// other"), the current one ticked inside it and named under the row. The calendars stayed here when
-    /// the other tabs' doors became capsules under their summaries (Abu, 2026-11-24: "for Adhan we should
-    /// probably just keep that the top left").
+    /// The Prayer and Hijri calendars as capsules under the location (Abu, 2026-12-01: "for adhan add the
+    /// other two buttons from the top left"). They lived in the ⋯ menu from 2026-10-11 (he kept them there
+    /// on 2026-11-24 when the other tabs' doors became capsules) and left it now, as those doors did: a
+    /// door is offered once per screen. Pushed through `GlanceCalendarPushes`, the same doors the glance
+    /// tiles use, so a capsule and a tile can never stack two pushes. The capsule gives the haptic.
+    private var calendarCapsules: [TabDoorCapsule] {
+        [
+            TabDoorCapsule(String(localized: "Prayer Calendar"), systemImage: "calendar") {
+                if pushedCalendar == nil { pushedCalendar = .prayerCalendar }
+            },
+            TabDoorCapsule(String(localized: "Hijri Calendar"), systemImage: "moon.stars") {
+                if pushedCalendar == nil { pushedCalendar = .hijriCalendar }
+            },
+        ]
+    }
+
+    /// The tab's ⋯ More menu: the Tutorial (also a capsule; the tutorial's closing card names this menu),
+    /// then the prayer list's layout as a submenu (Abu, 2026-10-11: "have it be a menu that opens the
+    /// other"), the current one ticked inside it and named under the row. The two calendars it held are
+    /// capsules under the location now (`calendarCapsules`).
     @ViewBuilder
     private var adhanMoreItems: some View {
-        TabMoreMenuItem(String(localized: "Prayer Calendar"), systemImage: "calendar") {
-            settings.hapticFeedback()
-            if pushedCalendar == nil { pushedCalendar = .prayerCalendar }
-        }
-        TabMoreMenuItem(String(localized: "Hijri Calendar"), systemImage: "moon.stars") {
-            settings.hapticFeedback()
-            if pushedCalendar == nil { pushedCalendar = .hijriCalendar }
-        }
         TutorialMenuItem(tab: .adhan)
 
         Divider()
@@ -270,6 +280,12 @@ struct AdhanView: View {
                 // so they still read as one stacked header rather than two floating islands.
                 Section {
                     DateAndLocationSection(showBigQibla: $showBigQibla)
+
+                    // The tab's doors under the location (Abu, 2026-12-01: "for adhan add something
+                    // similar underneath location"): Tutorial and About first, as on every tab, then the
+                    // two calendars, which left the ⋯ menu for it ("for adhan add the other two buttons
+                    // from the top left").
+                    TabCapsuleRow(tab: .adhan, doors: calendarCapsules, underTiles: true) { showAbout = true }
                 }
 
                 if let board = flightBoard {
@@ -302,10 +318,8 @@ struct AdhanView: View {
                     }
                 }
 
-                // Need a Hand?: the questions this tab's readers ask (praying on time, traveling),
-                // each with the setting that answers it, between the tracker and the glance wall.
-                // See HelpDoors.swift.
-                HelpDoorsSection(area: .adhan)
+                // (Need a Hand? sat here, between the tracker and the glance wall, until 2026-12-01:
+                // it is a capsule in the row under the location now, HelpDoors.swift.)
 
                 // The glance wall folds from its header and can be put away (TabSections.swift).
                 // Simple Mode leaves it out until Prayer Settings turns it on: each tile is a shortcut
@@ -344,6 +358,7 @@ struct AdhanView: View {
         }
         #if os(iOS)
         .skyPageFill(active: fillsSky, paused: !isOnScreen)
+        .pushDestination(isPresented: $showAbout) { TabAboutView(tab: .adhan) }
         #endif
         // Sections stay separate but sit close together, so the header cards stack instead of drifting apart.
         .compactListSectionSpacing()

@@ -112,24 +112,19 @@ struct TabDoorCapsule: Identifiable {
     }
 }
 
-/// A tab's doors as a row of capsules at the foot of its summary (Abu, 2026-11-24: "Instead of hiding
-/// explore and history in top left put it in summary underneath the bottom as a bunch of capsule
-/// buttons. Do that for all tabs so the top left ellipses has as little options as possible"). The
-/// Quran tab's History, Topics and the rest, and the Hadith tab's History, Topics and Encyclopedia. The ⋯
-/// menu keeps how the tab is shown (sort, grid) and the tutorial. The Adhan tab has no summary of this kind
-/// and kept its two calendars in its menu (Abu: "for Adhan we should probably just keep that the top left").
+/// A tab's doors as a row of capsules (Abu, 2026-11-24: "Instead of hiding explore and history in top
+/// left put it in summary underneath the bottom as a bunch of capsule buttons. Do that for all tabs so
+/// the top left ellipses has as little options as possible"). The ⋯ menu keeps how the tab is shown
+/// (sort, grid) and the tutorial. Every tab builds its row through `TabCapsuleRow` (TabAbout.swift),
+/// which puts the tab's Tutorial and About first.
 ///
-/// ONE line (Abu, the same day: "try to fit it in one row"), centered, in the first form that fits:
-/// the capsules as drawn; then the same capsules drawn closer, symbols kept; then names only (the
-/// Quran summary's four with the Qiraat Explorer, which ran one capsule past the edge with nothing to
-/// say it was there); then, last, the full line scrolling sideways (five or more, the accessibility
-/// text sizes, a long translation). Every form is the same height, so `ViewThatFits` is safe in a List
-/// row here: its trap is a TALLER option being measured while the shorter one draws.
-///
-/// The closer form came on 2026-11-29 (Abu, of a screenshot from the iPhone 17 Pro: "why are the
-/// icons removed"). That phone's row is 334 pt beside the juz index, too narrow for the Quran
-/// summary's four as drawn, so its line had always been names only, while his own wider phone
-/// showed the symbols. Drawn closer the four measure 330 pt.
+/// ONE line that scrolls sideways, on every tab and at every text size (Abu, 2026-12-01: "make it where
+/// everywhere its all one row horizotnal scroll tutorial and about come first"). Before that the row
+/// was centered and drawn in the first of four forms that fit (as drawn, closer, names only, then the
+/// scroll), with the Tutorial and About on a second line, so how a tab's row looked depended on how
+/// many doors it had and how wide the phone was. Now every capsule keeps its symbol and its full
+/// spacing, the line starts at the summary tiles' leading edge, and a row too long for the card slides
+/// out under its rim, which says there is more. A row that fits does not bounce.
 ///
 /// `underTiles`: the row closes a summary whose tiles sit right above it, so it sits closer than the
 /// List's default (Abu: "less vertical padding by a little"). He first asked for the separator above it
@@ -148,37 +143,34 @@ struct TabDoorCapsules: View {
     private static let sideInset: CGFloat = 16
 
     var body: some View {
-        // A real container round the branch, so the row's type stays one view (`OneRow`).
+        // A real container round the scroll and its availability check, so the row stays one view
+        // (`OneRow`).
         OneRow {
-            if #available(iOS 16.0, *) {
-                ViewThatFits(in: .horizontal) {
-                    line(.full)
-                    line(.close)
-                    line(.namesOnly)
-                    scrollingLine
+            // The scroll reaches the card's edges, so a capsule slides out under the card's rim rather
+            // than being cut short of it; the first one still starts at the row's inset.
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 7) {
+                    ForEach(doors) { door in TabDoorCapsuleButton(door: door) }
                 }
-            } else {
-                // The siblings' iOS 15 floor.
-                scrollingLine
+                .padding(.horizontal, Self.sideInset)
             }
+            .padding(.horizontal, -Self.sideInset)
+            .modifier(BouncesOnlyWhenWider())
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(UnderTilesRow(isOn: underTiles, sideInset: Self.sideInset))
     }
+}
 
-    private func line(_ form: TabDoorCapsuleForm) -> some View {
-        HStack(spacing: form.spacing) {
-            ForEach(doors) { door in TabDoorCapsuleButton(door: door, form: form) }
+/// A row that fits its card stays put under a sideways drag (iOS 16.4 and later; the siblings' iOS 15
+/// floor bounces).
+private struct BouncesOnlyWhenWider: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.4, *) {
+            content.scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+        } else {
+            content
         }
-    }
-
-    /// The line in a sideways scroll that reaches the card's edges, so a capsule slides out under the
-    /// card's rim rather than being cut short of it; the first one still starts at the row's inset.
-    private var scrollingLine: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            line(.full).padding(.horizontal, Self.sideInset)
-        }
-        .padding(.horizontal, -Self.sideInset)
     }
 }
 
@@ -196,61 +188,26 @@ private struct UnderTilesRow: ViewModifier {
     }
 }
 
-/// How a line of capsules is drawn, from the roomiest to the tightest (`TabDoorCapsules` takes the
-/// first that fits its row).
-private enum TabDoorCapsuleForm {
-    /// The symbol and the name, as designed.
-    case full
-    /// The same, drawn closer: 10 pt less a capsule and 3 pt less between two.
-    case close
-    /// The name alone.
-    case namesOnly
-
-    /// Between two capsules.
-    var spacing: CGFloat {
-        switch self {
-        case .full: return 7
-        case .close: return 4
-        case .namesOnly: return 6
-        }
-    }
-
-    /// Between a capsule's symbol and its name.
-    var symbolGap: CGFloat { self == .full ? 6 : 4 }
-
-    /// Inside a capsule's two ends.
-    var sidePadding: CGFloat {
-        switch self {
-        case .full: return 12
-        case .close: return 8
-        case .namesOnly: return 10
-        }
-    }
-}
-
-/// One capsule: the accent symbol and the name on the summary tiles' own surface, in the line's form.
+/// One capsule: the accent symbol and the name on the summary tiles' own surface.
 private struct TabDoorCapsuleButton: View {
     @Environment(\.appearance) private var appearance
     let door: TabDoorCapsule
-    var form: TabDoorCapsuleForm = .full
 
     var body: some View {
         Button {
             Settings.shared.hapticFeedback()
             door.action()
         } label: {
-            HStack(spacing: form.symbolGap) {
-                if form != .namesOnly {
-                    Image(systemName: door.systemImage)
-                        .foregroundStyle(appearance.accent)
-                }
+            HStack(spacing: 6) {
+                Image(systemName: door.systemImage)
+                    .foregroundStyle(appearance.accent)
                 Text(door.title)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
             }
             .font(.footnote.weight(.semibold))
             .fixedSize()
-            .padding(.horizontal, form.sidePadding)
+            .padding(.horizontal, 12)
             .padding(.vertical, 9)
             .contentSurface(clear: true)
             .contentShape(Capsule())

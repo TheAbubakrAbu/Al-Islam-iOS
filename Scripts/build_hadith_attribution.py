@@ -77,7 +77,10 @@ NO_ATHAR = {'ahmed'}
 # Rows checked by hand (the header's examples), written into the samples and asserted here.
 CHECKED = {('bukhari', 1): MARFOO, ('malik', 19): MAWQOOF, ('malik', 1534): MAWQOOF,
            ('aladab_almufrad', 580): MAWQOOF, ('abudawud', 1561): MAQTOO, ('darimi', 256): MAQTOO,
-           ('malik', 1470): MAQTOO, ('ahmed', 11749): NONE, ('bukhari', 4557): NONE}
+           ('malik', 1470): MAQTOO, ('ahmed', 11749): NONE, ('bukhari', 4557): MAWQOOF}
+# bukhari 4557 (4763) was NONE while its chain ended at Sa'id ibn Jubayr, a Successor whose row names a
+# Companion. Since 2026-12-01 the chain is Hadith-JSON-Engine's, read with sunnah.com's tags, and reaches
+# Ibn Abbas, whose words close it ("نزلت في آخر ما نزل ولم ينسخها شيء"): a Companion's word, mawqoof.
 
 # Qudsi rows checked by hand: "I am as My servant thinks of Me" (bukhari 7405), "O My servants, I have
 # forbidden injustice" (muslim 2577a), a hadith of the qudsi book; not: the hadith of intentions, a man

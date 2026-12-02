@@ -147,20 +147,23 @@ final class MushafAyahNumberRuleTests: XCTestCase {
 
     /// On every sampled page, at two sizes and measures, each ayah's number sits on the line its last
     /// word is on. The glue guarantees it; this guards the glue and every pass that re-breaks the page
-    /// after it (the balance program, its forced breaks, the top-up).
+    /// after it (the balance program, its forced breaks, the top-up). Both number styles: the ringed
+    /// Arabic digits and English Ayah Numbers' wider "﴿22﴾" (2026-12-01).
     @MainActor
     func testEveryNumberSharesTheLineOfItsLastWordOnTheComposedPage() async {
         let data = QuranData.shared
         await data.waitUntilLoaded()
         let pages = MushafPagination.pages(quran: data.quran, qiraah: nil)
         XCTAssertEqual(pages.count, 604)
-        let config = MushafComposeConfig(
+        for western in [false, true] {
+        var config = MushafComposeConfig(
             pageLanguage: .arabic, removeArabicDots: false, quranUsesSystemArabicFont: false,
             arabicFontName: Settings.hafsUthmaniFontName, displayQiraah: nil, waslSign: .print,
             cleanArabicText: false, beginnerMode: false, ayahOverrides: [:], showTajweed: false,
             tajweedAvailable: false, riwayahTajweedTag: nil, khilafMarkerTag: nil, riwayahHiddenRules: [],
             highlightAllahNames: false, fontSize: 24, fitPage: true, printLines: nil, accent: .systemGreen
         )
+        config.westernAyahNumbers = western
         var numbers = 0, tightened = 0, fellBack = 0
         var stranded: [String] = []
         // Every ninth page, and all of juz 30, whose short ayahs put the most numbers on a line.
@@ -196,6 +199,8 @@ final class MushafAyahNumberRuleTests: XCTestCase {
                     guard glue > 0, glue + 2 < string.length else { continue }
                     XCTAssertTrue(string.character(at: glue) == 0x20 && string.character(at: glue + 1) == AyahNumberGlue.joiner,
                                   "page \(page.page) \(entry.surahID): the number is not glued to its word")
+                    // The style asked for: English digits in the ornate brackets, or Arabic-Indic ones.
+                    XCTAssertEqual(string.character(at: glue + 2) == 0xFD3F, western, "page \(page.page): wrong number style")
                     numbers += 1
                     guard let index = lineIndex(of: glue + 2), index == lineIndex(of: glue - 1) else {
                         stranded.append("page \(page.page) at \(Int(size))pt/\(Int(width))pt")
@@ -224,8 +229,12 @@ final class MushafAyahNumberRuleTests: XCTestCase {
         // The fallback stays the exception. Measured 2026-11-30 on this sample: 2,380 numbers, 13 held
         // by tightening their line, 10 with their last word brought down although it had room above;
         // for every other number the program found breaks that needed neither.
-        print("AYAH NUMBER RULE: \(numbers) numbers, \(tightened) held by tightening their line, \(fellBack) with their last word brought down")
-        XCTAssertLessThan(fellBack, numbers / 50, "bringing the last word down must stay the rare fallback")
+        print("AYAH NUMBER RULE\(western ? " (English numbers)" : ""): \(numbers) numbers, \(tightened) held by tightening their line, \(fellBack) with their last word brought down")
+        // English Ayah Numbers' "﴿22﴾" is about twice the medallion's width, so its word comes down
+        // more often: measured 2026-12-01, 47 of 2,380 (2%; the ringed numbers 10). Still no number
+        // opens a line, which is the rule the reader sees.
+        XCTAssertLessThan(fellBack, western ? numbers / 40 : numbers / 50, "bringing the last word down must stay the rare fallback")
+        }
     }
 
     // MARK: the tappable list text

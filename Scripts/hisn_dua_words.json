@@ -1,0 +1,687 @@
+{
+ "_about": "Hisn al-Muslim entries whose dua sits inside a narration: the words the reader says, as exact pieces of the pack's own text (Scripts/hisn_dua_words.py).",
+ "entries": {
+  "hisn-22": {
+   "virtue": true,
+   "why": "the dhikr is repeating the adhan after the mu'adh-dhin; the only fixed words are in the transliteration, so the row keeps the whole instruction"
+  },
+  "hisn-24": {
+   "virtue": true,
+   "why": "an instruction to send blessings on the Prophet after answering the adhan; no set words"
+  },
+  "hisn-26": {
+   "virtue": true,
+   "why": "an instruction to supplicate between the adhan and the iqamah; no set words"
+  },
+  "hisn-74": {
+   "arabic": [
+    "اللهم إني أستخيرك بعلمك ، وأستقدرك بقدرتك ، وأسألك من فضلك العظيم فإنك تقدِرُ ولا أقدِرُ ، وتعلم ولا أعلم ، وأنت علام الغيوب ، اللهم إن كنت تعلم أن هذا الأمر",
+    "خير لي في ديني ومعاشي وعاقبة أمري",
+    "فاقدره لي ويسره لي ، ثم بارك لي فيه ، وإن كنت تعلم أن هذا الأمر شر لي في ديني ومعاشي وعاقبة أمري",
+    "فاصرفه عني واصرفني عنه ، واقدر لي الخير حيث كان ، ثم ارضني به"
+   ],
+   "transliteration": [
+    "Allahumma inni astakheeruka bi ‘ilmik, wa astaqdiruka biqudratik, wa as’aluka min fadlikal-‘ADheem, fa’innaka taqdiru wa la aqdir, wa ta‘lamu wa la a‘lam, wa anta ‘allamul-ghuyoob, Allahumma in kunta ta‘lamu anna haadhal-amra",
+    "Khayrun li fi deeni wa ma‘aashi wa ‘aaqibati amri",
+    "faqdurhu li wa yassirhu li thumma baarik li feeh, wa in kunta ta‘lamu anna haadhal-amra sharrun li fi deeni wa ma‘aashi wa ‘aaqibati amri",
+    "faSrifhu ‘anni waSrifni ‘anh, waqdur liyal-khayra Haythu kan, thumma arDini bih"
+   ],
+   "translation": [
+    "O Allah, I seek the counsel of Your Knowledge, and I seek the help of Your Omnipotence, and I beseech You for Your Magnificent Grace. Surely, You are Capable and I am not. You know and I know not, and You are the Knower of the unseen. O Allah, if You know that this matter",
+    "is good for me in my religion and in my life and for my welfare in the life to come",
+    "then ordain it for me and make it easy for me, then bless me in it. And if You know that this matter is bad for me in my religion and in my life and for my welfare in the life to come",
+    "then distance it from me, and distance me from it, and ordain for me what is good wherever it may be, and help me to be content with it"
+   ]
+  },
+  "hisn-78": {
+   "arabic": [
+    "اللّهُـمَّ بِكَ أَصْـبَحْنا وَبِكَ أَمْسَـينا وَبِكَ نَحْـيا وَبِكَ نَمـوتُ وَإِلَـيْكَ النِّـشور",
+    "اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير"
+   ],
+   "transliteration": [
+    "Allahumma bika aSbaHna, wa bika amsayna, wa bika naHya, wa bika namoot, wa ilaykan-nushoor",
+    "Allahumma bika amsayna wa bika aSbaHna, wa bika naHya, wa bika namoot, wa ilaykal-maSeer"
+   ],
+   "translation": [
+    "O Allah, by You we enter the morning and by You we enter the evening, by You we live and by You we die, and to You is the Final Return",
+    "O Allah, You bring us the end of the day as You bring us its beginning, You bring us life and you bring us death, and to You is our fate"
+   ]
+  },
+  "hisn-89": {
+   "arabic": [
+    "أَصْبَـحْـنا وَأَصْبَـحْ المُـلكُ للهِ رَبِّ العـالَمـين ، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ خَـيْرَ هـذا الـيَوْم ، فَـتْحَهُ ، وَنَصْـرَهُ ، وَنـورَهُ وَبَـرَكَتَـهُ ، وَهُـداهُ ، وَأَعـوذُ بِـكَ مِـنْ شَـرِّ ما فـيهِ وَشَـرِّ ما بَعْـدَه",
+    "أَمْسَيْـنا وَأَمْسـى المُـلكُ للهِ رَبِّ العـالَمـين ، اللّهُـمَّ إِنِّـي أسْـأَلُـكَ خَـيْرَ هـذهِ اللَّـيْلَة ، فَتْحَهـا ، وَنَصْـرَهـا ، وَنـورَهـا وَبَـرَكَتَـهـا ، وَهُـداهـا ، وَأَعـوذُ بِـكَ مِـنْ شَـرِّ ما فـيهـاِ وَشَـرِّ ما بَعْـدَهـا"
+   ],
+   "transliteration": [
+    "ASbaHna wa aSbaHal-mulku lillahi Rabbil-a‘lameen, Allahumma inni as’aluka khayra haadhal-yawm: Fat-Hahu wa naSrahu wa noorahu, wa barakatahu, wa hudaah, wa a‘oodhu bika min sharri ma feehi wa sharri ma ba‘dah"
+   ],
+   "translation": [
+    "We have entered a new day and with it all the dominion which belongs to Allah, Lord of all that exists. O Allah, I ask You for the goodness of this day,2 its victory, its help, its light, its blessings, and its guidance. I seek refuge in You from the evil that is in it, and from the evil that follows it"
+   ]
+  },
+  "hisn-99": {
+   "arabic": [
+    "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ {قُلْ هُوَ اللَّهُ أَحَدٌ * اللَّهُ الصَّمَدُ* لَمْ يَلِدْ وَلَمْ يُولَدْ* وَلَمْ يَكُن لَّهُ كُفُواً أَحَدٌ}. بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ {قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ* مِن شَرِّ مَا خَلَقَ* وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ* وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ* وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ}. بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ {قُلْ أَعُوذُ بِرَبِّ النَّاسِ* مَلِكِ النَّاسِ* إِلَهِ النَّاسِ* مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ* الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ* مِنَ الْجِنَّةِ وَالنَّاسِ}"
+   ],
+   "transliteration": [
+    "Bismillahir-RaHmaanir-RaHeem. Qul huwallahu aHad. AllahuS-Samad. Lam yalid wa lam yoolad. Wa lam yakun lahu kufuwan aHad",
+    "Bismillahir-RaHmaanir-RaHeem. Qul a‘oodhu birabbil-falaq. Min sharri ma khalaq. Wa min sharri ghaasiqin idha waqab. Wa min sharrin-naffaathaati fil-‘uqad. Wa min sharri Haasidin idha Hasad",
+    "Bismillahir-RaHmaanir-RaHeem. Qul a‘oodhu birabbin-naaas. Malikin-naaas. Ilaahin-naaas. Min sharril-waswaasil-khannaas. Alladhi yuwaswisu fi Sudoorin-naaas. Minal-jinnati wannaas"
+   ],
+   "translation": [
+    "With the Name of Allah, the Most Gracious, the Most Merciful. Say: He is Allah (the) One. The Self-Sufficient Master, Whom all creatures need, He begets not nor was He begotten, and there is none equal to Him. With the Name of Allah, the Most Gracious, the Most Merciful. Say: I seek refuge with (Allah) the Lord of the daybreak, from the evil of what He has created, and from the evil of the darkening (night) as it comes with its darkness, and from the evil of those who practice witchcraft when they blow in the knots, and from the evil of the envier when he envies. With the Name of Allah, the Most Gracious, the Most Merciful. Say: I seek refuge with (Allah) the Lord of mankind, the King of mankind, the God of mankind, from the evil of the whisperer who withdraws, who whispers in the breasts of mankind, of jinns and men"
+   ]
+  },
+  "hisn-110": {
+   "virtue": true,
+   "why": "an instruction to recite Surahs As-Sajdah and Al-Mulk; the surahs are named, not given"
+  },
+  "hisn-114": {
+   "virtue": true,
+   "why": "what to do after a bad dream (spit, seek refuge, keep it to yourself, turn over); no set words"
+  },
+  "hisn-115": {
+   "virtue": true,
+   "why": "an instruction to get up and pray; no words to say"
+  },
+  "hisn-119": {
+   "arabic": [
+    "سبحان الملك القدوس",
+    "ربِّ الملائكةِ والرّوح"
+   ],
+   "transliteration": [
+    "SubHaanal-Malikil-Quddoos",
+    "Rabbil-Malaa’ikati war-ruh"
+   ],
+   "translation": [
+    "Glory is to the King, the Holy",
+    "Lord of the angels and the Spirit"
+   ]
+  },
+  "hisn-133": {
+   "virtue": true,
+   "why": "an instruction to seek refuge in Allah and stop; the Arabic names the act but gives no words"
+  },
+  "hisn-134": {
+   "arabic": [
+    "آمنت بالله ورسله"
+   ],
+   "transliteration": [
+    "Aamantu billahi wa Rusulih"
+   ],
+   "translation": [
+    "I believe in Allah and His Messengers"
+   ]
+  },
+  "hisn-135": {
+   "arabic": [
+    "هُوَ الأوَّلُ، وَالآخِـرُ، وَالظّـاهِـرُ، وَالْبـاطِـنُ، وَهُوَ بِكُلِّ شَيءٍ عَلـيم"
+   ],
+   "transliteration": [
+    "Huwal-Awwalu wal-Aakhir, waDh-Dhahiru wal-BaaTin, wa huwa bikulli shay’in ‘Aleem"
+   ],
+   "translation": [
+    "He is the First and the Last, the Most High and the Most Near. And He is the Knower of all things"
+   ]
+  },
+  "hisn-138": {
+   "arabic": [
+    "أَعُوذُ بِاللَّهِ مِنَ الشَّيطَانِ الرَّجِيمِ"
+   ],
+   "transliteration": [
+    "A‘oodhu billahi minash-shayTaanir-rajeem"
+   ],
+   "translation": [
+    "I seek refuge in Allah from Satan the outcast"
+   ]
+  },
+  "hisn-140": {
+   "virtue": true,
+   "why": "a narration that praying two rak'ahs and seeking forgiveness after a sin earns forgiveness; no set words"
+  },
+  "hisn-141": {
+   "virtue": true,
+   "why": "names the act of seeking refuge with Allah; the Arabic gives no words"
+  },
+  "hisn-142": {
+   "virtue": true,
+   "why": "names the call to prayer as a remedy; no words given"
+  },
+  "hisn-143": {
+   "virtue": true,
+   "why": "names dhikr and Quran recitation as a remedy; no set words"
+  },
+  "hisn-145": {
+   "arabic": [
+    "بَارَكَ اللَّهُ لَكَ فِي الْمَوْهُوبِ لَكَ، وَشَكَرْتَ الْوَاهِبَ، وَبَلَغَ أَشُدَّهُ، وَرُزِقْتَ بِرَّهُ",
+    "بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ، وَجَزَاكَ اللَّهُ خَيْراً، وَرَزَقَكَ اللَّهُ مِثْلَهُ، وَأَجْزَلَ ثَوَابَكَ"
+   ],
+   "transliteration": [
+    "Baarakallahu laka fil-mawhoobi lak, wa shakartal-waahib, wa balagha ashuddah, wa ruziqta birrah",
+    "Baarakallahu laka wa baaraka ‘alayk, wa jazaakallahu khayra, wa razaqakallahu mithlah, wa ajzala thawaabak"
+   ],
+   "translation": [
+    "May Allah bless you with His gift to you, and may you (the new parent) give thanks, may the child reach the maturity of years, and may you be granted its righteousness",
+    "May Allah bless you, and shower His blessings upon you, and may Allah reward you well and bestow upon you its like and reward you abundantly"
+   ]
+  },
+  "hisn-146": {
+   "arabic": [
+    "أعيذكما بكلمات الله التامة ، من كل شيطان وهامة ، ومن كل عينِ لامة"
+   ],
+   "transliteration": [
+    "U‘eethukuma bikalimaatillahit-taammaati min kulli shayTaanin wa haammah, wa min kulli ‘aynin lammah"
+   ],
+   "translation": [
+    "I seek protection for you in the Perfect Words of Allah from every devil and every beast, and from every envious blameworthy eye"
+   ]
+  },
+  "hisn-149": {
+   "virtue": true,
+   "why": "a virtue of visiting the sick; no words to say"
+  },
+  "hisn-151": {
+   "arabic": [
+    "لا إله إلا الله إن للموت لسكرات"
+   ],
+   "transliteration": [
+    "La ilaaha illallah inna lilmawti la’sakarat"
+   ],
+   "translation": [
+    "There is none worthy of worship but Allah, surely death has agonies"
+   ]
+  },
+  "hisn-153": {
+   "arabic": [
+    "لا إله إلا الله"
+   ],
+   "transliteration": [
+    "La ilaaha illallah"
+   ],
+   "translation": [
+    "There is none worthy of worship but Allah"
+   ]
+  },
+  "hisn-160": {
+   "arabic": [
+    "اللهم أعذه من عذاب القبر",
+    "اللهم اجعله فرطاً وذخراً لوالديه ، وشفيعاً مجاباً . اللهم ثقل به موازينها وأعظم به أجورهما ، وألحقهُ بصالح المؤمنين ، واجعلهُ في كفالة إبراهيم ، وقه برحمتك عذاب الجحيم ، وأبدله داراً خيراً من داره ، وأهلاً خيراً من أهله ، اللهم اغفر لاسلافنا ، وأفراطنا ، ومن سبقنا بالإيمان"
+   ],
+   "transliteration": [
+    "Allahumma a‘idhhu min ‘adhaabil-qabr",
+    "Allahummaj‘alhu faraTan wa dhukhran liwaalidayh, wa shafee‘an mujaaban. Allahumma thaqqil bihi mawaazeenahuma wa a‘Dhim bihi ujoorahuma, wa alHiqhu biSaaliHil-mu’mineen, waj‘alhu fi kafaalati Ibrahim, wa qihi biraHmatika ‘adhaabal-jaHeem, wa abdilhu daaran khayran min daarih, wa ahlan khayran min ahlih, Allahummaghfir li aslaafina wa afraaTina wa man sabaqana bil eemaan"
+   ],
+   "translation": [
+    "O Allah, protect him from the torment of the grave",
+    "O Allah, make him a precursor, a forerunner and a treasure for his parents and an answered intercessor. O Allah, make him weigh heavily in their scales (of good) and magnify their reward. Make him join the righteous of the believers. Place him in the care of Ibrahim. Save him by Your mercy from the torment of Hell. Give him a home better than his home, and a family better than his family. O Allah, forgive those who have gone (i.e. passed away) before us, our children lost (by death), and those who have preceded us in Faith"
+   ]
+  },
+  "hisn-162": {
+   "arabic": [
+    "إن لله ما أخذ وله ما أعطى . وكل شيء عنده بأجل مُسمى ... فلتصبر ولتحتسب",
+    "أعظم الله أجرك ، وأحسن عزاءك وغفر لميتك"
+   ],
+   "transliteration": [
+    "Inna lillahi ma akhadh, wa lahu ma a‘Ta, wa kullu shay’in ‘indahu bi ajalin musamma . . . faltaSbir wal-taHtasib",
+    "A‘Dhamallahu ajrak, wa aHsana ‘azaa’ak, wa ghafara limayyitik"
+   ],
+   "translation": [
+    "Surely, Allah takes what is His, and what He gives is His, and to all things He has appointed a time... so have patience and be rewarded",
+    "May Allah magnify your reward, and make perfect your bereavement, and forgive your departed"
+   ]
+  },
+  "hisn-178": {
+   "arabic": [
+    "بِسْمِ اللَّهِ",
+    "بسمِ اللَّهِ فِي أَوَّلِهِ وَآخِرِهِ"
+   ],
+   "transliteration": [
+    "Bismillah",
+    "Bismillahi fi awwalihi wa aakhirih"
+   ],
+   "translation": [
+    "With the Name of Allah",
+    "With the Name of Allah, in the beginning, and in the end"
+   ]
+  },
+  "hisn-179": {
+   "arabic": [
+    "اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَأَطْعِمْنَا خَيْراً مِنْهُ",
+    "اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ"
+   ],
+   "transliteration": [
+    "Allahumma baarik lana feehi, wa aT‘imna khayran minh",
+    "Allahumma baarik lana feehi, wa zidna minh"
+   ],
+   "translation": [
+    "O Allah, bless us in it and provide us with better than it",
+    "O Allah, bless us in it and give us more of it"
+   ]
+  },
+  "hisn-185": {
+   "virtue": true,
+   "why": "an instruction to answer an invitation and, if fasting, supplicate for the host; no set words"
+  },
+  "hisn-188": {
+   "arabic": [
+    "الْحَمْدُ لِلَّهِ",
+    "يَرْحَمُكَ اللَّهُ",
+    "يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ"
+   ],
+   "transliteration": [
+    "AlHamdulillah",
+    "YarHamukallah",
+    "Yahdeekumullahu wa yuSliHu baalakum"
+   ],
+   "translation": [
+    "All praises and thanks are to Allah",
+    "May Allah have mercy upon you",
+    "May Allah guide you and set your affairs in order"
+   ]
+  },
+  "hisn-191": {
+   "arabic": [
+    "اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَهَا، وَخَيْرَ مَا جَبَلْتَهَا عَلَيْهِ، وَأَعُوذُ بِكَ مِنْ شَرِّهَا، وَشَرِّ مَا جَبَلْتَهَا عَلَيْهِ"
+   ],
+   "transliteration": [
+    "Allahumma inni as’aluka khayraha wa khayra ma jabaltaha ‘alayh, wa a‘oodhu bika min sharriha wa sharri ma jabaltaha ‘alayh"
+   ],
+   "translation": [
+    "O Allah, I ask You for the goodness of her, and the goodness upon which You have created her, and I seek refuge in You from the evil of her, and from the evil upon which You have created her"
+   ]
+  },
+  "hisn-195": {
+   "arabic": [
+    "رب اغفر لي وتب علي إنك أنت التواب الغفور"
+   ],
+   "transliteration": [
+    "Rabbighfir li wa tub ‘alayy innaka antat-Tawwabul-Ghafoor"
+   ],
+   "translation": [
+    "My Lord, forgive me, and accept my repentance, You are the Ever-Relenting, the All-Forgiving"
+   ]
+  },
+  "hisn-199": {
+   "virtue": true,
+   "why": "a virtue of memorizing the first ten verses of Al-Kahf and seeking refuge from the Dajjal; no words given"
+  },
+  "hisn-207": {
+   "arabic": [
+    "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ * وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ﴾ اللَّهُمَّ إِنّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا البِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَليفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ",
+    "آيِبُونَ، تائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ"
+   ],
+   "transliteration": [
+    "Allahu Akbar, Allahu Akbar, Allahu Akbar, SubHaanal-ladhi sakhkhara lana haadha wa ma kunna lahu muqrineen. Wa inna ila Rabbina lamunqaliboon. Allahumma inna nas’aluka fi safarina haadhal-birra wat-taqwa, Wa minal-‘amali ma tarDa, Allahumma hawwin ‘alayna safarana haadha waTwi ‘anna bu‘dah, Allahumma antas-SaaHibu fis-Safar, wal-khaleefatu fil-ahl, Allahumma inni a‘oodhu bika min wa‘thaa’is-Safar, wa ka’aabatil-manDhar, wa soo’il-munqalabi fil-maali wal-ahl",
+    "A’iboona, taa’iboona, ‘aabidoon, Li Rabbina Haamidoon"
+   ],
+   "translation": [
+    "Allah is the Most Great. Allah is the Most Great. Allah is the Most Great. Glory is to Him Who has provided this for us though we could never have had it by our efforts. Surely, unto our Lord we are returning. O Allah, we ask You on this our journey for goodness and piety, and for works that are pleasing to You. O Allah, lighten this journey for us and make its distance easy for us. O Allah, You are our Companion on the road and the One in Whose care we leave our family. O Allah, I seek refuge in You from this journey's hardships, and from the wicked sights in store and from finding our family and property in misfortune upon returning",
+    "We return repentant to our Lord, worshipping our Lord, and praising our Lord"
+   ]
+  },
+  "hisn-214": {
+   "virtue": true,
+   "why": "the Arabic gives the takbir and tasbih only as verbs (we said takbir, we said tasbih), so there are no Arabic words to show alone"
+  },
+  "hisn-217": {
+   "arabic": [
+    "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنا حَامِدُونَ، صَدَقَ اللَّهُ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزابَ وَحْدَهُ"
+   ],
+   "transliteration": [
+    "La ilaaha illallah waHdahu la shareeka lah, lahul-mulku, walahul-Hamd, wa Huwa ‘ala kulli shay’in Qadeer, a’iboona, taa’iboona,‘aabidoon, li Rabbina Haamidoon, Sadaqallahu wa‘dah, wa naSara ‘abdah, wa hazamal-aHzaaba waHdah"
+   ],
+   "translation": [
+    "None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion and His is the praise, and He is Able to do all things. We return repentant to our Lord, worshipping our Lord, and praising our Lord. He fulfilled His Promise, He aided His slave, and He alone defeated the Confederates"
+   ]
+  },
+  "hisn-218": {
+   "arabic": [
+    "الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ",
+    "الْحَمْدُ لِلَّهِ عَلَى كُلِّ حَالٍ"
+   ],
+   "transliteration": [
+    "AlHamdu lillahilladhi bi ni‘matihi tatimmuS-SaaliHaat",
+    "AlHamdu lillahi ‘ala kulli hal"
+   ],
+   "translation": [
+    "Praise is to Allah Who by His blessings all good things are perfected",
+    "Praise is to Allah in all circumstances"
+   ]
+  },
+  "hisn-219": {
+   "virtue": true,
+   "why": "a virtue of sending blessings on the Prophet; no words to say"
+  },
+  "hisn-220": {
+   "virtue": true,
+   "why": "the Prophet's instruction to send blessings on him; no set words"
+  },
+  "hisn-221": {
+   "virtue": true,
+   "why": "the miser is one who does not send blessings on the Prophet; no words to say"
+  },
+  "hisn-222": {
+   "virtue": true,
+   "why": "angels convey the ummah's greetings to the Prophet; no words to say"
+  },
+  "hisn-223": {
+   "virtue": true,
+   "why": "the Prophet returns every greeting sent to him; no words to say"
+  },
+  "hisn-224": {
+   "virtue": true,
+   "why": "a virtue of spreading the greeting of salam; no set words"
+  },
+  "hisn-225": {
+   "virtue": true,
+   "why": "three traits that complete faith; no words to say"
+  },
+  "hisn-226": {
+   "virtue": true,
+   "why": "the best act of Islam is feeding others and greeting everyone; no set words"
+  },
+  "hisn-227": {
+   "arabic": [
+    "وَعَلَيْكُمْ"
+   ],
+   "transliteration": [
+    "Wa ‘alaykum"
+   ],
+   "translation": [
+    "And upon you"
+   ]
+  },
+  "hisn-228": {
+   "virtue": true,
+   "why": "an instruction to ask Allah's favor at a rooster's crow and seek refuge at a donkey's bray; no set words"
+  },
+  "hisn-229": {
+   "virtue": true,
+   "why": "an instruction to seek refuge with Allah when dogs bark at night; no set words"
+  },
+  "hisn-230": {
+   "arabic": [
+    "اللَّهُم فأيما مؤمن سببته فاجعل ذلك له قربة إليك يوم القيامة"
+   ],
+   "transliteration": [
+    "Allahumma fa’ayyuma mu’mineen sababtuhu faj‘al dhaalika lahu qurbatan ilayka yawmal-qiyaamah"
+   ],
+   "translation": [
+    "O Allah, whomever of the believers I have abused, give him the reward of a sacrificial slaughter for it on the Day of Resurrection"
+   ]
+  },
+  "hisn-231": {
+   "arabic": [
+    "أَحْسِبُ فُلاَناً وَاللَّهُ حَسِيبُهُ، وَلاَ أُزَكِّي عَلَى اللَّهِ أَحَداً، أَحْسِبُهُ",
+    "كَذَا وَكَذَا"
+   ],
+   "transliteration": [
+    "AHsibu fulaanan wallahu Haseebuh wa la uzakki ‘alallahi aHada"
+   ],
+   "translation": [
+    "I consider (such and such a person), and Allah is his Assessor, (meaning: and I cannot claim anyone to be pious before Allah)",
+    "to be such and such"
+   ]
+  },
+  "hisn-234": {
+   "virtue": true,
+   "why": "the Arabic gives the takbir only as a verb (he said takbir), so there are no Arabic words to show alone"
+  },
+  "hisn-236": {
+   "arabic": [
+    "إِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَآئِرِ اللَّهِ",
+    "أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ",
+    "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ"
+   ],
+   "transliteration": [
+    "Innas-Safa wal-Marwata min sha‘a’irillah",
+    "Abda’u bima bada’allahu bih",
+    "La ilaaha illallah waHdahu la shareeka lah, Lahul-mulku wa lahul-Hamd wa Huwa ‘ala kulli shay’in Qadeer, la ilaaha illallahu waHdahu, anjaza wa‘dahu, wa naSara ‘abdahu, wa hazamal aHzaaba waHdah"
+   ],
+   "translation": [
+    "Surely Safa and Marwah are among the signs of Allah",
+    "I begin by that which Allah began",
+    "None has the right to be worshipped but Allah alone, Who has no partner, His is the dominion and His is the praise, and He is Able to do all things. None has the right to be worshipped but Allah alone, He fulfilled His Promise, He aided His slave, and He alone defeated Confederates"
+   ]
+  },
+  "hisn-237": {
+   "arabic": [
+    "لا إله إلا الله وحدهُ لا شريك لهُ ، لهُ الملكُ ولهُ الحمدُ وهو على كل شيء قدير"
+   ],
+   "transliteration": [
+    "La ilaaha illallahu waHdahu la shareeka lahu, lahul-mulku wa lahul-Hamdu wa huwa ‘ala kulli shay’in qadeer"
+   ],
+   "translation": [
+    "None has the right to be worshipped but Allah Alone, Who has no partner. His is the dominion and His is the praise, and He is Able to do all things"
+   ]
+  },
+  "hisn-238": {
+   "virtue": true,
+   "why": "a description of the Prophet supplicating and glorifying Allah at Muzdalifa; no set words"
+  },
+  "hisn-239": {
+   "virtue": true,
+   "why": "the Arabic gives the takbir only as a verb (he said takbir), so there are no Arabic words to show alone"
+  },
+  "hisn-242": {
+   "virtue": true,
+   "why": "the Prophet prostrated in gratitude at good news; no words"
+  },
+  "hisn-243": {
+   "arabic": [
+    "بِسْمِ اللَّهِ",
+    "أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ"
+   ],
+   "transliteration": [
+    "Bismillah",
+    "A‘oodhu billahi wa qudratihi min sharri ma ajidu wa uHaadhir"
+   ],
+   "translation": [
+    "With the Name of Allah",
+    "I seek refuge in Allah and in His Power from the evil of what I find and of what I guard against"
+   ]
+  },
+  "hisn-244": {
+   "virtue": true,
+   "why": "an instruction to invoke blessings on what impresses you; no set words"
+  },
+  "hisn-248": {
+   "arabic": [
+    "أَسْتَغفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ"
+   ],
+   "translation": [
+    "I seek the forgiveness of Allah, and repent to Him"
+   ]
+  },
+  "hisn-249": {
+   "virtue": true,
+   "why": "the Prophet's call to repent, as he repented a hundred times a day; no set words"
+  },
+  "hisn-250": {
+   "arabic": [
+    "أَسْتَغْفِرُ اللَّهَ الْعَظيمَ الَّذِي لاَ إِلَهَ إِلاَّ هُوَ الْحَيُّ القَيّوُمُ وَأَتُوبُ إِلَيهِ"
+   ],
+   "transliteration": [
+    "Astaghfirullahal-‘ADheem alladhi la ilaaha illa huwal-Hayyul-Qayyoom wa atoobu ilayh"
+   ],
+   "translation": [
+    "I seek the forgiveness of Allah the Mighty, Whom there is none worthy of worship except Him, the Living, the Eternal, and I repent to Him"
+   ]
+  },
+  "hisn-251": {
+   "virtue": true,
+   "why": "the Lord is closest in the last part of the night; no set words"
+  },
+  "hisn-252": {
+   "virtue": true,
+   "why": "the slave is closest to his Lord in prostration; no set words"
+  },
+  "hisn-253": {
+   "virtue": true,
+   "why": "the Prophet sought forgiveness a hundred times a day; the translation gives no words"
+  },
+  "hisn-254": {
+   "arabic": [
+    "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
+   ],
+   "transliteration": [
+    "SubHaanAllahi wa biHamdihi"
+   ],
+   "translation": [
+    "Glorified is Allah and praised is He"
+   ]
+  },
+  "hisn-255": {
+   "arabic": [
+    "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ، وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+   ],
+   "transliteration": [
+    "La ilaaha illallah waHdahu la shareeka lah, lahul-mulku wa lahul-Hamd wa huwa ‘ala kulli shay’in Qadeer"
+   ],
+   "translation": [
+    "None has the right to be worshipped but Allah alone, Who has no partner. His is the dominion and His is the praise, and He is Able to do all things"
+   ]
+  },
+  "hisn-256": {
+   "arabic": [
+    "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    "سُبْحانَ اللَّهِ الْعَظِيمِ"
+   ],
+   "transliteration": [
+    "SubHaanAllahi wa biHamdih",
+    "SubHaanAllahil-‘ADheem"
+   ],
+   "translation": [
+    "Glorified is Allah and praised is He",
+    "Glorified is Allah the Most Great"
+   ]
+  },
+  "hisn-257": {
+   "arabic": [
+    "سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلاَ إِلَهَ إِلاَّ اللَّهُ، وَاللَّهُ أَكْبَرُ"
+   ],
+   "transliteration": [
+    "SubHaanAllah, walHamdu lillah, wa la ilaaha illallah, wallahu Akbar"
+   ],
+   "translation": [
+    "Glory is to Allah, and praise is to Allah, and there is none worthy of worship but Allah, and Allah is the Most Great"
+   ]
+  },
+  "hisn-258": {
+   "virtue": true,
+   "why": "a virtue of glorifying Allah a hundred times; the words themselves are not given"
+  },
+  "hisn-259": {
+   "arabic": [
+    "سُبْحَانَ اللَّهِ الْعَظِيمِ وَبِحَمْدِهِ"
+   ],
+   "transliteration": [
+    "SubHaanAllahil-‘ADheemi wa biHamdih"
+   ],
+   "translation": [
+    "Glorified is Allah the Most Great and praised is He"
+   ]
+  },
+  "hisn-260": {
+   "arabic": [
+    "لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ"
+   ],
+   "transliteration": [
+    "La Hawla wa la quwwata illa billah"
+   ],
+   "translation": [
+    "There is no power and no might except by Allah"
+   ]
+  },
+  "hisn-261": {
+   "arabic": [
+    "سُبْحَانَ اللَّهِ",
+    "الْحَمْدُ لِلَّهِ",
+    "لاَ إِلَهَ إِلاَّ اللَّهُ",
+    "اللَّهُ أَكْبَرُ"
+   ],
+   "transliteration": [
+    "SubHaanAllah",
+    "WalHamdu lillah",
+    "Wa la ilaaha illallah",
+    "Wallahu Akbar"
+   ],
+   "translation": [
+    "Glorified is Allah",
+    "The praise is for Allah",
+    "There is none worthy of worship but Allah",
+    "Allah is the Most Great"
+   ]
+  },
+  "hisn-262": {
+   "arabic": [
+    "لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، اللَّهُ أَكْبَرُ كَبِيراً، وَالْحَمْدُ لِلَّهِ كَثِيراً، سُبْحَانَ اللَّهِ رَبِّ العَالَمِينَ، لاَ حَوْلَ وَلاَ قُوَّةَ إِلاَّ بِاللَّهِ الْعَزِيزِ الْحَكِيمِ",
+    "اللَّهُمَّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَارْزُقْنِي"
+   ],
+   "transliteration": [
+    "La ilaaha illallah waHdahu la shareeka lah, Allahu Akbaru kabeera, walHamdu lillahi katheera, SubHaanAllahi Rabbil-‘aalameen, La Hawla wa la quwwata illa billahil-‘Azeezil-Hakeem",
+    "Allahummaghfir li, warHamni, wahdini warzuqni"
+   ],
+   "translation": [
+    "There is none worthy of worship but Allah, Who has no partner, Allah is the Great, the Most Great, and praise is to Allah in abundance, glory is to Allah, Lord of the worlds. There is no power and no might but by Allah the Mighty, the Wise",
+    "O Allah forgive me, and have mercy on me and guide me, and provide for me"
+   ]
+  },
+  "hisn-263": {
+   "arabic": [
+    "اللَّهُمَّ اغْفِرِ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَعَافِنِي وَارْزُقْنِي"
+   ],
+   "transliteration": [
+    "Allahummaghfir li, warHamni, wahdini, wa ‘aafini warzuqni"
+   ],
+   "translation": [
+    "O Allah forgive me, and have mercy on me and guide me and give me good health and provide for me"
+   ]
+  },
+  "hisn-264": {
+   "arabic": [
+    "الْحَمْدُ لِلَّهِ",
+    "لاَ إِلَهَ إِلاَّ اللَّهُ"
+   ],
+   "transliteration": [
+    "AlHamdulillah",
+    "La ilaaha illallah"
+   ],
+   "translation": [
+    "Praise is for Allah",
+    "There is none worthy of worship but Allah"
+   ]
+  },
+  "hisn-265": {
+   "arabic": [
+    "سبحان الله",
+    "الحمد لله",
+    "لا إله إلا الله",
+    "الله أكبر",
+    "لا حول ولا قوة إلا بالله"
+   ],
+   "transliteration": [
+    "SubHaanAllah",
+    "WalHamdu lillah",
+    "Wa la ilaaha illallah",
+    "Wallahu Akbar",
+    "Wa la Hawla wa la quwwata illa billah"
+   ],
+   "translation": [
+    "Glorified is Allah",
+    "The praise is for Allah",
+    "There is none worthy of worship but Allah",
+    "Allah is the Most Great",
+    "There is no power and no might except by Allah"
+   ]
+  },
+  "hisn-266": {
+   "virtue": true,
+   "why": "the Prophet counting tasbih on his right hand; no words"
+  },
+  "hisn-267": {
+   "virtue": true,
+   "why": "manners at nightfall (keep children in, shut doors, cover vessels, mention Allah's name); no set words"
+  }
+ }
+}

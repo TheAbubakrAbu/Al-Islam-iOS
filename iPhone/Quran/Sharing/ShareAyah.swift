@@ -169,6 +169,8 @@ struct ShareAyahSheet: View {
 
     // The sheet's own riwayah, seeded from the reading view's, so switching here never disturbs the reader.
     @State private var shareQiraah: String = Settings.normalizeLegacyRiwayahTag(Settings.shared.displayQiraah)
+    /// The shared riwayah's qiraah card, raised from the options menu at its button.
+    @State private var showsRiwayahCard = false
 
     // The reader's riwayah at open time - the numbering `ayahNumber` was tapped under. Smart matching
     // anchors through Hafs from this origin; `shareQiraah` moves with the picker, this never does.
@@ -283,7 +285,8 @@ struct ShareAyahSheet: View {
         shareArabicFont: String? = nil,
         cleanArabic: Bool? = nil,
         hideArabicDots: Bool? = nil,
-        showTajweed: Bool? = nil
+        showTajweed: Bool? = nil,
+        includeChain: Bool? = nil
     ) -> ShareSettings {
         ShareSettings(
             arabic: arabic ?? shareSettings.arabic,
@@ -294,7 +297,8 @@ struct ShareAyahSheet: View {
             shareArabicFont: shareArabicFont ?? shareSettings.shareArabicFont,
             cleanArabic: cleanArabic ?? shareSettings.cleanArabic,
             hideArabicDots: hideArabicDots ?? shareSettings.hideArabicDots,
-            showTajweed: showTajweed ?? shareSettings.showTajweed
+            showTajweed: showTajweed ?? shareSettings.showTajweed,
+            includeChain: includeChain ?? shareSettings.includeChain
         )
     }
 
@@ -475,7 +479,7 @@ struct ShareAyahSheet: View {
             )
             appendBlock(
                 label: header,
-                text: (settings.showAyahInformation ? arabicText : "\(arabicText) \(ayah.idArabic)")
+                text: (settings.showAyahInformation ? arabicText : "\(arabicText) \(AyahNumberGlue.number(ayah.id))")
             )
         }
 
@@ -530,10 +534,14 @@ struct ShareAyahSheet: View {
             appendBlock(label: String(localized: "Note"), text: note)
         }
 
-        // Qiraah type (optional) - one line: Riwayah: English - Arabic
+        // Qiraah type (optional) - one line: Riwayah: English - Arabic; a beta text's warning under it,
+        // and the chain when the Chain chip is on.
         if settings.showQiraahDetails && shareSettings.includeQiraah {
-            let labels = Self.qiraahLabels(displayQiraah: arabicQiraah)
-            appendBlock(label: nil, text: String(localized: "Riwayah: \(labels.english) – \(labels.arabic)"))
+            let lines = Self.riwayahLines(arabicQiraah)
+            appendBlock(label: nil, text: lines.riwayah + (lines.beta.map { "\n" + $0 } ?? ""))
+        }
+        if settings.showQiraahDetails && shareSettings.includeChain {
+            appendBlock(label: nil, text: Self.chainLine(arabicQiraah))
         }
 
         if settings.showSurahInformation {
@@ -578,6 +586,22 @@ struct ShareAyahSheet: View {
     /// is the point of the share then); Hafs follows the user's saved preference (off by default).
     private func resolvedIncludeRiwayah(for qiraah: String) -> Bool {
         Settings.isNonHafsQiraah(qiraah) ? true : shareIncludeRiwayah
+    }
+
+    /// The riwayah's line, as the card and the text both write it, and under it, for a riwayah whose
+    /// text is still in beta, the warning that it may be wrong (Abu, 2026-12-01: "if the riwayah is in
+    /// beta mode please make it clear that this is beta and can be wrong").
+    static func riwayahLines(_ tag: String) -> (riwayah: String, beta: String?) {
+        let labels = qiraahLabels(displayQiraah: tag)
+        let riwayah = String(localized: "Riwayah: \(labels.english) – \(labels.arabic)")
+        guard Settings.Riwayah.option(for: tag).beta else { return (riwayah, nil) }
+        return (riwayah, String(localized: "Beta text: read from its printed mushaf by machine, and it may contain errors."))
+    }
+
+    /// The riwayah's chain to the Prophet ﷺ in words, for the shared text.
+    static func chainLine(_ tag: String) -> String {
+        let teacher = Settings.Riwayah.option(for: tag).teacher
+        return String(localized: "Chain to the Prophet ﷺ") + ": " + QiraatTree(masters: [teacher], highlighting: tag).middleLine
     }
 
     private static func qiraahLabels(displayQiraah: String) -> (english: String, arabic: String) {
@@ -645,6 +669,9 @@ struct ShareAyahSheet: View {
                     Label("Show Riwayah/Qiraah", systemImage: "character.book.closed.fill.ar")
                 }
                 .toggleStyle(.automatic)
+                // Any riwayah but Hafs always names itself (Abu, 2026-12-01: "if the qiraah isn't hafs
+                // an assim HAS to show qiraah"): the switch stays on, greyed.
+                .disabled(!isHafsShare)
                 // Which riwayah the shared Arabic is taken from.
                 Picker("Riwayah", selection: $shareQiraah) {
                     ForEach(Settings.Riwayah.textOptions, id: \.tag) { option in
@@ -653,6 +680,14 @@ struct ShareAyahSheet: View {
                     }
                 }
                 .pickerStyle(.menu)
+                // Who the shared riwayah is: its imam and its two narrators, in a card at this menu's button.
+                Button {
+                    settings.hapticFeedback()
+                    showsRiwayahCard = true
+                } label: {
+                    Label(String(localized: "About \(Settings.Riwayah.option(for: shareQiraah).displayLabel(omitsDefaultSuffix: true))"),
+                          systemImage: "info.circle")
+                }
                 // The same words across riwayat (anchored through Hafs, like the comparison sheet)
                 // vs. whatever verse sits at the raw tapped number. Only shown once the picker has
                 // moved off the riwayah the ayah was tapped under: on the same riwayah the resolution
@@ -671,6 +706,7 @@ struct ShareAyahSheet: View {
         .fixedMenuOrder()
         .tint(settings.accentColor.color)
         .accessibilityLabel("Share options")
+        .riwayahCard(isPresented: $showsRiwayahCard, tag: shareQiraah, accent: settings.accentColor.color, shared: true)
     }
 
     /// The face of the shared card; every Hijazi mark style reads as "Hijazi", and picking "Hijazi"
@@ -695,7 +731,8 @@ struct ShareAyahSheet: View {
                     shareArabicFont: normalizedFont,
                     cleanArabic: shareSettings.cleanArabic,
                     hideArabicDots: shareSettings.hideArabicDots,
-                    showTajweed: shareSettings.showTajweed
+                    showTajweed: shareSettings.showTajweed,
+                    includeChain: shareSettings.includeChain
                 )
             }
         )
@@ -705,11 +742,11 @@ struct ShareAyahSheet: View {
     /// is session-only: the next riwayah change re-resolves it, and the Hafs preference stays untouched.
     private var includeQiraahBinding: Binding<Bool> {
         Binding(
-            get: { shareSettings.includeQiraah },
+            get: { shareSettings.includeQiraah || Settings.isNonHafsQiraah(shareQiraah) },
             set: { newValue in
-                if !Settings.isNonHafsQiraah(shareQiraah) {
-                    shareIncludeRiwayah = newValue
-                }
+                // Another riwayah's line is never turned off.
+                guard !Settings.isNonHafsQiraah(shareQiraah) else { return }
+                shareIncludeRiwayah = newValue
                 shareSettings = updatedShareSettings(includeQiraah: newValue)
             }
         )
@@ -1002,6 +1039,17 @@ struct ShareAyahSheet: View {
                 shareSettings = updatedShareSettings(transliteration: on)
             }
             translationChip
+            // The riwayah's chain to the Prophet ﷺ, drawn as its branch of the tree of the ten: off
+            // every time the sheet opens (`ShareSettings.includeChain`).
+            if settings.showQiraahDetails {
+                Button {
+                    withAnimation(.easeInOut) { shareSettings = updatedShareSettings(includeChain: !shareSettings.includeChain) }
+                } label: {
+                    ShareIncludeChipLabel(title: "Chain", isOn: shareSettings.includeChain)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(shareSettings.includeChain ? .isSelected : [])
+            }
             if noteText != nil {
                 Button {
                     withAnimation(.easeInOut) { includeNote.toggle() }
@@ -1456,7 +1504,7 @@ extension ShareAyahSheet {
                 hideArabicDots: effectiveHideArabicDots(shareSettings),
                 qiraahOverride: settings.displayQiraahForArabic
             )
-            appendBlock(label: header, text: settings.showAyahInformation ? arabicText : "\(arabicText) \(ayah.idArabic)")
+            appendBlock(label: header, text: settings.showAyahInformation ? arabicText : "\(arabicText) \(AyahNumberGlue.number(ayah.id))")
         }
         if shareSettings.transliteration {
             let trLabelName = (!shareSettings.englishSaheeh && !shareSettings.englishMustafa) ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish) : surah.nameTransliteration
@@ -1480,8 +1528,8 @@ extension ShareAyahSheet {
         }
         if includeNote, let note = noteText { appendBlock(label: String(localized: "Note"), text: note) }
         if shareSettings.includeQiraah {
-            let labels = qiraahLabels(displayQiraah: settings.displayQiraah)
-            appendBlock(label: nil, text: String(localized: "Riwayah: \(labels.english) – \(labels.arabic)"))
+            let lines = riwayahLines(settings.displayQiraah)
+            appendBlock(label: nil, text: lines.riwayah + (lines.beta.map { "\n" + $0 } ?? ""))
         }
         if settings.showSurahInformation {
             if shareSettings.includeQiraah, !s.isEmpty { s += "\n" } else { sepIfNeeded() }
@@ -1688,7 +1736,7 @@ extension ShareAyahSheet {
                     }
                     if !(single && showsInfo) {
                         // Glued to the ayah's last word: the card never opens a line with a number.
-                        passage.append(NSAttributedString(string: AyahNumberGlue.suffix(entry.ayah.idArabic), attributes: arNumberAttr))
+                        passage.append(NSAttributedString(string: AyahNumberGlue.suffix(AyahNumberGlue.number(entry.ayah.id)), attributes: arNumberAttr))
                     }
                     index += 1
                 }
@@ -1765,9 +1813,14 @@ extension ShareAyahSheet {
             hasCitation = true
         }
         if shareSettings.includeQiraah {
-            let labels = Self.qiraahLabels(displayQiraah: qiraah)
-            addText(NSAttributedString(string: String(localized: "Riwayah: \(labels.english) – \(labels.arabic)"), attributes: captionAttr),
-                    gap: hasCitation ? 8 : 20)
+            let lines = Self.riwayahLines(qiraah)
+            addText(NSAttributedString(string: lines.riwayah, attributes: captionAttr), gap: hasCitation ? 8 : 20)
+            if let beta = lines.beta {
+                // In the accent, so it reads as a warning and not as another line of the citation.
+                var betaAttr = captionAttr
+                betaAttr[.foregroundColor] = accent
+                addText(NSAttributedString(string: "⚠︎ " + beta, attributes: betaAttr), gap: 3)
+            }
             hasCitation = true
         }
         // The surah line names ONE surah; a selection that crossed into the next says nothing here.
@@ -1776,6 +1829,20 @@ extension ShareAyahSheet {
             addText(NSAttributedString(
                 string: "\(only.ayahCountLabel()) – \(only.pageCountLabel) – \(only.type.capitalized.localizedDisplay) \(only.type == "makkan" ? "🕋" : "🕌")",
                 attributes: captionAttr), gap: hasCitation ? 4 : 20)
+        }
+
+        // The riwayah's chain to the Prophet ﷺ: its imam's branch of the tree of the ten, the riwayah
+        // straight down the middle and its twin beside it (Abu, 2026-12-01: "would be fire if I could
+        // also share qiraah chains").
+        if settings.showQiraahDetails, shareSettings.includeChain {
+            let teacher = Settings.Riwayah.option(for: qiraah).teacher
+            let layout = QiraatTreeLayout(tree: QiraatTree(masters: [teacher], highlighting: qiraah))
+            let type = ShareChainType(arabicFontName: settings.islamArabicFace.fontName)
+            let drawing = ShareChainDrawing.qiraat(layout)
+            if !drawing.isEmpty {
+                addText(ShareCardComposer.kicker(String(localized: "Chain to the Prophet ﷺ"), color: palette.caption, paragraph: centerParagraph), gap: 26)
+                add(.diagram(drawing.diagram(inks: ShareCardInks(palette: palette, accent: accent), type: type, minimumScale: 0.8)), gap: 14)
+            }
         }
 
         // The editorial card's watermark: the ayah itself, faint and large, behind the words.
@@ -1848,7 +1915,7 @@ extension ShareAyahSheet {
                     shareArabicText(surah: group.surah, ayah: entry.ayah,
                                     cleanArabic: effectiveCleanArabic(shareSettings),
                                     hideArabicDots: effectiveHideArabicDots(shareSettings),
-                                    qiraahOverride: entry.arabicQiraah, tail: entry.tail) + " \(entry.ayah.idArabic)"
+                                    qiraahOverride: entry.arabicQiraah, tail: entry.tail) + " \(AyahNumberGlue.number(entry.ayah.id))"
                 }.joined(separator: " ")
             }
         }
@@ -1889,8 +1956,12 @@ extension ShareAyahSheet {
 
         if includeRiwayah {
             sepIfNeeded()
-            let labels = qiraahLabels(displayQiraah: riwayahTag)
-            s += String(localized: "Riwayah: \(labels.english) – \(labels.arabic)")
+            let lines = riwayahLines(riwayahTag)
+            s += lines.riwayah + (lines.beta.map { "\n" + $0 } ?? "")
+        }
+        if settings.showQiraahDetails && shareSettings.includeChain {
+            sepIfNeeded()
+            s += chainLine(riwayahTag)
         }
         if settings.showSurahInformation, groups.count == 1 {
             let only = groups[0].surah

@@ -1820,7 +1820,7 @@ extension StopSignInfo {
         if let added = place.addsMark, place.words.contains(added.word), let scalar = Unicode.Scalar(added.scalar) {
             words[added.word - place.words.lowerBound].unicodeScalars.append(scalar)
         }
-        if place.endsWithNumber { words.append(arabicNumberString(from: place.ayah)) }
+        if place.endsWithNumber { words.append(AyahNumberGlue.number(place.ayah)) }
         return words.joined(separator: " ")
     }
 }

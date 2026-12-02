@@ -6,7 +6,8 @@ import UIKit
 // similar sheet and the same-chain list (Abu, 2026-10-27: "one big chain from prophet Muhammad and all
 // the different forks and all the other chains"): every chain of it and of the narrations that carry
 // its text, merged from the Prophet ﷺ down through every fork to each compiler, drawn with this
-// narration's own road as a straight line at the right and every other fork branching off it, and
+// narration's own road as a straight line down the middle and every other fork branching off it to
+// either side (2026-12-01; it stood at the right edge until then), and
 // shared as an image. Nothing is merged here: the pack shipped the tree; the page lays it out.
 // Since 2026-10-31 the tree sits on a canvas the reader pinches to zoom and drags in both directions
 // (Abu: "allow me to zoom in and out for tree of narrators"), the generations closer together, and
@@ -45,9 +46,8 @@ struct HadithIsnadTreeDoor: View {
 // MARK: - The layout
 
 /// Where each node of a tree sits: one row per generation down from the root, one column per road,
-/// a narrator over the first of his roads (so the road the page is about is a straight line from the
-/// root to its compiler, and every other fork branches off to the side), the first column at the
-/// RIGHT, as the chains read. Computed once per tree; the diagram and the shared image draw it alike.
+/// this narration's own road straight down the middle and the others branching off it to both sides
+/// (`SpineTreeColumns`). Computed once per tree; the diagram and the shared image draw it alike.
 struct HadithIsnadTreeLayout {
     struct Placed: Identifiable {
         /// The node's index in the tree.
@@ -63,9 +63,10 @@ struct HadithIsnadTreeLayout {
     static let columnPitch: CGFloat = 136
     static let inset: CGFloat = 12
     static let chipCorner: CGFloat = 12
-    /// The strip at the right edge, beside this narration's own road, where each level's count stands
-    /// (Abu, 2026-11-30: "For all chains whether riwayah or qiraah or Hadith mention in pills that's easy
-    /// to spot how many are for each link"). The tree opens at the right, so the counts are in view.
+    /// The strip beside the middle road, between it and the roads to its right, where each level's
+    /// count stands (Abu, 2026-11-30: "For all chains whether riwayah or qiraah or Hadith mention in
+    /// pills that's easy to spot how many are for each link"). The tree opens on the middle, so the
+    /// counts are in view.
     static let rail: CGFloat = 40
 
     /// One level of the tree: its row's centre and how many different narrators stand on it.
@@ -78,7 +79,7 @@ struct HadithIsnadTreeLayout {
 
     /// A chip with the English under the Arabic needs a line more.
     let chipHeight: CGFloat
-    /// The gap between generations is the pitch less the chip: 22 points, half what it was.
+    /// The pitch between generations: the chip and the gap under it.
     let rowPitch: CGFloat
     let english: Bool
 
@@ -90,11 +91,17 @@ struct HadithIsnadTreeLayout {
     let highlighted: Set<Int>
     /// Every level below the Prophet ﷺ that has narrators on it, top down.
     let levels: [Level]
+    /// The middle road's x: where the canvas opens.
+    let spineX: CGFloat
+    /// The middle road, root first (nodes of the tree).
+    let spine: [Int]
 
-    init(tree: HadithIsnadTree, source: (slug: String, idInBook: Int)?, english: Bool = false) {
+    /// `gap`: the room between two generations, 22 points on the page; the shared card makes it
+    /// taller to write the word each narrator received it by on the middle road's links.
+    init(tree: HadithIsnadTree, source: (slug: String, idInBook: Int)?, english: Bool = false, gap: CGFloat = 22) {
         self.english = english
         let chipHeight: CGFloat = english ? 74 : 62
-        let rowPitch: CGFloat = chipHeight + 22
+        let rowPitch: CGFloat = chipHeight + gap
         self.chipHeight = chipHeight
         self.rowPitch = rowPitch
         let nodes = tree.nodes
@@ -109,50 +116,44 @@ struct HadithIsnadTreeLayout {
             var at: Int? = leaf
             while let index = at, highlighted.insert(index).inserted { at = parents[index] }
         }
-        var columns = [Int](repeating: 0, count: nodes.count)
-        var depths = [Int](repeating: 0, count: nodes.count)
-        var slot = 0
-        var deepest = 0
-        func place(_ index: Int, depth: Int) {
-            guard depth < 64 else { return }
-            depths[index] = depth
-            deepest = max(deepest, depth)
-            let children = nodes[index].children.filter { nodes.indices.contains($0) }
-            guard !children.isEmpty else {
-                columns[index] = slot
-                slot += 1
-                return
-            }
-            // This narration's road first: the one straight line down from the root.
-            let ordered = children.filter { highlighted.contains($0) } + children.filter { !highlighted.contains($0) }
-            for child in ordered { place(child, depth: depth + 1) }
-            columns[index] = columns[ordered[0]]
-        }
-        if !nodes.isEmpty { place(0, depth: 0) }
-        let width = CGFloat(max(slot, 1)) * Self.columnPitch + 2 * Self.inset + Self.rail
+        let columns = SpineTreeColumns(children: nodes.map(\.children), highlighted: highlighted)
+        let pitch = Self.columnPitch
+        // Column 0 at x 0; the rail between it and the right side.
+        func x(_ column: CGFloat) -> CGFloat { column > 0 ? Self.rail + column * pitch : column * pitch }
+        let xs = nodes.indices.map { x(columns.column[$0]) }
+        let left = (xs.min() ?? 0) - pitch / 2
+        let right = max((xs.max() ?? 0) + pitch / 2, pitch / 2 + Self.rail)
+        // The two sides equally wide, so the root stands in the middle of the whole (Abu, 2026-12-01:
+        // "have the prophet ﷺ be in the middle").
+        let half = max(-left, right)
+        let lowest = -half, highest = half
+        let shift = Self.inset - lowest
+        let width = highest - lowest + 2 * Self.inset
+        let deepest = columns.depth.max() ?? 0
         self.width = width
         self.height = CGFloat(deepest) * rowPitch + chipHeight + 2 * Self.inset
-        self.roads = slot
+        self.roads = max(columns.leaves, 1)
         self.highlighted = highlighted
+        self.spineX = shift
+        self.spine = columns.spine
         self.placed = nodes.indices.map { index in
             Placed(id: index, node: nodes[index],
-                   center: CGPoint(x: width - Self.inset - Self.rail - (CGFloat(columns[index]) + 0.5) * Self.columnPitch,
-                                   y: Self.inset + CGFloat(depths[index]) * rowPitch + chipHeight / 2),
+                   center: CGPoint(x: xs[index] + shift, y: Self.inset + CGFloat(columns.depth[index]) * rowPitch + chipHeight / 2),
                    parent: parents[index], highlighted: highlighted.contains(index))
         }
         // Each row's narrators, a man counted once on a row however many roads he stands on there; a
         // relation ("أبيه") is a man of his own.
         var byDepth: [Int: Set<Int>] = [:]
         for index in nodes.indices where nodes[index].kind == .narrator {
-            byDepth[depths[index], default: []].insert(nodes[index].narratorID.flatMap { $0 > 0 ? $0 : nil } ?? -(index + 1))
+            byDepth[columns.depth[index], default: []].insert(nodes[index].narratorID.flatMap { $0 > 0 ? $0 : nil } ?? -(index + 1))
         }
         self.levels = byDepth.keys.sorted().map { depth in
             Level(depth: depth, y: Self.inset + CGFloat(depth) * rowPitch + chipHeight / 2, count: byDepth[depth]?.count ?? 0)
         }
     }
 
-    /// Where a level's count stands: the middle of the rail.
-    var railX: CGFloat { width - Self.inset / 2 - Self.rail / 2 }
+    /// Where a level's count stands: the middle of the rail, right of the middle road.
+    var railX: CGFloat { spineX + (Self.columnPitch + Self.rail) / 2 }
 
     var size: CGSize { CGSize(width: width, height: height) }
 
@@ -223,7 +224,7 @@ struct HadithIsnadTreeLabels {
 // MARK: - The diagram
 
 /// The tree drawn: the links beneath, a chip per node over them, in the layout's coordinates (always
-/// left to right; the first road is at the right by construction). The shared image draws all of it;
+/// left to right; this narration's road is the middle by construction). The shared image draws all of it;
 /// the page's canvas draws the chips alone and strokes the links itself, as vector layers
 /// (`drawsLinks` false): a SwiftUI `Canvas` is one bitmap the size of the tree, which a tree of
 /// sixty roads (8,600 points, 25,800 pixels) is too wide to have, so its links were simply not drawn.
@@ -275,7 +276,7 @@ struct HadithIsnadTreeDiagram: View {
             }
         }
         .frame(width: layout.width, height: layout.height)
-        // The layout's coordinates are plain: the first road sits at the right by construction.
+        // The layout's coordinates are plain: the middle road is the middle by construction.
         .environment(\.layoutDirection, .leftToRight)
     }
 
@@ -490,12 +491,16 @@ struct HadithCanvasTarget {
     let frame: CGRect
     let cornerRadius: CGFloat
     let open: () -> Void
+    /// A card raised at the chip instead of `open` (a narrator's, a qiraah's): handed the chip's
+    /// frame where it stands on the canvas now, in the canvas view's own coordinates, for the
+    /// popover's anchor.
+    var anchored: ((CGRect) -> Void)? = nil
 }
 
 /// A SwiftUI view on a UIScrollView that pans in both directions and pinches to zoom (a SwiftUI
 /// ScrollView zooms nothing). Opens with the whole tree in view when that still reads, else at its
-/// natural size scrolled to the top right corner, where the root and this narration's own road
-/// stand. The whole tree is the floor of the zoom, whatever its size. A tap opens what it lands on,
+/// natural size scrolled to the top of its `focusX` (a tree's middle road, where the root and this
+/// narration's own road stand). The whole tree is the floor of the zoom, whatever its size. A tap opens what it lands on,
 /// a double tap on the ground between steps in and out.
 ///
 /// Rebuilt 2026-11-23 (Abu: "If I zoom out too much for Hadith chain image it just lags out and
@@ -517,6 +522,9 @@ struct HadithCanvasTarget {
 /// The hosted view keeps its own SwiftUI environment, so the appearance is passed in by the page.
 struct HadithZoomableCanvas<Key: Equatable, Content: View>: UIViewRepresentable {
     let contentSize: CGSize
+    /// The x (in the content) the canvas opens centred on, at its natural size: a tree's middle
+    /// road. Nil opens at the right edge.
+    var focusX: CGFloat? = nil
     /// What the content and the strokes are drawn from: they are rebuilt when it changes.
     let key: Key
     let zoom: HadithTreeZoom
@@ -551,6 +559,7 @@ struct HadithZoomableCanvas<Key: Equatable, Content: View>: UIViewRepresentable 
         scroll.addSubview(zoomView)
         scroll.zoomView = zoomView
         scroll.naturalSize = contentSize
+        scroll.focusX = focusX
         scroll.contentSize = contentSize
 
         coordinator.host = host
@@ -585,6 +594,7 @@ struct HadithZoomableCanvas<Key: Equatable, Content: View>: UIViewRepresentable 
             // Another tree (the scope left some roads out): start again from its whole.
             scroll.zoomScale = 1
             scroll.naturalSize = contentSize
+            scroll.focusX = focusX
             scroll.zoomView?.frame = CGRect(origin: .zero, size: contentSize)
             scroll.contentSize = contentSize
             scroll.needsFit = true
@@ -642,7 +652,13 @@ struct HadithZoomableCanvas<Key: Equatable, Content: View>: UIViewRepresentable 
                 show(point, at: 1)
             } else if let found = target?(point) {
                 flash(found, in: zoomView)
-                found.open()
+                if let anchored = found.anchored {
+                    // The scroll view's bounds start at its offset: the visible frame starts at zero.
+                    let onCanvas = zoomView.convert(found.frame, to: scroll)
+                    anchored(onCanvas.offsetBy(dx: -scroll.bounds.minX, dy: -scroll.bounds.minY))
+                } else {
+                    found.open()
+                }
             }
         }
 
@@ -699,14 +715,16 @@ struct HadithZoomableCanvas<Key: Equatable, Content: View>: UIViewRepresentable 
 }
 
 /// The scroll view under the canvas. On the first layout with a size it shows the whole tree when
-/// that still reads (a zoom of half or more), else the natural size scrolled to the top right
-/// corner, where the root and this narration's own road stand. The whole tree in view is as far
+/// that still reads (a zoom of half or more), else the natural size scrolled to the top of the
+/// middle road (`focusX`), where the root and this narration's own road stand. The whole tree in view is as far
 /// out as it zooms, and a tree smaller than the view sits in its middle.
 final class FittingScrollView: UIScrollView {
     /// What the scroll view zooms: a plain view the size of the tree, holding the links and the
     /// hosted chips.
     weak var zoomView: UIView?
     var naturalSize: CGSize = .zero
+    /// Where it opens across, in the content at its natural size; nil is the right edge.
+    var focusX: CGFloat?
     var needsFit = true
     private var lastBounds: CGSize = .zero
 
@@ -726,8 +744,10 @@ final class FittingScrollView: UIScrollView {
             if needsFit {
                 needsFit = false
                 zoomScale = whole >= 0.5 ? whole : 1
-                // The root and this narration's road stand at the right: open there.
-                contentOffset = CGPoint(x: max(0, contentSize.width - bounds.width), y: 0)
+                // On the middle road, where the root and this narration's own road stand.
+                let widest = max(0, contentSize.width - bounds.width)
+                let x = focusX.map { $0 * zoomScale - bounds.width / 2 } ?? widest
+                contentOffset = CGPoint(x: min(max(0, x), widest), y: 0)
             } else if zoomScale < whole {
                 // A wider canvas (the phone turned): the whole tree is larger in it.
                 zoomScale = whole
@@ -812,6 +832,10 @@ struct HadithIsnadTreeView: View {
     @State private var scope: Scope = .all
     @State private var pushedNarrator: Int?
     @State private var pushedLeaf: Leaf?
+    /// The narrator whose card is up, and where his chip stands on the canvas (kept while the card
+    /// fades out); a tap on a narrator raises it before his page.
+    @State private var carded: (id: Int, anchor: CGRect)?
+    @State private var showsCard = false
     @State private var missing = false
     @State private var showsAbout = false
     /// The tree as the scope leaves it, laid out; nil while it loads, or when the scope leaves
@@ -974,7 +998,7 @@ struct HadithIsnadTreeView: View {
                     .font(.caption.weight(.medium))
                     .foregroundColor(.primary.opacity(0.85))
                 // Which narrations it was counted over, so a tree that draws two Companions beside a
-                // count of one says why (2026-11-30), and what the numbers at the right edge are.
+                // count of one says why (2026-11-30), and what the numbers beside the middle road are.
                 + Text(verbatim: summary.counted > 0 ? HadithTermCard.countedNote(summary) + " " : "")
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -983,7 +1007,7 @@ struct HadithIsnadTreeView: View {
                        : String(localized: "Counted from the chains in this app's books: ten or more at every level, as-Suyuti's measure for mutawaatir. A count of narrators, not a grade."))
                     .font(.caption)
                     .foregroundColor(.secondary)
-                + Text(verbatim: " " + String(localized: "The numbers at the right edge count the narrators on each level of the tree."))
+                + Text(verbatim: " " + String(localized: "The numbers beside the middle road count the narrators on each level of the tree."))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -1013,6 +1037,7 @@ struct HadithIsnadTreeView: View {
         let layout = drawn.layout
         return HadithZoomableCanvas(
             contentSize: layout.size,
+            focusX: layout.spineX,
             key: CanvasKey(serial: drawn.serial, appearance: appearance, colorScheme: colorScheme),
             zoom: zoom,
             strokes: [HadithCanvasStroke(path: drawn.links.faint, color: faint, width: Links.faintWidth),
@@ -1029,6 +1054,15 @@ struct HadithIsnadTreeView: View {
                 .environment(\.injectedAppearance, appearance)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A narrator's card, its arrow at his chip where it stands on the canvas when tapped.
+        .popover(isPresented: $showsCard, attachmentAnchor: .rect(.rect(carded?.anchor ?? .zero))) {
+            if let carded {
+                HadithNarratorCardPopover(narratorID: carded.id) {
+                    showsCard = false
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { pushedNarrator = carded.id }
+                }
+            }
+        }
         .overlay(alignment: .bottomTrailing) { HadithTreeZoomControls(zoom: zoom) }
         .overlay(alignment: .top) { Divider() }
     }
@@ -1039,19 +1073,26 @@ struct HadithIsnadTreeView: View {
         guard let placed = layout.chip(at: point) else { return nil }
         let node = placed.node
         let open: () -> Void
+        var anchored: ((CGRect) -> Void)?
         switch node.kind {
         case .root:
             return nil
         case .narrator:
             guard let narratorID = node.narratorID else { return nil }
             open = { pushedNarrator = narratorID }
+            // His card first, his page from it.
+            anchored = { anchor in
+                settings.hapticFeedback()
+                carded = (narratorID, anchor)
+                showsCard = true
+            }
         case .compiler:
             open = { pushedLeaf = Leaf(slug: node.slug, ids: node.refs.map(\.idInBook)) }
         }
-        return HadithCanvasTarget(frame: layout.chipFrame(placed), cornerRadius: HadithIsnadTreeLayout.chipCorner) {
+        return HadithCanvasTarget(frame: layout.chipFrame(placed), cornerRadius: HadithIsnadTreeLayout.chipCorner, open: {
             settings.hapticFeedback()
             open()
-        }
+        }, anchored: anchored)
     }
 
     /// The scope, in the slider menu every list of these pages carries. (The English names were a
@@ -1158,7 +1199,7 @@ struct HadithIsnadTreeSheet: View {
 /// Step in, step out, the whole tree: for a Mac, an iPad with a mouse, and a reader who prefers
 /// buttons to a pinch. A view of its own, so a zoom that reaches an end redraws these three buttons
 /// and not the page behind them.
-private struct HadithTreeZoomControls: View {
+struct HadithTreeZoomControls: View {
     @Environment(\.appearance) private var appearance
     private let settings = Settings.shared
 

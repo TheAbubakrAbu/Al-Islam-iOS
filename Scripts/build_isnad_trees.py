@@ -126,6 +126,8 @@ def parse_layers(text):
             if '@' in node_text:
                 node_text, found = node_text.split('@')
                 narrator = int(found)
+            if node_text.endswith('p'):      # "وعنه", the narrator of the row before (2026-12-01)
+                node_text = node_text[:-1]
             joint = node_text.endswith('j')
             if joint:
                 node_text = node_text[:-1]
@@ -142,6 +144,10 @@ def parse_code(code):
     if '~' in code:
         code, _ = code.split('~')
     count, body = code.split(':', 1)
+    # "<tokens>[s][f<a>.<b>]": a chain its compiler gives without his own link, and one whose foot is
+    # not the book's compiler (Hadith-JSON-Engine's marks, 2026-12-01).
+    marks = count.lstrip('0123456789')
+    count = count[:len(count) - len(marks)]
     prophet = '!' in body
     if prophet:
         body, _ = body.split('!')
@@ -151,7 +157,8 @@ def parse_code(code):
         for road in roads.split('#'):
             layers_text, _, _ = road.partition('^')
             branches.append(parse_layers(layers_text))
-    return dict(count=int(count), branches=branches, shared=parse_layers(body), prophet=prophet)
+    return dict(count=int(count), branches=branches, shared=parse_layers(body), prophet=prophet,
+                suspended='s' in marks, foot='f' in marks)
 
 
 def read_chains():
@@ -178,6 +185,10 @@ def read_chains():
             raw = item.arabic.split()
             parsed = parse_code(payload.decode('ascii'))
             assert parsed['count'] == len(raw), (slug, id_in_book)
+            if parsed['suspended'] or parsed['foot']:
+                # A tree hangs each road from its compiler; this one has no link of his own to its first
+                # narrator, or another man at its foot, so it would draw a link the text does not make.
+                continue
             out[(slug, id_in_book)] = (parsed, raw, [chains.key(t) for t in raw])
     return out, compilers
 

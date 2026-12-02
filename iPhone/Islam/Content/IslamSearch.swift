@@ -60,7 +60,7 @@ enum IslamArticleHome: String, Hashable, CaseIterable {
         case .guides: return "How-To Guides"
         case .proving: return "Proving Islam"
         case .stories: return "Stories of the Prophets"
-        case .companions: return "SaHaabah, Ahlul Bayt & Salaf"
+        case .companions: return "Sahabah, Ahlul Bayt & Salaf"
         case .religions: return "Refuting Religions"
         case .preservation: return "Preservation of the Quran"
         case .hadithScience: return "Science of Hadith"
@@ -87,7 +87,7 @@ enum IslamArticleHome: String, Hashable, CaseIterable {
     var subtitle: String {
         switch self {
         case .pillars: return "The Five Pillars and Six Beliefs"
-        case .guides: return "WuDu, Salaah, Jumuah, and more"
+        case .guides: return "Wudu, Salah, Jumuah, and more"
         case .proving: return "The complete case that Islam is true, one line of evidence at a time"
         case .stories: return "From Adam to Isa, told from the Quran and sound hadith"
         case .companions: return "The Companions, the Prophet\u{2019}s household, and the early generations"
@@ -296,7 +296,7 @@ enum IslamArticleCatalog {
     /// that we have full Islamic resources for certain things we should remove them from where they
     /// originally were ... so it doesn't get crowded"): all of ANSWERING OTHER PATHS (Refuting Religions)
     /// and HADITH & ITS SCIENCES (Science of Hadith), the Companions, the Ahlul Bayt, the Wives, the
-    /// Caliphates and the scholars of the SaHaabah and the Salaf (SaHaabah, Ahlul Bayt & Salaf), and the
+    /// Caliphates and the scholars of the SaHaabah and the Salaf (Sahabah, Ahlul Bayt & Salaf), and the
     /// Compilation of the Quran (Preservation of the Quran). Then the same evening the four qiraat pages, The
     /// 7 AHruf, The 10 Qiraat, Do the Qiraat Contradict? and How the Riwaayaat Differ on the Page (Abu: "Put
     /// all the qiraat stuff in preservation of the Quran and in qiraat explorer"), to its THE AHRUF AND THE
@@ -832,6 +832,10 @@ enum IslamArticleCatalog {
         library("THE PEOPLE OF THE BOOK", .religions, [
             .existing("ChristianityAnswerView"),
             .existing("JudaismAnswerView"),
+            .new("ReligionsYahwehView", "Is Yahweh a Name of Allah?", "yahweh",
+                 ["yahweh", "yhwh", "jehovah", "tetragrammaton", "adonai", "the lord", "name of god", "names of allah", "ehyeh", "i am who i am", "exodus 3:14", "burning bush", "ibn ashur", "ibn aashoor", "tahrir wa tanwir", "haya sharahaya", "ahya sharahiya", "greatest name", "ism al-azam", "al-hayy al-qayyum", "huwa", "tawqifi", "tawqeefi", "hebrew"]),
+            .new("ReligionsFatherView", "Is Allah a Father in Any Sense?", "father",
+                 ["father", "god the father", "abba", "son of god", "sons of god", "children of god", "iyal allah", "family of allah", "ambiguous terms", "alfaz mujmalah", "istifsar", "jism", "body", "rabb", "lord", "raina", "baal", "hosea", "ishi", "al-jawab as-sahih", "ibn taymiyyah", "5:18", "112:3", "names of allah"]),
         ]),
         library("THE RELIGIONS OF THE EAST", .religions, [
             .existing("HinduismAnswerView"),
@@ -4163,6 +4167,27 @@ enum ArticleSources {
             ArticleSource(title: "Al-FiSal fil-Milal wal-Ahwaa' wan-NiHal", subtitle: "Ibn Hazm"),
             ArticleSource(title: "Question about the distortion to which the Torah was subjected", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/305743"),
             ArticleSource(title: "The misguidance of the Jews with regard to ‘aqeedah", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/9905"),
+        ],
+        "ReligionsYahwehView": [
+            ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari, with the graded Sunan"),
+            ArticleSource(title: "At-Tahreer wat-Tanweer", subtitle: "Ibn Aashoor, under 20:14 and 36:15"),
+            ArticleSource(title: "Tafsir Abd ar-Razzaaq and Jaami‘ al-Bayaan", subtitle: "Abd ar-Razzaaq and at-Tabari, under 10:22"),
+            ArticleSource(title: "Al-MuSannaf", subtitle: "Ibn Abi Shaybah, with Ibn Kathir’s Tafsir under 20:46"),
+            ArticleSource(title: "Al-Jaami‘ li AHkaam al-Quran", subtitle: "Al-Qurtubi, under 27:40"),
+            ArticleSource(title: "Fath al-Bari", subtitle: "Ibn Hajar, Kitaab ad-Da‘awaat, on the greatest name"),
+            ArticleSource(title: "Zad al-Ma‘aad", subtitle: "Ibn al-Qayyim"),
+            ArticleSource(title: "Al-Qawaa‘id al-Muthla", subtitle: "Ibn Uthaymeen, on the names of Allah"),
+            ArticleSource(title: "The name Yahweh in the Torah", subtitle: "IslamQA, answer 393818 (Arabic)", url: "https://islamqa.info/ar/answers/393818"),
+            ArticleSource(title: "Do Muslims Believe “YHWH” Is Allah’s Name?", subtitle: "The Orthodox Muslim (video)", url: "https://www.youtube.com/watch?v=FbthjvC1UoM"),
+        ],
+        "ReligionsFatherView": [
+            ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim"),
+            ArticleSource(title: "Majmoo‘ al-Fataawa", subtitle: "Ibn Taymiyyah, 12/114 and 13/145-146, on ambiguous terms"),
+            ArticleSource(title: "Al-Jawaab as-Sahih li man Baddala Deen al-MaseeH", subtitle: "Ibn Taymiyyah, 3/194 and 4/150-151"),
+            ArticleSource(title: "Majma‘ az-Zawaa’id", subtitle: "Al-Haythami, on the narration of ‘iyaal Allah"),
+            ArticleSource(title: "Sunan Sa‘eed ibn ManSoor", subtitle: "The report from Umar, no. 807"),
+            ArticleSource(title: "Saying “we are all children of God”", subtitle: "IslamQA, answer 26728 (Arabic)", url: "https://islamqa.info/ar/answers/26728"),
+            ArticleSource(title: "Is Allah A Father In ANY Sense? (Answered)", subtitle: "The Orthodox Muslim (video)", url: "https://www.youtube.com/watch?v=z96N5-wvmJE"),
         ],
         "HinduismAnswerView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),

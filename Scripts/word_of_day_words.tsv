@@ -1,0 +1,311 @@
+# Word of the Day: id (Tilawa's curation, Scripts/build_word_of_day.py), the transliteration of the
+# anchor token (the app's word-by-word transliteration), and the meaning shown on the card.
+# Reviewed by hand, 2026-12-01: the meaning names the WORD, so Quran.com's in-sentence helpers ((is), (of),
+# [the]) are gone and a sense that held only at the anchor gives way to the word's own.
+# Change a row, then rerun the builder.
+wod-001	al-ḥamdu	all praise and thanks
+wod-002	l-ʿālamīna	the worlds
+wod-003	l-raḥmāni	the Most Gracious
+wod-004	l-raḥīmi	the Most Merciful
+wod-005	l-mul'ku	the kingship
+wod-006	l-qudūsu	the Holy One
+wod-007	l-salāma	peace
+wod-008	l-ʿazīzu	the All-Mighty
+wod-009	l-ḥakīmu	the All-Wise
+wod-010	l-ghafūru	the Oft-Forgiving
+wod-011	l-wadūdu	the Most Loving
+wod-012	l-nūri	the light
+wod-013	l-ḥaqu	the truth
+wod-014	l-khāliqu	the Creator
+wod-015	l-ṣalata	the prayer
+wod-016	l-zakata	zakah
+wod-017	l-ṣiyāmu	fasting
+wod-018	l-ḥaja	the Hajj
+wod-019	l-duʿāi	supplication
+wod-020	l-tawbatu	repentance
+wod-021	l-sujūdi	prostration; those who prostrate
+wod-022	l-dhakaru	the male
+wod-023	l-aymāna	the oaths
+wod-024	l-taqwā	righteousness; mindfulness of Allah
+wod-025	l-iḥ'sāni	doing good
+wod-026	l-yaqīnu	the certainty
+wod-027	l-kitābu	the Book
+wod-028	l-qur'ānu	the Quran
+wod-029	āyātin	signs; verses
+wod-030	sūratun	a surah
+wod-031	l-fur'qāna	the Criterion
+wod-032	l-bayināti	the clear proofs
+wod-033	l-ḥik'mata	wisdom
+wod-034	l-mīzāna	the balance
+wod-035	l-qaṣaṣu	the narration
+wod-036	l-amthāla	the examples
+wod-037	l-ghaybi	the unseen
+wod-038	l-janata	Paradise
+wod-039	l-nāra	the Fire
+wod-040	l-qiyāmati	the Resurrection
+wod-041	l-ākhiratu	the Hereafter
+wod-042	l-sāʿatu	the Hour
+wod-043	l-baʿthi	the raising of the dead
+wod-044	l-ḥisābi	the reckoning
+wod-045	l-fir'dawsi	al-Firdaws, the highest Paradise
+wod-046	jahannamu	Hell
+wod-047	l-malāikati	the angels
+wod-048	l-rūḥi	the soul; the spirit
+wod-049	l-ʿarshi	the Throne
+wod-050	bil-ṣabri	through patience
+wod-051	l-ṣid'qi	truthfulness
+wod-052	bil-ʿadli	in justice
+wod-053	l-ʿafwa	the surplus; what is given freely
+wod-054	l-raḥmata	the mercy
+wod-055	l-maghfirati	forgiveness
+wod-056	l-bira	righteousness
+wod-057	l-khayru	the good
+wod-058	l-maʿrūfi	what is right
+wod-059	l-insānu	humankind
+wod-060	l-nāsi	the people
+wod-061	l-mu'minūna	the believers
+wod-062	l-mutaqīna	the righteous ones
+wod-063	l-ṣāliḥīna	the righteous
+wod-064	l-ṣābirīna	the patient ones
+wod-065	l-shākirīna	the grateful ones
+wod-066	l-muḥ'sinīna	the good-doers
+wod-067	l-mukh'laṣīna	the sincere
+wod-068	l-shuhadāi	the witnesses
+wod-069	l-rasūlu	the Messenger
+wod-070	l-nabiyu	the Prophet
+wod-071	ummatan	a community
+wod-072	l-shamsa	the sun
+wod-073	l-qamara	the moon
+wod-074	l-nujūma	the stars
+wod-075	l-samāi	the sky
+wod-076	l-arḍi	the earth
+wod-077	l-jibāla	the mountains
+wod-078	l-baḥra	the sea
+wod-079	l-riyāḥa	the winds
+wod-080	l-shajari	the trees
+wod-081	l-thamarāti	the fruits
+wod-082	l-nakhli	the date-palm
+wod-083	wal-zaytūna	and the olives
+wod-084	l-naḥli	the bee
+wod-085	l-ʿankabūti	the spider
+wod-086	l-fīli	the Elephant
+wod-087	al-layli	the night
+wod-088	l-nahāri	the daytime
+wod-089	l-fajri	the dawn
+wod-090	wal-ḍuḥā	by the morning brightness
+wod-091	wal-ʿaṣri	by the time
+wod-092	l-mashriqu	the east
+wod-093	l-maghribi	the west
+wod-094	l-qalbi	the heart
+wod-095	l-nafsa	the soul; the self
+wod-096	yaʿqilūna	they use reason
+wod-097	l-baṣari	sight; the eye
+wod-098	l-samʿa	the hearing
+wod-099	l-ʿayni	the eye
+wod-100	l-wālidayni	the parents
+wod-101	l-arḥāmi	the wombs
+wod-102	l-yatāmā	the orphans
+wod-103	wal-masākīni	and the needy
+wod-104	wal-jāri	and the neighbor
+wod-105	ikh'watun	brothers and sisters
+wod-106	l-nisāa	the women
+wod-107	al-rijālu	the men
+wod-108	dhurriyyatun	offspring; descendants
+wod-109	l-azwāja	the pairs; spouses
+wod-110	l-ajala	the term
+wod-111	l-qadri	the Decree
+wod-112	l-riz'qi	sustenance
+wod-113	l-mawti	death
+wod-114	l-ḥayati	the life
+wod-115	l-dun'yā	this world
+wod-116	l-fit'nati	trial; discord
+wod-117	muṣībatun	a misfortune
+wod-118	l-naṣru	help; victory
+wod-119	l-fatḥu	victory; opening
+wod-120	l-sil'mi	Islam
+wod-121	l-ḥarbi	the war
+wod-122	l-kuf'ra	disbelief
+wod-123	l-shir'ka	associating partners
+wod-124	l-nifāqi	hypocrisy
+wod-125	ghaflatin	heedlessness
+wod-126	l-hawā	the desire
+wod-127	l-kibaru	old age
+wod-128	ḥasadan	envy
+wod-129	is'rāfan	extravagance
+wod-130	l-hudā	the guidance
+wod-131	l-ḍalālata	misguidance
+wod-132	l-ṣirāṭa	the path
+wod-133	l-sabīli	the way
+wod-134	l-ṭarīqati	the Way
+wod-135	shifāon	a healing
+wod-136	mawʿiẓatun	an admonition
+wod-137	l-bush'rā	the glad tidings
+wod-138	l-nadhīru	the warner
+wod-139	l-bashīru	the bearer of glad tidings
+wod-140	l-sakīnata	tranquility
+wod-141	l-muṭ'ma-inatu	the one at rest; reassured
+wod-142	l-kawthara	Al-Kauthar
+wod-143	tasnīmin	Tasneem
+wod-144	zanjabīlan	ginger
+wod-145	salsabīlan	Salsabil
+wod-146	ʿilliyyūna	Illiyyun
+wod-147	sijjīnin	Sijjin
+wod-148	l-ṭāriqu	the night comer
+wod-149	l-ṣamadu	the Eternal, the Absolute
+
+# The app's own words (2026-12-01, wod-150 on): id, the anchor token as written, its place
+# surah:ayah:token (1-based), the transliteration (the app's word-by-word) and the meaning. Chosen
+# for this app from the Quranic Arabic Corpus, themes interleaved: Allah and His names, worship,
+# revelation, the Hereafter, people, the prophets, creation, the body, good and wrong, life, and six
+# verbs the Quran repeats.
+wod-150	ٱلۡخَلۡقُ	7:54:27	l-khalqu	the creation
+wod-151	ٱللَّهِ	1:1:2	l-lahi	Allah
+wod-152	ٱلۡإِيمَٰنِۚ	9:23:13	l-īmāni	faith
+wod-153	ٱلۡقَوۡمِ	2:250:14	l-qawmi	the people; a nation
+wod-154	ٱلۡيَوۡمَ	2:249:40	l-yawma	the day; today
+wod-155	نِعۡمَةَ	2:211:11	niʿ'mata	favor; blessing
+wod-156	ٱلۡعِلۡمِ	2:120:23	l-ʿil'mi	the knowledge
+wod-157	ٱلۡإِثۡمِ	5:2:45	l-ith'mi	sin
+wod-158	مُحَمَّدٌ	3:144:2	muḥammadun	Muhammad
+wod-159	ٱلدَّهۡرُۚ	45:24:12	l-dahru	time; the ages
+wod-160	ٱلۡمَآءُۚ	2:74:25	l-māu	water
+wod-161	رَبِّ	1:2:3	rabbi	Lord
+wod-162	ٱقۡرَأۡ	96:1:1	iq'ra	read!
+wod-163	ٱلۡإِسۡلَٰمُۗ	3:19:5	l-is'lāmu	Islam; submission to Allah
+wod-164	ٱلۡعِبَادِۚ	36:30:3	l-ʿibādi	the servants; the worshippers
+wod-165	وَجۡهُ	2:115:7	wajhu	face
+wod-166	ٱلۡعَذَابِ	2:49:8	l-ʿadhābi	the punishment
+wod-167	ٱلۡفَضۡلِ	2:105:24	l-faḍli	the bounty; grace
+wod-168	ٱلۡأَنۡهَٰرُۖ	2:25:12	l-anhāru	the rivers
+wod-169	ٱلتَّوۡرَىٰةَ	3:3:10	l-tawrāta	the Torah
+wod-170	ٱلذُّنُوبَ	3:135:14	l-dhunūba	the sins
+wod-171	إِلَٰهٗا	2:133:23	ilāhan	a god
+wod-172	ٱلۡمُسۡلِمِينَ	6:163:8	l-mus'limīna	the Muslims; those who submit
+wod-173	أَحۡمَدُۖ	61:6:24	aḥmadu	Ahmad, a name of the Prophet
+wod-174	ٱلۡكَٰفِرِينَ	2:34:13	l-kāfirīna	the disbelievers
+wod-175	ٱلطَّيۡرِ	2:260:21	l-ṭayri	the birds
+wod-176	ٱلۡجَحِيمِ	2:119:10	l-jaḥīmi	the blazing Fire
+wod-177	ٱلۡعُمُرِ	16:70:10	l-ʿumuri	lifetime; age
+wod-178	ٱلۡحَسَنَةَ	7:95:5	l-ḥasanata	the good; a good deed
+wod-179	سُبۡحَٰنَ	17:1:1	sub'ḥāna	glory be to; exalted is
+wod-180	ٱلدِّينِ	1:4:3	l-dīni	the Judgment; the religion
+wod-181	ٱلۡإِنجِيلَ	5:46:14	l-injīla	the Gospel
+wod-182	ٱلۡأَنۡعَٰمِ	4:119:6	l-anʿāmi	livestock; cattle
+wod-183	ٱلظَّٰلِمِينَ	2:35:18	l-ẓālimīna	the wrongdoers
+wod-184	ٱلسَّيِّئَةِ	7:95:4	l-sayi-ati	the bad; an evil deed
+wod-185	ٱلۡعَلِيمُ	2:32:11	l-ʿalīmu	the All-Knowing
+wod-186	ٱلنَّعِيمِ	5:65:12	l-naʿīmi	bliss
+wod-187	إِبۡرَٰهِـۧمَ	2:124:4	ib'rāhīma	Ibrahim (Abraham)
+wod-188	ٱصۡبِرۡ	38:17:1	iṣ'bir	be patient!
+wod-189	ٱلۡحِجَارَةِ	2:74:14	l-ḥijārati	the stones
+wod-190	ٱلذِّكۡرُ	15:6:6	l-dhik'ru	the Reminder; remembrance
+wod-191	ٱلصَّٰلِحَٰتِ	2:25:5	l-ṣāliḥāti	righteous deeds
+wod-192	ٱلۡمُنَٰفِقِينَ	4:61:12	l-munāfiqīna	the hypocrites
+wod-193	وَٱلۡقَلَمِ	68:1:2	wal-qalami	by the pen
+wod-194	يَدُ	5:64:3	yadu	hand
+wod-195	ٱلسَّمِيعُ	2:127:13	l-samīʿu	the All-Hearing
+wod-196	ٱلتُّرَابِۗ	16:59:15	l-turābi	dust; soil
+wod-197	مَتَٰعَۢا	2:236:21	matāʿan	enjoyment; provision
+wod-198	ظُلۡمٗا	3:108:10	ẓul'man	injustice; wrongdoing
+wod-199	ٱلۡمَأۡوَىٰ	32:19:8	l-mawā	the refuge; the abode
+wod-200	ٱلۡمَسۡجِدِ	2:144:13	l-masjidi	the masjid; the mosque
+wod-201	ٱلصَّٰدِقِينَ	5:119:6	l-ṣādiqīna	the truthful
+wod-202	ٱلۡحُسۡنَىٰۚ	4:95:26	l-ḥus'nā	the best; the finest reward
+wod-203	مُوسَىٰٓ	2:51:3	mūsā	Musa (Moses)
+wod-204	ٱلطِّينِ	3:49:15	l-ṭīni	clay
+wod-205	ٱلۡبَصِيرُ	17:1:21	l-baṣīru	the All-Seeing
+wod-206	كَلِمَتُ	6:115:2	kalimatu	word
+wod-207	ٱلۡقِبۡلَةَ	2:143:15	l-qib'lata	the qiblah, the direction of prayer
+wod-208	ٱلصُّورِۚ	6:73:18	l-ṣūri	the Trumpet
+wod-209	ٱلنُّطۡفَةَ	23:14:3	l-nuṭ'fata	the drop of fluid
+wod-210	ٱلۡمُفۡلِحُونَ	2:5:8	l-muf'liḥūna	the successful
+wod-211	ٱلۡكَذِبَ	3:75:35	l-kadhiba	the lie; lying
+wod-212	ٱلۡخَبِيرُ	6:18:7	l-khabīru	the All-Aware
+wod-213	يَتَفَكَّرُونَ	7:176:30	yatafakkarūna	they reflect
+wod-214	ٱلۡقِسۡطَ	21:47:3	l-qis'ṭa	justice; equity
+wod-215	ٱلۡأَمۡوَٰلِ	2:155:8	l-amwāli	wealth; possessions
+wod-216	ٱلصَّدَقَٰتِ	2:271:3	l-ṣadaqāti	charities; alms
+wod-217	عِيسَى	2:87:10	ʿīsā	Isa (Jesus)
+wod-218	ٱلسَّحَابَ	13:12:8	l-saḥāba	the clouds
+wod-219	ٱلۡحَدِيثِ	18:6:10	l-ḥadīthi	speech; the account
+wod-220	ٱلشَّفَٰعَةَ	19:87:3	l-shafāʿata	intercession
+wod-221	ٱلۡخَٰسِرُونَ	2:27:20	l-khāsirūna	the losers
+wod-222	ٱلۡقَدِيرُ	30:54:25	l-qadīru	the All-Powerful
+wod-223	رَمَضَانَ	2:185:2	ramaḍāna	Ramadan
+wod-224	ٱلۡفُلۡكِ	7:64:6	l-ful'ki	the ship; ships
+wod-225	ٱلصُّدُورِ	3:119:27	l-ṣudūri	the chests; the hearts
+wod-226	ٱلۡأَمَانَةَ	33:72:3	l-amānata	the Trust
+wod-227	ٱلۡبَٰطِلَ	8:8:4	l-bāṭila	falsehood
+wod-228	ٱلۡحَيُّ	2:255:6	l-ḥayu	the Ever-Living
+wod-229	أَهۡلِ	2:105:6	ahli	people; family
+wod-230	أَجۡرُ	3:136:14	ajru	reward; wage
+wod-231	ٱلنَّبَإِ	78:2:2	l-naba-i	the news; the tidings
+wod-232	ٱلذَّهَبِ	3:14:11	l-dhahabi	gold
+wod-233	مَرۡيَمَ	2:87:12	maryama	Maryam (Mary)
+wod-234	ٱلۡكَعۡبَةِ	5:95:26	l-kaʿbati	the Kaaba
+wod-235	ٱلطَّعَامِ	3:93:3	l-ṭaʿāmi	food
+wod-236	ٱلۡمَوَدَّةَ	42:23:16	l-mawadata	love; affection
+wod-237	ٱلۡقَيُّومُۚ	2:255:7	l-qayūmu	the Self-Sustaining, who sustains all
+wod-238	تَشۡكُرُونَ	2:52:8	tashkurūna	you give thanks
+wod-239	ٱلۡغَضَبُ	7:154:5	l-ghaḍabu	anger; wrath
+wod-240	أَصۡحَٰبُ	2:39:6	aṣḥābu	companions
+wod-241	ٱلۡحَدِيدِۖ	18:96:3	l-ḥadīdi	iron
+wod-242	ٱلۡفَوۡزُ	4:13:17	l-fawzu	the triumph; success
+wod-243	مَكَّةَ	48:24:9	makkata	Makkah
+wod-244	بُرۡهَٰنٞ	4:174:5	bur'hānun	a clear proof
+wod-245	ٱلۡغَنِيُّ	6:133:2	l-ghaniyu	the Self-Sufficient
+wod-246	وَٱلرُّمَّانَ	6:99:29	wal-rumāna	and the pomegranates
+wod-247	نُوحٖ	4:163:8	nūḥin	Nuh (Noah)
+wod-248	ٱلۡيُسۡرَ	2:185:31	l-yus'ra	ease
+wod-249	ءَابَآءِ	24:31:27	ābāi	fathers; forefathers
+wod-250	وَٱلۡعُمۡرَةَ	2:196:3	wal-ʿum'rata	and the Umrah
+wod-251	ٱلۡخَٰلِدِينَ	7:20:25	l-khālidīna	those who abide forever
+wod-252	ٱلسِّحۡرَ	2:102:16	l-siḥ'ra	magic; sorcery
+wod-253	لِبَاسٞ	2:187:9	libāsun	a garment; clothing
+wod-254	وَٱلتِّينِ	95:1:1	wal-tīni	by the fig
+wod-255	ٱلۡحَمِيدِ	14:1:16	l-ḥamīdi	the Praiseworthy
+wod-256	ٱلۡأَعۡمَىٰ	6:50:25	l-aʿmā	the blind
+wod-257	ٱلۡأَلۡبَٰبِ	2:179:6	l-albābi	minds; understanding
+wod-258	أُمِّ	28:7:3	ummi	mother
+wod-259	ٱلۡخَوۡفِ	2:155:4	l-khawfi	fear
+wod-260	ٱلۡحَرَامِۚ	2:144:14	l-ḥarāmi	sacred; forbidden
+wod-261	عَسَلٖ	47:15:25	ʿasalin	honey
+wod-262	ٱلۡحَلِيمُ	11:87:19	l-ḥalīmu	the Forbearing
+wod-263	ٱلۡجِنَّ	6:100:4	l-jina	the jinn
+wod-264	ءَادَمَ	2:31:2	ādama	Adam
+wod-265	تَتَّقُونَ	2:21:11	tattaqūna	you are mindful of Allah
+wod-266	ٱلظَّنِّۚ	4:157:31	l-ẓani	assumption; suspicion
+wod-267	وَٱلۡأَوۡلَٰدِ	17:64:13	wal-awlādi	and the children
+wod-268	ٱلۡإِبِلِ	6:144:2	l-ibili	the camels
+wod-269	عَرَبِيّٗا	12:2:4	ʿarabiyyan	Arabic
+wod-270	حَنِيفٗاۖ	2:135:11	ḥanīfan	upright in faith
+wod-271	ٱلتَّوَّابُ	2:37:10	l-tawābu	the Accepter of repentance
+wod-272	ٱلۡعَهۡدَ	17:34:15	l-ʿahda	the covenant; the promise
+wod-273	ٱلدَّارُ	2:94:5	l-dāru	the home; the abode
+wod-274	ٱلشَّيۡطَٰنُ	2:36:2	l-shayṭānu	Satan; the devil
+wod-275	ٱلۡهُدۡهُدَ	27:20:7	l-hud'huda	the hoopoe
+wod-276	ٱلۡقُرۡبَىٰ	2:83:13	l-qur'bā	kinship; near relatives
+wod-277	يُوسُفُ	12:4:3	yūsufu	Yusuf (Joseph)
+wod-278	ٱلۡخَٰشِعِينَ	2:45:8	l-khāshiʿīna	the humble
+wod-279	ٱللَّطِيفُ	6:103:8	l-laṭīfu	the Subtle, the Kind
+wod-280	رَيۡبَۛ	2:2:4	rayba	doubt
+wod-281	لِسَانِ	5:78:8	lisāni	tongue; language
+wod-282	بَقَرَةٗۖ	2:67:10	baqaratan	a cow
+wod-283	ٱلۡجَمِيلَ	15:85:14	l-jamīla	beautiful; gracious
+wod-284	بَرۡزَخٌ	23:100:13	barzakhun	a barrier
+wod-285	ٱلصُّمُّ	8:22:7	l-ṣumu	the deaf
+wod-286	ٱلۡبَشَرِ	19:26:8	l-bashari	human beings
+wod-287	شُورَىٰ	42:38:7	shūrā	consultation
+wod-288	ٱلۡوَكِيلُ	3:173:17	l-wakīlu	the Trustee; the One relied on
+wod-289	ٱسۡتَغۡفِرُواْ	11:3:2	is'taghfirū	seek forgiveness!
+wod-290	ٱلۡحُوتَ	18:63:9	l-ḥūta	the fish; the whale
+wod-291	ٱلۡعَٰقِبَةَ	11:49:18	l-ʿāqibata	the outcome; the end
+wod-292	إِبۡلِيسَ	2:34:8	ib'līsa	Iblis
+wod-293	ٱلرِّبَوٰاْ	2:275:3	l-riba	usury; interest
+wod-294	لِّـجِبۡرِيلَ	2:97:5	lijib'rīla	to Jibril (Gabriel)
+wod-295	ٱلطَّيِّبَٰتُ	5:4:8	l-ṭayibātu	the good things; what is pure
+wod-296	كُرۡسِيُّهُ	2:255:42	kur'siyyuhu	His Kursi, His Footstool
+wod-297	خَلِيفَةٗۖ	2:30:9	khalīfatan	a successor on earth
+wod-298	جِهَادٗا	25:52:6	jihādan	striving; jihad
+wod-299	ٱلۡوَلِيُّ	42:9:8	l-waliyu	the Protecting Friend
+wod-300	ٱلۡكَهۡفِ	18:9:5	l-kahfi	the Cave

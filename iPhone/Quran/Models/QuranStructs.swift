@@ -642,6 +642,11 @@ struct ShareSettings: Equatable {
     var cleanArabic = false
     var hideArabicDots = false
     var showTajweed = false
+    /// The riwayah's chain to the Prophet ﷺ on the card and in the text (Share Ayah's Chain chip).
+    /// Never remembered: a riwayah is one for the whole Quran, so its chain is the same on every ayah,
+    /// and the sheet opens without it each time (Abu, 2026-12-01: "reset show chain for qiraah and Quran
+    /// every time but not for Hadith").
+    var includeChain = false
 }
 
 /// The other ways a reciter's name is written and searched for (Abu, 2026-09-20: "ayoub, ayyoub,

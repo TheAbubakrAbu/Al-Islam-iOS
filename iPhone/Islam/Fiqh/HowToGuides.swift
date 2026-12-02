@@ -175,7 +175,8 @@ struct GuideDuaRow: View {
             useQuranicFont: quranDisplay.useFontArabic,
             alwaysTrailing: true,
             speechEnabled: true,
-            source: shown.reference
+            source: shown.reference,
+            sourceTarget: shown.sourceTarget
         )
         .equatable()
         .spokenRowWash(shown.arabicText)

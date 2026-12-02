@@ -27,13 +27,28 @@ import SwiftUI
 // - Each tab's settings page names that tab's questions and carries its switch
 //   (`HelpDoorsSettingsSection`); Appearance > Look and Feel switches all four at once.
 //
-// Each card presents its own sheet from its own state. A `.sheet` on the Section would be one Bool
-// with two presenters (the sheet closed itself on first open, see `sheet-on-section-double-bridge`).
+// Each card presented its own sheet from its own state until 2026-12-01 (a `.sheet` on the Section
+// would be one Bool with two presenters, see `sheet-on-section-double-bridge`).
+//
+// 2026-12-01 (Abu, who had called the section "lowkey mad chopped and annoying", on the choices for it:
+// "Do whatever u think is best"): the section left the tabs. Each tab's capsule row (Tutorial, About,
+// then the tab's own doors; `TabCapsuleRow`) carries a Need a Hand? capsule, and the questions live in
+// the ONE sheet it opens (`HelpDoorsSheet`, raised from the tab bar root by `HelpDoorsPresenter`). A
+// question pushes its answer inside that sheet rather than raising a second one. "New to This Tab?" is
+// gone: the Tutorial capsule leads the same row and is the tab's nudge now, so the run no longer
+// starts with the tutorial. The collapse arrow and its trash went with the section.
+//
+// Later the same day (Abu: "Have more things on it too as well as unique features and beginner
+// features and whatnot have that be a section"): each tab has a few more questions (Flight Mode, the
+// adhan's sound and the mosque's offsets; Test Mode and the reciters; the hadith's sizes; the Islam
+// tab's Arabic font), and the sheet goes on past them: the tab's Unique Features and Beginner Features
+// (`HelpDoorFeatures`, its own tips), then MORE (the tab's tutorial and its tips).
+//
 // No em dashes and no spaced hyphens in any of this text (house rule); quoted labels are the app's own.
 
 /// The tab a run of doors belongs to.
 /// Each app lists only the tabs it has: Al-Adhan and Al-Quran share this file.
-enum HelpDoorArea: String, CaseIterable {
+enum HelpDoorArea: String, CaseIterable, Identifiable {
     #if HAS_ADHAN
     case adhan
     #endif
@@ -44,6 +59,8 @@ enum HelpDoorArea: String, CaseIterable {
     case hadith
     #endif
     case islam
+
+    var id: String { rawValue }
 
     /// The tab's name as its tab bar item reads.
     var tabName: String {
@@ -76,26 +93,10 @@ enum HelpDoorArea: String, CaseIterable {
         case .islam: return String(localized: "Islam Settings")
         }
     }
-
-    /// Where the section sits on its tab, for the switch's caption.
-    var placement: String {
-        switch self {
-        #if HAS_ADHAN
-        case .adhan: return String(localized: "under the prayer tracker")
-        #endif
-        #if HAS_QURAN
-        case .quran: return String(localized: "under Your Summary")
-        #endif
-        #if HAS_HADITH
-        case .hadith: return String(localized: "under Your Summary")
-        #endif
-        case .islam: return String(localized: "under the Islamic resources")
-        }
-    }
 }
 
 struct HelpDoor: Identifiable {
-    /// Where a door opens, always as the root of its own sheet.
+    /// Where a door opens, pushed inside the Need a Hand? sheet (`HelpDoorsSheet`).
     enum Landing {
         /// A screen of its own: Nagging Mode, Sunnah Reminders, About You, Text Size, Sky Colors.
         case screen(() -> AnyView)
@@ -109,6 +110,9 @@ struct HelpDoor: Identifiable {
     }
 
     let id: String
+    /// The tip (TipsAndTricks.swift) that tells of the same setting, which the sheet's Unique Features
+    /// and Beginner Features sections then leave out: the question above already answers it.
+    var tipID: String? = nil
     /// The question, as the card's title: "Need Help Praying?".
     let title: String
     /// What the setting does, under the title (two lines at most at the default sizes).
@@ -126,10 +130,6 @@ struct HelpDoor: Identifiable {
     var isOn = false
     /// What the press-and-hold menu can do without opening anything.
     var actions: [HelpDoorAction] = []
-    /// The sheet opens at its full height: the tutorial's cards carry buttons under their text.
-    var opensLarge = false
-    /// Run as the card is tapped, before its sheet opens (the tutorial's door answers the tab's nudge).
-    var onOpen: (() -> Void)? = nil
 }
 
 /// A one-tap answer in a card's press-and-hold menu.
@@ -161,7 +161,7 @@ extension Settings {
         HelpDoorArea.allCases.map(\.rawValue).filter(areas.contains).joined(separator: ",")
     }
 
-    /// Whether this tab shows its Need a Hand? section at all (its settings page's switch).
+    /// Whether this tab's capsule row carries Need a Hand? (its settings page's switch).
     func showsHelpDoors(_ area: HelpDoorArea) -> Bool {
         !Self.helpAreas(helpDoorsHiddenRaw).contains(area.rawValue)
     }
@@ -171,18 +171,6 @@ extension Settings {
         if shown { hidden.remove(area.rawValue) } else { hidden.insert(area.rawValue) }
         let raw = Self.helpRaw(hidden)
         if raw != helpDoorsHiddenRaw { helpDoorsHiddenRaw = raw }
-    }
-
-    /// Whether this tab's cards are showing under the header, or folded away (the header's arrow).
-    func helpDoorsExpanded(_ area: HelpDoorArea) -> Bool {
-        !Self.helpAreas(helpDoorsCollapsedRaw).contains(area.rawValue)
-    }
-
-    func setHelpDoorsExpanded(_ area: HelpDoorArea, _ expanded: Bool) {
-        var collapsed = Self.helpAreas(helpDoorsCollapsedRaw)
-        if expanded { collapsed.remove(area.rawValue) } else { collapsed.insert(area.rawValue) }
-        let raw = Self.helpRaw(collapsed)
-        if raw != helpDoorsCollapsedRaw { helpDoorsCollapsedRaw = raw }
     }
 
     /// Look and Feel's one switch for all four: on while any tab still shows its questions; turning
@@ -206,27 +194,10 @@ extension Settings {
 /// Main actor: the doors are built inside a view body, and the Sunnah store they read is main-actor bound.
 @MainActor
 enum HelpDoorCatalog {
+    /// The tab's questions. "New to This Tab?" led them from 2026-10-31 until 2026-12-01, when the
+    /// Tutorial capsule took over the tab's nudge from the same row the Need a Hand? capsule sits in.
     static func doors(for area: HelpDoorArea, settings: Settings) -> [HelpDoor] {
-        [tutorialDoor(for: area, settings: settings)] + tabDoors(for: area, settings: settings)
-    }
-
-    /// "New to This Tab?" leads every run (Abu, 2026-10-31): the tab's tutorial, the most basic question
-    /// a reader on that tab can have (TabTutorials.swift).
-    ///
-    /// It is also the tab's first-visit nudge (Abu, 2026-11-04: "merge need a hand with tutorial"). The
-    /// nudge was a card of its own above this section, asking the same question twice on one screen;
-    /// now the door's pill wears the accent until the tutorial has been opened from anywhere, and goes
-    /// quiet after. Simple Mode, which has no Need a Hand?, keeps the card (`TutorialNudgeSection`).
-    private static func tutorialDoor(for area: HelpDoorArea, settings: Settings) -> HelpDoor {
-        let tab = TutorialTab(helpDoorArea: area)
-        return HelpDoor(id: "\(area.rawValue).tutorial", title: String(localized: "New to This Tab?"),
-                        caption: String(localized: "A short tutorial of the basics, one card at a time."),
-                        answerName: tab.title,
-                        systemImage: TutorialTab.doorSymbol, tint: tab.tint, secondaryTint: tab.secondaryTint,
-                        landing: .screen { AnyView(TabTutorialView(tab: tab)) },
-                        value: String(localized: "\(TutorialCatalog.steps(for: tab).count) cards"),
-                        isOn: !settings.tutorialNudgeSeen(tab), opensLarge: true,
-                        onOpen: { settings.markTutorialNudgeSeen(tab) })
+        tabDoors(for: area, settings: settings)
     }
 
     private static func tabDoors(for area: HelpDoorArea, settings: Settings) -> [HelpDoor] {
@@ -261,22 +232,43 @@ enum HelpDoorCatalog {
         }
 
         var doors: [HelpDoor] = [
-            HelpDoor(id: "adhan.nagging", title: String(localized: "Need Help Praying?"),
+            HelpDoor(id: "adhan.nagging", tipID: "notif.nagging", title: String(localized: "Need Help Praying?"),
                      caption: String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer."),
                      answerName: String(localized: "Nagging Mode"),
                      systemImage: "exclamationmark.bubble.fill", tint: SettingsTint.notifications,
                      landing: .screen { AnyView(NaggingModeView()) },
                      value: nagging, isOn: nagging == String(localized: "On")),
-            HelpDoor(id: "adhan.travel", title: String(localized: "Traveling?"),
+            HelpDoor(id: "adhan.travel", tipID: "adhan.travel", title: String(localized: "Traveling?"),
                      caption: String(localized: "Shorter, combined prayers away from home."),
                      answerName: settings.travelAutomatic ? String(localized: "Traveling Mode, set automatically") : String(localized: "Traveling Mode"),
                      systemImage: "airplane", tint: SettingsTint.prayer,
                      landing: .page(.prayerPage(.travelingMode)),
                      value: onOff(settings.travelingMode), isOn: settings.travelingMode,
                      actions: travelActions),
+            // In the air (2026-12-01, with the sheet's longer run of questions). No pill: Flight Mode's
+            // state belongs to its own store, which this list does not watch.
+            HelpDoor(id: "adhan.flight", title: String(localized: "On a Plane?"),
+                     caption: String(localized: "Prayer times that follow your flight."),
+                     answerName: String(localized: "Flight Mode"),
+                     systemImage: "airplane.departure", tint: SettingsTint.prayer,
+                     landing: .page(.prayerPage(.flightMode))),
         ]
+        // Which call each prayer gets, and the clock of the reader's own mosque (2026-12-01).
+        let moved = [settings.offsetFajr, settings.offsetSunrise, settings.offsetDhuhr, settings.offsetAsr,
+                     settings.offsetMaghrib, settings.offsetIsha].filter { $0 != 0 }.count
+        doors.append(HelpDoor(id: "adhan.sound", tipID: "notif.perprayer", title: String(localized: "Want a Different Adhan?"),
+                              caption: String(localized: "The full adhan, a short part of it, or a tone, prayer by prayer."),
+                              answerName: String(localized: "Prayer Notifications"),
+                              systemImage: "bell.and.waves.left.and.right.fill", tint: SettingsTint.notifications,
+                              landing: .page(.notificationsPage(.prayerReminders))))
+        doors.append(HelpDoor(id: "adhan.offsets", tipID: "adhan.offsets", title: String(localized: "Match Your Mosque?"),
+                              caption: String(localized: "Move any prayer a few minutes, as your mosque does."),
+                              answerName: String(localized: "Manual Offsets"),
+                              systemImage: "slider.horizontal.3", tint: SettingsTint.prayer,
+                              landing: .page(.prayerPage(.manualOffsets)),
+                              value: moved == 0 ? String(localized: "Default") : String(localized: "\(moved) moved"), isOn: moved > 0))
         if settings.showSkyView {
-            doors.append(HelpDoor(id: "adhan.skycolors", title: String(localized: "Want Your Own Sky?"),
+            doors.append(HelpDoor(id: "adhan.skycolors", tipID: "adhan.skycolors", title: String(localized: "Want Your Own Sky?"),
                                   caption: String(localized: "Your own two colors for every prayer's sky."),
                                   answerName: String(localized: "Sky Colors"),
                                   systemImage: "paintpalette.fill", tint: SettingsTint.sky,
@@ -286,7 +278,7 @@ enum HelpDoorCatalog {
             #if HAS_WEATHER
             // The weather is opt-in (it sends the location to Apple Weather), so this is its door.
             // Al-Islam only, like iCloud Backup.
-            doors.append(HelpDoor(id: "adhan.weather", title: String(localized: "Want the Weather on the Sky?"),
+            doors.append(HelpDoor(id: "adhan.weather", tipID: "adhan.weather", title: String(localized: "Want the Weather on the Sky?"),
                                   caption: String(localized: "Clouds and rain on the sky, with the temperature, UV and humidity."),
                                   answerName: String(localized: "Weather"),
                                   systemImage: "cloud.sun.fill", tint: SettingsTint.sky,
@@ -298,7 +290,7 @@ enum HelpDoorCatalog {
             #endif
         } else {
             let renamed = Settings.renameablePrayerNames.filter { settings.customPrayerName(for: $0) != nil }.count
-            doors.append(HelpDoor(id: "adhan.names", title: String(localized: "Prefer Other Prayer Names?"),
+            doors.append(HelpDoor(id: "adhan.names", tipID: "adhan.names", title: String(localized: "Prefer Other Prayer Names?"),
                                   caption: String(localized: "Call the prayers what you call them."),
                                   answerName: String(localized: "Custom Prayer Names"),
                                   systemImage: "character.cursor.ibeam", tint: SettingsTint.prayer,
@@ -332,25 +324,36 @@ enum HelpDoorCatalog {
         }
 
         return [
-            HelpDoor(id: "quran.beginner", title: String(localized: "Need Help Reading?"),
+            HelpDoor(id: "quran.beginner", tipID: "quran.beginnermode", title: String(localized: "Need Help Reading?"),
                      caption: String(localized: "Puts a space between every Arabic letter."),
                      answerName: String(localized: "Arabic Beginner Mode"),
                      systemImage: "text.word.spacing", tint: SettingsTint.quran,
                      landing: .answer({ AnyView(BeginnerModeAnswer()) }, pages: [.quranPage(.arabicText)]),
                      value: onOff(beginner), isOn: beginner, actions: beginnerActions),
-            HelpDoor(id: "quran.transliteration", title: String(localized: "Want Transliteration?"),
+            HelpDoor(id: "quran.transliteration", tipID: "quran.transliteration", title: String(localized: "Want Transliteration?"),
                      caption: String(localized: "Latin letters beneath the Arabic."),
                      answerName: String(localized: "Transliteration, on English Text"),
                      systemImage: "character.textbox", tint: SettingsTint.quran,
                      landing: .page(.quranPage(.englishText)),
                      value: onOff(transliteration), isOn: transliteration, actions: transliterationActions),
-            HelpDoor(id: "quran.sunnah", title: String(localized: "Want Al-Kahf Every Friday?"),
+            HelpDoor(id: "quran.sunnah", tipID: "notif.sunnah", title: String(localized: "Want Al-Kahf Every Friday?"),
                      caption: String(localized: "Al-Kahf on Friday, al-Mulk before sleep."),
                      answerName: String(localized: "Sunnah Reminders"),
                      systemImage: "bell.badge", tint: SettingsTint.notifications,
                      landing: .screen { AnyView(SunnahRemindersView()) },
                      value: sunnah.enabledCount == 0 ? String(localized: "Off") : String(localized: "\(sunnah.enabledCount) on"),
                      isOn: sunnah.enabledCount > 0),
+            // Memorizing and listening (2026-12-01, with the sheet's longer run of questions).
+            HelpDoor(id: "quran.memorize", tipID: "quran.testmode", title: String(localized: "Memorizing?"),
+                     caption: String(localized: "Test Mode hides the text so you recite from memory."),
+                     answerName: String(localized: "Test Mode"),
+                     systemImage: "eye.slash", tint: SettingsTint.quran,
+                     landing: .page(.quranPage(.testMode))),
+            HelpDoor(id: "quran.reciter", tipID: "quran.download", title: String(localized: "Want Another Reciter?"),
+                     caption: String(localized: "Choose who recites, and keep one for listening offline."),
+                     answerName: String(localized: "Reciters"),
+                     systemImage: "headphones", tint: SettingsTint.quran,
+                     landing: .page(.reciters)),
         ]
     }
     #endif
@@ -360,7 +363,7 @@ enum HelpDoorCatalog {
     private static func hadith(_ settings: Settings) -> [HelpDoor] {
         let language = HadithReadingLanguage.current(settings)
         return [
-            HelpDoor(id: "hadith.language", title: String(localized: "Reading in One Language?"),
+            HelpDoor(id: "hadith.language", tipID: "hadith.onelanguage", title: String(localized: "Reading in One Language?"),
                      caption: String(localized: "Read only the Arabic, or only the English."),
                      answerName: String(localized: "Arabic and English, or one of them"),
                      systemImage: "textformat", tint: SettingsTint.hadith,
@@ -373,7 +376,7 @@ enum HelpDoorCatalog {
                              withAnimation(.easeInOut) { choice.apply(to: settings) }
                          }
                      }),
-            HelpDoor(id: "hadith.allah", title: String(localized: "Want Allah's Name in Red?"),
+            HelpDoor(id: "hadith.allah", tipID: "hadith.allah", title: String(localized: "Want Allah's Name in Red?"),
                      caption: String(localized: "His name in red, in Arabic and English."),
                      answerName: String(localized: "Highlight Allah, on Reading View"),
                      systemImage: "paintbrush.fill", tint: SettingsTint.hadith,
@@ -383,6 +386,13 @@ enum HelpDoorCatalog {
                                        systemImage: "paintbrush.fill") { on in
                          withAnimation(.easeInOut) { settings.highlightAllahNamesHadith = on }
                      }]),
+            // The two sizes, which the settings keep on two pages (2026-12-01).
+            HelpDoor(id: "hadith.textsize", title: String(localized: "Text Too Small?"),
+                     caption: String(localized: "Larger Arabic, larger English, or both."),
+                     answerName: String(localized: "Font sizes, on Arabic Text and English Text"),
+                     systemImage: "textformat.size", tint: SettingsTint.hadith,
+                     landing: .answer({ AnyView(HadithTextSizeAnswer()) },
+                                      pages: [.hadithPage(.arabicText), .hadithPage(.englishText)])),
         ]
     }
     #endif
@@ -392,7 +402,7 @@ enum HelpDoorCatalog {
     private static func islam(_ settings: Settings) -> [HelpDoor] {
         var doors: [HelpDoor] = []
         if !StartHere.isShown(settings) {
-            doors.append(HelpDoor(id: "islam.aboutyou", title: String(localized: "Need Help Getting Started?"),
+            doors.append(HelpDoor(id: "islam.aboutyou", tipID: "app.aboutyou", title: String(localized: "Need Help Getting Started?"),
                                   caption: String(localized: "A Start Here guide, tailored to you."),
                                   answerName: String(localized: "About You"),
                                   systemImage: "sparkles", tint: SettingsTint.islam,
@@ -401,7 +411,7 @@ enum HelpDoorCatalog {
         }
         // Simple Mode (Abu, 2026-10-10: "its too cluttered and too complex easy to get overwhelemd").
         // Never seen in Simple Mode itself: this whole section steps aside there.
-        doors.append(HelpDoor(id: "islam.simple", title: String(localized: "Too Much on Screen?"),
+        doors.append(HelpDoor(id: "islam.simple", tipID: "app.simple", title: String(localized: "Too Much on Screen?"),
                               caption: String(localized: "Simple Mode keeps each tab to its essentials."),
                               answerName: String(localized: "Simple Mode"),
                               systemImage: "rectangle.compress.vertical", tint: SettingsTint.islam,
@@ -420,9 +430,16 @@ enum HelpDoorCatalog {
                               secondaryTint: SettingsTint.islamSecondary,
                               landing: .screen { AnyView(IslamTextSizeSettingsView()) },
                               value: textSize.map(IslamTextSize.name) ?? String(localized: "Device"), isOn: textSize != nil))
+        // The face the duas, dhikr, Names and letters share (2026-12-01).
+        doors.append(HelpDoor(id: "islam.font", tipID: "islam.font", title: String(localized: "Want Another Arabic Font?"),
+                              caption: String(localized: "One Arabic font for the duas, dhikr, Names and letters."),
+                              answerName: String(localized: "Arabic Text"),
+                              systemImage: "textformat.ar", tint: SettingsTint.islam,
+                              secondaryTint: SettingsTint.islamSecondary,
+                              landing: .page(.islamPage(.arabicText))))
         #if HAS_ADHAN
         let atFajr = settings.dailyRolloverAtFajr
-        doors.append(HelpDoor(id: "islam.fajr", title: String(localized: "When Does Your Day Begin?"),
+        doors.append(HelpDoor(id: "islam.fajr", tipID: "islam.fajr", title: String(localized: "When Does Your Day Begin?"),
                               caption: String(localized: "Daily cards turn over at Fajr, or midnight."),
                               answerName: String(localized: "Turn Over at Fajr"),
                               systemImage: "sunrise.fill", tint: SettingsTint.islam,
@@ -443,6 +460,94 @@ enum HelpDoorCatalog {
                               ]))
         #endif
         return doors
+    }
+}
+
+// MARK: - The features under the questions
+
+/// The Unique Features and Beginner Features sections of a tab's Need a Hand? sheet (Abu, 2026-12-01:
+/// "Have more things on it too as well as unique features and beginner features and whatnot have that
+/// be a section"). Each is a hand-picked run of the tab's own tips, by id: every line is one the tips
+/// already checked against the code (TipsAndTricks.swift) and already carry in every language, so no
+/// feature is described twice in two wordings. A tip a question above already answers is left out
+/// (`HelpDoor.tipID`), and so is one this app or this device does not have.
+///
+/// Unique is what few other apps do; Beginner is what helps someone new to praying, to reading Arabic,
+/// or to the tab itself. A tip marked `beginner` or carrying a Settings tab card belongs in one of the
+/// two, or behind a question (`TabTutorialsTests` checks it).
+@MainActor
+enum HelpDoorFeatures {
+    enum Kind: String, CaseIterable, Identifiable {
+        case unique, beginner
+        var id: String { rawValue }
+
+        /// The section header: the settings pages' two lists by the same names (`FeatureList`).
+        var title: String {
+            switch self {
+            case .unique: return FeatureList.unique.title
+            case .beginner: return FeatureList.beginner.title
+            }
+        }
+    }
+
+    /// The tip ids, in the order the section lists them.
+    static func ids(_ kind: Kind, for area: HelpDoorArea) -> [String] {
+        switch (kind, area) {
+        #if HAS_ADHAN
+        case (.unique, .adhan):
+            return ["adhan.menses", "adhan.skycolors", "adhan.names", "adhan.scrub", "adhan.moon3d",
+                    "adhan.hijri", "adhan.maghribdate"]
+        case (.beginner, .adhan):
+            return ["adhan.rowdetail", "adhan.rakaah", "adhan.compass", "notif.meanings", "adhan.autocalc",
+                    "adhan.trackerhold"]
+        #endif
+        #if HAS_QURAN
+        case (.unique, .quran):
+            return ["quran.testmode", "quran.tajweedcolors", "quran.compare", "quran.themes", "quran.similar",
+                    "quran.semantic", "quran.planner"]
+        case (.beginner, .quran):
+            return ["quran.wordtap", "quran.legend", "quran.holdayah", "quran.surahinfo", "quran.speed",
+                    "quran.refs"]
+        #endif
+        #if HAS_HADITH
+        case (.unique, .hadith):
+            return ["hadith.grades", "hadith.crosslanguage", "hadith.semantic", "hadith.ai", "hadith.doors"]
+        case (.beginner, .hadith):
+            return ["hadith.reference", "hadith.pills", "hadith.rowmenu", "hadith.titlemenu", "hadith.daily"]
+        #endif
+        case (.unique, .islam):
+            return ["islam.askai", "islam.session", "islam.inheritance", "islam.zakah", "islam.letterprofile"]
+        case (.beginner, .islam):
+            return ["islam.letters", "islam.course", "islam.letterquiz", "islam.readingtest", "islam.tasbih",
+                    "islam.names"]
+        }
+    }
+
+    /// Every tip by id, made once.
+    private static let byID: [String: AppTip] = Dictionary(TipCatalog.all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+
+    /// The section's tips: the ones this app has and this device can do, without those a question in
+    /// `doors` already answers.
+    static func tips(_ kind: Kind, for area: HelpDoorArea, answeredBy doors: [HelpDoor]) -> [AppTip] {
+        let answered = Set(doors.compactMap(\.tipID))
+        return ids(kind, for: area).compactMap { byID[$0] }.filter { !answered.contains($0.id) && $0.isAvailable() }
+    }
+
+    /// The tip lists the sheet's last section opens: the tab's own, and for the Adhan tab the
+    /// notifications' too, since the adhan is heard through them.
+    static func tipAreas(for area: HelpDoorArea) -> [TipArea] {
+        switch area {
+        #if HAS_ADHAN
+        case .adhan: return [.adhan, .notifications]
+        #endif
+        #if HAS_QURAN
+        case .quran: return [.quran]
+        #endif
+        #if HAS_HADITH
+        case .hadith: return [.hadith]
+        #endif
+        case .islam: return [.islam]
+        }
     }
 }
 
@@ -499,14 +604,85 @@ enum HadithReadingLanguage: String, CaseIterable, Identifiable {
 }
 #endif
 
-// MARK: - The section on each tab
+// MARK: - The sheet the capsule opens
 
-/// One tab's questions: a Section for that tab's List, gone entirely when the tab's switch is off,
-/// folded to its header by the header's arrow. Observes Settings HERE, once, and hands each card plain
-/// values, so the cards do not each re-render on every Settings publish.
-struct HelpDoorsSection: View {
-    private let settings = Settings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
+/// Raises a tab's Need a Hand? sheet from the tab bar root, the way `TabTutorialPresenter` raises a
+/// tutorial. The capsule that asks for it sits in a row that comes and goes with the tab's state (the
+/// Quran tab draws one under its summary and another in Simple Mode), and "Too Much on Screen?" turns
+/// Simple Mode on from inside the sheet, which takes the capsule away mid-tap. A presenter on the root
+/// outlives both.
+@MainActor
+final class HelpDoorsPresenter: ObservableObject {
+    static let shared = HelpDoorsPresenter()
+
+    @Published var showing: HelpDoorArea?
+
+    /// How many windows carry the presenter (`helpDoorsPresenter()`). With none (a companion app's root
+    /// before its port) a request would set `showing` with nothing to present it, and every later one
+    /// would be dropped.
+    fileprivate var mountedPresenters = 0
+
+    private init() {}
+
+    /// A request while this sheet or a tutorial is up is dropped: a second sheet raised over the first
+    /// is refused, and SwiftUI then holds it for the rest of the session.
+    func open(_ area: HelpDoorArea) {
+        guard showing == nil, TabTutorialPresenter.shared.showing == nil, mountedPresenters > 0 else { return }
+        showing = area
+    }
+}
+
+private struct HelpDoorsPresenterModifier: ViewModifier {
+    @ObservedObject private var presenter = HelpDoorsPresenter.shared
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: $presenter.showing) { area in
+                HelpDoorsSheet(area: area)
+            }
+            // In memory only. The last window to close takes an open request with it, as the
+            // tutorial's presenter does.
+            .onAppear { presenter.mountedPresenters += 1 }
+            .onDisappear {
+                presenter.mountedPresenters -= 1
+                if presenter.mountedPresenters <= 0 { presenter.showing = nil }
+            }
+            #if DEBUG
+            // "-needAHand adhan|quran|hadith|islam" opens that tab's sheet after the reveal.
+            .task {
+                let args = ProcessInfo.processInfo.arguments
+                guard let i = args.firstIndex(of: "-needAHand"), args.indices.contains(i + 1),
+                      let area = HelpDoorArea(rawValue: args[i + 1]) else { return }
+                await AppReveal.waitUntilRevealed()
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                presenter.open(area)
+            }
+            #endif
+    }
+}
+
+extension View {
+    /// The tab bar root's one presenter for every tab's Need a Hand? sheet (Al-IslamApp.swift).
+    func helpDoorsPresenter() -> some View {
+        modifier(HelpDoorsPresenterModifier())
+    }
+}
+
+/// One tab's Need a Hand? sheet, opened by its capsule. Four sections since 2026-12-01 (Abu: "Have
+/// more things on it too as well as unique features and beginner features and whatnot have that be a
+/// section"):
+/// - QUESTIONS: the cards. A card pushes its answer inside this sheet (a screen, a settings page on its
+///   own, or the one control that answers it), so a question never raises a second sheet over the first.
+/// - UNIQUE FEATURES and BEGINNER FEATURES: the tab's own tips (`HelpDoorFeatures`), one line each; a
+///   tap unfolds how it works, and one that is a setting opens it.
+/// - MORE: the tab's tutorial (which stays here once its capsule has left the row), the tab's Tips &
+///   Tricks, and every tab's.
+/// It opens large: at the medium height only the questions showed, and nothing said there was more.
+struct HelpDoorsSheet: View {
+    /// Observed whole: the cards' pills read settings from several slices, and an answer pushed over
+    /// the list changes one of them while the list waits underneath. One short list, so a publish is cheap.
+    @ObservedObject private var settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     #if HAS_QURAN
     /// The Quran run's Sunnah Reminders count belongs to the store, not to Settings.
     @ObservedObject private var sunnah = SunnahReminderStore.shared
@@ -514,93 +690,193 @@ struct HelpDoorsSection: View {
 
     let area: HelpDoorArea
 
-    /// The door whose sheet is up, as it was when opened. The section holds it, not the card: a
-    /// door's own choice can take it off the catalog ("Need Help Getting Started?" leaves once About
-    /// You turns the Start Here guide on), and a sheet owned by that card vanished with it on the
-    /// first tap. The door stays listed, and its sheet up, until the sheet is dismissed.
-    @State private var openDoor: HelpDoor?
-
-    /// The folded header's trash asks first: the section leaves the tab until its settings page's
-    /// switch brings it back.
-    @State private var confirmingRemove = false
-
-    private var expanded: Binding<Bool> {
-        Binding(
-            get: { settings.helpDoorsExpanded(area) },
-            set: { settings.setHelpDoorsExpanded(area, $0) }
-        )
+    /// What a tap pushed inside the sheet.
+    private enum Pushed {
+        /// A question's answer, as the door was when tapped. Held here, not by its card: a door's own
+        /// choice can take it off the catalog ("Need Help Getting Started?" leaves once About You turns
+        /// the Start Here guide on), and its answer stays pushed until the reader comes back.
+        case door(HelpDoor)
+        /// The setting a feature's Open the Setting names.
+        case setting(AppTip, SettingsSearchEntry.Destination)
     }
 
+    @State private var pushed: Pushed?
+    /// The features unfolded to how they work, by tip id.
+    @State private var unfolded: Set<String> = []
+
     var body: some View {
-        // Simple Mode keeps every tab to its essentials, and each door's answer already lives in
-        // Settings (Docs/Product/Simple Mode Guide.md), so the section steps aside on all four tabs at once.
-        // Not while one of its sheets is up: "Too Much on Screen?" turns Simple Mode on from inside its
-        // own sheet, and removing the section would take the sheet's presenter with it mid-tap.
-        if settings.showsHelpDoors(area), !settings.hides(.needAHand, unless: openDoor != nil) {
-            let listed = HelpDoorCatalog.doors(for: area, settings: settings)
-            let doors = keepingOpenDoor(listed)
-            if !doors.isEmpty {
-                Section(header: header(count: doors.count)) {
-                    // Folded, the cards are not in the List at all: no empty row, no card-shaped gap.
-                    if expanded.wrappedValue {
+        let doors = HelpDoorCatalog.doors(for: area, settings: settings)
+        // Only the sections with something in them: a row that may be nothing is one the List has to
+        // build to count (see `OneRow`).
+        let features = HelpDoorFeatures.Kind.allCases.compactMap { kind -> (kind: HelpDoorFeatures.Kind, tips: [AppTip])? in
+            let tips = HelpDoorFeatures.tips(kind, for: area, answeredBy: doors)
+            return tips.isEmpty ? nil : (kind, tips)
+        }
+        SheetNavigationContainer {
+            List {
+                Group {
+                    Section {
                         // One row, 8 pt between cards like the grid tiles, and 1 pt of vertical padding so
                         // the row's own inset lands the cards 17 pt from the section's edges on every side
                         // (the Islam grid's measured rule).
                         VStack(spacing: 8) {
                             ForEach(doors) { door in
                                 HelpDoorCard(door: door, area: area) {
-                                    openDoor = door
-                                    door.onOpen?()
+                                    pushed = .door(door)
                                 }
                             }
                         }
                         .padding(.vertical, 1)
                         .listRowSeparator(.hidden)
-                        // ONE presenter for every card, on the section's single row (never on the
-                        // Section itself: that bridges one Bool to every child). The sheet reads the
-                        // door's current form, so its choices show their live state.
-                        .sheet(isPresented: Binding(get: { openDoor != nil }, set: { if !$0 { openDoor = nil } })) {
-                            if let openDoor {
-                                HelpDoorSheet(door: listed.first(where: { $0.id == openDoor.id }) ?? openDoor)
+                    } header: {
+                        Text("QUESTIONS")
+                    } footer: {
+                        Text("Hold a question for a quick switch. \(area.settingsPageName) can take this button off the \(area.tabName) tab.")
+                    }
+
+                    ForEach(features, id: \.kind) { section in
+                        Section(header: Text(section.kind.title.localizedUppercase)) {
+                            ForEach(section.tips) { tip in
+                                HelpFeatureRow(tip: tip, unfolded: unfolded.contains(tip.id)) {
+                                    settings.hapticFeedback()
+                                    withAnimation(AppPerformance.shouldReduceAnimations ? nil : .easeInOut(duration: 0.2)) {
+                                        if unfolded.contains(tip.id) { unfolded.remove(tip.id) } else { unfolded.insert(tip.id) }
+                                    }
+                                } open: { destination in
+                                    settings.hapticFeedback()
+                                    pushed = .setting(tip, destination)
+                                }
                             }
                         }
                     }
+
+                    Section(header: Text("MORE")) {
+                        TutorialDoorRow(tab: TutorialTab(helpDoorArea: area))
+
+                        ForEach(HelpDoorFeatures.tipAreas(for: area)) { tipArea in
+                            NavigationLink(destination: LazyDestination { TipsView(area: tipArea) }) {
+                                SettingsRowLabel(title: tipArea.listTitle, systemImage: "lightbulb.fill",
+                                                 subtitle: String(localized: "\(TipCatalog.tips(in: tipArea).count) things that are easy to miss"),
+                                                 tint: tipArea.tint, secondaryTint: tipArea.secondaryTint)
+                            }
+                            .tint(settings.accentColor.color)
+                        }
+
+                        NavigationLink(destination: LazyDestination { TipsHubView() }) {
+                            SettingsRowLabel(title: String(localized: "All Tips & Tricks"), systemImage: "lightbulb.fill",
+                                             subtitle: String(localized: "\(TipCatalog.all.filter { $0.isAvailable() }.count) things that are easy to miss"),
+                                             tint: SettingsTint.appearance)
+                        }
+                        .tint(settings.accentColor.color)
+                    }
+                }
+                .themedListRowBackground()
+            }
+            .applyConditionalListStyle()
+            .compactListSectionSpacing()
+            .navigationTitle(Text("Need a Hand?"))
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetDismissToolbar()
+            .navigationDestination(isPresented: Binding(get: { pushed != nil }, set: { if !$0 { pushed = nil } })) {
+                switch pushed {
+                case .door(let openDoor):
+                    // The door's current form, so its choices show their live state; the tapped one if
+                    // its own choice just took it off the catalog.
+                    HelpDoorLanding(door: doors.first(where: { $0.id == openDoor.id }) ?? openDoor)
+                case .setting(let tip, let destination):
+                    SettingsSearchDestinationView.view(for: destination)
+                        .revealsAdvancedSettings(tip.advanced)
+                case nil:
+                    EmptyView()
                 }
             }
         }
+        .smallMediumSheetPresentation(startLarge: true)
     }
+}
 
-    /// The pill header, with the trash its folded state offers (Abu, 2026-10-10: "when a tips tab is
-    /// collapsed have a button to trash remove it"). The dialog hangs off the header, the one view of
-    /// the section that is on screen while it is folded.
-    private func header(count: Int) -> some View {
-        // Accent title as well as icon (Abu, 2026-10-13: "NEED A HAND should be accent color").
-        SectionPillHeader(title: String(localized: "NEED A HAND?"), count: count, icon: "questionmark.circle.fill",
-                          accentTitle: true, isExpanded: expanded, onRemove: { confirmingRemove = true })
-            .confirmationDialog("Remove Need a Hand?", isPresented: $confirmingRemove, titleVisibility: .visible) {
-                Button("Remove", role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) { settings.setShowsHelpDoors(area, false) }
+/// One feature in the sheet's Unique Features or Beginner Features: the tip's chip, its title and where
+/// it is, folded; a tap unfolds what it does and, for a setting, Open the Setting. Two buttons in one
+/// row, each plain, so the List does not turn the whole row into one tap.
+private struct HelpFeatureRow: View {
+    let tip: AppTip
+    let unfolded: Bool
+    let toggle: () -> Void
+    let open: (SettingsSearchEntry.Destination) -> Void
+
+    @Environment(\.appearance) private var appearance
+
+    private static let chipSize: CGFloat = 29
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: toggle) {
+                HStack(spacing: 12) {
+                    AccentIconChip(systemImage: tip.systemImage, tint: tip.area.tint, secondaryTint: tip.area.secondaryTint,
+                                   size: Self.chipSize)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tip.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        Text(tip.place)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .rotationEffect(.degrees(unfolded ? 180 : 0))
+                        .accessibilityHidden(true)
                 }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("It leaves the \(area.tabName) tab. You can bring it back in \(area.settingsPageName).")
+                .contentShape(Rectangle())
             }
-    }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(unfolded ? .isSelected : [])
 
-    /// The catalog's doors, plus the open one if its own choice just took it off the catalog.
-    private func keepingOpenDoor(_ listed: [HelpDoor]) -> [HelpDoor] {
-        guard let openDoor, !listed.contains(where: { $0.id == openDoor.id }) else { return listed }
-        return listed + [openDoor]
+            if unfolded {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(tip.detail.localizedDigits)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if let destination = tip.destination {
+                        Button {
+                            open(destination)
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("Open the Setting")
+                                Image(systemName: "chevron.forward")
+                                    .font(.caption.weight(.semibold))
+                            }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(appearance.accent)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                    }
+                }
+                .padding(.leading, Self.chipSize + 12)
+                .transition(.opacity)
+            }
+        }
+        .padding(.vertical, 2)
     }
 }
 
 /// One door as a clear-glass card: the chip, the question, the caption under it, and the setting's
-/// state in a pill. Tap opens the door's sheet; press and hold opens its menu (`GridTileMenu`).
+/// state in a pill. Tap pushes the door's answer; press and hold opens its menu (`GridTileMenu`).
 private struct HelpDoorCard: View {
     let door: HelpDoor
     let area: HelpDoorArea
-    /// Opens the door's sheet, which the section presents (`HelpDoorsSection.openDoor`).
+    /// Pushes the door's answer, which the sheet holds (`HelpDoorsSheet.openDoor`).
     let open: () -> Void
 
     @Environment(\.appearance) private var appearance
@@ -690,16 +966,11 @@ private struct HelpDoorCard: View {
             Divider()
         }
 
+        // The capsule leaves the tab's row and the sheet closes; the tab's settings page (and Look and
+        // Feel) bring it back.
         Button {
             Settings.shared.hapticFeedback()
-            withAnimation(.easeInOut) { Settings.shared.setHelpDoorsExpanded(area, false) }
-        } label: {
-            Label("Collapse These Questions", systemImage: "chevron.up.circle")
-        }
-
-        // The whole section, header and all; the tab's settings page (and Look and Feel) bring it back.
-        Button {
-            Settings.shared.hapticFeedback()
+            HelpDoorsPresenter.shared.showing = nil
             withAnimation(.easeInOut) { Settings.shared.setShowsHelpDoors(area, false) }
         } label: {
             Label("Hide on This Tab", systemImage: "eye.slash")
@@ -707,21 +978,11 @@ private struct HelpDoorCard: View {
     }
 }
 
-/// The sheet a door opens: a stack container (so a page can push its own sub-screens) around the
-/// door's landing, with the house X to close.
-private struct HelpDoorSheet: View {
+/// A door's answer, pushed inside the Need a Hand? sheet.
+private struct HelpDoorLanding: View {
     let door: HelpDoor
 
     var body: some View {
-        SheetNavigationContainer {
-            landing
-                .sheetDismissToolbar()
-        }
-        .smallMediumSheetPresentation(startLarge: door.opensLarge)
-    }
-
-    @ViewBuilder
-    private var landing: some View {
         switch door.landing {
         case .screen(let screen):
             screen()
@@ -855,6 +1116,39 @@ private struct HadithLanguageAnswer: View {
         }
     }
 }
+
+/// "Text Too Small?" on the Hadith tab: the hadith as it reads, then the two sliders the settings keep
+/// on two pages (Arabic Text and English Text), the same controls with the same ranges. A language
+/// the reader has hidden has no slider here, as its page has none.
+private struct HadithTextSizeAnswer: View {
+    private let settings = Settings.shared
+    @ObservedObject private var hadithSettings = HadithSettings.shared
+    /// The sizes while a thumb is down, so the preview follows it.
+    @State private var liveArabicSize: Double?
+    @State private var liveEnglishSize: Double?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HadithReadingPreview(arabicSize: liveArabicSize, englishSize: liveEnglishSize)
+                .onChange(of: hadithSettings.hadithArabicFontSize) { _ in liveArabicSize = nil }
+                .onChange(of: hadithSettings.hadithEnglishFontSize) { _ in liveEnglishSize = nil }
+
+            if settings.showHadithArabic {
+                FontSizeSlider(String(localized: "Arabic Font Size"), value: $hadithSettings.hadithArabicFontSize, in: 15...40,
+                               sample: nil,
+                               fontName: settings.hadithArabicWantsCustomFace ? settings.nonQuranArabicFontName : nil,
+                               glyph: "ب",
+                               onLiveChange: { liveArabicSize = $0 })
+            }
+
+            if settings.showHadithEnglish {
+                FontSizeSlider(String(localized: "English Font Size"), value: $hadithSettings.hadithEnglishFontSize, in: 10...32,
+                               sample: nil,
+                               onLiveChange: { liveEnglishSize = $0 })
+            }
+        }
+    }
+}
 #endif
 
 #if HAS_ADHAN
@@ -919,7 +1213,7 @@ struct HelpDoorsSettingsSection: View {
         let doors = HelpDoorCatalog.doors(for: area, settings: settings)
         Section(header: Text("NEED A HAND?")) {
             VStack(alignment: .leading, spacing: 10) {
-                SettingsToggle(String(localized: "Show on the \(area.tabName) Tab"), caption: String(localized: "A few questions \(area.placement), each opening what answers it: a setting, or the tab's tutorial. The arrow beside NEED A HAND? on the tab folds them away."), isOn: shown)
+                SettingsToggle(String(localized: "Show on the \(area.tabName) Tab"), caption: String(localized: "A Need a Hand? button among the ones at the top of the tab: questions with the settings that answer them, then the tab's unique and beginner features."), isOn: shown)
 
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(doors) { door in
@@ -949,7 +1243,7 @@ struct HelpDoorsSettingsSection: View {
                 SettingsToggle(String(localized: "Quick Search Help"), caption: String(localized: "The tips over the \(area.tabName) tab's search while you type nothing. Its trash puts them away; your recent searches stay either way."), isOn: searchHelpShown)
             }
         }
-        // Simple Mode keeps NEED A HAND? off every tab and draws Quick Search Help without its stored
+        // Simple Mode keeps Need a Hand? off every tab and draws Quick Search Help without its stored
         // flags, so neither switch here would change anything on screen: the whole section steps aside.
         .hiddenInSimple(.pageHelpDoors)
     }

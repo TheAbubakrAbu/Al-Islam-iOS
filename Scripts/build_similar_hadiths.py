@@ -82,7 +82,7 @@ SAMPLES = ROOT / "UnitTests/SimilarHadithSamples.swift"
 # The shelf in the catalog's order (HadithCatalogBook.all): a match names its book by this index.
 SLUGS = ["bukhari", "muslim", "ibnmajah", "abudawud", "tirmidhi", "nasai", "malik", "ahmed", "darimi",
          "qudsi40", "nawawi40", "shahwaliullah40", "aladab_almufrad", "shamail_muhammadiyah",
-         "riyad_assalihin", "mishkat_almasabih", "bulugh_almaram"]
+         "riyad_assalihin", "mishkat_almasabih", "bulugh_almaram", "hisn_almuslim", "virtues_quran", "thulathiyyat"]
 
 TIER_SAME_ALL, TIER_SAME_TEXT, TIER_SIMILAR = 0, 1, 2
 FLAG_SAME_ENGLISH = 1

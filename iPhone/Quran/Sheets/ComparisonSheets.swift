@@ -664,7 +664,7 @@ struct AyahQiraahComparisonSheet: View {
         let stacked = QiraatSiteCopy.isStacked(site, at: dynamicTypeSize)
         return VStack(alignment: .leading, spacing: 6) {
             if count > 1 || site.caption != nil {
-                Text(QiraatSiteCopy.header(site, index: index, of: count))
+                QiraatSiteHeader(site: site, index: index, count: count, accent: settings.accentColor.color)
                     .font(.caption.weight(.bold))
                     .tracking(AppLanguage.letterSpacing(0.6))
                     .foregroundStyle(.secondary)

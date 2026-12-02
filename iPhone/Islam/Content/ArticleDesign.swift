@@ -202,7 +202,8 @@ struct ArticleParagraph: View {
             secondary: secondary,
             lineSpacing: 4,
             onLink: linked == nil ? nil : { url in ScriptureCitations.open(url) },
-            linkMenu: linked == nil ? nil : { url in ScriptureCitations.menu(for: url) }
+            linkMenu: linked == nil ? nil : { url in ScriptureCitations.menu(for: url) },
+            arabicInline: true
         )
         #else
         Group {

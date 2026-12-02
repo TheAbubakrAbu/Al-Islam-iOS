@@ -655,7 +655,7 @@ struct QiraatExplorerView: View {
                                          fontName: face(reading.fontTag), fontSize: fontSize, customFace: customFace)
                 }
             } header: {
-                Text(QiraatSiteCopy.header(site, index: index, of: sites.count))
+                QiraatSiteHeader(site: site, index: index, count: sites.count, accent: accent)
             } footer: {
                 if let note = QiraatSiteCopy.footer(site) {
                     Text(note)
@@ -711,13 +711,13 @@ struct QiraatExplorerView: View {
                     riwayahTextRow(tag, place: place)
                 }
                 if !place.alikeTags.isEmpty {
-                    Text("Same words as Hafs here (\(QiraatReaderNames.count(place.alikeTags))): \(QiraatReaderNames.list(QiraatReaderNames.grouped(place.alikeTags)))")
+                    Text("Same words as Hafs here (\(QiraatReaderNames.count(place.alikeTags))): \(QiraatReaderNames.qiraatList(place.alikeTags))")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !place.unavailableTags.isEmpty {
-                    Text("Not a separate ayah in \(QiraatReaderNames.list(QiraatReaderNames.grouped(place.unavailableTags))).")
+                    Text("Not a separate ayah in \(QiraatReaderNames.qiraatList(place.unavailableTags)).")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1310,15 +1310,647 @@ struct QiraatSiteReadingRow: View {
             Text(label)
                 .font(.subheadline.weight(.semibold))
         } else {
-            // Hafs's reading is named like every other (it was "Hafs" with an "also" line): the qiraat
-            // whose two riwayat both read it, then the lone riwayat, and how many riwayat that is.
-            Text(QiraatReaderNames.list(QiraatReaderNames.grouped(reading.tags)))
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
+            // Hafs's reading is named like every other (it was "Hafs" with an "also" line): by qiraah,
+            // each a chip that opens to its riwayat, and how many riwayat that is.
+            QiraatReadersFlow(tags: reading.tags, accent: accent)
             Text(QiraatReaderNames.count(reading.tags))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// Who reads a reading, a chip a qiraah (Abu, 2026-12-01: "Instead of saying qiraah (riwayah +
+/// riwayah) maybe just say qiraah and if u tap on the qiraah it shows the riwayaat?"). A qiraah whose
+/// riwayat all read it is its imam's name, tinted; a riwayah that reads it without its twin keeps its
+/// own name ("ad-Duri an Abi Amr"), outlined, since naming the imam alone would say the other read it
+/// too. A tap opens the qiraah's card at the chip (`QiraahCard`), the way a hadith's marfoo‘ or
+/// Agreed Upon chip opens its explanation (Abu: "open it like how clicking on marfuu or agreed upon
+/// works"); it had opened in place to name the riwayat.
+struct QiraatReadersFlow: View {
+    let tags: [String]
+    let accent: Color
+    /// The qiraah whose card is up, by its imam.
+    @State private var explaining: String?
+    /// The imam whose page the card opened.
+    @State private var opened: QiraahMasterProfile?
+
+    var body: some View {
+        let qiraat = QiraatReaderNames.qiraat(tags)
+        LeadingChipFlow(spacing: 6) {
+            ForEach(qiraat) { qiraah in
+                chip(qiraah)
+            }
+        }
+        .sheet(item: $opened) { profile in
+            NavigationStack {
+                QiraahMasterDetailView(profile: profile)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { opened = nil }
+                        }
+                    }
+            }
+        }
+    }
+
+    private func chip(_ qiraah: QiraatReaderNames.Qiraah) -> some View {
+        let whole = qiraah.whole
+        return Button {
+            Settings.shared.hapticFeedback()
+            explaining = qiraah.id
+        } label: {
+            Text(qiraah.name)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(accent.opacity(whole ? 0.12 : 0)))
+                .overlay(Capsule().strokeBorder(accent.opacity(whole ? 0 : 0.45), lineWidth: 1))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        // The card's arrow at the chip that asked.
+        .popover(isPresented: Binding(get: { explaining == qiraah.id },
+                                      set: { if !$0, explaining == qiraah.id { explaining = nil } })) {
+            QiraahCard(qiraah: qiraah, accent: accent) { profile in
+                explaining = nil
+                // The page rises once the card has gone.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { opened = profile }
+            }
+            .qiraahCardPresentation()
+        }
+        .accessibilityLabel(Text(verbatim: qiraah.whole ? qiraah.name + JoinSeparator.dot + qiraah.riwayat : qiraah.name))
+        .accessibilityHint(Text("Shows who the imam was and his riwayat"))
+    }
+}
+
+/// A qiraah's card, at its chip (Abu, 2026-12-01: "when showing the riwayaat after u touch it might as
+/// well also put in other info about the qiraat like how old assim was how old each one was (when they
+/// died) waht city etc"): the imam, his number among the ten and what his reading is known for; his
+/// city, birth, death and age; his two riwayat the same way, the ones that read the word here filled;
+/// whom he read on and through whom it reaches the Companions, each group's deaths as one range; and
+/// his page. Ages are the years between the birth and death years the profiles give, in hijri years.
+struct QiraahCard: View {
+    /// What the card is about. The Explorer's chips ask which riwayat read a word (`reading`); the
+    /// reader's riwayah menu, Share Ayah's and a chip of the tree of the ten pick one riwayah out
+    /// (`picked`), with their own line in the accent (nil says none) and a word under its box.
+    enum Focus: Equatable {
+        case reading
+        case picked(line: String?, badge: String?)
+    }
+
+    let qiraah: QiraatReaderNames.Qiraah
+    let accent: Color
+    var focus: Focus = .reading
+    var openProfile: ((QiraahMasterProfile) -> Void)? = nil
+    /// The chain page the tree's chip opened before the card (Abu, 2026-12-01: "Yes do all of that"),
+    /// now a door at the card's foot; nil leaves it out.
+    var openChain: (() -> Void)? = nil
+
+    var body: some View {
+        // Its own height where the screen has room, and a scroll where it does not.
+        ViewThatFits(in: .vertical) {
+            card
+            ScrollView { card }
+        }
+    }
+
+    /// The riwayat of this chip that read the word, canonical.
+    private var reading: Set<String> { Set(qiraah.tags.map(Settings.Riwayah.canonicalTag)) }
+
+    private func reads(_ narrator: RiwayahNarratorProfile) -> Bool {
+        reading.contains(Settings.Riwayah.canonicalTag(narrator.id))
+    }
+
+    /// The years between a birth and a death year, where the birth year is known.
+    static func age(born: Int?, died: Int) -> Int? {
+        born.map { died - $0 }
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if let master = QiraatProfiles.master(id: qiraah.teacher) {
+                let narrators = QiraatProfiles.narrators(ofMaster: master.id)
+                heading(master)
+                Text(verbatim: master.summary)
+                    .font(.subheadline)
+                facts(master)
+                switch focus {
+                case .reading:
+                    here(narrators)
+                case .picked(let line, _):
+                    if let line {
+                        Text(verbatim: line)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(accent)
+                    }
+                }
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(narrators) { narrator in
+                        narratorBox(narrator)
+                    }
+                }
+                readOn(master.id)
+                if Self.age(born: master.bornAH, died: master.diedAH) != nil
+                    || narrators.contains(where: { $0.bornAH != nil }) {
+                    Text("Ages are in hijri years, from the years of birth and death the sources give, so one may be a year out.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                if let openChain {
+                    door(String(localized: "Chain of Narrators"), systemImage: "arrow.triangle.branch", action: openChain)
+                }
+                if let openProfile {
+                    door(String(localized: "About \(master.id.localizedDisplay)"), systemImage: "person.text.rectangle") {
+                        openProfile(master)
+                    }
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(16)
+        .frame(width: 320, alignment: .leading)
+    }
+
+    /// A full-width tinted button at the card's foot, as a hadith term's card opens its tree.
+    private func door(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .foregroundColor(accent)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.14)))
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// "Asim" over "Imam 5 of the ten", his Arabic name at the far side.
+    private func heading(_ master: QiraahMasterProfile) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: master.id.localizedDisplay)
+                    .font(.headline)
+                if let ordinal = QiraatProfiles.ordinal(ofMaster: master.id) {
+                    Text("Imam \(ordinal) of the ten")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength: 4)
+            // The Arabic beside the transliteration; an Arabic-script interface already writes it.
+            if !AppLanguage.isArabicScript {
+                Text(verbatim: master.arabic)
+                    .font(.headline)
+                    .foregroundColor(accent)
+                    .environment(\.layoutDirection, .rightToLeft)
+            }
+        }
+    }
+
+    /// The imam's city, birth, death and age, a tile each. Where no birth year is recorded, the age
+    /// tile says so rather than leaving the question open.
+    private func facts(_ master: QiraahMasterProfile) -> some View {
+        let age = Self.age(born: master.bornAH, died: master.diedAH)
+        return HStack(spacing: 6) {
+            tile(String(localized: "City"), master.city.localizedDisplay)
+            if let born = master.bornAH {
+                tile(String(localized: "Born"), String(localized: "\(String(born).localizedDigits) AH"))
+            }
+            tile(String(localized: "Died"), String(localized: "\(String(master.diedAH).localizedDigits) AH"),
+                 under: String(localized: "\(String(master.diedCE).localizedDigits) CE"))
+            if let age {
+                tile(String(localized: "Age"), age.formatted())
+            } else {
+                tile(String(localized: "Age"), String(localized: "Unknown"), under: String(localized: "No birth year"))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func tile(_ label: String, _ value: String, under: String? = nil) -> some View {
+        VStack(spacing: 1) {
+            Text(verbatim: label.localizedUppercase)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(verbatim: value)
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            if let under {
+                Text(verbatim: under)
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 6)
+        .padding(.horizontal, 4)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Color.primary.opacity(0.07)))
+    }
+
+    /// Which of his riwayat read the word this way, in the accent: the line a hadith's card gives as
+    /// "This hadith: ...".
+    private func here(_ narrators: [RiwayahNarratorProfile]) -> some View {
+        let names = narrators.filter(reads).map { $0.name.localizedDisplay }
+        let line: String
+        if names.count == 1, narrators.count > 1 {
+            line = String(localized: "Here: only \(names[0]) reads it this way.")
+        } else if names.count == 2 {
+            line = String(localized: "Here: \(names[0]) and \(names[1]) both read it this way.")
+        } else {
+            // Every imam has two narrators, so only the two lines above are ever said.
+            line = String(localized: "Here: \(QiraatReaderNames.list(names)) read it this way.")
+        }
+        return Text(verbatim: line)
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(accent)
+    }
+
+    /// One riwayah: its narrator's Arabic and English name, his city, birth, death and age. Filled in
+    /// the accent where it reads the word here; a beta riwayah is marked.
+    private func narratorBox(_ narrator: RiwayahNarratorProfile) -> some View {
+        let filled = reads(narrator)
+        let ink: Color = filled ? .white : .primary
+        let soft: Color = filled ? Color.white.opacity(0.85) : .secondary
+        let beta = Settings.Riwayah.option(for: narrator.id).beta
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(verbatim: narrator.arabic)
+                    .font(.headline)
+                    .foregroundColor(filled ? .white : accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 2)
+                if beta {
+                    Text("BETA")
+                        .font(.system(size: 9, weight: .bold))
+                        .foregroundColor(filled ? accent : .white)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(filled ? Color.white : accent))
+                }
+            }
+            Text(verbatim: narrator.name.localizedDisplay)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Group {
+                Text(verbatim: narrator.city.localizedDisplay)
+                if let born = narrator.bornAH {
+                    Text("Born \(String(born).localizedDigits) AH")
+                }
+                Text("Died \(String(narrator.diedAH).localizedDigits) AH")
+                Text("\(narrator.diedCE.localizedDigits) CE")
+                if let age = Self.age(born: narrator.bornAH, died: narrator.diedAH) {
+                    Text("Aged \(age.formatted())")
+                }
+            }
+            .font(.caption)
+            .monospacedDigit()
+            .foregroundColor(soft)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            if let caption = caption(filled: filled) {
+                Text(verbatim: caption)
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(filled ? .white : .secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.top, 3)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(filled
+                      ? AnyShapeStyle(LinearGradient(colors: [accent, accent.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                      : AnyShapeStyle(Color.primary.opacity(0.07)))
+        )
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The word under a narrator's box: whether he reads the word here (the Explorer), or the picked
+    /// riwayah's own word under its box alone.
+    private func caption(filled: Bool) -> String? {
+        switch focus {
+        case .reading:
+            return filled ? String(localized: "Reads it this way") : String(localized: "Reads it otherwise")
+        case .picked(_, let badge):
+            return filled ? badge : nil
+        }
+    }
+
+    /// Whom he read on, and the Companions they read on, each group's deaths as one range ("if theres
+    /// multiple people provide a range of dates for them").
+    @ViewBuilder
+    private func readOn(_ id: String) -> some View {
+        if let chain = QiraatIsnad.imamChains[id] {
+            VStack(alignment: .leading, spacing: 6) {
+                if !chain.teachers.isEmpty {
+                    group(String(localized: "The Successors"), names: chain.teachers.map(\.name),
+                          years: QiraatIsnad.diedRange(chain.teachers))
+                }
+                group(String(localized: "The Companions"), names: chain.companions.map(\.short),
+                      years: QiraatIsnad.diedRange(chain.companions.map(\.node)))
+            }
+        }
+    }
+
+    private func group(_ title: String, names: [String], years: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: title.localizedUppercase)
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(accent)
+                Spacer(minLength: 4)
+                Text(verbatim: years)
+                    .font(.caption2)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            Text(verbatim: names.joined(separator: AppLanguage.isArabicScript ? "\u{060C} " : ", "))
+                .font(.caption)
+        }
+    }
+}
+
+extension QiraatReaderNames.Qiraah {
+    /// The qiraah a riwayah belongs to, that riwayah alone picked out (`QiraahCard.Focus.picked`).
+    /// Hafs is Asim's, as every other riwayah is its imam's.
+    static func picking(_ tag: String) -> QiraatReaderNames.Qiraah {
+        let option = Settings.Riwayah.option(for: tag)
+        return QiraatReaderNames.Qiraah(teacher: option.teacher, tags: [Settings.Riwayah.canonicalTag(option.tag)],
+                                        whole: false, beta: option.beta)
+    }
+}
+
+/// A riwayah's qiraah card, at the view it is put on, and its imam's page in a sheet from the card
+/// (Abu, 2026-12-01, of the Explorer's card: "is there anyone else we can do stuff like that cuase i
+/// really like that makes things easy to see and shows more info"). The reader's riwayah menu and
+/// Share Ayah's options each have an "About" row that raises it at the control.
+struct RiwayahCardModifier: ViewModifier {
+    @Binding var isPresented: Bool
+    let tag: String
+    let accent: Color
+    /// The line in the accent: "You are reading Warsh an Nafi."
+    var line: String?
+    /// The word under the riwayah's box.
+    var badge: String?
+    @State private var opened: QiraahMasterProfile?
+
+    func body(content: Content) -> some View {
+        content
+            .popover(isPresented: $isPresented) {
+                QiraahCard(qiraah: .picking(tag), accent: accent, focus: .picked(line: line, badge: badge)) { profile in
+                    isPresented = false
+                    // The page rises once the card has gone.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { opened = profile }
+                }
+                .qiraahCardPresentation()
+            }
+            .sheet(item: $opened) { profile in
+                NavigationStack {
+                    QiraahMasterDetailView(profile: profile)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button("Done") { opened = nil }
+                            }
+                        }
+                }
+            }
+    }
+}
+
+extension View {
+    /// The card of the riwayah `tag`, raised at this view (`RiwayahCardModifier`), saying that it is
+    /// the one being read, or (`shared`) the one a shared ayah is taken from.
+    func riwayahCard(isPresented: Binding<Bool>, tag: String, accent: Color, shared: Bool = false) -> some View {
+        let label = Settings.Riwayah.option(for: tag).displayLabel(omitsDefaultSuffix: true)
+        return modifier(RiwayahCardModifier(
+            isPresented: isPresented, tag: tag, accent: accent,
+            line: shared ? String(localized: "This ayah is shared as \(label) reads it.") : String(localized: "You are reading \(label)."),
+            badge: shared ? String(localized: "Shared") : String(localized: "Your riwayah")))
+    }
+
+    /// A popover that stays a popover on the phone (iOS 16.4), where it would otherwise rise as a
+    /// sheet; before 16.4 a sheet at the medium height. The hadith chips' `compactPopover`, kept here
+    /// so the Quran's files do not need the Hadith tab's.
+    @ViewBuilder
+    func qiraahCardPresentation() -> some View {
+        if #available(iOS 16.4, *) {
+            presentationCompactAdaptation(.popover)
+        } else {
+            presentationDetents([.medium])
+        }
+    }
+}
+
+/// What the reference's category code says about a site, a part a chip (Abu, 2026-12-01: "Yes do all
+/// of that", of the "Differs in sense" headers explaining themselves the way a hadith's chips do).
+/// The legend is the one `QiraatVariantsStore.Juncture.senseNote` infers from the matrix: "A" renders
+/// differently in English, "B" alike, an "M" suffix where the early codices spell the word differently.
+enum QiraatSiteTerm: String, Identifiable, CaseIterable {
+    case sense, form, codices
+
+    var id: String { rawValue }
+
+    /// The parts of a code, in the caption's order.
+    static func of(_ category: String?) -> [QiraatSiteTerm] {
+        guard let category, !category.isEmpty else { return [] }
+        var terms: [QiraatSiteTerm] = []
+        switch category.first {
+        case "A": terms.append(.sense)
+        case "B": terms.append(.form)
+        default: break
+        }
+        if category.hasSuffix("M") { terms.append(.codices) }
+        return terms
+    }
+
+    /// The caption's own words.
+    var title: String {
+        switch self {
+        case .sense: return String(localized: "Differs in sense")
+        case .form: return String(localized: "Same sense, another form")
+        case .codices: return String(localized: "The early codices spell it differently")
+        }
+    }
+
+    var arabic: String {
+        switch self {
+        case .sense: return "اختِلافٌ في المَعنى"
+        case .form: return "اختِلافٌ في اللَّفظ"
+        case .codices: return "اختِلافُ الرَّسم"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .sense: return "text.bubble"
+        case .form: return "waveform"
+        case .codices: return "book.closed"
+        }
+    }
+
+    /// What the scholars mean by it.
+    var meaning: String {
+        switch self {
+        case .sense:
+            return String(localized: "The readings carry different meanings, and each is Quran as it was sent down. Neither cancels the other: together they say more than either says alone.")
+        case .form:
+            return String(localized: "The readings mean the same thing. They differ in a vowel, a letter or how a word is said, as the Arabs the Quran came down among spoke it.")
+        case .codices:
+            return String(localized: "The copies of the Quran that Uthman sent to the cities spell this word differently, and each city's reading follows its own copy. Every spelling is the Quran's.")
+        }
+    }
+
+    /// A known place it happens, in the Arabic of each reading, Hafs's first.
+    var example: [String] {
+        switch self {
+        case .sense: return ["مَٰلِكِ", "مَلِكِ"]
+        case .form: return ["عَلَيْهِمْ", "عَلَيْهُمْ"]
+        case .codices: return ["وَسَارِعُوٓا۟", "سَارِعُوٓا۟"]
+        }
+    }
+
+    /// Who reads the example which way, and what it comes to.
+    var exampleNote: String {
+        switch self {
+        case .sense:
+            return String(localized: "Al-Fatihah 1:4. Asim, al-Kisai, Yaqub and Khalaf al-Ashir read Owner of the Day of Judgement, the others King of it. Allah is both.")
+        case .form:
+            return String(localized: "Al-Fatihah 1:7. Hamzah and Yaqub read the ha of \u{201C}upon them\u{201D} with a dammah. The meaning does not change.")
+        case .codices:
+            return String(localized: "Al Imran 3:133. The copies of Madinah and Sham write it without the waw, and Nafi, Abu Jafar and Ibn Amir read it so.")
+        }
+    }
+}
+
+/// A site's header: its place among the ayah's sites ("1 OF 2"), then each part of the reference's
+/// caption as a chip that explains itself in a card at it. A site the reference gives no code keeps
+/// the plain caption.
+struct QiraatSiteHeader: View {
+    let site: QiraatSite
+    let index: Int
+    let count: Int
+    let accent: Color
+    @State private var explaining: QiraatSiteTerm?
+
+    var body: some View {
+        let terms = QiraatSiteTerm.of(site.category)
+        if terms.isEmpty {
+            Text(QiraatSiteCopy.header(site, index: index, of: count))
+        } else {
+            LeadingChipFlow(spacing: 6) {
+                if count > 1 {
+                    Text(String(localized: "\(index + 1) OF \(count)"))
+                        .frame(minHeight: 24)
+                }
+                ForEach(terms) { chip($0) }
+            }
+        }
+    }
+
+    private func chip(_ term: QiraatSiteTerm) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            explaining = term
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: term.systemImage)
+                    .font(.caption2.weight(.semibold))
+                Text(verbatim: term.title)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundColor(accent)
+            .padding(.horizontal, 9)
+            .frame(height: 24)
+            .background(Capsule().fill(accent.opacity(0.14)))
+            .contentShape(Capsule())
+            .fixedSize()
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: Binding(get: { explaining == term },
+                                      set: { if !$0, explaining == term { explaining = nil } })) {
+            QiraatSiteTermCard(term: term, accent: accent)
+                .qiraahCardPresentation()
+        }
+        .accessibilityHint(Text("Explains what this means"))
+    }
+}
+
+/// What a site's caption means, in a card at its chip: the term and its Arabic, what it means, and a
+/// known place it happens with who reads it which way.
+struct QiraatSiteTermCard: View {
+    let term: QiraatSiteTerm
+    let accent: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: term.title)
+                    .font(.headline)
+                Spacer(minLength: 4)
+                // The Arabic beside the English; an Arabic-script interface already writes it.
+                if !AppLanguage.isArabicScript {
+                    Text(verbatim: term.arabic)
+                        .font(.headline)
+                        .foregroundColor(accent)
+                        .environment(\.layoutDirection, .rightToLeft)
+                }
+            }
+            Text(verbatim: term.meaning)
+                .font(.subheadline)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(localized: "Example").localizedUppercase)
+                    .font(.caption2.weight(.bold))
+                    .foregroundColor(accent)
+                // A reading a piece, in a right-to-left row: Hafs's first, on the right. As one line of
+                // text the interface's direction set the first reading on the left.
+                HStack(spacing: 10) {
+                    ForEach(Array(term.example.enumerated()), id: \.offset) { index, reading in
+                        if index > 0 {
+                            Text(verbatim: "·").foregroundStyle(.secondary)
+                        }
+                        Text(verbatim: reading)
+                            .font(.custom(Settings.shared.quranArabicFontName(for: ""), size: 24, relativeTo: .title3))
+                            .foregroundColor(accent)
+                    }
+                }
+                .environment(\.layoutDirection, .rightToLeft)
+                .frame(maxWidth: .infinity, alignment: .center)
+                Text(verbatim: term.exampleNote)
+                    .font(.caption)
+            }
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.07)))
+            Text("From the reference's own code for this place, read the way its readings are rendered in English.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // A section header writes its words in capitals; the card is prose.
+        .textCase(nil)
+        .padding(16)
+        .frame(width: 320, alignment: .leading)
     }
 }
 

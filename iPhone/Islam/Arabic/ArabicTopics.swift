@@ -10,8 +10,8 @@ import SwiftUI
 /// entry here, and the TOPICS result section is built from the matches.
 struct ArabicTopic: Identifiable, Equatable {
     /// Where the topic sits: the shelf it is a tile on (the alphabet's grids, 2026-11-30), or the
-    /// resource it moved to (Arabic Grammar, Quran Words). The result row's eyebrow, and a search word
-    /// in itself.
+    /// resource it moved to (Arabic Grammar, Quran Words, and Arabic Practice since 2026-12-01). The
+    /// result row's eyebrow, and a search word in itself.
     enum Section: Equatable {
         case letters, marks, shapes, numbers, practice, grammar, quranWords, readingTest
 
@@ -21,7 +21,7 @@ struct ArabicTopic: Identifiable, Equatable {
             case .marks: return String(localized: "Marks")
             case .shapes: return String(localized: "Letter Shapes")
             case .numbers: return String(localized: "Numbers & Signs")
-            case .practice: return String(localized: "Practice")
+            case .practice: return String(localized: "Arabic Practice")
             case .grammar: return String(localized: "Arabic Grammar")
             case .quranWords: return String(localized: "Quran Words")
             case .readingTest: return String(localized: "Reading Test")
@@ -225,6 +225,19 @@ enum ArabicTopicCatalog {
         aliases: ["Waqf Signs", "Stop Signs", "Pause Marks", "Signs", "علامات الوقف", "وقف"],
         keywords: ["waqf", "stops", "pause", "pauses", "mushaf marks", "sajdah", "ruku"] + StopSignInfo.all.map(\.title))
 
+    /// The six letters other languages added to the script, a tile on the NUMBERS & SIGNS shelf since
+    /// 2026-12-01 (Abu: "For numbers and signs also put non Arabic letters"). Their section still
+    /// closes the alphabet; the tile is the short way to them (`NonArabicLettersView`).
+    static let nonArabicLetters = ArabicTopic(
+        id: "nonArabicLetters", section: .numbers,
+        title: String(localized: "Non-Arabic Letters"),
+        caption: String(localized: "Letters other languages added"),
+        // Plain face: the mushaf faces have none of these letters.
+        specimen: "\u{067E}\u{2009}\u{0686}\u{2009}\u{06AF}", face: .plain,
+        aliases: ["Non Arabic Letters", "Persian Letters", "Urdu Letters", "Extra Letters"],
+        keywords: ["persian", "urdu", "farsi", "kurdish", "pashto", "uyghur", "ottoman", "turkish",
+                   "pe", "che", "gaaf", "zhe", "ve", "ng", "پ", "چ", "گ", "ژ", "ڤ", "ڭ"])
+
     // MARK: The alphabet's shelves
 
     /// One titled grid of tiles at the top of the alphabet.
@@ -240,14 +253,15 @@ enum ArabicTopicCatalog {
     /// stuff after Arabic letters and put it above at the top. But organize them and make them pretty
     /// and make them grid"). It used to be one Explore shelf, then a link-row section each further
     /// down the page under the letters, where nobody scrolled. The grammar and Quran Words left the
-    /// screen the same day for Islam resources of their own; the practice stayed ("leave that in
-    /// Arabic"). What the watch does not have is left out, and a shelf left empty is not drawn.
+    /// screen the same day for Islam resources of their own. The practice stayed a day longer ("leave
+    /// that in Arabic"), then left too (Abu, 2026-12-01: "Arabic alphabet practice should be its own
+    /// Islamic resource"; `ArabicPracticeView`). What the watch does not have is left out, and a shelf
+    /// left empty is not drawn.
     static let shelves: [Shelf] = [
         Shelf(section: .letters, systemImage: "character.ar", topics: letterTopics),
         Shelf(section: .marks, systemImage: "textformat.superscript", topics: [tashkeel, defaultTashkeel, wasl]),
         Shelf(section: .shapes, systemImage: "square.on.circle", topics: shapes),
-        Shelf(section: .numbers, systemImage: "number", topics: [numbers, signs]),
-        Shelf(section: .practice, systemImage: "checklist", topics: practiceTopics),
+        Shelf(section: .numbers, systemImage: "number", topics: [numbers, signs, nonArabicLetters]),
     ].filter { !$0.topics.isEmpty }
 
     /// The letters' own families and look-alikes, then the three that are vowels as well.
@@ -261,11 +275,21 @@ enum ArabicTopicCatalog {
 
     static let shapes: [ArabicTopic] = [baaHaa, laamAlif, maqsurahYaa]
 
-    /// What is done rather than read: the test, then the drills in the order their pages come on
-    /// the shelves above. Phone screens, all of them.
-    private static let practiceTopics: [ArabicTopic] = {
+    /// What is done rather than read, the Arabic Practice resource's pages (2026-12-01): the test,
+    /// then the drills in the order their pages come on the alphabet's shelves, then the tongue
+    /// twisters. Phone screens, all of them.
+    static let practiceTopics: [ArabicTopic] = {
         #if os(iOS)
-        return [readingTest, vowelPractice] + waslDrills + tongueTwisterTopics
+        return [readingTest] + drills + tongueTwisterTopics
+        #else
+        return []
+        #endif
+    }()
+
+    /// The drills between the Reading Test and the tongue twisters: one skill each.
+    static let drills: [ArabicTopic] = {
+        #if os(iOS)
+        return [vowelPractice] + waslDrills
         #else
         return []
         #endif
@@ -276,7 +300,8 @@ enum ArabicTopicCatalog {
         id: "vowelLetters", section: .letters,
         title: String(localized: "Vowel Letters"),
         caption: String(localized: "When alif, waaw and yaa are vowels, and when consonants"),
-        specimen: VowelLettersView.specimen, face: .plain,
+        // The reader's face, as the page draws its three letters (2026-12-01).
+        specimen: VowelLettersView.specimen, face: .reader,
         aliases: ["Huroof al-Madd", "Huruf al-Madd", "Madd Letters", "حروف المد", "حروف العلة"],
         keywords: ["long vowels", "alif waaw yaa", "alif waw ya", "vowel or consonant", "consonant", "leen", "soft letters"])
 
@@ -284,7 +309,7 @@ enum ArabicTopicCatalog {
         id: "vowelPractice", section: .practice,
         title: VowelOrConsonantPracticeView.title(for: nil),
         caption: String(localized: "Is the tinted letter a vowel or a consonant?"),
-        specimen: VowelLetterRoles.waaw, face: .plain,
+        specimen: VowelLetterRoles.waaw, face: .reader,
         keywords: ["vowel", "consonant", "practice", "drill", "quiz", "alif", "waaw", "yaa"])
 
     /// The three drills, from the practice screen's own modes.
@@ -351,10 +376,11 @@ enum ArabicTopicCatalog {
     #endif
 
     /// Every topic, in the order the screen shows them: a tie in the ranking keeps this order. The
-    /// grammar pages and Quran Words are resources of their own now, but a search here still finds
-    /// them: the row opens the page all the same.
+    /// practice, the grammar pages and Quran Words are resources of their own now, but a search here
+    /// still finds them: the row opens the page all the same.
     static let all: [ArabicTopic] = {
         var topics = shelves.flatMap(\.topics)
+        topics += practiceTopics
         topics += grammarShelf
         topics += quranWordsTopics
         #if os(iOS)
@@ -423,6 +449,7 @@ struct ArabicTopicDestination: View {
         case "harf": ArabicHarfView()
         case "numbers": ArabicNumbersView()
         case "signs": QuranSignsView()
+        case "nonArabicLetters": NonArabicLettersView()
         #if os(iOS)
         case "readingTest": ReadingTestView()
         case "quiz": LetterQuizView()

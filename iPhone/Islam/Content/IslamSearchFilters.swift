@@ -24,7 +24,7 @@ extension IslamArticleHome {
         case .guides: return String(localized: "How-To Guides")
         case .proving: return String(localized: "Proving Islam")
         case .stories: return String(localized: "Stories of the Prophets")
-        case .companions: return String(localized: "SaHaabah, Ahlul Bayt & Salaf")
+        case .companions: return String(localized: "Sahabah, Ahlul Bayt & Salaf")
         case .religions: return String(localized: "Refuting Religions")
         case .preservation: return String(localized: "Preservation of the Quran")
         case .hadithScience: return String(localized: "Science of Hadith")

@@ -114,16 +114,18 @@ final class HadithNarratorsTests: XCTestCase {
         XCTAssertGreaterThan(ibnMasud.narrations, 400, "his students' bare عبد الله is his")
         XCTAssertTrue(ibnMasud.forms.contains { HadithIsnadEnglish.fold($0.name) == "ابن مسعود" }, "\(ibnMasud.forms)")
         XCTAssertNil(all.first { $0.key == "ابن مسعود" }, "no second page for the short form")
-        let aishah = try XCTUnwrap(all.first { $0.key == "عائشه" })
+        // Since 2026-12-01 a page's key is sunnah.com's full name for the person (the engine's narrators.json).
+        let aishah = try XCTUnwrap(all.first { $0.key.hasPrefix("عائشه بنت ابي بكر") })
         XCTAssertGreaterThan(aishah.narrations, 2_180)
         XCTAssertEqual(aishah.generation, 1)
         XCTAssertNil(all.first { $0.key.contains("المؤمنين") && $0.key.contains("عائشه") }, "the title is set aside")
         XCTAssertTrue(all.allSatisfy { $0.generation <= 12 })
         XCTAssertGreaterThan(all.filter { $0.generation == 1 }.count, 400, "the Companions")
         XCTAssertGreaterThan(all.filter { $0.generation == 2 }.count, 1_000, "the Successors")
-        // Jabir stays two: ibn Abdullah and ibn Samurah both narrate from the Prophet ﷺ.
-        XCTAssertNotNil(all.first { $0.key == "جابر" }, "the bare Jabir is left apart")
-        XCTAssertNotNil(all.first { $0.key == "جابر بن عبد الله" })
+        // Jabir stays two: ibn Abdullah and ibn Samurah both narrate from the Prophet ﷺ. (The bare "جابر"
+        // is filed under ibn Abdullah, as sunnah.com's tags of the six books file it 95% of the time.)
+        XCTAssertNotNil(all.first { $0.key.hasPrefix("جابر بن سمره") })
+        XCTAssertNotNil(all.first { $0.key.hasPrefix("جابر بن عبد الله") })
     }
 
     /// Abu, 2026-11-22: "who is li?? Also for Ali it says just Ali ... instead of his full name Ali ibn
@@ -139,7 +141,7 @@ final class HadithNarratorsTests: XCTestCase {
         XCTAssertTrue(stray.isEmpty, "not narrators: \(stray.map(\.key))")
         XCTAssertNil(all.first { $0.english == "Li" || $0.english.hasPrefix("Li ") })
 
-        let ali = try XCTUnwrap(all.first { $0.key == "علي بن ابي طالب" }, "Ali ibn Abi Talib has a page")
+        let ali = try XCTUnwrap(all.first { $0.key.hasPrefix("علي بن ابي طالب") }, "Ali ibn Abi Talib has a page")
         XCTAssertEqual(ali.english, "Ali ibn Abi Talib")
         XCTAssertEqual(HadithIsnadEnglish.fold(ali.name), "علي بن ابي طالب", ali.name)
         XCTAssertEqual(ali.generation, 1, "a Companion")
@@ -147,12 +149,12 @@ final class HadithNarratorsTests: XCTestCase {
         XCTAssertEqual(ali.teacher, 0, "he taught no compiler")
         XCTAssertTrue(ali.forms.contains { HadithIsnadEnglish.fold($0.name) == "علي" }, "the bare name of the top is his: \(ali.forms)")
         let bare = try XCTUnwrap(all.first { $0.key == "علي" }, "the bare علي at the foot of a chain is left apart")
-        XCTAssertEqual(bare.fromProphet, 0)
+        XCTAssertLessThan(bare.fromProphet, 10, "the bare علي at the top is Ali ibn Abi Talib")
         XCTAssertGreaterThan(bare.teacher, 50, "al-Bukhari's own teacher")
 
         // The same for every Companion a shorter name was folded into: Umar, Anas, Abu Sa'id al-Khudri.
         for key in ["عمر بن خطاب", "انس بن مالك", "ابو هريره"] {
-            let profile = try XCTUnwrap(all.first { $0.key == key }, key)
+            let profile = try XCTUnwrap(all.first { $0.key == key || $0.key.hasPrefix(key + " ") }, key)
             XCTAssertEqual(profile.teacher, 0, key)
         }
         let khudri = try XCTUnwrap(all.first { $0.english == "Abu Sa'id al-Khudri" })
@@ -251,7 +253,7 @@ final class HadithNarratorsTests: XCTestCase {
     /// the list, so each count is exactly how many rows its filter leaves.
     @MainActor
     func testANarratorsPageIsWholeWhenMadeAndHisCountsNarrowIt() throws {
-        let ali = try XCTUnwrap(HadithNarratorStore.shared.allProfiles().first { $0.key == "علي بن ابي طالب" })
+        let ali = try XCTUnwrap(HadithNarratorStore.shared.allProfiles().first { $0.key.hasPrefix("علي بن ابي طالب") })
         let started = CFAbsoluteTimeGetCurrent()
         let page = HadithNarratorPage(narratorID: ali.id)
         print("NARRATOR PAGE ali: \(Int((CFAbsoluteTimeGetCurrent() - started) * 1000)) ms")
@@ -321,7 +323,7 @@ final class HadithNarratorsTests: XCTestCase {
     /// English, and an emptied field shows the list whole again.
     @MainActor
     func testAListIsSearchedByItsNarrationsOwnWords() async throws {
-        let ali = try XCTUnwrap(HadithNarratorStore.shared.allProfiles().first { $0.key == "علي بن ابي طالب" })
+        let ali = try XCTUnwrap(HadithNarratorStore.shared.allProfiles().first { $0.key.hasPrefix("علي بن ابي طالب") })
         let list = HadithNarratorPage(narratorID: ali.id).list
 
         func settled() async throws {
@@ -424,7 +426,7 @@ final class HadithNarratorsTests: XCTestCase {
         let slug = "bukhari"
         let index = try XCTUnwrap(pack.bookIndex(slug: slug))
         XCTAssertNil(pack.bookIndex(slug: "nowhere"))
-        XCTAssertNil(pack.bookIndex(slug: "riyad_assalihin"), "a compilation's rows carry no chain of their own")
+        XCTAssertNil(pack.bookIndex(slug: "shahwaliullah40"), "a book whose rows name no narrator")
 
         var named = 0
         for profile in pack.allProfiles() {
@@ -473,7 +475,7 @@ final class HadithNarratorsTests: XCTestCase {
         let scope = HadithNarratorScope.make(book: catalog)
         XCTAssertFalse(scope.isEmpty)
         XCTAssertNotNil(HadithNarratorScope.ready(book: catalog), "made once, the book's index is in hand")
-        XCTAssertTrue(HadithNarratorScope.make(book: try XCTUnwrap(HadithCatalogBook.bySlug["nawawi40"])).isEmpty)
+        XCTAssertTrue(HadithNarratorScope.make(book: try XCTUnwrap(HadithCatalogBook.bySlug["shahwaliullah40"])).isEmpty)
 
         let model = HadithNarratorsIndexModel(scope: scope)
         XCTAssertEqual(model.profiles.count, scope.count)

@@ -958,9 +958,10 @@ final class DailyReminderResolver: ObservableObject {
         let source = [category, dua.reference.isEmpty ? nil : dua.reference].compactMap { $0 }.joined(separator: " · ")
         return .ready(DailyReminderEntry(
             id: "dua-of-the-day-\(dua.id)", kind: .dua,
-            arabic: dua.arabic,
-            transliteration: dua.transliteration.isEmpty ? nil : dua.transliteration,
-            short: dua.translation, english: dua.translation,
+            // The words said, where the book gives the dua inside its narration (2026-12-01).
+            arabic: dua.saidArabic,
+            transliteration: dua.saidTransliteration.isEmpty ? nil : dua.saidTransliteration,
+            short: dua.saidTranslation, english: dua.saidTranslation,
             source: source.isEmpty ? dua.title : source, target: "duas",
             surah: nil, ayah: nil,
             repeatCount: dua.repeatCount > 1 ? dua.repeatCount : nil, hadith: nil))

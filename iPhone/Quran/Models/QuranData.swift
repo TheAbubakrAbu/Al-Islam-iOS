@@ -233,6 +233,23 @@ enum SurahPageLength {
         pageLengthTwelfths.indices.contains(surahID - 1) ? pageLengthTwelfths[surahID - 1] : nil
     }
 
+    /// The amount alone, under a "Pages" heading: "¾", "1", "2⅓". The Arabic interface keeps its
+    /// words ("صفحتان وثلث"), which carry the noun.
+    static func amount(twelfths: Int) -> String {
+        if AppLanguage.isArabicScript { return arabicLabel(twelfths: twelfths) }
+        let whole = twelfths / 12
+        let part: String
+        switch twelfths % 12 {
+        case 3: part = "¼"
+        case 4: part = "⅓"
+        case 6: part = "½"
+        case 8: part = "⅔"
+        case 9: part = "¾"
+        default: part = ""
+        }
+        return whole == 0 && !part.isEmpty ? part : "\(whole.formatted())\(part)"
+    }
+
     /// "¾ Page", "1 Page", "2⅓ Pages" ("¾ Pg", "2⅓ Pgs" short, for the watch).
     static func label(twelfths: Int, short: Bool = false) -> String {
         if AppLanguage.isArabicScript { return arabicLabel(twelfths: twelfths) }

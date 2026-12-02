@@ -562,6 +562,7 @@ extension SettingsSearchEntry.Destination {
             #endif
             case .islam: return .islam
             }
+        case .tutorials: return .general
         case .credits, .credit: return .credits
         }
     }
@@ -706,6 +707,7 @@ enum SettingsSearchDestinationView {
             if let area { TipsView(area: area) } else { TipsHubView() }
         case .featureList(let list): FeatureListView(list: list)
         case .tutorial(let tab): TabTutorialView(tab: tab)
+        case .tutorials: TutorialsSettingsView()
         case .credits: CreditsView(presentedAsSheet: false)
         case .credit(let id): CreditsView(presentedAsSheet: false, scrollTo: id)
         }

@@ -27,7 +27,7 @@ Five repositories: three apps, and the two engines they are built on. Everything
 
 **Engines**: the data layers behind these apps, extracted so anyone can build on them in any language
 
-- [**Hadith JSON Engine**](https://github.com/TheAbubakrAbu/Hadith-JSON-Engine): 50,884 hadiths across 17 collections, repaired, graded, cited, and packed. Al-Islam's Hadith tab ships its packs
+- [**Hadith JSON Engine**](https://github.com/TheAbubakrAbu/Hadith-JSON-Engine): 78,318 hadiths across 20 collections, repaired, graded, cited, and packed. Al-Islam's Hadith tab ships its packs
 - [**Quran Tajweed Engine**](https://github.com/TheAbubakrAbu/Quran-Tajweed-Engine): 6,236 ayahs with pre-computed tajweed, qiraat, and recitations
 
 **Where the raw JSON lives.** This app ships compressed packs (`Resources/Data/`), not source
@@ -37,7 +37,7 @@ scripts in `Scripts/` read them from checkouts that sit next to this one
 
 - Quran text, "About this Surah", the 99 Names, the qiraah overlays, the beta riwayat and their
   extraction pipeline: [`sources/`](https://github.com/TheAbubakrAbu/Quran-Tajweed-Engine/tree/main/sources)
-- All 50,884 hadiths across 17 collections, as plain JSON: [`db/`](https://github.com/TheAbubakrAbu/Hadith-JSON-Engine/tree/main/db)
+- All 78,318 hadiths across 20 collections, as plain JSON: [`db/`](https://github.com/TheAbubakrAbu/Hadith-JSON-Engine/tree/main/db)
 
 ## Overview
 Al-Islam is a simply designed and feature-rich app that helps Muslims strengthen their faith and seamlessly practice Islam. Whether you’re a lifelong believer, a new convert, or simply exploring Islam, this app provides everything you need, from accurate prayer times and a prayer tracker to the complete Quran, the major Hadith collections, tafsir, on-device AI search, and essential Islamic tools.

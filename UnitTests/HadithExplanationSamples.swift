@@ -15,6 +15,8 @@ enum HadithExplanationSamples {
         (slug: "bulugh_almaram", idInBook: 15, entry: "3036"),
         (slug: "darimi", idInBook: 20, entry: "3150"),
         (slug: "darimi", idInBook: 34, entry: "3588"),
+        (slug: "hisn_almuslim", idInBook: 68, entry: "6203"),
+        (slug: "hisn_almuslim", idInBook: 74, entry: "3293"),
         (slug: "ibnmajah", idInBook: 120, entry: "8355"),
         (slug: "ibnmajah", idInBook: 132, entry: "8384"),
         (slug: "malik", idInBook: 5, entry: "10602"),
@@ -33,8 +35,12 @@ enum HadithExplanationSamples {
         (slug: "riyad_assalihin", idInBook: 4, entry: "3153"),
         (slug: "shamail_muhammadiyah", idInBook: 15, entry: "10963"),
         (slug: "shamail_muhammadiyah", idInBook: 54, entry: "4827"),
+        (slug: "thulathiyyat", idInBook: 17, entry: "65043"),
+        (slug: "thulathiyyat", idInBook: 49, entry: "65043"),
         (slug: "tirmidhi", idInBook: 5, entry: "3150"),
         (slug: "tirmidhi", idInBook: 29, entry: "8379"),
+        (slug: "virtues_quran", idInBook: 4, entry: "5775"),
+        (slug: "virtues_quran", idInBook: 6, entry: "65099"),
     ]
-    static let linkedRows = 6372
+    static let linkedRows = 6499
 }

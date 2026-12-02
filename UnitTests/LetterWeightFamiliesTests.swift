@@ -19,7 +19,8 @@ final class LetterWeightFamiliesTests: XCTestCase {
         let all = families.flatMap(\.letters)
         XCTAssertEqual(all.count, Set(all).count, "a letter sits in two weight families")
         XCTAssertTrue(LetterTraits.unclaimedLetters(of: .weight).isEmpty)
-        XCTAssertEqual(families.map(\.id), ["conditionalWeight", "followsPrevious", "heaviest", "heavyRaised", "light"])
+        // "Follow the letter before should come before sometimes light sometimes heavy" (2026-12-01).
+        XCTAssertEqual(families.map(\.id), ["followsPrevious", "conditionalWeight", "heaviest", "heavyRaised", "light"])
     }
 
     /// "The second heavy or light for filtering should be called depends on context": no family of the

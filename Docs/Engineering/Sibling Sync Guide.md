@@ -277,17 +277,24 @@ Al-Quran and Al-Adhan use ordinary Settings tabs. Do not assign the Settings tab
 `.prominent` or `.search` `TabRole` in either companion app. Al-Islam may keep its
 own role behavior when that behavior is intentionally different.
 
-Al-Adhan's Quran & Arabic section (Learn until 2026-11-25) has exactly three grid tiles:
-Arabic Alphabet, Tajweed Foundations, and Islamic Journal. Al-Adhan does not currently ship
-the Tajweed Course. Islamic Journal should not be rendered as a separate full-width banner.
-Keep this rule synchronized if the companion Islam resource catalog is copied or regenerated.
-The journal is in Quran & Arabic in every app (`IslamDestination.group`). Where the course is
-bundled (Al-Islam) it is that section's full row under the three tiles, as the 99 Names is
-Worship & Remembrance's (`IslamDestination.fullRowResources`, since 2026-11-30); where it is
-not, it is the third tile. A count that is not a multiple of three closes its grid with a row
-of two, or one full row (`resourceRows`). The Qiraat Explorer is Quran & Arabic's last full row
-while Show Riwayah / Qiraah is on (`IslamDestination.showsQiraatExplorer`, since 2026-11-30), only
-where the Quran ships: it is never listed in Al-Adhan.
+Since 2026-12-01 the Islamic Journal is in Worship & Remembrance in every app
+(`IslamDestination.group`). The same day the section became two rows of three in every app: Dua,
+Dhikr and Tasbih, then the 99 Names, the journal and the phone's Rakah Counter
+(`RakahCounterPhoneView`, iPhone/Islam/Dua/RakahCounterPhoneView.swift, which the companion apps need
+in their targets too). The Names and the journal were full rows until then; `fullRowResources` now
+holds only the Qiraat Explorer. Arabic Practice joined Quran & Arabic
+the same day, after Arabic Alphabet (the alphabet's practice shelf, moved out as Arabic Grammar was).
+Al-Islam's section is then two rows of three: Arabic Alphabet, Arabic Practice, Arabic Grammar, then
+Quran Words, Tajweed Foundations, Tajweed Course. Al-Adhan's (Learn until 2026-11-25) is a row of
+three, Arabic Alphabet, Arabic Practice and Arabic Grammar, then Tajweed Foundations as a full row
+(Al-Adhan ships neither the Tajweed Course nor Quran Words). Until 2026-12-01 the journal was Quran &
+Arabic's full row in Al-Islam and its third tile in Al-Adhan. Keep this
+synchronized if the companion Islam resource catalog is copied or regenerated. A count that is
+not a multiple of three closes its grid with a row of two, or one full row (`resourceRows`);
+Faith & Knowledge draws its last four as two rows of two (`IslamDestination.pairedResources`).
+The Qiraat Explorer is Quran & Arabic's last full row while Show Riwayah / Qiraah is on
+(`IslamDestination.showsQiraatExplorer`, since 2026-11-30), only where the Quran ships: it is
+never listed in Al-Adhan.
 
 ## 9. The 2026-10-29 prep: what the next port starts from
 

@@ -146,7 +146,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
 
     /// One entry per case, in case order, one per line (the script parses this shape).
     static let entries: [Entry] = [
-        Entry(.needAHand, surface: .everywhere, title: "NEED A HAND? on every tab", door: .settings("each card's setting is a row on its own settings page")),
+        Entry(.needAHand, surface: .everywhere, title: "The Need a Hand? button on every tab", door: .settings("each question's setting is a row on its own settings page")),
         Entry(.sectionCounts, surface: .everywhere, title: "Count pills and capsules on section headers and rows", door: .dropped()),
         Entry(.sectionSearch, surface: .everywhere, title: "The search glyph on BOOKMARKS and FAVORITES headers", door: .elsewhere("search's Bookmarks and Favorites filters")),
         Entry(.sectionShuffles, surface: .everywhere, title: "Shuffle buttons on section headers", door: .dropped()),
@@ -155,7 +155,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.heroStats, surface: .everywhere, title: "The figures on a resource's hero card", door: .dropped()),
         Entry(.quickSearchHelp, surface: .everywhere, title: "Quick Search Help's examples on the Quran and Hadith tabs", door: .elsewhere("Tips & Tricks; the recent-search chips stay")),
         Entry(.optionalTimes, surface: .adhan, title: "The Optional Times pill", door: .settings("Prayer Settings › Optional Prayers")),
-        Entry(.dateStepper, surface: .adhan, title: "The Showing prayers for date stepper, with Compare Today", door: .moreMenu("Prayer Calendar")),
+        Entry(.dateStepper, surface: .adhan, title: "The Showing prayers for date stepper, with Compare Today", door: .elsewhere("the Prayer Calendar button under your city")),
         Entry(.atAGlance, surface: .adhan, title: "AT A GLANCE, until it is turned on", door: .settings("Prayer Settings › On the Adhan Tab › At a Glance")),
         Entry(.prayerTracker, surface: .adhan, title: "PRAYER TRACKER until a prayer is marked within 14 days, or it is turned on", door: .settings("Prayer Settings › On the Adhan Tab › Prayer Tracker; marking a prayer from its detail brings it back too")),
         Entry(.travelFooter, surface: .adhan, title: "The travel footer under the prayer list", door: .elsewhere("the traveling banner, which opens Travel Settings")),
@@ -178,7 +178,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.playOtherOptions, surface: .playback, title: "Other Options in the readers' play menus", door: .elsewhere("Play Custom Range is the play button's hold; repeats live in that sheet; the random picks are dropped")),
         Entry(.playTestMode, surface: .playback, title: "Test Mode in the readers' play menus, while Test Mode is off", door: .settings("Quran Settings › Test Mode")),
         Entry(.hadithTodayPill, surface: .hadith, title: "The Today pill on the Hadith tab's YOUR SUMMARY", door: .moreMenu("Today")),
-        Entry(.hadithNarrators, surface: .hadith, title: "NARRATORS, until it is turned on", door: .settings("Hadith Settings › On the Hadith Tab › Narrators")),
+        Entry(.hadithNarrators, surface: .hadith, title: "The Narrators capsule under the Hadith tab's summary", door: .elsewhere("a narrator's name in any chain of narrators")),
         Entry(.bookStats, surface: .hadith, title: "A book's stats and era lines on the tab", door: .elsewhere("the book's own screen")),
         Entry(.chapterStats, surface: .hadithBook, title: "The CHAPTERS header's pills, each chapter's count and range", door: .elsewhere("the reading screen's chapter header")),
         Entry(.topChapterPair, surface: .hadithReader, title: "The top Previous/Next chapter pair", door: .elsewhere("the bottom pair")),

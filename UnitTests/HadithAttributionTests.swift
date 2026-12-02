@@ -167,11 +167,13 @@ final class HadithAttributionTests: XCTestCase {
         }
         let malik = try XCTUnwrap(HadithCatalogBook.bySlug["malik"])
         XCTAssertTrue(HadithClass(.mawqoof).rows(in: malik).contains(19))
-        // A mark's page lists by idInBook: the hadith of intentions, not Jibril's hadith from Abu Hurayrah.
+        // A mark's page lists by idInBook: the hadith of intentions; and since 2026-12-01, when the
+        // engine's chains (sunnah.com's tags) carry al-Bukhari 50 to Abu Hurayrah as they carry Muslim 9,
+        // Jibril's hadith from Abu Hurayrah too, which Mishkat cites as agreed upon.
         let agreed = HadithClass(.agreed).rows(in: bukhari)
         XCTAssertTrue(agreed.contains(1))
         XCTAssertTrue(agreed.contains(8))
-        XCTAssertFalse(agreed.contains(50))
+        XCTAssertTrue(agreed.contains(50))
         let qudsi40 = try XCTUnwrap(HadithCatalogBook.bySlug["qudsi40"])
         XCTAssertEqual(HadithClass(.qudsi).rows(in: qudsi40).count, HadithAttributionSamples.rowCounts["qudsi40"])
     }

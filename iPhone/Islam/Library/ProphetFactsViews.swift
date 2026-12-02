@@ -71,6 +71,8 @@ enum LibraryTags {
         "ReligionsNewProphetsView": [tag(.date, "1863, 1889, 1930"), tag(.known, "Prophets after the last")],
         "ChristianityAnswerView": [tag(.book, "The Bible"), tag(.known, "The Trinity and the cross")],
         "JudaismAnswerView": [tag(.book, "Tanakh and Talmud"), tag(.known, "The covenant")],
+        "ReligionsYahwehView": [tag(.book, "Exodus 3:14-15"), tag(.known, "The four letters")],
+        "ReligionsFatherView": [tag(.surah, "112:3"), tag(.known, "Ask what is meant")],
         "HinduismAnswerView": [tag(.book, "The Vedas"), tag(.known, "Rebirth and many gods")],
         "BuddhismAnswerView": [tag(.book, "The Pali Canon"), tag(.known, "Suffering and release")],
 

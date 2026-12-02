@@ -302,7 +302,8 @@ enum ShareCardComposer {
     /// Latin script only: tracking pulls joined Arabic letters apart.
     static func kicker(_ string: String, color: UIColor, paragraph: NSParagraphStyle) -> NSAttributedString {
         let font = UIFont.roundedSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .caption2).pointSize, weight: .semibold)
-        let latin = string.unicodeScalars.allSatisfy { $0.value < 0x250 }
+        // The honorific ﷺ is one sign, not joined letters: "CHAIN TO THE PROPHET ﷺ" still takes capitals.
+        let latin = string.unicodeScalars.allSatisfy { $0.value < 0x250 || $0.value == 0xFDFA }
         var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color, .paragraphStyle: paragraph]
         if latin { attributes[.kern] = 0.9 }
         return NSAttributedString(string: latin ? string.uppercased() : string, attributes: attributes)

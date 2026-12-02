@@ -128,7 +128,7 @@ struct CreditItem: Identifiable, Hashable {
                    detail: String(localized: "Credit for the root, dictionary form and grammar of every word (its prefixes, stem and suffixes, part of speech and analysis), on the Word Study card and behind the root search, goes to the Quranic Arabic Corpus morphology by Kais Dukes, via the Quranic Universal Library and Tilawa; Word Study itself follows Tilawa's, by my friend Jamil Hammoudeh"),
                    url: "https://corpus.quran.com/", group: .quran, keywords: "root lemma morphology grammar word study prefix suffix"),
         CreditItem(id: "tilawa-word-of-day", title: String(localized: "Word of the Day: Tilawa and Quran.com"),
-                   detail: String(localized: "Credit for the Word of the Day curation (149 words, their themes interleaved) goes to my friend Jamil Hammoudeh, who chose them for Tilawa and gave his permission to bring them here; each word's gloss is Quran.com's word-by-word English, and every occurrence is located in this app's own Hafs text"),
+                   detail: String(localized: "Credit for the Word of the Day's first 149 words goes to my friend Jamil Hammoudeh, who chose them for Tilawa and gave his permission to bring them here; the other 151 were chosen for this app. Each meaning starts from Quran.com's word-by-word English, and every occurrence is located in this app's own Hafs text"),
                    url: "https://github.com/jamilhammoudeh/quran-app", group: .quran, keywords: "vocabulary word of the day tilawa gloss"),
         CreditItem(id: "similar-ayahs", title: String(localized: "Similar Ayahs: qurani.ai, Tilawa and QUL"),
                    detail: String(localized: "Credit for the verified Similar Ayahs matches goes to qurani.ai's similar-ayah corpus; the phrase-overlap matches come from Tilawa's generator, built on the Quranic Arabic Corpus morphology by Kais Dukes; the tinted shared words and further pairs come from the similar-ayah table of the Quranic Universal Library"),
@@ -217,6 +217,11 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "tilawa-journal", title: String(localized: "Islamic Journal: Tilawa"),
                    detail: String(localized: "Credit for the Islamic Journal (its kinds, prompts, tags, attachments and the margin notes drawn from bookmarks) goes to Tilawa, by my friend Jamil Hammoudeh, with his permission; every entry stays on this device"),
                    url: "https://github.com/jamilhammoudeh/quran-app", group: .islam, keywords: "journal notes khutbah tilawa"),
+        // The idea only: his repository has no license, so the counter is the app's own code (Abu,
+        // 2026-12-01: "can we use it and credit him").
+        CreditItem(id: "rakah-counter-idea", title: String(localized: "Rakah Counter idea: Rak'ah Counter by Belal"),
+                   detail: String(localized: "Credit for the idea behind the Rakah Counter, a phone lying face up on the prayer mat that counts each sujood, goes to Rak'ah Counter, an Android app by Belal; Al-Islam's version is its own code and counts with the Face ID camera's distance sensor"),
+                   url: "https://github.com/3dBelal/rakah-counter", group: .islam, keywords: "rakah rakat counter sujood prayer camera android 3dbelal"),
     ]
 
     static let byID: [String: CreditItem] = Dictionary(all.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })

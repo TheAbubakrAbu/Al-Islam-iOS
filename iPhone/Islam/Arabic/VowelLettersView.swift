@@ -66,10 +66,16 @@ struct VowelLettersView: View {
             HStack(spacing: 8) {
                 ForEach(Self.letters, id: \.arabic) { letter in
                     VStack(spacing: 4) {
-                        // The plain system face, whatever the reader's: the mushaf faces draw a lone yaa
-                        // without its dots, which is the shape of alif maqSoorah (the dotless بى trap).
+                        // The reader's Arabic face, as the alphabet's own letter tiles and this page's
+                        // examples draw them (Abu, 2026-12-01: "For vowel letters why not use Arabic
+                        // font?"). It was the plain system face until then, because the Uthmani and Hijazi
+                        // faces write a lone yaa without its dots, as the mushaf writes a final yaa; the
+                        // alphabet's yaa tile shows it the same way, and its page explains the shape.
                         Text(letter.arabic)
-                            .font(.largeTitle)
+                            .font(appearance.useFontArabic
+                                  ? appearance.islamArabicFont(base: 34, relativeTo: .largeTitle)
+                                  : .largeTitle)
+                            .arabicFontDesign(custom: appearance.useFontArabic && appearance.islamUsesCustomArabicFace)
                             .arabicLetterTypeFloor(steps: islamSettings.arabicLetterSizeIndex)
                             .foregroundColor(appearance.accent)
                             .lineLimit(1)
@@ -310,11 +316,11 @@ struct VowelOrConsonantPracticeLink: View {
 
     var body: some View {
         NavigationLink(destination: LazyDestination { VowelOrConsonantPracticeView(letter: letter) }) {
-            // The bare letter in the plain face: a lone yaa in a mushaf face loses its dots.
+            // The reader's Arabic face, as the page's three letters are drawn (2026-12-01).
             ArabicTopicLinkLabel(specimen: letter ?? VowelLetterRoles.waaw,
                                  title: VowelOrConsonantPracticeView.title(for: letter),
                                  caption: String(localized: "Is the tinted letter a vowel or a consonant?"),
-                                 face: .plain)
+                                 face: .reader)
         }
         .tint(appearance.accent)
     }

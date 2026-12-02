@@ -256,6 +256,8 @@ enum IslamArticles {
         case "ReligionsEastAsiaView": return AnyView(ReligionsEastAsiaView())
         case "ReligionsSecularismView": return AnyView(ReligionsSecularismView())
         case "ReligionsNewProphetsView": return AnyView(ReligionsNewProphetsView())
+        case "ReligionsYahwehView": return AnyView(ReligionsYahwehView())
+        case "ReligionsFatherView": return AnyView(ReligionsFatherView())
         case "PreservationStagesView": return AnyView(PreservationStagesView())
         case "PreservationMemoryView": return AnyView(PreservationMemoryView())
         case "PreservationWritingView": return AnyView(PreservationWritingView())

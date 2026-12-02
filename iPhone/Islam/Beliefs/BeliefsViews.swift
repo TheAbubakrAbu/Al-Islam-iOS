@@ -2536,6 +2536,9 @@ struct QiraatStudyDoors: View {
     var body: some View {
         Self.readers
         Self.chains
+        // The twenty riwayat in one tree (Abu, 2026-12-01: "Also show the huge tree of qiraah in
+        // qiraat explorer somewhere"): the Explorer's foot, The 10 Qiraat and Preservation all list it.
+        QiraatTreeDoor()
         Self.statistics
     }
 
@@ -2671,6 +2674,8 @@ struct QiraatView: View {
         let parts = arguments[idx + 1].split(separator: ":").compactMap { Int($0) }
         return parts.count == 2 ? (parts[0], parts[1]) : nil
     }
+    /// "-openQiraatTree [tag]": push the tree of the ten as the article appears, that riwayah down the middle.
+    @State private var debugOpenTree = false
     /// "-openQiraatNarrator <tag>": push that narrator's page as the article appears.
     @State private var debugOpenNarrator = false
     private static var debugNarratorTag: String? {
@@ -3111,6 +3116,14 @@ struct QiraatView: View {
                 QiraatExplorerView()
             }
         }
+        .debugPushDestination(isPresented: $debugOpenTree) {
+            let arguments = ProcessInfo.processInfo.arguments
+            if let idx = arguments.firstIndex(of: "-openQiraatTree"), arguments.indices.contains(idx + 1), !arguments[idx + 1].hasPrefix("-") {
+                QiraatTreeView(highlighting: arguments[idx + 1])
+            } else {
+                QiraatTreeView()
+            }
+        }
         #endif
         .debugPushDestination(isPresented: $debugOpenNarrator) {
             if let tag = Self.debugNarratorTag, let profile = QiraatProfiles.narrator(tag: tag) {
@@ -3120,6 +3133,8 @@ struct QiraatView: View {
         .onAppear {
             if ProcessInfo.processInfo.arguments.contains("-openQiraatExplorer") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenExplorer = true }
+            } else if ProcessInfo.processInfo.arguments.contains("-openQiraatTree") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenTree = true }
             } else if Self.debugNarratorTag != nil {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenNarrator = true }
             }

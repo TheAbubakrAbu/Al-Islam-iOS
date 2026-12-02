@@ -566,8 +566,9 @@ struct TajweedHeavyLightView: View {
                     TajweedFamilyRow(LetterTraits.heaviest)
                     TajweedFamilyRow(LetterTraits.heavyRaised)
                     TajweedFamilyRow(LetterTraits.light)
-                    TajweedFamilyRow(LetterTraits.conditionalWeight)
+                    // Alif's before raa and laam's, as the alphabet's grouping has them (2026-12-01).
                     TajweedFamilyRow(LetterTraits.followsPrevious)
+                    TajweedFamilyRow(LetterTraits.conditionalWeight)
                     TajweedFamilyRow(LetterTraits.istila)
                     TajweedFamilyRow(LetterTraits.itbaq)
                 } header: {

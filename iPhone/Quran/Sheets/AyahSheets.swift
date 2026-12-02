@@ -495,7 +495,7 @@ struct AyahPreviewCard: View {
             segment: WordByWordSegment(
                 displayText: display,
                 preStyled: preStyled,
-                ayahNumberArabic: ayah.idArabic,
+                ayahNumberArabic: AyahNumberGlue.number(ayah.id),
                 glosses: glosses,
                 alwaysTappable: (settings.isHafsDisplay && glosses.isEmpty && !beginner) || wordTag != nil,
                 highlightAllahNames: choices.highlightAllah && !plain

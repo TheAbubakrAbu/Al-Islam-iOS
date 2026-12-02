@@ -307,7 +307,6 @@ final class SimpleModeTests: XCTestCase {
         XCTAssertTrue(settings.showsTabSection(.adhanGlance), "turned on, At a Glance shows in Simple")
         XCTAssertEqual(settings.tabSectionChoicesRaw, "adhan.glance:1")
         XCTAssertTrue(settings.showsTabSection(.hadithSummary), "Simple keeps the Hadith tab's summary")
-        XCTAssertTrue(settings.showsTabSection(.hadithAbout), "Simple keeps the About doors")
 
         settings.simpleMode = false
         XCTAssertTrue(settings.showsTabSection(.adhanTracker), "Full shows the tracker by default")
@@ -327,7 +326,7 @@ final class SimpleModeTests: XCTestCase {
     /// Each tab's switches list its sections in the order the tab shows them.
     func testTabSectionsPerTab() {
         XCTAssertEqual(TabSection.sections(on: .adhan), [.adhanTracker, .adhanGlance])
-        XCTAssertEqual(TabSection.sections(on: .hadith), [.hadithSummary, .hadithNarrators, .hadithAbout])
+        XCTAssertEqual(TabSection.sections(on: .hadith), [.hadithSummary])
         XCTAssertEqual(Set(TabSection.allCases.map(\.key)).count, TabSection.allCases.count, "every key is its own")
     }
 

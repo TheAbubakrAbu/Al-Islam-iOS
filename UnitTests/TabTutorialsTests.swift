@@ -8,17 +8,19 @@ import XCTest
 final class TabTutorialsTests: XCTestCase {
     private var savedSimpleMode: Any?
     private var savedNudges: Any?
+    private var savedHelpHidden: Any?
 
     override func setUp() {
         super.setUp()
         savedSimpleMode = UserDefaults.standard.object(forKey: "simpleMode")
         savedNudges = UserDefaults.standard.object(forKey: "tutorialNudgesSeen")
+        savedHelpHidden = UserDefaults.standard.object(forKey: "helpDoorsHidden")
     }
 
     /// Raw writes on purpose, as SimpleModeTests does: going through `Settings.simpleMode` would run
     /// rule 9's fold again on an off-to-on restore.
     override func tearDown() {
-        for (key, value) in [("simpleMode", savedSimpleMode), ("tutorialNudgesSeen", savedNudges)] {
+        for (key, value) in [("simpleMode", savedSimpleMode), ("tutorialNudgesSeen", savedNudges), ("helpDoorsHidden", savedHelpHidden)] {
             if let value {
                 UserDefaults.standard.set(value, forKey: key)
             } else {
@@ -48,12 +50,13 @@ final class TabTutorialsTests: XCTestCase {
         }
     }
 
+    /// Six to ten cards of the tab, and the closing card that says where it opens again (2026-12-01).
     func testSixToTenCardsInFullAndSimpleMode() {
         for simple in [false, true] {
             UserDefaults.standard.set(simple, forKey: "simpleMode")
             for tab in TutorialTab.allCases {
                 let count = TutorialCatalog.steps(for: tab).count
-                XCTAssertTrue((6...10).contains(count), "\(tab) has \(count) cards with Simple Mode \(simple)")
+                XCTAssertTrue((7...11).contains(count), "\(tab) has \(count) cards with Simple Mode \(simple)")
             }
         }
     }
@@ -99,11 +102,19 @@ final class TabTutorialsTests: XCTestCase {
         XCTAssertEqual(step.actions.first?.label, "Change Home City")
     }
 
-    func testEveryTabEndsOnItsTips() {
+    /// The card before the last opens the tab's Tips & Tricks; the last says where the tutorial opens
+    /// again and opens Settings › Tutorials (Abu, 2026-12-01: "say at the end you can always reopen
+    /// tutorial at the top left more button or go to settings and go to tutorials").
+    func testEveryTabEndsOnItsTipsThenWhereItReopens() {
         for tab in TutorialTab.allCases {
-            let actions = TutorialCatalog.steps(for: tab).last?.actions ?? []
+            let steps = TutorialCatalog.steps(for: tab)
+            XCTAssertEqual(steps.last?.id, "\(tab.rawValue).reopen", "\(tab)'s last card is where it reopens")
+            guard case .setting(.tutorials, _)? = steps.last?.actions.first else {
+                return XCTFail("\(tab)'s last card opens Settings › Tutorials")
+            }
+            let actions = steps.dropLast().last?.actions ?? []
             XCTAssertTrue(actions.contains { if case .tips(let area) = $0 { return area == tab.tipsArea } else { return false } },
-                          "\(tab)'s last card opens its Tips & Tricks")
+                          "\(tab)'s card before the last opens its Tips & Tricks")
         }
     }
 
@@ -122,27 +133,107 @@ final class TabTutorialsTests: XCTestCase {
         XCTAssertTrue(Settings.deviceOnlyStorageKeys.contains("tutorialNudgesSeen"), "a device's onboarding, never backed up")
     }
 
-    /// "New to This Tab?" leads each Need a Hand? run, and it is the tab's nudge (2026-11-04): its pill
-    /// wears the accent until the nudge is answered, and tapping the card answers it.
-    func testEveryRunLeadsWithTheTutorialAndItsDoorIsTheNudge() {
+    /// No Need a Hand? run carries the tutorial since 2026-12-01: the Tutorial capsule leads the same row
+    /// and is the tab's nudge, so "New to This Tab?" (2026-10-31) would ask the same question twice.
+    func testNoRunCarriesTheTutorialAndEveryTutorialIsListed() {
         let settings = Settings.shared
-        settings.tutorialNudgesSeenRaw = ""
         for area in HelpDoorArea.allCases {
-            let tab = TutorialTab(helpDoorArea: area)
-            let fresh = HelpDoorCatalog.doors(for: area, settings: settings).first
-            XCTAssertEqual(fresh?.id, "\(area.rawValue).tutorial")
-            XCTAssertEqual(fresh?.isOn, true, "the door wears the accent while the nudge is unanswered")
-            XCTAssertEqual(fresh?.value?.isEmpty, false, "the pill counts the tutorial's cards")
-            fresh?.onOpen?()
-            XCTAssertTrue(settings.tutorialNudgeSeen(tab), "tapping the card answers the nudge")
-            let answered = HelpDoorCatalog.doors(for: area, settings: settings).first
-            XCTAssertEqual(answered?.id, "\(area.rawValue).tutorial")
-            XCTAssertEqual(answered?.isOn, false)
+            let doors = HelpDoorCatalog.doors(for: area, settings: settings)
+            XCTAssertFalse(doors.isEmpty, "\(area) keeps its questions")
+            XCTAssertFalse(doors.contains { $0.id.hasSuffix(".tutorial") }, "\(area): the tutorial is the row's capsule now")
         }
-        XCTAssertEqual(SettingsSearchEntry.tutorialEntries.count, TutorialTab.allCases.count)
+        // One per tab, and Settings › Tutorials (2026-12-01).
+        XCTAssertEqual(SettingsSearchEntry.tutorialEntries.count, TutorialTab.allCases.count + 1)
+        XCTAssertEqual(SettingsSearchEntry.tutorialEntries.filter { if case .tutorials = $0.destination { return true } else { return false } }.count, 1)
         XCTAssertEqual(SettingsSearchEntry.Destination.tutorial(.adhan).scope, .prayer)
         XCTAssertEqual(SettingsSearchEntry.Destination.tutorial(.quran).scope, .quran)
         XCTAssertEqual(SettingsSearchEntry.Destination.tutorial(.hadith).scope, .hadith)
         XCTAssertEqual(SettingsSearchEntry.Destination.tutorial(.islam).scope, .islam)
+    }
+
+    /// Every tab's capsule row leads with Tutorial, About and Need a Hand?, and the Tutorial capsule goes
+    /// once the tutorial has been opened (Abu, 2026-12-01: "tutorial and about come first but after
+    /// clicking tutorial it disappears"). Opened from anywhere counts, since all of them answer the nudge.
+    func testTheTutorialCapsuleLeadsTheRowUntilTheTutorialIsOpened() {
+        let settings = Settings.shared
+        UserDefaults.standard.set(false, forKey: "simpleMode")
+        settings.helpDoorsHiddenRaw = ""
+        settings.tutorialNudgesSeenRaw = ""
+        let tutorial = String(localized: "Tutorial"), about = String(localized: "About"), hand = String(localized: "Need a Hand?")
+        for tab in TutorialTab.allCases {
+            let fresh = TabHelpCapsules.doors(for: tab) {}.map(\.title)
+            XCTAssertEqual(fresh, [tutorial, about, hand], "\(tab): Tutorial, About, then Need a Hand?")
+            settings.markTutorialNudgeSeen(tab)
+            let opened = TabHelpCapsules.doors(for: tab) {}.map(\.title)
+            XCTAssertEqual(opened, [about, hand], "\(tab): the Tutorial capsule is gone, the others stay")
+        }
+        // One tab's tutorial takes only its own capsule.
+        settings.tutorialNudgesSeenRaw = "adhan"
+        XCTAssertEqual(TabHelpCapsules.doors(for: .quran) {}.count, 3)
+    }
+
+    /// The sheet's Unique Features and Beginner Features (Abu, 2026-12-01: "Have more things on it too
+    /// as well as unique features and beginner features and whatnot have that be a section"): every id
+    /// is a tip of the tab, none is in both, and none repeats a question above it.
+    func testTheSheetsFeaturesAreTheTabsOwnTipsAndNeverAQuestionAgain() {
+        let settings = Settings.shared
+        let tips = Dictionary(TipCatalog.all.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for area in HelpDoorArea.allCases {
+            let doors = HelpDoorCatalog.doors(for: area, settings: settings)
+            for door in doors {
+                if let tipID = door.tipID { XCTAssertNotNil(tips[tipID], "\(door.id) names a tip that is not there: \(tipID)") }
+            }
+            let unique = HelpDoorFeatures.ids(.unique, for: area), beginner = HelpDoorFeatures.ids(.beginner, for: area)
+            XCTAssertTrue(Set(unique).isDisjoint(with: beginner), "\(area): a tip in both sections")
+            XCTAssertEqual(Set(unique + beginner).count, unique.count + beginner.count, "\(area): a tip twice")
+            for id in unique + beginner {
+                guard let tip = tips[id] else { XCTFail("\(area) lists \(id), which is no tip"); continue }
+                XCTAssertTrue(HelpDoorFeatures.tipAreas(for: area).contains(tip.area), "\(id) is not a \(area) tip")
+            }
+            let answered = Set(doors.compactMap(\.tipID))
+            for kind in HelpDoorFeatures.Kind.allCases {
+                let shown = HelpDoorFeatures.tips(kind, for: area, answeredBy: doors).map(\.id)
+                XCTAssertTrue(answered.isDisjoint(with: shown), "\(area) \(kind) repeats a question")
+                XCTAssertGreaterThanOrEqual(shown.count, 4, "\(area) \(kind) has \(shown.count)")
+            }
+        }
+        // Test Mode is the Quran's "Memorizing?" now, so Unique Features leaves it to the question.
+        let quranDoors = HelpDoorCatalog.doors(for: .quran, settings: settings)
+        XCTAssertFalse(HelpDoorFeatures.tips(.unique, for: .quran, answeredBy: quranDoors).contains { $0.id == "quran.testmode" })
+        XCTAssertTrue(HelpDoorFeatures.ids(.unique, for: .quran).contains("quran.testmode"))
+    }
+
+    /// A tip the app already calls a beginner feature, or gives a Settings tab card, has a place in some
+    /// tab's sheet: a question, or one of its two sections. The App tips belong to no tab.
+    func testEveryBeginnerAndCardTipHasAPlaceInSomeSheet() {
+        let settings = Settings.shared
+        var placed = Set<String>()
+        for area in HelpDoorArea.allCases {
+            placed.formUnion(HelpDoorCatalog.doors(for: area, settings: settings).compactMap(\.tipID))
+            for kind in HelpDoorFeatures.Kind.allCases { placed.formUnion(HelpDoorFeatures.ids(kind, for: area)) }
+        }
+        // The sky decides between two Adhan questions; both are placed either way.
+        placed.formUnion(["adhan.skycolors", "adhan.weather", "adhan.names"])
+        for tip in TipCatalog.all where tip.area != .app && (tip.beginner || tip.spotlight) {
+            XCTAssertTrue(placed.contains(tip.id), "\(tip.id) is a beginner or card tip with no place in any Need a Hand? sheet")
+        }
+    }
+
+    /// Need a Hand? follows its tab's switch (each settings page, or Look and Feel for all four), and
+    /// Simple Mode leaves it out as it left the section out (2026-12-01).
+    func testTheNeedAHandCapsuleFollowsItsSwitchAndSimpleMode() {
+        let settings = Settings.shared
+        let hand = String(localized: "Need a Hand?")
+        UserDefaults.standard.set(false, forKey: "simpleMode")
+        settings.helpDoorsHiddenRaw = ""
+        settings.setShowsHelpDoors(.quran, false)
+        XCTAssertFalse(TabHelpCapsules.doors(for: .quran) {}.map(\.title).contains(hand), "the Quran switch is off")
+        XCTAssertTrue(TabHelpCapsules.doors(for: .hadith) {}.map(\.title).contains(hand), "one tab's switch takes only its own")
+        settings.setShowsHelpDoors(.quran, true)
+        XCTAssertTrue(TabHelpCapsules.doors(for: .quran) {}.map(\.title).contains(hand))
+        UserDefaults.standard.set(true, forKey: "simpleMode")
+        for tab in TutorialTab.allCases {
+            XCTAssertFalse(TabHelpCapsules.doors(for: tab) {}.map(\.title).contains(hand), "\(tab): Simple Mode leaves it out")
+        }
     }
 }

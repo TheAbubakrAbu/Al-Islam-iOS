@@ -114,6 +114,9 @@ struct QiraatSite: Identifiable {
     var aligned: [String: [Int: Int]]
     /// "Differs in sense" and the like, from the reference.
     var caption: String?
+    /// The reference's own category code the caption is read from ("A", "BM"): the header's chips
+    /// explain each part of it (`QiraatSiteTerm`).
+    var category: String?
     var note = ""
 
     var id: Int { range.lowerBound }
@@ -468,6 +471,7 @@ enum QiraatPlaceBuilder {
             guard let juncture = overlapping ?? (sites.count == 1 && junctures.count == 1 ? junctures.first : nil) else { continue }
             used.insert(juncture.id)
             sites[index].caption = juncture.categoryCaption
+            sites[index].category = juncture.category
             sites[index].note = juncture.note
             for reading in sites[index].readings.indices {
                 let followed = sites[index].readings[reading].tags.lazy
@@ -859,6 +863,53 @@ enum QiraatReaderNames {
             }
         }
         return pairs + solos
+    }
+
+    /// One qiraah among the readers of a reading: its imam, which of its riwayat read so (in the app's
+    /// order), and whether that is all of them.
+    struct Qiraah: Identifiable, Hashable {
+        let teacher: String
+        let tags: [String]
+        let whole: Bool
+        let beta: Bool
+        var id: String { teacher }
+
+        /// "Asim" for a whole qiraah; "ad-Duri an Abi Amr" for a riwayah its twin does not share.
+        var name: String {
+            if whole { return teacher.localizedDisplay }
+            return tags.map { Settings.Riwayah.option(for: $0).displayLabel(omitsDefaultSuffix: true) }
+                .joined(separator: AppLanguage.isArabicScript ? "\u{060C} " : ", ")
+        }
+
+        /// "Hafs and Shu'bah": the riwayat a whole qiraah's chip opens to show.
+        var riwayat: String {
+            QiraatReaderNames.list(tags.map { QiraatProfiles.shortName(of: $0).localizedDisplay })
+        }
+    }
+
+    /// Who reads a reading, by qiraah (Abu, 2026-12-01: "since now there are so many riwayaat it's hard
+    /// to really keep track ... Instead of saying qiraah (riwayah + riwayah) maybe just say qiraah and if
+    /// u tap on the qiraah it shows the riwayaat"): the qiraat whose riwayat all read it, then those
+    /// that read it in one riwayah alone, each in the classical order of the ten. `grouped` is the
+    /// same order spelled out in full, for the lists that stay sentences.
+    static func qiraat(_ tags: [String]) -> [Qiraah] {
+        let group = Set(tags.map(Settings.Riwayah.canonicalTag))
+        var whole: [Qiraah] = []
+        var partial: [Qiraah] = []
+        for teacher in classicalTeacherOrder {
+            let all = Settings.Riwayah.allOptions.filter { $0.teacher == teacher }.sorted { $0.order < $1.order }
+            let reading = all.filter { group.contains($0.tag) }
+            guard !reading.isEmpty else { continue }
+            let entry = Qiraah(teacher: teacher, tags: reading.map(\.tag), whole: reading.count == all.count,
+                               beta: reading.contains { $0.beta })
+            if entry.whole { whole.append(entry) } else { partial.append(entry) }
+        }
+        return whole + partial
+    }
+
+    /// The qiraat alone, as a sentence: "Asim, al-Kisai and ad-Duri an Abi Amr".
+    static func qiraatList(_ tags: [String]) -> String {
+        list(qiraat(tags).map(\.name))
     }
 
     /// "8 riwayat", "1 riwayah": how many riwayat a `grouped` list names.

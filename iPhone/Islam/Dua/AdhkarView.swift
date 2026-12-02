@@ -210,6 +210,9 @@ struct AdhkarRow: View, Equatable {
     /// The citation ("Bukhari 6306", "Quran 3:8") shown on the bottom row, leading side - with the Listen
     /// button trailing on the same row.
     var source: String? = nil
+    /// What the citation opens (`DuaItem.sourceTarget`): set, the citation is a button to the whole
+    /// narration or ayah the dua is taken from (Abu, 2026-12-01).
+    var sourceTarget: DuaSourceTarget? = nil
     /// Captured at construction; see `Settings.adhkarRenderSettingsSignature`.
     var renderSettingsSignature: String = Settings.shared.adhkarRenderSettingsSignature
     /// The row's id in its list, so "Scroll To" can land on it. Nil on rows that are not scroll
@@ -235,6 +238,7 @@ struct AdhkarRow: View, Equatable {
         l.alwaysTrailing == r.alwaysTrailing &&
         l.speechEnabled == r.speechEnabled &&
         l.source == r.source &&
+        l.sourceTarget == r.sourceTarget &&
         l.renderSettingsSignature == r.renderSettingsSignature
     }
 
@@ -368,7 +372,7 @@ struct AdhkarRow: View, Equatable {
             if let source = source.map(QuranSurahNames.naming) {
                 HStack(spacing: 8) {
                     // A verse names its surah: "Quran Al-Anbya 21:87" (`QuranSurahNames.naming`).
-                    HighlightedSnippet(
+                    let citation = HighlightedSnippet(
                         source: source,
                         term: searchQuery,
                         font: .caption.weight(.semibold),
@@ -379,6 +383,15 @@ struct AdhkarRow: View, Equatable {
                     // An English citation keeps its own direction; one shown in Arabic
                     // (`DuaItem.displayReference`) takes the interface's.
                     .leftToRightContent(!source.isMostlyArabicScript)
+                    #if os(iOS)
+                    if let sourceTarget {
+                        DuaSourceButton(target: sourceTarget) { citation }
+                    } else {
+                        citation
+                    }
+                    #else
+                    citation
+                    #endif
 
                     Spacer(minLength: 8)
 

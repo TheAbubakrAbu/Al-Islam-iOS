@@ -330,6 +330,162 @@ final class QiraatPlaceTests: XCTestCase {
         XCTAssertEqual(QiraatReaderNames.list(["Nafi", "Ibn Kathir", "Abu Amr"]), "Nafi, Ibn Kathir and Abu Amr")
     }
 
+    /// Abu, 2026-12-01: "Instead of saying qiraah (riwayah + riwayah) maybe just say qiraah and if u
+    /// tap on the qiraah it shows the riwayaat": a whole qiraah by its imam's name, opening to its
+    /// riwayat; a riwayah its twin does not share keeps its own name.
+    func testReadersAreNamedByQiraahFirst() {
+        let qiraat = QiraatReaderNames.qiraat([warsh, "", Settings.Riwayah.shubah, qalun, duri])
+        XCTAssertEqual(qiraat.map(\.name), ["Nafi", "Asim", "ad-Duri an Abi Amr"])
+        XCTAssertEqual(qiraat.map(\.whole), [true, true, false])
+        XCTAssertEqual(qiraat[0].riwayat, "Warsh and Qalun")
+        XCTAssertEqual(qiraat[1].riwayat, "Hafs and Shu\u{2018}bah")
+        XCTAssertEqual(QiraatReaderNames.qiraatList(["", Settings.Riwayah.shubah, duri]), "Asim and ad-Duri an Abi Amr")
+        XCTAssertTrue(QiraatReaderNames.qiraat([Settings.Riwayah.khalaf, Settings.Riwayah.khallad])[0].beta)
+    }
+
+    /// The tree of the ten (Abu, 2026-12-01: "share one huge tree of narrators showing all 20
+    /// qiraat"): every narrator a leaf, the riwayah asked for straight down the middle.
+    func testTheTreeOfTheTenHoldsTwentyRiwayatWithOneDownTheMiddle() {
+        let tree = QiraatTree(highlighting: "")
+        let narrators = tree.nodes.indices.filter { tree.nodes[$0].kind == .narrator }
+        XCTAssertEqual(narrators.count, 20)
+        XCTAssertEqual(tree.nodes.filter { $0.kind == .imam }.count, 10)
+        XCTAssertTrue(narrators.allSatisfy { tree.nodes[$0].children.isEmpty && tree.nodes[$0].row == tree.lastRow })
+        // A link two narrators share is drawn once: al-Yazidi under Abu Amr, for ad-Duri and as-Susi.
+        XCTAssertEqual(tree.nodes.filter { $0.kind == .link && $0.english == "Yahya al-Yazidi" }.count, 1)
+        // Hafs's road: the Prophet ﷺ, Asim's Companions and Successors, Asim, Hafs.
+        let road = tree.highlighted.map { tree.nodes[$0] }
+        XCTAssertEqual(road.count, 5)
+        XCTAssertTrue(road.contains { $0.kind == .imam && $0.masterID == Settings.Riwayah.asimTeacher })
+        XCTAssertTrue(road.contains { $0.kind == .narrator && $0.narratorTag == "" })
+        XCTAssertTrue(tree.middleLine.hasSuffix("Asim → Hafs"), tree.middleLine)
+
+        let layout = QiraatTreeLayout(tree: tree)
+        // The Prophet ﷺ in the middle of the whole, Hafs straight under him.
+        let root = layout.frames[0]
+        XCTAssertEqual(root.midX, layout.size.width / 2, accuracy: 0.5)
+        for index in tree.highlighted { XCTAssertEqual(layout.frames[index].midX, root.midX, accuracy: 0.5) }
+        // No two chips overlap, and every chip is inside the drawing.
+        let bounds = CGRect(origin: .zero, size: layout.size)
+        for (index, frame) in layout.frames.enumerated() {
+            XCTAssertTrue(bounds.contains(frame), "\(tree.nodes[index].english)")
+            for other in layout.frames[(index + 1)...] { XCTAssertFalse(frame.insetBy(dx: 1, dy: 1).intersects(other)) }
+        }
+        // Readings on both sides of the middle.
+        let sides = Set(narrators.map { layout.frames[$0].midX > root.midX + 1 ? 1 : (layout.frames[$0].midX < root.midX - 1 ? -1 : 0) })
+        XCTAssertEqual(sides, [-1, 0, 1])
+    }
+
+    /// A shared ayah's chain: its own imam's branch, the riwayah down the middle and its twin beside it.
+    func testAnAyahSharesItsRiwayahsChain() {
+        let tree = QiraatTree(masters: [Settings.Riwayah.nafiTeacher], highlighting: warsh)
+        XCTAssertEqual(tree.nodes.filter { $0.kind == .narrator }.map(\.english).sorted(), ["Qalun", "Warsh"])
+        let drawing = ShareChainDrawing.qiraat(QiraatTreeLayout(tree: tree))
+        XCTAssertEqual(drawing.chips.count, tree.nodes.count)
+        XCTAssertEqual(drawing.links.count, tree.nodes.count - 1)
+        XCTAssertEqual(drawing.chips.filter { $0.style == .filled }.count, tree.highlighted.count)
+        XCTAssertTrue(drawing.chips.contains { $0.wraps && $0.english.contains("Ubayy") })
+        // The Prophet ﷺ in the middle, so the side without the twin is as wide as the side with
+        // him: three columns and the rail, which a phone's card draws at 0.8 (`minimumScale`).
+        XCTAssertEqual(drawing.chips[0].frame.midX, drawing.size.width / 2, accuracy: 0.5)
+        XCTAssertLessThan(drawing.size.width, 500)
+        // A group's chip carries its years, from the first of them to die to the last.
+        XCTAssertTrue(drawing.chips.filter(\.wraps).allSatisfy { !$0.detail.isEmpty })
+    }
+
+    /// Several people are given one range of death years (Abu, 2026-12-01: "if theres multiple people
+    /// provide a range of dates for them"): the AH from the earliest to the latest, the CE from the
+    /// first year the earliest could have died in to the last the latest could.
+    func testAGroupsDeathsAreOneRange() {
+        XCTAssertEqual(QiraatIsnad.ceBounds("796–97")?.lower, 796)
+        XCTAssertEqual(QiraatIsnad.ceBounds("796–97")?.upper, 797)
+        XCTAssertEqual(QiraatIsnad.ceBounds("899")?.upper, 899)
+        XCTAssertEqual(QiraatIsnad.ceBounds("699–700")?.upper, 700)
+        XCTAssertEqual(QiraatIsnad.ceBounds("799–00")?.upper, 800)
+        XCTAssertNil(QiraatIsnad.ceBounds(""))
+
+        // Asim's Companions: Ubayy (30 AH, 650–51 CE) the first to die, Zayd (45 AH, 665 CE) the last.
+        let asim = QiraatIsnad.imamChains[Settings.Riwayah.asimTeacher]!
+        let companions = QiraatIsnad.diedRange(asim.companions.map(\.node))
+        XCTAssertTrue(companions.contains("30") && companions.contains("45") && companions.contains("650")
+                      && companions.contains("665"), companions)
+        // One man, or men who died in one year, is that year alone.
+        XCTAssertEqual(QiraatIsnad.diedRange([QiraatIsnad.Companion.ali.node]), QiraatIsnad.died(40, "661"))
+        XCTAssertEqual(QiraatIsnad.diedRange([]), "")
+
+        // Every group in the tree of the ten has its range, and every Successor his year.
+        let tree = QiraatTree(highlighting: Settings.Riwayah.hafsTag)
+        XCTAssertTrue(tree.nodes.filter(\.isGroup).allSatisfy { !$0.detail.isEmpty })
+        for chain in QiraatIsnad.imamChains.values {
+            XCTAssertTrue(chain.teachers.allSatisfy { $0.diedAH != nil })
+            XCTAssertTrue(chain.companions.allSatisfy { $0.node.diedAH != nil })
+        }
+    }
+
+    /// A qiraah's card gives ages only where the birth year is known, in hijri years.
+    func testAQiraahCardsAgesComeFromKnownBirthYears() {
+        XCTAssertEqual(QiraahCard.age(born: 90, died: 180), 90)
+        XCTAssertNil(QiraahCard.age(born: nil, died: 127))
+        // Every imam and narrator the card names has a profile, a city and a death year.
+        for id in QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs {
+            let master = QiraatProfiles.master(id: id)
+            XCTAssertNotNil(master, id)
+            XCTAssertFalse(master?.city.isEmpty ?? true, id)
+            XCTAssertEqual(QiraatProfiles.narrators(ofMaster: id).count, 2, id)
+        }
+        // Asim's chip in the explorer: both his riwayat read it, so the card fills both.
+        let asim = QiraatReaderNames.qiraat([Settings.Riwayah.hafsTag, Settings.Riwayah.shubah])
+        XCTAssertEqual(asim.map(\.teacher), [Settings.Riwayah.asimTeacher])
+        XCTAssertTrue(asim[0].whole)
+    }
+
+    /// The reader's and Share Ayah's card picks one riwayah out of its imam's qiraah: Hafs is Asim's,
+    /// and every riwayah the menus offer finds its imam's profile.
+    func testARiwayahsCardPicksItOutOfItsQiraah() {
+        let hafs = QiraatReaderNames.Qiraah.picking(Settings.Riwayah.hafsTag)
+        XCTAssertEqual(hafs.teacher, Settings.Riwayah.asimTeacher)
+        XCTAssertEqual(hafs.tags, [Settings.Riwayah.hafsTag])
+        XCTAssertFalse(hafs.whole)
+        // A stored legacy spelling still picks the one riwayah.
+        XCTAssertEqual(QiraatReaderNames.Qiraah.picking("Hafs an Asim").tags, [Settings.Riwayah.hafsTag])
+        for option in Settings.Riwayah.textOptions {
+            let picked = QiraatReaderNames.Qiraah.picking(option.tag)
+            XCTAssertNotNil(QiraatProfiles.master(id: picked.teacher), option.tag)
+            XCTAssertEqual(picked.tags, [Settings.Riwayah.canonicalTag(option.tag)], option.tag)
+            XCTAssertEqual(picked.beta, option.beta, option.tag)
+        }
+    }
+
+    /// A site's header chips are read from the reference's code: "A" differs in sense, "B" is the
+    /// same sense in another form, an "M" suffix the early codices; no code, no chips.
+    func testASitesCodeReadsAsItsChips() {
+        XCTAssertEqual(QiraatSiteTerm.of("A"), [.sense])
+        XCTAssertEqual(QiraatSiteTerm.of("B"), [.form])
+        XCTAssertEqual(QiraatSiteTerm.of("AM"), [.sense, .codices])
+        XCTAssertEqual(QiraatSiteTerm.of("BM"), [.form, .codices])
+        XCTAssertEqual(QiraatSiteTerm.of(nil), [])
+        XCTAssertEqual(QiraatSiteTerm.of(""), [])
+        // Each chip says what the caption says.
+        func note(_ code: String) -> String? {
+            QiraatVariantsStore.Juncture(id: 0, text: "", category: code, segments: [], readings: [], note: "").senseNote
+        }
+        XCTAssertEqual(QiraatSiteTerm.sense.title, note("A"))
+        XCTAssertEqual(QiraatSiteTerm.form.title, note("B"))
+    }
+
+    /// The surah card's Pages tile: the amount alone, on the same grid of quarters and thirds the
+    /// header's label uses.
+    func testASurahsPagesTileIsTheAmountAlone() throws {
+        try XCTSkipIf(AppLanguage.isArabicScript, "the Arabic interface counts pages in words")
+        XCTAssertEqual(SurahPageLength.amount(twelfths: 9), "¾")
+        XCTAssertEqual(SurahPageLength.amount(twelfths: 12), "1")
+        XCTAssertEqual(SurahPageLength.amount(twelfths: 28), "2⅓")
+        XCTAssertEqual(SurahPageLength.amount(twelfths: 48 * 12), "48")
+        // Al-Baqarah: the header's "48 Pages" and the tile's "48".
+        let baqarah = try XCTUnwrap(QuranData.shared.surah(2))
+        XCTAssertTrue(baqarah.pageCountLabel.hasPrefix(SurahPageLength.amount(twelfths: baqarah.pageLengthTwelfths)))
+    }
+
     /// Runs `body` with the riwayah text columns loaded. They load only when the details switch (or a
     /// non-Hafs display) asks for them, and `rawArabicText(qiraahOverride:)` falls back to Hafs
     /// without them, so on a clean simulator the shipped-text tests skipped every time and ran only

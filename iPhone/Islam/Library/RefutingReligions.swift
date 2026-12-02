@@ -1281,3 +1281,200 @@ struct ReligionsNewProphetsView: View {
         ]),
     ]
 }
+
+// MARK: - The names of God in the earlier books
+
+// Two questions Christians and Jews put to Muslims about the name of God (Abu, 2026-12-01: "Is Yahweh a
+// name of Allah (Ibn Ashur)? Can we call Allah the Father (Orthodox Muslim)"), answered from the two videos
+// of The Orthodox Muslim on them, with every source they lean on checked against the books themselves:
+// where a report is weaker than the videos say (al-Qurtubi's narration from A'ishah, the 'iyaal Allah
+// narrations), the chapter says so.
+
+struct ReligionsYahwehView: View {
+    var body: some View {
+        List {
+            Group {
+                ArticleSectionsView(sections: Self.sections)
+
+                ArticleSourcesSection(article: "ReligionsYahwehView")
+            }
+            .themedListRowBackground()
+        }
+        .navigationTitle("Is Yahweh a Name of Allah?")
+        .englishArticle().selectableArticleList(article: "ReligionsYahwehView")
+    }
+
+    static let sections: [ArticleSection] = [
+        ArticleSection("SUMMARY", [
+            .text("In short: Yahweh is the usual modern spelling of YHWH, the four-letter name of God in the Hebrew Bible. A Muslim does not call on Allah by it or count it among His names, because Allah is named only by what He named Himself in the Quran and what His Messenger (peace and blessings be upon him) named Him, and Yahweh is in neither. Whether it was a name taught to Musa (peace be upon him) is a report of the earlier scripture, and the Prophet told us neither to believe nor to deny such reports. Some Muslim scholars recorded it as God’s name in Hebrew, and the early Muslims explained the Hebrew words spoken to Musa as “O Ever-Living, O Sustainer”: a meaning Allah has stated of Himself in the Quran, in His own names."),
+        ]),
+        ArticleSection("THE NAME IN THE HEBREW BIBLE", [
+            .text("In the Hebrew Bible God is most often called by a name of four letters, yod, he, waw, he (YHWH), which scholars call the Tetragrammaton, Greek for “the four letters”. It occurs several thousand times, more than any other name for God. Jews stopped saying it aloud more than two thousand years ago out of reverence: when they read it they say Adonai, “my Lord”, and English Bibles print it as “the LORD” in capitals. Because it was not spoken, its vowels were lost. “Yahweh” is the pronunciation modern scholars reconstruct, and “Jehovah” is a later reading that puts the vowels of Adonai on its four consonants."),
+            .text("The Torah ties the name to the burning bush. Musa asks what he should say when the Children of Israel ask the name of the God who sent him, and he is answered: ehyeh asher ehyeh, “I am who I am” or “I will be what I will be”; then: YHWH, the God of your fathers, the God of Abraham, Isaac and Jacob, has sent me to you, and this is my name forever (Exodus 3:13-15)."),
+            .longOnly(.text("Many scholars connect the name with the Hebrew verb hayah, “to be”. The rabbi Abraham ibn Ezra of Muslim Spain (d. c. 1164) read the two words as one name in two persons: ehyeh is “I am”, God speaking of Himself, and YHWH is “He is”, the same name spoken of Him by others.")),
+            .longOnly(.versus(ArticleVersus.Side("Ehyeh", caption: "First person: “I am”. God speaking of Himself (Exodus 3:14)."),
+                              ArticleVersus.Side("YHWH", caption: "Third person: “He is”. The same name spoken of Him by others (Exodus 3:15)."), quranic: false)),
+        ]),
+        ArticleSection("WHAT THE MUSLIM SCHOLARS RECORDED", [
+            .text("Muslim scholars knew of the name. Muhammad at-Tahir ibn Aashoor (d. 1973), the great scholar of Tunis, wrote of it under the ayah in which Allah tells Musa His name at the bush:"),
+            .ayah("20:14"),
+            .quote(text: "“This name is the proper name of the Lord in the Arabic language, and His name, exalted is He, in the Hebrew language is Yahweh or Ehyeh, mentioned in the third chapter of the Book of Exodus in the Torah.” (Ibn Aashoor, at-Tahreer wat-Tanweer, under 20:14).", arabic: "وهذا الاسم هو علم الرب في اللغة العربية. واسمه تعالى في اللغة العبرانية (يهوه) أو (أهيه) المذكور في الإصحاح الثالث من سفر الخروج في التوراة", dimmed: true),
+            .text("He also noted that the Jews avoid pronouncing the name of God in their language, Yahweh, and put His attributes in its place (under 36:15). His point is one of language: what the Hebrew Bible calls God. He did not say that Muslims should call Allah by it."),
+            .text("The early Muslims also recorded the Hebrew words spoken to Musa, in an Arabic form. Under the ayah about sailors who call on Allah sincerely in a storm, Abu Ubaydah, the son of Abdullah ibn Mas‘ud, said that they called haya sharahaya, and Sufyan ath-Thawri explained it as “O Ever-Living, O Sustainer” (Tafsir Abd ar-Razzaaq and Tafsir at-Tabari, under 10:22)."),
+            .ayah("10:22", words: 29...33),
+            .longOnly(.quote(text: "“When Allah sent Musa to Pharaoh, he said: My Lord, what shall I say? He said: Say, haya sharahaya.” Al-A‘mash said: “It means: the Ever-Living before everything, and the Ever-Living after everything.” (Abdullah ibn Mas‘ud, in the MuSannaf of Ibn Abi Shaybah).", arabic: "لما بعث الله عز وجل موسى إلى فرعون قال: رب، أي شيء أقول؟ قال: قل: هيا شراهيا. قال الأعمش: فسر ذلك: الحي قبل كل شيء، والحي بعد كل شيء", dimmed: true)),
+            .longOnly(.text("Ibn Kathir quotes it under 20:46 and calls its chain good and the report strange, and the scholars of hadith note that Abu Ubaydah did not hear from his father, so the chain is broken. These are the words of a Companion and the men after him, not of the Prophet, and they rest on the Torah’s account. They show what the early Muslims understood the Hebrew to mean, and nothing more.")),
+            .longOnly(.text("Al-Qurtubi mentions the same words in his tafsir, once after a narration from A’ishah (may Allah be pleased with her) that the greatest name of Allah, by which Asif ibn Barkhiya called on Him, is “O Ever-Living, O Sustainer”, followed by: “it is said that in their language it is ahya sharahiya” (under 27:40). He gives that narration no chain, and the Hebrew is added with “it is said”, so it cannot be relied on as a hadith.")),
+            .callout("Ehyeh asher ehyeh, “I am who I am”, and the early Muslims’ explanation of it, the Ever-Living before everything and after everything, point to a meaning the Quran states in Allah’s own names: al-Hayy al-Qayyoom, the Ever-Living, the Sustainer of all that exists.", title: "The Meaning", icon: "lightbulb.fill"),
+            .ayah("2:255", words: 0...6),
+        ]),
+        ArticleSection("THE GREATEST NAME AND “HE”", [
+            .text("Some Muslims today go further, and argue from a hadith about the greatest name of Allah:"),
+            .hadith("tirmidhi:3478", cite: "Jami‘ at-Tirmidhi 3478; graded hasan by al-Albani", arabic: 33...63, english: [0...50]),
+            .text("The two aayaat are these:"),
+            .ayah("2:163"),
+            .ayah("3:1-2"),
+            .text("The argument runs: the word the two aayaat share is huwa, “He”, in the third person, which is what Ibn Ezra said YHWH means, “He is”; so the greatest name, huwa and Yahweh would be one. It is an interesting observation, but it cannot carry that weight."),
+            .longOnly(.text("Ibn Hajar (may Allah have mercy on him) gathered fourteen opinions on the greatest name in Fath al-Bari. The first he lists is that it is huwa, but he lists it as something al-Fakhr ar-Raazi reported from some of the people of mystical unveiling (ahl al-kashf), not as his own view. The opinion he judged strongest by its chain is the hadith of Buraydah (may Allah be pleased with him):")),
+            .shortOnly(.text("Ibn Hajar (may Allah have mercy on him) gathered fourteen opinions on the greatest name. Huwa is one of them, reported from some of the mystics, and it was not his. The one he judged strongest by its chain is the hadith of Buraydah (may Allah be pleased with him):")),
+            .hadith("abudawud:1493", cite: "Sunan Abi Dawud 1493; graded Sahih by al-Albani", arabic: 25...65, english: [9...72]),
+            .longOnly(.text("Ibn al-Qayyim (may Allah have mercy on him) held that it is al-Hayy al-Qayyoom (Zad al-Ma‘aad), the two names found together in the three surahs the Prophet named:")),
+            .longOnly(.hadith("ibnmajah:3856", cite: "Sunan Ibn Majah 3856; graded hasan by al-Albani", arabic: 19...33, english: [0...22])),
+            .longOnly(.text("Other scholars, among them at-Tabari and Ibn Hibban, held that no one name is greater than the rest. On every one of these views the greatest name is a name Allah revealed in Arabic, and none of them makes it a Hebrew word.")),
+        ]),
+        ArticleSection("THE NAMES OF THE PROPHETS", only: .long, [
+            .text("Another observation concerns four prophets whose Hebrew names contain the divine name. Zechariah (Zekharyah) means “YHWH remembers”; John (Yohanan), “YHWH has been gracious”; Jesus (Yeshua, from Yehoshua), “YHWH saves”; and Elijah (Eliyahu), “YHWH is God”. The Quran names all four, as Zakariyya, Yahya, Isa and Ilyas, in a single ayah:"),
+            .ayah("6:85"),
+            .text("Some have noticed more in Surah Maryam. It opens with “a mention of the mercy of your Lord to His servant Zakariyya”, whose name means “the Lord remembers”, and it says that Yahya was given “affection from Us”, where his Hebrew name means “the Lord has been gracious”:"),
+            .ayah("19:2"),
+            .ayah("19:13"),
+            .text("These are reflections, and they should be held as reflections. The Quran gives the names in their Arabic forms, and says of Yahya that no one before him had been given his name, while Yohanan was a common name among the Israelites. A reader may enjoy noticing such things, but a belief about the names of Allah is built on what He revealed, not on what a reader notices."),
+            .ayah("19:7"),
+        ]),
+        ArticleSection("CAN A MUSLIM CALL ALLAH YAHWEH?", [
+            .text("No. The names of Allah are tawqeefi: they are taken from revelation alone. Allah commands that He be called on by His names:"),
+            .ayah("7:180", words: 0...4),
+            .quote(text: "“The names of Allah are tawqeefi; reason has no say in them. So one must stop at what the Book and the Sunnah have brought, adding nothing and leaving nothing out... for to name Him by what He did not name Himself, or to deny what He named Himself, is a transgression against His right.” (Ibn Uthaymeen, al-Qawaa‘id al-Muthla).", arabic: "أسماء الله تعالى توقيفية، لا مجال للعقل فيها: وعلى هذا فيجب الوقوف فيها على ما جاء به الكتاب والسنة، فلا يزاد فيها ولا ينقص... ولأن تسميته تعالى بما لم يسم به نفسه، أو إنكار ما سمى به نفسه، جناية في حقه تعالى", dimmed: true),
+            .text("Yahweh is not in the Quran or the Sunnah. It reaches us only through the books of the Jews, and the Prophet (peace and blessings be upon him) told the Muslims how to treat what comes from those books in a narration about this very situation, the Torah read in Hebrew and explained in Arabic:"),
+            .hadith("bukhari:4485", cite: "Sahih al-Bukhari 4485", arabic: 29...58, english: [0...52]),
+            .text("So a Muslim neither affirms nor denies that the name was spoken to Musa, and he does not take it as a name of Allah or call on Allah by it. That is the answer of the scholars at IslamQA:"),
+            .quote(text: "“In short, we do not affirm the name Yahweh for Allah, because it has come only in the books of the Jews.” (IslamQA, answer 393818).", arabic: "فالحاصل؛ أننا لا نثبت لله تعالى اسم \"يهوه\" لأنه لم يرد إلا في كتب اليهود", dimmed: true),
+            .text("What the name is said to mean, that He is, and lives, before everything and after everything, a Muslim already affirms in the words Allah chose for it: al-Hayy al-Qayyoom, and al-Awwal and al-Aakhir, the First and the Last."),
+            .ayah("57:3"),
+        ]),
+        ArticleSection("COMMON QUESTIONS", [
+            .markdown("**Is the God of the Torah Allah?**"),
+            .text("The One who spoke to Musa is Allah: the Quran says so at the bush itself (20:14, quoted above), and Allah commands the Muslims to tell the People of the Book that our God and theirs is one. Where the later books describe Him in ways He did not describe Himself, the Muslim corrects the description, not the One described."),
+            .ayah("29:46", words: 20...25),
+            .longOnly(.markdown("**Why did the Jews stop saying the name?**")),
+            .longOnly(.text("Out of reverence. By the time of Isa (peace be upon him) it was no longer spoken in ordinary reading, and Adonai was said in its place. The result is that no one today knows how it was pronounced, which is one more reason a Muslim builds nothing on it.")),
+            .longOnly(.markdown("**Is “Jehovah” any different?**")),
+            .longOnly(.text("Jehovah is the same four letters read with the vowels of Adonai, a reading that spread among Christian writers from the sixteenth century. Everything said here about Yahweh applies to it, and it is not even an ancient pronunciation.")),
+            .markdown("**May I call Allah “Father”?**"),
+            .text("No, for the same reason and more. The next chapter answers it."),
+            .door(.article("ReligionsFatherView")),
+            .longOnly(.door(.article("JudaismAnswerView"))),
+        ]),
+        ArticleSection("IN SUMMARY", [
+            .text("Yahweh is how scholars spell the four-letter name of God in the Hebrew Bible. Ibn Aashoor recorded it as God’s name in Hebrew, and the early Muslims explained the Hebrew words of the burning bush as the Ever-Living, before everything and after it. But Allah is named only by what He and His Messenger named Him, this name comes to us only through the books of the Jews, and the Prophet told us neither to believe nor to deny what comes from them. So a Muslim does not call on Allah as Yahweh. He calls on Him as al-Hayy al-Qayyoom, the meaning the name is said to carry, in the words Allah Himself revealed."),
+        ]),
+        ArticleSection("KEY TERMS", only: .long, [
+            .term("Tawqeefi", arabic: "تَوقِيفِيّ", meaning: "**Fixed by revelation**: the names of Allah are taken from the Quran and the authentic Sunnah only, adding none and denying none."),
+            .term("Al-Ism al-A‘Dham", arabic: "الاسمُ الأَعظَم", meaning: "**The greatest name**: the name by which, when Allah is called, He answers (Sunan Abi Dawud 1493). The scholars differed over which it is; among the strongest views are the words of Buraydah’s hadith and al-Hayy al-Qayyoom."),
+            .term("Al-Hayy al-Qayyoom", arabic: "الحَيُّ القَيُّوم", meaning: "**The Ever-Living, the Sustainer of all that exists**: two names Allah gave Himself together in Ayat al-Kursi (2:255), the opening of Al Imran (3:2) and Ta-Ha (20:111)."),
+            .term("Haya sharahaya", arabic: "هيا شراهيا", meaning: "An Arabic rendering of the Hebrew **ehyeh asher ehyeh**, “I am who I am” (Exodus 3:14), which Sufyan ath-Thawri explained as **“O Ever-Living, O Sustainer”**."),
+            .term("Tetragrammaton", arabic: "يهوه", meaning: "Greek for **“the four letters”**: YHWH, the name of God most used in the Hebrew Bible, read aloud by Jews as Adonai, “my Lord”, and printed “the LORD” in English Bibles."),
+        ]),
+    ]
+}
+
+struct ReligionsFatherView: View {
+    var body: some View {
+        List {
+            Group {
+                ArticleSectionsView(sections: Self.sections)
+
+                ArticleSourcesSection(article: "ReligionsFatherView")
+            }
+            .themedListRowBackground()
+        }
+        .navigationTitle("Is Allah a Father in Any Sense?")
+        .englishArticle().selectableArticleList(article: "ReligionsFatherView")
+    }
+
+    static let sections: [ArticleSection] = [
+        ArticleSection("SUMMARY", [
+            .text("In short: this joins two questions that have to be taken apart. Is Allah a father in any sense? That depends on what “father” means. If it means the One who creates, provides, nurtures and shows mercy, the meaning is true, and Allah has said it of Himself in His own words: He is the Lord of the worlds, more merciful to His servants than a mother to her child. If it means that He has a son, begotten and sharing His nature, it is the very claim the Quran was revealed to reject. May a Muslim call Allah “Father”? No. Allah is called only by what He and His Messenger (peace and blessings be upon him) called Him, and “Father” is not among it. The earlier scriptures may have used the word with a sound meaning, as Ibn Taymiyyah allowed, but it is not a word for Muslims to use."),
+        ]),
+        ArticleSection("THE QUESTION", [
+            .text("Muslims who speak with Christians often point out that Jesus, in the Gospels, prayed to God and called Him “the only true God” (John 17:3). The reply comes back: to whom did he pray? To the Father. So is Allah a father in any sense? The question is meant to corner the Muslim between denying the words of Jesus and accepting the Christian doctrine. It does neither, because the scholars of Islam dealt with words like this long ago, and their method is simple."),
+        ]),
+        ArticleSection("FIRST, ASK WHAT IS MEANT", [
+            .text("When someone uses a word about Allah that the Quran and the Sunnah do not use, the Muslim neither accepts it nor rejects it until he knows what is meant by it. Ibn Taymiyyah (may Allah have mercy on him) set out the rule:"),
+            .quote(text: "“As for words that are not in the Book and the Sunnah, and on whose denial or affirmation the Salaf did not agree, no one has to agree with whoever denies them or affirms them until he asks what he means. If he means by them a meaning that agrees with what the Messenger reported, he affirms it; and if he means a meaning that contradicts what the Messenger reported, he rejects it. Then, in expressing those meanings, if the words are ambiguous or unclear, he uses other words or makes clear what he means by them.” (Ibn Taymiyyah, Majmoo‘ al-Fataawa 12/114).", arabic: "وأما الألفاظ التي ليست في الكتاب والسنة ولا اتفق السلف على نفيها أو إثباتها فهذه ليس على أحد أن يوافق من نفاها أو أثبتها حتى يستفسر عن مراده، فإن أراد بها معنى يوافق خبر الرسول أقر به، وإن أراد بها معنى يخالف خبر الرسول أنكره. ثم التعبير عن تلك المعاني إن كان في ألفاظه اشتباه أو إجمال عبر بغيرها أو بين مراده بها", dimmed: true),
+            .longOnly(.text("He applied it to words the philosophers used of God, such as jism, “body”. One who means by it something that truly exists and stands by itself means what the Quran affirms of Allah; one who means something assembled from parts that can come apart means what the Quran denies of Him. The meaning is accepted or rejected, but the word itself is not taken into the Muslim’s creed, because Allah did not use it of Himself (Majmoo‘ al-Fataawa 13/145-146).")),
+            .text("“Father” is a word of exactly this kind, so it is answered the same way:"),
+            .table("Is Allah a father?", columns: ["If “father” means", "The answer"], rows: [
+                ["The One who creates, provides for and nurtures His creatures", "The meaning is true: He is the Lord of the worlds (1:2)"],
+                ["The One whose mercy to His servants is greater than a parent’s", "The meaning is true: the Prophet said so (Sahih al-Bukhari 5999)"],
+                ["One who begets a son who shares His nature", "False: He neither begets nor is born (112:3)"],
+            ], note: "The meaning is judged first. Whether the word may be used is a second question."),
+        ]),
+        ArticleSection("WHAT ALLAH SAYS OF HIMSELF", [
+            .text("Every true meaning a Christian might intend by “Father”, Allah has already stated of Himself, in His own words. He is the Lord of the worlds, ar-Rabb, the One who brings His creation into being and raises it stage by stage:"),
+            .ayah("1:2"),
+            .text("He provides for every living thing:"),
+            .ayah("11:6"),
+            .text("And His mercy is greater than a mother’s:"),
+            .hadith("bukhari:5999", cite: "Sahih al-Bukhari 5999, Sahih Muslim 2754", arabic: 23...78, english: [0...105]),
+            .text("What the Quran rejects is the other meaning, a father who begets:"),
+            .ayah("112:1-4"),
+            .ayah("19:92-93"),
+            .text("It even answers the claim in its milder form, that a people are God’s children in the sense of being His favourites:"),
+            .ayah("5:18"),
+        ]),
+        ArticleSection("MAY A MUSLIM CALL ALLAH “FATHER”?", [
+            .text("That is a second question, and the answer is no. “Is He this?” and “May I call Him this?” are different questions. A Muslim calls on Allah by the names He gave Himself and the names His Messenger used for Him:"),
+            .ayah("7:180", words: 0...4),
+            .text("“Father” is not among them. Nowhere in the Quran or the Sunnah is Allah called by it, so the Muslim does not use it in his prayer, his dua or his speech about Allah, even where the meaning intended is sound. He has better words for that meaning, the ones Allah chose: ar-Rabb, ar-RaHmaan, ar-RaHeem, ar-Razzaaq."),
+        ]),
+        ArticleSection("THE EARLIER SCRIPTURES", [
+            .text("Did the earlier prophets speak of God as Father? The Muslim neither believes nor denies the reports of the People of the Book on matters like this (Sahih al-Bukhari 4485). But the scholars considered the possibility, and Ibn Taymiyyah answered it in the book he wrote in reply to the Christians:"),
+            .quote(text: "“In what is found in their books, the Lord is called a father and His servants are called sons... If this is authentic, then what is meant by it is that He is the Lord who nurtures, the Merciful, for Allah is more merciful to His servants than a mother to her child, and the son is the one nurtured and shown mercy.” (Ibn Taymiyyah, al-Jawaab as-Sahih 3/194).", arabic: "وفي الموجود في كتبهم تسمية الرب أبا وتسمية عباده أبناء... فإن كان هذا صحيحا، فالمراد بذلك أنه الرب المربي الرحيم، فإن الله أرحم بعباده من الوالدة بولدها، والابن هو المربى المرحوم", dimmed: true),
+            .text("He says “if this is authentic”: he does not grant that their books are reliable. And he adds that such words are ambiguous, and that many of their later followers took them to a false meaning (al-Jawaab as-Sahih 4/150-151). That is the whole point. A word can carry a true meaning from one speaker and a false one from another, and once a people have taken it to the false meaning, the word itself becomes a danger."),
+            .longOnly(.text("The Gospels record Jesus saying “I ascend unto my Father, and your Father; and to my God, and your God” (John 20:17). If he said it, the word meant for him exactly what it meant for his disciples: one God and one Lord, his and theirs. Whether he used the word at all can only be judged from books the Muslim neither wholly accepts nor wholly rejects. The Quran records what he said of his Lord:")),
+            .longOnly(.ayah("19:36")),
+        ]),
+        ArticleSection("WHY THE WORD IS NOT USED", [
+            .text("Two more reasons keep the word out of a Muslim’s mouth, even if an earlier prophet used it."),
+            .bullet("**Allah is not named from what is uncertain.** The earlier books reach us altered and without chains, and their exact words are not known. A name for Allah has to come from what is certainly His revelation: the Quran and the authentic Sunnah."),
+            .bullet("**Words change with the people who use them.** A word with a sound meaning is dropped once it becomes the badge of a false belief."),
+            .text("The Quran itself gives an example of the second. The believers used to say raa‘inaa, “attend to us”, to the Prophet, and some of the Jews of Madinah twisted it into an insult. Allah told the believers to leave the word and use another with the same meaning:"),
+            .ayah("2:104"),
+            .longOnly(.text("The Hebrew Bible has the same lesson. Israel once called God Ba‘al, “master” or “husband” (Isaiah 54:5 uses its root: “thy Maker is thine husband”), until Ba‘al became the name of an idol the Israelites worshipped. Then God says through the prophet Hosea: “thou shalt call me Ishi; and shalt call me no more Baali” (Hosea 2:16). The two words mean the same, my husband, my master; the old one was dropped because it had become the name of a false god. “Father”, after centuries as the first person of a Trinity, is the same kind of word.")),
+            .longOnly(.versus(ArticleVersus.Side("Raa‘inaa", caption: "“Attend to us”: a sound word, twisted into an insult. Replaced with unDhurnaa (2:104)."),
+                              ArticleVersus.Side("Baali", caption: "“My master”: a sound word, turned into the name of an idol. Replaced with Ishi (Hosea 2:16)."), quranic: false)),
+        ]),
+        ArticleSection("COMMON QUESTIONS", [
+            .markdown("**Isn’t there a hadith that creation is the family of Allah?**"),
+            .text("A narration says that creation are the ‘iyaal of Allah, His dependants, and that the most beloved of them to Him are those most beneficial to His dependants. It is very weak: al-Haythami notes that its narrators include men whose reports were abandoned, and al-Albani graded it very weak. A report in which Umar (may Allah be pleased with him) tells a stranded traveller “you are among the dependants of Allah” is also weak, its chain broken before it reaches him. So neither can be leaned on. The meaning, though, is true and is in the Quran: every creature depends on Allah for its provision (11:6, quoted above). ‘Iyaal means those one provides for, and its sense is dependence, not sonship."),
+            .markdown("**May I say “we are all God’s children” to keep the peace?**"),
+            .text("The scholars advise against it. Asked about the phrase, IslamQA (answer 26728) said that whoever uses it must first be asked what he means, and cautioned Muslims against using it. A Muslim who wants to say that all people share one Creator and one origin has the Quran’s own words for it: all are His servants (19:93, quoted above), and all are the children of Adam, whom Allah honoured:"),
+            .ayah("17:70", words: 1...4),
+            .longOnly(.markdown("**Didn’t the Bible call Adam, Israel and David sons of God?**")),
+            .longOnly(.text("It did, and Answering Christianity explains what it meant: a beloved and obedient servant, never a son who shares the nature of God. The word was loose in the old books, which is exactly why the Quran does not use it.")),
+            .door(.article("ChristianityAnswerView")),
+            .door(.article("ReligionsYahwehView")),
+        ]),
+        ArticleSection("IN SUMMARY", [
+            .text("“Is Allah a father?” has an answer only once the word is explained. If it means the One who creates, provides, nurtures and shows a mercy greater than any parent’s, that is true, and Allah has said it of Himself in His own names. If it means One who begets a son, it is the claim the Quran was revealed to refute. “May I call Him Father?” has a plain answer: no, because Allah is called only by what He and His Messenger called Him, because the earlier books are not certain, and because the word has become the badge of a false belief, as raa‘inaa did in Madinah and Baali did in Israel."),
+        ]),
+        ArticleSection("KEY TERMS", only: .long, [
+            .term("Al-Alfaaz al-Mujmalah", arabic: "الأَلفَاظ المُجمَلَة", meaning: "**Ambiguous terms**: words about Allah that are not in the Quran or the Sunnah and can carry a true or a false meaning, such as jism, “body”, or “father”. Their meaning is asked about before anything is said of them."),
+            .term("Istifsaar", arabic: "استِفسَار", meaning: "**Asking what is meant**: asking a speaker what he intends by an ambiguous word before accepting or rejecting it, Ibn Taymiyyah’s rule (Majmoo‘ al-Fataawa 12/114)."),
+            .term("Tawqeefi", arabic: "تَوقِيفِيّ", meaning: "**Fixed by revelation**: Allah is named only by the names in the Quran and the authentic Sunnah."),
+            .term("Ar-Rabb", arabic: "الرَّبّ", meaning: "**The Lord**: the One who creates, owns and nurtures His creation stage by stage, al-murabbi in Ibn Taymiyyah’s words. It carries every true meaning a Christian might intend by “Father”."),
+            .term("‘Iyaal", arabic: "عِيَال", meaning: "**Dependants**: those one provides for, the household. The narration “creation are the ‘iyaal of Allah” is very weak, though its meaning, that every creature depends on Allah, is true."),
+        ]),
+    ]
+}

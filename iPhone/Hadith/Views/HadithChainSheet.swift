@@ -86,7 +86,11 @@ struct HadithChainSheet: View {
                         }
 
                         Section {
-                            IsnadDiagram(chain: chain, onNarratorTap: { pushedNarrator = $0 }, hadith: true)
+                            IsnadDiagram(chain: chain, onNarratorTap: { pushedNarrator = $0 },
+                                         narratorCard: { id, openPage in
+                                             AnyView(HadithNarratorCardPopover(narratorID: id, open: openPage))
+                                         },
+                                         hadith: true)
                                 .padding(.vertical, 4)
                                 // The chain reads right to left in every interface: the first road is
                                 // the first one the narration gives.

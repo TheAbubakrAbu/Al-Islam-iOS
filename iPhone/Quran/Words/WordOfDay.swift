@@ -3,17 +3,19 @@ import SwiftUI
 #if os(iOS)
 // MARK: - Word of the Day
 
-/// One curated piece of Quranic vocabulary: the exact written form as it stands at its first
-/// appearance, with the transliteration and gloss of that occurrence, and every ayah the same
-/// written form appears in. The curation (149 words, themes interleaved so consecutive days feel
-/// varied) is Tilawa's (Jamil Hammoudeh, with permission); the occurrences are derived from this
-/// app's own Hafs text by `Scripts/build_word_of_day.py`, so the count on the card and the list
-/// behind it are one derivation.
+/// One curated piece of Quranic vocabulary: the form the card shows (an anchor occurrence), its
+/// transliteration and meaning, and every ayah the WORD appears in, whatever is joined to it: and,
+/// with, the article, a pronoun ending (ٱلۡمِيزَانَ counts وَٱلۡمِيزَانَ too: 9 times, where its exact
+/// spelling stands only 3). 300 words: the first 149 are Tilawa's curation (Jamil Hammoudeh, with
+/// permission), the other 151 this app's own (2026-12-01), themes interleaved so consecutive days feel
+/// varied (`Scripts/word_of_day_words.tsv`); the occurrences are derived from the Quranic Arabic Corpus
+/// and located in this app's own Hafs text by `Scripts/build_word_of_day.py`, so the count on the card
+/// and the list behind it are one derivation.
 struct WordOfDayEntry: Identifiable, Equatable {
     struct Occurrence: Equatable {
         let surah: Int
         let ayah: Int
-        /// 0-based whitespace-token indices into the ayah's raw Hafs text (a form can repeat inside one
+        /// 0-based whitespace-token indices into the ayah's raw Hafs text (a word can repeat inside one
         /// ayah: al-mulk three times in 3:26), the same indexing `WordTokens` uses.
         let tokens: [Int]
     }
@@ -21,14 +23,20 @@ struct WordOfDayEntry: Identifiable, Equatable {
     let id: String
     let transliteration: String
     let meaning: String
-    /// The anchor occurrence: where the form first appears in the mushaf.
+    /// The anchor occurrence: the token whose form the card shows, and whose root and dictionary form
+    /// the word's screen lists. Not always the first appearance (`firstSurah`): the bare form can come
+    /// after the word first appears with a particle joined to it.
     let surah: Int
     let ayah: Int
     let token: Int
     /// Hits across the whole Quran (the sum of every occurrence's token count).
     let count: Int
-    /// Every ayah carrying the form, in mushaf order.
+    /// Every ayah carrying the word, in mushaf order.
     let occurrences: [Occurrence]
+
+    /// Where the word first appears in the mushaf: the first occurrence, else the anchor.
+    var firstSurah: Int { occurrences.first?.surah ?? surah }
+    var firstAyah: Int { occurrences.first?.ayah ?? ayah }
 
     /// The written form: this app's own token at the anchor, read from the Quran text (the pack
     /// stores no copy of a Quranic word, so the form can never differ from the reader's).
@@ -320,7 +328,7 @@ struct WordOfDayDetailView: View {
 
             Section(header: SectionPillHeader(title: String(localized: "WHERE IT APPEARS"), count: rows.count)) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, row in
-                    occurrenceRow(row, isAnchor: index == 0 && row.surah.id == word.surah && row.ayah.id == word.ayah)
+                    occurrenceRow(row, isFirst: index == 0)
                 }
                 if remaining > 0 {
                     Button {
@@ -336,7 +344,7 @@ struct WordOfDayDetailView: View {
             }
 
             Section(footer:
-                Text("The count is of this exact written form; other forms of the same root are listed under its root above. Curated with Tilawa; the gloss is Quran.com's word-by-word English.")
+                Text("Counted wherever the word appears, whatever Arabic joins to it: and, with, the, or a pronoun ending. Its other forms, such as the plural, are under Form above, and its whole root under Root. Curated with Tilawa; the meanings start from Quran.com's word-by-word English.")
             ) { EmptyView() }
         }
         .applyConditionalListStyle()
@@ -402,8 +410,8 @@ struct WordOfDayDetailView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .leftToRightContent()
 
-            if let surah = QuranData.shared.surah(word.surah) {
-                Text("First appears in \(surah.displayName) \(word.surah):\(word.ayah)")
+            if let surah = QuranData.shared.surah(word.firstSurah) {
+                Text("First appears in \(surah.displayName) \(word.firstSurah):\(word.firstAyah)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .padding(.top, 2)
@@ -476,9 +484,9 @@ struct WordOfDayDetailView: View {
         .padding(.vertical, 2)
     }
 
-    private func occurrenceRow(_ row: Row, isAnchor: Bool) -> some View {
+    private func occurrenceRow(_ row: Row, isFirst: Bool) -> some View {
         let caption: String? = {
-            if isAnchor { return String(localized: "First appearance") }
+            if isFirst { return String(localized: "First appearance") }
             if row.tokens.count > 1 { return String(localized: "\(row.tokens.count) times in this ayah") }
             return nil
         }()

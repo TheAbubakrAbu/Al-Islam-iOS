@@ -8,12 +8,14 @@ import SwiftUI
 //
 // The app had grown a great many gestures and settings that nothing on screen announces: holding the
 // reader's title, tapping a word twice, dragging the sun, the number badges that are really buttons.
-// This file is where they are written down, once, and three surfaces read from it:
+// This file is where they are written down, once, and four surfaces read from it:
 //
 //   - `TipsSection`, the first row of every settings page, opens that page's list (`TipsView`);
 //   - `TipsTourView`, the tutorial: the same tips one card at a time, for the ones marked `tour`;
 //   - `SettingsSpotlightSection`, on the Settings tab itself: the tips that are SETTINGS rather than
-//     gestures (`spotlight`), as cards that open the setting they describe.
+//     gestures (`spotlight`), as cards that open the setting they describe;
+//   - each tab's Need a Hand? sheet (HelpDoors.swift, 2026-12-01): its Unique Features and Beginner
+//     Features sections are hand-picked tips of that tab, by id (`HelpDoorFeatures`).
 //
 // EVERY TIP HERE WAS CHECKED AGAINST THE CODE THAT IMPLEMENTS IT (three catalogues with file and line,
 // 2026-09-20; re-audited line by line on 2026-10-19, when Test Mode, the Revision plan, the Control
@@ -917,7 +919,7 @@ enum TipCatalog {
                place: InterfaceText("Hadith tab, search"), tour: true),
         AppTip(id: "hadith.semantic", area: .hadith, group: InterfaceText("SEARCH"), systemImage: "sparkles",
                title: InterfaceText("Search by meaning"),
-               detail: InterfaceText("Search also matches by meaning across all 17 collections, on your device, so \u{201C}controlling anger\u{201D} finds narrations that never say those words."),
+               detail: InterfaceText("Search also matches by meaning across all 20 collections, on your device, so \u{201C}controlling anger\u{201D} finds narrations that never say those words."),
                place: InterfaceText("Hadith tab, search"), tour: true),
         AppTip(id: "hadith.crosslanguage", area: .hadith, group: InterfaceText("SEARCH"), systemImage: "character.bubble.fill",
                title: InterfaceText("One language lights the other"),
@@ -958,8 +960,8 @@ enum TipCatalog {
                detail: InterfaceText("The shuffle in the BOOKMARKS header opens one of your bookmarks at random, and the one above a group of books opens a random book."),
                place: InterfaceText("Hadith tab"), isAvailable: TipCatalog.outsideSimpleMode),
         AppTip(id: "hadith.doors", area: .hadith, group: InterfaceText("YOUR SUMMARY"), systemImage: "rectangle.3.group",
-               title: InterfaceText("History, Topics, Encyclopedia"),
-               detail: InterfaceText("Three buttons under YOUR SUMMARY at the top of the Hadith tab: everything you have opened or searched, hadiths gathered by topic, and an encyclopedia of explained narrations. Tapping a past search in History runs it again."),
+               title: InterfaceText("History, Topics, Narrators"),
+               detail: InterfaceText("Buttons under YOUR SUMMARY at the top of the Hadith tab: History holds everything you have opened or searched, Topics gathers hadiths by topic beside an encyclopedia of explained narrations, and Narrators opens the people in every chain. Tapping a past search in History runs it again."),
                place: InterfaceText("Hadith tab, Your Summary")),
         AppTip(id: "hadith.ai", area: .hadith, group: InterfaceText("YOUR SUMMARY"), systemImage: "sparkles",
                title: InterfaceText("Summaries, on your device"),
@@ -1059,12 +1061,13 @@ enum TipCatalog {
                place: InterfaceText("Islam tab, Arabic Alphabet")),
         AppTip(id: "islam.letterquiz", area: .islam, group: InterfaceText("LEARNING"), systemImage: "checkmark.circle",
                title: InterfaceText("Sound-alike letters and a quiz"),
-               detail: InterfaceText("Explore, at the top of the alphabet, opens the pairs people mix up side by side with what separates them, and a ten-question quiz: name a letter, read a joined form, place a letter in its family, or pick the letter you hear."),
+               // The quiz moved with the Reading Test to Arabic Practice (2026-12-01); the pairs stayed.
+               detail: InterfaceText("Sound-Alikes, at the top of the alphabet, sets the pairs people mix up side by side with what separates them. The Letter Quiz, first on the Reading Test's page in Arabic Practice, asks ten questions a round: name a letter, read a joined form, place a letter in its family, or pick the letter you hear."),
                place: InterfaceText("Islam tab, Arabic Alphabet")),
         AppTip(id: "islam.readingtest", area: .islam, group: InterfaceText("LEARNING"), systemImage: "text.book.closed.fill",
                title: InterfaceText("A reading test, tier by tier"),
-               detail: InterfaceText("Reading Test, under Explore at the top of the alphabet, climbs 21 tiers in the order a qaa'idah teaches reading: single letters, short vowels, long vowels, sukoon and shaddah, the marks of the mushaf, and last of all words printed with no tashkeel. Each tier tests reading, spelling and listening. The hint spaces a word out letter by letter, and Find My Level picks the tier to start on."),
-               place: InterfaceText("Islam tab, Arabic Alphabet")),
+               detail: InterfaceText("Reading Test, the first page of Arabic Practice, climbs 21 tiers in the order a qaa'idah teaches reading: single letters, short vowels, long vowels, sukoon and shaddah, the marks of the mushaf, and last of all words printed with no tashkeel. Each tier tests reading, spelling and listening. The hint spaces a word out letter by letter, and Find My Level picks the tier to start on."),
+               place: InterfaceText("Islam tab, Arabic Practice")),
         // The lessons ship with the Quran domain (the tab shows the course only when
         // `TajweedLessonsStore.isBundled`) and play their ayahs in your reciter: Al-Adhan has neither.
         AppTip(id: "islam.course", area: .islam, group: InterfaceText("LEARNING"), systemImage: "graduationcap.fill",
@@ -1154,7 +1157,7 @@ enum TipCatalog {
         return InterfaceText { "Simple Mode keeps each tab to its essentials. Shortcuts move into a ⋯ menu at the top of the tab or into Settings, and \(extras[$0]). Nothing is turned off, and turning it back off brings everything back. What Moves Where, on the Simple Mode page, lists every shortcut and where it went." }
     }
 
-    /// The tabs with a NEED A HAND? section (`HelpDoorsSection`), in tab-bar order.
+    /// The tabs with a Need a Hand? capsule (`TabHelpCapsules`, HelpDoors.swift), in tab-bar order.
     private static var helpDoorsPlace: InterfaceText {
         #if HAS_ADHAN && HAS_QURAN && HAS_HADITH
         return InterfaceText("Adhan, Quran, Hadith and Islam tabs")
@@ -1180,9 +1183,9 @@ enum TipCatalog {
         let examples = InterfaceText(display: "", english: "")
         #endif
         return InterfaceText.joined([
-            InterfaceText("Each tab keeps a Need a Hand? section: a few questions, each with the setting that answers it."),
+            InterfaceText("Each tab keeps a Need a Hand? button among the ones at its top: questions with the settings that answer them, then the tab's unique and beginner features."),
             examples,
-            InterfaceText("Hold a question for a quick switch, tap the arrow beside the header to fold them away, and use each tab's settings page (or Show on Every Tab, in Look and Feel) to hide them."),
+            InterfaceText("Hold a question for a quick switch, and use each tab's settings page (or Show on Every Tab, in Look and Feel) to take the button away."),
         ], separator: " ")
     }
 
@@ -1925,6 +1928,9 @@ struct SettingsSpotlightSection: View {
                                  tint: SettingsTint.appearance)
             }
             .tint(settings.accentColor.color)
+
+            // Every tab's tutorial, the welcome and the launch screen (2026-12-01, TabTutorials.swift).
+            TutorialsSettingsRow()
         }
     }
 }

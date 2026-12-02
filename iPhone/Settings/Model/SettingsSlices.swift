@@ -1177,7 +1177,7 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         "showTajweedIkhfaa", "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246",
         "showTajweedMaddConnected", "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6",
         "showTajweedMaddSeparated", "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim",
-        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "useFontArabic",
+        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "useFontArabic", "westernAyahNumbers",
         "wordByWordInline", "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
     ]
 
@@ -1380,6 +1380,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var removeArabicDots: Bool {
         get { Settings.shared.removeArabicDots }
         set { Settings.shared.removeArabicDots = newValue }
+    }
+
+    var westernAyahNumbers: Bool {
+        get { Settings.shared.westernAyahNumbers }
+        set { Settings.shared.westernAyahNumbers = newValue }
     }
 
     #if HAS_QURAN
@@ -1679,7 +1684,7 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     static let shared = HadithSettings()
     static let label = "HadithSettings"
     static let keys: Set<String> = [
-        "hadithArabicFontSize", "hadithChainFirst", "hadithEnglishFontSize", "hadithOfTheDayHiddenDate",
+        "hadithArabicFontSize", "hadithChainFirst", "hadithChainHidden", "hadithEnglishFontSize", "hadithOfTheDayHiddenDate",
         "hadithSearchHistoryData", "highlightAllahNamesHadith", "showHadithArabic", "showHadithChainCounts",
         "showHadithEnglish", "showHadithOfTheDay",
     ]
@@ -1698,6 +1703,11 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     var hadithChainFirst: Bool {
         get { Settings.shared.hadithChainFirst }
         set { Settings.shared.hadithChainFirst = newValue }
+    }
+
+    var hadithChainHidden: Bool {
+        get { Settings.shared.hadithChainHidden }
+        set { Settings.shared.hadithChainHidden = newValue }
     }
 
     var hadithEnglishFontSize: Double {

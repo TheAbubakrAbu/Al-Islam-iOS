@@ -14,7 +14,7 @@ final class ArabicTopicSearchTests: XCTestCase {
         for expected in ["families", "soundAlikes", "readingTest", "tashkeel", "defaultTashkeel", "basics",
                          "baaHaa", "laamAlif", "maqsurahYaa", "vowelLetters", "vowelPractice",
                          "wasl", "waslStart", "waslTanween", "waslReadOn",
-                         "pronouns", "noun", "verb", "harf", "numbers", "signs", "quiz"] {
+                         "pronouns", "noun", "verb", "harf", "numbers", "signs", "nonArabicLetters", "quiz"] {
             XCTAssertTrue(all.contains(expected), expected)
         }
         for tier in ReadingTier.all {
@@ -59,19 +59,35 @@ final class ArabicTopicSearchTests: XCTestCase {
     }
 
     /// The alphabet's shelves (2026-11-30): every page the screen opens is a tile on exactly one shelf,
-    /// except the grammar and Quran Words, which are Islam resources of their own now.
+    /// except the practice, the grammar and Quran Words, which are Islam resources of their own now.
     func testEveryScreenTopicIsOnOneShelf() {
         let shelved = ArabicTopicCatalog.shelves.flatMap(\.topics).map(\.id)
         XCTAssertEqual(Set(shelved).count, shelved.count, "no tile on two shelves")
         for expected in ["families", "soundAlikes", "vowelLetters", "tashkeel", "defaultTashkeel", "wasl",
-                         "baaHaa", "laamAlif", "maqsurahYaa", "numbers", "signs",
-                         "readingTest", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"] {
+                         "baaHaa", "laamAlif", "maqsurahYaa", "numbers", "signs", "nonArabicLetters"] {
             XCTAssertTrue(shelved.contains(expected), expected)
         }
-        for moved in ["basics", "pronouns", "noun", "verb", "harf", "quranWords"] {
+        for moved in ["basics", "pronouns", "noun", "verb", "harf", "quranWords",
+                      "readingTest", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"] {
             XCTAssertFalse(shelved.contains(moved), "\(moved) is its own resource now")
         }
         XCTAssertEqual(ArabicTopicCatalog.grammarShelf.first?.id, "basics", "Basic Grammar leads the grammar resource")
+    }
+
+    /// Arabic Practice (2026-12-01, "Arabic alphabet practice should be its own Islamic resource"): the
+    /// test, the drills, then the tongue twisters, and the non-Arabic letters a tile beside the numbers
+    /// and signs ("For numbers and signs also put non Arabic letters").
+    func testPracticeIsItsOwnResourceAndNonArabicLettersSitWithNumbers() {
+        XCTAssertEqual(ArabicTopicCatalog.practiceTopics.map(\.id),
+                       ["readingTest", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"])
+        XCTAssertEqual(ArabicTopicCatalog.drills.map(\.id), ["vowelPractice", "waslStart", "waslTanween", "waslReadOn"])
+        let numbersShelf = ArabicTopicCatalog.shelves.first { $0.section == .numbers }
+        XCTAssertEqual(numbersShelf?.topics.map(\.id), ["numbers", "signs", "nonArabicLetters"])
+        XCTAssertNil(ArabicTopicCatalog.shelves.first { $0.section == .practice }, "no practice shelf left on the alphabet")
+        // A search on the alphabet still finds the practice it gave away, and the new tile.
+        XCTAssertEqual(ids("reading test").first, "readingTest")
+        XCTAssertTrue(ids("persian").contains("nonArabicLetters"))
+        XCTAssertTrue(ids("non-arabic letters").contains("nonArabicLetters"))
     }
 
     func testShortQueriesAnswerNothingUntilThreeLetters() {

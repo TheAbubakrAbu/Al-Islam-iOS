@@ -115,3 +115,65 @@ private struct SplitMix64: RandomNumberGenerator {
         return z ^ (z >> 31)
     }
 }
+
+/// Word of the Day (WordOfDay.swift) and its pack, WordOfDay.json.xz (Scripts/build_word_of_day.py). A word
+/// counts wherever it appears, whatever is joined to it (Abu, 2026-12-01: "meezan says only 3 occurrences but
+/// I see 9"; the count used to be of the exact spelling, which missed وَٱلۡمِيزَانَ).
+final class WordOfDayCountTests: XCTestCase {
+    private func words() throws -> [WordOfDayEntry] {
+        let words = WordOfDayStore.shared.words
+        XCTAssertFalse(words.isEmpty, "WordOfDay.json.xz is not bundled or does not parse")
+        return words
+    }
+
+    private func word(_ id: String) throws -> WordOfDayEntry {
+        try XCTUnwrap(try words().first { $0.id == id }, "\(id) is missing")
+    }
+
+    func testEveryCountIsItsOccurrences() throws {
+        let words = try words()
+        // Tilawa's 149, then the app's own 151 (Abu, 2026-12-01: "can we add more words? Maybe like 300?").
+        XCTAssertEqual(words.count, 300)
+        XCTAssertEqual(words.prefix(149).last?.id, "wod-149")
+        XCTAssertEqual(words.last?.id, "wod-300")
+        XCTAssertEqual(Set(words.map(\.id)).count, words.count)
+        for word in words {
+            XCTAssertEqual(word.count, word.occurrences.reduce(0) { $0 + $1.tokens.count }, word.id)
+            let order = word.occurrences.map { $0.surah * 1000 + $0.ayah }
+            XCTAssertEqual(order, order.sorted(), "\(word.id): occurrences in mushaf order")
+            XCTAssertTrue(word.occurrences.contains { $0.surah == word.surah && $0.ayah == word.ayah && $0.tokens.contains(word.token) },
+                          "\(word.id): the form the card shows is one of its occurrences")
+            XCTAssertFalse(word.meaning.isEmpty || word.transliteration.isEmpty, word.id)
+        }
+    }
+
+    /// With a particle joined: وَٱلۡمِيزَانَ six times, ٱلۡمِيزَانَ three; first in al-An'am, not ar-Rahman.
+    func testTheBalanceCountsEveryJoinedForm() throws {
+        let balance = try word("wod-034")
+        XCTAssertEqual(balance.count, 9)
+        XCTAssertEqual(balance.occurrences.map { "\($0.surah):\($0.ayah)" },
+                       ["6:152", "7:85", "11:84", "11:85", "42:17", "55:7", "55:8", "55:9", "57:25"])
+        XCTAssertEqual(balance.firstSurah, 6)
+        XCTAssertEqual(balance.firstAyah, 152)
+    }
+
+    /// The well known pair, and two words that share their letters with another and must not merge with it.
+    func testKnownCounts() throws {
+        XCTAssertEqual(try word("wod-115").count, 115, "ad-dunya")
+        XCTAssertEqual(try word("wod-041").count, 115, "al-akhirah")
+        XCTAssertEqual(try word("wod-022").count, 12, "adh-dhakar, the male, not adh-dhikr")
+        XCTAssertEqual(try word("wod-056").count, 8, "al-birr, righteousness, not al-barr, the land")
+    }
+
+    /// Words of the app's own list whose counts are often quoted: a name counts every form it takes.
+    func testAddedWordsKnownCounts() throws {
+        XCTAssertEqual(try word("wod-151").count, 2699, "Allah")
+        XCTAssertEqual(try word("wod-203").count, 136, "Musa")
+        XCTAssertEqual(try word("wod-187").count, 69, "Ibrahim")
+        XCTAssertEqual(try word("wod-158").count, 4, "Muhammad")
+        XCTAssertEqual(try word("wod-223").count, 1, "Ramadan")
+        let iqra = try word("wod-162")
+        XCTAssertEqual(iqra.count, 3, "iqra, the command: 17:14, 96:1, 96:3")
+        XCTAssertEqual("\(iqra.surah):\(iqra.ayah)", "96:1", "the card shows the first revealed command")
+    }
+}

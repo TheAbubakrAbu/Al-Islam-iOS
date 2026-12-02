@@ -285,7 +285,8 @@ struct QuranView: View {
     enum SummaryDoor: String, Identifiable, Hashable {
         /// `daily` is the Today screen, which Full Mode opens from the summary header's pill and Simple
         /// Mode from the More menu (a toolbar menu cannot hold a NavigationLink).
-        case themes, history, qiraat, daily
+        /// `about` is the About the Quran page (TabAbout.swift), from the summary's About capsule.
+        case themes, history, qiraat, daily, about
         var id: String { rawValue }
     }
 
@@ -1643,6 +1644,7 @@ struct QuranView: View {
         case .history: quranHistoryDestination
         case .qiraat:  LazyDestination { QiraatExplorerView() }
         case .daily:   dailyHubDestination
+        case .about:   TabAboutView(tab: .quran)
         case .none:    EmptyView()
         }
     }
@@ -1868,14 +1870,12 @@ struct QuranView: View {
                     if !isPicker {
                         boxed(primaryHistorySections(context: context))
                         #if os(iOS)
-                        // Need a Hand?: the tab's tutorial, reading the script, transliteration, al-Kahf
-                        // on Friday, right under the summary and gone while a search is typed. Simple Mode
-                        // has no Need a Hand?, so there the tutorial's one-time nudge is a card of its own
-                        // (TabTutorials.swift, HelpDoors.swift).
+                        // Simple Mode's one-time tutorial nudge, a card of its own (TabTutorials.swift),
+                        // gone while a search is typed. Need a Hand? sat under it until 2026-12-01; it is
+                        // a capsule in the summary's row now (HelpDoors.swift).
                         if !context.isSearching {
                             boxed(TutorialNudgeSection(tab: .quran))
                         }
-                        boxed(helpDoorsSection(context: context))
                         #endif
                         boxed(bookmarkSection(context: context))
                         boxed(favoriteSection(context: context))
@@ -2755,15 +2755,6 @@ struct QuranView: View {
         #endif
     }
 
-    #if os(iOS)
-    @ViewBuilder
-    private func helpDoorsSection(context: SearchDisplayContext) -> some View {
-        if context.isSearching == false {
-            HelpDoorsSection(area: .quran)
-        }
-    }
-    #endif
-
     @ViewBuilder
     private func primaryHistorySections(context: SearchDisplayContext) -> some View {
         #if os(iOS)
@@ -2955,7 +2946,8 @@ struct QuranView: View {
             lastListenedSurah: lastListened.flatMap { last in quranData.surah(last.surahNumber).map { (surah: $0, last: last) } },
             expandersHidden: expandersHidden
         )
-        // The tab's doors, as capsules at the foot of the section (`summaryDoorCapsules`).
+        // The tab's doors, as capsules at the foot of the section (`summaryDoorCapsules`), after its
+        // Tutorial and About (`TabCapsuleRow`).
         let doors = summaryDoorCapsules()
         // The whole section's hide follows the listening lines' trim alone, since Simple Mode's trims flip together.
         if !(listenedHidden && entries.isEmpty) {
@@ -2994,15 +2986,15 @@ struct QuranView: View {
                 // hook pushes the theme screen from `pathNavigation`, never from a hidden link row here:
                 // a zero-height row is still a List row that draws its band, and an isActive link inside
                 // the path stack crashed against the mushaf auto-open.)
-                if !doors.isEmpty {
-                    TabDoorCapsules(doors: doors, underTiles: true)
-                }
+                // The tab's Tutorial and About lead the line (Abu, 2026-12-01: "Put tutorial in summary",
+                // then "all one row horizotnal scroll tutorial and about come first").
+                TabCapsuleRow(tab: .quran, doors: doors, underTiles: true) { raiseSummaryDoor(.about) }
             }
-        } else if !doors.isEmpty {
+        } else {
             // Simple Mode with no line to show: the doors keep the top of the tab, without the
             // summary's header.
             Section {
-                TabDoorCapsules(doors: doors)
+                TabCapsuleRow(tab: .quran, doors: doors) { raiseSummaryDoor(.about) }
             }
         }
     }

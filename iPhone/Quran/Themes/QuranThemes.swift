@@ -808,6 +808,10 @@ struct ThemeTopicDetailView: View {
     let onOpenAyah: ((Int, Int) -> Void)?
     /// The rows' sheet host (Phase 5 step 6): the reader's row presents nothing itself any more.
     @State private var rowSheet: AyahRowSheetRequest?
+    /// Compact, at the top of the ayahs (Abu, 2026-12-01: "for all those places that have ayah row or
+    /// Hadith row have an option at the top of each section to be compact"). The reader's own switch
+    /// (`SurahView.compactRows`), so an ayah row is compact everywhere or nowhere.
+    @AppStorage("quranSurahSearchCompact") private var compactRows = false
 
     /// The QUL topic behind a "qul-N" id, for the extras the QSAC rows do not have.
     private var qulTopic: QuranTopicsStore.Topic? {
@@ -925,10 +929,12 @@ struct ThemeTopicDetailView: View {
                 }
             }
 
-            Section(header: Text("\(topic.ayahs.count) AYAHS")) {
+            Section {
                 ForEach(topic.ayahs.paired { surahAndAyah($0) }, id: \.item) { pair in
                     ayahRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah)
                 }
+            } header: {
+                SectionPillHeader(title: String(localized: "AYAHS"), count: topic.ayahs.count, compactToggle: $compactRows)
             }
         }
         .applyConditionalListStyle()
@@ -974,11 +980,14 @@ struct ThemeTopicDetailView: View {
     @ViewBuilder
     private func ayahRow(_ key: String, surah: Surah, ayah: Ayah) -> some View {
         let parts = [surah.id, ayah.id]
-        VStack(alignment: .leading, spacing: 6) {
-            // Which surah this is: the reader's row carries the ayah number but not the surah,
-            // and a topic list crosses all 114.
-            Text("\(surah.displayName) \(parts[0]):\(parts[1])")
-                .font(.subheadline.weight(.semibold))
+        // A compact row takes back 5 points of the List's inset above it (`AyahRow.compactRowTrim`):
+        // the gap gives them back, so the surah's name never touches the pill.
+        VStack(alignment: .leading, spacing: compactRows ? 9 : 6) {
+            // Which surah this is: the reader's row carries the ayah number but not the surah, and a
+            // topic list crosses all 114. The name alone: the pill under it already says "2:22"
+            // (Abu, 2026-12-01: "be careful not to repeat things twice like saying 6:22 twice").
+            Text(surah.displayName)
+                .font((compactRows ? Font.footnote : .subheadline).weight(.semibold))
                 .foregroundColor(settings.accentColor.color)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -986,6 +995,7 @@ struct ThemeTopicDetailView: View {
                 surah: surah,
                 ayah: ayah,
                 renderSettingsSignature: settings.ayahRenderSettingsSignature,
+                compact: compactRows,
                 scrollDown: .constant(nil),
                 searchText: .constant(""),
                 onToggleHighlight: onOpenAyah.map { open in

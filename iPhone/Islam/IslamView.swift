@@ -146,32 +146,36 @@ struct IslamView: View {
         // resources in its own sections and make them look nice and make sense change it however u want
         // just make it consistent"): five subjects, each a grid of whole rows of three, and Ask AI.
 
-        // QURAN & ARABIC: learning to read the Quran. The language first (the letters, the grammar and
-        // the Quran's most common words, a row), then the tajweed (the rules as a reference, a rule to a
-        // page, and the course that teaches them in order, a row of two), with the journal as the full
-        // row under them (Abu, 2026-11-30: "Put islamic journal at the top full row underneath Arabic
-        // and tajweed like it was before"; `fullRowResources`). The grammar and Quran Words were
-        // sections of the Arabic Alphabet until the same day (Abu: "some stuff should be taken out and
-        // be its own islamic resource like arabic grammar, learn common words of the quran").
+        // QURAN & ARABIC: learning to read the Quran. The Arabic first (the letters, the practice that
+        // puts them to work and the grammar, a row), then the Quran (its most common words, the tajweed
+        // rules as a reference, a rule to a page, and the course that teaches them in order, a row).
+        // The grammar and Quran Words were sections of the Arabic Alphabet until 2026-11-30 (Abu: "some
+        // stuff should be taken out and be its own islamic resource like arabic grammar, learn common
+        // words of the quran"), the practice its last shelf until 2026-12-01 (Abu: "Arabic alphabet
+        // practice should be its own Islamic resource"), beside the alphabet it practises.
         case arabicAlphabet
+        case arabicPractice
         case arabicGrammar
         case quranWords
         case tajweedFoundations
         case tajweedCourse
-        case journal
         // Abu, 2026-11-30: "if show qiraat is true we should have a qiraat tab full row": the Qiraat Explorer,
         // where every qiraat page and tool has a door (`QiraatToolDoors`), as QURAN & ARABIC's last full
         // row, listed only while Show Riwayah / Qiraah is on and the Quran ships (`available`).
         case qiraatExplorer
 
-        // WORSHIP & REMEMBRANCE: a row of remembrance (the duas, the dhikr and the counter for it),
-        // then the names He is called on by as the full row (Abu, 2026-11-30: "Put 99 names of Allah
-        // full row"). Dua leads so the dhikr sits beside the Tasbih counter it is counted on (Abu,
-        // 2026-11-27: "Dua should come before dhikr so dhikr lines up with tasbih").
+        // WORSHIP & REMEMBRANCE: two rows of three. A row of remembrance (the duas, the dhikr and the
+        // counter for it), then the 99 Names, the journal and the Rakah Counter (Abu, 2026-12-01:
+        // "99 names of Allah, Islamic journal, then rakaah counter all together 3"; the Names and the
+        // journal were full rows of their own until then). Dua leads so the dhikr sits beside the
+        // Tasbih counter it is counted on (Abu, 2026-11-27: "Dua should come before dhikr so dhikr
+        // lines up with tasbih").
         case commonDuas
         case commonAdhkar
         case tasbihCounter
         case namesOfAllah
+        case journal
+        case rakahCounter
 
         // TOOLS: the calculators and the calendar, then the two location tools and the wallpapers.
         case zakahCalculator
@@ -188,9 +192,10 @@ struct IslamView: View {
         // FAITH & KNOWLEDGE, the section of articles: what a Muslim believes and does, and how it
         // reached us. The pillars and beliefs with the two practice libraries beside them (Abu,
         // 2026-11-30: "Move how to guides and sunnah of the prophet to the articles section"), then
-        // the prophets and the generations after them, and how the Quran and the Sunnah were kept.
-        // Seven, so the last closes the section as a full row (`resourceRows`). The libraries are
-        // `IslamLibraryView`s over their catalog homes (2026-11-24).
+        // the prophets and the generations after them, and how the Quran and the Sunnah were kept: a
+        // row of three, then two rows of two (`pairedResources`; Abu, 2026-12-01: "Make stories of
+        // prophets and sahabah 2 per row. Then make preservation and science of Hadith 2 per row").
+        // The libraries are `IslamLibraryView`s over their catalog homes (2026-11-24).
         case pillarsAndBasics
         case howToGuides
         case sunnahsOfProphet
@@ -228,25 +233,30 @@ struct IslamView: View {
             }
         }
 
+        /// The resource's name, in plain spelling (Abu, 2026-12-01: "For Islamic resources don't make them
+        /// weird names TasbeeH and SaHaaba u can do this inside but don't make the resource this"): Tasbih,
+        /// Zakah, Halal, Sahabah here and in `displayTitle`, `gridTitle` and the subtitles. The screens behind
+        /// the rows keep the app's transliteration (TasbeeH Counter, Zakaah Calculator).
         var title: String {
             switch self {
             case .askAI: return "Ask AI"
             case .moreResources: return "More Resources"
             case .arabicAlphabet: return "Arabic Alphabet"
+            case .arabicPractice: return "Arabic Practice"
             case .arabicGrammar: return "Arabic Grammar"
             case .quranWords: return "Quran Words"
             case .tajweedFoundations: return "Tajweed Foundations"
             case .tajweedCourse: return "Tajweed Course"
             case .commonAdhkar: return "Dhikr & Remembrances"
             case .commonDuas: return "Dua & Supplications"
-            case .tasbihCounter: return "TasbeeH Counter"
-            case .zakahCalculator: return "Zakaah Calculator"
+            case .tasbihCounter: return "Tasbih Counter"
+            case .zakahCalculator: return "Zakah Calculator"
             case .inheritanceCalculator: return "Inheritance Calculator"
             case .namesOfAllah: return "99 Names of Allah"
             case .hijriCalendarConverter: return "Hijri Date Converter"
             #if HAS_ADHAN
             case .masjidLocator: return "Masjid Locator"
-            case .halalFoodLocator: return "Halaal Food Locator"
+            case .halalFoodLocator: return "Halal Food Locator"
             #endif
             case .islamicWallpapers: return "Islamic Wallpapers"
             case .pillarsAndBasics: return "Pillars & Beliefs"
@@ -257,12 +267,13 @@ struct IslamView: View {
             case .sunnahsOfProphet: return "Sunnahs of the Prophet"
             case .provingIslam: return "Proving Islam"
             case .prophetStories: return "Stories of the Prophets"
-            case .sahabahAndSalaf: return "SaHaabah, Ahlul Bayt & Salaf"
+            case .sahabahAndSalaf: return "Sahabah, Ahlul Bayt & Salaf"
             case .quranPreservation: return "Preservation of the Quran"
             case .hadithScience: return "Science of Hadith"
             case .refutingReligions: return "Refuting Religions"
             case .dominoProcess: return "The Domino Process"
             case .journal: return "Islamic Journal"
+            case .rakahCounter: return "Rakah Counter"
             case .qiraatExplorer: return "Qiraat Explorer"
             }
         }
@@ -273,20 +284,21 @@ struct IslamView: View {
             case .askAI: return String(localized: "Ask AI")
             case .moreResources: return String(localized: "More Resources")
             case .arabicAlphabet: return String(localized: "Arabic Alphabet")
+            case .arabicPractice: return String(localized: "Arabic Practice")
             case .arabicGrammar: return String(localized: "Arabic Grammar")
             case .quranWords: return String(localized: "Quran Words")
             case .tajweedFoundations: return String(localized: "Tajweed Foundations")
             case .tajweedCourse: return String(localized: "Tajweed Course")
             case .commonAdhkar: return String(localized: "Dhikr & Remembrances")
             case .commonDuas: return String(localized: "Dua & Supplications")
-            case .tasbihCounter: return String(localized: "TasbeeH Counter")
-            case .zakahCalculator: return String(localized: "Zakaah Calculator")
+            case .tasbihCounter: return String(localized: "Tasbih Counter")
+            case .zakahCalculator: return String(localized: "Zakah Calculator")
             case .inheritanceCalculator: return String(localized: "Inheritance Calculator")
             case .namesOfAllah: return String(localized: "99 Names of Allah")
             case .hijriCalendarConverter: return String(localized: "Hijri Date Converter")
             #if HAS_ADHAN
             case .masjidLocator: return String(localized: "Masjid Locator")
-            case .halalFoodLocator: return String(localized: "Halaal Food Locator")
+            case .halalFoodLocator: return String(localized: "Halal Food Locator")
             #endif
             case .islamicWallpapers: return String(localized: "Islamic Wallpapers")
             case .pillarsAndBasics: return String(localized: "Pillars & Beliefs")
@@ -297,12 +309,13 @@ struct IslamView: View {
             case .sunnahsOfProphet: return String(localized: "Sunnahs of the Prophet")
             case .provingIslam: return String(localized: "Proving Islam")
             case .prophetStories: return String(localized: "Stories of the Prophets")
-            case .sahabahAndSalaf: return String(localized: "SaHaabah, Ahlul Bayt & Salaf")
+            case .sahabahAndSalaf: return String(localized: "Sahabah, Ahlul Bayt & Salaf")
             case .quranPreservation: return String(localized: "Preservation of the Quran")
             case .hadithScience: return String(localized: "Science of Hadith")
             case .refutingReligions: return String(localized: "Refuting Religions")
             case .dominoProcess: return String(localized: "The Domino Process")
             case .journal: return String(localized: "Islamic Journal")
+            case .rakahCounter: return String(localized: "Rakah Counter")
             case .qiraatExplorer: return String(localized: "Qiraat Explorer")
             }
         }
@@ -312,6 +325,7 @@ struct IslamView: View {
             case .askAI: return "sparkles"
             case .moreResources: return "square.grid.2x2"
             case .arabicAlphabet: return "textformat.size.ar"
+            case .arabicPractice: return "checklist"
             case .arabicGrammar: return "character.textbox.ar"
             case .quranWords: return "character.book.closed"
             case .tajweedFoundations: return "waveform"
@@ -339,6 +353,7 @@ struct IslamView: View {
                  .dominoProcess:
                 return libraryHome?.systemImage ?? "book"
             case .journal: return "square.and.pencil"
+            case .rakahCounter: return "figure.mind.and.body"
             case .qiraatExplorer: return "arrow.left.and.right.text.vertical"
             }
         }
@@ -352,6 +367,7 @@ struct IslamView: View {
             case .moreResources:
                 return OnDeviceAsk.isAvailable ? "Tools and Ask AI" : "Tools"
             case .arabicAlphabet: return "Letters, forms, diacritics, and signs"
+            case .arabicPractice: return "Reading test, drills, tongue twisters"
             case .arabicGrammar: return "Nouns, verbs, and their endings"
             case .quranWords: return "The 500 most common words"
             case .tajweedFoundations: return "Every rule of tajweed, one page each"
@@ -365,11 +381,11 @@ struct IslamView: View {
             case .hijriCalendarConverter: return "Convert Hijri and Gregorian dates"
             #if HAS_ADHAN
             case .masjidLocator: return "Find mosques near you"
-            case .halalFoodLocator: return "Find Halaal food near you"
+            case .halalFoodLocator: return "Find halal food near you"
             #endif
             case .islamicWallpapers: return "Beautiful wallpapers to save"
             case .pillarsAndBasics: return "The Five Pillars and Six Beliefs"
-            case .howToGuides: return "WuDu, Salaah, Jumuah, and more"
+            case .howToGuides: return "Wudu, Salah, Jumuah, and more"
             case .miraclesOfQuran: return "Signs in creation, science, and history"
             case .propheciesOfProphet: return "What he foretold, and what history did"
             case .miraclesOfProphets: return "The signs given to the prophets"
@@ -382,6 +398,7 @@ struct IslamView: View {
             case .refutingReligions: return "Other faiths, answered fairly"
             case .dominoProcess: return "From reality to a Creator to Islam"
             case .journal: return "Notes from khutbahs and classes"
+            case .rakahCounter: return "Counts your rakahs as you pray"
             case .qiraatExplorer: return "Every place the riwayat differ"
             }
         }
@@ -393,6 +410,7 @@ struct IslamView: View {
             case .moreResources:
                 return OnDeviceAsk.isAvailable ? String(localized: "Tools and Ask AI") : String(localized: "Tools")
             case .arabicAlphabet: return String(localized: "Letters, forms, diacritics, and signs")
+            case .arabicPractice: return String(localized: "Reading test, drills, tongue twisters")
             case .arabicGrammar: return String(localized: "Nouns, verbs, and their endings")
             case .quranWords: return String(localized: "The 500 most common words")
             case .tajweedFoundations: return String(localized: "Every rule of tajweed, one page each")
@@ -406,11 +424,11 @@ struct IslamView: View {
             case .hijriCalendarConverter: return String(localized: "Convert Hijri and Gregorian dates")
             #if HAS_ADHAN
             case .masjidLocator: return String(localized: "Find mosques near you")
-            case .halalFoodLocator: return String(localized: "Find Halaal food near you")
+            case .halalFoodLocator: return String(localized: "Find halal food near you")
             #endif
             case .islamicWallpapers: return String(localized: "Beautiful wallpapers to save")
             case .pillarsAndBasics: return String(localized: "The Five Pillars and Six Beliefs")
-            case .howToGuides: return String(localized: "WuDu, Salaah, Jumuah, and more")
+            case .howToGuides: return String(localized: "Wudu, Salah, Jumuah, and more")
             case .miraclesOfQuran: return String(localized: "Signs in creation, science, and history")
             case .propheciesOfProphet: return String(localized: "What he foretold, and what history did")
             case .miraclesOfProphets: return String(localized: "The signs given to the prophets")
@@ -423,6 +441,7 @@ struct IslamView: View {
             case .refutingReligions: return String(localized: "Other faiths, answered fairly")
             case .dominoProcess: return String(localized: "From reality to a Creator to Islam")
             case .journal: return String(localized: "Notes from khutbahs and classes")
+            case .rakahCounter: return String(localized: "Counts your rakahs as you pray")
             case .qiraatExplorer: return String(localized: "Every place the riwayat differ")
             }
         }
@@ -441,20 +460,21 @@ struct IslamView: View {
             case .askAI: return String(localized: "Ask\nAI")
             case .moreResources: return String(localized: "More\nResources")
             case .arabicAlphabet: return String(localized: "Arabic\nAlphabet")
+            case .arabicPractice: return String(localized: "Arabic\nPractice")
             case .arabicGrammar: return String(localized: "Arabic\nGrammar")
             case .quranWords: return String(localized: "Quran\nWords")
             case .tajweedFoundations: return String(localized: "Tajweed\nFoundations")
             case .tajweedCourse: return String(localized: "Tajweed\nCourse")
             case .commonAdhkar: return String(localized: "Dhikr &\nRemembrances")
             case .commonDuas: return String(localized: "Dua &\nSupplications")
-            case .tasbihCounter: return String(localized: "TasbeeH\nCounter")
-            case .zakahCalculator: return String(localized: "Zakaah\nCalculator")
+            case .tasbihCounter: return String(localized: "Tasbih\nCounter")
+            case .zakahCalculator: return String(localized: "Zakah\nCalculator")
             case .inheritanceCalculator: return String(localized: "Inheritance\nCalculator")
             case .namesOfAllah: return String(localized: "99 Names\nof Allah")
             case .hijriCalendarConverter: return String(localized: "Hijri Date\nConverter")
             #if HAS_ADHAN
             case .masjidLocator: return String(localized: "Masjid\nLocator")
-            case .halalFoodLocator: return String(localized: "Halaal Food\nLocator")
+            case .halalFoodLocator: return String(localized: "Halal Food\nLocator")
             #endif
             case .islamicWallpapers: return String(localized: "Islamic\nWallpapers")
             case .pillarsAndBasics: return String(localized: "Pillars &\nBeliefs")
@@ -465,12 +485,13 @@ struct IslamView: View {
             case .sunnahsOfProphet: return String(localized: "Sunnahs of\nthe Prophet")
             case .provingIslam: return String(localized: "Proving\nIslam")
             case .prophetStories: return String(localized: "Stories of\nthe Prophets")
-            case .sahabahAndSalaf: return String(localized: "SaHaabah, Ahlul\nBayt & Salaf")
+            case .sahabahAndSalaf: return String(localized: "Sahabah, Ahlul\nBayt & Salaf")
             case .quranPreservation: return String(localized: "Preservation\nof the Quran")
             case .hadithScience: return String(localized: "Science of\nHadith")
             case .refutingReligions: return String(localized: "Refuting\nReligions")
             case .dominoProcess: return String(localized: "The Domino\nProcess")
             case .journal: return String(localized: "Islamic\nJournal")
+            case .rakahCounter: return String(localized: "Rakah\nCounter")
             case .qiraatExplorer: return String(localized: "Qiraat\nExplorer")
             }
         }
@@ -482,14 +503,18 @@ struct IslamView: View {
             case .moreResources: return []
             case .arabicAlphabet: return ["letters", "harakat", "huruf", "alphabet", "tashkeel", "numbers",
                                           "sifaat", "sifat", "makharij", "whistling", "safeer", "hams", "families",
-                                          "sound-alike", "quiz", "sun letters", "moon letters",
-                                          "reading test", "qaida", "qaidah", "noorani", "spelling", "pronunciation",
+                                          "sound-alike", "sun letters", "moon letters", "spelling", "pronunciation",
                                           "hamzatul wasl", "hamzat al-wasl", "wasl", "tanween", "connecting hamza",
                                           // The screen's other tiles, so a search here lands on the
                                           // screen whose own search then finds the tile (2026-11-08).
                                           "vowel letters", "laam alif", "baa on haa", "maqsurah", "shapes",
                                           "arabic numbers", "digits", "quran signs", "waqf", "stop signs",
-                                          "default tashkeel", "tongue twisters", "drills"]
+                                          "default tashkeel", "non-arabic letters", "persian letters", "urdu letters"]
+            // The test and the drills left the alphabet for this screen (2026-12-01); their words came too.
+            case .arabicPractice: return ["practice", "quiz", "letter quiz", "reading test", "test", "tiers", "qaida",
+                                          "qaidah", "noorani", "placement", "find my level", "speed round", "drills",
+                                          "drill", "exercise", "vowel or consonant", "start on it", "tanween then wasl",
+                                          "read it on", "tongue twisters", "say it fast"]
             case .arabicGrammar: return ["grammar", "nahw", "sarf", "i'raab", "iraab", "irab", "case endings",
                                          "pronouns", "endings", "noun", "ism", "verb", "fi'l", "harf", "particles",
                                          "plurals", "dual", "gender", "masculine", "feminine", "past", "present", "command"]
@@ -506,14 +531,14 @@ struct IslamView: View {
                                          "recitation", "tajwid", "tilawa", "ayahs"]
             case .commonAdhkar: return ["dhikr", "adhkar", "azkar", "remembrance", "tasbih", "subhanallah"]
             case .commonDuas: return ["dua", "duas", "supplication", "supplications", "authenticated", "prayer", "invocation"]
-            case .tasbihCounter: return ["counter", "beads", "misbaha", "count"]
-            case .zakahCalculator: return ["zakat", "charity", "nisab", "gold", "silver", "2.5", "fitr", "zakat al-fitr", "sadaqah", "hawl", "sa'"]
+            case .tasbihCounter: return ["counter", "beads", "misbaha", "count", "tasbeeh"]
+            case .zakahCalculator: return ["zakat", "zakaah", "charity", "nisab", "gold", "silver", "2.5", "fitr", "zakat al-fitr", "sadaqah", "hawl", "sa'"]
             case .inheritanceCalculator: return ["faraid", "mirath", "estate", "heirs", "shares", "will", "wasiyyah", "bequest", "awl", "radd", "asabah"]
             case .namesOfAllah: return ["asma", "husna", "asmaul husna", "attributes", "ar-rahman"]
             case .hijriCalendarConverter: return ["calendar", "date", "islamic date", "gregorian", "converter"]
             #if HAS_ADHAN
             case .masjidLocator: return ["mosque", "masjid", "near me", "map", "prayer place"]
-            case .halalFoodLocator: return ["restaurant", "halal", "food", "eat", "map"]
+            case .halalFoodLocator: return ["restaurant", "halal", "halaal", "food", "eat", "map"]
             #endif
             case .islamicWallpapers: return ["wallpaper", "background", "lock screen", "calligraphy"]
             case .pillarsAndBasics: return ["beliefs", "aqeedah", "articles", "basics", "iman", "faith"] + IslamIndexHero.pillars.words
@@ -528,11 +553,13 @@ struct IslamView: View {
                                             "siwak", "miswak", "rawatib", "witr", "duha", "right hand", "bismillah", "waking", "sleep",
                                             "eating", "drinking", "fasting", "monday", "thursday", "friday", "salam", "wudu", "adhkar"]
             case .journal: return ["journal", "notes", "note", "diary", "khutbah", "lecture", "class", "study", "reflection", "write", "reading"]
+            case .rakahCounter: return ["rakat", "rakaat", "rakaah", "raka'ah", "rakats", "sujood", "sujud", "prostration",
+                                        "salah", "salat", "prayer", "count", "doubt", "sahw", "tashahhud", "camera"]
             case .qiraatExplorer: return ["qiraat", "qiraah", "qiraa", "riwayah", "riwayat", "riwaayaat", "readings", "recitations", "hafs", "warsh", "qalun", "duri", "compare", "compare two", "differences", "variants", "ten qiraat", "imams", "narrators", "chains", "isnad", "statistics"]
             case .prophetStories: return ["stories", "story", "qisas", "qasas", "qisas al-anbiya", "prophets", "anbiya", "messengers",
                                           "adam", "nuh", "noah", "ibrahim", "abraham", "yusuf", "joseph", "musa", "moses", "isa", "jesus",
                                           "maryam", "mary", "sulayman", "solomon", "dawud", "david", "yunus", "jonah", "khidr", "pharaoh"]
-            case .sahabahAndSalaf: return ["sahabah", "sahaba", "companions", "ahlul bayt", "ahl al-bayt", "family of the prophet",
+            case .sahabahAndSalaf: return ["sahabah", "sahaba", "sahaabah", "companions", "ahlul bayt", "ahl al-bayt", "family of the prophet",
                                            "salaf", "tabiun", "tabi'in", "abu bakr", "umar", "uthman", "ali", "khadijah", "aishah",
                                            "fatimah", "hasan", "husayn", "abu hurayrah", "four imams", "caliphs", "khulafa",
                                            "household", "early generations"]
@@ -608,14 +635,14 @@ struct IslamView: View {
         /// The section the resource is listed under (`ResourceGroup`).
         var group: ResourceGroup {
             switch self {
-            // The journal is QURAN & ARABIC's full row, writing down what the studying taught. Where the
-            // Tajweed Course is not bundled (Al-Adhan) it is that section's third tile instead, so the
-            // section is still a whole row (`fullRowResources`; the rule under "Target-specific
-            // navigation chrome" in Docs/Engineering/Sibling Sync Guide.md).
-            case .arabicAlphabet, .arabicGrammar, .quranWords, .tajweedFoundations, .tajweedCourse, .journal,
+            case .arabicAlphabet, .arabicPractice, .arabicGrammar, .quranWords, .tajweedFoundations, .tajweedCourse,
                  .qiraatExplorer:
                 return .quran
-            case .commonAdhkar, .commonDuas, .tasbihCounter, .namesOfAllah: return .worship
+            // The journal is in WORSHIP & REMEMBRANCE in every app (Abu, 2026-12-01). With
+            // Arabic Practice (2026-12-01) Al-Islam's QURAN & ARABIC is two whole rows of three; Al-Adhan's
+            // is the alphabet, the practice and the grammar, then the tajweed as a full row
+            // (`resourceRows`; Docs/Engineering/Sibling Sync Guide.md).
+            case .commonAdhkar, .commonDuas, .tasbihCounter, .namesOfAllah, .journal, .rakahCounter: return .worship
             case .zakahCalculator, .inheritanceCalculator, .hijriCalendarConverter, .islamicWallpapers: return .tools
             // The two location tools come with the prayer times' location (not in Al-Quran).
             #if HAS_ADHAN
@@ -635,14 +662,22 @@ struct IslamView: View {
         }
 
         /// The resources a subject section draws as a full row under its tiles, in grid mode (Abu,
-        /// 2026-11-30, bringing back the rows of 2026-10-04 and 2026-10-24): the journal under the
-        /// letters and the tajweed, the 99 Names under the dua, dhikr and tasbih. The full row carries
-        /// the caption a tile has no room for. Without the Tajweed Course the journal is a tile, the
-        /// third of its row (`group`). Favorites and the one ISLAMIC RESOURCES section keep them as
-        /// tiles: there they would break up whole rows.
-        static var fullRowResources: [IslamDestination] {
-            (TajweedLessonsStore.isBundled ? [.journal, .namesOfAllah] : [.namesOfAllah]) + [.qiraatExplorer]
-        }
+        /// 2026-11-30, bringing back the rows of 2026-10-04 and 2026-10-24): the Qiraat Explorer under
+        /// the tajweed. The full row carries the caption a tile has no room for. Favorites and the one
+        /// ISLAMIC RESOURCES section keep it a tile: there it would break up whole rows. The 99 Names
+        /// and the journal were full rows too until 2026-12-01, when they became a row of three with
+        /// the Rakah Counter (Abu: "99 names of Allah, Islamic journal, then rakaah counter all
+        /// together 3").
+        static let fullRowResources: [IslamDestination] = [.qiraatExplorer]
+
+        /// Resources a subject section draws side by side, two to a row, each tile as tall as a tile in
+        /// a row of three and only wider (Abu, 2026-12-01: "Make stories of prophets and sahabah 2 per
+        /// row. Then make preservation and science of Hadith 2 per row. Don't change height only
+        /// width"). In this order, after the section's rows of three (`resourceRows`).
+        static let pairedResources: [[IslamDestination]] = [
+            [.prophetStories, .sahabahAndSalaf],
+            [.quranPreservation, .hadithScience],
+        ]
 
         /// Every title, so the iPad sidebar's grid can fit them all to one size (`SidebarResourceGrid`).
         static let tileTitles: [String] = allCases.map(\.gridTitle)
@@ -676,6 +711,10 @@ struct IslamView: View {
                 if $0 == .tajweedCourse { return TajweedLessonsStore.isBundled }
                 if $0 == .qiraatExplorer { return showsQiraatExplorer }
                 if $0 == .quranWords { return showsQuranWords }
+                // A phone on the prayer mat; a Mac running the iPad app has neither the floor nor the camera.
+                if $0 == .rakahCounter { return !ProcessInfo.processInfo.isiOSAppOnMac }
+                // Phone screens, every one of them (`ArabicTopicCatalog.practiceTopics`).
+                if $0 == .arabicPractice { return !ArabicTopicCatalog.practiceTopics.isEmpty }
                 return true
             }
         }
@@ -684,9 +723,9 @@ struct IslamView: View {
     /// The subjects the resources are listed under, one section each, in this order (Abu, 2026-10-02:
     /// "divide islamic resources into section that it relates to"; redrawn 2026-11-25, "make them look
     /// nice and make sense ... just make it consistent"). Every section is the same thing: a header and
-    /// a grid of whole rows of three, closed by a full row where it has one: the Journal and the 99
-    /// Names again since 2026-11-30 (`fullRowResources`), FAITH & KNOWLEDGE's seventh library, and
-    /// Ask AI, a conversation and not a page, which closes the list.
+    /// a grid of whole rows of three, with FAITH & KNOWLEDGE's two rows of two (`pairedResources`,
+    /// 2026-12-01), closed by a full row where it has one: the Qiraat Explorer (`fullRowResources`),
+    /// and Ask AI, a conversation and not a page, which closes the list.
     ///
     /// What each holds is its subject: learning to read the Quran; daily worship and remembrance; the
     /// tools; what a Muslim believes and how it reached us; and the case for Islam. LEARN and KNOWLEDGE
@@ -791,25 +830,32 @@ struct IslamView: View {
     /// row, under everything: a conversation, not a page, and "Ask AI" alone on a tile says too little.
     private struct ResourceRows {
         var tiles: [IslamDestination] = []
-        /// Two left over from rows of three: a closing row of two.
-        var pair: [IslamDestination] = []
+        /// Rows of two: what is left over from rows of three, then a subject section's own pairs
+        /// (`pairedResources`).
+        var pairs: [[IslamDestination]] = []
         /// Full rows: one left over, then a subject section's own (`fullRowResources`), then Ask AI.
         var banners: [IslamDestination] = []
     }
 
-    /// `fullRows`: a subject section, whose `fullRowResources` close it as full rows, after any
-    /// leftover and before Ask AI.
+    /// `fullRows`: a subject section, whose `pairedResources` follow its rows of three as rows of two,
+    /// and whose `fullRowResources` close it as full rows, after any leftover and before Ask AI. Two
+    /// across (the accessibility sizes) every row is a pair already, so the pairs are plain tiles there.
     private func resourceRows(_ items: [IslamDestination], columns: Int, fullRows: Bool = false) -> ResourceRows {
         let ownRows = fullRows ? IslamDestination.fullRowResources.filter(items.contains) : []
-        let pages = items.filter { $0 != .askAI && !ownRows.contains($0) }
+        let ownPairs = fullRows && columns > 2
+            ? IslamDestination.pairedResources.filter { $0.allSatisfy(items.contains) }
+            : []
+        let paired = ownPairs.flatMap { $0 }
+        let pages = items.filter { $0 != .askAI && !ownRows.contains($0) && !paired.contains($0) }
         var rows = ResourceRows()
         let spare = columns > 1 ? pages.count % columns : 0
         rows.tiles = Array(pages.dropLast(spare))
         if spare == 1 {
             rows.banners = Array(pages.suffix(1))
         } else if spare > 1 {
-            rows.pair = Array(pages.suffix(spare))
+            rows.pairs = [Array(pages.suffix(spare))]
         }
+        rows.pairs += ownPairs
         rows.banners += ownRows
         rows.banners += items.filter { $0 == .askAI }
         return rows
@@ -1016,13 +1062,8 @@ struct IslamView: View {
 
             // Simple Mode keeps the TODAY section on the tab, and leaves the other apps to the Settings
             // tab's copy of that card (Docs/Product/Simple Mode Guide.md).
-            #if os(iOS)
-            // Need a Hand?: getting started (while the Start Here guide is not on the tab), the tab's
-            // own text size, and when its day turns over. Above the other apps (Abu, 2026-10-04):
-            // it is still about THIS tab, where the apps card is about leaving it, so the card that
-            // sends you elsewhere closes the screen.
-            HelpDoorsSection(area: .islam)
-            #endif
+            // (Need a Hand? sat here, above the other apps, until 2026-12-01: it is a capsule in the
+            // TODAY row now, HelpDoors.swift.)
 
             if !settings.hides(.prophetQuote) {
                 ProphetQuote()
@@ -1148,12 +1189,24 @@ struct IslamView: View {
             articleSearch.update(query: searchText, homes: filters.searchedHomes(Set(Self.searchedHomes)), filters: filters)
         }
         #else
-        return List {
-            islamListEntries(split: false)
+        return ScrollViewReader { proxy in
+            List {
+                islamListEntries(split: false)
+            }
+            .applyConditionalListStyle()
+            .compactListSectionSpacing()
+            .navigationTitle("Al-Islam")
+            #if DEBUG
+            // `-islamScrollToRow <id>`: lands the watch list on a resource row (the `.id` on its link),
+            // for screenshots on a simulator that nothing else can scroll.
+            .onAppear {
+                let arguments = ProcessInfo.processInfo.arguments
+                guard let index = arguments.firstIndex(of: "-islamScrollToRow"), arguments.indices.contains(index + 1) else { return }
+                let row = arguments[index + 1]
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { proxy.scrollTo(row, anchor: .top) }
+            }
+            #endif
         }
-        .applyConditionalListStyle()
-        .compactListSectionSpacing()
-        .navigationTitle("Al-Islam")
         #endif
     }
 
@@ -1435,9 +1488,11 @@ struct IslamView: View {
                     }
                 }
 
-                if !rows.pair.isEmpty {
-                    SummaryTileGrid(columns: rows.pair.count, spacing: 8) {
-                        ForEach(rows.pair, id: \.self) { item in
+                // The rows of two: the same tiles, only wider (the title keeps its two reserved lines,
+                // so a pair stands exactly as tall as a row of three).
+                if !rows.pairs.isEmpty {
+                    SummaryTileGrid(columns: 2, spacing: 8) {
+                        ForEach(rows.pairs.flatMap { $0 }, id: \.self) { item in
                             resourceTileButton(item)
                         }
                     }
@@ -1959,6 +2014,8 @@ struct IslamView: View {
             }
         case .arabicAlphabet:
             ArabicView()
+        case .arabicPractice:
+            ArabicPracticeView()
         case .arabicGrammar:
             ArabicGrammarView()
         case .quranWords:
@@ -2029,6 +2086,8 @@ struct IslamView: View {
             }
         case .journal:
             JournalView()
+        case .rakahCounter:
+            RakahCounterPhoneView()
         case .qiraatExplorer:
             // Listed only with the Quran (`available`). Opens where it was left (`QiraatExplorerMemory`).
             #if HAS_QURAN
@@ -2043,6 +2102,12 @@ struct IslamView: View {
             resourceLink(title: String(localized: "Arabic Alphabet"), systemImage: "textformat.size.ar", placesOwnSettingsGear: true) {
                 ArabicView()
             }
+
+            #if os(iOS)
+            resourceLink(title: String(localized: "Arabic Practice"), systemImage: "checklist") {
+                ArabicPracticeView()
+            }
+            #endif
 
             resourceLink(title: String(localized: "Arabic Grammar"), systemImage: "character.textbox.ar") {
                 ArabicGrammarView()
@@ -2068,12 +2133,21 @@ struct IslamView: View {
                 DuaView()
             }
 
-            resourceLink(title: String(localized: "TasbeeH Counter"), systemImage: "circles.hexagonpath.fill") {
+            resourceLink(title: String(localized: "Tasbih Counter"), systemImage: "circles.hexagonpath.fill") {
                 TasbihView()
             }
+            .id("tasbihCounter")
+
+            // The watch alone: it counts from the wrist's motion (Apple Watch/RakahCounterView.swift).
+            #if os(watchOS)
+            resourceLink(title: String(localized: "Rakah Counter"), systemImage: "figure.mind.and.body") {
+                RakahCounterView()
+            }
+            .id("rakahCounter")
+            #endif
 
             #if os(iOS)
-            resourceLink(title: String(localized: "Zakaah Calculator"), systemImage: "percent") {
+            resourceLink(title: String(localized: "Zakah Calculator"), systemImage: "percent") {
                 ZakahCalculatorView()
             }
 
@@ -2096,7 +2170,7 @@ struct IslamView: View {
                 PlaceLocatorView(profile: .masjid)
             }
 
-            resourceLink(title: String(localized: "Halaal Food Locator"), systemImage: "fork.knife") {
+            resourceLink(title: String(localized: "Halal Food Locator"), systemImage: "fork.knife") {
                 PlaceLocatorView(profile: .halalFood)
             }
             #endif

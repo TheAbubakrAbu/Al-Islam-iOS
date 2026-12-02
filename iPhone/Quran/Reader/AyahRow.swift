@@ -572,7 +572,7 @@ struct AyahRow: View, Equatable {
             fg: .primary,
             preStyledSource: preStyled,
             beginnerMode: beginner,
-            trailingSuffix: AyahNumberGlue.suffix(ayah.idArabic),
+            trailingSuffix: AyahNumberGlue.suffix(AyahNumberGlue.number(ayah.id)),
             trailingSuffixFont: suffixFont,
             trailingSuffixColor: ayahNumberColor,
             highlightAllahNames: displayChoices.highlightAllah,
@@ -1728,7 +1728,7 @@ struct AyahRow: View, Equatable {
                                 ? nil
                                 : ayahArabicFontName(for: comparisonQiraahOverride ?? settings.displayQiraahForArabic),
                             fontSize: arabicSize,
-                            ayahNumberArabic: ayah.idArabic,
+                            ayahNumberArabic: AyahNumberGlue.number(ayah.id),
                             glosses: glosses,
                             highlightAllahNames: choices.highlightAllah,
                             showsGlosses: settings.wordByWordInlineTranslation,
@@ -1757,7 +1757,7 @@ struct AyahRow: View, Equatable {
                                 ? nil
                                 : ayahArabicFontName(for: comparisonQiraahOverride ?? settings.displayQiraahForArabic),
                             fontSize: arabicSize,
-                            ayahNumberArabic: ayah.idArabic,
+                            ayahNumberArabic: AyahNumberGlue.number(ayah.id),
                             glosses: glosses,
                             highlightAllahNames: choices.highlightAllah,
                             highlightRanges: searchRanges,
@@ -1798,7 +1798,7 @@ struct AyahRow: View, Equatable {
                             ? nil
                             : ayahArabicFontName(for: comparisonQiraahOverride ?? settings.displayQiraahForArabic),
                         fontSize: arabicSize,
-                        ayahNumberArabic: ayah.idArabic,
+                        ayahNumberArabic: AyahNumberGlue.number(ayah.id),
                         glosses: [],
                         alwaysTappable: true,
                         highlightAllahNames: choices.highlightAllah,

@@ -452,6 +452,59 @@ struct HadithCatalogBook: Identifiable, Hashable {
                 fullMeaning: "Attaining the Goal from the Evidences of the Rulings"
             )
         ),
+        // From sunnah.com (Hadith-JSON-Engine docs/14, 2026-12-01): the three collections it serves
+        // that the shelf did not have.
+        HadithCatalogBook(
+            slug: "hisn_almuslim",
+            englishTitle: "Hisn al-Muslim", arabicTitle: "حِصن المُسلِم",
+            group: .other,
+            authorEnglish: "Shaykh Sa'id ibn Ali ibn Wahf al-Qahtani", authorArabic: "الشَّيخُ سَعِيدُ بنُ عَلِيِّ بنِ وَهفٍ القَحطَانِيُّ",
+            era: "d. 1440 AH / 2018 CE",
+            shortDescription: String(localized: "The supplications of the Qur'an and the Sunnah for every occasion of the day."),
+            longDescription: String(localized: "By Shaykh Sa'id al-Qahtani (سَعِيدُ بنُ عَلِيِّ بنِ وَهفٍ القَحطَانِيُّ): a short handbook of remembrance, the words the Prophet ﷺ said on waking and sleeping, on entering and leaving, in worry and in illness, gathered from the Qur'an and the hadith collections and arranged by occasion, with the source of each."),
+            aliases: ["hisn", "hisnalmuslim", "hisnulmuslim", "fortress", "fortressofthemuslim"],
+            arabicAliases: ["حصن المسلم", "حصن"],
+            name: Name(
+                meaning: "The Fortress of the Muslim",
+                fullArabic: "حِصن المُسلِم مِن أَذكار الكِتاب وَالسُّنَّة",
+                fullTransliteration: "Hisn al-Muslim min Adhkar al-Kitab wa as-Sunnah",
+                fullMeaning: "The Fortress of the Muslim, from the Remembrances of the Book and the Sunnah"
+            )
+        ),
+        HadithCatalogBook(
+            slug: "virtues_quran",
+            englishTitle: "Virtues of the Qur'an", arabicTitle: "فَضائِل الآيات وَالسُّوَر",
+            group: .other,
+            authorEnglish: "Shaykh Suleiman Hani", authorArabic: "الشَّيخُ سُلَيمَانُ هَانِي",
+            era: "15th century AH / 21st century CE",
+            shortDescription: String(localized: "Authentic narrations on the special virtues of particular surahs and verses."),
+            longDescription: String(localized: "By Shaykh Suleiman Hani (سُلَيمَانُ هَانِي): a short collection of the narrations on the special virtues of the Qur'an's chapters and verses, gathered so that only authentic reports are shared and the weak and fabricated ones commonly passed around are left out."),
+            aliases: ["virtues", "virtuesofthequran", "virtuesquran", "fadail"],
+            arabicAliases: ["فضائل الآيات والسور", "فضائل القرآن"],
+            name: Name(
+                meaning: "The Virtues of the Verses and Surahs",
+                fullArabic: "الجامِع المُختَصَر لِفَضائِل الآيات وَالسُّوَر",
+                fullTransliteration: "al-Jami' al-Mukhtasar li-Fada'il al-Ayat wa as-Suwar",
+                fullMeaning: "The Concise Compilation of the Virtues of the Verses and Surahs"
+            )
+        ),
+        HadithCatalogBook(
+            slug: "thulathiyyat",
+            englishTitle: "Three-Narrator Ahadith", arabicTitle: "ثُلاثِيّات مُسنَد أَحمَد",
+            group: .other,
+            authorEnglish: "Imam Ahmad ibn Hanbal", authorArabic: "الإِمَامُ أَحمَدُ بنُ حَنبَلٍ",
+            era: "d. 241 AH / 855 CE",
+            shortDescription: String(localized: "The narrations of the Musnad with only three narrators between Imam Ahmad and the Prophet ﷺ."),
+            longDescription: String(localized: "A thulathi is a hadith whose chain has only three narrators between the compiler and the Prophet ﷺ, the shortest chains the great collections hold, and prized for it. These are the thulathiyyat in the Musnad of Imam Ahmad (أَحمَدُ بنُ حَنبَلٍ), arranged by the Companion who narrates them."),
+            aliases: ["thulathiyyat", "thulathiyat", "threenarrator", "thulathi"],
+            arabicAliases: ["ثلاثيات", "ثلاثيات مسند أحمد", "الثلاثيات"],
+            name: Name(
+                meaning: "The Three-Narrator Hadiths of the Musnad of Ahmad",
+                fullArabic: "ثُلاثِيّات مُسنَد الإِمام أَحمَد",
+                fullTransliteration: "Thulathiyyat Musnad al-Imam Ahmad",
+                fullMeaning: "The Three-Narrator Hadiths of Imam Ahmad's Musnad"
+            )
+        ),
     ]
 
     // `let`, not a computed var: each book struct carries paragraphs of description text, and the

@@ -37,8 +37,9 @@ final class HadithChainsTests: XCTestCase {
 
     func testEveryBookOfThePackReadsBackInOrder() throws {
         let pack = try pack()
-        XCTAssertEqual(pack.books.count, 11)
-        XCTAssertGreaterThan(pack.chainCount, 20_000)
+        // Hadith-JSON-Engine's chains (Scripts/import_engine_chains.py, 2026-12-01): 18 books.
+        XCTAssertEqual(pack.books.count, 18)
+        XCTAssertGreaterThan(pack.chainCount, 70_000)
         var total = 0
         for (slug, book) in pack.books {
             let chains = pack.chains(slug: slug)
@@ -49,7 +50,39 @@ final class HadithChainsTests: XCTestCase {
         }
         XCTAssertEqual(total, pack.chainCount)
         XCTAssertNil(pack.code(slug: "bukhari", idInBook: 0))
-        XCTAssertFalse(pack.contains(slug: "nawawi40", idInBook: 1))
+        XCTAssertFalse(pack.contains(slug: "shahwaliullah40", idInBook: 1))
+    }
+
+    /// The engine's three marks: a chain its compiler gives without a link of his own ("s"), drawn with
+    /// a gap above him; Abdullah ibn Ahmad at the foot of his own additions ("f"); and "وعنها", shown
+    /// by the name of the Companion of the row before ("p").
+    func testTheEnginesMarks() throws {
+        let suspended = try XCTUnwrap(HadithChainDecoder.parse("189s:1.3.0@67"))
+        XCTAssertTrue(suspended.suspended)
+        XCTAssertNil(suspended.foot)
+        XCTAssertEqual(suspended.tokenCount, 189)
+        let foot = try XCTUnwrap(HadithChainDecoder.parse("48f1.2:5.8.4@667|10.12.9@268!33"))
+        XCTAssertEqual(foot.foot, 1...2)
+        XCTAssertFalse(foot.suspended)
+        let pronoun = try XCTUnwrap(HadithChainDecoder.parse("29s:0.0.0p@2"))
+        XCTAssertTrue(pronoun.shared[0][0].pronoun)
+        XCTAssertEqual(pronoun.shared[0][0].narrator, 2)
+        XCTAssertNil(HadithChainDecoder.parse("12x:1.2.0"))
+        for sample in HadithChainSamples.all where !["bukhari", "muslim", "abudawud", "nasai", "malik", "tirmidhi"].contains(sample.slug) {
+            let data = try book(sample.slug)
+            let hadith = try XCTUnwrap(data.hadith(numbered: sample.idInBook), "\(sample.slug) \(sample.idInBook)")
+            let parsed = try XCTUnwrap(HadithChainDecoder.parse(sample.code))
+            let chain = try XCTUnwrap(HadithChainStore.shared.chain(slug: sample.slug, idInBook: sample.idInBook,
+                                                                    arabic: hadith.arabic, bookTitle: sample.slug), sample.code)
+            XCTAssertEqual(chain.suspended, parsed.suspended, sample.code)
+            if parsed.foot != nil {
+                XCTAssertEqual(chain.bottom.first?.nodes.first?.arabic, "عَبدُ اللَّهِ بنُ أَحمَدَ")
+            }
+            if let node = parsed.shared.flatMap({ $0 }).first(where: \.pronoun), let id = node.narrator {
+                let profile = try XCTUnwrap(HadithNarratorStore.shared.profile(id: id))
+                XCTAssertTrue(chain.top.flatMap(\.nodes).contains { $0.arabic == profile.name }, sample.code)
+            }
+        }
     }
 
     /// The binary search finds, for every sample, exactly the code the script wrote for it.
@@ -112,12 +145,13 @@ final class HadithChainsTests: XCTestCase {
     func testTheEnglishLineReadsInTheOrderOfTheArabic() throws {
         // One road, from the collector's teacher up to the narrator below the last one: 'Umar opens
         // the hadith itself ("Narrated 'Umar bin Al-Khattab:"), so the line stops at 'Alqamah.
+        // Since 2026-12-01 each name is its narrator page's, one person by sunnah.com's tags: Sufyan is
+        // ibn Uyainah, and the "my father" of "حَدَّثَنَا أَبِي" is named, Mu'adh ibn Mu'adh.
         XCTAssertEqual(try englishLine("bukhari", 1),
-                       "Al-Humaidi Abdullah ibn az-Zubair narrated to us, Sufyan narrated to us, Yahya ibn Sa'id al-Ansari narrated to us, Muhammad ibn Ibrahim at-Taimi informed me, he heard Alqamah ibn Waqqas al-Laithi")
-        XCTAssertEqual(try englishLine("bukhari", 6058), "Qutaibah narrated to us, Hammad narrated to us, from Kathir, from Ata'")
-        // "حَدَّثَنَا أَبِي": a relation, in the first person.
+                       "Al-Humaidi narrated to us, Sufyan ibn Uyainah narrated to us, Yahya ibn Sa'id narrated to us, Muhammad ibn Ibrahim at-Taimi informed me, he heard Alqamah ibn Waqqas")
+        XCTAssertEqual(try englishLine("bukhari", 6058), "Qutaibah ibn Sa'id narrated to us, Hammad ibn Zaid narrated to us, from Kathir ibn Shinzir, from Ata'")
         XCTAssertEqual(try englishLine("muslim", 5840),
-                       "Ubaidullah ibn Mu'adh narrated it to me, my father narrated to us, Shu'bah narrated to us, from Muhammad ibn Ziyad")
+                       "Ubaidullah ibn Mu'adh al-Anbari narrated it to me, Mu'adh ibn Mu'adh narrated to us, Shu'bah narrated to us, from Muhammad ibn Ziyad")
     }
 
     func testTheEnglishLineReadsRoadByRoad() throws {
@@ -126,9 +160,10 @@ final class HadithChainsTests: XCTestCase {
                        "Qutaibah ibn Sa'id narrated to us, al-Laith narrated to us; and Muhammad ibn Rumh narrated to me, al-Laith informed us, from Nafi'")
         // Three roads that name him once: "كُلُّهُمْ عَنْ عُبَيْدِ اللَّهِ".
         XCTAssertEqual(try englishLine("muslim", 1648),
-                       "Abu Bakr ibn Abi Shaibah narrated to us, Abu Usamah narrated to us; and Ibn Numair narrated to us, my father narrated to us; and Zuhair ibn Harb and Ibn al-Muthanna narrated to me, Yahya narrated to us; all from Ubaidullah, from Nafi'")
+                       "Abu Bakr ibn Abi Shaibah narrated to us, Abu Usamah narrated to us; and Muhammad ibn Abdullah ibn Numair narrated to us, Abdullah ibn Numair narrated to us; and Zuhair ibn Harb and Muhammad ibn al-Muthanna narrated to me, Yahya ibn Sa'id narrated to us; all from Ubaidullah ibn Umar, from Nafi'")
         // Two: "كِلاَهُمَا عَنْ نَافِعٍ".
-        XCTAssertEqual(try englishLine("muslim", 4965)?.hasSuffix("ad-Dahhak informed us; both from Nafi'"), true)
+        let both = try englishLine("muslim", 4965)
+        XCTAssertEqual(both?.hasSuffix("ad-Dahhak ibn Uthman informed us; both from Nafi'"), true, both ?? "no line")
     }
 
     func testNoEnglishLineWhereItWouldBeAGuess() throws {
@@ -152,6 +187,10 @@ final class HadithChainsTests: XCTestCase {
             let parsed = try XCTUnwrap(HadithChainDecoder.parse(code))
             guard HadithChainDecoder.matnStart(parsed, arabic: hadith.arabic) != nil else { continue }
             cut += 1
+            // The one line left out on purpose (`englishLine`): roads that meet at two narrators the
+            // text names road by road, where the code does not say which road heard which.
+            if !parsed.branches.isEmpty, (parsed.shared.first?.count ?? 0) > 1,
+               HadithChainDecoder.englishLine(parsed, arabic: hadith.arabic, english: english) == nil { continue }
             let line = try XCTUnwrap(HadithChainDecoder.englishLine(parsed, arabic: hadith.arabic, english: english), "bukhari \(id)")
             XCTAssertFalse(line.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }, "bukhari \(id): \(line)")
             XCTAssertFalse(line.contains(", ,") || line.contains("  ") || line.hasSuffix(" "), "bukhari \(id): \(line)")
@@ -242,23 +281,6 @@ final class HadithShareTests: XCTestCase {
         XCTAssertFalse(drawing.labels.isEmpty)
     }
 
-    func testAChainDrawnAcrossWrapsInsideTheCard() throws {
-        let chain = try firstOfAlBukhari().chain
-        for width: CGFloat in [300, 220, 1000] {
-            let drawing = ShareChainDrawing.horizontal(chain, width: width, type: type)
-            XCTAssertEqual(drawing.chips.count, count(chain), "\(width)")
-            assertOnTheCard(drawing)
-            // It reads as the Arabic does: nothing on the first row stands to the right of the Prophet ﷺ.
-            let head = try XCTUnwrap(drawing.chips.first)
-            XCTAssertEqual(head.arabic, "رَسُولُ اللَّهِ ﷺ")
-            let firstRow = drawing.chips.filter { abs($0.frame.midY - head.frame.midY) < 1 }
-            XCTAssertEqual(firstRow.map(\.frame.maxX).max(), head.frame.maxX, "\(width)")
-        }
-        // Room for the whole chain on one row: one row.
-        let wide = ShareChainDrawing.horizontal(chain, width: 4000, type: type)
-        XCTAssertEqual(Set(wide.chips.map { $0.frame.midY.rounded() }).count, 1)
-    }
-
     func testAForkedChainIsDrawnRoadByRoad() {
         let down = ShareChainDrawing.vertical(forked, width: 300, type: type)
         XCTAssertEqual(down.chips.count, 7)
@@ -267,12 +289,6 @@ final class HadithShareTests: XCTestCase {
         let first = down.chips.first { $0.arabic == "قَتَادَة" }, second = down.chips.first { $0.arabic == "ثَابِت" }
         XCTAssertEqual(first?.frame.minY, second?.frame.minY)
         XCTAssertGreaterThan(first?.frame.minX ?? 0, second?.frame.maxX ?? .infinity)
-
-        // Across, each road is drawn whole, from the Prophet ﷺ down: 2 roads of 5.
-        let across = ShareChainDrawing.horizontal(forked, width: 300, type: type)
-        XCTAssertEqual(across.chips.count, 10)
-        XCTAssertEqual(across.chips.filter { $0.arabic == "رَسُولُ اللَّهِ ﷺ" }.count, 2)
-        assertOnTheCard(across)
     }
 
     func testTheTextNamesTheChainFromTheProphetToTheCompiler() throws {
@@ -325,7 +341,6 @@ final class HadithShareTests: XCTestCase {
         options.fullTitle = true
         options.compiler = true
         options.chain = .own
-        options.layout = .horizontal
         var source = HadithShareSource()
         source.chain = chain
         let more = HadithShareText.compose(book: book, hadith: hadith, options: options, source: source, note: "mine")
@@ -340,8 +355,8 @@ final class HadithShareTests: XCTestCase {
     /// Root, one Companion, then three roads to three compilers.
     private var smallTree: HadithIsnadTree {
         typealias Node = HadithIsnadTree.Node
-        func narrator(_ text: String, _ children: [Int]) -> Node {
-            Node(kind: .narrator, narratorIDs: [], text: text, raised: true, children: children, slug: "", refs: [])
+        func narrator(_ text: String, _ id: Int, _ children: [Int]) -> Node {
+            Node(kind: .narrator, narratorIDs: [id], text: text, raised: true, children: children, slug: "", refs: [])
         }
         func compiler(_ slug: String, _ id: Int) -> Node {
             Node(kind: .compiler, narratorIDs: [], text: "", raised: true, children: [], slug: slug,
@@ -349,34 +364,70 @@ final class HadithShareTests: XCTestCase {
         }
         return HadithIsnadTree(id: 1, nodes: [
             Node(kind: .root, narratorIDs: [], text: "", raised: true, children: [1], slug: "", refs: []),
-            narrator("أَنَس", [2, 4, 6]),
-            narrator("قَتَادَة", [3]), compiler("bukhari", 13),
-            narrator("ثَابِت", [5]), compiler("muslim", 44),
-            narrator("حُمَيْد", [7]), compiler("nasai", 5013),
+            narrator("أَنَس", 10, [2, 4, 6]),
+            narrator("قَتَادَة", 11, [3]), compiler("bukhari", 13),
+            narrator("ثَابِت", 12, [5]), compiler("muslim", 44),
+            narrator("حُمَيْد", 13, [7]), compiler("nasai", 5013),
         ])
     }
 
-    func testTheTreeIsDrawnUprightAndOnItsSide() {
+    /// The chain of the first road (Anas, Qatadah, al-Bukhari), as the narration's own text gives it.
+    private var smallTreeChain: IsnadChain {
+        func layer(_ title: String, _ arabic: String, _ id: Int?) -> IsnadLayer {
+            IsnadLayer(title: title, nodes: [IsnadNode(name: "", arabic: arabic, narratorID: id)], subtitle: "from")
+        }
+        return IsnadChain(top: [IsnadLayer(title: "", nodes: [IsnadNode(name: "", arabic: "رَسُولُ اللَّهِ ﷺ", role: .prophet)]),
+                                layer("عَنْ", "أَنَس", 10)],
+                          branches: [IsnadBranch(id: "a", highlighted: true, layers: [layer("سَمِعْتُ", "قَتَادَة", 11)])],
+                          bottom: [layer("حَدَّثَنَا", "البُخَارِيّ", nil)])
+    }
+
+    func testTheTreeStandsOnItsOwnRoadDownTheMiddle() {
         let tree = smallTree
         let layout = HadithIsnadTreeLayout(tree: tree, source: ("bukhari", 13), english: true)
-        let upright = ShareChainDrawing.tree(layout, labels: HadithIsnadTreeLabels(), horizontal: false)
-        let side = ShareChainDrawing.tree(layout, labels: HadithIsnadTreeLabels(), horizontal: true)
-        for drawing in [upright, side] {
-            XCTAssertEqual(drawing.chips.count, tree.nodes.count)
-            XCTAssertEqual(drawing.links.count, tree.nodes.count - 1)
-            assertOnTheCard(drawing)
-            // This narration's own road is filled, the Prophet ﷺ to its compiler: 4 chips.
-            XCTAssertEqual(drawing.chips.filter { $0.style == .filled }.count, 4)
-            XCTAssertEqual(drawing.chips.filter { $0.style == .outlined }.count, 2)
-        }
-        // Upright the Prophet ﷺ is at the top; on its side at the right, and the roads are rows.
-        let top = upright.chips[0], right = side.chips[0]
-        XCTAssertEqual(upright.chips.map(\.frame.minY).min(), top.frame.minY)
-        XCTAssertEqual(side.chips.map(\.frame.maxX).max(), right.frame.maxX)
-        XCTAssertGreaterThan(upright.size.width, upright.size.height * 0.9)
-        XCTAssertEqual(Set(side.chips.map { $0.frame.midY.rounded() }).count, 3)
+        let drawing = ShareChainDrawing.tree(layout, labels: HadithIsnadTreeLabels())
+        XCTAssertEqual(drawing.chips.count, tree.nodes.count)
+        XCTAssertEqual(drawing.links.count, tree.nodes.count - 1)
+        assertOnTheCard(drawing)
+        // This narration's own road is filled, the Prophet ﷺ to its compiler: 4 chips.
+        XCTAssertEqual(drawing.chips.filter { $0.style == .filled }.count, 4)
+        XCTAssertEqual(drawing.chips.filter { $0.style == .outlined }.count, 2)
+        // The Prophet ﷺ at the top, and his road straight down under him to al-Bukhari (Abu,
+        // 2026-12-01: "have the prophet ﷺ be in the middle rather than on the right").
+        let top = drawing.chips[0]
+        XCTAssertEqual(drawing.chips.map(\.frame.minY).min(), top.frame.minY)
+        let own = drawing.chips.filter { $0.style == .filled }
+        XCTAssertEqual(Set(own.map { $0.frame.midX.rounded() }).count, 1)
+        XCTAssertEqual(layout.spineX, top.frame.midX, accuracy: 0.5)
+        XCTAssertEqual(layout.spineX, layout.width / 2, accuracy: 0.5, "the Prophet ﷺ in the middle of the whole")
+        // The two other roads branch off to either side of it.
+        let thabit = drawing.chips.first { $0.arabic == "ثَابِت" }, humaid = drawing.chips.first { $0.arabic == "حُمَيْد" }
+        let sides = [thabit, humaid].compactMap { $0?.frame.midX }.map { $0 > top.frame.midX }
+        XCTAssertEqual(Set(sides).count, 2, "one road on each side")
+        // No word on a link without the narration's chain to take it from.
+        XCTAssertTrue(drawing.labels.allSatisfy { !$0.count.isEmpty })
+    }
 
-        // And in words: a line a road, ending in the book and the number.
+    func testTheSharedTreeCarriesTheWordsOfItsOwnRoad() {
+        let tree = smallTree
+        let layout = HadithIsnadTreeLayout(tree: tree, source: ("bukhari", 13), english: true, gap: ShareChainDrawing.treeGap(words: true))
+        let drawing = ShareChainDrawing.tree(layout, labels: HadithIsnadTreeLabels(), chain: smallTreeChain, type: type)
+        assertOnTheCard(drawing)
+        let words = drawing.labels.filter { $0.count.isEmpty }
+        // Anas from the Prophet ﷺ, Qatadah from Anas, al-Bukhari from Qatadah: three words, all on
+        // the middle road, each between two of its chips.
+        XCTAssertEqual(words.map(\.arabic), ["عَنْ", "سَمِعْتُ", "حَدَّثَنَا"])
+        for word in words {
+            XCTAssertEqual(word.center.x, layout.spineX, accuracy: 0.5)
+            XCTAssertFalse(drawing.chips.contains { $0.frame.insetBy(dx: -1, dy: -1).contains(word.center) })
+        }
+        // The arrow into each narrator of the road below its word.
+        XCTAssertEqual(drawing.links.filter(\.arrow).count, 3)
+    }
+
+    func testTheTreeIsWrittenARoadALine() {
+        let tree = smallTree
+        // In words: a line a road, ending in the book and the number.
         let lines = HadithShareText.treeLines(tree, labels: HadithIsnadTreeLabels(), english: true, hideTashkeel: false)
             .components(separatedBy: "\n")
         XCTAssertEqual(lines.count, 3)
@@ -436,5 +487,30 @@ extension HadithShareTests {
         XCTAssertEqual(HadithShareText.arabicNumber("Introduction 3"), "المقدمة ٣")
         XCTAssertFalse(HadithShareText.arabicReference(book: HadithCatalogBook.bySlug["muslim"]!, number: "Introduction 3",
                                                        hideTashkeel: true).contains("Introduction"))
+    }
+}
+
+extension HadithChainsTests {
+    private func profile(narrations: Int, fromProphet: Int, teacher: Int, ends: Int) -> HadithNarratorProfile {
+        HadithNarratorProfile(id: 0, name: "", english: "", key: "", generation: 1, forms: [], narrations: narrations,
+                              fromProphet: fromProphet, teacher: teacher, ends: ends, grades: [], books: [])
+    }
+
+    /// A narrator's card names the place in the chain he most often stands in, as his page counts
+    /// them: a Companion's narrations from the Prophet ﷺ, a compiler's teacher's, the middle links
+    /// that are neither end; nothing for a narrator with no narration.
+    @MainActor
+    func testANarratorsCardNamesWhereHeMostlyStands() throws {
+        let titles = Dictionary(uniqueKeysWithValues: HadithListModel.places.map { ($0.role, $0.title) })
+        let companion = try XCTUnwrap(HadithNarratorCard.mainPlace(profile(narrations: 10, fromProphet: 6, teacher: 0, ends: 1)))
+        XCTAssertEqual(companion.count, 6)
+        XCTAssertEqual(companion.title, titles[.top])
+        let teacher = try XCTUnwrap(HadithNarratorCard.mainPlace(profile(narrations: 10, fromProphet: 0, teacher: 7, ends: 0)))
+        XCTAssertEqual(teacher.count, 7)
+        XCTAssertEqual(teacher.title, titles[.teacher])
+        let link = try XCTUnwrap(HadithNarratorCard.mainPlace(profile(narrations: 10, fromProphet: 1, teacher: 2, ends: 0)))
+        XCTAssertEqual(link.count, 7)
+        XCTAssertEqual(link.title, titles[.link])
+        XCTAssertNil(HadithNarratorCard.mainPlace(profile(narrations: 0, fromProphet: 0, teacher: 0, ends: 0)))
     }
 }

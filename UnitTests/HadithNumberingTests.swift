@@ -8,7 +8,7 @@ final class HadithNumberingTests: XCTestCase {
     private static let slugs = [
         "bukhari", "muslim", "ibnmajah", "abudawud", "tirmidhi", "nasai", "malik", "ahmed", "darimi",
         "qudsi40", "nawawi40", "shahwaliullah40", "aladab_almufrad", "shamail_muhammadiyah",
-        "riyad_assalihin", "mishkat_almasabih", "bulugh_almaram",
+        "riyad_assalihin", "mishkat_almasabih", "bulugh_almaram", "hisn_almuslim", "virtues_quran", "thulathiyyat",
     ]
 
     private func book(_ slug: String) throws -> HadithBookData {

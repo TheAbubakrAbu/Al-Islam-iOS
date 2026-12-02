@@ -81,6 +81,7 @@ App Store: <https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655>
 - **Islam articles further reading** - **IslamQA** - <https://islamqa.info/en>. The articles themselves are written for this app and cite the classical works by name; IslamQA is the answer each one links out to.
 - **Hadith Encyclopedia (the explained hadith behind the topic pages)** - **hadeethenc.com** - <https://hadeethenc.com/>
 - **Islamic Journal** - **Tilawa**, by **Jamil Hammoudeh**, with his permission - <https://github.com/jamilhammoudeh/quran-app>
+- **Rakah Counter (the idea)** - **Rak'ah Counter**, an Android app by **Belal** - <https://github.com/3dBelal/rakah-counter>. The idea of a phone lying face up on the prayer mat that counts each sujood is his; his repository carries no license, so Al-Islam's counter is its own code, counting with the Face ID camera's distance sensor rather than the picture.
 
 ## Apps by Abubakr Elmallah
 

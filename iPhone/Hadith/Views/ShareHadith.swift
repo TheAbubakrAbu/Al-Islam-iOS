@@ -31,8 +31,10 @@ struct HadithShareOptions: Equatable {
     var compiler = false
     /// Every narration the shelf holds of the same text, or nearly (SimilarHadiths.swift).
     var related = false
+    /// One switch on the sheet (Abu, 2026-12-01: "only have one chain of narration type of
+    /// sharing"): `.all` when on, which draws the tree where there is one and the narration's own
+    /// chain where there is only that (`chain(for:)`).
     var chain: HadithShareChain = .off
-    var layout: HadithShareChainLayout = .vertical
 
     enum Key {
         static let arabic = "shareHadithArabic"
@@ -49,7 +51,6 @@ struct HadithShareOptions: Equatable {
         static let compiler = "shareHadithCompiler"
         static let related = "shareHadithRelated"
         static let chain = "shareHadithChain"
-        static let layout = "shareHadithChainLayout"
     }
 
     /// The remembered choices. An absent key takes the sheet's own default, so the two can never
@@ -71,8 +72,8 @@ struct HadithShareOptions: Equatable {
             fullTitle: flag(Key.fullTitle, false),
             compiler: flag(Key.compiler, false),
             related: flag(Key.related, false),
-            chain: HadithShareChain(rawValue: defaults.string(forKey: Key.chain) ?? "") ?? .off,
-            layout: HadithShareChainLayout(rawValue: defaults.string(forKey: Key.layout) ?? "") ?? .vertical
+            // A choice saved before the one switch ("own", "all") is on.
+            chain: (HadithShareChain(rawValue: defaults.string(forKey: Key.chain) ?? "") ?? .off) == .off ? .off : .all
         )
     }
 
@@ -461,12 +462,12 @@ enum HadithShareText {
             } else if let chain = source.chain {
                 // The tree is still being read: the narration's own chain meanwhile.
                 parts.append(String(localized: "Chain of Narrators") + ":\n"
-                             + chainLines(chain, layout: options.layout, english: includeEnglish, hideTashkeel: options.hideTashkeel))
+                             + chainLines(chain, layout: .horizontal, english: includeEnglish, hideTashkeel: options.hideTashkeel))
             }
         case .own:
             if let chain = source.chain {
                 parts.append(String(localized: "Chain of Narrators") + ":\n"
-                             + chainLines(chain, layout: options.layout, english: includeEnglish, hideTashkeel: options.hideTashkeel))
+                             + chainLines(chain, layout: .horizontal, english: includeEnglish, hideTashkeel: options.hideTashkeel))
             }
         }
 
@@ -674,28 +675,26 @@ enum HadithShareCard {
             add(.chips(chips), gap: input.grades.isEmpty ? 20 : 12)
         }
 
-        // The chain: this narration's own, or the tree of every chain of it.
+        // The chain: the tree of every chain of it, this narration's own road down the middle with the
+        // words it was passed on by; its own chain alone where it has no tree (Abu, 2026-12-01: "only
+        // have one chain of narration type of sharing and it'll be a mix of what we have").
         let chainMode = options.chain(for: source)
         if chainMode != .off {
             let type = ShareChainType(arabicFontName: input.arabicFontName)
             var drawing: ShareChainDrawing?
             var title = String(localized: "Chain of Narrators")
             // How small the card may draw it before it grows wider instead: a chain down the card is
-            // drawn whole at the column's width; a row of names, and a tree, need the card wider.
+            // drawn whole at the column's width; a tree needs the card wider.
             var minimumScale: CGFloat = 1
             if chainMode == .all, let tree = source.tree {
-                let layout = HadithIsnadTreeLayout(tree: tree, source: (input.book.slug, input.idInBook), english: true)
-                drawing = .tree(layout, labels: source.treeLabels, horizontal: options.layout == .horizontal)
+                let layout = HadithIsnadTreeLayout(tree: tree, source: (input.book.slug, input.idInBook), english: true,
+                                                   gap: ShareChainDrawing.treeGap(words: source.chain != nil))
+                drawing = .tree(layout, labels: source.treeLabels, chain: source.chain, type: type)
                 title = String(localized: "Tree of Narrators")
                 minimumScale = 0.74
             } else if let chain = source.chain {
                 // The tree is still being read (or this narration has none): its own chain.
-                if options.layout == .horizontal {
-                    drawing = .horizontal(chain, width: column, type: type)
-                    minimumScale = 0.8
-                } else {
-                    drawing = .vertical(chain, width: column, type: type)
-                }
+                drawing = .vertical(chain, width: column, type: type)
             }
             if var drawing, !drawing.isEmpty {
                 if options.hideTashkeel {
@@ -811,7 +810,6 @@ struct HadithShareSheet: View {
     @AppStorage("shareHadithCompiler") private var includeCompiler = false
     @AppStorage("shareHadithRelated") private var includeRelated = false
     @AppStorage("shareHadithChain") private var chainRaw = HadithShareChain.off.rawValue
-    @AppStorage("shareHadithChainLayout") private var layoutRaw = HadithShareChainLayout.vertical.rawValue
 
     // There is deliberately NO grade option: the grading is part of the hadith, not a preference, so
     // it always travels with the share, in the text AND on the card.
@@ -852,8 +850,8 @@ struct HadithShareSheet: View {
             arabic: includeArabic, english: includeEnglish, reference: includeReference, note: includeNote,
             hideTashkeel: hideTashkeel, tags: includeTags, chapter: includeChapter, fullTitle: includeFullTitle,
             compiler: includeCompiler, related: includeRelated,
-            chain: HadithShareChain(rawValue: chainRaw) ?? .off,
-            layout: HadithShareChainLayout(rawValue: layoutRaw) ?? .vertical
+            // A choice saved before the one switch ("own") is on.
+            chain: (HadithShareChain(rawValue: chainRaw) ?? .off) == .off ? .off : .all
         )
     }
 
@@ -1109,40 +1107,13 @@ struct HadithShareSheet: View {
             || (includeRelated && source.hasRelated)
     }
 
-    /// The chain: none, this narration's own, or the tree of every chain of it; and the way it runs.
+    /// The chain, one switch (Abu, 2026-12-01: "only have one chain of narration type of sharing"):
+    /// the tree with this narration's road down the middle, or its own chain where it has no tree.
+    /// Remembered from share to share: each hadith's chain is its own.
     private var chainChip: some View {
-        let shown = options.chain(for: source)
-        return Menu {
-            Picker(selection: Binding(get: { shown }, set: { pick in
-                withAnimation(.easeInOut) { chainRaw = pick.rawValue }
-            })) {
-                Label("Off", systemImage: "minus.circle").tag(HadithShareChain.off)
-                if source.chain != nil {
-                    Label("Chain of Narrators", systemImage: "point.3.connected.trianglepath.dotted").tag(HadithShareChain.own)
-                }
-                if source.treeSummary != nil {
-                    Label("Tree of Narrators", systemImage: "arrow.triangle.branch").tag(HadithShareChain.all)
-                }
-            } label: {
-                EmptyView()
-            }
-            .pickerStyle(.inline)
-
-            Picker(selection: Binding(get: { HadithShareChainLayout(rawValue: layoutRaw) ?? .vertical }, set: { pick in
-                withAnimation(.easeInOut) { layoutRaw = pick.rawValue }
-            })) {
-                Label("Vertical", systemImage: "arrow.down").tag(HadithShareChainLayout.vertical)
-                Label("Horizontal", systemImage: "arrow.left").tag(HadithShareChainLayout.horizontal)
-            } label: {
-                EmptyView()
-            }
-            .pickerStyle(.inline)
-            .disabled(shown == .off)
-        } label: {
-            ShareIncludeChipLabel(title: "Chain", isOn: shown != .off, isMenu: true)
+        ShareIncludeChip("Chain", isOn: options.chain(for: source) != .off) { on in
+            withAnimation(.easeInOut) { chainRaw = on ? HadithShareChain.all.rawValue : HadithShareChain.off.rawValue }
         }
-        .fixedMenuOrder()
-        .modifier(ShareMenuStaysOpen())
     }
 
     /// What shapes the Arabic on the card, as the toolbar options menu (Design Grammar 6, the ayah
@@ -1377,28 +1348,16 @@ extension HadithShareSheet {
         arabic.chapter = true
         arabic.compiler = true
         write("\(slug)-arabic", arabic, [.classic, .frosted])
-        for layout in HadithShareChainLayout.allCases {
-            var chain = HadithShareOptions()
-            chain.chain = .own
-            chain.layout = layout
-            write("\(slug)-chain-\(layout.rawValue)", chain)
-            var tree = HadithShareOptions()
-            tree.chain = .all
-            tree.layout = layout
-            tree.tags = true
-            write("\(slug)-tree-\(layout.rawValue)", tree, [.classic, .editorial, .geometric])
-        }
-        // The text, with everything on, each way a chain reads.
-        for layout in HadithShareChainLayout.allCases {
-            var all = everything
-            all.layout = layout
-            let words = HadithShareText.compose(book: book, hadith: hadith, options: all, source: source, note: nil)
-            try? words.write(to: folder.appendingPathComponent("\(slug)-text-\(layout.rawValue).txt"), atomically: true, encoding: .utf8)
-            var own = all
-            own.chain = .own
-            let ownWords = HadithShareText.compose(book: book, hadith: hadith, options: own, source: source, note: nil)
-            try? ownWords.write(to: folder.appendingPathComponent("\(slug)-text-own-\(layout.rawValue).txt"), atomically: true, encoding: .utf8)
-        }
+        // The one chain: the tree with this narration's road down the middle, or its own chain.
+        var chain = HadithShareOptions()
+        chain.chain = .all
+        write("\(slug)-chain", chain)
+        // Its own chain alone, as a narration with no tree shares it.
+        var own = HadithShareOptions()
+        own.chain = .own
+        write("\(slug)-own", own, [.classic])
+        let words = HadithShareText.compose(book: book, hadith: hadith, options: everything, source: source, note: nil)
+        try? words.write(to: folder.appendingPathComponent("\(slug)-text.txt"), atomically: true, encoding: .utf8)
         NSLog("SHARE HADITH GALLERY %@", folder.path)
     }
 }

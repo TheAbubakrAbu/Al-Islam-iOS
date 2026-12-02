@@ -28,6 +28,10 @@ struct IsnadNode: Identifiable, Hashable {
     /// the compact look: the count a hadith is named by at its narrowest point (gharib, 'aziz,
     /// mashhur). Nil everywhere else.
     var count: String? = nil
+    /// The year he died, as numbers, where a group of men is given as one range ("d. 30–61 AH
+    /// (650–680 CE)", the tree of the ten's Companions and Successors). Nil everywhere else.
+    var diedAH: Int? = nil
+    var diedCE: String? = nil
 
     var id: String { name + "|" + arabic }
 }
@@ -64,11 +68,153 @@ struct IsnadChain {
     var bottom: [IsnadLayer] = []
     /// The spread below the last narrator drawn (`IsnadFan`), in the compact look.
     var fan: IsnadFan? = nil
+    /// A hadith chain its compiler gives without a link of his own to the first narrator (Mishkat's "عن
+    /// أبي هريرة", al-Bukhari's "وقال الليث"): the link down to `bottom` is drawn broken, a gap.
+    var suspended = false
 
     var isEmpty: Bool { top.isEmpty && branches.isEmpty && bottom.isEmpty }
 }
 
+// MARK: - A tree with its road down the middle
+
+/// Where the nodes of a chain's tree stand across, in columns: the road the page is about (its
+/// SPINE) straight down the middle from the root, and every other road branching off it to one side
+/// or the other (Abu, 2026-12-01: "for chain of narration and qiraah chain have the prophet ﷺ be in
+/// the middle rather than on the right and have it branch off FROM the middle and just make the
+/// middle which is the current Hadith or riwayah"). Pure geometry, shared by the hadith tree
+/// (`HadithIsnadTreeLayout`) and the tree of the ten qiraat (`QiraatTree`).
+///
+/// The spine is column 0. The branches that leave it deepest stand nearest to it, so a branch that
+/// leaves higher up crosses over them where they have nothing drawn yet and no link ever crosses a
+/// chip; the branches are shared between the two sides as evenly as their widths allow. The
+/// layouts then make the two sides equally wide, so the root stands in the middle of the whole. Inside a branch a narrator stands over the middle of his own roads. A tree with no road
+/// singled out takes the road through the most leaves as its middle, drawn like any other.
+struct SpineTreeColumns {
+    /// Each node's column (spine 0, the right positive, the left negative, in whole roads) and depth.
+    let column: [CGFloat]
+    let depth: [Int]
+    /// The nodes of the middle road, root first.
+    let spine: [Int]
+    let leaves: Int
+
+    init(children: [[Int]], root: Int = 0, highlighted: Set<Int>) {
+        let count = children.count
+        var column = [CGFloat](repeating: 0, count: count)
+        var depth = [Int](repeating: 0, count: count)
+        guard children.indices.contains(root) else {
+            self.column = column; self.depth = depth; self.spine = []; self.leaves = 0
+            return
+        }
+        func kids(_ index: Int) -> [Int] { children[index].filter { children.indices.contains($0) } }
+        var weight = [Int](repeating: 0, count: count)
+        var visiting = Set<Int>()
+        @discardableResult func leavesUnder(_ index: Int) -> Int {
+            guard visiting.insert(index).inserted else { return 0 }
+            let below = kids(index)
+            weight[index] = below.isEmpty ? 1 : below.reduce(0) { $0 + leavesUnder($1) }
+            return weight[index]
+        }
+        leavesUnder(root)
+
+        // The middle road: the highlighted one, or the heaviest.
+        var spine = [root]
+        var at = root
+        while true {
+            let below = kids(at)
+            guard !below.isEmpty else { break }
+            let next = below.first { highlighted.contains($0) } ?? (highlighted.isEmpty ? below.max { weight[$0] < weight[$1] } : nil)
+            guard let next, spine.count < 64 else { break }
+            spine.append(next)
+            at = next
+        }
+
+        // A branch laid out on its own, its first road at 0 and the rest outward; returns its width.
+        var relative = [CGFloat](repeating: 0, count: count)
+        func lay(_ index: Int, from start: Int, depthAt: Int) -> Int {
+            depth[index] = depthAt
+            let below = kids(index)
+            guard !below.isEmpty, depthAt < 64 else {
+                relative[index] = CGFloat(start)
+                return 1
+            }
+            var x = start
+            for child in below { x += lay(child, from: x, depthAt: depthAt + 1) }
+            relative[index] = (relative[below[0]] + relative[below[below.count - 1]]) / 2
+            return x - start
+        }
+        func place(_ index: Int, side: CGFloat, offset: CGFloat) {
+            column[index] = side * (offset + relative[index] + 1)
+            for child in kids(index) { place(child, side: side, offset: offset) }
+        }
+
+        let onSpine = Set(spine)
+        for (level, node) in spine.enumerated() { depth[node] = level; column[node] = 0 }
+        // Every branch off the middle road, the deepest first: that is their order outward on
+        // either side, whichever side each takes.
+        var branches: [(child: Int, width: Int)] = []
+        for (level, node) in spine.enumerated().reversed() {
+            for child in kids(node) where !onSpine.contains(child) {
+                branches.append((child, lay(child, from: 0, depthAt: level + 1)))
+            }
+        }
+        // The sides as even as the branches allow: the set of branches whose widths come nearest
+        // half of them all goes right (a subset sum over at most a few hundred roads).
+        let total = branches.reduce(0) { $0 + $1.width }
+        var reach = [Int?](repeating: nil, count: total + 1)   // a sum -> the branch that first made it
+        reach[0] = -1
+        for (index, branch) in branches.enumerated() {
+            for sum in stride(from: total, through: branch.width, by: -1) where reach[sum] == nil && reach[sum - branch.width] != nil {
+                reach[sum] = index
+            }
+        }
+        var right = Set<Int>()
+        if let best = (0...total / 2).reversed().first(where: { reach[$0] != nil }) {
+            var sum = best
+            while sum > 0, let index = reach[sum], index >= 0 {
+                right.insert(index)
+                sum -= branches[index].width
+            }
+        }
+        var rightUsed = 0, leftUsed = 0
+        for (index, branch) in branches.enumerated() {
+            if right.contains(index) {
+                place(branch.child, side: 1, offset: CGFloat(rightUsed))
+                rightUsed += branch.width
+            } else {
+                place(branch.child, side: -1, offset: CGFloat(leftUsed))
+                leftUsed += branch.width
+            }
+        }
+        self.column = column
+        self.depth = depth
+        self.spine = spine
+        self.leaves = weight[root]
+    }
+}
+
 #if os(iOS)
+/// A chip that raises a card at itself, its arrow at the chip: a narrator's in a hadith's chain
+/// (`IsnadDiagram.narratorCard`). The card is handed what closes it.
+struct IsnadCardChip<Label: View>: View {
+    let card: (_ dismiss: @escaping () -> Void) -> AnyView
+    @ViewBuilder let label: () -> Label
+    @State private var shows = false
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            shows = true
+        } label: {
+            label()
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $shows) {
+            card { shows = false }
+        }
+        .accessibilityHint(Text("Shows how much this narrator narrates, and opens his narrations"))
+    }
+}
+
 // MARK: - The diagram
 
 /// The chain as a vertical diagram: one row per generation, connected top to bottom, the Prophet ﷺ at
@@ -83,6 +229,10 @@ struct IsnadDiagram: View {
     /// A hadith chain's narrators open their profiles: every node with a `narratorID` becomes a
     /// button (never in the image). The page decides what a tap does.
     var onNarratorTap: ((Int) -> Void)? = nil
+    /// A narrator's card, raised at his chip before his page (the hadith chain sheet's): given his id
+    /// and what opens his page once the card has gone, the card, presentation and all. Nil: the
+    /// chip opens his page at once.
+    var narratorCard: ((_ narratorID: Int, _ openPage: @escaping () -> Void) -> AnyView)? = nil
     /// A hadith chain (Abu, 2026-10-31: "the text for the chain is too small", "have the line between
     /// each one be smaller"): the Arabic a size up and the links between generations half as tall.
     /// The article chains keep their measure.
@@ -154,6 +304,8 @@ struct IsnadDiagram: View {
                         .frame(height: 26)
                         .scaleEffect(x: 1, y: -1)
                         .padding(.top, 2)
+                } else if chain.suspended {
+                    gapConnector
                 } else {
                     connector
                 }
@@ -347,6 +499,18 @@ struct IsnadDiagram: View {
         .opacity(branch.highlighted ? 1 : 0.8)
     }
 
+    /// The link to a compiler who does not say whom he heard it from: dashed, and as tall as a link.
+    private var gapConnector: some View {
+        Path { path in
+            path.move(to: CGPoint(x: 1, y: 0))
+            path.addLine(to: CGPoint(x: 1, y: isCompact ? 16 : 34))
+        }
+        .stroke(accent.opacity(0.45), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [3, 4]))
+        .frame(width: 2, height: isCompact ? 16 : 34)
+        .padding(.vertical, 2)
+        .accessibilityLabel(Text("cited without his own chain"))
+    }
+
     /// The link from one generation down to the next. The compact look draws only the line here:
     /// the next generation brings its own label and arrow (`generation`).
     @ViewBuilder
@@ -438,13 +602,25 @@ struct IsnadDiagram: View {
     @ViewBuilder
     private func nodeChip(_ node: IsnadNode) -> some View {
         if let onNarratorTap, let narratorID = node.narratorID, !forImage {
-            Button {
-                onNarratorTap(narratorID)
-            } label: {
-                chip(node, tappable: true)
+            if let narratorCard {
+                IsnadCardChip(card: { dismiss in
+                    narratorCard(narratorID) {
+                        dismiss()
+                        // His page is pushed once the card has gone.
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { onNarratorTap(narratorID) }
+                    }
+                }) {
+                    chip(node, tappable: true)
+                }
+            } else {
+                Button {
+                    onNarratorTap(narratorID)
+                } label: {
+                    chip(node, tappable: true)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Opens every narration naming this narrator"))
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("Opens every narration naming this narrator"))
         } else {
             chip(node, tappable: false)
         }

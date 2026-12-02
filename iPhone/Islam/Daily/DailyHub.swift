@@ -230,10 +230,11 @@ struct DailyHubView: View {
 
     // MARK: Word
 
-    /// "l-qiyāmati · first in al-Baqarah 2:85 · 70 times". Opens on an argument: a right-to-left mark in an
+    /// "l-mīzāna · first in al-An'am 6:152 · 9 times": where the WORD first appears, which can come before
+    /// the form the card shows (`WordOfDayEntry.firstSurah`). Opens on an argument: a right-to-left mark in an
     /// Arabic interface (`interfaceParagraph`), or its parts swap.
     private func wordCaption(_ word: WordOfDayEntry, surah: Surah) -> some View {
-        Text(String(localized: "\(word.transliteration) · first in \(surah.displayName) \(word.surah):\(word.ayah) · \(word.count) times").interfaceParagraph)
+        Text(String(localized: "\(word.transliteration) · first in \(surah.displayName) \(word.firstSurah):\(word.firstAyah) · \(word.count) times").interfaceParagraph)
             .font(.caption)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
@@ -242,7 +243,7 @@ struct DailyHubView: View {
 
     @ViewBuilder
     private var wordSection: some View {
-        if wordReady, let word = WordOfDayStore.shared.entryIfLoaded(), let surah = quranData.surah(word.surah) {
+        if wordReady, let word = WordOfDayStore.shared.entryIfLoaded(), let surah = quranData.surah(word.firstSurah) {
             Section(header: SectionIconHeader(String(localized: "WORD OF THE DAY"), icon: "character.book.closed.fill")) {
                 VStack(spacing: 6) {
                     Text(settings.cleanedQuranArabic(word.arabic))
@@ -330,7 +331,7 @@ struct DailyHubView: View {
                         referencePill(AppLanguage.isArabicScript && !category.arabic.isEmpty ? category.arabic : category.label)
                     }
 
-                    Text.islamArabic(dua.arabic, highlightAllah: settings.highlightAllahNamesIslam)
+                    Text.islamArabic(dua.saidArabic, highlightAllah: settings.highlightAllahNamesIslam)
                         .font(.custom(settings.nonQuranArabicFontName, size: 24))
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                         .multilineTextAlignment(.trailing)
@@ -340,18 +341,21 @@ struct DailyHubView: View {
                         // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                         .environment(\.layoutDirection, .leftToRight)
 
-                    Text(dua.translation)
+                    Text(dua.saidTranslation)
                         .font(.callout)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .leftToRightContent()
 
                     if !dua.sourceLine.isEmpty {
-                        Text(dua.sourceLine)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                        // Only the words said above; the citation opens the whole narration (Abu,
+                        // 2026-12-01).
+                        DuaSourceButton(target: .narration(dua.narration)) {
+                            Text(dua.sourceLine)
+                                .font(.caption2)
+                                .lineLimit(2)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
 
                     capsuleRow {
@@ -590,6 +594,8 @@ struct WrappingHStack: Layout {
 /// Where a TODAY tile or row leads, pushed from the Islam tab's List (`islamTodayDestination`).
 enum IslamTodayDoor {
     case today
+    /// About Islam (TabAbout.swift), from the section's About capsule.
+    case about
     case dua(DuaCollection)
     #if HAS_QURAN
     case word(WordOfDayEntry)
@@ -679,6 +685,11 @@ struct IslamTodaySection: View {
                 content
                     .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 6, trailing: 16))
             }
+
+            // The tab's Tutorial and About (Abu, 2026-12-01: "Put tutorial in summary for Quran Hadith
+            // and adhan and Islam"): TODAY is this tab's summary, so they close it as they close the
+            // Quran and Hadith summaries.
+            TabCapsuleRow(tab: .islam, doors: [], underTiles: hasContent) { open(.about, haptic: false) }
         }
         .task {
             if hisnLibrary == nil, HisnDuasStore.isBundled {
@@ -850,7 +861,7 @@ struct IslamTodaySection: View {
                     situation(category, lines: 3)
                 }
 
-                Text.islamArabic(entry.arabic, highlightAllah: settings.highlightAllahNamesIslam)
+                Text.islamArabic(entry.saidArabic, highlightAllah: settings.highlightAllahNamesIslam)
                     .font(.custom(settings.nonQuranArabicFontName, size: 20))
                     .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                     .multilineTextAlignment(.trailing)
@@ -861,7 +872,7 @@ struct IslamTodaySection: View {
                     // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                     .environment(\.layoutDirection, .leftToRight)
 
-                Text(entry.translation)
+                Text(entry.saidTranslation)
                     .font(.subheadline)
                     .foregroundColor(.primary)
                     .lineLimit(large ? 3 : 2)
@@ -969,6 +980,7 @@ extension View {
         )) {
             switch openDoor.wrappedValue {
             case .today: DailyHubView()
+            case .about: TabAboutView(tab: .islam)
             case .dua(let collection): DuaCollectionView(collection: collection)
             #if HAS_QURAN
             case .word(let word):

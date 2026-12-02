@@ -72,6 +72,10 @@ def main():
     with open(OUT, "wb") as f:
         f.write(lzma.compress(raw, preset=9))
     print(f"{len(cats)} categories, {len(cols)} collections, {len(ents)} entries -> {OUT} ({os.path.getsize(OUT)} bytes)")
+    # The words said, where the book gives a dua inside its narration (Scripts/hisn_dua_words.py).
+    import subprocess
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "hisn_dua_words.py")],
+                   check=True)
 
 
 if __name__ == "__main__":

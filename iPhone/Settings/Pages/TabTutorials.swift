@@ -13,9 +13,10 @@ import SwiftUI
 // marks drawn over the live tab: Simple Mode, hidden sections and the iPad layout all move what they
 // would point at.
 //
-// It opens from the tab's ⋯ menu, the "New to This Tab?" door that leads Need a Hand? (the tab's
-// one-time nudge too: its pill wears the accent until the tutorial is opened; Simple Mode, with no
-// Need a Hand?, shows the nudge as a card, `TutorialNudgeSection`), the first row of the tab's Tips &
+// It opens from the tab's ⋯ menu, the Tutorial capsule that leads the tab's row (the tab's one-time
+// nudge too: it leaves once the tutorial is opened; until 2026-12-01 the nudge was a "New to This
+// Tab?" door leading Need a Hand?. Simple Mode also shows the nudge as a card, `TutorialNudgeSection`),
+// Settings › Tutorials, the first row of the tab's Tips &
 // Tricks on its settings page, and settings search (the welcome listed them too until 2026-11-05, when
 // it was cut down to one idea a page). The tab's own
 // requests go through ONE sheet on the tab bar root (`tabTutorialPresenter()`), so no tab grows another
@@ -215,7 +216,7 @@ enum TutorialCatalog {
     private static let adhan: [TutorialStep] = [
         TutorialStep(id: "adhan.times", tab: .adhan, systemImage: "clock.fill",
                      title: InterfaceText("Prayer times for where you are"),
-                     detail: InterfaceText("Allow location and the tab shows today's prayers, the current and the upcoming one, and the time left. Tap a prayer for its details, or pull down for a fresh location. The ⋯ menu holds the “Prayer Calendar”, the “Hijri Calendar” and the “Prayer Times Layout”."),
+                     detail: InterfaceText("Allow location and the tab shows today's prayers, the current and the upcoming one, and the time left. Tap a prayer for its details, or pull down for a fresh location. The “Prayer Calendar” and “Hijri Calendar” buttons are under your city, and the ⋯ menu holds the “Prayer Times Layout”."),
                      place: InterfaceText("Adhan tab")),
         TutorialStep(id: "adhan.calculation", tab: .adhan, systemImage: "function",
                      title: InterfaceText("How the times are worked out"),
@@ -262,6 +263,7 @@ enum TutorialCatalog {
                      detail: InterfaceText("“Nagging Mode” asks “Did you pray?” until you answer, to help you pray on time. Tips & Tricks has everything else the prayer times can do, each with where to find it."),
                      place: InterfaceText("Settings › Notifications › Nagging Mode"),
                      actions: [.setting(.notificationsPage(.naggingMode), label: InterfaceText("Nagging Mode")), .tips(.adhan)]),
+        reopen(.adhan),
     ]
 
     /// Weather is Al-Islam's alone, and opt-in.
@@ -324,6 +326,7 @@ enum TutorialCatalog {
                      detail: InterfaceText("“Arabic Font” and “Arabic Font Size” are on Arabic Text, with “Show Riwayah / Qiraah” for the other readings. Tips & Tricks has everything else the Quran can do, each with where to find it."),
                      place: InterfaceText("Settings › Quran Settings › Arabic Text"),
                      actions: [.tips(.quran), .setting(.quranPage(.arabicText), label: InterfaceText("Arabic Text"))]),
+        reopen(.quran),
     ]
     #endif
 
@@ -368,6 +371,7 @@ enum TutorialCatalog {
                      detail: InterfaceText("Tips & Tricks has everything else the hadith books can do, each with where to find it."),
                      place: InterfaceText("Settings › Hadith Settings"),
                      actions: [.tips(.hadith)]),
+        reopen(.hadith),
     ]
     #endif
 
@@ -416,7 +420,19 @@ enum TutorialCatalog {
                      detail: InterfaceText("“Today” gathers the day's picks. “Show All” beside TODAY at the top of the tab opens it, or the ⋯ menu in Simple Mode. Tips & Tricks has everything else, each with where to find it."),
                      place: InterfaceText("Islam tab"),
                      actions: [.tips(.islam)]),
+        reopen(.islam),
     ]
+
+    /// Every tutorial's last card: where it opens again (Abu, 2026-12-01: "After u click on tutorial and go
+    /// through all of it say at the end you can always reopen tutorial at the top left more button or go
+    /// to settings and go to tutorials"). Its button opens Settings › Tutorials in the tutorial's stack.
+    private static func reopen(_ tab: TutorialTab) -> TutorialStep {
+        TutorialStep(id: "\(tab.rawValue).reopen", tab: tab, systemImage: "arrow.counterclockwise.circle.fill",
+                     title: InterfaceText("You can always come back"),
+                     detail: InterfaceText("Open this tutorial again from the ⋯ More button at the top left of the tab, or go to Settings › Tutorials. Every tab's tutorial is there, with the welcome and the launch screen."),
+                     place: InterfaceText("⋯ More, or Settings › Tutorials"),
+                     actions: [.setting(.tutorials, label: InterfaceText("Tutorials"))])
+    }
 
     /// The Tajweed Course ships with the Quran domain (`TajweedLessonsStore.isBundled`): Al-Adhan has the
     /// letters and the rules only.
@@ -687,10 +703,9 @@ struct TutorialMenuItem: View {
 /// from anywhere that marks it; never written from an appear.
 ///
 /// In Simple Mode only since 2026-11-04 (Abu: "merge need a hand with tutorial"): everywhere else the
-/// nudge is the "New to This Tab?" door leading Need a Hand? (`HelpDoorCatalog.tutorialDoor`), and a
-/// card here would ask the same question twice. Simple Mode has no Need a Hand?, and the tutorial is a
-/// door for exactly the reader Simple Mode is for. A reader who took Need a Hand? off a tab took its
-/// door with it: no card comes back in its place.
+/// nudge was the "New to This Tab?" door leading Need a Hand?, and since 2026-12-01 it is the Tutorial
+/// capsule leading the tab's row (`TabHelpCapsules`); a card here would ask the same question twice.
+/// The tutorial is a door for exactly the reader Simple Mode is for, so Simple keeps the card.
 struct TutorialNudgeSection: View {
     private let settings = Settings.shared
     /// The slice that publishes `tutorialNudgesSeen` and `simpleMode`.
@@ -781,13 +796,79 @@ struct TutorialDoorRow: View {
     }
 }
 
+// MARK: - Settings › Tutorials
+
+/// Every tab's tutorial on one page, with the two things the app shows when it opens: the launch screen
+/// and the welcome (Abu, 2026-12-01: "make a tutorials screen that has each tutorial as well as show
+/// splash screen and launch screen"). Opened from the Settings root under All Tips & Tricks, from each
+/// tutorial's last card, and from settings search. The two replays are the same as Look and Feel's
+/// WHEN THE APP OPENS rows (`RootAppearance.replayLaunch`).
+struct TutorialsSettingsView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(TutorialTab.allCases) { tab in
+                    TutorialDoorRow(tab: tab)
+                }
+            } header: {
+                Text("A TUTORIAL FOR EACH TAB")
+            } footer: {
+                Text("Each one also opens from the ⋯ More button at the top left of its tab.")
+            }
+
+            Section {
+                replayRow(String(localized: "Play the Launch Screen"), systemImage: "play.circle.fill",
+                          subtitle: String(localized: "The opening animation, as when the app starts"), welcome: false)
+                replayRow(String(localized: "Show the Welcome Again"), systemImage: "hand.wave.fill",
+                          subtitle: String(localized: "The first-launch pages, on your own settings"), welcome: true)
+            } header: {
+                Text("WHEN THE APP OPENS")
+            }
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Tutorials")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// A Button, since it pushes nothing: the root raises its launch cover over the app.
+    private func replayRow(_ title: String, systemImage: String, subtitle: String, welcome: Bool) -> some View {
+        Button {
+            settings.hapticFeedback()
+            RootAppearance.shared.replayLaunch(welcome: welcome)
+        } label: {
+            SettingsRowLabel(title: title, systemImage: systemImage, subtitle: subtitle)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// The Settings root's door to `TutorialsSettingsView`, under All Tips & Tricks.
+struct TutorialsSettingsRow: View {
+    private let settings = Settings.shared
+
+    var body: some View {
+        NavigationLink(destination: LazyDestination { TutorialsSettingsView() }) {
+            SettingsRowLabel(title: String(localized: "Tutorials"), systemImage: TutorialTab.doorSymbol,
+                             subtitle: String(localized: "Each tab from the basics, the welcome and the launch screen"),
+                             tint: SettingsTint.appearance)
+        }
+        .tint(settings.accentColor.color)
+    }
+}
+
 // MARK: - Settings-search entries (kept in THIS file, next to the screens they describe)
 
 extension SettingsSearchEntry {
     private static let tutorialKeywords = "tutorial guide walkthrough how to basics beginner new start learn help introduction getting started first time"
 
     static let tutorialEntries: [SettingsSearchEntry] = {
-        var entries: [SettingsSearchEntry] = []
+        var entries: [SettingsSearchEntry] = [
+            .init(title: "Tutorials", path: "Settings", keywords: tutorialKeywords + " every tab all tutorials welcome splash launch screen replay", destination: .tutorials),
+        ]
         #if HAS_ADHAN
         entries.append(.init(title: "Adhan Tutorial", path: "Prayer Settings", keywords: tutorialKeywords + " prayer times home city traveling qibla hijri adhan notifications sky tracker", destination: .tutorial(.adhan)))
         #endif

@@ -109,6 +109,102 @@
         }
       }
     },
+    "NSCameraUsageDescription" : {
+      "comment" : "Privacy: Camera Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يستخدم الكاميرا إلا عدّاد الركعات، ولا يستخدم منها إلا مستشعر المسافة أثناء صلاتك، ليلاحظ كل سجدة. لا تُلتقط أي صورة ولا تُحفظ ولا تُرسل."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "শুধু রাকাত কাউন্টার ক্যামেরা ব্যবহার করে, তাও নামাজের সময় কেবল এর দূরত্ব-সেন্সর, প্রতিটি সিজদা টের পেতে। কোনো ছবি তোলা, সংরক্ষণ বা পাঠানো হয় না।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur der Rakat-Zähler nutzt die Kamera, und nur ihren Abstandssensor während du betest, um jede Niederwerfung (Sudschud) zu erkennen. Es wird kein Bild aufgenommen, gespeichert oder gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Only the Rakah Counter uses the camera, and only its distance sensor while you pray, to notice each sujood. No picture is taken, saved or sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el contador de rakats usa la cámara, y solo su sensor de distancia mientras rezas, para notar cada suyud. No se toma, guarda ni envía ninguna imagen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le compteur de rakats utilise l’appareil photo, et seulement son capteur de distance pendant votre prière, pour repérer chaque sujood. Aucune image n’est prise, enregistrée ni envoyée."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैमरा सिर्फ़ रकअत काउंटर इस्तेमाल करता है, और नमाज़ के दौरान सिर्फ़ उसका दूरी-सेंसर, ताकि हर सजदा पहचाना जा सके। कोई तस्वीर न ली जाती है, न सहेजी जाती है, न भेजी जाती है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya Penghitung Rakaat yang memakai kamera, dan hanya sensor jaraknya selama Anda salat, untuk mengenali setiap sujud. Tidak ada gambar yang diambil, disimpan, atau dikirim."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "റക്അത്ത് കൗണ്ടർ മാത്രമേ ക്യാമറ ഉപയോഗിക്കൂ, അതും നമസ്കരിക്കുമ്പോൾ ഓരോ സുജൂദും തിരിച്ചറിയാൻ അതിന്റെ ദൂര സെൻസർ മാത്രം. ഒരു ചിത്രവും എടുക്കുകയോ സൂക്ഷിക്കുകയോ അയയ്ക്കുകയോ ചെയ്യില്ല."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya Pengira Rakaat yang menggunakan kamera, dan hanya penderia jaraknya semasa anda solat, untuk mengesan setiap sujud. Tiada gambar diambil, disimpan atau dihantar."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen de Rakat-teller gebruikt de camera, en alleen de afstandssensor terwijl je bidt, om elke sujood op te merken. Er wordt geen beeld gemaakt, bewaard of verstuurd."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камерой пользуется только счетчик ракатов, и только ее датчиком расстояния во время намаза, чтобы замечать каждый суджуд. Снимки не делаются, не сохраняются и никуда не отправляются."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ரக்அத் கவுண்டர் மட்டுமே கேமராவைப் பயன்படுத்துகிறது, அதுவும் நீங்கள் தொழும்போது ஒவ்வொரு ஸஜ்தாவையும் அறிய அதன் தூர உணரியை மட்டுமே. எந்தப் படமும் எடுக்கப்படுவதோ, சேமிக்கப்படுவதோ, அனுப்பப்படுவதோ இல்லை."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerayı yalnızca Rekât Sayacı kullanır; o da yalnızca namaz kılarken her secdeyi fark etmek için mesafe sensörünü. Hiçbir fotoğraf çekilmez, kaydedilmez veya gönderilmez."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "کیمرا صرف رکعت کاؤنٹر استعمال کرتا ہے، اور نماز کے دوران صرف اس کا فاصلہ ناپنے والا سینسر، تاکہ ہر سجدہ پہچانا جا سکے۔ کوئی تصویر نہ لی جاتی ہے، نہ محفوظ کی جاتی ہے، نہ بھیجی جاتی ہے۔"
+          }
+        }
+      }
+    },
     "NSLocationAlwaysAndWhenInUseUsageDescription" : {
       "comment" : "Privacy: Location Always and When In Use Usage Description",
       "extractionState" : "extracted_with_value",

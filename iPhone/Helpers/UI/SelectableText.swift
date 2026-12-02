@@ -223,7 +223,8 @@ extension NSAttributedString {
         _ attributed: AttributedString,
         baseFont: UIFont,
         baseColor: UIColor,
-        paragraph: NSParagraphStyle
+        paragraph: NSParagraphStyle,
+        arabicInline: Bool = false
     ) -> NSAttributedString {
         let result = NSMutableAttributedString()
 
@@ -270,6 +271,8 @@ extension NSAttributedString {
         // Quranic spellings quoted inside the prose (ٱ, the Uthmani sukoon, the imalah dot) in the face
         // that has their glyphs.
         QuranicInline.apply(to: result)
+        // An article's prose: every Arabic word it quotes in an Arabic face, larger (`ArabicInline`).
+        if arabicInline { ArabicInline.apply(to: result) }
         return result
     }
 }
@@ -291,6 +294,9 @@ struct SelectableAttributedProse: View {
     var onLink: ((URL) -> Void)? = nil
     /// A long press on a link run; see `SelectableTextView.linkMenu`.
     var linkMenu: ((URL) -> UIMenu?)? = nil
+    /// Every Arabic word quoted in the English set in an Arabic face, larger (`ArabicInline`): the
+    /// articles' prose. The tafsir and surah-info bodies keep their own measure.
+    var arabicInline: Bool = false
 
     @Environment(\.sizeCategory) private var sizeCategory
 
@@ -305,7 +311,8 @@ struct SelectableAttributedProse: View {
                 attributed,
                 baseFont: font,
                 baseColor: color.map(UIColor.init) ?? (secondary ? .secondaryLabel : .label),
-                paragraph: paragraph
+                paragraph: paragraph,
+                arabicInline: arabicInline
             ),
             onLink: onLink,
             linkMenu: linkMenu

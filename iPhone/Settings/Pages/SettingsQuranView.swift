@@ -772,6 +772,13 @@ struct SettingsQuranView: View {
         // No `.settingsDependent()` rail any more: that indent marks a row as belonging to the
         // one above it, which is exactly the relationship this row no longer has.
         SettingsToggle(String(localized: "Hide Dots"), caption: String(localized: "Removes the dots, turning ب into ٮ, the way the earliest manuscripts such as the Birmingham folios were written. Hard to read; not for beginners."), isOn: $quranDisplay.removeArabicDots)
+
+        // How each ayah's Arabic ends (Abu, 2026-12-01: "a setting off by default where instead of at
+        // the end of an ayah in arabic its arabic make it english"). Every reader, the ayah sheet and
+        // Share Ayah follow it (`AyahNumberGlue.number`); the printed mushaf's numbers are its own.
+        // The caption names no bracket or Arabic digit: in a left-to-right line the bidi algorithm
+        // turned "﴿1﴾" inside out and "١, ٢, ٣" into "٣ ,٢ ,١".
+        SettingsToggle(String(localized: "English Ayah Numbers"), caption: String(localized: "Ends each ayah with its number in English digits, 1, 2, 3, instead of Arabic ones in a ring. The printed mushaf keeps its own."), isOn: $quranDisplay.westernAyahNumbers)
     }
 
     private var arabicFontPicker: some View {

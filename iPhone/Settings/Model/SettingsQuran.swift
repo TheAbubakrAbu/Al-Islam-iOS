@@ -598,6 +598,7 @@ extension Settings {
             showTajweedColors ? "1" : "0",
             cleanArabicText ? "1" : "0",
             removeArabicDots ? "1" : "0",
+            westernAyahNumbers ? "1" : "0",
             beginnerMode ? "1" : "0",
             showTransliteration ? "1" : "0",
             showEnglishSaheeh ? "1" : "0",

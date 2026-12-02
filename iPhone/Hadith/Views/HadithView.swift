@@ -694,14 +694,13 @@ struct HadithView: View {
                         // the top of the tab on their own.
                         if summaryShown {
                             boxed(summaryTilesSection)
-                        } else if !summaryDoorCapsules.isEmpty {
-                            boxed(Section { TabDoorCapsules(doors: summaryDoorCapsules) })
+                        } else {
+                            boxed(Section { TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, openAbout: openAbout) })
                         }
-                        // Need a Hand?: the tab's tutorial, one language or both, and the name of Allah in
-                        // red, right under the summary. Simple Mode has no Need a Hand?, so there the
-                        // tutorial's one-time nudge is a card of its own (TabTutorials.swift, HelpDoors.swift).
+                        // Simple Mode's one-time tutorial nudge, a card of its own (TabTutorials.swift).
+                        // Need a Hand? sat under it until 2026-12-01; it is a capsule in the summary's
+                        // row now (HelpDoors.swift).
                         boxed(TutorialNudgeSection(tab: .hadith))
-                        boxed(HelpDoorsSection(area: .hadith))
                     }
 
                     if let reference = referenceResult {
@@ -769,14 +768,10 @@ struct HadithView: View {
                         }
                     }
 
-                    // The narrators' index, between the books and the About doors (Abu, 2026-10-31).
-                    if searchText.isEmpty && settings.showsTabSection(.hadithNarrators) {
-                        boxed(narratorsSection)
-                    }
-
-                    if searchText.isEmpty && settings.showsTabSection(.hadithAbout) {
-                        boxed(aboutHadithSection)
-                    }
+                    // NARRATORS and ABOUT HADITH & THE SUNNAH sat here until 2026-12-01; each is a
+                    // capsule under the summary now, opening a page of its own (Abu: "Add an about
+                    // button ... rather than having the what is about stuff at the bottom and it opens
+                    // a page showing it all. And do the same thing for narrators").
                 }
                 .themedListRowBackground()
             }
@@ -795,8 +790,8 @@ struct HadithView: View {
             // The grid/list flip animates the whole catalog, same as the Quran tab.
             .animation(.easeInOut, value: showsGrid)
             #if DEBUG
-            .debugPushDestination(isPresented: $debugOpenEncyclopedia) { HadeethEncView() }
-            .debugPushDestination(isPresented: $debugOpenTopics) { HadithTopicsView() }
+            .debugPushDestination(isPresented: $debugOpenEncyclopedia) { HadithTopicsHubView(family: .encyclopedia) }
+            .debugPushDestination(isPresented: $debugOpenTopics) { HadithTopicsHubView() }
             .debugPushDestination(isPresented: $debugOpenHistory) { HadithHistoryView() }
             #endif
             // A recent search tapped in History (a pushed screen, which pops itself): the term goes
@@ -1002,17 +997,16 @@ struct HadithView: View {
                 if ProcessInfo.processInfo.arguments.contains("-launchHadithHistory") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenHistory = true }
                 }
-                // `-launchHadithNarrators`: the index of every narrator, through the NARRATORS door.
-                if ProcessInfo.processInfo.arguments.contains("-launchHadithNarrators") {
+                // `-launchHadithNarrators`, `-launchHadithMostChains`, `-launchHadithKinds`: the Narrators
+                // & Chains page, which pushes the named door itself (`HadithNarratorsHubView`);
+                // `-launchHadithNarratorsHub` stops on the page. `-launchHadithAbout`: About Hadith.
+                let args = ProcessInfo.processInfo.arguments
+                if args.contains("-launchHadithNarrators") || args.contains("-launchHadithMostChains")
+                    || args.contains("-launchHadithKinds") || args.contains("-launchHadithNarratorsHub") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .narrators }
                 }
-                // `-launchHadithMostChains`: the hadiths with the most chains, through its door.
-                if ProcessInfo.processInfo.arguments.contains("-launchHadithMostChains") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .mostChains }
-                }
-                // `-launchHadithKinds`: every kind of hadith with its count, through its door.
-                if ProcessInfo.processInfo.arguments.contains("-launchHadithKinds") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .kinds }
+                if args.contains("-launchHadithAbout") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .about }
                 }
                 // `-launchHadithBook bukhari`: the book's chapter list itself, no chapter pushed.
                 if #available(iOS 16.0, *), bookPath.isEmpty,
@@ -1308,9 +1302,9 @@ struct HadithView: View {
             }
 
             // The tab's doors, under everything else in the section (Abu, 2026-11-24: "put it in
-            // summary underneath the bottom as a bunch of capsule buttons").
-            if expanded, !summaryDoorCapsules.isEmpty {
-                TabDoorCapsules(doors: summaryDoorCapsules, underTiles: true)
+            // summary underneath the bottom as a bunch of capsule buttons"), after its Tutorial and About.
+            if expanded {
+                TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, underTiles: true, openAbout: openAbout)
             }
         }
     }
@@ -1326,19 +1320,30 @@ struct HadithView: View {
     }
 
     /// The summary's doors in their order: History first, as on the Quran tab (Abu, 2026-11-27: "Make
-    /// history come first for Hadith"), then Topics and the Encyclopedia where their packs ship. Each
-    /// raises its door through the one guard.
+    /// history come first for Hadith"), then Topics, then Narrators. Each raises its door through the
+    /// one guard.
+    ///
+    /// Topics is one screen since 2026-12-01: Browse by Topic and the Hadith Encyclopedia behind one
+    /// segmented switch, as the Quran tab's Topics holds its four corpora (Abu: "Merge topics and
+    /// encyclopedia similar to how Quran does it"). Narrators is the NARRATORS section's three doors
+    /// on a page of their own; Simple Mode leaves it out, as it left the section out.
     private var summaryDoorCapsules: [TabDoorCapsule] {
         var doors: [TabDoorCapsule] = [
             capsuleDoor(.history, title: String(localized: "History"), systemImage: "clock.arrow.circlepath")
         ]
-        if HadithTopicsStore.isBundled {
+        if HadithTopicsStore.isBundled || HadeethEncStore.isBundled {
             doors.append(capsuleDoor(.topics, title: String(localized: "Topics"), systemImage: "tag.fill"))
         }
-        if HadeethEncStore.isBundled {
-            doors.append(capsuleDoor(.encyclopedia, title: String(localized: "Encyclopedia"), systemImage: "books.vertical.fill"))
+        if !settings.hides(.hadithNarrators) {
+            doors.append(capsuleDoor(.narrators, title: String(localized: "Narrators"), systemImage: "person.text.rectangle.fill"))
         }
         return doors
+    }
+
+    /// The About capsule's door, through the one guard (`TabCapsuleRow`, TabAbout.swift).
+    private func openAbout() {
+        guard !bookPushInFlight else { return }
+        openDoor = .about
     }
 
     private func capsuleDoor(_ door: SummaryDoor, title: String, systemImage: String) -> TabDoorCapsule {
@@ -1396,16 +1401,13 @@ struct HadithView: View {
     enum SummaryDoor: String, Identifiable, Hashable {
         /// `daily` is the Today screen: Full Mode opens it from the summary header's pill, Simple Mode
         /// from the More menu (a toolbar menu cannot hold a NavigationLink).
-        case topics, encyclopedia, history, daily
-        /// The "About Hadith & the Sunnah" cards, which share the same one-destination plumbing: the two
-        /// pillar screens, then (2026-09-29) the Hadith & Its Sciences group of Pillars & Beliefs.
-        case sunnah, hadithPillar, hadithSciences, hadithPreservation, hadithRejectors
-        /// The index of every narrator (HadithNarratorViews.swift), from the NARRATORS section.
+        case topics, history, daily
+        /// About Hadith (TabAbout.swift): the five pages the tab's foot carried until 2026-12-01.
+        case about
+        /// Narrators & Chains (HadithNarratorViews.swift): the index of every narrator, the hadiths
+        /// with the most chains and the kinds of hadith, the NARRATORS section's three doors until
+        /// 2026-12-01.
         case narrators
-        /// The hadiths with the most chains (HadithIsnadTreeView.swift), the section's second door.
-        case mostChains
-        /// Every kind of hadith with its count (HadithIsnadTreeView.swift), the section's third.
-        case kinds
         var id: String { rawValue }
     }
 
@@ -1413,20 +1415,6 @@ struct HadithView: View {
     /// now would be a second push on the same stack in the same frame, so the door tap is dropped.
     private var bookPushInFlight: Bool {
         pushedBook != nil || pushedReference != nil || !bookPath.isEmpty
-    }
-
-    /// One "About Hadith" card: a Button through the summary's one door, not a NavigationLink (see
-    /// `SummaryDoor`).
-    private func aboutDoorRow(_ title: String, systemImage: String, door: SummaryDoor) -> some View {
-        Button {
-            guard !bookPushInFlight else { return }
-            settings.hapticFeedback()
-            openDoor = door
-        } label: {
-            SettingsRowLabel(title: title, systemImage: systemImage, showsChevron: true)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): the tutorial and the grid. Topics, the
@@ -1465,93 +1453,12 @@ struct HadithView: View {
     @ViewBuilder
     var summaryDoorDestination: some View {
         switch openDoor {
-        case .topics:       HadithTopicsView()
-        case .encyclopedia: HadeethEncView()
+        case .topics:       HadithTopicsHubView()
         case .history:      HadithHistoryView()
         case .daily:        LazyDestination { DailyHubView() }
-        case .sunnah:       SunnahPillarView()
-        case .hadithPillar: HadithPillarView()
-        case .hadithSciences:     HadithSciencesView()
-        case .hadithPreservation: HadithPreservationView()
-        case .hadithRejectors:    HadithRejectorsView()
-        case .narrators:    HadithNarratorsIndexView()
-        case .mostChains:   HadithMostChainsView()
-        case .kinds:        LazyDestination { HadithKindsView() }
+        case .about:        TabAboutView(tab: .hadith)
+        case .narrators:    HadithNarratorsHubView()
         case .none:         EmptyView()
-        }
-    }
-
-    // MARK: Narrators
-
-    /// The door to the index of every narrator of the shelf's chains, its own foldable section under
-    /// the books (TabSections.swift): one row, a Button through `openDoor` like the About doors.
-    private var narratorsSection: some View {
-        let expanded = settings.tabSectionExpanded(.hadithNarrators)
-        return Section {
-            if expanded {
-                HadithNarratorsDoor {
-                    guard !bookPushInFlight else { return }
-                    openDoor = .narrators
-                }
-
-                // The hadiths that come down by the most chains (Abu, 2026-11-23): the pack's own
-                // list, so the door is offered only where the pack has one.
-                let ranked = HadithIsnadTreeStore.shared.mostChainsCount
-                if ranked > 0 {
-                    HadithMostChainsDoor(book: nil, count: ranked) {
-                        guard !bookPushInFlight else { return }
-                        openDoor = .mostChains
-                    }
-                }
-
-                // Every kind with its count, under the most chains (Abu, 2026-11-29). Offered where
-                // either source of the kinds is bundled.
-                if ranked > 0 || HadithAttributionIndex.shared.isBundled {
-                    HadithKindsDoor {
-                        guard !bookPushInFlight else { return }
-                        openDoor = .kinds
-                    }
-                }
-            }
-        } header: {
-            TabSectionHeader(.hadithNarrators)
-        }
-    }
-
-    // MARK: About hadith
-
-    /// One polished orientation card: the two pillar screens as proper links on a glass card, with the
-    /// pointer to where the full teachings live.
-    /// The Islam tab's five pages about the Sunnah, as a section of the tab root (an icon header,
-    /// a door row each, the pointer as the footer). Until 2026-10-26 it was one List row holding
-    /// five glass cards under a hand-drawn accent title, the only section of the root in its own
-    /// grammar. BUTTONS, not links: each pushes through `openDoor` and the List's one destination,
-    /// since a NavigationLink activates with every other link in its row (2026-09-19 audit), and a
-    /// row of its own per door keeps the rows pressable.
-    /// The header folds it and, folded, puts it away (TabSections.swift); folded, the footer goes with
-    /// the rows.
-    private var aboutHadithSection: some View {
-        let expanded = settings.tabSectionExpanded(.hadithAbout)
-        return Section {
-            if expanded {
-                aboutDoorRow(String(localized: "What is the Sunnah?"), systemImage: "sun.max.fill", door: .sunnah)
-                aboutDoorRow(String(localized: "What are Hadiths?"), systemImage: "text.quote", door: .hadithPillar)
-                aboutDoorRow(String(localized: "The Sciences of Hadith"), systemImage: "graduationcap.fill", door: .hadithSciences)
-                aboutDoorRow(String(localized: "How the Hadith Were Preserved"), systemImage: "archivebox.fill", door: .hadithPreservation)
-                aboutDoorRow(String(localized: "Answering the Hadith Rejectors"), systemImage: "checkmark.shield.fill", door: .hadithRejectors)
-            }
-        } header: {
-            TabSectionHeader(.hadithAbout)
-        } footer: {
-            if expanded {
-                VStack(alignment: .leading, spacing: 6) {
-                    // The five pages are Islam-tab articles, English in every language (`EnglishOnly`).
-                    if EnglishOnly.isShown {
-                        Label("These pages are available in English only.", systemImage: "globe")
-                    }
-                    Text("Learn more under Al-Islam → Pillars and Beliefs.")
-                }
-            }
         }
     }
 

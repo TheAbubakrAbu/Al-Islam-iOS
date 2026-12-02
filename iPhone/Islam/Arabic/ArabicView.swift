@@ -445,11 +445,13 @@ struct ArabicView: View {
             systemImage: "textformat.size.ar",
             headline: String(localized: "Indeed, We have sent it down as an Arabic Qur\u{2019}an that you might understand."),
             source: String(localized: "Quran 12:2"),
-            message: String(localized: "Start with the letters: how each is written at the start, middle and end of a word, where in the mouth its sound begins, and the marks that give it a vowel. Then test your reading, one tier at a time."),
+            // The Reading Test moved to Arabic Practice on 2026-12-01, so the card points there and counts
+            // what this screen holds instead of its tiers.
+            message: String(localized: "Start with the letters: how each is written at the start, middle and end of a word, where in the mouth its sound begins, and the marks that give it a vowel. Then test your reading in Arabic Practice."),
             stats: [
                 ResourceHeroStat("\(standardArabicLetters.count)".localizedDigits, String(localized: "letters")),
                 ResourceHeroStat("\(LetterTraits.makharij.count)".localizedDigits, String(localized: "makharij")),
-                ResourceHeroStat("\(ReadingTier.all.count)".localizedDigits, String(localized: "reading tiers")),
+                ResourceHeroStat("\(otherArabicLetters.count)".localizedDigits, String(localized: "special letters")),
             ]
         ) {
             ArabicAlphabetArt()
@@ -693,7 +695,7 @@ struct ArabicView: View {
 
     /// Which languages the six letters belong to, right under them: "non-Arabic" alone named nobody (user
     /// rule, 2026-09-15). Each letter's page says the same in full (`nonArabicLetterOrigins`).
-    private static let nonArabicLettersFooter =
+    static let nonArabicLettersFooter =
         String(localized: "Not Arabic letters: other languages added them to the Arabic script for sounds Arabic does not have. پ, چ, گ and ژ come from Persian, Urdu, Kurdish and Pashto (p, ch, g, zh); ڤ from Kurdish and Arabic dialect writing (v); ڭ from Uyghur, Kazakh and Ottoman Turkish (ng). Open a letter for where it is used.")
 
     @ViewBuilder
@@ -872,9 +874,24 @@ struct ArabicView: View {
 
             countedLetterSection(String(localized: "SPECIAL ARABIC LETTERS"), otherArabicLetters)
 
-            // Only letters down here since 2026-11-30: the shapes, the vowel letters, hamzatul waSl,
-            // the drills, the numbers and the Quran signs are tiles in the shelves at the top
-            // (`shelfSections`), and the grammar and Quran Words are Islam resources of their own.
+            // The numbers and the Quran signs are back under the special letters, where they were until
+            // 2026-11-30 (Abu, 2026-12-01: "After special Arabic letters return to what it was how there
+            // were numbers and signs but now there's an easier way to reach it"): their tiles on the
+            // NUMBERS & SIGNS shelf stay as the short way to them, and the non-Arabic letters got one too.
+            // The shapes, the vowel letters and hamzatul waSl are shelf tiles only, and the practice,
+            // the grammar and Quran Words are Islam resources of their own.
+            Section {
+                ArabicNumberCollection(gridMode: isGridMode)
+            } header: {
+                SectionPillHeader(title: String(localized: "ARABIC NUMBERS"), count: numbers.count)
+            }
+
+            Section {
+                QuranSignsSectionContent(accentColor: settings.accentColor.color)
+            } header: {
+                Text("QURAN SIGNS")
+            }
+
             countedLetterSection(String(localized: "NON-ARABIC LETTERS"), nonArabicArabicScriptLetters, footer: Self.nonArabicLettersFooter)
         }
     }
@@ -889,17 +906,6 @@ struct ArabicView: View {
         }
         .tint(settings.accentColor.color)
     }
-
-    #if os(iOS)
-    /// The Reading Test tile's caption shows the ladder's progress once there is some.
-    @ObservedObject private var readingProgress = ReadingTestProgress.shared
-
-    private var readingTestCaption: String {
-        let total = ReadingTier.all.count
-        let passed = readingProgress.passedCount
-        return passed > 0 ? String(localized: "\(passed) of \(total) tiers passed") : String(localized: "\(total) tiers \u{00B7} letter quiz")
-    }
-    #endif
 
     /// Three tiles to a row on the phone, two on the watch and at the accessibility text sizes (three
     /// across truncated every title there: "Letter Fami...", "Default Tas...", 2026-09-27).
@@ -918,7 +924,7 @@ struct ArabicView: View {
     private var shelfSections: some View {
         ForEach(ArabicTopicCatalog.shelves) { shelf in
             Section {
-                ArabicShelfRows(topics: shelf.topics, columns: shelfColumns, caption: shelfCaption) { topic in
+                ArabicShelfRows(topics: shelf.topics, columns: shelfColumns) { topic in
                     openDoor { door = .topic(topic.id) }
                 }
             } header: {
@@ -928,14 +934,6 @@ struct ArabicView: View {
                     .id("shelf_" + (shelf.topics.first?.id ?? ""))
             }
         }
-    }
-
-    /// A tile's caption: the catalogue's, but the Reading Test's counts the tiers passed.
-    private func shelfCaption(_ topic: ArabicTopic) -> String {
-        #if os(iOS)
-        if topic.id == ArabicTopicCatalog.readingTest.id { return readingTestCaption }
-        #endif
-        return topic.caption
     }
 
     @ViewBuilder
@@ -1581,29 +1579,36 @@ struct ArabicShelfTile: View {
 
 // MARK: - Numbers and signs
 
-/// The Arabic digits, a page of their own since 2026-11-30 (a section under the letters before; the
-/// NUMBERS & SIGNS shelf opens it). Rows or tiles, as the alphabet is.
+/// The Arabic digits, a page of their own since 2026-11-30 (the NUMBERS & SIGNS shelf opens it), and a
+/// section under the special letters again since 2026-12-01. Rows or tiles, as the alphabet is.
 struct ArabicNumbersView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         List {
             Section {
-                numberCollection
+                ArabicNumberCollection(gridMode: settings.arabicGridMode)
             }
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
         .navigationTitle("Arabic Numbers")
     }
+}
 
-    /// Tiles in the alphabet's grid mode, rows otherwise, so the two pages never disagree.
-    @ViewBuilder
-    private var numberCollection: some View {
+/// The eleven numerals: the Arabic Numbers page's one section and the alphabet's ARABIC NUMBERS
+/// section, one view so the two never disagree.
+struct ArabicNumberCollection: View {
+    /// The alphabet's grid toggle, passed in rather than read here: a view with no input that changes
+    /// would keep its old layout when the toggle flips.
+    let gridMode: Bool
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    /// Tiles in the alphabet's grid mode, rows otherwise.
+    var body: some View {
         #if os(iOS)
-        if settings.arabicGridMode {
+        if gridMode {
             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
             // each self-sizing pass, which iOS 26 traps on. Eleven numerals, right to left like the
             // letters.
@@ -1639,5 +1644,70 @@ struct QuranSignsView: View {
         }
         .applyConditionalListStyle()
         .navigationTitle("Quran Signs")
+    }
+}
+
+/// The six letters other languages added to the script, a page of their own since 2026-12-01 (the
+/// NUMBERS & SIGNS shelf opens it; Abu: "For numbers and signs also put non Arabic letters"). The same
+/// rows or tiles as the alphabet's NON-ARABIC LETTERS section, with the same footer naming the languages.
+struct NonArabicLettersView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    #if os(iOS)
+    /// The tile a grid tap asked to open: one push on the List, as on the alphabet (a lazy row's
+    /// destination never fires, see `PushDestination`).
+    @State private var gridSelection: LetterData?
+    #endif
+
+    var body: some View {
+        List {
+            Section {
+                letters
+            } footer: {
+                Text(ArabicView.nonArabicLettersFooter)
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Non-Arabic Letters")
+        #if os(iOS)
+        .pushDestination(isPresented: Binding(
+            get: { gridSelection != nil },
+            set: { if !$0 { gridSelection = nil } }
+        )) {
+            if let gridSelection {
+                ArabicLetterView(letterData: gridSelection)
+            }
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var letters: some View {
+        #if os(iOS)
+        if settings.arabicGridMode {
+            // Right to left, as every Arabic grid in the alphabet runs.
+            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4, spacing: 6, rightToLeft: true) {
+                ForEach(nonArabicArabicScriptLetters) { letter in
+                    ArabicLetterGridTile(
+                        letterData: letter,
+                        isFavorite: settings.isLetterFavorite(letterData: letter),
+                        accentColor: settings.accentColor,
+                        useFontArabic: settings.useFontArabic,
+                        fontArabic: settings.nonQuranArabicFontName,
+                        onTap: { if gridSelection == nil { gridSelection = letter } }
+                    )
+                    .equatable()
+                }
+            }
+            .padding(.horizontal, -8)
+            .padding(.vertical, -6)
+        } else {
+            ForEach(nonArabicArabicScriptLetters) { ArabicLetterRow(letterData: $0).equatable() }
+        }
+        #else
+        ForEach(nonArabicArabicScriptLetters) { ArabicLetterRow(letterData: $0).equatable() }
+        #endif
     }
 }

@@ -137,6 +137,7 @@ extension Settings {
             showHadithArabic ? "1" : "0",
             showHadithEnglish ? "1" : "0",
             hadithChainFirst ? "1" : "0",
+            hadithChainHidden ? "1" : "0",
             showHadithChainCounts ? "1" : "0",
             highlightAllahNamesHadith ? "1" : "0",
             useFontArabic ? "1" : "0",
@@ -573,7 +574,7 @@ struct HadithRow: View, Equatable {
     /// stands above the hadith (`hadithChainFirst`, the default), the hadith alone when the chain
     /// sits beneath it.
     private func spokenArabic(_ arabic: String) -> String {
-        guard !settings.hadithChainFirst,
+        guard !settings.hadithChainFirst || settings.hadithChainHidden,
               let cut = HadithChainStore.shared.matnStart(slug: book.slug, idInBook: hadith.idInBook, arabic: arabic),
               let parts = HadithChainCut.split(arabic, at: cut, spans: []) else { return arabic }
         return parts.matn
@@ -1089,13 +1090,14 @@ struct HadithRow: View, Equatable {
                     : nil
                 if let cut, let parts = HadithChainCut.split(text.arabic, at: cut, spans: cross.arabic) {
                     VStack(alignment: .trailing, spacing: dense ? 5 : 8) {
-                        if settings.hadithChainFirst {
+                        // Hidden (`hadithChainHidden`): the hadith alone, from its final narrator.
+                        if settings.hadithChainFirst && !settings.hadithChainHidden {
                             arabicChainLine(parts, usesCustomFace: arabicUsesCustomFace)
                         }
                         arabicText(parts.matn, spans: parts.matnSpans, term: searchText,
                                    guarantee: visibility.guaranteeArabic, font: arabicFont,
                                    usesCustomFace: arabicUsesCustomFace, color: .primary)
-                        if !settings.hadithChainFirst {
+                        if !settings.hadithChainFirst && !settings.hadithChainHidden {
                             arabicChainLine(parts, usesCustomFace: arabicUsesCustomFace)
                         }
                     }
@@ -1151,7 +1153,8 @@ struct HadithRow: View, Equatable {
                 || !cross.narrator.isEmpty || !cross.text.isEmpty {
                 // The chain in English, on the side of the English the Arabic chain is on of the
                 // Arabic: a reading row only, as there (a searched row shows its match, not its chain).
-                let englishChain = (!compact && englishWindow == nil && !(text.narrator.isEmpty && text.text.isEmpty))
+                let englishChain = (!compact && englishWindow == nil && !settings.hadithChainHidden
+                                    && !(text.narrator.isEmpty && text.text.isEmpty))
                     ? HadithChainStore.shared.englishLine(slug: book.slug, idInBook: hadith.idInBook, arabic: text.arabic)
                     : nil
                 if let englishChain, settings.hadithChainFirst {
@@ -2783,11 +2786,17 @@ struct HadithCitationText: View {
     let titleFont: Font
     /// false where the chapter's header names the Introduction above the row.
     var qualifiesIntroduction: Bool = true
+    /// false where the section's header already names the book above the row (a list grouped by
+    /// book): the number alone, the book is not said twice (Abu, 2026-12-01: "be careful not to repeat
+    /// things twice").
+    var showsTitle: Bool = true
 
     var body: some View {
         let number = !qualifiesIntroduction && hadith.isIntroduction ? hadith.citation ?? hadith.displayNumber : hadith.displayNumber
         Text(HadithCatalogBook.displayNumber(number)).font(numberFont)
-        Text(book.displayTitle).font(titleFont)
+        if showsTitle {
+            Text(book.displayTitle).font(titleFont)
+        }
     }
 }
 #endif

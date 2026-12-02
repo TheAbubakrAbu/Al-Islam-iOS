@@ -599,6 +599,8 @@ enum IslamLibraryTaglines {
         "ReligionsEastAsiaView": "Heaven, the Way and the kami: what the sages of China and Japan reached for",
         "ReligionsSecularismView": "Can morality, law and freedom stand without God? Humanism and liberalism examined",
         "ReligionsNewProphetsView": "Three movements claimed a prophet after the Seal; the Prophet answered them all",
+        "ReligionsYahwehView": "The four-letter name of the Hebrew Bible, what Muslim scholars said of it, and why Muslims do not call on it",
+        "ReligionsFatherView": "Ask what the word means first: a true meaning Allah already states, a false one the Quran rejects",
         "PreservationStagesView": "Why the Quran came down over twenty-three years, and what came first and last",
         "PreservationMemoryView": "How the Quran was kept by heart, from the Prophet to the reciters of today",
         "PreservationWritingView": "Who wrote the Quran down as it came, on what, and why it was not yet one book",

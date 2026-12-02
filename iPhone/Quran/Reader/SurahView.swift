@@ -3548,7 +3548,7 @@ struct SurahView: View {
         floatingDividerAnimationKey: String
     ) -> some View {
         VStack(spacing: 2) {
-            SurahSectionHeader(surah: surah)
+            SurahSectionHeader(surah: surah, openInfo: { showSurahInfoSheet = true })
 
             if let floatingDividerModel {
                 boundaryDivider(model: floatingDividerModel, isOverlay: true)
@@ -4186,7 +4186,7 @@ struct SurahView: View {
             .accessibilityLabel("Search this page")
 
             if flanks.comparison {
-                ArabicTextRiwayahPicker(selection: $quranDisplay.displayQiraah, omitsDefaultSuffix: true)
+                ArabicTextRiwayahPicker(selection: $quranDisplay.displayQiraah, omitsDefaultSuffix: true, aboutCard: true)
                     .layoutPriority(1)
             }
         }
@@ -4269,7 +4269,7 @@ struct SurahView: View {
                 // Legend, the full label left "Global" no room for its word.
                 if comparisonVisible {
                     ArabicTextRiwayahPicker(selection: $quranDisplay.displayQiraah,
-                                            omitsDefaultSuffix: AppLanguage.isArabicScript)
+                                            omitsDefaultSuffix: AppLanguage.isArabicScript, aboutCard: true)
                         .layoutPriority(1)
                 }
             }
@@ -5229,6 +5229,13 @@ struct ArabicTextRiwayahPicker: View {
     /// mini (the toolbar title already says which riwayah is open).
     var omitsDefaultSuffix: Bool = false
 
+    /// The reader's own bar: the menu opens on an "About" row that raises the riwayah's qiraah card
+    /// at the chip (`riwayahCard`): its imam, his city, birth, death and age, and its two narrators.
+    var aboutCard: Bool = false
+    #if os(iOS)
+    @State private var showsAbout = false
+    #endif
+
     private var currentLabel: String {
         Settings.Riwayah.option(for: selection).displayLabel(omitsDefaultSuffix: omitsDefaultSuffix)
     }
@@ -5324,6 +5331,18 @@ struct ArabicTextRiwayahPicker: View {
             }
         } else {
             Menu {
+                if aboutCard {
+                    // Nearest the chip: the menu opens upward from the reader's bar.
+                    Section {
+                        Button {
+                            settings.hapticFeedback()
+                            showsAbout = true
+                        } label: {
+                            Label(String(localized: "About \(Settings.Riwayah.option(for: selection).displayLabel(omitsDefaultSuffix: true))"),
+                                  systemImage: "info.circle")
+                        }
+                    }
+                }
                 qiraahMenuContent
             } label: {
                 HStack(spacing: 4) {
@@ -5349,6 +5368,7 @@ struct ArabicTextRiwayahPicker: View {
                 // press feedback itself, so the glass has nothing to add here anyway.
                 .conditionalGlassEffect(interactive: false)
             }
+            .riwayahCard(isPresented: $showsAbout, tag: selection, accent: settings.accentColor.color)
         }
         #else
         Picker("Arabic Riwayah", selection: $selection) {

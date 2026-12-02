@@ -6,7 +6,7 @@ SOURCES
 -------
 - The Quranic Arabic Corpus morphology (Kais Dukes), the revised file kept at
   github.com/mustafa0x/quran-morphology, pinned below by commit and SHA-256 and cached under
-  build/sources/ (git-ignored; downloaded on first run). It is the COUNTING source: every word has
+  ~/Library/Caches/Al-Islam/sources/ (outside the repo; downloaded on first run). It is the COUNTING source: every word has
   its segments, and every stem its dictionary form (lemma). QUL's lemma table (the app's
   Morphology.json.xz) leaves about 1,600 content words without one (كَانَ 290 times) and folds
   مَن into مِن, so its ranks would be wrong.
@@ -63,7 +63,8 @@ OUT = ROOT / "Resources" / "Data" / "Quran" / "QuranVocabulary.json.xz"
 QAC_COMMIT = "8f38b39016824284f9ed16ae15069ff9102c4acf"
 QAC_URL = f"https://raw.githubusercontent.com/mustafa0x/quran-morphology/{QAC_COMMIT}/quran-morphology.txt"
 QAC_SHA256 = "742bfac59941b2cb09736d5b7aae694af50792261fb8450cbf6afafcc340645f"
-QAC_CACHE = ROOT / "build" / "sources" / "qac" / f"quran-morphology-{QAC_COMMIT[:7]}.txt"
+# Outside the repo: the project folder syncs to iCloud, and build output stays out of it.
+QAC_CACHE = pathlib.Path.home() / "Library" / "Caches" / "Al-Islam" / "sources" / "qac" / f"quran-morphology-{QAC_COMMIT[:7]}.txt"
 
 LISTED = 500
 TIER_SIZE = 100

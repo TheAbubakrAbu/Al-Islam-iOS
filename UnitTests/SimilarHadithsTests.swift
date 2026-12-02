@@ -18,8 +18,8 @@ final class SimilarHadithsTests: XCTestCase {
 
     func testEveryBookOfThePackReadsBackInOrder() throws {
         let pack = try pack()
-        XCTAssertEqual(pack.slugs.count, 17)
-        XCTAssertEqual(pack.books.count, 17)
+        XCTAssertEqual(pack.slugs.count, 20)
+        XCTAssertEqual(pack.books.count, 20)
         XCTAssertEqual(pack.slugs.first, "bukhari")
         XCTAssertGreaterThan(pack.rowCount, 30_000)
         var total = 0

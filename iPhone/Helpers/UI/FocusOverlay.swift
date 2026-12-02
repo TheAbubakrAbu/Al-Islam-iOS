@@ -31,11 +31,22 @@ struct FocusItem: Identifiable, Equatable {
     /// (Abu, 2026-09-23: "when I click on a name I want it to do the same thing that list mode does").
     /// Nil for every other kind of focus item, which has no such second half.
     let nameDetail: NameOfAllah?
+    /// One of the 99 Names, whatever way the overlay was opened: its Share button then opens the Share
+    /// Name sheet (the card, the text or the link, and what goes on it) instead of the system sheet
+    /// with one line of text (Abu, 2026-12-01: "when I click share name it just shares text I want it
+    /// to open share name picker"). Nil for every other kind of item, which shares as before.
+    var shareName: NameOfAllah? = nil
     /// The link that opens this item in the app (AppLink.swift), for the items that are a place:
     /// a surah, a hadith book, a Name. Nil for a letter, a number, a picture. Set with `linked`.
     var link: AppLink? = nil
     /// What the share sheet calls that link.
     var linkTitle: String? = nil
+
+    func sharingName(_ name: NameOfAllah) -> FocusItem {
+        var copy = self
+        copy.shareName = name
+        return copy
+    }
 
     func linked(to link: AppLink, title: String) -> FocusItem {
         var copy = self
@@ -320,6 +331,10 @@ struct FocusOverlayHost: View {
     @ObservedObject private var presenter = FocusOverlayPresenter.shared
 
     @State private var showingActivityView = false
+    /// The Name whose Share Name sheet is up (`FocusItem.shareName`). The sheet hangs on the overlay
+    /// itself: the 99 Names screen's own host (`nameShareHost`) is not mounted when the overlay was
+    /// opened from elsewhere (the Today screen's Name card).
+    @State private var sharingName: NameOfAllah?
 
     private var useQuranicFont: Bool {
         settings.useFontArabic && (presenter.item?.allowsQuranicFont ?? false)
@@ -378,6 +393,9 @@ struct FocusOverlayHost: View {
             .dynamicTypeSize(.large)
             .sheet(isPresented: $showingActivityView) {
                 ActivityView(activityItems: shareItems(item))
+            }
+            .sheet(item: $sharingName) { name in
+                NameShareSheet(name: name)
             }
         }
     }
@@ -486,7 +504,11 @@ struct FocusOverlayHost: View {
 
             Button {
                 settings.hapticFeedback()
-                showingActivityView = true
+                if let name = item.shareName {
+                    sharingName = name
+                } else {
+                    showingActivityView = true
+                }
             } label: {
                 Label(item.shareLabel, systemImage: "square.and.arrow.up")
                     .font(.subheadline.weight(.semibold))
@@ -787,6 +809,7 @@ extension FocusItem {
             shareText: "\(name.transliteration) - \(name.name.removeDiacriticsFromLastLetter())",
             nameDetail: withDetails ? name : nil
         )
+        .sharingName(name)
         .linked(to: .name(name.number), title: name.transliteration)
     }
 }

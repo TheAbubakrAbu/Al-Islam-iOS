@@ -1002,3 +1002,79 @@ struct ArabicGrammarView: View {
     }
     #endif
 }
+
+// MARK: - The Arabic Practice resource
+
+#if os(iOS)
+/// The Arabic Practice resource (Islam tab, 2026-12-01; Abu: "Arabic alphabet practice should be its own
+/// Islamic resource"): the alphabet's PRACTICE shelf, moved out the way Arabic Grammar was the day before.
+/// The Reading Test to start, then the drills, then the tongue twisters, in the alphabet's shelf tiles
+/// (`ArabicShelfRows`), two across as in Arabic Grammar so every title fits whole. A phone screen, like
+/// every page on it.
+struct ArabicPracticeView: View {
+    /// One push for every tile: the tiles of a row share a List row (see `ArabicDoor`).
+    @State private var door: ArabicDoor?
+    /// The Reading Test tile's caption shows the ladder's progress once there is some.
+    @ObservedObject private var readingProgress = ReadingTestProgress.shared
+
+    var body: some View {
+        List {
+            Group {
+                ResourceHeroSection(Self.hero)
+
+                Section {
+                    ArabicShelfRows(topics: [ArabicTopicCatalog.readingTest], columns: 2, caption: caption) { open($0) }
+                } header: {
+                    SectionIconHeader(String(localized: "START HERE"), icon: "flag")
+                }
+
+                Section {
+                    ArabicShelfRows(topics: ArabicTopicCatalog.drills, columns: 2) { open($0) }
+                } header: {
+                    SectionIconHeader(String(localized: "DRILLS"), icon: "checklist")
+                }
+
+                Section {
+                    ArabicShelfRows(topics: ArabicTopicCatalog.tongueTwisterTopics, columns: 2) { open($0) }
+                } header: {
+                    SectionIconHeader(String(localized: "SAY IT FAST"), icon: "hare")
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Arabic Practice")
+        .arabicDoorDestination($door)
+    }
+
+    /// A second tap before the first push settles is dropped (the hazard `ArabicView.anyDoorOpen` names).
+    private func open(_ topic: ArabicTopic) {
+        guard door == nil else { return }
+        door = .topic(topic.id)
+    }
+
+    /// The catalogue's caption, but the Reading Test's counts the tiers passed.
+    private func caption(_ topic: ArabicTopic) -> String {
+        guard topic.id == ArabicTopicCatalog.readingTest.id else { return topic.caption }
+        let total = ReadingTier.all.count
+        let passed = readingProgress.passedCount
+        return passed > 0 ? String(localized: "\(passed) of \(total) tiers passed") : String(localized: "\(total) tiers \u{00B7} letter quiz")
+    }
+
+    private static var hero: ResourceHero<EmptyView> {
+        ResourceHero(
+            eyebrow: String(localized: "ARABIC PRACTICE"),
+            systemImage: "checklist",
+            headline: String(localized: "And We have certainly made the Qur\u{2019}an easy for remembrance, so is there any who will remember?"),
+            source: String(localized: "Quran 54:17"),
+            message: String(localized: "Put the letters to work. The Reading Test climbs from one letter to a page with no tashkeel, a tier at a time. The drills train one skill each, and the tongue twisters race through the letters people mix up."),
+            stats: [
+                ResourceHeroStat("\(ReadingTier.all.count)".localizedDigits, String(localized: "reading tiers")),
+                ResourceHeroStat("\(ArabicTopicCatalog.drills.count)".localizedDigits, String(localized: "drills")),
+            ]
+        ) {
+            EmptyView()
+        }
+    }
+}
+#endif

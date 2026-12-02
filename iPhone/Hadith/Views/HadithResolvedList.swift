@@ -530,6 +530,10 @@ struct HadithResolvedList<Header: View>: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
 
     @ObservedObject var model: HadithListModel
+    /// Compact, at the top of every section (Abu, 2026-12-01: "for all those places that have ayah row
+    /// or Hadith row have an option at the top of each section to be compact"). The chapter reader's
+    /// own switch (`HadithChapterView.searchCompact`), so a hadith row is compact everywhere or nowhere.
+    @AppStorage("hadithChapterSearchCompact") private var compactRows = false
     /// What an empty list says.
     let emptyText: String
     /// The last section's footnote: where the list came from.
@@ -572,15 +576,17 @@ struct HadithResolvedList<Header: View>: View {
                                 // the count is the door to the tree). A tap opens the row in its chapter.
                                 HadithListRow(entry: row, term: model.matchedQuery,
                                               showsCounts: hadithSettings.showHadithChainCounts || model.sort.readsCounts,
+                                              compact: compactRows,
+                                              showsBook: !section.id.hasPrefix("book-"),
                                               openTree: opensTrees ? { pushedTree = row } : nil,
                                               open: { pushedRow = row })
                             }
                         } header: {
-                            // The app's section header: capitals and the count in its pill.
-                            if !section.title.isEmpty {
-                                SectionPillHeader(title: section.title.localizedUppercase, count: section.rows.count,
-                                                  countText: section.rows.count.formatted())
-                            }
+                            // The app's section header: capitals, Compact, and the count in its pill. A
+                            // list in one piece (no grouping) is headed HADITHS, so Compact has a place.
+                            SectionPillHeader(title: (section.title.isEmpty ? String(localized: "Hadiths") : section.title).localizedUppercase,
+                                              count: section.rows.count, countText: section.rows.count.formatted(),
+                                              compactToggle: $compactRows)
                         } footer: {
                             if index == model.sections.count - 1 {
                                 Text(footnote)
@@ -897,10 +903,18 @@ struct HadithListRow: View {
     /// The row's counts under its reference (`HadithReachLine`): Show Chain Counts, or a list in
     /// an order read from them.
     var showsCounts = false
+    /// The list's Compact (`HadithResolvedList.compactRows`): the chapter reader's dense look, the whole
+    /// narration a quarter smaller (`HadithRow.dense`'s scale) with less air between its parts.
+    var compact = false
+    /// false under a book's own section header: the pill says the number alone (`HadithCitationText.showsTitle`).
+    var showsBook = true
     /// Opens the row's tree of narrators from its counts; nil draws them as a plain line.
     var openTree: (() -> Void)? = nil
     /// Opens the row in its chapter: a tap anywhere on it but its pill, its counts and its menu.
     var open: (() -> Void)? = nil
+
+    /// The text's scale under Compact, the dense reader row's.
+    private var textScale: CGFloat { compact ? 0.76 : 1 }
 
     @State private var showShareSheet = false
     @State private var showChainSheet = false
@@ -923,7 +937,7 @@ struct HadithListRow: View {
         // Both toggles off still shows the Arabic: a row with nothing on it answers nothing.
         let showsArabic = (settings.showHadithArabic || !settings.showHadithEnglish) && !text.arabic.isEmpty
         let showsEnglish = settings.showHadithEnglish && !(text.narrator.isEmpty && text.text.isEmpty)
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: compact ? 6 : 10) {
             // The citation and the chips as one flow (2026-11-30): the chains and books on the citation's
             // line where it has room, the actions button over the end of it.
             let reach = entry.reach, attribution = entry.attribution
@@ -949,10 +963,10 @@ struct HadithListRow: View {
             if showsEnglish { englishBlock(narrator: text.narrator, body: text.text) }
 
             if !grades.isEmpty {
-                HadithGradeLine(grades: grades, font: .footnote)
+                HadithGradeLine(grades: grades, font: compact ? .caption : .footnote)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, compact ? 0 : 4)
         .contentShape(Rectangle())
         .onTapGesture {
             guard let open else { return }
@@ -992,7 +1006,7 @@ struct HadithListRow: View {
         HStack(spacing: 5) {
             HadithCitationText(hadith: entry.hadith, book: entry.book,
                                numberFont: .subheadline.monospacedDigit().weight(.semibold),
-                               titleFont: .caption.weight(.semibold))
+                               titleFont: .caption.weight(.semibold), showsTitle: showsBook)
         }
         .foregroundColor(accent)
         .lineLimit(1)
@@ -1071,8 +1085,9 @@ struct HadithListRow: View {
 
     private func arabicBlock(_ arabic: String) -> some View {
         let custom = settings.hadithArabicWantsCustomFace
-        let size = CGFloat(settings.hadithArabicFontSize)
+        let size = CGFloat(settings.hadithArabicFontSize) * textScale
         let font: Font = custom ? Font.arabic(settings.nonQuranArabicFontName, size: size) : .system(size: size)
+        let lineSpacing: CGFloat = compact ? 3 : 6
         return Group {
             if HadithArabicChunks.needed(arabic) {
                 // The longest narrations, in the chosen face: sentence-bounded chunks (`HadithArabicChunks`).
@@ -1080,7 +1095,7 @@ struct HadithListRow: View {
                     text: arabic,
                     term: term,
                     font: font,
-                    lineSpacing: 6,
+                    lineSpacing: lineSpacing,
                     extraHighlightRanges: entry.sharedRanges
                 )
             } else {
@@ -1095,7 +1110,7 @@ struct HadithListRow: View {
                 )
                 .arabicFontDesign(custom: custom)
                 .multilineTextAlignment(.trailing)
-                .lineSpacing(6)
+                .lineSpacing(lineSpacing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 // `.trailing` is the RIGHT edge only left to right: the Arabic hugs the right edge in
                 // the Arabic interface too.
@@ -1107,7 +1122,7 @@ struct HadithListRow: View {
 
     @ViewBuilder
     private func englishBlock(narrator: String, body: String) -> some View {
-        let size = CGFloat(settings.hadithEnglishFontSize)
+        let size = CGFloat(settings.hadithEnglishFontSize) * textScale
         if !narrator.isEmpty {
             Text(narrator)
                 .font(.system(size: size).italic())

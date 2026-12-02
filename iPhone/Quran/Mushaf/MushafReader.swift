@@ -1783,7 +1783,12 @@ struct SurahPageReader<Controls: View>: View {
                     selection: pagerSelection(in: pages),
                     reach: spreadActive ? 4 : 2,
                     neighbour: { index, step in pagerNeighbour(of: index, step: step, in: pages) },
-                    content: { index in AnyView(pagerChild(index, pages: pages, liveSearch: liveSearch)) }
+                    content: { index in AnyView(pagerChild(index, pages: pages, liveSearch: liveSearch)) },
+                    // A hardware keyboard's arrows turn the page (iPad, Mac, a keyboard on the phone),
+                    // taken by the pager itself in UIKit (`MushafPageViewController`). They stand down
+                    // while the find field is typing (the arrows move its caret) or a wheel is up.
+                    arrowKeysEnabled: activePicker == nil && !pageSearchFocused,
+                    onArrowKey: { forward in arrowKeyTurn(forward: forward, in: pages) }
                 )
                 // Finds the UIKit scroll view inside the pager, so a programmatic turn can wait for a
                 // slide to end (`MushafPagerView.Coordinator.show`) and the find bar's keyboard goes on a
@@ -1824,8 +1829,6 @@ struct SurahPageReader<Controls: View>: View {
         .modifier(ReaderSidebarClearance())
         // Over the PAGE only (before the insets), so the bars and the wheel itself stay tappable.
         .overlay { jumpPickerDismissScrim }
-        // A hardware keyboard's arrows turn the page (iPad, Mac, a keyboard on the phone).
-        .background { arrowKeyPageTurns(pages: pages) }
         // The surah header, PINNED AT THE TOP again (user rule, final position) - but tiny: caption2
         // text (`micro`), clamped dynamic type, and almost no air above or below, so the page loses as
         // little height as possible. One header for the whole pager (it only re-renders when
@@ -2376,28 +2379,18 @@ struct SurahPageReader<Controls: View>: View {
     /// the LEFT: left arrow goes forward, right arrow goes back, the way the key points being the way the
     /// page you land on lies, exactly as a swipe would carry you. In an open book it moves a whole spread.
     ///
-    /// Zero-size, transparent buttons, because a keyboard shortcut needs a control to hang on (a
-    /// `.hidden()` one does not receive it). They stand down while the find field is typing (the arrows
-    /// move its caret), while the page or juz wheel is up, and while a turn is still sliding.
-    private func arrowKeyPageTurns(pages: [MushafPage]) -> some View {
-        // `.withoutMirroring`: the default localization swaps the arrow keys in a right-to-left interface,
-        // and the pager keeps forward on the LEFT in every interface language (`MushafPagerView`), so in
-        // Arabic and Urdu the left arrow went back, against the page it points at.
-        ZStack {
-            Button("Next Page") { arrowKeyTurn(forward: true, in: pages) }
-                .keyboardShortcut(.leftArrow, modifiers: [], localization: .withoutMirroring)
-            Button("Previous Page") { arrowKeyTurn(forward: false, in: pages) }
-                .keyboardShortcut(.rightArrow, modifiers: [], localization: .withoutMirroring)
-        }
-        .opacity(0)
-        .frame(width: 0, height: 0)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-
+    /// The keys arrive through the pager (`MushafPageViewController`). They used to be SwiftUI keyboard
+    /// shortcuts on zero-size buttons, and on an iPad those never fired: measured on an iPad simulator
+    /// 2026-12-01, every press reached the app and none reached the shortcut, with nothing first
+    /// responder and even with a reader view first responder (Abu: "sometimes it works it sometimes
+    /// doesnt").
+    ///
+    /// A press while a turn is still sliding turns again from where that turn is headed: the pager
+    /// slides on at its next rest (`MushafPagerView.Coordinator.show`). Only a finger on the page (or a
+    /// trackpad swipe still running) holds a press back.
     private func arrowKeyTurn(forward: Bool, in pages: [MushafPage]) {
         guard !pages.isEmpty, activePicker == nil, !pageSearchFocused,
-              !MushafPagerProbe.shared.isTurning else { return }
+              !MushafPagerProbe.shared.isMoving else { return }
         // From the page a turn still waiting on its render is headed for, when one is (`turnTarget`):
         // from the page on screen, a left then a right before the first landed went forward one and
         // back two. Back at the page on screen, `turnPage` turns nothing and drops the waiting turn.
@@ -2918,9 +2911,9 @@ struct SurahPageReader<Controls: View>: View {
     /// info sheet; the star keeps its own tap.
     ///
     /// Folded, it is the reader's only bar, so it carries what the folded-away footer did (Abu,
-    /// 2026-11-30): the summary moves left, and on the right sit the page (the footer's page line) as a
-    /// jump menu (Choose Surah, Go to Page, Go to Juz), the play button with the footer's menu, and the
-    /// star. It changes with the fold's ROOM (`bottomBarsCollapsed`), never its fade. Folded or not it
+    /// 2026-11-30): the summary and the star move left, and on the right sit the page (the footer's page
+    /// line) as a jump menu (Choose Surah, Go to Page, Go to Juz), then the play button with the footer's
+    /// menu, last. It changes with the fold's ROOM (`bottomBarsCollapsed`), never its fade. Folded or not it
     /// is ONE height: the controls are drawn at the strip's line size, so the fold never moves it.
     @ViewBuilder
     private func topSurahHeader(pages: [MushafPage]) -> some View {
@@ -4810,6 +4803,9 @@ extension NSAttributedString.Key {
 struct MushafComposeConfig {
     let pageLanguage: MushafPageLanguage
     let removeArabicDots: Bool
+    /// English Ayah Numbers: "﴿22﴾" closes each ayah instead of the ringed "٢٢" (`AyahNumberGlue.number`).
+    /// Captured here so the off-main fit passes never read Settings.
+    var westernAyahNumbers = false
     let quranUsesSystemArabicFont: Bool
     let arabicFontName: String
     /// nil means Hafs. Threaded into `displayArabicText(qiraahOverride:)` so the compose never falls back
@@ -4868,6 +4864,7 @@ struct MushafComposeConfig {
         return MushafComposeConfig(
             pageLanguage: language,
             removeArabicDots: s.removeArabicDots,
+            westernAyahNumbers: s.westernAyahNumbers,
             quranUsesSystemArabicFont: s.quranUsesSystemArabicFont,
             arabicFontName: s.quranArabicFontName(for: s.displayQiraahForArabic),
             displayQiraah: s.displayQiraahForArabic,
@@ -5493,7 +5490,7 @@ struct MushafPageComposer {
                 }
                 // The number is GLUED to the ayah's last word (`ayahMarkerGlueString`): no line can
                 // open with it.
-                result.append(NSAttributedString(string: "\(Self.ayahMarkerGlueString)\(ayah.idArabic) ", attributes: [
+                result.append(NSAttributedString(string: "\(Self.ayahMarkerGlueString)\(AyahNumberGlue.number(ayah.id, western: config.westernAyahNumbers)) ", attributes: [
                     .font: markerFont(size),
                     .foregroundColor: markerColor,
                     .paragraphStyle: para
@@ -6777,6 +6774,8 @@ enum MushafPageRenderCache {
             // Was missing: toggling "Hide Arabic Dots" did not change the key, so every already-composed page
             // kept serving its dotted text until the 24-entry cache happened to evict it.
             s.removeArabicDots ? "d" : "-",
+            // The numbers' digits change the text (and the brackets its widths).
+            s.westernAyahNumbers ? "w" : "-",
             // The hamzat al-wasl notation the composer splices in (`MushafComposeConfig.waslSign`), the
             // RESOLVED one (the Warsh face keeps the print's dot whatever the picker says). Missing, a
             // switch of the picker kept serving every composed page in the old notation while pages
@@ -7074,6 +7073,7 @@ enum MushafPageRenderCache {
             "\(page.page)", page.contentSpan, "\(Int(width.rounded()))", "\(Int(height.rounded()))",
             String(describing: config.pageLanguage),
             config.removeArabicDots ? "d" : "-",
+            config.westernAyahNumbers ? "w" : "-",
             config.waslSign.rawValue,
             config.quranUsesSystemArabicFont ? "s" : "-",
             config.arabicFontName,
@@ -7935,15 +7935,22 @@ struct MushafPagerView: UIViewControllerRepresentable {
     let neighbour: (_ index: Int, _ step: Int) -> Int?
     /// The page (or spread) at a leading index.
     let content: (_ index: Int) -> AnyView
+    /// Whether a hardware keyboard's left and right arrows may turn the page now.
+    var arrowKeysEnabled = true
+    /// A left (`true`, forward in a mushaf) or right (`false`) arrow press.
+    var onArrowKey: (_ forward: Bool) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator { Coordinator(parent: self) }
 
     func makeUIViewController(context: Context) -> UIPageViewController {
-        let pager = UIPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal,
-                                         options: [.interPageSpacing: 0])
+        let pager = MushafPageViewController(transitionStyle: .scroll, navigationOrientation: .horizontal,
+                                             options: [.interPageSpacing: 0])
         pager.dataSource = context.coordinator
         pager.delegate = context.coordinator
         pager.view.backgroundColor = .clear
+        let coordinator = context.coordinator
+        pager.arrowsEnabled = { [weak coordinator] in coordinator?.parent.arrowKeysEnabled ?? false }
+        pager.onArrow = { [weak coordinator] forward in coordinator?.parent.onArrowKey(forward) }
         // A mushaf is bound on the right, page 1 at the far right, and forward lies to the LEFT in every
         // interface language. UIKit mirrors a page view controller in a right-to-left interface (its
         // "before" page then sits on the right, and it does so whatever semantic attribute its view is
@@ -8053,6 +8060,7 @@ struct MushafPagerView: UIViewControllerRepresentable {
             guard slides else {
                 pager.setViewControllers([host], direction: direction, animated: false)
                 prune(around: target)
+                warmNeighbours(of: target)
                 return
             }
             pager.setViewControllers([host], direction: direction, animated: true) { [weak self] _ in
@@ -8070,6 +8078,7 @@ struct MushafPagerView: UIViewControllerRepresentable {
                         self.sliding = false
                         self.prune(around: target)
                         self.flushPending()
+                        self.warmNeighbours(of: target)
                     }
                 }
             }
@@ -8080,6 +8089,7 @@ struct MushafPagerView: UIViewControllerRepresentable {
             #if DEBUG
             MushafPagerProbe.trace("rebuild key=\(layoutKey) idx=\(index)")
             #endif
+            stage?.subviews.forEach { $0.removeFromSuperview() }
             hosts.removeAll()
             current = -1
             pending = nil
@@ -8136,7 +8146,55 @@ struct MushafPagerView: UIViewControllerRepresentable {
         /// Hosts beyond `reach` of the shown page go; the page view controller keeps the ones it holds.
         private func prune(around centre: Int) {
             let reach = parent.reach
+            for (index, host) in hosts where abs(index - centre) > reach && host.view.superview === stage {
+                host.view.removeFromSuperview()
+            }
             hosts = hosts.filter { abs($0.key - centre) <= reach }
+        }
+
+        /// Where a warmed neighbour waits (`warmNeighbours`): an invisible, untouchable view at the back of
+        /// the pager's own view, so the page is IN the window, the only place SwiftUI builds a hosting
+        /// view's content (laid out off-window, it built nothing: measured). The page view controller takes
+        /// the page from here for a swipe; adding it to its scroll view moves it, nothing is built again.
+        private weak var stage: UIView?
+
+        private func stageView(in pager: UIPageViewController) -> UIView {
+            if let stage, stage.superview === pager.view { return stage }
+            let view = UIView(frame: pager.view.bounds)
+            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.alpha = 0
+            view.isUserInteractionEnabled = false
+            view.accessibilityElementsHidden = true
+            pager.view.insertSubview(view, at: 0)
+            stage = view
+            return view
+        }
+
+        /// The pages a swipe or an arrow key reveals next, built and laid out while the pager rests. A page
+        /// view controller asks for its neighbour only as a gesture begins, and the neighbour's text view was
+        /// made and laid out right then, inside the drag: one 45 to 75 ms frame at the start of every swipe,
+        /// trackpad swipe and arrow-key turn (measured on an iPad simulator 2026-12-01; Abu: "even swiping
+        /// with a trackpad so laggy"). Forward first, each in a run-loop turn of its own and a beat after the
+        /// landing, so neither adds to the landing's frame; a turn that starts meanwhile cancels the warm-up.
+        private func warmNeighbours(of index: Int) {
+            for (order, step) in [1, -1].enumerated() {
+                guard let neighbour = parent.neighbour(index, step), (0..<parent.count).contains(neighbour) else { continue }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.08 * Double(order + 1)) { [weak self] in
+                    guard let self, let pager = self.pager, pager.view.window != nil, self.current == index,
+                          !self.sliding, !MushafPagerProbe.shared.isMoving else { return }
+                    let bounds = pager.view.bounds
+                    guard bounds.width > 0, bounds.height > 0 else { return }
+                    let host = self.host(for: neighbour)
+                    // In the pager's scroll view already (it keeps the last page it showed), or staged.
+                    guard host.view.superview == nil else { return }
+                    host.view.frame = bounds
+                    self.stageView(in: pager).addSubview(host.view)
+                    host.view.layoutIfNeeded()
+                    #if DEBUG
+                    MushafPagerProbe.trace("warmed idx=\(neighbour) around=\(index)")
+                    #endif
+                }
+            }
         }
 
         // MARK: Data source
@@ -8175,7 +8233,141 @@ struct MushafPagerView: UIViewControllerRepresentable {
             #endif
             if parent.selection != current { parent.selection = current }
             flushPending()
+            warmNeighbours(of: current)
         }
+    }
+}
+
+/// The pager's page view controller, which also takes a hardware keyboard's left and right arrows (iPad,
+/// Mac, a keyboard on the phone; `SurahPageReader.arrowKeyTurn` says which way each one turns).
+///
+/// UIKit looks for a key command along the FIRST RESPONDER's chain and nowhere else. On an iPad or a Mac
+/// nothing is first responder most of the time (measured 2026-12-01: every arrow press reached the app
+/// with no first responder at all), so the reader's old SwiftUI shortcuts went unheard, and a press only
+/// landed when some view in the reader happened to hold first responder (Abu: "sometimes it works it
+/// sometimes doesnt"). So this controller makes itself first responder whenever nobody is typing: as it
+/// appears, when a text field or text view stops editing, when its window becomes key or its scene
+/// active, and on a tap or click on the page. It never takes the keyboard from a text input (the find
+/// field, the sidebar's search), and a page's text view that holds a selection still sends the arrows
+/// here, since its chain runs through the pager.
+///
+/// The commands take priority over the system's own use of the arrows (focus movement, keyboard
+/// scrolling), and they are not mirrored in a right-to-left interface: the pager keeps forward on the
+/// LEFT in every interface language (`MushafPagerView`).
+final class MushafPageViewController: UIPageViewController, UIGestureRecognizerDelegate {
+    var arrowsEnabled: () -> Bool = { false }
+    var onArrow: (_ forward: Bool) -> Void = { _ in }
+    private var observers: [NSObjectProtocol] = []
+
+    private lazy var arrowCommands: [UIKeyCommand] = [
+        arrowCommand(UIKeyCommand.inputLeftArrow, title: String(localized: "Next Page")),
+        arrowCommand(UIKeyCommand.inputRightArrow, title: String(localized: "Previous Page")),
+    ]
+
+    private func arrowCommand(_ input: String, title: String) -> UIKeyCommand {
+        let command = UIKeyCommand(title: title, action: #selector(arrowPressed(_:)), input: input, modifierFlags: [])
+        command.wantsPriorityOverSystemBehavior = true
+        command.allowsAutomaticMirroring = false
+        command.allowsAutomaticLocalization = false
+        return command
+    }
+
+    override var canBecomeFirstResponder: Bool { true }
+
+    override var keyCommands: [UIKeyCommand]? { (super.keyCommands ?? []) + arrowCommands }
+
+    @objc private func arrowPressed(_ command: UIKeyCommand) {
+        onArrow(command.input == UIKeyCommand.inputLeftArrow)
+    }
+
+    /// Declined, a press falls through to whatever else wants it.
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        if action == #selector(arrowPressed(_:)) { return isFrontmost && arrowsEnabled() }
+        return super.canPerformAction(action, withSender: sender)
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        // A tap or click on the page takes the arrows back (after the find field or the sidebar had
+        // them). Alongside every other gesture, cancelling no touches: the page's own taps are untouched.
+        let tap = UITapGestureRecognizer(target: self, action: #selector(pageTapped))
+        tap.cancelsTouchesInView = false
+        tap.delaysTouchesEnded = false
+        tap.delegate = self
+        view.addGestureRecognizer(tap)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if observers.isEmpty { observeKeyboardHandOffs() }
+        claimArrowKeys()
+    }
+
+    deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+    }
+
+    @objc private func pageTapped() { claimArrowKeys() }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+        true
+    }
+
+    private func observeKeyboardHandOffs() {
+        let center = NotificationCenter.default
+        let names: [Notification.Name] = [UITextField.textDidEndEditingNotification,
+                                          UITextView.textDidEndEditingNotification,
+                                          UIWindow.didBecomeKeyNotification,
+                                          UIScene.didActivateNotification]
+        observers = names.map { name in
+            center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.claimArrowKeys() }
+            }
+        }
+    }
+
+    /// First responder for this pager, a tick later (outside whichever update or responder change asked),
+    /// unless it is off screen, under a sheet, in a window that is not key, or someone is typing.
+    func claimArrowKeys() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let window = self.view.window, window.isKeyWindow, self.isFrontmost,
+                  !self.isFirstResponder else { return }
+            if MushafFirstResponder.current is UIKeyInput { return }
+            self.becomeFirstResponder()
+        }
+    }
+
+    /// Nothing presented over the reader (a sheet, an alert, a popover), where the arrows would turn the
+    /// page under it.
+    private var isFrontmost: Bool {
+        guard let window = view.window else { return false }
+        var top = window.rootViewController
+        while let presented = top?.presentedViewController, !presented.isBeingDismissed { top = presented }
+        var ancestor: UIViewController? = self
+        while let controller = ancestor {
+            if controller === top { return true }
+            ancestor = controller.parent
+        }
+        return false
+    }
+}
+
+/// The app's current first responder, if any (the nil-targeted action lands on it).
+@MainActor
+private enum MushafFirstResponder {
+    static weak var found: UIResponder?
+
+    static var current: UIResponder? {
+        found = nil
+        UIApplication.shared.sendAction(#selector(UIResponder.mushafReportFirstResponder(_:)), to: nil, from: nil, for: nil)
+        return found
+    }
+}
+
+private extension UIResponder {
+    @objc func mushafReportFirstResponder(_ sender: Any?) {
+        MainActor.assumeIsolated { MushafFirstResponder.found = self }
     }
 }
 
