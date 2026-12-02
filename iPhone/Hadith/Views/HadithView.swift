@@ -128,6 +128,9 @@ struct HadithView: View {
     @State private var barsCollapsed = false
     /// True while the bottom search field has the keyboard - the recent-searches chips only show then.
     @State private var isHadithSearchFocused = false
+    /// The filter row was touched with the field empty: kept on screen though the touch drops the
+    /// keyboard (`holdsSearchFilterRow`), until the field is focused again.
+    @State private var searchFilterRowHeld = false
     /// The last query written to the search history, so editing keystrokes don't rewrite it repeatedly.
     @State private var lastSavedSearchQuery = ""
 
@@ -900,8 +903,9 @@ struct HadithView: View {
             // them back the next time the field is focused. Applied after the help card, so the card
             // sits under the row.
             .adaptiveSafeArea(edge: .top, spacing: 0) {
-                if isHadithSearchFocused || !searchText.isEmpty {
+                if isHadithSearchFocused || !searchText.isEmpty || searchFilterRowHeld {
                     HadithSearchFilterBar(filters: $searchFilters) { showSearchFilterSheet = true }
+                        .holdsSearchFilterRow($searchFilterRowHeld)
                         .background {
                             if #unavailable(iOS 26.0) {
                                 Rectangle().fill(.bar).ignoresSafeArea(edges: .top)
@@ -928,6 +932,7 @@ struct HadithView: View {
                         placeholder: String(localized: "Search every hadith"),
                         onFocusChanged: { focused in
                             withAnimation { isHadithSearchFocused = focused }
+                            if focused { searchFilterRowHeld = false }
                             // A persisted all-books index loads (off-main) the moment the field is
                             // focused, so it is usually ready before the first query. The cold
                             // GATHER + build waits for the first AI-eligible query (`runGlobalAISearch`):

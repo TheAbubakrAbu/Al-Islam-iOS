@@ -2499,7 +2499,50 @@ extension Settings {
         .sorted { ($0.element.time, $0.offset) < ($1.element.time, $1.offset) }
         .map(\.element)
     }
-    
+
+    /// The optional times a widget counts to without listing them (`nextIncludesOptionalPrayers`), for
+    /// yesterday, today and tomorrow around `now`, sorted: each the same `Prayer` its row in the app
+    /// shows, so the same minute. Widget extension only: it reads the names the app mirrored
+    /// (`widgetOptionalPrayersKey`, reseeded by the provider). The app has those times in its list
+    /// already, so for it this is always empty.
+    func nextOnlyStops(around now: Date = Date()) -> [Prayer] {
+        guard !Self.isAppProcess else { return [] }
+        let names = Set(UserDefaults.standard.stringArray(forKey: Self.widgetOptionalPrayersKey) ?? [])
+        let duha = names.contains("Duhaa") && !showDuha
+        let midnight = names.contains("Islamic Midnight") && !showIslamicMidnight
+        let lastThird = names.contains("Last Third") && !showLastThird
+        guard duha || midnight || lastThird, let here = currentLocation else { return [] }
+        let calendar = Calendar.current
+        return [-1, 0, 1]
+            .compactMap { calendar.date(byAdding: .day, value: $0, to: now) }
+            .flatMap { optionalPrayers(for: $0, at: here, duha: duha, islamicMidnight: midnight, lastThird: lastThird) }
+            .sorted { $0.time < $1.time }
+    }
+
+    /// The prayers each next-only stop may follow as current. A stop counts only inside its own
+    /// stretch: Duhaa after Shurooq, the two night times after Isha (or after a listed midnight). In
+    /// the far north midnight can come before a late Isha; it is then simply skipped, rather than
+    /// shown as next while Maghrib is current.
+    static let nextStopFollows: [String: Set<String>] = [
+        "Duhaa": ["Shurooq"],
+        "Islamic Midnight": ["Isha", "Maghrib/Isha"],
+        "Last Third": ["Isha", "Maghrib/Isha", "Islamic Midnight"],
+    ]
+
+    /// What comes next at `moment`: the first boundary of `timeline` after it, unless one of `stops`
+    /// (`nextOnlyStops`) falls before that boundary inside its own stretch, when it is that stop.
+    /// Current is left alone: past midnight it is still Isha and next is Fajr (or the last third), so
+    /// the lists and grids keep their highlight. The app and the widget provider both resolve next
+    /// here, so they agree.
+    static func nextMoment(after moment: Date, current: Prayer?, timeline: [Prayer], stops: [Prayer]) -> Prayer? {
+        let next = timeline.first { $0.time > moment }
+        guard !stops.isEmpty, let current, let next else { return next }
+        return stops.first {
+            $0.time > moment && $0.time > current.time && $0.time < next.time
+                && nextStopFollows[$0.nameTransliteration]?.contains(current.nameTransliteration) == true
+        } ?? next
+    }
+
     /// The merged, sorted prayer timeline for yesterday/today/tomorrow around `now`, including optional
     /// prayers. This is what current/next are resolved against - shared with the widget provider, which
     /// walks the same timeline to pre-build one entry per prayer boundary (so widgets flip at the exact
@@ -2545,7 +2588,8 @@ extension Settings {
         }
 
         let resolvedCurrent = timeline.last { $0.time <= now } ?? timeline.first
-        let resolvedNext = timeline.first { $0.time > now }
+        let resolvedNext = Self.nextMoment(after: now, current: resolvedCurrent, timeline: timeline,
+                                           stops: nextOnlyStops(around: now))
 
         if currentPrayer != resolvedCurrent {
             currentPrayer = resolvedCurrent
@@ -2866,6 +2910,8 @@ extension Settings {
     static func notificationContentSignature(_ settings: Settings) -> String {
         var stamp = ""
         if settings.prayerNotificationEnglishNames { stamp += "e" }
+        // Off is the stamp, so the default (on) keeps every identifier as it was.
+        if !settings.prayerNotificationEndTimes { stamp += "n" }
         if settings.travelingMode { stamp += "t" }
         // The interface language writes every body (Arabic since 2026-10-24): a switch has to rebuild the
         // queue. English adds nothing, so English schedules keep their identifiers.
@@ -3823,9 +3869,27 @@ extension Settings {
         } else {
             // (A Fajr in another place, `timeZone` set, comes here: the sunrise this list knows is
             // not that place's.)
-            return String(localized: "Time for \(prayer.displayName)\(englishPart) at \(formatDate(prayer.time, in: timeZone)) in \(city)")
+            let body = String(localized: "Time for \(prayer.displayName)\(englishPart) at \(formatDate(prayer.time, in: timeZone)) in \(city)")
                  + (travelingMode ? " " + String(localized: "(traveling)") : "")
+            guard let end = notificationWindowEnd(for: prayer, timeZone: timeZone) else { return body }
+            return body + " [\(String(localized: "ends at \(formatDate(end))"))]"
         }
+    }
+
+    /// When the prayer a "Time for ..." notification announces runs out, for "Say When Each Prayer
+    /// Ends": Dhuhr and Jumuah at Asr, Asr at Maghrib, Maghrib at Isha, Isha at Islamic midnight, a
+    /// combined travel row where its second prayer ends. Exactly the end the tracker asks against
+    /// (`prayerWindowEnd(forSlot:on:)`). Nil for another place's list (`timeZone` set: these times are
+    /// the user's own place), for Fajr (its own branch above), Shurooq and the optional times, and
+    /// when the end is not a sensible few hours on (an Isha after civil midnight would otherwise be
+    /// handed the NEXT night's midpoint).
+    private func notificationWindowEnd(for prayer: Prayer, timeZone: TimeZone?) -> Date? {
+        guard prayerNotificationEndTimes, timeZone == nil,
+              prayer.nameTransliteration != "Fajr",
+              Self.adhanEligiblePrayerNames.contains(prayer.nameTransliteration),
+              let end = prayerWindowEnd(forSlot: prayer.nameTransliteration, on: prayer.time),
+              end > prayer.time, end.timeIntervalSince(prayer.time) < 12 * 3600 else { return nil }
+        return end
     }
 
     /// The five obligatory prayers (and the names that route to them) - the ONLY notifications allowed

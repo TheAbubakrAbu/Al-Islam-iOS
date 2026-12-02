@@ -304,4 +304,34 @@ final class PrayerTimesTests: XCTestCase {
         // A window with no length (two prayers at one instant) draws nothing, not a division by zero.
         XCTAssertEqual(PrayerWindowRing.elapsedFraction(from: start, to: start, at: start), 0)
     }
+
+    /// "Include Optional Prayers in Widgets": a widget's next stops at each optional time this person has
+    /// on, inside its own stretch, then moves on while current stays. With no stops (the switch off) next
+    /// is the plain next boundary, and a stop outside its stretch (midnight before a late Isha) is skipped.
+    func testWidgetNextStopsAtOptionalPrayersInsideTheirStretch() {
+        let base = Date(timeIntervalSince1970: 1_800_000_000)
+        func prayer(_ name: String, _ hours: Double) -> iPhone.Prayer {
+            Prayer(nameArabic: "", nameTransliteration: name, nameEnglish: name, time: base.addingTimeInterval(hours * 3600),
+                   image: "", rakah: "", sunnahBefore: "", sunnahAfter: "")
+        }
+        let shurooq = prayer("Shurooq", -12), dhuhr = prayer("Dhuhr", -6)
+        let maghrib = prayer("Maghrib", 0), isha = prayer("Isha", 1.5), fajr = prayer("Fajr", 10)
+        let timeline = [shurooq, dhuhr, maghrib, isha, fajr]
+        let stops = [prayer("Duhaa", -11.7), prayer("Islamic Midnight", 5), prayer("Last Third", 7)]
+        func next(at hours: Double, current: iPhone.Prayer, stops: [iPhone.Prayer] = stops) -> String? {
+            Settings.nextMoment(after: base.addingTimeInterval(hours * 3600), current: current,
+                                timeline: timeline, stops: stops)?.nameTransliteration
+        }
+        XCTAssertEqual(next(at: -11.9, current: shurooq), "Duhaa")
+        XCTAssertEqual(next(at: -11, current: shurooq), "Dhuhr")
+        XCTAssertEqual(next(at: 2, current: isha), "Islamic Midnight")
+        XCTAssertEqual(next(at: 6, current: isha), "Last Third")
+        XCTAssertEqual(next(at: 8, current: isha), "Fajr")
+        XCTAssertEqual(next(at: 2, current: isha, stops: []), "Fajr")
+        XCTAssertEqual(next(at: 1, current: maghrib), "Isha")
+        // Midnight before a late Isha (far north): Maghrib's next is still Isha.
+        XCTAssertEqual(next(at: 0.5, current: maghrib, stops: [prayer("Islamic Midnight", 1)]), "Isha")
+        // Traveling: the combined evening prayer runs to midnight too.
+        XCTAssertEqual(next(at: 2, current: prayer("Maghrib/Isha", 0)), "Islamic Midnight")
+    }
 }

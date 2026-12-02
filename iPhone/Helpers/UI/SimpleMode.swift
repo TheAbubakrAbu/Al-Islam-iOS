@@ -146,19 +146,30 @@ struct TabDoorCapsules: View {
         // A real container round the scroll and its availability check, so the row stays one view
         // (`OneRow`).
         OneRow {
-            // The scroll reaches the card's edges, so a capsule slides out under the card's rim rather
-            // than being cut short of it; the first one still starts at the row's inset.
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 7) {
-                    ForEach(doors) { door in TabDoorCapsuleButton(door: door) }
+            // A row that fits the card sits centered in it; only a row too long for the card scrolls
+            // and starts at the leading inset (Abu, 2026-12-02: "if its not long enough just make a
+            // centered hstack don't make it left leaning unless it's long enough to be a scrollview").
+            ViewThatFits(in: .horizontal) {
+                capsules
+                    .frame(maxWidth: .infinity)
+                // The scroll reaches the card's edges, so a capsule slides out under the card's rim
+                // rather than being cut short of it; the first one still starts at the row's inset.
+                ScrollView(.horizontal, showsIndicators: false) {
+                    capsules
+                        .padding(.horizontal, Self.sideInset)
                 }
-                .padding(.horizontal, Self.sideInset)
+                .padding(.horizontal, -Self.sideInset)
+                .modifier(BouncesOnlyWhenWider())
             }
-            .padding(.horizontal, -Self.sideInset)
-            .modifier(BouncesOnlyWhenWider())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .modifier(UnderTilesRow(isOn: underTiles, sideInset: Self.sideInset))
+    }
+
+    private var capsules: some View {
+        HStack(spacing: 7) {
+            ForEach(doors) { door in TabDoorCapsuleButton(door: door) }
+        }
     }
 }
 

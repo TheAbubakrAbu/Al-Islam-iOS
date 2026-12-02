@@ -274,6 +274,11 @@ struct QuranView: View {
 
     @State private var searchText = ""
     @State private var isQuranSearchFocused = false
+    /// The filter row was touched (Abu, 2026-12-02: "allow me to filter even when I don't want to
+    /// search anything"). A touch there drops the keyboard on purpose (`endsEditingOnTouch`), which
+    /// took the row away with an empty field before a chip could be picked. Held until the field is
+    /// focused again, so its ✕ or a tap elsewhere then puts the row away as before.
+    @State private var searchFilterRowHeld = false
     @State private var scrollToSurahID: Int = -1
     /// Choose Surah's open-time scroll target (see the `onChange` on the list).
     @State private var scrollPickerToCurrent: Int = -1
@@ -1974,6 +1979,7 @@ struct QuranView: View {
             // Focusing the search field starts the one-time AI vector build (or its disk load) EARLY, so
             // by the time a query is typed the semantic results usually appear with the keyword ones.
             .onChange(of: isQuranSearchFocused) { focused in
+                if focused { searchFilterRowHeld = false }
                 // Choose Surah searches surahs only: nothing to warm.
                 guard focused, !isPicker else { return }
                 // The ayah index is built on demand (or ahead of time on the full tier, see Al-IslamApp);
@@ -2252,10 +2258,11 @@ struct QuranView: View {
     @ViewBuilder
     private var searchFilterBar: some View {
         // Not in Choose Surah: every chip shapes an ayah-text search, and the sheet runs none.
-        if !isPicker, isQuranSearchFocused || !searchText.isEmpty || searchFilters.hasSessionFilters {
+        if !isPicker, isQuranSearchFocused || !searchText.isEmpty || searchFilters.hasSessionFilters || searchFilterRowHeld {
             QuranSearchFilterBar(filters: $searchFilters, surahs: quranData.quran) {
                 showSearchFilterSheet = true
             }
+            .holdsSearchFilterRow($searchFilterRowHeld)
             // Before iOS 26 nothing dissolves the rows passing under the buttons, so the row carries
             // the bar material the navigation bar above it has.
             .background {

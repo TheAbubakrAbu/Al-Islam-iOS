@@ -141,12 +141,9 @@ struct CountdownEntryView: View {
 
                             Spacer()
 
+                            // No divider here: the progress bar above already separates the
+                            // countdown from the city, and a line right under a bar read as doubled.
                             if !entry.currentCity.isEmpty {
-                                Divider()
-                                    .background(dividerTint)
-                                
-                                Spacer()
-                            
                                 HStack {
                                     Image(systemName: "location.fill")
                                         .font(.caption)

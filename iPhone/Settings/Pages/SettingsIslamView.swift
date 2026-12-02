@@ -263,6 +263,14 @@ struct SettingsIslamView: View {
                                    isOn: Binding(get: { settings.islamGridMode }, set: { settings.islamGridMode = $0 }))
                 }
 
+                // A reader, 2026-12-01: the streaks on the counter made dhikr feel like a game. The
+                // numbers stay in Your Progress, so turning this off loses nothing.
+                Section(header: Text("DHIKR AND DUA")) {
+                    SettingsToggle(String(localized: "Show Tasbih Stats"),
+                                   caption: String(localized: "Today's count, your day streak, your best streak and the lifetime total, on the Tasbih Counter. Your Progress shows them either way."),
+                                   isOn: $islamSettings.showTasbihStats)
+                }
+
                 // DAILY: Word of the Day where the Quran ships, the Fajr turnover where the prayer times
                 // do (it needs a Fajr).
                 #if HAS_QURAN || HAS_ADHAN
@@ -513,6 +521,7 @@ extension SettingsSearchEntry {
         .init(title: "Hide English Readings", path: "Islam Settings → Arabic Alphabet", keywords: "hide english transliteration readings tashkeel letters practice ba bi bu", destination: .islamPage(.alphabet)),
         .init(title: "Use Quranic Sukoon", path: "Islam Settings → Arabic Alphabet", keywords: "quranic sukoon uthmani jazm letter practice mark", destination: .islamPage(.alphabet)),
         .init(title: "Grid Mode (Al-Islam)", path: "Islam Settings → Libraries", keywords: "grid list tiles rows islam resources layout", destination: .islamPage(.libraries)),
+        .init(title: "Show Tasbih Stats", path: "Islam Settings → Libraries", keywords: "tasbih tasbeeh counter dhikr stats streak best lifetime today count hide game focus", destination: .islamPage(.libraries)),
         .init(title: "Article Length", path: "Islam Settings → Libraries", keywords: "article length short full long version read summary articles stories diagrams key terms cards", destination: .islamPage(.libraries)),
     ] + quranIslamEntries + prayerIslamEntries
 

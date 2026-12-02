@@ -239,6 +239,7 @@ struct PrayersProvider: TimelineProvider {
         var highLatitudeRule: String?
         var customPrayerNames: [String: String]
         var travelingShowFullPrayers: Bool
+        var widgetOptionalPrayers: [String]
         // The sky's weather (SkyWeather.swift): the app's cached reading and its switch.
         var weather: Data?
         var showsWeather: Bool
@@ -266,6 +267,7 @@ struct PrayersProvider: TimelineProvider {
             highLatitudeRule: store?.string(forKey: "highLatitudeRule"),
             customPrayerNames: (store?.dictionary(forKey: "customPrayerNames") as? [String: String]) ?? [:],
             travelingShowFullPrayers: store?.bool(forKey: "travelingShowFullPrayers") ?? false,
+            widgetOptionalPrayers: store?.stringArray(forKey: Settings.widgetOptionalPrayersKey) ?? [],
             weather: store?.data(forKey: SkyWeather.storageKey),
             showsWeather: store?.bool(forKey: "skyShowsWeather") ?? false,
             flight: flightPlanData()
@@ -443,6 +445,10 @@ struct PrayersProvider: TimelineProvider {
         }
         // ...plus the flight's own prayers, its takeoff and its landing.
         flipTimes += flight.flips.filter { $0 > now && $0 <= horizon }
+        // ...plus each optional time that only "next" counts to (`Settings.nextOnlyStops`, empty with
+        // those switches off): there next moves on (midnight to Fajr, Duhaa to Dhuhr) while current stays.
+        let stops = settings.nextOnlyStops(around: now)
+        flipTimes += stops.map(\.time).filter { $0 > now && $0 <= horizon }
         #if os(watchOS)
         // ...plus one entry shortly BEFORE each boundary, where the countdown complication's bar
         // turns red (`lowTimeWarningWindow`). Watch only: nothing on iOS reads it (every iOS
@@ -504,7 +510,8 @@ struct PrayersProvider: TimelineProvider {
         var entries = [first]
         for t in Set(flipTimes).sorted() {
             guard let current = boundaries.last(where: { $0.time <= t }),
-                  let next = boundaries.first(where: { $0.time > t }) else { continue }
+                  let next = Settings.nextMoment(after: t, current: current, timeline: boundaries,
+                                                 stops: stops) else { continue }
             let table = tables(for: t)
             let period = skyPeriod(at: t)
             let weatherAt = weather(at: t)
@@ -581,6 +588,12 @@ struct PrayersProvider: TimelineProvider {
         let fullPrayers = store?.bool(forKey: "travelingShowFullPrayers") ?? false
         if extensionDefaults.bool(forKey: "travelingShowFullPrayers") != fullPrayers {
             extensionDefaults.set(fullPrayers, forKey: "travelingShowFullPrayers")
+        }
+        // "Include Optional Prayers in Widgets" (`Settings.nextIncludesOptionalPrayers`), same mirror:
+        // the optional times this person has on, which next here counts to as it does in the app.
+        let optionalNext = store?.stringArray(forKey: Settings.widgetOptionalPrayersKey) ?? []
+        if extensionDefaults.stringArray(forKey: Settings.widgetOptionalPrayersKey) ?? [] != optionalNext {
+            extensionDefaults.set(optionalNext, forKey: Settings.widgetOptionalPrayersKey)
         }
     }
 

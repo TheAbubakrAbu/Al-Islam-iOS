@@ -56,6 +56,7 @@
    "naggingSound",
    "naggingStartOffset",
    "naggingSunrise",
+   "nextIncludesOptionalPrayers",
    "notificationAlertSnoozedUntil",
    "notificationAsr",
    "notificationDhuhr",
@@ -75,6 +76,7 @@
    "offsetMaghrib",
    "offsetSunrise",
    "prayerCalculation",
+   "prayerNotificationEndTimes",
    "prayerNotificationEnglishNames",
    "preNotificationAsr",
    "preNotificationDhuhr",
@@ -172,6 +174,7 @@
    "naggingSound",
    "naggingStartOffset",
    "naggingSunrise",
+   "nextIncludesOptionalPrayers",
    "notificationAlertSnoozedUntil",
    "notificationAsr",
    "notificationDhuhr",
@@ -191,6 +194,7 @@
    "offsetMaghrib",
    "offsetSunrise",
    "prayerCalculation",
+   "prayerNotificationEndTimes",
    "prayerNotificationEnglishNames",
    "preNotificationAsr",
    "preNotificationDhuhr",
@@ -261,6 +265,7 @@
   "fields": [
    "hadithArabicFontSize",
    "hadithChainFirst",
+   "hadithChainHidden",
    "hadithEnglishFontSize",
    "hadithOfTheDayHiddenDate",
    "highlightAllahNamesHadith",
@@ -272,6 +277,7 @@
   "keys": [
    "hadithArabicFontSize",
    "hadithChainFirst",
+   "hadithChainHidden",
    "hadithEnglishFontSize",
    "hadithOfTheDayHiddenDate",
    "hadithSearchHistoryData",
@@ -294,7 +300,8 @@
    "islamGroupResources",
    "islamTextSize",
    "quranicSukoonInLetterPractice",
-   "showDescription"
+   "showDescription",
+   "showTasbihStats"
   ],
   "keys": [
    "arabicLetterSizeIndex",
@@ -309,7 +316,8 @@
    "islamGroupResources",
    "islamTextSize",
    "quranicSukoonInLetterPractice",
-   "showDescription"
+   "showDescription",
+   "showTasbihStats"
   ]
  },
  "PrayerTracker": {
@@ -453,6 +461,7 @@
    "tajweedCustomColors",
    "useFontArabic",
    "waslSignRaw",
+   "westernAyahNumbers",
    "wordByWordInline",
    "wordByWordInlineTranslation",
    "wordByWordInlineTransliteration",
@@ -539,6 +548,7 @@
    "showWordOfTheDay",
    "tajweedCustomColors",
    "useFontArabic",
+   "westernAyahNumbers",
    "wordByWordInline",
    "wordByWordInlineTranslation",
    "wordByWordInlineTransliteration",

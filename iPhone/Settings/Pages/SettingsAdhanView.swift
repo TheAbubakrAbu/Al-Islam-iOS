@@ -272,6 +272,7 @@ struct SettingsAdhanView: View {
     private var optionalTimesDestination: some View {
         adhanSettingsSubList(title: String(localized: "Optional Prayers")) {
             optionalTimesSection
+            countdownStopsSection
         }
     }
 
@@ -561,6 +562,19 @@ struct SettingsAdhanView: View {
                 subtitle: String(localized: "The final third before Fajr is a blessed time for dua and forgiveness."),
                 icon: "moon.stars.fill",
                 isOn: $adhanSettings.showLastThird
+            )
+        }
+    }
+
+    /// One switch that lets the widgets count to the optional times turned on above, without listing them
+    /// (`Settings.nextIncludesOptionalPrayers`).
+    private var countdownStopsSection: some View {
+        Section {
+            optionalPrayerToggle(
+                title: String(localized: "Include Optional Prayers in Widgets"),
+                subtitle: String(localized: "Widgets count down to the optional prayers you turned on above, without listing them."),
+                icon: "timer",
+                isOn: $adhanSettings.nextIncludesOptionalPrayers
             )
         }
     }
@@ -1744,6 +1758,8 @@ struct MoreNotificationView: View {
                 // row, and an id buried in a row's subview is not one.
                 .id("englishMeanings")
                 #endif
+
+                SettingsToggle(String(localized: "Say When Each Prayer Ends"), caption: String(localized: "Adds the end of each prayer's time to its notification: Dhuhr ends at Asr, Asr at Maghrib, Maghrib at Isha, and Isha at Islamic midnight. Fajr always says when it ends."), isOn: $adhanSettings.prayerNotificationEndTimes)
             }
             }
             .themedListRowBackground()
@@ -1928,6 +1944,7 @@ extension SettingsSearchEntry {
         .init(title: "Add a Verse to the Last Call", path: "Notifications → Nagging Mode", keywords: "nag ayah verse quran wording reminder motivation last call", destination: .notificationsPage(.naggingMode), advanced: true),
         .init(title: "Pause Nagging", path: "Notifications → Nagging Mode", keywords: "pause snooze silence hold sick travel flight day week resume nag", destination: .notificationsPage(.naggingMode)),
         .init(title: "Show English Meanings", path: "Notifications → Prayer Notifications", keywords: "english translation meaning sunset dawn midday afternoon night maghrib notification wording name", destination: .notificationsPage(.prayerReminders)),
+        .init(title: "Say When Each Prayer Ends", path: "Notifications → Prayer Notifications", keywords: "end time ends until last time window expires runs out dhuhr asr maghrib isha islamic midnight notification wording", destination: .notificationsPage(.prayerReminders)),
     ]
 
     /// The Sunnah Reminders' entry, where the Quran reader ships (`HAS_QURAN`): Al-Adhan has no such page.
@@ -1964,6 +1981,7 @@ extension SettingsSearchEntry {
         .init(title: "Ask When I Am Flying", path: "Prayer Settings → Flight Mode", keywords: "automatic detect flight plane gps speed altitude ask turn on by itself airport notification", destination: .prayerPage(.flightMode)),
         .init(title: "How Traveling Mode Works", path: "Prayer Settings → Traveling Mode", keywords: "explain why combined dhuhr asr maghrib isha one notification missing asr isha notification qasr jam plane guide learn", destination: .prayerPage(.travelingMode)),
         .init(title: "Optional Prayer Times", path: "Prayer Settings → Optional Prayers", keywords: "duha duhaa islamic midnight last third night tahajjud suhoor", destination: .prayerPage(.optionalPrayers)),
+        .init(title: "Include Optional Prayers in Widgets", path: "Prayer Settings → Optional Prayers", keywords: "next prayer countdown widget duha duhaa islamic midnight isha end last third night", destination: .prayerPage(.optionalPrayers)),
         .init(title: "Manual Prayer Offsets", path: "Prayer Settings → Manual Offsets", keywords: "adjust minutes plus minus tune offset", destination: .prayerPage(.manualOffsets)),
         .init(title: "Hijri Date Offset", path: "Prayer Settings → Manual Offsets", keywords: "hijri adjust day moon date calendar", destination: .prayerPage(.manualOffsets)),
         .init(title: "Switch Hijri Date at Maghrib", path: "Prayer Settings → Manual Offsets", keywords: "hijri date sunset maghrib midnight islamic day", destination: .prayerPage(.manualOffsets)),

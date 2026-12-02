@@ -40,11 +40,11 @@ SLICES = {
         'permission alerts: the Adhan tab and its settings pages.',
         {'travelingMode', 'homeLocation', 'favoriteLocations', 'hanafiMadhab', 'prayerCalculation', 'hijriOffset',
          'highLatitudeRule', 'customPrayerNames', 'hijriDateData', 'datePrayers', 'dateFullPrayers', 'changedDate',
-         'lastScheduledHijriYear', 'dateNotifications', 'dateNotificationsDayBefore', 'prayerNotificationEnglishNames',
+         'lastScheduledHijriYear', 'dateNotifications', 'dateNotificationsDayBefore', 'prayerNotificationEnglishNames', 'prayerNotificationEndTimes',
          'switchHijriDateAtMaghrib', 'alertToneSound', 'customFajrAngle', 'customIshaAngle', 'currentCountryCode',
          'showLocationAlert', 'showNotificationAlert', 'locationNeverAskAgain', 'notificationNeverAskAgain',
          'locationAlertSnoozedUntil', 'notificationAlertSnoozedUntil', 'showPrayerInfo', 'showDuha',
-         'showIslamicMidnight', 'showLastThird', 'lastTravelingNotificationStamp', 'lastCalculationNotificationStamp'}),
+         'showIslamicMidnight', 'showLastThird', 'nextIncludesOptionalPrayers', 'lastTravelingNotificationStamp', 'lastCalculationNotificationStamp'}),
     'PrayerTracker': (
         'The prayer tracker marks and the menses pause: written from the tracker and the notification '
         'actions while the user is anywhere.',
@@ -64,7 +64,7 @@ SLICES = {
          'ayahSheetKeepsScreenOn', 'ayahPreviewCardScale',
          'cleanArabicText', 'removeArabicDots', 'showTransliteration', 'showEnglishSaheeh', 'showEnglishMustafa',
          'showPageJuzDividers', 'showFullSurahRow', 'englishFontSize', 'fontArabic', 'fontArabicSize', 'useFontArabic',
-         'arabicScriptStyleRaw', 'automaticKhatmCompletion', 'highlightPlayingWords'}),
+         'arabicScriptStyleRaw', 'automaticKhatmCompletion', 'highlightPlayingWords', 'westernAyahNumbers'}),
     'QuranContent': (
         'What reading and listening write: bookmarks, favorites, khatm and revision progress, plans, '
         'search history, the daily ayah, the Now Playing bar state, surah counts, the last listened ayah.',
@@ -77,14 +77,14 @@ SLICES = {
         'The Hadith tab: languages, sizes, Allah highlight, the daily hadith, search history.',
         {'showHadithArabic', 'showHadithEnglish', 'highlightAllahNamesHadith', 'showHadithChainCounts', 'hadithArabicFontSize',
          'hadithEnglishFontSize', 'showHadithOfTheDay', 'hadithOfTheDayHiddenDate', 'hadithSearchHistoryData',
-         'hadithChainFirst'}),
+         'hadithChainFirst', 'hadithChainHidden'}),
     'IslamSettings': (
         'The Islam tab: text size and face, Allah highlight, resource grouping and favorites, the '
         'Arabic alphabet screens, the 99 Names.',
         {'islamTextSize', 'islamArabicFaceRaw', 'highlightAllahNamesIslam', 'islamGroupResources',
          'arabicLetterSizeIndex', 'hideEnglishInArabicLetters', 'quranicSukoonInLetterPractice', 'favoriteLetterData',
          'favoriteIslamResourcesRaw', 'favoriteNameNumbersData', 'showDescription',
-         'islamArticleLengthRaw', 'islamArticleLengthNoAsk'}),
+         'islamArticleLengthRaw', 'islamArticleLengthNoAsk', 'showTasbihStats'}),
 }
 # Families assigned by prefix (the per-prayer notification, nagging, offset and adhan fields).
 PREFIX_RULES = [

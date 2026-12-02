@@ -1326,6 +1326,15 @@ extension View {
         #endif
     }
 
+    /// Marks a search filter row as in use at its first touch, so the screen can keep the row up after
+    /// that same touch drops the keyboard (`endsEditingOnTouch`): the row is mounted while the field
+    /// is focused, and with nothing typed it vanished mid-scroll before a chip could be picked.
+    func holdsSearchFilterRow(_ held: Binding<Bool>) -> some View {
+        simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in
+            if !held.wrappedValue { held.wrappedValue = true }
+        })
+    }
+
     func apply<V: View>(@ViewBuilder _ block: (Self) -> V) -> V {
         block(self)
     }

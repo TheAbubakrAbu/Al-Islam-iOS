@@ -684,7 +684,10 @@ extension View {
     }
 }
 
-/// The ⋯ menu's item, the same on all four tabs and in both modes: a door, not a detail.
+/// The ⋯ menu's items, the same on all four tabs and in both modes: doors, not details. The Tutorial,
+/// then the tab's Need a Hand? right under it (Abu, 2026-12-02: "put Need a hand top left of each one
+/// for the elipses more underneaht Tutorail so they are both there"). Need a Hand? stays here whether
+/// or not its capsule is shown, so a tab whose capsule was switched off still reaches its questions.
 struct TutorialMenuItem: View {
     let tab: TutorialTab
 
@@ -692,6 +695,10 @@ struct TutorialMenuItem: View {
         TabMoreMenuItem(String(localized: "Tutorial"), systemImage: TutorialTab.doorSymbol) {
             Settings.shared.hapticFeedback()
             TabTutorialPresenter.shared.open(tab)
+        }
+        TabMoreMenuItem(String(localized: "Need a Hand?"), systemImage: "questionmark.circle") {
+            Settings.shared.hapticFeedback()
+            HelpDoorsPresenter.shared.open(tab.helpDoorArea)
         }
     }
 }

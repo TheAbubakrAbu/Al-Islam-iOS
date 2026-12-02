@@ -351,6 +351,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         Settings.migrateHelpShortcuts()
         // And the three Show Last ... switches, retired on 2026-10-25: the cards are always on.
         Settings.migrateHistoryCardSwitches()
+        // And every tab's Tutorial and Need a Hand? offered again, once (2026-12-02).
+        Settings.resetTutorialNudgesOnce()
 
         let storedAccent = AccentColor(rawValue: appGroupUserDefaults?.string(forKey: "accentColor") ?? AppIdentifiers.mainColorString) ?? AppIdentifiers.mainColor
         self.accentColor = storedAccent
@@ -1263,6 +1265,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         }
         group.setValue(switchHijriDateAtMaghrib, forKey: "switchHijriDateAtMaghrib")
         group.setValue(travelingShowFullPrayers, forKey: "travelingShowFullPrayers")
+        group.set(widgetOptionalPrayerNames, forKey: Self.widgetOptionalPrayersKey)
         group.setValue(store.string(forKey: "skyGradients") ?? "", forKey: "skyGradients")
         group.setValue(showSkyScene, forKey: "showSkyScene")
         group.setValue(skySceneStyle, forKey: "skySceneStyle")
@@ -1384,6 +1387,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "showHelpShortcuts",
         "didAdoptMinshawiAdhanDefault", "ReciterDownloadManagerDedupeVersion", "hadithLastRead", "groupBySurah",
         "advancedSettingsPerScreenMigrated", "advancedSwitchesTrimmed", "gridModesPerScreenMigrated", "historyCardSwitchesRemoved",
+        "tutorialNudgesReset.2026-12-02b",
         // What was last scheduled, played or drawn here.
         "lastCalculationNotificationAt", "lastTravelingNotificationAt", "lastScheduledHijriYear",
         "extraRemindersArmedSignature", "foregroundAdhanLastPlayedMoment", "adhanClipStamps",
@@ -2087,6 +2091,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("prayerNotificationEnglishNames") var prayerNotificationEnglishNames = false {
         didSet { self.fetchPrayerTimesDebounced(notification: true) }
     }
+
+    /// "Time for Dhuhr at 12:31 PM in Irvine [ends at 3:45 PM]": the at-time notification of Dhuhr,
+    /// Asr, Maghrib and Isha also says when its time runs out (a reader's ask, 2026-12-01). Fajr has
+    /// always said it ends at sunrise and keeps doing so with this off. Isha ends at Islamic midnight
+    /// (Abu, 2026-12-01), the same end `prayerWindowEnd(forSlot:on:)` gives the tracker. Stamped into
+    /// `notificationContentSignature`, so flipping it rebuilds the whole queue.
+    @Setting("prayerNotificationEndTimes") var prayerNotificationEndTimes = true {
+        didSet { self.fetchPrayerTimesDebounced(notification: true) }
+    }
     #endif
 
     @Setting("switchHijriDateAtMaghrib") var switchHijriDateAtMaghrib: Bool = false {
@@ -2609,14 +2622,48 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     // No manual `objectWillChange.send()` on these (or anywhere): a `@Setting` publishes on its own
     // (once, when the value moves), so the old willSets made every toggle render twice.
     @Setting("showDuha") var showDuha: Bool = false {
-        didSet { fetchPrayerTimesDebounced(notification: true) }
+        didSet { fetchPrayerTimesDebounced(notification: true); widgetOptionalPrayersChanged() }
     }
     
     @Setting("showIslamicMidnight") var showIslamicMidnight: Bool = false {
-        didSet { fetchPrayerTimesDebounced(notification: true) }
+        didSet { fetchPrayerTimesDebounced(notification: true); widgetOptionalPrayersChanged() }
     }
     @Setting("showLastThird") var showLastThird: Bool = false {
-        didSet { fetchPrayerTimesDebounced(notification: true) }
+        didSet { fetchPrayerTimesDebounced(notification: true); widgetOptionalPrayersChanged() }
+    }
+
+    /// "Include Optional Prayers in Widgets" (a reader's ask, 2026-12-01, for a widget that counts to
+    /// Islamic midnight; Abu: "only for whats next", one switch rather than one per prayer, and "based
+    /// off of what the user has"). The widgets count to the optional times this person has switched on
+    /// (`showDuha`, `showIslamicMidnight`, `showLastThird`) as they count to a prayer: after Shurooq next
+    /// is Duhaa, then Dhuhr; after Isha it is midnight (Isha's end, Sahih Muslim 612), the last third,
+    /// then Fajr. They still never LIST optional times, and current is left alone
+    /// (`Settings.nextMoment`). The app needs nothing: those times are in its list, so already next.
+    /// Off by default, so no one's widgets change under them. Reaches the widgets as one list of names
+    /// (`widgetOptionalPrayerNames`), since the show switches themselves are not mirrored.
+    @Setting("nextIncludesOptionalPrayers") var nextIncludesOptionalPrayers: Bool = false {
+        didSet {
+            guard oldValue != nextIncludesOptionalPrayers else { return }
+            widgetOptionalPrayersChanged()
+        }
+    }
+
+    /// The App Group key carrying the optional times the widgets count to.
+    static let widgetOptionalPrayersKey = "widgetOptionalPrayers"
+
+    /// The optional times the widgets count to: the ones switched on, with the widget switch on.
+    var widgetOptionalPrayerNames: [String] {
+        guard nextIncludesOptionalPrayers else { return [] }
+        return [("Duhaa", showDuha), ("Islamic Midnight", showIslamicMidnight), ("Last Third", showLastThird)]
+            .filter(\.1).map(\.0)
+    }
+
+    private func widgetOptionalPrayersChanged() {
+        guard Self.isAppProcess else { return }
+        let names = widgetOptionalPrayerNames
+        guard appGroupUserDefaults?.stringArray(forKey: Self.widgetOptionalPrayersKey) ?? [] != names else { return }
+        appGroupUserDefaults?.set(names, forKey: Self.widgetOptionalPrayersKey)
+        reloadWidgets(deferred: true)
     }
 
     /// Names of optional/informational prayer times shown in the app, but not widgets.
@@ -3599,6 +3646,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// ⋯ More menu switches it.
     @Setting("islamGroupResources") var islamGroupResources: Bool = true
 
+    /// The Tasbih Counter's YOUR DHIKR strip (today, day streak, best streak, lifetime). Off hides it
+    /// from the counter only; Your Progress keeps every one of those numbers (a reader, 2026-12-01:
+    /// the streaks made the counter feel like a game). Counting still records into them either way.
+    @Setting("showTasbihStats") var showTasbihStats: Bool = true
+
     /// How every article on the Al-Islam tab opens: "short" (the default) or "long" (Abu, 2026-11-25:
     /// "have a setting picker that says long or short articles by default short"). The switch at the top
     /// of an article reads the other version for that visit only (ArticleLength.swift).
@@ -3656,6 +3708,23 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             defaults.set("adhan,quran,hadith,islam", forKey: "helpDoorsHidden")
         }
         defaults.removeObject(forKey: "showHelpShortcuts")
+    }
+
+    /// Every tab's Tutorial and Need a Hand? capsules back for everyone, once (Abu, 2026-12-02: "reset
+    /// everyones tutorials so everyone sees tutorial", then "Need a Hand also reset not just
+    /// tutorail"). Clears `tutorialNudgesSeen` and `helpDoorsHidden` on the first launch of a build
+    /// that has this, then never again: the sentinel is device-only. Each tab's settings switch can
+    /// still put its Need a Hand? away afterwards.
+    static func resetTutorialNudgesOnce() {
+        let defaults = UserDefaults.standard
+        let sentinel = "tutorialNudgesReset.2026-12-02b"
+        guard !defaults.bool(forKey: sentinel) else { return }
+        // Written empty (nothing seen, nothing hidden) rather than removed: a removed key falls
+        // through to any older value in a domain further down the search list, as a test simulator's
+        // stray `defaults write` did here, and the capsules stayed away.
+        defaults.set("", forKey: "tutorialNudgesSeen")
+        defaults.set("", forKey: "helpDoorsHidden")
+        defaults.set(true, forKey: sentinel)
     }
     
     @Setting("THEfontArabic") var fontArabic: String = "KFGQPCHAFSUthmanicScript-Regula"

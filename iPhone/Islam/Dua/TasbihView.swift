@@ -370,6 +370,9 @@ struct TasbihView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
     @ObservedObject private var systemSettings = SystemSettings.shared
+    /// Only for "Show Tasbih Stats" (Islam Settings, Libraries). The slice publishes on a settings
+    /// change, never on a count, so the counter's taps still re-render nothing here.
+    @ObservedObject private var islamSettings = IslamSettings.shared
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
     @State private var selectedDhikrIndex: Int = TasbihCounters.freeIndex
@@ -401,7 +404,10 @@ struct TasbihView: View {
                     TasbihBeadsArt()
                 })
                 #endif
-                statsSection
+                // A reader can hide the numbers here and keep them in Your Progress.
+                if islamSettings.showTasbihStats {
+                    statsSection
+                }
                 freeDhikrSection
                 dhikrSelectionSection
                 #if os(watchOS)

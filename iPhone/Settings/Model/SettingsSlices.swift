@@ -289,20 +289,21 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
         "naggingIsha", "naggingIslamicMidnight", "naggingLastCalls", "naggingLastThird",
         "naggingLoudLastCall", "naggingMaghrib", "naggingMode", "naggingPausedUntil",
         "naggingPerDeadlineStart", "naggingSound", "naggingStartOffset", "naggingSunrise",
-        "notificationAlertSnoozedUntil", "notificationAsr", "notificationDhuhr", "notificationDuha",
-        "notificationFajr", "notificationIsha", "notificationIslamicMidnight", "notificationLastThird",
-        "notificationMaghrib", "notificationNeverAskAgain", "notificationSunrise", "notificationsEnabled",
-        "offsetAsr", "offsetDhuhr", "offsetFajr", "offsetIsha",
-        "offsetMaghrib", "offsetSunrise", "prayerCalculation", "prayerNotificationEnglishNames",
-        "preNotificationAsr", "preNotificationDhuhr", "preNotificationDuha", "preNotificationFajr",
-        "preNotificationIsha", "preNotificationIslamicMidnight", "preNotificationLastThird", "preNotificationMaghrib",
-        "preNotificationSunrise", "shortAdhanAsr", "shortAdhanDhuhr", "shortAdhanFajr",
-        "shortAdhanIsha", "shortAdhanMaghrib", "showDuha", "showIslamicMidnight",
-        "showLastThird", "showLocationAlert", "showNotificationAlert", "showPrayerInfo",
-        "showSkyScene", "showSkyView", "skyFillsAdhanTab", "skyGradients",
-        "skySceneStyle", "skyShowsWeather", "switchHijriDateAtMaghrib", "travelAutomatic",
-        "travelTurnOffAutomatic", "travelTurnOnAutomatic", "travelingIntroNotified", "travelingMode",
-        "travelingModeExplained", "travelingModeOnSince", "travelingShowFullPrayers",
+        "nextIncludesOptionalPrayers", "notificationAlertSnoozedUntil", "notificationAsr", "notificationDhuhr",
+        "notificationDuha", "notificationFajr", "notificationIsha", "notificationIslamicMidnight",
+        "notificationLastThird", "notificationMaghrib", "notificationNeverAskAgain", "notificationSunrise",
+        "notificationsEnabled", "offsetAsr", "offsetDhuhr", "offsetFajr",
+        "offsetIsha", "offsetMaghrib", "offsetSunrise", "prayerCalculation",
+        "prayerNotificationEndTimes", "prayerNotificationEnglishNames", "preNotificationAsr", "preNotificationDhuhr",
+        "preNotificationDuha", "preNotificationFajr", "preNotificationIsha", "preNotificationIslamicMidnight",
+        "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise", "shortAdhanAsr",
+        "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha", "shortAdhanMaghrib",
+        "showDuha", "showIslamicMidnight", "showLastThird", "showLocationAlert",
+        "showNotificationAlert", "showPrayerInfo", "showSkyScene", "showSkyView",
+        "skyFillsAdhanTab", "skyGradients", "skySceneStyle", "skyShowsWeather",
+        "switchHijriDateAtMaghrib", "travelAutomatic", "travelTurnOffAutomatic", "travelTurnOnAutomatic",
+        "travelingIntroNotified", "travelingMode", "travelingModeExplained", "travelingModeOnSince",
+        "travelingShowFullPrayers",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -696,6 +697,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     }
     #endif
 
+    #if HAS_ADHAN
+    var nextIncludesOptionalPrayers: Bool {
+        get { Settings.shared.nextIncludesOptionalPrayers }
+        set { Settings.shared.nextIncludesOptionalPrayers = newValue }
+    }
+    #endif
+
     #if HAS_ADHAN && HAS_ADHAN
     var notificationAlertSnoozedUntil: Double {
         get { Settings.shared.notificationAlertSnoozedUntil }
@@ -824,6 +832,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     var prayerCalculation: String {
         get { Settings.shared.prayerCalculation }
         set { Settings.shared.prayerCalculation = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN && HAS_ADHAN
+    var prayerNotificationEndTimes: Bool {
+        get { Settings.shared.prayerNotificationEndTimes }
+        set { Settings.shared.prayerNotificationEndTimes = newValue }
     }
     #endif
 
@@ -1177,8 +1192,9 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         "showTajweedIkhfaa", "showTajweedIqlab", "showTajweedLamShamsiyah", "showTajweedMadd246",
         "showTajweedMaddConnected", "showTajweedMaddNatural2", "showTajweedMaddNaturalMiniature", "showTajweedMaddNecessary6",
         "showTajweedMaddSeparated", "showTajweedQalqalah", "showTajweedSukoonJazm", "showTajweedTafkhim",
-        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "useFontArabic", "westernAyahNumbers",
-        "wordByWordInline", "wordByWordInlineTranslation", "wordByWordInlineTransliteration", "wordByWordMeanings",
+        "showTransliteration", "showWordOfTheDay", "tajweedCustomColors", "useFontArabic",
+        "westernAyahNumbers", "wordByWordInline", "wordByWordInlineTranslation", "wordByWordInlineTransliteration",
+        "wordByWordMeanings",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1380,11 +1396,6 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
     var removeArabicDots: Bool {
         get { Settings.shared.removeArabicDots }
         set { Settings.shared.removeArabicDots = newValue }
-    }
-
-    var westernAyahNumbers: Bool {
-        get { Settings.shared.westernAyahNumbers }
-        set { Settings.shared.westernAyahNumbers = newValue }
     }
 
     #if HAS_QURAN
@@ -1594,6 +1605,11 @@ final class QuranDisplay: ObservableObject, SettingsSlice {
         set { Settings.shared.waslSignRaw = newValue }
     }
 
+    var westernAyahNumbers: Bool {
+        get { Settings.shared.westernAyahNumbers }
+        set { Settings.shared.westernAyahNumbers = newValue }
+    }
+
     var wordByWordInline: Bool {
         get { Settings.shared.wordByWordInline }
         set { Settings.shared.wordByWordInline = newValue }
@@ -1684,9 +1700,9 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     static let shared = HadithSettings()
     static let label = "HadithSettings"
     static let keys: Set<String> = [
-        "hadithArabicFontSize", "hadithChainFirst", "hadithChainHidden", "hadithEnglishFontSize", "hadithOfTheDayHiddenDate",
-        "hadithSearchHistoryData", "highlightAllahNamesHadith", "showHadithArabic", "showHadithChainCounts",
-        "showHadithEnglish", "showHadithOfTheDay",
+        "hadithArabicFontSize", "hadithChainFirst", "hadithChainHidden", "hadithEnglishFontSize",
+        "hadithOfTheDayHiddenDate", "hadithSearchHistoryData", "highlightAllahNamesHadith", "showHadithArabic",
+        "showHadithChainCounts", "showHadithEnglish", "showHadithOfTheDay",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1754,7 +1770,7 @@ final class IslamSettings: ObservableObject, SettingsSlice {
         "arabicLetterSizeIndex", "favoriteIslamResources", "favoriteLetterData", "favoriteNameNumbersData",
         "hideEnglishInArabicLetters", "highlightAllahNamesIslam", "islamArabicFontFace", "islamArticleLength",
         "islamArticleLengthNoAsk", "islamGroupResources", "islamTextSize", "quranicSukoonInLetterPractice",
-        "showDescription",
+        "showDescription", "showTasbihStats",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1816,5 +1832,10 @@ final class IslamSettings: ObservableObject, SettingsSlice {
     var showDescription: Bool {
         get { Settings.shared.showDescription }
         set { Settings.shared.showDescription = newValue }
+    }
+
+    var showTasbihStats: Bool {
+        get { Settings.shared.showTasbihStats }
+        set { Settings.shared.showTasbihStats = newValue }
     }
 }

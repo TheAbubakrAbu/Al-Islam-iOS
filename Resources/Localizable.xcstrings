@@ -144592,6 +144592,94 @@
         }
       }
     },
+    "Adds the end of each prayer's time to its notification: Dhuhr ends at Asr, Asr at Maghrib, Maghrib at Isha, and Isha at Islamic midnight. Fajr always says when it ends." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يضيف إلى إشعار كل صلاة نهاية وقتها: الظهر ينتهي بالعصر، والعصر بالمغرب، والمغرب بالعشاء، والعشاء بمنتصف الليل الشرعي. أما الفجر فيذكر نهاية وقته دائمًا."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ہر نماز کی اطلاع میں اس کے وقت کا اختتام شامل کرتا ہے: ظہر عصر پر ختم ہوتی ہے، عصر مغرب پر، مغرب عشاء پر، اور عشاء شرعی آدھی رات پر۔ فجر ہمیشہ بتاتی ہے کہ اس کا وقت کب ختم ہوتا ہے۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menambahkan akhir waktu setiap salat ke notifikasinya: Zuhur berakhir saat Asar, Asar saat Magrib, Magrib saat Isya, dan Isya saat tengah malam syar'i. Subuh selalu menyebutkan akhir waktunya."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menambah tamat waktu setiap solat pada pemberitahuannya: Zohor tamat apabila masuk Asar, Asar apabila Maghrib, Maghrib apabila Isyak, dan Isyak pada tengah malam syarie. Subuh sentiasa menyatakan bila waktunya tamat."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her vaktin bildirimine vaktin bitişini ekler: Öğle ikindide, ikindi akşamda, akşam yatsıda, yatsı ise şer'i gece yarısında biter. Sabah bildirimi bitişini her zaman söyler."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute la fin du temps de chaque prière à sa notification : Dhuhr se termine à Asr, Asr à Maghrib, Maghrib à Isha, et Isha à minuit islamique. Fajr indique toujours sa fin."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতিটি নামাজের বিজ্ঞপ্তিতে তার সময় শেষ হওয়ার কথা যোগ করে: যোহর শেষ হয় আসরে, আসর মাগরিবে, মাগরিব এশায়, আর এশা ইসলামি মধ্যরাতে। ফজর সবসময় জানায় কখন শেষ হয়।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет в уведомление каждого намаза, когда истекает его время: Зухр заканчивается с наступлением Асра, Аср с Магрибом, Магриб с Ишей, а Иша в исламскую полночь. Фаджр всегда указывает своё окончание."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर नमाज़ की सूचना में उसके वक़्त का अंत जोड़ता है: ज़ुहर अस्र पर ख़त्म होती है, अस्र मग़रिब पर, मग़रिब इशा पर, और इशा शरई आधी रात पर। फ़ज्र हमेशा बताती है कि वह कब ख़त्म होती है।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt der Benachrichtigung jedes Gebets das Ende seiner Zeit hinzu: Dhuhr endet mit Asr, Asr mit Maghrib, Maghrib mit Isha und Isha um die islamische Mitternacht. Fajr nennt sein Ende immer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade a la notificación de cada oración el fin de su tiempo: Dhuhr termina con Asr, Asr con Maghrib, Maghrib con Isha e Isha a la medianoche islámica. Fajr siempre indica cuándo termina."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഓരോ നിസ്കാരത്തിന്റെയും അറിയിപ്പിൽ അതിന്റെ സമയം അവസാനിക്കുന്നത് ചേർക്കുന്നു: ളുഹ്ർ അസ്റോടെ, അസ്ർ മഗ്രിബോടെ, മഗ്രിബ് ഇശായോടെ, ഇശാ ഇസ്ലാമിക അർദ്ധരാത്രിയോടെ അവസാനിക്കുന്നു. സുബ്ഹ് എപ്പോഴും അത് അവസാനിക്കുന്നത് പറയുന്നു."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒவ்வொரு தொழுகையின் அறிவிப்பிலும் அதன் நேரம் முடிவதைச் சேர்க்கிறது: லுஹர் அஸரில், அஸர் மஃரிபில், மஃரிப் இஷாவில், இஷா இஸ்லாமிய நள்ளிரவில் முடிகிறது. ஃபஜ்ர் எப்போதும் அது முடியும் நேரத்தைச் சொல்லும்."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voegt het einde van de tijd van elk gebed toe aan de melding: Dhuhr eindigt bij Asr, Asr bij Maghrib, Maghrib bij Isha en Isha om islamitische middernacht. Fajr zegt altijd wanneer het eindigt."
+          }
+        }
+      }
+    },
     "Adh-Dhahabi" : {},
     "Adhan" : {
       "localizations" : {
@@ -467330,6 +467418,94 @@
         }
       }
     },
+    "Include Optional Prayers in Widgets" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تضمين الصلوات الاختيارية في الأدوات"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উইজেটে ঐচ্ছিক নামাজ যোগ করুন"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionale Gebete in Widgets einbeziehen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incluir oraciones opcionales en los widgets"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inclure les prières facultatives dans les widgets"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विजेट में वैकल्पिक नमाज़ें शामिल करें"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertakan Salat Opsional di Widget"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "വിജറ്റുകളിൽ ഐച്ഛിക നമസ്കാരങ്ങൾ ഉൾപ്പെടുത്തുക"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sertakan Solat Pilihan dalam Widget"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optionele gebeden in widgets opnemen"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить необязательные молитвы в виджеты"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "விட்ஜெட்களில் விருப்பத் தொழுகைகளைச் சேர்"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İsteğe Bağlı Vakitleri Widget'lara Ekle"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ویجٹس میں اختیاری نمازیں شامل کریں"
+          }
+        }
+      }
+    },
     "Incomplete" : {
       "localizations" : {
         "ar" : {
@@ -782326,6 +782502,94 @@
     },
     "Sawm" : {},
     "Say This, Not That" : {},
+    "Say When Each Prayer Ends" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذكر نهاية وقت كل صلاة"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ہر نماز کے وقت کا اختتام بتائیں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sebutkan Akhir Waktu Salat"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyatakan Tamat Waktu Solat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her Vaktin Bitişini Söyle"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indiquer la fin de chaque prière"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "প্রতিটি নামাজের শেষ সময় জানান"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указывать конец времени намаза"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर नमाज़ के वक़्त का अंत बताएँ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ende jedes Gebets nennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicar el fin de cada oración"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഓരോ നിസ്കാരത്തിന്റെയും സമയം അവസാനിക്കുന്നത് പറയുക"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ஒவ்வொரு தொழுகையின் நேர முடிவைச் சொல்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg wanneer elk gebed eindigt"
+          }
+        }
+      }
+    },
     "Say a meem, not a nun" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -817896,6 +818160,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "തജ്വീദ് നിറങ്ങൾ കാണിക്കൂ"
+          }
+        }
+      }
+    },
+    "Show Tasbih Stats" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إظهار إحصاءات التسبيح"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسبیح کے اعداد و شمار دکھائیں"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan Statistik Tasbih"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunjukkan Statistik Tasbih"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tesbih İstatistiklerini Göster"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les statistiques du tasbih"
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "তাসবীহের পরিসংখ্যান দেখান"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать статистику тасбиха"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तस्बीह के आँकड़े दिखाएँ"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasbih-Statistik anzeigen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar estadísticas del tasbih"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "തസ്ബീഹ് കണക്കുകൾ കാണിക്കൂ"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "தஸ்பீஹ் புள்ளிவிவரங்களைக் காட்டு"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon tasbih-statistieken"
           }
         }
       }
@@ -1062074,6 +1062426,94 @@
         }
       }
     },
+    "Today's count, your day streak, your best streak and the lifetime total, on the Tasbih Counter. Your Progress shows them either way." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عدد اليوم، وأيامك المتتالية، وأطول سلسلة لك، والمجموع الكلي، في عدّاد التسبيح. وتبقى ظاهرة في «تقدّمك» في كل الأحوال."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "آج کی گنتی، مسلسل دن، بہترین سلسلہ اور کل تعداد، تسبیح کاؤنٹر پر۔ «آپ کی پیش رفت» میں یہ ہر حال میں نظر آتے ہیں۔"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hitungan hari ini, hari beruntun, rekor terbaik, dan total sepanjang waktu, di Penghitung Tasbih. Kemajuan Anda tetap menampilkannya."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiraan hari ini, hari berturut-turut, rekod terbaik dan jumlah keseluruhan, pada Pengira Tasbih. Kemajuan Anda tetap menunjukkannya."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugünkü sayı, art arda günler, en iyi seri ve toplam sayı, Tesbih Sayacı'nda. İlerlemeniz bunları her durumda gösterir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le compte du jour, votre série de jours, votre meilleure série et le total, sur le compteur de tasbih. Votre progression les affiche dans tous les cas."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "আজকের গণনা, টানা দিন, সেরা ধারা এবং মোট সংখ্যা, তাসবীহ কাউন্টারে। আপনার অগ্রগতিতে এগুলো সবসময় থাকে।"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Счёт за сегодня, серия дней, лучшая серия и общий итог на счётчике тасбиха. В разделе «Ваш прогресс» они видны в любом случае."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज की गिनती, लगातार दिन, सबसे लंबा सिलसिला और कुल गिनती, तस्बीह काउंटर पर। आपकी प्रगति में ये हर हाल में दिखते हैं।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die heutige Zahl, deine Tagesserie, deine beste Serie und die Gesamtzahl auf dem Tasbih-Zähler. Dein Fortschritt zeigt sie in jedem Fall."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El conteo de hoy, tu racha de días, tu mejor racha y el total, en el contador de tasbih. Tu progreso las muestra en cualquier caso."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ഇന്നത്തെ എണ്ണം, തുടർച്ചയായ ദിവസങ്ങൾ, മികച്ച തുടർച്ച, ആകെ എണ്ണം എന്നിവ തസ്ബീഹ് കൗണ്ടറിൽ. നിങ്ങളുടെ പുരോഗതിയിൽ ഇവ എപ്പോഴും കാണാം."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "இன்றைய எண்ணிக்கை, தொடர் நாட்கள், சிறந்த தொடர், மொத்த எண்ணிக்கை ஆகியவை தஸ்பீஹ் கவுண்டரில். உங்கள் முன்னேற்றத்தில் இவை எப்போதும் இருக்கும்."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het aantal van vandaag, je dagenreeks, je beste reeks en het totaal, op de tasbih-teller. Jouw voortgang toont ze hoe dan ook."
+          }
+        }
+      }
+    },
     "Today's date in both calendars" : {
       "localizations" : {
         "ar" : {
@@ -1156544,6 +1156984,94 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "സുനൻ ദാരിമി എന്ന പേരിൽ വ്യാപകമായി അറിയപ്പെടുന്നു. ഇമാം മുസ്ലിം, അബൂദാവൂദ്, തിർമിദി എന്നിവർ ശിഷ്യരായിരുന്ന ഹദീസ് പണ്ഡിതനായ, സമർഖന്ദിലെ ഇമാം ദാരിമി (الإِمَامُ الدَّارِمِيُّ) സമാഹരിച്ചത്.\n\nഅദ്ദേഹത്തിന്റെ സുനൻ ആരംഭിക്കുന്നത് പ്രസിദ്ധമായ ഒരു ആമുഖത്തോടെയാണ്: നബി ﷺ വഹിക്കുന്ന സ്ഥാനവും വിജ്ഞാനത്തിന്റെ മര്യാദകളും."
+          }
+        }
+      }
+    },
+    "Widgets count down to the optional prayers you turned on above, without listing them." : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعدّ الأدوات تنازليًا إلى الصلوات الاختيارية التي فعّلتها أعلاه، دون إدراجها."
+          }
+        },
+        "bn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "উইজেট উপরে চালু করা ঐচ্ছিক নামাজগুলো পর্যন্ত কাউন্টডাউন দেখায়, তালিকায় না দেখিয়ে।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets zählen bis zu den oben aktivierten optionalen Gebeten herunter, ohne sie aufzulisten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los widgets hacen la cuenta atrás hasta las oraciones opcionales que activaste arriba, sin listarlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les widgets font le compte à rebours jusqu'aux prières facultatives activées ci-dessus, sans les lister."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विजेट ऊपर चालू की गई वैकल्पिक नमाज़ों तक उलटी गिनती करते हैं, उन्हें सूची में दिखाए बिना।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget menghitung mundur ke salat opsional yang Anda aktifkan di atas, tanpa mencantumkannya."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "മുകളിൽ ഓണാക്കിയ ഐച്ഛിക നമസ്കാരങ്ങൾ വരെ വിജറ്റുകൾ കൗണ്ട്ഡൗൺ ചെയ്യും, അവ പട്ടികയിൽ കാണിക്കാതെ."
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget mengira detik ke solat pilihan yang anda hidupkan di atas, tanpa menyenaraikannya."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widgets tellen af tot de optionele gebeden die je hierboven hebt aangezet, zonder ze te tonen in de lijst."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виджеты ведут отсчёт до необязательных молитв, включённых выше, не показывая их в списке."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "மேலே நீங்கள் இயக்கிய விருப்பத் தொழுகைகள் வரை விட்ஜெட்கள் கவுண்ட்டவுன் செய்யும், அவற்றைப் பட்டியலிடாமல்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widget'lar, yukarıda açtığınız isteğe bağlı vakitlere listelemeden geri sayar."
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ویجٹس اوپر آن کی گئی اختیاری نمازوں تک الٹی گنتی کرتے ہیں، انہیں فہرست میں دکھائے بغیر۔"
           }
         }
       }

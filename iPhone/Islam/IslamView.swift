@@ -2846,6 +2846,13 @@ struct AlIslamAppsSection: View {
                 }
             }
             .contentSurface(rectangle: true)
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .frame(maxWidth: .infinity, alignment: .center)
+            // The card IS the row, as the Prophet Muhammad ﷺ quote's is (Abu, 2026-12-02: "make al
+            // islamic apps look like prophet muhammad quote taking up everything rather than being
+            // within a card"). On the row's own ground it was a card inside a card.
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
             .onAppear(perform: runAppCardsPopAnimation)
             #if DEBUG
             .onAppear { MemoryFootprint.logLater("app tiles") }
