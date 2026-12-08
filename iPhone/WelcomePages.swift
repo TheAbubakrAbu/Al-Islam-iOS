@@ -22,9 +22,6 @@ struct WelcomeActionBar: View {
     @Environment(\.appearance) private var appearance
 
     let primaryTitle: String
-    /// A symbol drawn in place of the title, which is then only what VoiceOver reads. A sheet's
-    /// closing button is the check, never the word "Done" (Abu, 2026-11-29).
-    var primarySystemImage: String? = nil
     var primaryEnabled = true
     /// A spinner leads the title and both buttons wait (a permission being asked, a backup saving).
     var primaryBusy = false
@@ -56,17 +53,9 @@ struct WelcomeActionBar: View {
                     // comes in as the old one is gone: crossed, the two words overlapped mid-fade.
                     // In a ZStack, so the two never stand side by side either.
                     ZStack {
-                        Group {
-                            if let primarySystemImage {
-                                Image(systemName: primarySystemImage)
-                                    .font(.headline.weight(.bold))
-                                    .accessibilityLabel(Text(primaryTitle))
-                            } else {
-                                Text(primaryTitle)
-                                    .font(.headline)
-                            }
-                        }
-                            .id(primarySystemImage ?? primaryTitle)
+                        Text(primaryTitle)
+                            .font(.headline)
+                            .id(primaryTitle)
                             .transition(.asymmetric(
                                 insertion: AnyTransition.opacity.animation(.easeOut(duration: 0.2).delay(0.1)),
                                 removal: AnyTransition.opacity.animation(.easeIn(duration: 0.1))

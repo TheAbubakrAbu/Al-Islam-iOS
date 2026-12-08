@@ -66,4 +66,29 @@ final class WordStudyTests: XCTestCase {
         XCTAssertNotEqual(QiraahSpelling.key("\u{0645}\u{064E}\u{0670}\u{0644}\u{0650}\u{0643}\u{0650}"),
                           QiraahSpelling.key("\u{0645}\u{064E}\u{0644}\u{0650}\u{0643}\u{0650}"))
     }
+
+    /// The word card names the sign printed on the tapped word (Abu, 2026-12-06), read off the app's
+    /// own Hafs text: the two triplets of 2:2, a stop on 2:255, the sajdah of 96:19, the sakt of 75:27,
+    /// the ۞ that opens 2:142 on its first word, and nothing on a bare word.
+    func testTheWordCardFindsTheSignOnTheWord() throws {
+        func keys(_ surah: Int, _ ayah: Int, _ index: Int) throws -> [String] {
+            let found = try XCTUnwrap(QuranData.shared.ayah(surah: surah, ayah: ayah))
+            let tokens = WordTokens.tokens(in: found.rawArabicText(surahId: surah, qiraahOverride: ""))
+            return WordSigns.signs(tokens: tokens, index: index).map(\.key)
+        }
+        XCTAssertEqual(try keys(2, 2, 3), ["stopAtOne"])     // رَيۡبَۛ
+        XCTAssertEqual(try keys(2, 2, 4), ["stopAtOne"])     // فِيهِۛ
+        XCTAssertEqual(try keys(2, 2, 1), [])                // ٱلۡكِتَٰبُ
+        XCTAssertEqual(try keys(2, 255, 6), ["permissible"]) // ٱلۡقَيُّومُۚ
+        XCTAssertEqual(try keys(96, 19, 4), ["sujood"])      // وَٱقۡتَرِب۩
+        XCTAssertEqual(try keys(75, 27, 1), ["shortPause"])  // مَنۡۜ
+        XCTAssertEqual(try keys(2, 142, 1), ["hizb"])        // ۞ سَيَقُولُ
+    }
+
+    /// A stop mark a riwayah text sets apart (" ۚ ") belongs to the word before it, never after.
+    func testAStandaloneStopMarkBelongsToTheWordBeforeIt() {
+        let tokens = ["\u{0628}\u{064E}", "\u{06DA}", "\u{0648}\u{064E}"]
+        XCTAssertEqual(WordSigns.signs(tokens: tokens, index: 0).map(\.key), ["permissible"])
+        XCTAssertEqual(WordSigns.signs(tokens: tokens, index: 2).map(\.key), [])
+    }
 }

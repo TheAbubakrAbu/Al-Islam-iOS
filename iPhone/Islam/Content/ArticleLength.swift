@@ -60,6 +60,9 @@ struct ArticleLengthControl {
     /// The page's own section headings, for a page the builder's contents table does not carry (a
     /// prophecy, a prophet's sign, a sunnah: `selectableArticleList(fallback:)`).
     var headings: [String] = []
+    /// The minutes a page written once takes, when the page can say (a page built at runtime counts its
+    /// own words): the line under "Full Article" beside its Diagrams.
+    var onceMinutes: Int? = nil
 }
 
 private struct ArticleLengthKey: EnvironmentKey {
@@ -176,7 +179,7 @@ extension ArticleBlock {
     var isVisual: Bool {
         switch self {
         case .term, .root, .stats, .chain, .timeline, .table, .tree, .isnad, .checklist, .versus,
-             .gradeLadder, .countLadder, .readings, .facts:
+             .gradeLadder, .countLadder, .readings, .facts, .scriptStages, .letterShapes:
             return true
         case .longOnly(let block), .shortOnly(let block):
             return block.isVisual
@@ -307,7 +310,10 @@ private struct ArticleLengthSwitch: View {
             let cards = AppLanguage.article(control.visuals == 1 ? "card" : "cards")
             return ("\(control.visuals) \(cards)", "\(control.visuals) \(cards)")
         case .short, .long:
-            guard let minutes = control.minutes else { return nil }
+            guard let minutes = control.minutes else {
+                guard length == .long, let once = control.onceMinutes else { return nil }
+                return ("\(once) \(AppLanguage.article("min"))", "\(once) \(AppLanguage.article("minutes"))")
+            }
             let count = length == .short ? minutes.short : minutes.long
             return ("\(count) \(AppLanguage.article("min"))", "\(count) \(AppLanguage.article("minutes"))")
         }
@@ -410,6 +416,9 @@ struct ArticleLengthPage: ViewModifier {
     /// A generated page's own sections (`selectableArticleList(fallback:)`), whose headings are its
     /// contents.
     var fallback: IslamArticle? = nil
+    /// The cards of a page that counts its own (a Miracles of the Quran article,
+    /// `searchablePage(visuals:)`); 0 for the rest.
+    var counted = 0
 
     @Environment(\.articleOpensLong) private var opensLong
     /// The section the page opens on, when it opens on one (a search hit, a link).
@@ -422,14 +431,34 @@ struct ArticleLengthPage: ViewModifier {
 
     private var minutes: ArticleLengths.Minutes? { article.flatMap { ArticleLengths.minutes[$0] } }
 
-    /// How many diagrams and key terms the page has. None on the watch, which keeps to the two
-    /// versions: a third segment does not fit its switch.
+    /// How many diagrams and key terms the page has: the builder's count for a corpus page, the cards
+    /// of its own sections for a page built at runtime (`IslamArticle.Section.visuals`). None on the
+    /// watch, which keeps to the two versions: a third segment does not fit its switch.
     private var visuals: Int {
         #if os(iOS)
-        return article.flatMap { ArticleLengths.visuals[$0] } ?? 0
+        if let built = article.flatMap({ ArticleLengths.visuals[$0] }) { return built }
+        return counted + (fallback?.sections.reduce(0) { $0 + $1.visuals } ?? 0)
         #else
         return 0
         #endif
+    }
+
+    /// The minutes a page built at runtime takes to read, at the builder's 220 words a minute
+    /// (`ArticleLengths.minutes`): its prose, the quotes left out. Nil for the rest.
+    private var onceMinutes: Int? {
+        guard minutes == nil, let fallback else { return nil }
+        let words = fallback.sections.reduce(0) { $0 + $1.text.split(whereSeparator: \.isWhitespace).count }
+        return max(1, Int((Double(words) / 220).rounded()))
+    }
+
+    /// A page built at runtime lists its own headings in its contents: every section in the article,
+    /// and in the Diagrams version the ones that hold a card.
+    private func headings(in length: ArticleLength) -> [String] {
+        guard let fallback else { return [] }
+        return fallback.sections
+            .filter { length != .diagrams || $0.visuals > 0 }
+            .map(\.landing)
+            .filter { !$0.isEmpty }
     }
 
     /// The versions the page has, in the switch's order.
@@ -453,7 +482,8 @@ struct ArticleLengthPage: ViewModifier {
                 ArticleLengthControl(article: article, length: length, versions: versions, minutes: minutes,
                                      visuals: visuals, choose: { choose($0) }, asking: $asking,
                                      jump: { jump(to: $0) },
-                                     headings: fallback?.sections.map(\.landing).filter { !$0.isEmpty } ?? [])
+                                     headings: headings(in: length),
+                                     onceMinutes: onceMinutes)
             })
             // The page's own: nothing it pushes opens long because this one did.
             .environment(\.articleOpensLong, false)

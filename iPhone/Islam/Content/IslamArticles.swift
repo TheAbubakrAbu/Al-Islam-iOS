@@ -41,6 +41,11 @@ struct IslamArticle: Identifiable, Equatable, Sendable {
         /// The one version of the page that shows this section, when only the full article does
         /// (ArticleLength.swift): a hit here opens the page in full. Nil for what both show.
         var only: ArticleLength? = nil
+        /// The diagrams and key terms the section holds, for a page built at runtime (a prophecy, a
+        /// prophet's sign, a sunnah: `IslamArticle.generated`): what gives the page its Diagrams
+        /// version and lists the section in that version's contents. The corpus's pages are counted by
+        /// the builder instead (`ArticleLengths.visuals`, `contents`).
+        var visuals: Int = 0
 
         /// What the page's search scrolls to for this section: its anchor, or its heading.
         var landing: String { anchor ?? heading }

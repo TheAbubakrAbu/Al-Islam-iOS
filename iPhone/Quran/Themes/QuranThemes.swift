@@ -540,7 +540,7 @@ struct ThemesBrowseView: View {
                     systemImage: "highlighter",
                     headline: String(localized: "What the ayahs speak about"),
                     message: String(localized: "Ayahs grouped by what they speak about. Open a subject to read its ayahs, and light it up to see it marked in the reader as you read.")
-                ))
+                ).folding(.message))
 
                 Section {
                     // The passages and the legend: every theme here is lit in its meaning's colour, and

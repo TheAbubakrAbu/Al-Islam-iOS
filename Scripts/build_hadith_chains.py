@@ -587,7 +587,7 @@ def norm_name(k):
 
 def node_key(node, keys):
     k = ' '.join(k for k in keys[node.first:node.last + 1] if k)
-    if node.joint and k.startswith('و'):
+    if node.joint and k[:1] in ('و', 'ل'):
         k = k[1:]
     return norm_name(k)
 
@@ -1426,6 +1426,18 @@ def drop_conjunction(text):
     return text
 
 
+def drop_joined(text):
+    """A name whose first word carries the letter that joined it to the sentence, without it: the و
+    of "وَحَجَّاجٌ" (and Hajjaj), the ل of "لِأَنَسٍ" ("قلت لأنس", I said to Anas)."""
+    if text[:1] in ('و', 'ف', 'ل'):
+        rest = text[1:]
+        i = 0
+        while i < len(rest) and MARKS.match(rest[i]):
+            i += 1
+        return rest[i:]
+    return text
+
+
 def verb_text(raw, index):
     """The word of transmission, without the و or ف that joins it to the sentence ("وَحَدَّثَنَا",
     "فَقَالَ"): no word of transmission begins with either letter."""
@@ -1435,7 +1447,7 @@ def verb_text(raw, index):
 
 def node_text(raw, node):
     text = clean(' '.join(raw[node.first:node.last + 1]))
-    return drop_conjunction(text) if node.joint else text
+    return drop_joined(text) if node.joint else text
 
 
 def aside_text(raw, node):
@@ -1445,10 +1457,15 @@ def aside_text(raw, node):
 def layers_top_down(raw, code_parts):
     """(title, [names]) top to bottom, the compiler left out: what the samples test compares."""
     shared, branches, tops, chain = code_parts
+    def received(layer):
+        # A word index inside the narrator's own name says the text gives no word of transmission
+        # before him (the engine writes his first word there): no title, as HadithChainDecoder reads it.
+        node = layer[0]
+        return None if node.first <= node.verb <= node.last else node.verb
     def column(layers, top_verb):
         out = []
         for i, layer in enumerate(layers):
-            above = layers[i + 1][0].verb if i + 1 < len(layers) else top_verb
+            above = received(layers[i + 1]) if i + 1 < len(layers) else top_verb
             out.append((verb_text(raw, above), [node_text(raw, n) for n in layer]))
         return list(reversed(out))
     top = column(shared, chain['prophet_verb'] if chain['prophet'] else None)
@@ -1498,12 +1515,33 @@ def book_block(codes):
             + b''.join(code for _, code in rows)), rows
 
 
-def write_pack(books):
+def phrases_block(phrases):
+    """The English of what a chain writes where the narrator index has no name to give
+    (chain_phrases.py), as UTF-8 lines "key<TAB>English", sorted by key."""
+    lines = [f'{k}\t{v}' for k, v in sorted(phrases.items())]
+    assert all('\n' not in line and line.count('\t') == 1 for line in lines)
+    return '\n'.join(lines).encode('utf-8')
+
+
+def carries_block(carries):
+    """The row each row carries on from (the engine's db/isnad/carries.json), as UTF-8 lines
+    "slug<TAB>idInBook<TAB>idInBook", in the books' order and then by row."""
+    order = [slug for slug in BOOKS if carries.get(slug)]
+    lines = [f'{slug}\t{row}\t{carries[slug][row]}' for slug in order for row in sorted(carries[slug])]
+    return '\n'.join(lines).encode('utf-8')
+
+
+def write_pack(books, phrases=None, carries=None):
     """HadithChains.qpk, in the app's pack container (QuranPackContainer, QuranPack.swift):
 
-      header (48), block table (16 per book): the .qpk header; records = books, units = chains
+      header (48), block table (16 per block): the .qpk header; records = books, units = chains
       eager (LZFSE)   u32 books, then per book: string slug, string compiler (Arabic), u32 chains
       block n (LZMA)  book n's `book_block`
+      one block more (LZMA), when `phrases` is given: `phrases_block`, the app's own English for the
+                      narrators a chain describes or writes by another name (since 2026-12-05)
+      and one after it (LZMA), when `carries` is given too: `carries_block`, the row each row carries
+                      on from (since 2026-12-08). Never without the phrases' block: the app tells the
+                      two apart by their place.
 
     Then reads the file back as the app will, Apple's decoder included, and checks every chain."""
     order = [slug for slug in BOOKS if books.get(slug)]
@@ -1518,6 +1556,11 @@ def write_pack(books):
             eager += struct.pack('<I', len(data)) + data
         eager += struct.pack('<I', len(rows))
     total = sum(len(rows) for rows in expected.values())
+    if phrases:
+        blocks.append(phrases_block(phrases))
+    assert not carries or phrases, "the carries block follows the phrases block"
+    if carries:
+        blocks.append(carries_block(carries))
     eager_blob = packs.encode(packs.CODEC_LZFSE, bytes(eager))
     eager_offset = 48 + 16 * len(blocks)
     cursor = eager_offset + len(eager_blob)
@@ -1530,16 +1573,17 @@ def write_pack(books):
     header = struct.pack(packs.QPK_HEADER, packs.QPK_MAGIC, 1, packs.CODEC_LZFSE, packs.CODEC_LZMA, len(blocks), 0,
                          len(order), total, eager_offset, len(eager_blob), len(eager), fnv1a64(b''.join(blocks)), 0)
     OUT.write_bytes(header + b''.join(table) + eager_blob + b''.join(payloads))
-    verify_pack(expected)
+    verify_pack(expected, phrases, carries)
     return total, sum(len(b) for b in blocks)
 
 
-def verify_pack(expected):
+def verify_pack(expected, phrases=None, carries=None):
     data = OUT.read_bytes()
     (magic, version, eager_codec, block_codec, block_count, _, records, units, eager_offset, eager_length,
      eager_raw, _, _) = struct.unpack_from(packs.QPK_HEADER, data, 0)
     assert (magic, version, eager_codec, block_codec) == (packs.QPK_MAGIC, 1, packs.CODEC_LZFSE, packs.CODEC_LZMA)
-    assert block_count == records == len(expected) and units == sum(len(r) for r in expected.values())
+    assert records == len(expected) and block_count == records + bool(phrases) + bool(carries)
+    assert units == sum(len(r) for r in expected.values())
     eager = packs.apple_decode(data[eager_offset:eager_offset + eager_length], eager_raw, packs.COMPRESSION_LZFSE)
     pos = 4
     assert struct.unpack_from('<I', eager, 0)[0] == len(expected)
@@ -1562,6 +1606,22 @@ def verify_pack(expected):
         for n, (_, code) in enumerate(rows):
             assert raw[base + offsets[n]:base + offsets[n + 1]] == code, (slug, ids[n])
     assert pos == len(eager)
+    if phrases:
+        first, offset, length, raw_length = struct.unpack_from('<IIII', data, 48 + 16 * len(expected))
+        raw = packs.apple_decode(data[offset:offset + length], raw_length, packs.COMPRESSION_LZMA)
+        read = dict(line.split('\t') for line in raw.decode('utf-8').split('\n'))
+        assert first == len(expected) and read == phrases
+    if carries:
+        first, offset, length, raw_length = struct.unpack_from('<IIII', data, 48 + 16 * (len(expected) + 1))
+        raw = packs.apple_decode(data[offset:offset + length], raw_length, packs.COMPRESSION_LZMA)
+        read = {}
+        for line in raw.decode('utf-8').split('\n'):
+            slug, row, source = line.split('\t')
+            read.setdefault(slug, {})[int(row)] = int(source)
+        assert first == len(expected) + 1 and read == {s: c for s, c in carries.items() if c}
+        for slug, links in read.items():
+            ids = {i for i, _ in expected[slug]}
+            assert all(source in ids and source < row for row, source in links.items()), slug
 
 
 def main():

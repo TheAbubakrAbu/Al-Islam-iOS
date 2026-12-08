@@ -11,12 +11,32 @@ final class HadithChainPage: ObservableObject {
     let sameChain: (group: Int, others: Int)?
     /// The tree of every chain of this narration and its similar ones, when the pack built one.
     let tree: HadithIsnadTreesPack.Summary?
+    /// The hadith this one carries on from, and that hadith's chain, when this one does not give its
+    /// whole chain itself (`HadithChainPack.carriesOn`): al-Bukhari 485, "وأن عبد الله بن عمر حدثه",
+    /// under the chain 484 writes. Nil for a hadith that stands on its own words.
+    let carried: Carried?
+
+    struct Carried {
+        let hadith: HadithBookData.Hadith
+        let chain: IsnadChain
+    }
 
     init(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {
         let slug = book.slug
         let idInBook = hadith.idInBook
+        var carried: Carried?
+        if let source = HadithChainStore.shared.carriesOn(slug: slug, idInBook: idInBook),
+           let earlier = HadithStore.shared.book(book)?.hadith(numbered: source),
+           let earlierChain = HadithChainStore.shared.chain(slug: slug, idInBook: source, arabic: earlier.arabic,
+                                                            bookTitle: book.displayTitle, english: true) {
+            carried = Carried(hadith: earlier, chain: earlierChain)
+        }
+        self.carried = carried
+        // A chain that starts midway says where it carries on from, where a citation says it has
+        // no chain of the compiler's own.
         let chain = HadithChainStore.shared.chain(slug: slug, idInBook: idInBook, arabic: hadith.arabic,
-                                                  bookTitle: book.displayTitle, english: true)
+                                                  bookTitle: book.displayTitle, english: true,
+                                                  carriesOnFrom: carried.map { HadithCatalogBook.displayNumber($0.hadith.displayNumber) })
         self.chain = chain
         tree = chain == nil ? nil : HadithIsnadTreeStore.shared.summary(slug: slug, idInBook: idInBook)
         if chain != nil, let group = HadithChainStore.shared.chainGroup(slug: slug, idInBook: idInBook) {
@@ -24,6 +44,35 @@ final class HadithChainPage: ObservableObject {
             sameChain = others.isEmpty ? nil : (group, others.count)
         } else {
             sameChain = nil
+        }
+    }
+}
+
+/// The hadith a chain carries on from, as a door: its reference, and a tap closes the sheet and
+/// opens it in its book (`hadithOpenInBook`). A view of its own because that request is set by the
+/// sheet's root, below the sheet's own environment.
+private struct HadithCarriedDoor: View {
+    @Environment(\.hadithOpenInBook) private var openInBook
+    private let settings = Settings.shared
+
+    let book: HadithCatalogBook
+    let hadith: HadithBookData.Hadith
+
+    var body: some View {
+        let label = SettingsRowLabel(title: book.displayReference(hadith.displayNumber), systemImage: "link",
+                                     subtitle: String(localized: "The hadith this one carries on from"),
+                                     showsChevron: openInBook != nil)
+            .contentShape(Rectangle())
+        if let openInBook {
+            Button {
+                settings.hapticFeedback()
+                openInBook(book.slug, hadith.idInBook)
+            } label: {
+                label
+            }
+            .buttonStyle(.plain)
+        } else {
+            label
         }
     }
 }
@@ -110,10 +159,31 @@ struct HadithChainSheet: View {
                         } footer: {
                             Text("Read from this narration's own Arabic: each narrator as it names him, and above him the word by which he received it from the one above (حدثنا، أخبرنا، عن، سمعت). The English under each name is a transliteration made ahead of time, and under each word its meaning. Where the collector gives it by more than one road, the roads are drawn side by side below the narrator where they meet. Tap a narrator to see every narration that names him.")
                         }
-                    } else {
+                    } else if page.carried == nil {
                         Section {
                             Text("This narration's chain could not be drawn.")
                                 .foregroundStyle(.secondary)
+                        }
+                    }
+
+                    // The chain it carries on from, beneath its own (or alone, where it names no
+                    // one itself: "وبهذا الإسناد").
+                    if let carried = page.carried {
+                        Section {
+                            HadithCarriedDoor(book: book, hadith: carried.hadith)
+
+                            IsnadDiagram(chain: carried.chain, onNarratorTap: { pushedNarrator = $0 },
+                                         narratorCard: { id, openPage in
+                                             AnyView(HadithNarratorCardPopover(narratorID: id, open: openPage))
+                                         },
+                                         hadith: true)
+                                .padding(.vertical, 4)
+                                .environment(\.layoutDirection, .rightToLeft)
+                        } header: {
+                            SectionPillHeader(title: String(localized: "Carries On From").localizedUppercase,
+                                              count: Self.narratorCount(carried.chain))
+                        } footer: {
+                            Text("This hadith does not give its whole chain. It carries on from an earlier hadith in the book, and the rest of its chain is that hadith's, drawn here.")
                         }
                     }
                 }

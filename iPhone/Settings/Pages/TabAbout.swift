@@ -173,7 +173,7 @@ struct TabAboutView: View {
         let hero = tab.aboutHero
         List {
             ResourceHeroSection(ResourceHero(eyebrow: hero.eyebrow, systemImage: hero.systemImage,
-                                             headline: hero.headline, message: hero.message))
+                                             headline: hero.headline, message: hero.message).folding(.message))
 
             ForEach(tab.aboutGroups) { group in
                 Section {
@@ -192,6 +192,8 @@ struct TabAboutView: View {
                 }
             }
 
+            numbersSection
+
             Section {
                 EmptyView()
             } footer: {
@@ -207,6 +209,44 @@ struct TabAboutView: View {
         .applyConditionalListStyle()
         .navigationTitle(tab.aboutTitle)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// The tab's figures as charts (Abu, 2026-12-06: "add diagrams and whatnot to other places too
+    /// everywhere"): the Quran's surahs, the hadith shelf's chains and narrators. Their own pages, not
+    /// articles, so they sit under the articles in a section of their own.
+    @ViewBuilder
+    private var numbersSection: some View {
+        switch tab {
+        #if HAS_QURAN
+        case .quran:
+            numbersDoor(String(localized: "The Quran in Numbers"),
+                        subtitle: String(localized: "Surah lengths, the order of revelation, Makki and Madani")) {
+                QuranInNumbersView()
+            }
+        #endif
+        #if HAS_HADITH
+        case .hadith:
+            numbersDoor(String(localized: "Hadith in Numbers"),
+                        subtitle: String(localized: "Chain lengths, kinds and narrators as charts")) {
+                HadithInNumbersView()
+            }
+        #endif
+        default:
+            EmptyView()
+        }
+    }
+
+    private func numbersDoor<Destination: View>(_ title: String, subtitle: String,
+                                                @ViewBuilder destination: @escaping () -> Destination) -> some View {
+        Section {
+            NavigationLink(destination: LazyDestination { destination() }) {
+                SettingsRowLabel(title: title, systemImage: "chart.bar.xaxis", subtitle: subtitle,
+                                 tint: tab.tint, secondaryTint: tab.secondaryTint, titleLineLimit: 2)
+            }
+            .tint(settings.accentColor.color)
+        } header: {
+            Text("IN NUMBERS")
+        }
     }
 }
 
@@ -233,10 +273,139 @@ struct TabCapsuleRow: View {
     /// The tab's own doors, after the Tutorial and About.
     let doors: [TabDoorCapsule]
     var underTiles: Bool = false
+    /// Opens one of the Islam tab's resources on this tab's stack. The tab owns the push (on its
+    /// List: a lazy row's destination never fires); nil leaves the resources off the row.
+    var openResource: ((TabResource) -> Void)? = nil
     let openAbout: () -> Void
 
     var body: some View {
-        TabDoorCapsules(doors: TabHelpCapsules.doors(for: tab, openAbout: openAbout) + doors, underTiles: underTiles)
+        TabDoorCapsules(doors: TabHelpCapsules.doors(for: tab, openAbout: openAbout) + doors + resourceDoors,
+                        underTiles: underTiles)
+    }
+
+    /// The tab's related resources, after its own doors.
+    private var resourceDoors: [TabDoorCapsule] {
+        guard let openResource else { return [] }
+        return tab.relatedResources.compactMap { resource in
+            guard let symbol = resource.systemImage else { return nil }
+            return TabDoorCapsule(resource.capsuleTitle, systemImage: symbol) { openResource(resource) }
+        }
+    }
+}
+
+// MARK: - Related resources
+
+/// One of the Islam tab's resources, linked from the tab it belongs with (Abu, 2026-12-06: "Maybe
+/// include some things in each tab from Islamic resources that relates. Like for Quran put preservation
+/// of Quran for Hadith science of Hadith for adhan dhikr after prayer, rakah counter etc"). A capsule at
+/// the end of the tab's row pushes the resource on the tab's own stack, the same screen the Islam tab
+/// opens (`IslamView.openedElsewhere`), so Back returns to the tab and not to the Islam tab.
+enum TabResource: Hashable, Identifiable {
+    /// A resource of the Islam tab's grid, by its `IslamDestination` raw value.
+    case islam(String)
+    /// The Fortress of the Muslim's "After Salaah" collection, the dhikr said after the prayer: one
+    /// collection inside the Duas resource, opened straight.
+    case afterSalahAdhkar
+
+    var id: String {
+        switch self {
+        case .islam(let raw): return raw
+        case .afterSalahAdhkar: return "afterSalahAdhkar"
+        }
+    }
+
+    /// The capsule's name: shorter than the grid's titles, which have two lines to fill.
+    var capsuleTitle: String {
+        switch self {
+        case .afterSalahAdhkar: return String(localized: "Dhikr After Prayer")
+        case .islam(let raw):
+            switch raw {
+            case "quranPreservation": return String(localized: "Preservation")
+            case "miraclesOfQuran": return String(localized: "Miracles")
+            case "tajweedCourse": return String(localized: "Tajweed Course")
+            case "hadithScience": return String(localized: "Hadith Sciences")
+            case "sunnahsOfProphet": return String(localized: "Sunnahs")
+            case "sahabahAndSalaf": return String(localized: "Sahabah")
+            case "rakahCounter": return String(localized: "Rakah Counter")
+            case "tasbihCounter": return String(localized: "Tasbih")
+            case "masjidLocator": return String(localized: "Masjids")
+            default: return raw
+            }
+        }
+    }
+
+    /// Nil when this build does not carry it, and the capsule is then left off.
+    var systemImage: String? {
+        switch self {
+        case .islam(let raw): return IslamView.resourceSymbol(raw)
+        case .afterSalahAdhkar: return HisnDuasStore.isBundled ? "hands.sparkles.fill" : nil
+        }
+    }
+}
+
+extension TutorialTab {
+    /// The Islam tab's resources this tab links to, in the capsule row's order. The Islam tab is
+    /// their home and links none.
+    var relatedResources: [TabResource] {
+        switch self {
+        #if HAS_ADHAN
+        case .adhan:
+            return [.afterSalahAdhkar, .islam("rakahCounter"), .islam("tasbihCounter"), .islam("masjidLocator")]
+        #endif
+        #if HAS_QURAN
+        case .quran:
+            return [.islam("quranPreservation"), .islam("miraclesOfQuran"), .islam("tajweedCourse")]
+        #endif
+        #if HAS_HADITH
+        case .hadith:
+            return [.islam("hadithScience"), .islam("sunnahsOfProphet"), .islam("sahabahAndSalaf")]
+        #endif
+        case .islam:
+            return []
+        }
+    }
+}
+
+/// The screen a related-resource capsule pushes.
+struct TabResourceScreen: View {
+    let resource: TabResource
+
+    var body: some View {
+        switch resource {
+        case .islam(let raw):
+            IslamView.openedElsewhere(raw)
+        case .afterSalahAdhkar:
+            AfterSalahAdhkarScreen()
+        }
+    }
+}
+
+/// The dhikr after the prayer: Hisn al-Muslim's "After Salaah" collection, on the page every dua
+/// collection opens on (rows, search, listen-all, the walkthrough). The pack parses off the main
+/// thread the first time; until it lands the page is the plain background, no spinner (a parse of a
+/// fraction of a second).
+private struct AfterSalahAdhkarScreen: View {
+    @State private var library = HisnDuasStore.shared.libraryIfLoaded
+    /// The parse has answered, with a library or without one.
+    @State private var settled = HisnDuasStore.shared.libraryIfLoaded != nil
+
+    var body: some View {
+        Group {
+            if let library, let shelf = library.collections.first(where: { $0.id == "after-prayer" }) {
+                DuaCollectionView(collection: HisnDuaLibraryView.collection(for: shelf, library: library))
+            } else if settled {
+                // No pack, or no such collection in it: the Dhikr resource, which holds the same
+                // remembrances among the rest.
+                IslamView.openedElsewhere("commonAdhkar")
+            } else {
+                Color.clear
+            }
+        }
+        .task {
+            guard !settled else { return }
+            library = await Task.detached(priority: .userInitiated) { HisnDuasStore.shared.loaded() }.value
+            settled = true
+        }
     }
 }
 

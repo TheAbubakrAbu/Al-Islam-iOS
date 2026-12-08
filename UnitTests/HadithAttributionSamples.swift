@@ -4,47 +4,47 @@
 enum HadithAttributionSamples {
     /// (slug, idInBook, 0 unplaced, 1 marfoo, 2 mawqoof, 3 maqtoo)
     static let rows: [(slug: String, idInBook: Int, kind: Int)] = [
-        ("abudawud", 1229, 2),
+        ("abudawud", 1022, 2),
         ("abudawud", 1561, 3),
-        ("abudawud", 2164, 2),
+        ("abudawud", 2019, 2),
+        ("abudawud", 4520, 3),
         ("ahmed", 5466, 1),
         ("ahmed", 6879, 1),
         ("ahmed", 11749, 0),
-        ("aladab_almufrad", 181, 2),
+        ("aladab_almufrad", 159, 2),
         ("aladab_almufrad", 580, 2),
         ("bukhari", 1, 1),
-        ("bukhari", 2943, 2),
+        ("bukhari", 1453, 0),
+        ("bukhari", 2653, 2),
         ("bukhari", 4557, 2),
         ("bukhari", 6016, 1),
-        ("bulugh_almaram", 494, 0),
-        ("darimi", 138, 3),
-        ("darimi", 140, 0),
+        ("bulugh_almaram", 467, 0),
+        ("bulugh_almaram", 590, 0),
+        ("darimi", 130, 0),
         ("darimi", 256, 3),
-        ("darimi", 507, 3),
-        ("darimi", 2291, 3),
-        ("darimi", 2699, 2),
-        ("darimi", 3080, 3),
-        ("darimi", 3170, 3),
-        ("hisn_almuslim", 135, 0),
+        ("darimi", 502, 3),
+        ("darimi", 2175, 3),
+        ("darimi", 2342, 3),
+        ("darimi", 2482, 3),
+        ("darimi", 2541, 3),
+        ("darimi", 2633, 2),
+        ("darimi", 2893, 3),
         ("ibnmajah", 2469, 1),
         ("ibnmajah", 2737, 1),
         ("malik", 19, 2),
-        ("malik", 235, 0),
-        ("malik", 1069, 2),
-        ("malik", 1191, 3),
+        ("malik", 977, 2),
         ("malik", 1470, 3),
         ("malik", 1534, 2),
         ("mishkat_almasabih", 3812, 1),
-        ("muslim", 235, 3),
-        ("muslim", 1924, 0),
+        ("muslim", 1992, 0),
         ("muslim", 2045, 1),
-        ("muslim", 2846, 0),
-        ("muslim", 3545, 0),
-        ("nasai", 2321, 2),
-        ("nasai", 4959, 2),
-        ("shahwaliullah40", 11, 0),
+        ("muslim", 3614, 0),
+        ("muslim", 4269, 0),
+        ("muslim", 7419, 3),
+        ("nasai", 1797, 2),
+        ("nasai", 4115, 2),
+        ("shahwaliullah40", 30, 0),
         ("thulathiyyat", 193, 1),
-        ("tirmidhi", 2266, 3),
     ]
 
     static let rowCounts: [String: Int] = [
@@ -70,7 +70,7 @@ enum HadithAttributionSamples {
         "thulathiyyat": 332,
     ]
 
-    static let totals: [Int] = [4408, 71018, 1860, 1032]
+    static let totals: [Int] = [4389, 71018, 1887, 1024]
 
     /// Rows checked by hand for hadith qudsi (the script's CHECKED_QUDSI), and how many it marks.
     static let qudsi: [(slug: String, idInBook: Int, isQudsi: Bool)] = [("ahmed", 2402, false), ("ahmed", 6273, false), ("bukhari", 1, false), ("bukhari", 7123, true), ("muslim", 1455, false), ("muslim", 6410, true), ("qudsi40", 1, true)]
@@ -78,5 +78,5 @@ enum HadithAttributionSamples {
 
     /// Rows checked by hand for agreed upon (the script's CHECKED_AGREED), and how many it marks.
     static let agreed: [(slug: String, idInBook: Int, isAgreed: Bool)] = [("bukhari", 1, true), ("bukhari", 8, true), ("muslim", 1, false), ("muslim", 21, true), ("muslim", 4791, true), ("muslim", 7371, false), ("nawawi40", 1, true), ("nawawi40", 2, false), ("riyad_assalihin", 1218, true)]
-    static let agreedCount = 10037
+    static let agreedCount = 10017
 }

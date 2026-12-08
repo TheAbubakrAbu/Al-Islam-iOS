@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import Charts
 
 /// The zakah calculator: enter what you own, subtract what is due now, and a fortieth of the rest is
 /// owed once it has sat at or above the nisab for a lunar year. It does no currency conversion and
@@ -182,7 +183,7 @@ struct ZakahCalculatorView: View {
                         ]
                     ) {
                         ZakahQuarterTenthArt()
-                    })
+                    }.folding(.message))
                 }
                 #endif
                 if shows("result") { resultSection }
@@ -406,6 +407,10 @@ struct ZakahCalculatorView: View {
                 }
             }
 
+            if totalAssets > 0 {
+                wealthChart
+            }
+
             if !isBelowNisab, debtsDue > 0 {
                 ExplainerButton(
                     title: String(localized: "Why two figures?"),
@@ -423,6 +428,124 @@ struct ZakahCalculatorView: View {
                 )
             }
         }
+    }
+
+    // MARK: The wealth against the threshold
+
+    /// One kind of wealth in the chart. Its colour is its place in `wealthKinds`, never its rank, so a
+    /// kind keeps its colour when another is emptied.
+    private struct WealthPart: Identifiable {
+        let kind: Int
+        let name: String
+        let value: Double
+        var id: Int { kind }
+    }
+
+    private var wealthKinds: [(name: String, value: Double)] {
+        [(String(localized: "Cash"), amount(cash)),
+         (String(localized: "Gold"), amount(gold)),
+         (String(localized: "Silver"), amount(silver)),
+         (String(localized: "Shares"), amount(tradeShares) + amount(longShares)),
+         (String(localized: "Business stock"), amount(business)),
+         (String(localized: "Owed to you"), amount(owedToYou))]
+    }
+
+    /// What you own, by kind, as one bar; under it what is left after the debts due now; and the
+    /// niSaab as a line across both (Abu, 2026-12-06: "add diagrams and whatnot to other places too
+    /// everywhere"). The figures stay in the card above: the chart shows where the wealth stands.
+    private var wealthChart: some View {
+        let kinds = wealthKinds
+        let parts = kinds.enumerated().compactMap { index, kind in
+            kind.value > 0 ? WealthPart(kind: index, name: kind.name, value: kind.value) : nil
+        }
+        let own = String(localized: "You own")
+        let left = String(localized: "After debts")
+        let top = max(totalAssets, knowsNisab ? nisabValue : 0) * 1.06
+        return DataChartBlock(title: String(localized: "Your wealth against the niSaab"),
+                              note: knowsNisab
+                                ? (isBelowNisab
+                                   ? String(localized: "What is left after your debts stops short of the line, so nothing is due.")
+                                   : String(localized: "What is left after your debts passes the line, so a fortieth of it is due."))
+                                : String(localized: "Enter a price for gold or silver below and the niSaab appears as a line.")) {
+            VStack(alignment: .leading, spacing: 8) {
+                Chart {
+                    ForEach(parts) { part in
+                        BarMark(x: .value("Amount", part.value), y: .value("Row", own), height: .fixed(20))
+                            .foregroundStyle(by: .value("Kind", part.name))
+                            .annotation(position: .top, alignment: .leading, spacing: 3) {
+                                // The row's name over its start, once.
+                                if part.id == parts.first?.id { rowName(own) }
+                            }
+                            .accessibilityLabel(part.name)
+                            .accessibilityValue(formatted(part.value))
+                    }
+                    if debtsDue > 0 {
+                        BarMark(x: .value("Amount", netWealth), y: .value("Row", left), height: .fixed(20))
+                            .foregroundStyle(Color.primary.opacity(0.45))
+                            .annotation(position: .top, alignment: .leading, spacing: 3) { rowName(left) }
+                            .accessibilityLabel(left)
+                            .accessibilityValue(formatted(netWealth))
+                    }
+                    if knowsNisab {
+                        RuleMark(x: .value("NiSaab", nisabValue))
+                            .foregroundStyle(Color.primary)
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                            .accessibilityLabel(String(localized: "NiSaab"))
+                            .accessibilityValue(formatted(nisabValue))
+                    }
+                }
+                // Only the kinds with a figure, each still in its own kind's colour; the legend is drawn
+                // below by hand so the niSaab's line can join it.
+                .chartForegroundStyleScale(domain: parts.map(\.name),
+                                           range: parts.map { DataPalette.categorical($0.kind) })
+                .chartLegend(.hidden)
+                // Rows are named over their bars, not on an axis (`DataRowChart` on why).
+                .chartYAxis(.hidden)
+                .chartXScale(domain: 0...max(top, 1))
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 4)) { value in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                        AxisValueLabel(anchor: .top) {
+                            if let number = value.as(Double.self) { Text(DataChartFormat.short(number)) }
+                        }
+                    }
+                }
+                .frame(height: debtsDue > 0 ? 130 : 84)
+
+                wealthLegend(parts)
+            }
+        }
+    }
+
+    private func rowName(_ name: String) -> some View {
+        Text(name)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color.primary)
+            .fixedSize()
+    }
+
+    /// The kinds in their colours, then the niSaab's dashed line with its figure.
+    private func wealthLegend(_ parts: [WealthPart]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), alignment: .leading)], alignment: .leading, spacing: 6) {
+            ForEach(parts) { part in
+                HStack(spacing: 5) {
+                    Circle().fill(DataPalette.categorical(part.kind)).frame(width: 8, height: 8)
+                    Text(part.name).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            if knowsNisab {
+                HStack(spacing: 5) {
+                    Path { path in
+                        path.move(to: CGPoint(x: 1, y: 0))
+                        path.addLine(to: CGPoint(x: 1, y: 11))
+                    }
+                    .stroke(Color.primary, style: StrokeStyle(lineWidth: 1.5, dash: [3, 2]))
+                    .frame(width: 2, height: 11)
+                    Text("NiSaab \(formatted(nisabValue))").font(.caption2.weight(.semibold)).lineLimit(1)
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 
     private func workingRow(_ title: String, value: Double) -> some View {

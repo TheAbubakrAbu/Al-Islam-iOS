@@ -56,12 +56,27 @@ struct TajweedRuleFrequencyView: View {
                 ResourceHeroStat(vocabulary.totals.tajweedMarks.formatted(), String(localized: "colored stretches")),
                 ResourceHeroStat(QuranWordsFormat.percent(top), String(localized: "from the top five")),
             ]
-        ))
+        ).folding(.message))
     }
 
     private func rulesSection(_ vocabulary: QuranVocabulary) -> some View {
         let largest = vocabulary.tajweed.map { vocabulary.share(of: $0) }.max() ?? 100
+        let top = Array(vocabulary.tajweed.prefix(5))
+        let rest = vocabulary.tajweed.dropFirst(5)
         return Section {
+            // The whole at a glance (Abu, 2026-12-06: "diagrams and histograms ... all over"): the five
+            // largest rules in their reader colors, the rest together in gray, then the rows that
+            // carry each one's color and figure.
+            DataChartBlock(title: String(localized: "Every colored stretch, by rule"),
+                           note: String(localized: "The five largest in their colors; the other \(rest.count) rules together in gray.")) {
+                DataSplitBar(parts: top.map { rule in
+                    DataSplitBar.Part(id: rule.id, value: Double(rule.count), color: rule.category.color,
+                                      spoken: "\(rule.category.englishTitle) \(QuranWordsFormat.percent(vocabulary.share(of: rule)))")
+                } + [DataSplitBar.Part(id: "rest", value: Double(rest.reduce(0) { $0 + $1.count }), color: Color.secondary.opacity(0.35),
+                                       spoken: String(localized: "the other \(rest.count) rules \(QuranWordsFormat.percent(rest.reduce(0) { $0 + vocabulary.share(of: $1) }))"))],
+                             height: 18)
+            }
+
             ForEach(Array(vocabulary.tajweed.enumerated()), id: \.element.id) { index, rule in
                 NavigationLink(destination: LazyDestination { Self.topic(for: rule.category).destination }) {
                     TajweedRuleFrequencyRow(rank: index + 1, rule: rule, share: vocabulary.share(of: rule), largest: largest)

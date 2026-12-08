@@ -24,6 +24,14 @@ English reads: "سُفْيَانُ بْنُ عُيَيْنَةَ", not sunnah.co
 English (arabic_translit), his other written forms, his generation, and the role "top of a chain that
 does not name the Prophet ﷺ" (3). The engine's `key` stays his search key.
 
+AND ONE BLOCK MORE IN HadithChains.qpk (2026-12-05, Abu: "Every arabic chain should have english
+chain / Make sure they match too"): chain_phrases.build's {key: English}, the English of every
+narrator a chain describes and does not name ("رجل من بني أسد", "a man of Banu Asad") and of every
+name a chain writes that the narrator's page title does not carry ("الزهري" on Ibn Shihab's page).
+HadithIsnadEnglish.narrator reads it; the engine's gate (tools/verify_packs.py) holds only its shape.
+A description the grammar there cannot read is printed here as "NO ENGLISH": add it to
+chain_phrases.WHOLE.
+
 THE CODE (HadithChainDecoder.parse) gains three marks, read by the app from 2026-12-01:
   "<tokens>s:"           the chain is `suspended`: the compiler gives no link of his own to the first
                          narrator (Mishkat's "عن أبي هريرة", al-Bukhari's "وقال الليث"); drawn with a gap
@@ -40,6 +48,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
 import build_hadith_chains as hc  # noqa: E402
+import chain_phrases  # noqa: E402
 
 ENGINE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 and not sys.argv[1].startswith("-") \
     else ROOT.parent / "Hadith-JSON-Engine"
@@ -119,6 +128,14 @@ def read_books(body):
     return books, skipped
 
 
+# A page titled by this written form whatever its share of his mentions, by the engine's key. Abu,
+# 2026-11-22: "for Ali it says just Ali ... instead of his full name Ali ibn Abi Talib". His full name
+# is written 281 times; it was a fifth of his mentions until the bare "علي" at the top of 247 more
+# chains was filed under him (2026-12-06, the chains that now say they reach the Prophet), and under a
+# fifth his page and every chain's English fell back to "Ali".
+OWN_NAME = {"علي بن ابي طالب هاشمي": "علي بن ابي طالب"}
+
+
 def narrators_of(people, books):
     """The app's narrator records (build_hadith_chains.annotate's shape), by the engine's ids."""
     forms = defaultdict(lambda: defaultdict(Counter))
@@ -139,9 +156,17 @@ def narrators_of(people, books):
                     continue
                 written = hc.narrator_key(hc.node_key(node, keys))
                 text = hc.node_text(raw, node)
+                # "عن أبيه سبرة بن معبد": the relation the chain writes before his name is no part of
+                # it (until 2026-12-05 his page was titled "Abih Sabrah ibn Ma'bad").
+                parts = text.split()
+                if len(parts) > 1 and hc.key(parts[0]) in chain_phrases.RELATION_FIRST and written:
+                    text = ' '.join(parts[1:])
+                    written = hc.narrator_key(' '.join(k for k in (hc.key(w) for w in parts[1:]) if k))
                 # "وعنه", and a relation sunnah.com names ("حدثنا أبي" is Mu'adh ibn Mu'adh): no form
-                # of his name, so never his page's title.
-                if not node.pronoun and written and text:
+                # of his name, so never his page's title. Nor is a description ("مولى لأسامة بن زيد",
+                # "بعض عمومته"), which the chain's English reads as it is written (chain_phrases).
+                if not node.pronoun and written and text and not chain_phrases.description_of(text) \
+                        and hc.key(parts[0]) not in ('بعض', 'احد'):
                     forms[node.narrator][hc.cleaned(written)][text] += 1
                 if chain["prophet"]:
                     depths[node.narrator][depth] += 1
@@ -165,7 +190,8 @@ def narrators_of(people, books):
             # The page's title, as annotate gives it: the fullest written form met in a fifth of his
             # mentions, as most often written; the other forms listed under it.
             total = sum(sum(c.values()) for c in forms[k].values())
-            candidates = [(key, c) for key, c in forms[k].items() if sum(c.values()) * 5 >= total] or list(forms[k].items())
+            candidates = [(key, c) for key, c in forms[k].items()
+                          if sum(c.values()) * 5 >= total or key == OWN_NAME.get(entry["key"])] or list(forms[k].items())
             own_key, own = max(candidates, key=lambda kc: (len(kc[0].split()), sum(kc[1].values()), kc[0]))
             entry["name"] = own.most_common(1)[0][0]
             entry["forms"] = sorted(((c.most_common(1)[0][0], sum(c.values())) for key, c in forms[k].items() if key != own_key),
@@ -179,7 +205,23 @@ def narrators_of(people, books):
     return entries, groups
 
 
-def write_samples(books):
+def read_carries(books):
+    """{slug: {idInBook: idInBook}}: the engine's db/isnad/carries.json, the row each row carries on
+    from. A link is kept where the app has the chain it names; a row with no chain of its own keeps
+    its link, which is all the chain it has."""
+    path = ENGINE / "db/isnad/carries.json"
+    if not path.exists():
+        return {}, 0
+    carries, dropped = {}, 0
+    for slug, links in json.loads(path.read_text(encoding="utf-8"))["links"].items():
+        kept = {int(row): source for row, source in links.items() if str(source) in books.get(slug, {})}
+        dropped += len(links) - len(kept)
+        if kept:
+            carries[slug] = kept
+    return carries, dropped
+
+
+def write_samples(books, carries=None):
     """build_hadith_chains.write_samples, and a chain of each mark the engine added (suspended, foot,
     "وعنه"), so HadithChainsTests holds the Swift decoder to all of them."""
     picks = []
@@ -209,6 +251,15 @@ def write_samples(books):
         enc = lambda col: "[" + ", ".join(json.dumps(f"{t}|{'+'.join(ns)}", ensure_ascii=False) for t, ns in col) + "]"  # noqa: E731
         lines.append(f'        Sample(slug: "{slug}", idInBook: {i}, code: {json.dumps(code)}, top: {enc(top)}, '
                      f'branches: [{", ".join(enc(b) for b in branches)}]),')
+    lines += ["    ]", ""]
+    # The rows that carry on from another (the pack's last block): how many, and a few read by hand.
+    carries = carries or {}
+    wanted = [("bukhari", 4), ("bukhari", 239), ("bukhari", 476), ("bukhari", 483), ("bukhari", 5123),
+              ("muslim", 875), ("muslim", 207), ("ahmed", 8963), ("tirmidhi", 1235), ("abudawud", 4394)]
+    lines += [f"    static let carriesCount = {sum(len(c) for c in carries.values())}",
+              "    /// (slug, the row, the row it carries on from)",
+              "    static let carries: [(String, Int, Int)] = ["]
+    lines += [f'        ("{slug}", {row}, {carries[slug][row]}),' for slug, row in wanted if row in carries.get(slug, {})]
     lines += ["    ]", "}", ""]
     hc.SAMPLES.write_text("\n".join(lines), encoding="utf-8")
 
@@ -226,9 +277,18 @@ def main():
     for slug in order:
         print(f"{slug:22} {len(books[slug]):6,} chains" + (f"  ({skipped[slug]} left out: the row's words differ)" if skipped[slug] else ""))
     narrators, groups = narrators_of(people, books)
-    total, raw = hc.write_pack(books)
-    print(f"{hc.OUT.relative_to(ROOT)}: {total:,} chains, {raw:,} -> {hc.OUT.stat().st_size:,} bytes, read back and verified")
-    write_samples(books)
+    # The English of the narrators a chain describes ("رجل من بني أسد") or writes by a name his page's
+    # title does not carry ("الزهري"): chain_phrases.py, shipped as the pack's last block.
+    phrases, unread = chain_phrases.build(books, narrators, chain_phrases.swift_static(ROOT))
+    for text, mentions, where in unread:
+        print(f"  NO ENGLISH for the unnamed narrator \"{text}\" ({mentions}x, e.g. {where}): add it to chain_phrases.WHOLE")
+    carries, dropped = read_carries(books)
+    total, raw = hc.write_pack(books, phrases, carries)
+    print(f"  {sum(len(c) for c in carries.values()):,} rows that carry on from another"
+          + (f" ({dropped} left out: the app has no chain for the row they name)" if dropped else ""))
+    print(f"{hc.OUT.relative_to(ROOT)}: {total:,} chains, {raw:,} -> {hc.OUT.stat().st_size:,} bytes, read back and verified; "
+          f"{sum('|' not in k for k in phrases):,} descriptions and {sum('|' in k for k in phrases):,} other names in English")
+    write_samples(books, carries)
     raw = hc.write_narrators_pack(narrators, groups)
     print(f"{hc.NARRATORS_OUT.relative_to(ROOT)}: {len(narrators):,} narrators, {len(groups):,} groups, "
           f"{raw:,} -> {hc.NARRATORS_OUT.stat().st_size:,} bytes, read back and verified")

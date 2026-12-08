@@ -53,6 +53,8 @@ extension Settings {
     func recordTrackerMark(_ mark: PrayerMark?, for prayerName: String, on date: Date) {
         setPrayerMark(prayerName, on: date, mark: mark)
         if let mark { noteReviewMoment(for: mark, on: date) }
+        // A miss the Qada count took in, now answered here, is settled there too (QadaLedger.swift).
+        settleQadaMisses(on: date)
     }
 
     /// What a tap on a tracker slot does. A marked slot clears. An unmarked one whose time is still
@@ -680,6 +682,17 @@ struct PrayerTrackerSection: View {
                                 .foregroundColor(.primary)
                         }
                         .padding(.vertical, 2)
+                    }
+
+                    // Qada Prayers (QadaViews.swift). Abu, 2026-12-06, of its capsule under the location:
+                    // "put it in prayer tracker". Simple Mode keeps it for whoever has set up a count;
+                    // History & Insights' QADA PRAYERS is there for everyone.
+                    if !settings.hides(.qadaRow, unless: settings.hasQadaLedger) {
+                        NavigationLink {
+                            LazyDestination { QadaView() }
+                        } label: {
+                            QadaDoorLabel(showsSubtitle: false)
+                        }
                     }
                 }
             }

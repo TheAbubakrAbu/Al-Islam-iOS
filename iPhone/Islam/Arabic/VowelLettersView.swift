@@ -91,7 +91,8 @@ struct VowelLettersView: View {
                             .lineLimit(2)
                             .minimumScaleFactor(0.7)
                     }
-                    .frame(maxWidth: .infinity)
+                    // The three tiles one height, whichever caption wraps to two lines.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .padding(.vertical, 8)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -102,9 +103,15 @@ struct VowelLettersView: View {
             }
             // Right to left, like the script: alif on the right.
             .environment(\.layoutDirection, .rightToLeft)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 4)
 
             ArticleLead(String(localized: "Arabic has three vowel letters: alif, waaw and yaa. Each can stretch the short vowel before it into a long one. Alif does nothing else, so it is always a vowel. Waaw and yaa lead double lives: in some words they are the long vowels \u{201C}oo\u{201D} and \u{201C}ee\u{201D}, in others the consonants \u{201C}w\u{201D} and \u{201C}y\u{201D}. The marks around the letter tell you which, every time."), eyebrow: String(localized: "IN SHORT"))
+
+            #if os(iOS)
+            // What a vowel letter does, drawn: the short vowel and its letter make the long one.
+            LongVowelDiagram()
+            #endif
         } header: {
             Text("THE THREE VOWEL LETTERS")
         }

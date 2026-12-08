@@ -104,6 +104,10 @@ struct HadithView: View {
     /// Which summary door was tapped (Today / Topics / Encyclopedia / History, the About cards). One
     /// piece of state driving one destination: see `SummaryDoor`.
     @State private var openDoor: SummaryDoor?
+    #if os(iOS)
+    /// The Islam-tab resource a capsule at the end of the summary's row opened (TabAbout.swift).
+    @State private var openResource: TabResource?
+    #endif
     #if DEBUG
     /// `-launchHadithEncyclopedia`: the Hadith Encyclopedia pushed on launch, the headless way in.
     @State private var debugOpenEncyclopedia = false
@@ -698,7 +702,7 @@ struct HadithView: View {
                         if summaryShown {
                             boxed(summaryTilesSection)
                         } else {
-                            boxed(Section { TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, openAbout: openAbout) })
+                            boxed(Section { TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, openResource: raiseResource, openAbout: openAbout) })
                         }
                         // Simple Mode's one-time tutorial nudge, a card of its own (TabTutorials.swift).
                         // Need a Hand? sat under it until 2026-12-01; it is a capsule in the summary's
@@ -789,6 +793,10 @@ struct HadithView: View {
             )) {
                 summaryDoorDestination
             }
+            #if os(iOS)
+            // The row's related resources (Hadith Sciences, Sunnahs, Sahabah), on the same List.
+            .pushDestination(item: $openResource) { TabResourceScreen(resource: $0) }
+            #endif
             .compactListSectionSpacing()
             // The grid/list flip animates the whole catalog, same as the Quran tab.
             .animation(.easeInOut, value: showsGrid)
@@ -1309,7 +1317,7 @@ struct HadithView: View {
             // The tab's doors, under everything else in the section (Abu, 2026-11-24: "put it in
             // summary underneath the bottom as a bunch of capsule buttons"), after its Tutorial and About.
             if expanded {
-                TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, underTiles: true, openAbout: openAbout)
+                TabCapsuleRow(tab: .hadith, doors: summaryDoorCapsules, underTiles: true, openResource: raiseResource, openAbout: openAbout)
             }
         }
     }
@@ -1344,6 +1352,14 @@ struct HadithView: View {
         }
         return doors
     }
+
+    #if os(iOS)
+    /// A related resource's capsule, through the same guard as the summary doors.
+    private func raiseResource(_ resource: TabResource) {
+        guard !bookPushInFlight, openDoor == nil, openResource == nil else { return }
+        openResource = resource
+    }
+    #endif
 
     /// The About capsule's door, through the one guard (`TabCapsuleRow`, TabAbout.swift).
     private func openAbout() {

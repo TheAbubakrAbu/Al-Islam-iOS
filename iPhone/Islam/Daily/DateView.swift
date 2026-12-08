@@ -66,7 +66,7 @@ struct DateView: View {
                         ]
                     ) {
                         HijriMonthsGridArt(month: hijriCalendar.component(.month, from: convertedDate))
-                    })
+                    }.folding(.message))
                     selectionSection
                     convertedDateSection
                     aboutHijriSection

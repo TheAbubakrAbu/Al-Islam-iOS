@@ -74,6 +74,8 @@ enum IslamLinkedPage: Hashable {
     case tajweed(String)
     /// A lesson of the Tajweed Course, by its id.
     case lesson(String)
+    /// A page of Arabic Grammar, by its `ArabicGrammarTopic` raw value.
+    case grammar(String)
 }
 
 /// Cross-tab navigation requests. A notification tap arrives in the AppDelegate with no view in

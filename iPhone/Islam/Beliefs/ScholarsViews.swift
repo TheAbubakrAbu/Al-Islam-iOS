@@ -281,6 +281,11 @@ struct SahabahScholarsView: View {
                         ArticleChainLink("The Companions", "taught directly by the Prophet ﷺ"),
                         ArticleChainLink("The Prophet ﷺ", "the chain goes back to him"),
                     ], caption: "Knowledge is transmission, not opinion")
+
+                    // Abu, 2026-12-07 (a quote from Abu's screenshots). Same report as the Bid'ah article's
+                    // "Why it is so serious": Ibn WaDDaaH 4, chain not connected to Ibn Mas'ud, said so.
+                    ArticleParagraph(verbatim: "And in every age, those who carry it also defend it. Ibn Mas‘ud (may Allah be pleased with him) is reported to have said:")
+                    ScriptureQuote(text: "“At every innovation by which Islam is plotted against, Allah has a friend from among His friends who defends the religion against it and makes its signs known. So make the most of being present at those places, and put your trust in Allah” (Ibn WaDDaaH, al-Bida‘ wan-Nahy ‘anhaa 4, through Ibn al-Mubaarak, without a connected chain to Ibn Mas‘ud).", arabic: "إِنَّ لِلَّهِ عِندَ كُلِّ بِدعَةٍ كِيدَ بِهَا الإِسلَامُ وَلِيًّا مِن أَولِيَائِهِ يَذُبُّ عَنهَا وَيَنطِقُ بِعَلَامَتِهَا، فَاغتَنِمُوا حُضُورَ تِلكَ المَوَاطِنِ، وَتَوَكَّلُوا عَلَى اللَّهِ", dimmed: true)
                 }
 
                 Section(header: ArticleHeader("THE FIRST SCHOLARS")) {
@@ -1193,6 +1198,11 @@ struct LaterScholarsView: View {
                         "**Ask** them what you do not know",
                         "Keep the **Quran and Sunnah** as the final word for all of them",
                     ], title: "How to take from the scholars")
+
+                    // Abu, 2026-12-07 (a quote from Abu's screenshots); also in the Domino article's
+                    // "When you do not know".
+                    ArticleParagraph(verbatim: "And a scholar is not lessened by saying he does not know. Abdullah ibn Umar (may Allah be pleased with them both) said:")
+                    ScriptureQuote(text: "“Knowledge is three things: a Book that speaks, an established Sunnah, and ‘I do not know’” (aT-Tabaraani, al-Mu‘jam al-AwsaT 1005; Ibn Abd al-Barr, Jami‘ Bayan al-Ilm wa FaDlih 1387; Ibn Hajar graded it hasan as Ibn Umar’s own words).", arabic: "العِلمُ ثَلَاثَةٌ: كِتَابٌ نَاطِقٌ، وَسُنَّةٌ مَاضِيَةٌ، وَلَا أَدرِي", dimmed: true)
                 }
 
                 ArticleOnly(.long) {

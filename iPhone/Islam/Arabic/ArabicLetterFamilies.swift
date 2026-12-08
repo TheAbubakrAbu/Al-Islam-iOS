@@ -1043,12 +1043,38 @@ struct LetterTajweedProfile: View {
         }
     }
 
-    private func exampleRow(_ example: LetterRuleExample?) -> some View {
+    /// The rule's example in the rule's own color (Abu, 2026-12-05: "Use tajweed ... for the tajweed
+    /// stuff"): only that rule's letters are painted, so the color points at what the row above names.
+    /// A rule the reader does not color (idhaar, the moon letters) stays plain.
+    private func exampleRow(_ example: LetterRuleExample?, category: TajweedLegendCategory?) -> some View {
         Group {
             if let example {
+                #if os(iOS)
+                TajweedRuleExampleRow(example: example, category: category)
+                #else
                 ArabicExampleRow(arabic: example.text, transliteration: String(localized: "Example"), note: example.citation)
+                #endif
             }
         }
+    }
+
+    /// The color the reader paints the noon's rule in: an ikhfaa before a heavy letter has its own.
+    private var noonCategory: TajweedLegendCategory? {
+        guard let noonRule else { return nil }
+        if noonRule.id == "ikhfaa", let first = letter.first, TajweedRules.ikhfaaHeavyLetters.contains(first) {
+            return .ikhfaaHeavy
+        }
+        return noonRule.legend
+    }
+
+    /// The color the reader paints the meem's rule in. The engine draws a meem before a baa (ikhfaa
+    /// shafawi) in iqlab's color, the same lip-closed nasal, so the row and its example use that too.
+    private var meemCategory: TajweedLegendCategory? {
+        guard let meemRule else { return nil }
+        if let first = letter.first, let painted = TajweedRules.categoryForNoTashkeelMeem(nextLetter: first) {
+            return painted
+        }
+        return meemRule.legend
     }
 
     /// How many surahs this letter helps open, ahead of the openings themselves (drawn as their own
@@ -1066,17 +1092,17 @@ struct LetterTajweedProfile: View {
             Section {
                 if let noonRule {
                     ruleRow(noonRule, lead: String(localized: "After noon sakinah or tanween"), tint: noonTint)
-                    exampleRow(LetterTraits.noonExamples[letter])
+                    exampleRow(LetterTraits.noonExamples[letter], category: noonCategory)
                 }
 
                 if let meemRule {
-                    ruleRow(meemRule, lead: String(localized: "After meem sakinah"))
-                    exampleRow(LetterTraits.meemExamples[letter])
+                    ruleRow(meemRule, lead: String(localized: "After meem sakinah"), tint: meemCategory?.color)
+                    exampleRow(LetterTraits.meemExamples[letter], category: meemCategory)
                 }
 
                 if let lamRule {
                     ruleRow(lamRule, lead: String(localized: "After the definite article"))
-                    exampleRow(LetterTraits.lamExamples[letter])
+                    exampleRow(LetterTraits.lamExamples[letter], category: lamRule.legend)
                 }
 
                 if let maddRule {
@@ -1100,6 +1126,10 @@ struct LetterTajweedProfile: View {
             } footer: {
                 Text(rulesFooter)
             }
+            #if DEBUG
+            // "-scrollToRules" on the letter page brings this section to the top.
+            .id("rulesSection")
+            #endif
         }
     }
 

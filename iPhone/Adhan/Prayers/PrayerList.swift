@@ -1678,7 +1678,9 @@ private struct PrayerGlassTile<Bell: View>: View {
                 .foregroundColor(color)
         }
         .padding(8)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // As tall as its row: a name that wraps (a long translation, a large text size) grows the
+        // tiles beside it with it.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .contentSurface(
             clear: !isCurrent,
             rectangle: true,
@@ -1730,7 +1732,7 @@ private struct PrayerCenteredTile<Bell: View>: View {
         }
         .padding(.vertical, 12)
         .padding(.horizontal, 6)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         // The bell in the tile's top-trailing corner, clear of the centred icon: the stack keeps its
         // centre whether or not a bell is drawn (the comparison baseline draws none).
         .overlay(alignment: .topTrailing) {

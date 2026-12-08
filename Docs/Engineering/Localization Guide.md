@@ -59,8 +59,12 @@ notifications and widgets would not follow one.
    off, مخفي; ikhfa's meaning is `ikhfaa.hidden`, الستر), the ayah-counting traditions (`count.makki` and the rest: "Makki"
    alone is the Meccan surah filter, مكية), and the prophets Idris and Ishaq (`prophet.idris`,
    `prophet.ishaq`: the plain keys are the qiraat narrators, who keep the Latin spelling in Turkish like
-   Warsh and Qalun, where the prophets are İdris and İshak). A dotted key needs its English written into the
-   catalog too.
+   Warsh and Qalun, where the prophets are İdris and İshak), and "Start" (the noun: a page's start, a letter's
+   initial form, the nagging start offset; the rakah counter's button is the verb, `counter.start`: "Starten",
+   "Démarrer", بدء, 2026-12-07). A dotted key needs its English written into the catalog too.
+   A card shared by an English article and a translated screen takes a flag instead: `ScriptStagesCard`
+   reads `AppLanguage.article` in the Preservation article and `.localizedDisplay` (manual keys) on the
+   Tashkeel page (`translated: true`).
 6. **English-only forms ask `AppLanguage.isEnglish`, never `!isArabicScript`.** Every left-to-right language
    after English (Indonesian, Malay, Turkish, French, Bangla, Russian, Hindi, German, Spanish, Malayalam, Tamil,
    Dutch) takes the English LAYOUT (every `isArabicScript` branch's Latin side), but not its English text: a Hijri

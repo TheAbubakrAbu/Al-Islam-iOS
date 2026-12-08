@@ -153,7 +153,7 @@ final class HadithListModel: ObservableObject {
     /// by grade, or the hadiths that come down by the most chains first. The verdicts are never
     /// ranked (see `HadithBookData.Hadith.grades`): the grade sort only keeps equal verdicts together.
     enum Sort: String, CaseIterable, Identifiable {
-        case match, book, grade, chains, hadiths, books
+        case match, book, grade, chains, hadiths, books, shortest
 
         var id: String { rawValue }
 
@@ -165,15 +165,17 @@ final class HadithListModel: ObservableObject {
             case .chains: return String(localized: "Most Chains")
             case .hadiths: return String(localized: "Most Hadiths")
             case .books: return String(localized: "Most Books")
+            case .shortest: return String(localized: "Shortest Chain")
             }
         }
 
-        /// The orders read from the pack's counts (`HadithListEntry.reach`).
-        var readsCounts: Bool { self == .chains || self == .hadiths || self == .books }
+        /// The orders read from the pack's counts (`HadithListEntry.reach`). The shortest chain is
+        /// one of them: its rows then say their "N narrators", the count they are ordered by.
+        var readsCounts: Bool { self == .chains || self == .hadiths || self == .books || self == .shortest }
     }
 
     enum Grouping: String, CaseIterable, Identifiable {
-        case match, book, grade, place, narrowness, attribution, none
+        case match, book, grade, place, narrowness, attribution, length, none
 
         var id: String { rawValue }
 
@@ -185,6 +187,7 @@ final class HadithListModel: ObservableObject {
             case .place: return String(localized: "By Place in the Chain")
             case .narrowness: return String(localized: "By Narrowest Point")
             case .attribution: return String(localized: "By Attribution")
+            case .length: return String(localized: "By Chain Length")
             case .none: return String(localized: "No Groups")
             }
         }
@@ -363,6 +366,17 @@ final class HadithListModel: ObservableObject {
             }
         case .book:
             return rows.sorted { ($0.bookOrder, $0.hadith.idInBook) < ($1.bookOrder, $1.hadith.idInBook) }
+        case .shortest:
+            // The fewest narrators first among the chains that reach the Prophet ﷺ, then those that
+            // stop short of him, then the rows the pack read no chain for; the most chains within a
+            // length, then the shelf's order. The lengths are read once, here.
+            let keyed = rows.map { (row: $0, reach: $0.reach) }
+            return keyed.sorted { a, b in
+                let left = Self.lengthKey(a.reach), right = Self.lengthKey(b.reach)
+                if left != right { return left < right }
+                return HadithIsnadTreesPack.Summary.mostChainsFirst(a.reach, b.reach)
+                    ?? ((a.row.bookOrder, a.row.hadith.idInBook) < (b.row.bookOrder, b.row.hadith.idInBook))
+            }.map(\.row)
         case .chains, .hadiths, .books:
             // The pack's counts and, for the chains, the pack's own order (`Summary.mostChainsFirst`);
             // the most hadiths and the most books put their own count first and then the chains. The
@@ -428,6 +442,28 @@ final class HadithListModel: ObservableObject {
             }
             let rest = rows.filter { kinds[$0.id] == nil }
             return buckets + (rest.isEmpty ? [] : [Bucket(id: "attribution-none", title: String(localized: "Not Placed"), rows: rest)])
+        case .length:
+            // One section a length among the chains that reach the Prophet ﷺ, the shortest first, then
+            // the chains that stop short of him and the rows with no chain read. The order within each
+            // is the sort's.
+            var byLength: [Int: [HadithListEntry]] = [:]
+            var unraised: [HadithListEntry] = []
+            var unread: [HadithListEntry] = []
+            for row in rows {
+                guard let reach = row.reach, reach.length > 0 else { unread.append(row); continue }
+                if reach.raised { byLength[reach.length, default: []].append(row) } else { unraised.append(row) }
+            }
+            var buckets = byLength.keys.sorted().compactMap { length -> Bucket? in
+                guard let members = byLength[length] else { return nil }
+                return Bucket(id: "length-\(length)", title: Self.lengthTitle(length), rows: members)
+            }
+            if !unraised.isEmpty {
+                buckets.append(Bucket(id: "length-unraised", title: String(localized: "Not Reaching the Prophet ﷺ"), rows: unraised))
+            }
+            if !unread.isEmpty {
+                buckets.append(Bucket(id: "length-none", title: String(localized: "Not Counted"), rows: unread))
+            }
+            return buckets
         case .place:
             // From the Prophet ﷺ down to the compiler: the chain's own order.
             return Self.places.compactMap { place in
@@ -461,6 +497,18 @@ final class HadithListModel: ObservableObject {
                     return Bucket(id: "grade-\(line)", title: line.isEmpty ? String(localized: "No Grade Recorded") : line, rows: members)
                 }
         }
+    }
+
+    /// A row's place in the shortest-chain order: its length where the chain reaches the Prophet ﷺ,
+    /// after every such chain where it stops short of him, and last where no chain was read.
+    private static func lengthKey(_ reach: HadithIsnadTreesPack.Summary?) -> Int {
+        guard let reach, reach.length > 0 else { return 2_000 }
+        return reach.raised ? reach.length : 1_000 + reach.length
+    }
+
+    /// "3 Narrators to the Prophet ﷺ", a section of the chain-length grouping.
+    static func lengthTitle(_ length: Int) -> String {
+        length == 1 ? String(localized: "1 Narrator to the Prophet ﷺ") : String(localized: "\(length) Narrators to the Prophet ﷺ")
     }
 
     static func title(for tier: SimilarHadithMatch.Tier) -> String {
@@ -577,7 +625,6 @@ struct HadithResolvedList<Header: View>: View {
                                 HadithListRow(entry: row, term: model.matchedQuery,
                                               showsCounts: hadithSettings.showHadithChainCounts || model.sort.readsCounts,
                                               compact: compactRows,
-                                              showsBook: !section.id.hasPrefix("book-"),
                                               openTree: opensTrees ? { pushedTree = row } : nil,
                                               open: { pushedRow = row })
                             }
@@ -906,8 +953,6 @@ struct HadithListRow: View {
     /// The list's Compact (`HadithResolvedList.compactRows`): the chapter reader's dense look, the whole
     /// narration a quarter smaller (`HadithRow.dense`'s scale) with less air between its parts.
     var compact = false
-    /// false under a book's own section header: the pill says the number alone (`HadithCitationText.showsTitle`).
-    var showsBook = true
     /// Opens the row's tree of narrators from its counts; nil draws them as a plain line.
     var openTree: (() -> Void)? = nil
     /// Opens the row in its chapter: a tap anywhere on it but its pill, its counts and its menu.
@@ -963,7 +1008,9 @@ struct HadithListRow: View {
             if showsEnglish { englishBlock(narrator: text.narrator, body: text.text) }
 
             if !grades.isEmpty {
-                HadithGradeLine(grades: grades, font: compact ? .caption : .footnote)
+                // A step under the English it grades, as in the reader (`HadithRow.gradeFontSize`):
+                // a text style here outgrew the narration at a small English size.
+                HadithGradeLine(grades: grades, font: .system(size: CGFloat(settings.hadithEnglishFontSize) * textScale * 0.82))
             }
         }
         .padding(.vertical, compact ? 0 : 4)
@@ -1004,9 +1051,12 @@ struct HadithListRow: View {
     /// The reader's pill: number, book, tinted when bookmarked, and a tap toggles the bookmark.
     private var pill: some View {
         HStack(spacing: 5) {
+            // The book's name on every row, under a book's own header too (Abu, 2026-12-06: "in
+            // narrators it has the book name in the section header but not for each hadith so easy
+            // to forget"): a long list scrolls its header away, and "26" alone says nothing.
             HadithCitationText(hadith: entry.hadith, book: entry.book,
                                numberFont: .subheadline.monospacedDigit().weight(.semibold),
-                               titleFont: .caption.weight(.semibold), showsTitle: showsBook)
+                               titleFont: .caption.weight(.semibold))
         }
         .foregroundColor(accent)
         .lineLimit(1)

@@ -167,25 +167,25 @@ struct RiwayatDifferencesView: View {
                     ArticleParagraph(verbatim: "Hafs tilts a vowel once in the whole Quran, in مَجۡر۪ىٰهَا (11:41). The other readings run from a handful of tilts to nearly two thousand:")
 
                     RiwayahBarChart(title: "Imaalah and taqlil marks in each text", [
-                        RiwayahBar("ad-Doori (al-Kisaa’i)", filled: 1956, hollow: 0),
-                        RiwayahBar("Khalaf", filled: 1922, hollow: 0),
-                        RiwayahBar("Khallaad", filled: 1911, hollow: 0),
+                        RiwayahBar("ad-Doori (al-Kisaa’i)", filled: 1956, hollow: 0, beta: true),
+                        RiwayahBar("Khalaf", filled: 1922, hollow: 0, beta: true),
+                        RiwayahBar("Khallaad", filled: 1911, hollow: 0, beta: true),
                         RiwayahBar("Warsh", filled: 0, hollow: 1877),
-                        RiwayahBar("Idris", filled: 1871, hollow: 0),
-                        RiwayahBar("Ishaq", filled: 1871, hollow: 0),
-                        RiwayahBar("Abu al-Haarith", filled: 1608, hollow: 0),
+                        RiwayahBar("Idris", filled: 1871, hollow: 0, beta: true),
+                        RiwayahBar("Ishaq", filled: 1871, hollow: 0, beta: true),
+                        RiwayahBar("Abu al-Haarith", filled: 1608, hollow: 0, beta: true),
                         RiwayahBar("ad-Doori (Abu Amr)", filled: 748, hollow: 626),
                         RiwayahBar("as-Soosi", filled: 620, hollow: 593),
-                        RiwayahBar("Ibn Dhakwaan", filled: 374, hollow: 0),
-                        RiwayahBar("Ruways", filled: 92, hollow: 0),
+                        RiwayahBar("Ibn Dhakwaan", filled: 374, hollow: 0, beta: true),
+                        RiwayahBar("Ruways", filled: 92, hollow: 0, beta: true),
                         RiwayahBar("Shu‘bah", filled: 79, hollow: 0),
                         RiwayahBar("Qunbul", filled: 0, hollow: 15),
                         RiwayahBar("al-Bazzi", filled: 0, hollow: 15),
-                        RiwayahBar("Hishaam", filled: 13, hollow: 0),
-                        RiwayahBar("Ibn Jammaaz", filled: 4, hollow: 0),
-                        RiwayahBar("Ibn Wardaan", filled: 4, hollow: 0),
+                        RiwayahBar("Hishaam", filled: 13, hollow: 0, beta: true),
+                        RiwayahBar("Ibn Jammaaz", filled: 4, hollow: 0, beta: true),
+                        RiwayahBar("Ibn Wardaan", filled: 4, hollow: 0, beta: true),
                         RiwayahBar("Qaaloon", filled: 1, hollow: 3),
-                        RiwayahBar("RawH", filled: 3, hollow: 0),
+                        RiwayahBar("RawH", filled: 3, hollow: 0, beta: true),
                         RiwayahBar("Hafs", filled: 1, hollow: 0),
                     ])
 
@@ -556,11 +556,14 @@ struct RiwayahBar: Hashable {
     let name: String
     let filled: Int
     let hollow: Int
+    /// One of the twelve machine-read texts: its bar carries the BETA badge (2026-12-05).
+    let beta: Bool
 
-    init(_ name: String, filled: Int, hollow: Int) {
+    init(_ name: String, filled: Int, hollow: Int, beta: Bool = false) {
         self.name = name
         self.filled = filled
         self.hollow = hollow
+        self.beta = beta
     }
 }
 
@@ -620,9 +623,18 @@ struct RiwayahBarChart: View {
                         .font(.caption2.monospacedDigit())
                         .foregroundColor(.secondary)
                         .frame(width: 40, alignment: .trailing)
+
+                    // Its own column, so every bar keeps one length scale.
+                    ZStack(alignment: .trailing) {
+                        if bar.beta { BetaBadge() }
+                    }
+                    .frame(width: 42, alignment: .trailing)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(bar.name): \(bar.filled) filled dots, \(bar.hollow) hollow rings")
+                // A String, not a Text of a literal: the article builder reads the chart's one Text of a
+                // literal as its footnote (Scripts/build_islam_corpus.py, `bar_chart_notes`).
+                .accessibilityLabel(String(localized: "\(bar.name): \(bar.filled) filled dots, \(bar.hollow) hollow rings")
+                                    + (bar.beta ? JoinSeparator.dot + String(localized: "Beta") : ""))
             }
 
             Text("Counted in the app’s texts; the twelve beta texts are machine-read, so their counts are close rather than exact.")

@@ -559,6 +559,11 @@ struct QiraatExplorerView: View {
                             .foregroundColor(accent)
                     }
                     .buttonStyle(.plain)
+                } else if place.differingTags.contains(where: Settings.Riwayah.isBeta) {
+                    // A beta riwayah reads a word of this ayah differently, so a BETA badge is on the
+                    // page below: what it means, once, under the ayah (2026-12-05).
+                    BetaTextNote()
+                        .textCase(nil)
                 }
             }
 
@@ -711,7 +716,7 @@ struct QiraatExplorerView: View {
                     riwayahTextRow(tag, place: place)
                 }
                 if !place.alikeTags.isEmpty {
-                    Text("Same words as Hafs here (\(QiraatReaderNames.count(place.alikeTags))): \(QiraatReaderNames.qiraatList(place.alikeTags))")
+                    Text.markingBeta(String(localized: "Same words as Hafs here (\(QiraatReaderNames.count(place.alikeTags))): \(QiraatReaderNames.qiraatList(place.alikeTags, marksBeta: true))"))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -864,6 +869,12 @@ struct QiraatExplorerView: View {
                 duelTextRow(duel, tag: duel.a, tinted: duel.aTint)
                     .id(Self.topRow)
                 duelTextRow(duel, tag: duel.b, tinted: duel.bTint)
+            } footer: {
+                // Either side beta: what its BETA badge means (2026-12-05).
+                if Settings.Riwayah.isBeta(duel.a) || Settings.Riwayah.isBeta(duel.b) {
+                    BetaTextNote()
+                        .textCase(nil)
+                }
             }
 
             if QiraatProfiles.shareOneText(duel.a, duel.b) {
@@ -880,7 +891,9 @@ struct QiraatExplorerView: View {
                 }
             } else {
                 siteSections(duel.sites) { reading in
-                    shortName(reading.tags.first ?? "")
+                    // A beta side's name says so on its card, as its text row's badge does above.
+                    let tag = reading.tags.first ?? ""
+                    return Settings.Riwayah.isBeta(tag) ? String(localized: "\(shortName(tag)) (Beta)") : shortName(tag)
                 }
             }
 
@@ -1307,7 +1320,7 @@ struct QiraatSiteReadingRow: View {
     @ViewBuilder
     private var readersLine: some View {
         if let label {
-            Text(label)
+            Text.markingBeta(label)
                 .font(.subheadline.weight(.semibold))
         } else {
             // Hafs's reading is named like every other (it was "Hafs" with an "also" line): by qiraah,
@@ -1360,14 +1373,21 @@ struct QiraatReadersFlow: View {
             Settings.shared.hapticFeedback()
             explaining = qiraah.id
         } label: {
-            Text(qiraah.name)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(1)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(accent.opacity(whole ? 0.12 : 0)))
-                .overlay(Capsule().strokeBorder(accent.opacity(whole ? 0 : 0.45), lineWidth: 1))
-                .contentShape(Capsule())
+            // A beta qiraah's chip carries the badge (2026-12-05): a qiraah is wholly beta or not, and
+            // its chip is what names its reading of the word.
+            HStack(spacing: 5) {
+                Text(qiraah.name)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                if qiraah.beta {
+                    BetaBadge()
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(accent.opacity(whole ? 0.12 : 0)))
+            .overlay(Capsule().strokeBorder(accent.opacity(whole ? 0 : 0.45), lineWidth: 1))
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         // The card's arrow at the chip that asked.
@@ -1380,7 +1400,8 @@ struct QiraatReadersFlow: View {
             }
             .qiraahCardPresentation()
         }
-        .accessibilityLabel(Text(verbatim: qiraah.whole ? qiraah.name + JoinSeparator.dot + qiraah.riwayat : qiraah.name))
+        .accessibilityLabel(Text(verbatim: (qiraah.whole ? qiraah.name + JoinSeparator.dot + qiraah.riwayat : qiraah.name)
+                                 + (qiraah.beta ? JoinSeparator.dot + String(localized: "Beta") : "")))
         .accessibilityHint(Text("Shows who the imam was and his riwayat"))
     }
 }
@@ -1446,11 +1467,13 @@ struct QiraahCard: View {
                             .foregroundColor(accent)
                     }
                 }
+                // The two narrators' boxes one height, whoever has the birth year, the age or the caption.
                 HStack(alignment: .top, spacing: 8) {
                     ForEach(narrators) { narrator in
                         narratorBox(narrator)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 readOn(master.id)
                 if Self.age(born: master.bornAH, died: master.diedAH) != nil
                     || narrators.contains(where: { $0.bornAH != nil }) {
@@ -1633,7 +1656,7 @@ struct QiraahCard: View {
             }
         }
         .padding(10)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(filled

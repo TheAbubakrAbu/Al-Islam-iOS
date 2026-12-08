@@ -12,13 +12,12 @@ final class HadithAttributionTests: XCTestCase {
         XCTAssertTrue(index.isBundled, "HadithAttribution.bin is not bundled")
         for (slug, rows) in HadithAttributionSamples.rowCounts {
             XCTAssertEqual(index.rowCount(slug: slug), rows, slug)
-            if let book = HadithCatalogBook.bySlug[slug], let data = HadithStore.shared.book(book) {
+            if let data = bookData(slug) {
                 XCTAssertEqual(data.hadiths.count, rows, "\(slug): the book's rows moved; rerun the script")
             }
         }
         for sample in HadithAttributionSamples.rows {
-            guard let book = HadithCatalogBook.bySlug[sample.slug], let data = HadithStore.shared.book(book),
-                  let hadith = data.hadith(numbered: sample.idInBook) else {
+            guard let data = bookData(sample.slug), let hadith = data.hadith(numbered: sample.idInBook) else {
                 XCTFail("\(sample.slug):\(sample.idInBook) is not on the shelf")
                 continue
             }
@@ -122,7 +121,18 @@ final class HadithAttributionTests: XCTestCase {
     /// four names by the narrowest point plus the rows without one cover the shelf once.
     func testTheKindsPageCountsAddUp() {
         let counts = HadithKindCounts.shelf()
-        let totals = HadithAttributionSamples.totals
+        let index = HadithAttributionIndex.shared
+        // The file still holds Hisn al-Muslim, which left the shelf for the Dua screen (2026-12-06):
+        // the shelf's counts are the file's less the books the shelf no longer carries.
+        let offShelf = HadithAttributionSamples.rowCounts.keys.filter { HadithCatalogBook.bySlug[$0] == nil }
+        XCTAssertEqual(offShelf, ["hisn_almuslim"])
+        var totals = HadithAttributionSamples.totals
+        for slug in offShelf {
+            let byAttribution = index.counts(slug: slug)
+            for kind in totals.indices { totals[kind] -= byAttribution[kind] }
+        }
+        let offShelfAgreed = offShelf.reduce(0) { $0 + index.rows(slug: $1, .agreed).count }
+        let offShelfQudsi = offShelf.reduce(0) { $0 + index.rows(slug: $1, .qudsi).count }
         XCTAssertEqual(counts.unplaced, totals[0])
         XCTAssertEqual(counts.count(HadithClass(.marfoo)), totals[1])
         XCTAssertEqual(counts.count(HadithClass(.mawqoof)), totals[2])
@@ -135,8 +145,8 @@ final class HadithAttributionTests: XCTestCase {
         XCTAssertEqual(counts.total, HadithCatalogBook.all.reduce(0) { $0 + (HadithAttributionIndex.shared.rowCount(slug: $1.slug) ?? 0) })
         XCTAssertGreaterThan(counts.count(HadithClass(.mutawaatir)), 0)
         // The marks' sections (2026-11-30): what the attribution file marks, every book's copy.
-        XCTAssertEqual(counts.count(HadithClass(.agreed)), HadithAttributionSamples.agreedCount)
-        XCTAssertEqual(counts.count(HadithClass(.qudsi)), HadithAttributionSamples.qudsiCount)
+        XCTAssertEqual(counts.count(HadithClass(.agreed)), HadithAttributionSamples.agreedCount - offShelfAgreed)
+        XCTAssertEqual(counts.count(HadithClass(.qudsi)), HadithAttributionSamples.qudsiCount - offShelfQudsi)
         XCTAssertEqual(counts.marks[.qudsi]?["qudsi40"], HadithAttributionSamples.rowCounts["qudsi40"])
     }
 
@@ -176,6 +186,14 @@ final class HadithAttributionTests: XCTestCase {
         XCTAssertTrue(agreed.contains(50))
         let qudsi40 = try XCTUnwrap(HadithCatalogBook.bySlug["qudsi40"])
         XCTAssertEqual(HadithClass(.qudsi).rows(in: qudsi40).count, HadithAttributionSamples.rowCounts["qudsi40"])
+    }
+
+    /// A book's rows: through the shelf, or straight from its pack for a book the pack still counts
+    /// but the shelf has left (Hisn al-Muslim, 2026-12-06, now on the Dua screen only).
+    private func bookData(_ slug: String) -> HadithBookData? {
+        if let book = HadithCatalogBook.bySlug[slug] { return HadithStore.shared.book(book) }
+        guard let url = HadithPack.bundledURL(slug), let pack = HadithPack(slug: slug, url: url) else { return nil }
+        return HadithBookData(pack: pack)
     }
 
     private func attribution(_ slug: String, _ idInBook: Int) -> HadithAttribution? {

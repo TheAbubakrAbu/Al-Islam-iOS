@@ -494,6 +494,8 @@ struct SalafiyyahView: View {
         ArticleSection("WHAT THE SALAF SAID ABOUT THEIR WAY", [
             .text("Abdullah ibn Mas‘ud (may Allah be pleased with him) said:"),
             .hadith("darimi:207", cite: "Sunan ad-Darimi 207; al-Haythami: its narrators are those of the Sahih, Majma' az-Zawaa’id 1/181", arabic: 23...27, text: "“Follow, and do not innovate, for you have been sufficed”"),
+            .text("And he said:"),
+            .quote(text: "“Moderation in the Sunnah is better than striving hard in an innovation” (al-Haakim, al-Mustadrak 357, with an authentic chain; quoted by al-Albani in as-Silsilah as-Sahihah 2005).", arabic: "الِاقتِصَادُ فِي السُّنَّةِ أَحسَنُ مِنَ الِاجتِهَادِ فِي البِدعَةِ", dimmed: true),
             .longOnly(.text("Imam al-Awzaa‘i (may Allah have mercy on him), the imam of Syria (d. 157 AH), said:")),
             .longOnly(.quote(text: "“Hold to the narrations of those who came before, even if the people reject you, and beware of the opinions of men, even if they beautify them for you with speech” (al-KhaTeeb al-Baghdaadi, Sharaf ASHaab al-Hadith 6; al-Aajurri, ash-Sharee‘ah 127).", arabic: "عَلَيكَ بِآثَارِ مَن سَلَفَ وَإِن رَفَضَكَ النَّاسُ، وَإِيَّاكَ وَآرَاءَ الرِّجَالِ وَإِن زَخرَفُوهُ لَكَ بِالقَولِ", dimmed: true)),
             .longOnly(.text("Imam Abu Hanifah (may Allah have mercy on him) said:")),
@@ -1576,6 +1578,12 @@ struct BidahView: View {
                     ScriptureQuote(hadith: "darimi:206", cite: "Sunan ad-Darimi 206; graded Sahih by al-Albani, as-Silsilah as-Sahihah 2005", arabic: 196...266, text: "“Count your sins, and I guarantee that nothing of your good deeds will be lost. Woe to you, O nation of Muhammad, how quickly is your destruction! These are the Companions of your Prophet, plentiful; these are his garments not yet worn out and his vessels not yet broken. By the One in whose hand is my soul, either you are upon a religion more guided than the religion of Muhammad, or you are opening a door of misguidance.” They said: By Allah, O Abu Abd ar-RaHmaan, we intended nothing but good. He said: “How many intend good and never reach it”")
 
                     ArticleParagraph(articleMarkdown: "They were saying words of remembrance, in a mosque, intending good, and a Companion called it a door of misguidance, because the **manner** was invented. This is the measure: sincerity is not enough; the act must also be according to the Sunnah.")
+
+                    // Abu, 2026-12-07: quotes from Abu's screenshots "wherever they match". Al-Albani's
+                    // lesson from this very story, under the hadith that carries it (checked against
+                    // the Sahihah text as Islamweb fatwa 132779 quotes it).
+                    ArticleParagraph(verbatim: "Shaykh al-Albani (may Allah have mercy on him), who graded this story authentic, drew the lesson from it:")
+                    ScriptureQuote(text: "“Among the benefits taken from the hadith and the story: what counts is not how much worship is done, but that it is upon the Sunnah, far from innovation. Ibn Mas‘ud (may Allah be pleased with him) pointed to this too, in his saying: ‘Moderation in the Sunnah is better than striving hard in an innovation’” (al-Albani, as-Silsilah as-Sahihah 2005; Ibn Mas‘ud’s saying: al-Haakim, al-Mustadrak 357, with an authentic chain).", arabic: "وَمِنَ الفَوَائِدِ الَّتِي تُؤخَذُ مِنَ الحَدِيثِ وَالقِصَّةِ: أَنَّ العِبرَةَ لَيسَت بِكَثرَةِ العِبَادَةِ، وَإِنَّمَا بِكَونِهَا عَلَى السُّنَّةِ، بَعِيدَةً عَنِ البِدعَةِ، وَقَد أَشَارَ إِلَى هَذَا ابنُ مَسعُودٍ رَضِيَ اللَّهُ عَنهُ بِقَولِهِ أَيضًا: اقتِصَادٌ فِي سُنَّةٍ خَيرٌ مِنِ اجتِهَادٍ فِي بِدعَةٍ", dimmed: true)
                 }
 
                 Section(header: ArticleHeader("“BUT UMAR CALLED TARAAWEEH A GOOD BID‘AH”")) {
@@ -1754,6 +1762,12 @@ struct BidahView: View {
                     ArticleParagraph(verbatim: "The sinner knows he is sinning and may repent; the innovator thinks he is worshipping, so he never repents. And an innovation always crowds out a Sunnah: the effort and love that should have gone to what the Prophet (peace be upon him) taught go to what he never taught.")
                     ArticleVersus(ArticleVersus.Side("The sinner", caption: "Knows he is sinning and **may repent**."),
                                   ArticleVersus.Side("The innovator", caption: "Thinks he is worshipping, so he **never repents**."), quranic: false)
+
+                    // Abu, 2026-12-07 (a quote from Abu's screenshots). Ibn WaDDaaH 4: "Asad, from a man, from
+                    // Ibn al-Mubaarak and Yusuf ibn Asbaat, who said: Abdullah ibn Mas'ud said". One link is
+                    // unnamed and neither of the two met Ibn Mas'ud, so it is given as reported, chain stated.
+                    ArticleParagraph(verbatim: "And no innovation is left without an answer. Ibn Mas‘ud (may Allah be pleased with him) is reported to have said:")
+                    ScriptureQuote(text: "“At every innovation by which Islam is plotted against, Allah has a friend from among His friends who defends the religion against it and makes its signs known. So make the most of being present at those places, and put your trust in Allah” (Ibn WaDDaaH, al-Bida‘ wan-Nahy ‘anhaa 4, through Ibn al-Mubaarak, without a connected chain to Ibn Mas‘ud).", arabic: "إِنَّ لِلَّهِ عِندَ كُلِّ بِدعَةٍ كِيدَ بِهَا الإِسلَامُ وَلِيًّا مِن أَولِيَائِهِ يَذُبُّ عَنهَا وَيَنطِقُ بِعَلَامَتِهَا، فَاغتَنِمُوا حُضُورَ تِلكَ المَوَاطِنِ، وَتَوَكَّلُوا عَلَى اللَّهِ", dimmed: true)
                 }
 
                 Section(header: ArticleHeader("EXAMPLES")) {

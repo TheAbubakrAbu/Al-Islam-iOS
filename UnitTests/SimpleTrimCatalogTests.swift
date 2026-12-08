@@ -76,8 +76,9 @@ final class SimpleTrimCatalogTests: XCTestCase {
     /// 2026-11-18, when the Hadith tab's NARRATORS section got its case (`.hadithNarrators`): it had
     /// been reading the flag raw, which Scripts/check_simple_trims.py fails. 44 since 2026-11-25:
     /// `.wordOfDayTile` went with the tile it hid, when YOUR SUMMARY became lines and the Word of the
-    /// Day stayed the capsule under them in both modes.
+    /// Day stayed the capsule under them in both modes. 45 since 2026-12-06: `.qadaRow`, the Qada
+    /// Prayers row Simple Mode leaves out of the Adhan tab's PRAYER TRACKER until a count is set up.
     func testCatalogCount() {
-        XCTAssertEqual(SimpleTrim.allCases.count, 44)
+        XCTAssertEqual(SimpleTrim.allCases.count, 45)
     }
 }

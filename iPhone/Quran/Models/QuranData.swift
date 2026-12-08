@@ -1518,6 +1518,316 @@ final class TajweedStore {
         return heavy ? String(localized: "Read heavy here.") : String(localized: "Read light here.")
     }
 
+    // MARK: Reading notes (what the colors do not say)
+
+    /// One letter of the ayah as the reading notes see it: a base character with its marks. A tatweel
+    /// that only carries marks (كـَلَّا) is folded into the letter before it; a tatweel carrying a hamzah
+    /// (شَيۡـًٔا) is a letter of its own.
+    private struct NoteUnit {
+        var text: String
+        /// Its place in the ayah (utf16).
+        let start: Int
+        /// Which whitespace-separated word it is in.
+        let word: Int
+        /// The Arabic letter; nil for a small waw or yaa, a hamzah on a tatweel, an ornament.
+        let base: Character?
+
+        func has(_ wanted: UnicodeScalar...) -> Bool {
+            text.unicodeScalars.contains { wanted.contains($0) }
+        }
+
+        var isHamzah: Bool {
+            if let base, base == "ء" || base == "أ" || base == "إ" || base == "ؤ" || base == "ئ" { return true }
+            return has(TajweedStore.hamzaAbove, TajweedStore.hamzaBelow, TajweedStore.highHamza)
+        }
+
+        /// A sound of its own.
+        var isLetter: Bool { base != nil || isHamzah }
+
+        var hasFathatan: Bool { has(TajweedStore.fathatayn, TajweedStore.specialFathatayn) }
+
+        /// The tanween fath written as a fatha and a small meem (سَمِيعَۢا): the same ending at a stop.
+        var hasMeemFathatan: Bool {
+            has(TajweedStore.fatha) && has(TajweedStore.noteSmallHighMeem, TajweedStore.noteSmallLowMeem)
+        }
+
+        var isVowelled: Bool {
+            has(TajweedStore.fatha, TajweedStore.damma, TajweedStore.kasra, TajweedStore.shadda,
+                TajweedStore.fathatayn, TajweedStore.dammatayn, TajweedStore.kasratayn,
+                TajweedStore.specialFathatayn, TajweedStore.specialDammatayn, TajweedStore.specialKasratayn)
+        }
+
+        /// No mark that gives it a sound or a ruling of its own.
+        var isBare: Bool {
+            !isVowelled && !has(TajweedStore.sukoonUthmani, TajweedStore.sukoon, TajweedStore.maddah, TajweedStore.daggerAlif,
+                                TajweedStore.smallHighUprightRectangularZero, TajweedStore.noteSakt)
+        }
+    }
+
+    private static let noteSmallHighMeem = UnicodeScalar(0x06E2)!
+    private static let noteSmallLowMeem = UnicodeScalar(0x06ED)!
+    private static let noteSakt = UnicodeScalar(0x06DC)!
+    private static let noteThroatLetters: Set<Character> = ["ه", "ع", "ح", "غ", "خ"]
+    private static let noteMoonLetters: Set<Character> = ["ب", "ج", "ح", "خ", "ع", "غ", "ف", "ق", "ك", "م", "ه", "و", "ي"]
+    /// Bare letters that are no merged consonant: the noon (its rules have colors), the long vowels,
+    /// the hamzatul wasl.
+    private static let noteNeverMerged: Set<Character> = ["ن", "ا", "و", "ى", "ي", "\u{0671}"]
+    /// Pairs that merge because they leave the mouth from one place (mutajaanisayn).
+    private static let noteSameExitGroups: [Set<Character>] = [["ت", "د", "ط"], ["ث", "ذ", "ظ"], ["ب", "م"]]
+    /// The two words that open like al- before a moon letter and are not the article: imperatives of
+    /// لعن and لغو, whose laam is the verb's own (33:68, 41:26). Checked against the corpus roots for
+    /// all 5,372 such words.
+    private static let noteLaamIsNotTheArticle: Set<String> = ["33:68:وٱلعنهم", "41:26:وٱلغوا"]
+
+    private func noteUnits(in text: String) -> [NoteUnit] {
+        var out: [NoteUnit] = []
+        var word = 0
+        for cluster in characterClusters(in: text) {
+            if isWhitespaceOnly(cluster) {
+                word += 1
+                continue
+            }
+            let scalars = cluster.text.unicodeScalars
+            let carriesHamzah = scalars.contains { $0 == Self.hamzaAbove || $0 == Self.hamzaBelow || $0 == Self.highHamza }
+            if scalars.first?.value == 0x0640, !carriesHamzah, let last = out.indices.last, out[last].word == word {
+                out[last].text += String(String.UnicodeScalarView(scalars.dropFirst()))
+                continue
+            }
+            out.append(NoteUnit(text: cluster.text, start: cluster.utf16Range.lowerBound, word: word, base: cluster.primaryArabicLetter))
+        }
+        return out
+    }
+
+    /// A unit's text as a note shows it: the pause signs and ornaments left off.
+    private static func noteLetter(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter {
+            !(0x06D6...0x06DC).contains($0.value) && $0.value != 0x06DE && $0.value != 0x06E9
+        }))
+    }
+
+    /// What the tajweed colors do not say about how this word is read (Abu, 2026-12-07: "it doesn't
+    /// change the color but if I double tap a word it can mention that ... do that with a bunch of
+    /// other things"). Nothing here paints: each note names a rule that has no color (a clear noon or
+    /// meem, a moon-letter laam), says more about a letter a broad color covers (which qalqalah, which
+    /// two letters merged, why a long vowel is grey), or says how the word starts and stops.
+    ///
+    /// Read off the Hafs text's own orthography, which marks the rule on the letter: a noon or meem
+    /// that is read clearly carries the sukoon sign (hidden and merged ones are left bare), a merged
+    /// consonant is bare before a shaddah, a tanween read clearly is the stacked form. The starting
+    /// vowel of a hamzatul wasl comes from `WaslSignStore`. `UnitTests/ReadingNoteTests` pins the
+    /// counts over all 6,236 ayahs.
+    func readingNotes(surah: Int, ayah: Int, text: String, wordRange: NSRange) -> [TajweedReadingNote] {
+        guard wordRange.location >= 0, wordRange.length > 0 else { return [] }
+        let units = noteUnits(in: text)
+        let slots = wordRange.location..<(wordRange.location + wordRange.length)
+        let mine = units.indices.filter { slots.contains(units[$0].start) }
+        guard let firstMine = mine.first else { return [] }
+        let word = units[firstMine].word
+
+        /// Sounded while reading on: not under the silent sign, and not the alif that only carries a
+        /// tanween fath (عَلِيمًا, سَمِيعَۢا).
+        func isRead(_ j: Int) -> Bool {
+            let unit = units[j]
+            guard unit.isLetter, !unit.has(Self.sukoon) else { return false }
+            if let base = unit.base, base == "ا" || base == "ى", unit.isBare, j > 0, units[j - 1].word == unit.word,
+               units[j - 1].hasFathatan || units[j - 1].has(Self.noteSmallHighMeem, Self.noteSmallLowMeem) {
+                return false
+            }
+            return true
+        }
+        func next(_ i: Int) -> Int? {
+            guard i + 1 < units.count else { return nil }
+            return ((i + 1)..<units.count).first(where: isRead)
+        }
+        /// The letter before it in the same word.
+        func previous(_ i: Int) -> Int? {
+            var j = i - 1
+            while j >= 0, units[j].word == units[i].word {
+                if units[j].isLetter { return j }
+                j -= 1
+            }
+            return nil
+        }
+        /// A bare alif, waw or yaa lengthening the vowel before it.
+        func isMadd(_ i: Int) -> Bool {
+            let unit = units[i]
+            guard isRead(i), let base = unit.base, unit.isBare, let before = previous(i).map({ units[$0] }) else { return false }
+            switch base {
+            case "ا": return before.has(Self.fatha) && !before.has(Self.daggerAlif)
+            case "و": return before.has(Self.damma)
+            case "ي": return before.has(Self.kasra)
+            case "ى": return (before.has(Self.fatha) && !before.has(Self.daggerAlif)) || before.has(Self.kasra)
+            default: return false
+            }
+        }
+        let last = units.indices.last(where: isRead)
+
+        var notes: [TajweedReadingNote] = []
+        func add(_ kind: TajweedReadingNote.Kind, _ i: Int, _ detail: String, showing letter: String? = nil) {
+            notes.append(TajweedReadingNote(kind: kind, letter: letter ?? Self.noteLetter(units[i].text), detail: detail,
+                                            offset: units[i].start - wordRange.location))
+        }
+
+        for i in mine where units[i].isLetter {
+            let unit = units[i]
+            let nextIndex = next(i)
+            let following = nextIndex.map { units[$0] }
+            let sameWord = following?.word == unit.word
+            let beforeThroat = following.map { $0.isHamzah || ($0.base.map(Self.noteThroatLetters.contains) ?? false) } ?? false
+            let beforeWasl = following?.base == Character(Self.hamzatWasl)
+
+            // Noon sakin read clearly: before a throat letter, or before و / ي inside one word.
+            if unit.base == "ن", unit.has(Self.sukoonUthmani), !unit.has(Self.noteSakt), let following {
+                if beforeThroat {
+                    add(.clearNoon, i, String(localized: "A throat letter follows, so the noon is read clearly, with no held nasal sound."))
+                } else if sameWord, following.base == "و" || following.base == "ي" {
+                    add(.clearNoonOneWord, i, String(localized: "The noon comes before a waw or a yaa inside one word, so it is read clearly and never merged. Only four words in the Quran do this."))
+                }
+            }
+            // The stacked tanween: read clearly before a throat letter, joined with a kasra before a hamzatul wasl.
+            if unit.has(Self.fathatayn, Self.dammatayn, Self.kasratayn), following != nil, !sameWord {
+                if beforeThroat {
+                    add(.clearNoon, i, String(localized: "A throat letter follows, so the noon sound of the tanween is read clearly, with no held nasal sound."))
+                } else if beforeWasl {
+                    add(.tanweenJoined, i, String(localized: "Reading on, the noon sound of the tanween takes a kasra to reach the next word, because that word begins with a connecting alif."))
+                }
+            }
+            // Meem sakin read clearly: before every letter but م and ب.
+            if unit.base == "م", unit.has(Self.sukoonUthmani), let following, following.base != "م", following.base != "ب" {
+                add(.clearMeem, i, following.base == "و" || following.base == "ف"
+                    ? String(localized: "The meem sakin is read clearly. Take care before a waw or a faa: close the lips fully, and do not hide the meem.")
+                    : String(localized: "The meem sakin is read clearly: the lips close and open, with no held nasal sound."))
+            }
+            // The laam of al- before a moon letter.
+            if unit.base == "ل", unit.has(Self.sukoonUthmani), sameWord, let following,
+               following.isHamzah || (following.base.map(Self.noteMoonLetters.contains) ?? false),
+               let alif = previous(i), units[alif].base == Character(Self.hamzatWasl),
+               mine.filter({ $0 < alif && units[$0].isLetter }).count <= 2 {
+                let skeleton = String(mine.compactMap { units[$0].base })
+                if !Self.noteLaamIsNotTheArticle.contains("\(surah):\(ayah):\(skeleton)") {
+                    add(.moonLetter, i, String(localized: "A moon letter follows, so the laam of al- is read clearly."))
+                }
+            }
+            // Which qalqalah. A letter name of the opening letters (قٓ) ends on another sound.
+            if let base = unit.base, TajweedRules.qalqalahLetters.contains(base), !unit.has(Self.maddah) {
+                if i == last, !unit.hasFathatan, !unit.hasMeemFathatan {
+                    add(.greaterQalqalah, i, String(localized: "You stop on this letter at the end of the ayah, so the bounce is stronger."))
+                } else if i != last, unit.has(Self.sukoonUthmani) {
+                    add(.lesserQalqalah, i, String(localized: "The sukoon belongs to the word and you read on, so the bounce is light."))
+                }
+            }
+            // A soft letter: و or ي with sukoon after a fatha.
+            if unit.base == "و" || unit.base == "ي", unit.has(Self.sukoonUthmani), let before = previous(i), units[before].has(Self.fatha) {
+                add(.softLetter, i, String(localized: "A waw or yaa with sukoon after a fatha. It is a soft sound, not a long vowel: reading on, do not lengthen it."))
+            }
+            // An alif after a heavy letter is heavy with it: a written one, held longer or not (قَالَ,
+            // ٱلضَّآلِّينَ), or a dagger alif seated on a yaa (طَغَىٰ). Not the alif that only carries a
+            // tanween, and not one that drops before the next word's hamzatul wasl.
+            let soundsAlif = unit.base == "ا"
+                ? isRead(i) && !unit.isVowelled && !unit.has(Self.sukoonUthmani, Self.smallHighUprightRectangularZero)
+                : unit.base == "ى" && unit.has(Self.daggerAlif)
+            if soundsAlif, !beforeWasl || sameWord,
+               let before = previous(i).map({ units[$0] }), before.has(Self.fatha), !before.has(Self.daggerAlif),
+               let letter = before.base, TajweedRules.heavyBaseLetters.contains(letter) || letter == "ر" {
+                add(.heavyAlif, i, String(localized: "An alif has no weight of its own. It follows the heavy letter before it, so it is read heavy too."))
+            }
+            // Madd badal: the hamzah, then its long vowel.
+            if unit.isHamzah, !unit.has(Self.maddah) {
+                var isBadal = unit.has(Self.fatha) && unit.has(Self.daggerAlif)
+                if !isBadal, sameWord, let nextIndex, nextIndex == i + 1, isMadd(nextIndex) {
+                    let after = next(nextIndex).map { units[$0] }
+                    let closedInWord = after.map { $0.word == unit.word && $0.has(Self.sukoonUthmani, Self.shadda) } ?? false
+                    let droppedBeforeWasl = after.map { $0.word != unit.word && $0.base == Character(Self.hamzatWasl) } ?? false
+                    isBadal = !closedInWord && !droppedBeforeWasl
+                }
+                if isBadal {
+                    add(.maddBadal, i, String(localized: "The hamzah comes first and its long vowel follows. Two counts in Hafs, like a natural madd."))
+                }
+            }
+            // Two letters merged: a bare consonant before a shaddah. The noon rules, a meem before م or
+            // ب, and the laam of al- have colors of their own.
+            if let base = unit.base, unit.isBare, !unit.isHamzah, let following, let target = following.base,
+               !Self.noteNeverMerged.contains(base) {
+                if following.has(Self.shadda) {
+                    if base == "م", target == "م" || target == "ب" {
+                        // idgham shafawi / ikhfaa shafawi
+                    } else if base == "ل", sameWord {
+                        // the article
+                    } else if base == target {
+                        add(.mergedSame, i, String(localized: "The same letter twice. The first has no vowel, so it is not read on its own: the second is read with a shaddah."))
+                    } else if Self.noteSameExitGroups.contains(where: { $0.contains(base) && $0.contains(target) }) {
+                        add(.mergedSameExit, i, String(localized: "Two letters from the same place in the mouth. The first is not read: the second is read with a shaddah."))
+                    } else if (base == "ل" && target == "ر") || (base == "ق" && target == "ك") {
+                        add(.mergedClose, i, String(localized: "Two letters from places close together in the mouth. The first is not read: the second is read with a shaddah."))
+                    }
+                } else if sameWord, base == "ط", target == "ت" {
+                    add(.mergedIncomplete, i, String(localized: "The heavy letter ط merges into the ت after it but keeps its heaviness: clamp the tongue for ط, then release a ت."))
+                }
+            }
+            // A long vowel before a hamzatul wasl: painted grey, and this is why.
+            if isMadd(i), following != nil, !sameWord, beforeWasl {
+                add(.longVowelDropped, i, String(localized: "Reading on, this long vowel is not held: the next word begins with a connecting alif, so the short vowel runs straight into it. If you stop on this word, the long vowel is read."))
+            }
+            // The alif under the oval sign (أَنَا۠).
+            if unit.has(Self.smallHighUprightRectangularZero) {
+                add(.alifAtStop, i, String(localized: "Reading on, this alif is not read. It is read as a long aa only when you stop on the word."))
+            }
+        }
+
+        // How the word starts: a hamzatul wasl that opens it.
+        if let first = mine.first(where: { units[$0].isLetter }), units[first].base == Character(Self.hamzatWasl),
+           let codes = WaslSignStore.shared.codes(qiraah: nil, surah: surah, ayah: ayah, style: .dot) {
+            let spaceWord = (text as NSString).substring(to: wordRange.location).unicodeScalars.filter { $0.value == 0x20 }.count
+            let codeList = Array(codes.unicodeScalars)
+            if spaceWord < codeList.count, (0x31...0x39).contains(codeList[spaceWord].value) {
+                switch (Int(codeList[spaceWord].value) - 0x31) % 3 {
+                case 0:
+                    add(.startFatha, first, String(localized: "The connecting alif of al- is always read with a fatha."), showing: "اَ")
+                case 1:
+                    add(.startKasra, first, String(localized: "Read the connecting alif with a kasra."), showing: "اِ")
+                default:
+                    add(.startDamma, first, String(localized: "Read the connecting alif with a damma, because the third letter of the verb carries a damma."), showing: "اُ")
+                }
+            }
+        }
+
+        // How the word stops.
+        let sounded = mine.filter(isRead)
+        if let end = sounded.last {
+            let ending = units[end]
+            let endsOnAlif = ending.hasFathatan || ending.hasMeemFathatan
+            if ending.base == "ة" {
+                add(.stopTaaMarbootah, end, String(localized: "The taa marbuuTah is read as a haa with sukoon, and its vowel is dropped."))
+            } else if endsOnAlif {
+                add(.stopIwad, end, String(localized: "The tanween is dropped and an alif is held for two counts in its place."))
+            }
+            // The ayah's last word already wears these as colors (ending madd, qalqalah).
+            let isLastWord = last.map { units[$0].word == word } ?? false
+            if !isLastWord, ending.isVowelled, !endsOnAlif {
+                if let base = ending.base, TajweedRules.qalqalahLetters.contains(base) {
+                    add(.stopQalqalah, end, String(localized: "The last letter loses its vowel and bounces."))
+                }
+                if sounded.count >= 2 {
+                    let before = sounded[sounded.count - 2]
+                    let carrier = units[before]
+                    // A dagger alif is the long vowel too: on its own letter (ٱلرَّحۡمَٰنِ), or on a waw or
+                    // yaa that only seats it (ٱلصَّلَوٰةَ).
+                    let seatsDaggerAlif = (carrier.base == "و" || carrier.base == "ى")
+                        && (previous(before).map { units[$0].has(Self.fatha) } ?? false)
+                    let daggerMadd = carrier.has(Self.daggerAlif) && !carrier.has(Self.maddah)
+                        && (carrier.has(Self.fatha) || seatsDaggerAlif)
+                    if isMadd(before) || daggerMadd {
+                        add(.stopMadd, before, String(localized: "The long vowel before the last letter may be held 2, 4 or 6 counts."))
+                    } else if carrier.base == "و" || carrier.base == "ي", carrier.has(Self.sukoonUthmani),
+                              let opener = previous(before), units[opener].has(Self.fatha) {
+                        add(.stopLeen, before, String(localized: "The soft letter before the last letter may be held 2, 4 or 6 counts."))
+                    }
+                }
+            }
+        }
+        return notes
+    }
+
     private struct TajweedProjection {
         let displayText: String
         let rawUTF16ToDisplayRange: [Range<Int>?]

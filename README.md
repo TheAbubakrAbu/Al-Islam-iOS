@@ -4,6 +4,8 @@
 
 Explore Islam with **Al-Islam**! Perfect for converts & all Muslims, featuring Traveling Mode & Beginner Quran Mode. Dive deeper, anywhere, anytime.
 
+[![App Store version](https://img.shields.io/itunes/v/6449729655?label=App%20Store&logo=apple&logoColor=white&color=0D96F6)](https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655) ![Congressional App Challenge 2023 winner](https://img.shields.io/badge/Congressional%20App%20Challenge-2023%20Winner-C9A227) ![iPhone, iPad, Mac and Apple Watch](https://img.shields.io/badge/iPhone%20%C2%B7%20iPad%20%C2%B7%20Mac%20%C2%B7%20Apple%20Watch-000000?logo=apple&logoColor=white) ![SwiftUI](https://img.shields.io/badge/SwiftUI-F05138?logo=swift&logoColor=white) [![License: MIT](https://img.shields.io/github/license/TheAbubakrAbu/Al-Islam-iOS?color=97CA00)](LICENSE)
+
 Created by **Abubakr Elmallah**, who was a **17-year-old** high school student when this app was published on the App Store on **July 26, 2023**.
 
 🏆 **Winner of the Congressional App Challenge 2023: Best Original Idea**  

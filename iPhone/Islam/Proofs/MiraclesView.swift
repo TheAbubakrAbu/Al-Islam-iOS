@@ -445,7 +445,7 @@ struct MiraclesView: View {
                         ]
                     ) {
                         MiraclesHorizonsArt()
-                    })
+                    }.folding(.message))
 
                     StrongestSection(
                         items: library.strongest,
@@ -751,6 +751,62 @@ struct MiracleArticleView: View {
     }
 }
 
+/// The article's blocks under its claim, with its cards (`MiracleCard`) after the blocks they belong to.
+/// In the Diagrams version only the cards and the pictures are left: the claim above them says what the
+/// page argues, and the cards set it out.
+private struct MiracleArticleRows: View {
+    @Environment(\.articleLength) private var length
+
+    let article: MiracleArticle
+
+    private enum Row {
+        case block(MiracleBlock)
+        case card(ArticleBlock)
+
+        var isEdgeCard: Bool {
+            if case .card(.root) = self { return true }
+            return false
+        }
+    }
+
+    /// Every row in reading order, each keyed by the block it is or follows ("3", "3.1"), so a switch
+    /// between the versions inserts and removes rows instead of redrawing them.
+    private var rows: [(id: String, anchor: Int, row: Row)] {
+        let cards = MiracleArticle.cards[article.slug] ?? []
+        let diagrams = length == .diagrams
+        var out: [(id: String, anchor: Int, row: Row)] = []
+        for (index, block) in article.blocks.enumerated() {
+            // The claim is set with the title above and draws nothing here.
+            if !block.isClaim {
+                let keeps: Bool
+                if case .image = block { keeps = true } else { keeps = !diagrams }
+                if keeps { out.append(("\(index)", index, .block(block))) }
+            }
+            for (n, card) in cards.enumerated() where card.after == index {
+                out.append(("\(index).\(n)", index, .card(card.block)))
+            }
+        }
+        return out
+    }
+
+    var body: some View {
+        Section {
+            // Each row is one view by its type (see `OneRow`).
+            ForEach(rows, id: \.id) { item in
+                OneRow {
+                    switch item.row {
+                    case .block(let block): MiracleBlockView(block: block)
+                    case .card(let block): ArticleBlockView(block: block)
+                    }
+                }
+                .articleCardRow(when: item.row.isEdgeCard)
+                // A block lands the page's search on itself; a card has a key of its own.
+                .articleAnchor(item.id.contains(".") ? "miracle-card-\(item.id)" : MiracleArticle.anchor(item.anchor))
+            }
+        }
+    }
+}
+
 /// One page of `MiracleArticleView`.
 struct MiracleArticlePage: View {
     @Environment(\.appearance) private var appearance
@@ -919,6 +975,10 @@ struct MiracleArticlePage: View {
         ScrollViewReader { proxy in
         List {
             Group {
+                // The switch between the article and its diagrams (`MiracleCard`), on a page that has
+                // cards; nothing on one without.
+                ArticleLengthSection()
+
                 Section {
                     if let claim {
                         claimLead(claim)
@@ -930,14 +990,7 @@ struct MiracleArticlePage: View {
                     }
                 }
 
-                Section {
-                    // The claim is set with the title above and draws nothing here, so it is left
-                    // out of the rows, and each row is one view by its type (see `OneRow`).
-                    ForEach(Array(article.blocks.enumerated()).filter { !$0.element.isClaim }, id: \.offset) { index, block in
-                        OneRow { MiracleBlockView(block: block) }
-                            .articleAnchor(MiracleArticle.anchor(index))
-                    }
-                }
+                MiracleArticleRows(article: article)
 
                 if siblings.previous != nil || siblings.next != nil {
                     Section(header: Text("IN \(article.category.title.uppercased())")) {
@@ -966,7 +1019,8 @@ struct MiracleArticlePage: View {
                                          textLabel: AppLanguage.article("Share Article"),
                                          copyLabel: AppLanguage.article("Copy Article")),
                         page: { [article] in article.aiArticle(quranData: QuranData.shared) },
-                        ai: { [article] in article.aiArticle(quranData: QuranData.shared) })
+                        ai: { [article] in article.aiArticle(quranData: QuranData.shared) },
+                        visuals: MiracleArticle.cards[article.slug]?.count ?? 0)
         #else
         .selectableArticleList()
         #endif

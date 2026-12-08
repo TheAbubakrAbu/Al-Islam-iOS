@@ -1208,17 +1208,20 @@ extension View {
     /// on the anchor the page put where it begins (`IslamArticle.searchable`, `articleAnchor`). `ai`
     /// is its text as the AI reads it, in English. Both are built when they are first needed (the
     /// first query, the AI's tap), never on a render.
+    ///
+    /// `visuals` is how many diagrams and key terms the page draws, for a page that has a Diagrams
+    /// version of its own (a Miracles of the Quran article, `MiracleCard`): it gives the page its switch.
     func searchablePage(id: String, kind: ArticleSearchKind = .page, share: PageShare?,
                         page: @escaping () -> IslamArticle?, ai: @escaping () -> IslamArticle?,
-                        disableNowPlayingInset: Bool = false) -> some View {
+                        disableNowPlayingInset: Bool = false, visuals: Int = 0) -> some View {
         modifier(SelectableArticleList(article: id, fallback: nil, disableNowPlayingInset: disableNowPlayingInset,
                                        topContentMargin: 0, pageSearch: true, kind: kind,
-                                       page: page, ai: ai, share: share))
+                                       page: page, ai: ai, share: share, visuals: visuals))
     }
     #endif
 
-    /// An article page's Share button on a screen that is not a `selectableArticleList`: the Sifaat
-    /// shelf Tajweed Foundations lists as one of its pages. `article` is the id
+    /// An article page's Share button in the navigation bar, for a page with no search bar to share
+    /// from beside: the Arabic Grammar pages (`ArabicGrammarTopic.pageID`). `article` is the id
     /// `AppLink.articlePage(id:)` reads. Nothing on the watch.
     @ViewBuilder
     func articleShareButton(article: String) -> some View {
@@ -1956,6 +1959,8 @@ private struct SelectableArticleList: ViewModifier {
     /// The share circle beside the bar, for a page `AppLink.articlePage(id:)` does not know.
     var share: PageShare? = nil
     #endif
+    /// The cards of a page that counts its own (`searchablePage(visuals:)`).
+    var visuals = 0
 
     private var opensOnSection: Bool { !(scrollTarget ?? "").isEmpty }
 
@@ -1968,7 +1973,8 @@ private struct SelectableArticleList: ViewModifier {
             styled(content, proxy: proxy)
                 // The page's versions, its switch and the question it asks, and its contents' jumps
                 // (ArticleLength.swift).
-                .modifier(ArticleLengthPage(article: article, handle: handle, proxy: proxy, fallback: fallback))
+                .modifier(ArticleLengthPage(article: article, handle: handle, proxy: proxy, fallback: fallback,
+                                            counted: visuals))
                 .environment(\.articleScrollHandle, handle)
                 #if os(iOS)
                 // A page with its search bar shares from beside the bar (Abu, 2026-11-24: "top right
@@ -4178,18 +4184,60 @@ struct SectionHeaderAction: View {
     }
 }
 
-/// The BETA capsule beside a riwayah whose text is still beta, on the comparison surfaces only (user
-/// rule: "say beta for the riwayah in qiraah comparison"). One view, so the comparison sheet and the
-/// Qiraat Explorer draw the identical badge.
+/// The BETA capsule beside a riwayah whose text is still beta (user rule: "say beta for the riwayah in
+/// qiraah comparison"). One view, so every surface draws the identical badge.
+///
+/// Since 2026-12-05 it marks a beta riwayah EVERYWHERE its text or its name stands for its text (Abu:
+/// "for qiraat explorer or in the 20 make it clear when its beta ... also maybe same thing for double
+/// tap on word and everywhere else"): the Explorer's qiraah chips, the word card's cells, and
+/// `BetaTextNote` says once what the badge means.
 struct BetaBadge: View {
     var body: some View {
         Text("BETA")
             .font(.caption2.weight(.bold))
             .foregroundStyle(.orange)
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .background(Color.orange.opacity(0.15), in: Capsule())
             .accessibilityLabel("Beta")
+    }
+}
+
+/// What the BETA badge means, said once where beta riwayat are on screen: the badge, then the line
+/// Share Ayah's card already carries. Without it the badge only says "beta", not what is beta about
+/// it (the riwayah is exact in its printed mushaf; its TEXT was read from that print by machine).
+struct BetaTextNote: View {
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            BetaBadge()
+                .accessibilityHidden(true)
+            Text("Beta text: read from its printed mushaf by machine, and it may contain errors.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension Text {
+    /// A sentence of riwayah names whose beta ones say so ("Ibn Amir (Hisham and Ibn Dhakwan, Beta)",
+    /// `QiraatReaderNames.grouped(marksBeta:)`), with the word Beta in the badge's orange and bold: in
+    /// grey, inside a line of grey names, nobody saw it.
+    static func markingBeta(_ sentence: String) -> Text {
+        let word = String(localized: "Beta")
+        var attributed = AttributedString(sentence)
+        var searchStart = attributed.startIndex
+        while searchStart < attributed.endIndex,
+              let range = attributed[searchStart...].range(of: word) {
+            attributed[range].foregroundColor = .orange
+            attributed[range].inlinePresentationIntent = .stronglyEmphasized
+            searchStart = range.upperBound
+        }
+        return Text(attributed)
     }
 }
 

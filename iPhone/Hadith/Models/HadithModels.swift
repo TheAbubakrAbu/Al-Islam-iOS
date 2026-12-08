@@ -85,7 +85,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
         case let .compiled(ce)?:
             return String(localized: "Compiled \(Self.year(ce)) CE")
         case nil:
-            return era
+            return era.localizedDisplay
         }
     }
 
@@ -100,7 +100,8 @@ struct HadithCatalogBook: Identifiable, Hashable {
         case let .compiled(ce)?:
             return String(localized: "Compiled \(Self.year(ce)) CE")
         case nil:
-            return era
+            // Any other shape ("15th century AH / 21st century CE") is a manual catalog key.
+            return era.localizedDisplay
         }
     }
 
@@ -116,7 +117,7 @@ struct HadithCatalogBook: Identifiable, Hashable {
         case let .compiled(ce)?:
             return (String(localized: "\(Self.year(ce)) CE"), String(localized: "compiled"))
         case nil:
-            return (era, "")
+            return (era.localizedDisplay, "")
         }
     }
 
@@ -452,25 +453,13 @@ struct HadithCatalogBook: Identifiable, Hashable {
                 fullMeaning: "Attaining the Goal from the Evidences of the Rulings"
             )
         ),
-        // From sunnah.com (Hadith-JSON-Engine docs/14, 2026-12-01): the three collections it serves
-        // that the shelf did not have.
-        HadithCatalogBook(
-            slug: "hisn_almuslim",
-            englishTitle: "Hisn al-Muslim", arabicTitle: "حِصن المُسلِم",
-            group: .other,
-            authorEnglish: "Shaykh Sa'id ibn Ali ibn Wahf al-Qahtani", authorArabic: "الشَّيخُ سَعِيدُ بنُ عَلِيِّ بنِ وَهفٍ القَحطَانِيُّ",
-            era: "d. 1440 AH / 2018 CE",
-            shortDescription: String(localized: "The supplications of the Qur'an and the Sunnah for every occasion of the day."),
-            longDescription: String(localized: "By Shaykh Sa'id al-Qahtani (سَعِيدُ بنُ عَلِيِّ بنِ وَهفٍ القَحطَانِيُّ): a short handbook of remembrance, the words the Prophet ﷺ said on waking and sleeping, on entering and leaving, in worry and in illness, gathered from the Qur'an and the hadith collections and arranged by occasion, with the source of each."),
-            aliases: ["hisn", "hisnalmuslim", "hisnulmuslim", "fortress", "fortressofthemuslim"],
-            arabicAliases: ["حصن المسلم", "حصن"],
-            name: Name(
-                meaning: "The Fortress of the Muslim",
-                fullArabic: "حِصن المُسلِم مِن أَذكار الكِتاب وَالسُّنَّة",
-                fullTransliteration: "Hisn al-Muslim min Adhkar al-Kitab wa as-Sunnah",
-                fullMeaning: "The Fortress of the Muslim, from the Remembrances of the Book and the Sunnah"
-            )
-        ),
+        // From sunnah.com (Hadith-JSON-Engine docs/14, 2026-12-01): two of the three collections it
+        // serves that the shelf did not have. The third, Hisn al-Muslim (`hisn_almuslim`), left the
+        // shelf on 2026-12-06 (Abu: "We already have hisn al Muslim in dua should we just merge them
+        // together and leave it in dua?", then "Dua only, gone from Hadith"): it is the same 268 duas
+        // in the same 132 chapters as the Dua screen's library (HisnDuasStore), which has the
+        // recitations. Its pack still ships, because the chains, similar and attribution packs count
+        // its rows; with no catalog entry nothing on the Hadith tab opens, lists or searches it.
         HadithCatalogBook(
             slug: "virtues_quran",
             englishTitle: "Virtues of the Qur'an", arabicTitle: "فَضائِل الآيات وَالسُّوَر",

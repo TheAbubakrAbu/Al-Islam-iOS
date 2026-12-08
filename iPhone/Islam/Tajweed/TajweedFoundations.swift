@@ -281,6 +281,11 @@ struct TajweedFoundationsView: View {
         guard let idx = arguments.firstIndex(of: "-tajweedTopic"), arguments.indices.contains(idx + 1) else { return nil }
         return TajweedTopic(rawValue: arguments[idx + 1])
     }
+    private static var debugSection: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let idx = arguments.firstIndex(of: "-articleSection"), arguments.indices.contains(idx + 1) else { return nil }
+        return arguments[idx + 1]
+    }
     #endif
 
     var body: some View {
@@ -373,7 +378,11 @@ struct TajweedFoundationsView: View {
         #endif
         #if DEBUG
         .debugPushDestination(isPresented: $debugOpenTopic) {
-            if let topic = Self.debugTopic { topic.destination }
+            // `-articleSection <HEADING>` alongside opens the page on that heading, the way a search
+            // result does, so a section far down a page can be screenshot.
+            if let topic = Self.debugTopic {
+                topic.destination.environment(\.articleScrollTarget, Self.debugSection)
+            }
         }
         #if os(iOS) && HAS_QURAN
         // `-tajweedRuleFrequency`: the rule counts pushed as the index appears, for screenshots.
@@ -609,7 +618,7 @@ private struct TajweedFoundationsHero: View {
             message: hero.message
         ) {
             colors
-        }
+        }.folding(.message)
     }
 
     private var colors: some View {

@@ -4,6 +4,11 @@ raw-deflate packs the app ships (same encoding as the QiraahBeta files).
 Reads  out/<key>-{annotations,pagemap,meta}.json  (stage-2 v3 output)
 Writes Resources/Data/Quran/Tajweed<Name>.json.deflate
 
+SUPERSEDED for the page tables (2026-12-06): this packs stage 2's page map as
+"pages", and that map is wrong at page breaks and on the opening pages (see the
+note in tj_stage2_v3.py). The shipped "pages" come from the engine's
+pipeline/printpages_build.py. If this is ever run again, run that after it.
+
 Pack shape:
 {
   "v": 1,

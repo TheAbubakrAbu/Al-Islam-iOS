@@ -294,16 +294,16 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
         "notificationLastThird", "notificationMaghrib", "notificationNeverAskAgain", "notificationSunrise",
         "notificationsEnabled", "offsetAsr", "offsetDhuhr", "offsetFajr",
         "offsetIsha", "offsetMaghrib", "offsetSunrise", "prayerCalculation",
-        "prayerNotificationEndTimes", "prayerNotificationEnglishNames", "preNotificationAsr", "preNotificationDhuhr",
-        "preNotificationDuha", "preNotificationFajr", "preNotificationIsha", "preNotificationIslamicMidnight",
-        "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise", "shortAdhanAsr",
-        "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha", "shortAdhanMaghrib",
-        "showDuha", "showIslamicMidnight", "showLastThird", "showLocationAlert",
-        "showNotificationAlert", "showPrayerInfo", "showSkyScene", "showSkyView",
-        "skyFillsAdhanTab", "skyGradients", "skySceneStyle", "skyShowsWeather",
-        "switchHijriDateAtMaghrib", "travelAutomatic", "travelTurnOffAutomatic", "travelTurnOnAutomatic",
-        "travelingIntroNotified", "travelingMode", "travelingModeExplained", "travelingModeOnSince",
-        "travelingShowFullPrayers",
+        "prayerNotificationEndTimes", "prayerNotificationEnglishNames", "prayerNotificationIshaEndsAtFajr", "preNotificationAsr",
+        "preNotificationDhuhr", "preNotificationDuha", "preNotificationFajr", "preNotificationIsha",
+        "preNotificationIslamicMidnight", "preNotificationLastThird", "preNotificationMaghrib", "preNotificationSunrise",
+        "shortAdhanAsr", "shortAdhanDhuhr", "shortAdhanFajr", "shortAdhanIsha",
+        "shortAdhanMaghrib", "showDuha", "showIslamicMidnight", "showLastThird",
+        "showLocationAlert", "showNotificationAlert", "showPrayerInfo", "showSkyScene",
+        "showSkyView", "skyFillsAdhanTab", "skyGradients", "skySceneStyle",
+        "skyShowsWeather", "switchHijriDateAtMaghrib", "travelAutomatic", "travelTurnOffAutomatic",
+        "travelTurnOnAutomatic", "travelingIntroNotified", "travelingMode", "travelingModeExplained",
+        "travelingModeOnSince", "travelingShowFullPrayers",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -849,6 +849,13 @@ final class AdhanSettings: ObservableObject, SettingsSlice {
     }
     #endif
 
+    #if HAS_ADHAN && HAS_ADHAN
+    var prayerNotificationIshaEndsAtFajr: Bool {
+        get { Settings.shared.prayerNotificationIshaEndsAtFajr }
+        set { Settings.shared.prayerNotificationIshaEndsAtFajr = newValue }
+    }
+    #endif
+
     #if HAS_ADHAN
     var preNotificationAsr: Int {
         get { Settings.shared.preNotificationAsr }
@@ -1094,8 +1101,8 @@ final class PrayerTracker: ObservableObject, SettingsSlice {
     static let label = "PrayerTracker"
     static let keys: Set<String> = [
         "mensesPauseActive", "mensesPauseStartStamp", "prayerTrackerCongregationData", "prayerTrackerData",
-        "prayerTrackerExemptDaysData", "prayerTrackerResumeDaysData", "prayerTrackerSunnahData", "trackerCongregationEnabled",
-        "trackerSunnahEnabled",
+        "prayerTrackerExemptDaysData", "prayerTrackerResumeDaysData", "prayerTrackerSunnahData", "qadaBaselineData",
+        "qadaGoalPerDay", "qadaLogData", "trackerCongregationEnabled", "trackerSunnahEnabled",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1122,6 +1129,27 @@ final class PrayerTracker: ObservableObject, SettingsSlice {
     var prayerTrackerData: Data {
         get { Settings.shared.prayerTrackerData }
         set { Settings.shared.prayerTrackerData = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var qadaBaselineData: Data {
+        get { Settings.shared.qadaBaselineData }
+        set { Settings.shared.qadaBaselineData = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var qadaGoalPerDay: Int {
+        get { Settings.shared.qadaGoalPerDay }
+        set { Settings.shared.qadaGoalPerDay = newValue }
+    }
+    #endif
+
+    #if HAS_ADHAN
+    var qadaLogData: Data {
+        get { Settings.shared.qadaLogData }
+        set { Settings.shared.qadaLogData = newValue }
     }
     #endif
 

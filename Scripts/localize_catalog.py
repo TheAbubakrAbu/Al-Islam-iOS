@@ -120,12 +120,29 @@ def load_catalog():
 
 def save_catalog(cat):
     cat["strings"] = dict(sorted(cat["strings"].items(), key=lambda kv: kv[0]))
-    # Written beside the catalog and moved over it, so a reader never sees half a file.
-    tmp = CATALOG + ".tmp"
+    # Written beside the catalog and moved over it, so a reader never sees half a file. The temporary
+    # name carries the process id: with one shared name, two chats saving at the same moment wrote
+    # into the same file and left the catalog as one copy with the tail of the other (2026-12-07).
+    tmp = f"{CATALOG}.{os.getpid()}.tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(cat, f, ensure_ascii=False, indent=2, separators=(",", " : "))
         f.write("\n")
     os.replace(tmp, CATALOG)
+
+
+def lock_catalog():
+    """Holds the catalog from this run's read to its write, so two chats changing it at once take turns
+    instead of the later save quietly dropping the earlier one's changes. The lock is on the catalog's
+    folder, whose inode stays put when the file is replaced, so it leaves no file behind; it ends with
+    the process."""
+    import fcntl
+    fd = os.open(os.path.dirname(CATALOG), os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("Another run is changing the catalog; waiting for it to finish...", file=sys.stderr)
+        fcntl.flock(fd, fcntl.LOCK_EX)
+    return fd
 
 
 def specs(s):
@@ -746,6 +763,8 @@ def main(argv):
     if len(argv) < 2:
         sys.exit(__doc__)
     cmd, args = argv[1], argv[2:]
+    if cmd in ("sync", "merge", "manual", "sibling"):
+        lock_catalog()
     if cmd == "sync":
         cmd_sync(args[0])
     elif cmd == "todo":

@@ -543,7 +543,7 @@ struct DuaView: View {
                 ] + (hisnLibrary.map { [ResourceHeroStat("\($0.entries.count)".localizedDigits, String(localized: "in Hisn al-Muslim"))] } ?? [])
             ) {
                 DuaAnswerHoursArt()
-            })
+            }.folding(.message))
             #else
             Section(header: Text("SUPPLICATIONS TO ALLAH")) {
                 ArticleLead(String(localized: "Short, daily supplications that keep your heart connected to Allah in every situation. \"Call upon Me; I will respond to you.\" (Quran 40:60)"),
@@ -1215,7 +1215,7 @@ private enum DuaCollections {
             DuaItem(hadith: "tirmidhi:3391", cite: "Jami‘ at-Tirmidhi 3391", arabic: [36...46, 51...61], english: [22...52, 76...106], transliteration: "Allahumma bika aSbaHna wa bika amsayna wa bika naHya wa bika namutu wa ilaykal-maSeer … Allahumma bika amsayna wa bika aSbaHna wa bika naHya wa bika namutu wa ilaykan-nushoor", note: "The first in the morning, the second in the evening"),
             DuaItem(hadith: "abudawud:5088", cite: "Sunan Abi Dawud 5088", arabic: 34...49, english: 25...50, transliteration: "Bismillahil-ladhi la yaDurru ma‘a ismihi shay’un fil-arDi wa la fis-samaa’i wa huwas-Samee‘ul-‘Aleem", note: "Three times, morning and evening"),
             DuaItem(hadith: "ibnmajah:3871", cite: "Sunan Ibn Majah 3871; Sunan Abi Dawud 5074", arabic: 44...84, english: 59...130, transliteration: "Allahumma inni as’alukal-‘aafiyata fid-dunya wal-aakhirah. Allahumma inni as’alukal-‘afwa wal-‘aafiyata fi deeni wa dunyaaya wa ahli wa maali. Allahumma-stur ‘awraati wa aamin raw‘aati. Allahumma-HfaDhni min bayni yadayya wa min khalfi wa ‘an yameeni wa ‘an shimaali wa min fawqi, wa a‘oodhu bi‘aDhamatika an ughtaala min taHti", note: "Every morning and evening; the Prophet ﷺ never left these words"),
-            DuaItem(hadith: "muslim:2692", cite: "Sahih Muslim 2692", arabic: 37...39, english: 12...25, transliteration: "SubHaanAllahi wa biHamdih", note: "One hundred times, morning and evening"),
+            DuaItem(hadith: "muslim:2692", cite: "Sahih Muslim 2692", arabic: 37...39, english: 12...26, transliteration: "SubHaanAllahi wa biHamdih", note: "One hundred times, morning and evening"),
             DuaItem(hadith: "muslim:2726a", cite: "Sahih Muslim 2726", arabic: 91...101, english: 51...94, transliteration: "SubHaanAllahi wa biHamdihi ‘adada khalqihi wa riDa nafsihi wa zinata ‘arshihi wa midaada kalimaatih", note: "Three times"),
             DuaItem(hadith: "tirmidhi:3529", cite: "Jami‘ at-Tirmidhi 3529", arabic: 82...114, english: 85...149, transliteration: "Allahumma faaTiras-samaawaati wal-arD, ‘aalimal-ghaybi wash-shahaadah, la ilaaha illa ant, rabba kulli shay’in wa maleekah, a‘oodhu bika min sharri nafsi wa min sharrish-shayTaani wa shirkih, wa an aqtarifa ‘ala nafsi soo’an aw ajurrahu ila Muslim", note: "Taught to Abu Bakr for the morning and the evening")
         ]

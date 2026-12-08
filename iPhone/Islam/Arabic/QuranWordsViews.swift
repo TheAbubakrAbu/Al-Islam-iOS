@@ -158,7 +158,7 @@ struct QuranWordsView: View {
                     }
                 }
             }
-        })
+        }.folding(.message))
     }
 
     private func tiersSection(_ vocabulary: QuranVocabulary) -> some View {
@@ -215,6 +215,23 @@ struct QuranWordsView: View {
 
     private func numbersSection(_ vocabulary: QuranVocabulary) -> some View {
         Section {
+            // The milestones below as one curve, and the words at its steep start (Abu, 2026-12-06:
+            // "diagrams and histograms ... the words of the quran resource").
+            DataChartBlock(title: String(localized: "The curve: each word added, and how much more of the Quran you know"),
+                           note: String(localized: "Steep at first, then flat: the first hundred words carry more than the next four hundred together.")) {
+                DataCoverageChart(points: Self.coverage(vocabulary),
+                                  marked: Self.coverage(vocabulary).filter { [10, 100, 200, 300, 500].contains(Int($0.x)) },
+                                  xTitle: String(localized: "The most common words, in order"))
+            }
+
+            DataChartBlock(title: String(localized: "The 15 most common words")) {
+                DataRowChart(bars: vocabulary.words.prefix(15).map { word in
+                    let meaning = word.meaning.split(separator: ";").first.map(String.init) ?? word.meaning
+                    return DataBar(id: word.key, label: "\(word.arabic)  \(meaning)", value: Double(word.uses),
+                                   spoken: String(localized: "\(word.uses) times"))
+                }, rowHeight: 28, labelFont: .callout)
+            }
+
             QuranWordsCoverageChart(vocabulary: vocabulary)
                 .padding(.vertical, 6)
 
@@ -226,6 +243,16 @@ struct QuranWordsView: View {
             StudySectionHeader(String(localized: "THE NUMBERS"), systemImage: "chart.bar")
         } footer: {
             Text("Counted with the Quranic Arabic Corpus, which lists every word of the Quran with its dictionary form and root. It counts \(vocabulary.totals.corpusWords.formatted()) words to this mushaf's \(vocabulary.totals.words.formatted()): it joins and splits a few words differently.")
+        }
+    }
+
+    /// The share of the Quran's words the first n headwords make up, n = 1 ... the list's length.
+    static func coverage(_ vocabulary: QuranVocabulary) -> [DataPoint] {
+        guard vocabulary.totals.corpusWords > 0 else { return [] }
+        var running = 0
+        return vocabulary.words.enumerated().map { index, word in
+            running += word.count
+            return DataPoint(x: Double(index + 1), y: 100 * Double(running) / Double(vocabulary.totals.corpusWords))
         }
     }
 
@@ -309,7 +336,8 @@ struct QuranWordsFigures: View {
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                // As tall as the row: a label that wraps to two lines grows the tile beside it too.
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(appearance.accent.opacity(0.08)))
                 .accessibilityElement(children: .combine)

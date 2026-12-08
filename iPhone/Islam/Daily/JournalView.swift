@@ -581,8 +581,8 @@ struct JournalView: View {
                             ResourceHeroStat(shown.notesCount.formatted(), shown.notesCount == 1 ? String(localized: "margin note") : String(localized: "margin notes")),
                         ]
                     ) {
-                        JournalNotebookArt(entries: store.entries.count, notes: shown.notesCount)
-                    })
+                        JournalDaysArt(dates: store.entries.map(\.createdAt))
+                    }.folding(.message))
                     writeSection
                 }
 

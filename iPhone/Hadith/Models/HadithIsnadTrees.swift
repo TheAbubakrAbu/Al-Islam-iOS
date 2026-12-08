@@ -218,11 +218,14 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
         /// wording. `chains` also takes in similar wording (another Companion's narration of the same
         /// meaning, a separate hadith to the scholars of hadith), so it can be more.
         var counted: Int = 0
-        /// The narrators on this narration's own shortest road, the Prophet ﷺ and the compiler left
+        /// The narrators on this narration's own counted road, the Prophet ﷺ and the compiler left
         /// out (Abu: "how many people in the chain?"); 0 where the app reads no chain. `raised` when
-        /// the chain names the Prophet ﷺ above them.
+        /// the chain names the Prophet ﷺ above them; `whole` when the road runs from the compiler's
+        /// own teacher up to a Companion, so its count can stand on the Shortest Chains page (the
+        /// script's `whole_road`: a road that stops at a Successor was cut short where it was read).
         var length: Int = 0
         var raised: Bool = false
+        var whole: Bool = false
         /// Who stands at the narrowest point, nearest the Prophet ﷺ, where three or fewer do: their
         /// ids in the narrators pack (0 for a relation, "أبيه").
         var narrowestIDs: [Int] = []
@@ -327,8 +330,9 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
                 summary.top = values[5]
                 summary.bottom = values[6]
                 summary.counted = values[7]
-                summary.length = values[8] / 2
-                summary.raised = values[8] % 2 == 1
+                summary.length = values[8] / 4
+                summary.whole = values[8] & 2 != 0
+                summary.raised = values[8] & 1 != 0
                 summary.narrowestIDs = Array(values[10...])
             }
             return summary
@@ -470,15 +474,22 @@ final class HadithIsnadTreeStore: @unchecked Sendable {
         let kept = ranked[key]
         lock.unlock()
         if let kept { return kept }
-        let found = pack?.mostChains(slug: slug) ?? []
+        // A book the pack still ranks but the shelf has left (Hisn al-Muslim, now on the Dua screen
+        // only, 2026-12-06) lists nothing: its rows would open nowhere.
+        let found = (pack?.mostChains(slug: slug) ?? []).filter { HadithCatalogBook.bySlug[$0.slug] != nil }
         lock.lock()
         ranked[key] = found
         lock.unlock()
         return found
     }
 
-    /// How many hadiths the shelf's list holds, from the pack's header: nothing is decompressed.
-    var mostChainsCount: Int { pack?.rankedCount ?? 0 }
+    /// How many hadiths the shelf's list holds: the pack header's count, which decompresses nothing,
+    /// while the shelf carries every book the pack ranks; otherwise the list itself, read once and kept.
+    var mostChainsCount: Int {
+        guard let pack else { return 0 }
+        if pack.slugs.allSatisfy({ HadithCatalogBook.bySlug[$0] != nil }) { return pack.rankedCount }
+        return mostChains().count
+    }
 
     private var ranked: [String: [(slug: String, idInBook: Int)]] = [:]
 
@@ -758,6 +769,13 @@ struct HadithClass: Hashable, Identifiable {
     /// A mark of the attribution file's own (Abu, 2026-11-30: "when sorting by marfu and mutawaatir and
     /// hadith qudsi and stuff put agreed upon there too as its own section").
     var mark: Mark? = nil
+    /// The shortest chains: narrations whose own chain runs whole to the Prophet ﷺ, by how many
+    /// narrators it has, a length at a time and the fewest first (Abu, 2026-12-06: "show shortest link
+    /// in chain as an option ... like how I can see marfu and whatnot", then "doesn't have to just be 3
+    /// ... have different groupings ... 3 4 5 6 7 and the highest we have"). Read from the trees pack's
+    /// own length of each row (`Summary.length`, `raised`, `whole`), the count the "N narrators" chip
+    /// shows.
+    var shortest = false
 
     /// What HadithAttribution.bin marks beside the attribution: bit 3 agreed upon, bit 2 a hadith qudsi.
     enum Mark: String, Hashable, CaseIterable {
@@ -767,12 +785,27 @@ struct HadithClass: Hashable, Identifiable {
     }
 
     var id: String {
+        if shortest { return "shortest" }
         if let mark { return "mark-\(mark.rawValue)" }
         return attribution.map { "attribution-\($0.rawValue)" }
             ?? "narrow-" + names.map { String($0.rawValue) }.sorted().joined(separator: "-")
     }
 
     static let aaHaad = HadithClass(names: [.ghareeb, .azeez, .mashhoor], attribution: nil)
+
+    static let shortestChains: HadithClass = {
+        var kind = HadithClass(names: [], attribution: nil)
+        kind.shortest = true
+        return kind
+    }()
+
+    /// Whether a row stands on the Shortest Chains page, under its length: its own chain runs whole
+    /// from the compiler's teacher to a Companion and names the Prophet ﷺ. Measured 2026-12-06: 51,711
+    /// narrations from three narrators to ten (three: 1,053, the thulaathiyyaat of al-Bukhari, Ahmad,
+    /// ad-Darimi and Ibn Majah and the shorter chains of Malik's Muwatta'; five the most, 23,070).
+    static func isWholeChain(_ summary: HadithIsnadTreesPack.Summary) -> Bool {
+        summary.raised && summary.whole && summary.length > 0
+    }
 
     init(names: Set<HadithNarrowness>, attribution: HadithAttribution?) {
         self.names = names
@@ -786,13 +819,14 @@ struct HadithClass: Hashable, Identifiable {
         self.mark = mark
     }
 
-    var isAaHaad: Bool { mark == nil && attribution == nil && names == Self.aaHaad.names }
+    var isAaHaad: Bool { !shortest && mark == nil && attribution == nil && names == Self.aaHaad.names }
 
     /// A kind read from the attribution file (whose words, or a mark), listed in the books' order;
     /// a name by the narrowest point lists by the most chains.
     var isLabel: Bool { attribution != nil || mark != nil }
 
     var title: String {
+        if shortest { return String(localized: "Shortest Chains") }
         switch mark {
         case .agreed: return String(localized: "Agreed Upon")
         case .qudsi: return String(localized: "Hadith Qudsi")
@@ -804,6 +838,7 @@ struct HadithClass: Hashable, Identifiable {
     }
 
     var arabic: String {
+        if shortest { return "الإِسنَادُ العَالِي" }
         switch mark {
         case .agreed: return "مُتَّفَقٌ عَلَيْهِ"
         case .qudsi: return "حَدِيث قُدسِي"
@@ -815,6 +850,7 @@ struct HadithClass: Hashable, Identifiable {
     }
 
     var definition: String {
+        if shortest { return String(localized: "By how many narrators stand between the compiler and the Prophet ﷺ, the fewest first. Three is the highest chain, ‘aalee.") }
         switch mark {
         case .agreed: return String(localized: "Narrated by al-Bukhari and Muslim both, from the same Companion.")
         case .qudsi: return String(localized: "The Prophet ﷺ relating what Allah said, in words that are not the Quran.")
@@ -827,6 +863,9 @@ struct HadithClass: Hashable, Identifiable {
 
     /// What the kind's page says under its title: the chip's card for a mark, the definition otherwise.
     var explanation: String {
+        if shortest {
+            return String(localized: "The hadiths by how many narrators stand between the compiler and the Prophet ﷺ, a length at a time, the fewest first. The scholars call a short chain ‘aalee, high: fewer links, fewer chances of error, and they travelled far to hear one. Al-Bukhari's highest chains have three, his thulaathiyyaat; a long chain is naazil, low.")
+        }
         switch mark {
         case .agreed: return String(localized: "A hadith al-Bukhari and Muslim both narrated, from the same Companion. The scholars rank it highest among sahih hadiths: the two books the Ummah holds most authentic after the Quran agree on it.")
         case .qudsi: return String(localized: "The Prophet ﷺ relating what Allah said, in words that are not the Quran: its meaning is from Allah and, as most scholars hold, its wording from the Prophet ﷺ. It is not recited in the prayer as the Quran is, and like any hadith it is graded by its chain.")
@@ -836,6 +875,9 @@ struct HadithClass: Hashable, Identifiable {
 
     /// How the app knows, at the foot of the kind's page.
     var footnote: String {
+        if shortest {
+            return String(localized: "Counted from each narration's own chain as the app reads it, by its shortest road, and only where that road runs whole from the compiler's teacher to a Companion who names the Prophet ﷺ. A chain read with a narrator missing can look shorter than it is, and one read with a story's names in it longer, so the very shortest and the very longest are worth checking in their chains.")
+        }
         switch mark {
         case .agreed: return String(localized: "Taken from the compiler's own word where the book gives it (an-Nawawi, Ibn Hajar, at-Tabrizi); otherwise found by matching the wording and the Companion across the two books. A hadith the two word very differently may be left unmarked.")
         case .qudsi: return String(localized: "Marked from its words: \u{201C}from what he relates from his Lord\u{201D}, or \u{201C}Allah said\u{201D} followed by His own words. A qudsi hadith worded otherwise may be left unmarked.")
@@ -847,6 +889,7 @@ struct HadithClass: Hashable, Identifiable {
     }
 
     var systemImage: String {
+        if shortest { return "arrow.down.right.and.arrow.up.left" }
         switch mark {
         case .agreed: return "books.vertical.fill"
         case .qudsi: return "sparkles"
@@ -856,6 +899,7 @@ struct HadithClass: Hashable, Identifiable {
 
     /// The search's door to the kind's page ("Every Mutawaatir Hadith").
     var everyTitle: String {
+        if shortest { return String(localized: "Every Hadith With the Shortest Chains") }
         switch mark {
         case .agreed: return String(localized: "Every Agreed-Upon Hadith")
         case .qudsi: return String(localized: "Every Hadith Qudsi")
@@ -877,6 +921,9 @@ struct HadithClass: Hashable, Identifiable {
         (HadithClass(.agreed), ["agreed upon", "agreed", "muttafaq alayh", "muttafaq alaih", "muttafaq alaihi", "muttafaqun alayh",
                                 "muttafaqun alaihi", "mutafaq alayh", "mutafaq alaih", "متفق عليه", "المتفق عليه"]),
         (HadithClass(.qudsi), ["qudsi", "qudsee", "qudsy", "kudsi", "قدسي", "القدسي", "قدسيه", "القدسيه", "قدسية", "القدسية"]),
+        (HadithClass.shortestChains, ["shortest chain", "shortest chains", "shortest isnad", "short chain", "short chains",
+                                      "aalee", "aali", "ali isnad", "isnad aali", "high chain", "high chains",
+                                      "عالي", "العالي", "اسناد عالي", "الاسناد العالي", "العلو"]),
     ]
 
     /// Words that may stand beside the kind's name without changing what is asked.
@@ -908,6 +955,11 @@ struct HadithClass: Hashable, Identifiable {
     /// name, the attribution file's bits for an attribution.
     @MainActor
     func rows(in book: HadithCatalogBook) -> [Int] {
+        if shortest {
+            // Found in the shelf's one pass (`HadithKindCounts.shelf`), which the doors make off the
+            // main thread while they are on screen.
+            return HadithKindCounts.shelf().wholeChainRows(in: book.slug)
+        }
         if isLabel {
             let index = HadithAttributionIndex.shared
             let rows = mark.map { index.rows(slug: book.slug, $0) } ?? attribution.map { index.rows(slug: book.slug, [$0]) } ?? []
@@ -931,6 +983,9 @@ struct HadithKindCounts: Sendable {
     var attribution: [HadithAttribution: Int] = [:]
     /// Agreed upon and qudsi, by book slug.
     var marks: [HadithClass.Mark: [String: Int]] = [:]
+    /// The shortest chains (`HadithClass.shortestChains`), by length, then by book slug, each book's
+    /// rows in its order.
+    var lengthRows: [Int: [String: [Int]]] = [:]
     /// Rows the pack has no narrowest point for, and rows the attribution file leaves unplaced.
     var notCounted = 0
     var unplaced = 0
@@ -939,9 +994,22 @@ struct HadithKindCounts: Sendable {
     var total: Int { attribution.values.reduce(unplaced, +) }
 
     func count(_ kind: HadithClass) -> Int {
+        if kind.shortest { return lengths.reduce(0) { $0 + $1.count } }
         if let mark = kind.mark { return marks[mark]?.values.reduce(0, +) ?? 0 }
         if let attribution = kind.attribution { return self.attribution[attribution] ?? 0 }
         return kind.names.reduce(0) { $0 + (narrowness[$1] ?? 0) }
+    }
+
+    /// The Shortest Chains page's lengths, fewest narrators first, with how many hadiths each holds.
+    var lengths: [(length: Int, count: Int)] {
+        lengthRows.keys.sorted().map { length in
+            (length, lengthRows[length]?.values.reduce(0) { $0 + $1.count } ?? 0)
+        }
+    }
+
+    /// A book's rows on the Shortest Chains page, every length, in the book's order.
+    func wholeChainRows(in slug: String) -> [Int] {
+        lengthRows.values.flatMap { $0[slug] ?? [] }.sorted()
     }
 
     private static let lock = NSLock()
@@ -969,6 +1037,9 @@ struct HadithKindCounts: Sendable {
             }
             var named = 0
             for row in pack?.reachRows(slug: book.slug) ?? [] {
+                if HadithClass.isWholeChain(row.summary) {
+                    counts.lengthRows[row.summary.length, default: [:]][book.slug, default: []].append(row.idInBook)
+                }
                 guard let name = row.summary.narrowness else { continue }
                 counts.narrowness[name, default: 0] += 1
                 named += 1

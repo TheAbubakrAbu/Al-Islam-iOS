@@ -96,25 +96,32 @@ def hafs_texts():
     return out
 
 def riwayah_texts(key):
-    """packed riwayah key (e.g. 'susi') -> surah -> [(ayahId, text)] in order."""
+    """packed riwayah key (e.g. 'susi') -> surah -> [(ayahId, text)] in order.
+
+    Since the 2026-08-29 re-blocking (Scripts/reblock_packs.py) qiraat.qpk keeps all seven
+    readings in ONE block, back to back in directory order. A reading starts where the one
+    before it in the same block ended, not at the block's first byte, so each block is read
+    through with one reader that is carried from reading to reading.
+    """
     data, table, eager = _container_eager(BASE + '/Resources/Data/Quran/qiraat.qpk')
     r = R(eager)
+    readers = {}
     for _ in range(r.u32()):
         k = r.s_(); sc = r.u32(); order = []; counts = {}
         for _ in range(sc):
             sid = r.u32(); cnt = r.u32(); order.append(sid); counts[sid] = cnt
         blk = r.u16()
-        if k != key: continue
-        f_, off, cl, rl = table[blk]
-        raw = _dec(data[off:off+cl])
-        br = R(raw)
+        if blk not in readers:
+            f_, off, cl, rl = table[blk]
+            readers[blk] = R(_dec(data[off:off+cl]))
+        br = readers[blk]
         out = {}
         for sid in order:
             lst = []
             for _ in range(counts[sid]):
                 aid = br.u32(); lst.append((aid, br.s_()))
             out[sid] = lst
-        return out
+        if k == key: return out
     raise KeyError(key)
 
 DEFLATE_NAMES = {

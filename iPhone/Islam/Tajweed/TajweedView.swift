@@ -259,7 +259,7 @@ struct TajweedCourseView: View {
                         .foregroundColor(accent)
                 }
             }
-        })
+        }.folding(.message))
 
         if let next {
             // Where to pick up, as a door row under its own header (it was an eyebrow and a title

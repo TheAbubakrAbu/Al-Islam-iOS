@@ -54,6 +54,7 @@ struct HamzatulWaslView: View {
                 nounSection
                 verbSection
                 exceptionSection
+                raaSection
                 readOnSection
                 longVowelSection
                 sukoonSection
@@ -73,7 +74,7 @@ struct HamzatulWaslView: View {
             ArabicPracticeSelection.shared.clear()
         }
         #if DEBUG
-        // "-waslScrollTo <section>" (readOn, longVowel, sukoon, tanween, tanweenRows: the section ids
+        // "-waslScrollTo <section>" (raa, readOn, longVowel, sukoon, tanween, tanweenRows: the section ids
         // below) brings a section below the fold into a screenshot, and "-waslSelect <reference>"
         // ("11:42") selects that phrase's row so its ladder is open. The page cannot be scrolled or
         // tapped from a script.
@@ -283,6 +284,30 @@ struct HamzatulWaslView: View {
             Text("FIVE THAT ONLY LOOK LIKE A DAMMA")
         } footer: {
             Text("Their third letter carries a damma only because of the waaw after it; the verb's own vowel there is a kasra (imshiyoo became imshoo), so they start on \u{201C}i\u{201D}. The fifth, ٱمۡضُواْ (imDoo, 15:65), comes in the Quran only after wa. In ٱئۡتُواْ the hamza with a sukoon turns into a long \u{201C}ee\u{201D}: eetoo.")
+        }
+    }
+
+    // MARK: The raa after it
+
+    /// The starting vowel is the one kasrah a learner meets that is not the word's own. Abu read
+    /// ٱرۡجِعِيٓ's raa light because he starts it on "i", and asked three times before it made sense
+    /// (2026-12-07: "YO WHAT THE HECK HOW DID I NOT KNOW THAT okay can u add that somewhere in arabic
+    /// too"), so the rule sits right after the third-letter one. The rows' badges are the engine's
+    /// (`LetterWeightExampleRow`), and `TajweedPaintTests.testEverySaakinRaaAfterHamzatWaslIsHeavy`
+    /// holds all 51 sites in the Quran heavy.
+    private var raaSection: some View {
+        Section {
+            ArticleLead(String(localized: "Starting on ٱرۡجِعِيٓ you say \u{201C}irji\u{2019}ee\u{201D}, so its raa seems to come after a kasra, and a raa with a sukoon after a kasra is light. This one is heavy. That kasra is not part of the word: hamzatul waSl takes it only so the word can be started, and when you read on from the word before, it is gone. ٱلۡمُطۡمَئِنَّةُ ٱرۡجِعِيٓ is read al-muTma\u{2019}innatu rji\u{2019}ee."),
+                        eyebrow: String(localized: "THE RAA AFTER IT STAYS HEAVY"))
+                .id("waslSection_raa")
+
+            #if os(iOS)
+            ForEach(LetterWeightExamples.afterHamzatulWasl, id: \.self) { example in
+                LetterWeightExampleRow(example: example)
+            }
+            #endif
+        } footer: {
+            Text("Only a kasra that is the word\u{2019}s own makes a raa with a sukoon light, as in فِرۡعَوۡنَ (fir\u{2019}awn). The third letter picks the vowel you start on; it never makes that vowel part of the word. Reading on is no different: in أَمِ ٱرۡتَابُوٓاْ the kasra on the meem is only there to keep two sukoons apart. A raa with a sukoon comes right after hamzatul waSl 51 times in the Quran, and it is heavy every time.")
         }
     }
 

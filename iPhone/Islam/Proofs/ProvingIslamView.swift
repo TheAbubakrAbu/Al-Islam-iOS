@@ -38,7 +38,7 @@ struct ProvingIslamView: View {
             List {
                 Group {
                     if query.isEmpty {
-                        ResourceHeroSection(Self.hero)
+                        ResourceHeroSection(Self.hero.folding(.message))
 
                         chapterSections
 

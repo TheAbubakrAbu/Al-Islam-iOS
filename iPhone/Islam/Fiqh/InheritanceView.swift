@@ -729,7 +729,7 @@ struct InheritanceCalculatorView: View {
                         ]
                     ) {
                         InheritanceSharesArt()
-                    })
+                    }.folding(.message))
                 }
                 #endif
                 if shows("shares") { resultSection }
@@ -1005,6 +1005,9 @@ struct InheritanceCalculatorView: View {
                 }
                 .padding(.vertical, 2)
             } else {
+                #if os(iOS)
+                estateSplit
+                #endif
                 ForEach(result.awards) { award in
                     awardRow(award)
                 }
@@ -1031,9 +1034,47 @@ struct InheritanceCalculatorView: View {
         }
     }
 
+    #if os(iOS)
+    /// The whole estate as one bar, each heir's share in its own colour, in the order of the rows under
+    /// it, and what no heir in scope can claim in grey at the end (Abu, 2026-12-06: "add diagrams and
+    /// whatnot to other places too everywhere"). The rows carry the same colour as a dot beside the name,
+    /// and the fractions; the bar carries no text of its own.
+    private var estateSplit: some View {
+        let result = self.result
+        var parts = result.awards.enumerated().map { index, award in
+            DataSplitBar.Part(id: award.heir.rawValue, value: award.share.doubleValue,
+                              color: DataPalette.categorical(index),
+                              spoken: "\(award.heir.title) \(percent(award.share))")
+        }
+        if !result.unclaimed.isZero {
+            parts.append(DataSplitBar.Part(id: "unassigned", value: result.unclaimed.doubleValue,
+                                           color: Color.secondary.opacity(0.35),
+                                           spoken: String(localized: "Unassigned \(percent(result.unclaimed))")))
+        }
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("The estate, divided")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            DataSplitBar(parts: parts, height: 18)
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// The heir's colour in the bar above: its place among the awards.
+    private func heirColor(_ award: Faraid.Award) -> Color {
+        DataPalette.categorical(result.awards.firstIndex { $0.id == award.id } ?? 99)
+    }
+    #endif
+
     private func awardRow(_ award: Faraid.Award) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
+                #if os(iOS)
+                Circle()
+                    .fill(heirColor(award))
+                    .frame(width: 10, height: 10)
+                    .accessibilityHidden(true)
+                #endif
                 Text(award.count > 1 ? String(localized: "\(award.heir.title) (\(award.count))") : award.heir.title)
                     .font(.headline)
 

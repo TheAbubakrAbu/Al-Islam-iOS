@@ -46,6 +46,8 @@ struct AdhanView: View {
     #if os(iOS)
     /// About Prayer (TabAbout.swift), from the About capsule under the location.
     @State private var showAbout = false
+    /// The Islam-tab resource a capsule at the end of the row under the location opened (TabAbout.swift).
+    @State private var openResource: TabResource?
     #endif
     @State private var showBigQibla: Bool = {
         #if DEBUG
@@ -103,6 +105,16 @@ struct AdhanView: View {
         #endif
     }
 
+    /// DEBUG launch argument `-openQada`: the tab's root becomes Qada Prayers, as `-openPrayerTracker`
+    /// does for the tracker (its doors are rows two pushes down).
+    private var opensQadaDirectly: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-openQada")
+        #else
+        return false
+        #endif
+    }
+
     private var hoistsTrackerForDebug: Bool {
         #if DEBUG
         return ProcessInfo.processInfo.arguments.contains("-adhanTrackerFirst")
@@ -116,6 +128,8 @@ struct AdhanView: View {
         #if os(iOS)
         if opensPrayerTrackerDirectly {
             PrayerTrackerView()
+        } else if opensQadaDirectly {
+            QadaView()
         } else {
             adhanContent
         }
@@ -220,6 +234,8 @@ struct AdhanView: View {
     /// on 2026-11-24 when the other tabs' doors became capsules) and left it now, as those doors did: a
     /// door is offered once per screen. Pushed through `GlanceCalendarPushes`, the same doors the glance
     /// tiles use, so a capsule and a tile can never stack two pushes. The capsule gives the haptic.
+    /// (Qada Prayers was a capsule here for an afternoon; Abu, 2026-12-06: "put it in prayer tracker".
+    /// It is a row of the PRAYER TRACKER section now, `PrayerTrackerSection`.)
     private var calendarCapsules: [TabDoorCapsule] {
         [
             TabDoorCapsule(String(localized: "Prayer Calendar"), systemImage: "calendar") {
@@ -285,7 +301,8 @@ struct AdhanView: View {
                     // similar underneath location"): Tutorial and About first, as on every tab, then the
                     // two calendars, which left the ⋯ menu for it ("for adhan add the other two buttons
                     // from the top left").
-                    TabCapsuleRow(tab: .adhan, doors: calendarCapsules, underTiles: true) { showAbout = true }
+                    TabCapsuleRow(tab: .adhan, doors: calendarCapsules, underTiles: true,
+                                  openResource: { resource in if !showAbout, openResource == nil { openResource = resource } }) { showAbout = true }
                 }
 
                 if let board = flightBoard {
@@ -359,6 +376,8 @@ struct AdhanView: View {
         #if os(iOS)
         .skyPageFill(active: fillsSky, paused: !isOnScreen)
         .pushDestination(isPresented: $showAbout) { TabAboutView(tab: .adhan) }
+        // The row's related resources (Dhikr After Prayer, Rakah Counter, Tasbih, Masjids).
+        .pushDestination(item: $openResource) { TabResourceScreen(resource: $0) }
         #endif
         // Sections stay separate but sit close together, so the header cards stack instead of drifting apart.
         .compactListSectionSpacing()

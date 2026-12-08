@@ -27,10 +27,18 @@ OUT = HADITH / "HadithVocabulary.txt.xz"
 HEADER = "#shelf "
 
 
+# Packs the app ships but keeps off its Hadith shelf (Hisn al-Muslim is shown under Dua since
+# 2026-12-06). The app's fingerprint walks `HadithCatalogBook.all`, so they are left out here too:
+# with one counted, every export was refused as "built for other packs".
+OFF_SHELF = {"hisn_almuslim"}
+
+
 def shelf_fingerprint(folder: Path = HADITH) -> str:
-    """FNV-1a 64 over "slug:bytes\\n" for every .hpk, by slug: `HadithVocabulary.shelfFingerprint`."""
+    """FNV-1a 64 over "slug:bytes\\n" for every .hpk on the shelf, by slug: `HadithVocabulary.shelfFingerprint`."""
     value = 0xCBF29CE484222325
     for pack in sorted(folder.glob("*.hpk"), key=lambda p: p.stem):
+        if pack.stem in OFF_SHELF:
+            continue
         for byte in f"{pack.stem}:{pack.stat().st_size}\n".encode("utf-8"):
             value ^= byte
             value = (value * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF

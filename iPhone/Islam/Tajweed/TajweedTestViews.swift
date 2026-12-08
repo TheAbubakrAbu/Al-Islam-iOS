@@ -173,7 +173,7 @@ struct TajweedTestView: View {
                     }
                 }
             }
-        })
+        }.folding(.message))
     }
 
     private func reviewSection(_ tiers: [TajweedTestTier], toReview: Int) -> some View {

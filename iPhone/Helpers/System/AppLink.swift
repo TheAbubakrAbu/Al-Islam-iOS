@@ -27,6 +27,7 @@ import LinkPresentation
 //   name=5             one of the 99 Names     islam=commonDuas   a resource of the Islam tab
 //   tajweed=sukoon     a page of Tajweed Foundations (`TajweedTopic.linkKey`)
 //   lesson=sukoon      a lesson of the Tajweed Course
+//   grammar=verb-forms a page of Arabic Grammar (`ArabicGrammarTopic.linkKey`)
 //   tafsir=2:255  translations=2:255  qiraah=2:255               an ayah's tafsir or comparison sheet
 //   explanation=bukhari:1   a hadith's explanation   explanation=5907   a Hadith Encyclopedia entry
 //   tab=settings       a tab, nothing pushed
@@ -59,6 +60,8 @@ enum AppLink: Equatable {
     case tajweed(String)
     /// A lesson of the Tajweed Course, by its id in the course pack ("sukoon").
     case lesson(String)
+    /// A page of Arabic Grammar, by its `ArabicGrammarTopic.linkKey` ("verb-forms").
+    case grammar(String)
     /// An ayah's tafsir sheet, opened over the reader at the ayah.
     case tafsir(surah: Int, ayah: Int)
     /// An ayah's Translation Comparison, opened over the reader at the ayah.
@@ -89,6 +92,7 @@ enum AppLink: Equatable {
         case .resource: return "islam"
         case .tajweed: return "tajweed"
         case .lesson: return "lesson"
+        case .grammar: return "grammar"
         case .tafsir: return "tafsir"
         case .translations: return "translations"
         case .qiraah: return "qiraah"
@@ -109,6 +113,7 @@ enum AppLink: Equatable {
         case .resource(let raw): return raw
         case .tajweed(let key): return key
         case .lesson(let id): return id
+        case .grammar(let key): return key
         case .tafsir(let surah, let ayah), .translations(let surah, let ayah), .qiraah(let surah, let ayah):
             return "\(surah):\(ayah)"
         case .explanation(let slug, let reference): return "\(slug):\(reference)"
@@ -177,6 +182,9 @@ enum AppLink: Equatable {
         case "lesson":
             guard Self.isIdentifier(value) else { return nil }
             self = .lesson(value)
+        case "grammar":
+            guard Self.isIdentifier(value) else { return nil }
+            self = .grammar(value)
         case "tafsir", "translations", "qiraah":
             // One ayah, written the way a quran link writes it.
             let parts = value.split(whereSeparator: { ":/.-".contains($0) })
@@ -301,6 +309,10 @@ extension AppLink {
         if let topic = TajweedTopic.topic(pageID: id) {
             // The pages are translated, so the share sheet's title is the one the reader sees.
             return (.tajweed(topic.linkKey), topic.title.localizedDisplay)
+        }
+        if let topic = ArabicGrammarTopic.topic(pageID: id) {
+            // `title` is already the reader's language.
+            return (.grammar(topic.linkKey), topic.title)
         }
         if id.hasPrefix(IslamArticle.lessonPrefix) {
             let key = String(id.dropFirst(IslamArticle.lessonPrefix.count))
@@ -463,6 +475,10 @@ enum AppLinkRouter {
             // The course parses its pack before the push (IslamView), and a lesson it does not carry
             // shows its own "could not be loaded" line over the course.
             navigation.openIslam(.page(.lesson(id)))
+        case .grammar(let key):
+            // A page this build does not carry (a later version's) opens Arabic Grammar itself.
+            navigation.openIslam(ArabicGrammarTopic(linkKey: key).map { .page(.grammar($0.rawValue)) }
+                                 ?? .resource("arabicGrammar"))
         case .tafsir(let surah, let ayah), .translations(let surah, let ayah), .qiraah(let surah, let ayah):
             #if HAS_QURAN
             // The reader goes to the ayah first, so closing the sheet leaves the reader on it.

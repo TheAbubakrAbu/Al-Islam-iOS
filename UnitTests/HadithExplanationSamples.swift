@@ -42,5 +42,5 @@ enum HadithExplanationSamples {
         (slug: "virtues_quran", idInBook: 4, entry: "5775"),
         (slug: "virtues_quran", idInBook: 6, entry: "65099"),
     ]
-    static let linkedRows = 6499
+    static let linkedRows = 6501
 }

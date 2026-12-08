@@ -70,6 +70,7 @@ each book's own.
 """
 import itertools
 import json
+import re
 import struct
 import sys
 import time
@@ -218,6 +219,23 @@ def read_similar():
                 matches.append((SLUGS[book], other, tier))
                 SCORES[(slug, id_in_book, SLUGS[book], other)] = (tier, score)
             out[(slug, id_in_book)] = matches
+    return out
+
+
+def read_generations():
+    """{narrator id: generation} from HadithNarrators.qpk (1 the Companions, 0 unknown)."""
+    eager, blocks, fields = chains.read_container(chains.NARRATORS_OUT)
+    pos = 4
+    for _ in range(struct.unpack_from('<I', eager, 0)[0]):
+        pos += 4 + struct.unpack_from('<I', eager, pos)[0]
+    count = struct.unpack_from('<I', eager, pos)[0]
+    out = {}
+    for narrator_id, payload in chains.rows_of(blocks[0], count):
+        # name, then u32 narrations, from the Prophet, teacher, ends, six grades, u8 books and their
+        # u32 counts, u8 generation (decodeProfile, HadithNarrators.swift).
+        at = 4 + struct.unpack_from('<I', payload, 0)[0] + 4 * 4 + 4 * 6
+        at += 1 + 4 * payload[at]
+        out[narrator_id] = payload[at]
     return out
 
 
@@ -778,17 +796,154 @@ def narrowest_all(index, roots, chain_rows, counts, family, pointing):
     return out
 
 
-def own_length(key, chain_rows):
-    """How many narrators the row's own chain has on its shortest road, the Prophet ﷺ and the compiler
-    left out, twice over plus one when it names the Prophet ﷺ (Abu, 2026-11-30: "how many people in the
-    chain?"); 0 for a row with no chain the app reads."""
+def own_length(key, chain_rows, teachers, generations):
+    """How many narrators the row's own chain has on its counted road, the Prophet ﷺ and the compiler
+    left out (Abu, 2026-11-30: "how many people in the chain?"), times four, plus two when that road is
+    whole (`whole_road`), plus one when the chain names the Prophet ﷺ; 0 for a row with no chain the
+    app reads."""
     if key not in chain_rows:
         return 0
-    parsed = chain_rows[key][0]
-    lengths = [len(path) for path in paths(parsed) if path]
-    if not lengths:
+    parsed, raw = chain_rows[key][0], chain_rows[key][1]
+    roads = [story_told(piece, generations) for path in paths(parsed) if path
+             for piece in chains_read_as_one(path, teachers[key[0]], raw, generations)]
+    if not roads:
         return 0
-    return min(lengths) * 2 + (1 if parsed['prophet'] else 0)
+    # A road counts when its foot is one of the compiler's own teachers: a narrator the same book
+    # names at the foot of TEACHER_FEET or more chains of one road. A road that starts mid-chain is
+    # short by everyone under its joint: Musnad Ahmad 20337 ("... عن الحسن، عن أبي بكرة، وعن محمد بن
+    # سيرين، عن أبي بكرة") and 24578 ("عن الزهري، قال وأخبرني عروة بن الزبير، أن عائشة") read as two
+    # narrators to the Prophet ﷺ, at the head of the Shortest Chains page (2026-12-06), where their
+    # chains have five. Where no road's foot is a teacher, "وعن" ("and from") still marks a road
+    # joined on below.
+    taught = [path for path in roads if teachers[key[0]][foot_key(path[-1], raw)] >= TEACHER_FEET]
+    if len(roads) > 1 and taught:
+        road = min(taught, key=len)
+    else:
+        road = min([path for path in roads if not hangs_from_a_road(path, raw)] or roads, key=len)
+    whole = ((len(roads) == 1 or bool(taught)) and whole_road(key[0], road, generations)
+             and not corroborated(road, raw))
+    return len(road) * 4 + (2 if whole else 0) + (1 if parsed['prophet'] else 0)
+
+
+def corroborated(road, raw):
+    """Whether a road takes in a narrator the text brings with "تابعه" ("he was corroborated by"): a
+    second chain beside the first, not a link of it. Al-Bukhari 4826 ("حدثنا عثمان، حدثنا جرير، عن
+    منصور، مثله. تابعه بشر عن ابن المبارك، عن شعبة. وتابعه ابن جريج ...") read as ten narrators for
+    five, at the foot of the Shortest Chains page (2026-12-06)."""
+    for node in road:
+        if 0 <= node.verb < len(raw):
+            word = re.sub(r'[\u064B-\u0652\u0670\u0640]', '', raw[node.verb]).strip('،,.:؛\u200f')
+            if re.match(r'^و?تابع', word):
+                return True
+    return False
+
+
+# How many generations later than the narrator it seems to hear from a compiler's teacher must stand
+# for the two to be two chains read as one (`chains_read_as_one`).
+JOINT_GENERATIONS = 2
+
+
+def chains_read_as_one(road, teachers, raw, generations):
+    """A road split into the chains it holds where the reader ran two together. A compiler who gives a
+    second chain without a "ح" has it read as one road through both: al-Bukhari 2788 ("حدثنا مسدد ...
+    عن علي، حدثنا قبيصة، حدثنا سفيان ... سمعت عليا") read as eleven narrators, 5972 and Musnad Ahmad
+    1275 and 1681 as ten, where each chain has five (2026-12-06, the longest rows of the Shortest
+    Chains page). The mark: a narrator named a second time (the same id, or the same name where the
+    reader gave the second naming another id, as Ahmad 1681's "عبد الله بن جعفر"), heard from one of
+    the compiler's teachers (`teachers`, by `foot_key`) who stands JOINT_GENERATIONS or more
+    generations after the first naming. The chain above that teacher is one; the other runs from the
+    second naming down, under the part of the road above the first. A name repeated without both (a
+    relation the reader gave the wrong id, Malik 308's "or from") is left alone."""
+    seen = {}
+    for at, node in enumerate(road):
+        keys = [key for key in (node.narrator, written_name(node, raw)) if key]
+        first = next((seen[key] for key in keys if key in seen), None)
+        if first is not None and at:
+            above = road[at - 1]
+            heard, teacher = generations.get(road[first].narrator, 0), generations.get(above.narrator, 0)
+            if (heard and teacher and teacher - heard >= JOINT_GENERATIONS
+                    and teachers[foot_key(above, raw)] >= TEACHER_FEET):
+                return (chains_read_as_one(road[:at], teachers, raw, generations)
+                        + chains_read_as_one(road[:first] + road[at:], teachers, raw, generations))
+        for key in keys:
+            seen.setdefault(key, at)
+    return [road]
+
+
+def written_name(node, raw):
+    """A narrator's name as the chain writes it, marks and "و" off ("عبد الله بن جعفر"), for a name of
+    two words or more; None for one word ("سفيان"), which too many share."""
+    words = [re.sub(r'[\u064B-\u0652\u0670\u0640]', '', word).strip('،,.:؛\u200f') for word in raw[node.first:node.last + 1]]
+    if words and words[0].startswith('و') and len(words[0]) > 2:
+        words[0] = words[0][1:]
+    return ('name', ' '.join(words)) if len(words) >= 2 else None
+
+
+# Companions in a row at the top of a road past which they are the people a story names, not a chain.
+STORY_COMPANIONS = 4
+
+
+def story_told(road, generations):
+    """A road counted from the Companion who tells the story, where STORY_COMPANIONS or more stand in a
+    row at its top: an-Nasa'i 3614, 3615 and 3188, where al-Ahnaf hears Uthman ask Ali, Talha, az-Zubayr
+    and Sa'd ("أنشدكم بالله"), read as eleven and ten narrators for seven (2026-12-06). Two or three in a
+    row are left whole: a Companion from a Companion is common, and three can be a true chain (at-
+    Tirmidhi 3117: Sahl from Marwan from Zayd ibn Thabit)."""
+    companions = 0
+    for node in road:
+        if generations.get(node.narrator) != 1:
+            break
+        companions += 1
+    return road[companions - 1:] if companions >= STORY_COMPANIONS else road
+
+
+# A narrator at the foot of this many one-road chains of a book is one of its compiler's teachers.
+TEACHER_FEET = 3
+# The fewest narrators a whole road to a Companion can have: the compiler's teacher, a Successor, the
+# Companion (al-Bukhari's thulaathiyyaat; Malik's Muwatta' counts Malik himself). Muslim, Abu Dawud and
+# an-Nasa'i start at four: every one of their rows that read three on 2026-12-06 was a chain cut short
+# (Muslim 5109 leaves out al-Layth under Muhammad ibn Rumh; Abu Dawud 3094 has Yahya hear Aisha).
+SHORTEST_WHOLE = 3
+SHORTEST_WHOLE_IN = {'muslim': 4, 'abudawud': 4, 'nasai': 4}
+
+
+def whole_road(slug, road, generations):
+    """Whether a counted road runs whole, from the compiler's teacher up to a Companion: its top is a
+    Companion in the narrators pack (generation 1), and it is not shorter than a whole road can be. A
+    road that stops at a Successor or later, or that skips a generation, was cut short where it was
+    read; the Shortest Chains page lists only whole roads."""
+    top = road[0].narrator
+    return bool(top) and generations.get(top) == 1 and len(road) >= SHORTEST_WHOLE_IN.get(slug, SHORTEST_WHOLE)
+
+
+def foot_key(node, raw):
+    """Who stands at a road's foot: their narrator id, or the folded words where none was found."""
+    if node.narrator:
+        return node.narrator
+    return ('text', ' '.join(re.sub(r'[\u064B-\u0652\u0670\u0640]', '', word).strip('،,.')
+                             for word in raw[node.first:node.last + 1]))
+
+
+def compilers_teachers(chain_rows):
+    """{slug: Counter of foot keys}: who stands at the foot of each book's chains of one road."""
+    out = defaultdict(Counter)
+    for (slug, _), row in chain_rows.items():
+        parsed, raw = row[0], row[1]
+        if parsed['branches']:
+            continue
+        for path in paths(parsed):
+            if path:
+                out[slug][foot_key(path[-1], raw)] += 1
+    return out
+
+
+def hangs_from_a_road(path, raw):
+    """Whether a road's foot is joined on with "وعن" rather than told by the compiler's teacher."""
+    verb = path[-1].verb
+    if not 0 <= verb < len(raw):
+        return False
+    word = re.sub(r'[\u064B-\u0652\u0670\u0640]', '', raw[verb]).strip('،,.')
+    return word == 'وعن'
 
 
 # MARK: - The pack
@@ -798,10 +953,11 @@ def row_values(index, counts, narrow, chain_rows):
     own length, cut count, cut ids...)} for every row the pack lists: the rows with a tree, and the rows
     with a chain and no tree (one narration, one book)."""
     out = {}
+    teachers, generations = compilers_teachers(chain_rows), read_generations()
     for key in counts:
         tree_id, narrations, in_books = index.get(key, (0, 1, 1))
         flow, top, bottom, counted, cut = narrow[key]
-        out[key] = (tree_id, narrations, in_books, counts[key], flow, top, bottom, counted, own_length(key, chain_rows),
+        out[key] = (tree_id, narrations, in_books, counts[key], flow, top, bottom, counted, own_length(key, chain_rows, teachers, generations),
                     len(cut), *cut)
     return out
 
@@ -817,8 +973,9 @@ def write_pack(index, trees, counts, shelf_list, books, values):
                       narrations in the tree, varint books in it, varint chains (`rank`), varint the
                       narrowest point (`narrowest_all`), then (2026-11-30) varint TOP and varint BOTTOM
                       (how many narrators head and foot the counted chains, 0 where unsaid), varint how
-                      many narrations the narrowest point was counted over, varint the own chain's length (narrators on its shortest road, times two, plus one when it
-                      names the Prophet ﷺ; 0 with no chain), varint how many narrators stand at the
+                      many narrations the narrowest point was counted over, varint the own chain's length (narrators on its counted road, times four, plus two when
+                      that road runs whole to a Companion, plus one when it names the Prophet ﷺ; 0
+                      with no chain; times two before 2026-12-06), varint how many narrators stand at the
                       narrowest point by name, and that many varint narrator ids (0 for a relation)
       block B..       the trees, SHARD to a block by tree id (1-based): a row block, a row's payload
                       the tree in preorder (`serialize`)
@@ -922,7 +1079,7 @@ def write_samples(index, roots, names, counts, shelf_list, books, values):
              + ', '.join(f'("{slug}", {i}, {"true" if values[(slug, i)][0] else "false"}, {values[(slug, i)][3]}, {values[(slug, i)][4]})'
                          for slug, i in NARROWEST_SAMPLES) + ']',
              '    /// The same rows\' ends, narrations counted and own chain (2026-11-30): (slug, id, top, bottom,',
-             '    /// counted, own length x2 + raised, cut ids).',
+             '    /// counted, own length x4 + whole x2 + raised, cut ids).',
              '    static let ends: [(slug: String, idInBook: Int, top: Int, bottom: Int, counted: Int, length: Int, cut: [Int])] = ['
              + ', '.join(f'("{slug}", {i}, {values[(slug, i)][5]}, {values[(slug, i)][6]}, {values[(slug, i)][7]}, {values[(slug, i)][8]}, '
                          f'[{", ".join(str(n) for n in values[(slug, i)][10:])}])'

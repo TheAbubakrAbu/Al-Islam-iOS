@@ -214,7 +214,7 @@ struct PreservationMemoryView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Preserved in the Hearts")
+        .navigationTitle(AppLanguage.article("Preserved in the Hearts"))
         .englishArticle().selectableArticleList(article: "PreservationMemoryView")
     }
 
@@ -364,7 +364,7 @@ struct PreservationWritingView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Written in His Lifetime")
+        .navigationTitle(AppLanguage.article("Written in His Lifetime"))
         .englishArticle().selectableArticleList(article: "PreservationWritingView")
     }
 
@@ -656,6 +656,7 @@ struct PreservationScriptView: View {
             .longOnly(.ayah("29:48")),
             .longOnly(.hadith("bukhari:1913", cite: "Sahih al-Bukhari 1913", arabic: 31...37, english: [4...14])),
             .shortOnly(.text("Arabic in the time of the Prophet Muhammad (peace and blessings be upon him) was written with far fewer marks than it is today. Several letters shared one shape, the dots that tell them apart were used sparingly, and there were no signs at all for the short vowels. A reader did not decode such writing from nothing: he already knew the language, and usually the text, and the writing reminded him of what he knew.")),
+            .letterShapes,
             .text("So the Quran did not come to the Arabs as a book to be read off a page. It came as speech, recited to them, and the writing that followed was in the service of that speech."),
         ]),
         ArticleSection("TAUGHT FROM MOUTH TO EAR", [
@@ -701,7 +702,7 @@ struct PreservationScriptView: View {
             .shortOnly(.text("Abu al-Aswad chose a scribe and had him put a dot above a letter when he opened his lips, beside it when he rounded them, and beneath it when he lowered them, with two dots for a nasal ending. The dots were written in a colour different from the ink of the text, usually red, so that no one could mistake them for part of the writing.")),
             .table("Abu al-Aswad’s vowel dots", columns: ["When he", "The scribe put"], rows: [
                 ["Opened his lips", "A dot above the letter"],
-                ["Rounded them", "A dot beside it"],
+                ["Rounded them", "A dot beside it, in front of the letter (to its left)"],
                 ["Lowered them", "A dot beneath it"],
                 ["Followed with a nasal sound", "Two dots"],
             ], note: "The dots were written in a colour different from the ink of the text, usually red."),
@@ -709,17 +710,19 @@ struct PreservationScriptView: View {
         ]),
         ArticleSection("DOTS FOR LETTERS, THEN AL-KHALEEL'S SIGNS", [
             .longOnly(.markdown("The next step distinguished the letters themselves. The reports name two students of Abu al-Aswad in Basrah, **NaSr ibn Aasim al-Laythi** and **Yahya ibn Ya‘mur**, who in the time of al-Hajjaaj ibn Yusuf, governor of Iraq for the caliph Abd al-Malik ibn Marwaan, set out the system of **i‘jaam**: one, two or three dots, above or below, that tell ba from ta from tha and jeem from ha from kha. These were written in the ink of the letters, to keep them apart from the red vowel dots. Since dots of this kind already appear in writing of the Companions’ time, their work was to make the dotting complete and consistent, which is why the scholars differ over whether the first copies carried some dots. On either view the copies went out without the full dotting that a reader today expects.")),
-            .longOnly(.text("A page now carried two kinds of dot in two colours, and it grew crowded. Al-Khaleel ibn Ahmad al-Faraaheedi of Basrah (d. 170 AH / 786 CE), the founder of Arabic prosody and the author of its first dictionary, replaced the vowel dots with small letters drawn from the sounds themselves: a small slanting alif above the letter for a, a small waw for u, and a small ya beneath for i, later reduced to a stroke; the sign written twice for the nunation of an indefinite ending; the head of a shin, from shadeed, for a doubled letter; and the head of an ‘ayn for the hamzah, which is pronounced close to it. With little change, these are the vowel signs every reader of Arabic uses today.")),
+            .longOnly(.text("A page now carried two kinds of dot in two colours, and it grew crowded. Al-Khaleel ibn Ahmad al-Faraaheedi of Basrah (d. 170 AH / 786 CE), the founder of Arabic prosody and the author of its first dictionary, replaced the vowel dots with small letters drawn from the sounds themselves: a small slanting alif above the letter for a, a small waw for u, and a small ya beneath for i, later reduced to a stroke; the sign written twice for the nunation of an indefinite ending; the head of a shin, from shadeed, for a doubled letter; a khaa, from khafeef, light, for a letter with no vowel; and the head of an ‘ayn for the hamzah, which is pronounced close to it. With little change, these are the vowel signs every reader of Arabic uses today.")),
             .longOnly(.table("Al-Khaleel’s signs", columns: ["For", "He drew"], rows: [
                 ["a", "A small slanting alif above the letter"],
                 ["u", "A small waw"],
                 ["i", "A small ya beneath, later reduced to a stroke"],
                 ["Nunation", "The sign written twice"],
                 ["A doubled letter", "The head of a shin, from shadeed"],
+                ["No vowel", "A khaa, from khafeef, light: the sukoon still printed today"],
                 ["The hamzah", "The head of an ‘ayn, which is pronounced close to it"],
             ], note: "With little change, these are the vowel signs every reader of Arabic uses today.")),
             .longOnly(.text("The scholars did not accept these additions without thought. Some of the early generations disliked putting into the muSHaf anything that had not been in Uthman’s copies, and ad-Daani reports that Malik (may Allah have mercy on him) allowed dots in the small copies from which children were taught but not in the master copies. Once it was clear that the marks guarded the text and could not be mistaken for it, the scholars agreed they were permitted. An-Nawawi (d. 676 AH / 1277 CE, may Allah have mercy on him) writes in at-Tibyaan that dotting and vowelling the muSHaf is recommended, because it protects the text from error and distortion.")),
             .shortOnly(.text("Abu al-Aswad’s students in Basrah then made the dots that tell ba from ta from tha complete and consistent, written in the ink of the letters to keep them apart from the red vowel dots. When the page grew crowded, al-Khaleel ibn Ahmad (d. 170 AH / 786 CE) replaced the vowel dots with small signs drawn from the sounds themselves, which with little change are the vowel signs every reader of Arabic uses today. Once it was clear that the marks guarded the text and could not be mistaken for it, the scholars agreed they were permitted.")),
+            .scriptStages,
             .chain([
                 ArticleChainLink("Uthman’s copies", "around 25 AH (645 CE): the rasm, with few dots and no vowel signs"),
                 ArticleChainLink("Abu al-Aswad ad-Du’ali", "d. 69 AH (688 CE): red dots for the vowels"),
@@ -729,6 +732,21 @@ struct PreservationScriptView: View {
                 ArticleChainLink("Cairo, 1342 AH (1924 CE)", "the printed standard, in the reading of Hafs"),
                 ArticleChainLink("Madinah, 1405 AH (1985 CE)", "the muSHaf of the King Fahd Complex"),
             ], caption: "From Uthman’s copies to the printed muSHaf: the marks added around the rasm, century by century, while its letters stayed as they were first written."),
+        ]),
+        ArticleSection("COLOURS AND REGIONS", [
+            .longOnly(.markdown("The marks did not look the same in every city, and they did not change all at once. Ad-Daani, writing in al-Andalus in the fifth century AH, describes each region’s practice in his book on dotting, **al-MuHkam**. Everywhere the dots that tell letters apart were written in the black of the text and the vowels in another colour. In the copies of Madinah the vowels, the sukoon and the shaddah were red and the hamzah yellow; in Iraq all of them were red. The scribes of al-Andalus added a dot in green or blue on the alif of waSl, and ad-Daani describes an Andalusian muSHaf of 227 AH (841–842 CE) written so, with red vowels, yellow hamzahs and green on the alif of waSl.")),
+            .shortOnly(.text("The marks did not look the same in every city. The dots that tell letters apart were written in the black of the text and the vowels in red; Madinah wrote the hamzah in yellow, and al-Andalus put a green or blue dot on the alif of waSl.")),
+            .table("Colours in a dotted muSHaf", columns: ["Colour", "What it marked"], rows: [
+                ["Black, the ink of the text", "The dots that tell letters apart"],
+                ["Red", "The vowels, and in Madinah the sukoon and the shaddah too"],
+                ["Yellow", "The hamzah, in the copies of Madinah"],
+                ["Green or blue", "The alif of waSl, in al-Andalus"],
+            ], note: "In Iraq the scribes wrote all the marks in red, the hamzah included (ad-Daani, al-MuHkam)."),
+            .longOnly(.markdown("The West also kept its own dots for two letters. “The people of the Maghrib,” ad-Daani writes, “put one dot beneath the faa and one above the qaaf,” where the East puts one dot above the faa and two above the qaaf. Maghribi copies kept this, and the muSHafs printed in North Africa in the riwaayah of Warsh still dot the two letters so at the start and in the middle of a word, leaving them without a dot at its end.")),
+            .shortOnly(.text("The West also kept its own dots for two letters: one beneath the faa and one above the qaaf, as the muSHafs printed in North Africa in the riwaayah of Warsh still write them.")),
+            .versus(ArticleVersus.Side("In the East", arabic: "ـفـ ـقـ", caption: "One dot above the faa, two above the qaaf"), ArticleVersus.Side("In the Maghrib", arabic: "ـڢـ ـڧـ", caption: "One dot beneath the faa, one above the qaaf")),
+            .longOnly(.markdown("Al-Khaleel’s signs took centuries to win the muSHaf. Ad-Daani calls them **shakl ash-shi‘r**, the vowelling of poetry, and held that leaving them out of the muSHaf was better: for the Quran he kept to the dots. Yet the signs were already spreading in Quran copies from the fourth century AH, and the Quran that **Ibn al-Bawwaab** copied in Baghdad in 391 AH (1000–1001 CE) is fully vowelled in the same ink as its text. In the East the red dots had all but gone by the sixth century AH; in the Maghrib they lasted longer.")),
+            .shortOnly(.text("Al-Khaleel’s signs took centuries to win the muSHaf. Ad-Daani, in the fifth century AH, still preferred the dots for the Quran, but the signs spread in its copies from the fourth century AH, and in the East the red dots had all but gone by the sixth.")),
         ]),
         ArticleSection("MARKING THE AAYAAT, THE PARTS AND THE PAUSES", [
             .longOnly(.text("The earliest copies already mark where each ayah ends, with a small cluster of strokes or dots between the words, but they give no numbers. Later copyists added a sign after every fifth and every tenth ayah, then the name of each surah and its number of aayaat in a band of colour at its head, drawn so that it could never be read as text. The numbered circle at the end of each ayah in a printed muSHaf is the last stage of the same practice.")),
@@ -790,7 +808,7 @@ struct PreservationManuscriptsView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("The Oldest Manuscripts")
+        .navigationTitle(AppLanguage.article("The Oldest Manuscripts"))
         .englishArticle().selectableArticleList(article: "PreservationManuscriptsView")
     }
 
@@ -1057,7 +1075,7 @@ struct PreservationClaimsView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Answering the Claims of Corruption")
+        .navigationTitle(AppLanguage.article("Answering the Claims of Corruption"))
         .englishArticle().selectableArticleList(article: "PreservationClaimsView")
     }
 

@@ -517,7 +517,12 @@ struct IslamView: View {
                                           "read it on", "tongue twisters", "say it fast"]
             case .arabicGrammar: return ["grammar", "nahw", "sarf", "i'raab", "iraab", "irab", "case endings",
                                          "pronouns", "endings", "noun", "ism", "verb", "fi'l", "harf", "particles",
-                                         "plurals", "dual", "gender", "masculine", "feminine", "past", "present", "command"]
+                                         "plurals", "dual", "gender", "masculine", "feminine", "past", "present", "command",
+                                         // The full reference's pages (2026-12-06).
+                                         "foundations", "roots", "patterns", "verb forms", "weak verbs", "mubtada", "khabar",
+                                         "faa'il", "kaana", "inna", "idaafah", "adjectives", "haal", "tamyeez", "illaa",
+                                         "conditional", "demonstratives", "relative pronouns", "definite", "diptotes",
+                                         "participle", "masdar", "parsing", "glossary"]
             case .quranWords: return ["vocabulary", "words", "common words", "most common", "frequency", "meanings",
                                       "understand", "learn words", "flashcards", "lemma", "root", "roots",
                                       "tajweed rules", "rule counts", "how often"]
@@ -1920,6 +1925,7 @@ struct IslamView: View {
         case .miracle: return .miraclesOfQuran
         case .tajweed: return .tajweedFoundations
         case .lesson: return .tajweedCourse
+        case .grammar: return .arabicGrammar
         }
     }
 
@@ -1982,6 +1988,13 @@ struct IslamView: View {
         case .lesson(let id):
             // A lesson this build does not carry says so over the course (`TajweedLessonScreen`).
             TajweedLessonScreen(lessonID: id)
+        case .grammar(let raw):
+            // With Previous | Next at its foot, as the index opens it.
+            if let topic = ArabicGrammarTopic(rawValue: raw) {
+                topic.pagedDestination
+            } else {
+                ArabicGrammarView().islamSettingsToolbar()
+            }
         }
     }
 
@@ -2003,11 +2016,23 @@ struct IslamView: View {
 
     @ViewBuilder
     private func resourceRoot(for destination: IslamDestination) -> some View {
-        switch destination {
-        case .moreResources:
+        if destination == .moreResources {
             if #available(iOS 16.0, *) {
                 moreResourcesScreen
             }
+        } else {
+            Self.resourceScreen(for: destination)
+        }
+    }
+
+    /// A resource's own screen. Static, so another tab can push the very screen this tab opens
+    /// (`openedElsewhere(_:)`); More Resources, the one screen built from this tab's state, is drawn by
+    /// `resourceRoot` and never reaches here.
+    @ViewBuilder
+    private static func resourceScreen(for destination: IslamDestination) -> some View {
+        switch destination {
+        case .moreResources:
+            EmptyView()
         case .askAI:
             if #available(iOS 16.0, *) {
                 AskAIChatView()
@@ -2093,6 +2118,33 @@ struct IslamView: View {
             #if HAS_QURAN
             QiraatExplorerView()
             #endif
+        }
+    }
+
+    /// The symbol of a resource another tab links to (`TabResource`, TabAbout.swift), by its raw value;
+    /// nil when this build does not list it (a sibling app without it, the Rakah Counter on a Mac), and
+    /// the door is then left off.
+    static func resourceSymbol(_ raw: String) -> String? {
+        guard let destination = IslamDestination(rawValue: raw),
+              IslamDestination.available.contains(destination) else { return nil }
+        return destination.systemImage
+    }
+
+    /// A resource pushed on ANOTHER tab's stack, dressed as this tab dresses it (`destinationView`):
+    /// the Islam Settings gear, Start Here's tick, and the tab's text size, which this tab sets once
+    /// on its own container and a pushed copy elsewhere would not inherit.
+    @ViewBuilder
+    static func openedElsewhere(_ raw: String) -> some View {
+        if let destination = IslamDestination(rawValue: raw) {
+            Group {
+                if destination.placesOwnSettingsGear {
+                    resourceScreen(for: destination)
+                } else {
+                    resourceScreen(for: destination).islamSettingsToolbar()
+                }
+            }
+            .islamTextSize()
+            .onAppear { StartHere.markVisited(resource: raw) }
         }
     }
     #endif

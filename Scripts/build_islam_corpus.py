@@ -202,6 +202,16 @@ TAJWEED_PLAIN_STRIPS = TAJWEED_PLAIN_TITLES | {"Letter", "Letters"}
 LADDER_RE = re.compile(r"HadithGradeLadder\(\)|(?<!\w)\.gradeLadder\b")
 # The classes of report by how many carried it (`HadithCountLadder`, its own card since 2026-11-22).
 COUNT_LADDER_RE = re.compile(r"HadithCountLadder\(\)|(?<!\w)\.countLadder\b")
+# Where the dots and the vowel signs came from (2026-12-06, ScriptHistoryDiagrams.swift): one phrase of 9:3 at
+# each stage of the writing (`ScriptStagesCard`, `.scriptStages`) and the outlines letters shared before the
+# dots (`LetterShapesCard`, `.letterShapes`). Their words are the `ScriptStage(` and `LetterShape(` tables there.
+SCRIPT_HISTORY = ROOT / "iPhone/Islam/Arabic/ScriptHistoryDiagrams.swift"
+SCRIPT_STAGES_RE = re.compile(r"ScriptStagesCard\(\)|(?<!\w)\.scriptStages\b")
+LETTER_SHAPES_RE = re.compile(r"LetterShapesCard\(\)|(?<!\w)\.letterShapes\b")
+SCRIPT_STAGE_ROW_RE = re.compile(r"(?<![\w.])ScriptStage\(\s*\.\w+\s*,\s*when:\s*(" + STR + r")\s*,\s*who:\s*(" + STR
+                                 + r")\s*,\s*change:\s*(" + STR + r")\s*\)", re.S)
+LETTER_SHAPE_ROW_RE = re.compile(r"(?<![\w.])LetterShape\(\s*(" + STR + r")\s*,\s*letters:\s*(" + STR + r")\s*,\s*names:\s*("
+                                 + STR + r")\s*\)", re.S)
 
 # A video row (`ArticleVideoLink`, ArticleDesign.swift): its title and the caption under it ("Arabic 101, on
 # YouTube"; the channel defaults to Arabic 101, empty reads "YouTube"), and a picture opened full screen
@@ -250,11 +260,12 @@ ROOT_RELATIVE_RE = re.compile(r"\.init\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s
 # What the Diagrams version of a page keeps: its diagrams and its key terms (`ArticleBlock.isVisual` in
 # ArticleLength.swift keeps the same list). By block case, and by the card a view-based page draws for it.
 VISUAL_CASES = ["term", "root", "stats", "chain", "timeline", "table", "tree", "isnad", "checklist", "versus",
-                "gradeLadder", "countLadder", "readings", "facts"]
+                "gradeLadder", "countLadder", "readings", "facts", "scriptStages", "letterShapes"]
 VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleStatGrid": "stats", "ArticleChainDiagram": "chain",
                 "ArticleTimelineCard": "timeline", "ArticleTableCard": "table", "ArticleTreeCard": "tree", "ArticleIsnadCard": "isnad",
                 "ArticleChecklist": "checklist", "ArticleVersus": "versus", "HadithGradeLadder": "gradeLadder",
-                "HadithCountLadder": "countLadder", "ProphetFactsSection": "facts"}
+                "HadithCountLadder": "countLadder", "ProphetFactsSection": "facts", "ScriptStagesCard": "scriptStages",
+                "LetterShapesCard": "letterShapes"}
 VISUAL_CASE_RE = re.compile(r"(?<!\w)\.(" + "|".join(VISUAL_CASES) + r")\b(?=\(|[\s,)\]])")
 VISUAL_VIEW_RE = re.compile(r"(?<![\w.])(" + "|".join(VISUAL_VIEWS) + r")\(")
 # The words a card's arguments may hold besides its literals: the kit's own types and argument labels. Anything
@@ -576,6 +587,32 @@ def grade_ladder_text() -> str:
 def count_ladder_text() -> str:
     """The classes of report by how many carried it, as `HadithCountLadder` draws them."""
     return _read_ladders()[1]
+
+
+_script_history_cache = None
+
+
+def script_history_texts():
+    """The two script-history cards' words, read from their tables in ScriptHistoryDiagrams.swift: (the stages
+    card's prose, its Arabic, the shapes card's prose, its Arabic)."""
+    global _script_history_cache
+    if _script_history_cache is None:
+        src = SCRIPT_HISTORY.read_text(encoding="utf-8")
+        titles = [unquote(t) for t in re.findall(r"static let title = (" + STR + r")", src)]
+        notes = [unquote(t) for t in re.findall(r"static let note = (" + STR + r")", src)]
+        stages = SCRIPT_STAGE_ROW_RE.findall(src)
+        shapes = LETTER_SHAPE_ROW_RE.findall(src)
+        hafs = re.search(r"static let hafs = (" + STR + r")", src)
+        if len(titles) != 2 or len(notes) != 2 or len(stages) != 5 or len(shapes) < 5 or not hafs:
+            raise SystemExit(f"ERROR: {SCRIPT_HISTORY.name}: expected 2 titles, 2 notes, 5 ScriptStage rows, the "
+                             f"LetterShape rows and the hafs phrase; found {len(titles)}, {len(notes)}, {len(stages)}, "
+                             f"{len(shapes)}, {bool(hafs)}")
+        stages_text = (f"{titles[0]}: " + " ".join(f"{unquote(w)}, {unquote(who)}: {unquote(c)}" for w, who, c in stages)
+                       + f" {notes[0]}")
+        shapes_text = (f"{titles[1]}: " + "; ".join(f"{unquote(s)} stood for {unquote(n)} ({unquote(l)})" for s, l, n in shapes)
+                       + f". {notes[1]}")
+        _script_history_cache = (stages_text, unquote(hafs.group(1)), shapes_text, " ".join(unquote(l) for _, l, _ in shapes))
+    return _script_history_cache
 
 
 _traits_cache = None
@@ -1204,7 +1241,7 @@ def view_block(case: str, args: str):
     masked = _masked(args)
     if any(w not in VISUAL_WORDS for w in re.findall(r"(?<![\w.])[A-Za-z_]\w*", masked)):
         return None
-    if case in ("gradeLadder", "countLadder"):
+    if case in ("gradeLadder", "countLadder", "scriptStages", "letterShapes"):
         return f".{case}"
     if case == "facts":
         key = re.search(STR, args, re.S)
@@ -1534,6 +1571,14 @@ def file_articles(path, tajweed=False):
                 hits.append((m.start(), "computed", grade_ladder_text()))
             for m in COUNT_LADDER_RE.finditer(body):
                 hits.append((m.start(), "computed", count_ladder_text()))
+            for m in SCRIPT_STAGES_RE.finditer(body):
+                text, arabic = script_history_texts()[:2]
+                hits.append((m.start(), "computed", text))
+                hits.append((m.start(), "arabic", arabic))
+            for m in LETTER_SHAPES_RE.finditer(body):
+                text, arabic = script_history_texts()[2:]
+                hits.append((m.start(), "computed", text))
+                hits.append((m.start(), "arabic", arabic))
             for m in SPELLING_CARD_RE.finditer(body):
                 hits.append((m.start(1), "computed", f"{unquote(m.group(1))}:"))
             for m in SPELLING_RE.finditer(body):

@@ -54,6 +54,27 @@ final class PrayerTrackerInsightsTests: XCTestCase {
 
     // MARK: - Counting
 
+    /// The day by day chart's record (2026-12-07): one line per counted day, newest first, exempt days
+    /// left out, and today's unanswered prayers in none of its counts.
+    func testDaysRecordEachCountedDayNewestFirst() {
+        var yesterday = all(.onTime)
+        yesterday["Fajr"] = .late
+        yesterday["Isha"] = .missed
+        let marks: [String: [String: PrayerMark]] = [
+            key(daysAgo: 0): ["Fajr": .onTime],
+            key(daysAgo: 1): yesterday,
+            key(daysAgo: 2): all(.onTime),
+            key(daysAgo: 3): all(.onTime),
+        ]
+        let result = insights(.week, marks: marks, exempt: [key(daysAgo: 2)])
+        XCTAssertEqual(result.days.map { formatter.string(from: $0.day) },
+                       [key(daysAgo: 0), key(daysAgo: 1), key(daysAgo: 3)])
+        let today = result.days[0]
+        XCTAssertEqual([today.onTime, today.late, today.missed, today.due], [1, 0, 0, 1])
+        let before = result.days[1]
+        XCTAssertEqual([before.onTime, before.late, before.missed, before.due], [3, 1, 1, 5])
+    }
+
     func testNothingTrackedIsAllZeros() {
         let result = insights(.month, marks: [:])
         XCTAssertEqual(result.countedDays, 0)

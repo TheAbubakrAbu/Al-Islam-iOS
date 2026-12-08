@@ -88,6 +88,12 @@ enum CloudMergeRules {
         // Sunnah prayer either side ticked was prayed.
         "prayerTrackerCongregationData": .unionScalarsPerKey,
         "prayerTrackerSunnahData": .unionScalarsPerKey,
+        // Qada prayers. The newest setup wins; the log is `[eventID: event]` and events are never
+        // edited, so the later-per-key rule is the union of both devices' logs by id. Not
+        // `unionScalarsPerKey`: that skips any value that is not an array of strings, and every
+        // event from the other device would be dropped.
+        "qadaBaselineData": .newerObject(stamp: "setAt"),
+        "qadaLogData": .newerPerKey(stamp: "date"),
         // Hadith
         "hadithFavoriteBooks": .unionScalars(cap: nil),
         "hadithFavoriteChapters": .unionScalars(cap: nil),

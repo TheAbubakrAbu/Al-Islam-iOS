@@ -258,6 +258,18 @@ def load_v1(name):
 
 V1 = {k: load_v1(n) for k, n in PACK_NAME.items()}
 
+def shipped_pages(key):
+    """The page table of the pack this build replaces, carried over as it stands.
+
+    It is not this script's to derive, and not the v1 pack's any more: the extraction's page maps
+    (tj_stage2_v3.py) put between 11 and 580 ayahs per riwayah on the wrong page, al-Fatihah's last
+    ayahs on page 2 among them. Since 2026-12-06 the table is read off each print's text layer by
+    the engine's pipeline/printpages_build.py, which writes it straight into the shipped pack.
+    """
+    path = os.path.join(ROOT, "Resources", "Data", "Quran", f"{PACK_NAME[key]}.json.deflate")
+    with open(path, "rb") as f:
+        return json.loads(zlib.decompress(f.read(), -15)).get("pages", {})
+
 def v1_words(key):
     d = V1[key]
     keyOf = {e["c"]: e.get("k", e["c"]) for e in d.get("legend", [])}
@@ -1612,7 +1624,7 @@ def build(key, name):
     REPORT.append(rep)
 
     pack = {"v": 2, "legend": legend, "rules": out_rules,
-            "pages": V1[key].get("pages", {}), "khilafMarkers": derive_khilaf_markers(key)}
+            "pages": shipped_pages(key), "khilafMarkers": derive_khilaf_markers(key)}
     if WRITE:
         raw = json.dumps(pack, ensure_ascii=False, separators=(",", ":")).encode()
         co = zlib.compressobj(9, zlib.DEFLATED, -15)

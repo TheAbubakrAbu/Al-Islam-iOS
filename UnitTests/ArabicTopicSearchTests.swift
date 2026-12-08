@@ -71,7 +71,9 @@ final class ArabicTopicSearchTests: XCTestCase {
                       "readingTest", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"] {
             XCTAssertFalse(shelved.contains(moved), "\(moved) is its own resource now")
         }
-        XCTAssertEqual(ArabicTopicCatalog.grammarShelf.first?.id, "basics", "Basic Grammar leads the grammar resource")
+        // The full reference (2026-12-06): the Overview leads, Basic Grammar next, every page once.
+        XCTAssertEqual(ArabicTopicCatalog.grammarShelf.map(\.id), ArabicGrammarTopic.allCases.map(\.rawValue))
+        XCTAssertEqual(ArabicTopicCatalog.grammarShelf.prefix(2).map(\.id), ["overview", "basics"])
     }
 
     /// Arabic Practice (2026-12-01, "Arabic alphabet practice should be its own Islamic resource"): the

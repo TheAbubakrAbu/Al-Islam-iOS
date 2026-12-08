@@ -160,6 +160,9 @@ struct TabDoorCapsules: View {
                 }
                 .padding(.horizontal, -Self.sideInset)
                 .modifier(BouncesOnlyWhenWider())
+                #if DEBUG
+                .modifier(DebugStartsAtTheEnd())
+                #endif
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,6 +175,22 @@ struct TabDoorCapsules: View {
         }
     }
 }
+
+#if DEBUG
+/// `-capsulesScrollEnd`: every capsule row opens scrolled to its far end, so the doors past the edge
+/// (a tab's related resources) can be screenshotted without a swipe. iOS 17 and later.
+private struct DebugStartsAtTheEnd: ViewModifier {
+    private static let isOn = ProcessInfo.processInfo.arguments.contains("-capsulesScrollEnd")
+
+    func body(content: Content) -> some View {
+        if #available(iOS 17.0, *), Self.isOn {
+            content.defaultScrollAnchor(.trailing)
+        } else {
+            content
+        }
+    }
+}
+#endif
 
 /// A row that fits its card stays put under a sideways drag (iOS 16.4 and later; the siblings' iOS 15
 /// floor bounces).

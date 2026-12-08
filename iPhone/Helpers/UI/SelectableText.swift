@@ -39,12 +39,18 @@ struct SelectableTextView: UIViewRepresentable {
     /// address: an article's citations offer Open, Share Link and Copy Link. Nil keeps the default.
     var linkMenu: ((URL) -> UIMenu?)? = nil
 
+    /// The text quotes Arabic in a paragraph of even lines (`InlineArabicLines`): it is laid out with
+    /// TextKit 1, whose layout delegate can set each line's height and baseline (TextKit 2 has no such
+    /// hook), and only then, so every other text keeps the system's default text system.
+    let evenArabicLines: Bool
+
     init(attributed: NSAttributedString, scrollTarget: NSRange? = nil, onLink: ((URL) -> Void)? = nil,
          linkMenu: ((URL) -> UIMenu?)? = nil) {
         self.attributed = attributed
         self.scrollTarget = scrollTarget
         self.onLink = onLink
         self.linkMenu = linkMenu
+        self.evenArabicLines = attributed.hasInlineArabicLines
     }
 
     init(
@@ -65,6 +71,7 @@ struct SelectableTextView: UIViewRepresentable {
             .foregroundColor: color,
             .paragraphStyle: paragraph,
         ])
+        self.evenArabicLines = false
     }
 
     /// A non-scrolling text view whose intrinsic height always reflects the CURRENT width's layout.
@@ -73,6 +80,23 @@ struct SelectableTextView: UIViewRepresentable {
     /// and stopping any selection at that single visible line. Re-measure whenever the width moves.
     final class SelfSizingTextView: UITextView {
         private var lastMeasuredWidth: CGFloat = 0
+        /// The TextKit 1 stack's text storage: a text view built on its own container does not keep it.
+        private var ownedStorage: NSTextStorage?
+
+        /// A TextKit 1 text view whose lines `EvenArabicLinesLayout` sets (`InlineArabicLines`), in a container
+        /// with no height limit (`UnboundedTextContainer`).
+        static func evenLines(delegate: NSLayoutManagerDelegate) -> SelfSizingTextView {
+            let storage = NSTextStorage()
+            let manager = NSLayoutManager()
+            manager.delegate = delegate
+            storage.addLayoutManager(manager)
+            let container = UnboundedTextContainer(size: CGSize(width: 0, height: CGFloat.greatestFiniteMagnitude))
+            container.widthTracksTextView = true
+            manager.addTextContainer(container)
+            let textView = SelfSizingTextView(frame: .zero, textContainer: container)
+            textView.ownedStorage = storage
+            return textView
+        }
 
         override var intrinsicContentSize: CGSize {
             let measureWidth = bounds.width > 0 ? bounds.width : UIView.layoutFittingExpandedSize.width
@@ -90,7 +114,12 @@ struct SelectableTextView: UIViewRepresentable {
     }
 
     func makeUIView(context: Context) -> UITextView {
-        let textView = SelfSizingTextView()
+        let textView: SelfSizingTextView
+        if evenArabicLines {
+            textView = SelfSizingTextView.evenLines(delegate: EvenArabicLinesLayout.shared)
+        } else {
+            textView = SelfSizingTextView()
+        }
         textView.isEditable = false
         textView.isSelectable = true
         textView.isScrollEnabled = false          // let it size itself; the List scrolls
@@ -304,24 +333,34 @@ struct SelectableAttributedProse: View {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = alignment
         paragraph.lineSpacing = lineSpacing
+        if arabicInline, !QuranicInline.isMostlyArabic(String(attributed.characters)) {
+            // Prose that quotes Arabic reads in its own direction, whatever letter it opens with. Left to
+            // the first letter, a step that opened on a quoted mark ("ـۡ Normal sukoon: ...") was laid out
+            // right to left, its words trailing to the right edge (Abu, 2026-12-07).
+            paragraph.baseWritingDirection = .leftToRight
+        }
         let font = resolvedFont
-
-        return SelectableTextView(
-            attributed: .selectableProse(
-                attributed,
-                baseFont: font,
-                baseColor: color.map(UIColor.init) ?? (secondary ? .secondaryLabel : .label),
-                paragraph: paragraph,
-                arabicInline: arabicInline
-            ),
-            onLink: onLink,
-            linkMenu: linkMenu
+        let string = NSAttributedString.selectableProse(
+            attributed,
+            baseFont: font,
+            baseColor: color.map(UIColor.init) ?? (secondary ? .secondaryLabel : .label),
+            paragraph: paragraph,
+            arabicInline: arabicInline
         )
-        // See `SelectableProse` - the text view opts out of automatic content-size tracking, so the
-        // font is rebuilt from this instead.
-        .id(sizeCategory)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .textViewFirstBaseline(font)
+        let text = SelectableTextView(attributed: string, onLink: onLink, linkMenu: linkMenu)
+
+        return text
+            // See `SelectableProse` - the text view opts out of automatic content-size tracking, so the
+            // font is rebuilt from this instead. A text that gains or loses even lines needs a new text
+            // view too: its text system is chosen when the view is made.
+            .id(ProseIdentity(sizeCategory: sizeCategory, evenLines: text.evenArabicLines))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .alignmentGuide(.firstTextBaseline) { d in string.firstBaseline(width: d.width, fallback: font.ascender) }
+    }
+
+    private struct ProseIdentity: Hashable {
+        let sizeCategory: ContentSizeCategory
+        let evenLines: Bool
     }
 
     private var resolvedFont: UIFont {
@@ -387,6 +426,116 @@ struct SelectableProse: View {
         return isArabic
             ? UIFont.systemFont(ofSize: size, weight: weight)
             : .roundedSystemFont(ofSize: size, weight: weight)
+    }
+}
+
+/// A text container as tall as the text needs, whatever height the text view gives it. TextKit 1 checks
+/// whether a line fits the container by the line's NATURAL height, before the layout delegate sets it
+/// (`InlineArabicLines`): a line quoting Uthmani text stands about 42pt there (the face's 1.76em box)
+/// against an even pitch of about 28pt. With scrolling off, the text view sizes its container to its
+/// own height, which was measured at the even pitch, so the last line quoting Arabic "did not fit" and
+/// TextKit stopped laying out: the line went missing and left its space blank. The text view's frame,
+/// measured with the delegate, is the only bound that is wanted here.
+final class UnboundedTextContainer: NSTextContainer {
+    override var size: CGSize {
+        get { super.size }
+        set { super.size = CGSize(width: newValue.width, height: .greatestFiniteMagnitude) }
+    }
+}
+
+/// The lines of a paragraph that quotes Arabic, all one height (`InlineArabicLines`, built by
+/// `ArabicInline`): TextKit's own line would take the Arabic face's tall line box and stand much
+/// taller than its neighbours. Every line of such a paragraph gets the paragraph's pitch with its
+/// baseline in the same place, so the prose reads at an even measure. The pitch's extra air goes
+/// above each line's letters, where it clears the Arabic of the line before; the text's FIRST line has
+/// no line before it, so it takes only what its own letters need: the prose's ascent, or its own
+/// Arabic if that stands taller. (A full pitch there, or room for Arabic further down, sat a step's
+/// first line well below its number badge: the 4 Sukoon summary, 2026-12-07.) A later paragraph's
+/// first line keeps the full pitch, clearing the paragraph before, plus what its own Arabic needs.
+/// The text's last line gets the room its own Arabic needs below, so the text view cuts nothing off.
+/// Lines of any other paragraph are TextKit's own.
+/// Shared and stateless, so the first-baseline guide (`NSAttributedString.firstBaseline`) lays the
+/// first line out exactly as the text view does.
+final class EvenArabicLinesLayout: NSObject, NSLayoutManagerDelegate {
+    static let shared = EvenArabicLinesLayout()
+
+    func layoutManager(_ layoutManager: NSLayoutManager,
+                       shouldSetLineFragmentRect lineFragmentRect: UnsafeMutablePointer<CGRect>,
+                       lineFragmentUsedRect: UnsafeMutablePointer<CGRect>,
+                       baselineOffset: UnsafeMutablePointer<CGFloat>,
+                       in textContainer: NSTextContainer,
+                       forGlyphRange glyphRange: NSRange) -> Bool {
+        guard let storage = layoutManager.textStorage, storage.length > 0 else { return false }
+        let characters = layoutManager.characterRange(forGlyphRange: glyphRange, actualGlyphRange: nil)
+        guard characters.location < storage.length,
+              let lines = storage.attribute(.inlineArabicLines, at: characters.location,
+                                            effectiveRange: nil) as? InlineArabicLines
+        else { return false }
+
+        let text = storage.string as NSString
+        let paragraph = text.paragraphRange(for: NSRange(location: characters.location, length: 0))
+        let opensParagraph = characters.location == paragraph.location
+        let endsText = NSMaxRange(characters) >= storage.length
+        // What TextKit puts under a line: the line spacing, and the paragraph spacing after a paragraph's
+        // last line. (TextKit 1 counts it in the used rect too.)
+        let style = storage.attribute(.paragraphStyle, at: characters.location, effectiveRange: nil) as? NSParagraphStyle
+        var spacing = style?.lineSpacing ?? 0
+        if NSMaxRange(characters) >= NSMaxRange(paragraph) { spacing += style?.paragraphSpacing ?? 0 }
+
+        // How far this line's own Arabic reaches above its baseline, and past the prose's descent below.
+        var above: CGFloat = 0
+        var below: CGFloat = 0
+        if opensParagraph || endsText {
+            storage.enumerateAttribute(.inlineArabicInk, in: characters) { value, _, _ in
+                guard let ink = value as? InlineArabicInk else { return }
+                above = max(above, ink.above)
+                below = max(below, ink.below - lines.descent)
+            }
+        }
+        // From the top of this line to its baseline.
+        let baseline: CGFloat
+        if characters.location == 0 {
+            baseline = ceil(max(lines.ascent, above))
+        } else {
+            baseline = lines.baseline + (opensParagraph ? ceil(max(0, above - lines.baseline)) : 0)
+        }
+        let bottom = endsText ? ceil(max(0, below)) : spacing
+        let height = baseline + lines.descent + bottom
+        lineFragmentRect.pointee.size.height = height
+        lineFragmentUsedRect.pointee.size.height = height
+        baselineOffset.pointee = baseline
+        return true
+    }
+}
+
+extension NSAttributedString {
+    /// Whether any paragraph of the text quotes Arabic and takes even lines (`InlineArabicLines`).
+    var hasInlineArabicLines: Bool {
+        var found = false
+        enumerateAttribute(.inlineArabicLines, in: NSRange(location: 0, length: length)) { value, _, stop in
+            if value != nil { found = true; stop.pointee = true }
+        }
+        return found
+    }
+
+    /// Where the text's first baseline sits below its top at `width`: `fallback` (the font's ascender,
+    /// TextKit's own line) unless the text opens with a paragraph of even lines. Then the first line
+    /// is laid out the way the text view lays it out (`EvenArabicLinesLayout`), since the room over it
+    /// depends on which words the line holds.
+    func firstBaseline(width: CGFloat, fallback: CGFloat) -> CGFloat {
+        guard length > 0, width > 0, attribute(.inlineArabicLines, at: 0, effectiveRange: nil) != nil
+        else { return fallback }
+        let storage = NSTextStorage(attributedString: self)
+        let manager = NSLayoutManager()
+        manager.delegate = EvenArabicLinesLayout.shared
+        storage.addLayoutManager(manager)
+        let container = UnboundedTextContainer(size: CGSize(width: width, height: CGFloat.greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        manager.addTextContainer(container)
+        manager.ensureLayout(forGlyphRange: NSRange(location: 0, length: 1))
+        guard manager.numberOfGlyphs > 0 else { return fallback }
+        let line = manager.lineFragmentRect(forGlyphAt: 0, effectiveRange: nil)
+        return line.minY + manager.location(forGlyphAt: 0).y
     }
 }
 

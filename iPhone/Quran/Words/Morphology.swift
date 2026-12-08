@@ -299,6 +299,7 @@ struct WordMorphologySection: View {
                         morphologyTile(title: String(localized: "Dictionary form"), value: lemmaInfo.lemma.text, count: MorphologyStore.shared.occurrences(ofLemma: lemmaInfo.id).count)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
 
                 if let rootInfo {
                     let locations = MorphologyStore.shared.occurrences(ofRoot: rootInfo.id)
@@ -362,7 +363,8 @@ struct WordMorphologySection: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // The two tiles one height, whichever title or count wraps (the row is `fixedSize`).
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(10)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)

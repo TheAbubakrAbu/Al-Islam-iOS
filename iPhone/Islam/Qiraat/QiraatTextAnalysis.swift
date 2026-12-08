@@ -1,6 +1,7 @@
 import SwiftUI
 
 #if os(iOS)
+import Charts
 
 // A machine comparison of the twenty riwayaat against Hafs an Asim, reached from the last section
 // of the Qiraat guide ("Riwayah Statistics").
@@ -124,8 +125,12 @@ enum QiraatTextAnalysis {
         // The counts as al-Dani gives them: the earlier Madinan 6,217, the later 6,214 (the Maghribi
         // prints' own "al-Madani al-Akhir"), the Basran 6,204. Abu Amr's prints count al-Baqarah 285,
         // the Madinan figure (Basran 287), so their 6,217 is the earlier Madinan count.
-        ("Madani al-Awwal", 6217, String(localized: "Abu Amr al-BaSri")),
-        ("Madani al-Aakhir", 6214, String(localized: "Naafi and Abu Ja‘far")),
+        // Abu Ja‘far's two prints total 6,214 by the earlier count, not the later one: they have the
+        // earlier count's total in all twelve surahs where al-Dani gives the two different totals, and
+        // are one ayah short in as-Saffat, ‘Abasa and at-Takwir, the three ayahs that reading alone
+        // does not count (6,217 less 3). So Abu Ja‘far sits under the earlier count, Naafi alone under the later.
+        ("Madani al-Awwal", 6217, String(localized: "Abu Amr al-BaSri; Abu Ja‘far counts 6214")),
+        ("Madani al-Aakhir", 6214, String(localized: "Naafi")),
         ("BaSri", 6204, String(localized: "Ruways; RawH counts 6206")),
     ]
 
@@ -145,24 +150,78 @@ enum QiraatTextAnalysis {
     }
 }
 
+/// Each surah's ayahs where at least one riwayah differs from Hafs, counted from the Qiraat Explorer's
+/// place index (QiraatPlaces.json.xz): by the words read differently, and by every difference down to
+/// a vowel. The index is the explorer's own, so a surah's count here is the explorer's count there.
+struct QiraatSurahShares {
+    struct Surah: Identifiable {
+        let id: Int
+        let ayahs: Int
+        let words: Int
+        let every: Int
+    }
+
+    let surahs: [Surah]
+
+    static func make(store: QiraatPlacesStore, tags: [String]) -> QiraatSurahShares? {
+        guard QiraatPlacesStore.isBundled else { return nil }
+        var surahs: [Surah] = []
+        for surah in 1...114 {
+            var words = Set<Int>(), every = Set<Int>()
+            for tag in tags {
+                for (ayah, list) in store.placesOffMain(surah: surah, tag: tag) {
+                    every.insert(ayah)
+                    if QiraatPlacesStore.counts(list, everyDifference: false) { words.insert(ayah) }
+                }
+            }
+            let ayahs = ScriptureCitations.ayahCounts.indices.contains(surah - 1) ? ScriptureCitations.ayahCounts[surah - 1] : 1
+            surahs.append(Surah(id: surah, ayahs: ayahs, words: words.count, every: every.count))
+        }
+        return QiraatSurahShares(surahs: surahs)
+    }
+}
+
 struct QiraatTextAnalysisView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @State private var shares: QiraatSurahShares?
+    @State private var everyDifference = false
+    @State private var chosenSurah: Int?
+
     var body: some View {
-        List {
-            disclaimerSection
-            methodSection
-            ayahCountSection
-            againstHafsSection
-            withinPairSection
-            sharedSection
-            caveatSection
-            readingSection
+        ScrollViewReader { scroll in
+            List {
+                disclaimerSection
+                methodSection
+                ayahCountSection
+                againstHafsSection
+                withinPairSection
+                surahSection
+                sharedSection
+                caveatSection
+                readingSection
+            }
+            .applyConditionalListStyle()
+            .themedListRowBackground()
+            .navigationTitle("Textual Comparison")
+            .navigationBarTitleDisplayMode(.inline)
+            .task {
+                guard shares == nil else { return }
+                let store = QiraatPlacesStore.shared
+                let tags = Settings.Riwayah.allOptions.map(\.tag).filter { !$0.isEmpty }
+                shares = await Task.detached(priority: .userInitiated) { QiraatSurahShares.make(store: store, tags: tags) }.value
+            }
+            #if DEBUG
+            // "-qiraatAnalysisScrollTo ayahCounts": the page opened on the counting traditions.
+            // Headless screenshots only.
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                guard let index = args.firstIndex(of: "-qiraatAnalysisScrollTo"), args.indices.contains(index + 1) else { return }
+                let anchor = "qiraatAnalysis.\(args[index + 1])"
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { scroll.scrollTo(anchor, anchor: .bottom) }
+            }
+            #endif
         }
-        .applyConditionalListStyle()
-        .themedListRowBackground()
-        .navigationTitle("Textual Comparison")
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: - Sections
@@ -222,6 +281,7 @@ struct QiraatTextAnalysisView: View {
             Text("The two Madinan counts are named as ad-Daani names them, the earlier 6,217 and the later 6,214; some books give the names the other way round. Abu Amr's printed mushafs follow the earlier Madinan count, not the Basran one.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
+                .id("qiraatAnalysis.ayahCounts")
 
             Text("The proof that this is boundary-drawing and not more or less Quran is the word count. Across all twenty the whole text runs between 77,424 and 77,468 words: a spread of 44 words, well under a tenth of one percent, against an ayah-count spread of 32.")
                 .font(.body)
@@ -233,6 +293,31 @@ struct QiraatTextAnalysisView: View {
             Text("Reading across: how many of Hafs's 77,430 words this riwayah writes identically, how many it writes with the same skeleton but different vowelling, and how many are a different word form.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
+
+            // The rows below as two charts (Abu, 2026-12-06: "diagrams and histograms ... qiraat and
+            // analysis of that"): everything written differently, then the narrow bucket alone, on its
+            // own scale, because beside the vowel differences it is too thin to read.
+            let others = QiraatTextAnalysis.rows.filter { $0.identical < QiraatTextAnalysis.hafsWords }
+            DataChartBlock(title: String(localized: "Words written differently from Hafs"),
+                           note: String(localized: "Imam by imam, each imam's two narrators together. Almost all of it is vowelling and spelling on the same skeleton.")) {
+                DataStackedRowChart(
+                    rows: others.map { row in
+                        DataStackRow(id: row.narrator, label: row.narrator,
+                                     parts: [Double(row.sameSkeleton), Double(row.differentWord)],
+                                     spoken: String(localized: "\(row.sameSkeleton) same skeleton, \(row.differentWord) different word"))
+                    },
+                    partNames: [String(localized: "Same skeleton"), String(localized: "Different word")],
+                    figure: { Int($0.parts.reduce(0, +)).formatted() }
+                )
+            }
+
+            DataChartBlock(title: String(localized: "Different words only"),
+                           note: String(localized: "The bucket a listener would hear as another word: from 136 words in Shu‘bah to 1,561 in Ibn Wardaan, never more than two percent of the text.")) {
+                DataRowChart(bars: others.map { row in
+                    DataBar(id: row.narrator, label: row.narrator, value: Double(row.differentWord),
+                            spoken: String(localized: "\(row.differentWord) different words"))
+                }, rowHeight: 28)
+            }
 
             ForEach(QiraatTextAnalysis.rows) { row in
                 VStack(alignment: .leading, spacing: 4) {
@@ -266,6 +351,14 @@ struct QiraatTextAnalysisView: View {
                 .font(.footnote)
                 .foregroundColor(.secondary)
 
+            DataChartBlock(title: String(localized: "Words the two narrators write differently")) {
+                DataRowChart(bars: QiraatTextAnalysis.pairs.map { pair in
+                    let apart = max(0, QiraatTextAnalysis.hafsWords - pair.identical)
+                    return DataBar(id: pair.imam, label: pair.imam, value: Double(apart),
+                                   spoken: String(localized: "\(apart) words written differently"))
+                }, rowHeight: 28)
+            }
+
             ForEach(QiraatTextAnalysis.pairs) { pair in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
@@ -289,6 +382,45 @@ struct QiraatTextAnalysisView: View {
             Text("Naafi's two narrators are the furthest apart of any pair, and even there 85 percent of the words are spelled identically. At the other end, the printed texts of Ishaq and Idris are the same text.")
                 .font(.footnote)
                 .foregroundColor(.secondary)
+        }
+    }
+
+    /// Where in the Quran the readings differ: each surah's share of ayahs where at least one of the
+    /// riwayat writes a word differently, or differs at all, from the explorer's place index.
+    @ViewBuilder
+    private var surahSection: some View {
+        if let shares {
+            let surahs = shares.surahs
+            let value: (QiraatSurahShares.Surah) -> Int = { everyDifference ? $0.every : $0.words }
+            let total = surahs.reduce(0) { $0 + value($1) }
+            let ayahs = surahs.reduce(0) { $0 + $1.ayahs }
+            let chosen = chosenSurah.flatMap { id in surahs.first { $0.id == id } }
+            Section {
+                Picker(String(localized: "Count"), selection: $everyDifference) {
+                    Text("Words").tag(false)
+                    Text("Every Difference").tag(true)
+                }
+                .pickerStyle(.segmented)
+
+                DataChartBlock(title: everyDifference
+                                ? String(localized: "Ayahs where any riwayah differs at all, by surah")
+                                : String(localized: "Ayahs where any riwayah reads a word differently, by surah"),
+                               note: String(localized: "\(total) of the Quran's \(ayahs) ayahs (\(DataChartFormat.percent(100 * Double(total) / Double(max(ayahs, 1)), digits: 0))). Tap a surah for its count.")) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(chosen.map { surah in
+                            String(localized: "Surah \(surah.id): \(value(surah)) of \(surah.ayahs) ayahs")
+                        } ?? String(localized: "Surah 1 at the left, surah 114 at the right"))
+                            .font(.caption.weight(chosen == nil ? .regular : .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(chosen == nil ? Color.secondary : Color.primary)
+                        QiraatSurahChart(surahs: surahs, value: value, chosen: $chosenSurah)
+                    }
+                }
+            } header: {
+                Text("SURAH BY SURAH")
+            } footer: {
+                Text("Counted from the Qiraat Explorer's own list of places, all twenty riwayat together. Words counts the places the explorer shows by default; Every Difference adds the vowels and spellings.")
+            }
         }
     }
 
@@ -372,6 +504,55 @@ struct QiraatTextAnalysisView: View {
                 .foregroundColor(.secondary)
         }
         .padding(.vertical, 2)
+    }
+}
+
+
+/// 114 thin columns, each surah's share of ayahs that differ; a tap picks a surah.
+private struct QiraatSurahChart: View {
+    @Environment(\.appearance) private var appearance
+
+    let surahs: [QiraatSurahShares.Surah]
+    let value: (QiraatSurahShares.Surah) -> Int
+    @Binding var chosen: Int?
+
+    var body: some View {
+        let accent = appearance.accent
+        Chart(surahs) { surah in
+            let share = 100 * Double(value(surah)) / Double(max(surah.ayahs, 1))
+            BarMark(x: .value("Surah", surah.id), y: .value("Share", share), width: .fixed(2))
+                .foregroundStyle(chosen == nil || chosen == surah.id ? accent : accent.opacity(0.35))
+                .accessibilityLabel(String(localized: "Surah \(surah.id)"))
+                .accessibilityValue(String(localized: "\(value(surah)) of \(surah.ayahs) ayahs"))
+        }
+        .chartXScale(domain: 0...115)
+        .chartYScale(domain: 0...100)
+        .chartXAxis {
+            AxisMarks(values: [1, 20, 40, 60, 80, 100, 114]) { _ in AxisValueLabel(anchor: .top) }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, 50, 100]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                AxisValueLabel(anchor: .trailing) {
+                    if let number = value.as(Double.self) { Text(DataChartFormat.percent(number, digits: 0)) }
+                }
+            }
+        }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                Rectangle()
+                    .fill(.clear)
+                    .contentShape(Rectangle())
+                    .onTapGesture { location in
+                        let x = location.x - geometry[proxy.plotAreaFrame].origin.x
+                        guard let at: Double = proxy.value(atX: x) else { return }
+                        let surah = min(114, max(1, Int(at.rounded())))
+                        Settings.shared.hapticFeedback()
+                        chosen = chosen == surah ? nil : surah
+                    }
+            }
+        }
+        .frame(height: 150)
     }
 }
 

@@ -297,6 +297,10 @@ struct QuranView: View {
 
     /// Which summary door (Browse by Theme / History) was tapped - see `SummaryDoor`.
     @State private var openSummaryDoor: SummaryDoor?
+    #if os(iOS)
+    /// The Islam-tab resource a capsule at the end of the summary's row opened (TabAbout.swift).
+    @State private var openResource: TabResource?
+    #endif
 
     #if DEBUG
     /// Drives the hidden "-openThemes" link, which only exists when the argument was passed.
@@ -1935,6 +1939,9 @@ struct QuranView: View {
             )) {
                 summaryDoorDestination
             }
+            // The row's related resources (Preservation, Miracles, Tajweed Course), on the same List
+            // and through the same one-door-at-a-time guard.
+            .pushDestination(item: $openResource) { TabResourceScreen(resource: $0) }
             #endif
             .compactListSectionSpacing()
             #if os(iOS)
@@ -2995,13 +3002,13 @@ struct QuranView: View {
                 // the path stack crashed against the mushaf auto-open.)
                 // The tab's Tutorial and About lead the line (Abu, 2026-12-01: "Put tutorial in summary",
                 // then "all one row horizotnal scroll tutorial and about come first").
-                TabCapsuleRow(tab: .quran, doors: doors, underTiles: true) { raiseSummaryDoor(.about) }
+                TabCapsuleRow(tab: .quran, doors: doors, underTiles: true, openResource: raiseResource) { raiseSummaryDoor(.about) }
             }
         } else {
             // Simple Mode with no line to show: the doors keep the top of the tab, without the
             // summary's header.
             Section {
-                TabCapsuleRow(tab: .quran, doors: doors) { raiseSummaryDoor(.about) }
+                TabCapsuleRow(tab: .quran, doors: doors, openResource: raiseResource) { raiseSummaryDoor(.about) }
             }
         }
     }
@@ -3233,8 +3240,20 @@ struct QuranView: View {
     /// screen they asked for first. (A non-empty `path` is a tile's reader push still in flight: the
     /// root is only tappable at [].)
     private var anyDoorOpen: Bool {
+        #if os(iOS)
+        openSummaryDoor != nil || openResource != nil
+        #else
         openSummaryDoor != nil
+        #endif
     }
+
+    #if os(iOS)
+    /// A related resource's capsule, through the same guard as the summary doors.
+    private func raiseResource(_ resource: TabResource) {
+        guard !anyDoorOpen, path.isEmpty else { return }
+        openResource = resource
+    }
+    #endif
 
     /// The Today screen, built lazily like the other doors: the header pill's destination and the
     /// "-openDailyHub" hook's.

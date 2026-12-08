@@ -694,7 +694,7 @@ struct AdhkarView: View {
                         message: String(localized: "Words of praise, thanks and glorification from the Quran and the Sunnah, each in Arabic with its transliteration and meaning, to keep on your tongue through the day.")
                     ) {
                         DhikrFourWordsArt()
-                    })
+                    }.folding(.message))
                 }
                 #endif
                 introductionSection
@@ -827,8 +827,13 @@ struct AdhkarView: View {
 
             ListenAllPill(texts: commonDhikrItems.map(\.arabicText))
         }) {
+             // The watch's only opening; the phone's card says it already, so there the first dhikr leads
+             // the section (Abu, 2026-12-05: "a lot of yap ... at the top before getting to the meat"), as
+             // Duas does.
+             #if os(watchOS)
              ArticleLead(String(localized: "Short remembrances to keep your heart connected to Allah throughout the day."),
                          eyebrow: String(localized: "IN SHORT"))
+             #endif
 
              // The phone's hero quotes this ayah above the section (`ResourceHero`); the watch has no hero.
              #if os(watchOS)

@@ -40,7 +40,7 @@ struct WallpaperView: View {
                     WallpaperFormatsArt(phones: wallpapers.filter {
                         !$0.imageName.hasPrefix("Laptop") && !$0.imageName.hasPrefix("Desktop")
                     }.count)
-                })
+                }.folding(.message))
                 #endif
                 wallpaperSections
             }

@@ -1,76 +1,19 @@
 import SwiftUI
 
-// MARK: - The grammar section
+// MARK: - The grammar pages
 
-/// The alphabet's GRAMMAR section (Abu, 2026-10-28: "Create another section in Arabic Alphabet that is
-/// focused on pronouns and endings. And basic noun section damma, dammatayn and the other tashkeel and
-/// iraab. Basic verb. Basic harf"): four pages after HAMZATUL WASL, one link per row, in his order.
-/// Plurals joined them on 2026-11-30, after the noun it is the plural of (`ArabicPluralsView`).
-///
-/// The same article grammar as `ArabicBasicsView`, which stays the Explore tile it was: worked rows,
-/// each rule said once in a footer, recognition level, not a grammar course. Every Quran phrase is the
-/// Hafs text's own spelling at its reference (checked against Quran-Tajweed-Engine/sources/Quran.json,
-/// 2026-10-28) and is drawn in the Uthmani hand. The made-up teaching words follow the reader's Arabic
-/// face, written the Quran's way: ۡ for a sukoon, ٱ on the article, and a bare noon where the mushaf
-/// hides it (أَنتَ).
-enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
-    case pronouns, noun, plurals, verb, harf
-
-    var id: String { rawValue }
-
-    /// The link tile's specimen: the grammarians' own names for the three kinds of word.
-    var specimen: String {
-        switch self {
-        case .pronouns: return "هُوَ"
-        case .noun: return "ٱسۡمٌ"
-        case .plurals: return "جَمۡعٌ"
-        case .verb: return "فِعۡلٌ"
-        case .harf: return "حَرۡفٌ"
-        }
-    }
-
-    var title: String {
-        switch self {
-        case .pronouns: return String(localized: "Pronouns and Endings")
-        case .noun: return String(localized: "Basic Noun")
-        case .plurals: return String(localized: "Plurals")
-        case .verb: return String(localized: "Basic Verb")
-        case .harf: return String(localized: "Basic Harf")
-        }
-    }
-
-    var caption: String {
-        switch self {
-        case .pronouns: return String(localized: "I, you, he: alone and as endings")
-        case .noun: return String(localized: "The six endings and i\u{2019}raab")
-        case .plurals: return String(localized: "For men, for women, and broken")
-        case .verb: return String(localized: "Past, present, and command")
-        case .harf: return String(localized: "In, from, and, not: the little words")
-        }
-    }
-
-    /// A line of what the page holds, under the caption.
-    var preview: String {
-        switch self {
-        case .pronouns: return "أَنَا  نَحۡنُ  أَنتَ  هُوَ  هِيَ  هُمۡ"
-        case .noun: return "ٱلۡكِتَابُ  كِتَابٌ  كِتَابًا  كِتَابٍ"
-        case .plurals: return "مُسۡلِمُونَ  مُسۡلِمَاتٌ  رِجَالٌ"
-        case .verb: return "كَتَبَ  يَكۡتُبُ  ٱكۡتُبۡ"
-        case .harf: return "فِي  مِنۡ  إِلَىٰ  عَلَىٰ  إِنَّ  لَمۡ"
-        }
-    }
-
-    @ViewBuilder
-    var destination: some View {
-        switch self {
-        case .pronouns: ArabicPronounsView()
-        case .noun: ArabicNounView()
-        case .plurals: ArabicPluralsView()
-        case .verb: ArabicVerbView()
-        case .harf: ArabicHarfView()
-        }
-    }
-}
+// The alphabet's GRAMMAR section (Abu, 2026-10-28: "Create another section in Arabic Alphabet that is
+// focused on pronouns and endings. And basic noun section damma, dammatayn and the other tashkeel and
+// iraab. Basic verb. Basic harf"): four pages after HAMZATUL WASL, one link per row, in his order.
+// Plurals joined them on 2026-11-30, after the noun it is the plural of (`ArabicPluralsView`).
+//
+// The same article grammar as `ArabicBasicsView`, which stays the Explore tile it was: worked rows,
+// each rule said once in a footer, recognition level, not a grammar course. Every Quran phrase is the
+// Hafs text's own spelling at its reference (checked against Quran-Tajweed-Engine/sources/Quran.json,
+// 2026-10-28) and is drawn in the Uthmani hand. The made-up teaching words follow the reader's Arabic
+// face, written the Quran's way: ۡ for a sukoon, ٱ on the article, and a bare noon where the mushaf
+// hides it (أَنتَ).
+// `ArabicGrammarTopic`, the list of pages, is ArabicGrammarFoundations.swift (2026-12-06).
 
 // MARK: - Pronouns and endings
 
@@ -443,11 +386,11 @@ struct ArabicNounView: View {
     private var tanweenSection: some View {
         Section {
             GrammarExampleRow(arabic: "كِتَابٌ", reading: "kitaabun",
-                              note: String(localized: "Dammatayn (ـٌ): -un, raf\u{2019}"), focus: ["بٌ"])
+                              note: String(localized: "Dammatayn (بٌ): -un, raf\u{2019}"), focus: ["بٌ"])
             GrammarExampleRow(arabic: "كِتَابًا", reading: "kitaaban",
-                              note: String(localized: "Fathatayn (ـً): -an, naSb"), focus: ["بًا"])
+                              note: String(localized: "Fathatayn (بً): -an, naSb"), focus: ["بًا"])
             GrammarExampleRow(arabic: "كِتَابٍ", reading: "kitaabin",
-                              note: String(localized: "Kasratayn (ـٍ): -in, jarr"), focus: ["بٍ"])
+                              note: String(localized: "Kasratayn (بٍ): -in, jarr"), focus: ["بٍ"])
         } header: {
             Text("TANWEEN: NO ٱلۡ")
         } footer: {
@@ -458,11 +401,11 @@ struct ArabicNounView: View {
     private var singleMarkSection: some View {
         Section {
             GrammarExampleRow(arabic: "ٱلۡكِتَابُ", reading: "al-kitaabu",
-                              note: String(localized: "Damma (ـُ): -u, raf\u{2019}"), focus: ["بُ"])
+                              note: String(localized: "Damma (بُ): -u, raf\u{2019}"), focus: ["بُ"])
             GrammarExampleRow(arabic: "ٱلۡكِتَابَ", reading: "al-kitaaba",
-                              note: String(localized: "Fatha (ـَ): -a, naSb"), focus: ["بَ"])
+                              note: String(localized: "Fatha (بَ): -a, naSb"), focus: ["بَ"])
             GrammarExampleRow(arabic: "ٱلۡكِتَابِ", reading: "al-kitaabi",
-                              note: String(localized: "Kasra (ـِ): -i, jarr"), focus: ["بِ"])
+                              note: String(localized: "Kasra (بِ): -i, jarr"), focus: ["بِ"])
             GrammarExampleRow(arabic: "كِتَابُ ٱللَّهِ", reading: "kitaabu llaahi",
                               note: String(localized: "The Book of Allah: followed by its owner, no ٱلۡ and still one mark"), focus: ["بُ"])
         } header: {
@@ -735,6 +678,14 @@ struct ArabicVerbView: View {
 
     private var rootSection: some View {
         Section {
+            #if os(iOS)
+            // The root lit inside each word: what stays is the root, what is added is the pattern.
+            RootFamilyDiagram()
+                #if DEBUG
+                .modifier(GrammarDebugRowID(reading: "rootFamily"))
+                #endif
+            #endif
+
             GrammarExampleRow(arabic: "كَتَبَ", reading: "kataba",
                               note: String(localized: "He wrote: the root ك ت ب, writing"))
             GrammarExampleRow(arabic: "كِتَاب", reading: "kitaab",
@@ -1703,7 +1654,7 @@ enum RootTint {
 
 /// The frame every grammar page shares: the List, the size slider and Hide English the other alphabet
 /// pages have, and the links to the other grammar pages at the foot.
-private struct GrammarPage<Content: View>: View {
+struct GrammarPage<Content: View>: View {
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
     /// The rows snapshot these slices' fields, so the page observes them and rebuilds the rows.
@@ -1719,9 +1670,8 @@ private struct GrammarPage<Content: View>: View {
             List {
                 Group {
                     content()
-                    #if os(iOS)
-                    ArabicGrammarLinksSection(current: topic)
-                    #endif
+                    // Previous | Next through the pages in the index's order (`pagedDestination`).
+                    ArticlePagerSection(article: topic.rawValue)
                 }
                 .themedListRowBackground()
             }
@@ -1734,6 +1684,8 @@ private struct GrammarPage<Content: View>: View {
         }
         .selectableArticleList()
         .navigationTitle(topic.title)
+        // Its own link (`AppLink.grammar`), from the bar: the page has no search bar to sit beside.
+        .articleShareButton(article: topic.pageID)
         .openScreen(.arabicGrammar, id: topic.rawValue)
         .onDisappear {
             ArabicSpeech.shared.stop()
@@ -1920,7 +1872,7 @@ enum GrammarTint {
 
 /// A tile in a grammar page's strip: an Arabic specimen and its reading over a title and a caption,
 /// the Hamzatul WaSl page's two-hamza card. `isCurrent` fills it, for the page you are on.
-private struct GrammarCard: View {
+struct GrammarCard: View {
     @Environment(\.appearance) private var appearance
     var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
     var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
@@ -2004,40 +1956,3 @@ private struct WordKindsStrip: View {
     }
 }
 
-#if os(iOS)
-/// The other grammar pages, one link per row, at the foot of each grammar page and of Basic Grammar.
-/// They all link to each other, so every row is an `OpenScreenLink` (`no-infinite-nav-chains`): a page
-/// already on the stack is greyed, not a door back into itself.
-struct ArabicGrammarLinksSection: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-
-    /// The page this sits on; nil on Basic Grammar, which lists all four.
-    let current: ArabicGrammarTopic?
-
-    var body: some View {
-        Section {
-            ForEach(ArabicGrammarTopic.allCases.filter { $0 != current }) { topic in
-                OpenScreenLink(screen: .arabicGrammar, id: topic.rawValue) {
-                    topic.destination
-                } label: {
-                    ArabicTopicLinkLabel(specimen: topic.specimen, title: topic.title, caption: topic.caption)
-                }
-                .tint(settings.accentColor.color)
-            }
-
-            if current != nil {
-                OpenScreenLink(screen: .arabicGrammar, id: "basics") {
-                    ArabicBasicsView()
-                } label: {
-                    ArabicTopicLinkLabel(specimen: "ال", title: String(localized: "Basic Grammar"),
-                                         caption: String(localized: "Gender, duals, plurals, and case endings"))
-                }
-                .tint(settings.accentColor.color)
-            }
-        } header: {
-            Text("MORE GRAMMAR")
-        }
-    }
-}
-#endif

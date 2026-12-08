@@ -1,6 +1,7 @@
 import SwiftUI
 
 #if os(iOS)
+import Charts
 
 @MainActor
 final class AyahTafsirViewModel: ObservableObject {
@@ -1154,6 +1155,59 @@ struct SurahInfoSheet: View {
         }
     }
 
+    /// Every ayah's length in words as a column, in order (Abu, 2026-12-07: "theres gotta be even more
+    /// places"), the longest in full ink and named. The counts are the pack's own (`Ayah.wordCount`,
+    /// the Hafs text split at its spaces, as the Words figure above). Not for a surah of under five
+    /// ayahs, where the sentence alone says it.
+    @ViewBuilder
+    private func ayahLengths(_ surah: Surah) -> some View {
+        // Hafs's own ayahs: the list also holds the places another riwayah numbers an ayah Hafs does
+        // not (al-Baqarah's 287th), which carry no Hafs text and no words.
+        let ayahs = surah.ayahs.filter { $0.existsInQiraah(nil) }
+        if ayahs.count >= 5,
+           let longest = ayahs.max(by: { $0.wordCount < $1.wordCount }),
+           let shortest = ayahs.min(by: { $0.wordCount < $1.wordCount }) {
+            let accent = settings.accentColor.color
+            VStack(alignment: .leading, spacing: 6) {
+                Label("Ayah Lengths", systemImage: "chart.bar.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(accent)
+
+                Chart(ayahs, id: \.id) { ayah in
+                    BarMark(xStart: .value("From", Double(ayah.id) - 0.42),
+                            xEnd: .value("To", Double(ayah.id) + 0.42),
+                            y: .value("Words", ayah.wordCount))
+                        .foregroundStyle(ayah.id == longest.id ? accent : accent.opacity(0.5))
+                        .accessibilityLabel(String(localized: "Ayah \(ayah.id)"))
+                        .accessibilityValue(ayah.wordCount == 1 ? String(localized: "1 word") : String(localized: "\(ayah.wordCount) words"))
+                }
+                .chartXScale(domain: 0.5...(Double(ayahs.count) + 0.5))
+                .chartXAxis {
+                    AxisMarks(values: .automatic(desiredCount: 5)) { value in
+                        AxisValueLabel(anchor: .top) {
+                            if let number = value.as(Double.self), number >= 1 { Text(Int(number).formatted()) }
+                        }
+                    }
+                }
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: .automatic(desiredCount: 3)) { value in
+                        AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                        AxisValueLabel(anchor: .trailing) {
+                            if let number = value.as(Int.self) { Text(number.formatted()) }
+                        }
+                    }
+                }
+                .frame(height: 96)
+
+                Text(String(localized: "Words in each ayah, in order. The longest is ayah \(longest.id), with \(longest.wordCount) words; the shortest is ayah \(shortest.id), with \(shortest.wordCount).").localizedDigits)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 6)
+        }
+    }
+
     @ViewBuilder
     private var surahHeaderCard: some View {
         if let surah = quranData.surah(surahNumber) {
@@ -1210,6 +1264,8 @@ struct SurahInfoSheet: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+
+                    ayahLengths(surah)
                 }
 
                 Divider()

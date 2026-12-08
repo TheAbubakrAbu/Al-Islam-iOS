@@ -341,8 +341,6 @@ struct AboutYouView: View {
     private var actions: WelcomeActionBar {
         WelcomeActionBar(
             primaryTitle: primaryTitle,
-            // Where the sheet is finished its button is the check, not the word "Done".
-            primarySystemImage: primaryTitle == String(localized: "Done") ? "checkmark" : nil,
             primaryEnabled: choice != nil,
             primaryAction: {
                 if page == 0, hasSuggestions(choice) {

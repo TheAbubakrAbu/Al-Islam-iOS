@@ -53,7 +53,21 @@ struct PrayerTrackerInsights: Equatable {
         var onTimeShare: Double { due > 0 ? Double(onTime) / Double(due) : 0 }
     }
 
+    /// One counted day of the span: how its five went, for the day by day picture. A prayer of today
+    /// or of a resume day that is not yet answered is in none of the counts (and not in `due`).
+    struct DayLine: Equatable, Identifiable {
+        let day: Date
+        var onTime = 0
+        var late = 0
+        var missed = 0
+        var due = 0
+
+        var id: Date { day }
+    }
+
     var range: TrackerRange = .month
+    /// The counted days of the span, newest first; exempt and paused days are not among them.
+    var days: [DayLine] = []
     /// The five, in day order.
     var prayers: [PrayerLine] = Settings.canonicalObligatoryPrayers.map { PrayerLine(name: $0) }
     /// Seven, Sunday first.
@@ -177,12 +191,14 @@ struct PrayerTrackerInsights: Equatable {
                 let weekday = calendar.component(.weekday, from: day)
                 var onTimeToday = 0
                 var prayedToday = 0
+                var line = DayLine(day: day)
                 for (index, name) in names.enumerated() {
                     let mark = dayMarks[name]
                     // Today is not over: a prayer of today with no answer yet is not counted as
                     // unanswered, it is simply not in the numbers until it is marked. The same on
                     // the day a pause ended, whatever day that was.
                     if mark == nil, key == todayKey || resumeDays.contains(key) { continue }
+                    line.due += 1
                     switch mark {
                     case .onTime:
                         insights.prayers[index].onTime += 1
@@ -193,6 +209,7 @@ struct PrayerTrackerInsights: Equatable {
                         prayedToday += 1
                     case .missed:
                         insights.prayers[index].missed += 1
+                        line.missed += 1
                     case nil:
                         insights.prayers[index].unmarked += 1
                     }
@@ -204,6 +221,9 @@ struct PrayerTrackerInsights: Equatable {
                         if mark == .onTime { insights.weekdays[weekday - 1].onTime += 1 }
                     }
                 }
+                line.onTime = onTimeToday
+                line.late = prayedToday - onTimeToday
+                insights.days.append(line)
                 if onTimeToday == names.count { insights.perfectDays += 1 }
                 if prayedToday == names.count { insights.completeDays += 1 }
 

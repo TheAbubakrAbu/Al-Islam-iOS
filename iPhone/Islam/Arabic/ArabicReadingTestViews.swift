@@ -178,7 +178,7 @@ struct ReadingTestView: View {
                     }
                 }
             }
-        })
+        }.folding(.message))
     }
 
     /// The Letter Quiz, on this page since 2026-09-22 (Abu: "merge reading test with letter quiz"):
@@ -337,7 +337,7 @@ struct ReadingTierView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-        })
+        }.folding(.message))
     }
 
     /// The first paragraph is the tier's article lead; the rest stay prose under it.

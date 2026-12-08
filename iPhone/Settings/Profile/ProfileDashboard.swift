@@ -137,6 +137,8 @@ struct ActivityDashboardCard: View {
                 streakStat(streak.freezeUsed ? String(localized: "Used") : "1".localizedDigits, String(localized: "Freeze"), systemImage: "snowflake",
                            spoken: (String(localized: "Streak freeze"), streak.freezeUsed ? String(localized: "Used this month") : String(localized: "1 left this month")))
             }
+            // The three one height, whichever label wraps.
+            .fixedSize(horizontal: false, vertical: true)
 
             WeekBars(week: summary.week, accent: accent)
                 .equatable()
@@ -179,7 +181,7 @@ struct ActivityDashboardCard: View {
                 .font(.caption2)
                 .foregroundColor(.secondaryOnGlass)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.08)))
         .accessibilityElement(children: .ignore)
@@ -491,6 +493,7 @@ struct ActivityAnalyticsView: View {
                         tile("\(streak.longest)".localizedDigits, String(localized: "Longest"))
                         tile((streak.freezeUsed ? "0" : "1").localizedDigits, String(localized: "Freeze left"))
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 4)
                 }
 
@@ -552,7 +555,8 @@ struct ActivityAnalyticsView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity)
+        // As tall as its row, whichever label wraps.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.08)))
     }

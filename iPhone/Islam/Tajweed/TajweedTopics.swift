@@ -124,12 +124,12 @@ struct TajweedLipMovementView: View {
                     ArticleParagraph(verbatim: String(localized: "When recited correctly, Quranic Arabic should sound smooth, balanced, and natural, similar to careful classical Arabic speech."))
                 }
 
-                Section(header: ArticleHeader(String(localized: "1. DAMMAH-RELATED SOUNDS (ـُ ـٌ و)"))) {
+                Section(header: ArticleHeader(String(localized: "1. DAMMAH-RELATED SOUNDS (بُ بٌ بُو)"))) {
                     ArticleParagraph(verbatim: String(localized: "For all sounds related to dammah, the lips must round and project slightly forward to produce a true \"u\" sound."))
 
                     TajweedKeyLine(String(localized: "This is the only time the lips clearly point outward."), systemImage: "exclamationmark.circle.fill")
 
-                    ArticleChecklist([String(localized: "Dammah (ـُ)"), String(localized: "Dammatayn (ـٌ)"), String(localized: "Waw sakinah preceded by dammah (ـُو)")],
+                    ArticleChecklist([String(localized: "Dammah (بُ)"), String(localized: "Dammatayn (بٌ)"), String(localized: "Waw sakinah preceded by dammah (بُو)")],
                                      title: String(localized: "Applies To"))
                 }
 
@@ -428,6 +428,10 @@ struct TajweedHeavyLightView: View {
                     ArticleLead(String(localized: "Arabic letters differ in weight (heavy tafkhim vs light tarqiq). Some letters are always heavy, some are always light, and some are conditional, meaning the weight changes based on context."), eyebrow: String(localized: "IN SHORT"))
 
                     ArticleParagraph(verbatim: String(localized: "Correct letter weight is essential for accurate pronunciation and natural recitation."))
+
+                    #if os(iOS)
+                    LetterMapDiagram(.weights)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "1. HEAVY LETTERS (تَفخِيم)"))) {
@@ -452,6 +456,10 @@ struct TajweedHeavyLightView: View {
                 // alif down to kasrah) and by letter (the four that clamp, then ق غ خ) put ق غ خ under a
                 // kasrah lowest; ظ clamps, so it is among the heaviest four, not the three.
                 Section(header: ArticleHeader(String(localized: "HOW HEAVY: LIGHTER UNDER A KASRAH"))) {
+                    #if os(iOS)
+                    TafkheemRanksDiagram(letter: "ق")
+                    #endif
+
                     ArticleParagraph(verbatim: String(localized: "A heavy letter is always heavy, but not always equally heavy. Its vowel sets how full it sounds, from fullest to lightest: a fathah followed by an alif (قَالَ), a fathah (صَبَرُوا), a dammah (قُلۡ), a sukoon (يَقۡطَعُونَ), and a kasrah (قِيلَ). Some teachers read a sukoon at the level of the vowel before it. Under a kasrah the letter is at its lightest, yet still heavy."))
 
                     ArticleParagraph(verbatim: String(localized: "The letter matters too. The four that clamp the tongue (ص\u{200E} ض\u{200E} ط\u{200E} ظ\u{200E}) are the heaviest, ط most of all. ق,\u{200E} غ and خ only raise the tongue, so they are lighter. Put the two together: ق,\u{200E} غ and خ under a kasrah are the lightest heavy sounds in the Quran, while ص,\u{200E} ض,\u{200E} ط and ظ stay clearly heavy even then."))
@@ -512,13 +520,17 @@ struct TajweedHeavyLightView: View {
                 Section(header: ArticleHeader(String(localized: "A. RAA (ر)"))) {
                     ArticleParagraph(verbatim: String(localized: "The weight of raa depends on the vowel on the raa itself."))
 
-                    TajweedWordCard(String(localized: "Heavy Raa"), note: String(localized: "With fathah (ـَ) or dammah (ـُ)"), words: [
+                    #if os(iOS)
+                    WeightRuleTree(letter: "ر")
+                    #endif
+
+                    TajweedWordCard(String(localized: "Heavy Raa"), note: String(localized: "With fathah (رَ) or dammah (رُ)"), words: [
                         TajweedWord("رَبِّ", "rabbi"),
                         TajweedWord("رُزِقُوا", "ruziqu"),
                         TajweedWord("قَرَأَ", "qaraa"),
                     ])
 
-                    TajweedWordCard(String(localized: "Light Raa"), note: String(localized: "Raa with kasrah (ـِ), or raa with sukoon preceded by an ORIGINAL kasrah, unless an isti'la letter with fatha/damma follows it in the same word (قِرۡطَاس, مِرۡصَاد), which makes it heavy again."), words: [
+                    TajweedWordCard(String(localized: "Light Raa"), note: String(localized: "Raa with kasrah (رِ), or raa with sukoon preceded by an ORIGINAL kasrah, unless an isti'la letter with fatha/damma follows it in the same word (قِرۡطَاس, مِرۡصَاد), which makes it heavy again."), words: [
                         TajweedWord("فِرۡعَوۡن", "firawn"),
                         TajweedWord("رِجَال", "rijal"),
                         TajweedWord("شِرۡعَة", "shirah"),
@@ -527,8 +539,42 @@ struct TajweedHeavyLightView: View {
                     TajweedKeyLine(String(localized: "Rule of thumb: if the raa carries a vowel, look at that vowel. If the raa is sakin, look at the letter BEFORE it, and at what follows, for the isti'la exception."), systemImage: "lightbulb.fill")
                 }
 
+                // Abu, 2026-12-07, after asking three times why the tree above reads ٱرۡجِعِيٓ heavy when you
+                // start it on "i" ("YO WHAT THE HECK HOW DID I NOT KNOW THAT"): the two exceptions to the
+                // light raa in Ibn al-Jazari's own line, the words they cover, and the mistake by name.
+                Section(header: ArticleHeader(String(localized: "RAA: HEAVY, EVEN AFTER A KASRAH"))) {
+                    ArticleParagraph(verbatim: String(localized: "A raa with sukoon after a kasrah is light only when the kasrah is original, part of the raa's own word, and no isti'la letter follows the raa in that word. Ibn al-Jazari names both exceptions in one line of his poem on tajweed:"))
+
+                    TajweedArabicLine("إِنْ لَمْ تَكُنْ مِنْ قَبْلِ حَرْفِ اسْتِعْلَا\nأَوْ كَانَتِ الْكَسْرَةُ لَيْسَتْ أَصْلَا",
+                                      title: String(localized: "Al-Muqaddimah al-Jazariyyah"),
+                                      caption: String(localized: "\u{201C}Unless it comes before a letter of isti'la, or the kasrah is not original.\u{201D}"),
+                                      size: 22, quranic: false)
+
+                    TajweedWordCard(String(localized: "The kasrah is not original"), note: String(localized: "It belongs to Hamzatul WaSl, or only joins two words, so the raa stays heavy"), words: [
+                        TajweedWord("ٱرۡجِعِيٓ", "irji'i", note: String(localized: "Started on: the kasrah is Hamzatul WaSl's")),
+                        TajweedWord("ٱرۡكَعُواْ", "irka'u", note: String(localized: "Started on: the kasrah is Hamzatul WaSl's")),
+                        TajweedWord("أَمِ ٱرۡتَابُوٓاْ", "amir-tabu", note: String(localized: "Read on: the kasrah only keeps two sukoons apart")),
+                        TajweedWord("رَّبِّ ٱرۡحَمۡهُمَا", "rabbir-hamhuma", note: String(localized: "Read on: the kasrah ends the word before")),
+                    ])
+
+                    TajweedWordCard(String(localized: "An isti'la letter follows it"), note: String(localized: "In the same word, with a fathah or a dammah, so the raa stays heavy"), words: [
+                        TajweedWord("قِرۡطَاسٖ", "qirtas"),
+                        TajweedWord("مِرۡصَادٗا", "mirsada"),
+                    ])
+
+                    ArticleCallout(String(localized: "Starting on ٱرۡجِعِيٓ you say \u{201C}i\u{201D}, so a kasrah seems to sit right before the raa. Read on from the ayah before and it is gone: ٱلۡمُطۡمَئِنَّةُ ٱرۡجِعِيٓ is al-mutma'innatu rji'i. A vowel that comes and goes with where you start is not part of the word, so it cannot make the raa light."),
+                                   title: String(localized: "Why the \u{201C}i\u{201D} Does Not Count"), systemImage: "questionmark.circle")
+
+                    TajweedFix(wrong: String(localized: "A light raa in ٱرۡجِعِيٓ because you start it on \u{201C}i\u{201D}"),
+                               right: String(localized: "A heavy raa: that kasrah only starts the word"))
+                }
+
                 Section(header: ArticleHeader(String(localized: "B. LAAM (ل)"))) {
                     ArticleParagraph(verbatim: String(localized: "The letter laam is always light, except in the word Allah (ٱللَّه)."))
+
+                    #if os(iOS)
+                    WeightRuleTree(letter: "ل")
+                    #endif
 
                     TajweedWordCard(String(localized: "Heavy Laam (Only in \"Allah\")"), note: String(localized: "When preceded by fathah or dammah:"), words: [
                         TajweedWord("ٱللَّهُ", "Allahu"),
@@ -545,8 +591,12 @@ struct TajweedHeavyLightView: View {
                 Section(header: ArticleHeader(String(localized: "C. ALIF (ا)"))) {
                     ArticleParagraph(verbatim: String(localized: "Alif itself has no sound; it inherits the weight of the letter before it."))
 
+                    #if os(iOS)
+                    WeightRuleTree(letter: "ا")
+                    #else
                     ArticleBullet(verbatim: String(localized: "After a heavy letter → alif sounds heavy"))
                     ArticleBullet(verbatim: String(localized: "After a light letter → alif sounds light"))
+                    #endif
 
                     TajweedWordCard(String(localized: "Alif follows the letter before it"), words: [
                         TajweedWord("قَالَ", "qala", note: String(localized: "Heavy letter (ق)")),
@@ -1012,6 +1062,10 @@ struct TajweedIdghamIkhfaView: View {
             Group {
                 Section(header: ArticleHeader(String(localized: "NOON SAAKINAH AND TANWEEN"))) {
                     ArticleLead(String(localized: "Tanween and noon saakinah are closely related, so this section groups the merge and hidden-sound rules together."), eyebrow: String(localized: "IN SHORT"))
+
+                    #if os(iOS)
+                    LetterMapDiagram(.noon)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "TANWEEN PRONUNCIATION"))) {
@@ -1136,6 +1190,10 @@ struct TajweedMeemSakinahView: View {
                     ArticleChecklist([String(localized: "Ikhfaa Shafawi"), String(localized: "Idghaam Shafawi"), String(localized: "Idhaar Shafawi")], title: String(localized: "The three rules are:"))
 
                     ArticleParagraph(verbatim: String(localized: "These rules depend on the letter that comes after the Meem Saakinah."))
+
+                    #if os(iOS)
+                    LetterMapDiagram(.meem)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "WATCH"))) {
@@ -1252,11 +1310,11 @@ struct TajweedSukoonView: View {
                 }
 
                 Section(header: ArticleHeader(String(localized: "1. Normal Sukoon: Pronounce the Letter Without a Vowel"))) {
-                    ArticleParagraph(verbatim: String(localized: "This is the common Quranic sukoon mark written like ـۡ above a consonant. It means the letter has no vowel, but the letter itself is still pronounced clearly."))
+                    ArticleParagraph(verbatim: String(localized: "This is the common Quranic sukoon mark, written above a consonant as in بۡ. It means the letter has no vowel, but the letter itself is still pronounced clearly."))
 
                     // Abu, 2026-11-23: "mention the first Quran one is also called uthmanic sukoon and is
                     // generally only found in the Quran".
-                    ArticleParagraph(verbatim: String(localized: "This mark is also called the Uthmaani sukoon, after the Uthmaani script of the mushaf. It is drawn like the head of a small خ without its dot, and it is generally found only in the Quran. Outside the Quran, Arabic writes the same thing with the round sukoon (ـْ) instead."))
+                    ArticleParagraph(verbatim: String(localized: "This mark is also called the Uthmaani sukoon, after the Uthmaani script of the mushaf. It is drawn like the head of a small خ without its dot, and it is generally found only in the Quran. Outside the Quran, Arabic writes the same thing with the round sukoon (بْ) instead."))
 
                     TajweedArabicLine("رَزَقۡنَٰهُمۡ بِٱلۡغَيۡبِ", title: String(localized: "Example"))
 
@@ -1268,7 +1326,7 @@ struct TajweedSukoonView: View {
 
                     // Abu, 2026-11-23: the one "you ignore in the Quran is normally the default sukoon like
                     // even in this app within Hadith".
-                    ArticleParagraph(verbatim: String(localized: "Its mark is a small round circle (ـْ), and that circle is the default sukoon everywhere else. In ordinary Arabic, and in the hadith in this app, it simply means a letter with no vowel, and the letter is read. In the Uthmaani mushaf it means the opposite: the letter is written, but you skip it."))
+                    ArticleParagraph(verbatim: String(localized: "Its mark is a small round circle (بْ), and that circle is the default sukoon everywhere else. In ordinary Arabic, and in the hadith in this app, it simply means a letter with no vowel, and the letter is read. In the Uthmaani mushaf it means the opposite: the letter is written, but you skip it."))
 
                     TajweedArabicLine("بِأَيۡيْدٖ", title: String(localized: "Example"))
 
@@ -1321,7 +1379,7 @@ struct TajweedSukoonView: View {
                 }
 
                 Section(header: ArticleHeader(String(localized: "Super Simple Summary"))) {
-                    ArticleStep(verbatim: String(localized: "1. ـۡ Normal sukoon: Pronounce the consonant with no vowel. Example: رَزَقۡنَٰهُمۡ بِٱلۡغَيۡبِ"))
+                    ArticleStep(verbatim: String(localized: "1. Normal sukoon (بۡ): Pronounce the consonant with no vowel. Example: رَزَقۡنَٰهُمۡ بِٱلۡغَيۡبِ"))
                     ArticleStep(verbatim: String(localized: "2. Silent written letter: Skip it always. Example: كَانُواْ"))
                     ArticleStep(verbatim: String(localized: "3. Stop-only letter: Pronounce it only when stopping. Example: أَنَا۠ / قَوَارِيرَا۠"))
                     ArticleStep(verbatim: String(localized: "4. No mark: Either a madd letter or a special tajweed rule. Example: يُقِيمُونَ / يُنفِقُونَ"))
@@ -1349,12 +1407,16 @@ struct TajweedHamzatulWaslView: View {
 
                     ArticleParagraph(verbatim: String(localized: "In the Uthmaani Quran script, Hamzatul-WaSl is usually written as an alif with a small ṣād-like sign above it: ٱ"))
 
-                    TajweedWordCard(String(localized: "Common examples"), words: [
-                        TajweedWord("ٱبۡنُواْ", "ibnu"),
-                        TajweedWord("ٱمۡشُواْ", "imshu"),
-                        TajweedWord("ٱقۡضُوٓاْ", "iqdu"),
-                        TajweedWord("ٱئۡتُواْ", "iitu", note: String(localized: "The sakin hamzah becomes a long i")),
-                        TajweedWord("ٱئۡتُونِي", "iituni", note: String(localized: "The same long i")),
+                    // Abu, 2026-12-07: "it says ibnu but is it not ubnu?" These five are the exceptions to
+                    // the third-letter rule in section 4, so the card says so instead of "Common examples".
+                    TajweedWordCard(String(localized: "Examples: begin with “i”, not “u”"),
+                                    note: String(localized: "The ḍammah on the third letter here only comes from the plural ending. The verb’s own vowel there is a kasrah, so each one begins with “i”: ibnū, not ubnū."),
+                                    words: [
+                        TajweedWord("ٱبۡنُواْ", "ibnū"),
+                        TajweedWord("ٱمۡشُواْ", "imshū"),
+                        TajweedWord("ٱقۡضُوٓاْ", "iqḍū"),
+                        TajweedWord("ٱئۡتُواْ", "ītū", note: String(localized: "The sakin hamzah becomes a long i")),
+                        TajweedWord("ٱئۡتُونِي", "ītūnī", note: String(localized: "The same long i")),
                     ])
 
                     TajweedKeyLine(String(localized: "Key rule: If you start from the word, pronounce Hamzatul-WaSl. If you connect from the previous word, drop it."), systemImage: "key.fill")
@@ -1457,6 +1519,21 @@ struct TajweedHamzatulWaslView: View {
                     ])
 
                     TajweedKeyLine(String(localized: "Simple rule: Third letter ḍammah → start with 'u'; otherwise start with 'i'."), systemImage: "lightbulb.fill")
+                }
+
+                // Abu, 2026-12-07: the vowel the third letter picks is the one kasrah a learner meets that is
+                // not the word's own, and he had read ٱرۡجِعِيٓ's raa light because of it ("YO WHAT THE HECK
+                // HOW DID I NOT KNOW THAT"). Unnumbered, so the numbered headings keep their translations.
+                Section(header: ArticleHeader(String(localized: "Its Kasrah Does Not Make a Raa Light"))) {
+                    ArticleParagraph(verbatim: String(localized: "Starting on ٱرۡجِعِيٓ you say \u{201C}irjiʿī\u{201D}, so its raa seems to follow a kasrah, and a raa with sukoon after a kasrah is light. It stays heavy. That kasrah belongs to Hamzatul-WaSl, which is there only so the word can be started; it is not part of the word. Connect from the previous word and it disappears: ٱلۡمُطۡمَئِنَّةُ ٱرۡجِعِيٓ is al-muṭmaʾinnatu rjiʿī."))
+
+                    TajweedWordCard(String(localized: "A heavy raa after Hamzatul-WaSl"), words: [
+                        TajweedWord("ٱرۡجِعِيٓ", "irjiʿī"),
+                        TajweedWord("ٱرۡكَعُواْ", "irkaʿū"),
+                        TajweedWord("ٱرۡكَبُواْ", "irkabū"),
+                    ])
+
+                    TajweedKeyLine(String(localized: "Only a kasrah that is the word's own makes a raa with sukoon light, as in فِرۡعَوۡنَ. Hamzatul-WaSl's kasrah never does."), systemImage: "lightbulb.fill")
                 }
 
                 Section(header: ArticleHeader(String(localized: "5. Special Verb Exceptions"))) {

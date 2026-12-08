@@ -289,12 +289,11 @@ struct SplashScreen: View {
 
     /// No Skip here: there is nothing on this page to skip, and it did what Get Started does. Its row
     /// is held empty, so Get Started stands where every Continue after it does; the "Learn More"
-    /// sheet is one page, and its button is the check (it read "Done" until 2026-11-29), with no walk
-    /// to line up with.
+    /// sheet is one page, and Done, with no walk to line up with. (A check from 2026-11-29 to 12-06:
+    /// the "no Done" rule is for toolbars only, never a button in the body.)
     private var welcomeBar: WelcomeActionBar {
         WelcomeActionBar(
             primaryTitle: presentedAsSheet ? String(localized: "Done") : String(localized: "Get Started"),
-            primarySystemImage: presentedAsSheet ? "checkmark" : nil,
             primaryAction: primaryAction,
             holdsSecondaryRow: !presentedAsSheet
         )

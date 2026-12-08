@@ -726,12 +726,15 @@ struct IslamPillarsHero: View {
             message: hero.message
         ) {
             building
-        }
+        }.folding(.message)
     }
 
+    /// Half its old height since 2026-12-05 (Abu: "Top artistic views need to be prettier and way smaller
+    /// and not worthless"): a lower roof, columns of a sign and a name (their Arabic is on each pillar's
+    /// own page), and the six of iman as one course of stones under them.
     private var building: some View {
         let accent = appearance.accent
-        return VStack(spacing: 0) {
+        return VStack(spacing: 4) {
             // The roof.
             ZStack {
                 PillarsRoof()
@@ -739,47 +742,44 @@ struct IslamPillarsHero: View {
                                          startPoint: .top, endPoint: .bottom))
                 VStack(spacing: 0) {
                     Text("الإِسلَام")
-                        .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
+                        .font(appearance.islamArabicFont(base: 17, relativeTo: .headline))
                         .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                        .lineLimit(1)
                     Text("ISLAM IS BUILT ON FIVE")
-                        .font(.system(size: 9, weight: .heavy))
-                        .tracking(AppLanguage.letterSpacing(1.4))
+                        .font(.system(size: 7.5, weight: .heavy))
+                        .tracking(AppLanguage.letterSpacing(1.2))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
                 .foregroundColor(.white)
-                .padding(.top, 16)
+                .padding(.top, 12)
             }
-            .frame(height: 70)
+            .frame(height: 48)
             .accessibilityElement(children: .combine)
 
             // The five columns.
-            HStack(spacing: 6) {
+            HStack(spacing: 5) {
                 ForEach(Self.five) { pillar in
                     Button {
                         Settings.shared.hapticFeedback()
                         open = pillar.id
                     } label: {
-                        VStack(spacing: 5) {
+                        VStack(spacing: 3) {
                             Image(systemName: pillar.systemImage)
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(accent)
                             Text(pillar.name)
-                                .font(.caption2.weight(.bold))
+                                .font(.system(size: 10, weight: .bold))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                            Text(pillar.arabic)
-                                .font(appearance.islamArabicFont(base: 13, relativeTo: .caption))
-                                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
                         }
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 7)
                         .background(
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
                                 .fill(accent.opacity(0.12))
-                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous)
                                     .strokeBorder(accent.opacity(0.3), lineWidth: 1))
                         )
                         .contentShape(Rectangle())
@@ -788,52 +788,44 @@ struct IslamPillarsHero: View {
                     .accessibilityLabel("\(pillar.name), a pillar of Islam")
                 }
             }
-            .padding(.horizontal, 0)
-            .padding(.vertical, 6)
 
-            // The foundation: the six of iman.
-            VStack(spacing: 6) {
+            // The foundation: the six of iman, one course of stones.
+            VStack(spacing: 4) {
                 Text("ON THE SIX PILLARS OF IMAN")
-                    .font(.system(size: 9, weight: .heavy))
-                    .tracking(AppLanguage.letterSpacing(1.4))
+                    .font(.system(size: 7.5, weight: .heavy))
+                    .tracking(AppLanguage.letterSpacing(1.2))
                     .foregroundColor(accent)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
 
-                // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height
-                // on each self-sizing pass, which iOS 26 traps on.
-                SummaryTileGrid(columns: 3, spacing: 5) {
+                HStack(spacing: 4) {
                     ForEach(Self.six) { pillar in
                         Button {
                             Settings.shared.hapticFeedback()
                             open = pillar.id
                         } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: pillar.systemImage)
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundColor(accent)
-                                Text(pillar.name)
-                                    .font(.caption2.weight(.semibold))
-                                    .foregroundColor(.primary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 7)
-                            .background(Capsule().fill(accent.opacity(0.1)))
-                            .contentShape(Capsule())
+                            Text(pillar.name)
+                                .font(.system(size: 9.5, weight: .semibold))
+                                .foregroundColor(.primary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 7)
+                                .background(Capsule().fill(accent.opacity(0.12)))
+                                .contentShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Belief in \(pillar.name)")
                     }
                 }
             }
-            .padding(10)
+            .padding(6)
             .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(accent.opacity(0.06))
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(accent.opacity(0.25), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(accent.opacity(0.25), lineWidth: 1))
             )
         }
-        .padding(.vertical, 4)
     }
 }
 

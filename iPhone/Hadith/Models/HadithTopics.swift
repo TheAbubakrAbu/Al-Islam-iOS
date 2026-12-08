@@ -224,7 +224,7 @@ struct HadithTopicsView: View {
                     systemImage: "square.grid.2x2.fill",
                     headline: String(localized: "The same subject across the books"),
                     message: String(localized: "\(store.entries.count) narrations from Bukhari, Muslim, Abu Dawud and at-Tirmidhi, each with a title, filed under \(store.topics.count) subjects. Open one to read how each collection words it.")
-                ))
+                ).folding(.message))
 
                 ForEach(store.lanes) { lane in
                     Section(header: laneHeader(lane)) {
@@ -329,7 +329,7 @@ struct HadithTopicView: View {
                     systemImage: "square.grid.2x2.fill",
                     headline: topic.label.localizedDisplay,
                     message: topic.subtitle.localizedDisplay
-                ))
+                ).folding(.message))
 
                 if loading {
                     Section {

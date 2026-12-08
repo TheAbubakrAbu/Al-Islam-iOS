@@ -2912,6 +2912,7 @@ extension Settings {
         if settings.prayerNotificationEnglishNames { stamp += "e" }
         // Off is the stamp, so the default (on) keeps every identifier as it was.
         if !settings.prayerNotificationEndTimes { stamp += "n" }
+        if settings.prayerNotificationEndTimes && settings.prayerNotificationIshaEndsAtFajr { stamp += "f" }
         if settings.travelingMode { stamp += "t" }
         // The interface language writes every body (Arabic since 2026-10-24): a switch has to rebuild the
         // queue. English adds nothing, so English schedules keep their identifiers.
@@ -3879,17 +3880,38 @@ extension Settings {
     /// When the prayer a "Time for ..." notification announces runs out, for "Say When Each Prayer
     /// Ends": Dhuhr and Jumuah at Asr, Asr at Maghrib, Maghrib at Isha, Isha at Islamic midnight, a
     /// combined travel row where its second prayer ends. Exactly the end the tracker asks against
-    /// (`prayerWindowEnd(forSlot:on:)`). Nil for another place's list (`timeZone` set: these times are
-    /// the user's own place), for Fajr (its own branch above), Shurooq and the optional times, and
-    /// when the end is not a sensible few hours on (an Isha after civil midnight would otherwise be
-    /// handed the NEXT night's midpoint).
+    /// (`prayerWindowEnd(forSlot:on:)`), except that Isha (and a combined Maghrib/Isha) ends at the
+    /// next Fajr when the reader chose that (`prayerNotificationIshaEndsAtFajr`). Nil for another
+    /// place's list (`timeZone` set: these times are the user's own place), for Fajr (its own branch
+    /// above), Shurooq and the optional times, and when the end is not a sensible few hours on (an
+    /// Isha after civil midnight would otherwise be handed the NEXT night's midpoint).
     private func notificationWindowEnd(for prayer: Prayer, timeZone: TimeZone?) -> Date? {
         guard prayerNotificationEndTimes, timeZone == nil,
               prayer.nameTransliteration != "Fajr",
-              Self.adhanEligiblePrayerNames.contains(prayer.nameTransliteration),
-              let end = prayerWindowEnd(forSlot: prayer.nameTransliteration, on: prayer.time),
-              end > prayer.time, end.timeIntervalSince(prayer.time) < 12 * 3600 else { return nil }
+              Self.adhanEligiblePrayerNames.contains(prayer.nameTransliteration) else { return nil }
+        let toFajr = prayerNotificationIshaEndsAtFajr
+            && Self.canonicalCoverage(of: prayer.nameTransliteration).contains("Isha")
+        // A winter night far north runs past twelve hours from Isha to Fajr; `fajr(after:)` already
+        // takes the first Fajr after the prayer, so the longer bound cannot reach a later night.
+        guard let end = toFajr ? fajr(after: prayer.time)
+                               : prayerWindowEnd(forSlot: prayer.nameTransliteration, on: prayer.time),
+              end > prayer.time, end.timeIntervalSince(prayer.time) < (toFajr ? 20 : 12) * 3600 else { return nil }
         return end
+    }
+
+    /// The first Fajr after `time` at the user's own place: the end of Isha for a reader who counts it
+    /// to Fajr. The calendar day of `time` first (an Isha after civil midnight is followed by that
+    /// morning's Fajr), then the day after.
+    private func fajr(after time: Date) -> Date? {
+        guard let here = currentLocation else { return nil }
+        let calendar = Calendar.current
+        for offset in 0...1 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: time),
+                  let fajr = getPrayerTimes(for: day, at: here, fullPrayers: true)?
+                    .first(where: { $0.nameTransliteration == "Fajr" })?.time else { continue }
+            if fajr > time { return fajr }
+        }
+        return nil
     }
 
     /// The five obligatory prayers (and the names that route to them) - the ONLY notifications allowed
@@ -4078,6 +4100,31 @@ extension Settings {
         let encodable = pruned.mapValues { $0.mapValues(\.rawValue) }
         prayerTrackerData = (try? JSONEncoder().encode(encodable)) ?? Data()
     }
+
+    #if DEBUG
+    /// `-seedTrackerDemo`: seven months of made-up marks, Fajr the weakest and every prayer slipping a
+    /// little further back in time, so Insights and its charts can be screenshotted headlessly. Only on
+    /// a tracker with nothing in it: a real history is never touched.
+    func seedTrackerDemoIfEmpty() {
+        guard loadPrayerTracker().isEmpty else { return }
+        var tracker: [String: [String: PrayerMark]] = [:]
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        for back in 1...210 {
+            guard let day = calendar.date(byAdding: .day, value: -back, to: today) else { continue }
+            var marks: [String: PrayerMark] = [:]
+            for (index, name) in Self.canonicalObligatoryPrayers.enumerated() {
+                let roll = (back * 7 + index * 13 + back / 9) % 20
+                let drift = back / 30
+                let lateCut = (index == 0 ? 6 : 2) + drift
+                let missedCut = (index == 0 ? 2 : 0) + drift / 3
+                marks[name] = roll < missedCut ? .missed : (roll < lateCut ? .late : .onTime)
+            }
+            tracker[prayerTrackerKey(for: day)] = marks
+        }
+        savePrayerTracker(tracker)
+    }
+    #endif
 
     /// The mark shown for `prayerName` on `date`, or nil while it is unmarked. A combined row
     /// ("Dhuhr/Asr") reads as the mark its members share, or the weaker one when they differ (a late

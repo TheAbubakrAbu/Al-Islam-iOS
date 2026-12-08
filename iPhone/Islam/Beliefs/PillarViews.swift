@@ -176,7 +176,7 @@ struct GodPillarView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "GodPillarView")
-        .navigationTitle("Does God Exist?")
+        .navigationTitle(AppLanguage.article("Does God Exist?"))
     }
 }
 
@@ -332,7 +332,7 @@ struct IslamPillarView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "IslamPillarView")
-        .navigationTitle("What is Islam?")
+        .navigationTitle(AppLanguage.article("What is Islam?"))
     }
 }
 
@@ -405,7 +405,7 @@ struct MuslimPillarView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "MuslimPillarView")
-        .navigationTitle("What is a Muslim?")
+        .navigationTitle(AppLanguage.article("What is a Muslim?"))
     }
 }
 
@@ -509,7 +509,7 @@ struct AllahPillarView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "AllahPillarView")
-        .navigationTitle("Who is Allah?")
+        .navigationTitle(AppLanguage.article("Who is Allah?"))
     }
 }
 
@@ -746,7 +746,7 @@ struct QuranPillarView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "QuranPillarView")
-        .navigationTitle("What is the Quran?")
+        .navigationTitle(AppLanguage.article("What is the Quran?"))
     }
 }
 
@@ -763,7 +763,7 @@ struct QuranRevealedPillarView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Revealed by Allah")
+        .navigationTitle(AppLanguage.article("Revealed by Allah"))
         .englishArticle().selectableArticleList(article: "QuranRevealedPillarView")
     }
 
@@ -1140,7 +1140,7 @@ struct MuqattaatPillarView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("MuqaTTa‘aat Letters")
+        .navigationTitle(AppLanguage.article("MuqaTTa‘aat Letters"))
         .englishArticle().selectableArticleList(article: "MuqattaatPillarView")
     }
 
@@ -1305,7 +1305,7 @@ struct ProphetPillarView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "ProphetPillarView")
-        .navigationTitle("Who is the Prophet?")
+        .navigationTitle(AppLanguage.article("Who is the Prophet?"))
     }
 }
 
@@ -1901,7 +1901,7 @@ struct SalahView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "SalahView")
-        .navigationTitle("Salaah")
+        .navigationTitle(AppLanguage.article("Salaah"))
     }
 }
 
@@ -2636,6 +2636,37 @@ struct BooksView: View {
     }
 }
 
+#if os(iOS)
+/// How often each of the 25 is named in the Quran, as ranked bars (Abu, 2026-12-06: "add diagrams and
+/// whatnot to other places too everywhere"). Counted by name, the forms with a prefix included (وَمُوسَىٰ,
+/// يَٰمُوسَىٰ), and checked against the Quranic Arabic Corpus lemmas and the Hafs text: Ibrahim's 69
+/// takes in al-Baqarah's spelling without the yaa (إِبۡرَٰهِـۧمَ), which the lemma table misses. A name
+/// read as two people is the prophet's alone: Salih's 9, not the word "righteous"; Hud's 7, not "the
+/// Jews" (هُودًا); Dhul-Kifl's 2, not كِفۡلٞ "a portion"; Ilyas's 2, with إِلۡ يَاسِينَ (37:130) left out. Muhammad
+/// is named four times, and Ahmad once more (61:6). Other titles (Dhun-Nun, Sahib al-Hut for Yunus) are
+/// not names and are not counted.
+struct ProphetNameCountsSection: View {
+    static let counts: [(name: String, count: Int)] = [
+        ("Musa", 136), ("Ibrahim", 69), ("Nuh", 43), ("Lut", 27), ("Yusuf", 27), ("Adam", 25), ("Isa", 25),
+        ("Harun", 20), ("Ishaq", 17), ("Sulayman", 17), ("Dawud", 16), ("Ya‘qub", 16), ("Isma‘il", 12),
+        ("Shu‘ayb", 11), ("Salih", 9), ("Hud", 7), ("Zakariya", 7), ("Yahya", 5), ("Ayyub", 4), ("Yunus", 4),
+        ("Muhammad", 4), ("Idris", 2), ("Ilyas", 2), ("Alyasa", 2), ("Dhul-Kifl", 2),
+    ]
+
+    var body: some View {
+        Section(header: ArticleHeader("HOW OFTEN EACH IS NAMED")) {
+            DataChartBlock(title: "Times each prophet is named in the Quran",
+                           note: "Musa is named 136 times, more than any other prophet, and more than the next two together. Muhammad ﷺ is named four times, and as Ahmad once more (61:6), and the Quran speaks to him most often without a name: \"O Prophet\", \"O Messenger\". Counted by the name itself; a title such as Dhun-Nun for Yunus is not counted.") {
+                DataRowChart(bars: Self.counts.map { entry in
+                    DataBar(label: entry.name, value: Double(entry.count),
+                            spoken: entry.count == 1 ? "1 time" : "\(entry.count) times")
+                }, rowHeight: 21, emphasized: 1)
+            }
+        }
+    }
+}
+#endif
+
 struct ProphetsView: View {
     var body: some View {
         List {
@@ -2734,6 +2765,10 @@ struct ProphetsView: View {
                         ProphetLinkRow(name: "Muhammad", arabic: "مُحَمَّد", sentTo: "The seal of the prophets ﷺ")
                     }
                 }
+
+                #if os(iOS)
+                ProphetNameCountsSection()
+                #endif
 
                 ArticleOnly(.long) {
                     Section(header: ArticleHeader("PROPHETS AND MESSENGERS")) {
@@ -3783,7 +3818,7 @@ struct QuranWordsPillarView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "QuranWordsPillarView")
-        .navigationTitle("The Words of the Quran")
+        .navigationTitle(AppLanguage.article("The Words of the Quran"))
     }
 }
 
@@ -3808,7 +3843,7 @@ struct FivePillarsOverviewView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("The 5 Pillars of Islam")
+        .navigationTitle(AppLanguage.article("The 5 Pillars of Islam"))
         .englishArticle().selectableArticleList(article: "FivePillarsOverviewView")
     }
 
@@ -3869,7 +3904,7 @@ struct SixPillarsOverviewView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("The 6 Pillars of Iman")
+        .navigationTitle(AppLanguage.article("The 6 Pillars of Iman"))
         .englishArticle().selectableArticleList(article: "SixPillarsOverviewView")
     }
 
@@ -3939,7 +3974,7 @@ struct ThreePillarsOverviewView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("The 3 Pillars of TawHeed")
+        .navigationTitle(AppLanguage.article("The 3 Pillars of TawHeed"))
         .englishArticle().selectableArticleList(article: "ThreePillarsOverviewView")
     }
 

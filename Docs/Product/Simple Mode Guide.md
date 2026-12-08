@@ -59,6 +59,7 @@ Since Simple Mode v2 (2026-10-20) the table of what Simple hides is generated fr
 | dateStepper | adhan | The Showing prayers for date stepper, with Compare Today | The Prayer Calendar button under your city |
 | atAGlance | adhan | AT A GLANCE, until it is turned on | Settings › Prayer Settings › On the Adhan Tab › At a Glance |
 | prayerTracker | adhan | PRAYER TRACKER until a prayer is marked within 14 days, or it is turned on | Settings › Prayer Settings › On the Adhan Tab › Prayer Tracker; marking a prayer from its detail brings it back too |
+| qadaRow | adhan | The Qada Prayers row under PRAYER TRACKER, until a count is set up | History & Insights, whose QADA PRAYERS row stays |
 | travelFooter | adhan | The travel footer under the prayer list | The traveling banner, which opens Travel Settings |
 | calendarFootStepper | adhan | The Hijri Calendar's second year stepper | The stepper at the top of IMPORTANT ISLAMIC DATES |
 | quranTodayPill | quran | The Today pill on the Quran tab's YOUR SUMMARY | ⋯ menu › Today |

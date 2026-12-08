@@ -15,6 +15,24 @@ Changes vs v2:
 - outputs: annotations, ayah->page map (pagination fix), khilaf-marker flags,
   legend color union, per-surah costs, red-vs-marks QA.
 
+THE PAGE MAP IS NOT THE SHIPPED PAGE TABLE (2026-12-06). <key>-pagemap.json is
+a by-product of a soft cost alignment over page rasters, good enough to say
+which WORD an ink colour sits on and no better. Two ways it goes wrong:
+- pages 1 and 2 are all short centred lines, so every line there is both
+  consumable and skippable at the same price, and a surah's window runs on
+  through the next surah's narrow lines. Reproduced on Warsh: al-Fatihah was
+  laid over its own surah-name, ayah-count and basmalah lines, and 1:6-7 landed
+  on page 2's heading lines. Eight riwayat had al-Fatihah's last ayahs on page 2.
+- at an ordinary page break the alignment slips a word either way, which moves
+  the first ayah of a page onto the page before (478 ayahs in Shubah, 580 in
+  Ishaq and Idris).
+The shipped tables are read off each print's text layer by the engine's
+sources/Qiraat/_staging-riwayat/pipeline/printpages_build.py, which checks
+itself against the Hafs pages in quran.qpk. Do not pack this file's page map.
+(tj_common.riwayah_texts once read every key of qiraat.qpk from the block's first
+byte, which after the 2026-08-29 re-blocking gave all seven riwayat Warsh's text.
+Fixed 2026-12-06: it now carries one reader through the shared block.)
+
 Usage: tj_stage2_v3.py <key> [boxdir] [outdir]
 """
 import sys, os, json, collections

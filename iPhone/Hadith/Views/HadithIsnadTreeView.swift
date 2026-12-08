@@ -1340,7 +1340,7 @@ struct HadithMostChainsView: View {
                 systemImage: "arrow.triangle.branch",
                 headline: String(localized: "The Most Widely Carried"),
                 message: String(localized: "Ordered by how many chains carry each hadith on this shelf. Tap a count to see every chain as one tree.")
-            ))
+            ).folding(.message))
 
             if page.books.count > 1 {
                 Section {
@@ -1447,6 +1447,38 @@ struct HadithKindsDoor: View {
     }
 }
 
+/// The door to the shortest chains, under Hadiths With the Most Chains on the Narrators & Chains page
+/// (Abu, 2026-12-06): the list of `HadithClass.shortestChains`, the kind the Kinds of Hadith page also
+/// lists. Its count is the shelf's pass, made off the main thread while the door is on screen, so the
+/// page behind it is whole on its first frame.
+struct HadithShortestChainsDoor: View {
+    private let settings = Settings.shared
+    let open: () -> Void
+
+    @State private var count: Int?
+
+    var body: some View {
+        Button {
+            settings.hapticFeedback()
+            open()
+        } label: {
+            SettingsRowLabel(title: String(localized: "Hadiths With the Shortest Chains"),
+                             systemImage: HadithClass.shortestChains.systemImage,
+                             // The Most Chains door's grammar ("4,636 hadiths, the most chains first"), so
+                             // the twins read as a pair and the line fits without shrinking.
+                             subtitle: count.map { String(localized: "\($0) hadiths, the fewest narrators first") }
+                                ?? String(localized: "The fewest narrators to the Prophet ﷺ first"),
+                             showsChevron: true)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .task {
+            let found = await Task.detached(priority: .utility) { HadithKindCounts.shelf().count(.shortestChains) }.value
+            if found > 0 { count = found }
+        }
+    }
+}
+
 /// Every kind of hadith the app names, with how many of each the shelf holds, each opening its page
 /// (`HadithClassView`): by the narrowest point of the chains, then by whose words the report ends with.
 /// The footers say what is left out of each and why, the unplaced rows' reasons included (Abu,
@@ -1465,6 +1497,16 @@ struct HadithKindsView: View {
                 Text("BY THE NARROWEST POINT")
             } footer: {
                 Text("Named by the fewest narrators every chain of a hadith passes through, counted from the chains in this app's books: a count of narrators, not a grade. Of the app's \(counts.total) hadiths, \(counts.notCounted) have no chains to count.")
+            }
+
+            // The shortest chains (Abu, 2026-12-06: "have another navigation link which is like
+            // shortest chain/link"), the other measure the chains give beside the narrowest point.
+            Section {
+                kindRow(.shortestChains)
+            } header: {
+                Text("BY THE LENGTH OF THE CHAIN")
+            } footer: {
+                Text("Counted from each narration's own chain by its shortest road, where it names the Prophet ﷺ. Fewer narrators is a higher chain; the number on each row is how many stand between the compiler and him.")
             }
 
             Section {
@@ -1528,35 +1570,72 @@ struct HadithKindsView: View {
 /// The hadiths of one kind across the shelf (`HadithClass`): every mutawaatir hadith, every mawqoof
 /// one, and so on, opened from a search that names the kind. A kind of more than `wholeShelfLimit`
 /// rows (ghareeb, marfoo‘) lists one book at a time, the book chips choosing which, so the page is
-/// whole on its first frame; a smaller one starts on All Books.
+/// whole on its first frame; a smaller one starts on All Books. The shortest chains list a length at a
+/// time, the length chips choosing which (Abu, 2026-12-06: "have different groupings ... 3 4 5 6 7 and
+/// the highest we have"), each length by the same rule: three narrators' 1,053 on All Books, five's
+/// 23,070 a book at a time.
 @MainActor
 final class HadithClassPage: ObservableObject {
     static let wholeShelfLimit = 8_000
 
     let kind: HadithClass
+    /// The shortest chains' lengths, fewest narrators first, with how many hadiths each holds; empty
+    /// for every other kind.
+    let lengths: [(length: Int, count: Int)]
+    /// The length shown, among `lengths`; nil for every other kind.
+    @Published private(set) var length: Int?
     @Published private(set) var book: HadithCatalogBook?
     @Published private(set) var list: HadithListModel
-    /// Every book holding the kind, in the shelf's order, with its rows by `idInBook`.
-    let books: [(book: HadithCatalogBook, rows: [Int])]
+    /// Every book holding the kind (at the length shown), in the shelf's order, with its rows by
+    /// `idInBook`.
+    @Published private(set) var books: [(book: HadithCatalogBook, rows: [Int])]
+    /// Every hadith of the kind on the shelf, the hero's count.
     let total: Int
+    /// The hadiths the book chips share: the kind's, or the length's.
+    private(set) var shown: Int
 
-    var allowsWholeShelf: Bool { total <= Self.wholeShelfLimit }
+    var allowsWholeShelf: Bool { shown <= Self.wholeShelfLimit }
 
-    init(kind: HadithClass) {
+    /// `length` opens the shortest chains on that length (Hadith in Numbers' chart); nil, or one the
+    /// shelf lacks, opens on the fewest.
+    init(kind: HadithClass, length wanted: Int? = nil) {
         self.kind = kind
-        let found = HadithCatalogBook.all.compactMap { catalog -> (book: HadithCatalogBook, rows: [Int])? in
-            let rows = kind.rows(in: catalog)
-            return rows.isEmpty ? nil : (catalog, rows)
-        }
+        let lengths = kind.shortest ? HadithKindCounts.shelf().lengths : []
+        let length = lengths.first { $0.length == wanted }?.length ?? lengths.first?.length
+        let found = Self.books(kind: kind, length: length)
+        let shown = found.reduce(0) { $0 + $1.rows.count }
+        self.lengths = lengths
+        self.length = length
         books = found
-        total = found.reduce(0) { $0 + $1.rows.count }
-        let start = total <= Self.wholeShelfLimit ? nil : found.first?.book
+        self.shown = shown
+        total = kind.shortest ? lengths.reduce(0) { $0 + $1.count } : shown
+        let start = shown <= Self.wholeShelfLimit ? nil : found.first?.book
         book = start
-        list = Self.model(kind: kind, books: found, book: start, sort: kind.isLabel ? .book : .chains,
-                          grouping: start == nil && kind.isLabel ? .book : .none)
+        // The shortest chains open on the fewest narrators, the most chains first, by book; a label in
+        // the books' order, grouped by book; a name by the narrowest point by the most chains.
+        list = Self.model(books: found, book: start,
+                          sort: kind.shortest ? .shortest : kind.isLabel ? .book : .chains,
+                          grouping: start == nil && (kind.isLabel || kind.shortest) ? .book : .none)
+        #if DEBUG
+        // Screenshots: "-launchShortestLength 10" opens the page on that length.
+        let args = ProcessInfo.processInfo.arguments
+        if kind.shortest, let at = args.firstIndex(of: "-launchShortestLength"), args.indices.contains(at + 1),
+           let wanted = Int(args[at + 1]) {
+            show(length: wanted)
+        }
+        #endif
     }
 
-    private static func model(kind: HadithClass, books: [(book: HadithCatalogBook, rows: [Int])], book: HadithCatalogBook?,
+    /// The books holding the kind, at one length for the shortest chains.
+    private static func books(kind: HadithClass, length: Int?) -> [(book: HadithCatalogBook, rows: [Int])] {
+        let byLength = length.map { HadithKindCounts.shelf().lengthRows[$0] ?? [:] }
+        return HadithCatalogBook.all.compactMap { catalog -> (book: HadithCatalogBook, rows: [Int])? in
+            let rows = byLength.map { $0[catalog.slug] ?? [] } ?? kind.rows(in: catalog)
+            return rows.isEmpty ? nil : (catalog, rows)
+        }
+    }
+
+    private static func model(books: [(book: HadithCatalogBook, rows: [Int])], book: HadithCatalogBook?,
                               sort: HadithListModel.Sort, grouping: HadithListModel.Grouping) -> HadithListModel {
         let chosen = books.filter { book == nil || $0.book.slug == book?.slug }
         let requests = chosen.flatMap { entry in
@@ -1565,15 +1644,41 @@ final class HadithClassPage: ObservableObject {
         return HadithListModel(requests: requests, sort: sort, grouping: grouping)
     }
 
+    /// The old list's filters and search, carried into the new one.
+    private func carry(from old: HadithListModel, into made: HadithListModel) {
+        made.narrowness = old.narrowness
+        made.attribution = old.attribution
+        made.query = old.query
+    }
+
     /// One book's list, or with nil the shelf's, its order, groups, filters and search carried over.
     func show(_ next: HadithCatalogBook?) {
         guard next?.slug != book?.slug, next != nil || allowsWholeShelf else { return }
         let old = list
-        let made = Self.model(kind: kind, books: books, book: next, sort: old.sort, grouping: old.grouping)
-        made.narrowness = old.narrowness
-        made.attribution = old.attribution
-        made.query = old.query
+        let made = Self.model(books: books, book: next, sort: old.sort, grouping: old.grouping)
+        carry(from: old, into: made)
         book = next
+        list = made
+    }
+
+    /// The shortest chains of another length: on All Books where they are few enough, otherwise the
+    /// book shown kept where the length has it. The order, filters and search carry over; the groups
+    /// are by book on All Books and none for one book, unless another was chosen.
+    func show(length next: Int) {
+        guard kind.shortest, next != length else { return }
+        let old = list
+        let found = Self.books(kind: kind, length: next)
+        let count = found.reduce(0) { $0 + $1.rows.count }
+        let start = count <= Self.wholeShelfLimit ? nil
+            : (found.first { $0.book.slug == book?.slug } ?? found.first)?.book
+        let grouping: HadithListModel.Grouping = old.grouping == .book || old.grouping == .none
+            ? (start == nil ? .book : .none) : old.grouping
+        let made = Self.model(books: found, book: start, sort: old.sort, grouping: grouping)
+        carry(from: old, into: made)
+        length = next
+        books = found
+        shown = count
+        book = start
         list = made
     }
 }
@@ -1585,8 +1690,8 @@ struct HadithClassView: View {
     private let settings = Settings.shared
     @StateObject private var page: HadithClassPage
 
-    init(kind: HadithClass) {
-        _page = StateObject(wrappedValue: HadithClassPage(kind: kind))
+    init(kind: HadithClass, length: Int? = nil) {
+        _page = StateObject(wrappedValue: HadithClassPage(kind: kind, length: length))
     }
 
     var body: some View {
@@ -1603,14 +1708,51 @@ struct HadithClassView: View {
                 headline: kind.title,
                 arabic: kind.arabic,
                 message: kind.explanation
-            ))
+            ).folding(.message))
+
+            if let first = page.lengths.first, let last = page.lengths.last {
+                Section {
+                    // The lengths as columns (Abu, 2026-12-06: "would be nice to have diagrams and
+                    // histograms"): the one shown in full ink, a tap on another shows it.
+                    DataColumnChart(
+                        bars: page.lengths.map { entry in
+                            DataBar(id: "\(entry.length)", label: "\(entry.length)", value: Double(entry.count),
+                                    spoken: String(localized: "\(entry.count) hadiths"))
+                        },
+                        selected: page.length.map { "\($0)" },
+                        height: 130,
+                        select: { bar in
+                            guard let length = Int(bar.id) else { return }
+                            settings.hapticFeedback()
+                            withAnimation(.easeInOut) { page.show(length: length) }
+                        }
+                    )
+                    .padding(.vertical, 6)
+                    .accessibilityLabel(Text("Hadiths by narrators to the Prophet ﷺ"))
+
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(page.lengths, id: \.length) { entry in
+                                lengthChip(entry.length, count: entry.count)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    .listRowInsets(EdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0))
+                } header: {
+                    // "3–10": the fewest narrators the shelf's chains have and the most.
+                    SectionPillHeader(title: String(localized: "Narrators to the Prophet ﷺ").localizedUppercase,
+                                      count: page.lengths.count,
+                                      countText: first.length == last.length ? nil : "\(first.length)\u{2013}\(last.length)")
+                }
+            }
 
             if page.books.count > 1 || !page.allowsWholeShelf {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 6) {
                             if page.allowsWholeShelf {
-                                chip(nil, title: String(localized: "All Books"), count: page.total)
+                                chip(nil, title: String(localized: "All Books"), count: page.shown)
                             }
                             ForEach(page.books, id: \.book.slug) { entry in
                                 chip(entry.book, title: entry.book.displayTitle, count: entry.rows.count)
@@ -1630,6 +1772,20 @@ struct HadithClassView: View {
         }
         .navigationTitle(kind.title)
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// "3 narrators · 1,053": a length of the shortest chains and how many hadiths have it.
+    private func lengthChip(_ length: Int, count: Int) -> some View {
+        let chosen = page.length == length
+        return Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { page.show(length: length) }
+        } label: {
+            Text(verbatim: "\(HadithReachLine.lengthWords(length)) \u{00B7} \(count.formatted())")
+                .monospacedDigit()
+        }
+        .buttonStyle(.accentChip(filled: chosen))
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
     private func chip(_ book: HadithCatalogBook?, title: String, count: Int) -> some View {

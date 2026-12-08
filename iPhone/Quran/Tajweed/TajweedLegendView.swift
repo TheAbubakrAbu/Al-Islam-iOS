@@ -265,6 +265,9 @@ struct TajweedLegendView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
+            // Show/Hide sits on the card's foot, level across a row of cards of one height.
+            Spacer(minLength: 0)
+
             Label(settings.isTajweedCategoryVisible(item) ? "Hide" : "Show", systemImage: settings.isTajweedCategoryVisible(item) ? "eye.fill" : "eye.slash.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(settings.isTajweedCategoryVisible(item) ? item.color : .secondary)
@@ -278,8 +281,7 @@ struct TajweedLegendView: View {
             }
         }
         .opacity(settings.isTajweedCategoryVisible(item) ? 1 : 0.45)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(12)
         .contentSurface(rectangle: true)
         .overlay(
@@ -994,8 +996,21 @@ struct TajweedLegendView: View {
                 .padding(.top, 20)
                 .padding(.bottom, 28)
             }
+            #if DEBUG
+            // "-legendScrollTo <rule id>": the detailed page opened at that rule's long card.
+            // Headless screenshots only.
+            .onAppear {
+                let args = ProcessInfo.processInfo.arguments
+                guard let index = args.firstIndex(of: "-legendScrollTo"), args.indices.contains(index + 1) else { return }
+                let anchor = Self.detailCardAnchorID(args[index + 1])
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { scroll.scrollTo(anchor, anchor: .top) }
+            }
+            #endif
         }
     }
+
+    /// The scroll anchor of a rule's long card on the detailed page.
+    private static func detailCardAnchorID(_ ruleID: String) -> String { "tajweedDetailCard.\(ruleID)" }
 
     /// "Show Tajweed colors", the switch both the basic list and the full page lead with.
     private var masterToggleCard: some View {
@@ -1098,10 +1113,14 @@ struct TajweedLegendView: View {
     /// and show/hide; the long notes, custom colors, signs and riwayat are behind the toolbar's
     /// Detailed button. A screen too short for the grid (the medium detent, a large text size) scrolls
     /// rather than clips.
+    ///
+    /// The tiles fill the screen, as the Signs page's do (Abu, 2026-12-06: "Make tajweed full screen
+    /// like stops"): the rows share whatever height is left under the switch, up to
+    /// `compactTileMaxHeight`, where they used to stand at their own height over an empty bottom half.
     private var compactLegend: some View {
         ViewThatFits(in: .vertical) {
-            compactLegendContent
-            ScrollView { compactLegendContent }
+            compactLegendContent(fillsScreen: true)
+            ScrollView { compactLegendContent(fillsScreen: false) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         #if DEBUG
@@ -1118,8 +1137,13 @@ struct TajweedLegendView: View {
         #endif
     }
 
-    private var compactLegendContent: some View {
-        VStack(alignment: .leading, spacing: 12) {
+    /// A tile is never shorter than its two lines need; on one screen it grows up to this.
+    private static let compactTileMaxHeight: CGFloat = 96
+
+    /// One flat column (switch, heading, rows, heading, rows), so every row gets the same share of
+    /// the spare height: grouped by section, a section of two rows would get as much as one of four.
+    private func compactLegendContent(fillsScreen: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             SettingsToggle(String(localized: "Show Tajweed colors"),
                            caption: String(localized: "Tap a color to see what it means"),
                            isOn: tajweedColorsBinding)
@@ -1136,17 +1160,16 @@ struct TajweedLegendView: View {
             }
 
             ForEach(compactSections) { section in
-                VStack(alignment: .leading, spacing: 6) {
-                    if let title = section.title {
-                        Text(title)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .textCase(.uppercase)
-                            .padding(.leading, 4)
-                            .accessibilityAddTraits(.isHeader)
-                    }
-                    compactGrid(section.rules)
+                if let title = section.title {
+                    Text(title)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .textCase(.uppercase)
+                        .padding(.leading, 4)
+                        .padding(.top, 4)
+                        .accessibilityAddTraits(.isHeader)
                 }
+                compactRows(section.rules, fillsScreen: fillsScreen)
             }
         }
         .padding(.horizontal, 16)
@@ -1169,17 +1192,19 @@ struct TajweedLegendView: View {
     }
 
     /// Two tiles a row; a section with an odd count gives its last tile the whole row, so no row
-    /// ends in a hole.
-    private func compactGrid(_ rules: [BasicRule]) -> some View {
+    /// ends in a hole. The rows go straight into the page's column (no stack of their own), so they
+    /// share its spare height with every other section's rows.
+    @ViewBuilder
+    private func compactRows(_ rules: [BasicRule], fillsScreen: Bool) -> some View {
         let rows = stride(from: 0, to: rules.count, by: 2).map { Array(rules[$0 ..< min($0 + 2, rules.count)]) }
-        return VStack(spacing: 8) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                HStack(spacing: 8) {
-                    ForEach(row) { compactTile($0) }
-                }
-                // Both tiles of a row as tall as the taller one.
-                .fixedSize(horizontal: false, vertical: true)
+        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+            HStack(spacing: 8) {
+                ForEach(row) { compactTile($0) }
             }
+            // On one screen a row takes its share of the height; scrolling, its own. Either way both
+            // tiles of a row are as tall as the taller one.
+            .frame(maxHeight: fillsScreen ? Self.compactTileMaxHeight : nil)
+            .fixedSize(horizontal: false, vertical: !fillsScreen)
         }
     }
 
@@ -1393,7 +1418,9 @@ struct TajweedLegendView: View {
                                     .foregroundStyle(.secondary)
                                     .textCase(.uppercase)
 
-                                LazyVGrid(columns: quickLegendColumns, alignment: .leading, spacing: 10) {
+                                // Rows as tall as their tallest card, every card filling its row: a card
+                                // with a count badge stood taller than the one beside it (Abu, 2026-12-07).
+                                SummaryTileGrid(columns: 2, spacing: 10, alignment: .top) {
                                     ForEach(section.items) { item in
                                         quickItemCard(item)
                                     }
@@ -1419,6 +1446,7 @@ struct TajweedLegendView: View {
 
                                 ForEach(section.items) { item in
                                     detailItemCard(item)
+                                        .id(Self.detailCardAnchorID(item.id))
                                 }
                             }
                         }
@@ -2253,6 +2281,9 @@ struct StopSignDetail: View {
 
     let sign: StopSignInfo
     let accent: Color
+    /// The place the mushaf prints it, and its note. Off on the word card, where the tapped word
+    /// already is the place.
+    var showsExample = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -2287,7 +2318,7 @@ struct StopSignDetail: View {
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if let example {
+            if showsExample, let example {
                 example
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.04)))

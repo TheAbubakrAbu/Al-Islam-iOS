@@ -165,9 +165,9 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
             return String(localized: "Idgham bilaa ghunnah merges noon/tanween directly into the next letter without nasalization. The same grey marks a noon or tanween merged WITH ghunnah into م، ي، و: the noon itself is not heard, and its ghunnah is colored on the next letter.")
             
         case .idghamGhunnah:
-            return String(localized: "Idgham with ghunnah merges noon or tanween into the next letter with a nasal sound.")
+            return String(localized: "Idgham with ghunnah merges a letter into the next one with a nasal sound. This color marks a meem sakin merged into a meem. When noon or tanween merges into ي، ن، م، و, its ghunnah is colored on the next letter.")
         case .generalGhunnah:
-            return String(localized: "This is the two-count nasal sound on noon or meem with shaddah, also used for linked helper highlights where the nasal target needs to stay clear.")
+            return String(localized: "This is the two-count nasal sound on noon or meem with shaddah. It also marks the letter a noon or tanween merges into with ghunnah, where the nasal sound is heard.")
         case .ikhfaaLight:
             return String(localized: "Light Ikhfaa partially hides noon or tanween before certain letters with a lighter nasal ghunnah.")
         case .ikhfaaHeavy:
@@ -247,9 +247,9 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
             return String(localized: "When noon (ن) or tanween comes before: ل، ر. Also the noon or tanween before م، ي، و, a merge with ghunnah whose ghunnah is colored on the next letter")
             
         case .idghamGhunnah:
-            return String(localized: "When a noon sound (ن or tanween) comes before: ي، ن، م، و")
+            return String(localized: "When meem sakin comes before: م. A noon sound (ن or tanween) before ي، ن، م، و is also a merge with ghunnah; its ghunnah is colored on the next letter")
         case .generalGhunnah:
-            return String(localized: "Noon or meem with shaddah; also used on selected nasal merge targets")
+            return String(localized: "Noon or meem with shaddah. Also ي or و when a noon or tanween merges into it with ghunnah")
         case .ikhfaaLight:
             return String(localized: "When a noon sound (ن or tanween) comes before lighter letters: ت، ث، ج، د، ذ، ز، س، ش، ف، ك")
         case .ikhfaaHeavy:
@@ -410,9 +410,9 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
             return String(localized: "Unlike ghunnah-based merges, no nasal hold is maintained here; the sound moves straight into the target letter. This makes timing cleaner and shorter, so avoid adding extra nasal color by habit.")
             
         case .idghamGhunnah:
-            return String(localized: "This uses merging into the next letter with a gentle nasal ghunnah. The sound flows smoothly, with the noon or tanween fully blending into the following letter while maintaining clear timing and resonance. It also overlaps with shafawi-style merging behavior in meem-linked contexts.")
+            return String(localized: "The first letter blends fully into the following letter with a gentle nasal ghunnah, while keeping clear timing and resonance. In the text this color sits on the first meem when meem meets meem (idgham shafawi). When noon or tanween merges with ghunnah, the noon itself is not heard, so the color goes on the letter that carries the ghunnah.")
         case .generalGhunnah:
-            return String(localized: "Use this for explicit noon or meem with shaddah. It is also reused for a few helper target highlights in idgham-style nasal merges, so those targets stay visually connected to the same ghunnah family.")
+            return String(localized: "Use this for explicit noon or meem with shaddah. It is also painted on the letter that receives a merge with ghunnah (ي، ن، م، و after noon or tanween, and م after meem sakin), so the nasal sound is colored where it is heard.")
         case .ikhfaaLight:
             return String(localized: "This is a light concealment, where the noon or tanween is partially hidden with a soft nasal ghunnah. The sound remains subtle, balancing clarity and smooth transition without fully merging. A meem sakin before baa (ikhfaa shafawi) is hidden in a similar way; it takes iqlab's color, the same lip-closed nasal.")
         case .ikhfaaHeavy:
@@ -524,6 +524,122 @@ struct TajweedLetterWeight: Identifiable, Hashable {
         case .heavyLighter: return String(localized: "Heavy, a little lighter")
         case .heavyLightest: return String(localized: "Heavy, at its lightest")
         case .light: return String(localized: "Light")
+        }
+    }
+}
+
+/// One thing about how a tapped word is read that the tajweed colors do not say
+/// (`TajweedStore.readingNotes`; Abu, 2026-12-07: "it doesn't change the color but if I double tap a
+/// word it can mention that"). A note paints nothing and is not in the legend. It names a rule that has
+/// no color of its own (a clear noon or meem, a moon-letter laam), says more about a letter a broad
+/// color already covers (which qalqalah, which merge, why a long vowel is grey), or says how the word
+/// starts and stops.
+struct TajweedReadingNote: Identifiable, Hashable {
+    enum Kind: String, CaseIterable {
+        case clearNoon, clearNoonOneWord, clearMeem, moonLetter
+        case lesserQalqalah, greaterQalqalah
+        case softLetter, heavyAlif, maddBadal
+        case mergedSame, mergedSameExit, mergedClose, mergedIncomplete
+        case tanweenJoined, longVowelDropped, alifAtStop
+        case startFatha, startKasra, startDamma
+        case stopTaaMarbootah, stopIwad, stopMadd, stopLeen, stopQalqalah
+    }
+
+    /// The card a note is listed in.
+    enum Group {
+        case reading, starting, stopping
+    }
+
+    let kind: Kind
+    /// The letter as written in the word, its marks included (pause signs left off).
+    let letter: String
+    /// What to do, in a sentence or two.
+    let detail: String
+    /// Its place in the word (utf16), which keeps two notes of one kind apart.
+    let offset: Int
+
+    var id: String { "\(kind.rawValue).\(offset)" }
+
+    var group: Group {
+        switch kind {
+        case .startFatha, .startKasra, .startDamma: return .starting
+        case .stopTaaMarbootah, .stopIwad, .stopMadd, .stopLeen, .stopQalqalah: return .stopping
+        default: return .reading
+        }
+    }
+
+    var title: String {
+        switch kind {
+        case .clearNoon, .clearNoonOneWord: return String(localized: "Clear Noon")
+        case .clearMeem: return String(localized: "Clear Meem")
+        case .moonLetter: return String(localized: "Moon Letter")
+        case .lesserQalqalah: return String(localized: "Lesser Qalqalah")
+        case .greaterQalqalah, .stopQalqalah: return String(localized: "Greater Qalqalah")
+        case .softLetter: return String(localized: "Soft Letter")
+        case .heavyAlif: return String(localized: "Heavy Alif")
+        case .maddBadal: return String(localized: "Hamzah Before the Madd")
+        case .mergedSame, .mergedSameExit, .mergedClose, .mergedIncomplete: return String(localized: "Two Letters Merged")
+        case .tanweenJoined: return String(localized: "Tanween Joined with a Kasra")
+        case .longVowelDropped: return String(localized: "Long Vowel Dropped")
+        case .alifAtStop: return String(localized: "Alif Read Only at a Stop")
+        case .startFatha: return String(localized: "Start with a Fatha")
+        case .startKasra: return String(localized: "Start with a Kasra")
+        case .startDamma: return String(localized: "Start with a Damma")
+        case .stopTaaMarbootah: return String(localized: "Read as Haa")
+        case .stopIwad: return String(localized: "Tanween Becomes Alif")
+        case .stopMadd: return TajweedLegendCategory.maddSukoon.englishTitle
+        case .stopLeen: return String(localized: "Madd Leen")
+        }
+    }
+
+    /// The rule's Arabic name in Latin letters, in the app's spelling. Empty when the title says it all.
+    var term: String {
+        switch kind {
+        case .clearNoon: return "Idhaar Halqi"
+        case .clearNoonOneWord: return "Idhaar Mutlaq"
+        case .clearMeem: return "Idhaar Shafawi"
+        case .moonLetter: return "Laam Qamariyyah"
+        case .lesserQalqalah: return "Qalqalah Sughra"
+        case .greaterQalqalah, .stopQalqalah: return "Qalqalah Kubra"
+        case .softLetter: return "Leen"
+        case .heavyAlif: return "Tafkheem"
+        case .maddBadal: return "Madd Badal"
+        case .mergedSame: return "Idghaam Mutamaathilayn"
+        case .mergedSameExit: return "Idghaam Mutajaanisayn"
+        case .mergedClose: return "Idghaam Mutaqaaribayn"
+        case .mergedIncomplete: return "Idghaam NaaqiS"
+        case .tanweenJoined, .longVowelDropped: return "Iltiqaa as-Saakinayn"
+        case .alifAtStop: return ""
+        case .startFatha, .startKasra, .startDamma: return "Hamzatul WaSl"
+        case .stopTaaMarbootah: return "Taa MarbuuTah"
+        case .stopIwad: return "Madd Iwad"
+        case .stopMadd: return "Madd AariD lis-Sukoon"
+        case .stopLeen: return ""
+        }
+    }
+
+    var arabicTerm: String {
+        switch kind {
+        case .clearNoon: return "إِظهَار حَلقِيّ"
+        case .clearNoonOneWord: return "إِظهَار مُطلَق"
+        case .clearMeem: return "إِظهَار شَفَوِيّ"
+        case .moonLetter: return "لَام قَمَرِيَّة"
+        case .lesserQalqalah: return "قَلقَلَة صُغرَى"
+        case .greaterQalqalah, .stopQalqalah: return "قَلقَلَة كُبرَى"
+        case .softLetter: return "حَرف لِين"
+        case .heavyAlif: return "تَفخِيم"
+        case .maddBadal: return "مَدّ البَدَل"
+        case .mergedSame: return "إِدغَام مُتَمَاثِلَين"
+        case .mergedSameExit: return "إِدغَام مُتَجَانِسَين"
+        case .mergedClose: return "إِدغَام مُتَقَارِبَين"
+        case .mergedIncomplete: return "إِدغَام نَاقِص"
+        case .tanweenJoined, .longVowelDropped: return "اِلتِقَاء السَّاكِنَين"
+        case .alifAtStop: return ""
+        case .startFatha, .startKasra, .startDamma: return "هَمزَةُ الوَصل"
+        case .stopTaaMarbootah: return "تَاء مَربُوطَة"
+        case .stopIwad: return "مَدّ العِوَض"
+        case .stopMadd: return "مَدّ عَارِض لِلسُّكُون"
+        case .stopLeen: return "مَدّ اللِّين"
         }
     }
 }

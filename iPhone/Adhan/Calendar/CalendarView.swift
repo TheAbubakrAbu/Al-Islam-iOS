@@ -584,6 +584,7 @@ struct HijriMonthCalendarView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @Environment(\.appearance) private var appearance
+    @Environment(\.layoutDirection) private var layoutDirection
 
     @State private var displayedYear = 1445
     @State private var displayedMonth = 1
@@ -606,7 +607,14 @@ struct HijriMonthCalendarView: View {
     private static let gregFullFormatter: DateFormatter = {
         let f = DateFormatter()
         f.calendar = Calendar(identifier: .gregorian)
-        f.setLocalizedDateFormatFromTemplate("EEEEMMMMdyyyy")
+        f.setLocalizedDateFormatFromTemplate("MMMMdyyyy")
+        return f
+    }()
+
+    private static let weekdayFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.setLocalizedDateFormatFromTemplate("EEEE")
         return f
     }()
 
@@ -617,20 +625,30 @@ struct HijriMonthCalendarView: View {
         return f
     }()
 
-    private var hijriCalendar: Calendar { settings.hijriCalendar }
+    /// The Gregorian month's short name, set over the cell where a new Gregorian month starts.
+    private static let gregShortMonthFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.setLocalizedDateFormatFromTemplate("MMM")
+        return f
+    }()
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: 7)
+    private var hijriCalendar: Calendar { settings.hijriCalendar }
+    private var accent: Color { settings.accentColor.color }
+    /// The reading theme's card color when there is one (the system card was white on Sepia).
+    private var cardFill: Color { appearance.themeRowBackground ?? Color(UIColor.secondarySystemGroupedBackground) }
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 7)
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 18) {
-                yearHeader
+            VStack(spacing: 14) {
                 monthHeader
-                weekdayHeader
-                daysGrid
+                calendarCard
                 selectedDayCard
+                monthEvents
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
@@ -649,65 +667,97 @@ struct HijriMonthCalendarView: View {
 
     // MARK: Header
 
-    /// Year stepper shown above the month stepper for quick year jumps.
-    private var yearHeader: some View {
-        HStack(spacing: 12) {
-            yearArrow(systemName: "chevron.backward", enabled: displayedYear > Self.minHijriYear) {
-                changeYear(by: -1)
-            }
+    private var displayedMonthInfo: HijriMonth { hijriMonths[displayedMonth - 1] }
 
-            Text("\(CalendarView.yearText(displayedYear)) AH")
-                .font(.headline.weight(.semibold))
-                .foregroundColor(.primary)
-                .monospacedDigit()
-                .frame(maxWidth: .infinity)
-
-            yearArrow(systemName: "chevron.forward", enabled: displayedYear < Self.maxHijriYear) {
-                changeYear(by: 1)
-            }
-        }
-    }
-
+    /// The month as one card (Abu, 2026-12-06: "Make Hijri calendar look better"): its Arabic name over
+    /// its English one between the month arrows with its Gregorian span under them, then the year
+    /// stepper, a sacred month's mark and the way back to today, and what the month is known for.
     private var monthHeader: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 12) {
-                monthArrow(systemName: "chevron.backward") { changeMonth(by: -1) }
+        VStack(spacing: 12) {
+            HStack(alignment: .center, spacing: 8) {
+                stepArrow(systemName: "chevron.backward", label: String(localized: "Previous Month")) { changeMonth(by: -1) }
 
-                VStack(spacing: 3) {
+                VStack(spacing: 2) {
+                    // Hijri month names in the calendar always use the basic face: dates and their
+                    // labels stay in the system font; the Quranic faces are for scripture.
+                    Text(displayedMonthInfo.arabic)
+                        .font(.title3)
+                        .arabicFontDesign(custom: false)
+                        .foregroundColor(accent)
                     Text(Self.monthSymbols[displayedMonth - 1])
-                        .font(.title3.weight(.semibold))
+                        .font(.title2.weight(.bold))
                         .foregroundColor(.primary)
                         .multilineTextAlignment(.center)
-
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     if let gregorianRange = gregorianRangeText {
                         Text(gregorianRange)
-                            .font(.caption)
+                            .font(.footnote)
                             .foregroundColor(.secondary)
                     }
                 }
                 .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
 
-                monthArrow(systemName: "chevron.forward") { changeMonth(by: 1) }
+                stepArrow(systemName: "chevron.forward", label: String(localized: "Next Month")) { changeMonth(by: 1) }
             }
 
-            if !isViewingTodayMonth {
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation {
-                        goToToday()
-                    }
-                } label: {
-                    Label("Go to Today", systemImage: "calendar.badge.clock")
+            HStack(spacing: 8) {
+                yearStepper
+                if displayedMonthInfo.isSacred {
+                    Label("Sacred Month", systemImage: "moon.stars.fill")
                         .font(.caption.weight(.semibold))
-                        .foregroundColor(settings.accentColor.color)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 7)
-                        .background(settings.accentColor.color.opacity(0.12))
-                        .clipShape(Capsule())
-                        .contentShape(Capsule())
+                        .foregroundColor(accent)
+                        .padding(.horizontal, 10)
+                        .frame(height: 32)
+                        .background(Capsule().fill(accent.opacity(0.12)))
+                }
+                if !isViewingTodayMonth {
+                    Button {
+                        settings.hapticFeedback()
+                        goToToday()
+                    } label: {
+                        Label("Today", systemImage: "arrow.uturn.backward")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .frame(height: 32)
+                            .background(Capsule().fill(accent))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Go to Today")
                 }
             }
+
+            Text(displayedMonthInfo.note)
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(cardFill))
+    }
+
+    /// The year in a capsule with its own small arrows: the month arrows walk across a year's end on
+    /// their own, so this one is for a jump of a whole year.
+    private var yearStepper: some View {
+        HStack(spacing: 0) {
+            yearArrow(systemName: "chevron.backward", enabled: displayedYear > Self.minHijriYear,
+                      label: String(localized: "Previous Year")) { changeYear(by: -1) }
+            Text("\(CalendarView.yearText(displayedYear)) AH")
+                .font(.subheadline.weight(.semibold))
+                .monospacedDigit()
+                .foregroundColor(.primary)
+                .padding(.horizontal, 2)
+            yearArrow(systemName: "chevron.forward", enabled: displayedYear < Self.maxHijriYear,
+                      label: String(localized: "Next Year")) { changeYear(by: 1) }
+        }
+        .frame(height: 32)
+        .background(Capsule().fill(Color.primary.opacity(0.06)))
     }
 
     private var isViewingTodayMonth: Bool {
@@ -715,56 +765,46 @@ struct HijriMonthCalendarView: View {
         return t.year == displayedYear && t.month == displayedMonth
     }
 
-    private func yearArrow(systemName: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func yearArrow(systemName: String, enabled: Bool, label: String, action: @escaping () -> Void) -> some View {
         Button {
             guard enabled else { return }
             settings.hapticFeedback()
-            withAnimation {
-                action()
-            }
+            action()
         } label: {
             Image(systemName: systemName)
-                .font(.body.weight(.semibold))
-                .foregroundColor(enabled ? settings.accentColor.color : Color(UIColor.tertiaryLabel))
-                .frame(width: 44, height: 44)
-                .background((enabled ? settings.accentColor.color : Color(UIColor.tertiaryLabel)).opacity(0.12))
-                .clipShape(Circle())
-                .contentShape(Circle())
+                .font(.caption.weight(.bold))
+                .foregroundColor(enabled ? accent : Color(UIColor.tertiaryLabel))
+                .frame(width: 32, height: 32)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
         .disabled(!enabled)
+        .accessibilityLabel(label)
     }
 
-    private func monthArrow(systemName: String, action: @escaping () -> Void) -> some View {
+    private func stepArrow(systemName: String, label: String, action: @escaping () -> Void) -> some View {
         Button {
             settings.hapticFeedback()
-            withAnimation {
-                action()
-            }
+            action()
         } label: {
             Image(systemName: systemName)
                 .font(.body.weight(.semibold))
-                .foregroundColor(settings.accentColor.color)
+                .foregroundColor(accent)
                 .frame(width: 44, height: 44)
-                .background(settings.accentColor.color.opacity(0.12))
-                .clipShape(Circle())
+                .background(Circle().fill(accent.opacity(0.12)))
                 .contentShape(Circle())
         }
-    }
-
-    private var weekdayHeader: some View {
-        HStack(spacing: 6) {
-            ForEach(orderedWeekdaySymbols, id: \.self) { symbol in
-                Text(symbol)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity)
-            }
-        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
 
     // MARK: Grid
 
-    private var daysGrid: some View {
+    /// The weekdays and the month's days on one card. A day is a plain number, not a tile of its own:
+    /// today is filled with the accent, the chosen day is ringed, a day with an event is set in the
+    /// accent with a dot under it, and Friday's column is named in the accent. A sideways swipe turns
+    /// the month.
+    private var calendarCard: some View {
         // Resolved once per grid, not per cell: `isToday`, `gregorianDay` and `event(forDay:)` each
         // cost an Umm al-Qura conversion (or a walk of the events table) PER CELL, four or five
         // conversions times thirty cells on every render of this screen.
@@ -773,34 +813,70 @@ struct HijriMonthCalendarView: View {
         let gregorianDays = gregorianDaysOfDisplayedMonth()
         let eventDays = Set(settings.specialEvents.compactMap { $0.1.month == displayedMonth ? $0.1.day : nil })
 
-        return LazyVGrid(columns: columns, spacing: 6) {
-            ForEach(Array(monthCells.enumerated()), id: \.offset) { _, day in
-                if let day = day {
-                    dayCell(day, isToday: todayDay == day, gregorianDay: gregorianDays[day], hasEvent: eventDays.contains(day))
-                } else {
-                    Color.clear.frame(height: 46)
+        return VStack(spacing: 6) {
+            weekdayHeader
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(Array(monthCells.enumerated()), id: \.offset) { _, day in
+                    if let day = day {
+                        dayCell(day, isToday: todayDay == day, gregorian: gregorianDays[day], hasEvent: eventDays.contains(day))
+                    } else {
+                        Color.clear.frame(height: 50)
+                    }
                 }
             }
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 12)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(cardFill))
+        .contentShape(Rectangle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24).onEnded { value in
+                let width = value.translation.width
+                guard abs(width) > 60, abs(width) > abs(value.translation.height) * 1.5 else { return }
+                // A swipe toward the leading edge goes forward, as a page turns: mirrored in Arabic and Urdu.
+                let forward = layoutDirection == .rightToLeft ? width > 0 : width < 0
+                settings.hapticFeedback()
+                changeMonth(by: forward ? 1 : -1)
+            }
+        )
     }
 
-    /// Gregorian day-of-month for every Hijri day of the displayed month: ONE Umm al-Qura conversion
-    /// (day 1), then Gregorian day steps, since consecutive Hijri days are consecutive civil days.
-    private func gregorianDaysOfDisplayedMonth() -> [Int: Int] {
+    private var weekdayHeader: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(orderedWeekdaySymbols.enumerated()), id: \.offset) { index, symbol in
+                let friday = index == fridayColumn
+                Text(symbol.localizedUppercase)
+                    .font(.caption2.weight(friday ? .bold : .semibold))
+                    .foregroundColor(friday ? accent : .secondary)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.bottom, 2)
+    }
+
+    /// Gregorian date of every Hijri day of the displayed month: ONE Umm al-Qura conversion (day 1),
+    /// then Gregorian day steps, since consecutive Hijri days are consecutive civil days.
+    private func gregorianDaysOfDisplayedMonth() -> [Int: (day: Int, month: String?)] {
         guard let first = gregorianDate(forDay: 1),
               let hijriFirst = hijriCalendar.date(from: DateComponents(year: displayedYear, month: displayedMonth, day: 1)),
               let range = hijriCalendar.range(of: .day, in: .month, for: hijriFirst) else { return [:] }
         let gregorian = Calendar(identifier: .gregorian)
-        var days: [Int: Int] = [:]
+        var days: [Int: (day: Int, month: String?)] = [:]
         for day in range {
             guard let date = gregorian.date(byAdding: .day, value: day - 1, to: first) else { continue }
-            days[day] = gregorian.component(.day, from: date)
+            let number = gregorian.component(.day, from: date)
+            // The month's name where it changes, and on the Hijri month's first day, so each run of
+            // small numbers says which Gregorian month it counts.
+            let named = number == 1 || day == 1
+            days[day] = (number, named ? Self.gregShortMonthFormatter.string(from: date) : nil)
         }
         return days
     }
 
-    private func dayCell(_ day: Int, isToday today: Bool, gregorianDay: Int?, hasEvent: Bool) -> some View {
+    private func dayCell(_ day: Int, isToday today: Bool, gregorian: (day: Int, month: String?)?, hasEvent: Bool) -> some View {
         let selected = selectedDay == day
+        let numberColor: Color = today ? .white : (hasEvent ? accent : .primary)
+        let fill: Color = today ? accent : (selected ? accent.opacity(0.16) : (hasEvent ? accent.opacity(0.07) : .clear))
 
         return Button {
             settings.hapticFeedback()
@@ -808,80 +884,179 @@ struct HijriMonthCalendarView: View {
                 selectedDay = selected ? nil : day
             }
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 1) {
                 Text("\(day)")
-                    .font(.subheadline.weight(today ? .bold : .medium))
-                    .foregroundColor(today ? .white : .primary)
+                    .font(.system(.body, design: .rounded).weight(today || hasEvent ? .bold : .medium))
+                    .monospacedDigit()
+                    .foregroundColor(numberColor)
 
-                if let g = gregorianDay {
-                    Text("\(g)")
-                        .font(.system(size: 9))
+                if let gregorian {
+                    Text(gregorian.month.map { "\($0) \(gregorian.day)" } ?? "\(gregorian.day)")
+                        .font(.system(size: 9, weight: gregorian.month == nil ? .regular : .semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .foregroundColor(today ? .white.opacity(0.85) : .secondary)
                 }
 
                 Circle()
-                    .fill(hasEvent ? (today ? Color.white : settings.accentColor.color) : Color.clear)
-                    .frame(width: 5, height: 5)
+                    .fill(hasEvent ? (today ? Color.white : accent) : Color.clear)
+                    .frame(width: 4, height: 4)
+                    .padding(.top, 1)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 46)
-            .background(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(today ? settings.accentColor.color : (selected ? settings.accentColor.color.opacity(0.15) : Color(UIColor.secondarySystemGroupedBackground)))
-            )
+            .frame(height: 50)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(fill))
             .overlay(
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(selected && !today ? settings.accentColor.color : Color.clear, lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(selected && !today ? accent : Color.clear, lineWidth: 1.5)
             )
-            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)
     }
 
     // MARK: Selected day detail
 
+    /// The chosen day (today until one is tapped): a tile with the Hijri day over its month, the
+    /// weekday and Gregorian date beside it, how far it is from today, and its event in full.
     @ViewBuilder
     private var selectedDayCard: some View {
         let day = selectedDay ?? todayDayIfVisible
         if let day = day, let gregorian = gregorianDate(forDay: day) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text("\(day) \(Self.monthSymbols[displayedMonth - 1]) \(CalendarView.yearText(displayedYear)) AH")
-                        .font(.headline)
-                        .foregroundColor(settings.accentColor.color)
-                    Spacer()
-                    if isToday(day) {
-                        Text("Today")
-                            .font(.caption.weight(.semibold))
-                            .foregroundColor(.white)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3)
-                            .background(settings.accentColor.color)
-                            .clipShape(Capsule())
+            let today = isToday(day)
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 14) {
+                    VStack(spacing: 0) {
+                        Text("\(day)")
+                            .font(.system(.title, design: .rounded).weight(.bold))
+                            .monospacedDigit()
+                            .foregroundColor(today ? .white : accent)
+                        Text(Self.monthSymbols[displayedMonth - 1])
+                            .font(.system(size: 10, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .foregroundColor(today ? .white.opacity(0.9) : .secondary)
+                            .padding(.horizontal, 4)
                     }
-                }
+                    .frame(width: 66, height: 62)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(today ? accent : accent.opacity(0.12)))
 
-                Text(Self.gregFullFormatter.string(from: gregorian))
-                    .font(.subheadline)
-                    .foregroundColor(.primary)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(Self.weekdayFormatter.string(from: gregorian))
+                                .font(.headline)
+                                .foregroundColor(.primary)
+                            if let relative = relativeText(forDay: day) {
+                                Text(relative.localizedUppercase)
+                                    .font(.system(size: 10, weight: .bold))
+                                    .foregroundColor(today ? .white : accent)
+                                    .padding(.horizontal, 7)
+                                    .padding(.vertical, 3)
+                                    .background(Capsule().fill(today ? accent : accent.opacity(0.15)))
+                            }
+                        }
+                        Text(Self.gregFullFormatter.string(from: gregorian))
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                        Text("\(day) \(Self.monthSymbols[displayedMonth - 1]) \(CalendarView.yearText(displayedYear)) AH")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(accent)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
 
                 if let event = event(forDay: day) {
                     Divider()
-                    Text(event.0.localizedDisplay)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
-                    Text(event.1.localizedDisplay)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(event.title.localizedDisplay)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.primary)
+                        Text(event.note.localizedDisplay)
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(accent)
+                        Text(event.description.localizedDisplay)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
-            .padding(16)
+            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // The reading theme's card color when there is one (the system card was white on Sepia).
-            .background(appearance.themeRowBackground ?? Color(UIColor.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(cardFill))
         }
+    }
+
+    /// "Today", "Tomorrow", "Yesterday", "In 5 Days" or "5 Days Ago": counted in Hijri days from
+    /// today's Hijri date, so the Maghrib switch and the offset agree with the grid's today.
+    private func relativeText(forDay day: Int) -> String? {
+        let t = todayHijriComponents()
+        guard let from = hijriCalendar.date(from: t),
+              let to = hijriCalendar.date(from: DateComponents(year: displayedYear, month: displayedMonth, day: day)),
+              let days = hijriCalendar.dateComponents([.day], from: from, to: to).day else { return nil }
+        switch days {
+        case 0: return String(localized: "Today")
+        case 1: return String(localized: "Tomorrow")
+        case -1: return String(localized: "Yesterday")
+        case 2...: return String(localized: "in \(days) days")
+        default: return String(localized: "\(-days) days ago")
+        }
+    }
+
+    // MARK: The month's events
+
+    /// The displayed month's dates from the events list, each a row that picks its day on the grid.
+    @ViewBuilder
+    private var monthEvents: some View {
+        let events = settings.specialEvents
+            .filter { $0.1.month == displayedMonth && $0.1.day != nil }
+            .sorted { ($0.1.day ?? 0) < ($1.1.day ?? 0) }
+        if !events.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "In \(Self.monthSymbols[displayedMonth - 1])").localizedUppercase)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.secondary)
+                    .padding(.horizontal, 6)
+                VStack(spacing: 0) {
+                    ForEach(Array(events.enumerated()), id: \.offset) { index, event in
+                        if index > 0 { Divider().padding(.leading, 62) }
+                        monthEventRow(day: event.1.day ?? 1, title: event.0, note: event.2)
+                    }
+                }
+                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(cardFill))
+            }
+        }
+    }
+
+    private func monthEventRow(day: Int, title: String, note: String) -> some View {
+        let selected = (selectedDay ?? todayDayIfVisible) == day
+        return Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.15)) { selectedDay = day }
+        } label: {
+            HStack(spacing: 12) {
+                Text("\(day)")
+                    .font(.system(.headline, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(selected ? .white : accent)
+                    .frame(width: 38, height: 38)
+                    .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(selected ? accent : accent.opacity(0.12)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title.localizedDisplay)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                    Text(note.localizedDisplay)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Data helpers
@@ -905,6 +1080,11 @@ struct HijriMonthCalendarView: View {
     private var orderedWeekdaySymbols: [String] {
         let start = hijriCalendar.firstWeekday - 1
         return (0..<7).map { Self.weekdaySymbols[(start + $0) % 7] }
+    }
+
+    /// Friday's column in `orderedWeekdaySymbols` (Friday is index 5 of the Sunday-first list).
+    private var fridayColumn: Int {
+        (5 - (hijriCalendar.firstWeekday - 1) + 7) % 7
     }
 
     /// Hijri components for "today", applying the same Maghrib switch and manual offset the rest of the app uses.
@@ -931,13 +1111,13 @@ struct HijriMonthCalendarView: View {
         return hijriCalendar.date(byAdding: .day, value: -settings.hijriOffset, to: d)
     }
 
-    /// Title/subtitle of an important Islamic event on the given Hijri day, if any.
+    /// Title, note and description of an important Islamic event on the given Hijri day, if any.
     /// Matches on month + day so these recurring annual events appear in every displayed year.
-    private func event(forDay day: Int) -> (String, String)? {
+    private func event(forDay day: Int) -> (title: String, note: String, description: String)? {
         for e in settings.specialEvents {
             let c = e.1
             if c.month == displayedMonth, c.day == day {
-                return (e.0, e.2)
+                return (e.0, e.2, e.3)
             }
         }
         return nil

@@ -316,3 +316,67 @@ final class MushafAyahNumberRuleTests: XCTestCase {
         XCTAssertFalse(tracked, "a line that could not hold the pair must get its natural gaps back")
     }
 }
+
+/// Every riwayah's own page table (the `pages` of its tajweed pack): the page of its print each ayah
+/// STARTS on. Since 2026-12-06 the tables are read off the prints' text layer by the engine's
+/// `pipeline/printpages_build.py`. The tajweed extraction's page maps, which they replace, had put
+/// al-Fatihah's last ayahs on page 2 in eight riwayat and the first ayah of a page on the page before
+/// in hundreds of places (478 in Shubah, 580 in Ishaq and Idris).
+final class RiwayahPageTableTests: XCTestCase {
+    private var packTags: [String] {
+        Settings.Riwayah.allOptions.map(\.tag).filter { QiraahTajweedStore.fileName(for: $0) != nil }
+    }
+
+    /// (surah, ayah, page) in mushaf order.
+    private func rows(_ tag: String) throws -> [(surah: Int, ayah: Int, page: Int)] {
+        let table = try XCTUnwrap(QiraahTajweedStore.shared.pageTable(for: tag), "\(tag) has no page table")
+        return table.keys.sorted().flatMap { surah in
+            (table[surah] ?? [:]).sorted { $0.key < $1.key }.map { (surah: surah, ayah: $0.key, page: $0.value) }
+        }
+    }
+
+    func testEveryRiwayahWithAPackHasAPageTable() throws {
+        XCTAssertEqual(packTags.count, 19)
+        for tag in packTags {
+            let all = try rows(tag)
+            XCTAssertEqual(Set(all.map(\.surah)).count, 114, "\(tag)")
+            XCTAssertGreaterThanOrEqual(all.count, 6_204, "\(tag): the shortest count is the Basran 6,204")
+            XCTAssertLessThanOrEqual(all.count, 6_236, "\(tag): the longest count is the Kufan 6,236")
+        }
+    }
+
+    /// Every print sets all of al-Fatihah on page 1 and opens page 2 with al-Baqarah.
+    func testAlFatihahIsOnPageOneAndAlBaqarahOpensPageTwo() throws {
+        for tag in packTags {
+            let all = try rows(tag)
+            let offPageOne = all.filter { $0.surah == 1 && $0.page != 1 }.map(\.ayah)
+            XCTAssertEqual(offPageOne, [], "\(tag): al-Fatihah ayahs off page 1")
+            XCTAssertEqual(all.first { $0.surah == 2 }?.page, 2, "\(tag): al-Baqarah must open page 2")
+        }
+    }
+
+    /// Mushaf order is page order: a table never steps back, never skips a page, and every one of the
+    /// 604 pages has an ayah starting on it.
+    func testPagesRunInOrderAndCoverAll604() throws {
+        for tag in packTags {
+            let all = try rows(tag)
+            for (previous, current) in zip(all, all.dropFirst()) {
+                XCTAssertGreaterThanOrEqual(current.page, previous.page, "\(tag) \(current.surah):\(current.ayah) steps back")
+                XCTAssertLessThanOrEqual(current.page, previous.page + 1, "\(tag) \(current.surah):\(current.ayah) skips a page")
+            }
+            XCTAssertEqual(Set(all.map(\.page)), Set(1...604), "\(tag)")
+        }
+    }
+
+    /// Boundaries the old page maps had wrong, checked against the facsimiles' own ayah markers.
+    func testKnownBoundaries() throws {
+        let expected: [(tag: String, surah: Int, ayah: Int, page: Int)] = [
+            ("Warsh an Nafi", 1, 7, 1), ("as-Susi an Abi Amr", 1, 5, 1), ("al-Bazzi an Ibn Kathir", 2, 4, 2),
+            ("Shubah an Asim", 2, 5, 2), ("Shubah an Asim", 2, 6, 3), ("Ruways an Yaqub", 2, 211, 33),
+        ]
+        for item in expected {
+            let table = try XCTUnwrap(QiraahTajweedStore.shared.pageTable(for: item.tag), item.tag)
+            XCTAssertEqual(table[item.surah]?[item.ayah], item.page, "\(item.tag) \(item.surah):\(item.ayah)")
+        }
+    }
+}

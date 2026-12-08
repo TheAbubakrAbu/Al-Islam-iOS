@@ -26,6 +26,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     case dateStepper
     case atAGlance
     case prayerTracker
+    case qadaRow
     case travelFooter
     case calendarFootStepper
     case quranTodayPill
@@ -158,6 +159,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.dateStepper, surface: .adhan, title: "The Showing prayers for date stepper, with Compare Today", door: .elsewhere("the Prayer Calendar button under your city")),
         Entry(.atAGlance, surface: .adhan, title: "AT A GLANCE, until it is turned on", door: .settings("Prayer Settings › On the Adhan Tab › At a Glance")),
         Entry(.prayerTracker, surface: .adhan, title: "PRAYER TRACKER until a prayer is marked within 14 days, or it is turned on", door: .settings("Prayer Settings › On the Adhan Tab › Prayer Tracker; marking a prayer from its detail brings it back too")),
+        Entry(.qadaRow, surface: .adhan, title: "The Qada Prayers row under PRAYER TRACKER, until a count is set up", door: .elsewhere("History & Insights, whose QADA PRAYERS row stays")),
         Entry(.travelFooter, surface: .adhan, title: "The travel footer under the prayer list", door: .elsewhere("the traveling banner, which opens Travel Settings")),
         Entry(.calendarFootStepper, surface: .adhan, title: "The Hijri Calendar's second year stepper", door: .elsewhere("the stepper at the top of IMPORTANT ISLAMIC DATES")),
         Entry(.quranTodayPill, surface: .quran, title: "The Today pill on the Quran tab's YOUR SUMMARY", door: .moreMenu("Today")),

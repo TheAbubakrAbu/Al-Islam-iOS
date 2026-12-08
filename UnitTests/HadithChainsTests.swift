@@ -94,6 +94,47 @@ final class HadithChainsTests: XCTestCase {
         }
     }
 
+    /// The rows that do not give their whole chain name the row that holds the rest (the pack's last
+    /// block, from the engine's db/isnad/carries.json): the row before them in the book, with a chain.
+    func testTheRowsThatCarryOnNameTheRowTheyCarryOnFrom() throws {
+        let pack = try pack()
+        XCTAssertGreaterThan(HadithChainSamples.carriesCount, 1_000)
+        XCTAssertEqual(pack.carriesCount, HadithChainSamples.carriesCount)
+        XCTAssertGreaterThan(HadithChainSamples.carries.count, 5)
+        for (slug, row, source) in HadithChainSamples.carries {
+            XCTAssertEqual(pack.carriesOn(slug: slug, idInBook: row), source, "\(slug) \(row)")
+            XCTAssertLessThan(source, row, "\(slug) \(row)")
+            XCTAssertTrue(pack.contains(slug: slug, idInBook: source), "\(slug) \(source) has no chain to carry on from")
+            // The row opens a chain sheet whether or not it names a narrator itself.
+            XCTAssertTrue(HadithChainStore.shared.hasChain(slug: slug, idInBook: row), "\(slug) \(row)")
+        }
+        // A hadith that stands on its own words names none.
+        XCTAssertNil(pack.carriesOn(slug: "bukhari", idInBook: 1))
+        // A citation is not a continuation: "وقال الليث حدثني يونس" (al-Bukhari 1105, row 1066).
+        XCTAssertNil(pack.carriesOn(slug: "bukhari", idInBook: 1066))
+        XCTAssertNil(pack.carriesOn(slug: "no such book", idInBook: 1))
+    }
+
+    /// al-Bukhari 485 (row 476), "وأن عبد الله بن عمر حدثه", stands under the chain of 484 (row 475):
+    /// its own chain is Ibn Umar alone, and under the compiler it says where it carries on from, not
+    /// that he cites it without a chain.
+    func testAChainThatCarriesOnSaysSoUnderTheCompiler() throws {
+        let hadith = try XCTUnwrap(try book("bukhari").hadith(numbered: 476))
+        XCTAssertEqual(HadithChainStore.shared.carriesOn(slug: "bukhari", idInBook: 476), 475)
+        let alone = try XCTUnwrap(HadithChainStore.shared.chain(slug: "bukhari", idInBook: 476, arabic: hadith.arabic,
+                                                                bookTitle: "Sahih al-Bukhari"))
+        XCTAssertTrue(alone.suspended)
+        XCTAssertEqual(alone.bottom.last?.nodes.first?.detail, "Sahih al-Bukhari · " + HadithIsnadEnglish.noChainOfHisOwn)
+        let carried = try XCTUnwrap(HadithChainStore.shared.chain(slug: "bukhari", idInBook: 476, arabic: hadith.arabic,
+                                                                  bookTitle: "Sahih al-Bukhari", carriesOnFrom: "484"))
+        XCTAssertEqual(carried.bottom.last?.nodes.first?.detail, "Sahih al-Bukhari · " + HadithIsnadEnglish.carriesOn("484"))
+        // A chain that is the compiler's own never says it: the link only replaces the citation's note.
+        let first = try XCTUnwrap(try book("bukhari").hadith(numbered: 1))
+        let own = try XCTUnwrap(HadithChainStore.shared.chain(slug: "bukhari", idInBook: 1, arabic: first.arabic,
+                                                              bookTitle: "Sahih al-Bukhari", carriesOnFrom: "484"))
+        XCTAssertEqual(own.bottom.last?.nodes.first?.detail, "Sahih al-Bukhari")
+    }
+
     func testPackLoadsAndEveryChainFitsItsNarration() throws {
         // Every chain of al-Bukhari decodes against its row: none was read from different words.
         let bukhari = try book("bukhari")
@@ -146,12 +187,13 @@ final class HadithChainsTests: XCTestCase {
         // One road, from the collector's teacher up to the narrator below the last one: 'Umar opens
         // the hadith itself ("Narrated 'Umar bin Al-Khattab:"), so the line stops at 'Alqamah.
         // Since 2026-12-01 each name is its narrator page's, one person by sunnah.com's tags: Sufyan is
-        // ibn Uyainah, and the "my father" of "حَدَّثَنَا أَبِي" is named, Mu'adh ibn Mu'adh.
+        // ibn Uyainah. A relation is read as the Arabic writes it (2026-12-05, Abu: "Make sure they match"):
+        // "حَدَّثَنَا أَبِي" is "my father narrated to us", though his page knows him as Mu'adh ibn Mu'adh.
         XCTAssertEqual(try englishLine("bukhari", 1),
                        "Al-Humaidi narrated to us, Sufyan ibn Uyainah narrated to us, Yahya ibn Sa'id narrated to us, Muhammad ibn Ibrahim at-Taimi informed me, he heard Alqamah ibn Waqqas")
         XCTAssertEqual(try englishLine("bukhari", 6058), "Qutaibah ibn Sa'id narrated to us, Hammad ibn Zaid narrated to us, from Kathir ibn Shinzir, from Ata'")
         XCTAssertEqual(try englishLine("muslim", 5840),
-                       "Ubaidullah ibn Mu'adh al-Anbari narrated it to me, Mu'adh ibn Mu'adh narrated to us, Shu'bah narrated to us, from Muhammad ibn Ziyad")
+                       "Ubaidullah ibn Mu'adh al-Anbari narrated it to me, my father narrated to us, Shu'bah narrated to us, from Muhammad ibn Ziyad")
     }
 
     func testTheEnglishLineReadsRoadByRoad() throws {
@@ -160,42 +202,97 @@ final class HadithChainsTests: XCTestCase {
                        "Qutaibah ibn Sa'id narrated to us, al-Laith narrated to us; and Muhammad ibn Rumh narrated to me, al-Laith informed us, from Nafi'")
         // Three roads that name him once: "كُلُّهُمْ عَنْ عُبَيْدِ اللَّهِ".
         XCTAssertEqual(try englishLine("muslim", 1648),
-                       "Abu Bakr ibn Abi Shaibah narrated to us, Abu Usamah narrated to us; and Muhammad ibn Abdullah ibn Numair narrated to us, Abdullah ibn Numair narrated to us; and Zuhair ibn Harb and Muhammad ibn al-Muthanna narrated to me, Yahya ibn Sa'id narrated to us; all from Ubaidullah ibn Umar, from Nafi'")
+                       "Abu Bakr ibn Abi Shaibah narrated to us, Abu Usamah narrated to us; and Muhammad ibn Abdullah ibn Numair narrated to us, my father narrated to us; and Zuhair ibn Harb and Muhammad ibn al-Muthanna narrated to me, Yahya ibn Sa'id narrated to us; all from Ubaidullah ibn Umar, from Nafi'")
         // Two: "كِلاَهُمَا عَنْ نَافِعٍ".
         let both = try englishLine("muslim", 4965)
         XCTAssertEqual(both?.hasSuffix("ad-Dahhak ibn Uthman informed us; both from Nafi'"), true, both ?? "no line")
     }
 
-    func testNoEnglishLineWhereItWouldBeAGuess() throws {
-        // The roads meet at two narrators the text names road by road: which road heard which of
-        // the two is not in the code, so nothing is written.
-        XCTAssertNil(try englishLine("muslim", 6555))
-        // Other words than the chain was read from.
+    func testOtherWordsThanTheChainWasReadFromHaveNoLine() throws {
         let code = try XCTUnwrap(HadithChainStore.shared.pack?.code(slug: "bukhari", idInBook: 1))
         let parsed = try XCTUnwrap(HadithChainDecoder.parse(code))
         XCTAssertNil(HadithChainDecoder.englishLine(parsed, arabic: "حَدَّثَنَا فُلاَنٌ", english: HadithIsnadEnglish(slug: "bukhari")))
     }
 
-    func testEveryChainOfAlBukhariHasItsEnglishLine() throws {
-        // Every narration the row cuts at its last narrator has the line to go with the cut, and
-        // the line is English throughout: no name fell back to its Arabic, no generation is empty.
-        let bukhari = try book("bukhari")
-        let english = HadithIsnadEnglish(slug: "bukhari")
+    /// Abu, 2026-12-05: "Every arabic chain should have english chain". Every narration the row cuts
+    /// at its last narrator, in every book, has the line to go with the cut, with and without that
+    /// last narrator (a row with no English text shows him too), and the line is English throughout:
+    /// no name fell back to its Arabic, no generation is empty, and no narrator is left as "an
+    /// unnamed narrator" (Scripts/chain_phrases.py gives each one the text describes an English).
+    func testEveryChainTheRowSetsApartHasItsEnglishLine() throws {
+        let pack = try pack()
         var cut = 0
-        for (id, code) in try pack().chains(slug: "bukhari") {
-            let hadith = try XCTUnwrap(bukhari.hadith(numbered: id))
-            let parsed = try XCTUnwrap(HadithChainDecoder.parse(code))
-            guard HadithChainDecoder.matnStart(parsed, arabic: hadith.arabic) != nil else { continue }
-            cut += 1
-            // The one line left out on purpose (`englishLine`): roads that meet at two narrators the
-            // text names road by road, where the code does not say which road heard which.
-            if !parsed.branches.isEmpty, (parsed.shared.first?.count ?? 0) > 1,
-               HadithChainDecoder.englishLine(parsed, arabic: hadith.arabic, english: english) == nil { continue }
-            let line = try XCTUnwrap(HadithChainDecoder.englishLine(parsed, arabic: hadith.arabic, english: english), "bukhari \(id)")
-            XCTAssertFalse(line.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }, "bukhari \(id): \(line)")
-            XCTAssertFalse(line.contains(", ,") || line.contains("  ") || line.hasSuffix(" "), "bukhari \(id): \(line)")
+        var nameless: [String] = []
+        for slug in pack.books.keys.sorted() {
+            let data = try book(slug)
+            let english = HadithIsnadEnglish(slug: slug)
+            for (id, code) in pack.chains(slug: slug) {
+                let hadith = try XCTUnwrap(data.hadith(numbered: id), "\(slug) \(id)")
+                let parsed = try XCTUnwrap(HadithChainDecoder.parse(code))
+                guard HadithChainDecoder.matnStart(parsed, arabic: hadith.arabic) != nil else {
+                    // No cut, no line: a chain that is its last narrator alone.
+                    if parsed.shared.count == 1, parsed.branches.isEmpty {
+                        XCTAssertNil(HadithChainDecoder.englishLine(parsed, arabic: hadith.arabic, english: english, includingTop: true), "\(slug) \(id)")
+                    }
+                    continue
+                }
+                cut += 1
+                for whole in [false, true] {
+                    let line = try XCTUnwrap(HadithChainDecoder.englishLine(parsed, arabic: hadith.arabic, english: english, includingTop: whole),
+                                             "\(slug) \(id)")
+                    XCTAssertFalse(line.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) }, "\(slug) \(id): \(line)")
+                    XCTAssertFalse(line.contains(", ,") || line.contains("  ") || line.hasSuffix(" ") || line.hasPrefix(",") || line.contains(" ,"),
+                                   "\(slug) \(id): \(line)")
+                    if whole, line.contains(HadithIsnadEnglish.unnamedNarrator) || line.contains(HadithIsnadEnglish.someNarrator) {
+                        nameless.append("\(slug) \(id)")
+                    }
+                }
+            }
         }
-        XCTAssertGreaterThan(cut, 5_000)
+        XCTAssertGreaterThan(cut, 65_000)
+        XCTAssertEqual(nameless, [], "\(nameless.count) chains name someone only as \"a narrator\"")
+    }
+
+    /// Abu, 2026-12-05: "Every arabic chain should have english chain / Make sure they match too
+    /// soemtimes they dont match". The line says what the Arabic says, narrator for narrator: a name
+    /// as the chain writes it, a man it only describes, a doubt between two, two roads, and nothing a
+    /// word of the report was mistaken for.
+    func testTheEnglishLineSaysWhatTheArabicSays() throws {
+        func whole(_ slug: String, _ idInBook: Int) throws -> String? {
+            let hadith = try XCTUnwrap(try book(slug).hadith(numbered: idInBook), "\(slug) \(idInBook)")
+            return HadithChainStore.shared.englishLine(slug: slug, idInBook: idInBook, arabic: hadith.arabic, includingTop: true)
+        }
+        // A name the narrator's page is not titled by is read as written: "عَنِ الزُّهْرِيِّ" on Ibn Shihab's page.
+        XCTAssertEqual(try englishLine("bukhari", 7),
+                       "Abu al-Yaman narrated to us, Shu'aib informed us, from az-Zuhri, Ubaidullah ibn Abdullah ibn Utbah informed me, that Ibn Abbas")
+        // A narrator the chain describes and does not name has his words, not a gap.
+        XCTAssertEqual(try whole("nasai", 3774),
+                       "Ziyad ibn Ayyub informed me, Ibn Ulayyah narrated to us, Yahya ibn Abi Ishaq narrated to us, a man of Banu Ghifar narrated to me, Salim ibn Abdullah said, I heard Abdullah ibn Umar")
+        XCTAssertEqual(try whole("abudawud", 3062),
+                       "Abdullah ibn Maslamah narrated to us, from Malik, from Rabi'ah ibn Abi Abd ar-Rahman, from more than one")
+        XCTAssertEqual(try englishLine("abudawud", 1989)?.hasSuffix("the messenger of Marwan informed me"), true)
+        // A doubt between two names is an "or" in one generation, not two generations.
+        XCTAssertEqual(try whole("bukhari", 5681),
+                       "Amr ibn Ali narrated to me, Mu'adh ibn Hani' narrated to us, Hammam narrated to us, Qatadah narrated to us, from Anas ibn Malik or a man, from Abu Hurairah")
+        XCTAssertEqual(try whole("muslim", 46)?.hasSuffix("from Abu Salih, from Abu Hurairah or Abu Sa'id al-Khudri"), true)
+        // Two at the top, both named when the top is asked for.
+        XCTAssertEqual(try englishLine("ahmed", 13413), "Al-Hasan narrated to us, Hammad ibn Salamah narrated to us, from Humaid")
+        XCTAssertEqual(try whole("ahmed", 13413), "Al-Hasan narrated to us, Hammad ibn Salamah narrated to us, from Humaid, from Anas ibn Malik and al-Hasan")
+        // The Musnad's "قَرَأْتُ عَلَى عَبْدِ الرَّحْمَنِ : مَالِكٌ" is two narrators; where the line starts
+        // again and meets Malik, two roads.
+        XCTAssertEqual(try whole("ahmed", 3306), "I read to Abd ar-Rahman, Malik, from Ibn Shihab, from Sulaiman ibn Yasar, from Ibn Abbas")
+        XCTAssertEqual(try englishLine("ahmed", 5257),
+                       "I read to Abd ar-Rahman, Malik; and Ishaq narrated to us, Malik informed me, from Muslim ibn Abi Maryam, from Ali ibn Abd ar-Rahman al-Mu'awi")
+        // Two women of one name ("عَنْ عَائِشَةَ بِنْتِ طَلْحَةَ عَنْ خَالَتِهَا عَائِشَةَ") stay two.
+        XCTAssertEqual(try whole("nasai", 1952)?.hasSuffix("from A'ishah bint Talhah, from A'ishah"), true)
+        // "أَنَّ عَائِشَةَ حَدَّثَتْهَا": the verb after her name is no part of it.
+        XCTAssertEqual(try whole("bukhari", 296), "Abu Nu'aim narrated to us, he heard Zuhair, from Mansur ibn Abd ar-Rahman, that his mother, that A'ishah")
+        // "سَمِعَهُ مِنْ": he heard it from him.
+        let heard = try XCTUnwrap(try englishLine("muslim", 5078))
+        XCTAssertTrue(heard.contains(", he heard it from "), heard)
+        // A row with no chain of its own has no line (Riyad as-Salihin's "وعنه", Mishkat's "وعن").
+        XCTAssertNil(try whole("riyad_assalihin", 1278))
+        XCTAssertNil(try whole("mishkat_almasabih", 68))
     }
 
     func testAWordOfTransmissionBesideAName() {
@@ -203,6 +300,7 @@ final class HadithChainsTests: XCTestCase {
         XCTAssertEqual(HadithIsnadEnglish.phrase("Nafi'", transmission: "from"), "from Nafi'")
         XCTAssertEqual(HadithIsnadEnglish.phrase("Khilas", transmission: "I heard"), "I heard Khilas")
         XCTAssertEqual(HadithIsnadEnglish.phrase("Alqamah", transmission: "heard"), "he heard Alqamah")
+        XCTAssertEqual(HadithIsnadEnglish.phrase("Jabir", transmission: "heard it"), "he heard it from Jabir")
         // The table's pronoun is the name itself once the name stands beside the word.
         XCTAssertEqual(HadithIsnadEnglish.phrase("Amrah", transmission: "she narrated to me"), "Amrah narrated to me")
         XCTAssertEqual(HadithIsnadEnglish.phrase("Urwah", transmission: "that he"), "that Urwah")
@@ -213,7 +311,9 @@ final class HadithChainsTests: XCTestCase {
         let english = HadithIsnadEnglish(slug: "bukhari")
         XCTAssertEqual(english.narrator(arabic: "أَبِي", id: nil), "my father")
         XCTAssertEqual(english.narrator(arabic: "أُبَيٍّ", id: nil), "Ubayy")
-        XCTAssertEqual(english.narrator(arabic: "أبي", id: nil), "")
+        // With no vowels and no page it is the relation ("حدثني أبي" in Riyad as-Salihin): a kunyah is
+        // joined to its name by the engine, and a bare Ubayy is filed under his page.
+        XCTAssertEqual(english.narrator(arabic: "أبي", id: nil), "my father")
         XCTAssertEqual(english.narrator(arabic: "أَبِيهِ", id: nil), "his father")
         // Set in braces by the text (al-Bukhari 2464): the brace is punctuation, as in the script.
         XCTAssertEqual(english.narrator(arabic: "أَبِيهِ\u{200F}}\u{200F}", id: nil), "his father")

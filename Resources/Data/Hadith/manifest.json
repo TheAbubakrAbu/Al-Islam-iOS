@@ -4,93 +4,93 @@
   "books" : [
     {
       "blocks" : 46,
-      "bytes" : 4719532,
+      "bytes" : 4719426,
       "chapters" : 97,
       "dailyCandidates" : 1533,
       "hadiths" : 7277,
-      "sha256" : "4d75b7c17b350ee625c95bbeb16cac243f23877ef9f13a0ac4085acc1e82b01c",
+      "sha256" : "b76f89fa5e25bbc5c5dea2a091b72ea5c84279e508313dd6220ae0c420998154",
       "slug" : "bukhari",
-      "sourceBytes" : 13008397
+      "sourceBytes" : 13008366
     },
     {
       "blocks" : 41,
-      "bytes" : 3763498,
+      "bytes" : 3762880,
       "chapters" : 57,
-      "dailyCandidates" : 2182,
+      "dailyCandidates" : 2187,
       "hadiths" : 7459,
-      "sha256" : "e8f62cc2b9e489960a1e92ea8df2d8322d41acdebf8bc5160f694d47192e06e1",
+      "sha256" : "d6be1c9163b30118657740b3e195479066b780c0d0ddc5b23e6ede8106b35234",
       "slug" : "muslim",
-      "sourceBytes" : 11734990
+      "sourceBytes" : 11734785
     },
     {
       "blocks" : 22,
-      "bytes" : 1909633,
+      "bytes" : 1909535,
       "chapters" : 38,
       "dailyCandidates" : 1398,
       "hadiths" : 4345,
-      "sha256" : "4a452f6f881517b616e8dcf3db5f87058266bdee33ee1d85fdadb4069e0c69c8",
+      "sha256" : "5da50cf9dbf5f46eb144cc829aa1fe248186b0fa929653f7bd9d031f349f0919",
       "slug" : "ibnmajah",
-      "sourceBytes" : 6911483
+      "sourceBytes" : 6911458
     },
     {
       "blocks" : 30,
-      "bytes" : 2835032,
+      "bytes" : 2834751,
       "chapters" : 43,
       "dailyCandidates" : 1441,
       "hadiths" : 5276,
-      "sha256" : "25bf118f1bb536cfd9ab5743680d10d486e878cabd06e7b2fc656700737d31d4",
+      "sha256" : "79ea21f5819aa8bdd4e37c83f6522af27bbd3e3059e07fa84f1196b4c527cd24",
       "slug" : "abudawud",
-      "sourceBytes" : 9357940
+      "sourceBytes" : 9357086
     },
     {
       "blocks" : 30,
-      "bytes" : 2508811,
+      "bytes" : 2508686,
       "chapters" : 49,
       "dailyCandidates" : 311,
       "hadiths" : 4053,
-      "sha256" : "87103a13fcf1e4c7351fbacde7d207934635f8b90f160418eaae9bab723023fd",
+      "sha256" : "3944c67d0e7d0ffc0e5baaa076f4edb1fcb94058e4802c8c4c44a946e44588cf",
       "slug" : "tirmidhi",
-      "sourceBytes" : 8727310
+      "sourceBytes" : 8726840
     },
     {
       "blocks" : 30,
-      "bytes" : 2378260,
+      "bytes" : 2377847,
       "chapters" : 52,
       "dailyCandidates" : 1703,
       "hadiths" : 5768,
-      "sha256" : "2b208c054dd6a531520f7d0a0c30de80eab51c99808ceabbb927415b56621bcf",
+      "sha256" : "6727dee9bf10852bc2fd2570f11fc7c6b62c4593f5772527c098e1fe88dc45a2",
       "slug" : "nasai",
-      "sourceBytes" : 9178155
+      "sourceBytes" : 9177872
     },
     {
       "blocks" : 12,
-      "bytes" : 1169684,
+      "bytes" : 1169504,
       "chapters" : 61,
       "dailyCandidates" : 303,
       "hadiths" : 1985,
-      "sha256" : "7c348e4ce04d2f636724d529840d22c54ba9eab6f753924cb53d607866ba5253",
+      "sha256" : "960be9aba256d94b44b93a5199b78f020569ea5244bf76c88b2142f6c87cec15",
       "slug" : "malik",
-      "sourceBytes" : 3404959
+      "sourceBytes" : 3404979
     },
     {
       "blocks" : 99,
-      "bytes" : 6669045,
+      "bytes" : 6668528,
       "chapters" : 22,
-      "dailyCandidates" : 319,
+      "dailyCandidates" : 321,
       "hadiths" : 27529,
-      "sha256" : "4e6db7fe10093fc19fa31c9d9a27911b73b298042af25d729613827a16422a8b",
+      "sha256" : "450fce386a3915501d6f8ae61c79edd12f7650b9ce294644aefe21a67ea4e946",
       "slug" : "ahmed",
-      "sourceBytes" : 29403614
+      "sourceBytes" : 29403399
     },
     {
       "blocks" : 11,
-      "bytes" : 725774,
+      "bytes" : 721689,
       "chapters" : 24,
       "dailyCandidates" : 0,
       "hadiths" : 3406,
-      "sha256" : "1f5864606d9448dc88cb1f104766fa44d798ab8a3143e5f22f254cdb29f004aa",
+      "sha256" : "18b28f75bf9132e484ec35d45952091f091502db85b32202f491ddb630cfc128",
       "slug" : "darimi",
-      "sourceBytes" : 3173176
+      "sourceBytes" : 3167624
     },
     {
       "blocks" : 1,
@@ -104,13 +104,13 @@
     },
     {
       "blocks" : 1,
-      "bytes" : 33554,
+      "bytes" : 33534,
       "chapters" : 1,
       "dailyCandidates" : 3,
       "hadiths" : 42,
-      "sha256" : "7b5adc88376b12456f13f656c32639580053baafff1783a5720ae1b5d13223a4",
+      "sha256" : "82b7b5ecbe0cfc5abea79203992e81dce8617c4f099e26d18de1af3baa33a659",
       "slug" : "nawawi40",
-      "sourceBytes" : 76706
+      "sourceBytes" : 76700
     },
     {
       "blocks" : 1,
@@ -124,63 +124,63 @@
     },
     {
       "blocks" : 7,
-      "bytes" : 614195,
+      "bytes" : 614146,
       "chapters" : 57,
-      "dailyCandidates" : 400,
+      "dailyCandidates" : 403,
       "hadiths" : 1326,
-      "sha256" : "a503d22a90b7302687c7fd3fc6f2586add98d2ba35c323b9f857bd8523ad118f",
+      "sha256" : "2ea18bdb17a1c93fad2db4a2b1d7e14d1cfd5fdae4d23b8f100ef01b9a05451f",
       "slug" : "aladab_almufrad",
-      "sourceBytes" : 1948683
+      "sourceBytes" : 1948679
     },
     {
       "blocks" : 2,
-      "bytes" : 183265,
+      "bytes" : 183276,
       "chapters" : 57,
       "dailyCandidates" : 153,
       "hadiths" : 402,
-      "sha256" : "336aa7f4755567b39aec354091a5abd2b66b399ccd17ede80c2469c7d9317230",
+      "sha256" : "a56eeb5952ae1786cc30097dea0d043a428900d84fd2e24169b25b06f2ab268a",
       "slug" : "shamail_muhammadiyah",
-      "sourceBytes" : 579779
+      "sourceBytes" : 579776
     },
     {
       "blocks" : 8,
-      "bytes" : 996967,
+      "bytes" : 996073,
       "chapters" : 20,
-      "dailyCandidates" : 538,
+      "dailyCandidates" : 540,
       "hadiths" : 1896,
-      "sha256" : "580a4383e300bec95950162b000d72a026787f48fe0a1b745bd11ec3312de8b3",
+      "sha256" : "14b518bb1ababae0163a2f6cf251183f790dc9cc6ee8225f4ae9ef949c646982",
       "slug" : "riyad_assalihin",
-      "sourceBytes" : 2333815
+      "sourceBytes" : 2331464
     },
     {
       "blocks" : 23,
-      "bytes" : 2426469,
+      "bytes" : 2425988,
       "chapters" : 28,
       "dailyCandidates" : 1310,
       "hadiths" : 5015,
-      "sha256" : "bae07d89dc9e1767ee117a6395fbc59a5db0adc8bfdd505b7532d612fceab287",
+      "sha256" : "73b05c7ae430254493e1ae4c6e3d80fb7ff6da49e49a181f5571be93b3241565",
       "slug" : "mishkat_almasabih",
-      "sourceBytes" : 7045168
+      "sourceBytes" : 6955013
     },
     {
       "blocks" : 8,
-      "bytes" : 824638,
+      "bytes" : 824490,
       "chapters" : 16,
       "dailyCandidates" : 477,
       "hadiths" : 1767,
-      "sha256" : "09173153e3d6b8c35b3a2634a1f85b154503bf95fcad7b88ff4948d5df241c2f",
+      "sha256" : "6deea40eb98cbcc5ae762ead2aa0dd9024bc18c0765c43afff0be127e4e1e9e3",
       "slug" : "bulugh_almaram",
-      "sourceBytes" : 2125397
+      "sourceBytes" : 2125329
     },
     {
       "blocks" : 1,
-      "bytes" : 75478,
+      "bytes" : 75475,
       "chapters" : 132,
       "dailyCandidates" : 175,
       "hadiths" : 268,
-      "sha256" : "91a5adfcbf805c2f7a4e7180776be3089504aa7dd729fee298bd8cbc8a097b7e",
+      "sha256" : "ea1662c6ac41df7e4fdfa1a8b76ce93a949a57dbd0d9d07732810b336ea0a49d",
       "slug" : "hisn_almuslim",
-      "sourceBytes" : 285570
+      "sourceBytes" : 285022
     },
     {
       "blocks" : 1,
@@ -194,13 +194,13 @@
     },
     {
       "blocks" : 2,
-      "bytes" : 151731,
+      "bytes" : 151675,
       "chapters" : 38,
       "dailyCandidates" : 81,
       "hadiths" : 332,
-      "sha256" : "d33fb1a3d0fe3dd434b29037663c7969ff4007d5953a11807357cc0b7e7068c8",
+      "sha256" : "f289a08fb9bbf4264d4bd38ffa7b934e50e55185dc919323ffe78510837124ad",
       "slug" : "thulathiyyat",
-      "sourceBytes" : 446730
+      "sourceBytes" : 446788
     }
   ],
   "foldFingerprint" : "1da8eec3c7bb6498",
@@ -209,5 +209,5 @@
   "textCodec" : "lzma",
   "totalChapters" : 857,
   "totalHadiths" : 78318,
-  "totalPackBytes" : 32076480
+  "totalPackBytes" : 32068417
 }

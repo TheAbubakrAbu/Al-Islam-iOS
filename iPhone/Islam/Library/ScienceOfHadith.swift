@@ -306,7 +306,7 @@ struct HadithScienceBreaksView: View {
             .versus(ArticleVersus.Side("Muslim", caption: "A trustworthy narrator’s “from” a contemporary he **could have met** is connected, unless clear evidence shows he did not hear from him."), ArticleVersus.Side("Al-Bukhari", caption: "“From” is read as hearing only with evidence that the two **had met at least once**. Most later scholars preferred this stricter condition."), quranic: false),
             .longOnly(.markdown("The question matters because of the **mursal khafi** (مُرسَل خَفِيّ), the hidden mursal: a narrator reports with “from” from a contemporary he never actually met. Unlike tadlees, there was no meeting at all; the two simply lived at the same time. It is found through a critic’s statement that one did not hear from the other, a route that shows a man between them, or the narrator’s own admission. Most of the critics held, for example, that al-Hasan al-BaSri did not hear from Abu Hurayrah (may Allah be pleased with him), though the two were contemporaries.")),
             .longOnly(.text("The critics also confirmed hearing where it was doubted. Whether al-Hasan heard from Samurah ibn Jundub (may Allah be pleased with him) was debated, so when al-Bukhari narrated the hadith of the ‘aqeeqah, he added a short report proving that this hadith, at least, al-Hasan had heard:")),
-            .longOnly(.hadith("bukhari:5472", cite: "Sahih al-Bukhari 5472", arabic: 87...102, english: [32...57])),
+            .longOnly(.hadith("bukhari:5472", cite: "Sahih al-Bukhari 5472", arabic: 56...71, english: [32...57])),
             .shortOnly(.text("Al-Bukhari required evidence that the two had met at least once; Muslim held that the report of a trustworthy narrator from a contemporary he could have met is connected unless there is clear evidence that he did not hear from him. Most later scholars preferred al-Bukhari’s stricter condition, and it is one reason his book is ranked first.")),
             .shortOnly(.markdown("The question matters because of the **mursal khafi** (مُرسَل خَفِيّ), the hidden mursal: a narrator reports with “from” from a contemporary he never actually met. It is found through a critic’s statement that one did not hear from the other, a route that shows a man between them, or the narrator’s own admission.")),
         ]),
@@ -858,7 +858,7 @@ struct HadithScienceQudsiView: View {
             .longOnly(.bullet("**Wording.** The Quran may only be recited in the words that came down. A hadith qudsi, like other hadith, may be conveyed by its meaning by a narrator who knows Arabic and what changes a meaning.")),
             .longOnly(.ayah("17:88")),
             .longOnly(.text("The two meet in one famous hadith qudsi. The worshipper recites al-FaatiHah, which is Quran, and Allah answers each verse, and that answer is the hadith:")),
-            .longOnly(.hadith("muslim:395a", cite: "Sahih Muslim 395", arabic: 64...159, english: [58...249])),
+            .longOnly(.hadith("muslim:395a", cite: "Sahih Muslim 395", arabic: 64...159, english: [58...248])),
             .longOnly(.text("The verses of al-FaatiHah within it are the Quran, recited in every unit of every prayer. The words around them are Allah’s reply, reported by the Prophet (peace be upon him) and never recited as Quran. One text holds both kinds of revelation, side by side, and no Muslim has ever confused them.")),
         ]),
         ArticleSection("NOT AN ORDINARY HADITH EITHER", [

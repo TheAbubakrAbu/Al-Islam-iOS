@@ -83,37 +83,9 @@ private struct HadithBookHero: View {
                 .accessibilityLabel("\(chapters) chapters, \(hadiths) hadiths, \(book.eraAccessibilityLabel)")
 
                 if showsStory {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            showMore.toggle()
-                        }
-                    } label: {
-                        HStack(spacing: 10) {
-                            Image(systemName: showMore ? "chevron.up.circle.fill" : "info.circle.fill")
-                                .font(.title3)
-                            Text(showMore ? "Show Less" : "Show More")
-                                .font(.subheadline.weight(.semibold))
-                            Spacer()
-                            Image(systemName: showMore ? "chevron.up" : "chevron.down")
-                                .font(.caption.weight(.bold))
-                        }
-                        .foregroundStyle(appearance.accent)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 11)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(appearance.accent.opacity(0.10))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                        .strokeBorder(appearance.accent.opacity(0.22), lineWidth: 1)
-                                )
-                        )
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(showMore ? "Hides the book's full name and description." :
-                                       "Shows the book's full name and description.")
+                    HeroShowMoreButton(isExpanded: $showMore,
+                                       hint: (more: "Shows the book's full name and description.",
+                                              less: "Hides the book's full name and description."))
 
                     if showMore {
                         HadithBookAbout(book: book)
@@ -144,6 +116,10 @@ private struct HadithBookAbout: View {
     @Environment(\.appearance) private var appearance
 
     let book: HadithCatalogBook
+    /// The book's whole chains by how many narrators each has to the Prophet ﷺ (the Shortest Chains
+    /// page's count, `HadithKindCounts`), counted off the main thread as the fold opens. Empty for a
+    /// book with no chains read (Hisn al-Muslim, the forty).
+    @State private var lengths: [(length: Int, count: Int)]?
 
     var body: some View {
         let name = book.name
@@ -181,9 +157,50 @@ private struct HadithBookAbout: View {
                     ArticleParagraph(verbatim: paragraph, textStyle: .subheadline)
                 }
             }
+
+            #if os(iOS)
+            if let lengths, !lengths.isEmpty {
+                chainTile(lengths)
+            }
+            #endif
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        #if os(iOS)
+        .task(id: book.slug) {
+            let slug = book.slug
+            lengths = await Task.detached(priority: .userInitiated) {
+                HadithKindCounts.shelf().lengthRows.compactMap { length, books in
+                    books[slug].map { (length: length, count: $0.count) }
+                }
+                .filter { $0.count > 0 }
+                .sorted { $0.length < $1.length }
+            }.value
+        }
+        #endif
     }
+
+    #if os(iOS)
+    /// How long the book's chains are, as columns (Abu, 2026-12-06: "add diagrams and whatnot to other
+    /// places too everywhere"): the commonest length in full ink, a note on the shortest.
+    private func chainTile(_ lengths: [(length: Int, count: Int)]) -> some View {
+        let total = lengths.reduce(0) { $0 + $1.count }
+        let mean = Double(lengths.reduce(0) { $0 + $1.length * $1.count }) / Double(max(total, 1))
+        let usual = lengths.max { $0.count < $1.count }
+        let shortest = lengths.first
+        return tile(String(localized: "NARRATORS IN A CHAIN")) {
+            DataColumnChart(bars: lengths.map { entry in
+                DataBar(id: "\(entry.length)", label: "\(entry.length)", value: Double(entry.count),
+                        spoken: String(localized: "\(entry.count) hadiths"))
+            }, selected: usual.map { "\($0.length)" }, height: 130,
+               xTitle: String(localized: "Narrators to the Prophet ﷺ"))
+
+            Text(String(localized: "\(total.formatted()) of its hadiths have a whole chain, from the compiler's teacher up to a Companion. They average \(mean.formatted(.number.precision(.fractionLength(1)))) narrators; \((shortest?.count ?? 0).formatted()) have only \(shortest?.length ?? 0), the book's shortest.").localizedDigits)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    #endif
 
     /// One tile: its label in the eyebrow's capitals, then what it holds.
     private func tile<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {

@@ -455,25 +455,37 @@ def soften_tree(node, soften):
 _ASCII_LETTER = re.compile(r"[A-Za-z]")
 
 
+# A tatweel standing for a letter: not after a letter or a mark (the mushaf's own إِبۡرَٰهِـۧمَ and
+# يَٰٓـَٔادَمُ carry marks on a tatweel inside a word), carrying marks, and with no letter after them
+# (an ending written on a tatweel, ـُونَ or ـَانِ, is a suffix, and stays one).
+_LONE_TATWEEL = re.compile("(?<![\u0621-\u064A\u0671-\u06D3\u064B-\u065F\u0670\u06D6-\u06ED])"
+                           "\u0640(?=[\u064B-\u065F\u0670\u06D6-\u06ED]+(?![\u0621-\u064A\u0671-\u06D3\u0640]))")
+
+
 def carry_marks(node):
-    """An Arabic mark written on its own inside English prose ("a sukoon (ۡ) printed on a letter",
-    "the slanted forms ٗ ٞ ٖ") has no letter to sit on and floats over whatever precedes it; a
-    tatweel gives it one (ـۡ). Only strings with English in them are touched: Arabic-only text, such
-    as a sakta sign standing between two words the way the mushaf writes it, is left as written."""
+    """An Arabic mark shown on its own ("a sukoon (ۡ) printed on a letter", "the slanted forms ٗ ٞ
+    ٖ", Tilawa's ـٌ = ـُ + نْ) sits on a baa (بۡ, بٌ = بُ + نْ), the carrier the app's own letter
+    pages use. A bare mark floats over whatever precedes it, and one on a tatweel reads as a dash
+    with a speck on it: Abu, 2026-12-07, "the sukoon isnt very clear". Inside English prose a bare
+    mark gets the baa; in every string a tatweel carrying a mark and nothing else becomes one.
+    Arabic-only text keeps its bare marks: a sakta sign standing between two words the way the
+    mushaf writes it is left as written."""
     if isinstance(node, dict):
         return {key: carry_marks(value) for key, value in node.items()}
     if isinstance(node, list):
         return [carry_marks(value) for value in node]
-    if isinstance(node, str) and _ASCII_LETTER.search(node):
+    if not isinstance(node, str):
+        return node
+    if _ASCII_LETTER.search(node):
         out = []
         for index, char in enumerate(node):
             if unicodedata.category(char) == "Mn":
                 before = node[index - 1] if index else " "
                 if before.isspace() or (before.isascii() and not before.isalnum()):
-                    out.append("\u0640")
+                    out.append("\u0628")
             out.append(char)
-        return "".join(out)
-    return node
+        node = "".join(out)
+    return _LONE_TATWEEL.sub("\u0628", node)
 
 
 def ltr_prose(node):

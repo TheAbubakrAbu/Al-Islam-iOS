@@ -1320,6 +1320,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "prayerTrackerCongregationData", "prayerTrackerSunnahData",
         // The days a pause ended on (tracked again, never counted against a streak).
         "prayerTrackerResumeDaysData",
+        // Qada prayers: the count owed and the log of what was made up against it.
+        "qadaBaselineData", "qadaLogData",
         // Hadith content: marks, favorites, reading positions, search history, daily-hadith history,
         // the History screen's log.
         "hadithFavoriteBooks", "hadithFavoriteChapters", "hadithBookmarks",
@@ -1914,6 +1916,23 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         didSet { bumpTrackerGeneration() }
     }
 
+    /// Qada prayers (QadaLedger.swift): the count owed per prayer when it was set up, an encoded
+    /// `QadaBaseline`. Empty until set up. The newest setup wins a Merge restore (`setAt`).
+    @Setting("qadaBaselineData") var qadaBaselineData: Data = Data() {
+        didSet { bumpTrackerGeneration() }
+    }
+
+    /// The qada log, an encoded `[eventID: QadaEvent]`: every prayer made up, undo and correction.
+    /// Events are only ever added, so a Merge restore is the union of both devices' logs by id.
+    @Setting("qadaLogData") var qadaLogData: Data = Data() {
+        didSet { bumpTrackerGeneration() }
+    }
+
+    /// The qada prayers someone means to make up a day (0 for no goal): it sets the page's pace line.
+    @Setting("qadaGoalPerDay") var qadaGoalPerDay: Int = 0 {
+        didSet { bumpTrackerGeneration() }
+    }
+
     // No "Mark Only After the Time Begins" switch any more (2026-10-19): a slot waits for its adhan
     // on every tracker, see `canMarkPrayer`. The old `trackerRequiresPrayerTime` default is simply
     // no longer read.
@@ -2098,6 +2117,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// (Abu, 2026-12-01), the same end `prayerWindowEnd(forSlot:on:)` gives the tracker. Stamped into
     /// `notificationContentSignature`, so flipping it rebuilds the whole queue.
     @Setting("prayerNotificationEndTimes") var prayerNotificationEndTimes = true {
+        didSet { self.fetchPrayerTimesDebounced(notification: true) }
+    }
+
+    /// Where "Say When Each Prayer Ends" puts the end of Isha: Islamic midnight (the default, the end
+    /// the tracker asks against) or the next Fajr (a tester's question, 2026-12-02; Abu, 2026-12-07:
+    /// "allow a setting to choose fajr instead of midnight by default midnight"). Notifications only:
+    /// the tracker and the nagging deadlines keep their own. Stamped into
+    /// `notificationContentSignature`, so a change rebuilds the queue.
+    @Setting("prayerNotificationIshaEndsAtFajr") var prayerNotificationIshaEndsAtFajr = false {
         didSet { self.fetchPrayerTimesDebounced(notification: true) }
     }
     #endif
@@ -2640,7 +2668,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// then Fajr. They still never LIST optional times, and current is left alone
     /// (`Settings.nextMoment`). The app needs nothing: those times are in its list, so already next.
     /// Off by default, so no one's widgets change under them. Reaches the widgets as one list of names
-    /// (`widgetOptionalPrayerNames`), since the show switches themselves are not mirrored.
+    /// (`widgetOptionalPrayerNames`), since the show switches themselves are not mirrored. The watch
+    /// complications follow it too (Abu, 2026-12-07): the switch syncs to the watch
+    /// (`watchSyncedAppStorageKeys`) and the watch mirrors the same names for its complication.
     @Setting("nextIncludesOptionalPrayers") var nextIncludesOptionalPrayers: Bool = false {
         didSet {
             guard oldValue != nextIncludesOptionalPrayers else { return }
@@ -3756,7 +3786,17 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         /// 2026-10-03 (Abu: "remove the no nuun baa shapes font just keep it to normal").
         var fontName: String {
             switch self {
-            case .uthmani: return Settings.hafsUthmaniFontName
+            // The Hafs face with the dots under a final ya (`UthmaniProse.ttf`, Scripts/build_uthmani_
+            // prose_font.py). The mushaf writes a final ya without dots, so the Quran's own face draws
+            // رضي as رضى and علي (Ali) like على (upon); this text is prose (Abu, 2026-12-07, on a
+            // hadith's Explanation page). Only the phone bundles it; the widget falls back to the
+            // Hafs face through `drawableArabicFontName`, and the watch keeps it.
+            case .uthmani:
+                #if os(watchOS)
+                return Settings.hafsUthmaniFontName
+                #else
+                return Settings.hafsUthmaniProseFontName
+                #endif
             case .indopak: return Settings.indopakFontName
             case .kufi: return Settings.kufiFontName
             // "Hijazi" follows whichever mark style the Quran font picker is on (light, bold or dot
@@ -3826,6 +3866,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// What the reader sees for `randomReciterName`, which stays English because it is stored and compared.
     static var randomReciterDisplayName: String { String(localized: "Random Reciter") }
     static let hafsUthmaniFontName = "KFGQPCHAFSUthmanicScript-Regula"
+    /// The same face for prose (Hadith, Duas, Adhkar, the 99 Names): a final ya keeps its two dots.
+    /// It starts with `hafsFontNamePrefix`, so every "is this the Hafs hand" test still holds.
+    static let hafsUthmaniProseFontName = "KFGQPCHAFSUthmanicProse-Regular"
 
     #if canImport(UIKit)
     private static var drawableFontMemo: [String: String] = [:]
@@ -3856,8 +3899,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// `fontArabic` still holding this name is migrated to the Hafs face at launch.
     static let legacyQiraatFontName = "KFGQPCQUMBULUthmanicScript-Regu"
     static let indopakFontName = "Al_Mushaf"
-    /// KUFI - Noto Kufi Arabic (SIL OFL, `Resources/Fonts/Kufi.ttf`), the classic angular script of
-    /// the earliest written mushafs in a modern digitization. Full harakat + Quranic annotation
+    /// KUFI - Noto Kufi Arabic (SIL OFL, `Resources/Fonts/Kufi.ttf`), the angular script that took
+    /// over the mushaf from the Hijazi hand late in the 1st century AH (the earliest copies, Uthman's
+    /// among them, were Hijazi), in a modern digitization. Full harakat + Quranic annotation
     /// coverage except U+06EC (the round wasl dot some non-Hafs texts use), and real dotless
     /// skeleton glyphs (U+066E/066F/06A1/06BA) for Hide Arabic Dots. U+06EC (the wasl dot of the
     /// dot-wasl riwayat) was added by `Scripts/patch_quran_font_coverage.py`.

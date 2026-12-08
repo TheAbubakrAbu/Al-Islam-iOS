@@ -700,11 +700,12 @@ struct NamesView: View {
                             ]
                         ) {
                             NamesRosetteArt(favorites: favoriteSet)
-                        })
+                        }.folding(.message))
                     }
                     #endif
-                    descriptionSection
-                    allahSection(hasActiveSearch: hasActiveSearch)
+                    // The names come straight after the card (Abu, 2026-12-05: "a lot of yap that isn't
+                    // very important at the top before getting to the meat"). The name Allah, the
+                    // hadith on the ninety-nine and the closing ayat follow the list, at its foot.
                     favoriteNamesSection(favorites, hasActiveSearch: hasActiveSearch, proxy: proxy)
                     #if os(iOS)
                     if !hasActiveSearch, NamesDetailsStore.isBundled {
@@ -729,7 +730,11 @@ struct NamesView: View {
                             namesSections(filteredNames: names, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
                         }
                     }
+                    allahSection(hasActiveSearch: hasActiveSearch)
                     finalInvocationSection
+                    if !hasActiveSearch {
+                        descriptionSection
+                    }
                     #if os(iOS)
                     // The article FIRST: this screen is the names themselves, and the article is the
                     // half that explains what they are and what the hadith about them actually says.
@@ -883,11 +888,8 @@ struct NamesView: View {
             // lead (Abu, 2026-10-03); its Highlight Allah is the same `highlightAllahNamesIslam`, read
             // off the appearance snapshot.
             ArticleLead(Self.namesDisclaimerText, eyebrow: String(localized: "IN SHORT"))
-
-            // The per-row descriptions only exist in list mode, so hide the toggle in grid mode.
-            if !settings.namesGridMode {
-                SettingsToggle(String(localized: "Show All Descriptions"), isOn: showAllDescriptionsBinding)
-            }
+            // "Show All Descriptions" moved to the names it opens (`namesHeaderSection`) when this
+            // section moved to the foot of the page (2026-12-05).
         }
     }
 
@@ -989,14 +991,41 @@ struct NamesView: View {
         return text
     }
 
+    /// The names' header. "Show All Descriptions" lives here since 2026-12-05, on the names it opens,
+    /// where it was a row of the DESCRIPTION card above them; that card moved to the foot of the page.
+    /// On the phone it is the readers' searches' Compact switch beside the count (on = the short rows,
+    /// the default), in list mode only: a grid tile has no description.
+    @ViewBuilder
     private func namesHeaderSection(resultCount: Int, hasActiveSearch: Bool, proxy: ScrollViewProxy) -> some View {
-        Section(header: SectionPillHeader(
+        let header = SectionPillHeader(
             title: hasActiveSearch ? String(localized: "NAME SEARCH RESULTS") : String(localized: "NAMES OF ALLAH"),
             count: resultCount,
             // Shuffle expands and scrolls to a random name - list rows only; grid tiles carry no ids.
-            onShuffle: (hasActiveSearch || settings.namesGridMode) ? nil : { shuffleToRandomName(proxy: proxy) }
-        )) { }
-        .padding(.bottom, -12)
+            onShuffle: (hasActiveSearch || settings.namesGridMode) ? nil : { shuffleToRandomName(proxy: proxy) },
+            compactToggle: isWatch || settings.namesGridMode ? nil : compactNamesBinding
+        )
+        #if os(watchOS)
+        Section(header: header) {
+            SettingsToggle(String(localized: "Show All Descriptions"), isOn: showAllDescriptionsBinding)
+        }
+        #else
+        Section(header: header) { }
+            .padding(.bottom, -12)
+        #endif
+    }
+
+    private var isWatch: Bool {
+        #if os(watchOS)
+        return true
+        #else
+        return false
+        #endif
+    }
+
+    /// Compact on = the descriptions off: the names' rows short, as every Compact switch makes them.
+    private var compactNamesBinding: Binding<Bool> {
+        Binding(get: { !settings.showDescription },
+                set: { showAllDescriptionsBinding.wrappedValue = !$0 })
     }
 
     /// What the list shows while the model has nothing to list: the load still running, or a load that
@@ -1752,7 +1781,9 @@ private struct NameGridTile: View, Equatable {
                 .font(.caption2)
                 .foregroundColor(.secondaryOnGlass)
         }
-        .frame(maxWidth: .infinity)
+        // As tall as its row (Abu, 2026-12-07: tiles side by side the same height): a name of one word
+        // stands beside one of three, and the grid offers every tile the taller one's height.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 5)
         .padding(.horizontal, 4)
         // Only a favorite is tinted; every other tile is clear. A grid where all 99 boxes are filled is just a

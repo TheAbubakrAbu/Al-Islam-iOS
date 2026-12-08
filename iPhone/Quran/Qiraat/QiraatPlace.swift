@@ -908,8 +908,10 @@ enum QiraatReaderNames {
     }
 
     /// The qiraat alone, as a sentence: "Asim, al-Kisai and ad-Duri an Abi Amr".
-    static func qiraatList(_ tags: [String]) -> String {
-        list(qiraat(tags).map(\.name))
+    /// `marksBeta` names a beta qiraah "Ibn Amir (Beta)", for a sentence that stands beside the beta
+    /// badges (`Text.markingBeta` colours the word).
+    static func qiraatList(_ tags: [String], marksBeta: Bool = false) -> String {
+        list(qiraat(tags).map { marksBeta && $0.beta ? String(localized: "\($0.name) (Beta)") : $0.name })
     }
 
     /// "8 riwayat", "1 riwayah": how many riwayat a `grouped` list names.

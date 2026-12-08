@@ -21,6 +21,7 @@ final class AppLinkTests: XCTestCase {
         .resource("zakahCalculator"),
         .tajweed("sukoon"), .tajweed("hamzatul-wasl"),
         .lesson("sukoon"), .lesson("madd-letters"),
+        .grammar("verb-forms"), .grammar("idaafah"),
         .tafsir(surah: 2, ayah: 255), .translations(surah: 1, ayah: 5), .qiraah(surah: 112, ayah: 1),
         .explanation(slug: "bukhari", reference: "1"), .explanation(slug: "muslim", reference: "8a"),
         .encyclopedia("5907"),
@@ -210,6 +211,34 @@ final class AppLinkTests: XCTestCase {
         XCTAssertNil(TajweedTopic(linkKey: "no-such-page"))
         XCTAssertEqual(AppLink.tajweed("hamzatul-wasl").url.absoluteString,
                        "https://\(AppIdentifiers.linkHost)\(AppIdentifiers.linkPath)?tajweed=hamzatul-wasl")
+    }
+
+    /// Every Arabic Grammar page has a key of its own (2026-12-07), its page id leads to that key, and a
+    /// key read back in any case, or the page's raw value, names the same page.
+    func testEveryGrammarPageHasALink() {
+        var seen = Set<String>()
+        for topic in ArabicGrammarTopic.allCases {
+            XCTAssertTrue(seen.insert(topic.linkKey).inserted, "\(topic) shares \(topic.linkKey)")
+            XCTAssertEqual(AppLink(key: "grammar", value: topic.linkKey), .grammar(topic.linkKey), topic.linkKey)
+            XCTAssertEqual(ArabicGrammarTopic(linkKey: topic.linkKey), topic)
+            XCTAssertEqual(ArabicGrammarTopic(linkKey: topic.linkKey.uppercased()), topic)
+            XCTAssertEqual(ArabicGrammarTopic(linkKey: topic.rawValue), topic)
+            XCTAssertEqual(AppLink.articlePage(id: topic.pageID)?.link, .grammar(topic.linkKey), topic.pageID)
+        }
+        XCTAssertNil(ArabicGrammarTopic(linkKey: "no-such-page"))
+        XCTAssertEqual(AppLink.grammar("verb-forms").url.absoluteString,
+                       "https://\(AppIdentifiers.linkHost)\(AppIdentifiers.linkPath)?grammar=verb-forms")
+    }
+
+    /// The website names every grammar page a link can carry, by the same key the app writes.
+    func testTheWebsiteNamesEveryGrammarPage() throws {
+        let script = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Website/public/links.js")
+        let text = try String(contentsOf: script, encoding: .utf8)
+        for topic in ArabicGrammarTopic.allCases {
+            let key = topic.linkKey.contains("-") ? "\"\(topic.linkKey)\":" : "\(topic.linkKey):"
+            XCTAssertTrue(text.contains(key), "links.js has no \(topic.linkKey)")
+        }
     }
 
     /// Every Tajweed Foundations page the corpus reads is in the shipped pack with prose, and a cited

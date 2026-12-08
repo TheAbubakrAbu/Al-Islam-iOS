@@ -293,7 +293,7 @@ struct HowToPrayView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "HowToPrayView")
-        .navigationTitle("How to Pray")
+        .navigationTitle(AppLanguage.article("How to Pray"))
     }
 }
 
@@ -974,7 +974,7 @@ struct RawatibView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "RawatibView")
-        .navigationTitle("How to Pray the Sunnah Prayers")
+        .navigationTitle(AppLanguage.article("How to Pray the Sunnah Prayers"))
     }
 }
 
@@ -1909,7 +1909,7 @@ struct TravelPrayerView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "TravelPrayerView")
-        .navigationTitle("How to Pray While Traveling")
+        .navigationTitle(AppLanguage.article("How to Pray While Traveling"))
     }
 }
 
@@ -2052,7 +2052,7 @@ struct CombinePrayersView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "CombinePrayersView")
-        .navigationTitle("How to Combine Prayers While Traveling")
+        .navigationTitle(AppLanguage.article("How to Combine Prayers While Traveling"))
     }
 }
 
@@ -2222,7 +2222,7 @@ struct PlanePrayerView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "PlanePrayerView")
-        .navigationTitle("How to Pray on a Plane")
+        .navigationTitle(AppLanguage.article("How to Pray on a Plane"))
     }
 }
 
@@ -2324,7 +2324,7 @@ struct SickPrayerView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "SickPrayerView")
-        .navigationTitle("How to Pray When Sick")
+        .navigationTitle(AppLanguage.article("How to Pray When Sick"))
     }
 }
 
@@ -2376,10 +2376,10 @@ struct MissedPrayerView: View {
                     Section(header: ArticleHeader("PRAYERS LEFT ON PURPOSE")) {
                         ArticleParagraph(verbatim: "Leaving the prayer knowingly is among the gravest of sins. Ibn Baz and Ibn Uthaymin held that abandoning it altogether is disbelief; al-Albani held it is not unless its obligation is denied. The Prophet (peace and blessings be upon him) placed it at the boundary of faith:")
                         ScriptureQuote(hadith: "muslim:82a", cite: "Sahih Muslim 82a", arabic: 34...41, english: 21...33)
-                        ArticleParagraph(verbatim: "The scholars hold two views on making up what was left deliberately. The majority say: make them up, as many as you can estimate, alongside repentance, and the debt to Allah is paid with the prayers themselves. Others, among them Ibn Taymiyyah and Ibn Hazm, say a prayer deliberately left has no valid make-up, for it was tied to its time, and the door is sincere repentance and abundant voluntary prayer. On both views, repent immediately, guard every remaining prayer, and fill your days with voluntary prayer, for the voluntary completes what the obligatory lacked.")
+                        ArticleParagraph(verbatim: "The scholars hold two views on making up what was left deliberately. The first: a prayer left deliberately until its time ended has no valid make-up, for it was tied to its time, and the door is sincere repentance and abundant voluntary prayer. This was the view of Ibn Hazm, Ibn Taymiyyah and ash-Shawkani, and in our time of Ibn Baz, Ibn al-Uthaymin and al-Albani. The second, held by most of the scholars and the four schools: make them up, as many as you can estimate, alongside repentance, and the debt to Allah is paid with the prayers themselves. On both views, repent immediately, guard every remaining prayer, and fill your days with voluntary prayer, for the voluntary completes what the obligatory lacked.")
                         ArticleTreeCard("Making up what was left deliberately", note: "Two views. On both: repent immediately and guard every remaining prayer.", branches: [
-                            ArticleBranch("The majority", "Make them up, as many as you can estimate, alongside repentance."),
-                            ArticleBranch("Others", "Among them Ibn Taymiyyah and Ibn Hazm: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                            ArticleBranch("Not made up", "Ibn Taymiyyah, Ibn Baz, Ibn al-Uthaymin and al-Albani: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                            ArticleBranch("Made up", "Most of the scholars and the four schools: make them up, as many as you can estimate, alongside repentance."),
                         ])
                     }
 
@@ -2395,6 +2395,7 @@ struct MissedPrayerView: View {
                         ArticleParagraph(articleMarkdown: "**Do I make up the Sunnah prayers too?** The rawaatib may be made up, especially the two of Fajr: when the Prophet and the Companions slept through Fajr on a journey, he prayed its two sunnah rak‘ah before the obligatory prayer (Sahih Muslim 681). Witr missed by sleep is prayed when you wake.")
                         ArticleParagraph(articleMarkdown: "**A woman missed prayers during menses.** They are not made up; the fast of Ramadan is. Prayers missed before the bleeding began, whose time had entered, are made up.")
                         ArticleParagraph(articleMarkdown: "**I do not know how many I missed.** Estimate generously and pray until you are confident you have covered them, one day's worth at a time, without a hardship that makes you abandon it.")
+                        ArticleParagraph(articleMarkdown: "**Was it sleep, or was it on purpose?** Sleep or forgetting is what overcame you without your causing it: you took the means to wake, such as an alarm or someone to wake you, or the prayer truly slipped your mind. Ibn Baz said that sleep which overcomes a person is no fault of his, but sleep he brought on himself is no excuse, even with an alarm set; and sleeping through a prayer on purpose is not the excuse of sleep. On purpose is knowing the time had come, being able to pray, and letting it pass, for work, tiredness or putting it off.")
                     }
                 }
 
@@ -2402,16 +2403,16 @@ struct MissedPrayerView: View {
                     Section(header: ArticleHeader("PRAYERS LEFT ON PURPOSE")) {
                         ArticleParagraph(verbatim: "Leaving the prayer knowingly is among the gravest of sins, and the Prophet (peace and blessings be upon him) placed it at the boundary of faith:")
                         ScriptureQuote(hadith: "muslim:82a", cite: "Sahih Muslim 82a", arabic: 34...41, english: 21...33)
-                        ArticleParagraph(verbatim: "The scholars hold two views on making up what was left deliberately. The majority say: make them up, as many as you can estimate, alongside repentance. Others, among them Ibn Taymiyyah and Ibn Hazm, say it has no valid make-up, and the door is sincere repentance and abundant voluntary prayer. On both views, repent immediately and guard every remaining prayer.")
+                        ArticleParagraph(verbatim: "The scholars hold two views on making up what was left deliberately. The first, of Ibn Taymiyyah, and in our time of Ibn Baz, Ibn al-Uthaymin and al-Albani: it has no valid make-up, and the door is sincere repentance and abundant voluntary prayer. The second, of most of the scholars and the four schools: make them up, as many as you can estimate, alongside repentance. On both views, repent immediately and guard every remaining prayer.")
                         ArticleTreeCard("Making up what was left deliberately", note: "Two views. On both: repent immediately and guard every remaining prayer.", branches: [
-                            ArticleBranch("The majority", "Make them up, as many as you can estimate, alongside repentance."),
-                            ArticleBranch("Others", "Among them Ibn Taymiyyah and Ibn Hazm: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                            ArticleBranch("Not made up", "Ibn Taymiyyah, Ibn Baz, Ibn al-Uthaymin and al-Albani: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                            ArticleBranch("Made up", "Most of the scholars and the four schools: make them up, as many as you can estimate, alongside repentance."),
                         ])
                     }
                 }
 
                 Section(header: ArticleHeader("IN SUMMARY")) {
-                    ArticleClosing("Missed by sleep or forgetting: pray it the moment you remember, in order. Left deliberately: repent now, guard what remains, and make up or fill in with voluntary prayer as the scholars you follow direct.")
+                    ArticleClosing("Missed by sleep or forgetting: pray it the moment you remember, in order. Left deliberately: repent now, guard what remains, and fill in with voluntary prayer or make up as the scholars you follow direct.")
                 }
 
                 ArticleSourcesSection(article: "MissedPrayerView")
@@ -2419,7 +2420,7 @@ struct MissedPrayerView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "MissedPrayerView")
-        .navigationTitle("How to Make Up Missed Prayers")
+        .navigationTitle(AppLanguage.article("How to Make Up Missed Prayers"))
     }
 }
 
@@ -3090,7 +3091,7 @@ struct BecomeMuslimView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "BecomeMuslimView")
-        .navigationTitle("How to Become a Muslim")
+        .navigationTitle(AppLanguage.article("How to Become a Muslim"))
     }
 }
 
@@ -4082,7 +4083,7 @@ struct GuidesPathHero: View {
         ) {
             path
                 .padding(.top, 2)
-        }
+        }.folding(.message)
     }
 
     private var path: some View {

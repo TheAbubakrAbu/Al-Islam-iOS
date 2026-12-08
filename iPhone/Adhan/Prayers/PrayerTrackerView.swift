@@ -273,6 +273,7 @@ struct PrayerTrackerView: View {
                 TrackerInsightsSection(range: $range)
                 historySection
                 TrackerMissedSection()
+                TrackerQadaSection()
                 TrackerAlsoTrackSection()
                 mensesSection
                 TrackerHelpSection()
@@ -291,6 +292,7 @@ struct PrayerTrackerView: View {
             // `-trackerScrollTo insights|history|missed|more|help`: brings a section to the top for
             // a headless screenshot (the page is three screens tall).
             .onAppear {
+                if ProcessInfo.processInfo.arguments.contains("-seedTrackerDemo") { settings.seedTrackerDemoIfEmpty() }
                 guard let target = Self.launchValue("-trackerScrollTo") else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
                     proxy.scrollTo(target, anchor: .top)

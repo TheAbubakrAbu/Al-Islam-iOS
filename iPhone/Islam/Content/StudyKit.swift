@@ -1097,16 +1097,16 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
     private var slotCount: Int { pairs.count }
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            VStack(spacing: 8) {
-                ForEach(0..<slotCount, id: \.self) { slot in
+        // Row by row, each row's two tiles one height (Abu, 2026-12-07: side by side, the same height).
+        // Two separate columns let an Arabic tile and a two-line reading take their own heights, and
+        // the rows below drifted out of line with each other.
+        VStack(spacing: 8) {
+            ForEach(0..<slotCount, id: \.self) { slot in
+                HStack(alignment: .top, spacing: 10) {
                     tile(side: .left, slot: slot) { left(slot) }
-                }
-            }
-            VStack(spacing: 8) {
-                ForEach(0..<slotCount, id: \.self) { slot in
                     tile(side: .right, slot: slot) { right(slot) }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 4)
@@ -1136,7 +1136,7 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
                 .minimumScaleFactor(0.45)
-                .frame(maxWidth: .infinity, minHeight: 56)
+                .frame(maxWidth: .infinity, minHeight: 56, maxHeight: .infinity)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
                 .background(

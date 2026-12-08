@@ -563,9 +563,11 @@ struct IsnadDiagram: View {
                         // Centered rows (Abu, 2026-09-25: "some arent centered"): an adaptive grid filled its
                         // columns from the leading edge, so a pair sat at the left of a wide row on iPad and Mac.
                         IsnadCenteredRows(spacing: 8) {
+                            // Every chip of a row as tall as the row's tallest (Abu, 2026-12-07): the
+                            // layout offers each the row's height, and the chip's own frame takes it
+                            // before its capsule is drawn.
                             ForEach(layer.nodes) { node in
-                                nodeChip(node)
-                                    .frame(maxHeight: .infinity)
+                                nodeChip(node, fillsRow: true)
                             }
                         }
                     }
@@ -600,7 +602,7 @@ struct IsnadDiagram: View {
     }
 
     @ViewBuilder
-    private func nodeChip(_ node: IsnadNode) -> some View {
+    private func nodeChip(_ node: IsnadNode, fillsRow: Bool = false) -> some View {
         if let onNarratorTap, let narratorID = node.narratorID, !forImage {
             if let narratorCard {
                 IsnadCardChip(card: { dismiss in
@@ -610,28 +612,29 @@ struct IsnadDiagram: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { onNarratorTap(narratorID) }
                     }
                 }) {
-                    chip(node, tappable: true)
+                    chip(node, tappable: true, fillsRow: fillsRow)
                 }
             } else {
                 Button {
                     onNarratorTap(narratorID)
                 } label: {
-                    chip(node, tappable: true)
+                    chip(node, tappable: true, fillsRow: fillsRow)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(Text("Opens every narration naming this narrator"))
             }
         } else {
-            chip(node, tappable: false)
+            chip(node, tappable: false, fillsRow: fillsRow)
         }
     }
 
+    /// `fillsRow`: the chip stands in a row of several and takes the row's height.
     @ViewBuilder
-    private func chip(_ node: IsnadNode, tappable: Bool) -> some View {
+    private func chip(_ node: IsnadNode, tappable: Bool, fillsRow: Bool = false) -> some View {
         if isCompact {
-            compactChip(node, tappable: tappable)
+            compactChip(node, tappable: tappable, fillsRow: fillsRow)
         } else {
-            chipBody(node, tappable: tappable)
+            chipBody(node, tappable: tappable, fillsRow: fillsRow)
         }
     }
 
@@ -640,7 +643,7 @@ struct IsnadDiagram: View {
     /// المنبر") runs on after the Arabic name, any other detail after the English. The chevron of a
     /// narrator who opens his page, or the node's count, sits at the far side, and the text keeps
     /// the same room on both sides so it stays centred.
-    private func compactChip(_ node: IsnadNode, tappable: Bool) -> some View {
+    private func compactChip(_ node: IsnadNode, tappable: Bool, fillsRow: Bool = false) -> some View {
         let filled = node.role == .prophet || node.role == .narrator || node.role == .source
         let outlined = node.role == .imam || node.role == .companion
         let primaryText: Color = forImage ? .black : .primary
@@ -690,7 +693,7 @@ struct IsnadDiagram: View {
         }
         .padding(.horizontal, hasAccessory ? 30 : 16)
         .padding(.vertical, 5)
-        .frame(maxWidth: .infinity, minHeight: 44)
+        .frame(maxWidth: .infinity, minHeight: 44, maxHeight: fillsRow ? .infinity : nil)
         .overlay(alignment: .trailing) {
             if let count = node.count {
                 Text(count)
@@ -719,7 +722,7 @@ struct IsnadDiagram: View {
         )
     }
 
-    private func chipBody(_ node: IsnadNode, tappable: Bool) -> some View {
+    private func chipBody(_ node: IsnadNode, tappable: Bool, fillsRow: Bool = false) -> some View {
         let filled = node.role == .prophet || node.role == .narrator || node.role == .source
         let outlined = node.role == .imam || node.role == .companion
         let primaryText: Color = forImage ? .black : .primary
@@ -756,7 +759,7 @@ struct IsnadDiagram: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: fillsRow ? .infinity : nil)
         .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)

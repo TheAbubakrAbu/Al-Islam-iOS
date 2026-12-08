@@ -566,7 +566,7 @@ struct WordOfDayIndexView: View {
                     systemImage: "character.book.closed.fill",
                     headline: String(localized: "Every word, A to Z"),
                     message: String(localized: "One word of the Quran a day, and every one of them here. Open a word for its root, its form and every ayah it appears in.")
-                ))
+                ).folding(.message))
             }
 
             Section(header: SectionPillHeader(title: String(localized: "WORDS"), count: shown.count)) {

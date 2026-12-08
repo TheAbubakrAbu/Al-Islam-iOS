@@ -1812,8 +1812,8 @@ enum ArticleVisuals {
         ]),
         ArticleSection("PRAYERS LEFT ON PURPOSE", [
             .tree("Making up what was left deliberately", note: "Two views. On both: repent immediately and guard every remaining prayer.", branches: [
-                ArticleBranch("The majority", "Make them up, as many as you can estimate, alongside repentance."),
-                ArticleBranch("Others", "Among them Ibn Taymiyyah and Ibn Hazm: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                ArticleBranch("Not made up", "Ibn Taymiyyah, Ibn Baz, Ibn al-Uthaymin and al-Albani: no valid make-up. The door is sincere repentance and abundant voluntary prayer."),
+                ArticleBranch("Made up", "Most of the scholars and the four schools: make them up, as many as you can estimate, alongside repentance."),
             ]),
         ]),
     ]

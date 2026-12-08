@@ -169,6 +169,8 @@ struct SettingsSearchEntry: Identifiable {
         case tutorial(TutorialTab)
         /// Settings › Tutorials (2026-12-01): every tab's tutorial, the welcome and the launch screen.
         case tutorials
+        /// Settings › Widgets (2026-12-06): how to place one, what changes them, and every widget.
+        case widgets
         case credits
         /// One credited source on the Credits page (`CreditItem.id`): the page opens scrolled to it.
         case credit(String)
@@ -215,6 +217,7 @@ struct SettingsSearchEntry: Identifiable {
             case .tips: return "lightbulb.fill"
             case .featureList(let list): return list.systemImage
             case .tutorial, .tutorials: return TutorialTab.doorSymbol
+            case .widgets: return WidgetsSettingsSection.rowImage
             case .credits: return "scroll.fill"
             case .credit: return "link"
             #if HAS_ADHAN
@@ -477,6 +480,8 @@ struct SettingsView: View {
         /// selection like the hub rows, so the page fills the detail column rather than pushing inside
         /// the sidebar.
         case simpleMode
+        /// The Widgets page, from the WIDGETS section under Simple Mode, a selection like Simple Mode's.
+        case widgets
         /// A spotlight card's screen in the iPad/Mac detail column, by tip id. A SELECTION like the
         /// rows, deliberately: no row is tagged with it, so the hub rows show no highlight while a
         /// card fills the detail (the card wears the ring instead), and every card-to-card switch is
@@ -732,6 +737,7 @@ struct SettingsView: View {
         case "islamLibraries": return .islamPage(.libraries)
         case "aboutYou": return .aboutYou
         case "simpleMode": return .simpleMode
+        case "widgets": return .widgets
         #if HAS_ICLOUD_BACKUP
         case "cloudBackup": return .cloudBackup
         #endif
@@ -846,6 +852,19 @@ struct SettingsView: View {
         } else {
             SimpleModeSection()
         }
+
+        // Every widget and what changes them, under Simple Mode (Abu, 2026-12-06: "Create a widgets
+        // section in settings").
+        if split, #available(iOS 16.0, *) {
+            WidgetsSettingsSection(splitRow: AnyView(splitResourceLink(
+                title: WidgetsSettingsSection.rowTitle,
+                systemImage: WidgetsSettingsSection.rowImage,
+                subtitle: WidgetsSettingsSection.rowSubtitle,
+                value: .widgets
+            )))
+        } else {
+            WidgetsSettingsSection()
+        }
         #endif
 
         // No ADVANCED section here (Abu, 2026-09-22: "dont do one general advanced settings there,
@@ -913,6 +932,8 @@ struct SettingsView: View {
                 SettingsIslamView()
             case .simpleMode:
                 SimpleModeSettingsView()
+            case .widgets:
+                WidgetsSettingsView()
             case .spotlight(let id):
                 // Exactly what the card pushes on iPhone (`spotlightTarget`), as the detail's root.
                 if let tip = TipCatalog.spotlight.first(where: { $0.id == id }), let destination = tip.destination {

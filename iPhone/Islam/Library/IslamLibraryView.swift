@@ -49,7 +49,7 @@ struct IslamLibraryView: View {
             List {
                 Group {
                     if query.isEmpty {
-                        ResourceHeroSection(hero)
+                        ResourceHeroSection(hero.folding(.message))
 
                         if home == .stories {
                             Section {

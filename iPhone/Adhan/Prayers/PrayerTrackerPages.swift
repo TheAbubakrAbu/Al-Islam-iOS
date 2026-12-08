@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import Charts
 
 // The sections of the Prayer Tracker page that are not the history itself (PrayerTrackerView.swift):
 // INSIGHTS, the missed prayers and their make-up list, the two opt-in extras (congregation and the
@@ -134,6 +135,11 @@ struct TrackerInsightsSection: View {
                 summaryCard(insights)
                     .listRowSeparator(.hidden)
 
+                if let trend = trendCard(insights) {
+                    trend
+                        .listRowSeparator(.hidden)
+                }
+
                 prayersCard(insights)
                     .listRowSeparator(.hidden)
 
@@ -232,6 +238,128 @@ struct TrackerInsightsSection: View {
         }
         .padding(12)
         .contentSurface(rectangle: true)
+    }
+
+    // MARK: Over the span
+
+    /// How the span went across its days (Abu, 2026-12-07: "theres gotta be even more places"): over a
+    /// week or a month, each day's five as one column in the tracker's own colours, on time at its foot,
+    /// then late, then missed, so a run of good days and a bad patch show at a glance; over a year or
+    /// the whole history, each month's on-time share as a column. Nil until there are two days (or two
+    /// months) to set side by side.
+    private func trendCard(_ insights: PrayerTrackerInsights) -> AnyView? {
+        let byMonth = range == .year || range == .all
+        let answered = insights.days.filter { $0.onTime + $0.late + $0.missed > 0 }
+        if byMonth {
+            let months = Self.months(of: insights.days)
+            guard months.filter({ $0.due > 0 }).count >= 2 else { return nil }
+            return AnyView(trendFrame(title: String(localized: "ON TIME, MONTH BY MONTH")) { monthChart(months) })
+        }
+        guard answered.count >= 2 else { return nil }
+        return AnyView(trendFrame(title: String(localized: "DAY BY DAY")) { dayChart(insights.days) })
+    }
+
+    private func trendFrame<Chart: View>(title: String, @ViewBuilder chart: () -> Chart) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TrackerCardTitle(title: title, symbol: "chart.bar.xaxis")
+            chart()
+        }
+        .padding(12)
+        .contentSurface(rectangle: true)
+    }
+
+    /// One part of a day's column.
+    private struct DayPart: Identifiable {
+        let day: Date
+        let mark: PrayerMark
+        let count: Int
+        var id: String { "\(day.timeIntervalSinceReferenceDate)-\(mark.shortTitle)" }
+    }
+
+    private func dayChart(_ days: [PrayerTrackerInsights.DayLine]) -> some View {
+        let marks: [PrayerMark] = [.onTime, .late, .missed]
+        let parts = days.reversed().flatMap { line in
+            [DayPart(day: line.day, mark: .onTime, count: line.onTime),
+             DayPart(day: line.day, mark: .late, count: line.late),
+             DayPart(day: line.day, mark: .missed, count: line.missed)]
+        }
+        let format: Date.FormatStyle = range == .week ? .dateTime.weekday(.abbreviated) : .dateTime.day().month(.abbreviated)
+        return Chart(parts) { part in
+            BarMark(x: .value("Day", part.day, unit: .day), y: .value("Prayers", part.count))
+                .foregroundStyle(by: .value("Mark", part.mark.shortTitle))
+                .accessibilityLabel(part.day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                .accessibilityValue("\(part.count) \(part.mark.shortTitle.lowercased())")
+        }
+        .chartForegroundStyleScale(domain: marks.map(\.shortTitle), range: marks.map(\.tint))
+        // The colours are the summary's, named there under its bar.
+        .chartLegend(.hidden)
+        .chartYScale(domain: 0...5)
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .day, count: range == .week ? 1 : 7)) { _ in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                AxisValueLabel(format: format, anchor: .top)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, 5]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                AxisValueLabel(anchor: .trailing) {
+                    if let number = value.as(Int.self) { Text(number.formatted()) }
+                }
+            }
+        }
+        .frame(height: 120)
+    }
+
+    /// A month of the span: its on-time count over what was due.
+    private struct MonthLine: Identifiable {
+        let month: Date
+        var onTime = 0
+        var due = 0
+        var id: Date { month }
+        var share: Double { due > 0 ? Double(onTime) / Double(due) : 0 }
+    }
+
+    private static func months(of days: [PrayerTrackerInsights.DayLine]) -> [MonthLine] {
+        let calendar = Calendar.current
+        var byMonth: [Date: MonthLine] = [:]
+        for day in days {
+            guard let start = calendar.dateInterval(of: .month, for: day.day)?.start else { continue }
+            var line = byMonth[start] ?? MonthLine(month: start)
+            line.onTime += day.onTime
+            line.due += day.due
+            byMonth[start] = line
+        }
+        return byMonth.values.sorted { $0.month < $1.month }
+    }
+
+    private func monthChart(_ months: [MonthLine]) -> some View {
+        let accent = settings.accentColor.accent2
+        let long = months.count > 14
+        let format: Date.FormatStyle = long ? .dateTime.month(.abbreviated).year(.twoDigits) : .dateTime.month(.abbreviated)
+        return Chart(months.filter { $0.due > 0 }) { month in
+            BarMark(x: .value("Month", month.month, unit: .month), y: .value("On time", month.share * 100))
+                .foregroundStyle(accent)
+                .cornerRadius(3)
+                .accessibilityLabel(month.month.formatted(.dateTime.month(.wide).year()))
+                .accessibilityValue(trackerPercentText(PrayerTrackerInsights.percent(month.share)))
+        }
+        .chartYScale(domain: 0...100)
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .month, count: long ? 6 : 2)) { _ in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                AxisValueLabel(format: format, anchor: .topLeading)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: [0, 50, 100]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                AxisValueLabel(anchor: .trailing) {
+                    if let number = value.as(Int.self) { Text(trackerPercentText(number)) }
+                }
+            }
+        }
+        .frame(height: 120)
     }
 
     /// Whole sentences, one per span, so a translation can order them its own way.

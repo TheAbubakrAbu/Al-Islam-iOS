@@ -402,7 +402,7 @@ struct TasbihView: View {
                     message: String(localized: "Choose a remembrance below and count each one you say on the card at the bottom of the screen, or name any other dhikr of your own. Your lifetime total and your day streak are kept for you.")
                 ) {
                     TasbihBeadsArt()
-                })
+                }.folding(.message))
                 #endif
                 // A reader can hide the numbers here and keep them in Your Progress.
                 if islamSettings.showTasbihStats {

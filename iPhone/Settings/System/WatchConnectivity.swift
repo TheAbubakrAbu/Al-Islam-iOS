@@ -507,6 +507,10 @@ extension Settings {
         "notificationFajr", "notificationSunrise", "notificationDhuhr", "notificationAsr",
         "notificationMaghrib", "notificationIsha", "notificationDuha", "notificationIslamicMidnight",
         "notificationLastThird", "showDuha", "showIslamicMidnight", "showLastThird",
+        // "Include Optional Prayers in Widgets" reaches the complications too (Abu, 2026-12-07). The raw
+        // write skips its didSet; `remirrorAppGroupPreferences` after the apply hands the complication
+        // the names it counts to (`widgetOptionalPrayerNames`).
+        "nextIncludesOptionalPrayers",
         "naggingFajr", "naggingSunrise", "naggingDhuhr", "naggingAsr", "naggingMaghrib", "naggingIsha",
         "naggingDuha", "naggingIslamicMidnight", "naggingLastThird",
         "preNotificationFajr", "preNotificationSunrise", "preNotificationDhuhr", "preNotificationAsr",

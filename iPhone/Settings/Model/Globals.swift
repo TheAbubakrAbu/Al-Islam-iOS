@@ -3,6 +3,7 @@ import Combine
 #if canImport(UIKit)
 import UIKit
 #endif
+import CoreText
 #if os(watchOS)
 import WatchKit
 #endif
@@ -1150,32 +1151,181 @@ enum QuranicInline {
 /// face and larger than the prose round it: the Uthmani face where the run carries a Quranic mark (the
 /// system face cannot draw them), the reader's Islam face otherwise (Uthmani by default; Basic keeps
 /// the system face, still larger). A paragraph that is itself Arabic is left as it is.
+///
+/// **Even lines (Abu, 2026-12-07: "whenever there's arabic in the text in uthmani or whatever it messes
+/// up the size of the lines").** The Uthmani face declares a line box of 1.76 em, far taller than its
+/// letters, so TextKit drew every line holding a quoted word much taller than the rest of its paragraph
+/// (36 pt between baselines beside 24 pt), and a lone mark such as ـۡ did it as surely as a phrase. So
+/// each run's INK is measured here (`InlineArabicInk`) and each paragraph that quotes Arabic carries one
+/// line pitch for all its lines (`InlineArabicLines`), only as tall as its Arabic really reaches: a
+/// paragraph whose Arabic fits the prose's own lines keeps the prose's spacing, one with taller words
+/// opens every line a little, evenly. `SelectableTextView` lays such a paragraph out with those lines.
+///
+/// **A mark on its own (Abu, 2026-12-07: "the sukoon isn't very clear").** A run that is one letter
+/// carrying its marks (بۡ, or a mark on a tatweel, ـِ) is there to show the MARK, so it is set larger
+/// still (`markScale`).
 enum ArabicInline {
     /// The Uthmani and Islam faces draw small for their point size; the system face less so.
     static let scale: CGFloat = 1.42
     static let systemScale: CGFloat = 1.22
+    /// A mark shown on its own letter: large enough to read the mark, still inside the prose's lines.
+    static let markScale: CGFloat = 1.8
+
+    /// One letter (or a bare tatweel) and the marks on it: a mark shown as a specimen.
+    static func isMarkSpecimen(_ run: String) -> Bool {
+        var letters = 0
+        var marks = 0
+        for scalar in run.unicodeScalars {
+            switch scalar.value {
+            case 0x0640, 0x20: continue                       // tatweel, space
+            case 0x064B...0x065F, 0x0670, 0x06D6...0x06ED, 0x08D3...0x08FF: marks += 1
+            default: letters += 1
+            }
+        }
+        return marks > 0 && letters <= 1
+    }
 
     #if canImport(UIKit)
     static func apply(to string: NSMutableAttributedString) {
         let text = string.string
         guard !QuranicInline.isMostlyArabic(text) else { return }
         let face = Settings.shared.islamArabicFace
+        let nsText = text as NSString
+        var runs: [NSRange] = []
         for run in QuranicInline.arabicRuns(in: text) {
             let size = (string.attribute(.font, at: run.range.location, effectiveRange: nil) as? UIFont)?.pointSize ?? 17
+            let specimen = isMarkSpecimen(nsText.substring(with: run.range))
+            let lift = specimen ? markScale / scale : 1
             let font: UIFont?
             if run.quranic {
-                font = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale)
+                font = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale * lift)
             } else if face == .basic {
-                font = UIFont.roundedSystemFont(ofSize: size * systemScale)
+                font = UIFont.roundedSystemFont(ofSize: size * systemScale * lift)
             } else {
-                font = UIFont(name: face.fontName, size: size * scale)
+                font = UIFont(name: face.fontName, size: size * scale * lift)
             }
             guard let font else { continue }
             string.addAttribute(.font, value: font, range: run.range)
+            runs.append(run.range)
+        }
+        guard !runs.isEmpty else { return }
+        markInk(of: runs, in: string)
+        evenLines(in: string, runs: runs)
+    }
+
+    /// How far each run's letters and marks really reach above and below the baseline.
+    private static func markInk(of runs: [NSRange], in string: NSMutableAttributedString) {
+        for range in runs {
+            let line = CTLineCreateWithAttributedString(string.attributedSubstring(from: range) as CFAttributedString)
+            let bounds = CTLineGetImageBounds(line, nil)
+            guard !bounds.isNull, bounds.height.isFinite else { continue }
+            let ink = InlineArabicInk(above: max(0, bounds.maxY), below: max(0, -bounds.minY))
+            string.addAttribute(.inlineArabicInk, value: ink, range: range)
+        }
+    }
+
+    /// One pitch for every line of each paragraph that quotes Arabic: the prose's own line height, or
+    /// as much more as the paragraph's tallest Arabic needs to clear the lines above and below it.
+    private static func evenLines(in string: NSMutableAttributedString, runs: [NSRange]) {
+        let nsText = string.string as NSString
+        var location = 0
+        while location < nsText.length {
+            let paragraph = nsText.paragraphRange(for: NSRange(location: location, length: 0))
+            location = NSMaxRange(paragraph)
+            let inside = runs.filter { NSIntersectionRange($0, paragraph).length > 0 }
+            guard !inside.isEmpty else { continue }
+
+            var above: CGFloat = 0
+            var below: CGFloat = 0
+            for range in inside {
+                guard let ink = string.attribute(.inlineArabicInk, at: range.location, effectiveRange: nil) as? InlineArabicInk
+                else { continue }
+                above = max(above, ink.above)
+                below = max(below, ink.below)
+            }
+            // The prose's face: the first character of the paragraph that is not Arabic.
+            var proseFont: UIFont?
+            var index = paragraph.location
+            while index < NSMaxRange(paragraph), proseFont == nil {
+                if !inside.contains(where: { NSLocationInRange(index, $0) }) {
+                    proseFont = string.attribute(.font, at: index, effectiveRange: nil) as? UIFont
+                }
+                index += 1
+            }
+            guard let prose = proseFont else { continue }
+            let spacing = (string.attribute(.paragraphStyle, at: paragraph.location, effectiveRange: nil) as? NSParagraphStyle)?
+                .lineSpacing ?? 0
+
+            let descent = -prose.descender
+            // Air kept between the Arabic and the prose of the lines beside it.
+            let clearance = max(1, prose.pointSize * 0.12)
+            // The tallest Latin ink above a baseline: the ascenders of l, h, k stand a little over the capitals.
+            let rise = prose.capHeight + prose.pointSize * 0.05
+            let pitch = ceil(max(prose.lineHeight,
+                                 above + descent - spacing + clearance,
+                                 below + rise - spacing + clearance))
+            let lines = InlineArabicLines(pitch: pitch, baseline: pitch - descent, descent: descent,
+                                          ascent: prose.ascender)
+            string.addAttribute(.inlineArabicLines, value: lines, range: paragraph)
         }
     }
     #endif
 }
+
+#if canImport(UIKit)
+extension NSAttributedString.Key {
+    /// On an Arabic run quoted in prose: how far its ink reaches (`InlineArabicInk`).
+    static let inlineArabicInk = NSAttributedString.Key("AlIslamInlineArabicInk")
+    /// On a paragraph that quotes Arabic: the one line pitch all its lines take (`InlineArabicLines`).
+    static let inlineArabicLines = NSAttributedString.Key("AlIslamInlineArabicLines")
+}
+
+/// How far a quoted Arabic run's letters and marks reach above and below the baseline, in points.
+final class InlineArabicInk: NSObject {
+    let above: CGFloat
+    let below: CGFloat
+
+    init(above: CGFloat, below: CGFloat) {
+        self.above = above
+        self.below = below
+    }
+
+    // Compared by value: `SelectableTextView` re-sets its text only when the string really changed.
+    override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? InlineArabicInk else { return false }
+        return above == other.above && below == other.below
+    }
+
+    override var hash: Int { above.hashValue ^ below.hashValue }
+}
+
+/// The lines of a paragraph that quotes Arabic, all one height (see `ArabicInline`).
+final class InlineArabicLines: NSObject {
+    /// Every line's height, the spacing under it aside.
+    let pitch: CGFloat
+    /// From the top of a line to its baseline.
+    let baseline: CGFloat
+    /// How far the prose's own letters reach below the baseline.
+    let descent: CGFloat
+    /// How far they reach above it: all the text's first line needs over its baseline, unless its own
+    /// Arabic stands taller.
+    let ascent: CGFloat
+
+    init(pitch: CGFloat, baseline: CGFloat, descent: CGFloat, ascent: CGFloat) {
+        self.pitch = pitch
+        self.baseline = baseline
+        self.descent = descent
+        self.ascent = ascent
+    }
+
+    override func isEqual(_ object: Any?) -> Bool {
+        guard let other = object as? InlineArabicLines else { return false }
+        return pitch == other.pitch && baseline == other.baseline && descent == other.descent && ascent == other.ascent
+    }
+
+    override var hash: Int { pitch.hashValue ^ baseline.hashValue ^ descent.hashValue }
+}
+#endif
 
 extension Text {
     /// `text` as written, with any Arabic run that carries Quranic marks set in the Uthmani face

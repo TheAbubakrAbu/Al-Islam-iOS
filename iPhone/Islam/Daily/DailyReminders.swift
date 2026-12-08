@@ -695,6 +695,8 @@ enum IslamLinkedPage: Hashable {
     case tajweed(String)
     /// A lesson of the Tajweed Course, by its id.
     case lesson(String)
+    /// A page of Arabic Grammar, by its `ArabicGrammarTopic` raw value.
+    case grammar(String)
 }
 
 /// A narration to open in its book on the Hadith tab: a study sheet's "Open in Book".

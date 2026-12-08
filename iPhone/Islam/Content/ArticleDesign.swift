@@ -783,7 +783,8 @@ struct ArticleStatGrid: View {
                 }
                 .padding(.vertical, 10)
                 .padding(.horizontal, 11)
-                .frame(maxWidth: .infinity, minHeight: 72, alignment: .topLeading)
+                // As tall as the row: a label that wraps to more lines makes every tile beside it grow too.
+                .frame(maxWidth: .infinity, minHeight: 72, maxHeight: .infinity, alignment: .topLeading)
                 .background(ArticleCardGround(accent: accent, strength: 0.55, radius: 14))
                 .accessibilityElement(children: .combine)
             }
@@ -964,6 +965,10 @@ struct ArticleVersus: View {
             side(left, emphasized: false)
             side(right, emphasized: true)
         }
+        // Both cards as tall as the taller one (Abu, 2026-12-07: "if u see 2 rows/grids/whatever in the
+        // same row make them both the same height"): the row takes its height from the taller side, and
+        // each side's frame grows to it before its ground is drawn.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 4)
     }
 
@@ -995,7 +1000,7 @@ struct ArticleVersus: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 11)
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(ArticleCardGround(accent: accent, strength: emphasized ? 0.9 : 0.35, radius: 14))
     }
 }
@@ -1097,16 +1102,19 @@ private struct QiraatReadingsCardBody: View {
                     .foregroundColor(.secondary)
             }
 
+            // The two columns one height, whichever has the longer gloss or reader list.
             let columns = HStack(alignment: .top, spacing: 8) {
                 ForEach(readings) { reading in
                     column(reading, isHafs: reading.id == hafs?.id, accent: accent)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             let rows = VStack(spacing: 8) {
                 ForEach(readings) { reading in
                     column(reading, isHafs: reading.id == hafs?.id, accent: accent)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             // Two readings side by side, the way they are compared; stacked past two, or at the
             // accessibility sizes, where a half-width column cannot hold a 34 pt word.
             if readings.count <= 2 && !dynamicTypeSize.isAccessibilitySize {
@@ -1165,7 +1173,7 @@ private struct QiraatReadingsCardBody: View {
         }
         .padding(.vertical, 10)
         .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Color.primary.opacity(0.04))
@@ -1632,10 +1640,21 @@ struct ResourceHeroStat: Hashable {
 ///
 /// A resource puts it in its List through `ResourceHeroSection`, which draws nothing on the watch: the
 /// watch compiles every resource that carries one, and a card this size would be the whole screen there.
+///
+/// Folded on the libraries since 2026-12-05 (`folding(_:)`, Abu: "99 Names of Allah and Arabic alphabet
+/// got a lot of yap that isn't very important at the top before getting to the meat of everything. Fix
+/// everywhere."): the card still says what the screen is, but its sentence waits behind Show More, so
+/// the names, the letters or the chapters start on the first screen. The drawing stays: the same day it
+/// became one small strip (`ResourceArtwork.swift`, Abu: "Top artistic views need to be prettier and way
+/// smaller and not worthless"), and a strip that says the subject at a glance is the opposite of yap.
 struct ResourceHero<Footer: View>: View {
     @Environment(\.appearance) private var appearance
     /// An English article page (`englishArticle()`): outside English, the card opens by saying so.
     @Environment(\.isEnglishArticle) private var isEnglishArticle
+    /// What waits behind Show More. `.none` by default: an article's, a lesson's or a tool's card whose
+    /// sentence is the page's own opening or its instructions stays whole.
+    private(set) var fold: ResourceHeroFold = .none
+    @State private var showsMore = false
 
     let eyebrow: String
     let systemImage: String
@@ -1708,8 +1727,25 @@ struct ResourceHero<Footer: View>: View {
             .minimumScaleFactor(0.6)
     }
 
+    /// The same card with its sentence behind Show More.
+    func folding(_ fold: ResourceHeroFold) -> ResourceHero {
+        var copy = self
+        copy.fold = fold
+        return copy
+    }
+
+    private var foldsMessage: Bool { fold != .none && !message.isEmpty }
+
+    private var messageText: some View {
+        Text(message.articleDisplayDigits)
+            .font(.footnote)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     var body: some View {
         let accent = appearance.accent
+        let canFold = foldsMessage
         VStack(alignment: .leading, spacing: 9) {
             if isEnglishArticle && EnglishOnly.isShown {
                 EnglishOnlyNotice()
@@ -1747,11 +1783,8 @@ struct ResourceHero<Footer: View>: View {
                 }
             }
 
-            if !message.isEmpty {
-                Text(message.articleDisplayDigits)
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+            if !message.isEmpty && !foldsMessage {
+                messageText
             }
 
             if !stats.isEmpty {
@@ -1759,6 +1792,14 @@ struct ResourceHero<Footer: View>: View {
             }
 
             footer
+
+            if canFold {
+                HeroShowMoreButton(isExpanded: $showsMore)
+                if showsMore {
+                    messageText
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1777,8 +1818,72 @@ struct ResourceHero<Footer: View>: View {
                 .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(accent.opacity(0.22), lineWidth: 1))
         )
         // One element when it is all words; a container when the footer holds buttons (the pillars,
-        // the How-to steps), which VoiceOver must still reach one by one.
-        .accessibilityElement(children: Footer.self == EmptyView.self ? .combine : .contain)
+        // the How-to steps) or the card folds, which VoiceOver must still reach one by one.
+        .accessibilityElement(children: Footer.self == EmptyView.self && !canFold ? .combine : .contain)
+    }
+}
+
+/// What a `ResourceHero` keeps behind Show More (`folding(_:)`).
+enum ResourceHeroFold {
+    /// Nothing: the whole card shows.
+    case none
+    /// The sentence. The footer always stays: a drawing small enough to say the subject at a glance
+    /// (`ResourceArtwork.swift`), or something the reader works with (a progress bar, Start).
+    case message
+}
+
+/// The Show More / Show Less bar inside a hero card: the hadith book card's (2026-11-23), shared since
+/// every library's card folds the same way (2026-12-05). A full-width tinted capsule, so it reads as a
+/// button and not as one more line of the card.
+struct HeroShowMoreButton: View {
+    @Environment(\.appearance) private var appearance
+    @Binding var isExpanded: Bool
+    var hint: (more: LocalizedStringKey, less: LocalizedStringKey)? = nil
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isExpanded.toggle()
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: isExpanded ? "chevron.up.circle.fill" : "info.circle.fill")
+                    .font(.title3)
+                Text(isExpanded ? "Show Less" : "Show More")
+                    .font(.subheadline.weight(.semibold))
+                Spacer()
+                Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.bold))
+            }
+            .foregroundStyle(appearance.accent)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(appearance.accent.opacity(0.10))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .strokeBorder(appearance.accent.opacity(0.22), lineWidth: 1)
+                    )
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .modifier(HeroShowMoreHint(hint: hint.map { isExpanded ? $0.less : $0.more }))
+    }
+}
+
+private struct HeroShowMoreHint: ViewModifier {
+    let hint: LocalizedStringKey?
+
+    func body(content: Content) -> some View {
+        if let hint {
+            content.accessibilityHint(Text(hint))
+        } else {
+            content
+        }
     }
 }
 

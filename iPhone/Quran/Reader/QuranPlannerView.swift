@@ -1792,7 +1792,8 @@ struct QuranPlannerView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // As tall as its row, whichever tile's unit wraps.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(12)
         .contentSurface(rectangle: true)
     }

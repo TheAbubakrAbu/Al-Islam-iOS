@@ -588,6 +588,8 @@ struct SurahView: View {
     /// A reference box, not @State: nothing in the view tree renders from it, yet as @State each flip
     /// (two per flick) re-ran the whole reader and re-inited every row (Phase 10.4).
     @State private var userTouching = TouchFlag()
+    /// The landing `scrollToAyah` is checking; a newer one retires it.
+    @State private var listLanding = ListLandingGeneration()
 
     // Multi-select mode (list reader): pick several ayahs, then act on all of them at once.
     @State private var isSelectingAyahs = false
@@ -1613,6 +1615,28 @@ struct SurahView: View {
             }
         }
         DispatchQueue.main.async { attempt(2) }
+
+        // Then make sure it landed. The tries above all fall inside the first 100 ms, and a phone
+        // opening a shared ayah cold can still be laying out the list's first rows by then: every
+        // scrollTo missed and the reader sat at the top of the surah (Abu, 2026-12-05: "when sharing
+        // an ayah it only Opens Surah"). So the landing checks itself a few more times over the next
+        // two seconds and scrolls again while its ayah is not on screen. It stops once the ayah shows,
+        // when another landing starts, and the moment the reader touches the list.
+        listLanding.value += 1
+        let generation = listLanding.value
+        let touches = userTouching.touches
+        let surahID = surah.id
+        func confirm(_ delays: ArraySlice<Double>) {
+            guard let delay = delays.first else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                guard listLanding.value == generation, surah.id == surahID,
+                      userTouching.touches == touches, !userTouching.value,
+                      !visibility.visibleAyahIDs.contains(ayahID) else { return }
+                proxy.scrollTo(ayahID, anchor: .top)
+                confirm(delays.dropFirst())
+            }
+        }
+        confirm([0.25, 0.35, 0.5, 0.7][...])
     }
 
     /// True when the shared attention-highlight lands on this surah's given ayah.
@@ -5984,8 +6008,17 @@ final class OnScreenAyahRefs {
 
 /// A Bool the view can write from a scroll callback without invalidating itself (see `SurahView`).
 final class TouchFlag {
-    var value = false
+    var value = false { didSet { if value && !oldValue { touches += 1 } } }
+    /// How many times the finger has come down on the list. A landing still checking itself
+    /// (`scrollToAyah`) stops the moment this moves: the reader's own scroll always wins.
+    private(set) var touches = 0
     var binding: Binding<Bool> { Binding(get: { self.value }, set: { self.value = $0 }) }
+}
+
+/// Which landing the list reader is on, so a landing still checking itself (`scrollToAyah`) stands
+/// down when a newer one starts. A reference box like `TouchFlag`: nothing renders from it.
+final class ListLandingGeneration {
+    var value = 0
 }
 
 /// `.titleAndIcon` or `.iconOnly`, chosen per layout pass by the page bar's `ViewThatFits`.

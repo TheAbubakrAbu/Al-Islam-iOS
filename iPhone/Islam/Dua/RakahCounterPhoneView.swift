@@ -432,7 +432,9 @@ struct RakahCounterPhoneView: View {
                     previewSujood = nil
                     isPraying = true
                 } label: {
-                    Label("Start", systemImage: "play.fill")
+                    // The verb, a key of its own: plain "Start" is the noun (a page's start, a letter's
+                    // initial form) and reads "Anfang" or "البداية" on a button.
+                    Label(String(localized: "counter.start", defaultValue: "Start"), systemImage: "play.fill")
                         .font(.headline)
                         .foregroundColor(settings.accentColor.color)
                         .frame(maxWidth: .infinity)

@@ -142,7 +142,7 @@ struct ProphetMiraclesView: View {
                         ]
                     ) {
                         ProphetsLastBrickArt()
-                    })
+                    }.folding(.message))
 
                     StrongestSection(
                         items: Self.strongest,

@@ -20,6 +20,9 @@ struct PrayerCalendarView: View {
     /// The calendar opens on today, not on the 1st of the month (Abu, 2026-11-27: "should scroll down
     /// to today"). Once per visit: rebuilding the later months must not pull the list back.
     @State private var didLandOnToday = false
+    /// The year as lines (`PrayerYearView`), from the chart button beside Share: the list opens on
+    /// today, so a chart at its top would sit out of sight above the first row.
+    @State private var showsYear = false
 
     /// The `.caf`-style ordering the app uses everywhere else. Shurooq is included because a prayer
     /// calendar without sunrise is far less useful, even though it isn't a prayer.
@@ -64,8 +67,29 @@ struct PrayerCalendarView: View {
         .applyConditionalListStyle()
         .navigationTitle("Prayer Calendar")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { exportMenu }
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    settings.hapticFeedback()
+                    showsYear = true
+                } label: {
+                    Image(systemName: "chart.xyaxis.line")
+                }
+                .accessibilityLabel(Text("The Year in Prayer Times"))
+                .disabled(live.currentLocation == nil)
+            }
+            exportMenu
+        }
+        .pushDestination(isPresented: $showsYear) { PrayerYearView() }
         .task { await buildMonthsIfNeeded() }
+        #if DEBUG
+        // "-openPrayerYear": the year's chart, pushed as the calendar appears (screenshot runs).
+        .onAppear {
+            if ProcessInfo.processInfo.arguments.contains("-openPrayerYear") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showsYear = true }
+            }
+        }
+        #endif
         // The share sheet closing is a natural break for the review prompt (AppReview.swift); a share
         // that went through is already counted as a small win by `ActivityView` itself.
         .sheet(item: $shareItem, onDismiss: { AppReviewManager.shared.notePause() }) { item in

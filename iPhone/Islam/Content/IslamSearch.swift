@@ -1729,6 +1729,12 @@ enum ArticleBlock {
     case facts(String)
     /// Every surah and ayah that names him (`ProphetMentionsCard`), from the preprocessed table.
     case mentions(String)
+    /// Where the dots and the vowel signs came from, drawn (`ScriptStagesCard`, ScriptHistoryDiagrams.swift):
+    /// one phrase of 9:3 at each stage of the writing. iPhone only; its words live in `ScriptStage.all`.
+    case scriptStages
+    /// The outlines several letters shared before the dots, and the letters each stood for
+    /// (`LetterShapesCard`). iPhone only; its words live in `LetterShape.all`.
+    case letterShapes
 
     // The diagrams of 2026-11-29 (ArticleDiagrams.swift; Abu: "I want more diagrams and explanations
     // and prettier stuff rather than a wall of text"). A view-based page writes the same arguments to
@@ -1914,6 +1920,15 @@ struct ArticleBlockView: View {
                 if let facts = ProphetFacts.named(key) { ProphetFactsCard(facts: facts) }
             case .mentions(let key):
                 if let facts = ProphetFacts.named(key) { ProphetMentionsCard(facts: facts) }
+            #if os(iOS)
+            case .scriptStages:
+                ScriptStagesCard()
+            case .letterShapes:
+                LetterShapesCard()
+            #else
+            case .scriptStages, .letterShapes:
+                EmptyView()
+            #endif
             case .root(let key):
                 ArticleRootCard(key)
             case .table(let title, let columns, let rows, let note):
@@ -1951,6 +1966,12 @@ extension ArticleBlock {
         case .door(let door): return door.opens
         case .facts(let key), .mentions(let key): return ProphetFacts.named(key) != nil
         case .root(let key): return ArticleWordRoots.named(key) != nil
+        case .scriptStages, .letterShapes:
+            #if os(iOS)
+            return true
+            #else
+            return false
+            #endif
         case .readings:
             #if os(iOS) && HAS_QURAN
             return QiraatVariantsStore.isBundled
@@ -4426,6 +4447,10 @@ enum ArticleSources {
             ArticleSource(title: "Risaalah fi Sujood as-Sahw", subtitle: "Ibn al-Uthaymin"),
             ArticleSource(title: "Ruling on making up missed prayers", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/13664"),
             ArticleSource(title: "How should missed prayers be made up?", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/20882"),
+            ArticleSource(title: "How to Make Up Missed Prayers", subtitle: "IslamQA", url: "https://islamqa.info/en/answers/111783"),
+            ArticleSource(title: "Did not pray until twenty-four: must he make up?", subtitle: "Ibn Baz, fatwa 3911", url: "https://binbaz.org.sa/fatwas/3911/%D9%84%D9%85-%D9%8A%D8%B5%D9%84-%D8%A7%D9%84%D8%A7-%D8%A8%D8%B9%D8%AF%D9%85%D8%A7-%D8%A8%D9%84%D8%BA-%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9-%D9%88%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%D9%8A%D9%86-%D9%81%D9%87%D9%84-%D8%B9%D9%84%D9%8A%D9%87-%D9%82%D8%B6%D8%A7%D8%A1"),
+            ArticleSource(title: "Left the prayer for years, then repented", subtitle: "Ibn Baz, fatwa 24773", url: "https://binbaz.org.sa/fatwas/24773/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D8%AA%D8%B1%D9%83-%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9-%D8%B3%D9%86%D9%88%D8%A7%D8%AA-%D8%B9%D8%AF%D9%8A%D8%AF%D8%A9-%D8%AB%D9%85-%D8%AA%D8%A7%D8%A8"),
+            ArticleSource(title: "Praying Fajr late despite an alarm", subtitle: "Ibn Baz, fatwa 10010", url: "https://binbaz.org.sa/fatwas/10010/%D8%AD%D9%83%D9%85-%D9%85%D9%86-%D9%84%D8%A7-%D9%8A%D8%B5%D9%84%D9%8A-%D8%A7%D9%84%D9%81%D8%AC%D8%B1-%D8%A7%D9%84%D8%A7-%D9%85%D8%AA%D8%A7%D8%AE%D8%B1%D8%A7"),
         ],
         "SujudSahwView": [
             ArticleSource(title: "The Quran and the authentic Sunnah", subtitle: "Saheeh International translation; Sahih al-Bukhari and Sahih Muslim, with the graded Sunan"),

@@ -177,7 +177,8 @@ struct RakahCounterView: View {
                     settings.hapticFeedback()
                     session.start(target: target, tapsEachRakah: tapsEachRakah)
                 } label: {
-                    Label("Start", systemImage: "play.fill")
+                    // The verb: plain "Start" is the noun ("a page's start") in the catalog.
+                    Label(String(localized: "counter.start", defaultValue: "Start"), systemImage: "play.fill")
                         .font(.headline)
                         .foregroundColor(settings.accentColor.color)
                         .frame(maxWidth: .infinity)

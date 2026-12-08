@@ -220,6 +220,18 @@ enum SignBlock {
     /// promises of him (2026-11-24, Abu: "include some from the bible like the paraclete"). Never the
     /// Quran or a hadith, which are always the two cases above.
     case quote(String)
+    /// A diagram or a key term from the article kit (`ArticleBlockView`): a timeline, a table, a
+    /// tree, two sides, number tiles, a term, a word's root (Abu, 2026-12-06: "I want diagrams all over
+    /// prophecies making it nice and pretty and cool and easy to follow"). It restates what the
+    /// article's own words say, set out to be seen at a glance, and it is what the page's Diagrams
+    /// version keeps (`SignArticleSections`).
+    case card(ArticleBlock)
+
+    /// A card the Diagrams version keeps.
+    var isCard: Bool {
+        if case .card(let block) = self { return block.showsInDiagrams && block.drawsRow }
+        return false
+    }
 }
 
 struct SignSection {
@@ -230,6 +242,9 @@ struct SignSection {
         self.heading = heading
         self.blocks = blocks
     }
+
+    /// How many cards the section holds: the ones its Diagrams version shows.
+    var visuals: Int { blocks.filter(\.isCard).count }
 }
 
 extension IslamArticle {
@@ -247,7 +262,8 @@ extension IslamArticle {
                     if case .text(let text) = block { return text }
                     return nil
                 }.joined(separator: "\n")
-                return IslamArticle.Section(heading: section.heading, text: text, folded: IslamArticles.fold(text))
+                return IslamArticle.Section(heading: section.heading, text: text, folded: IslamArticles.fold(text),
+                                            visuals: section.visuals)
             },
             foldedTitle: IslamArticles.fold(title)
         )
@@ -264,6 +280,11 @@ struct SignArticleSections: View {
     let sections: [SignSection]
     /// The entry's summary, drawn as the page's `ArticleLead`. Nil draws no lead.
     var lead: String? = nil
+
+    /// The version on screen: the article, or its Diagrams (the lead and the cards alone, each under
+    /// the heading it sits under in the article). A page with no cards has no switch and is always the
+    /// article (ArticleLength.swift).
+    @Environment(\.articleLength) private var length
 
     /// How a section's prose is drawn, read from its heading.
     enum Style {
@@ -285,11 +306,18 @@ struct SignArticleSections: View {
         }
     }
 
-    /// One List row: a paragraph, a card of paragraphs, or a quote.
+    /// One List row: a paragraph, a card of paragraphs, a quote, or a diagram.
     private enum Row {
         case text(String, style: Style, first: Bool, last: Bool)
         case note([String], systemImage: String)
         case block(SignBlock)
+
+        /// A card that is its own row edge to edge (a word's root, as in `ArticleBlockView`): its cell
+        /// clear and without insets, set on the row's outermost view.
+        var isEdgeCard: Bool {
+            if case .block(.card(.root)) = self { return true }
+            return false
+        }
     }
 
     /// The section's rows: in a note section, a run of paragraphs becomes one card.
@@ -318,16 +346,28 @@ struct SignArticleSections: View {
         return rows
     }
 
+    /// The sections the version on screen shows, by their index in the article (the identity a switch
+    /// keeps): every one in the article, and in the Diagrams version only the cards, a section with
+    /// none left out.
+    private var shown: [(index: Int, heading: String, blocks: [SignBlock])] {
+        sections.enumerated().compactMap { index, section in
+            guard length == .diagrams else { return (index, section.heading, section.blocks) }
+            let cards = section.blocks.filter(\.isCard)
+            return cards.isEmpty ? nil : (index, section.heading, cards)
+        }
+    }
+
     var body: some View {
-        // The page's contents first (2026-11-29), each line a jump to its section; nothing on a page
+        // The switch between the article and its diagrams, then the page's contents (2026-11-29),
+        // each line a jump to its section; no switch on a page without cards, no contents on a page
         // of a section or two.
-        ArticleContentsSection()
+        ArticleLengthSection()
         if let lead {
             Section {
                 ArticleLead(lead)
             }
         }
-        ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+        ForEach(shown, id: \.index) { section in
             Section(header: ArticleHeader(section.heading)) {
                 ForEach(Array(Self.rows(section.blocks, style: Style(heading: section.heading)).enumerated()), id: \.offset) { _, row in
                     // One view by its type, as a List row must be (see `OneRow`).
@@ -349,8 +389,11 @@ struct SignArticleSections: View {
                             ScriptureQuote(text: text, dimmed: true)
                         case .block(.text(let text)):
                             ArticleParagraph(verbatim: text)
+                        case .block(.card(let block)):
+                            ArticleBlockView(block: block)
                         }
                     }
+                    .articleCardRow(when: row.isEdgeCard)
                 }
             }
         }

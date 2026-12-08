@@ -957,6 +957,12 @@ private struct BadgeTile: View {
                     .frame(height: 3)
                     .opacity(0.75)
                     .accessibilityHidden(true)
+            } else {
+                // The bar's room kept, empty, so an earned tile stands as tall as a locked one beside
+                // it (Abu, 2026-12-07: tiles in one row the same height).
+                Color.clear
+                    .frame(height: 3)
+                    .accessibilityHidden(true)
             }
         }
         .frame(maxWidth: .infinity)

@@ -50,7 +50,7 @@ struct HaramView: View {
                         ArticleParagraph(articleMarkdown: "The **Well of Zamzam** (بِئرُ زَمزَم) is located within Masjid Al-Haraam. This miraculous water source was provided by Allah for **Hajar** (may Allah be pleased with her) and her son **Isma‘il** (peace be upon him) when they were left in the barren desert. The well continues to flow abundantly to this day.")
 
                         ArticleParagraph(verbatim: "Zamzam water is blessed: the Prophet (peace and blessings be upon him) said of it, “It is blessed; it is food that satisfies” (Sahih Muslim 2473).")
-                        ScriptureQuote(hadith: "muslim:2473a", cite: "Sahih Muslim 2473", arabic: 552...556, english: 934...945)
+                        ScriptureQuote(hadith: "muslim:2473a", cite: "Sahih Muslim 2473", arabic: 552...556, english: 933...944)
                     }
 
                     Section(header: ArticleHeader("SPIRITUAL REWARDS AND IMPORTANCE")) {
@@ -471,7 +471,7 @@ struct WudhuView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "WudhuView")
-        .navigationTitle("How to Make WuDu")
+        .navigationTitle(AppLanguage.article("How to Make WuDu"))
     }
 }
 
@@ -1245,7 +1245,7 @@ struct IqamahView: View {
             .themedListRowBackground()
         }
         .englishArticle().selectableArticleList(article: "IqamahView")
-        .navigationTitle("Iqaamah")
+        .navigationTitle(AppLanguage.article("Iqaamah"))
     }
 }
 
@@ -1675,7 +1675,7 @@ struct SacredMonthsView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("The Sacred Months")
+        .navigationTitle(AppLanguage.article("The Sacred Months"))
         .englishArticle().selectableArticleList(article: "SacredMonthsView")
     }
 }
@@ -1825,7 +1825,7 @@ struct MoonSightingView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Sighting the New Month")
+        .navigationTitle(AppLanguage.article("Sighting the New Month"))
         .englishArticle().selectableArticleList(article: "MoonSightingView")
     }
 }
@@ -2002,7 +2002,7 @@ struct CompileView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Compilation of the Quran")
+        .navigationTitle(AppLanguage.article("Compilation of the Quran"))
         .englishArticle().selectableArticleList(article: "CompileView")
     }
 }
@@ -2268,7 +2268,7 @@ struct JuzView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Thirty Juz")
+        .navigationTitle(AppLanguage.article("Thirty Juz"))
         .englishArticle().selectableArticleList(article: "JuzView")
     }
 }
@@ -2463,7 +2463,7 @@ struct AhrufView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("7 AHruf (Modes)")
+        .navigationTitle(AppLanguage.article("7 AHruf (Modes)"))
         .englishArticle().selectableArticleList(article: "AhrufView")
     }
 }
@@ -3140,7 +3140,7 @@ struct QiraatView: View {
             }
         }
         #endif
-        .navigationTitle("10 Qiraat (Recitations)")
+        .navigationTitle(AppLanguage.article("10 Qiraat (Recitations)"))
         #if os(iOS)
         .openScreen(.qiraatArticle)
         #endif
@@ -3168,7 +3168,7 @@ struct QiraatContradictView: View {
             }
             .themedListRowBackground()
         }
-        .navigationTitle("Do the Qiraat Contradict?")
+        .navigationTitle(AppLanguage.article("Do the Qiraat Contradict?"))
         .englishArticle().selectableArticleList(article: "QiraatContradictView")
         #if os(iOS) && HAS_QURAN
         // The reading cards draw from the Qiraat table: parsed off the main thread while the first

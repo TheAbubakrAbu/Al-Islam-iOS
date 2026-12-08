@@ -24,6 +24,12 @@ Where the chain ends: the isnad parser of Scripts/build_hadith_chains.py (`parse
 end of the chain for 94% of the main books' rows; a row it cannot read is tried once more with a
 leading "وعن" read as "عن" (the compilations' habit: Riyad as-Salihin, Mishkat, Bulugh al-Maram),
 and a row still unread keeps its whole text as its "text" (it can then only match tier 0, and tier 2).
+One kind of unread row has no text at all: a chain and a few words that point at another row ("حدثنا
+أبو بكر، حدثنا ابن علية، عن خالد، بهذا الإسناد"). Where HadithChains.qpk draws a chain for the row and
+what follows its last narrator only points, or opens by pointing ("بهذا الإسناد وزاد ..."), the row is
+compared by nothing but its whole Arabic (tier 0); where what follows is a text shorter than MIN_WORDS
+("أنه كان يعزل"), by that text whole (tier 1) and never by its narrators' names. See `drawn_ends`,
+which is why this runs AFTER Scripts/import_engine_chains.py (and again whenever the chains change).
 A compilation's closing attribution ("رواه مسلم", "متفق عليه", "أخرجه ...") is cut off the text when
 it falls in the row's second half, so Riyad's copy of a Muslim narration matches Muslim's text.
 
@@ -257,11 +263,45 @@ def attribution_cut(keys, start, n):
 
 # MARK: - Reading the shelf
 
+def drawn_ends():
+    """{(slug, idInBook): the first token after the last narrator of the chain the app draws for the
+    row}, read from HadithChains.qpk (nothing when the pack is not built yet). A chain code is
+    "<tokens>[marks]:[<road>#<road>=]<shared>[!...][~...]", a road "<layers>[^...]", layers parted by
+    "|", narrators by "+", a narrator "first.last.verb[.a.b][j][p][@id]" (`HadithChainDecoder.parse`)."""
+    if not chains.OUT.exists():
+        return {}
+    eager, blocks, _ = chains.read_container(chains.OUT)
+    pos, books = 4, []
+    for _ in range(struct.unpack_from('<I', eager, 0)[0]):
+        found = []
+        for _ in range(2):
+            length = struct.unpack_from('<I', eager, pos)[0]
+            found.append(eager[pos + 4:pos + 4 + length].decode('utf-8'))
+            pos += 4 + length
+        books.append((found[0], struct.unpack_from('<I', eager, pos)[0]))
+        pos += 4
+    out = {}
+    for (slug, count), raw_block in zip(books, blocks):
+        for id_in_book, payload in chains.rows_of(raw_block, count):
+            body = payload.decode('ascii').split('~')[0].split(':', 1)[1].split('!')[0]
+            layer_texts = []
+            if '=' in body:
+                roads, body = body.split('=')
+                layer_texts += [road.partition('^')[0] for road in roads.split('#')]
+            layer_texts.append(body)
+            last = -1
+            for text in layer_texts:
+                for node in re.split(r'[|+]', text):
+                    last = max(last, int(node.split('@')[0].rstrip('jp').split('.')[1]))
+            out[(slug, id_in_book)] = last + 1
+    return out
+
+
 class Row:
     __slots__ = ('book', 'slug', 'id', 'raw', 'keys', 'offsets', 'pairs', 'start', 'end', 'how', 'content', 'full',
-                 'text', 'english', 'bi', 'tri', 'matches')
+                 'text', 'english', 'bi', 'tri', 'matches', 'counted')
 
-    def __init__(self, book, slug, item):
+    def __init__(self, book, slug, item, drawn=None):
         self.book, self.slug, self.id = book, slug, item.id_in_book
         # The text as the app holds it: it decodes آ into its canonical parts once per block
         # (`decomposingAlefMadda`), one UTF-16 unit more per آ, and the runs are offsets into THAT.
@@ -279,6 +319,24 @@ class Row:
         self.start, self.how = boundary(self.raw) if n else (0, 'whole')
         self.end = attribution_cut(self.keys, self.start, n)
         self.content = content_keys(self.keys, self.start, self.end)
+        # The words the row is COUNTED by where a word pair or triple is judged a formula (`similar_tier`).
+        self.counted = self.content
+        # "وحدثنا أبو بكر بن أبي شيبة، حدثنا ابن علية، عن خالد، بهذا الإسناد" (Muslim 5947): the reader finds
+        # no end of chain in a row that is nothing but a chain, so the whole row was its text, and its
+        # narrators' names were matched as wording: forty unrelated rows that also open "وحدثنا أبو بكر
+        # بن أبي شيبة، حدثنا", and a tree of 99 roads built on them. Where the drawn chain ends and what
+        # follows only points, the row has no text to compare. A note after the pointer ("بهذا الإسناد
+        # وزاد ...", "نحوه، قال أبو عيسى هذا حديث حسن صحيح") is not scored either: it quotes one phrase of
+        # the narration, or is the compiler's remark, and matched every row that carries that phrase or
+        # that remark. A few words of text after the chain ("أنه كان يعزل", Malik 1315 and 1316) are the
+        # row's text, compared whole. A row with a longer text of its own is left as it was. About 1,050
+        # rows, found by listing every 'whole' row that has a drawn chain (2026-12-07).
+        if self.how == 'whole' and drawn is not None and 0 < drawn <= n:
+            rest = content_keys(self.keys, drawn, attribution_cut(self.keys, drawn, n))
+            if points_only(rest) or opens_pointing(rest):
+                self.start, self.how, self.content = drawn, 'drawn', []
+            elif len(rest) < MIN_WORDS:
+                self.start, self.how, self.content = drawn, 'drawn', rest
         self.full = ' '.join(content_keys(self.keys, 0, n))
         self.text = ' '.join(self.content)
         self.english = re.sub(r'[^a-z0-9]+', ' ', item.text.lower()).strip()
@@ -288,10 +346,12 @@ class Row:
 
 def read_shelf():
     rows = []
+    drawn = drawn_ends()
     for book, slug in enumerate(SLUGS):
         shelf = Hadith(slug)
         for index in range(len(shelf.rows)):
-            rows.append(Row(book, slug, shelf.item(index)))
+            item = shelf.item(index)
+            rows.append(Row(book, slug, item, drawn.get((slug, item.id_in_book))))
     return rows
 
 
@@ -305,12 +365,44 @@ def add(rows, a, b, tier, score):
             rows[x].matches[y] = (tier, score)
 
 
+# The words a row that only points at another narration is made of, beside the opening words and the
+# honorifics: "عن النبي ﷺ مثله", "بهذا الإسناد نحوه", "فذكر الحديث", "أن رسول الله ﷺ كان يفعل ذلك".
+POINTER = {'مثله', 'بمثله', 'نحوه', 'بنحوه', 'مثل', 'بمثل', 'نحو', 'بنحو', 'نحوا', 'ذلك', 'فذكر', 'فذكره', 'يذكر', 'وذكر',
+           'ذكر', 'معناه', 'بمعناه', 'الحديث', 'حديث', 'حديثه', 'بحديث', 'بهذا', 'هذا', 'بهذه', 'هذه', 'الاسناد',
+           'باسناده', 'سواء', 'يفعل', 'القصه', 'يفعله', 'فعله', 'يصنعه', 'بذلك'}
+
+
+def points_only(content):
+    """The row's text says nothing of its own: beside the opening words it has no word at all ("عن
+    النبي ﷺ"), or a pointing word and at most one other ("عن النبي ﷺ بمثل حديث مالك"). Two such rows
+    write the same words about two different narrations ("the like of it"), so they are the same text
+    in the letter only and are not matched by it. Until 2026-12-06 the 96 rows that end "عن النبي ﷺ
+    مثله" were each the "same text" as sixty of the others. A short text with no pointing word ("أن
+    النبي ﷺ رجم") is a text."""
+    own = sum(1 for w in content if w not in LEAD_IN and w not in NOISE and w not in POINTER)
+    return own == 0 or (own < 2 and any(w in POINTER for w in content))
+
+
+# What the words after a chain open with when they point at another row: "بهذا الإسناد وزاد ...", "نحوه
+# وقال ...", "بمثل حديث مالك", "فذكر معناه", "مثل ذلك", "نحو حديث ابن عمر". Not every word of POINTER
+# does at the head of a text: "ذُكر لرسول الله ﷺ أنه تصيبه الجنابة" (Musnad Ahmad 11430) and "وذكر ابن السرح
+# قصة تخلفه" (Abu Dawud 4602) are reports.
+OPENS_POINTING = {'بهذا', 'بهذه', 'مثله', 'بمثله', 'نحوه', 'بنحوه', 'بمعناه', 'باسناده', 'بمثل', 'بنحو', 'فذكره'}
+
+
+def opens_pointing(rest):
+    return bool(rest) and (rest[0] in OPENS_POINTING or (
+        len(rest) > 1 and rest[0] in ('فذكر', 'وذكر', 'نحو', 'مثل') and rest[1] in POINTER))
+
+
 def exact_tiers(rows):
     by_full, by_text = defaultdict(list), defaultdict(list)
     for gid, row in enumerate(rows):
         if row.full:
             by_full[row.full].append(gid)
-        if row.text:
+        # Three words at the least where the text is what follows a drawn chain: "مرسل" and "المعنى"
+        # after a chain are the same letters under several chains and the same text under none.
+        if row.text and not points_only(row.content) and (row.how != 'drawn' or len(row.content) >= 3):
             by_text[row.text].append(gid)
     for group in by_full.values():
         for i, a in enumerate(group):
@@ -337,16 +429,23 @@ def scoring_words(content):
 
 def similar_tier(rows):
     index = defaultdict(list)
-    bigram_df = Counter()
+    bigram_df, trigram_df = Counter(), Counter()
     for gid, row in enumerate(rows):
+        # Whether a word pair or triple is a formula is a count over the shelf, and a chain-only row
+        # ('drawn') is still counted there by its whole text, as every unread row is: with the chains
+        # of 1,056 rows out of the counts, "عن نافع عن ابن عمر" fell under the caps and matched hundreds
+        # of other rows to each other.
+        if len(row.counted) >= MIN_WORDS:
+            words = scoring_words(row.counted)
+            bigram_df.update(shingles(words, 2))
+            trigram_df.update(shingles(words, 3))
         if len(row.content) >= MIN_WORDS:
             words = scoring_words(row.content)
             row.bi = shingles(words, 2)
             row.tri = shingles(words, 3)
-            bigram_df.update(row.bi)
             for gram in row.tri:
                 index[gram].append(gid)
-    index = {gram: ids for gram, ids in index.items() if len(ids) <= SHINGLE_CAP}
+    index = {gram: ids for gram, ids in index.items() if trigram_df[gram] <= SHINGLE_CAP}
     formulas = {gram for gram, df in bigram_df.items() if df > BIGRAM_CAP}
     for row in rows:
         if row.bi is not None:

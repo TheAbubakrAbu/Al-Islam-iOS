@@ -321,7 +321,8 @@ struct HadithVerdicts: Equatable {
 /// Muslim carry none by design).
 struct HadithGradeLine: View {
     let grades: [(name: String, grade: String)]
-    /// Caption-scale for compact (search-result) rows, footnote for reading rows.
+    /// The callers size it from the English it sits under (`HadithRow.gradeFontSize`), never a text
+    /// style, so it cannot outgrow the narration.
     var font: Font = .footnote
 
     /// "Da'if (Al-Albani) · Da'if (Darussalam)" - the parenthetical omitted when the grader is unnamed.
@@ -913,6 +914,15 @@ struct HadithRow: View, Equatable {
         (compact ? textStyleSize(.caption2) : (preview?.englishSize ?? settings.hadithEnglishFontSize) * denseScale) * fontScale * zoomScale
     }
 
+    /// The grade line's size: the English chain line's, a step under the narration it grades (Abu,
+    /// 2026-12-06: "Grade in English bigger than text what the heck weird"). It was a text style
+    /// (footnote), which follows the system's text size while the narration follows the reader's own
+    /// size, so a reader who chose small English or a large system size read the grade larger than
+    /// the hadith. Tied to `englishFontSize`, it shrinks and grows (Compact, pinch) with the text.
+    private var gradeFontSize: CGFloat {
+        compact ? englishFontSize : englishFontSize * 0.82
+    }
+
     /// Which fields confidently contain the query, and - when none does - which single field gets
     /// `guaranteeMatch` so the row still shows at least one highlight (the ayah rows'
     /// `SearchVisibility`, for hadiths). The confident test uses the highlighter's OWN fold, so a
@@ -1153,9 +1163,12 @@ struct HadithRow: View, Equatable {
                 || !cross.narrator.isEmpty || !cross.text.isEmpty {
                 // The chain in English, on the side of the English the Arabic chain is on of the
                 // Arabic: a reading row only, as there (a searched row shows its match, not its chain).
-                let englishChain = (!compact && englishWindow == nil && !settings.hadithChainHidden
-                                    && !(text.narrator.isEmpty && text.text.isEmpty))
-                    ? HadithChainStore.shared.englishLine(slug: book.slug, idInBook: hadith.idInBook, arabic: text.arabic)
+                // A row with no English text has the line too, whole, up to its last narrator (Abu,
+                // 2026-12-05: "Every arabic chain should have english chain"): 28,700 rows of the
+                // Musnad and ad-Darimi showed an Arabic chain and not a word of English.
+                let englishChain = (!compact && englishWindow == nil && !settings.hadithChainHidden)
+                    ? HadithChainStore.shared.englishLine(slug: book.slug, idInBook: hadith.idInBook, arabic: text.arabic,
+                                                          includingTop: text.narrator.isEmpty && text.text.isEmpty)
                     : nil
                 if let englishChain, settings.hadithChainFirst {
                     englishChainLine(englishChain)
@@ -1217,9 +1230,9 @@ struct HadithRow: View, Equatable {
                     showChainSheet = true
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        HadithGradeLine(grades: grades, font: dense ? .caption : .footnote)
+                        HadithGradeLine(grades: grades, font: .system(size: gradeFontSize))
                         Image(systemName: "point.3.connected.trianglepath.dotted")
-                            .font(.caption)
+                            .font(.system(size: gradeFontSize * 0.9))
                             .foregroundColor(settings.accentColor.color)
                     }
                     .contentShape(Rectangle())
@@ -1228,7 +1241,7 @@ struct HadithRow: View, Equatable {
                 .allowsHitTesting(!isSelecting)
                 .accessibilityHint(Text("Shows the chain of narrators"))
             } else {
-                HadithGradeLine(grades: grades, font: compact ? .caption2 : (dense ? .caption : .footnote))
+                HadithGradeLine(grades: grades, font: .system(size: gradeFontSize))
             }
 
             // The bookmark's note, shown in the reading row exactly like a noted ayah - quiet, under the text.
@@ -2786,17 +2799,13 @@ struct HadithCitationText: View {
     let titleFont: Font
     /// false where the chapter's header names the Introduction above the row.
     var qualifiesIntroduction: Bool = true
-    /// false where the section's header already names the book above the row (a list grouped by
-    /// book): the number alone, the book is not said twice (Abu, 2026-12-01: "be careful not to repeat
-    /// things twice").
-    var showsTitle: Bool = true
+    // The book is named even under a section header that names it (2026-12-06, reversing 12-01's
+    // number-alone pill in lists grouped by book): a header scrolls away, a row's pill does not.
 
     var body: some View {
         let number = !qualifiesIntroduction && hadith.isIntroduction ? hadith.citation ?? hadith.displayNumber : hadith.displayNumber
         Text(HadithCatalogBook.displayNumber(number)).font(numberFont)
-        if showsTitle {
-            Text(book.displayTitle).font(titleFont)
-        }
+        Text(book.displayTitle).font(titleFont)
     }
 }
 #endif

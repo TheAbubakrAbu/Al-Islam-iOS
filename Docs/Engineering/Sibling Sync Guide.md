@@ -470,6 +470,11 @@ is not in either sibling. This is what waits for the next port.
   (AppLink.swift), so the port adds its `linkSheet` state, `.onReceive` and `.sheet` there. AppLink.swift
   also carries `ScriptureCitations` (the article and tafsir citations that open their ayah or hadith),
   `PageShare`, `ShareCircleButton` and `SearchBarWithShare` (the share button beside a search bar).
+- Since 2026-12-07 it also has `grammar=<ArabicGrammarTopic.linkKey>` (an Arabic Grammar page, e.g.
+  `grammar=verb-forms`), with `IslamLinkedPage.grammar` in both enum copies and a `grammar` kind in
+  `Website/public/links.js`. The siblings still have the older grammar (no `ArabicGrammarTopic.linkKey`), so
+  the arm needs ArabicGrammarFoundations.swift ported with it. Each page shares from the navigation bar
+  (`articleShareButton`), since a grammar page has no search bar.
 - Later on 2026-11-24: `OpenInTabButton` (AppLink.swift) draws the one "Open in Quran" / "Open in Hadith"
   door, whose words and tab symbols are `OpenInTab` in `iPhone/Islam/Beliefs/PillarsView.swift` (iPhone and
   Watch). `OpenInTab.quranTitle` is read by DailyReminders, DailyHub, SunnahReminders and the Qiraat Explorer,

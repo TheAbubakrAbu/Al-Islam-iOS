@@ -257,6 +257,38 @@ enum WordTokens {
     }
 }
 
+// MARK: - A word's printed signs
+
+/// The printed signs a word of the Quran carries, for the word card (Abu, 2026-12-06: "if there's a
+/// stop sign then explain what the stop sign is or any other sign"): the Legend's catalogue
+/// (`StopSignInfo.all`), so the card says what the Signs page says.
+enum WordSigns {
+    private static let hizb: UInt32 = 0x06DE
+
+    /// The signs on token `index`: a stop or pause mark on its last letter (ۖ ۗ ۚ ۛ ۜ), a sajdah ۩; a
+    /// stop mark standing alone right after it, as some riwayah texts set one (" ۚ "); and a hizb ۞
+    /// standing alone right before it, which the Hafs text sets apart with a no-break space and which
+    /// opens the word's quarter. Never the ayah's end ring: every last word would carry it, and the
+    /// ring is drawn from the number, not printed on the word.
+    static func signs(tokens: [String], index: Int) -> [StopSignInfo] {
+        guard tokens.indices.contains(index) else { return [] }
+        var scalars = Set(tokens[index].unicodeScalars.map(\.value))
+        if tokens.indices.contains(index - 1), isMarkOnly(tokens[index - 1]),
+           tokens[index - 1].unicodeScalars.contains(where: { $0.value == hizb }) {
+            scalars.insert(hizb)
+        }
+        if tokens.indices.contains(index + 1), isMarkOnly(tokens[index + 1]) {
+            scalars.formUnion(tokens[index + 1].unicodeScalars.map(\.value).filter { $0 != hizb })
+        }
+        return StopSignInfo.all.filter { $0.key != "ayahEnd" && !$0.marks.isDisjoint(with: scalars) }
+    }
+
+    /// A token with no letters: a sign set apart from the words.
+    private static func isMarkOnly(_ token: String) -> Bool {
+        token.removingArabicDiacriticsAndSigns.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+}
+
 // MARK: - Cross-language search highlight
 
 /// Maps a search hit in one language to the aligned word(s) in the other, through the gloss pack:
@@ -3657,6 +3689,12 @@ private struct WordAcrossRiwayatSection: View {
                     Text(summary)
                         .font(.caption2)
                         .foregroundColor(.secondary)
+                    // A beta riwayah is among the spellings: its name below says Beta in orange, and
+                    // this says what that means (2026-12-05: "make it clear when its beta").
+                    if readings.contains(where: { $0.options.contains(where: \.beta) }) {
+                        BetaTextNote()
+                            .padding(.top, 2)
+                    }
                 }
                 ForEach(readings) { reading in
                     // The word wears the accent when it is not Hafs's spelling; the reading the
@@ -3671,7 +3709,7 @@ private struct WordAcrossRiwayatSection: View {
                             .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
                             .foregroundColor(reading.differsFromHafs ? settings.accentColor.color : .primary)
                             .multilineTextAlignment(.center)
-                        Text(reading.names)
+                        Text.markingBeta(reading.names)
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
@@ -3828,12 +3866,19 @@ private struct WordByQiraahGrid: View {
     private func cellView(_ cell: WordQiraahCell) -> some View {
         VStack(alignment: .center, spacing: 4) {
             VStack(alignment: .center, spacing: 0) {
-                Text(cell.isBeta ? String(localized: "\(cell.teacher) (Beta)") : cell.teacher)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(cell.isCurrent ? settings.accentColor.color : .primary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                // The badge every beta surface carries, where "(Beta)" in the name's own colour read
+                // as part of the name (2026-12-05).
+                HStack(spacing: 4) {
+                    Text(cell.teacher)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(cell.isCurrent ? settings.accentColor.color : .primary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    if cell.isBeta {
+                        BetaBadge()
+                    }
+                }
                 Text(cell.teacherArabic)
                     .font(.caption2)
                     .foregroundColor(.secondary)
@@ -4216,6 +4261,8 @@ struct WordMeaningSheet: View {
 
                         factChips(grammar: grammar, root: rootInfo?.root)
                         actionRow(focus)
+
+                        signsCard(focus)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal)
@@ -4237,6 +4284,23 @@ struct WordMeaningSheet: View {
     }
 
     // MARK: Pieces
+
+    /// What the word's sign asks of the reciter, under its meaning on every page of the card (Abu,
+    /// 2026-12-06: "if there's a stop sign then explain what the stop sign is or any other sign").
+    @ViewBuilder
+    private func signsCard(_ focus: Focus) -> some View {
+        let signs = WordSigns.signs(tokens: focus.rawTokens, index: focus.location.token)
+        if !signs.isEmpty {
+            StudyCard(title: signs.count == 1 ? String(localized: "SIGN ON THIS WORD") : String(localized: "SIGNS ON THIS WORD")) {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(signs) { sign in
+                        StopSignDetail(sign: sign, accent: settings.accentColor.color, showsExample: false)
+                    }
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
 
     private func heading(_ focus: Focus, place: Int, total: Int) -> some View {
         HStack(alignment: .firstTextBaseline) {
@@ -4269,6 +4333,9 @@ struct WordMeaningSheet: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)
+            // The Root chip's Arabic sets it taller than the caption-only chips; the row takes the
+            // tallest chip's height and every chip fills it.
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -4288,7 +4355,7 @@ struct WordMeaningSheet: View {
             }
             .foregroundColor(tab == target ? .white : settings.accentColor.color)
             .padding(.horizontal, 12)
-            .frame(minHeight: 32)
+            .frame(minHeight: 32, maxHeight: .infinity)
             .background(
                 Capsule().fill(tab == target ? settings.accentColor.color : settings.accentColor.color.opacity(0.12))
             )
@@ -4543,6 +4610,11 @@ struct WordMeaningSheet: View {
 
     @ViewBuilder
     private func tajweedPage(_ rules: [TajweedWordRule], focus: Focus) -> some View {
+        // What the colors do not say about this word: the rules with no color of their own, and how
+        // the word starts and stops (Abu, 2026-12-07). Read off the Hafs text, colors on or off.
+        let notes = settings.isHafsDisplay
+            ? TajweedStore.shared.readingNotes(surah: focus.surah.id, ayah: focus.ayah.id, text: focus.rawText, wordRange: focus.range)
+            : []
         if !settings.showTajweedColors || !settings.isHafsDisplay {
             StudyCard(title: String(localized: "TAJWEED IN THIS WORD")) {
                 Text("Turn on tajweed colors in Quran Settings to see the rules on each word.")
@@ -4550,10 +4622,14 @@ struct WordMeaningSheet: View {
                     .foregroundStyle(.secondary)
             }
         } else if rules.isEmpty {
-            StudyCard(title: String(localized: "TAJWEED IN THIS WORD")) {
-                Text("No tajweed rule falls on this word.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            // A word with no color can still carry a rule (the clear noon and meem of أَنۡعَمۡتَ): the
+            // notes below say so, and "no rule" over them would contradict them.
+            if notes.isEmpty {
+                StudyCard(title: String(localized: "TAJWEED IN THIS WORD")) {
+                    Text("No tajweed rule falls on this word.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
         } else {
             // The rules this word carries, matching the colors painted on it: a per-word legend, each
@@ -4604,6 +4680,63 @@ struct WordMeaningSheet: View {
                 }
             }
         }
+        notesCard(String(localized: "READING NOTES"), notes.filter { $0.group == .reading })
+        notesCard(String(localized: "IF YOU START ON THIS WORD"), notes.filter { $0.group == .starting })
+        notesCard(String(localized: "IF YOU STOP ON THIS WORD"), notes.filter { $0.group == .stopping })
+    }
+
+    @ViewBuilder
+    private func notesCard(_ title: String, _ notes: [TajweedReadingNote]) -> some View {
+        if !notes.isEmpty {
+            StudyCard(title: title) {
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(notes) { note in
+                        noteRow(note)
+                    }
+                }
+            }
+        }
+    }
+
+    /// One reading note: the letter on a plain tile (a note has no color of its own), the rule in
+    /// English with its Arabic name beside it, then what to do.
+    private func noteRow(_ note: TajweedReadingNote) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Text(note.letter)
+                .font(Font.arabic(hafsFontName, size: 24))
+                .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                .foregroundColor(.primary)
+                .frame(minWidth: 44)
+                .padding(.vertical, 2)
+                .background(
+                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(Color.secondary.opacity(0.12))
+                )
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(note.title)
+                        .font(.subheadline.weight(.medium))
+                    Spacer(minLength: 0)
+                    if !note.arabicTerm.isEmpty {
+                        Text(note.arabicTerm)
+                            .font(.subheadline)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                // The Arabic interface names a rule once, by its Arabic name.
+                if !note.term.isEmpty, !AppLanguage.isArabicScript {
+                    Text(note.term)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Text(note.detail)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 1)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// "Falls on" and the word's letters a rule is painted on, each in its own chip so no bidi pass can

@@ -128,6 +128,16 @@ private struct HadithNarratorContent: View {
                 }
 
                 let grades = HadithGradeCategory.allCases.filter { profile.count($0) > 0 }
+                if grades.count > 1 {
+                    // The grades as one bar (Abu, 2026-12-07: "theres gotta be even more places"), in
+                    // the reader's grade colours, so how much of what he narrates is sound shows before
+                    // any count is read. The chips under it carry the names and the figures.
+                    DataSplitBar(parts: grades.map { category in
+                        DataSplitBar.Part(id: "\(category.rawValue)", value: Double(profile.count(category)),
+                                          color: Self.gradeColor(category),
+                                          spoken: "\(profile.count(category).formatted()) \(category.title)")
+                    }, height: 8)
+                }
                 if !grades.isEmpty {
                     FlowLayout(spacing: 6) {
                         ForEach(grades, id: \.rawValue) { category in
@@ -150,7 +160,20 @@ private struct HadithNarratorContent: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 2)
-        })
+        }.folding(.message))
+    }
+
+    /// A grade's colour in the split bar: the verdict ladder's own for the three grades, greys for
+    /// the rest, which are not a step on it.
+    static func gradeColor(_ category: HadithGradeCategory) -> Color {
+        switch category {
+        case .sahih: return HadithVerdictTier.sahih.color
+        case .hasan: return HadithVerdictTier.hasan.color
+        case .daif: return HadithVerdictTier.daif.color
+        case .differ: return Color.primary.opacity(0.45)
+        case .other: return Color.primary.opacity(0.3)
+        case .none: return Color.primary.opacity(0.15)
+        }
     }
 
     /// How many of his narrations stand at a place, as the pack counted them.
@@ -210,6 +233,15 @@ private struct HadithNarratorContent: View {
     private var books: some View {
         if list.books.count > 1 {
             Section {
+                // The books by how much of him each holds, the most first (Abu, 2026-12-07): the chips
+                // under it, in the shelf's order, are what choose.
+                let ranked = list.books.sorted { $0.count > $1.count }.prefix(8)
+                DataRowChart(bars: ranked.map { entry in
+                    DataBar(id: entry.book.slug, label: entry.book.displayTitle, value: Double(entry.count),
+                            spoken: String(localized: "\(entry.count) narrations"))
+                }, rowHeight: 24, labelLimit: 150)
+                .padding(.vertical, 4)
+
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(list.books, id: \.book.slug) { entry in
@@ -634,7 +666,7 @@ struct HadithNarratorsIndexView: View {
                 }
             }
             .padding(.top, 2)
-        })
+        }.folding(.message))
     }
 
     /// What the index is held to, in one row: how many narrators are shown, and the way back to all.
@@ -895,7 +927,7 @@ struct HadithNarratorsHubView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
-    enum Door: Hashable { case index, mostChains, kinds }
+    enum Door: Hashable { case index, mostChains, shortest, kinds, numbers }
 
     /// One piece of state for the three doors and one destination on the List (each door is a Button:
     /// the rows' own prewarm tasks ride on them, and one destination is the tab's rule too).
@@ -909,17 +941,24 @@ struct HadithNarratorsHubView: View {
                 systemImage: "person.text.rectangle.fill",
                 headline: String(localized: "Who carried the hadiths, and how"),
                 message: String(localized: "Every narrator in the chains of the books here, the hadiths that came down by the most chains, and each kind of hadith with how many of each.")
-            ))
+            ).folding(.message))
 
             Section {
                 HadithNarratorsDoor { open = .index }
                 // The pack's own list, so the door is offered only where the pack has one.
                 if ranked > 0 {
                     HadithMostChainsDoor(book: nil, count: ranked) { open = .mostChains }
+                    // Its twin by the other measure: the fewest narrators to the Prophet ﷺ (Abu,
+                    // 2026-12-06: "have another navigation link which is like shortest chain/link").
+                    HadithShortestChainsDoor { open = .shortest }
                 }
                 // Offered where either source of the kinds is bundled.
                 if ranked > 0 || HadithAttributionIndex.shared.isBundled {
                     HadithKindsDoor { open = .kinds }
+                }
+                // The shelf as charts (Abu, 2026-12-06: "diagrams and histograms ... to see data better").
+                if ranked > 0 {
+                    HadithInNumbersDoor { open = .numbers }
                 }
             } header: {
                 Text("ON THE SHELF")
@@ -949,7 +988,9 @@ struct HadithNarratorsHubView: View {
             switch door {
             case .index: HadithNarratorsIndexView()
             case .mostChains: HadithMostChainsView()
+            case .shortest: LazyDestination { HadithClassView(kind: .shortestChains) }
             case .kinds: LazyDestination { HadithKindsView() }
+            case .numbers: LazyDestination { HadithInNumbersView() }
             }
         }
         #if DEBUG
@@ -959,7 +1000,10 @@ struct HadithNarratorsHubView: View {
             let args = ProcessInfo.processInfo.arguments
             let door: Door? = args.contains("-launchHadithNarrators") ? .index
                 : args.contains("-launchHadithMostChains") ? .mostChains
-                : args.contains("-launchHadithKinds") ? .kinds : nil
+                : args.contains("-launchHadithShortestChains") ? .shortest
+                : args.contains("-launchHadithKinds") ? .kinds
+                // With `-launchHadithNarratorsHub`, which lands on this page.
+                : args.contains("-launchHadithNumbers") ? .numbers : nil
             guard let door, open == nil else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { open = door }
         }

@@ -562,7 +562,7 @@ extension SettingsSearchEntry.Destination {
             #endif
             case .islam: return .islam
             }
-        case .tutorials: return .general
+        case .tutorials, .widgets: return .general
         case .credits, .credit: return .credits
         }
     }
@@ -581,7 +581,7 @@ extension SettingsSearchEntry {
         #if HAS_HADITH
         entries += hadithEntries
         #endif
-        return entries + islamEntries + appearanceEntries + aboutYouEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + creditEntries
+        return entries + islamEntries + appearanceEntries + aboutYouEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + creditEntries
     }()
 
     /// iCloud Backup's entries, which only Al-Islam has (`HAS_ICLOUD_BACKUP`): the companion apps never
@@ -708,6 +708,7 @@ enum SettingsSearchDestinationView {
         case .featureList(let list): FeatureListView(list: list)
         case .tutorial(let tab): TabTutorialView(tab: tab)
         case .tutorials: TutorialsSettingsView()
+        case .widgets: WidgetsSettingsView()
         case .credits: CreditsView(presentedAsSheet: false)
         case .credit(let id): CreditsView(presentedAsSheet: false, scrollTo: id)
         }

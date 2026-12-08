@@ -269,6 +269,7 @@ enum ArabicTopicCatalog {
         var topics = [families, soundAlikes]
         #if os(iOS)
         topics.append(vowelLetters)
+        topics.append(quranLetters)
         #endif
         return topics
     }()
@@ -305,6 +306,16 @@ enum ArabicTopicCatalog {
         aliases: ["Huroof al-Madd", "Huruf al-Madd", "Madd Letters", "حروف المد", "حروف العلة"],
         keywords: ["long vowels", "alif waaw yaa", "alif waw ya", "vowel or consonant", "consonant", "leen", "soft letters"])
 
+    /// How often each letter is written in the Quran (2026-12-07), as a chart: the phone's.
+    static let quranLetters = ArabicTopic(
+        id: "quranLetters", section: .letters,
+        title: String(localized: "Letters in the Quran"),
+        caption: String(localized: "How often each of the 28 is written"),
+        specimen: "ا ل ن",
+        aliases: ["Letter Frequency", "Letter Counts", "Quran Letters", "عدد الحروف"],
+        keywords: ["frequency", "count", "how many", "most common letter", "statistics", "numbers", "chart",
+                   "heavy letters", "tafkheem"])
+
     static let vowelPractice = ArabicTopic(
         id: "vowelPractice", section: .practice,
         title: VowelOrConsonantPracticeView.title(for: nil),
@@ -339,8 +350,14 @@ enum ArabicTopicCatalog {
 
     static let grammar: [ArabicTopic] = [pronouns, noun, plurals, verb, harf]
 
-    /// The Arabic Grammar resource's pages (2026-11-30): Basic Grammar to start, then the topics.
-    static var grammarShelf: [ArabicTopic] { [basics] + grammar }
+    /// Every page of the Arabic Grammar resource in its own order (2026-12-06, the full reference): the
+    /// six with entries above keep their aliases, the rest come from `ArabicGrammarTopic` (its Arabic
+    /// name an alias, its keywords). The alphabet's search still finds every one of them.
+    static let grammarShelf: [ArabicTopic] = ArabicGrammarTopic.allCases.map { topic in
+        if let made = ([basics] + grammar).first(where: { $0.id == topic.rawValue }) { return made }
+        return ArabicTopic(id: topic.rawValue, section: .grammar, title: topic.title, caption: topic.caption,
+                           specimen: topic.specimen, aliases: [topic.arabic], keywords: topic.keywords)
+    }
 
     /// The Quran's most common words (2026-11-16), after the grammar pages: the phone's, and only
     /// where the Quran ships (its rows open the Word Study card).
@@ -432,21 +449,25 @@ struct ArabicTopicDestination: View {
     let id: String
 
     var body: some View {
+        // A grammar page opens with Previous | Next through the resource's pages, from anywhere.
+        if let grammar = ArabicGrammarTopic(rawValue: id) {
+            grammar.pagedDestination
+        } else {
+            other
+        }
+    }
+
+    @ViewBuilder
+    private var other: some View {
         switch id {
         case "families": LetterFamiliesView()
         case "soundAlikes": SoundAlikeLettersView()
         case "tashkeel": TashkeelLettersView()
         case "defaultTashkeel": DefaultTashkeelView()
-        case "basics": ArabicBasicsView()
         case "baaHaa": BaaHaaShapesView()
         case "laamAlif": LaamAlifShapesView()
         case "maqsurahYaa": MaqsurahOrYaaView()
         case "wasl": HamzatulWaslView()
-        case "pronouns": ArabicPronounsView()
-        case "noun": ArabicNounView()
-        case "plurals": ArabicPluralsView()
-        case "verb": ArabicVerbView()
-        case "harf": ArabicHarfView()
         case "numbers": ArabicNumbersView()
         case "signs": QuranSignsView()
         case "nonArabicLetters": NonArabicLettersView()
@@ -457,6 +478,7 @@ struct ArabicTopicDestination: View {
         case "waslTanween": HamzatulWaslPracticeView(mode: .tanween)
         case "waslReadOn": HamzatulWaslPracticeView(mode: .readOn)
         case "vowelLetters": VowelLettersView()
+        case "quranLetters": QuranLettersView()
         case "vowelPractice": VowelOrConsonantPracticeView(letter: nil)
         case "tongueTwisters": TongueTwistersView()
         #if HAS_QURAN

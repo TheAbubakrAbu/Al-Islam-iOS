@@ -226,8 +226,10 @@ final class HadithIsnadTreesTests: XCTestCase {
             }
             previous = summary
         }
+        // Read with `reach`: since 2026-12-06 a row that only points ("عن النبي ﷺ مثله") is no longer
+        // matched to the other rows that only point, so it has a chain and counts none, and has no tree.
         for pointing in HadithIsnadTreeSamples.pointing {
-            XCTAssertEqual(pack.summary(slug: pointing.slug, idInBook: pointing.idInBook)?.chains, 0,
+            XCTAssertEqual(pack.reach(slug: pointing.slug, idInBook: pointing.idInBook)?.chains, 0,
                            "\(pointing.slug) \(pointing.idInBook) only points at another narration")
             XCTAssertFalse(shelf.contains { $0.slug == pointing.slug && $0.idInBook == pointing.idInBook })
         }
@@ -280,7 +282,8 @@ final class HadithIsnadTreesTests: XCTestCase {
             XCTAssertEqual(reach.top, sample.top, "\(sample.slug) \(sample.idInBook)")
             XCTAssertEqual(reach.bottom, sample.bottom, "\(sample.slug) \(sample.idInBook)")
             XCTAssertEqual(reach.counted, sample.counted, "\(sample.slug) \(sample.idInBook)")
-            XCTAssertEqual(reach.length * 2 + (reach.raised ? 1 : 0), sample.length, "\(sample.slug) \(sample.idInBook)")
+            XCTAssertEqual(reach.length * 4 + (reach.whole ? 2 : 0) + (reach.raised ? 1 : 0), sample.length,
+                           "\(sample.slug) \(sample.idInBook)")
             XCTAssertEqual(reach.narrowestIDs, sample.cut, "\(sample.slug) \(sample.idInBook)")
             if reach.top > 0 {
                 XCTAssertGreaterThanOrEqual(reach.top, reach.narrowest)
@@ -291,6 +294,34 @@ final class HadithIsnadTreesTests: XCTestCase {
         XCTAssertEqual(intentions.narrowestIDs.count, 1)
         XCTAssertTrue(intentions.raised)
         XCTAssertGreaterThan(intentions.length, 3)
+    }
+
+    /// The Shortest Chains page lists whole roads only, each under its length (2026-12-06): al-Bukhari's
+    /// thulaathiyyaat through al-Makki, Yazid and Salamah, Ibn Majah's through Jubarah, Kathir and Anas,
+    /// and at-Tirmidhi's one stand at three. Musnad Ahmad 24578 and 20337, whose second roads start
+    /// mid-chain ("قال وأخبرني عروة", "وعن محمد بن سيرين"), Muslim 5109, which leaves out al-Layth, and
+    /// Abu Dawud 3094, which has Yahya hear Aisha, do not. Al-Bukhari 2788 (two chains read as one,
+    /// once eleven) has five; an-Nasa'i 3614 (al-Ahnaf hears Uthman ask Ali, Talha, az-Zubayr and Sa'd,
+    /// once eleven) seven.
+    func testTheShortestChainsAreWholeRoads() throws {
+        let pack = try pack()
+        func reach(_ slug: String, _ id: Int) throws -> HadithIsnadTreesPack.Summary {
+            try XCTUnwrap(pack.reach(slug: slug, idInBook: id), "\(slug) \(id)")
+        }
+        for (slug, id) in [("bukhari", 2203), ("bukhari", 1855), ("ibnmajah", 2996), ("tirmidhi", 2328)] {
+            let found = try reach(slug, id)
+            XCTAssertTrue(HadithClass.isWholeChain(found), "\(slug) \(id)")
+            XCTAssertEqual(found.length, 3, "\(slug) \(id)")
+        }
+        for (slug, id) in [("ahmed", 24578), ("ahmed", 20337), ("muslim", 5109), ("abudawud", 3094)] {
+            let found = try reach(slug, id)
+            XCTAssertFalse(HadithClass.isWholeChain(found) && found.length <= 3, "\(slug) \(id): \(found.length)")
+        }
+        for (slug, id, length) in [("bukhari", 2788, 5), ("nasai", 3614, 7)] {
+            let found = try reach(slug, id)
+            XCTAssertTrue(HadithClass.isWholeChain(found), "\(slug) \(id)")
+            XCTAssertEqual(found.length, length, "\(slug) \(id)")
+        }
     }
 
     /// Every row with a chain is counted, with or without a tree, and its narrowest point is the

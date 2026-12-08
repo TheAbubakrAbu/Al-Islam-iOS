@@ -477,7 +477,7 @@ struct ArabicView: View {
                 arabicFontPickerSection
                 #endif
                 #if os(iOS)
-                if searchText.isEmpty { ResourceHeroSection(Self.hero) }
+                if searchText.isEmpty { ResourceHeroSection(Self.hero.folding(.message)) }
                 #endif
                 // The study tools lead the page, above the favorite letters (Abu, 2026-10-20: "make
                 // explore above favorites"), as titled grids since 2026-11-30 (`shelfSections`).

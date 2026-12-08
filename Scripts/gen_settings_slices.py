@@ -40,7 +40,7 @@ SLICES = {
         'permission alerts: the Adhan tab and its settings pages.',
         {'travelingMode', 'homeLocation', 'favoriteLocations', 'hanafiMadhab', 'prayerCalculation', 'hijriOffset',
          'highLatitudeRule', 'customPrayerNames', 'hijriDateData', 'datePrayers', 'dateFullPrayers', 'changedDate',
-         'lastScheduledHijriYear', 'dateNotifications', 'dateNotificationsDayBefore', 'prayerNotificationEnglishNames', 'prayerNotificationEndTimes',
+         'lastScheduledHijriYear', 'dateNotifications', 'dateNotificationsDayBefore', 'prayerNotificationEnglishNames', 'prayerNotificationEndTimes', 'prayerNotificationIshaEndsAtFajr',
          'switchHijriDateAtMaghrib', 'alertToneSound', 'customFajrAngle', 'customIshaAngle', 'currentCountryCode',
          'showLocationAlert', 'showNotificationAlert', 'locationNeverAskAgain', 'notificationNeverAskAgain',
          'locationAlertSnoozedUntil', 'notificationAlertSnoozedUntil', 'showPrayerInfo', 'showDuha',
@@ -50,7 +50,7 @@ SLICES = {
         'actions while the user is anywhere.',
         {'prayerTrackerData', 'trackerExemptDaysData', 'mensesPauseActive', 'mensesPauseStartStamp',
          'trackerCongregationData', 'trackerSunnahData', 'trackerCongregationEnabled', 'trackerSunnahEnabled',
-         'trackerResumeDaysData'}),
+         'trackerResumeDaysData', 'qadaBaselineData', 'qadaLogData', 'qadaGoalPerDay'}),
     'QuranDisplay': (
         'How the Quran reads: fonts and sizes, tajweed, translations, word by word, page mode, riwayah, '
         'the reciter, sort and list options, test mode.',

@@ -141,7 +141,7 @@ struct PropheciesView: View {
                         ]
                     ) {
                         PropheciesTimelineArt()
-                    })
+                    }.folding(.message))
 
                     StrongestSection(
                         items: Self.strongest,

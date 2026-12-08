@@ -30,6 +30,9 @@ import Foundation
 /// `idInBook` (`book_block` in the script): u32 ids, u32 offsets into the codes, the ASCII codes.
 /// Mapped, not read; a block is decompressed the first time a row of its book asks, cached by the
 /// container, and searched where it lies, so no chain becomes an object until its sheet opens.
+/// Since 2026-12-05 one block more follows the books': the English of what a chain writes where the
+/// narrator index has no name to give (`phrase`). Since 2026-12-08 one more follows that: the row
+/// each row carries on from (`carriesOn`).
 final class HadithChainPack: @unchecked Sendable {
     struct Book {
         let block: Int
@@ -41,6 +44,13 @@ final class HadithChainPack: @unchecked Sendable {
     /// Every book's chains together: the header's unit count.
     let chainCount: Int
     private let container: QuranPackContainer
+    /// The block after the books', when the pack carries it: `phrase`'s table.
+    private let phraseBlock: Int?
+    private let phraseLock = NSLock()
+    private var phrases: [String: String]?
+    /// The block after the phrases', when the pack carries it: `carriesOn`'s table.
+    private let carriesBlock: Int?
+    private var carries: [String: [Int: Int]]?
 
     static func bundledURL() -> URL? {
         Bundle.main.url(forResource: "HadithChains", withExtension: "qpk", subdirectory: "Data/Hadith")
@@ -48,13 +58,17 @@ final class HadithChainPack: @unchecked Sendable {
             ?? Bundle.main.url(forResource: "HadithChains", withExtension: "qpk")
     }
 
-    /// The whole file decompressed comes to 1.5 MB, so every book fits the cache at once: the budget
-    /// only bounds a corrupt header, and a memory warning still empties it (`purge`).
+    /// The whole file decompressed comes to 5.1 MB (76,153 chains; it was 1.5 MB for the 27,650 the app
+    /// read itself, and the 2 MB budget kept from then made a list across books, search or bookmarks,
+    /// inflate a book again for every other row). Every book fits the cache at once: the budget only
+    /// bounds a corrupt header, and a memory warning still empties it (`purge`).
     init?(url: URL) {
-        guard let container = QuranPackContainer(url: url, budget: 2 * 1024 * 1024) else { return nil }
+        guard let container = QuranPackContainer(url: url, budget: 6 * 1024 * 1024) else { return nil }
         var reader = QuranPackReader(bytes: container.eager)
         let count = reader.u32()
-        guard count > 0, count == container.recordCount, count == container.blockCount else { return nil }
+        // A block per book, and at most two after them: the phrases', then the rows that carry on.
+        guard count > 0, count == container.recordCount,
+              container.blockCount >= count, container.blockCount <= count + 2 else { return nil }
         var books: [String: Book] = [:]
         var total = 0
         for block in 0..<count {
@@ -69,6 +83,60 @@ final class HadithChainPack: @unchecked Sendable {
         self.books = books
         self.chainCount = total
         self.container = container
+        self.phraseBlock = container.blockCount > count ? count : nil
+        self.carriesBlock = container.blockCount > count + 1 ? count + 1 : nil
+    }
+
+    /// The row this row carries on from, when it does not give its whole chain itself: al-Bukhari
+    /// writes one chain and then eight reports "وأن عبد الله بن عمر حدثه" under it (485 to 492), Muslim
+    /// a second road "عن الأعمش بهذا الإسناد مثله". The engine names the row that holds the rest
+    /// (Hadith-JSON-Engine, tools/build_carries.py); the block is UTF-8 lines
+    /// "slug<TAB>idInBook<TAB>idInBook", about a thousand, read once and kept.
+    func carriesOn(slug: String, idInBook: Int) -> Int? {
+        phraseLock.lock()
+        defer { phraseLock.unlock() }
+        if carries == nil {
+            var table: [String: [Int: Int]] = [:]
+            if let carriesBlock, let bytes = container.block(carriesBlock) {
+                for line in String(decoding: bytes, as: UTF8.self).split(separator: "\n") {
+                    let fields = line.split(separator: "\t")
+                    guard fields.count == 3, let row = Int(fields[1]), let source = Int(fields[2]) else { continue }
+                    table[String(fields[0]), default: [:]][row] = source
+                }
+            }
+            carries = table
+        }
+        return carries?[slug]?[idInBook]
+    }
+
+    /// How many rows carry on from another: for the tests.
+    var carriesCount: Int {
+        _ = carriesOn(slug: "", idInBook: 0)
+        phraseLock.lock()
+        defer { phraseLock.unlock() }
+        return carries?.values.reduce(0) { $0 + $1.count } ?? 0
+    }
+
+    /// The English of a narrator a chain describes and does not name ("رَجُلٍ مِنْ بَنِي أَسَدٍ": "a man
+    /// of Banu Asad"), by the folded words (`HadithIsnadEnglish.key`), and of a narrator a chain
+    /// writes by a name his page's title does not carry ("الزُّهْرِيِّ" on Ibn Shihab's page:
+    /// "az-Zuhri"), by "<id>|<folded words>". Written by Scripts/chain_phrases.py as UTF-8 lines
+    /// "key<TAB>English" (a few hundred of them), read once and kept: a memory warning empties the
+    /// container's blocks, not this.
+    func phrase(_ key: String) -> String? {
+        phraseLock.lock()
+        defer { phraseLock.unlock() }
+        if phrases == nil {
+            var table: [String: String] = [:]
+            if let phraseBlock, let bytes = container.block(phraseBlock) {
+                for line in String(decoding: bytes, as: UTF8.self).split(separator: "\n") {
+                    guard let tab = line.firstIndex(of: "\t") else { continue }
+                    table[String(line[..<tab])] = String(line[line.index(after: tab)...])
+                }
+            }
+            phrases = table
+        }
+        return phrases?[key]
     }
 
     /// The row's chain code, or nil when the script drew none for it.
@@ -181,18 +249,31 @@ final class HadithChainStore: @unchecked Sendable {
         }
     }
 
+    /// Whether the row has a chain to open: its own, or the chain of the row it carries on from
+    /// ("وبهذا الإسناد": a row that names no one has all its chain there).
     func hasChain(slug: String, idInBook: Int) -> Bool {
-        pack?.contains(slug: slug, idInBook: idInBook) ?? false
+        guard let pack else { return false }
+        return pack.contains(slug: slug, idInBook: idInBook) || pack.carriesOn(slug: slug, idInBook: idInBook) != nil
+    }
+
+    /// The row this row carries on from (`HadithChainPack.carriesOn`), by its `idInBook`.
+    func carriesOn(slug: String, idInBook: Int) -> Int? {
+        pack?.carriesOn(slug: slug, idInBook: idInBook)
     }
 
     /// The chain of this narration, or nil when it has none the app can draw. With `english`, every
     /// chip and every word of transmission carries its English too (`HadithIsnadEnglish`): the
     /// narrators' names from the narrator index, so this reads that pack as well (off the main thread).
-    func chain(slug: String, idInBook: Int, arabic: String, bookTitle: String, english: Bool = false) -> IsnadChain? {
+    /// `carriesOnFrom` is the number of the hadith this one carries on from, as the reader sees it:
+    /// a chain that starts midway then says so under the compiler, where a citation says "cited
+    /// without his own chain".
+    func chain(slug: String, idInBook: Int, arabic: String, bookTitle: String, english: Bool = false,
+               carriesOnFrom: String? = nil) -> IsnadChain? {
         guard let pack, let book = pack.books[slug], let code = pack.code(slug: slug, idInBook: idInBook) else { return nil }
         return HadithChainDecoder.chain(code: code, arabic: arabic, compilerArabic: book.compilerArabic, bookTitle: bookTitle,
                                         english: english ? HadithIsnadEnglish(slug: slug) : nil,
-                                        footArabic: HadithIsnadEnglish.feet[slug]?.arabic)
+                                        footArabic: HadithIsnadEnglish.feet[slug]?.arabic,
+                                        carriesOnFrom: carriesOnFrom)
     }
 
     /// Where the narration's own words begin after its chain (Abu, 2026-11-02: "Put Hadith chain back
@@ -209,14 +290,18 @@ final class HadithChainStore: @unchecked Sendable {
     /// The chain as one line of English for the row to draw beside its English text, as the Arabic
     /// chain is drawn beside the Arabic (Abu, 2026-11-15: "show the chain of narrators in English in
     /// the Hadith itself like how it is for Arabic"): `HadithChainDecoder.englishLine`. Nil when the
-    /// row has no chain, the chain is its last narrator alone, or a name has no English. Remembered
-    /// per narration, since a row asks on every render and the answer walks the narrator index.
-    func englishLine(slug: String, idInBook: Int, arabic: String) -> String? {
-        let key = "\(slug):\(idInBook)" as NSString
+    /// row has no chain or the chain is its last narrator alone: every narration whose Arabic is cut
+    /// at its chain has the line (Abu, 2026-12-05: "Every arabic chain should have english chain").
+    /// `includingTop` for a row with no English text of its own, where nothing else names the last
+    /// narrator. Remembered per narration, since a row asks on every render and the answer walks the
+    /// narrator index.
+    func englishLine(slug: String, idInBook: Int, arabic: String, includingTop: Bool = false) -> String? {
+        let key = "\(slug):\(idInBook)\(includingTop ? "+" : "")" as NSString
         if let cached = englishLines.object(forKey: key) { return cached.length == 0 ? nil : cached as String }
         var line: String?
         if let code = pack?.code(slug: slug, idInBook: idInBook), let parsed = HadithChainDecoder.parse(code) {
-            line = HadithChainDecoder.englishLine(parsed, arabic: arabic, english: HadithIsnadEnglish(slug: slug))
+            line = HadithChainDecoder.englishLine(parsed, arabic: arabic, english: HadithIsnadEnglish(slug: slug),
+                                                  includingTop: includingTop)
         }
         englishLines.setObject((line ?? "") as NSString, forKey: key)
         return line
@@ -350,10 +435,14 @@ enum HadithChainDecoder {
 
     /// The UTF-16 offset where the hadith opens after its chain: the word by which the last narrator
     /// (the top of the chain, the Companion) received it, or his name when the text gives no such word.
-    /// Nil when the code's token count no longer matches the text, or when nothing precedes the cut.
+    /// Nil when the code's token count no longer matches the text, when nothing precedes the cut, and
+    /// when the chain is its last narrator alone (Riyad as-Salihin's "١٢٧٨- وعن أبي هريرة"): what
+    /// stands before him there is a number or a "قال", no chain to set apart, and the row had a
+    /// chain card with no narrator in it and no English beside it.
     static func matnStart(_ parsed: Parsed, arabic: String) -> Int? {
         let ranges = tokenRanges(arabic)
-        guard ranges.count == parsed.tokenCount, let top = parsed.shared.last, !top.isEmpty else { return nil }
+        guard ranges.count == parsed.tokenCount, let top = parsed.shared.last, !top.isEmpty,
+              parsed.shared.count > 1 || !parsed.branches.isEmpty else { return nil }
         let cut = top.map { min($0.verb ?? $0.first, $0.first) }.min() ?? 0
         guard cut > 0, ranges.indices.contains(cut) else { return nil }
         return ranges[cut].location
@@ -373,6 +462,21 @@ enum HadithChainDecoder {
     static func droppingConjunction(_ text: String) -> String {
         let scalars = Array(text.unicodeScalars)
         guard let first = scalars.first, first.value == 0x0648 || first.value == 0x0641 else { return text }
+        var index = 1
+        while index < scalars.count, (0x064B...0x065F).contains(scalars[index].value) || scalars[index].value == 0x0670 {
+            index += 1
+        }
+        var view = String.UnicodeScalarView()
+        view.append(contentsOf: scalars[index...])
+        return String(view)
+    }
+
+    /// A name whose first word carries the letter that joined it to the sentence, without it: the و
+    /// of "وَحَجَّاجٌ" (and Hajjaj), the ل of "لِأَنَسٍ" ("قلت لأنس", I said to Anas). The script's
+    /// `drop_joined`.
+    static func droppingJoinedLetter(_ text: String) -> String {
+        let scalars = Array(text.unicodeScalars)
+        guard let first = scalars.first, first.value == 0x0648 || first.value == 0x0641 || first.value == 0x0644 else { return text }
         var index = 1
         while index < scalars.count, (0x064B...0x065F).contains(scalars[index].value) || scalars[index].value == 0x0670 {
             index += 1
@@ -442,7 +546,11 @@ enum HadithChainDecoder {
                 if joint { fields.removeLast() }
                 let numbers = fields.split(separator: ".").compactMap { Int($0) }
                 guard numbers.count == 3 || numbers.count == 5 else { return nil }
-                layer.append(Node(first: numbers[0], last: numbers[1], verb: numbers[2],
+                // A word index inside the narrator's own name says the text gives no word of
+                // transmission before him (the engine writes his first word there): none, where the
+                // diagram used to print a word of his name as the word he received by.
+                let verb: Int? = numbers[2] >= numbers[0] && numbers[2] <= numbers[1] ? nil : numbers[2]
+                layer.append(Node(first: numbers[0], last: numbers[1], verb: verb,
                                   aside: numbers.count == 5 ? numbers[3]...numbers[4] : nil, joint: joint,
                                   narrator: narrator, pronoun: pronoun))
             }
@@ -454,7 +562,7 @@ enum HadithChainDecoder {
 
     static func name(_ node: Node, _ words: [String]) -> String {
         let text = clean(words[node.first...node.last].joined(separator: " "))
-        return node.joint ? droppingConjunction(text) : text
+        return node.joint ? droppingJoinedLetter(text) : text
     }
 
     static func verb(_ index: Int?, _ words: [String]) -> String {
@@ -489,7 +597,8 @@ enum HadithChainDecoder {
     /// from (a rebuilt pack): a misplaced name is never drawn. With `english`, each node's `name` is
     /// its English and each layer's `subtitle` the English of its word of transmission.
     static func chain(code: String, arabic: String, compilerArabic: String, bookTitle: String,
-                      english: HadithIsnadEnglish? = nil, footArabic: String? = nil) -> IsnadChain? {
+                      english: HadithIsnadEnglish? = nil, footArabic: String? = nil,
+                      carriesOnFrom: String? = nil) -> IsnadChain? {
         guard let parsed = parse(code) else { return nil }
         let words = tokens(arabic)
         guard fits(parsed, count: words.count) else { return nil }
@@ -501,8 +610,10 @@ enum HadithChainDecoder {
                 let arabic = node.pronoun
                     ? (node.narrator.flatMap { HadithNarratorStore.shared.profile(id: $0)?.name } ?? name(node, words))
                     : name(node, words)
+                // Beneath the name: the chain's own aside ("على المنبر"), or who a relation is.
+                let aside = node.aside.map { clean(words[$0].joined(separator: " ")) }
                 return IsnadNode(name: english?.narrator(arabic: arabic, id: node.narrator) ?? "", arabic: arabic,
-                                 detail: node.aside.map { clean(words[$0].joined(separator: " ")) },
+                                 detail: aside ?? english?.relative(arabic: arabic, id: node.narrator),
                                  role: role, narratorID: node.narrator)
             }
         }
@@ -537,7 +648,9 @@ enum HadithChainDecoder {
         let footEnglish = parsed.foot != nil ? (english?.foot ?? "") : (english?.compiler ?? "")
         let collector = layer(title: verb(firstRoad[0][0].verb, words),
                               nodes: [IsnadNode(name: footEnglish, arabic: footName ?? compilerArabic,
-                                                detail: parsed.suspended ? bookTitle + " · " + HadithIsnadEnglish.noChainOfHisOwn : bookTitle,
+                                                detail: parsed.suspended
+                                                    ? bookTitle + " · " + (carriesOnFrom.map(HadithIsnadEnglish.carriesOn) ?? HadithIsnadEnglish.noChainOfHisOwn)
+                                                    : bookTitle,
                                                 role: .narrator)])
         var drawn = IsnadChain(top: top, branches: branches, bottom: [collector])
         drawn.suspended = parsed.suspended
@@ -547,87 +660,110 @@ enum HadithChainDecoder {
     /// The chain as one English sentence, in the order the Arabic gives it, from the collector's
     /// teacher up to the narrator below the last one: "Qutaibah narrated to us, Hammad narrated to
     /// us, from Kathir, from Ata'". The last narrator is left out because the hadith itself opens
-    /// with him ("Narrated Jabir bin Abdullah:"), exactly where `matnStart` cuts the Arabic.
+    /// with him ("Narrated Jabir bin Abdullah:"), exactly where `matnStart` cuts the Arabic; with
+    /// `includingTop` he closes the line, for a row that has no English text to name him.
     ///
     /// More than one road reads road by road, as the text does: each road up to the narrator where
     /// they meet, "; and" between them. When the text names that narrator once for all of them
     /// ("كلهم عن هشام") the line does too: "...; all from Hisham ibn Urwah".
     ///
-    /// Nil rather than a guess: when a name or a word of transmission has no English, when nothing
-    /// stands below the last narrator, and when the roads meet at two narrators the text names road
-    /// by road (ten chains), where the code does not say which road heard which of the two.
-    static func englishLine(_ parsed: Parsed, arabic: String, english: HadithIsnadEnglish) -> String? {
+    /// Every chain the row sets apart has its line (Abu, 2026-12-05: "Every arabic chain should have
+    /// english chain"). Until then the line was left out whenever one piece had no English, 1,799
+    /// chains; now each piece says what it can. A narrator the text describes is in the pack's
+    /// phrases ("a man of Banu Asad"), and one with no English at all is "an unnamed narrator"; a
+    /// word of transmission the table does not know leaves the name alone; two names the narrator
+    /// doubts between read "Abu Sa'id or Abu Hurairah", as the Arabic's "أو" does. Nil only when the
+    /// code no longer fits the text or nothing stands below the last narrator.
+    static func englishLine(_ parsed: Parsed, arabic: String, english: HadithIsnadEnglish, includingTop: Bool = false) -> String? {
         let words = tokens(arabic)
         guard fits(parsed, count: words.count) else { return nil }
 
+        // Whether the text joins this narrator to the one before him by "أو" (or "أو عن"): a doubt
+        // between two names, which the engine sets side by side in one generation.
+        func doubted(_ node: Node) -> Bool {
+            var index = node.first - 1
+            var passedFrom = false
+            while index >= 0 {
+                let word = HadithIsnadEnglish.fold(words[index])
+                if word.isEmpty { index -= 1; continue }
+                if word == "عن", !passedFrom { passedFrom = true; index -= 1; continue }
+                return word == "او"
+            }
+            return false
+        }
         // "Hannad and Mahmud ibn Ghailan": one generation's narrators.
-        func names(_ layer: Layer) -> String? {
-            var names: [String] = []
-            for node in layer {
-                let found = english.narrator(arabic: name(node, words), id: node.narrator)
-                guard !found.isEmpty else { return nil }
-                names.append(found)
+        func names(_ layer: Layer) -> String {
+            var text = ""
+            for (index, node) in layer.enumerated() {
+                var found = english.narrator(arabic: name(node, words), id: node.narrator)
+                if found.isEmpty { found = node.narrator == nil ? HadithIsnadEnglish.unnamedNarrator : HadithIsnadEnglish.someNarrator }
+                if index == 0 {
+                    text = found
+                } else if doubted(node) {
+                    text += " or " + found
+                } else {
+                    text += (index == layer.count - 1 ? " and " : ", ") + found
+                }
             }
-            switch names.count {
-            case 1: return names[0]
-            case 2: return names[0] + " and " + names[1]
-            default: return names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
-            }
+            return text
         }
-        // The English of the word at a token; "" when the chain gives no word there, nil when it
-        // gives one the table does not know.
-        func transmission(_ index: Int?) -> String? {
+        // The English of the word at a token; "" when the chain gives no word there or gives one
+        // the table does not know (the name then stands alone).
+        func transmission(_ index: Int?) -> String {
             let written = verb(index, words)
-            return written.isEmpty ? "" : english.transmission(written)
+            return written.isEmpty ? "" : (english.transmission(written) ?? "")
         }
-        func phrase(_ layer: Layer, received index: Int?) -> String? {
-            guard let who = names(layer), let word = transmission(index) else { return nil }
-            return HadithIsnadEnglish.phrase(who, transmission: word)
+        func phrase(_ layer: Layer, received index: Int?) -> String {
+            HadithIsnadEnglish.phrase(names(layer), transmission: transmission(index))
         }
 
         // The top generation opens the hadith itself.
         let below = Array(parsed.shared.dropLast())
+        guard !below.isEmpty || !parsed.branches.isEmpty else { return nil }
         var parts: [String] = []
         var rest = below[...]
         if !parsed.branches.isEmpty {
-            var roads: [[String]] = []
-            for road in parsed.branches {
-                var phrases: [String] = []
-                for layer in road.layers {
-                    guard let text = phrase(layer, received: layer[0].verb) else { return nil }
-                    phrases.append(text)
-                }
-                roads.append(phrases)
-            }
+            let roads = parsed.branches.map { road in road.layers.map { phrase($0, received: $0[0].verb) } }
+            let joined = roads.map { $0.joined(separator: ", ") }.joined(separator: "; and ")
             if let meeting = below.first {
-                guard let who = names(meeting) else { return nil }
+                let who = names(meeting)
                 let tops = parsed.branches.map(\.topVerb)
-                if parsed.branches.count > 1, Set(tops).count == 1 {
+                let word = transmission(tops[0])
+                if parsed.branches.count > 1, Set(tops).count == 1, !word.isEmpty {
                     // Named once for every road: "كلاهما عن", "كلهم عن", "قالوا حدثنا".
-                    guard let word = transmission(tops[0]), !word.isEmpty else { return nil }
                     let all = parsed.branches.count == 2 ? "both" : "all"
                     let meets = HadithIsnadEnglish.phrase(who, transmission: word)
-                    parts.append(roads.map { $0.joined(separator: ", ") }.joined(separator: "; and ")
-                                 + "; " + (HadithIsnadEnglish.leads(word) ? "\(all) \(meets)" : "\(all) said: \(meets)"))
-                } else {
+                    parts.append(joined + "; " + (HadithIsnadEnglish.leads(word) ? "\(all) \(meets)" : "\(all) said: \(meets)"))
+                } else if meeting.count == 1 || parsed.branches.count == 1 {
                     // Named in each road, each by its own word.
-                    guard meeting.count == 1 || parsed.branches.count == 1 else { return nil }
-                    var lines: [String] = []
-                    for (road, top) in zip(roads, tops) {
-                        guard let word = transmission(top), !word.isEmpty else { return nil }
-                        lines.append((road + [HadithIsnadEnglish.phrase(who, transmission: word)]).joined(separator: ", "))
+                    let lines = zip(roads, tops).map { road, top in
+                        (road + [HadithIsnadEnglish.phrase(who, transmission: transmission(top))]).joined(separator: ", ")
                     }
                     parts.append(lines.joined(separator: "; and "))
+                } else {
+                    // The roads meet at several narrators the text names road by road: which road
+                    // heard which of them is not in the code, so the roads are read and then the
+                    // narrators they reach together, with no word that would say more.
+                    parts.append(joined + "; " + who)
                 }
                 rest = below.dropFirst()
             } else {
                 // The roads meet at the last narrator, who opens the hadith.
-                parts.append(roads.map { $0.joined(separator: ", ") }.joined(separator: "; and "))
+                parts.append(joined)
             }
         }
         for layer in rest {
-            guard let text = phrase(layer, received: layer[0].verb) else { return nil }
-            parts.append(text)
+            parts.append(phrase(layer, received: layer[0].verb))
+        }
+        if includingTop, let top = parsed.shared.last {
+            // Whom every road reaches when they meet at him: named once, by the first road's word.
+            let received = below.isEmpty ? parsed.branches.first?.topVerb : top[0].verb
+            let closing = phrase(top, received: received)
+            if below.isEmpty, parsed.branches.count > 1 {
+                parts[parts.count - 1] += "; " + closing
+            } else {
+                parts.append(closing)
+            }
         }
         let line = parts.filter { !$0.isEmpty }.joined(separator: ", ")
         guard let first = line.first else { return nil }
@@ -663,6 +799,9 @@ struct HadithIsnadEnglish {
 
     /// Under the compiler of a chain he gives without a link of his own to its first narrator.
     static let noChainOfHisOwn = String(localized: "cited without his own chain")
+    /// Under the compiler of a chain that starts midway because the hadith carries on from the one
+    /// before it (al-Bukhari 485, "وأن عبد الله بن عمر حدثه", under the chain of 484): his chain is there.
+    static func carriesOn(_ number: String) -> String { String(localized: "carries on from hadith \(number)") }
 
     /// The words a narrator receives a narration by, as the script's `key` folds them (marks off,
     /// hamza seats to alef, ى to ي, ة to ه), with the و or ف that joins them to the sentence dropped.
@@ -671,8 +810,12 @@ struct HadithIsnadEnglish {
         "حدثه": "narrated to him", "حدثهم": "narrated to them", "حدثهما": "narrated to the two of them",
         "حدثتني": "she narrated to me", "حدثتنا": "she narrated to us", "حدثها": "narrated to her",
         "حدثته": "she narrated to him", "حدثتها": "she narrated to her", "حدثتهم": "she narrated to them",
+        "حدثكم": "narrated to you", "حدثك": "narrated to you", "حدث": "narrated",
+        "اخبركم": "informed you", "اخبرك": "informed you", "اخبر": "informed",
         "حدثتهما": "she narrated to the two of them", "حدثاه": "the two narrated to him", "حدثوه": "they narrated to him",
         "حدثونا": "they narrated to us", "حدثوهم": "they narrated to them", "ثنا": "narrated to us",
+        // The Musnad's short "أخبرنا" ("حدثنا عبد الرزاق، أنا معمر"): 36 links, each read (2026-12-07).
+        "انا": "informed us",
         "اخبرنا": "informed us", "اخبرني": "informed me", "اخبرناه": "informed us of it", "اخبرنيه": "informed me of it",
         "اخبره": "informed him", "اخبرهم": "informed them", "اخبرهما": "informed the two of them",
         "اخبرتني": "she informed me", "اخبرتنا": "she informed us", "اخبرها": "informed her",
@@ -680,7 +823,13 @@ struct HadithIsnadEnglish {
         "اخبراه": "the two informed him", "اخبروه": "they informed him", "اخبرونا": "they informed us",
         "انبانا": "told us", "انباني": "told me", "نبانا": "told us",
         "سمعت": "I heard", "سمع": "heard", "سمعنا": "we heard", "سمعا": "the two heard",
-        "سمعته": "I heard him", "سمعاه": "the two heard him",
+        "سمعته": "I heard him", "سمعاه": "the two heard him", "سمعوا": "they heard",
+        // "سألت أنسا", "لقيت جابرا", "كتب إلي فلان", "زعم عطاء": how the one below came by it.
+        "سالت": "I asked", "لقيت": "I met", "كتب": "wrote", "زعم": "claimed", "من": "from",
+        // "قال: سأل قتادةُ أنسًا": the one below asked the one above (5 links, 2026-12-07).
+        "سال": "asked", "يسال": "asks",
+        // The ح that turns to another road, where the engine left it as a narrator's word.
+        "ح": "",
         "سمعه": "heard it", "سمعها": "heard it", "سمعهم": "heard them", "سمعهما": "heard the two of them",
         "قرات": "I read to", "قرئ": "it was read to", "قراه": "he read it to", "قرانا": "we read to",
         "عن": "from", "ان": "that", "انه": "that he", "انها": "that she", "انهم": "that they", "انهما": "that the two",
@@ -714,11 +863,16 @@ struct HadithIsnadEnglish {
         "اباه": "his father", "اباها": "her father", "ابيهما": "their father",
         "جدي": "my grandfather", "جدتي": "my grandmother", "عمي": "my paternal uncle", "عمتي": "my paternal aunt",
         "اخي": "my brother",
+        // Met in the chains with no English until 2026-12-05.
+        "ابوه": "his father", "اباك": "your father", "ابيك": "your father", "ابوك": "your father",
+        "امي": "my mother", "خالي": "my maternal uncle", "خالتي": "my maternal aunt",
+        "عميه": "his two paternal uncles", "اختها": "her sister", "جدتها": "her grandmother",
     ]
 
     /// Someone the narration leaves unnamed, as the text writes him (the script's UNNAMED: no
     /// narrator's page). Only the forms that say nothing more; a longer description ("شيخ من بني
-    /// تميم") has no English and its chain's English line is left out, as for any unknown name.
+    /// تميم") is in the pack's phrases (`HadithChainPack.phrase`, Scripts/chain_phrases.py), which
+    /// reads these two tables so as to add nothing they already say.
     private static let unnamed: [String: String] = [
         "غير واحد": "more than one", "غيره": "another", "غيرهما": "others", "غيرهم": "others",
         "شيخ": "a shaykh", "شيخا": "a shaykh", "الثقه": "the trustworthy one", "فلان": "so-and-so",
@@ -726,6 +880,11 @@ struct HadithIsnadEnglish {
         "ناس": "some people", "الناس": "the people", "قوما": "some people", "الانصار": "the Ansar",
         "اعرابي": "a Bedouin", "اعرابيا": "a Bedouin", "الاعرابي": "the Bedouin",
     ]
+
+    /// In a chain's English line, a narrator the text does not name and no table describes, and one
+    /// who has a page but no English name on it: the line says so and goes on.
+    static let unnamedNarrator = "an unnamed narrator"
+    static let someNarrator = "a narrator"
 
     let compiler: String
     let foot: String
@@ -751,6 +910,12 @@ struct HadithIsnadEnglish {
         return String(out)
     }
 
+    /// `fold` word by word, as Scripts/chain_phrases.py keys what a chain writes: a comma or a dash
+    /// standing apart leaves no word behind ("غَيْرِ، وَاحِدٍ" and "غَيْرِ وَاحِدٍ" are one key).
+    static func key(_ text: String) -> String {
+        HadithChainDecoder.tokens(fold(text)).joined(separator: " ")
+    }
+
     /// The script's `PUNCT`, whole: the commas, stops and direction marks, and the quotes, brackets,
     /// braces, dashes, tatweel and question marks a word of the shelf can carry. Until 2026-11-15
     /// only the first group was dropped here, so a word the text sets in braces ("{عَنْ أَبِيهِ}",
@@ -774,22 +939,55 @@ struct HadithIsnadEnglish {
         return nil
     }
 
-    /// A narrator's English: his indexed name when he has a profile, his relation when he is named
-    /// by one, what the text calls him when it leaves him unnamed ("more than one"), else nothing.
+    /// A narrator's English, as the chain beside it writes him (Abu, 2026-12-05: "Make sure they
+    /// match too soemtimes they dont match"). In this order:
+    ///
+    /// 1. a name his page's title does not carry, from the pack's phrases: "الزُّهْرِيِّ" reads
+    ///    "az-Zuhri" on the page of Ibn Shihab, where it used to read "Ibn Shihab" beside an Arabic
+    ///    that says az-Zuhri (3,495 chains);
+    /// 2. a relation, in the text's own words ("عَنْ أَبِيهِ" is "his father"), also when the engine
+    ///    knows who the father is: the chip still opens his page, and the English no longer names a
+    ///    man the Arabic leaves unnamed (nor the wrong man, where a tag is mistaken);
+    /// 3. what the text calls someone it leaves unnamed: the short table here, then the pack's
+    ///    phrases ("رَجُلٍ مِنْ بَنِي أَسَدٍ", "a man of Banu Asad");
+    /// 4. his page's English name;
+    /// 5. nothing ("" : the diagram then shows the Arabic alone, and the line says "a narrator").
     func narrator(arabic: String, id: Int?) -> String {
-        if let id, let profile = HadithNarratorStore.shared.profile(id: id), !profile.english.isEmpty {
-            return profile.english
-        }
-        let key = Self.fold(arabic)
-        // "حَدَّثَنَا أَبِي" (1,900 chains) and "عَنْ أُبَيٍّ" (twelve) fold to the same letters, and the
-        // script files both as a relation, so the vowels decide: a damma is Ubayy, any other mark
-        // is "my father", and a bare word is left unnamed.
+        let key = Self.key(arabic)
+        let pack = HadithChainStore.shared.pack
+        if let id, let written = pack?.phrase("\(id)|\(key)") { return written }
+        let profile = id.flatMap { HadithNarratorStore.shared.profile(id: $0)?.english } ?? ""
+        // "حَدَّثَنَا أَبِي" (1,900 chains) and "عَنْ أُبَيٍّ" (twelve) fold to the same letters, so the
+        // vowels decide: a damma is Ubayy, any other mark is "my father", and a bare word is whoever
+        // the engine says. Where it names no one the word is the relation: the engine files a bare
+        // "أبي" it takes for Ubayy under his page, and joins a kunyah ("عن أبي علي") to its name, so
+        // what is left is "حدثني أبي" in a text with no vowels (Riyad as-Salihin 118, ash-Shama'il 216).
         if key == "ابي" {
             let marks = arabic.unicodeScalars.filter { (0x064B...0x0652).contains($0.value) }
-            if marks.contains(where: { $0.value == 0x064F }) { return "Ubayy" }
-            return marks.isEmpty ? "" : "my father"
+            if marks.contains(where: { $0.value == 0x064F }) { return profile.isEmpty ? "Ubayy" : profile }
+            return marks.isEmpty && !profile.isEmpty ? profile : "my father"
         }
-        return Self.relations[key] ?? Self.unnamed[key] ?? ""
+        if let relation = Self.relations[key] { return relation }
+        if let described = Self.unnamed[key] ?? pack?.phrase(key) { return described }
+        return profile
+    }
+
+    /// Who a relation is, where the engine knows him: the chip reads "his father" as the Arabic
+    /// writes it ("عَنْ أَبِيهِ"), and his name follows it, "his father · Urwah ibn az-Zubair" (Abu,
+    /// 2026-12-08, choice 1 of Docs/Hadith/Chain Open Questions.md; until then the reader had to
+    /// open the page to learn who he was). Nil where the chain names him itself, where the engine
+    /// knows no one, and where his page is titled by the relation and so names no one either. The
+    /// name is the engine's reading of who he is, not the narration's words: a mistaken tag shows
+    /// here, which is why the relation stays the chip's own English.
+    func relative(arabic: String, id: Int?) -> String? {
+        guard let id else { return nil }
+        let key = Self.key(arabic)
+        let reading = narrator(arabic: arabic, id: id)
+        let isRelation = key == "ابي" ? reading == "my father" : (key != "امراه" && Self.relations[key] == reading)
+        guard isRelation, let profile = HadithNarratorStore.shared.profile(id: id), !profile.english.isEmpty else { return nil }
+        let title = Self.key(profile.name)
+        guard title != "ابي", title != key, Self.relations[title] == nil else { return nil }
+        return profile.english
     }
 
     // MARK: The chain as a sentence
@@ -798,7 +996,8 @@ struct HadithIsnadEnglish {
     /// Khilas") rather than after it ("Sufyan narrated to us").
     static func leads(_ transmission: String) -> Bool {
         transmission == "from" || transmission.hasPrefix("that") || transmission.contains("heard")
-            || transmission.contains("read")
+            || transmission.contains("read") || transmission == "I asked" || transmission == "I met"
+            || transmission == "with"
     }
 
     /// One generation of the chain's English line (`HadithChainDecoder.englishLine`): the narrators
@@ -810,6 +1009,9 @@ struct HadithIsnadEnglish {
         if transmission.hasPrefix("that") { return "that \(who)" }
         if transmission == "heard" { return "he heard \(who)" }
         if transmission == "I heard him" { return "I heard \(who)" }
+        // "عن عمرو سمعه من جابر" (62 chains): the word already holds what was heard, so the name
+        // follows a "from". Until 2026-12-06 the line read "heard it Jabir ibn Abdullah".
+        if transmission == "heard it" { return "he heard it from \(who)" }
         if leads(transmission) { return "\(transmission) \(who)" }
         for pronoun in ["she ", "the two ", "they "] where transmission.hasPrefix(pronoun) {
             return "\(who) \(transmission.dropFirst(pronoun.count))"

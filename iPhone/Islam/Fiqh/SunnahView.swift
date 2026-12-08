@@ -154,7 +154,7 @@ struct SunnahView: View {
                         ]
                     ) {
                         SunnahDayDialArt()
-                    })
+                    }.folding(.message))
 
                     StrongestSection(
                         title: "MOST EMPHASISED",

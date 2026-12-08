@@ -127,6 +127,9 @@ struct TashkeelLettersView: View {
                 allMarksSection
                 tanweenWordsSection
                 defaultTashkeelSection
+                #if os(iOS)
+                historySection
+                #endif
             }
             .themedListRowBackground()
 
@@ -139,13 +142,14 @@ struct TashkeelLettersView: View {
         }
         #if DEBUG
         // "-tashkeelScrollTo tanweenWords": the section below the fold into a screenshot (the page
-        // cannot be scrolled from a script).
+        // cannot be scrolled from a script). A target ending in "End" is a row brought up from the
+        // bottom ("historyEnd": the foot of the stages card, above its door).
         .onAppear {
             let arguments = ProcessInfo.processInfo.arguments
             if let idx = arguments.firstIndex(of: "-tashkeelScrollTo"), arguments.indices.contains(idx + 1) {
                 let target = arguments[idx + 1]
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                    withAnimation { proxy.scrollTo("tashkeelSection_" + target, anchor: .top) }
+                    withAnimation { proxy.scrollTo("tashkeelSection_" + target, anchor: target.hasSuffix("End") ? .bottom : .top) }
                 }
             }
         }
@@ -503,6 +507,24 @@ struct TashkeelLettersView: View {
             Text("WHEN NO MARKS ARE PRINTED")
         }
     }
+
+    #if os(iOS)
+    /// Where these marks came from (Abu, 2026-12-06: "add arabic dots and tashkeel origins ... how and when they
+    /// were added and what they looked like", then "put part of it in arabic"): the Preservation article's
+    /// stages card, and a door to that article for the whole story.
+    private var historySection: some View {
+        Section {
+            // Translated here, unlike in the article (`ScriptStagesCard.translated`).
+            ScriptStagesCard(translated: true)
+            ArticleDoorRow(door: .article("PreservationScriptView"))
+                .id("tashkeelSection_historyEnd")
+        } header: {
+            Text("WHERE THESE MARKS CAME FROM").id("tashkeelSection_history")
+        } footer: {
+            Text("None of these marks were in the first copies of the Quran. Scholars added them over the next century and a half to record how it was already recited, and the muSHaf still keeps its letters as Uthman’s scribes wrote them.")
+        }
+    }
+    #endif
 
     private func allMarksRow(_ letter: LetterData) -> some View {
         let id = "allMarks:\(letter.id)"
@@ -938,6 +960,14 @@ struct ArabicLetterPage: View {
     }
     #endif
 
+    /// "LETTER 10 OF 28" for one of the 28, nil for the rest.
+    private var letterPosition: String? {
+        guard let index = standardArabicLetters.firstIndex(where: { $0.id == letterData.id }) else { return nil }
+        let place = "\(index + 1)".localizedDigits
+        let total = "\(standardArabicLetters.count)".localizedDigits
+        return String(localized: "LETTER \(place) OF \(total)")
+    }
+
     /// The top of the page: the letter large in a tinted tile, its name in both scripts beside it, and
     /// a button that says the name. The Tashkeel table's specimen card, for a letter.
     private var letterHero: some View {
@@ -953,20 +983,37 @@ struct ArabicLetterPage: View {
                 .foregroundColor(settings.accentColor.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.3)
-                .frame(minWidth: 76)
+                .frame(minWidth: 80, minHeight: 80)
                 .padding(.vertical, useQuranicFontForLetter ? 0 : 8)
                 .padding(.horizontal, 6)
+                // A wash that deepens toward the corner and a hairline edge: the letter's tile, not a
+                // flat swatch.
                 .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(settings.accentColor.color.opacity(0.10))
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .fill(LinearGradient(
+                            colors: [settings.accentColor.color.opacity(0.20), settings.accentColor.color.opacity(0.06)],
+                            startPoint: .topLeading, endPoint: .bottomTrailing
+                        ))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .strokeBorder(settings.accentColor.color.opacity(0.25), lineWidth: 1)
                 )
 
             VStack(alignment: .leading, spacing: 3) {
+                // Where it falls in the alphabet ("LETTER 10 OF 28"); the special and non-Arabic
+                // letters are not counted in that run, so they show none.
+                if let position = letterPosition {
+                    Text(position)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(.secondary)
+                }
+
                 // The transliteration is the ANSWER to the glyph beside it, so it goes with the rest of
                 // the English when the reader is practising from the Arabic alone.
                 if showsReadings {
                     Text(letterData.transliteration.prefix(1).localizedUppercase + letterData.transliteration.dropFirst())
-                        .font(.headline)
+                        .font(.title3.weight(.bold))
                 }
 
                 Text(letterData.name)
@@ -1026,6 +1073,147 @@ struct ArabicLetterPage: View {
         "ظ": String(localized: "It clamps the tongue too, so it stays clearly heavy even under a kasra (ظِلّٗا)."),
     ]
 
+    /// The letter's family on the Heavy or Light axis ("Depends on Context", "Heaviest", ...): the same
+    /// family the alphabet groups it under and the chip at the top names.
+    private var weightFamily: LetterFamily? {
+        profileLetter.flatMap { LetterTraits.family(of: $0, on: .weight) }
+    }
+
+    /// The chips' tint, so the card and the chip above it read as one.
+    private var weightTint: Color {
+        weightFamily?.legendColor ?? settings.accentColor.color
+    }
+
+    /// The card that opens LIGHT / HEAVY PRONUNCIATION: the family's icon and Arabic name beside what
+    /// the letter is, where it sits between light and heaviest, then the rule in a sentence.
+    private func weightSummary(_ weight: LetterWeight) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                Image(systemName: weightFamily?.systemImage ?? "scalemass")
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(weightTint)
+                    .frame(width: 44, height: 44)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(weightTint.opacity(0.14))
+                    )
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    // The letter itself is described, so the masculine adjective (mufakhkham /
+                    // muraqqaq) is what applies - not the feminine noun for the act (tafkhim's
+                    // "mufakhkhamah").
+                    Text(weight == .heavy ? String(localized: "Heavy letter (Mufakhkham)")
+                        : weight == .light ? String(localized: "Light letter (Muraqqaq)")
+                        : weight == .conditional ? String(localized: "Conditional letter")
+                        : String(localized: "Follows previous letter"))
+                        .font(.headline)
+
+                    if let family = weightFamily {
+                        Text(family.arabic)
+                            .font(.subheadline)
+                            .foregroundColor(weightTint)
+                    }
+                }
+            }
+
+            #if os(iOS)
+            LetterWeightScale(lit: weightScaleSteps(weight), caption: weightFamily?.displayMeaning ?? "")
+
+            weightDiagram(weight)
+            #endif
+
+            // A plain light/heavy letter carries no rule of its own, and used to show nothing
+            // here at all - which made the two letters that DO spell it out (waaw and yaa:
+            // "pronounced as a light letter in all positions") look special. They aren't; they
+            // were simply the only ones that said so. Every unconditional letter now says it, in
+            // the same words.
+            // `weightRule` is English data (the search and its semantic corpus read it).
+            if !weightRuleIsDrawn,
+               let rule = letterData.weightRule?.localizedDisplay ?? Self.alwaysWeightRule(for: weight, letterData: letterData) {
+                // Laam's rule names Allah ("Heavy only in the Name of Allah...").
+                Text.islamText(rule, highlightAllah: settings.highlightAllahNamesIslam)
+                    .font(.body)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    /// The three letters whose weight is a decision (raa, laam, alif) draw it as a tree on the phone
+    /// (`WeightRuleTree`, Abu, 2026-12-06: "i love those diagrams ... add more and more in arabic"), and
+    /// the tree says everything the rule's paragraph did, so the paragraph steps aside there.
+    private var weightRuleIsDrawn: Bool {
+        #if os(iOS)
+        return ["ر", "ل", "ا"].contains(profileLetter ?? "")
+        #else
+        return false
+        #endif
+    }
+
+    #if os(iOS)
+    /// The letter's weight drawn: the decision for raa, laam and alif, how heavy a heavy letter sounds
+    /// under each mark, and for a light letter where it stands in the alphabet.
+    @ViewBuilder
+    private func weightDiagram(_ weight: LetterWeight) -> some View {
+        switch profileLetter {
+        case "ر", "ل", "ا": WeightRuleTree(letter: profileLetter ?? "")
+        default:
+            if weight == .heavy, let letter = profileLetter {
+                TafkheemRanksDiagram(letter: letter)
+            } else if weight == .light {
+                LetterMapDiagram(.weights, current: letterData.letter)
+            }
+        }
+    }
+
+    /// The steps of Light, Heavy, Heaviest this letter can take: raa and laam either of the first two,
+    /// alif any (it copies the letter before), ق غ خ heavy, the four that clamp heaviest.
+    private func weightScaleSteps(_ weight: LetterWeight) -> Set<Int> {
+        switch weight {
+        case .light: return [0]
+        case .conditional: return [0, 1]
+        case .followsPrevious: return [0, 1, 2]
+        case .heavy:
+            return profileLetter.map { LetterWeightExamples.clampedLetters.contains($0) } == true ? [2] : [1]
+        }
+    }
+    #endif
+
+    /// The course lesson for this letter's weight: the raa's and the Name's have their own.
+    private var weightLesson: (id: String, title: String) {
+        switch profileLetter {
+        case "ر": return ("ra-tafkheem-tarqeeq", String(localized: "The Raa, Case by Case"))
+        case "ل": return ("lafz-al-jalalah", String(localized: "The Lam of the Name of Allah"))
+        default: return ("heavy-light-letters", String(localized: "Heavy and Light"))
+        }
+    }
+
+    #if os(iOS)
+    /// The Quran words that show the letter's weight, a section per case (`LetterWeightExamples`).
+    @ViewBuilder
+    private var weightExampleSections: some View {
+        if let profileLetter {
+            ForEach(LetterWeightExamples.groups(for: profileLetter), id: \.group) { entry in
+                Section {
+                    ForEach(entry.examples, id: \.self) { example in
+                        LetterWeightExampleRow(example: example)
+                    }
+                } header: {
+                    Text(entry.group.title)
+                } footer: {
+                    Text(entry.group.footer(for: profileLetter))
+                }
+                #if DEBUG
+                // "-scrollToWeightGroup <Group rawValue>" brings one case to the top, e.g. raaHeavyAfterKasrah.
+                .id("weightGroup_" + entry.group.rawValue)
+                #endif
+            }
+        }
+    }
+    #endif
+
     private var nonArabicBaseSound: String {
         switch letterData.transliteration {
         case "pe": return "p"
@@ -1049,9 +1237,13 @@ struct ArabicLetterPage: View {
                 .onAppear {
                     let arguments = ProcessInfo.processInfo.arguments
                     let target = arguments.contains("-scrollToVowelPairs") ? "vowelPairs"
+                        : arguments.contains("-scrollToWeight") ? "weightSection"
+                        : arguments.contains("-scrollToRules") ? "rulesSection"
                         : arguments.contains("-scrollToMakhrajCharts") ? "makhrajCharts"
                         : arguments.contains("-scrollToMakhraj") ? "makhrajPictures" : nil
-                    guard let target else { return }
+                    let groupTarget = arguments.firstIndex(of: "-scrollToWeightGroup")
+                        .flatMap { arguments.indices.contains($0 + 1) ? "weightGroup_" + arguments[$0 + 1] : nil }
+                    guard let target = groupTarget ?? target else { return }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                         withAnimation { proxy.scrollTo(target, anchor: .top) }
                     }
@@ -1120,30 +1312,25 @@ struct ArabicLetterPage: View {
 
             if let weight = letterData.weight {
                 Section(header: Text("LIGHT / HEAVY PRONUNCIATION")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                            // The letter itself is described, so the masculine adjective (mufakhkham /
-                            // muraqqaq) is what applies - not the feminine noun for the act (tafkhim's
-                            // "mufakhkhamah").
-                            Text(weight == .heavy ? String(localized: "Heavy letter (Mufakhkham)")
-                                : weight == .light ? String(localized: "Light letter (Muraqqaq)")
-                             : weight == .conditional ? String(localized: "Conditional letter")
-                             : String(localized: "Follows previous letter"))
-                            .font(.headline)
+                    weightSummary(weight)
 
-                        // A plain light/heavy letter carries no rule of its own, and used to show nothing
-                        // here at all - which made the two letters that DO spell it out (waaw and yaa:
-                        // "pronounced as a light letter in all positions") look special. They aren't; they
-                        // were simply the only ones that said so. Every unconditional letter now says it, in
-                        // the same words.
-                        // `weightRule` is English data (the search and its semantic corpus read it).
-                        if let rule = letterData.weightRule?.localizedDisplay ?? Self.alwaysWeightRule(for: weight, letterData: letterData) {
-                            // Laam's rule names Allah ("Heavy only in the Name of Allah...").
-                            Text.islamText(rule, highlightAllah: settings.highlightAllahNamesIslam)
-                                .font(.body)
-                                .foregroundColor(.secondary)
-                        }
+                    #if os(iOS)
+                    // Its own List row (one link per row): the course lesson that goes through it case by case.
+                    TajweedLessonLink(lessonID: weightLesson.id) {
+                        Label(weightLesson.title, systemImage: "book")
+                            .font(.body)
+                            .foregroundColor(settings.accentColor.color)
                     }
+                    #endif
                 }
+                #if DEBUG
+                .id("weightSection")
+                #endif
+
+                #if os(iOS)
+                // The letter's weight in Quran words, right under the rule they show (Abu, 2026-12-05).
+                weightExampleSections
+                #endif
             }
 
             // The five qalqalah letters carry their bounce wherever they appear - name the rule on the
@@ -3188,10 +3375,14 @@ struct ArabicExampleRow: View {
     /// Which occurrence of `highlightLetter` to tint, as a letter index into the word (a yaa or waaw
     /// can appear twice, once in each of its roles). Nil tints the first.
     var highlightIndex: Int? = nil
+    /// The words already in the reader's tajweed colors (`TajweedRuleExampleRow`), drawn instead of
+    /// `arabic` once the paint lands.
+    var painted: AttributedString? = nil
 
     private var useQuranicFont: Bool { useFontArabic }
 
     private var arabicText: Text {
+        if let painted { return Text(painted) }
         if let highlightLetter,
            let range = ArabicLetterMatch.range(of: highlightLetter, in: arabic, letterIndex: highlightIndex) {
             var attributed = AttributedString(arabic)
@@ -4226,3 +4417,570 @@ struct LaamAlifHamzaSections: View {
         .accessibilityElement(children: .combine)
     }
 }
+
+
+#if os(iOS)
+// MARK: - Heavy and light, in the Quran's own words
+
+/// One Quran word (or two) that shows a letter's weight: the raa's cases, the laam and the Name of Allah,
+/// the alif following its neighbour, a heavy letter at its fullest and under a kasra, a light letter
+/// beside a heavy one (Abu, 2026-12-05: "Give examples of laam light and heavy and raa light and heavy
+/// and Allah's name"). Every spelling was cut from the Hafs text by reference with a script, never typed,
+/// and `LetterWeightExampleTests` holds each `verdict` to the engine's own `letterWeights`.
+struct LetterWeightExample: Hashable {
+    enum Group: String, CaseIterable {
+        case raaHeavy, raaLight, raaHeavyAfterKasrah, raaStop, laamLight, allahHeavy, allahLight, alifFollows, heavyRange, lightBeside
+
+        var title: String {
+            switch self {
+            case .raaHeavy: return String(localized: "HEAVY RAA")
+            case .raaLight: return String(localized: "LIGHT RAA")
+            case .raaHeavyAfterKasrah: return String(localized: "HEAVY, EVEN AFTER A KASRAH")
+            case .raaStop: return String(localized: "RAA WHEN YOU STOP ON IT")
+            case .laamLight: return String(localized: "LIGHT LAAM")
+            case .allahHeavy: return String(localized: "ALLAH'S NAME: HEAVY LAAM")
+            case .allahLight: return String(localized: "ALLAH'S NAME: LIGHT LAAM")
+            case .alifFollows: return String(localized: "ALIF FOLLOWS THE LETTER BEFORE")
+            case .heavyRange: return String(localized: "HOW HEAVY")
+            case .lightBeside: return String(localized: "LIGHT BESIDE A HEAVY LETTER")
+            }
+        }
+
+        var systemImage: String {
+            switch self {
+            case .raaHeavy, .raaHeavyAfterKasrah, .allahHeavy: return "scalemass.fill"
+            case .raaLight, .laamLight, .allahLight, .lightBeside: return "scalemass"
+            case .raaStop: return "pause.circle"
+            case .alifFollows: return "arrow.left"
+            case .heavyRange: return "dial.medium"
+            }
+        }
+
+        /// What every example under the header shares, said once.
+        func footer(for letter: String) -> String {
+            switch self {
+            case .raaHeavy:
+                return String(localized: "Heavy when the raa carries a fathah or a dammah, or when its sukoon follows one. Heavy letters are colored as the Quran reader colors them.")
+            case .raaLight:
+                return String(localized: "Light when the raa carries a kasrah, or when its sukoon follows an original kasrah.")
+            case .raaHeavyAfterKasrah:
+                // Al-Jazariyyah: the raa after a kasrah is light "unless a letter of elevation follows it, or
+                // the kasrah is not original". These two rows are the "unless" (Abu, 2026-12-06, read them as
+                // mistakes: "the raa should not be heavy in all these examples"), so they get a header that
+                // says so instead of sitting among the plain heavy ones.
+                return String(localized: "A kasrah before a raa with sukoon makes it light only when the kasrah is the word's own and no heavy letter follows the raa in the same word. Here one of the two fails, so the raa stays heavy.")
+            case .raaStop:
+                return String(localized: "A stop takes the raa's own vowel away, so the vowel before it decides: after a fathah or a dammah it is heavy, after a kasrah or a long ee it is light.")
+            case .laamLight:
+                return String(localized: "Every laam is light, whatever its vowel and whoever its neighbours, outside the Name of Allah.")
+            case .allahHeavy:
+                return String(localized: "After a fathah or a dammah, and when you start on the Name, its laam is heavy: a full, deep \u{201C}Allaah\u{201D}.")
+            case .allahLight:
+                return String(localized: "After a kasrah its laam is light, as in the basmalah.")
+            case .alifFollows:
+                return String(localized: "Alif has no weight of its own: it is heavy after a heavy letter and light after a light one.")
+            case .heavyRange:
+                return LetterWeightExamples.clampedLetters.contains(letter)
+                    ? String(localized: "Its vowel sets how full it sounds: fullest with a fathah, lightest under a kasrah. It clamps the tongue as well, so even under a kasrah it stays clearly heavy.")
+                    : String(localized: "Its vowel sets how full it sounds: fullest with a fathah, lightest under a kasrah. It only raises the tongue, so under a kasrah it is the lightest heavy sound there is: lighter, never light.")
+            case .lightBeside:
+                return String(localized: "A heavy neighbour tempts the tongue to thicken this letter too. Keep it low and thin, and let only the heavy letter rise.")
+            }
+        }
+    }
+
+    let group: Group
+    /// The words exactly as the Hafs text spells them.
+    let text: String
+    let surah: Int
+    let ayah: Int
+    /// How the words read, in the app's transliteration.
+    let reading: String
+    /// The letter the example is about.
+    let target: Character
+    /// Which of `target`'s letters in `text` it is (0 is the first): the Name's laam is the second ل of
+    /// ٱللَّه, and the third of ٱلۡحَمۡدُ لِلَّهِ.
+    var occurrence: Int = 0
+    /// What the letter is here. The engine is asked again on screen; the tests keep the two equal.
+    let verdict: TajweedLetterWeight.Kind
+    /// Why, in a few words.
+    let note: String
+
+    var citation: String {
+        let reference = "\(surah):\(ayah)".localizedDigits
+        return String(localized: "Quran \(reference)")
+    }
+
+    /// The target letter's place in `text` (UTF-16, as `TajweedLetterWeight.offset` counts it) and the
+    /// letter with its marks, read off `text`'s own grapheme clusters, the units the engine walks.
+    static func target(_ target: Character, occurrence: Int, in text: String) -> (offset: Int, letter: String)? {
+        let scalar = target.unicodeScalars.first
+        var offset = 0
+        var seen = 0
+        for character in text {
+            defer { offset += character.utf16.count }
+            guard character.unicodeScalars.first == scalar else { continue }
+            if seen == occurrence {
+                return (offset, QuranFragmentPaint.withoutPauseMarks(String(character)))
+            }
+            seen += 1
+        }
+        return nil
+    }
+}
+
+enum LetterWeightExamples {
+    /// The four that clamp the tongue (itbaq): the heaviest of the seven.
+    static let clampedLetters: Set<String> = ["ص", "ض", "ط", "ظ"]
+
+    /// By `LetterTraits.profileLetter`: the 28 and the hamza.
+    static let byLetter: [String: [LetterWeightExample]] = [
+        "ر": [
+            .init(group: .raaHeavy, text: "رَبِّ", surah: 1, ayah: 2, reading: "rabbi", target: "ر", verdict: .heavy,
+                  note: String(localized: "Fathah on the raa")),
+            .init(group: .raaHeavy, text: "رُزِقُواْ", surah: 2, ayah: 25, reading: "ruziqoo", target: "ر", verdict: .heavy,
+                  note: String(localized: "Dammah on the raa")),
+            .init(group: .raaHeavy, text: "ٱلۡقُرۡءَانُ", surah: 2, ayah: 185, reading: "al-qur'aanu", target: "ر", verdict: .heavy,
+                  note: String(localized: "Sukoon, after a dammah")),
+            .init(group: .raaLight, text: "رِجَالٞ", surah: 24, ayah: 37, reading: "rijaalun", target: "ر", verdict: .light,
+                  note: String(localized: "Kasrah on the raa")),
+            .init(group: .raaLight, text: "فِرۡعَوۡنَ", surah: 2, ayah: 49, reading: "fir'awna", target: "ر", verdict: .light,
+                  note: String(localized: "Sukoon, after a kasrah")),
+            .init(group: .raaHeavyAfterKasrah, text: "ٱرۡجِعِيٓ", surah: 89, ayah: 28, reading: "irji'ee", target: "ر", verdict: .heavy,
+                  note: String(localized: "The kasrah is hamzatul waSl's, there only to start the word")),
+            // Reading on, the kasrah IS heard right before the raa, and it still does not count (2026-12-07).
+            .init(group: .raaHeavyAfterKasrah, text: "أَمِ ٱرۡتَابُوٓاْ", surah: 24, ayah: 50, reading: "amir-taaboo", target: "ر", verdict: .heavy,
+                  note: String(localized: "Read on: the meem's kasrah is only there to keep two sukoons apart")),
+            .init(group: .raaHeavyAfterKasrah, text: "قِرۡطَاسٖ", surah: 6, ayah: 7, reading: "qirTaasin", target: "ر", verdict: .heavy,
+                  note: String(localized: "The heavy Taa right after it keeps it heavy")),
+            .init(group: .raaStop, text: "ٱلۡقَدۡرِ", surah: 97, ayah: 1, reading: "al-qadr", target: "ر", verdict: .heavy,
+                  note: String(localized: "Stopped on: the last vowel before it is a fathah")),
+            .init(group: .raaStop, text: "خَبِيرٞ", surah: 2, ayah: 234, reading: "khabeer", target: "ر", verdict: .light,
+                  note: String(localized: "Stopped on, after a long ee")),
+        ],
+        "ل": [
+            .init(group: .laamLight, text: "قُلۡ", surah: 112, ayah: 1, reading: "qul", target: "ل", verdict: .light,
+                  note: String(localized: "Light, even with a sukoon after a dammah")),
+            .init(group: .laamLight, text: "خَلَقَ", surah: 2, ayah: 29, reading: "khalaqa", target: "ل", verdict: .light,
+                  note: String(localized: "Light, between the heavy khaa and qaaf")),
+            .init(group: .allahHeavy, text: "خَتَمَ ٱللَّهُ", surah: 2, ayah: 7, reading: "khatama-llaahu", target: "ل", occurrence: 1, verdict: .heavy,
+                  note: String(localized: "After a fathah")),
+            .init(group: .allahHeavy, text: "رَّسُولُ ٱللَّهِۚ", surah: 48, ayah: 29, reading: "rasoolu-llaahi", target: "ل", occurrence: 2, verdict: .heavy,
+                  note: String(localized: "After a dammah")),
+            .init(group: .allahHeavy, text: "ٱللَّهُ", surah: 2, ayah: 255, reading: "Allaahu", target: "ل", occurrence: 1, verdict: .heavy,
+                  note: String(localized: "Starting on the Name")),
+            .init(group: .allahLight, text: "بِسۡمِ ٱللَّهِ", surah: 1, ayah: 1, reading: "bismi-llaahi", target: "ل", occurrence: 1, verdict: .light,
+                  note: String(localized: "After a kasrah")),
+            .init(group: .allahLight, text: "ٱلۡحَمۡدُ لِلَّهِ", surah: 1, ayah: 2, reading: "al-Hamdu lillaahi", target: "ل", occurrence: 2, verdict: .light,
+                  note: String(localized: "After the kasrah of the laam before it")),
+        ],
+        "ا": [
+            .init(group: .alifFollows, text: "قَالَ", surah: 2, ayah: 30, reading: "qaala", target: "ا", verdict: .heavy,
+                  note: String(localized: "After the heavy qaaf")),
+            .init(group: .alifFollows, text: "ٱلنَّاسِ", surah: 114, ayah: 1, reading: "an-naas", target: "ا", verdict: .light,
+                  note: String(localized: "After the light noon")),
+        ],
+        "ق": [
+            .init(group: .heavyRange, text: "قَالَ", surah: 2, ayah: 30, reading: "qaala", target: "ق", verdict: .heavy,
+                  note: String(localized: "Fathah and alif: at its fullest")),
+            .init(group: .heavyRange, text: "قِيلَ", surah: 2, ayah: 11, reading: "qeela", target: "ق", verdict: .heavyLightest,
+                  note: String(localized: "Kasrah: at its lightest, still heavy")),
+        ],
+        "ص": [
+            .init(group: .heavyRange, text: "صَبَرُواْ", surah: 13, ayah: 22, reading: "Sabaroo", target: "ص", verdict: .heavy,
+                  note: String(localized: "Fathah: full")),
+            .init(group: .heavyRange, text: "صِرَٰطَ", surah: 1, ayah: 7, reading: "Siraata", target: "ص", verdict: .heavyLighter,
+                  note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
+        ],
+        "ض": [
+            .init(group: .heavyRange, text: "ضَرَبَ", surah: 14, ayah: 24, reading: "Daraba", target: "ض", verdict: .heavy,
+                  note: String(localized: "Fathah: full")),
+            .init(group: .heavyRange, text: "ضِيزَىٰٓ", surah: 53, ayah: 22, reading: "Deezaa", target: "ض", verdict: .heavyLighter,
+                  note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
+        ],
+        "ط": [
+            .init(group: .heavyRange, text: "طَالُوتَ", surah: 2, ayah: 247, reading: "Taaloota", target: "ط", verdict: .heavy,
+                  note: String(localized: "Fathah and alif: at its fullest")),
+            .init(group: .heavyRange, text: "طِبۡتُمۡ", surah: 39, ayah: 73, reading: "Tibtum", target: "ط", verdict: .heavyLighter,
+                  note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
+        ],
+        "ظ": [
+            .init(group: .heavyRange, text: "ظَلَمُوٓاْ", surah: 2, ayah: 165, reading: "Zalamoo", target: "ظ", verdict: .heavy,
+                  note: String(localized: "Fathah: full")),
+            .init(group: .heavyRange, text: "ظِلّٗا", surah: 4, ayah: 57, reading: "Zillan", target: "ظ", verdict: .heavyLighter,
+                  note: String(localized: "Kasrah: a little lighter, still clearly heavy")),
+        ],
+        "غ": [
+            .init(group: .heavyRange, text: "غَفُورٞ", surah: 2, ayah: 173, reading: "ghafoorun", target: "غ", verdict: .heavy,
+                  note: String(localized: "Fathah: full")),
+            .init(group: .heavyRange, text: "وَغِيضَ", surah: 11, ayah: 44, reading: "wa gheeDa", target: "غ", verdict: .heavyLightest,
+                  note: String(localized: "Kasrah: at its lightest, still heavy")),
+        ],
+        "خ": [
+            .init(group: .heavyRange, text: "خَلَقَ", surah: 2, ayah: 29, reading: "khalaqa", target: "خ", verdict: .heavy,
+                  note: String(localized: "Fathah: full")),
+            .init(group: .heavyRange, text: "خِيفَةٗ", surah: 20, ayah: 67, reading: "kheefatan", target: "خ", verdict: .heavyLightest,
+                  note: String(localized: "Kasrah: at its lightest, still heavy")),
+        ],
+        "ء": [
+            .init(group: .lightBeside, text: "أَصۡحَٰبُ", surah: 2, ayah: 39, reading: "aS-Haabu", target: "أ", verdict: .light,
+                  note: String(localized: "Light hamzah, before the heavy saad")),
+        ],
+        "ب": [
+            .init(group: .lightBeside, text: "قَبۡلِكَ", surah: 2, ayah: 4, reading: "qablika", target: "ب", verdict: .light,
+                  note: String(localized: "Light, after the heavy qaaf")),
+        ],
+        "ت": [
+            .init(group: .lightBeside, text: "ٱلۡمُتَّقِينَ", surah: 2, ayah: 180, reading: "al-muttaqeena", target: "ت", verdict: .light,
+                  note: String(localized: "Light, before the heavy qaaf")),
+        ],
+        "ث": [
+            .init(group: .lightBeside, text: "مِثۡقَالَ", surah: 4, ayah: 40, reading: "mithqaala", target: "ث", verdict: .light,
+                  note: String(localized: "Light, before the heavy qaaf")),
+        ],
+        "ج": [
+            .init(group: .lightBeside, text: "نَضِجَتۡ", surah: 4, ayah: 56, reading: "naDijat", target: "ج", verdict: .light,
+                  note: String(localized: "Light, after the heavy daad")),
+        ],
+        "ح": [
+            .init(group: .lightBeside, text: "ٱلۡحَقُّ", surah: 2, ayah: 26, reading: "al-Haqqu", target: "ح", verdict: .light,
+                  note: String(localized: "Light, before the heavy qaaf")),
+        ],
+        "د": [
+            .init(group: .lightBeside, text: "قَدۡ", surah: 2, ayah: 60, reading: "qad", target: "د", verdict: .light,
+                  note: String(localized: "Light, after the heavy qaaf")),
+        ],
+        "ذ": [
+            .init(group: .lightBeside, text: "أَخَذَ", surah: 3, ayah: 81, reading: "akhadha", target: "ذ", verdict: .light,
+                  note: String(localized: "Light, after the heavy khaa")),
+        ],
+        "ز": [
+            .init(group: .lightBeside, text: "رِزۡقٗا", surah: 2, ayah: 22, reading: "rizqan", target: "ز", verdict: .light,
+                  note: String(localized: "Light, before the heavy qaaf")),
+        ],
+        "س": [
+            .init(group: .lightBeside, text: "يَبۡسُطُ", surah: 13, ayah: 26, reading: "yabsuTu", target: "س", verdict: .light,
+                  note: String(localized: "Light, before the heavy Taa")),
+        ],
+        "ش": [
+            .init(group: .lightBeside, text: "يَخۡشَىٰ", surah: 20, ayah: 3, reading: "yakhshaa", target: "ش", verdict: .light,
+                  note: String(localized: "Light, after the heavy khaa")),
+        ],
+        "ع": [
+            .init(group: .lightBeside, text: "عَظِيمٞ", surah: 2, ayah: 7, reading: "'aZeemun", target: "ع", verdict: .light,
+                  note: String(localized: "Light, before the heavy Zaa")),
+        ],
+        "ف": [
+            .init(group: .lightBeside, text: "فَقَالَ", surah: 2, ayah: 31, reading: "faqaala", target: "ف", verdict: .light,
+                  note: String(localized: "Light, before the heavy qaaf")),
+        ],
+        "ك": [
+            .init(group: .lightBeside, text: "خَلَقَكُمۡ", surah: 2, ayah: 21, reading: "khalaqakum", target: "ك", verdict: .light,
+                  note: String(localized: "Light, after the heavy qaaf")),
+        ],
+        "م": [
+            .init(group: .lightBeside, text: "ٱلۡمَصِيرُ", surah: 2, ayah: 126, reading: "al-maSeeru", target: "م", verdict: .light,
+                  note: String(localized: "Light, before the heavy saad")),
+        ],
+        "ن": [
+            .init(group: .lightBeside, text: "ٱلشَّيۡطَٰنُ", surah: 2, ayah: 36, reading: "ash-shayTaanu", target: "ن", verdict: .light,
+                  note: String(localized: "Light, after the heavy Taa")),
+        ],
+        "ه": [
+            .init(group: .lightBeside, text: "فَوۡقَهُمۡ", surah: 2, ayah: 212, reading: "fawqahum", target: "ه", verdict: .light,
+                  note: String(localized: "Light, after the heavy qaaf")),
+        ],
+        "و": [
+            .init(group: .lightBeside, text: "وَقَالَ", surah: 2, ayah: 118, reading: "wa qaala", target: "و", verdict: .light,
+                  note: String(localized: "Light, before the heavy qaaf")),
+        ],
+        "ي": [
+            .init(group: .lightBeside, text: "خَيۡرٞ", surah: 2, ayah: 54, reading: "khayrun", target: "ي", verdict: .light,
+                  note: String(localized: "Light, after the heavy khaa")),
+        ],
+    ]
+
+    /// A letter's examples under their headers, in the order they were written.
+    /// A raa with a sukoon right after hamzatul waSl, for the Hamzatul WaSl page (Abu, 2026-12-07, after
+    /// reading ٱرۡجِعِيٓ's raa light because you start the word on "i": "YO WHAT THE HECK HOW DID I NOT KNOW
+    /// THAT okay can u add that somewhere in arabic too"). Started on, the kasrah is the hamza's; read on,
+    /// it only keeps two sukoons apart. Cut from the Hafs text like every example here.
+    static let afterHamzatulWasl: [LetterWeightExample] = [
+        .init(group: .raaHeavyAfterKasrah, text: "ٱرۡجِعِيٓ", surah: 89, ayah: 28, reading: "irji'ee", target: "ر", verdict: .heavy,
+              note: String(localized: "Return: you start on \u{201C}i\u{201D}, and the raa is still heavy")),
+        .init(group: .raaHeavyAfterKasrah, text: "ٱرۡكَعُواْ", surah: 22, ayah: 77, reading: "irka'oo", target: "ر", verdict: .heavy,
+              note: String(localized: "Bow: you start on \u{201C}i\u{201D}, and the raa is still heavy")),
+        .init(group: .raaHeavyAfterKasrah, text: "ٱرۡكَبُواْ", surah: 11, ayah: 41, reading: "irkaboo", target: "ر", verdict: .heavy,
+              note: String(localized: "Embark: you start on \u{201C}i\u{201D}, and the raa is still heavy")),
+        .init(group: .raaHeavyAfterKasrah, text: "أَمِ ٱرۡتَابُوٓاْ", surah: 24, ayah: 50, reading: "amir-taaboo", target: "ر", verdict: .heavy,
+              note: String(localized: "Read on: the meem's kasrah is only there to keep two sukoons apart")),
+    ]
+
+    static func groups(for letter: String) -> [(group: LetterWeightExample.Group, examples: [LetterWeightExample])] {
+        var order: [LetterWeightExample.Group] = []
+        var rows: [LetterWeightExample.Group: [LetterWeightExample]] = [:]
+        for example in byLetter[letter] ?? [] {
+            if rows[example.group] == nil { order.append(example.group) }
+            rows[example.group, default: []].append(example)
+        }
+        return order.map { ($0, rows[$0] ?? []) }
+    }
+}
+
+/// A few words of the Quran in the reader's tajweed colors: the WHOLE ayah is painted (so a rule that
+/// reads across the words around them, or a stop at the ayah's end, comes out exactly as the reader
+/// paints it), then the words are cut out of it. Cutting a fragment and painting it alone would make
+/// its last letter a stop.
+enum QuranFragmentPaint {
+    struct Result: Equatable {
+        /// The words with ONE rule's letters in that rule's color (`TajweedStore.exampleText`), nil
+        /// when the ayah has none of them.
+        let styled: AttributedString?
+        /// The engine's weight for each heavy letter, raa and laam of the Name inside the words.
+        let weights: [TajweedLetterWeight]
+        /// The words as the shipped text spells them, from which `weights`' offsets count.
+        let raw: String
+    }
+
+    /// The Hafs ayah's raw text and where `text` sits in it, matched word for word.
+    static func locate(_ text: String, surah: Int, ayah: Int) -> (raw: String, range: NSRange)? {
+        guard let verse = QuranData.shared.ayah(surah: surah, ayah: ayah) else { return nil }
+        let raw = verse.rawArabicText(surahId: surah, qiraahOverride: "")
+        let ranges = WordTokens.ranges(in: raw)
+        let ns = raw as NSString
+        let tokens = ranges.map { ns.substring(with: $0) }
+        let wanted = WordTokens.tokens(in: text)
+        guard !wanted.isEmpty, tokens.count >= wanted.count else { return nil }
+        for start in 0...(tokens.count - wanted.count) where Array(tokens[start ..< start + wanted.count]) == wanted {
+            let first = ranges[start]
+            let last = ranges[start + wanted.count - 1]
+            return (raw, NSRange(location: first.location, length: NSMaxRange(last) - first.location))
+        }
+        return nil
+    }
+
+    /// Off the main thread: the paint is pure and its caches are `NSCache`s (the readers' `paintOffMain`).
+    static func paint(_ text: String, surah: Int, ayah: Int, category: TajweedLegendCategory?) async -> Result? {
+        await QuranData.shared.waitUntilLoaded()
+        return await Task.detached(priority: .userInitiated) { () -> Result? in
+            guard let (raw, range) = locate(text, surah: surah, ayah: ayah) else { return nil }
+            let words = (raw as NSString).substring(with: range)
+            var styled: AttributedString?
+            // `legendExamples` sees every rule, so a rule hidden in the reader still shows here: on a
+            // letter's page the color IS the lesson.
+            if let category,
+               let whole = TajweedStore.legendExamples.exampleText(surah: surah, ayah: ayah, text: raw, category: category) {
+                let cut = NSMutableAttributedString(attributedString: NSAttributedString(whole).attributedSubstring(from: range))
+                removePauseMarks(cut)
+                styled = AttributedString(cut)
+            }
+            let weights = TajweedStore.shared.letterWeights(text: raw, wordRange: range)
+            return Result(styled: styled, weights: weights, raw: words)
+        }.value
+    }
+
+    /// The small pause signs (U+06D6 to U+06DC) belong to the ayah, not to the words: cut out of it
+    /// they only read as stray marks.
+    static func isPauseMark(_ scalar: Unicode.Scalar) -> Bool {
+        (0x06D6...0x06DC).contains(scalar.value)
+    }
+
+    static func withoutPauseMarks(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter { !isPauseMark($0) }))
+    }
+
+    private static func removePauseMarks(_ attributed: NSMutableAttributedString) {
+        let units = Array(attributed.string.utf16)
+        for index in units.indices.reversed() {
+            if let scalar = Unicode.Scalar(UInt32(units[index])), isPauseMark(scalar) {
+                attributed.deleteCharacters(in: NSRange(location: index, length: 1))
+            }
+        }
+    }
+}
+
+extension TajweedLetterWeight.Kind {
+    /// The same words `TajweedLetterWeight.title` uses (one catalog key each).
+    var title: String {
+        switch self {
+        case .heavy: return String(localized: "Heavy")
+        case .heavyLighter: return String(localized: "Heavy, a little lighter")
+        case .heavyLightest: return String(localized: "Heavy, at its lightest")
+        case .light: return String(localized: "Light")
+        }
+    }
+
+    var isHeavy: Bool { self != .light }
+}
+
+/// One example of a letter's weight: how it reads and why, the verdict on the letter with the letter
+/// itself in the reader's face, and the words in the reader's heavy-letter color. Tap to select it,
+/// then play, like every practice row on the page. The listen button's slot is always there, so
+/// selecting never moves or shrinks the Arabic (the practice tables' rule).
+struct LetterWeightExampleRow: View {
+    @Environment(\.appearance) private var appearance
+    /// Snapshotted at creation (the NameRow rule), like `ArabicExampleRow`.
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    @ObservedObject private var selection = ArabicPracticeSelection.shared
+
+    let example: LetterWeightExample
+    @State private var painted: QuranFragmentPaint.Result?
+
+    private var id: String { "weight:\(example.surah):\(example.ayah):" + example.text }
+
+    /// The engine's word on the letter when it gives one (heavy letters, raa, the Name's laam); the
+    /// table's own otherwise (an ordinary laam, an alif, a light letter, which the engine never lists).
+    private var resolved: (kind: TajweedLetterWeight.Kind, letter: String) {
+        let source = painted?.raw ?? example.text
+        let target = LetterWeightExample.target(example.target, occurrence: example.occurrence, in: source)
+        if let target, let weight = painted?.weights.first(where: { $0.offset == target.offset }) {
+            return (weight.kind, weight.letter)
+        }
+        return (example.verdict, target?.letter ?? String(example.target))
+    }
+
+    private var arabic: Text {
+        if let styled = painted?.styled { return Text(styled) }
+        return Text(QuranFragmentPaint.withoutPauseMarks(example.text))
+    }
+
+    var body: some View {
+        let isSelected = selection.isSelected(id)
+        let verdict = resolved
+        let tint = verdict.kind.isHeavy ? TajweedLegendCategory.tafkhim.color : Color.secondary
+
+        return HStack(alignment: .center, spacing: 10) {
+            VStack(alignment: .leading, spacing: 5) {
+                if !hideEnglish {
+                    Text(example.reading)
+                        .font(.subheadline.weight(.semibold))
+                        .leftToRightContent(true)
+                }
+
+                Text(example.note)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 6) {
+                    HStack(spacing: 5) {
+                        Text(verdict.letter)
+                            .font(appearance.quranArabicFont(size: 17, relativeTo: .subheadline))
+                            .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                            .lineLimit(1)
+                            .fixedSize()
+
+                        Text(verdict.kind.title)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .foregroundColor(tint)
+                    .background(Capsule().fill(tint.opacity(0.14)))
+
+                    Text(example.citation)
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer(minLength: 6)
+
+            PracticeListenButton(text: example.text)
+                .opacity(isSelected ? 1 : 0)
+                .allowsHitTesting(isSelected)
+                .accessibilityHidden(!isSelected)
+                .frame(width: 28)
+
+            arabic
+                .font(appearance.quranArabicFont(size: 28, relativeTo: .title2))
+                .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .environment(\.layoutDirection, .leftToRight)
+                .layoutPriority(1)
+        }
+        .padding(.vertical, 3)
+        .contentShape(Rectangle())
+        .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
+        .onTapGesture {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut) { selection.toggle(id) }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(String(localized: "\(example.reading), \(verdict.kind.title): \(example.note), \(example.citation)"))
+        .task(id: id) {
+            let example = example
+            let result = await QuranFragmentPaint.paint(example.text, surah: example.surah, ayah: example.ayah, category: .tafkhim)
+            guard !Task.isCancelled else { return }
+            painted = result
+        }
+    }
+}
+
+/// The letter's weight at a glance: a three-step scale (Light, Heavy, Heaviest) with the steps this
+/// letter can take lit, and the family's short name under it.
+struct LetterWeightScale: View {
+    let lit: Set<Int>
+    let caption: String
+
+    private static let steps = [String(localized: "Light"), String(localized: "Heavy"), String(localized: "Heaviest")]
+
+    private func color(_ step: Int) -> Color {
+        step == 0 ? Color.secondary : TajweedLegendCategory.tafkhim.color.opacity(step == 1 ? 0.7 : 1)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 4) {
+                ForEach(Self.steps.indices, id: \.self) { step in
+                    VStack(spacing: 4) {
+                        Capsule()
+                            .fill(lit.contains(step) ? color(step) : Color.secondary.opacity(0.15))
+                            .frame(height: 6)
+
+                        Text(Self.steps[step])
+                            .font(.caption2.weight(lit.contains(step) ? .semibold : .regular))
+                            .foregroundColor(lit.contains(step) ? .primary : .secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+
+            Text(caption)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Weight: \(caption)"))
+    }
+}
+
+/// An example of a rule the letter triggers, in that rule's color as the reader paints it (Abu,
+/// 2026-12-05: "Use tajweed ... for the tajweed stuff"): the plain row until the paint lands.
+struct TajweedRuleExampleRow: View {
+    @Environment(\.appearance) private var appearance
+    let example: LetterRuleExample
+    let category: TajweedLegendCategory?
+    @State private var painted: AttributedString?
+
+    var body: some View {
+        ArabicExampleRow(arabic: QuranFragmentPaint.withoutPauseMarks(example.text), transliteration: String(localized: "Example"),
+                         note: example.citation, fontName: appearance.quranDisplayFace, painted: painted)
+            .task(id: "\(example.surah):\(example.ayah):\(example.text)|\(category?.rawValue ?? "")") {
+                guard let category else { return }
+                let example = example
+                let result = await QuranFragmentPaint.paint(example.text, surah: example.surah, ayah: example.ayah, category: category)
+                guard !Task.isCancelled else { return }
+                painted = result?.styled
+            }
+    }
+}
+#endif

@@ -397,7 +397,10 @@ struct TajweedLessonDetailView: View {
                         .articleAnchor(TajweedLesson.anchor("explanation"))) {
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(Array(lesson.body.enumerated()), id: \.offset) { _, paragraph in
-                    SelectableProse(text: paragraph.localizedDisplay)
+                    // Arabic quoted in the explanation is set in the Arabic face on even lines, the way the
+                    // Foundations pages are (`ArabicInline`), so a word in Uthmani no longer stretches its line.
+                    SelectableAttributedProse(attributed: AttributedString(paragraph.localizedDisplay),
+                                              lineSpacing: 2, arabicInline: true)
                 }
             }
             .padding(.vertical, 6)
@@ -752,6 +755,8 @@ struct TajweedLessonDetailView: View {
                 neighborButton(neighbors.previous, label: String(localized: "Previous"), systemImage: "chevron.backward", leading: true)
                 neighborButton(neighbors.next, label: String(localized: "Next"), systemImage: "chevron.forward", leading: false)
             }
+            // The two buttons one height, whichever title runs to two lines.
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 4)
 
             Button {
@@ -793,7 +798,7 @@ struct TajweedLessonDetailView: View {
                     .multilineTextAlignment(leading ? .leading : .trailing)
                     .lineLimit(2)
             }
-            .frame(maxWidth: .infinity, minHeight: 50, alignment: leading ? .leading : .trailing)
+            .frame(maxWidth: .infinity, minHeight: 50, maxHeight: .infinity, alignment: leading ? .leading : .trailing)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.secondary.opacity(0.08)))
