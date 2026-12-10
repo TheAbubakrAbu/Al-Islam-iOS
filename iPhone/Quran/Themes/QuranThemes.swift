@@ -596,9 +596,7 @@ struct ThemesBrowseView: View {
 
             if isSearching && groups.isEmpty {
                 Section {
-                    Text("Nothing here matches your search.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("Nothing here matches your search.", symbol: "magnifyingglass", size: .page)
                 }
             }
 
@@ -826,23 +824,17 @@ struct ThemeTopicDetailView: View {
         let related = qul.map { $0.related.compactMap { store.topic(id: $0) } } ?? []
         let ancestors = qul.map { store.ancestors(of: $0) } ?? []
 
+        // The title block only where it says more than the bar's title: an Arabic name, a place in
+        // the tree, or ayahs to count. A bare heading ("Adversity", over its subtopics) repeated it.
+        let heading = qul.flatMap { !$0.arabic.isEmpty || !ancestors.isEmpty || !topic.ayahs.isEmpty ? $0 : nil }
+        let wiki = qul.flatMap { $0.wiki.isEmpty ? nil : URL(string: $0.wiki) }
+
         List {
-            if !topic.description.isEmpty || qul != nil {
+            if heading != nil || !topic.description.isEmpty || wiki != nil {
                 Section {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if let qul, !qul.arabic.isEmpty {
-                            Text(qul.arabic)
-                                .font(.custom(settings.quranArabicFontName(for: nil), size: 24))
-                                .arabicFontDesign(custom: true)
-                                .foregroundColor(settings.accentColor.color)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                                // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-                                .environment(\.layoutDirection, .leftToRight)
-                        }
-                        if !ancestors.isEmpty {
-                            Text((["\(topic.domain.localizedDisplay)"] + ancestors.map(\.name)).joined(separator: " › "))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 10) {
+                        if let heading {
+                            qulHeading(heading, ancestors: ancestors)
                         }
                         if !topic.description.isEmpty {
                             Text(topic.description)
@@ -850,7 +842,7 @@ struct ThemeTopicDetailView: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .leftToRightContent()
                         }
-                        if let qul, !qul.wiki.isEmpty, let url = URL(string: qul.wiki) {
+                        if let url = wiki {
                             Link(destination: url) {
                                 Label("Read more on Wikipedia", systemImage: "safari")
                                     .font(.caption.weight(.medium))
@@ -929,43 +921,73 @@ struct ThemeTopicDetailView: View {
                 }
             }
 
-            Section {
-                ForEach(topic.ayahs.paired { surahAndAyah($0) }, id: \.item) { pair in
-                    ayahRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah)
+            // Not for a topic that only gathers subtopics: it was an "AYAHS 0" header over nothing.
+            if !topic.ayahs.isEmpty {
+                Section {
+                    ForEach(topic.ayahs.paired { surahAndAyah($0) }, id: \.item) { pair in
+                        ayahRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah)
+                    }
+                } header: {
+                    SectionPillHeader(title: String(localized: "AYAHS"), count: topic.ayahs.count, compactToggle: $compactRows)
                 }
-            } header: {
-                SectionPillHeader(title: String(localized: "AYAHS"), count: topic.ayahs.count, compactToggle: $compactRows)
             }
         }
         .applyConditionalListStyle()
         .navigationTitle(topic.displayName)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $rowSheet) { request in
-            AyahRowSheetContent(
-                request: request,
-                onRequestSecondary: { kind in
-                    rowSheet = nil
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        rowSheet = AyahRowSheetRequest(surah: request.surah, ayah: request.ayah, kind: .secondary(kind))
-                    }
-                },
-                onDismiss: { rowSheet = nil }
-            )
-        }
+        .listedAyahSheets($rowSheet)
     }
 
-    /// The reader's OWN row, not a copy of it.
+    /// A QUL topic's title block, centered: where it sits in its family, the Arabic name large, the
+    /// English name under it as its meaning, and how many ayahs and surahs it gathers.
     ///
-    /// This screen used to draw its own three `Text`s, which meant it quietly ignored every Arabic
-    /// setting the reader honours: tajweed colours, hide-tashkeel, hide-dots, beginner mode, the
-    /// chosen riwayah, the font face and size, word-by-word, which translations are on. Reading the
-    /// same ayah here and in the reader gave you two different-looking verses. `AyahRow` takes only
-    /// `surah` and `ayah` as required inputs, so the fix is to use it: everything else follows from
-    /// the same settings, for free, and stays right when a new setting is added.
-    ///
-    /// The two bindings it wants are inert here - this list has no scroll target and no search - so
-    /// they are constants. The row's tap opens the ayah in the reader instead of toggling the
-    /// reader's highlight, which is what this screen has always done.
+    /// It was the Arabic name alone, small, in the card's top corner, over a band of empty card (Abu,
+    /// 2026-12-08, a screenshot of Balance: "the lone arabic word why so hideous??? can we put
+    /// translation up there"). 701 of the 2,512 QUL topics have nothing else to show here, and 127
+    /// have no Arabic either, which left their card empty; the name and the count fill both.
+    private func qulHeading(_ qul: QuranTopicsStore.Topic, ancestors: [QuranTopicsStore.Topic]) -> some View {
+        VStack(spacing: 4) {
+            if !ancestors.isEmpty {
+                Text((["\(topic.domain.localizedDisplay)"] + ancestors.map(\.name)).joined(separator: " › "))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding(.bottom, 2)
+            }
+            if !qul.arabic.isEmpty {
+                Text(qul.arabic)
+                    .font(.custom(settings.quranArabicFontName(for: nil), size: 34))
+                    .arabicFontDesign(custom: true)
+                    .foregroundColor(settings.accentColor.color)
+                    .environment(\.layoutDirection, .rightToLeft)
+                    // The Quran face's line is tall above the letters (room for stacked marks these
+                    // mostly bare names do not carry): without this the block sat low in its card.
+                    .padding(.top, ancestors.isEmpty ? -10 : 0)
+            }
+            Text(topic.name)
+                .font(qul.arabic.isEmpty ? .title2.weight(.semibold) : .title3.weight(.semibold))
+                .leftToRightContent()
+            if !topic.ayahs.isEmpty {
+                Text(verbatim: ayahAndSurahCount)
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 4)
+    }
+
+    /// "22 ayahs · 14 surahs", or "3 ayahs · Al-Baqarah" when they are all in one surah.
+    private var ayahAndSurahCount: String {
+        let count = topic.ayahs.count
+        let ayahs = count == 1 ? String(localized: "\(count) ayah") : String(localized: "\(count) ayahs")
+        let surahs = Set(topic.ayahs.compactMap { key in key.split(separator: ":").first.flatMap { Int($0) } })
+        if surahs.count == 1, let only = surahs.first, let surah = quranData.surah(only) {
+            return "\(ayahs) · \(surah.displayName)"
+        }
+        return "\(ayahs) · \(String(localized: "\(surahs.count) surahs"))"
+    }
+
     /// The surah and the ayah a "2:255" key names, found BEFORE the ForEach (`paired`), so a row is
     /// never an `if let`: a row that may be nothing is one the List has to build to count, all 267
     /// of a long topic each time this page's body ran (see `OneRow`). Both lookups indexed:
@@ -977,41 +999,20 @@ struct ThemeTopicDetailView: View {
         return (surah, ayah)
     }
 
-    @ViewBuilder
+    /// The reader's OWN row, not a copy of it.
+    ///
+    /// This screen used to draw its own three `Text`s, which meant it quietly ignored every Arabic
+    /// setting the reader honours: tajweed colours, hide-tashkeel, hide-dots, beginner mode, the
+    /// chosen riwayah, the font face and size, word-by-word, which translations are on. Reading the
+    /// same ayah here and in the reader gave you two different-looking verses. `AyahRow` takes only
+    /// `surah` and `ayah` as required inputs, so the fix is to use it: everything else follows from
+    /// the same settings, for free, and stays right when a new setting is added.
+    ///
+    /// Now through `ListedAyahRow`, which every ayah list outside the reader shares. The row's tap
+    /// opens the ayah in the reader instead of toggling the reader's highlight, which is what this
+    /// screen has always done.
     private func ayahRow(_ key: String, surah: Surah, ayah: Ayah) -> some View {
-        let parts = [surah.id, ayah.id]
-        // A compact row takes back 5 points of the List's inset above it (`AyahRow.compactRowTrim`):
-        // the gap gives them back, so the surah's name never touches the pill.
-        VStack(alignment: .leading, spacing: compactRows ? 9 : 6) {
-            // Which surah this is: the reader's row carries the ayah number but not the surah, and a
-            // topic list crosses all 114. The name alone: the pill under it already says "2:22"
-            // (Abu, 2026-12-01: "be careful not to repeat things twice like saying 6:22 twice").
-            Text(surah.displayName)
-                .font((compactRows ? Font.footnote : .subheadline).weight(.semibold))
-                .foregroundColor(settings.accentColor.color)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            AyahRow(
-                surah: surah,
-                ayah: ayah,
-                renderSettingsSignature: settings.ayahRenderSettingsSignature,
-                compact: compactRows,
-                scrollDown: .constant(nil),
-                searchText: .constant(""),
-                onToggleHighlight: onOpenAyah.map { open in
-                    {
-                        settings.hapticFeedback()
-                        open(parts[0], parts[1])
-                    }
-                },
-                onRequestSheet: { kind in
-                    rowSheet = AyahRowSheetRequest(surah: surah, ayah: ayah, kind: kind)
-                },
-                openSheet: (rowSheet?.surah.id == surah.id && rowSheet?.ayah.id == ayah.id) ? rowSheet?.kind : nil
-            )
-            .equatable()
-        }
-        .padding(.vertical, 2)
+        ListedAyahRow(surah: surah, ayah: ayah, compact: compactRows, onOpen: onOpenAyah, sheet: $rowSheet)
     }
 }
 #endif

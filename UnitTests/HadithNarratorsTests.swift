@@ -67,9 +67,17 @@ final class HadithNarratorsTests: XCTestCase {
                 let data = try books[ref.slug] ?? book(ref.slug)
                 books[ref.slug] = data
                 XCTAssertNotNil(data.hadith(numbered: ref.idInBook), "\(sample.name): \(ref.slug) \(ref.idInBook) is not on the shelf")
-                // A narration listed under a narrator carries a chain that names him.
-                let code = HadithChainStore.shared.pack?.code(slug: ref.slug, idInBook: ref.idInBook)
-                XCTAssertTrue(code?.contains("@\(sample.id)") == true, "\(sample.name): \(ref.slug) \(ref.idInBook) does not name him")
+                // A narration listed under a narrator carries a chain that names him: its own, or,
+                // where its chain goes on in an earlier row's (docs/16), that row's chain, the roads it
+                // writes below it, or one of its further chains.
+                let chains = HadithChainStore.shared.pack
+                var codes = [chains?.code(slug: ref.slug, idInBook: ref.idInBook)].compactMap { $0 }
+                if let joined = chains?.joined(slug: ref.slug, idInBook: ref.idInBook) {
+                    let links = [joined.join].compactMap { $0 } + joined.also.compactMap(\.link)
+                    codes += links.compactMap { chains?.code(slug: ref.slug, idInBook: $0.from) }
+                    codes += links.compactMap(\.roads) + joined.also.map(\.code)
+                }
+                XCTAssertTrue(codes.contains { $0.contains("@\(sample.id)") }, "\(sample.name): \(ref.slug) \(ref.idInBook) does not name him")
             }
         }
     }

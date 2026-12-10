@@ -179,9 +179,8 @@ struct ProphetMiraclesView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No articles match \"\(query)\". Try a prophet's name, or a sign.")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No articles match \"\(query)\". Try a prophet's name, or a sign.",
+                                           symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: "ARTICLES", count: matches.count)) {

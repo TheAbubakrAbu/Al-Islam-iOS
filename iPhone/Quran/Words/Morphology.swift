@@ -392,6 +392,10 @@ struct RootOccurrencesView: View {
     var onOpenAyah: ((Int, Int) -> Void)? = nil
 
     @State private var searchText = ""
+    /// The ayah rows' sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
+    @State private var rowSheet: AyahRowSheetRequest?
+    /// The reader's Compact switch (`SurahView.compactRows`, the same key), at the top of the ayahs.
+    @AppStorage("quranSurahSearchCompact") private var compactRows = false
 
     private struct Row: Identifiable {
         let surah: Surah
@@ -433,15 +437,13 @@ struct RootOccurrencesView: View {
         let ayahCount = rows.count
 
         List {
-            Section(header: SectionPillHeader(title: String(localized: "AYAHS"), count: shown.count)) {
+            Section(header: SectionPillHeader(title: String(localized: "AYAHS"), count: shown.count, compactToggle: $compactRows)) {
                 ForEach(shown) { row in
                     occurrenceRow(row)
                         .id(row.id)
                 }
                 if shown.isEmpty {
-                    Text("No ayahs match your search.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("No ayahs match your search.", symbol: "text.magnifyingglass", size: .page)
                 }
             }
 
@@ -461,170 +463,16 @@ struct RootOccurrencesView: View {
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
+        .listedAyahSheets($rowSheet)
     }
 
+    /// The reader's own row (`ListedAyahRow`), the root's words painted in the accent: the ⋯ and the
+    /// hold carry Share, Copy, Tafsir and the rest, as in the Quran tab. Tapping the row opens the ayah.
     private func occurrenceRow(_ row: Row) -> some View {
-        let content = WordOccurrenceRow(
-            surah: row.surah, ayah: row.ayah, tokens: row.tokens,
-            isOrigin: highlight?.surah == row.surah.id && highlight?.ayah == row.ayah.id
-        ).equatable()
-        // One view by its type, as a List row must be (see `OneRow`).
-        return OneRow {
-            if let onOpenAyah {
-                Button {
-                    settings.hapticFeedback()
-                    onOpenAyah(row.surah.id, row.ayah.id)
-                } label: {
-                    content
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            } else {
-                content
-            }
-        }
-    }
-}
-
-/// One ayah with some of its words tinted: the reference, the Arabic (raw Hafs text, so the token
-/// indices from the packs land exactly), and the current translation. Shared by the root list and
-/// the repeated-phrases list. Everything the body needs is derived once at init (the inputs are
-/// immutable) and the row is Equatable over it, so a list of 170 of these re-renders a row only when
-/// its own words, or a setting it reads, changed (Tilawa Guide, Phase 6 step 8). Wrap call sites in
-/// `.equatable()`.
-struct WordOccurrenceRow: View, Equatable {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var quranDisplay = QuranDisplay.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    let surah: Surah
-    let ayah: Ayah
-    /// 0-based token indices of the RAW Hafs text to tint.
-    let tokens: [Int]
-    var isOrigin: Bool = false
-    var caption: String? = nil
-    /// Tokens tinted in a SECOND color (orange): the words that differ from the occurrence the list
-    /// was opened from, so two near-identical ayahs are told apart at a glance.
-    var contrastTokens: [Int] = []
-
-    // Derived at init.
-    private let arabic: String
-    private let tintRanges: [NSRange]
-    /// The two-color rendering: shared words in the accent, differing words in orange.
-    private let contrastStyled: AttributedString?
-    private let translation: String?
-    // The settings the body reads, captured so `==` can compare them.
-    private let accent: Color
-    private let fontName: String
-    private let arabicSize: CGFloat
-    private let englishSize: CGFloat
-
-    init(surah: Surah, ayah: Ayah, tokens: [Int], isOrigin: Bool = false, caption: String? = nil, contrastTokens: [Int] = []) {
-        self.surah = surah
-        self.ayah = ayah
-        self.tokens = tokens
-        self.isOrigin = isOrigin
-        self.caption = caption
-        self.contrastTokens = contrastTokens
-        let settings = Settings.shared
-        accent = settings.accentColor.color
-        fontName = settings.quranArabicFontName(for: nil)
-        arabicSize = CGFloat(settings.fontArabicSize) - 4
-        englishSize = CGFloat(settings.englishFontSize)
-        let text = ayah.displayArabicText(surahId: surah.id, clean: false, qiraahOverride: "")
-        arabic = text
-        let ranges = WordTokens.ranges(in: text)
-        tintRanges = tokens.compactMap { ranges.indices.contains($0) ? ranges[$0] : nil }
-        if contrastTokens.isEmpty {
-            contrastStyled = nil
-        } else {
-            var styled = AttributedString(text)
-            styled.foregroundColor = .primary
-            func paint(_ indices: [Int], _ color: Color) {
-                for index in indices where ranges.indices.contains(index) {
-                    guard let range = Range(ranges[index], in: text),
-                          let lo = AttributedString.Index(range.lowerBound, within: styled),
-                          let hi = AttributedString.Index(range.upperBound, within: styled), lo < hi else { continue }
-                    styled[lo..<hi].foregroundColor = color
-                }
-            }
-            paint(contrastTokens, .orange)
-            paint(tokens, accent)
-            contrastStyled = styled
-        }
-        translation = currentTranslationText(for: ayah)
-    }
-
-    static func == (lhs: WordOccurrenceRow, rhs: WordOccurrenceRow) -> Bool {
-        lhs.surah.id == rhs.surah.id && lhs.ayah.id == rhs.ayah.id && lhs.tokens == rhs.tokens
-            && lhs.isOrigin == rhs.isOrigin && lhs.caption == rhs.caption && lhs.contrastTokens == rhs.contrastTokens
-            && lhs.accent == rhs.accent && lhs.fontName == rhs.fontName && lhs.arabicSize == rhs.arabicSize
-            && lhs.englishSize == rhs.englishSize && lhs.translation == rhs.translation
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text("\(surah.displayName) \(surah.id):\(ayah.id)")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(accent)
-
-                if isOrigin {
-                    Text("This ayah")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(accent.opacity(0.15)))
-                        .foregroundColor(accent)
-                }
-
-                if let caption {
-                    Text(caption)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-
-                Spacer()
-
-                Button {
-                    settings.hapticFeedback()
-                    QuranPlayer.shared.playAyah(surahNumber: surah.id, ayahNumber: ayah.id)
-                } label: {
-                    Image(systemName: "play.circle")
-                        .font(.body)
-                        .foregroundColor(accent)
-                }
-                .buttonStyle(.plain)
-            }
-
-            HighlightedSnippet(
-                source: arabic,
-                term: "",
-                font: .custom(fontName, size: arabicSize),
-                accent: accent,
-                fg: .primary,
-                preStyledSource: contrastStyled,
-                extraHighlightRanges: contrastStyled == nil ? tintRanges : []
-            )
-            .arabicFontDesign(custom: true)
-            .multilineTextAlignment(.trailing)
-            .lineLimit(nil)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .trailing)
-            // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-            .environment(\.layoutDirection, .leftToRight)
-
-            if let translation {
-                Text(translation)
-                    .font(.system(size: englishSize))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
-            }
-        }
-        .padding(.vertical, 6)
-        .textSelection(.enabled)
+        let isOrigin = highlight?.surah == row.surah.id && highlight?.ayah == row.ayah.id
+        return ListedAyahRow(surah: row.surah, ayah: row.ayah,
+                             caption: isOrigin ? String(localized: "This ayah") : nil,
+                             markedWords: row.tokens, compact: compactRows, onOpen: onOpenAyah, sheet: $rowSheet)
     }
 }
 #endif

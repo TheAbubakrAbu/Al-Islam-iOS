@@ -330,6 +330,8 @@ struct ArabicNounView: View {
         GrammarPage(topic: .noun) {
             leadSection
             sixEndingsSection
+            oneWordSection
+            fixedWordSection
             signsSection
             tanweenSection
             singleMarkSection
@@ -365,6 +367,52 @@ struct ArabicNounView: View {
             Text("THE SIX ENDINGS")
         } footer: {
             Text("On top, with ٱلۡ: one mark. Underneath, with no ٱلۡ: the same mark doubled, which is tanween. Raf\u{2019} is on the right, where Arabic starts.")
+        }
+    }
+
+    /// One word in all three cases, the way a teacher shows i\u{2019}raab first (Abu, 2026-12-08, from a
+    /// reel on nahw and sarf: "One word, three endings", the name of Allah with damma, fatha and kasra).
+    /// The cards set the endings side by side; each row under them is an ayah where the word's place
+    /// in the sentence gives it that ending.
+    private var oneWordSection: some View {
+        Section {
+            EndingTrio()
+                .accessibilityElement(children: .combine)
+                #if DEBUG
+                .modifier(GrammarDebugRowID(reading: "endingTrio"))
+                #endif
+            GrammarExampleRow(arabic: "وَٱللَّهُ يَقُولُ ٱلۡحَقَّ", reference: "33:4", reading: "wallaahu yaqoolu l-Haqq",
+                              note: String(localized: "And Allah says the truth: the sentence starts on Allah, so a damma"), focus: ["هُ"])
+            GrammarExampleRow(arabic: "إِنَّ ٱللَّهَ مَعَ ٱلصَّٰبِرِينَ", reference: "2:153", reading: "inna llaaha ma\u{2018}a S-Saabireen",
+                              note: String(localized: "Indeed, Allah is with the patient: after inna, a fatha"), focus: ["هَ"])
+            GrammarExampleRow(arabic: "وَعَلَى ٱللَّهِ فَلۡيَتَوَكَّلِ ٱلۡمُؤۡمِنُونَ", reference: "3:122", reading: "wa \u{2018}alaa llaahi falyatawakkali l-mu\u{2019}minoon",
+                              note: String(localized: "And upon Allah let the believers rely: after \u{2018}alaa, a kasra"), focus: ["هِ"])
+        } header: {
+            Text("ONE WORD, THREE ENDINGS")
+        } footer: {
+            Text("The word is the same in all three; only its last mark moves, set by its place in the sentence. Al-Ajurrumiyyah defines i\u{2019}raab this way: the change at the end of a word as the words working on it change.")
+        }
+    }
+
+    /// The other side of the trio above (Abu, 2026-12-09, from a marhaba! reel, "mu'rab or mabnee?"): a
+    /// mabnee word in the same three jobs, its ending never moving.
+    private var fixedWordSection: some View {
+        Section {
+            EndingTrio(kind: .fixed)
+                .accessibilityElement(children: .combine)
+                #if DEBUG
+                .modifier(GrammarDebugRowID(reading: "fixedTrio"))
+                #endif
+            GrammarExampleRow(arabic: "قَالَ هَٰذَا رَبِّي", reference: "6:76", reading: "qaala haadhaa rabbee",
+                              note: String(localized: "He said, This is my lord: haadhaa starts the sentence, in the place of raf\u{2019}"), focus: ["هَٰذَا"])
+            GrammarExampleRow(arabic: "إِنَّ هَٰذَا لَهُوَ ٱلۡقَصَصُ ٱلۡحَقُّ", reference: "3:62", reading: "inna haadhaa lahuwa l-qaSaSu l-Haqq",
+                              note: String(localized: "Indeed, this is the true narration: after inna, in the place of naSb"), focus: ["هَٰذَا"])
+            GrammarExampleRow(arabic: "لَّقَدۡ كُنتَ فِي غَفۡلَةٖ مِّنۡ هَٰذَا", reference: "50:22", reading: "laqad kunta fee ghaflatim min haadhaa",
+                              note: String(localized: "You were certainly unmindful of this: after min, in the place of jarr"), focus: ["هَٰذَا"])
+        } header: {
+            Text("ONE WORD THAT NEVER MOVES")
+        } footer: {
+            Text("Allah is mu\u{2019}rab: its ending moves with its job. Haadhaa is mabnee: built fixed, it ends the same in all three. A teacher says it is in the place of raf\u{2019}, naSb or jarr: the job is there, the ending cannot show it.")
         }
     }
 
@@ -540,6 +588,88 @@ struct ArabicNounView: View {
         } footer: {
             Text("Pronouns, pointing words (هَٰذَا، ذَٰلِكَ) and the words for who and which (ٱلَّذِي) are built fixed (mabnee): their ending stays put whatever their job. A noun that ends in an alif, like مُوسَىٰ, does have a case; it just cannot show it.")
         }
+    }
+}
+
+/// The name of Allah in its three cases, a card each, right to left from raf\u{2019}: the word with its
+/// last letter tinted, the mark's name and the case's (`GrammarNounView.oneWordSection`). CaseGrid's
+/// cards with one word in place of the two rows.
+private struct EndingTrio: View {
+    @Environment(\.appearance) private var appearance
+    /// The name of Allah in its three endings, or haadhaa, mabnee, the same in all three jobs.
+    enum Kind { case moving, fixed }
+    var kind: Kind = .moving
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    private struct Ending {
+        let word: String
+        let ending: String
+        let reading: String
+        let mark: String
+        let state: String
+    }
+
+    private var endings: [Ending] {
+        if kind == .fixed {
+            let fixed = String(localized: "fixed")
+            return [
+                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "Raf\u{2019}")),
+                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "NaSb")),
+                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "Jarr")),
+            ]
+        }
+        return [
+            Ending(word: "ٱللَّهُ", ending: "هُ", reading: "allaahu", mark: String(localized: "damma"), state: String(localized: "Raf\u{2019}")),
+            Ending(word: "ٱللَّهَ", ending: "هَ", reading: "allaaha", mark: String(localized: "fatha"), state: String(localized: "NaSb")),
+            Ending(word: "ٱللَّهِ", ending: "هِ", reading: "allaahi", mark: String(localized: "kasra"), state: String(localized: "Jarr")),
+        ]
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(endings, id: \.state) { ending in
+                VStack(spacing: 3) {
+                    // A fixed word has no ending to light: the empty piece tints nothing.
+                    Text(GrammarTint.attributed(ending.word, ranges: ending.ending.isEmpty ? [] : GrammarTint.ranges(of: [ending.ending], in: ending.word), color: appearance.accent))
+                        .font(useFontArabic ? appearance.islamArabicFont(base: 30, relativeTo: .title) : .title)
+                        .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                        .arabicLetterTypeFloor(steps: letterSizeSteps)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+
+                    if !hideEnglish {
+                        Text(ending.reading)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+
+                    Text(ending.mark)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(appearance.accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(appearance.accent.opacity(0.14)))
+
+                    Text(ending.state)
+                        .font(.caption2.weight(.medium))
+                        .foregroundColor(.secondary)
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.vertical, 10)
+                .padding(.horizontal, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(appearance.accent.opacity(0.08))
+                )
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Right to left, like the script: raf\u{2019} first, on the right, as in the six endings above.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
     }
 }
 
@@ -1020,6 +1150,10 @@ struct ArabicPluralsView: View {
         Section {
             GrammarExampleRow(arabic: "قَدۡ أَفۡلَحَ ٱلۡمُؤۡمِنُونَ", reference: "23:1", reading: "qad aflaHa l-mu\u{2019}minoon",
                               note: String(localized: "The believers have succeeded: raf\u{2019}, they are the ones who succeed"), focus: ["ونَ"])
+            // The pair the footer names, both words the same (Abu, 2026-12-09, from a marhaba! reel:
+            // 23:1, the believers succeed; 2:223, they are given the good news).
+            GrammarExampleRow(arabic: "وَبَشِّرِ ٱلۡمُؤۡمِنِينَ", reference: "2:223", reading: "wa bashshiri l-mu\u{2019}mineen",
+                              note: String(localized: "And give good news to the believers: naSb, they are the ones given the news"), focus: ["ينَ"])
             GrammarExampleRow(arabic: "إِنَّ ٱللَّهَ يُحِبُّ ٱلۡمُتَّقِينَ", reference: "9:4", reading: "inna llaaha yuHibbu l-muttaqeen",
                               note: String(localized: "Allah loves the righteous: naSb, they are the ones He loves"), focus: ["ينَ"])
             GrammarExampleRow(arabic: "هُدٗى لِّلۡمُتَّقِينَ", reference: "2:2", reading: "hudan lil-muttaqeen",
@@ -1275,6 +1409,7 @@ private struct PluralCountLadder: View {
                         Text(line.title.localizedUppercase)
                             .font(.caption.weight(.semibold))
                         Text(line.arabicTitle)
+                            .islamArabicFace(base: 12, relativeTo: .caption)
                             .font(.caption)
                     }
                     .foregroundColor(.secondary)

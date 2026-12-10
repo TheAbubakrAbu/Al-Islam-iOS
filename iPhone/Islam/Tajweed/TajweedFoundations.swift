@@ -325,9 +325,7 @@ struct TajweedFoundationsView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No tajweed pages match \"\(query)\".")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No tajweed pages match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: String(localized: "PAGES"), count: matches.count)) {

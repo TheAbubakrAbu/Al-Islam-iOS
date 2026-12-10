@@ -182,9 +182,8 @@ struct SunnahView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No sunnahs match \"\(query)\". Try a time of day, or an action.")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No sunnahs match \"\(query)\". Try a time of day, or an action.",
+                                           symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: "SUNNAHS", count: matches.count)) {

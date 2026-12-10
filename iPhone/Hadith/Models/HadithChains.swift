@@ -32,8 +32,31 @@ import Foundation
 /// container, and searched where it lies, so no chain becomes an object until its sheet opens.
 /// Since 2026-12-05 one block more follows the books': the English of what a chain writes where the
 /// narrator index has no name to give (`phrase`). Since 2026-12-08 one more follows that: the row
-/// each row carries on from (`carriesOn`).
+/// each row carries on from (`carriesOn`); and one after it, the chains joined across rows and the
+/// further chains a row gives beside its own (`joined`).
 final class HadithChainPack: @unchecked Sendable {
+    /// Where a chain goes on in another row's (the engine's db/isnad/joins.json, docs/16): row `from`
+    /// of the same book, from its shared generation `at` up; `at` nil when the row names no one and
+    /// its chain is all of that row's. `roads`: the chain code of the roads the row writes below that
+    /// generation ("وحدثناه إسحاق، أخبرنا جرير ... بهذا الإسناد"), nothing after its "=".
+    struct Link: Equatable {
+        let from: Int
+        let at: Int?
+        let roads: String?
+    }
+
+    /// A row's join, when its chain goes on in another row's, and the further chains it gives beside
+    /// its own (a second Companion's road, roads that add a narrator, the roads al-Bukhari cites),
+    /// each a chain code from the row's own words, joined where it goes on in another row's.
+    struct Joined: Equatable {
+        let join: Link?
+        let also: [(link: Link?, code: String)]
+
+        static func == (a: Joined, b: Joined) -> Bool {
+            a.join == b.join && a.also.map(\.code) == b.also.map(\.code) && a.also.map(\.link) == b.also.map(\.link)
+        }
+    }
+
     struct Book {
         let block: Int
         let compilerArabic: String
@@ -51,6 +74,11 @@ final class HadithChainPack: @unchecked Sendable {
     /// The block after the phrases', when the pack carries it: `carriesOn`'s table.
     private let carriesBlock: Int?
     private var carries: [String: [Int: Int]]?
+    /// The same links the other way round: `carriedOnBy`'s table, made with `carries`.
+    private var carriers: [String: [Int: [Int]]]?
+    /// The block after the carries', when the pack carries it: `joined`'s table.
+    private let joinsBlock: Int?
+    private var joins: [String: [Int: Joined]]?
 
     static func bundledURL() -> URL? {
         Bundle.main.url(forResource: "HadithChains", withExtension: "qpk", subdirectory: "Data/Hadith")
@@ -66,9 +94,9 @@ final class HadithChainPack: @unchecked Sendable {
         guard let container = QuranPackContainer(url: url, budget: 6 * 1024 * 1024) else { return nil }
         var reader = QuranPackReader(bytes: container.eager)
         let count = reader.u32()
-        // A block per book, and at most two after them: the phrases', then the rows that carry on.
+        // A block per book, and at most three after them: the phrases', the rows that carry on, the joins.
         guard count > 0, count == container.recordCount,
-              container.blockCount >= count, container.blockCount <= count + 2 else { return nil }
+              container.blockCount >= count, container.blockCount <= count + 3 else { return nil }
         var books: [String: Book] = [:]
         var total = 0
         for block in 0..<count {
@@ -85,6 +113,53 @@ final class HadithChainPack: @unchecked Sendable {
         self.container = container
         self.phraseBlock = container.blockCount > count ? count : nil
         self.carriesBlock = container.blockCount > count + 1 ? count + 1 : nil
+        self.joinsBlock = container.blockCount > count + 2 ? count + 2 : nil
+    }
+
+    /// The row's join and further chains (`Joined`), nil for a row with neither: about sixty rows, the
+    /// block UTF-8 lines "slug<TAB>idInBook<TAB>join<TAB>also...", read once and kept. A join is "R",
+    /// "R.g" or "R.g>code"; a further chain "code" or "R.g>code" (Scripts/import_engine_chains.py).
+    func joined(slug: String, idInBook: Int) -> Joined? {
+        phraseLock.lock()
+        defer { phraseLock.unlock() }
+        if joins == nil {
+            var table: [String: [Int: Joined]] = [:]
+            if let joinsBlock, let bytes = container.block(joinsBlock) {
+                for line in String(decoding: bytes, as: UTF8.self).split(separator: "\n") {
+                    let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+                    guard fields.count >= 3, let row = Int(fields[1]) else { continue }
+                    let join = fields[2].isEmpty ? nil : Self.link(fields[2])
+                    let also = fields.dropFirst(3).map { field -> (link: Link?, code: String) in
+                        guard let arrow = field.firstIndex(of: ">") else { return (nil, field) }
+                        return (Self.link(String(field[..<arrow])), String(field[field.index(after: arrow)...]))
+                    }
+                    table[fields[0], default: [:]][row] = Joined(join: join, also: also)
+                }
+            }
+            joins = table
+        }
+        return joins?[slug]?[idInBook]
+    }
+
+    /// The rows of a book with a join or further chains, in book order.
+    func joinedRows(slug: String) -> [Int] {
+        _ = joined(slug: slug, idInBook: 0)
+        phraseLock.lock()
+        defer { phraseLock.unlock() }
+        return (joins?[slug]?.keys).map { $0.sorted() } ?? []
+    }
+
+    /// "R", "R.g" or "R.g>code" as a `Link`.
+    private static func link(_ field: String) -> Link? {
+        var head = Substring(field)
+        var roads: String?
+        if let arrow = field.firstIndex(of: ">") {
+            roads = String(field[field.index(after: arrow)...])
+            head = field[..<arrow]
+        }
+        let numbers = head.split(separator: ".").compactMap { Int($0) }
+        guard let from = numbers.first, numbers.count <= 2 else { return nil }
+        return Link(from: from, at: numbers.count == 2 ? numbers[1] : nil, roads: roads)
     }
 
     /// The row this row carries on from, when it does not give its whole chain itself: al-Bukhari
@@ -95,26 +170,56 @@ final class HadithChainPack: @unchecked Sendable {
     func carriesOn(slug: String, idInBook: Int) -> Int? {
         phraseLock.lock()
         defer { phraseLock.unlock() }
-        if carries == nil {
-            var table: [String: [Int: Int]] = [:]
-            if let carriesBlock, let bytes = container.block(carriesBlock) {
-                for line in String(decoding: bytes, as: UTF8.self).split(separator: "\n") {
-                    let fields = line.split(separator: "\t")
-                    guard fields.count == 3, let row = Int(fields[1]), let source = Int(fields[2]) else { continue }
-                    table[String(fields[0]), default: [:]][row] = source
-                }
-            }
-            carries = table
-        }
+        readCarries()
         return carries?[slug]?[idInBook]
+    }
+
+    /// The rows that carry on from this one, in book order: al-Bukhari 484 (row 475) has the eight
+    /// reports "وأن عبد الله بن عمر حدثه" under its chain (Abu, 2026-12-08, decision J: "list a hadith
+    /// under the one it carries on from"). Empty for most rows.
+    func carriedOnBy(slug: String, idInBook: Int) -> [Int] {
+        phraseLock.lock()
+        defer { phraseLock.unlock() }
+        readCarries()
+        return carriers?[slug]?[idInBook] ?? []
+    }
+
+    /// Reads the links block once, both ways. Called under `phraseLock`.
+    private func readCarries() {
+        guard carries == nil else { return }
+        var table: [String: [Int: Int]] = [:]
+        var reverse: [String: [Int: [Int]]] = [:]
+        if let carriesBlock, let bytes = container.block(carriesBlock) {
+            for line in String(decoding: bytes, as: UTF8.self).split(separator: "\n") {
+                let fields = line.split(separator: "\t")
+                guard fields.count == 3, let row = Int(fields[1]), let source = Int(fields[2]) else { continue }
+                table[String(fields[0]), default: [:]][row] = source
+                reverse[String(fields[0]), default: [:]][source, default: []].append(row)
+            }
+        }
+        for (slug, rows) in reverse {
+            for (source, carried) in rows {
+                reverse[slug]?[source] = carried.sorted()
+            }
+        }
+        carries = table
+        carriers = reverse
     }
 
     /// How many rows carry on from another: for the tests.
     var carriesCount: Int {
-        _ = carriesOn(slug: "", idInBook: 0)
         phraseLock.lock()
         defer { phraseLock.unlock() }
+        readCarries()
         return carries?.values.reduce(0) { $0 + $1.count } ?? 0
+    }
+
+    /// How many rows the other way round, counted from the rows they list: for the tests.
+    var carriedCount: Int {
+        phraseLock.lock()
+        defer { phraseLock.unlock() }
+        readCarries()
+        return carriers?.values.reduce(0) { $0 + $1.values.reduce(0) { $0 + $1.count } } ?? 0
     }
 
     /// The English of a narrator a chain describes and does not name ("رَجُلٍ مِنْ بَنِي أَسَدٍ": "a man
@@ -254,11 +359,80 @@ final class HadithChainStore: @unchecked Sendable {
     func hasChain(slug: String, idInBook: Int) -> Bool {
         guard let pack else { return false }
         return pack.contains(slug: slug, idInBook: idInBook) || pack.carriesOn(slug: slug, idInBook: idInBook) != nil
+            || pack.joined(slug: slug, idInBook: idInBook)?.join != nil
+    }
+
+    /// The row this row's chain goes on in, when the engine joined the two (`HadithChainPack.Link`):
+    /// Muslim 875 (432b) "وحدثناه إسحاق، أخبرنا جرير ... بهذا الإسناد" goes on in 874 (432a).
+    func joinedFrom(slug: String, idInBook: Int) -> Int? {
+        pack?.joined(slug: slug, idInBook: idInBook)?.join?.from
+    }
+
+    /// A row of the same book as the chain store needs it: its Arabic, and its number as the reader
+    /// sees it ("432a"), for the line under the collector.
+    typealias SourceRow = (arabic: String, number: String)
+
+    /// The row's whole chain where it goes on in another row's (Abu, 2026-12-08: "Build joined
+    /// chains"): its own generations and the other row's above them, one diagram. Nil for a row with
+    /// no join, or when either row's words no longer match the pack. `row` gives a row by `idInBook`.
+    func joinedChain(slug: String, idInBook: Int, arabic: String, bookTitle: String, english: Bool = false,
+                     row: (Int) -> SourceRow?) -> IsnadChain? {
+        guard let pack, let book = pack.books[slug], let link = pack.joined(slug: slug, idInBook: idInBook)?.join else { return nil }
+        var own: HadithChainDecoder.Parsed?
+        if let roads = link.roads {
+            own = HadithChainDecoder.parse(roads, roadsOnly: true)
+            guard own != nil else { return nil }
+        } else if link.at != nil {
+            guard let code = pack.code(slug: slug, idInBook: idInBook) else { return nil }
+            own = HadithChainDecoder.parse(code)
+            guard own != nil else { return nil }
+        }
+        return drawJoined(own, link: link, slug: slug, idInBook: idInBook, arabic: arabic, book: book, bookTitle: bookTitle,
+                          english: english, row: row)
+    }
+
+    /// The further chains the row gives beside its own, each drawn whole (`joinedChain`'s way where it
+    /// goes on in another row's), in the row's order; empty for most rows.
+    func furtherChains(slug: String, idInBook: Int, arabic: String, bookTitle: String, english: Bool = false,
+                       row: (Int) -> SourceRow?) -> [IsnadChain] {
+        guard let pack, let book = pack.books[slug], let joined = pack.joined(slug: slug, idInBook: idInBook) else { return [] }
+        return joined.also.compactMap { link, code in
+            guard let link else {
+                return HadithChainDecoder.chain(code: code, arabic: arabic, compilerArabic: book.compilerArabic, bookTitle: bookTitle,
+                                                english: english ? HadithIsnadEnglish(slug: slug) : nil,
+                                                footArabic: HadithIsnadEnglish.feet[slug]?.arabic)
+            }
+            guard let own = HadithChainDecoder.parse(code) else { return nil }
+            return drawJoined(own, link: link, slug: slug, idInBook: idInBook, arabic: arabic, book: book, bookTitle: bookTitle,
+                              english: english, row: row)
+        }
+    }
+
+    private func drawJoined(_ own: HadithChainDecoder.Parsed?, link: HadithChainPack.Link, slug: String, idInBook: Int,
+                            arabic: String, book: HadithChainPack.Book, bookTitle: String, english: Bool,
+                            row: (Int) -> SourceRow?) -> IsnadChain? {
+        guard let pack, let sourceCode = pack.code(slug: slug, idInBook: link.from),
+              let source = HadithChainDecoder.parse(sourceCode) else { return nil }
+        // A road joined to its own row's chain ("وتابعه أسود بن عامر عن إسرائيل") is in its own words.
+        let sourceRow: SourceRow? = link.from == idInBook ? (arabic, "") : row(link.from)
+        guard let sourceRow, let parsed = HadithChainDecoder.joining(own, onto: source, at: link.at) else { return nil }
+        let words = HadithChainDecoder.tokens(arabic)
+        guard own.map({ $0.tokenCount == words.count }) ?? true else { return nil }
+        return HadithChainDecoder.chain(joined: parsed, texts: [words, HadithChainDecoder.tokens(sourceRow.arabic)],
+                                        compilerArabic: book.compilerArabic, bookTitle: bookTitle,
+                                        english: english ? HadithIsnadEnglish(slug: slug) : nil,
+                                        footArabic: HadithIsnadEnglish.feet[slug]?.arabic,
+                                        carriesOnFrom: link.from == idInBook ? nil : sourceRow.number)
     }
 
     /// The row this row carries on from (`HadithChainPack.carriesOn`), by its `idInBook`.
     func carriesOn(slug: String, idInBook: Int) -> Int? {
         pack?.carriesOn(slug: slug, idInBook: idInBook)
+    }
+
+    /// The rows that carry on from this row (`HadithChainPack.carriedOnBy`), by their `idInBook`.
+    func carriedOnBy(slug: String, idInBook: Int) -> [Int] {
+        pack?.carriedOnBy(slug: slug, idInBook: idInBook) ?? []
     }
 
     /// The chain of this narration, or nil when it has none the app can draw. With `english`, every
@@ -380,6 +554,9 @@ enum HadithChainDecoder {
         let narrator: Int?
         /// Written "وعنه" / "وعنها" (and from him): the narrator of the row before, shown by his name.
         var pronoun = false
+        /// Which narration's words the ranges are into: 0 the row's own, 1 the row its chain goes on in
+        /// (`joining`). Its word of transmission is in the same words.
+        var text = 0
     }
 
     typealias Layer = [Node]
@@ -398,6 +575,8 @@ enum HadithChainDecoder {
         var suspended = false
         /// The tokens naming who stands at the foot instead of the book's compiler ("f<a>.<b>").
         var foot: ClosedRange<Int>? = nil
+        /// Which narration's words `foot` is in (`Node.text`).
+        var footText = 0
     }
 
     /// The narration's words as Python's `str.split()` counts them: runs of non-whitespace scalars.
@@ -487,6 +666,11 @@ enum HadithChainDecoder {
     }
 
     static func parse(_ code: String) -> Parsed? {
+        parse(code, roadsOnly: false)
+    }
+
+    /// `roadsOnly`: a join's roads (`HadithChainPack.Link.roads`), which have nothing after their "=".
+    static func parse(_ code: String, roadsOnly: Bool) -> Parsed? {
         var code = Substring(code)
         var group: Int?
         if let tilde = code.firstIndex(of: "~") {
@@ -524,9 +708,39 @@ enum HadithChainDecoder {
                 branches.append((layers, pieces.count > 1 ? Int(pieces[1]) : nil))
             }
         }
+        if roadsOnly {
+            guard sharedPart.isEmpty, !branches.isEmpty else { return nil }
+            return Parsed(tokenCount: count, branches: branches, shared: [], prophet: false, prophetVerb: nil,
+                          group: nil, suspended: suspended, foot: foot)
+        }
         guard let shared = parseLayers(sharedPart), !shared.isEmpty else { return nil }
         return Parsed(tokenCount: count, branches: branches, shared: shared, prophet: prophet, prophetVerb: prophetVerb,
                       group: group, suspended: suspended, foot: foot)
+    }
+
+    /// A chain that goes on in another row's (`HadithChainPack.Link`), as one: `own`'s generations
+    /// (its roads, or its chain up to its top), then `source`'s from its shared generation `at` up,
+    /// their ranges into the source's words (`Node.text` 1). `at` nil: the row names no one, and the
+    /// chain is all of the source's, its roads, foot and gap too. It reaches the Prophet ﷺ as the
+    /// source does. Nil when `at` is not one of the source's generations.
+    static func joining(_ own: Parsed?, onto source: Parsed, at: Int?) -> Parsed? {
+        func borrowed(_ layers: [Layer]) -> [Layer] {
+            layers.map { $0.map { var node = $0; node.text = 1; return node } }
+        }
+        guard let at, let own else {
+            guard at == nil else { return nil }
+            var whole = Parsed(tokenCount: source.tokenCount,
+                               branches: source.branches.map { (layers: borrowed($0.layers), topVerb: $0.topVerb) },
+                               shared: borrowed(source.shared), prophet: source.prophet, prophetVerb: source.prophetVerb,
+                               group: nil, suspended: source.suspended, foot: source.foot)
+            whole.footText = 1
+            return whole
+        }
+        guard source.shared.indices.contains(at) else { return nil }
+        return Parsed(tokenCount: own.tokenCount, branches: own.branches,
+                      shared: own.shared + borrowed(Array(source.shared[at...])),
+                      prophet: source.prophet, prophetVerb: source.prophetVerb, group: nil,
+                      suspended: own.suspended, foot: own.foot)
     }
 
     private static func parseLayers(_ text: String) -> [Layer]? {
@@ -584,10 +798,19 @@ enum HadithChainDecoder {
     }
 
     private static func fits(_ parsed: Parsed, count: Int) -> Bool {
-        guard parsed.tokenCount == count, parsed.foot.map({ $0.upperBound < count }) ?? true else { return false }
+        guard parsed.tokenCount == count else { return false }
+        return fits(parsed, counts: [count])
+    }
+
+    /// Every range inside the words it is into (`Node.text`): `counts` are each narration's word counts.
+    private static func fits(_ parsed: Parsed, counts: [Int]) -> Bool {
+        guard counts.indices.contains(parsed.footText),
+              parsed.foot.map({ $0.upperBound < counts[parsed.footText] }) ?? true else { return false }
         let nodes = (parsed.branches.flatMap(\.layers) + parsed.shared).flatMap { $0 }
         return nodes.allSatisfy { node in
-            node.first >= 0 && node.first <= node.last && node.last < count
+            guard counts.indices.contains(node.text) else { return false }
+            let count = counts[node.text]
+            return node.first >= 0 && node.first <= node.last && node.last < count
                 && (node.verb.map { $0 < count } ?? true)
                 && (node.aside.map { $0.upperBound < count } ?? true)
         }
@@ -602,10 +825,30 @@ enum HadithChainDecoder {
         guard let parsed = parse(code) else { return nil }
         let words = tokens(arabic)
         guard fits(parsed, count: words.count) else { return nil }
+        return draw(parsed, texts: [words], compilerArabic: compilerArabic, bookTitle: bookTitle, english: english,
+                    footArabic: footArabic, carriesOnFrom: carriesOnFrom)
+    }
 
+    /// A joined chain's diagram (`joining`): `texts` are the row's own words and the source row's.
+    /// `carriesOnFrom`, the source's number as the reader sees it, is said under the collector.
+    static func chain(joined parsed: Parsed, texts: [[String]], compilerArabic: String, bookTitle: String,
+                      english: HadithIsnadEnglish? = nil, footArabic: String? = nil,
+                      carriesOnFrom: String? = nil) -> IsnadChain? {
+        guard fits(parsed, counts: texts.map(\.count)) else { return nil }
+        return draw(parsed, texts: texts, compilerArabic: compilerArabic, bookTitle: bookTitle, english: english,
+                    footArabic: footArabic, carriesOnFrom: carriesOnFrom, joined: carriesOnFrom != nil)
+    }
+
+    /// The diagram, every range into `texts[node.text]` and every word of transmission into the words
+    /// of the node it stands above. `joined`: part of the chain is another row's, which the collector's
+    /// line says even where he gives his own link.
+    private static func draw(_ parsed: Parsed, texts: [[String]], compilerArabic: String, bookTitle: String,
+                             english: HadithIsnadEnglish?, footArabic: String?, carriesOnFrom: String?,
+                             joined: Bool = false) -> IsnadChain? {
         let meets = !parsed.branches.isEmpty
         func nodes(_ layer: Layer, role: IsnadNode.Role) -> [IsnadNode] {
             layer.map { node in
+                let words = texts[node.text]
                 // "وعنه": the narrator of the row before, by his own name from the narrator index.
                 let arabic = node.pronoun
                     ? (node.narrator.flatMap { HadithNarratorStore.shared.profile(id: $0)?.name } ?? name(node, words))
@@ -624,11 +867,14 @@ enum HadithChainDecoder {
         }
         func layers(_ column: [Layer], topVerb: Int?, isShared: Bool) -> [IsnadLayer] {
             column.indices.map { index -> IsnadLayer in
+                // The word the generation received by stands above it, in the words of the one that
+                // wrote it: the generation above's, or the column's top's for the word above it.
+                let source = index + 1 < column.count ? column[index + 1][0] : column[index][0]
                 let above = index + 1 < column.count ? column[index + 1][0].verb : topVerb
                 let isTop = isShared && index == column.count - 1
                 let role: IsnadNode.Role = isTop && parsed.prophet ? .companion
                     : (isShared && meets && index == 0 ? .imam : .link)
-                return layer(title: verb(above, words), nodes: nodes(column[index], role: role))
+                return layer(title: verb(above, texts[source.text]), nodes: nodes(column[index], role: role))
             }.reversed()
         }
 
@@ -644,11 +890,16 @@ enum HadithChainDecoder {
         let firstRoad = parsed.branches.first?.layers ?? parsed.shared
         // Who stands at the foot: the book's compiler, or the man the code names there (Abdullah ibn
         // Ahmad, under his own additions to his father's Musnad).
-        let footName = parsed.foot.map { footArabic ?? clean(words[$0].joined(separator: " ")) }
-        let footEnglish = parsed.foot != nil ? (english?.foot ?? "") : (english?.compiler ?? "")
-        let collector = layer(title: verb(firstRoad[0][0].verb, words),
+        let footWords = texts[parsed.footText]
+        let footName = parsed.foot.map { footArabic ?? clean(footWords[$0].joined(separator: " ")) }
+        // A foot the book's own table does not name is a transmitter the chain names there (Muslim's
+        // Abu Ishaq Ibrahim, under the road he adds of his own).
+        let footEnglish = parsed.foot != nil
+            ? (english == nil ? "" : (HadithIsnadEnglish.transmitters[HadithIsnadEnglish.key(footName ?? "")] ?? english?.foot ?? ""))
+            : (english?.compiler ?? "")
+        let collector = layer(title: verb(firstRoad[0][0].verb, texts[firstRoad[0][0].text]),
                               nodes: [IsnadNode(name: footEnglish, arabic: footName ?? compilerArabic,
-                                                detail: parsed.suspended
+                                                detail: parsed.suspended || joined
                                                     ? bookTitle + " · " + (carriesOnFrom.map(HadithIsnadEnglish.carriesOn) ?? HadithIsnadEnglish.noChainOfHisOwn)
                                                     : bookTitle,
                                                 role: .narrator)])
@@ -797,6 +1048,12 @@ struct HadithIsnadEnglish {
         "ahmed": ("Abdullah ibn Ahmad", "عَبدُ اللَّهِ بنُ أَحمَدَ"),
     ]
 
+    /// Who stands at the foot of one chain by name, by `key`: a book's transmitter who adds a road of
+    /// his own beside the compiler's ("قال أبو إسحاق إبراهيم: حدثنا الحسن بن بشر", Muslim 1474c).
+    static let transmitters: [String: String] = [
+        "ابو اسحاق ابراهيم": "Abu Ishaq Ibrahim ibn Sufyan",
+    ]
+
     /// Under the compiler of a chain he gives without a link of his own to its first narrator.
     static let noChainOfHisOwn = String(localized: "cited without his own chain")
     /// Under the compiler of a chain that starts midway because the hadith carries on from the one
@@ -842,6 +1099,10 @@ struct HadithIsnadEnglish {
         "رواه": "narrated it", "رواها": "narrated it", "روي": "it was narrated",
         // "وزادنا عمرو": one who adds to the narration; "فسمعني": who heard the narrator below.
         "زاد": "added", "زادنا": "added for us", "زادني": "added for me", "سمعني": "heard me",
+        // A road that meets an earlier row's chain ("... حدثنا ابن عيينة، بهذا الإسناد", Muslim 432b),
+        // and al-Bukhari's "تابعه بشر": one who narrated it the same way (docs/16, 2026-12-08).
+        "بهذا": "by this chain", "باسناد": "by the chain of", "باسناده": "by his chain", "بالاسناد": "by the chain",
+        "تابعه": "narrated it likewise",
         // A chain whose next generation the text joins by no word of transmission ("كان عروة يحدث",
         // "مع"): the line reads the name alone.
         "كان": "", "كانت": "", "مع": "with",

@@ -337,6 +337,16 @@ private struct TongueTwisterRow: View {
     let letterSizeSteps: Int
     let hideReading: Bool
 
+    /// The letter chips' height, growing with Dynamic Type the way the body text beside them does.
+    @ScaledMetric(relativeTo: .body) private var chipHeight: CGFloat = 28
+
+    /// The chips name the letters the twister drills, so they take the reader's Islam-tab face only
+    /// when it dots every letter (`arabicFaceDrawsEveryDot`). Under Hijazi, ب ت ث would be one chip
+    /// three times over; there, and under Basic, they stay in the system face.
+    private var chipUsesReaderFace: Bool {
+        appearance.useFontArabic && arabicFaceDrawsEveryDot(appearance.islamArabicFontName)
+    }
+
     private var arabicFont: Font {
         switch face {
         case .islam:
@@ -362,12 +372,19 @@ private struct TongueTwisterRow: View {
                         .foregroundColor(appearance.accent)
                 }
                 ForEach(letters, id: \.self) { letter in
-                    // The plain system face for a lone letter, as on Vowel Letters: the mushaf faces'
-                    // tall line box sat the letter low in its chip.
+                    // The reader's face, not the system one (Abu, 2026-12-09: "Let's not use basic
+                    // font if using uthmani/indopak/others"). The bundled faces' line box is about
+                    // 1.8em tall against the system face's 1.3em, which grew the chip and sat the
+                    // letter low in it, so the chip's height is fixed and the taller box overflows it
+                    // evenly: the glyph then sits where the system face's did.
                     Text(letter)
-                        .font(.body.weight(.semibold))
+                        .font(chipUsesReaderFace
+                              ? appearance.islamArabicFont(base: 17, relativeTo: .body)
+                              : .body.weight(.semibold))
+                        .arabicFontDesign(custom: chipUsesReaderFace && appearance.islamUsesCustomArabicFace)
                         .foregroundColor(appearance.accent)
-                        .frame(minWidth: 30, minHeight: 28)
+                        .frame(minWidth: 30)
+                        .frame(height: chipHeight)
                         .background(Capsule().fill(appearance.accent.opacity(0.12)))
                         .accessibilityHidden(true)
                 }

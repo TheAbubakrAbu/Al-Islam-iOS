@@ -537,14 +537,7 @@ struct TajweedLegendView: View {
                 }
             }
         } else {
-            HStack(spacing: 8) {
-                ProgressView()
-                Text("Indexing all riwayah legends…")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 20)
+            LoadingStateView("Indexing all riwayah legends…", symbol: "paintpalette", size: .page)
         }
     }
 
@@ -866,7 +859,9 @@ struct TajweedLegendView: View {
             countBadge(item)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            if let letters = item.applicableLettersDetail {
+            if let chips = item.letterChips {
+                TajweedRuleLetterChips(caption: chips.caption, letters: chips.letters, color: item.color)
+            } else if let letters = item.applicableLettersDetail {
                 Text(letters)
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(item.color)
@@ -882,9 +877,9 @@ struct TajweedLegendView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if let example = TajweedLegendExamples.hafs(item) {
-                example
-            }
+            LetterFamilyPills(ids: item.letterFamilyIDs, tint: item.color)
+
+            TajweedRuleKindsList(category: item)
 
             TajweedRuleColorRow(
                 colorKey: TajweedColorOverrides.key(for: item),
@@ -1064,6 +1059,9 @@ struct TajweedLegendView: View {
         let setVisible: (Bool) -> Void
         /// The rule's example block, built only when its card opens (the paint is not free).
         let example: () -> TajweedRuleExample?
+        /// A Hafs rule's category: its card shows the rule's letters and its kinds with short examples
+        /// in place of one whole ayah.
+        var hafs: TajweedLegendCategory? = nil
     }
 
     private func basicRule(_ item: TajweedLegendCategory) -> BasicRule {
@@ -1075,7 +1073,8 @@ struct TajweedLegendView: View {
             letters: item.applicableLettersDetail,
             visible: settings.isTajweedCategoryVisible(item),
             setVisible: { settings.setTajweedCategory(item, visible: $0) },
-            example: { TajweedLegendExamples.hafs(item) }
+            example: { TajweedLegendExamples.hafs(item) },
+            hafs: item
         )
     }
 
@@ -1256,13 +1255,13 @@ struct TajweedLegendView: View {
         .accessibilityElement(children: .combine)
         .accessibilityValue(rule.visible ? "" : String(localized: "Hidden"))
         .accessibilityHint("Shows what the rule means")
-        .popover(isPresented: inspectedBinding(rule.id)) {
+        .cardPopover(isPresented: inspectedBinding(rule.id)) {
             if #available(iOS 16.4, *) {
-                compactRuleCard(rule)
+                scrollingRuleCard(rule)
                     .presentationCompactAdaptation(.popover)
             } else {
                 // Pre-16.4 a popover adapts to a sheet on iPhone anyway: give it a sensible height.
-                compactRuleCard(rule)
+                scrollingRuleCard(rule)
                     .smallMediumSheetPresentation()
             }
         }
@@ -1323,15 +1322,25 @@ struct TajweedLegendView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            if let letters = rule.letters {
-                Text(letters)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if let item = rule.hafs {
+                // The letters it takes, the groups that hold them (tap one to have it explained),
+                // then each kind of the rule with a few short words for its example.
+                if let chips = item.letterChips {
+                    TajweedRuleLetterChips(caption: chips.caption, letters: chips.letters, color: rule.color)
+                }
+                LetterFamilyPills(ids: item.letterFamilyIDs, tint: rule.color)
+                TajweedRuleKindsList(category: item)
+            } else {
+                if let letters = rule.letters {
+                    Text(letters)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
-            if let example = rule.example() {
-                example
+                if let example = rule.example() {
+                    example
+                }
             }
 
             Button {
@@ -1350,8 +1359,25 @@ struct TajweedLegendView: View {
             .conditionalGlassEffect(rectangle: true)
         }
         .padding(16)
-        .frame(width: 330, alignment: .leading)
+        .popoverCardWidth(330)
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// `compactRuleCard`, scrolling where the screen has less room above or below the tile than the
+    /// card is tall: the kinds and their examples made the longer rules' cards taller than half a screen.
+    /// The scroll bar flashes as the card opens, so a card cut at the popover's edge reads as one
+    /// that scrolls.
+    @ViewBuilder
+    private func scrollingRuleCard(_ rule: BasicRule) -> some View {
+        ViewThatFits(in: .vertical) {
+            compactRuleCard(rule)
+            if #available(iOS 17.0, *) {
+                ScrollView { compactRuleCard(rule) }
+                    .scrollIndicatorsFlash(onAppear: true)
+            } else {
+                ScrollView { compactRuleCard(rule) }
+            }
+        }
     }
 
     /// The toolbar's mode switch (`LegendModeButton`, shared with the Signs page).
@@ -1763,6 +1789,16 @@ enum TajweedLegendExamples {
         )
     }
 
+    /// A short Hafs example (`TajweedPhraseExample`): its few words painted as the reader paints them.
+    static func phrase(_ example: TajweedPhraseExample) -> AttributedString? {
+        guard let ayah = QuranData.shared.ayah(surah: example.surah, ayah: example.ayah) else { return nil }
+        let text = ayah.rawArabicText(surahId: example.surah, qiraahOverride: Settings.Riwayah.hafsTag)
+        guard !text.isEmpty else { return nil }
+        return TajweedStore.legendExamples.phraseText(surah: example.surah, ayah: example.ayah, text: text,
+                                                      first: example.first, last: example.last,
+                                                      categories: example.paints)
+    }
+
     /// The riwayah rule's example: its own text, only this rule colored (every other rule of the
     /// print hidden for the paint).
     static func riwayah(_ entry: QiraahTajweedStore.LegendEntry, tag: String) -> TajweedRuleExample? {
@@ -1787,7 +1823,9 @@ enum TajweedLegendExamples {
                 for entry in QiraahTajweedStore.shared.legend(for: tag) { _ = riwayah(entry, tag: tag) }
                 _ = QiraahTajweedStore.shared.ruleWordCounts(for: tag)
             } else {
-                for item in TajweedLegendCategory.allCases { _ = hafs(item) }
+                for item in TajweedLegendCategory.allCases {
+                    for kind in item.kinds { for example in kind.examples { _ = phrase(example) } }
+                }
             }
         }
     }
@@ -2236,7 +2274,7 @@ struct StopSignTile: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows what the sign means")
-        .popover(isPresented: Binding(
+        .cardPopover(isPresented: Binding(
             get: { inspected == sign.key },
             set: { isPresented in
                 if !isPresented, inspected == sign.key { inspected = nil }
@@ -2264,7 +2302,7 @@ struct StopSignCard: View {
     var body: some View {
         let card = StopSignDetail(sign: sign, accent: accent)
             .padding(16)
-            .frame(width: 340, alignment: .leading)
+            .popoverCardWidth(340)
             .fixedSize(horizontal: false, vertical: true)
         ViewThatFits(in: .vertical) {
             card
@@ -2405,6 +2443,227 @@ struct QuranSignsLearnLink: View {
             Label("Learn About Waqf", systemImage: "text.book.closed")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(accent)
+        }
+    }
+}
+
+// MARK: - A rule's letters, letter groups and kinds
+
+/// The letters a rule is about, as chips in the reader's Quran face under what they are to the rule
+/// (Abu, 2026-12-09: "for tajweed legend even the short one have it where when I tap on it it mentions
+/// the letters that are affected"). Right to left, the way they are read, each in a chip of its own so
+/// no bidi pass reorders them.
+struct TajweedRuleLetterChips: View {
+    @Environment(\.appearance) private var appearance
+    let caption: String
+    let letters: [String]
+    let color: Color
+
+    /// The reader's face, except the Hafs mushaf face, which writes a lone ي bare (the mushaf's final
+    /// ya): its prose twin dots it, so the chip shows the letter the rule is about. The watch, which
+    /// does not ship the prose face, keeps the Hafs face.
+    private var chipFace: String {
+        let face = appearance.quranDisplayFace
+        return face == Settings.hafsUthmaniFontName
+            ? Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName) : face
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(caption)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .leading) {
+                ForEach(letters, id: \.self) { letter in
+                    Text(letter)
+                        .font(Font.arabic(chipFace, size: 22))
+                        .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                        .foregroundStyle(color)
+                        .frame(minWidth: 22)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(color.opacity(0.13)))
+                }
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The letter groups behind a rule, as pills; a tapped pill opens what the group is right under the
+/// pills (Abu, 2026-12-09: "mention what makes the rule happen like if yarmaloon and whatnot and if I tap
+/// on it it explains it"): its phrase, what its letters share, and the letters. Inline rather than in a
+/// popover, so it works inside the legend's own popover card as well as on the word card.
+struct LetterFamilyPills: View {
+    @Environment(\.appearance) private var appearance
+    let ids: [String]
+    var tint: Color? = nil
+    @State private var open: String?
+
+    var body: some View {
+        let families = ids.compactMap(LetterTraits.family(id:))
+        if !families.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                WrappingHStack(spacing: 6, lineSpacing: 6) {
+                    ForEach(families) { family in
+                        pill(family)
+                    }
+                }
+                if let family = families.first(where: { $0.id == open }) {
+                    LetterFamilyExplainer(family: family, tint: family.legendColor ?? tint ?? appearance.accent)
+                        .transition(.opacity)
+                }
+            }
+        }
+    }
+
+    private func pill(_ family: LetterFamily) -> some View {
+        let color = family.legendColor ?? tint ?? appearance.accent
+        let isOpen = open == family.id
+        return Button {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.2)) { open = isOpen ? nil : family.id }
+        } label: {
+            HStack(spacing: 5) {
+                Text(family.displayName)
+                    .font(.caption.weight(.semibold))
+                if let mnemonic = family.mnemonic, !mnemonic.contains("\n") {
+                    Text(mnemonic)
+                        .font(appearance.islamArabicFont(base: 15, relativeTo: .caption))
+                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                }
+                Image(systemName: isOpen ? "chevron.up" : "info.circle")
+                    .font(.caption2.weight(.semibold))
+            }
+            .lineLimit(1)
+            .foregroundStyle(color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(Capsule().fill(color.opacity(isOpen ? 0.2 : 0.11)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(isOpen ? Text("Hides what this letter group is") : Text("Explains this letter group"))
+    }
+}
+
+/// One letter group explained in a few lines: its names, the phrase that holds its letters, what they
+/// share, and the letters themselves.
+struct LetterFamilyExplainer: View {
+    @Environment(\.appearance) private var appearance
+    let family: LetterFamily
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(family.title)
+                    .font(.subheadline.weight(.semibold))
+                Spacer(minLength: 0)
+                Text(family.arabic)
+                    .font(appearance.islamArabicFont(base: 17, relativeTo: .subheadline))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundStyle(.secondary)
+            }
+            if let mnemonic = family.mnemonic {
+                Text(mnemonic)
+                    .font(appearance.islamArabicFont(base: 24, relativeTo: .title3))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundStyle(tint)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let note = family.mnemonicNote {
+                    Text(note)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Text(family.summary)
+                .font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
+            if let first = family.detail.first {
+                Text(first)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            TajweedRuleLetterChips(caption: String(localized: "The letters"), letters: family.letters, color: tint)
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint.opacity(0.07)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(tint.opacity(0.2), lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A rule's kinds, each under its own name with what sets it apart and one or two short examples
+/// (`TajweedLegendCategory.kinds`; Abu, 2026-12-09: "for idghaam bighunnah show one with nuun and one
+/// with meem ... break down the different names").
+struct TajweedRuleKindsList: View {
+    @Environment(\.appearance) private var appearance
+    let category: TajweedLegendCategory
+
+    var body: some View {
+        let kinds = category.kinds
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(kinds) { kind in
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(kind.name)
+                            .font(.subheadline.weight(.semibold))
+                        Spacer(minLength: 0)
+                        if !kind.arabic.isEmpty {
+                            Text(kind.arabic)
+                                .font(appearance.islamArabicFont(base: 16, relativeTo: .subheadline))
+                                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                                .foregroundStyle(category.color)
+                        }
+                    }
+                    Text(kind.detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(kind.examples) { example in
+                        TajweedPhraseExampleRow(example: example)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
+/// One short example: the painted words on the right, where they are on the left.
+struct TajweedPhraseExampleRow: View {
+    @Environment(\.appearance) private var appearance
+    let example: TajweedPhraseExample
+
+    var body: some View {
+        if let styled = TajweedLegendExamples.phrase(example) {
+            HStack(alignment: .center, spacing: 8) {
+                Text(TajweedLegendExamples.reference(surah: example.surah, ayah: example.ayah))
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                Text(styled)
+                    .font(Font.arabic(appearance.quranDisplayFace, size: 26))
+                    .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                    .multilineTextAlignment(.trailing)
+                    .environment(\.layoutDirection, .leftToRight)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.04)))
         }
     }
 }

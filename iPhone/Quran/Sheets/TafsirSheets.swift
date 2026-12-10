@@ -141,7 +141,8 @@ struct AyahTafsirSheet: View {
 
     private var tafsirArabicAyahs: [Ayah] {
         quranData.surah(surahNumber)?.ayahs.filter {
-            tafsirAyahRange.contains($0.id) && $0.existsInQiraah(settings.displayQiraahForArabic, surahID: surahNumber)
+            // Hafs ayahs: a tafsir explains Hafs's numbering, and the card draws Hafs (`drawsHafs`).
+            tafsirAyahRange.contains($0.id) && $0.existsInQiraah(nil, surahID: surahNumber)
         } ?? []
     }
 
@@ -193,7 +194,7 @@ struct AyahTafsirSheet: View {
         lower = min(lower, ayahNumber)
         upper = max(upper, ayahNumber)
 
-        let maxAyah = quranData.surah(surahNumber)?.numberOfAyahs(for: settings.displayQiraahForArabic) ?? upper
+        let maxAyah = quranData.surah(surahNumber)?.numberOfAyahs(for: nil) ?? upper
         let clampedLower = min(max(lower, 1), maxAyah)
         let clampedUpper = min(max(upper, clampedLower), maxAyah)
         return clampedLower...clampedUpper
@@ -498,7 +499,7 @@ struct AyahTafsirSheet: View {
             // No size stepper here (Abu, 2026-10-22: "for tafsir dont have + or -"), and a FIXED 80%
             // (Abu, 2026-10-28: "it is so big make it like 80% and make it fixed not able to be
             // changed"): it no longer follows the actions sheet's remembered scale.
-            AyahPreviewCard(surah: surah, ayahs: tafsirArabicAyahs, fixedScale: 0.8)
+            AyahPreviewCard(surah: surah, ayahs: tafsirArabicAyahs, fixedScale: 0.8, drawsHafs: true)
                 .animation(.easeInOut, value: tafsirRangeTitle)
         }
     }
@@ -559,21 +560,7 @@ struct AyahTafsirSheet: View {
     }
 
     private func tafsirPlaceholder(title: String, systemImage: String, message: String) -> some View {
-        VStack(spacing: 10) {
-            Image(systemName: systemImage)
-                .font(.title2)
-                .foregroundStyle(.secondary)
-
-            Text(title)
-                .font(.headline)
-
-            Text(message)
-                .font(.subheadline)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 32)
+        EmptyStateView(message, symbol: systemImage, title: title, size: .page)
     }
 }
 
@@ -1296,21 +1283,8 @@ struct SurahInfoSheet: View {
     }
 
     private var infoPlaceholder: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "text.book.closed")
-                .font(.title2)
-                .foregroundStyle(.secondary)
-
-            Text("No Info Found")
-                .font(.headline)
-
-            Text("No background information is available for this surah.")
-                .font(.subheadline)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 32)
+        EmptyStateView("No background information is available for this surah.", symbol: "text.book.closed",
+                       title: "No Info Found", size: .page)
     }
 }
 

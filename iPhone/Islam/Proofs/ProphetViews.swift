@@ -2312,7 +2312,7 @@ struct ProphetIsaView: View {
                         ArticleParagraph(verbatim: "Maryam withdrew to a remote place, and she bore him alone under a palm tree. When she brought him to her people and they accused her, she pointed to the infant, and he spoke from the cradle:")
                         ScriptureQuote(quran: "19:29-33")
 
-                        ArticleParagraph(articleMarkdown: "His first recorded words are **“Indeed, I am the servant of Allah”**, which is the answer to everything later claimed about him. Allah gave him signs by His permission: he formed a bird from clay and breathed into it, healed the blind and the leper, and revived the dead, and the Quran attaches **by Allah's permission** to each one:")
+                        ArticleParagraph(articleMarkdown: "His first recorded words are **“Indeed, I am the servant of Allah”** (Quran 19:30), which is the answer to everything later claimed about him. Allah gave him signs by His permission: he formed a bird from clay and breathed into it, healed the blind and the leper, and revived the dead, and the Quran attaches **by Allah's permission** to each one:")
                         ScriptureQuote(quran: "3:49")
 
                         ArticleParagraph(verbatim: "And he foretold the Messenger to come after him:")
@@ -2321,7 +2321,7 @@ struct ProphetIsaView: View {
                         ArticleTimelineCard([
                             ArticleMoment("His creation", "Created without a father", "The Quran compares it to the creation of Adam, who had neither father nor mother."),
                             ArticleMoment("His birth", "Maryam bore him alone under a palm tree", "She had withdrawn to a remote place."),
-                            ArticleMoment("In the cradle", "He spoke as an infant", "Her people had accused her. His first recorded words are **“Indeed, I am the servant of Allah”**."),
+                            ArticleMoment("In the cradle", "He spoke as an infant", "Her people had accused her. His first recorded words are **“Indeed, I am the servant of Allah”** (Quran 19:30)."),
                             ArticleMoment("His signs", "A bird from clay, healing, reviving the dead", "He healed the blind and the leper. The Quran attaches **by Allah's permission** to each one."),
                             ArticleMoment("His foretelling", "He foretold the Messenger to come after him"),
                         ], title: "His birth and his signs")

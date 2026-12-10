@@ -158,19 +158,8 @@ struct TrackerInsightsSection: View {
                         .listRowSeparator(.hidden)
                 }
             } else {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "chart.bar.xaxis")
-                        .font(.subheadline)
-                        .foregroundColor(settings.accentColor.accent2)
-                        .frame(width: 22)
-
-                    Text("Nothing is marked in this span yet. Mark a few prayers and their pattern shows here.")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 6)
-                .listRowSeparator(.hidden)
+                EmptyStateView("Nothing is marked in this span yet. Mark a few prayers and their pattern shows here.", symbol: "chart.bar.xaxis")
+                    .listRowSeparator(.hidden)
             }
 
             if settings.trackerSunnahEnabled, insights.countedDays > 0 {
@@ -713,17 +702,7 @@ struct MissedPrayersView: View {
         List {
             if months.isEmpty {
                 Section {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.subheadline)
-                            .foregroundColor(PrayerMark.onTime.tint)
-                            .frame(width: 22)
-
-                        Text("Nothing to make up. Alhamdulillah.")
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
-                    }
-                    .padding(.vertical, 6)
+                    EmptyStateView("Nothing to make up. Alhamdulillah.", symbol: "checkmark.seal", tint: PrayerMark.onTime.tint, size: .page)
                 }
                 .themedListRowBackground()
             } else {

@@ -503,9 +503,8 @@ struct MiraclesView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No articles match \"\(query)\". Try a different word, or browse the subjects.")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No articles match \"\(query)\". Try a different word, or browse the subjects.",
+                                           symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: "ARTICLES", count: matches.count)) {
@@ -521,11 +520,7 @@ struct MiraclesView: View {
                 }
             } else {
                 Section {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
+                    LoadingStateView(message: nil, symbol: "sparkles", size: .page)
                 }
             }
         }
@@ -625,9 +620,8 @@ struct MiracleCategoryView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No \(category.title) articles match \"\(query)\". Try a different word, or search the whole library.")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No \(category.title) articles match \"\(query)\". Try a different word, or search the whole library.",
+                                           symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: "ARTICLES", count: matches.count)) {
@@ -637,11 +631,7 @@ struct MiracleCategoryView: View {
                 }
             } else {
                 Section {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
+                    LoadingStateView(message: nil, symbol: category.systemImage, size: .page)
                 }
             }
         }
@@ -1337,7 +1327,7 @@ private struct MiracleImageView: View {
                     .fill(Color.secondary.opacity(0.08))
                     .aspectRatio(4 / 3, contentMode: .fit)
                     .frame(maxWidth: .infinity)
-                    .overlay(ProgressView())
+                    .overlay(LoadingStateView(message: nil, symbol: "photo", size: .page))
             }
 
             if !alt.isEmpty {

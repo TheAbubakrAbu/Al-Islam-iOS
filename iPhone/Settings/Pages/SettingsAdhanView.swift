@@ -605,7 +605,7 @@ struct SettingsAdhanView: View {
             travelingModeGroup
         }
 
-        TravelingGuideDoors(includesExplainer: true, footer: Self.travelingFooter)
+        TravelingGuideDoors(explainer: .traveling, footer: Self.travelingFooter)
         #else
         Section(header: Text("TRAVELING MODE"), footer: Text(Self.travelingFooter.localizedDigits)) {
             travelingModeGroup
@@ -2074,8 +2074,7 @@ struct PrayerCalculationListView: View {
                     searchResultsBanner
 
                     if results.isEmpty && !matches(customMethod) {
-                        Text("No calculation methods matched your search.")
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No calculation methods matched your search.", symbol: "magnifyingglass", size: .page)
                     } else {
                         ForEach(results) { methodRow($0) }
                         if matches(customMethod) { customSection }

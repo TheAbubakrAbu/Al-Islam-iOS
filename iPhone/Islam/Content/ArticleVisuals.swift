@@ -329,7 +329,7 @@ enum ArticleVisuals {
             .checklist([
                 "Ali said the best of this ummah after its Prophet is **Abu Bakr, then Umar** (Sahih al-Bukhari 3671)",
                 "Umar married Ali’s daughter **Umm Kulthoom** (Sahih al-Bukhari 2881)",
-                "Ali named sons **Abu Bakr, Umar, and Uthman** (Ibn Sa‘d, aT-Tabaqaat)",
+                "Ali named sons **Abu Bakr, Umar, and Uthman** (Ibn Sa‘d, aT-Tabaqaat 3/19–20)",
             ], title: "The Ahlul Bayt’s unity with the Companions"),
         ]),
     ]
@@ -377,8 +377,7 @@ enum ArticleVisuals {
             },
         ]),
         ArticleSection("ARE THE SEVEN AHRUF THE SEVEN QIRAAT?", [
-            .versus(ArticleVersus.Side("The seven Qiraat", caption: "The readings of the seven famous reciters, gathered by Ibn Mujaahid more than three centuries after the Prophet ﷺ."),
-            ArticleVersus.Side("The seven AHruf", caption: "The modes in which the Prophet ﷺ said the Quran was revealed. They are not those seven readings."), quranic: false),
+            .sevenAndSeven,
             .table("What the AHruf are: three views", columns: ["The view", "Held by"], rows: [
                 ["Seven dialects of the Arabs, spread through the Quran", "Abu Ubayd al-Qaasim ibn Sallaam"],
                 ["Different words for one meaning, as halumma, aqbil and ta‘aal all mean “come”", "At-Tabari; Ibn Abd al-Barr gives it as the view of most scholars"],
@@ -2270,7 +2269,7 @@ enum ArticleVisuals {
             .timeline([
                 ArticleMoment("His creation", "Created without a father", "The Quran compares it to the creation of Adam, who had neither father nor mother."),
                 ArticleMoment("His birth", "Maryam bore him alone under a palm tree", "She had withdrawn to a remote place."),
-                ArticleMoment("In the cradle", "He spoke as an infant", "Her people had accused her. His first recorded words are **“Indeed, I am the servant of Allah”**."),
+                ArticleMoment("In the cradle", "He spoke as an infant", "Her people had accused her. His first recorded words are **“Indeed, I am the servant of Allah”** (Quran 19:30)."),
                 ArticleMoment("His signs", "A bird from clay, healing, reviving the dead", "He healed the blind and the leper. The Quran attaches **by Allah's permission** to each one."),
                 ArticleMoment("His foretelling", "He foretold the Messenger to come after him"),
             ], title: "His birth and his signs"),
@@ -2937,6 +2936,20 @@ enum ArticleVisuals {
                     ArticleVideoLink(title: "The anomalous (shaadhdh) qiraat", url: "https://www.youtube.com/watch?v=CeV6w0rCilQ&t=80s")
                 })
             },
+        ]),
+        ArticleSection("HOW THE TEN CAME TO US", [
+            .qiraatJourney,
+            .readings("1:4", 0, rasm: "ملك"),
+            .sevenAndSeven,
+            .timeline([
+                ArticleMoment("To 11 AH · The Prophet ﷺ", "He taught the Quran to his Companions", "Each of them read as he had been taught, and taught others the same way."),
+                ArticleMoment("c. 25 AH · Uthman", "Copies sent to the great cities", "Each city read by its copy and by what the Companions there had taught."),
+                ArticleMoment("1st and 2nd centuries AH", "Imams of recitation in every city", "Each chose his reading from what he had received, within his city’s copy."),
+                ArticleMoment("c. 300 AH · Ibn Mujaahid", "Kitaab as-Sab‘ah", "Seven imams, the first book to keep to those seven."),
+                ArticleMoment("d. 590 AH · ash-ShaaTibi", "The seven in verse", "Hirz al-Amaani, the poem students of the seven memorise to this day."),
+                ArticleMoment("d. 833 AH · Ibn al-Jazari", "The ten", "An-Nashr, and the three readings set beside the seven: the standard since."),
+            ], title: "From the Companions to the ten"),
+            .qiraatWithinAhruf,
         ]),
         ArticleSection("WHAT IS A QIRAAH?", [
             .checklist([

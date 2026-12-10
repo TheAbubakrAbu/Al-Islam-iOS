@@ -19,7 +19,9 @@ struct GrammarOverviewView: View {
             leadSection
             whatSection
             quranSection
+            bedouinSection
             endingsSection
+            historySection
             orderSection
             studySection
             GrammarRelatedSection([.wordKinds, .roots, .faatiha, .terms])
@@ -28,18 +30,37 @@ struct GrammarOverviewView: View {
 
     private var leadSection: some View {
         Section {
+            // The two halves as a pair of cards (Abu, 2026-12-08, from a reel on nahw and sarf: nahw
+            // "the ending", sarf "the build"), the way the word-kinds page opens on its three.
+            HStack(alignment: .top, spacing: 8) {
+                GrammarCard(specimen: "ٱلنَّحۡوُ", reading: "an-naHw", title: String(localized: "Nahw"),
+                            caption: String(localized: "the ending: the job a word does in its sentence"))
+                GrammarCard(specimen: "ٱلصَّرۡفُ", reading: "aS-Sarf", title: String(localized: "Sarf"),
+                            caption: String(localized: "the build: the shape of the word itself"))
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            // Right to left, like the script: nahw first, on the right.
+            .environment(\.layoutDirection, .rightToLeft)
+            .padding(.vertical, 4)
+
             ArticleLead(String(localized: "Arabic grammar is the study of how Arabic words are built and how they work together. It has two halves: nahw, the grammar of the sentence, and sarf, the grammar of the single word. Together they show who does what in an ayah, not only what each word means."), eyebrow: String(localized: "IN SHORT"))
         }
     }
 
     private var whatSection: some View {
-        Section(header: Text("WHAT GRAMMAR IS")) {
+        Section {
             ArticleTermCard(String(localized: "Nahw"), arabic: "نَحۡوٌ",
                             meaning: String(localized: "Literally a direction, a way. The grammar of the sentence: the job each word does, and the ending that shows it. Most of these pages are nahw."))
             ArticleTermCard(String(localized: "Sarf"), arabic: "صَرۡفٌ",
                             meaning: String(localized: "Literally turning. The grammar of the single word: how one root is turned into many words by the patterns laid over it. Roots and Patterns, the verb forms and the nouns made from verbs are sarf."))
             ArticleTermCard(String(localized: "I\u{2019}raab"), arabic: "إِعۡرَابٌ",
                             meaning: String(localized: "Literally making clear. The change at the end of a word that shows its job: raf\u{2019}, naSb, jarr or jazm. To do the i\u{2019}raab of an ayah is to name every word\u{2019}s job and its ending."))
+        } header: {
+            Text("WHAT GRAMMAR IS")
+        } footer: {
+            // The two classic definitions the cards above shorten: Ibn al-Haajib (d. 646 AH) opens
+            // ash-Shaafiyah with sarf, al-Ajurrumiyyah (Ibn Aajurroom, d. 723 AH) defines i'raab.
+            Text("Nahw looks at the ending, sarf at the build. Ibn al-Haajib opens ash-Shaafiyah defining sarf as the rules for the states of a word\u{2019}s build that are not i\u{2019}raab; al-Ajurrumiyyah defines i\u{2019}raab as the change at the ends of words as the words working on them change.")
         }
     }
 
@@ -56,6 +77,22 @@ struct GrammarOverviewView: View {
         }
     }
 
+    /// Hearing the meaning without the rules (Abu, 2026-12-09, from a marhaba! reel, "how did a Bedouin
+    /// spot the mistake?"). Al-WaaHidee tells it in at-Tafseer al-WaseeT (2/185) under 5:38, in
+    /// al-Asma'ee's own words, with no chain.
+    private var bedouinSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "فَٱقۡطَعُوٓاْ أَيۡدِيَهُمَا", reference: "5:38", reading: "faqTa\u{2018}oo aydiyahumaa",
+                              note: String(localized: "Cut off their hands: the ruling for the thief, man or woman"), focus: ["فَٱقۡطَعُوٓاْ"])
+            GrammarExampleRow(arabic: "وَٱللَّهُ عَزِيزٌ حَكِيمٞ", reference: "5:38", reading: "wallaahu \u{2018}azeezun Hakeem",
+                              note: String(localized: "And Allah is Mighty and Wise: how the same ayah ends"), focus: ["عَزِيزٌ", "حَكِيمٞ"])
+        } header: {
+            Text("THE BEDOUIN WHO HEARD THE MISTAKE")
+        } footer: {
+            Text("Al-aSma\u{2018}ee, the great scholar of the Arabs\u{2019} language, said he once recited this ayah beside a Bedouin and slipped, ending it: and Allah is Forgiving, Merciful. Whose words are these, the man asked. Allah\u{2019}s, he said. Recite it again. He did, and the Bedouin said: that is not Allah\u{2019}s speech. Corrected to Mighty, Wise, he said: now you have it. Asked whether he read the Quran, he said no; but He was mighty, so He ruled, so He cut, and had He forgiven and shown mercy He would not have cut. Al-WaaHidee tells it in his tafseer of this ayah. The man knew no rules; he knew the language, which the rules are a way to reach.")
+        }
+    }
+
     private var endingsSection: some View {
         Section {
             GrammarExampleRow(arabic: "إِنَّمَا يَخۡشَى ٱللَّهَ مِنۡ عِبَادِهِ ٱلۡعُلَمَٰٓؤُاْ", reference: "35:28", reading: "innamaa yakhshaa llaaha min \u{2018}ibaadihi l-\u{2018}ulamaa\u{2019}u",
@@ -68,6 +105,28 @@ struct GrammarOverviewView: View {
             Text("ONE ENDING, ANOTHER MEANING")
         } footer: {
             Text("Arabic can move its words around because the endings say who does what: in the first two rows the one doing the action comes last. Change one ending in any of these rows and the meaning turns over. The early grammarians are said to have set the rules down to keep the Quran from being misread, and Abu al-Aswad ad-Du\u{2019}ali, a student of \u{2018}Ali, is said to have been the first.")
+        }
+    }
+
+    /// Who set grammar down (Abu, 2026-12-09, from marhaba! reels: "who wrote the first Arabic grammar
+    /// book?" and "who drew the fatha?"). The reel says Sibawayh wrote the first; his is the oldest that
+    /// has come down to us, the books before it lost. The Sibawayh story is from his biographies (Nasr
+    /// ibn 'Ali, through Yaaqoot and others); which word he misread varies between them.
+    private var historySection: some View {
+        Section {
+            ArticleTermCard(String(localized: "Abu al-Aswad ad-Du\u{2019}ali (d. 69 AH)"), arabic: "أَبُو ٱلۡأَسۡوَدِ ٱلدُّؤَلِيُّ",
+                            meaning: String(localized: "A student of \u{2018}Ali in Basra, said to be the first to set the rules down. He also marked the vowels of the muSHaf in dots of red: above a letter for a, beneath it for i, in front of it for u."))
+            ArticleTermCard(String(localized: "Al-Khaleel ibn Ahmad (d. 170 AH)"), arabic: "ٱلۡخَلِيلُ بۡنُ أَحۡمَدَ",
+                            meaning: String(localized: "Turned the red dots into the small letters still written: a flat alif for the fatha, a small waaw for the damma, a yaa beneath for the kasra, with the shaddah and the sukoon. He began the first Arabic dictionary, set out the meters of poetry, and taught Sibawayh."))
+            ArticleTermCard(String(localized: "Sibawayh (d. about 180 AH)"), arabic: "سِيبَوَيۡهِ",
+                            meaning: String(localized: "\u{2018}Amr ibn \u{2018}Uthmaan, a Persian from near Shiraz; his name is Persian for scent of apples. His book, called simply al-Kitaab, the Book, is the oldest full grammar of Arabic that has come down to us."))
+            #if os(iOS)
+            ArticleDoorRow(door: .article("PreservationScriptView"))
+            #endif
+        } header: {
+            Text("WHO WROTE IT DOWN")
+        } footer: {
+            Text("Sibawayh came to Basra to study hadith. Reading before Hammaad ibn Salamah, his biographers say, he got the ending of a word wrong and was corrected; he answered that he would seek a knowledge in which no one could ever fault him, and went to al-Khaleel. The dates are the years they died.")
         }
     }
 
@@ -93,6 +152,8 @@ struct GrammarOverviewView: View {
                               String(localized: "Parse one short ayah a day: name each word\u{2019}s kind, its job and its ending"),
                               String(localized: "Check yourself with a teacher, or with a book of the Quran\u{2019}s i\u{2019}raab")],
                              title: String(localized: "Four habits that make it stick"))
+
+            ArticleParagraph(verbatim: String(localized: "New words fade fast. Go back to each one a day after you meet it, again three days later, then a week later: each return makes it last longer than the one before."))
 
             ArticleParagraph(verbatim: String(localized: "These pages cover the foundations the classic beginner texts teach. To go further, students have long read al-Ajurrumiyyah, then Qatr an-Nada of Ibn Hisham, then the Alfiyyah of Ibn Malik; the Madinah Arabic books teach the same grammar through lessons and drills."))
 

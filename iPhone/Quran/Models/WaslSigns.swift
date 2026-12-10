@@ -105,6 +105,20 @@ final class WaslSignStore: @unchecked Sendable {
         return text.surahs[surah]?[ayah]
     }
 
+    /// The vowel the Hafs word at `wordIndex` (its space-separated place in the ayah) starts its connecting
+    /// alif with: U+064E, U+0650 or U+064F, read off the dot notation's codes (`1 + 3*join + start`). Nil
+    /// when the word does not open on a connecting alif, or opens on one two ways (49:11's ٱلِٱسۡمُ).
+    func hafsStartVowel(surah: Int, ayah: Int, wordIndex: Int) -> UInt32? {
+        guard let codes = codes(qiraah: nil, surah: surah, ayah: ayah, style: .dot) else { return nil }
+        let list = Array(codes.unicodeScalars)
+        guard list.indices.contains(wordIndex), (0x31...0x39).contains(list[wordIndex].value) else { return nil }
+        switch (Int(list[wordIndex].value) - 0x31) % 3 {
+        case 0: return 0x064E
+        case 1: return 0x0650
+        default: return 0x064F
+        }
+    }
+
     private func table() -> [String: TextCodes]? {
         lock.lock(); defer { lock.unlock() }
         if let loaded { return loaded }

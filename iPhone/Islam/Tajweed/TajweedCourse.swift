@@ -684,10 +684,9 @@ struct TajweedLessonScreen: View {
                 Text(lesson.titleEn.localizedDisplay)
                 #endif
             } else if missing {
-                Text("This lesson could not be loaded.")
-                    .foregroundColor(.secondary)
+                EmptyStateView("This lesson could not be loaded.", symbol: "graduationcap", tint: .orange, size: .page)
             } else {
-                ProgressView()
+                LoadingStateView(message: nil, symbol: "graduationcap", size: .page)
             }
         }
         .task {

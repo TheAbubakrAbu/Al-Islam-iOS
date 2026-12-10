@@ -92,7 +92,8 @@ struct QuranLettersView: View {
 
             Section {
                 DataChartBlock(
-                    title: String(localized: "All 28, the most written first"),
+                    // The Arabic translation writes ٢٨: `localizedDigits` gives it the hero's digits.
+                    title: String(localized: "All 28, the most written first").localizedDigits,
                     note: String(localized: "The first four, \(firstFourNames), are \(firstFourShare.formatted(.percent.precision(.fractionLength(0)))) of every letter. The rarest is \(names[rarest?.letter ?? ""] ?? "") (\(rarest?.letter ?? "")), written \(rarest?.count.formatted() ?? "") times.")
                 ) {
                     DataRowChart(

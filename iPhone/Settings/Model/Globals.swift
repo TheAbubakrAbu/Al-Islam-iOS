@@ -1187,8 +1187,9 @@ enum ArabicInline {
 
     #if canImport(UIKit)
     static func apply(to string: NSMutableAttributedString) {
+        guard !QuranicInline.isMostlyArabic(string.string) else { return }
+        separateListedWords(in: string)
         let text = string.string
-        guard !QuranicInline.isMostlyArabic(text) else { return }
         let face = Settings.shared.islamArabicFace
         let nsText = text as NSString
         var runs: [NSRange] = []
@@ -1209,8 +1210,48 @@ enum ArabicInline {
             runs.append(run.range)
         }
         guard !runs.isEmpty else { return }
+        holdShortPhrasesTogether(runs, in: string)
         markInk(of: runs, in: string)
         evenLines(in: string, runs: runs)
+    }
+
+    /// "قَالَ, قَالُوٓاْ and يَقُولُ": an English list of Arabic words. The bidi algorithm counts the comma
+    /// between two Arabic words as part of one right-to-left stretch, so the list printed backwards,
+    /// قَالُوٓاْ ,قَالَ (Abu's screenshot of the Words of the Quran key terms, 2026-12-08). A left-to-right
+    /// mark after the comma (or semicolon) ends the stretch there. An Arabic comma (،) belongs to the
+    /// Arabic and keeps its order.
+    private static func separateListedWords(in string: NSMutableAttributedString) {
+        let runs = QuranicInline.arabicRuns(in: string.string)
+        guard runs.count > 1 else { return }
+        let text = string.string as NSString
+        var marks: [Int] = []
+        for (first, next) in zip(runs, runs.dropFirst()) {
+            let gap = NSRange(location: NSMaxRange(first.range), length: next.range.location - NSMaxRange(first.range))
+            guard gap.length > 0 else { continue }
+            let between = text.substring(with: gap)
+            let separator = between.trimmingCharacters(in: .whitespaces)
+            guard separator == "," || separator == ";", between.hasPrefix(separator) else { continue }
+            marks.append(gap.location + 1)
+        }
+        // From the end, so each insertion leaves the offsets before it alone; the mark takes the
+        // comma's attributes.
+        for location in marks.reversed() {
+            string.replaceCharacters(in: NSRange(location: location, length: 0), with: "\u{200E}")
+        }
+    }
+
+    /// A quoted phrase of two or three words (بَعۡدَ مَا, إِلۡ يَاسِينَ, a root's ق و ل) stays on one line: the
+    /// Words of the Quran split بَعۡدَ from مَا and إِلۡ from يَاسِينَ across lines. Its spaces become
+    /// no-break spaces, which both Arabic faces draw as a space. A longer quotation may still wrap.
+    private static func holdShortPhrasesTogether(_ runs: [NSRange], in string: NSMutableAttributedString) {
+        let text = string.string as NSString
+        for run in runs {
+            let spaces = (run.location..<NSMaxRange(run)).filter { text.character(at: $0) == 0x20 }
+            guard !spaces.isEmpty, spaces.count <= 2 else { continue }
+            for location in spaces {
+                string.replaceCharacters(in: NSRange(location: location, length: 1), with: "\u{00A0}")
+            }
+        }
     }
 
     /// How far each run's letters and marks really reach above and below the baseline.

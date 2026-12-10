@@ -54,19 +54,23 @@ struct HijriDateLockView: View {
                      : language == .arabic ? .rightToLeft : .leftToRight)
     }
 
+    /// The month over the day, the way the lock screen's own Calendar circle puts the weekday over the
+    /// date. The month is the short one ("Jumada II"): "Jumada al-Thani" only fit the circle at about
+    /// 5pt, a speck over a 28pt number (Abu, 2026-12-08: "the size is off ... looks hideous").
     private func circular(_ parts: AdhanWidgetDateFormatting.HijriDateParts) -> some View {
-        VStack(spacing: -2) {
-            Text(parts.month)
-                .font(.system(size: 10, weight: .semibold))
+        VStack(spacing: -1) {
+            // Arabic has no short month names, so its "جمادى الآخرة" shrinks further to fit whole.
+            Text(parts.shortMonth)
+                .font(.system(size: 12, weight: .semibold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .minimumScaleFactor(parts.language == .arabic ? 0.6 : 0.75)
 
             Text(parts.day)
-                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .font(.system(size: 30, weight: .bold, design: .rounded))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
-        .padding(.horizontal, 6)
+        .padding(.horizontal, 5)
         .multilineTextAlignment(.center)
     }
 
@@ -198,8 +202,15 @@ struct DualCalendarLockView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
 
-            Text(hijri.dayMonthYear)
-                .font(.subheadline.weight(.semibold))
+            // At its own size, shortened rather than shrunk: "28 Jumada al-Thani 1448 AH" only fit by
+            // scaling down under the Gregorian line, so the bolder line read smaller than the one below.
+            ViewThatFits(in: .horizontal) {
+                Text(hijri.dayMonthYear)
+                Text(hijri.shortDayMonthYear)
+                Text(verbatim: "\(hijri.day) \(hijri.shortMonth) \(hijri.yearNumber)")
+                    .minimumScaleFactor(0.8)
+            }
+            .font(.subheadline.weight(.semibold))
 
             Text(AdhanWidgetDateFormatting.gregorianLongFormatter.string(from: entry.date))
                 .font(.caption)

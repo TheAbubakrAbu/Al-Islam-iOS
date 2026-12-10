@@ -48,9 +48,7 @@ struct PrayerCalendarView: View {
     private var calendarList: some View {
         List {
             if live.currentLocation == nil {
-                Text("Prayer times need a location before a calendar can be built.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash", size: .page)
             } else {
                 ForEach(months) { month in
                     Section(header: monthHeader(month)) {

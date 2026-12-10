@@ -736,17 +736,8 @@ struct AskAIChatView: View {
     }
 
     private var unavailable: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "sparkles")
-                .font(.largeTitle)
-                .foregroundStyle(settings.accentColor.color)
-            Text("Ask AI needs Apple Intelligence")
-                .font(.headline)
-            Text(String(localized: "Ask AI runs with Apple Intelligence, which needs iOS 26 on a supported iPhone with Apple Intelligence turned on in Settings.").localizedDigits)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
+        EmptyStateView(message: Text(String(localized: "Ask AI runs with Apple Intelligence, which needs iOS 26 on a supported iPhone with Apple Intelligence turned on in Settings.").localizedDigits),
+                       symbol: "sparkles", title: Text("Ask AI needs Apple Intelligence"), size: .page)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }

@@ -483,9 +483,8 @@ private struct SearchOverlay: View {
     private var resultsList: some View {
         if !searchText.isEmpty {
             if cityItems.isEmpty {
-                Text("No matches found")
+                EmptyStateView("No matches found", symbol: "magnifyingglass")
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .font(.subheadline)
                     .padding()
             } else {
                 ScrollView {

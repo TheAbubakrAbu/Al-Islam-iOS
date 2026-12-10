@@ -545,11 +545,7 @@ struct ReadingSessionView: View {
                         questionSections(questions[index])
                     } else {
                         Section {
-                            HStack {
-                                Spacer()
-                                ProgressView()
-                                Spacer()
-                            }
+                            LoadingStateView(message: nil, symbol: "text.book.closed", size: .page)
                         }
                     }
                 }
@@ -1455,7 +1451,8 @@ private struct ReadingGapWord: View {
 
     var body: some View {
         if let parts = question.gapParts {
-            let custom = appearance.useFontArabic && !style.plainFace
+            // The `StudyArabicText` rule: unmarked text keeps the face only when it dots a final yaa.
+            let custom = appearance.useFontArabic && (!style.plainFace || arabicFaceDrawsEveryDot(appearance.islamArabicFontName))
             let font: Font = custom ? appearance.islamArabicFont(base: size, relativeTo: .largeTitle) : .system(size: size * 0.9)
             let before = ReadingTestText.display(parts.before, mushafMarks: style.mushafMarks)
             let after = ReadingTestText.display(parts.after, mushafMarks: style.mushafMarks)

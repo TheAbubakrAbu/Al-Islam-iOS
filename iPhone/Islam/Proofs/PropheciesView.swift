@@ -177,9 +177,8 @@ struct PropheciesView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No prophecies match \"\(query)\". Try an empire, a Companion, or a place.")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No prophecies match \"\(query)\". Try an empire, a Companion, or a place.",
+                                           symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: "PROPHECIES", count: matches.count)) {

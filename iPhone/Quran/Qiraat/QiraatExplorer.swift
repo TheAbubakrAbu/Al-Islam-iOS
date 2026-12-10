@@ -128,6 +128,9 @@ struct QiraatChange {
     /// paired off positionally where a gap holds as many words on each side (a replaced word with
     /// its replacement), as `QiraatLetterDiff.pairWords` does for the reader and the sheet.
     var letterPairs: [Int: Int] = [:]
+    /// Riwayah token -> the print's other rules on it, as legend keys in the print's order ("silah_meem",
+    /// "imalah", ...; the khilaf wash left out), plus a silah the text spells with a full letter.
+    var riwayahRuleKeys: [Int: [String]] = [:]
 
     var differs: Bool { !hafsWords.isEmpty || !riwayahWords.isEmpty }
     var differsAtWordLevel: Bool { !hafsWordLevel.isEmpty || !riwayahWordLevel.isEmpty }
@@ -194,10 +197,17 @@ struct QiraatChange {
         let legend = store.legend(for: tag)
         let wordLetters = Set(legend.filter { $0.key == "khilaf_word" }.map(\.letter))
         let harfLetters = Set(legend.filter { $0.key == "khilaf_harf" }.map(\.letter))
+        // Every other rule the print colours on a word (a joined mim, a pronoun ha, an imalah), by its
+        // legend key: what a site's reading says it changes, word by word (2026-12-09).
+        var keyOfLetter: [Character: String] = [:]
+        for entry in legend where entry.key != "khilaf_word" && entry.key != "khilaf_harf" {
+            keyOfLetter[entry.letter] = entry.key
+        }
+        var riwayahRuleKeys: [Int: [String]] = [:]
         var offset = 0
         for piece in riwayahPieces {
             let tokens = QiraatWordDiff.tokens(of: piece.text)
-            if !wordLetters.isEmpty || !harfLetters.isEmpty,
+            if !legend.isEmpty,
                let rules = store.wordRules(tag: tag, surah: surah, ayah: piece.own) {
                 // The pack counts words over UTF-16 spaces (`WordTokens`), where a lone stop sign between
                 // two spaces is a word of its own; the diff's tokens are graphemes, where that sign rides
@@ -222,6 +232,11 @@ struct QiraatChange {
                     if hasPrintLetters, !khilaf.isEmpty {
                         riwayahLetters[offset + index] = khilaf.map { (lo: $0.baseLo, hi: $0.baseHi) }
                     }
+                    var keys = riwayahRuleKeys[offset + index] ?? []
+                    for rule in list {
+                        if let key = keyOfLetter[rule.letter], !keys.contains(key) { keys.append(key) }
+                    }
+                    if !keys.isEmpty { riwayahRuleKeys[offset + index] = keys }
                 }
             }
             offset += tokens.count
@@ -283,6 +298,20 @@ struct QiraatChange {
                                   hafsWordsByAyah: byAyah, hafsStartByAyah: starts)
         change.hasPrintLetters = hasPrintLetters
         change.riwayahLetters = riwayahLetters
+        // A silah spelled as a full letter (the Makki and Madani prints) is a joined mim or a lengthened
+        // pronoun ha whether or not the print colours it.
+        for index in silahRiwayah {
+            let folded = diff.riwayah[index].folded
+            // Only where the riwayah has the long form: a riwayah that shortens what Hafs lengthens
+            // pairs off too, and its word ends in the mim or ha itself.
+            guard folded.hasSuffix("و") || folded.hasSuffix("ي") else { continue }
+            let key = folded.dropLast().hasSuffix("م") ? "silah_meem" : folded.dropLast().hasSuffix("ه") ? "ha_dhamir" : nil
+            guard let key else { continue }
+            var keys = riwayahRuleKeys[index] ?? []
+            if !keys.contains(key) { keys.append(key) }
+            riwayahRuleKeys[index] = keys
+        }
+        change.riwayahRuleKeys = riwayahRuleKeys
         if hasPrintLetters {
             change.letterPairs = QiraatLetterDiff.pairWords(hafs: diff.hafs.map(\.text), riwayah: diff.riwayah.map(\.text)).pairs
         }
@@ -848,9 +877,8 @@ struct QiraatPlacePickerSheet: View {
             Text(places.count == 1 ? "1 place" : "\(places.count) places")
         }) {
             if places.isEmpty {
-                Text("No place in this surah, or the places are still being found. Pick another surah under All Surahs.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("No place in this surah, or the places are still being found. Pick another surah under All Surahs.",
+                               symbol: "arrow.left.and.right.text.vertical", size: .page)
             }
             ForEach(places, id: \.self) { ayah in
                 Button {

@@ -150,6 +150,36 @@ private struct TraitArabicText: View {
     }
 }
 
+/// The same face for a `Text` that is already built (a header's Arabic, a family's name), so the
+/// Arabic on these pages stops falling back to the system font beside letters drawn in the reader's
+/// face (Abu, 2026-12-09: "Let's not use basic font if using uthmani/indopak/others in Arabic
+/// alphabet and other places"). Under Basic it changes nothing: the caller's own `.font`, set
+/// outside this modifier, still applies.
+struct IslamArabicFaceModifier: ViewModifier {
+    @Environment(\.appearance) private var appearance
+
+    let base: CGFloat
+    let style: Font.TextStyle
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if appearance.useFontArabic {
+            content
+                .font(appearance.islamArabicFont(base: base, relativeTo: style))
+                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// Arabic in the Islam tab's face at `base` points relative to `style`; see `IslamArabicFaceModifier`.
+    func islamArabicFace(base: CGFloat, relativeTo style: Font.TextStyle) -> some View {
+        modifier(IslamArabicFaceModifier(base: base, style: style))
+    }
+}
+
 /// One letter as a small tile: the glyph over its name. The family pages, the Tajweed topic pages
 /// and the comparison page all draw their letters with it.
 struct LetterGlyphTile: View {
@@ -515,9 +545,7 @@ struct LetterFamiliesView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No families match \"\(query)\".")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No families match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: String(localized: "FAMILIES"), count: matches.count)) {
@@ -611,6 +639,7 @@ struct LetterFamiliesView: View {
                 Spacer(minLength: 8)
 
                 Text(axis.arabic)
+                    .islamArabicFace(base: 13, relativeTo: .footnote)
                     .textCase(nil)
             }
         } footer: {
@@ -814,6 +843,7 @@ struct LetterFamilyView: View {
                     Spacer(minLength: 8)
 
                     Text(axis.arabic)
+                        .islamArabicFace(base: 13, relativeTo: .footnote)
                         .textCase(nil)
                 }
             } footer: {
@@ -1003,6 +1033,7 @@ struct LetterTajweedProfile: View {
                 Spacer(minLength: 8)
 
                 Text("المَخرَج وَالصِّفَات")
+                    .islamArabicFace(base: 13, relativeTo: .footnote)
                     .textCase(nil)
             }
         } footer: {
@@ -1121,6 +1152,7 @@ struct LetterTajweedProfile: View {
                     Spacer(minLength: 8)
 
                     Text("الأَحكَام")
+                        .islamArabicFace(base: 13, relativeTo: .footnote)
                         .textCase(nil)
                 }
             } footer: {

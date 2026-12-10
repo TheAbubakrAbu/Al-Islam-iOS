@@ -803,7 +803,7 @@ struct ShareAyahSheet: View {
                                 cardPreview(img, in: slot.size)
                             } else {
                                 // First render only.
-                                ProgressView()
+                                LoadingStateView(message: nil, symbol: "photo", size: .page)
                             }
                         case .text:
                             // Long text scrolls rather than shrinking to fit; short text rests in the middle.

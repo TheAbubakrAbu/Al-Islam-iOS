@@ -1,0 +1,699 @@
+#if os(iOS)
+import SwiftUI
+
+// MARK: - The marks, in words
+
+/// What each mark the Hafs text writes on a letter means, for the walkthrough's letter page. The Hafs
+/// text's own marks: U+06E1 is the sukoon, U+0652 and U+06DF a letter never read, U+06E0 an alif read
+/// only at a stop, the stacked tanween (U+064B U+064C U+064D) is said clearly and the open one (U+0657
+/// U+065E U+0656) merges into or hides before the next word.
+enum ArabicMarkGuide {
+    struct Entry: Hashable {
+        let title: String
+        let detail: String
+    }
+
+    static func entry(for mark: UnicodeScalar) -> Entry? {
+        switch mark.value {
+        case 0x064E: return Entry(title: String(localized: "Fatha"), detail: String(localized: "A short a."))
+        case 0x0650: return Entry(title: String(localized: "Kasra"), detail: String(localized: "A short i."))
+        case 0x064F: return Entry(title: String(localized: "Damma"), detail: String(localized: "A short u."))
+        case 0x06E1: return Entry(title: String(localized: "Sukoon"), detail: String(localized: "No vowel: the letter closes the sound before it."))
+        case 0x0651: return Entry(title: String(localized: "Shaddah"), detail: String(localized: "The letter twice: once with a sukoon, then again with its vowel."))
+        case 0x064B: return Entry(title: String(localized: "Tanween Fath"), detail: String(localized: "-an. The two marks stacked: the noon sound is said clearly."))
+        case 0x064D: return Entry(title: String(localized: "Tanween Kasr"), detail: String(localized: "-in. The two marks stacked: the noon sound is said clearly."))
+        case 0x064C: return Entry(title: String(localized: "Tanween Damm"), detail: String(localized: "-un. The two marks stacked: the noon sound is said clearly."))
+        case 0x0657: return Entry(title: String(localized: "Tanween Fath"), detail: String(localized: "-an. The two marks one after the other: the noon sound merges into, or hides before, the next word."))
+        case 0x0656: return Entry(title: String(localized: "Tanween Kasr"), detail: String(localized: "-in. The two marks one after the other: the noon sound merges into, or hides before, the next word."))
+        case 0x065E: return Entry(title: String(localized: "Tanween Damm"), detail: String(localized: "-un. The two marks one after the other: the noon sound merges into, or hides before, the next word."))
+        case 0x0670: return Entry(title: String(localized: "Small Alif"), detail: String(localized: "A long aa, two counts, though no full alif is written."))
+        case 0x06E5: return Entry(title: String(localized: "Small Waaw"), detail: String(localized: "The damma held long, uu, two counts."))
+        case 0x06E6: return Entry(title: String(localized: "Small Yaa"), detail: String(localized: "The kasra held long, ii, two counts."))
+        case 0x06E7: return Entry(title: String(localized: "Small Yaa Above"), detail: String(localized: "A yaa the line leaves out: read it."))
+        case 0x06E8: return Entry(title: String(localized: "Small Noon"), detail: String(localized: "A noon the line leaves out: read it."))
+        case 0x0653: return Entry(title: String(localized: "Maddah"), detail: String(localized: "Hold the long vowel longer than its usual two counts."))
+        case 0x0652, 0x06DF: return Entry(title: String(localized: "Small Circle"), detail: String(localized: "Written but never read."))
+        case 0x06E0: return Entry(title: String(localized: "Upright Oval"), detail: String(localized: "This alif is read only when you stop on the word; reading on, it is silent."))
+        case 0x06E2, 0x06ED: return Entry(title: String(localized: "Small Meem"), detail: String(localized: "The noon sound before a baa is read as a meem, with ghunnah (iqlab)."))
+        case 0x0654: return Entry(title: String(localized: "Hamza"), detail: String(localized: "A catch in the throat."))
+        case 0x0655: return Entry(title: String(localized: "Hamza Below"), detail: String(localized: "A catch in the throat, with a kasra."))
+        case 0x06EA: return Entry(title: String(localized: "Imaalah Sign"), detail: String(localized: "The aa leans toward an e sound. Hafs reads this only in 11:41."))
+        case 0x06EB: return Entry(title: String(localized: "Ishmaam Sign"), detail: String(localized: "Round the lips while the two noons merge. Hafs reads this only in 12:11."))
+        case 0x06EC: return Entry(title: String(localized: "Tas-heel Dot"), detail: String(localized: "The second hamza is eased, between a hamza and an alif. Hafs reads this only in 41:44."))
+        default: return nil
+        }
+    }
+}
+
+// MARK: - The walkthrough
+
+/// The word card's LETTER BY LETTER (Abu, 2026-12-09: "For tajweed allow me to go letter by letter graying
+/// out everything but the letter and showing what all the rules are there one at a time"): the word with
+/// everything greyed but one letter, stepped through in reading order, and under it all that letter carries:
+/// its marks in words, where it is said from, the rules painted on it and why, its weight, and the notes
+/// on starting and stopping that fall on it. By Rule steps through the rules instead, lighting the letters
+/// each one falls on.
+struct WordLetterWalkthrough: View {
+    private let settings = Settings.shared
+    let steps: TajweedWordSteps
+    let causes: [TajweedWordRule: TajweedRuleCause]
+    let notes: [TajweedReadingNote]
+    let weights: [TajweedLetterWeight]
+    let endsAyah: Bool
+    let fontName: String
+
+    enum Mode: Hashable { case letters, rules }
+
+    @State private var mode: Mode = .letters
+    @State private var letterIndex = 0
+    @State private var ruleIndex = 0
+
+    private var accent: Color { settings.accentColor.color }
+
+    var body: some View {
+        if !steps.letters.isEmpty {
+            StudyCard(title: String(localized: "LETTER BY LETTER")) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !steps.rules.isEmpty {
+                        Picker(String(localized: "Step Through"), selection: $mode) {
+                            Text("By Letter").tag(Mode.letters)
+                            Text("By Rule").tag(Mode.rules)
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    Text(litWord)
+                        .font(Font.arabic(fontName, size: CGFloat(settings.fontArabicSize) + 16))
+                        .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 4)
+                        .accessibilityLabel(Text(counterTitle))
+
+                    stepper
+
+                    if !inRuleMode {
+                        letterStrip
+                        Divider()
+                        letterPage(clampedLetter)
+                    } else {
+                        ruleStrip
+                        Divider()
+                        rulePage(steps.rules[clampedRule])
+                    }
+                }
+            }
+            #if DEBUG
+            // "-wordStep <n>" opens on that step (from 1), "-wordStepByRule" on By Rule: the simulator
+            // cannot be tapped from a script.
+            .onAppear {
+                let arguments = ProcessInfo.processInfo.arguments
+                if arguments.contains("-wordStepByRule") { mode = .rules }
+                if let i = arguments.firstIndex(of: "-wordStep"), arguments.indices.contains(i + 1),
+                   let step = Int(arguments[i + 1]) {
+                    if mode == .rules { ruleIndex = step - 1 } else { letterIndex = step - 1 }
+                }
+            }
+            #endif
+        }
+    }
+
+    private var inRuleMode: Bool { mode == .rules && !steps.rules.isEmpty }
+    private var clampedLetter: Int { min(max(letterIndex, 0), steps.letters.count - 1) }
+    private var clampedRule: Int { min(max(ruleIndex, 0), max(steps.rules.count - 1, 0)) }
+    private var count: Int { inRuleMode ? steps.rules.count : steps.letters.count }
+    private var position: Int { inRuleMode ? clampedRule : clampedLetter }
+
+    private var counterTitle: String {
+        let number = "\(position + 1)".localizedDigits, total = "\(count)".localizedDigits
+        return inRuleMode
+            ? String(localized: "Rule \(number) of \(total)")
+            : String(localized: "Letter \(number) of \(total)")
+    }
+
+    private func go(_ delta: Int) {
+        let next = position + delta
+        guard next >= 0, next < count else { return }
+        settings.hapticFeedback()
+        withAnimation(.easeInOut(duration: 0.15)) {
+            if inRuleMode { ruleIndex = next } else { letterIndex = next }
+        }
+    }
+
+    // MARK: The lit word
+
+    /// The word with only the step lit: the letter (in the colors painted on it), or the characters the rule
+    /// wins with the rest of their letters half lit. A glyph takes the color of its first character, so where
+    /// the face draws the lit character inside a glyph that starts earlier (لا), the whole glyph is lit.
+    private var litWord: AttributedString {
+        let text = NSMutableAttributedString(string: steps.word)
+        let length = text.length
+        guard length == steps.painters.count else { return AttributedString(steps.word) }
+        var lit = Set<Int>(), half = Set<Int>()
+        if inRuleMode {
+            let rule = steps.rules[clampedRule]
+            lit = steps.slots(of: rule)
+            for letter in steps.letters where letter.rules.contains(rule) {
+                half.formUnion(letter.range)
+            }
+        } else {
+            lit = Set(steps.letters[clampedLetter].range)
+        }
+        // Dim enough that a letter lit in a silent rule's own grey still stands out.
+        let dim = UIColor.label.withAlphaComponent(0.13)
+        let halfColor = UIColor.label.withAlphaComponent(0.5)
+        for slot in 0..<length {
+            let color: UIColor
+            if lit.contains(slot) {
+                // A rule that paints its letter grey ("not read") would leave the lit letter as grey as
+                // the rest: it is lit in the plain text color, and the page below says it is silent.
+                if let painter = steps.painters[slot], !Self.greyRules.contains(painter.category) {
+                    color = UIColor(painter.color)
+                } else {
+                    color = .label
+                }
+            } else if half.contains(slot) {
+                color = halfColor
+            } else {
+                color = dim
+            }
+            text.addAttribute(.foregroundColor, value: color, range: NSRange(location: slot, length: 1))
+        }
+        let starts = FontGlyphs.starts(word: steps.word, fontName: fontName)
+        for (k, start) in starts.enumerated() where start < length {
+            let end = k + 1 < starts.count ? starts[k + 1] : length
+            guard end - start > 1, !lit.contains(start),
+                  let first = (start..<end).first(where: lit.contains),
+                  let color = text.attribute(.foregroundColor, at: first, effectiveRange: nil) else { continue }
+            text.addAttribute(.foregroundColor, value: color, range: NSRange(location: start, length: 1))
+        }
+        return AttributedString(text)
+    }
+
+    // MARK: Stepping
+
+    /// Next on the left and Back on the right: the word reads right to left, so the next letter is the one
+    /// to the left.
+    private var stepper: some View {
+        HStack(spacing: 12) {
+            stepButton(system: "chevron.left", label: String(localized: "Next"), enabled: position + 1 < count) { go(1) }
+            Spacer(minLength: 0)
+            VStack(spacing: 1) {
+                Text(counterTitle)
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                Text(stepSubtitle)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            Spacer(minLength: 0)
+            stepButton(system: "chevron.right", label: String(localized: "Back"), enabled: position > 0) { go(-1) }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private var stepSubtitle: String {
+        if inRuleMode { return steps.rules[clampedRule].englishTitle }
+        let letter = steps.letters[clampedLetter]
+        return Self.title(WordLetterBreakdown.name(of: letter.base))
+    }
+
+    private func stepButton(system: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                if system == "chevron.left" { Image(systemName: system) }
+                Text(label)
+                if system == "chevron.right" { Image(systemName: system) }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(enabled ? accent : Color.secondary)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 40)
+            .background(Capsule().fill((enabled ? accent : Color.secondary).opacity(0.13)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(Text(system == "chevron.left"
+                                 ? (inRuleMode ? String(localized: "Next rule") : String(localized: "Next letter"))
+                                 : (inRuleMode ? String(localized: "Previous rule") : String(localized: "Previous letter"))))
+    }
+
+    /// Every letter as a tile, right to left as the word is read, a dot under it for each rule it carries.
+    private var letterStrip: some View {
+        WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .leading) {
+            ForEach(steps.letters) { letter in
+                let isOn = letter.id == clampedLetter
+                Button {
+                    guard letter.id != clampedLetter else { return }
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut(duration: 0.15)) { letterIndex = letter.id }
+                } label: {
+                    VStack(spacing: 2) {
+                        Text(letter.text)
+                            .font(Font.arabic(fontName, size: 20))
+                            .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                            .foregroundStyle(.primary)
+                            .frame(minWidth: 28, minHeight: 34)
+                        HStack(spacing: 2) {
+                            ForEach(letter.rules.prefix(3)) { rule in
+                                Circle().fill(rule.color).frame(width: 5, height: 5)
+                            }
+                        }
+                        .frame(height: 5)
+                    }
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 3)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .fill(isOn ? accent.opacity(0.18) : Color.secondary.opacity(0.08)))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        .strokeBorder(isOn ? accent : .clear, lineWidth: 1.5))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .environment(\.layoutDirection, .leftToRight)
+                .accessibilityLabel(Text(Self.title(WordLetterBreakdown.name(of: letter.base))))
+                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .environment(\.layoutDirection, .rightToLeft)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private var ruleStrip: some View {
+        WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .leading) {
+            ForEach(Array(steps.rules.enumerated()), id: \.element) { index, rule in
+                let isOn = index == clampedRule
+                Button {
+                    guard index != clampedRule else { return }
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut(duration: 0.15)) { ruleIndex = index }
+                } label: {
+                    HStack(spacing: 5) {
+                        Circle().fill(rule.color).frame(width: 8, height: 8)
+                        Text(rule.englishTitle)
+                            .font(.caption.weight(.medium))
+                            .foregroundStyle(.primary)
+                    }
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(Capsule().fill(isOn ? rule.color.opacity(0.22) : Color.secondary.opacity(0.08)))
+                    .overlay(Capsule().strokeBorder(isOn ? rule.color : .clear, lineWidth: 1.5))
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+    }
+
+    // MARK: One letter
+
+    private func letterPage(_ index: Int) -> some View {
+        let letter = steps.letters[index]
+        let shapes = WordLetterBreakdown.letters(of: steps.word)
+        let shape = shapes.count == steps.letters.count ? shapes[index] : nil
+        let previous = index > 0 ? steps.letters[index - 1] : nil
+        let next = index + 1 < steps.letters.count ? steps.letters[index + 1] : nil
+        let marks = letter.text.unicodeScalars.dropFirst().filter { $0.value != 0x0640 }
+        let facts = Self.facts(WordLetterBreakdown.facts(of: steps.word, endsAyah: endsAyah), covering: index)
+        // What the letter is doing, when no rule row below says it already (colors off, or no rule here);
+        // a hamza's seat is never a rule's to explain.
+        let role = letter.rules.isEmpty || ["أ", "إ", "ؤ", "ئ"].contains(letter.base)
+            ? Self.role(of: letter, previous: previous, next: next) : nil
+        let mine = notes.filter { letter.range.contains($0.offset) }
+        let weighed = weights.filter { letter.range.contains($0.offset) }
+        let exit = Self.makhraj(of: letter, previous: previous)
+        let quiet = letter.rules.isEmpty && mine.isEmpty && weighed.isEmpty && facts.isEmpty && role == nil
+
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .center, spacing: 12) {
+                Text(shape?.shown ?? letter.text)
+                    .font(Font.arabic(fontName, size: 30))
+                    .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                    .frame(minWidth: 58, minHeight: 58)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(accent.opacity(0.12)))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Self.title(WordLetterBreakdown.name(of: letter.base)))
+                        .font(.headline)
+                    if let shape {
+                        Text(String(localized: "Its \(shape.position.label.lowercased()) shape"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    if let exit {
+                        Text(String(localized: "Said from \(exit.name): \(exit.place.lowercasedFirst)"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .combine)
+
+            ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
+                if let entry = ArabicMarkGuide.entry(for: mark) {
+                    markRow(String(String.UnicodeScalarView([letter.text.unicodeScalars.first!, mark])), entry)
+                }
+            }
+
+            if let role {
+                infoRow(symbol: "info.circle", title: role.title, detail: role.detail, tint: .secondary)
+            }
+            ForEach(facts) { fact in
+                infoRow(symbol: "lightbulb", title: fact.title, detail: fact.detail, tint: .secondary)
+            }
+
+            if !letter.rules.isEmpty {
+                sectionLabel(letter.rules.count == 1
+                             ? String(localized: "THE RULE ON THIS LETTER")
+                             : String(localized: "THE RULES ON THIS LETTER"))
+                ForEach(letter.rules) { rule in
+                    ruleBlock(rule)
+                }
+            }
+            ForEach(weighed) { weight in
+                lessonLink(weight.lessonID) {
+                    infoRowContent(symbol: "scalemass", title: weight.title, detail: weight.reason,
+                                   tint: weight.kind == .light ? .secondary : TajweedLegendCategory.tafkhim.color)
+                }
+            }
+            ForEach(mine) { note in
+                lessonLink(note.lessonID) {
+                    infoRowContent(symbol: Self.symbol(for: note.group),
+                                   title: Self.noteTitle(note), detail: note.detail, tint: .secondary)
+                }
+            }
+            if quiet {
+                Text("No tajweed rule falls on this letter: read it as its marks say.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            if let data = Self.letterData(for: letter.base) {
+                NavigationLink {
+                    LazyDestination { ArabicLetterView(letterData: data) }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "character.book.closed")
+                        Text(String(localized: "All About the Letter \(Self.title(WordLetterBreakdown.name(of: letter.base)))"))
+                            .fontWeight(.medium)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.forward")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(accent)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.10)))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .id(letter.id)
+    }
+
+    // MARK: One rule
+
+    private func rulePage(_ rule: TajweedWordRule) -> some View {
+        let on = steps.letters.filter { $0.rules.contains(rule) }
+        return VStack(alignment: .leading, spacing: 10) {
+            ruleBlock(rule)
+            HStack(spacing: 6) {
+                Text("Falls on")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                ForEach(on) { letter in
+                    Button {
+                        settings.hapticFeedback()
+                        withAnimation(.easeInOut(duration: 0.15)) {
+                            letterIndex = letter.id
+                            mode = .letters
+                        }
+                    } label: {
+                        Text(letter.text)
+                            .font(Font.arabic(fontName, size: 20))
+                            .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                            .foregroundStyle(rule.color)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(rule.color.opacity(0.14)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(Text(Self.title(WordLetterBreakdown.name(of: letter.base))))
+                    .accessibilityHint(Text("Shows this letter on its own"))
+                }
+            }
+            Text("Tap a letter to see everything on it.")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .id(rule.id)
+    }
+
+    // MARK: Rows
+
+    /// A rule: its color, names and lesson, then what sets it off and the letter groups behind it.
+    private func ruleBlock(_ rule: TajweedWordRule) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            lessonLink(rule.lessonID) {
+                HStack(alignment: .top, spacing: 10) {
+                    Circle()
+                        .fill(rule.color)
+                        .frame(width: 12, height: 12)
+                        .padding(.top, 5)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(rule.englishTitle)
+                            .font(.subheadline.weight(.medium))
+                        Text(rule.transliteration)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Text(rule.arabicTitle)
+                        .font(.subheadline)
+                        .foregroundStyle(rule.color)
+                }
+            }
+            if let cause = causes[rule] {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(cause.reason)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    LetterFamilyPills(ids: cause.familyIDs, tint: rule.color)
+                }
+                .padding(.leading, 22)
+            }
+        }
+    }
+
+    private func markRow(_ shown: String, _ entry: ArabicMarkGuide.Entry) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            Text(shown)
+                .font(Font.arabic(fontName, size: 22))
+                .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                .frame(minWidth: 44, minHeight: 40)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.secondary.opacity(0.10)))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(entry.title)
+                    .font(.subheadline.weight(.medium))
+                Text(entry.detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func infoRow(symbol: String, title: String, detail: String, tint: Color) -> some View {
+        infoRowContent(symbol: symbol, title: title, detail: detail, tint: tint)
+            .padding(.trailing, 20)
+    }
+
+    private func infoRowContent(symbol: String, title: String, detail: String, tint: Color) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: symbol)
+                .font(.subheadline)
+                .foregroundStyle(tint)
+                .frame(width: 22)
+                .padding(.top, 1)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                    .font(.subheadline.weight(.medium))
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func sectionLabel(_ text: String) -> some View {
+        Text(text)
+            .font(.caption2.weight(.semibold))
+            .tracking(AppLanguage.letterSpacing(0.5))
+            .foregroundStyle(.secondary)
+            .padding(.top, 2)
+    }
+
+    /// A row that opens its lesson in the Tajweed course, inside the card's own stack.
+    @ViewBuilder
+    private func lessonLink<Row: View>(_ lessonID: String?, @ViewBuilder row: () -> Row) -> some View {
+        let content = row()
+        if let lessonID, TajweedLessonsStore.isBundled {
+            TajweedLessonLink(lessonID: lessonID) {
+                HStack(alignment: .center, spacing: 8) {
+                    content
+                    Image(systemName: "chevron.forward")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Opens its lesson in the Tajweed course"))
+        } else {
+            content.padding(.trailing, 20)
+        }
+    }
+
+    // MARK: What a letter is
+
+    struct Role: Hashable {
+        let title: String
+        let detail: String
+    }
+
+    /// The rules painted grey, "not read".
+    private static let greyRules: Set<TajweedLegendCategory> = [.hamzatWaslSilent, .droppedLetter, .lamShamsiyah,
+                                                                .idghamBilaGhunnah]
+
+    private static let fatha: UInt32 = 0x064E, kasra: UInt32 = 0x0650, damma: UInt32 = 0x064F
+    private static let shadda: UInt32 = 0x0651, maddah: UInt32 = 0x0653
+
+    private static func has(_ letter: TajweedWordSteps.Letter, _ values: UInt32...) -> Bool {
+        letter.text.unicodeScalars.dropFirst().contains { values.contains($0.value) }
+    }
+
+    private static func isBare(_ letter: TajweedWordSteps.Letter) -> Bool {
+        letter.text.unicodeScalars.dropFirst().allSatisfy { $0.value == maddah }
+    }
+
+    /// A bare alif, waaw or yaa stretching the vowel before it.
+    private static func isLongVowel(_ letter: TajweedWordSteps.Letter, previous: TajweedWordSteps.Letter?) -> Bool {
+        guard isBare(letter), let previous else { return false }
+        switch letter.base {
+        case "ا": return has(previous, fatha) && !has(previous, 0x0670)
+        case "و": return has(previous, damma)
+        case "ي": return has(previous, kasra)
+        default: return false
+        }
+    }
+
+    /// What the letter is doing here, when that is not plain from its marks. The taa marbuuTah, the alif
+    /// maqSoorah and the final yaa are the letters card's facts, listed beside this.
+    private static func role(of letter: TajweedWordSteps.Letter, previous: TajweedWordSteps.Letter?,
+                             next: TajweedWordSteps.Letter?) -> Role? {
+        if isLongVowel(letter, previous: previous) {
+            return Role(title: String(localized: "A Long Vowel Letter"),
+                        detail: has(letter, maddah)
+                            ? String(localized: "It has no vowel of its own: it stretches the vowel before it, held longer for the madd sign.")
+                            : String(localized: "It has no vowel of its own: it stretches the vowel before it to two counts."))
+        }
+        // ٱلصَّلَوٰةَ: the waaw only carries the small alif.
+        if letter.base == "و", has(letter, 0x0670), !has(letter, fatha, kasra, damma, shadda) {
+            return Role(title: String(localized: "A Seat for the Small Alif"),
+                        detail: String(localized: "This waaw is not read as a waaw: it only carries the small alif, a long aa."))
+        }
+        switch letter.base {
+        case "ٱ":
+            return Role(title: String(localized: "Hamzatul WaSl"),
+                        detail: String(localized: "A connecting alif: silent when you read on into the word, read with a vowel when you start on it."))
+        case "أ", "إ":
+            return Role(title: String(localized: "Hamza on an Alif"),
+                        detail: String(localized: "The alif only carries the hamza: read the hamza, a catch in the throat, with its vowel."))
+        case "ؤ":
+            return Role(title: String(localized: "Hamza on a Waaw"),
+                        detail: String(localized: "The waaw only carries the hamza: read the hamza with its vowel."))
+        case "ئ":
+            return Role(title: String(localized: "Hamza on a Yaa"),
+                        detail: String(localized: "The yaa only carries the hamza: read the hamza with its vowel. It has no dots."))
+        case "ل" where isBare(letter) && next.map({ has($0, shadda) }) == true:
+            return Role(title: String(localized: "A Silent Laam"),
+                        detail: String(localized: "The laam of al- before a sun letter is not read: the letter after it is doubled instead."))
+        default:
+            return nil
+        }
+    }
+
+    /// The letters card's facts about this letter: its own, or a pair it starts or ends.
+    private static func facts(_ all: [WordLetterBreakdown.Fact], covering index: Int) -> [WordLetterBreakdown.Fact] {
+        all.filter { fact in
+            guard let number = Int(fact.id.drop(while: { !$0.isNumber })) else { return false }
+            return fact.link == nil ? number == index : (number == index || number + 1 == index)
+        }
+    }
+
+    /// Where the letter is said from: a long vowel from the empty space of the mouth, waaw and yaa as
+    /// consonants from their own places, the hamza seats from the throat.
+    private static func makhraj(of letter: TajweedWordSteps.Letter, previous: TajweedWordSteps.Letter?) -> LetterMakhraj? {
+        let base: String
+        switch letter.base {
+        case "أ", "إ", "ؤ", "ئ", "آ": base = "ء"
+        case "ة": base = "ت"
+        case "ى": base = "ا"
+        case "ٱ": return nil
+        default: base = String(letter.base)
+        }
+        let exits = LetterTraits.makharij(of: base)
+        let long = base == "ا" || isLongVowel(letter, previous: previous)
+        return long ? exits.first { $0.zoneID == "jawf" } : (exits.first { $0.zoneID != "jawf" && $0.id != 17 } ?? exits.first)
+    }
+
+    private static func letterData(for base: Character) -> LetterData? {
+        let key = String(base == "ى" ? "ى" : base)
+        return standardArabicLetters.first { $0.letter == key } ?? otherArabicLetters.first { $0.letter == key }
+    }
+
+    private static func symbol(for group: TajweedReadingNote.Group) -> String {
+        switch group {
+        case .reading: return "text.book.closed"
+        case .starting: return "arrow.right.to.line"
+        case .stopping: return "pause.circle"
+        }
+    }
+
+    private static func noteTitle(_ note: TajweedReadingNote) -> String {
+        switch note.group {
+        case .reading: return note.title
+        case .starting: return String(localized: "If You Start Here: \(note.title)")
+        case .stopping: return String(localized: "If You Stop Here: \(note.title)")
+        }
+    }
+
+    /// "saad" → "Saad", "'ayn" → "'Ayn".
+    static func title(_ name: String) -> String {
+        guard let index = name.firstIndex(where: \.isLetter) else { return name }
+        return name.replacingCharacters(in: index...index, with: name[index].uppercased())
+    }
+}
+
+private extension String {
+    var lowercasedFirst: String {
+        guard let first else { return self }
+        return first.lowercased() + dropFirst()
+    }
+}
+#endif

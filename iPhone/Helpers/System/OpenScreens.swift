@@ -91,6 +91,10 @@ enum OpenScreen: String, Hashable, CaseIterable {
     case quranWords
     /// How often each tajweed rule comes (Tajweed Foundations), the pair of Quran Words.
     case tajweedRuleFrequency
+    /// One page of the Arabic Alphabet's Special Rules, by its rule (`SpecialRule.rawValue`): Sakt and
+    /// Saad or Seen point at each other (the one small seen does both jobs), as do Tas-heel and the
+    /// Hamzatul WaSl exceptions.
+    case specialRule
 
     /// What a disabled row says in place of its caption, when the row itself does not supply one.
     var alreadyHereCaption: String {
@@ -125,6 +129,7 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .tabTutorial:            return String(localized: "You came here from this tutorial")
         case .quranWords:             return String(localized: "You came here from Quran Words")
         case .tajweedRuleFrequency:   return String(localized: "You came here from the rule counts")
+        case .specialRule:            return String(localized: "You came here from this page")
         }
     }
 }

@@ -563,7 +563,7 @@ extension SettingsSearchEntry.Destination {
             case .islam: return .islam
             }
         case .tutorials, .widgets: return .general
-        case .credits, .credit: return .credits
+        case .credits, .credit, .whatsNew: return .credits
         }
     }
 }
@@ -581,7 +581,7 @@ extension SettingsSearchEntry {
         #if HAS_HADITH
         entries += hadithEntries
         #endif
-        return entries + islamEntries + appearanceEntries + aboutYouEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + creditEntries
+        return entries + islamEntries + appearanceEntries + aboutYouEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + creditEntries + whatsNewEntries
     }()
 
     /// iCloud Backup's entries, which only Al-Islam has (`HAS_ICLOUD_BACKUP`): the companion apps never
@@ -710,6 +710,7 @@ enum SettingsSearchDestinationView {
         case .tutorials: TutorialsSettingsView()
         case .widgets: WidgetsSettingsView()
         case .credits: CreditsView(presentedAsSheet: false)
+        case .whatsNew: WhatsNewView(releases: WhatsNewCatalog.releases, isSheet: false)
         case .credit(let id): CreditsView(presentedAsSheet: false, scrollTo: id)
         }
     }
@@ -858,9 +859,7 @@ struct SettingsScopedSearch<Content: View>: View {
         let results = SettingsSearchEntry.rank(candidates, query: trimmedQuery)
         Section(header: SectionPillHeader(title: String(localized: "RESULTS"), count: results.count)) {
             if results.isEmpty {
-                Text("Nothing on this page matches. The Settings tab's search covers every setting.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("Nothing on this page matches. The Settings tab's search covers every setting.", symbol: "magnifyingglass", size: .page)
             }
 
             ForEach(results) { entry in

@@ -938,7 +938,7 @@ enum LetterTraits {
         ],
         letters: ["ي", "ن", "م", "و"],
         mnemonic: "يَنۡمُو",
-        mnemonicNote: String(localized: "One word holds all four. With laam and raa they make the six idgham letters: يَرۡمُلُونَ."),
+        mnemonicNote: String(localized: "One word holds all four. With laam and raa they make the six idgham letters: يَرۡمَلُونَ."),
         systemImage: "arrow.triangle.merge", lessonID: "idgham-with-ghunnah", legend: .idghamGhunnah,
         keywords: ["idgham", "idghaam", "merge", "merging", "ghunnah", "bighunnah", "yanmu", "yarmaloon"]
     )
@@ -987,7 +987,7 @@ enum LetterTraits {
             String(localized: "The lips close lightly, without pressing, and the hum is held before the baa opens. The mushaf leaves the meem bare, with no sukoon."),
         ],
         letters: ["ب"],
-        systemImage: "eye.slash", lessonID: "mim-sakin-rules", legend: .ikhfaaLight,
+        systemImage: "eye.slash", lessonID: "mim-sakin-rules", legend: .iqlaab,
         keywords: ["shafawi", "lips", "ikhfa"]
     )
 
@@ -1153,7 +1153,9 @@ enum LetterTraits {
     private static let familiesByID: [String: LetterFamily] =
         Dictionary(allFamilies.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
 
-    static func family(id: String) -> LetterFamily? { familiesByID[id] }
+    /// Any family by id, the seven heavy letters (`heavy`, on no axis) included: the tajweed legend and
+    /// the word card name them as Tafkheem's letters.
+    static func family(id: String) -> LetterFamily? { familiesByID[id] ?? (id == heavy.id ? heavy : nil) }
 
     static func axis(of family: LetterFamily) -> LetterAxis? {
         LetterAxis.allCases.first { axis in families(of: axis).contains(family) }

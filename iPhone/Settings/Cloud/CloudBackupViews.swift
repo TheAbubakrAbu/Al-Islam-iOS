@@ -65,7 +65,7 @@ struct CloudOfferView: View {
                         VStack(spacing: 22) {
                             header
                             if !checked {
-                                ProgressView().padding(.top, 24)
+                                LoadingStateView(message: nil, symbol: "icloud", size: .page)
                             } else if manager.accountAvailable == false {
                                 noAccountCard
                             } else {
@@ -575,7 +575,7 @@ struct CloudRestoreSheet: View {
             } else if let backup, let local {
                 let rows = zip(local.rows, backup.rows).filter { !$0.0.isEmpty || !$0.1.isEmpty }
                 if rows.isEmpty {
-                    Text("Neither side holds any content yet: only settings.").foregroundColor(.secondary)
+                    EmptyStateView("Neither side holds any content yet: only settings.", symbol: "tray")
                 }
                 ForEach(rows, id: \.0.id) { here, there in
                     CloudComparisonRow(title: here.category.title, noun: here.measure.plural, systemImage: here.category.systemImage,
@@ -584,7 +584,7 @@ struct CloudRestoreSheet: View {
                 CloudComparisonRow(title: String(localized: "Settings"), noun: String(localized: "changed from the default"), systemImage: "slider.horizontal.3",
                                    here: local.settingsChanged, backup: backup.settingsChanged, dimmed: mode == .merge)
             } else {
-                HStack { Spacer(); ProgressView(); Spacer() }
+                LoadingStateView(message: nil, symbol: isFile ? "doc" : "icloud")
             }
         }
     }
@@ -915,10 +915,10 @@ struct CloudBackupSettingsView: View {
     private var profilesSection: some View {
         Section(header: Text("PROFILES IN YOUR ICLOUD"), footer: Text(profilesFooter)) {
             if listing && manager.profiles.isEmpty {
-                HStack { Spacer(); ProgressView(); Spacer() }
+                LoadingStateView(message: nil, symbol: "icloud")
             } else if manager.profiles.isEmpty {
-                Text(manager.accountAvailable == false ? "Sign in to iCloud in the Settings app to see your profiles." : "No profiles yet.")
-                    .foregroundColor(.secondary)
+                EmptyStateView(message: Text(manager.accountAvailable == false ? "Sign in to iCloud in the Settings app to see your profiles." : "No profiles yet."),
+                               symbol: manager.accountAvailable == false ? "icloud.slash" : "icloud")
             }
             ForEach(manager.profiles) { profile in
                 Menu {
@@ -1157,7 +1157,7 @@ struct CloudContentsView: View {
                          value: inventory.settingsChanged == 0 ? String(localized: "All at their defaults") : String(localized: "\(inventory.settingsChanged) changed"),
                          empty: inventory.settingsChanged == 0)
                 } else {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+                    LoadingStateView(message: nil, symbol: "icloud")
                 }
             }
 
@@ -1217,7 +1217,7 @@ struct CloudHistoryView: View {
         List {
             Section(footer: Text("Kept on this \(CloudDevice.kind) only, the last \(CloudBackupManager.historyLimit) events. Nothing here is sent anywhere.")) {
                 if manager.history.isEmpty {
-                    Text("Nothing yet.").foregroundColor(.secondary)
+                    EmptyStateView("Nothing yet.", symbol: "clock.arrow.circlepath", size: .page)
                 }
                 ForEach(manager.history) { event in
                     HStack(alignment: .top, spacing: 12) {

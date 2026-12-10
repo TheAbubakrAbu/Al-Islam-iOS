@@ -232,6 +232,10 @@ struct WordOfDayDetailView: View {
     private static let firstBatch = 15
     private static let batchStep = 50
     @State private var visibleCount = WordOfDayDetailView.firstBatch
+    /// The ayah rows' sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
+    @State private var rowSheet: AyahRowSheetRequest?
+    /// The reader's Compact switch (`SurahView.compactRows`, the same key), at the top of the ayahs.
+    @AppStorage("quranSurahSearchCompact") private var compactRows = false
 
     private struct Row: Identifiable {
         let surah: Surah
@@ -326,7 +330,7 @@ struct WordOfDayDetailView: View {
 
             morphologySection
 
-            Section(header: SectionPillHeader(title: String(localized: "WHERE IT APPEARS"), count: rows.count)) {
+            Section(header: SectionPillHeader(title: String(localized: "WHERE IT APPEARS"), count: rows.count, compactToggle: $compactRows)) {
                 ForEach(Array(shown.enumerated()), id: \.element.id) { index, row in
                     occurrenceRow(row, isFirst: index == 0)
                 }
@@ -351,6 +355,7 @@ struct WordOfDayDetailView: View {
         // A word opened from the index on any other day is not the word OF the day.
         .navigationTitle(isToday ? String(localized: "Word of the Day") : word.meaning)
         .navigationBarTitleDisplayMode(.inline)
+        .listedAyahSheets($rowSheet)
         .task { await derive() }
     }
 
@@ -484,27 +489,16 @@ struct WordOfDayDetailView: View {
         .padding(.vertical, 2)
     }
 
+    /// The reader's own row (`ListedAyahRow`), the word painted in the accent: the ⋯ and the hold
+    /// carry Share, Copy, Tafsir and the rest, as in the Quran tab. Tapping the row opens the ayah.
     private func occurrenceRow(_ row: Row, isFirst: Bool) -> some View {
         let caption: String? = {
             if isFirst { return String(localized: "First appearance") }
             if row.tokens.count > 1 { return String(localized: "\(row.tokens.count) times in this ayah") }
             return nil
         }()
-        let content = WordOccurrenceRow(surah: row.surah, ayah: row.ayah, tokens: row.tokens, caption: caption).equatable()
-        // One view by its type, as a List row must be (see `OneRow`).
-        return OneRow {
-            if let onOpenAyah {
-                Button {
-                    settings.hapticFeedback()
-                    onOpenAyah(row.surah.id, row.ayah.id)
-                } label: {
-                    content.contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            } else {
-                content
-            }
-        }
+        return ListedAyahRow(surah: row.surah, ayah: row.ayah, caption: caption, markedWords: row.tokens,
+                             compact: compactRows, onOpen: onOpenAyah, sheet: $rowSheet)
     }
 }
 
@@ -578,9 +572,7 @@ struct WordOfDayIndexView: View {
                     }
                 }
                 if shown.isEmpty, !query.isEmpty {
-                    Text("Nothing here matches your search.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("Nothing here matches your search.", symbol: "magnifyingglass", size: .page)
                 }
             }
 

@@ -1531,7 +1531,16 @@ def carries_block(carries):
     return '\n'.join(lines).encode('utf-8')
 
 
-def write_pack(books, phrases=None, carries=None):
+def joins_block(joins):
+    """The chains that go on in another row's and the further chains a row gives (the engine's
+    db/isnad/joins.json, read by import_engine_chains.read_joins), as UTF-8 lines
+    "slug<TAB>idInBook<TAB>join<TAB>also...", in the books' order and then by row."""
+    order = [slug for slug in BOOKS if joins.get(slug)]
+    lines = ['\t'.join([slug, str(row), joins[slug][row][0], *joins[slug][row][1]]) for slug in order for row in sorted(joins[slug])]
+    return '\n'.join(lines).encode('utf-8')
+
+
+def write_pack(books, phrases=None, carries=None, joins=None):
     """HadithChains.qpk, in the app's pack container (QuranPackContainer, QuranPack.swift):
 
       header (48), block table (16 per block): the .qpk header; records = books, units = chains
@@ -1542,6 +1551,9 @@ def write_pack(books, phrases=None, carries=None):
       and one after it (LZMA), when `carries` is given too: `carries_block`, the row each row carries
                       on from (since 2026-12-08). Never without the phrases' block: the app tells the
                       two apart by their place.
+      and one after that (LZMA), when `joins` is given too: `joins_block`, the chains joined across
+                      rows and the further chains a row gives (since 2026-12-08, engine docs/16). Never
+                      without the carries' block.
 
     Then reads the file back as the app will, Apple's decoder included, and checks every chain."""
     order = [slug for slug in BOOKS if books.get(slug)]
@@ -1561,6 +1573,9 @@ def write_pack(books, phrases=None, carries=None):
     assert not carries or phrases, "the carries block follows the phrases block"
     if carries:
         blocks.append(carries_block(carries))
+    assert not joins or carries, "the joins block follows the carries block"
+    if joins:
+        blocks.append(joins_block(joins))
     eager_blob = packs.encode(packs.CODEC_LZFSE, bytes(eager))
     eager_offset = 48 + 16 * len(blocks)
     cursor = eager_offset + len(eager_blob)
@@ -1573,16 +1588,16 @@ def write_pack(books, phrases=None, carries=None):
     header = struct.pack(packs.QPK_HEADER, packs.QPK_MAGIC, 1, packs.CODEC_LZFSE, packs.CODEC_LZMA, len(blocks), 0,
                          len(order), total, eager_offset, len(eager_blob), len(eager), fnv1a64(b''.join(blocks)), 0)
     OUT.write_bytes(header + b''.join(table) + eager_blob + b''.join(payloads))
-    verify_pack(expected, phrases, carries)
+    verify_pack(expected, phrases, carries, joins)
     return total, sum(len(b) for b in blocks)
 
 
-def verify_pack(expected, phrases=None, carries=None):
+def verify_pack(expected, phrases=None, carries=None, joins=None):
     data = OUT.read_bytes()
     (magic, version, eager_codec, block_codec, block_count, _, records, units, eager_offset, eager_length,
      eager_raw, _, _) = struct.unpack_from(packs.QPK_HEADER, data, 0)
     assert (magic, version, eager_codec, block_codec) == (packs.QPK_MAGIC, 1, packs.CODEC_LZFSE, packs.CODEC_LZMA)
-    assert records == len(expected) and block_count == records + bool(phrases) + bool(carries)
+    assert records == len(expected) and block_count == records + bool(phrases) + bool(carries) + bool(joins)
     assert units == sum(len(r) for r in expected.values())
     eager = packs.apple_decode(data[eager_offset:eager_offset + eager_length], eager_raw, packs.COMPRESSION_LZFSE)
     pos = 4
@@ -1622,6 +1637,22 @@ def verify_pack(expected, phrases=None, carries=None):
         for slug, links in read.items():
             ids = {i for i, _ in expected[slug]}
             assert all(source in ids and source < row for row, source in links.items()), slug
+    if joins:
+        first, offset, length, raw_length = struct.unpack_from('<IIII', data, 48 + 16 * (len(expected) + 2))
+        raw = packs.apple_decode(data[offset:offset + length], raw_length, packs.COMPRESSION_LZMA)
+        read = {}
+        for line in raw.decode('utf-8').split('\n'):
+            slug, row, join, *also = line.split('\t')
+            read.setdefault(slug, {})[int(row)] = (join, also)
+        assert first == len(expected) + 2 and read == {s: j for s, j in joins.items() if j}
+        for slug, rows in read.items():
+            ids = {i for i, _ in expected[slug]}
+            for row, (join, also) in rows.items():
+                for field in [join] + also:
+                    link = field.split('>')[0] if '>' in field or field.replace('.', '').isdigit() else ''
+                    if link:
+                        source = int(link.split('.')[0])
+                        assert source in ids and source <= row, (slug, row, field)
 
 
 def main():

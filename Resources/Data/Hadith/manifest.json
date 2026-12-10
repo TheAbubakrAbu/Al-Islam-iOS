@@ -4,21 +4,21 @@
   "books" : [
     {
       "blocks" : 46,
-      "bytes" : 4719426,
+      "bytes" : 4719443,
       "chapters" : 97,
       "dailyCandidates" : 1533,
       "hadiths" : 7277,
-      "sha256" : "b76f89fa5e25bbc5c5dea2a091b72ea5c84279e508313dd6220ae0c420998154",
+      "sha256" : "c06578e4940b6e61ce7a159dbcb2b4f52948d85d57dbaac9f85ca3bf855b7378",
       "slug" : "bukhari",
-      "sourceBytes" : 13008366
+      "sourceBytes" : 13008367
     },
     {
       "blocks" : 41,
-      "bytes" : 3762880,
+      "bytes" : 3762863,
       "chapters" : 57,
       "dailyCandidates" : 2187,
       "hadiths" : 7459,
-      "sha256" : "d6be1c9163b30118657740b3e195479066b780c0d0ddc5b23e6ede8106b35234",
+      "sha256" : "8cdb5ec8a9b035f778ff00e398b7ce99ddc393de9f306486ef3f8254d16abbcb",
       "slug" : "muslim",
       "sourceBytes" : 11734785
     },
@@ -84,13 +84,13 @@
     },
     {
       "blocks" : 11,
-      "bytes" : 721689,
+      "bytes" : 721677,
       "chapters" : 24,
       "dailyCandidates" : 0,
       "hadiths" : 3406,
-      "sha256" : "18b28f75bf9132e484ec35d45952091f091502db85b32202f491ddb630cfc128",
+      "sha256" : "97a0a781da27f2d9c620e93af1875741033e0f6ba788813e6971b2c9a70adb35",
       "slug" : "darimi",
-      "sourceBytes" : 3167624
+      "sourceBytes" : 3167625
     },
     {
       "blocks" : 1,
@@ -154,13 +154,13 @@
     },
     {
       "blocks" : 23,
-      "bytes" : 2425988,
+      "bytes" : 2426128,
       "chapters" : 28,
       "dailyCandidates" : 1310,
       "hadiths" : 5015,
-      "sha256" : "73b05c7ae430254493e1ae4c6e3d80fb7ff6da49e49a181f5571be93b3241565",
+      "sha256" : "e15bed5b188dcbb286c29f0f33482e319c4793b4fdecf897e56c22732ffe0dff",
       "slug" : "mishkat_almasabih",
-      "sourceBytes" : 6955013
+      "sourceBytes" : 6955559
     },
     {
       "blocks" : 8,
@@ -209,5 +209,5 @@
   "textCodec" : "lzma",
   "totalChapters" : 857,
   "totalHadiths" : 78318,
-  "totalPackBytes" : 32068417
+  "totalPackBytes" : 32068545
 }

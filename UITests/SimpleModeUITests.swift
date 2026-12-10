@@ -775,9 +775,11 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Stop playing"].exists, "tap also started playback")
     }
 
-    /// The actions sheet's "Keep Screen On" switch, the one row it always has whatever the riwayah.
+    /// The actions sheet's Options menu in its toolbar (Keep Screen On, Keep Sheet Open While Playing),
+    /// the one control it has whatever the riwayah. The switches lived in a card in the sheet until the
+    /// pills replaced the tiles (2026-12-09).
     private func actionsSheetSwitch(_ app: XCUIApplication) -> XCUIElement {
-        app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", "Keep Screen On")).firstMatch
+        app.buttons["ayahSheetOptions"].firstMatch
     }
 
     private func launchActionsSheet(keepOpenOnPlay: Bool) -> XCUIApplication {
@@ -790,7 +792,7 @@ final class SimpleModeUITests: XCTestCase {
         let app = launchActionsSheet(keepOpenOnPlay: false)
         let play = app.buttons["Play This Ayah"]
         XCTAssertTrue(play.waitForExistence(timeout: 10), "the actions sheet has no Play This Ayah tile")
-        XCTAssertTrue(actionsSheetSwitch(app).exists, "the actions sheet has no Keep Screen On switch")
+        XCTAssertTrue(actionsSheetSwitch(app).exists, "the actions sheet has no Options menu")
         play.tap()
         let closed = actionsSheetSwitch(app).waitForNonExistence(timeout: 5)
         if !closed { attachScreenshot("Actions sheet after play, default") }
@@ -818,7 +820,7 @@ final class SimpleModeUITests: XCTestCase {
         let app = launchActionsSheet(keepOpenOnPlay: true)
         let playFrom = app.buttons["Play From Ayah"]
         XCTAssertTrue(playFrom.waitForExistence(timeout: 10), "the actions sheet has no Play From Ayah tile")
-        XCTAssertTrue(actionsSheetSwitch(app).exists, "the actions sheet has no Keep Screen On switch")
+        XCTAssertTrue(actionsSheetSwitch(app).exists, "the actions sheet has no Options menu")
         playFrom.tap()
         let untilEndOfSurah = app.buttons["Until End of Surah"]
         XCTAssertTrue(untilEndOfSurah.waitForExistence(timeout: 5), "the Play From Ayah tile did not open its menu")
@@ -899,24 +901,28 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(actionsSheetSwitch(app).waitForExistence(timeout: 5), "closing the reciter list also closed the actions sheet")
     }
 
-    /// The actions sheet's tiles fill their rows (Abu, 2026-11-18: "long hold ayah has copy ayah on
-    /// its own row which is ugly"), in the Quran tab hold menu's order ("context menu for quran isnt
-    /// the same as long hold ayah"): Play This Ayah, Play Word by Word and the reciter on one row,
-    /// Repeat Ayah, Play Custom Range and Play From Ayah on the next, Select Text, Copy Ayah and Select
-    /// Ayahs (the reader's select mode, 2026-11-18) across the whole width, and Share Ayah ONCE, the
-    /// full-width button under them.
+    /// The actions sheet's square buttons and pills (Abu, 2026-12-09: "i like pills but some of the
+    /// buttons look chopped take inspiratin from what it looked like before", then "Make copy and share
+    /// ayahs take up full width and have play this ayah and play from ayah instead there and have it be
+    /// square instead of circle"), in the Quran tab hold menu's order: Bookmark, Note, Play This Ayah and
+    /// Play From Ayah as one row of equal squares; Copy Ayah and Share Ayah as one row under them, as wide
+    /// as the squares' row; then the Listen pills two to a row at one width, every row edge to edge (Play
+    /// Word by Word and the reciter, Repeat Ayah and Play Custom Range); Select Text and Select Ayahs under
+    /// them; and Share Ayah ONCE.
     func testActionsSheetTilesFillTheirRowsInTheMenuOrder() {
         let app = launchActionsSheet(keepOpenOnPlay: false)
-        XCTAssertTrue(app.buttons["Play This Ayah"].waitForExistence(timeout: 10), "the actions sheet has no Play This Ayah tile")
+        XCTAssertTrue(app.buttons["Play This Ayah"].waitForExistence(timeout: 10), "the actions sheet has no Play This Ayah button")
         let reciter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Reciter:")).firstMatch
-        XCTAssertTrue(reciter.exists, "the actions sheet has no Choose Reciter tile")
+        XCTAssertTrue(reciter.exists, "the actions sheet has no Choose Reciter pill")
 
         func frame(_ title: String) -> CGRect {
-            let tile = app.buttons[title]
-            XCTAssertTrue(tile.exists, "the actions sheet has no \(title) tile")
-            return tile.frame
+            // No scrolling between reads: every frame comes from one position of the sheet (its
+            // stacks are not lazy, so a pill below the fold still reports where it is).
+            let button = app.buttons[title]
+            XCTAssertTrue(button.exists, "the actions sheet has no \(title) button")
+            return button.frame
         }
-        /// The tiles sit on one row, left to right in the order given.
+        /// The buttons sit on one row, left to right in the order given, at one width.
         func assertOneRow(_ frames: [CGRect], _ what: String) {
             for (a, b) in zip(frames, frames.dropFirst()) {
                 XCTAssertEqual(a.minY, b.minY, accuracy: 1.5, "\(what) are not on one row")
@@ -925,29 +931,33 @@ final class SimpleModeUITests: XCTestCase {
             }
         }
 
-        let playRow = [frame("Play This Ayah"), frame("Play Word by Word"), reciter.frame]
-        let rangeRow = [frame("Repeat Ayah"), frame("Play Custom Range"), frame("Play From Ayah")]
-        let textRow = [frame("Select Text"), frame("Copy Ayah"), frame("Select Ayahs")]
-        assertOneRow(playRow, "Play This Ayah, Play Word by Word and Choose Reciter")
-        assertOneRow(rangeRow, "Repeat Ayah, Play Custom Range and Play From Ayah")
-        assertOneRow(textRow, "Select Text, Copy Ayah and Select Ayahs")
-        XCTAssertLessThan(playRow[0].maxY, rangeRow[0].minY, "the Repeat row is not under the Play row")
-        XCTAssertLessThan(rangeRow[0].maxY, textRow[0].minY, "Select Text, Copy Ayah and Select Ayahs are not under the play tiles")
+        let squares = ["Bookmark Ayah", "Add Note", "Play This Ayah", "Play From Ayah"].map(frame)
+        assertOneRow(squares, "Bookmark, Note, Play and Play From")
+        let copyShare = [frame("Copy Ayah"), frame("Share Ayah")]
+        assertOneRow(copyShare, "Copy Ayah and Share Ayah")
 
-        // Every row runs edge to edge: a short row stretches instead of leaving cells empty.
-        let leading = playRow[0].minX, trailing = playRow[2].maxX
-        for (row, what) in [(rangeRow, "the Repeat row"), (textRow, "the Select Text row")] {
-            XCTAssertEqual(row.first!.minX, leading, accuracy: 1.5, "\(what) does not start at the grid's edge")
-            XCTAssertEqual(row.last!.maxX, trailing, accuracy: 1.5, "\(what) does not reach the grid's edge")
+        let wordRow = [frame("Play Word by Word"), reciter.frame]
+        let rangeRow = [frame("Repeat Ayah"), frame("Play Custom Range")]
+        let textRow = [frame("Select Text"), frame("Select Ayahs")]
+        assertOneRow(wordRow, "Play Word by Word and Choose Reciter")
+        assertOneRow(rangeRow, "Repeat Ayah and Play Custom Range")
+        assertOneRow(textRow, "Select Text and Select Ayahs")
+        XCTAssertLessThan(squares[0].maxY, copyShare[0].minY, "Copy and Share are not under the squares")
+        XCTAssertLessThan(copyShare[0].maxY, wordRow[0].minY, "the pills are not under Copy and Share")
+        XCTAssertLessThan(wordRow[0].maxY, rangeRow[0].minY, "the Repeat row is not under the Word by Word row")
+        XCTAssertLessThan(rangeRow[0].maxY, textRow[0].minY, "Select Text and Select Ayahs are not under the playback pills")
+
+        // Every row runs edge to edge, the squares' row included.
+        let leading = wordRow[0].minX, trailing = wordRow[1].maxX
+        for (row, what) in [(squares, "the squares"), (copyShare, "Copy and Share"), (rangeRow, "the Repeat row"),
+                            (textRow, "the Select Text row")] {
+            XCTAssertEqual(row.first!.minX, leading, accuracy: 1.5, "\(what) does not start at the rows' edge")
+            XCTAssertEqual(row.last!.maxX, trailing, accuracy: 1.5, "\(what) does not reach the rows' edge")
         }
 
         let shares = app.buttons.matching(identifier: "Share Ayah")
         XCTAssertEqual(shares.count, 1, "Share Ayah is on the sheet \(shares.count) times")
-        let share = shares.firstMatch.frame
-        XCTAssertGreaterThan(share.minY, textRow[0].maxY, "Share Ayah is not under the Select Text row")
-        XCTAssertEqual(share.minX, leading, accuracy: 1.5, "Share Ayah does not start at the grid's edge")
-        XCTAssertEqual(share.maxX, trailing, accuracy: 1.5, "Share Ayah does not reach the grid's edge")
-        attachScreenshot("Actions sheet tiles")
+        attachScreenshot("Actions sheet squares and pills")
     }
 
     private func launchActionsSheet(keepSheetOpen: Bool) -> XCUIApplication {

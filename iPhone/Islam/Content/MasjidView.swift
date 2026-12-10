@@ -1043,17 +1043,11 @@ struct PlaceLocatorView: View {
     @ViewBuilder
     private var statusContent: some View {
         if isSearching {
-            HStack(spacing: 10) {
-                ProgressView()
-                Text(profile.searchingText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
+            LoadingStateView(profile.searchingText, symbol: profile.markerSymbol)
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Text(placeNotFound.map { String(localized: "Couldn’t find “\($0)” on the map.") } ?? profile.emptyText)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView(placeNotFound.map { String(localized: "Couldn’t find “\($0)” on the map.") } ?? profile.emptyText,
+                               symbol: "mappin.slash")
                 lookUpPlaceButton
             }
         }

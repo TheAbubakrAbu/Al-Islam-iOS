@@ -223,9 +223,11 @@ struct DuaSessionView: View {
                 } else {
                     // A collection with no items can't be walked; say so rather than showing a blank
                     // card with dead controls.
-                    ContentUnavailableFallback(
-                        title: String(localized: "Nothing to read"),
-                        message: String(localized: "This collection has no supplications yet.")
+                    EmptyStateView(
+                        message: Text(String(localized: "This collection has no supplications yet.")),
+                        symbol: "hands.sparkles",
+                        title: Text(String(localized: "Nothing to read")),
+                        size: .page
                     )
                 }
             }
@@ -543,24 +545,6 @@ struct DuaSessionView: View {
             .padding(.horizontal, 18)
             .padding(.bottom, 16)
         }
-    }
-}
-
-/// Small stand-in for `ContentUnavailableView`, which needs iOS 17 - this app still targets 15.
-private struct ContentUnavailableFallback: View {
-    let title: String
-    let message: String
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Text(title)
-                .font(.headline)
-            Text(message)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(30)
     }
 }
 

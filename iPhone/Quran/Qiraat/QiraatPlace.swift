@@ -92,11 +92,33 @@ struct QiraatSiteReading: Identifiable, Equatable {
     /// it marks nothing. Nil for Hafs's own reading and for a riwayah without print letters, whose
     /// whole reading takes the accent.
     var letters: [NSRange]? = nil
+    /// The reference's word on the reading's form ("This is a passive form IV verb."), or "".
+    var explanation = ""
+    /// Each changed word's own rules from the reading's print (a joined mim, a lengthened pronoun ha,
+    /// an imalah), word by word: what the reference, which notes one juncture, leaves unsaid (Abu,
+    /// 2026-12-09: "not each change in qiraah is mentioned for each word").
+    var notes: [QiraatSiteNote] = []
 
     var isHafs: Bool { tags.contains(Settings.Riwayah.hafsTag) }
     /// The site's first reading: Hafs's words, read so by Hafs and by every riwayah grouped with him
     /// (Compare Two renames the groups by side and keeps the ids).
     var readsAsHafs: Bool { id == 0 }
+}
+
+/// One rule a reading's print colours on one of its changed words.
+struct QiraatSiteNote: Identifiable, Equatable {
+    /// The word as the reading has it, stop signs dropped.
+    let word: String
+    /// The print legend's rule key (`QiraahTajweedStore.shortDescriptions`).
+    let key: String
+
+    var id: String { word + "|" + key }
+
+    /// What the rule does, without the legend line's closing full stop.
+    var text: String {
+        let line = QiraahTajweedStore.shortDescriptions[key] ?? ""
+        return line.hasSuffix(".") ? String(line.dropLast()) : line
+    }
 }
 
 /// A word, or a short run of words, of the Hafs ayah that some riwayah reads differently.
@@ -130,6 +152,17 @@ struct QiraatSite: Identifiable {
         let renderings = Set(readings.map(\.english))
         guard renderings.count == 1, let only = renderings.first, !only.isEmpty else { return nil }
         return only
+    }
+
+    /// The reference files the readings under one sense ("B") yet renders them in different English,
+    /// each form translated word for word (43:19: "Did they witness their creation?" against "Were
+    /// they shown their creation?"). The meaning is then said ONCE, as the first reading's, and each
+    /// reading keeps its form note instead (Abu, 2026-12-09: "it doesn't change the meaning at all ...
+    /// why are there different translations?"). 37 of the reference's 943 one-sense junctures.
+    var oneMeaning: String? {
+        guard category?.first == "B", sharedEnglish == nil else { return nil }
+        let first = readings.first(where: { !$0.english.isEmpty })?.english ?? ""
+        return first.isEmpty ? nil : first
     }
 }
 
@@ -435,8 +468,17 @@ enum QiraatPlaceBuilder {
                     readings[at].tags.append(side.tag)
                 } else {
                     groupOfKey[key] = readings.count
+                    var notes: [QiraatSiteNote] = []
+                    for token in changedTokens.sorted() where change.diff.riwayah.indices.contains(token) {
+                        let word = shown(change.diff.riwayah[token].text)
+                        for ruleKey in QiraahTajweedStore.sortedByRule(change.riwayahRuleKeys[token] ?? [], key: { $0 })
+                        where QiraahTajweedStore.shortDescriptions[ruleKey] != nil {
+                            notes.append(QiraatSiteNote(word: word, key: ruleKey))
+                        }
+                    }
                     readings.append(QiraatSiteReading(id: readings.count, text: text, fontTag: side.tag, tags: [side.tag],
-                                                      letters: change.hasPrintLetters && !letters.isEmpty ? letters : nil))
+                                                      letters: change.hasPrintLetters && !letters.isEmpty ? letters : nil,
+                                                      notes: notes))
                 }
             }
 
@@ -461,6 +503,15 @@ enum QiraatPlaceBuilder {
         guard !junctures.isEmpty else { return false }
         let key = "\(surah):\(hafsAyah)"
         var used = Set<Int>()
+        // A juncture the reference's builder could not place (its range -1) still names its words:
+        // the site that reads one of them takes it. 43:19's عِبَادُ / عِنۡدَ came out bare (2026-12-09).
+        func folded(_ text: String) -> Set<String> {
+            Set(QiraatWordDiff.tokens(of: text).map(\.folded).filter { $0.count > 1 })
+        }
+        func readsWordsOf(_ juncture: QiraatVariantsStore.Juncture, _ site: QiraatSite) -> Bool {
+            let siteWords = site.readings.reduce(into: Set<String>()) { $0.formUnion(folded($1.text)) }
+            return juncture.readings.contains { !folded($0.text).isDisjoint(with: siteWords) }
+        }
         for index in sites.indices {
             let range = sites[index].range
             let overlapping = junctures.first { juncture in
@@ -468,7 +519,12 @@ enum QiraatPlaceBuilder {
                     segment.key == key && (segment.range?.overlaps(range) ?? false)
                 }
             }
-            guard let juncture = overlapping ?? (sites.count == 1 && junctures.count == 1 ? junctures.first : nil) else { continue }
+            let unplaced = overlapping == nil ? junctures.first { juncture in
+                !used.contains(juncture.id)
+                    && !juncture.segments.contains { $0.key == key && $0.range != nil }
+                    && readsWordsOf(juncture, sites[index])
+            } : nil
+            guard let juncture = overlapping ?? unplaced ?? (sites.count == 1 && junctures.count == 1 ? junctures.first : nil) else { continue }
             used.insert(juncture.id)
             sites[index].caption = juncture.categoryCaption
             sites[index].category = juncture.category
@@ -479,6 +535,7 @@ enum QiraatPlaceBuilder {
                     .first
                 sites[index].readings[reading].english = followed?.english ?? ""
                 sites[index].readings[reading].transliteration = followed?.transliteration ?? ""
+                sites[index].readings[reading].explanation = QiraatVariantsStore.cleanedExplanation(followed?.explanation ?? "")
             }
         }
         return true

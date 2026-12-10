@@ -1,253 +1,423 @@
 # Hadith Chains: What Is Still Open, and the Choices to Make
 
-Written 2026-12-07, for us to talk through. Nothing here is committed, in the app or in the engine.
+Written 2026-12-07, brought up to date 2026-12-08. Nothing here is committed, in the app or in the engine.
 
-**Short version.** I read by hand every hadith that had no chain in Sahih al-Bukhari (35), Sahih
-Muslim (51), Ibn Majah (9), ath-Thulathiyyat (3) and ash-Shama'il (1). 87 of those 99 now have their
-chain. Twelve are left, six in each Sahih, and none of the twelve can be drawn from its own words.
-Twenty of the 87 are hadiths that carry on from the one before and name only their Companion: they
-have a chain in the data, but the hadith itself looks the same as before, and the chain sheet words
-them wrongly. One change would settle the twelve, those twenty, and one of the four choices below: a
-link that says "this hadith carries on from hadith N". The decisions I need from you are in section 9.
+**Short version.** On 2026-12-07 you said to go with my recommendations on A to F, and to read by hand
+the hadiths with no chain in ad-Darimi, Abu Dawud, Mishkat, Riyad as-Salihin, at-Tirmidhi, al-Adab
+al-Mufrad and Virtues of the Quran. All of it is built. 109 more hadiths have their chain, a hadith
+that carries on from an earlier one now says so and shows that hadith's chain (1,096 hadiths), four
+missing or stray spaces are back, and the known wrong shapes are redrawn. A sample of 200 other chains
+found 29 drawn wrong.
 
-**About the numbers.** Every hadith number here is the one the app shows. My earlier lists used the
-row number in the data, which is often different (al-Bukhari row 476 is hadith 485 in the app). Where
-the two differ, the row number is in brackets, because the scripts and launch arguments use it.
+**Later on 2026-12-08** you said yes to G to K ("yes do all of that for now and make sure evertuhing u
+do is recorded"). All of it is built and recorded (section 6): the 29 are redrawn by hand, the rule for
+the Prophet ﷺ now reads "سمعته من رسول الله ﷺ", 280 more hadiths reach him, the reading of what that rule
+moved fixed 76 more chains, and a hadith now lists the ones that carry on from it.
+
+**Later still on 2026-12-08** you asked for the hadiths of al-Bukhari, Muslim, Abu Dawud, at-Tirmidhi,
+al-Adab al-Mufrad, Mishkat and ad-Darimi that still had no chain, and the 13 chains drawn only in part,
+and chose "Build joined chains" and "Put the name back". All of it is built (section 7): 47 hadiths that
+had no chain show a whole one, the 13 are whole, 17 more chains are drawn beside the ones they go with,
+and 15 Mishkat hadiths have their Companion's name back.
+
+**What is left**, book by book, is counted in section 8.
+
+**About the numbers.** Every hadith number here is the one the app shows. Where the row number in the
+data differs, it is in brackets, because the scripts and launch arguments use it. A hadith the source
+gives no number shows only its row.
 
 ---
 
-## 1. What the hand pass did
+## 1. The seven books, read by hand
 
-| Book | No chain before | No chain now |
+| Book | No chain before | No chain now | Of those, shown through the hadith they carry on from |
+|---|---:|---:|---:|
+| ad-Darimi | 57 | 23 | 22 |
+| Abu Dawud | 30 | 2 | 2 |
+| Mishkat al-Masabih | 28 | 23 | 0 |
+| Riyad as-Salihin | 22 | 0 | |
+| at-Tirmidhi | 16 | 2 | 2 |
+| al-Adab al-Mufrad | 14 | 10 | 10 |
+| Virtues of the Quran | 9 | 9 | 0 |
+| Sahih al-Bukhari (fifth pass) | 35 | 5 | 5 |
+| Sahih Muslim (fifth pass) | 51 | 6 | 6 |
+| Ibn Majah, ath-Thulathiyyat, ash-Shama'il | 13 | 0 | |
+| All 20 books | 2,016 | 1,820 | 186 |
+
+The library now has 76,498 chains (76,389 after the Sahihs' pass), on 16,733 narrator pages;
+65,225 reach the Prophet ﷺ. No chain was lost. After G to K (section 6) it is 16,737 narrator pages,
+and 65,506 reach him.
+
+**Why they had none.** Seldom the names. at-Tirmidhi gives the report first and his chain after it in
+seven ("حدثنا بذلك قتيبة ..."). Two roads end on two different men ("قالا"), where a chain has one top.
+One man is named twice by two names. Riyad as-Salihin numbers the hadiths of a chapter and opens each
+"الثامن: عنه", from the Companion of the one before (21 hadiths). al-Adab al-Mufrad puts the book's own
+transmission before al-Bukhari's chain.
+
+**Drawn in part.** Each says so in its entry, with the hadith's words.
+
+- Two roads that end on two different men, the first drawn: ad-Darimi 952, 1078, 2814, 3047, 3048,
+  3056, 3130 [303, 429, 2165, 2398, 2399, 2407, 2481]; Abu Dawud 5104 [5106] (Jabir's road, not the
+  mursal one to Ali ibn Umar ibn Husain); at-Tirmidhi 3788 [3884] (Abu Sa'id's road, not Zaid ibn Arqam's).
+- Abu Dawud 2225 [2226]: two narrations; the one that reaches Ibn Abbas is drawn.
+- Abu Dawud 3404 [3405]: Sa'id ibn Mina', set beside Abu az-Zubair in Hammad's narration, is not drawn.
+
+**Still without a chain, and nothing to link.** ad-Darimi 426 [3183]: "لا أدري سمعته منه، أو لابن عون",
+Abu Asim does not know whom he heard it from. Mishkat's 23: most open after a Companion the source left
+at the end of the hadith before, and some are notes ("وسنذكر حديث أبي هريرة", "وروي في شرح السنة",
+"وعن البخاري تعليقا"). Virtues of the Quran's 9 name no narrator at all.
+
+---
+
+## 2. A. "Carries on from hadith N": built
+
+**What you see.** A hadith that carries on now has a chain sheet even when it names no one. Under
+al-Bukhari at the foot of its chain it says "carries on from hadith 3" where it used to say "cited
+without his own chain" (al-Bukhari 4). Below its own chain a section **Carries On From** has a door to
+the earlier hadith (a tap opens it) and that hadith's chain drawn in full. al-Bukhari 239, which names
+no one, opens straight to the chain of 238. "Cited without his own chain" now stands only on real
+citations, such as al-Bukhari's "وقال الليث".
+
+**How many.** 1,096 hadiths, found three ways, each read row by row before it was kept: the hadith
+says so ("وبهذا الإسناد", "وبإسناده", "وبه"), it starts from a narrator of the chain before ("قال ابن
+شهاب وأخبرني أبو سلمة"), or it gives another road and points back ("بهذا الإسناد مثله", 560 of them in
+Muslim). 52 more I linked by hand, where no rule reaches: most are pieces of one report the source
+cut in two, and Musnad Ahmad 13904 [13806], cut inside "أنس بن مالك", is one of them now.
+
+| Book | Hadiths that carry on |
+|---|---:|
+| Sahih al-Bukhari | 71 |
+| Sahih Muslim | 580 |
+| Sunan Abi Dawud | 48 |
+| Jami' at-Tirmidhi | 21 |
+| Sunan an-Nasa'i | 22 |
+| Sunan Ibn Majah | 3 |
+| Muwatta Malik | 1 |
+| Sunan ad-Darimi | 30 |
+| Musnad Ahmad | 298 |
+| al-Adab al-Mufrad | 20 |
+| ash-Shama'il | 2 |
+| **All** | **1,096** |
+
+**Every one of the eleven hadiths of the two Sahihs still without a chain is linked**: al-Bukhari 239,
+1848, 4231, 5956, 6625 [239, 1780, 4053, 5728, 6384] and Muslim 432b, 436c, 916b, 2107e, 2391b, 2392b
+[875, 882, 2011, 5383, 6034, 6036].
+
+**What it does not do.**
+- It does not join the two chains into one drawing, or say at which narrator they meet. The sheet shows
+  this hadith's chain, then the earlier one's.
+- The other direction is built now (J, section 6): hadith 238 lists 239 under "Carried On By".
+- Riyad as-Salihin, Mishkat and Bulugh are left out: their "وعنه" is already drawn as the Companion of
+  the hadith before, and they give no chains to carry on.
+- Its English strings ("Carries On From", "carries on from hadith %@", "The hadith this one carries on
+  from", the footer) are translated in all 14 languages (K, section 6).
+
+---
+
+## 3. C and D: the spaces, and the wrong shapes
+
+**C. Four spaces put back**, through the engine's repair list so each is recorded, no letters changed:
+Muslim 615a [1291] "أخ برنا", ad-Darimi 1134 [485] "أننساء", al-Bukhari 533 [523] "هريرة.ونافع",
+Muslim 1726b [4381] "معمر،عن". al-Bukhari 533 now has its chain, Muslim 615a names Abu Salamah beside Ibn
+al-Musayyab, and Muslim 1726b has its road through Ma'mar.
+
+One trap came with it: the engine's chain reader learns from the tagged hadiths of the six books, and
+putting three spaces back in al-Bukhari and Muslim changed what it learned, which moved 716 chains in
+books the repair never touched. The engine now keeps teaching those hadiths as they stood, so a repair
+moves only the hadith repaired.
+
+**D. Redrawn:** al-Bukhari 160 (one line, not two roads), Abu Dawud 1567 [1568] (Abu Bakr wrote it for
+Anas, so Abu Bakr is above him), Musnad Ahmad 4158, 19462, 22441 [4086, 19350, 22335] (a second
+teacher's road put back), Musnad Ahmad 22143 [22033] and ad-Darimi 2276 [1627] (marked where the chain
+names the narrator, not on words of the story). Two more found on the way: al-Adab al-Mufrad 433 [435]
+had "وبالسند" ("by the chain") drawn as a narrator, and Musnad Ahmad 5594 [5520] had no chain though the
+six hadiths after it carry on from it.
+
+**Ibn Majah 2702 [2438] is left:** its chain is right (sunnah.com tags two men, Rawh ibn Ubadah and Awf);
+only its text has the slip, "روح بن عوف".
+
+---
+
+## 4. E. The sample of 200 story tops
+
+A chain whose top narrator is named in a story ("دخلت على عائشة") rather than by a word of
+transmission can have the wrong person at the top. 3,597 chains are like that; the ones whose top never
+speaks were read earlier (377 of them now). I drew 200 of the other 3,220 at random and read each.
+
+| | Hadiths |
+|---|---:|
+| right as drawn | 143 |
+| the wrong person at the top | 13 |
+| stops short of the one who tells it | 9 |
+| the top right, a link below it wrong | 7 |
+| the right person, his name cut short or run on | 2 |
+| doubtful, left | 3 |
+| says it reaches the Prophet ﷺ, where the Companion only speaks of him | 4 |
+| says it does not, though he is named close by | 6 |
+| reaches him only after a long story (the known limit) | 13 |
+
+**29 of 200 (14.5%) are wrong in who narrated from whom.** Across the 3,220 that is about 470, between
+roughly 320 and 640. More than half are in Musnad Ahmad.
+
+- **Wrong person at the top (13):** Musnad Ahmad 702 [663] (two names run together; the narrator is
+  Ali), 1146 [1088] (Uthman alone; the report is Ali's), 3424 [3355] (Zaid ibn Ali stands by; Shurahbil
+  from Ibn Abbas is missing), 18582 [18473] and 18692 [18583] (Ka'b ibn Ujrah only listens; al-Bara'
+  narrates), 21197 [21084] (Ibn Mas'ud above Ubayy), 21936 [21822] (Umar; the hadith is Hassan's), 22226
+  [22116] (Khalid ibn Yazid is the one who asks), 22682 [22577] ("ابن امرأة عبادة" drawn as Ubadah; 22681
+  [22576] has the same shape); Abu Dawud 2963 [2964] (al-Abbas, Ali and four others drawn above Umar),
+  4574 [4576] ("في قصة حمل بن مالك"); Mishkat 1633 [1551] (Jabir, who says nothing), 3249 [3121] (Abu
+  Bakr above Jabir).
+- **Stops short of the one who tells it (9):** Musnad Ahmad 85 [81] (Umar), 12865 [12769] (the whole
+  chain missing), 16872 [16769] (the source is garbled), 18242 [18135] (al-Mughirah), row 22616 (no
+  number in the source; Ubadah); al-Bukhari 5472 [5260] (drew the note after it, not Salman ibn Amir's
+  hadith), 7267 [6992] (Ibn Umar); an-Nasa'i 483 [485] (Ibn Umar); al-Adab al-Mufrad 1178 [1181] (Qailah).
+- **A link below the top wrong (7):** Musnad Ahmad 17776 [17671] (Ammar's "قتل" drawn as a link), 27065
+  [26947] (one aunt drawn twice); ad-Darimi 1386 [737] (Abu Juhaim, who sent the man, drawn as a link),
+  1865 [1216] (Muhajir missing); al-Adab al-Mufrad 762 [764] (a narrator's doubt drawn as three
+  generations); Mishkat 3968 [3805] (Marwan missing beside al-Miswar); Abu Dawud 4164 [4165] (Yahya ibn
+  Abi Kathir missing).
+- **Name cut or run on (2):** Musnad Ahmad 27139 [27021] (runs into "التي"), Muslim 2353a [5944] ("عباس"
+  for Ibn Abbas).
+- **The flag for the Prophet ﷺ.** Says yes where he is only mentioned: Mishkat 1712 [1626], an-Nasa'i
+  4073 [4083], Ibn Majah 28 [4107], Abu Dawud 4363 [4365]. Says no though he is named close by:
+  al-Bukhari 632, 1477 [617, 1426], Musnad Ahmad 3958 [3888], at-Tirmidhi 794, an-Nasa'i 5091 [5100], Abu
+  Dawud 4308 [4310]. The six share one cause: the rule stops at a word of hearing that his name does not
+  follow at once ("سمعته من رسول الله ﷺ", "فأخبرنا أن رسول الله ﷺ", "قرأت").
+
+All of these are changed now (G and I, section 6).
+
+---
+
+## 5. F. The four choices
+
+1. **A relation box shows the person beneath: built.** "his father" with "Urwah ibn az-Zubair" under it,
+   where sunnah.com tags who he is (the six books). Where nobody tags him (Muslim 21b, the other books)
+   it stays "his father".
+2. **A name reads as the hadith writes it** ("az-Zuhri" on Ibn Shihab's page): kept.
+3. **A hadith that only points at another**: it now shows the chain of the hadith it points at (part of
+   A). Listing it under that hadith is built now (J, section 6).
+4. **Riyad and Mishkat hadiths that open with one Companion show no chain box**: kept.
+
+---
+
+## 6. G to K: done (2026-12-08)
+
+You said: "yes do all of that for now and make sure evertuhing u do is recorded". Each step was rehearsed
+in a scratch copy of the engine first, and the real engine's chains came out byte for byte the same.
+
+- **G. The 29, fixed by hand.** 36 entries in the engine's hand table: the 29 of section 4, Musnad Ahmad
+  22681 [22576] (the same chain as 22682), the two names cut short or run on, and the four that said they
+  reach the Prophet ﷺ where the Companion only speaks of him (now they do not). Built alone, they moved those
+  36 hadiths and nothing else.
+- **I. The flag rule.** A word of hearing now reaches him when his name comes after at most two short words
+  ("سمعته من رسول الله ﷺ", "فأخبرنا أن رسول الله ﷺ", "سمعت خليلي أبا القاسم ﷺ"), and "قرأت" counts as the
+  chain going on only as "قرأت على". In the scratch copy it moved 287 hadiths, all to "reaches him", and I
+  read every one. Three versions of the rule were wrong and were caught there: "سمعته يقول" (Musnad Ahmad
+  1055 [1002]: "him" is someone above), "قرئ عليه" (an-Nasa'i 1815 [1820]) and "قرآنا", the Quran
+  (ad-Darimi 472 [3229]). 280 stand; 7 are held off by hand (below). One side effect: Musnad Ahmad 5460
+  [5386] marks the question "ما سمعت من النبي ﷺ" as the word it reaches him by, not the answer after it.
+- **H. The hadiths the rule moved, read.** 83 needed a hand entry, almost all because the top of the chain
+  was wrong before the flag ever was. Instead of reading the rest of the 3,220, these are the kinds the
+  sample found most often, and the rule brought them up by itself:
+  - **The one who answers, below the one who asks (28).** Abu Juhaim, whom Busr asks for Zaid ibn Khalid:
+    al-Bukhari 510 [501], Muslim 507a [1034], Abu Dawud 701, an-Nasa'i 756 [758], the Muwatta' row 366,
+    ad-Darimi 1387 [738], Musnad Ahmad 17540 [17435]. Usamah, asked by Sa'd: Muslim 2218a [5623] and the
+    Muwatta' row 1744, as sunnah.com draws al-Bukhari 3473 [3327]. Abu Hurairah: ad-Darimi 1249 [600],
+    al-Adab al-Mufrad 145. Thawban: Musnad Ahmad 22370, 22372, 22442, 22443 [22263, 22265, 22336, 22337].
+    Abu Barzah: 19763, 19814 [19651, 19702]. Ibn Mas'ud: an-Nasa'i 5098 [5107], Musnad Ahmad 3945 [3875].
+    Anas: 13336 [13240]. Abd ar-Rahman ibn Shibl: 15670 [15569]. Abd ar-Rahman ibn Awf: 1656 [1592]. Abu
+    Qatadah: 22525 [22419]. A man: Abu Dawud 884, Musnad Ahmad 19994 [19882], 23074 [22969]. Umm Salamah:
+    26696, 26710 [26578, 26592].
+  - **A letter (8).** al-Mughirah writes to Mu'awiyah; his scribe Warrad was drawn at the top: al-Bukhari
+    6473 [6234], an-Nasa'i 1343 [1345], Musnad Ahmad 18158, 18191, 18199, 18232 [18051, 18084, 18092, 18125],
+    al-Adab al-Mufrad 16, 460 [462].
+  - **The one the top narrator heard it from, missing (25).** Rafi' ibn Khadij's two uncles: al-Bukhari 4012
+    [3847], Musnad Ahmad 17287 [17183]. Hafsah: the Muwatta' row 284, Musnad Ahmad 26429 [26312]. Umm
+    Habibah: 26770, 27409 [26652, 27291]. Juwayriyah: 27424 [27306]. Maymunah: 26827 [26709]. Ubayy: 21105,
+    21162 [20992, 21049]. Usamah: 21750 [21635]. Mu'adh: 22073 [21963]. Abu Basrah: 23851 [23743]. Abu
+    Sa'id: 11643 [11549]. Bunnah al-Juhani: 14742 [14645]. Wabisah: 18007 [17900]. Rafi' ibn Khadij, through
+    his son: 15805, 17282 [15705, 17178]. Abu Hurairah, through Abu Salih: 8509 [8420]. Ka'b ibn Zaid or
+    Zaid ibn Ka'b, the doubt side by side: 16032 [15930], the Three-Narrator Ahadith 261. A Companion not
+    named: 23094 [22988]. A man of the Ansar: 23168 [23061]. A man of Aslam: al-Adab al-Mufrad 405 [407].
+    Abu Sa'id's wife and the man who told her: Musnad Ahmad 27157 [27039].
+  - **The speaker in a gathering, missing (14).** Murrah ibn Ka'b: at-Tirmidhi 3704 [3797], Musnad Ahmad
+    18060, 18068 [17953, 17961]; Ka'b ibn Murrah: 18067 [17960]. Ruwaifi': ad-Darimi 2398, 2409 [1749,
+    1760]. Ma'qil: ad-Darimi 2710 [2061]. Mu'awiyah: Musnad Ahmad 16871, 16919 [16768, 16815]. Hawshab:
+    15843 [15743]. Mu'adh at his death: 22060 [21950]. Ali, from Asma' ibn al-Hakam (it had Asma' bint Abi
+    Bakr): 47 [46]. Ibn Umar: 5551, 6423 [5477, 6347].
+  - **Two names as one (1).** Mishkat 3554 [3410], "أبي غالب رأى أبو أمامة".
+  - **Held off: no word of his (7).** al-Bukhari 4481 [4280] and Musnad Ahmad 21084 [20971] (Umar's words
+    about Ubayy), Abu Dawud 1875 [1876] (Ibn Umar's guess that Aishah heard it), Ibn Majah 4 [4083] (Abu
+    Ja'far on Ibn Umar's habit), Musnad Ahmad 4128 [4056] (Shu'bah's question; it also gets back Murrah,
+    who was missing), and two that carry on and name only the lower part: Abu Dawud 4154 [4155], Muslim
+    2154b [5488].
+
+  Fourteen people are named by sunnah.com's number where the bare name would not say who, for example
+  al-Mughirah ibn Shu'bah (the same chains have al-Mughirah ibn Miqsam). Five more chains now name their
+  Companion at the top without an entry: Musnad Ahmad 2, 11028 [10936], 21763 [21648], 23560 [23452],
+  al-Adab al-Mufrad 248.
+- **J. Listed under the one it carries on from: built.** The chain sheet of a hadith that others carry on
+  from has a "Carried On By" section, one door to each (al-Bukhari 238 lists 239; Musnad Ahmad 5594 [5520]
+  lists six). A unit test holds every one to point back at its source.
+- **K. Translated.** The four strings from before were already in all 14 languages; the three new ones
+  ("Carried On By", "Carries on from this hadith", and its footer) are too.
+
+| | Before | Now |
 |---|---:|---:|
-| Sahih al-Bukhari | 35 | 6 |
-| Sahih Muslim | 51 | 6 |
-| Ibn Majah | 9 | 0 |
-| ath-Thulathiyyat | 3 | 0 |
-| ash-Shama'il | 1 | 0 |
-| All 20 books | 2,016 | 1,929 |
+| chains that reach the Prophet ﷺ | 65,225 | 65,506 |
+| chains drawn by hand in the engine | 207 | 326 |
+| narrators | 16,733 | 16,737 |
 
-The whole library now has 76,389 chains (76,302 before), on 16,726 narrator pages; 65,149 of them
-reach the Prophet ﷺ. No chain that existed before changed, except al-Bukhari 7033 (section 5).
-
-**Why these had no chain.** Not because the names were unclear. In 54 of the 99, every narrator is
-written plainly, but the roads come together in stages ("... كلهم عن عبيد الله، ح ... كلهم عن نافع"),
-or a note sits between two roads, and the rules only join roads in the few shapes they know. 23 carry
-on from the hadith before and name one narrator. 10 seemed to name one man twice. 5 name no one. 7 I
-had taken out by hand in an earlier pass.
-
-**How they are drawn now.** The engine has a new file, `tools/hand_chains.py`. An entry is the names
-of a chain, generation by generation, typed as the hadith writes them. The builder then finds each
-name in the hadith and stores where it is, exactly as it does for every other chain, so nothing is
-copied or composed: a name the hadith does not write stops the build. Each entry that took judgment
-has the hadith's own words in a comment beside it.
-
-The 88 hadiths with a hand entry, by the app's numbers:
-
-- **al-Bukhari (30):** 115, 188, 279, 313, 485 to 492, 804, 2038, 2169, 2245, 2796, 3056, 3226, 3299,
-  3918, 4620, 4910, 4931, 5032b, 5337, 5517, 6423, 7033, 7034
-- **Muslim (45):** 21b, 26, 31, 58, 109b, 151b, 153, 155b, 190b, 209c, 232a, 306a, 419a, 480e, 561b,
-  786, 801b, 804b, 952c, 958b, 997f, 1066d, 1211q, 1418, 1428a, 1474c, 1487, 1552e, 1686b, 1726b,
-  1887, 1929d, 1969c, 2036c, 2049c, 2065b, 2067c, 2167b, 2207b, 2380c, 2394b, 2515, 2534b, 2577c, 2963c
-- **Ibn Majah (9):** 384, 408, 903, 1584, 2296, 2646, 2664, 2896, 3748
-- **ash-Shama'il:** 49. **ath-Thulathiyyat:** 29, 203, 315
+Checked: the engine's `verify_packs.py` over the app's packs and `verify_corpora.py` pass, so does
+`--check` on the chains and the links, and the app's 75 hadith unit tests pass (Chains, Narrators,
+Isnad Trees, Similar, Attribution, Explanations, Numbering, Share). Recorded in the engine's docs/14
+("seventh pass"), docs/15 and CHANGELOG.
 
 ---
 
-## 2. The twelve still without a chain
+## 7. Joined chains and fifteen names: done (2026-12-08, later)
 
-| Hadith | Row | What it says | Its chain is in |
-|---|---:|---|---|
-| al-Bukhari 239 | 239 | names no one, carries on | 238 |
-| al-Bukhari 1848 | 1780 | names no one, carries on | 1847 |
-| al-Bukhari 4231 | 4053 | names no one, carries on | 4230 |
-| al-Bukhari 5956 | 5728 | names no one, carries on | 5955 |
-| al-Bukhari 6625 | 6384 | names no one, carries on | 6624 |
-| al-Bukhari 533 | 523 | two names run into one word ("هريرة.ونافع"), and two Companions | itself, once the space is put back |
-| Muslim 432b | 875 | several roads, then "بهذا الإسناد" | 432a |
-| Muslim 436c | 882 | several roads, then "بهذا الإسناد" | 436b |
-| Muslim 916b | 2011 | several roads, then "بهذا الإسناد" | 916a |
-| Muslim 2107e | 5383 | several roads, then "بهذا الإسناد" | 2107d |
-| Muslim 2391b | 6034 | several roads, then "بهذا الإسناد" | 2391a |
-| Muslim 2392b | 6036 | several roads, then "بهذا الإسناد" | 2392a |
+You asked: "Can we do bukhari and Muslim and Abu Dawud and Tirmidhi and ad adab al mufra and mishak and ad
+darimi ... Can u check online ands ee if there are other hcains and double check those. Chains that are
+only partly drawn: 8 in Muslim and Ibn Majah, and 5 in al-Bukhari." Then you chose "Build joined chains"
+and "Put the name back".
 
-In the six of Muslim the roads are all there, but the narrator they meet at is only named in the
-hadith before. A chain here is one hadith's own words, with one meeting point, so there is nothing to
-join them to.
+**What a joined chain is.** A hadith that says "وبإسناده" or "بهذا الإسناد" gives only part of its chain,
+or none, because the hadith before it gave the rest. Before, the app showed its own part, and the earlier
+hadith's chain separately under "Carries On From". Now it shows one whole chain: its own names, and above
+them the earlier hadith's, read from that hadith's Arabic. "Carries On From" keeps the door to that
+hadith, and its footer now says the rest of the chain is that hadith's. A hadith that gives more than one
+chain lists the others under a new heading, "More Chains in This Hadith". The share card draws the whole
+chain too. The words a road meets the earlier chain by now read in English under the Arabic:
+"بهذا" and "بإسناد" as "by this chain" or "by the chain of", al-Bukhari's "تابعه" as "narrated it likewise". The engine keeps all of this in a new file, `db/isnad/joins.json` (its docs/16).
 
----
+**47 hadiths that had no chain now show a whole one:**
 
-## 3. The twenty that carry on from the hadith before
+- al-Bukhari 239, 1848 [1780], 4231 [4053], 5956 [5728], 6625 [6384]
+- Muslim 432b [875], 436c [882], 916b [2011], 2107e [5383], 2391b [6034], 2392b [6036]. These name only
+  their own roads ("وحدثناه إسحاق، أخبرنا جرير ... بهذا الإسناد نحوه"); the chain above them is the
+  hadith before's, from the narrator they name.
+- Abu Dawud 4392 [4394], 5084 [5086]
+- at-Tirmidhi 1227 [1235], 2498 [2568]
+- ad-Darimi (22): 1240 [591], 1354 [705], 1384 [735], 1425 [776], 1448 to 1450 [799 to 801], 1498 and
+  1499 [849, 850], 1514 [865], 1541 [892], 1613 [964], 1825 and 1826 [1176, 1177], 1835 [1186], 1853
+  [1204], 1855 [1206], 2000 [1351], 2328 to 2330 [1679 to 1681], 258 [3015]
+- al-Adab al-Mufrad (10): 154, 155, 425 [427], 426 [428], 455 [457], 636 [638], 637 [639], 895 [897],
+  961 [963], 1071 [1074]
 
-These name one narrator (two, in three of them) and are drawn as just that.
+**The 13 drawn only in part are whole:**
 
-| Hadith | Row | Carries on from |
-|---|---:|---|
-| al-Bukhari 279 | 278 | 278 |
-| al-Bukhari 485 to 492 | 476 to 483 | 484 (one long hadith of Musa ibn Uqbah from Nafi', cut into rows) |
-| al-Bukhari 804 | 787 | 803 |
-| al-Bukhari 2796 | 2683 | 2795 |
-| al-Bukhari 3056 | 2931 | 3055 |
-| al-Bukhari 3918 | 3755 | 3917 |
-| al-Bukhari 5337 | 5123 | 5334 to 5336 |
-| al-Bukhari 6423 | 6184 | 6422 |
-| al-Bukhari 7034 | 6772 | 7033 |
-| Muslim 1428a | 3378 | 1365e |
-| Muslim 1487 | 3603 | 1486b |
-| Muslim 2380c | 6009 | 2380b (the source cut one hadith in two) |
-| ash-Shama'il 49 | 48 | 48 |
+- al-Bukhari 2245 [2164]: its chain stops at Muhammad ibn Abi Mujalid ("بهذا") and now goes on in 2244's,
+  up to Abdullah ibn Abi Awfa; Abdullah ibn al-Walid's road, which al-Bukhari cites, is drawn beside it.
+- al-Bukhari 5032b [4826]: goes on in 5032's chain from Abu Wa'il; Bishr's road and Ibn Jurayj's
+  ("تابعه") are drawn beside it.
+- al-Bukhari 3299 [3163], 4620 [4414], 4931 [4723]: the roads al-Bukhari cites are drawn (2, 1 and 4).
+- Muslim 109b [207]: its roads go on in 109a's chain at Abu Hurairah.
+- Muslim 1474c [3557]: goes on in 1474b's chain at "his father", and the road of Abu Ishaq Ibrahim ibn
+  Sufyan (the man who passed the Sahih on from Muslim) is drawn beside it.
+- Muslim 480e [982], 958b [2105], 1552e [3843], 2036c [5174], 2515 [6273], and Ibn Majah 2664 [2400]: the
+  second chain the hadith gives is drawn. 1552e's first chain is redrawn too.
 
-**What you see in the app.** The hadith looks exactly as it did: the app sets a chain apart only
-when it has two narrators or more. The narrator's page now lists the hadith, which is right. The
-chain sheet shows the Companion and then "al-Bukhari · cited without his own chain".
+17 extra chains in all. Two narrators are new, both named only in them: Ishaq al-Kalbi (al-Bukhari 3299)
+and al-Hasan ibn Bishr ibn al-Qasim (Muslim 1474c). Their pages read in English like the others. A joined
+hadith is listed on the page of every narrator its whole chain names.
 
-**That last line is wrong for these.** It is true of a real citation (al-Bukhari 188, "وقال أبو
-موسى"). It is false for a hadith that carries on: al-Bukhari has a full chain for 485, written in 484.
-This is not new with this pass. The same line already stood on older hadiths of the same kind, for
-example al-Bukhari 4 ("قال ابن شهاب: وأخبرني أبو سلمة"), which carries on from 3. The data only says
-"this hadith gives no link of the compiler's own"; the app turns that into "cited without his own
-chain".
+**Fifteen Mishkat names.** Mishkat 739 [688], 1061 [1000], 1294 [1226], 1910 [1821], 1940 [1850], 2057
+[1965], 2068 [1976], 2695 [2582], 3224 [3096], 3264 [3135], 3365 [3232], 3779 [3619], 3887 [3724], 4258
+[4086], 4440 [4255]. Each opening had lost the Companion's name in sunnah.com's Arabic (its API copy too):
+"قال: قال رسول الله ﷺ" with no one named, the last word of a name ("فاتكٍ", "مرّة"), or a misspelling ("أن
+بن مالك", "أي هريرة"), while the English names him every time. Each was read in the printed Mishkat (Zubair
+Ali Za'i's edition, on en.tohed.com) and only the name put back, in the print's words. Mishkat 3779's
+Khuraym ibn Fatik is spelled as Abu Dawud, Ibn Majah and at-Tirmidhi spell him. Each now has its chain.
+The app quotes none of these 15, so no quote moved.
 
----
+**Checked online, and by hand.** The Mishkat names against tohed.com's pages of the print. Every joined
+and extra chain against the hadith's own Arabic, one by one in the engine.
 
-## 4. Chains drawn in part
+**Numbers.** Chains 76,498 to 76,513; chains that reach the Prophet ﷺ 65,506 to 65,521; narrator pages
+16,737 to 16,739. 3 new phrases, translated in all 14 languages.
 
-Each of these is true as far as it goes, and its entry says what is left out.
-
-- **Muslim 480e** (row 982): five of seven roads. The other two add Ibn Abbas above the point where
-  the roads meet.
-- **Muslim 1552e** (row 3843): only Hafs ibn Ghiyath's road. The other three add Umm Mubashshir
-  after Jabir.
-- **Muslim 1726b** (row 4381): without the road of Ma'mar. The source runs his name into the next
-  word ("معمر،عن"), so it cannot be marked.
-- **Muslim 2036c, 2515, Ibn Majah 2664** (rows 5174, 6273, 2400): two Companions. The roads of the
-  one the report follows are drawn.
-- **Muslim 958b, 1474c** (rows 2105, 3557): two narrations in one hadith. The one that carries the
-  report is drawn.
-- **Muslim 109b** (row 207): the roads meet at "سليمان" (al-A'mash), who is named only in the note
-  on Shu'bah's wording.
-- **al-Bukhari 2245, 3299, 4620, 4931, 5032b**: roads al-Bukhari only cites beside his own are not
-  drawn.
-
-**Names pinned to the right person.** A hand entry takes each narrator's page from sunnah.com's tag
-on those words. Four tags name the wrong person, and I set the right one by hand:
-"الزهري" in Muslim 155b and 1969c was tagged as Ibrahim ibn Sa'd; the second "هند" of al-Bukhari 115
-as Umm Salamah (she is Hind bint al-Harith); "زينب زوج النبي ﷺ" in Muslim 1487 as Zainab bint Abi
-Salamah (she is Zainab bint Jahsh); "عبيد الله بن عمر" in Muslim 1686b as his brother Abdullah. Where
-a hadith has no tags I named the person only when the hadith leaves no doubt (Sufyan ibn Uyainah in
-Muslim 2394b, Anas ibn Sirin in ath-Thulathiyyat 203). "الحسن والحسين ابنا بشر" in Muslim 2577c
-stay as written: I am not sure which page is theirs.
+**Checked.** The 99 hadith unit tests pass. The engine's `verify_packs.py` (1,384,044 assertions) and
+`verify_corpora.py` (3,695) are OK, both chain builders' `--check` too, and the app's own pack audit says
+the hadith vocabulary is a MATCH and both meaning-search packs are VALID.
 
 ---
 
-## 5. One older chain corrected, and one newly noticed
+## 8. What is left (counted 2026-12-08, after the joined chains)
 
-- **al-Bukhari 7033** (row 6771) stopped at Ubaidullah ibn Abdullah and was marked as reaching the
-  Prophet ﷺ by "عن". The words are "سألت عبد الله بن عباس عن رؤيا رسول الله ﷺ": he asked Ibn Abbas
-  *about* the dream. It now goes up to Ibn Abbas and stops; the answer is 7034.
-- **al-Bukhari 160**, seen while checking, is drawn as two roads (Ibrahim from Salih, and Ibn Shihab)
-  meeting at Urwah. It is one line: Ibrahim, Salih ibn Kaisan, Ibn Shihab, Urwah, Humran, Uthman.
-  Not fixed yet; it joins the list in section 6.
+Two kinds of work are left in the chains: hadiths with **no chain** at all, and **story-top chains** not
+yet read by hand (the top narrator is named in a story, the kind the sample of 200 found wrong one time
+in seven). That list was 3,220 when the sample was drawn; it is 3,238 now, because some of the redrawn
+chains moved their top into a story. "Read" counts the sample, the 287 rows the Prophet ﷺ rule moved,
+and every chain drawn by hand. "Whole" means the hadith shows one whole chain, joined to the earlier
+one's (section 7); the rest of that column show the earlier hadith's chain separately. The story-top
+columns are as counted after G to K: the 15 Mishkat chains added since name their Companion first.
 
----
+| Book | Hadiths | No chain | of those, shown through the one they carry on from | Story-top chains | Read | Not read yet |
+|---|---:|---:|---:|---:|---:|---:|
+| Musnad Ahmad | 27,529 | 764 | 139 | 1,127 | 112 | 1,015 |
+| Sahih al-Bukhari | 7,277 | 5 | 5 (all 5 whole) | 367 | 38 | 329 |
+| Sahih Muslim | 7,459 | 6 | 6 (all 6 whole) | 342 | 32 | 310 |
+| Sunan an-Nasa'i | 5,768 | 0 | | 324 | 25 | 299 |
+| Sunan Abi Dawud | 5,276 | 2 | 2 (both whole) | 277 | 22 | 255 |
+| Sunan Ibn Majah | 4,345 | 0 | | 162 | 11 | 151 |
+| Jami' at-Tirmidhi | 4,053 | 2 | 2 (both whole) | 147 | 13 | 134 |
+| Mishkat al-Masabih | 5,015 | 8 | 0 | 115 | 4 | 111 |
+| Sunan ad-Darimi | 3,406 | 23 | 22 (all 22 whole) | 86 | 15 | 71 |
+| Riyad as-Salihin | 1,896 | 0 | | 93 | 25 | 68 |
+| al-Adab al-Mufrad | 1,326 | 10 | 10 (all 10 whole) | 77 | 10 | 67 |
+| Muwatta Malik | 1,985 | 356 | 0 | 49 | 4 | 45 |
+| ath-Thulathiyyat | 332 | 0 | | 36 | 4 | 32 |
+| ash-Shama'il | 402 | 0 | | 18 | 2 | 16 |
+| Bulugh al-Maram | 1,767 | 312 | 0 | 12 | 0 | 12 |
+| an-Nawawi's Forty | 42 | 0 | | 4 | 1 | 3 |
+| Virtues of the Quran | 92 | 9 | 0 | 2 | 0 | 2 |
+| Forty Hadith Qudsi | 40 | 0 | | 0 | | 0 |
+| Hisn al-Muslim | 268 | 268 | 0 | | | |
+| Forty of Shah Waliullah | 40 | 40 | 0 | | | |
+| **All 20 books** | **78,318** | **1,805** | **186 (47 whole)** | **3,238** | **318** | **2,920** |
 
-## 6. The list from before, still open
+**No chain, and nothing to show: 1,619.** Read by hand already, with none to give: Mishkat's 8 (the other
+15 have their name back, section 7),
+Virtues of the Quran's 9, ad-Darimi 426 [3183] (section 1). The source gives no chains at all: Hisn
+al-Muslim's 268 and Shah Waliullah's 40. **Not read yet: Musnad Ahmad 625, the Muwatta' 356, Bulugh
+al-Maram 312** (1,293 in all); how many of them have a chain to give is not known until they are read.
 
-**Misspelt in the source.** I do not reword a hadith's text, so these stand:
+**Story tops not read: 2,920.** At the sample's rate about 400 of them are wrong, most in Musnad Ahmad.
 
-| Hadith | Row | The slip | What it should be |
-|---|---:|---|---|
-| Muslim 1821c | 4576 | "سماك بن جابر بن سمرة" | "سماك عن جابر بن سمرة" |
-| Muslim 615a | 1291 | "أخ برنا" | "أخبرنا" (a space inside the word) |
-| Mishkat 5486 | 4540 | "أي عبيدة" | "أبي عبيدة" |
-| Riyad as-Salihin 175 | 1392 | "وعن العباس سهل بن سعد" | "وعن أبي العباس سهل بن سعد" |
-| ad-Darimi 1134 | 485 | "أننساء" | "أن نساء" (a missing space) |
-| al-Bukhari 533 | 523 | "هريرة.ونافع" | "هريرة. ونافع" (a missing space) |
-| Muslim 1726b | 4381 | "معمر،عن" | "معمر، عن" (a missing space; new this pass) |
+**Still open from before:**
 
-**One hadith split in two by the source.** Musnad Ahmad 13903 (row 13805) holds the chain and 13904
-(row 13806) the text, cut inside "أنس بن مالك". 13904 shows no chain.
-
-**Long stories.** A report that tells more than about thirty words of story before naming the
-Prophet ﷺ shows its chain to the Companion only.
-
-**Tops named in a story.** 3,585 chains end on someone named in a story ("دخلت على عائشة"). I read
-the 407 whose top never speaks. The other 3,178 stand as reports about that person, unread.
-
-**Known wrong shapes.** Abu Dawud 1567 (row 1568), Ibn Majah 2702 (row 2438), Musnad Ahmad 4158,
-19462, 22441, 22143 (rows 4086, 19350, 22335, 22033), ad-Darimi 2276 (row 1627), and now al-Bukhari
-160. With `hand_chains.py` these eight can simply be drawn by hand.
-
----
-
-## 7. The four choices that can be undone, and what I would do
-
-**1. A relation reads as written: "حدثنا أبي" shows "my father narrated to us", not the father's
-name.** Keep the words, and add the name where the data already knows it. In the six books
-sunnah.com tags who the father is, and the hadith already sits on his page; only the box in the
-chain does not say so. The box would read "his father" with "Urwah ibn az-Zubair" beneath. Where
-nobody tags him (Muslim 21b, the other books), it stays "his father". Small app change, no data
-change.
-
-**2. A name reads as the hadith writes it: "az-Zuhri" on Ibn Shihab's page.** Keep. It matches the
-Arabic beside it, and the page is what gathers the forms of his name. Changing it would put words in
-the chain that the hadith does not have.
-
-**3. A hadith that is only a chain ("بهذا الإسناد مثله") has no similar list, and is not listed
-under the hadith it points at.** Build it, as part of the link in section 8. It is the same fact:
-which hadith this one points at. About 1,115 hadiths only point at another.
-
-**4. Riyad and Mishkat rows that open with one Companion show no chain box.** Keep. One name is not
-a chain to set apart, the hadith already opens with it, and his page lists it.
-
----
-
-## 8. The one change that settles most of this: "carries on from hadith N"
-
-**What it is.** One more optional piece on a hadith's chain in the engine: the hadith it carries on
-from. Set by hand for the Sahih hadiths in sections 2 and 3, and by rule where the hadith says so in
-words ("بهذا الإسناد", "وعنه").
-
-**What the app would do with it.** The chain sheet draws the earlier hadith's narrators below this
-hadith's own, in a lighter style, marked "from hadith 484". "Cited without his own chain" stays only
-on real citations.
-
-**What it settles.**
-- eleven of the twelve in section 2 (al-Bukhari 533 needs its space back instead)
-- the twenty in section 3, and older hadiths of the same kind such as al-Bukhari 4
-- choice 3 in section 7
-
-**What it costs.** It changes the chain format: the engine's builder and spec, the app's importer
-and decoder, the tests, and a pack version step. I would rehearse it in a scratch copy first, as
-with any format change. My guess is one long session.
-
----
-
-## 9. What I need from you
-
-- **A. Build "carries on from"?** I recommend yes.
-- **B. Until then, reword "cited without his own chain"?** A wording that is true for both kinds:
-  "no link of his own in this hadith". Or leave it until A is built.
-- **C. Put back the four missing or stray spaces** (Muslim 615a, ad-Darimi 1134, al-Bukhari 533,
-  Muslim 1726b)? They are spacing only, no letter changes. I recommend yes, through the engine's
-  repair list so each is recorded. The three slips of wording (Muslim 1821c, Mishkat 5486, Riyad 175)
-  I would leave until each is checked against a printed copy.
-- **D. Draw the eight known wrong shapes by hand?** I recommend yes; it is a short job now.
-- **E. Read the other 3,178 story tops?** I would read a sample of 200 first, to see how many are
-  wrong before deciding.
-- **F. The four choices in section 7:** add the name under a relation (1), keep (2), build with A
-  (3), keep (4).
-
----
-
-## 10. Also seen, not touched
-
-- The chain diagram for a hadith with nine or more roads draws the road boxes without their names at
-  phone size. It was already so on Muslim 1870b; Muslim 1686b (ten roads) is new and shows the same.
-- The rest of the library was not read by hand. Hadiths with no chain there: Musnad Ahmad 765, the
-  Muwatta' 356, Bulugh al-Maram 312, Hisn al-Muslim 268 (all of it: the book gives no chains), the
-  Forty of Shah Waliullah 40 (all of it), ad-Darimi 57, Abu Dawud 30, Mishkat 28, Riyad 22,
-  at-Tirmidhi 16, al-Adab al-Mufrad 14, Virtues of the Quran 9. An-Nasa'i has none.
+- **Three slips of wording in the source**, left until each is checked against a printed copy: Muslim
+  1821c [4576] "سماك بن جابر بن سمرة" for "سماك عن جابر بن سمرة", Mishkat 5486 [4540] "أي عبيدة" for
+  "أبي عبيدة", Riyad as-Salihin 175 [1392] "وعن العباس سهل بن سعد" for "وعن أبي العباس سهل بن سعد".
+- **The rest of the story tops** (2,920, the table above) are not read one by one. The sample put about
+  470 of the 3,220 wrong; the 29 it found and 76 more are fixed (section 6). The rest wait for another
+  kind to sort them by.
+- **Long stories.** A report that tells more than about thirty words of story before naming the
+  Prophet ﷺ shows its chain to the Companion only (13 of the 200 above).
+- **Chains drawn in part in the Sahihs**: all 13 are whole now (section 7), and Muslim 1726b [4381] was
+  already.
+- **Joined chains, what they do not do yet** (section 7):
+  - ad-Darimi 1384 [735] is joined to 1383 [734], where Abu Dharr speaks in his own words; in 1384 he
+    says he asked the Prophet ﷺ ("سألت رسول الله ﷺ كما سألتني"). A joined chain reaches him only as the
+    earlier one does, so this one is shown without him.
+  - al-Bukhari 3299 [3163] and 4931 [4723] open on roads al-Bukhari cites, with nothing above them to
+    borrow. Their first chain still stops short of the Prophet ﷺ; their extra chains are drawn.
+  - **About a thousand other hadiths that carry on** still show the earlier hadith's chain separately,
+    not joined: Musnad Ahmad's 139 with no chain and its "وبه" rows, the ones that go on below the
+    narrator the earlier chain ends on (al-Bukhari 476 to 483), and the rest of Muslim's 560 that point
+    at the hadith before. Joining each needs the narrator where the two meet, read one by one.
+  - **The isnad trees and the similar-hadith lists** do not use joined chains yet; a joined hadith shows
+    its tree and its similar hadiths as before.
+  - **A narrator's page title** is picked from the ways the chains write his name; the names written only
+    in joined roads and extra chains are not counted in that pick (the two new narrators above take the
+    engine's form instead).
+- **The chain diagram for nine or more roads** draws the road boxes without their names at phone size
+  (Muslim 1870b, 1686b).
+- **Books not read by hand.** Hadiths with no chain: Musnad Ahmad 764 (139 of them now
+  carry on from an earlier one), the Muwatta' 356, Bulugh al-Maram 312, Hisn al-Muslim 268 and the Forty
+  of Shah Waliullah 40 (the last two give no chains at all).
+- **Nothing is committed**, in the app or in the engine.
 
 ---
 
@@ -257,9 +427,14 @@ with any format change. My guess is one long session.
 cd ~/Downloads/Islam/Hadith-JSON-Engine
 python3 tools/build_sunnah_chains.py --check        # the chains are what the sources yield today
 python3 tools/build_sunnah_chains.py --inspect bukhari:476 muslim:4277   # draw one (row numbers)
+python3 tools/build_carries.py --inspect bukhari:476                    # what it carries on from
+python3 tools/build_sunnah_chains.py --inspect muslim:875 bukhari:4826   # a joined chain, and extra chains
+python3 tools/build_carries.py --check
 python3 tools/verify_packs.py ../Al-Islam-iOS/Resources/Data/Hadith --app=../Al-Islam-iOS
 ```
 
-After any change to a chain: the engine's `build_sunnah_chains.py`, `build_similar.py` and
-`build_isnad_trees.py` with `--apply`, then the app's `Scripts/import_engine_chains.py`,
-`build_similar_hadiths.py`, `build_isnad_trees.py` and `build_hadith_attribution.py`, in that order.
+After any change to a chain: the engine's `build_sunnah_chains.py`, `build_similar.py`,
+`build_isnad_trees.py` and `build_carries.py` with `--apply`, then the app's
+`Scripts/import_engine_chains.py`, `build_similar_hadiths.py`, `build_isnad_trees.py` and
+`build_hadith_attribution.py`, in that order. The engine's own write-up is its docs/14 (the proofreads)
+and docs/15 (the links), and docs/16 (joined chains).

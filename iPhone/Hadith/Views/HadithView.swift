@@ -737,9 +737,7 @@ struct HadithView: View {
                             // sections below are the answer, so skip the "no books" noise for it.
                             boxed(
                                 Section(header: SectionPillHeader(title: String(localized: "MATCHING BOOKS"), count: 0, icon: "magnifyingglass")) {
-                                    Text("No books match your search.")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
+                                    EmptyStateView("No books match your search.", symbol: "magnifyingglass")
                                 }
                             )
                         }
@@ -794,7 +792,7 @@ struct HadithView: View {
                 summaryDoorDestination
             }
             #if os(iOS)
-            // The row's related resources (Hadith Sciences, Sunnahs, Sahabah), on the same List.
+            // The row's Hadith Resources capsule (its page lists the related resources), on the same List.
             .pushDestination(item: $openResource) { TabResourceScreen(resource: $0) }
             #endif
             .compactListSectionSpacing()
@@ -1615,21 +1613,15 @@ struct HadithView: View {
 
             if isNumberSearching, globalNumberChapters.isEmpty, globalNumberHadiths.isEmpty {
                 Section {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Searching every collection...")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                    LoadingStateView("Searching every collection...", symbol: "number", size: .page)
                 }
             }
 
             if !isNumberSearching, numberSearchRanFor == number,
                globalNumberChapters.isEmpty, globalNumberHadiths.isEmpty {
                 Section(footer: Text("Searches every collection in the app.")) {
-                    Text("No chapter or hadith is numbered \(HadithDigits.display(citedLabel)) in any collection.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("No chapter or hadith is numbered \(HadithDigits.display(citedLabel)) in any collection.",
+                                   symbol: "number", size: .page)
                 }
             }
         }
@@ -1725,12 +1717,7 @@ struct HadithView: View {
 
             if isGlobalSearching && globalChapterResults.isEmpty && globalHadithResults.isEmpty {
                 Section {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Searching every collection...")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                    LoadingStateView("Searching every collection...", symbol: "text.magnifyingglass", size: .page)
                 }
             }
 
@@ -1856,10 +1843,9 @@ struct HadithView: View {
                 Section(footer: Text(searchFilters.hasSessionFilters
                                      ? "The filters above narrow this search. Reset them to search every collection."
                                      : "Searches every collection in the app.")) {
-                    Text(searchFilters.hasSessionFilters ? "No chapter or hadith matches with these filters."
-                                                         : "No chapter or hadith matches in any collection.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView(searchFilters.hasSessionFilters ? "No chapter or hadith matches with these filters."
+                                                                   : "No chapter or hadith matches in any collection.",
+                                   symbol: "text.magnifyingglass", size: .page)
                 }
             }
         }

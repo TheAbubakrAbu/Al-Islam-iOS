@@ -259,6 +259,7 @@ struct WidgetGalleryView: View {
             return [
                 Item("Prayer Ring", .accessoryRectangular) { PrayerRingLockView(entry: entry) },
                 Item("Current & Next Prayer", .accessoryRectangular) { LockScreen2EntryView(entry: entry) },
+                Item("Current & Next Prayer, traveling", .accessoryRectangular) { LockScreen2EntryView(entry: travelingPair) },
                 Item("Current Prayer Progress", .accessoryRectangular) { NextPrayerProgressView(entry: entry) },
                 Item("Prayer Wave", .accessoryRectangular) { PrayerWaveView(entry: entry) },
                 Item("Prayer Row", .accessoryRectangular) { PrayerRowLockView(entry: entry) },
@@ -398,6 +399,41 @@ struct WidgetGalleryView: View {
                 Item("B · \(sample.title)", .accessoryRectangular) { PrayerRingLockColumnView(entry: sample.entry) },
             ]
         }
+    }
+
+    // MARK: Current & Next, a traveler's pair
+
+    /// The Current & Next widget's widest case: a traveler's combined prayers, the next one 95 minutes
+    /// away. (Its four other renditions, the `nextoptions` page, were dropped once Abu chose, 2026-12-09.)
+    private var travelingPair: PrayersEntry {
+        pairSample(current: ("Dhuhr/Asr", "sun.max"), next: ("Maghrib/Isha", "sunset"), window: 300, minutesLeft: 95)
+    }
+
+    /// `entry` with its current and next prayer renamed and moved so that the next one comes in
+    /// `minutesLeft` from now, `window` minutes after the current one: a traveler's combined names
+    /// are the longest the lock widget has to hold.
+    private func pairSample(current: (name: String, image: String), next: (name: String, image: String),
+                            window: Double, minutesLeft: Double) -> PrayersEntry {
+        let now = Date()
+        let comes = now.addingTimeInterval(minutesLeft * 60)
+        func prayer(_ name: String, _ image: String, _ time: Date) -> Prayer {
+            Prayer(nameArabic: name, nameTransliteration: name, nameEnglish: name, time: time,
+                   image: image, rakah: "", sunnahBefore: "", sunnahAfter: "")
+        }
+        return PrayersEntry(
+            date: now,
+            accentColor: entry.accentColor,
+            currentCity: entry.currentCity,
+            prayers: entry.prayers,
+            fullPrayers: entry.fullPrayers,
+            currentPrayer: prayer(current.name, current.image, comes.addingTimeInterval(-window * 60)),
+            nextPrayer: prayer(next.name, next.image, comes),
+            hijriOffset: entry.hijriOffset,
+            switchHijriDateAtMaghrib: entry.switchHijriDateAtMaghrib,
+            skyPeriod: entry.skyPeriod,
+            skyColors: entry.skyColors,
+            weather: entry.weather
+        )
     }
 
     // MARK: The lock screen's date line

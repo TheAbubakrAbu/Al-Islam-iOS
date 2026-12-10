@@ -54,11 +54,18 @@ struct TashkeelLettersView: View {
     /// thing anywhere is ever selected - and only the selection carries a play button.
     @ObservedObject private var selection = ArabicPracticeSelection.shared
 
-    /// Letters whose shaddah line is written out as the two letters the shaddah stands for.
-    @State private var expandedShaddahLetters: Set<Int> = []
+    /// "Write Out Shaddah and Tanween" (`ArabicWriteOut`), the letter page's switch: on, every shaddah
+    /// and tanween on this page is written out beneath itself, in the letter tiles, the every-mark rows
+    /// and the shaddah sheet.
+    @AppStorage(ArabicWriteOut.storageKey) private var writeOutStored = false
+    private var writeOutAll: Bool { writeOutStored || ArabicWriteOut.forcedOn }
 
-    /// Vowels whose row in the shaddah detail sheet is written out the same way.
-    @State private var expandedDetailVowels: Set<String> = []
+    /// A letter's own chevron choice for its every-mark row, over the switch. A letter missing here
+    /// follows the switch.
+    @State private var allMarksOverrides: [Int: Bool] = [:]
+
+    /// The same for the vowels of the shaddah detail sheet.
+    @State private var detailVowelOverrides: [String: Bool] = [:]
 
     /// The mark actually drawn. For the sukoon that's whichever script is chosen below the grid; for everything
     /// else it's simply the chip you picked.
@@ -350,6 +357,21 @@ struct TashkeelLettersView: View {
                 .pickerStyle(.segmented)
                 #endif
             }
+
+            // The letter page's switch, the same setting (Abu, 2026-12-09).
+            Toggle("Write Out Shaddah and Tanween", isOn: Binding(
+                get: { writeOutAll },
+                set: { newValue in
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) {
+                        writeOutStored = newValue
+                        allMarksOverrides = [:]
+                        detailVowelOverrides = [:]
+                    }
+                }
+            ))
+            .font(.subheadline)
+            .tint(settings.accentColor.color)
         } header: {
             Text("HARAKAH")
         } footer: {
@@ -448,6 +470,14 @@ struct TashkeelLettersView: View {
             .joined(separator: "\u{2002}")
     }
 
+    /// The three tanween of the first line written out with the nuun each hides, in the fatha, kasra,
+    /// damma order, so each sits under the short vowel it is built on, as the shaddah line does.
+    private func allMarksTanweenExpandedLine(_ letter: LetterData) -> String {
+        ["Fathatayn", "Kasratayn", "Dammatayn"]
+            .compactMap { tanweenWrittenOut(letter: letter.letter, tanweenName: $0) }
+            .joined(separator: "\u{2002}")
+    }
+
     /// The same shaddah line written out as what a shaddah IS: the letter with sukoon, then the letter
     /// carrying the vowel. The sukoon is whichever script the letter practice is set to.
     private func allMarksShaddahExpandedLine(_ letter: LetterData) -> String {
@@ -464,7 +494,7 @@ struct TashkeelLettersView: View {
         } header: {
             Text("EVERY MARK ON EVERY LETTER")
         } footer: {
-            Text("Read each row right to left: fatha, kasra, damma, sukoon, then the three tanween, and beneath them the shaddah carrying each vowel. The \"an\" tanween is written with its silent alif, as it appears at the end of words. Tap a row to select it: the selected row offers play, and a chevron that writes the shaddah line out beneath as the two letters it stands for.")
+            Text("Read each row right to left: fatha, kasra, damma, sukoon, then the three tanween, and beneath them the shaddah carrying each vowel. The \"an\" tanween is written with its silent alif, as it appears at the end of words. Tap a row to select it: the selected row offers play, and a chevron that writes the tanween out beneath with the nuun they hide, and the shaddah line as the two letters it stands for. Write Out Shaddah and Tanween, above, does it for every row.")
         }
     }
 
@@ -500,7 +530,7 @@ struct TashkeelLettersView: View {
                     title: String(localized: "Default Tashkeel"),
                     caption: String(localized: "The marks you assume when a word is printed with none"),
                     preview: "با \u{2190} بَا    بي \u{2190} بِي    بو \u{2190} بُو",
-                    face: .plain
+                    face: .dotted
                 )
             }
         } header: {
@@ -529,10 +559,11 @@ struct TashkeelLettersView: View {
     private func allMarksRow(_ letter: LetterData) -> some View {
         let id = "allMarks:\(letter.id)"
         let isSelected = selection.isSelected(id)
-        // Expansion only SHOWS on the selected row (the chevron lives on the selection, so a
-        // deselected row must never be stuck open with no control to close it). The set remembers
-        // the choice, so re-selecting the letter comes back expanded.
-        let isExpanded = isSelected && expandedShaddahLetters.contains(letter.id)
+        // The switch writes every row out. A row's own chevron choice only SHOWS on the selected row
+        // (the chevron lives on the selection, so a deselected row falls back to the switch and is
+        // never stuck open with no control to close it). The choice is remembered, so re-selecting
+        // the letter brings it back.
+        let isExpanded = isSelected ? (allMarksOverrides[letter.id] ?? writeOutAll) : writeOutAll
 
         return HStack(alignment: .center, spacing: 10) {
             // A FIXED leading slot (user rule: selecting must never resize the letters - the controls
@@ -542,12 +573,8 @@ struct TashkeelLettersView: View {
             Group {
                 if isSelected {
                     VStack(spacing: 5) {
-                        ShaddahExpandButton(isExpanded: isExpanded) {
-                            if isExpanded {
-                                expandedShaddahLetters.remove(letter.id)
-                            } else {
-                                expandedShaddahLetters.insert(letter.id)
-                            }
+                        ShaddahExpandButton(isExpanded: isExpanded, writes: .both) {
+                            allMarksOverrides[letter.id] = !isExpanded
                         }
 
                         PracticeListenButton(text: allMarksLine(letter))
@@ -566,10 +593,14 @@ struct TashkeelLettersView: View {
 
             VStack(alignment: .trailing, spacing: 0) {
                 Text(allMarksLine(letter))
+                // The chevron ADDS each written-out spelling beneath the line it explains: the tanween
+                // with their nuun under the first line, the doubled letters under the shaddah line.
+                // The marks and their written-out forms read together (user rule), instead of the old
+                // in-place swap that hid what the expansion was explaining.
+                if isExpanded {
+                    Text(allMarksTanweenExpandedLine(letter))
+                }
                 Text(allMarksShaddahLine(letter))
-                // The chevron ADDS the written-out spelling beneath the shaddah line - the normal
-                // shaddah and its sukoon-decomposed form read together (user rule), instead of the
-                // old in-place swap that hid what the expansion was explaining.
                 if isExpanded {
                     Text(allMarksShaddahExpandedLine(letter))
                 }
@@ -603,16 +634,36 @@ struct TashkeelLettersView: View {
         return 34 + CGFloat(index) * 7
     }
 
+    /// A tile's glyph written out, with the switch on: a tanween with its nuun, a shaddah as the letter
+    /// with sukoon and the letter carrying the vowel. Nil for every other mark, or with the switch off.
+    private func writtenOutGlyph(_ letter: LetterData) -> String? {
+        guard writeOutAll, let mark = selectedMark else { return nil }
+        if isShaddah {
+            let vowel = shaddahVowelName.flatMap { name in shaddahVowels.first { $0.english == name } }
+            return shaddahWrittenOut(letter: letter.letter, vowel: vowel?.tashkeelMark ?? "")
+        }
+        return tanweenWrittenOut(letter: letter.letter, tanweenName: mark.english)
+    }
+
+    private func tileGlyph(_ text: String) -> some View {
+        Text(text)
+            .font(useQuranicFont ? settings.scalableIslamArabicFont(base: 28, relativeTo: .title) : .title)
+            .arabicFontDesign(custom: useQuranicFont && settings.islamUsesCustomArabicFace)
+            .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(height: glyphBoxHeight)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func letterTile(_ letter: LetterData) -> some View {
         VStack(spacing: 2) {
-            Text(glyph(letter))
-                .font(useQuranicFont ? settings.scalableIslamArabicFont(base: 28, relativeTo: .title) : .title)
-                .arabicFontDesign(custom: useQuranicFont && settings.islamUsesCustomArabicFace)
-                .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(height: glyphBoxHeight)
-                .fixedSize(horizontal: false, vertical: true)
+            tileGlyph(glyph(letter))
+
+            // Beneath the mark, never in its place (user rule), the same as the tables' chevrons.
+            if let written = writtenOutGlyph(letter) {
+                tileGlyph(written)
+            }
 
             // The reading is the answer to the marked glyph above it, so it obeys the same Hide English flag
             // the per-letter tables do - this screen used to show it regardless, which made the toggle look
@@ -648,17 +699,13 @@ struct TashkeelLettersView: View {
             Group {
                 Section {
                     ForEach(shaddahVowels, id: \.english) { vowel in
-                        let isExpanded = expandedDetailVowels.contains(vowel.english)
+                        let isExpanded = detailVowelOverrides[vowel.english] ?? writeOutAll
 
                         HStack {
                             // The same chevron the hamza practice table carries: it writes the doubling
                             // out instead of only describing it in the footer.
                             ShaddahExpandButton(isExpanded: isExpanded) {
-                                if isExpanded {
-                                    expandedDetailVowels.remove(vowel.english)
-                                } else {
-                                    expandedDetailVowels.insert(vowel.english)
-                                }
+                                detailVowelOverrides[vowel.english] = !isExpanded
                             }
 
                             VStack(alignment: .leading, spacing: 2) {
@@ -830,6 +877,11 @@ struct ArabicLetterPage: View {
     var previous: LetterData? = nil
     var next: LetterData? = nil
     var open: (LetterData) -> Void = { _ in }
+
+    /// "Write Out Shaddah and Tanween" (`ArabicWriteOut`): every shaddah and tanween in the harakaat
+    /// and hamza tables written out beneath itself, not one row at a time.
+    @AppStorage(ArabicWriteOut.storageKey) private var writeOutStored = false
+    private var writeOutAll: Bool { writeOutStored || ArabicWriteOut.forcedOn }
 
     private var useQuranicFontForLetter: Bool {
         settings.useFontArabic && !letterData.isNonArabicScriptLetter
@@ -1111,6 +1163,7 @@ struct ArabicLetterPage: View {
 
                     if let family = weightFamily {
                         Text(family.arabic)
+                            .islamArabicFace(base: 15, relativeTo: .subheadline)
                             .font(.subheadline)
                             .foregroundColor(weightTint)
                     }
@@ -1232,11 +1285,13 @@ struct ArabicLetterPage: View {
             letterList
                 // "-scrollToVowelPairs": the WITH YAA AND WAAW section sits well below the fold and a
                 // simulator screenshot cannot scroll, so this is how it gets verified headlessly.
+                // "-scrollToHarakaat" brings up the harakaat table and its write-out switch.
                 // "-scrollToMakhraj" does the same for the makhraj pictures in the tajweed profile, and
                 // "-scrollToMakhrajCharts" for the Makhaarij page's pictures under them.
                 .onAppear {
                     let arguments = ProcessInfo.processInfo.arguments
                     let target = arguments.contains("-scrollToVowelPairs") ? "vowelPairs"
+                        : arguments.contains("-scrollToHarakaat") ? "harakaatSection"
                         : arguments.contains("-scrollToWeight") ? "weightSection"
                         : arguments.contains("-scrollToRules") ? "rulesSection"
                         : arguments.contains("-scrollToMakhrajCharts") ? "makhrajCharts"
@@ -1471,6 +1526,18 @@ struct ArabicLetterPage: View {
 
             if letterData.showTashkeel {
                 Section {
+                    // The one switch for both tables: the tanween and shaddah here, and the shaddah rows
+                    // of WITH HAMZA below (Abu, 2026-12-09). Each row's chevron still folds its own row.
+                    Toggle("Write Out Shaddah and Tanween", isOn: Binding(
+                        get: { writeOutAll },
+                        set: { newValue in
+                            settings.hapticFeedback()
+                            withAnimation(.easeInOut) { writeOutStored = newValue }
+                        }
+                    ))
+                    .font(.subheadline)
+                    .tint(settings.accentColor.color)
+
                     // ONE list row holding every triplet - the same shape as the Hamza section below. Each
                     // triplet used to be its own row, so all seven paid the list's row insets and minimum row
                     // height on top of their own 14pt padding, which is where the wasted height came from.
@@ -1484,6 +1551,7 @@ struct ArabicLetterPage: View {
                             #endif
 
                             TashkeelRow(
+                                writeOutAll: writeOutAll,
                                 letterData: letterData,
                                 tashkeels: chunks[idx],
                                 useQuranicFontForLetter: useQuranicFontForLetter
@@ -1493,6 +1561,9 @@ struct ArabicLetterPage: View {
                     .padding(.top, 6)
                 } header: {
                     Text("DIFFERENT HARAKAAT (VOWELS)")
+                        #if DEBUG
+                        .id("harakaatSection")
+                        #endif
                 } footer: {
                     Text("Tap a mark to select it, then press play to hear it or the info button to read about it. A tanween is a short vowel followed by a nuun that is said but never written: select one and press the chevron to see the row written out beneath, so \(letterData.letter + "\u{064C}") is read \(letterData.letter + "\u{064F}\u{0646}" + LetterPracticeSukoon.mark). The alif written after the \u{201C}an\u{201D} tanween is only a seat, sounded only when you stop on the word.")
                 }
@@ -1512,6 +1583,7 @@ struct ArabicLetterPage: View {
                     .tint(settings.accentColor.color)
 
                     HamzaPracticeRow(
+                        writeOutAll: writeOutAll,
                         letterData: letterData,
                         useQuranicFontForLetter: useQuranicFontForLetter
                     )
@@ -2253,11 +2325,12 @@ struct ShaddahExpandButton: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     let isExpanded: Bool
-    /// What the chevron writes out: the same control serves the tanween row of the harakaat table.
+    /// What the chevron writes out: the same control serves the tanween row of the harakaat table, and
+    /// the Tashkeel page's every-mark rows, which write out both.
     var writes: Expansion = .shaddah
     let toggle: () -> Void
 
-    enum Expansion { case shaddah, tanween }
+    enum Expansion { case shaddah, tanween, both }
 
     var body: some View {
         Button {
@@ -2282,6 +2355,8 @@ struct ShaddahExpandButton: View {
         case (.shaddah, false): return String(localized: "Write the shaddah out as two letters")
         case (.tanween, true): return String(localized: "Write the tanween back as one mark")
         case (.tanween, false): return String(localized: "Write the tanween out with its nuun")
+        case (.both, true): return String(localized: "Write the shaddah and tanween back as marks")
+        case (.both, false): return String(localized: "Write out the shaddah and tanween")
         }
     }
 }
@@ -2296,6 +2371,42 @@ enum LetterPracticeSukoon {
     /// parent handed it: `mark` reads `Settings.shared` live, and a row whose fields all compare equal
     /// never runs its body again, so "Use Quranic Sukoon" left the hamza table on the old mark.
     static func mark(quranic: Bool) -> String { quranic ? "\u{06E1}" : "\u{0652}" }
+}
+
+/// The "Write Out Shaddah and Tanween" switch on the letter page and the Tashkeel page (Abu,
+/// 2026-12-09: "Shaddah and tanween have an option in Arabic letter view to expand and unexpand so if
+/// أبَّ it instead gets written as أبْبَ and instead of بٌ it gets written as بُنْ"). On, every shaddah
+/// and tanween on those pages is written out beneath itself at once, the way each row's chevron
+/// already did one row at a time: the chevrons keep working, and one can still fold its own row back.
+/// One key, so the two pages share the choice.
+enum ArabicWriteOut {
+    static let storageKey = "arabicWriteOutShaddahTanween"
+
+    /// DEBUG "-arabicWriteOut": the switch on for a screenshot, without saving it.
+    static var forcedOn: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.arguments.contains("-arabicWriteOut")
+        #else
+        false
+        #endif
+    }
+}
+
+/// Whether an Arabic face draws every letter's dots, so an unmarked specimen whose whole point is a
+/// final or lone ي (the ي of بي, the ي beside ى) can be set in it instead of the system font. Abu,
+/// 2026-12-09: "Let's not use basic font if using uthmani/indopak/others in Arabic alphabet and other
+/// places especially now that we have yaa as a letter with two dots in a font unless showing what the
+/// phone normally shows".
+///
+/// The phone's Uthmani (the prose twin, `UthmaniProse.ttf`), IndoPak and Kufi all dot a final ي, so
+/// those specimens follow the reader's face. Three faces do not, and those specimens keep the system
+/// font: the Hafs mushaf face (the watch's Uthmani), which writes a final ya bare the way the mushaf
+/// does; every Hijazi face, which has no dots at all; and the system font itself, which needs no
+/// switch.
+func arabicFaceDrawsEveryDot(_ fontName: String) -> Bool {
+    fontName != Settings.systemArabicFontName
+        && fontName != Settings.hafsUthmaniFontName
+        && !Settings.isHijaziFontName(fontName)
 }
 
 /// The shaddah, U+0651.
@@ -2339,7 +2450,7 @@ func tanweenWrittenOut(letter: String, tanweenName: String, sukoon: String = Let
 /// the Tashkeel page, on the hamzatul waSl page (where that noon is what joins), and in the Reading
 /// Test's Tanween tier. A teaching word, not a Quran spelling (the mushaf writes كِتَٰبٌ with a dagger).
 struct TanweenWord: Identifiable {
-    /// The mark's catalogue name ("Dammatayn", "Fathatayn", "Kasratayn").
+    /// The mark's catalogue name ("Fathatayn", "Kasratayn", "Dammatayn").
     let tanweenName: String
     /// The word as it is written, the "an" one with its seat alif.
     let word: String
@@ -2347,7 +2458,7 @@ struct TanweenWord: Identifiable {
     let vowel: String
     /// Read with the noon, the way the readings spell it.
     let reading: String
-    /// The ending as the alphabet names it: "-un", "-an", "-in".
+    /// The ending as the alphabet names it: "-an", "-in", "-un".
     let ending: String
 
     var id: String { tanweenName }
@@ -2360,10 +2471,11 @@ struct TanweenWord: Identifiable {
         Self.stem + vowel + "\u{0646}" + sukoon
     }
 
+    /// In the alphabet's one vowel order, an, in, un (Abu, 2026-12-09: "let's be consistent everywhere").
     static let all: [TanweenWord] = [
-        TanweenWord(tanweenName: "Dammatayn", word: stem + "\u{064C}", vowel: "\u{064F}", reading: "kitaabun", ending: "-un"),
         TanweenWord(tanweenName: "Fathatayn", word: stem + "\u{064B}\u{0627}", vowel: "\u{064E}", reading: "kitaaban", ending: "-an"),
         TanweenWord(tanweenName: "Kasratayn", word: stem + "\u{064D}", vowel: "\u{0650}", reading: "kitaabin", ending: "-in"),
+        TanweenWord(tanweenName: "Dammatayn", word: stem + "\u{064C}", vowel: "\u{064F}", reading: "kitaabun", ending: "-un"),
     ]
 }
 
@@ -2386,8 +2498,13 @@ struct TanweenWordRow: View {
         switch face {
         case .uthmani: return Font.arabic(Settings.hafsUthmaniFontName, size: base, relativeTo: style)
         case .reader where appearance.useFontArabic: return appearance.islamArabicFont(base: base, relativeTo: style)
-        case .reader, .plain: return .system(style)
+        case .dotted where dottedUsesReaderFace: return appearance.islamArabicFont(base: base, relativeTo: style)
+        case .reader, .plain, .dotted: return .system(style)
         }
+    }
+
+    private var dottedUsesReaderFace: Bool {
+        appearance.useFontArabic && arabicFaceDrawsEveryDot(appearance.islamArabicFontName)
     }
 
     private var usesCustomFace: Bool {
@@ -2395,6 +2512,7 @@ struct TanweenWordRow: View {
         case .uthmani: return true
         case .reader: return appearance.useFontArabic && appearance.islamUsesCustomArabicFace
         case .plain: return false
+        case .dotted: return dottedUsesReaderFace && appearance.islamUsesCustomArabicFace
         }
     }
 
@@ -2459,6 +2577,9 @@ struct TashkeelRow: View {
     var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
     /// The nuun a tanween is written out with carries the practice sukoon.
     var quranicSukoon: Bool = Settings.shared.quranicSukoonInLetterPractice
+    /// The page's "Write Out Shaddah and Tanween" switch (`ArabicWriteOut`), handed in like the fields
+    /// above: a row that read it live would never redraw when it flipped.
+    var writeOutAll: Bool = false
     @ObservedObject private var selection = ArabicPracticeSelection.shared
 
     let letterData: LetterData
@@ -2470,18 +2591,51 @@ struct TashkeelRow: View {
     @State private var selectedTashkeel: Tashkeel?
 
     /// The tanween row written out with its nuun (Abu, 2026-10-28), the way the hamza table's shaddah
-    /// rows write the doubling out. It SHOWS only while one of the row's cells is selected, so a
-    /// deselected row can never be stuck open with no chevron to close it; re-selecting restores it.
-    @State private var tanweenExpanded = false
+    /// rows write the doubling out, and the shaddah cell written out as its two letters. The page's
+    /// switch sets every row; this is the row's own chevron over it, nil when it follows the switch.
+    /// The chevron's choice SHOWS only while one of the row's cells is selected, so a deselected row
+    /// always falls back to the switch and is never stuck open with no chevron to close it;
+    /// re-selecting restores the choice.
+    @State private var expandOverride: Bool?
 
+    private var sukoon: String { LetterPracticeSukoon.mark(quranic: quranicSukoon) }
+
+    /// The cell written out: a tanween with its nuun, the bare shaddah as the letter with sukoon and
+    /// the letter again. Nil for every other mark.
     private func writtenOut(_ tk: Tashkeel) -> String? {
-        tanweenWrittenOut(letter: letterData.letter, tanweenName: tk.english,
-                          sukoon: LetterPracticeSukoon.mark(quranic: quranicSukoon))
+        if tk.english == "Shaddah" {
+            return shaddahWrittenOut(letter: letterData.letter, vowel: "", sukoon: sukoon)
+        }
+        return tanweenWrittenOut(letter: letterData.letter, tanweenName: tk.english, sukoon: sukoon)
     }
 
-    /// The tanween row: every cell has a written-out form, so all three grow together.
-    private var isTanweenRow: Bool {
-        !tashkeels.isEmpty && tashkeels.allSatisfy { writtenOut($0) != nil }
+    /// The tanween row, or the row holding the shaddah: something in it can be written out.
+    private var writesSomethingOut: Bool {
+        tashkeels.contains { writtenOut($0) != nil }
+    }
+
+    private var writes: ShaddahExpandButton.Expansion {
+        tashkeels.contains { $0.english == "Shaddah" } ? .shaddah : .tanween
+    }
+
+    private var isExpanded: Bool {
+        guard writesSomethingOut else { return false }
+        return rowHasSelection ? (expandOverride ?? writeOutAll) : writeOutAll
+    }
+
+    /// One glyph line of a cell. The written-out line uses it too, and so does the hidden stand-in a
+    /// cell with nothing to write out holds, so the row's glyphs stay on one line.
+    private func glyphText(_ text: String) -> some View {
+        Text(text)
+            .font(
+                useQuranicFontForLetter
+                    ? appearance.islamArabicFont(base: 28, relativeTo: .title)
+                    : .title
+            )
+            .arabicFontDesign(custom: useQuranicFontForLetter && appearance.islamUsesCustomArabicFace)
+            .arabicLetterTypeFloor(steps: letterSizeSteps)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, useQuranicFontForLetter ? 0 : 8)
     }
 
     private var baseSound: String {
@@ -2525,7 +2679,6 @@ struct TashkeelRow: View {
                 let glyph = letterData.letter + tk.tashkeelMark
                 let id = cellID(tk)
                 let isSelected = selection.isSelected(id)
-                let showsWrittenOut = isTanweenRow && rowHasSelection && tanweenExpanded
 
                 VStack(spacing: 4) {
                     if !hideEnglish {
@@ -2535,30 +2688,18 @@ struct TashkeelRow: View {
                             .lineLimit(1)
                     }
 
-                    Text(glyph)
-                        .font(
-                            useQuranicFontForLetter
-                                ? appearance.islamArabicFont(base: 28, relativeTo: .title)
-                                : .title
-                        )
-                        .arabicFontDesign(custom: useQuranicFontForLetter && appearance.islamUsesCustomArabicFace)
-                        .arabicLetterTypeFloor(steps: letterSizeSteps)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, useQuranicFontForLetter ? 0 : 8)
+                    glyphText(glyph)
 
-                    // The chevron ADDS the written-out tanween beneath the mark, never swaps it: بٌ and
-                    // بُنْ read together, the same rule as the shaddah rows.
-                    if showsWrittenOut, let written = writtenOut(tk) {
-                        Text(written)
-                            .font(
-                                useQuranicFontForLetter
-                                    ? appearance.islamArabicFont(base: 28, relativeTo: .title)
-                                    : .title
-                            )
-                            .arabicFontDesign(custom: useQuranicFontForLetter && appearance.islamUsesCustomArabicFace)
-                            .arabicLetterTypeFloor(steps: letterSizeSteps)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, useQuranicFontForLetter ? 0 : 8)
+                    // The chevron (or the page's switch) ADDS the written-out form beneath the mark,
+                    // never swaps it: the tanween and its nuun read together, the same rule as the
+                    // shaddah rows. The sukoons beside the shaddah have nothing to write out and hold
+                    // an invisible line instead, so the row stays level.
+                    if isExpanded {
+                        if let written = writtenOut(tk) {
+                            glyphText(written)
+                        } else {
+                            glyphText(glyph).hidden()
+                        }
                     }
 
                     // The selection's two actions: hear it, and read what the mark is. Tapping used to do
@@ -2566,13 +2707,13 @@ struct TashkeelRow: View {
                     // is reserved for the WHOLE row once any cell is selected, and only the selected cell
                     // shows its buttons: selecting a cell used to grow that cell alone, which pushed its
                     // glyph off the row's baseline and shrank the neighbours' readings. Now the row grows
-                    // by one 28pt band and nothing reflows (Abu, 2026-10-22). The tanween row's band also
-                    // carries the chevron that writes the row out.
+                    // by one 28pt band and nothing reflows (Abu, 2026-10-22). The tanween row's band, and
+                    // the shaddah's, also carries the chevron that writes the row out.
                     if rowHasSelection {
-                        HStack(spacing: isTanweenRow ? 4 : 6) {
-                            if isTanweenRow {
-                                ShaddahExpandButton(isExpanded: tanweenExpanded, writes: .tanween) {
-                                    tanweenExpanded.toggle()
+                        HStack(spacing: writesSomethingOut ? 4 : 6) {
+                            if writesSomethingOut {
+                                ShaddahExpandButton(isExpanded: isExpanded, writes: writes) {
+                                    expandOverride = !isExpanded
                                 }
                             }
 
@@ -2613,6 +2754,8 @@ struct TashkeelRow: View {
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
+        // Flipping the page's switch sets every row afresh, this one's chevron choice included.
+        .onChange(of: writeOutAll) { _ in expandOverride = nil }
         .sheet(item: $selectedTashkeel) { tk in
             TashkeelDetailSheet(
                 tashkeel: tk,
@@ -2806,11 +2949,13 @@ struct VowelCombinationRow: View {
             + combo.partner + (combo.partnerSukoon ? sukoon : "")
         let glyph = combo.written ? marked : letterData.letter + combo.partner
         let reading = letterData.sound + combo.suffix
-        // The bare pairs are drawn in the plain system face whatever the reader's Arabic face is. The
-        // mushaf faces draw a final yaa WITHOUT its dots, and an unmarked, undotted بى is exactly how
-        // alif maqSoorah is written: the cell would teach "bee" over a shape that reads "baa". Unmarked
-        // text is ordinary print, which dots its yaa, so ordinary print is what it is shown in.
-        let usesArabicFace = useQuranicFontForLetter && combo.written
+        // The bare pairs follow the reader's face only when it dots a final yaa (the phone's Uthmani,
+        // IndoPak, Kufi; Abu, 2026-12-09: "Let's not use basic font if using uthmani/indopak/others").
+        // Under the mushaf face (the watch's Uthmani) and Hijazi they stay in the system face: those
+        // draw a final yaa WITHOUT its dots, and an unmarked, undotted بى is exactly how alif
+        // maqSoorah is written, so the cell would teach "bee" over a shape that reads "baa".
+        let usesArabicFace = useQuranicFontForLetter
+            && (combo.written || arabicFaceDrawsEveryDot(appearance.islamArabicFontName))
         let id = cellID(combo)
         let isSelected = selection.isSelected(id)
 
@@ -3052,13 +3197,17 @@ struct HamzaPracticeRow: View {
     /// read the setting live inside `body`, and since none of its fields changed when the toggle
     /// flipped, SwiftUI never ran that body again (Abu, 2026-10-28: "Use Quranic sukoon doesnt change").
     var quranicSukoon: Bool = Settings.shared.quranicSukoonInLetterPractice
+    /// The page's "Write Out Shaddah and Tanween" switch (`ArabicWriteOut`), handed in like the fields
+    /// above for the same reason.
+    var writeOutAll: Bool = false
     @ObservedObject private var selection = ArabicPracticeSelection.shared
 
     let letterData: LetterData
     let useQuranicFontForLetter: Bool
 
-    /// Which shaddah rows are currently written out as the two letters they stand for.
-    @State private var expandedRows: Set<Int> = []
+    /// A shaddah row's own chevron choice over the page's switch, by row index; a row missing here
+    /// follows the switch.
+    @State private var expandOverrides: [Int: Bool] = [:]
 
     /// The sukoon written onto the closing consonant of each closed syllable (with sukoon, not bare):
     /// these rows teach "hamza + vowel + stopped letter", and without the sukoon the final letter reads
@@ -3203,9 +3352,10 @@ struct HamzaPracticeRow: View {
     private func practiceLine(_ syllables: [Syllable], index: Int) -> some View {
         let hasShaddah = syllables.contains { $0.expandedArabic != nil }
         let rowSelected = syllables.contains { selection.isSelected("hamza:" + $0.arabic) }
-        // Expansion SHOWS only while the row is selected, so a deselected row can never be stuck open
-        // with no chevron to close it; the set remembers, so re-selecting restores it.
-        let isExpanded = rowSelected && expandedRows.contains(index)
+        // The page's switch writes every shaddah row out. A row's chevron choice SHOWS only while the
+        // row is selected, so a deselected row falls back to the switch and is never stuck open with
+        // no chevron to close it; the choice is remembered, so re-selecting restores it.
+        let isExpanded = hasShaddah && (rowSelected ? (expandOverrides[index] ?? writeOutAll) : writeOutAll)
 
         return HStack(spacing: 20) {
             ForEach(syllables, id: \.latin) { syllable in
@@ -3236,11 +3386,7 @@ struct HamzaPracticeRow: View {
                         HStack(spacing: 6) {
                             if hasShaddah {
                                 ShaddahExpandButton(isExpanded: isExpanded) {
-                                    if isExpanded {
-                                        expandedRows.remove(index)
-                                    } else {
-                                        expandedRows.insert(index)
-                                    }
+                                    expandOverrides[index] = !isExpanded
                                 }
                             }
 
@@ -3279,6 +3425,8 @@ struct HamzaPracticeRow: View {
             }
         }
         .padding(.top, 6)
+        // Flipping the page's switch sets every row afresh, the chevron choices included.
+        .onChange(of: writeOutAll) { _ in expandOverrides = [:] }
     }
 }
 

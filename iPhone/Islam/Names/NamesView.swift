@@ -1036,16 +1036,8 @@ struct NamesView: View {
         Section {
             if namesData.loadState == .failed {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("The names could not be loaded.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-
-                    if let reason = namesData.failureReason {
-                        Text(reason)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    EmptyStateView(message: namesData.failureReason.map { Text($0) }, symbol: "signature",
+                                   title: Text("The names could not be loaded."), tint: .orange)
 
                     Button {
                         settings.hapticFeedback()
@@ -1059,13 +1051,7 @@ struct NamesView: View {
                 }
                 .padding(.vertical, 4)
             } else {
-                HStack(spacing: 10) {
-                    ProgressView()
-                    Text("Loading the names…")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 4)
+                LoadingStateView("Loading the names…", symbol: "signature")
             }
         }
     }
@@ -1185,15 +1171,12 @@ struct NamesView: View {
         } else if filteredNames.isEmpty, hasActiveSearch {
             Section {
                 #if os(iOS)
-                Text(aiHits.isEmpty
-                     ? String(localized: "No names match your search.")
-                     : String(localized: "No keyword matches; see the AI results above."))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView(aiHits.isEmpty
+                               ? String(localized: "No names match your search.")
+                               : String(localized: "No keyword matches; see the AI results above."),
+                               symbol: "magnifyingglass")
                 #else
-                Text("No names match your search.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("No names match your search.", symbol: "magnifyingglass")
                 #endif
             }
         } else {
@@ -1225,7 +1208,7 @@ struct NamesView: View {
         if let surah = quranData.surah(target.surahID) {
             SurahView(surah: surah, ayah: target.ayahID)
         } else {
-            Text("Reference not found")
+            EmptyStateView("Reference not found", symbol: "book", size: .page)
         }
     }
     #endif
@@ -1610,7 +1593,7 @@ private struct NameRowDetails: View {
         if let surah = quranData.surah(target.surahID) {
             SurahView(surah: surah, ayah: target.ayahID)
         } else {
-            Text("Reference not found")
+            EmptyStateView("Reference not found", symbol: "book", size: .page)
         }
     }
     #endif

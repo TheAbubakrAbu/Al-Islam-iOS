@@ -767,7 +767,7 @@ struct SettingsQuranView: View {
     // "Hide Arabic Dots" until 2026-11-25.
     @ViewBuilder
     private var cleanArabicTextToggles: some View {
-        SettingsToggle(String(localized: "Hide Tashkeel and Signs"), caption: String(localized: "Removes the tashkeel (fatha, damma, kasra and the rest) and the small signs: madd marks, hamzat al-wasl, tiny vowel letters, stop signs and markers. The vowel letters stay. Not recommended."), isOn: $quranDisplay.cleanArabicText)
+        SettingsToggle(String(localized: "Hide Tashkeel and Signs"), caption: String(localized: "Removes the tashkeel (fatha, kasra, damma and the rest) and the small signs: madd marks, hamzat al-wasl, tiny vowel letters, stop signs and markers. The vowel letters stay. Not recommended."), isOn: $quranDisplay.cleanArabicText)
 
         // No `.settingsDependent()` rail any more: that indent marks a row as belonging to the
         // one above it, which is exactly the relationship this row no longer has.
@@ -820,6 +820,19 @@ struct SettingsQuranView: View {
             .disabled(!settings.showArabicText)
             .onChange(of: settings.fontArabic) { _ in settings.hapticFeedback() }
 
+            #if os(iOS)
+            // The same Uthmani face with the dots under a word's last yaa (Abu, 2026-12-09: "Add Arabic
+            // font with yaa with two dots"). A refinement of Uthmani, so it shows only under it.
+            if Settings.isUthmaniArabicFont(settings.fontArabic) {
+                SettingsToggle(String(localized: "Dots Under the Last Yaa"),
+                               caption: String(localized: "The Madinah mushaf writes a word's last yaa without its two dots, so it looks like an alif maqSoorah. Turn this on to draw the dots, as everyday print does. Nothing else changes."),
+                               isOn: Binding(
+                                get: { settings.fontArabic == Settings.hafsUthmaniProseFontName },
+                                set: { settings.fontArabic = $0 ? Settings.hafsUthmaniProseFontName : Settings.hafsUthmaniFontName }
+                               ))
+                .disabled(!settings.showArabicText)
+            }
+            #endif
         }
     }
 
@@ -1289,7 +1302,7 @@ struct FavoritesView: View {
             switch type {
             case .surah:
                 if settings.favoriteSurahs.isEmpty {
-                    Text("No favorite surahs here, long tap a surah to favorite it.")
+                    EmptyStateView("No favorite surahs here, long tap a surah to favorite it.", symbol: "star", size: .page)
                 } else {
                     // Each favourite's surah is looked up before the ForEach, so a row is one view by
                     // its type and never an `if let` (see `OneRow`). A swipe's offsets index THESE
@@ -1302,7 +1315,7 @@ struct FavoritesView: View {
                 }
             case .ayah:
                 if settings.bookmarkedAyahs.isEmpty {
-                    Text("No bookmarked ayahs here, long tap an ayah to bookmark it.")
+                    EmptyStateView("No bookmarked ayahs here, long tap an ayah to bookmark it.", symbol: "bookmark", size: .page)
                 } else {
                     // Memoized order + indexed lookups: this list re-sorted itself and then walked
                     // all 114 surahs (and the surah's ayahs) for EVERY row on every body pass.
@@ -1321,7 +1334,7 @@ struct FavoritesView: View {
                 }
             case .letter:
                 if settings.favoriteLetters.isEmpty {
-                    Text("No favorite letters here, long tap a letter to favorite it.")
+                    EmptyStateView("No favorite letters here, long tap a letter to favorite it.", symbol: "character", size: .page)
                 } else {
                     ForEach(settings.favoriteLetters.sorted(), id: \.id) { favorite in
                         ArabicLetterRow(letterData: favorite).equatable()
@@ -1330,7 +1343,7 @@ struct FavoritesView: View {
                 }
             case .khatm:
                 if settings.khatmCompletedAyahCount == 0 {
-                    Text("No khatm progress yet. Open a surah while Khatm mode is selected to mark ayahs as viewed.")
+                    EmptyStateView("No khatm progress yet. Open a surah while Khatm mode is selected to mark ayahs as viewed.", symbol: "checkmark.circle", size: .page)
                 } else {
                     ForEach(quranData.quran.filter { settings.khatmCompletedCount(for: $0) > 0 }, id: \.id) { surah in
                         SurahRow(
@@ -2376,8 +2389,7 @@ struct ReciterListView: View {
     }
 
     private var noSearchResultsView: some View {
-        Text("No reciters matched your search.")
-            .foregroundStyle(.secondary)
+        EmptyStateView("No reciters matched your search.", symbol: "magnifyingglass", size: .page)
     }
 
     private var reciterSearchControlsInset: some View {

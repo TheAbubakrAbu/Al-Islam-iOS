@@ -271,7 +271,7 @@ private struct HadithQuoteView: View {
         let row = late ?? HadithQuoteSource.cached(reference)
         let englishText: String = english.isEmpty
             ? literalText
-            : row.map { "\u{201C}\(WordRange.words($0.text, english))\u{201D}" } ?? ""
+            : row.map { QuoteMarks.wrapped(WordRange.words($0.text, english)) } ?? ""
         let arabicText: String? = arabic.map { range in row.map { WordRange.words($0.arabic, range) } } ?? literalArabic
         ScriptureQuoteBody(text: englishText.isEmpty ? "(\(cite))" : "\(englishText) (\(cite))",
                            arabic: arabicText, dimmed: true, opens: .hadith(reference))
@@ -279,6 +279,46 @@ private struct HadithQuoteView: View {
             .task(id: reference) {
                 if row == nil { late = await HadithQuoteSource.resolve(reference) }
             }
+    }
+}
+
+/// A quote card's curly quotation marks around a translation. Saheeh International sets speech in
+/// straight quotes, so an ayah that is all speech printed two pairs: ""Peace upon Elias."" (37:130,
+/// in Abu's screenshot of the Words of the Quran, 2026-12-08). A text that is one quotation from end
+/// to end loses its own marks; speech inside a text takes single quotes, as a quote within a quote is
+/// set. Apostrophes are left alone.
+enum QuoteMarks {
+    private static let opening: Set<Character> = ["\"", "\u{201C}"]
+    private static let closing: Set<Character> = ["\"", "\u{201D}"]
+
+    static func wrapped(_ text: String) -> String {
+        var body = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if body.count > 1, let first = body.first, let last = body.last, opening.contains(first), closing.contains(last) {
+            let inner = body.dropFirst().dropLast()
+            if !inner.contains(where: { opening.contains($0) || closing.contains($0) }) {
+                body = String(inner)
+            }
+        }
+        return "\u{201C}" + nested(body) + "\u{201D}"
+    }
+
+    /// Double quotation marks inside the text as single ones: a straight mark opens at the start or
+    /// after a space or bracket, and closes anywhere else.
+    private static func nested(_ text: String) -> String {
+        var out = ""
+        var previous: Character?
+        for character in text {
+            switch character {
+            case "\u{201C}": out.append("\u{2018}")
+            case "\u{201D}": out.append("\u{2019}")
+            case "\"":
+                let opens = previous.map { $0.isWhitespace || "([{".contains($0) } ?? true
+                out.append(opens ? "\u{2018}" : "\u{2019}")
+            default: out.append(character)
+            }
+            previous = character
+        }
+        return out
     }
 }
 
@@ -295,7 +335,7 @@ private struct QuranQuoteView: View {
     var body: some View {
         let resolved = late ?? QuranQuoteSource.resolve(reference)
         if let resolved {
-            ScriptureQuoteBody(text: "\u{201C}\(resolved.english)\u{201D} (\(reference.citation))",
+            ScriptureQuoteBody(text: "\(QuoteMarks.wrapped(resolved.english)) (\(reference.citation))",
                                arabic: resolved.arabic, dimmed: false, emphasis: words, opens: .quran(reference))
                 .equatable()
         } else {
@@ -327,6 +367,17 @@ private struct ScriptureQuoteBody: View, Equatable {
     /// option to open it and then it opens it in the Quran or Hadith tab"): a referenced quote's own
     /// reference; a literal quote's citation is read for one instead (`ScriptureCitations`).
     var opens: ScriptureQuoteTarget? = nil
+
+    #if os(iOS)
+    #if HAS_QURAN
+    /// The ayah's own sheets from the quote's menu (Share Ayah, See Tafsir), the reader's.
+    @State private var ayahSheet: AyahRowSheetRequest?
+    #endif
+    #if HAS_HADITH
+    /// The narration's own sheets from the quote's menu (Share Hadith, Chain of Narrators).
+    @State private var hadithSheet: QuoteHadithSheet?
+    #endif
+    #endif
 
     static func == (lhs: ScriptureQuoteBody, rhs: ScriptureQuoteBody) -> Bool {
         lhs.text == rhs.text && lhs.arabic == rhs.arabic && lhs.dimmed == rhs.dimmed && lhs.emphasis == rhs.emphasis
@@ -370,9 +421,12 @@ private struct ScriptureQuoteBody: View, Equatable {
     }
 
     /// `text` with its closing citation lifted out: "“...” (Quran 7:180)" reads as the quote and,
-    /// under it, "Quran 7:180". Only a closing parenthetical that carries a number counts, so an
-    /// aside such as "(peace be upon him)" stays in the sentence. `text` itself is untouched: it is
-    /// what the copy menu hands over, citation included.
+    /// under it, "Quran 7:180". A closing parenthetical counts when it carries a number, or when it
+    /// stands right after the closing quotation mark, where it can only be the attribution: "“...”
+    /// (Ibn Taymiyyah, al-Uboodiyyah)" (Abu, 2026-12-08: "so many quotes without sources", when the
+    /// source sat inside the words instead of on the source line). An aside such as "(peace be upon
+    /// him)" inside the quotation stays in the sentence. `text` itself is untouched: it is what the
+    /// copy menu hands over, citation included.
     private var quoteAndCitation: (quote: String, citation: String?) {
         let whole = text.trimmingCharacters(in: .whitespacesAndNewlines)
         // A sentence's full stop after the citation ("... (Quran 2:255)." on the Miracles pages)
@@ -393,8 +447,9 @@ private struct ScriptureQuoteBody: View, Equatable {
         }
         guard let open else { return (whole, nil) }
         let citation = String(trimmed[trimmed.index(after: open)..<trimmed.index(before: trimmed.endIndex)])
-        guard citation.contains(where: \.isNumber) else { return (whole, nil) }
         let quote = trimmed[..<open].trimmingCharacters(in: .whitespacesAndNewlines)
+        let followsQuotation = quote.last.map { "\u{201D}\"".contains($0) } ?? false
+        guard citation.contains(where: \.isNumber) || (followsQuotation && !citation.isEmpty) else { return (whole, nil) }
         return (quote, citation)
     }
 
@@ -479,32 +534,22 @@ private struct ScriptureQuoteBody: View, Equatable {
         // duplicate a path that already works.
         quote
             .textSelection(.enabled)
-            .contextMenu {
-                Text(verbatim: AppLanguage.article("Copy"))
-                    .foregroundStyle(.secondary)
-
-                Button {
-                    Settings.shared.hapticFeedback()
-                    UIPasteboard.general.string = copyText
-                } label: {
-                    Label("Copy Quote", systemImage: "doc.on.doc")
-                }
-
-                if let link = openLink(citation: parts.citation) {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        AppLinkRouter.open(link)
-                    } label: {
-                        Label(link.openTitle, systemImage: link.openSystemImage)
-                    }
-
-                    Button {
-                        AppLinkShare.share(link, title: parts.citation ?? link.citationTitle)
-                    } label: {
-                        Label("Share Link", systemImage: "link")
-                    }
+            // The hold and the footer's ⋯ show the same menu, as an ayah or a hadith row's do.
+            .contextMenu { quoteMenuItems(citation: parts.citation) }
+            #if HAS_QURAN
+            .listedAyahSheets($ayahSheet)
+            #endif
+            #if HAS_HADITH
+            .sheet(item: $hadithSheet) { sheet in
+                switch sheet.kind {
+                case .share:
+                    HadithShareSheet(book: sheet.book, hadith: sheet.hadith)
+                        .smallMediumSheetPresentation(startLarge: HadithShareSheet.opensLarge())
+                case .chain:
+                    HadithChainSheet(book: sheet.book, hadith: sheet.hadith)
                 }
             }
+            #endif
         #else
         quote
         #endif
@@ -535,16 +580,20 @@ private struct ScriptureQuoteBody: View, Equatable {
                 .frame(height: 1)
             #if os(iOS)
             if let link = openLink(citation: citation) {
-                Button {
-                    Settings.shared.hapticFeedback()
-                    AppLinkRouter.open(link)
-                } label: {
-                    surahRow(reference, names, opens: true)
-                        .contentShape(Rectangle())
+                HStack(alignment: .center, spacing: 10) {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        AppLinkRouter.open(link)
+                    } label: {
+                        surahRow(reference, names, opens: true)
+                            .contentShape(Rectangle())
+                    }
+                    // Only the footer takes the tap: the rest of the card stays text to select.
+                    .buttonStyle(.borderless)
+                    .accessibilityHint(link.openTitle)
+
+                    quoteActionsButton(citation: citation)
                 }
-                // Only the footer takes the tap: the rest of the card stays text to select.
-                .buttonStyle(.borderless)
-                .accessibilityHint(link.openTitle)
             } else {
                 surahRow(reference, names, opens: false)
             }
@@ -615,21 +664,27 @@ private struct ScriptureQuoteBody: View, Equatable {
         .multilineTextAlignment(.leading)
         #if os(iOS)
         if let link = openLink(citation: citation) {
-            Button {
-                Settings.shared.hapticFeedback()
-                AppLinkRouter.open(link)
-            } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    line
-                    Image(systemName: "arrow.up.forward")
-                        .font(.caption2.weight(.bold))
-                        .foregroundColor(accent.opacity(0.8))
+            HStack(alignment: .center, spacing: 8) {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    AppLinkRouter.open(link)
+                } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        line
+                        Image(systemName: "arrow.up.forward")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(accent.opacity(0.8))
+                    }
+                    .contentShape(Rectangle())
                 }
-                .contentShape(Rectangle())
+                // Only the line takes the tap: the rest of the card stays text to select.
+                .buttonStyle(.borderless)
+                .accessibilityHint(link.openTitle)
+
+                Spacer(minLength: 0)
+
+                quoteActionsButton(citation: citation)
             }
-            // Only the line takes the tap: the rest of the card stays text to select.
-            .buttonStyle(.borderless)
-            .accessibilityHint(link.openTitle)
         } else {
             line
         }
@@ -639,6 +694,138 @@ private struct ScriptureQuoteBody: View, Equatable {
     }
 
     #if os(iOS)
+    /// The ⋯ at the end of the footer (Abu, 2026-12-08: "i want to click the 3 dots or hold it down and
+    /// share ayah"): the rows' own button, opening the same menu the hold does (`quoteMenuItems`).
+    private func quoteActionsButton(citation: String) -> some View {
+        Menu {
+            quoteMenuItems(citation: citation)
+        } label: {
+            Image(systemName: "ellipsis.circle")
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: 25, height: 25)
+                .foregroundColor(accent)
+                // The glass at the pill's 28pt height, as every row's (`HadithListRow.actionsMenu`).
+                .frame(width: 28, height: 28)
+                .contentSurface(inRow: true)
+                .contentShape(Rectangle())
+        }
+        .accessibilityLabel(Text(verbatim: AppLanguage.article(dimmed ? "Hadith Actions" : "Ayah Actions")))
+    }
+
+    /// What the quote's ⋯ and its hold offer: the ayah's or the narration's own actions under the same
+    /// names as in the reader and the Hadith tab, then the quote's copy, its tab and its link.
+    @ViewBuilder
+    private func quoteMenuItems(citation: String?) -> some View {
+        let link = openLink(citation: citation)
+        #if HAS_QURAN
+        if let ayah = singleQuotedAyah(link: link, citation: citation) {
+            Button {
+                Settings.shared.hapticFeedback()
+                ayahSheet = AyahRowSheetRequest(surah: ayah.surah,
+                                               ayah: ReaderNumbering.ayah(forHafs: ayah.ayah, in: ayah.surah, opening: .secondary(.share)),
+                                               kind: .secondary(.share))
+            } label: {
+                Label("Share Ayah", systemImage: "square.and.arrow.up")
+            }
+
+            Button {
+                Settings.shared.hapticFeedback()
+                QuranPlayer.shared.playAyah(surahNumber: ayah.surah.id, ayahNumber: ayah.ayah.id)
+            } label: {
+                Label("Play This Ayah", systemImage: "play.circle")
+            }
+
+            Button {
+                Settings.shared.hapticFeedback()
+                ayahSheet = AyahRowSheetRequest(surah: ayah.surah,
+                                               ayah: ReaderNumbering.ayah(forHafs: ayah.ayah, in: ayah.surah, opening: .secondary(.tafsir)),
+                                               kind: .secondary(.tafsir))
+            } label: {
+                Label("See Tafsir", systemImage: "text.book.closed")
+            }
+        }
+        #endif
+        #if HAS_HADITH
+        if let link, case .hadith = link {
+            Button {
+                Settings.shared.hapticFeedback()
+                presentHadith(.share, link: link)
+            } label: {
+                Label("Share Hadith", systemImage: "square.and.arrow.up")
+            }
+
+            Button {
+                Settings.shared.hapticFeedback()
+                presentHadith(.chain, link: link)
+            } label: {
+                Label("Chain of Narrators", systemImage: "point.3.connected.trianglepath.dotted")
+            }
+        }
+        #endif
+
+        Button {
+            Settings.shared.hapticFeedback()
+            UIPasteboard.general.string = copyText
+        } label: {
+            Label("Copy Quote", systemImage: "doc.on.doc")
+        }
+
+        if let link {
+            Button {
+                Settings.shared.hapticFeedback()
+                AppLinkRouter.open(link)
+            } label: {
+                Label(link.openTitle, systemImage: link.openSystemImage)
+            }
+
+            Button {
+                AppLinkShare.share(link, title: citation ?? link.citationTitle)
+            } label: {
+                Label("Share Link", systemImage: "link")
+            }
+        }
+    }
+
+    #if HAS_QURAN
+    /// The one ayah the quote is, for the ayah's own actions. Nil for a quote of several ayahs
+    /// ("52:35-36", "2:43, 110"): Share Ayah and the tafsir would answer for the first one alone.
+    private func singleQuotedAyah(link: AppLink?, citation: String?) -> (surah: Surah, ayah: Ayah)? {
+        guard let link, case .ayah(let surahID, let ayahID) = link else { return nil }
+        switch opens {
+        case .quran(let reference):
+            guard reference.runs.count == 1, reference.runs[0].count == 1 else { return nil }
+        case .hadith:
+            return nil
+        case nil:
+            // A literal quote: its citation names one ayah, with no range after it.
+            let cited = citation ?? text
+            let hits = ScriptureCitations.hits(in: cited)
+            guard hits.count == 1 else { return nil }
+            let words = (cited as NSString).substring(with: hits[0].range)
+            guard !words.contains("-"), !words.contains("\u{2013}") else { return nil }
+        }
+        guard let surah = QuranData.shared.surah(surahID),
+              let ayah = QuranData.shared.ayah(surah: surahID, ayah: ayahID) else { return nil }
+        return (surah, ayah)
+    }
+    #endif
+
+    #if HAS_HADITH
+    /// Resolves the cited narration on the tap (its book may need opening) and presents its sheet;
+    /// a narration the shelf cannot find opens in the Hadith tab instead.
+    private func presentHadith(_ kind: QuoteHadithSheet.Kind, link: AppLink) {
+        guard case .hadith(let slug, let reference) = link,
+              let book = HadithCatalogBook.bySlug[slug],
+              let data = HadithStore.shared.book(book),
+              let hadith = AppLink.resolve(reference: reference, in: data) else {
+            AppLinkRouter.open(link)
+            return
+        }
+        hadithSheet = QuoteHadithSheet(kind: kind, book: book, hadith: hadith)
+    }
+    #endif
+
     /// The link the quote opens: its reference, or the first ayah or hadith its citation names. None
     /// in an app without that tab (`AppLink.opensInThisApp`): the citation is then words, as before.
     private func openLink(citation: String?) -> AppLink? {
@@ -665,6 +852,17 @@ enum ScriptureQuoteTarget: Equatable {
     case quran(QuranQuoteReference)
     case hadith(HadithQuoteReference)
 }
+
+#if os(iOS) && HAS_HADITH
+/// A narration's sheet from a quote card's menu (`ScriptureQuoteBody.quoteMenuItems`).
+struct QuoteHadithSheet: Identifiable {
+    enum Kind: String { case share, chain }
+    let kind: Kind
+    let book: HadithCatalogBook
+    let hadith: HadithBookData.Hadith
+    var id: String { "\(kind.rawValue)-\(book.slug)-\(hadith.idInBook)" }
+}
+#endif
 
 /// The words and the symbol of "open this in its tab", one pair wherever an ayah or a hadith is
 /// shown outside its own reader (Abu, 2026-11-24: "add consistency for what opening an ayah or

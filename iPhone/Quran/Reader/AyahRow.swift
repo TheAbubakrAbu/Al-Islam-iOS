@@ -142,6 +142,14 @@ struct AyahRow: View, Equatable {
     /// matched snippet in accent (exactly like an active search) without any filtering, until the reader
     /// touches the row and the parent clears it. Empty for every row but the arrival target.
     var arrivalTerm: String = ""
+    /// The words a list OUTSIDE the reader is about (a root's or a form's occurrences, the Word of the
+    /// Day's, a repeated phrase): 0-based tokens of the Hafs text, painted in the accent over plain
+    /// text, in every renderer (`markedWordsText`). Hafs only: another riwayah's text counts its words
+    /// differently, so it paints none rather than the wrong ones. Empty in the reader itself.
+    var markedWords: [Int] = []
+    /// Words painted orange beside `markedWords`: what a repeated phrase's occurrence says differently
+    /// from the ayah the list was opened from.
+    var contrastWords: [Int] = []
 
     /// The shared attention-highlight lands on this ayah - draw a persistent (grey) tint distinct from the
     /// player's accent tint. Set by opening to an ayah, switching reading modes, or tapping the ayah.
@@ -322,6 +330,8 @@ struct AyahRow: View, Equatable {
         lhs.isPlayingThis == rhs.isPlayingThis &&
         lhs.isLastListened == rhs.isLastListened &&
         lhs.arrivalTerm == rhs.arrivalTerm &&
+        lhs.markedWords == rhs.markedWords &&
+        lhs.contrastWords == rhs.contrastWords &&
         lhs.isSelecting == rhs.isSelecting &&
         lhs.isSelected == rhs.isSelected &&
         lhs.searchText == rhs.searchText &&
@@ -557,6 +567,61 @@ struct AyahRow: View, Equatable {
         ) ?? []
     }
     #endif
+
+    /// `markedWords` (accent) and `contrastWords` (orange) painted over the plain Arabic on screen, as
+    /// the pre-styled text every renderer takes, so the paint wins over tajweed the way a search match
+    /// does. Nil without marks, during a search (the match paint owns the text then), under another
+    /// riwayah, and when the shown words cannot be lined up with the raw Hafs tokens the indices
+    /// count (beginner spacing).
+    private func markedWordsText(displayText: String) -> AttributedString? {
+        #if os(iOS)
+        let showsHafs: Bool = if let override = comparisonQiraahOverride {
+            override.isEmpty || override == "Hafs"
+        } else {
+            settings.isHafsDisplay
+        }
+        guard !markedWords.isEmpty || !contrastWords.isEmpty, showsHafs,
+              searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, arrivalTerm.isEmpty else { return nil }
+        let ranges = WordTokens.ranges(in: displayText)
+        // Raw token -> token on screen: the same when the counts agree, else the raw tokens that
+        // survive Hide Tashkeel (it deletes the standalone ۞), in order (`SimilarAyahsSheet`).
+        let rawTokens = WordTokens.tokens(in: ayah.rawArabicText(surahId: surah.id, qiraahOverride: ""))
+        var shownIndex: [Int] = []
+        if rawTokens.count == ranges.count {
+            shownIndex = Array(rawTokens.indices)
+        } else {
+            var next = 0
+            for token in rawTokens {
+                let survives = !token.removingArabicDiacriticsAndSigns.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                shownIndex.append(survives ? next : -1)
+                if survives { next += 1 }
+            }
+            guard next == ranges.count else { return nil }
+        }
+        var styled = AttributedString(displayText)
+        // Both colours, SwiftUI's and UIKit's: the tappable-word renderers turn this into an
+        // NSAttributedString, which keeps only the UIKit one. With the SwiftUI colour alone the whole
+        // ayah came out black on the dark card and the marked word unlit (the word card's IN THIS AYAH,
+        // Similar Ayahs, Quran Words, 2026-12-09).
+        styled.foregroundColor = .primary
+        styled.uiKit.foregroundColor = .label
+        func paint(_ indices: [Int], _ color: Color) {
+            for raw in indices where shownIndex.indices.contains(raw) {
+                let index = shownIndex[raw]
+                guard ranges.indices.contains(index), let range = Range(ranges[index], in: displayText),
+                      let lo = AttributedString.Index(range.lowerBound, within: styled),
+                      let hi = AttributedString.Index(range.upperBound, within: styled), lo < hi else { continue }
+                styled[lo..<hi].foregroundColor = color
+                styled[lo..<hi].uiKit.foregroundColor = UIColor(color)
+            }
+        }
+        paint(contrastWords, .orange)
+        paint(markedWords, settings.accentColor.color)
+        return styled
+        #else
+        return nil
+        #endif
+    }
 
     /// The reader's normal Arabic - one `Text`, search-highlighted. Extracted so the word-by-word
     /// renderer can sit beside it as an alternative without duplicating the styling arguments.
@@ -1669,7 +1734,8 @@ struct AyahRow: View, Equatable {
                 // The ayah-end marker is always the Hafs Uthmani face: that font is what renders the digits as the
                 // circled-flower ornament, so falling back to the system font here would print bare digits instead.
                 let suffixFont: Font = .custom(Settings.hafsUthmaniFontName, size: arabicSize)
-                let preStyled = arabicTajweedText(displayText: arabicSource, beginner: beginner)
+                let preStyled = markedWordsText(displayText: arabicSource)
+                    ?? arabicTajweedText(displayText: arabicSource, beginner: beginner)
                     ?? arabicRiwayahTajweedText(displayText: arabicSource, beginner: beginner)
                     ?? arabicDiffText(displayText: arabicSource, beginner: beginner)
 

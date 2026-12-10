@@ -141,7 +141,7 @@ struct FlightModeView: View {
                     introSection
                 }
                 detectionSection
-                TravelingGuideDoors()
+                TravelingGuideDoors(explainer: .flight)
             }
             .themedListRowBackground()
         }
@@ -310,6 +310,94 @@ private struct FlightIntroRow: View {
     }
 }
 
+// MARK: - How Flight Mode Works
+
+/// "How Flight Mode Works": what the mode does, how it finds the plane, what it changes on the
+/// Adhan tab, and what stays the traveler's own call (Abu, 2026-12-09: "for flight mode and
+/// traveling mode should be a button or something that says learn more and it opens the thing
+/// about it"). The page's own introduction shows only while the mode is off; this is the whole
+/// story at any time.
+///
+/// Two doors lead here, both under the page's name: the Flight Mode page's LEARN MORE group, which
+/// pushes it, and the Learn More button under the flight's board on the Adhan tab, which raises it
+/// as a sheet (`asSheet`). Wherever a sentence of the Flight Mode page says the same thing, this
+/// page uses that sentence, so the two never drift apart.
+struct FlightModeExplainer: View {
+    /// The accent the page's doors and close button wear, kept live.
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    /// Raised over the Adhan tab: a sheet with the close button.
+    var asSheet = false
+
+    static var title: String { String(localized: "How Flight Mode Works") }
+
+    var body: some View {
+        List {
+            Group {
+                Section(header: Text("PRAYER TIMES IN THE AIR")) {
+                    FlightIntroRow(systemImage: "airplane",
+                                   title: String(localized: "Each prayer at the plane's own time"),
+                                   text: String(localized: "A plane covers a time zone an hour, so the times for the city you left, or for the ground beneath you, are not when a prayer comes in for you. Flight Mode follows the plane and gives the time each prayer will reach it."))
+                    FlightIntroRow(systemImage: "sun.horizon.fill",
+                                   title: String(localized: "By the sun you can see"),
+                                   text: String(localized: "From cruising height the sun sets about a quarter of an hour later than on the ground below, and dawn comes earlier. You pray, and break a fast, by the sky outside your own window, so the times allow for the height."))
+                    FlightIntroRow(systemImage: "bell.fill",
+                                   title: String(localized: "A notification for each one"),
+                                   text: String(localized: "Once the plane's course is known, from GPS or from where you land, a notification is set for each prayer. They need no signal, so they arrive in airplane mode, with the phone's short tone instead of the adhan. After landing, the times are the arrival city's."))
+                }
+
+                Section(header: Text("HOW IT WORKS")) {
+                    FlightIntroRow(systemImage: "location.fill",
+                                   title: String(localized: "One tap to start"),
+                                   text: [String(localized: "Nothing to type: the flight starts from where your phone last was."),
+                                          String(localized: "In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open.")]
+                                       .joined(separator: " "))
+                    FlightIntroRow(systemImage: "airplane.arrival",
+                                   title: String(localized: "Add Your Flight"),
+                                   text: String(localized: "With where you land, every prayer of the flight is worked out before you board and its notification is set, so the times reach you even if GPS never reaches your seat."))
+                    FlightIntroRow(systemImage: "questionmark.bubble.fill",
+                                   title: String(localized: "Ask When I Am Flying"),
+                                   text: String(localized: "When your phone settles at an airport, or its GPS shows a plane's speed and height, a notification and the Adhan tab ask whether to turn Flight Mode on. Nothing changes until you answer."))
+                }
+
+                Section(header: Text("WHAT CHANGES")) {
+                    FlightIntroRow(systemImage: "list.bullet",
+                                   title: String(localized: "The flight's prayers on the Adhan tab"),
+                                   text: String(localized: "In the air they stand in place of the sky and the prayer list, each at the time it reaches the plane."))
+                    FlightIntroRow(systemImage: "arrow.triangle.merge",
+                                   title: String(localized: "Where to pray each one"),
+                                   text: String(localized: "Once it knows where you land, the board says beside each prayer that comes in during the flight whether it may be joined with the prayer before it on the ground before you board, whether it can wait for the ground after you land, or whether its time ends in the air, so it is prayed on board."))
+                    FlightIntroRow(systemImage: "location.north.fill",
+                                   title: String(localized: "Qiblah from your seat"),
+                                   text: String(localized: "A phone's compass cannot be trusted inside an aircraft, so this comes from the route. Face it if you can stand and turn; if you cannot, pray as you are able."))
+                    FlightIntroRow(systemImage: "airplane.arrival",
+                                   title: String(localized: "After you land"),
+                                   text: String(localized: "The arrival city's times and notifications take over, on its own clock, and Flight Mode ends by itself."))
+                }
+
+                Section(header: Text("YOUR CHOICE")) {
+                    FlightIntroRow(systemImage: "eye.fill",
+                                   title: String(localized: "The sky decides"),
+                                   text: String(localized: "These times are a calculation. Where they and the sky disagree, go by the sky: Maghrib has not come while the sun is still in sight."))
+                    FlightIntroRow(systemImage: "figure.walk",
+                                   title: String(localized: "You are a traveler"),
+                                   text: String(localized: "As a traveler, Dhuhr, Asr and Isha are 2 rakahs, and Dhuhr may be joined with Asr, Maghrib with Isha."))
+                }
+
+                TravelingGuideDoors()
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(Self.title)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                if asSheet { ExplainerCloseButton() }
+            }
+        }
+    }
+}
+
 // MARK: - The board
 
 /// A flight's prayers, as List sections: the flight itself, what comes in before takeoff, what
@@ -319,6 +407,9 @@ struct FlightBoardSections: View {
     let timeline: FlightTimeline
     /// On the Adhan tab the flight's card opens the Flight Mode page; on that page it is nil.
     var open: (() -> Void)? = nil
+    /// On the Adhan tab, the Learn More button under the board, raising How Flight Mode Works. The
+    /// page has its own door to it, in LEARN MORE, and passes nil.
+    var learnMore: (() -> Void)? = nil
 
     @ObservedObject private var flight = FlightMode.shared
 
@@ -346,9 +437,7 @@ struct FlightBoardSections: View {
         Section(header: Text("ON THIS FLIGHT"), footer: Text(onBoardFooter.localizedDigits)) {
             let onBoard = timeline.inFlight
             if onBoard.isEmpty {
-                Text("No prayer comes in during this flight.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                EmptyStateView("No prayer comes in during this flight.", symbol: "airplane")
             } else {
                 ForEach(onBoard) { FlightPrayerRow(event: $0, timeline: timeline, zone: nil) }
             }
@@ -368,6 +457,14 @@ struct FlightBoardSections: View {
                         footer: Text("In \(destination.spokenCity.cityDisplay), on its own clock (\(FlightFormat.zoneName(destination.timeZone))).")) {
                     ForEach(landed) { FlightPrayerRow(event: $0, timeline: timeline, zone: destination.timeZone) }
                 }
+            }
+        }
+
+        // Under the whole board, as the traveling list's Learn More sits under its list.
+        if let learnMore {
+            Section {
+                LearnMoreButton(action: learnMore)
+                    .listRowBackground(Color.clear)
             }
         }
     }
@@ -675,9 +772,7 @@ private struct FlightQiblaRow: View {
                 .padding(.vertical, 4)
                 .accessibilityElement(children: .combine)
             } else {
-                Text("The Qiblah from your seat shows once the plane is in the air.")
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
+                EmptyStateView("The Qiblah from your seat shows once the plane is in the air.", symbol: "location.north.line")
             }
         }
     }
@@ -1174,10 +1269,9 @@ struct AirportPickerView: View {
                     Section {
                         // Names are matched in the interface's language and in English; the code is
                         // the same in every script.
-                        Text(typed.isEmpty ? String(localized: "Type a city, an airport or its three-letter code.")
-                                           : String(localized: "No airport matches. Try the three-letter code on your ticket, or the name of the country."))
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
+                        EmptyStateView(message: Text(typed.isEmpty ? String(localized: "Type a city, an airport or its three-letter code.")
+                                                                   : String(localized: "No airport matches. Try the three-letter code on your ticket, or the name of the country.")),
+                                       symbol: typed.isEmpty ? "airplane" : "magnifyingglass", size: .page)
                     }
                 } else {
                     Section(header: Text(typed.isEmpty ? String(localized: "NEAR YOU") : String(localized: "AIRPORTS"))) {

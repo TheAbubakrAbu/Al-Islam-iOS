@@ -715,9 +715,8 @@ struct HadeethEncView: View {
                 } else {
                     if results.isEmpty {
                         Section {
-                            Text("No narrations carry \"\(query)\". Try one word, or browse the topics.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No narrations carry \"\(query)\". Try one word, or browse the topics.",
+                                           symbol: "text.magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: String(localized: "MATCHING HADITHS"), count: results.count)) {
@@ -733,13 +732,7 @@ struct HadeethEncView: View {
                 }
             } else {
                 Section {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Opening the encyclopedia…")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .center)
+                    LoadingStateView("Opening the encyclopedia…", symbol: "books.vertical", size: .page)
                 }
             }
         }
@@ -882,14 +875,12 @@ struct HadeethEncCategoryView: View {
                 }
                 if children.isEmpty, hadiths.isEmpty {
                     Section {
-                        Text("No narrations are filed under this topic.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No narrations are filed under this topic.", symbol: "book.closed", size: .page)
                     }
                 }
             } else {
                 Section {
-                    HStack { Spacer(); ProgressView(); Spacer() }
+                    LoadingStateView(message: nil, symbol: "book.closed", size: .page)
                 }
             }
         }
@@ -1157,13 +1148,7 @@ struct HadeethEncHadithView: View {
 
                 } else {
                     Section {
-                        HStack(spacing: 10) {
-                            ProgressView()
-                            Text("Opening the narration…")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .center)
+                        LoadingStateView("Opening the narration…", symbol: "book.closed", size: .page)
                     }
                 }
 

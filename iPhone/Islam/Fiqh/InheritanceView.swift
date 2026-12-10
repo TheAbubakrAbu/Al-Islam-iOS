@@ -366,8 +366,8 @@ enum Faraid {
         if grandmothers > 0 {
             let each = Fraction(1, 6) / Fraction(grandmothers)
             let basis = grandmothers == 1
-                ? String(localized: "1/6 as grandmother (by consensus: Ibn al-Mundhir, al-Ijmaa')")
-                : String(localized: "1/6 shared between the two grandmothers (by consensus: Ibn al-Mundhir, al-Ijmaa')")
+                ? String(localized: "1/6 as grandmother (by consensus: Ibn al-Mundhir, al-Ijmaa' 304)")
+                : String(localized: "1/6 shared between the two grandmothers (by consensus: Ibn al-Mundhir, al-Ijmaa' 307)")
             if maternalGrandmother { fard[.maternalGrandmother] = (each, basis) }
             if paternalGrandmother { fard[.paternalGrandmother] = (each, basis) }
         }
@@ -995,15 +995,8 @@ struct InheritanceCalculatorView: View {
     private var resultSection: some View {
         Section(header: Text("WHO INHERITS")) {
             if result.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Nothing to divide yet.")
-                        .font(.subheadline.weight(.semibold))
-                    Text("Add the surviving heirs below and their shares appear here as you go.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(.vertical, 2)
+                EmptyStateView(message: Text("Add the surviving heirs below and their shares appear here as you go."),
+                               symbol: "divide", title: Text("Nothing to divide yet."))
             } else {
                 #if os(iOS)
                 estateSplit

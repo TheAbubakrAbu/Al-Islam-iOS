@@ -309,7 +309,7 @@ struct AdhanView: View {
                     // In the air (FlightMode.swift): the sky, the countdown and the list below are
                     // all drawn for a place on the ground, and the aircraft is not at it. The
                     // flight's own board stands in their place until it lands.
-                    FlightBoardSections(timeline: board, open: openFlightMode)
+                    FlightBoardSections(timeline: board, open: openFlightMode, learnMore: openFlightExplainer)
                     if showsTracker { PrayerTrackerSection() }
                 } else {
                     if settings.showSkyView, live.prayers != nil, live.currentLocation != nil {
@@ -376,7 +376,7 @@ struct AdhanView: View {
         #if os(iOS)
         .skyPageFill(active: fillsSky, paused: !isOnScreen)
         .pushDestination(isPresented: $showAbout) { TabAboutView(tab: .adhan) }
-        // The row's related resources (Dhikr After Prayer, Rakah Counter, Tasbih, Masjids).
+        // The row's Adhan Resources capsule: the page listing the related resources (TabAbout.swift).
         .pushDestination(item: $openResource) { TabResourceScreen(resource: $0) }
         #endif
         // Sections stay separate but sit close together, so the header cards stack instead of drifting apart.
@@ -486,6 +486,8 @@ struct AdhanView: View {
             SheetNavigationContainer {
                 if target == .travelingExplainer {
                     TravelingModeExplainer(answersCard: true)
+                } else if target == .flightExplainer {
+                    FlightModeExplainer(asSheet: true)
                 } else {
                     SettingsAdhanView(
                         showNotifications: true,
@@ -755,6 +757,12 @@ struct AdhanView: View {
     private func openFlightMode() {
         guard settingsSheet == nil, glanceSheet == nil else { return }
         settingsSheet = .flightMode
+    }
+
+    /// The Learn More button under the flight's board: How Flight Mode Works, in the same one sheet.
+    private func openFlightExplainer() {
+        guard settingsSheet == nil, glanceSheet == nil else { return }
+        settingsSheet = .flightExplainer
     }
 
     /// `FlightMode.detection` changed: raise the question if nothing else is being asked, and take
@@ -1607,13 +1615,15 @@ private enum SettingsSheetTarget: String, Identifiable {
     /// "How Traveling Mode Works", from the first Traveling Mode On card: not a settings page, but
     /// it shares the one sheet this tab may have up at a time.
     case travelingExplainer
+    /// "How Flight Mode Works", from the Learn More button under the flight's board.
+    case flightExplainer
 
     var id: String { rawValue }
 
     /// The settings page the sheet IS, or nil for the whole Prayer Settings.
     var page: SettingsAdhanPage? {
         switch self {
-        case .root, .travelingExplainer: return nil
+        case .root, .travelingExplainer, .flightExplainer: return nil
         case .prayerCalculation: return .prayerCalculation
         case .travelingMode: return .travelingMode
         case .flightMode: return .flightMode

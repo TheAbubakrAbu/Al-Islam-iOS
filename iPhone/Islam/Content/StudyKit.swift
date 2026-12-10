@@ -342,8 +342,11 @@ enum StudySpeed {
 
 // MARK: - Shared text
 
-/// Arabic in the Islam tab's face, or in the plain system face for anything printed without marks (a
-/// mushaf face draws a final yaa without its dots, and a bare, dotless yaa spells something else).
+/// Arabic in the Islam tab's face. Text printed without marks (`plain`) keeps that face only when it
+/// dots a final yaa (`arabicFaceDrawsEveryDot`: the phone's Uthmani, IndoPak, Kufi), and otherwise
+/// falls back to the system face: the mushaf face draws a final yaa without its dots, Hijazi drops
+/// every dot, and a bare, dotless yaa spells something else. Abu, 2026-12-09: "Let's not use basic
+/// font if using uthmani/indopak/others".
 struct StudyArabicText: View {
     @Environment(\.appearance) private var appearance
 
@@ -353,7 +356,7 @@ struct StudyArabicText: View {
     var plain = false
 
     var body: some View {
-        let custom = appearance.useFontArabic && !plain
+        let custom = appearance.useFontArabic && (!plain || arabicFaceDrawsEveryDot(appearance.islamArabicFontName))
         Text(text)
             .font(custom ? appearance.islamArabicFont(base: base, relativeTo: style) : .system(size: base * 0.9))
             .arabicFontDesign(custom: custom && appearance.islamUsesCustomArabicFace)
@@ -413,8 +416,11 @@ struct StudyChoiceButton<Label: View>: View {
                 .padding(.horizontal, 8)
                 .padding(.vertical, long ? 8 : 0)
                 .background(
+                    // Settled, the tile takes the verdict's colour, not the accent: a green accent made a
+                    // wrong pick look as right as the answer (Abu, 2026-12-09: "some color to show
+                    // difference between right wrong").
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(accent.opacity(state == .right ? 0.18 : 0.08))
+                        .fill(state == .right ? Color.green.opacity(0.18) : state == .wrong ? Color.red.opacity(0.16) : accent.opacity(0.08))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -425,8 +431,37 @@ struct StudyChoiceButton<Label: View>: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        #if DEBUG
+        .onAppear {
+            guard StudyAutoPick.claim() else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                guard state == .idle else { return }
+                withAnimation(StudyMotion.settle) { action() }
+            }
+        }
+        #endif
     }
 }
+
+#if DEBUG
+/// `-studyAutoPick <n>`: the nth answer tile to appear in this launch (counting from 0) answers itself
+/// 1.2 s later, once, so a settled question can be screenshot headlessly (simulated taps do not reach
+/// the iOS 27 simulator).
+enum StudyAutoPick {
+    nonisolated(unsafe) private static var remaining: Int? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-studyAutoPick"), arguments.indices.contains(index + 1) else { return nil }
+        return Int(arguments[index + 1])
+    }()
+
+    /// True for the one tile that should answer itself.
+    static func claim() -> Bool {
+        guard let left = remaining else { return false }
+        remaining = left - 1
+        return left == 0
+    }
+}
+#endif
 
 // MARK: - Answer motion
 
@@ -1141,7 +1176,7 @@ struct StudyMatchBoard<Left: View, Right: View>: View {
                 .padding(.vertical, 4)
                 .background(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(accent.opacity(isLocked ? 0.18 : isPicked ? 0.14 : 0.08))
+                        .fill(isFlashing ? Color.red.opacity(0.16) : isLocked ? Color.green.opacity(0.18) : accent.opacity(isPicked ? 0.14 : 0.08))
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -1219,7 +1254,7 @@ struct StudyWordTapLine: View {
                         .frame(minWidth: 46, minHeight: 50)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .fill(accent.opacity(answered && isRight ? 0.18 : 0.10))
+                                .fill(answered && isRight ? Color.green.opacity(0.18) : isWrongPick ? Color.red.opacity(0.16) : accent.opacity(0.10))
                         )
                         .overlay(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)

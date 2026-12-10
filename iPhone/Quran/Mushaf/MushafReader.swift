@@ -1354,7 +1354,7 @@ struct SurahPageReader<Controls: View>: View {
                 MushafPDFPageBody(document: facsimile, mushafPage: pages[index].page)
             } else if !facsimileKey.isEmpty {
                 // The edition is still extracting (first open of a `.pdf.xz`).
-                ProgressView()
+                LoadingStateView(message: nil, symbol: "book", size: .page)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 MushafPageContent(
@@ -1766,9 +1766,7 @@ struct SurahPageReader<Controls: View>: View {
 
         Group {
             if pages.isEmpty {
-                Text("No ayahs to display")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("No ayahs to display", symbol: "book", size: .page)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 // A mushaf is bound on the right: page 1 sits at the far RIGHT, and you turn leftward
@@ -4230,7 +4228,7 @@ private struct MushafPageContent: View {
                     // the work of making this branch RARE is elsewhere - the ring's direction-first order
                     // and its deeper reach ahead of travel, the jumps that wait for their landing page's
                     // render (`turnPage`), and the settled-geometry fast path in the task below.
-                    ProgressView()
+                    LoadingStateView(message: nil, symbol: "book", size: .page)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .onAppear {
                             MushafPageRenderCache.fitTrace("SPINNER \(MushafPageRenderCache.traceLabel(page)) \(Int(width.rounded()))x\(Int(textHeight.rounded()))")
@@ -6861,6 +6859,7 @@ enum MushafPageRenderCache {
     static func noteVisibleGeometry(band: CGSize, plain: Bool) {
         let text = MushafPageContent.textGeometry(in: band)
         guard !isDegenerate(width: text.width, height: text.height) else { return }
+        reportedGeometry = text
         visibleGeometryWork?.cancel()
         visibleGeometryWork = nil
         if lastGeometry == nil { lastGeometry = persistedGeometry }
@@ -6899,6 +6898,11 @@ enum MushafPageRenderCache {
 
     /// The pending `noteVisibleGeometry`; every newer band report supersedes it.
     private static var visibleGeometryWork: DispatchWorkItem?
+
+    /// The band the pager reported last, taken the moment it arrives. `lastGeometry` waits for a band
+    /// to hold still, so on a reader's first frame this is the one that already knows the band the
+    /// page is being laid out in (`isFirstBand`).
+    private static var reportedGeometry: (width: CGFloat, height: CGFloat)?
     private static let geometryDefaultsKey = "mushaf.lastPageGeometry"
 
     private static var persistedGeometry: (width: CGFloat, height: CGFloat)? {
@@ -7665,6 +7669,33 @@ enum MushafPageRenderCache {
         }
     }
 
+    /// Whether a text geometry is the band the reader is opening into when nothing has proven it yet:
+    /// the band the pager has just reported, at a width no page has been shown at this session. That
+    /// is the first open of a launch whose persisted band went stale: an update moved the reader's
+    /// chrome by a few points, or the last session ended on other chrome. `isRestingGeometry` alone
+    /// turned that open away, and the page it was opening onto spun once, every first open after an
+    /// update (Abu, 2026-12-09: "PROGRESS VIEW STILL APPEARS FIRST TIME I OPEN PAGE"; reproduced with
+    /// the band seeded 12 pt short, 378x522 for 378x534: a 306 ms spinner on the 17 Pro simulator).
+    ///
+    /// Not a transient. The bands an open passes through (759, then 737, then 538 on the 17 Pro as the
+    /// bars mount) are reported while the reader is laid out outside the window, before the push, and
+    /// a page host builds nothing out of the window; its first pass is at the settled band (traced
+    /// with `-pageFitLog -windowTrace` through the launch open, the tab-return open and a link). The
+    /// guards keep everything else out: only the band reported LAST; nothing shown at this width yet,
+    /// so after the first page appears every chrome change and every turn takes its old path; and
+    /// the width of the band last known, within the stand-in's height bound (`nearestRendered`), so a
+    /// rotation or the half-height pass a launch can report still waits for its fit.
+    private static func isFirstBand(width: CGFloat, height: CGFloat) -> Bool {
+        guard let reported = reportedGeometry,
+              geometryToken(width: reported.width, height: reported.height) == geometryToken(width: width, height: height)
+        else { return false }
+        let widthPrefix = "\(Int(width.rounded()))x"
+        guard !shownGeometries.contains(where: { $0.hasPrefix(widthPrefix) }) else { return false }
+        guard let rest = lastGeometry ?? persistedGeometry else { return true }
+        return Int(rest.width.rounded()) == Int(width.rounded())
+            && abs(rest.height - height) <= max(rest.height, height) * 0.45
+    }
+
     /// The render for the page a reader OPENS on, made on the spot when none is cached, so the page
     /// is drawn on its first frame and never as a spinner (Abu, 2026-11-13: "When page first opens
     /// there's a progress view I don't want that should be preprocessed before it opens"). Called
@@ -7677,14 +7708,19 @@ enum MushafPageRenderCache {
     /// 73, the coloured compose 7). So this takes the lane's product where it stands and runs that
     /// last compose itself: no hop, no second fit. A fit still under way is waited for, briefly; one
     /// no lane has started is done here, numbers from the store when any launch has searched them
-    /// out before. Nil (the old path, spinner and all) only when the band is not one the reader
-    /// rests at, when the wait runs out, or on a weak or power-saving phone with no stored numbers,
-    /// where a whole size search on the main thread is a visible freeze.
+    /// out before. Nil (the old path, spinner and all) only when the band is neither one the reader
+    /// rests at nor the first band it opens into (`isFirstBand`), when the wait runs out, or on a weak
+    /// or power-saving phone with no stored numbers, where a whole size search on the main thread is a
+    /// visible freeze.
     static func renderNow(page: MushafPage, width: CGFloat, height: CGFloat) -> MushafRenderedPage? {
         guard !isDegenerate(width: width, height: height),
               !Settings.shared.resolvedMushafPageLanguage.isPDF,
-              page.paginationKey == displayedPaginationKey,
-              isRestingGeometry(width: width, height: height) else { return nil }
+              page.paginationKey == displayedPaginationKey else { return nil }
+        let resting = isRestingGeometry(width: width, height: height)
+        guard resting || isFirstBand(width: width, height: height) else {
+            fitTrace("INLINE refused \(traceLabel(page)) \(Int(width.rounded()))x\(Int(height.rounded())): band unproven")
+            return nil
+        }
         let signature = settingsSignature
         let key = cacheKey(page: page, width: width, height: height, signature: signature)
         if let hit = cache.object(forKey: key) { return hit }
@@ -7724,7 +7760,7 @@ enum MushafPageRenderCache {
         cache.setObject(rendered, forKey: key)
         noteLatest(page: page, width: width, budget: height, rendered: rendered, signature: signature)
         settledGeometries.insert(geometryToken(width: width, height: height))
-        fitTrace("INLINE \(traceLabel(page)) \(Int(width.rounded()))x\(Int(height.rounded())) joined=\(joined ? 1 : 0) ms=\(Int(Date().timeIntervalSince(started) * 1000))")
+        fitTrace("INLINE \(traceLabel(page)) \(Int(width.rounded()))x\(Int(height.rounded())) joined=\(joined ? 1 : 0) band=\(resting ? "rest" : "first") ms=\(Int(Date().timeIntervalSince(started) * 1000))")
         return rendered
     }
 

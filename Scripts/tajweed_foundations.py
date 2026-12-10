@@ -261,6 +261,67 @@ CORRECTIONS: list[tuple[str, str]] = [
     # The tongue's ten exits: its own sum has FOUR threes (ج ش ي, ط د ت, ص س ز, ظ ذ ث), twelve letters (2026-11-20).
     ("Notice that three of the ten hold three letters each. Those nine letters are",
      "Notice that four of the ten hold three letters each. Those twelve letters are"),
+    # The small seen over a saad (2026-12-08). The lessons said the saad is what Hafs reads in وَيَبۡصُۜطُ
+    # (2:245) and بَصۜۡطَةٗ (7:69), with the seen only recording another transmission. The Madinah mushaf's
+    # own notes say the opposite (اصطلاحات الضبط, 1441 printing): «ووضع السين فوق الصاد ... يدل على قراءتها
+    # بالسين لا بالصاد لحفص من طريق الشاطبية. فإن وضعت السين تحت الصاد دل على أن النطق بالصاد أشهر، وذلك في
+    # كلمة المصيطرون. أما كلمة بمصيطر بسورة الغاشية فبالصاد فقط». The reader has painted the two saads
+    # as a seen since 2026-10-12 (`TajweedStore.isSadReadAsSeen`), and the word card's notes say so too.
+    ("where it records an alternative letter and not a pause.",
+     "where it tells you which letter to read and is not a pause."),
+    ("There the س records a variant letter, not a pause.",
+     "There the small س tells you which letter to read, not to pause."),
+    ("In this riwayah the ص is the letter carrying the vowel or the sukoon, so the ص is the letter you read. In the first three the mushaf also prints a small س beside it, recording the reading with س that other transmissions carry; 88:22 is printed with a bare ص. Reciters differ over how far the س may be used within Hafs, 52:37 being the place it is argued over most, so this is a genuine disagreement rather than a settled point. What the page itself indicates is the ص.",
+     "The mushaf prints a small س with the first three, and the notes at the back of the Madinah mushaf say what it means. Over the ص, as in وَيَبۡصُۜطُ and بَصۜۡطَةٗ, it means Hafs by ash-Shatibiyyah reads a س there and not a ص. In ٱلۡمُصَۜيۡطِرُونَ the Madinah print sets the small س under the ص instead (this app's text draws it above), and there it means the ص is the better known reading, with the س read as well. بِمُصَيۡطِرٍ at 88:22 carries no small س and is read with the ص only."),
+    ("Four words written with ص for a root س. Read the letter carrying the vowel.",
+     "Four words written with ص for a root س. A small س over the ص means read a س."),
+    ("Read the ص; the small س records the other reading",
+     "Read a س: the small س over the ص says so"),
+    ("Read straight through and sound the ص.",
+     "Read straight through, and read the letter as a س."),
+    ("The saktas are a fixed list of places; elsewhere the small س records a variant letter.",
+     "The saktas are a fixed list of places; over a ص the small س names the letter to read."),
+    ("The ص carries the sukoon, so the ص is what you read; the small س records the other reading.",
+     "The small س over the ص means Hafs reads a س here, not a ص."),
+    ("The same marking, and the word reciters of Hafs argue over most.",
+     "Here the ص is the better known reading, and the س is read as well."),
+    # The quiz keeps its answer at the third choice: the two choices trade places in meaning.
+    ("Read the ص, with the س recorded as another transmitted reading",
+     "Read a س, not the ص the word is written with"),
+    ("Read a س in place of the ص",
+     "Read the ص and pass over the small س"),
+    ("The vowel and sukoon sit on the ص, so the ص is what is read here. The small س is an annotation preserving the reading with س that other transmissions carry.",
+     "The notes at the back of the Madinah mushaf say it outright: a small س over the ص means Hafs by ash-Shatibiyyah reads the word with a س, not a ص. That is the case here and in وَيَبۡصُۜطُ at 2:245."),
+]
+
+# One vowel order everywhere: fatha, kasra, damma (ba bi bu, baa bii buu, an in un), the Qaida
+# Noorania's order and the one the app's alphabet pages already teach. Abu, 2026-12-09: "Sometimes
+# we have baa buu bii other times baa bii buu let's be consistent what do most use online what's
+# the standard one and let's be consistent everywhere". Tilawa's drills and mark lists mostly run
+# a, u, i; these put them in order. Unlike CORRECTIONS, one drill can sit in several lessons
+# (بَا  بُو  بِي is in madd-letters and madd-tabii), so each entry is (old, new, count): `old` must
+# occur exactly `count` times across Tilawa's text, or the build fails, and every one is replaced.
+# Left as written on purpose: the madd letters named alif, waw, ya (their classical order, حروف
+# المد: الألف والواو والياء), the mnemonic نُوحِيهَا read in its own order, the heavy letters' five
+# levels ordered by weight, ra's heavy-heavy-light drills, and captions describing one word's vowels.
+ORDER_CORRECTIONS: list[tuple[str, str, int]] = [
+    ("بَا  بُو  بِي", "بَا  بِي  بُو", 2),
+    ("baa  buu  bii", "baa  bii  buu", 2),
+    ("بَ بَا  /  بُ بُو  /  بِ بِي", "بَ بَا  /  بِ بِي  /  بُ بُو", 1),
+    ("ba baa / bu buu / bi bii", "ba baa / bi bii / bu buu", 1),
+    ("ءَا  أُو  إِي", "ءَا  إِي  أُو", 1),
+    ("'aa  'uu  'ii", "'aa  'ii  'uu", 1),
+    # The tanween lesson's "each doubled mark is its own vowel plus a noon".
+    ("ـٌ = ـُ + نْ    ـٍ = ـِ + نْ    ـً = ـَ + نْ", "ـً = ـَ + نْ    ـٍ = ـِ + نْ    ـٌ = ـُ + نْ", 1),
+    ("-un = -u + n   /   -in = -i + n   /   -an = -a + n", "-an = -a + n   /   -in = -i + n   /   -un = -u + n", 1),
+    # Reading the Script: the stacked and slanted tanween marks.
+    ("Stacked ٌ ٍ ً", "Stacked ً ٍ ٌ", 1),
+    ("Slanted ٗ ٞ ٖ", "Slanted ٗ ٖ ٞ", 2),
+    ("the slanted forms ٗ ٞ ٖ,", "the slanted forms ٗ ٖ ٞ,", 1),
+    # Stopping: the endings that are dropped.
+    ("ـَ ـُ ـِ", "ـَ ـِ ـُ", 1),
+    ("ـٌ  ـٍ", "ـٍ  ـٌ", 1),
+    ("The written damma, fatha or kasra is dropped", "The written fatha, kasra or damma is dropped", 1),
 ]
 
 # ---------------------------------------------------------------------------------------------
@@ -862,7 +923,7 @@ MERGES["tanween-shapes"] = {
         {"surahId": 2, "ayahNumber": 143, "word": "أُمَّةٗ وَسَطٗا", "focus": "The slanted fathatayn meets a و, so the hidden noon merges into it with a hum: ummataw-wasatan."},
     ],
     "words": [
-        {"label": "Stacked: the hidden noon is said clearly", "items": [("بًا", "ban"), ("بٌ", "bun"), ("بٍ", "bin"), ("قُرۡءَانًا عَرَبِيًّا", "quraanan arabiyyan")]},
+        {"label": "Stacked: the hidden noon is said clearly", "items": [("بًا", "ban"), ("بٍ", "bin"), ("بٌ", "bun"), ("قُرۡءَانًا عَرَبِيًّا", "quraanan arabiyyan")]},
         {"label": "Staggered: do not pronounce the noon normally", "items": [("أُمَّةٞ قَدۡ", "ummatun(g) qad", "hidden, with a hum"), ("صِرَٰطٖ مُّسۡتَقِيمٖ", "siraatim-mustaqeem", "merged into the mim"), ("أُمَّةٗ وَسَطٗا", "ummataw-wasatan", "merged into the waw, with a hum")]},
     ],
 }

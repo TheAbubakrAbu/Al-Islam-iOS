@@ -30,6 +30,15 @@ final class AyahActionLayoutTests: XCTestCase {
         XCTAssertEqual(AyahActionLayout.rowSizes(count: 10), [3, 3, 2, 2])
     }
 
+    /// The pills (2026-12-09) go two across: pairs, and a group's odd one out across the whole row.
+    func testPillsGoTwoAcrossWithTheOddOneWide() {
+        XCTAssertEqual(AyahActionLayout.rowSizes(count: 1, columns: 2), [1])
+        XCTAssertEqual(AyahActionLayout.rowSizes(count: 2, columns: 2), [2])
+        XCTAssertEqual(AyahActionLayout.rowSizes(count: 5, columns: 2), [2, 2, 1])
+        XCTAssertEqual(AyahActionLayout.rowSizes(count: 6, columns: 2), [2, 2, 2])
+        XCTAssertEqual(AyahActionLayout.rows(of: ["a", "b", "c"], columns: 2), [["a", "b"], ["c"]])
+    }
+
     func testNothingAndOne() {
         XCTAssertEqual(AyahActionLayout.rowSizes(count: 0), [])
         XCTAssertEqual(AyahActionLayout.rowSizes(count: 1), [1])

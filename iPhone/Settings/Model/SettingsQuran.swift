@@ -834,7 +834,7 @@ extension Settings {
     /// its own captions on the script-style row); every Hijazi mark style is the Hijazi face.
     static func arabicFace(forQuranFontName fontName: String) -> IslamArabicFace? {
         switch normalizedArabicFontName(fontName) {
-        case hafsUthmaniFontName, warshUthmaniFontName: return .uthmani
+        case hafsUthmaniFontName, hafsUthmaniProseFontName, warshUthmaniFontName: return .uthmani
         case indopakFontName: return .indopak
         case kufiFontName: return .kufi
         case systemArabicFontName: return .basic
@@ -844,7 +844,8 @@ extension Settings {
 
     static func isUthmaniArabicFont(_ fontName: String) -> Bool {
         let trimmed = fontName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed == hafsUthmaniFontName || trimmed == legacyQiraatFontName
+        // The prose twin is the same Uthmani face with the dots under a word's last yaa.
+        return trimmed == hafsUthmaniFontName || trimmed == hafsUthmaniProseFontName || trimmed == legacyQiraatFontName
     }
 
     static func isNonHafsQiraah(_ qiraah: String?) -> Bool {
@@ -983,7 +984,11 @@ extension Settings {
         // Madani (and Automatic on a non-Nafi reading): everything is set in the Hafs face. It
         // carries both wasl notations now - the saad-topped alef AND the Sousi bare-alef dot
         // clusters (ported ligatures) - plus the filled/hollow imaalah marks, so the dot readings
-        // no longer need the separate Basri face.
+        // no longer need the separate Basri face. "Dots under the last yaa" picks the same face with
+        // the dots (`UthmaniProse.ttf`), where this process ships it.
+        if selectedFontName.trimmingCharacters(in: .whitespacesAndNewlines) == hafsUthmaniProseFontName {
+            return drawableArabicFontName(hafsUthmaniProseFontName)
+        }
         return hafsUthmaniFontName
     }
 

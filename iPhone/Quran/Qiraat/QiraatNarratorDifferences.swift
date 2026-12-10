@@ -202,16 +202,10 @@ struct RiwayahDifferencesSection: View {
                 }
 
                 if loading && examples.isEmpty {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Finding the places…")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
+                    LoadingStateView("Finding the places…", symbol: "arrow.left.and.right.text.vertical")
                 } else if examples.isEmpty {
-                    Text("\(name) reads no word differently from Hafs at the places checked; the differences are in the marks, which the Qiraat Explorer shows in full.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("\(name) reads no word differently from Hafs at the places checked; the differences are in the marks, which the Qiraat Explorer shows in full.",
+                                   symbol: "checkmark.circle")
                 }
 
                 ForEach(shown) { example in

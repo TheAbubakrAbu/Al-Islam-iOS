@@ -862,7 +862,9 @@ enum MakhrajChart: CaseIterable {
     /// `Makharij2`, the grey head with every letter written at its place.
     case places
 
-    var assetName: String { self == .areas ? "Makhaarij1" : "Makhaarij2" }
+    /// The asset catalog's own names, spelled the old way on purpose: a transliteration sweep (4.6.7)
+    /// respelled these to "Makhaarij" and both pictures went blank. Pinned by `MakhrajChartAssetTests`.
+    var assetName: String { self == .areas ? "Makharij1" : "Makharij2" }
     var label: String { self == .areas ? String(localized: "The five areas") : String(localized: "Every letter's place") }
     private var pixelSize: CGSize { self == .areas ? CGSize(width: 1024, height: 561) : CGSize(width: 1600, height: 1257) }
     var aspectRatio: CGFloat { pixelSize.width / pixelSize.height }

@@ -1017,7 +1017,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("THE MUSLIM READING", [
                       .text("Ibn al-Qayyim, in Hidaayat al-Hayaara, quotes from Isaiah the Arabs routed before drawn swords and bent bows, from the severity of the battle, and says what it describes:"),
-                      .quote("“This tells of what befell the worshippers of idols at the hands of the Messenger of Allah (peace and blessings be upon him) and his Companions on the day of Badr and the day of Hunayn.” (Ibn al-Qayyim, Hidaayat al-Hayaara)"),
+                      .quote("“This tells of what befell the worshippers of idols at the hands of the Messenger of Allah (peace and blessings be upon him) and his Companions on the day of Badr and the day of Hunayn, and in other battles besides.” (Ibn al-Qayyim, Hidaayat al-Hayaara, p. 194)"),
                       .text("Ibn Kathir quotes the same lines in al-Bidaayah wan-Nihaayah. Later Muslim writers carried the reading back to the start of the oracle, to the flight that came before Badr, and line by line it fits."),
                       .text("They fled from the drawn sword. The chiefs of Quraysh met to decide whether to hold him, kill him or drive him out, and he left Makkah by night with Abu Bakr:"),
                       .quran("8:30"),
@@ -1039,7 +1039,7 @@ extension ProphetMiraclesView {
                   SignSection("THE OTHER READING", [
                       .text("Jewish and Christian commentators place the oracle in Isaiah's own century, the eighth before Christ, when the kings of Assyria campaigned against the tribes of north Arabia; Kedar is named among the peoples the Assyrian inscriptions record defeating. On that reading the fugitives are caravans of Dedan caught in those wars, Tema shelters them, and the year is the time left before Assyria broke Kedar's power. The rock of Isaiah 42 is read as Sela, the rock city of Edom (2 Kings 14:7), or simply as the people of the cliffs."),
                       .card(.table("Readings", columns: ["In Isaiah", "Muslim reading", "Jewish, Christian"], rows: [
-                          ["Kedar routed", "Badr (Ibn al-Qayyim)", "Assyria's campaigns"],
+                          ["Kedar routed", "Badr (Ibn al-Qayyim, Hidaayat al-Hayaara, p. 194)", "Assyria's campaigns"],
                           ["Men in flight", "The Hijrah (modern)", "Caravans of Dedan in war"],
                           ["Within a year", "Badr, a year and a half on", "Until Assyria broke Kedar"],
                           ["The rock (Isaiah 42)", "The Arabs; later, Sal'", "Sela, Edom's rock city"],
@@ -1063,8 +1063,8 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("THE MUSLIM READING", [
                       .text("This is one of the oldest of the readings. Ibn Taymiyyah relays it from the scholars before him, in the Arabic version they knew, in which the watchman sees two riders coming, one on a donkey and the other on a camel, and one says to the other, Babylon is fallen:"),
-                      .quote("“They said: the rider of the donkey is the Messiah, and the rider of the camel is Muhammad (peace and blessings be upon him), and he is better known for riding the camel than the Messiah for riding the donkey. And through Muhammad the idols of Babylon fell.” (Ibn Taymiyyah, al-Jawaab as-Sahih)"),
-                      .text("Ibn al-Qayyim gives the same reading in Hidaayat al-Hayaara, adding that the rider of the donkey is the Messiah by the Christians' own account as well as ours, and that the idols of Babylon fell through Muhammad, not through the Messiah; al-Maawardi, al-Qurtubi and al-Qaraafi quote the passage too. The Gospels tell that Isa rode into Jerusalem on a donkey (Matthew 21:5–7), and the Prophet was a man of the Arabs, the people of the camel."),
+                      .quote("“They said: the rider of the donkey is the Messiah, and the rider of the camel is Muhammad (peace and blessings be upon him), and he is better known for riding the camel than the Messiah for riding the donkey. And through Muhammad the idols of Babylon fell.” (Ibn Taymiyyah, al-Jawaab as-Sahih 5/249)"),
+                      .text("Ibn al-Qayyim gives the same reading in Hidaayat al-Hayaara (p. 168), adding that the rider of the donkey is the Messiah by the Christians' own account as well as ours, and that the idols of Babylon fell through Muhammad, not through the Messiah; al-Maawardi (A‘laam an-Nubuwwah, p. 151) and al-Qurtubi (al-I‘laam, p. 275) quote the passage too. The Gospels tell that Isa rode into Jerusalem on a donkey (Matthew 21:5–7), and the Prophet was a man of the Arabs, the people of the camel."),
                       .card(.tree("The two riders", note: "The Messiah by the Christians' own account as well as ours, said Ibn al-Qayyim.", branches: [
                           ArticleBranch("On a donkey: Isa", "He rode into Jerusalem on a donkey (Matthew 21:5–7)"),
                           ArticleBranch("On a camel: Muhammad", "A man of the Arabs, the people of the camel"),
@@ -1080,7 +1080,7 @@ extension ProphetMiraclesView {
                           ["The riders", "Isa, then Muhammad", "Army columns, or messengers"],
                           ["Babylon is fallen", "Persia's kingdom, after him", "To Cyrus, 539 BC"],
                           ["The broken idols", "Fell through Muhammad", "Babylon's own gods"],
-                      ], note: "Ibn Taymiyyah relays the Muslim reading from the scholars before him; Ibn al-Qayyim, al-Maawardi, al-Qurtubi and al-Qaraafi give it too.")),
+                      ], note: "Ibn Taymiyyah relays the Muslim reading from the scholars before him; Ibn al-Qayyim, al-Maawardi and al-Qurtubi give it too.")),
                   ]),
                   SignSection("A NOTE", [
                       .text("This is a reading, argued, not a proof text. The Hebrew can be read as troops of riders rather than two men, and the city of Babylon had long been a ruin when the Muslims came to Iraq. What can fairly be said is that the vision pairs a rider of donkeys with a rider of camels and puts the fall of Babylon's kingdom and the breaking of its idols after them; that Isa is the prophet remembered on a donkey; and that the kingdom which ruled Babylon's land fell, after Muhammad, to the people of the camel."),
@@ -1149,7 +1149,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:3", cite: "Sahih al-Bukhari 3", arabic: 84...92, english: 103...123),
                       .text("The Hebrew of Isaiah's “Read this” is qra na zeh, and qara is the Hebrew form of the Arabic qara’a, the verb of the angel's command, iqra'. The answer, lo yada‘ti sefer, is literally “I do not know a book”, that is, I cannot read. Three times the angel said it and three times he answered, and then came the first words of the Quran:"),
                       .quran("96:1-5"),
-                      .card(.versus(ArticleVersus.Side("The passage", caption: "A book handed to one not learned: “Read this, I pray thee”; and he says, “I am not learned” (Isaiah 29:12)"), ArticleVersus.Side("The Muslim reading", caption: "In Hira the angel said “Read”, iqra'; he answered, “I do not know how to read”, three times (Ahmed Deedat)"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("The passage", caption: "A book handed to one not learned: “Read this, I pray thee”; and he says, “I am not learned” (Isaiah 29:12)"), ArticleVersus.Side("The Muslim reading", caption: "In Hira the angel said “Read”, iqra'; he answered, “I do not know how to read”, three times (Sahih al-Bukhari 3; Ahmed Deedat, What the Bible Says about Muhammad)"), quranic: false)),
                       .text("That he could not read or write is not a weakness Muslims explain away. The Quran calls him the unlettered prophet whom the People of the Book find written in their own books, and gives the reason it matters:"),
                       .quran("29:48"),
                   ]),
@@ -1186,8 +1186,8 @@ extension ProphetMiraclesView {
                       .card(.versus(ArticleVersus.Side("The passage", caption: "Camels cover the land; the flocks of Kedar and the rams of Nebaioth are offered at God's house; its gates are never shut"), ArticleVersus.Side("The Muslim reading", caption: "The classical scholars: “These attributes, all of them, came to pass in Makkah”"), quranic: false)),
                   ]),
                   SignSection("THE MUSLIM READING", [
-                      .text("The classical scholars read this chapter of Makkah. Al-Maawardi in A‘laam an-Nubuwwah, Ibn Taymiyyah in al-Jawaab as-Sahih, Ibn al-Qayyim in Hidaayat al-Hayaara and al-Qaraafi all quote it, in an Arabic version whose gates “are opened night and day and never shut, and they take you as their qiblah”, and they reach the same verdict:"),
-                      .quote("“These attributes, all of them, came to pass in Makkah.” (Ibn Taymiyyah, al-Jawaab as-Sahih, relaying the scholars before him)"),
+                      .text("The classical scholars read this chapter of Makkah. Al-Maawardi in A‘laam an-Nubuwwah (p. 151), Ibn Taymiyyah in al-Jawaab as-Sahih (5/255) and Ibn al-Qayyim in Hidaayat al-Hayaara (p. 169) all quote it, and Ibn Qutaybah and Ibn al-Qayyim give a longer Arabic version whose gates “are opened night and day and never shut, and they take you as their qiblah” (Ibn Qutaybah, A‘laam Rasool Allah, p. 180; Hidaayat al-Hayaara, p. 170). They reach the same verdict:"),
+                      .quote("“These attributes, all of them, came to pass in Makkah.” (Ibn Taymiyyah, al-Jawaab as-Sahih 5/256, relaying the scholars before him)"),
                       .text("Nebaioth and Kedar are the first two sons of Isma‘il (Genesis 25:13). Their flocks are offered at a house of God, brought by a multitude of camels from the lands of Arabia. That is the Hajj, as Ibrahim was told to call it:"),
                       .quran("22:27"),
                       .quran("22:36"),
@@ -1195,7 +1195,7 @@ extension ProphetMiraclesView {
                       .quran("3:96-97"),
                       .text("And its gates are not shut, day or night. The Prophet forbade the guardians of the House to keep anyone from it at any hour:"),
                       .hadith("tirmidhi:868", cite: "Jami‘ at-Tirmidhi 868", arabic: 32...49, english: 3...27),
-                      .card(.tree("In Makkah, line by line", note: "Read so by al-Maawardi, Ibn Taymiyyah, Ibn al-Qayyim and al-Qaraafi.", branches: [
+                      .card(.tree("In Makkah, line by line", note: "Read so by Ibn Qutaybah, al-Maawardi, Ibn Taymiyyah and Ibn al-Qayyim.", branches: [
                           ArticleBranch("A multitude of camels", "From the lands of Arabia: the Hajj (22:27)"),
                           ArticleBranch("Kedar and Nebaioth", "The first two sons of Isma‘il; their flocks offered (22:36)"),
                           ArticleBranch("The house of my glory", "The first House, raised by Ibrahim and Isma‘il (3:96–97)"),
@@ -1225,8 +1225,8 @@ extension ProphetMiraclesView {
                       .quote("“Sing, O barren, thou that didst not bear; break forth into singing, and cry aloud, thou that didst not travail with child: for more are the children of the desolate than the children of the married wife, saith the LORD. Enlarge the place of thy tent, and let them stretch forth the curtains of thine habitations: spare not, lengthen thy cords, and strengthen thy stakes; For thou shalt break forth on the right hand and on the left; and thy seed shall inherit the Gentiles, and make the desolate cities to be inhabited.” (Isaiah 54:1–3, KJV)"),
                   ]),
                   SignSection("THE MUSLIM READING", [
-                      .text("Ibn Taymiyyah, Ibn al-Qayyim, al-Qurtubi and Ibn Kathir all read the barren one as Makkah, and Ibn Taymiyyah gives the reason:"),
-                      .quote("“By the barren one he means Makkah, for she bore no prophet before ours. And he cannot mean Jerusalem by the barren one, for it is the house of the prophets and the mine of revelation.” (Ibn Taymiyyah, al-Jawaab as-Sahih)"),
+                      .text("Ibn Taymiyyah, Ibn al-Qayyim (Hidaayat al-Hayaara, p. 171), al-Qurtubi (al-I‘laam, pp. 278–279) and Ibn Kathir (al-Bidaayah wan-Nihaayah 9/110) all read the barren one as Makkah, and Ibn Taymiyyah relays the reason from the scholars before him:"),
+                      .quote("“By the barren one he means Makkah, for she bore no prophet before ours. And he cannot mean Jerusalem by the barren one, for it is the house of the prophets and the mine of revelation.” (Ibn Taymiyyah, al-Jawaab as-Sahih 5/259)"),
                       .text("Al-Qaraafi read it also of Hajar, the mother of the Arabs, given the good news that her offspring would be greater than Sarah's. Two women stand behind the verse in Genesis, and Paul himself read it of them: Sarah, the wife, from whose line came Israel and prophet after prophet; and Hajar, sent away into the desert with her son, in whose valley no prophet arose after Isma‘il for more than two thousand years, until the last. He hoped that his followers would be the greater number:"),
                       .hadith("bukhari:4981", cite: "Sahih al-Bukhari 4981", arabic: 43...49, english: 29...47),
                       .card(.tree("Two women behind the verse", note: "Al-Qaraafi read the barren one also as Hajar, whose offspring would be greater than Sarah's.", branches: [
@@ -1334,7 +1334,7 @@ extension ProphetMiraclesView {
                   ]),
                   SignSection("THE MUSLIM READING", [
                       .text("The classical scholars quoted it as part of the Zabur, the book given to Dawud, and argued that its king must be a prophet who came after him. Ibn Taymiyyah relays the argument from the scholars before him, and Ibn al-Qayyim and al-Qurtubi make it too:"),
-                      .quote("“They said: no one among the prophets after Dawud girded the sword except Muhammad.” (Ibn Taymiyyah, al-Jawaab as-Sahih)"),
+                      .quote("“They said: no one among the prophets after Dawud girded the sword except Muhammad.” (Ibn Taymiyyah, al-Jawaab as-Sahih 5/237)"),
                       .card(.versus(ArticleVersus.Side("The passage", caption: "A king fairer than the children of men, grace on his lips, girded with a sword; the peoples fall under him"), ArticleVersus.Side("The Muslim reading", caption: "“No one among the prophets after Dawud girded the sword except Muhammad”: the scholars Ibn Taymiyyah relays"), quranic: false)),
                       .text("Isa did not take up the sword; in the Gospels he tells the disciple who drew one to put it back in its place (Matthew 26:52). The prophet after Dawud who rode out because of truth, whose enemies fell before him and whose name the peoples praise in every generation, is the one the Quran describes with his Companions, forceful against the disbelievers and merciful among themselves:"),
                       .quran("48:29"),
@@ -1493,7 +1493,7 @@ extension ProphetMiraclesView {
                       ], title: "The night, step by step")),
                   ]),
                   SignSection("WHY THE TEST MATTERS", [
-                      .text("This is the one sign he was made to defend in public, on the spot, to people who wanted him discredited. A liar says as little as possible; he answered a demand for verifiable detail about a place he had no way of having seen. When it was put to Abu Bakr he said that if the Prophet said it then it is true, and he was called aS-Siddeeq, the one who affirms (al-Haakim, al-Mustadrak, from A’ishah; graded Sahih by al-Albani in as-Silsilah as-Sahihah)."),
+                      .text("This is the one sign he was made to defend in public, on the spot, to people who wanted him discredited. A liar says as little as possible; he answered a demand for verifiable detail about a place he had no way of having seen. When it was put to Abu Bakr he said that if the Prophet said it then it is true, and he was called aS-Siddeeq, the one who affirms (al-Haakim, al-Mustadrak 4407, from A’ishah; graded Sahih by al-Albani in as-Silsilah as-Sahihah 306)."),
                       .card(.versus(ArticleVersus.Side("A liar", caption: "Says as little as possible"), ArticleVersus.Side("He answered", caption: "A demand for **verifiable detail** about a place he had no way of having seen"), quranic: false)),
                   ]),
               ]),
@@ -1849,7 +1849,7 @@ extension ProphetMiraclesView {
                       .hadith("bukhari:3584", cite: "Sahih al-Bukhari 3584", arabic: 55...93, english: 37...102),
                   ]),
                   SignSection("WHO HEARD IT", [
-                      .text("Those in the mosque heard it, and it is reported by several Companions, among them Jabir, Ibn Umar and Anas. Al-Hasan al-BaSri used to weep at this hadith and say: a piece of wood yearns for the Messenger of Allah, and you have more right to yearn for him than it did (Ibn Kathir, al-Bidaayah wa an-Nihaayah, from al-Baghawi's narration)."),
+                      .text("Those in the mosque heard it, and it is reported by several Companions, among them Jabir, Ibn Umar and Anas. Al-Hasan al-BaSri used to weep at this hadith and say: a piece of wood yearns for the Messenger of Allah, and you have more right to yearn for him than it did (Ibn Kathir, al-Bidaayah wa an-Nihaayah 8/682, from al-Baghawi's narration)."),
                       .card(.tree("Who reports it", note: "Those in the mosque heard it.", branches: [
                           ArticleBranch("Jabir", "A Companion who reports it"),
                           ArticleBranch("Ibn Umar", "A Companion who reports it"),

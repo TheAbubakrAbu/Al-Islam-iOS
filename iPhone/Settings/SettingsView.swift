@@ -172,6 +172,8 @@ struct SettingsSearchEntry: Identifiable {
         /// Settings › Widgets (2026-12-06): how to place one, what changes them, and every widget.
         case widgets
         case credits
+        /// What's New (WhatsNew.swift): every release's notes, as a page.
+        case whatsNew
         /// One credited source on the Credits page (`CreditItem.id`): the page opens scrolled to it.
         case credit(String)
         /// A page's own sub-screen, pushed directly (the page enums live in SettingsSearch.swift).
@@ -219,6 +221,7 @@ struct SettingsSearchEntry: Identifiable {
             case .tutorial, .tutorials: return TutorialTab.doorSymbol
             case .widgets: return WidgetsSettingsSection.rowImage
             case .credits: return "scroll.fill"
+            case .whatsNew: return "sparkles"
             case .credit: return "link"
             #if HAS_ADHAN
             case .notificationsPage(let page): return page.systemImage
@@ -248,6 +251,7 @@ struct SettingsView: View {
     #endif
 
     @State private var showingCredits = false
+    @State private var showingWhatsNew = false
     #if os(iOS)
     @State private var showingLanguagePicker = false
     #endif
@@ -579,7 +583,20 @@ struct SettingsView: View {
         // (The Classic Look switch used to be scrolled to here by "-scrollToClassicLook". It lives on
         // Appearance's Look and Feel page now: "-settingsOpen appearanceLook" lands on it.)
         settingsListChrome(
-            List { settingsListContent(split: false) },
+            ScrollViewReader { proxy in
+                List { settingsListContent(split: false) }
+                    #if DEBUG
+                    // `-scrollToCredits`: the CREDITS section (What's New, the version) sits at the
+                    // foot of the list, out of a headless screenshot's reach without this.
+                    // The tab is built under the launch cover, so it waits for the reveal first.
+                    .task {
+                        guard ProcessInfo.processInfo.arguments.contains("-scrollToCredits") else { return }
+                        await AppReveal.waitUntilRevealed()
+                        try? await Task.sleep(nanoseconds: 1_200_000_000)
+                        proxy.scrollTo(Self.creditsAnchor, anchor: .top)
+                    }
+                    #endif
+            },
             disableNowPlayingInset: false
         )
         // The iPhone stack only: the iPad/Mac sidebar stays a list (see `usesGrid`).
@@ -983,9 +1000,8 @@ struct SettingsView: View {
 
         Section(header: SectionPillHeader(title: String(localized: "SETTING RESULTS"), count: results.count, icon: "magnifyingglass")) {
             if results.isEmpty {
-                Text(aiOnly.isEmpty ? String(localized: "No settings match your search.") : String(localized: "No keyword matches. See the AI results above."))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView(message: Text(aiOnly.isEmpty ? String(localized: "No settings match your search.") : String(localized: "No keyword matches. See the AI results above.")),
+                               symbol: "magnifyingglass", size: aiOnly.isEmpty ? .page : .row)
             }
 
             ForEach(results) { entry in
@@ -1330,9 +1346,13 @@ struct SettingsView: View {
 
     /// `grid`: the three actions as one row of tiles, the profile row's three-across grammar. The
     /// website and email lines stay rows: they are text to read and copy, not buttons.
+    /// The CREDITS section's first row, which `-scrollToCredits` (DEBUG) scrolls to.
+    static let creditsAnchor = "settings-credits"
+
     private func creditsSection(grid: Bool) -> some View {
         Section(header: SectionIconHeader(String(localized: "CREDITS"), icon: "scroll.fill")) {
             creditsIntro
+                .id(Self.creditsAnchor)
             #if os(iOS)
             if grid {
                 creditsTiles
@@ -1346,6 +1366,11 @@ struct SettingsView: View {
             viewCreditsButton
             openAppSettingsButton
             leaveReviewButton
+            #endif
+            #if os(iOS)
+            // A row in both modes, under the tiles: What's New opens on its own after an update
+            // (WhatsNew.swift), and this is the way back to it.
+            whatsNewButton
             #endif
             websiteRow
             contactRow
@@ -1398,6 +1423,22 @@ struct SettingsView: View {
         }
         #endif
     }
+
+    #if os(iOS)
+    private var whatsNewButton: some View {
+        Button {
+            settings.hapticFeedback()
+            showingWhatsNew = true
+        } label: {
+            toolLabel(String(localized: "What's New"), systemImage: "sparkles",
+                      subtitle: String(localized: "What changed in version \(WhatsNewCenter.installedVersion)").localizedDigits)
+        }
+        .sheet(isPresented: $showingWhatsNew) {
+            WhatsNewView(releases: WhatsNewCatalog.releases)
+                .smallMediumSheetPresentation(startLarge: true)
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var leaveReviewButton: some View {
@@ -2053,7 +2094,7 @@ struct SettingsAppearanceView: View {
             #endif
 
             #if os(iOS)
-            SettingsCaption(String(localized: "Anas ibn Malik (may Allah be pleased with him) said, “The most beloved of colors to the Messenger of Allah (peace be upon him) was green.”"))
+            SettingsCaption(String(localized: "Anas ibn Malik (may Allah be pleased with him) said, “The most beloved of colors to the Messenger of Allah (peace be upon him) was green.” (aT-Tabaraani, al-Mu‘jam al-AwsaT 5731; graded hasan by al-Albani, as-Silsilah as-Sahihah 2054) (aT-Tabaraani, al-Mu‘jam al-AwsaT 5731; graded hasan by al-Albani, as-Silsilah as-Sahihah 2054)"))
                 .padding(.vertical, 2)
             #endif
         }

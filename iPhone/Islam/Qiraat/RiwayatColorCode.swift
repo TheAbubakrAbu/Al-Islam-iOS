@@ -213,13 +213,7 @@ struct RiwayahRuleCard: View {
 /// The row a card shows while the nineteen packs load.
 struct RiwayahColorCodeLoadingRow: View {
     var body: some View {
-        HStack(spacing: 10) {
-            ProgressView()
-            Text("Reading every riwayah’s legend…")
-                .font(.footnote)
-                .foregroundColor(.secondary)
-        }
-        .padding(.vertical, 4)
+        LoadingStateView("Reading every riwayah’s legend…", symbol: "paintpalette")
     }
 }
 

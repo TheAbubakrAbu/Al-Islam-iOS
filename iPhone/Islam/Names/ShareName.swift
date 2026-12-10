@@ -274,7 +274,7 @@ struct NameShareSheet: View {
                     }
                 } else {
                     // First render only.
-                    ProgressView()
+                    LoadingStateView(message: nil, symbol: "photo", size: .page)
                 }
             case .text:
                 // The name's English content, its own direction in either interface.

@@ -91,4 +91,37 @@ final class WordStudyTests: XCTestCase {
         XCTAssertEqual(WordSigns.signs(tokens: tokens, index: 0).map(\.key), ["permissible"])
         XCTAssertEqual(WordSigns.signs(tokens: tokens, index: 2).map(\.key), [])
     }
+
+    /// The small seen is a short pause only where a word ends on it. Over a saad inside a word it
+    /// says how the saad is read (as a seen in 2:245 and 7:69; a saad, with the seen allowed, in
+    /// 52:37), and until 2026-12-08 the card told the reader to pause in the middle of those three
+    /// words. The five words that end on the sign keep it, and no other word of the Quran has it.
+    func testASmallSeenInsideAWordIsNotAShortPause() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        var pauses: [String] = []
+        var insideAWord: [String] = []
+        for surah in data.quran {
+            for ayah in surah.ayahs {
+                let tokens = WordTokens.tokens(in: ayah.rawArabicText(surahId: surah.id, qiraahOverride: ""))
+                for index in tokens.indices where tokens[index].unicodeScalars.contains(where: { $0.value == 0x06DC }) {
+                    let keys = WordSigns.signs(tokens: tokens, index: index).map(\.key)
+                    if keys.contains("shortPause") {
+                        pauses.append("\(surah.id):\(ayah.id)")
+                    } else {
+                        insideAWord.append("\(surah.id):\(ayah.id)")
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(pauses, ["18:1", "36:52", "69:28", "75:27", "83:14"])
+        XCTAssertEqual(insideAWord, ["2:245", "7:69", "52:37"])
+
+        // A seen set apart after the word, as a riwayah text may print it, is still that word's pause.
+        let apart = ["\u{0645}\u{064E}\u{0646}\u{06E1}", "\u{06DC}", "\u{0631}\u{064E}\u{0627}\u{0642}\u{0656}"]
+        XCTAssertEqual(WordSigns.signs(tokens: apart, index: 0).map(\.key), ["shortPause"])
+        // The stop sign on بَصۜۡطَةٗۖ stays when its seen goes.
+        let stature = ["\u{0628}\u{064E}\u{0635}\u{06DC}\u{06E1}\u{0637}\u{064E}\u{0629}\u{0657}\u{06D6}"]
+        XCTAssertEqual(WordSigns.signs(tokens: stature, index: 0).map(\.key), ["preferContinue"])
+    }
 }

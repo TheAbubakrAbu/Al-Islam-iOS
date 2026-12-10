@@ -189,9 +189,12 @@ struct ArabicTopicLinkLabel: View {
     /// "Reading Test"), so a result found off its section still says which section it is in.
     var eyebrow: String? = nil
     /// Which face draws the Arabic. `.uthmani` is only for a page whose whole subject is a shape that
-    /// face draws (the stacked ٮحـ); `.plain` is for unmarked text, where the mushaf faces would drop
-    /// the dots of a final yaa and turn بي into the spelling of alif maqSoorah.
-    enum Face { case reader, uthmani, plain }
+    /// face draws (the stacked ٮحـ); `.plain` is for text that must stay in the system font (digits,
+    /// letters outside Arabic). `.dotted` is for unmarked text whose point is a final yaa's dots: it
+    /// follows the reader's face when that face dots a final ي (`arabicFaceDrawsEveryDot`) and falls
+    /// back to the system font under the mushaf and Hijazi faces, which would turn بي into the
+    /// spelling of alif maqSoorah.
+    enum Face { case reader, uthmani, plain, dotted }
     var face: Face = .reader
     /// A symbol at the trailing edge in place of a link's chevron, for a row that is a Button (the
     /// search's scroll-to rows draw the "to the section" arrow).
@@ -203,11 +206,17 @@ struct ArabicTopicLinkLabel: View {
     private static let tileSide: CGFloat = 46
     #endif
 
+    /// `.dotted` in the reader's face: only when that face keeps a final yaa's dots.
+    private var dottedUsesReaderFace: Bool {
+        settings.useFontArabic && arabicFaceDrawsEveryDot(settings.nonQuranArabicFontName)
+    }
+
     private var usesArabicFace: Bool {
         switch face {
         case .reader: return settings.useFontArabic
         case .uthmani: return true
         case .plain: return false
+        case .dotted: return dottedUsesReaderFace
         }
     }
 
@@ -217,6 +226,7 @@ struct ArabicTopicLinkLabel: View {
         case .reader: return settings.useFontArabic && settings.islamUsesCustomArabicFace
         case .uthmani: return true
         case .plain: return false
+        case .dotted: return dottedUsesReaderFace && settings.islamUsesCustomArabicFace
         }
     }
 
@@ -224,7 +234,8 @@ struct ArabicTopicLinkLabel: View {
         switch face {
         case .uthmani: return Font.arabic(Settings.hafsUthmaniFontName, size: base, relativeTo: style)
         case .reader where settings.useFontArabic: return settings.scalableIslamArabicFont(base: base, relativeTo: style)
-        case .reader, .plain: return .system(style)
+        case .dotted where dottedUsesReaderFace: return settings.scalableIslamArabicFont(base: base, relativeTo: style)
+        case .reader, .plain, .dotted: return .system(style)
         }
     }
 
@@ -261,7 +272,7 @@ struct ArabicTopicLinkLabel: View {
 
                 if let preview {
                     Text(preview)
-                        .font(arabicFont(base: 17, relativeTo: face == .plain ? .callout : .body))
+                        .font(arabicFont(base: 17, relativeTo: face == .plain || (face == .dotted && !dottedUsesReaderFace) ? .callout : .body))
                         .arabicFontDesign(custom: usesCustomFace)
                         .foregroundColor(settings.accentColor.color.opacity(0.85))
                         .lineLimit(1)
@@ -351,6 +362,11 @@ struct DefaultTashkeelView: View {
         settings.useFontArabic ? settings.scalableIslamArabicFont(base: base, relativeTo: style) : .system(style)
     }
 
+    /// The bare pairs take the reader's face only when it keeps a final yaa's dots.
+    private var bareUsesReaderFace: Bool {
+        settings.useFontArabic && arabicFaceDrawsEveryDot(settings.nonQuranArabicFontName)
+    }
+
     /// The modifiers go on the Arabic alone: opting the whole tile out of the rounded design, or
     /// raising its type floor, would restyle the English captions under it too.
     private func heroArabic(_ text: String, base: CGFloat, relativeTo style: Font.TextStyle) -> some View {
@@ -365,12 +381,19 @@ struct DefaultTashkeelView: View {
             HStack(alignment: .top, spacing: 8) {
                 ForEach(Self.heroPairs, id: \.bare) { pair in
                     VStack(spacing: 4) {
-                        // Plain print, as unmarked text is: the mushaf faces drop a final yaa's dots,
-                        // and a bare, undotted بى is the spelling of alif maqSoorah ("baa", not "bee").
-                        Text(pair.bare)
-                            .font(.title)
-                            .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
-                            .foregroundColor(.secondary)
+                        // In the reader's face when it dots a final yaa (Abu, 2026-12-09: "Let's not use
+                        // basic font if using uthmani/indopak/others"); plain print under the mushaf
+                        // face and Hijazi, which drop those dots, and a bare, undotted بى is the
+                        // spelling of alif maqSoorah ("baa", not "bee").
+                        if bareUsesReaderFace {
+                            heroArabic(pair.bare, base: 28, relativeTo: .title)
+                                .foregroundColor(.secondary)
+                        } else {
+                            Text(pair.bare)
+                                .font(.title)
+                                .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
+                                .foregroundColor(.secondary)
+                        }
 
                         Image(systemName: "arrow.down")
                             .font(.caption.weight(.semibold))

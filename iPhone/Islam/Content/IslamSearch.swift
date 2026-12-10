@@ -1107,7 +1107,7 @@ enum IslamArticleCatalog {
 
     @MainActor
     private static var notFound: AnyView {
-        AnyView(Text(verbatim: AppLanguage.article("Article not found")).foregroundColor(.secondary))
+        AnyView(EmptyStateView(AppLanguage.article("Article not found"), symbol: "doc.text.magnifyingglass", size: .page))
     }
 
     /// One article page with its landing: the heading it opens on, and whether it opens in full. The
@@ -1735,6 +1735,13 @@ enum ArticleBlock {
     /// The outlines several letters shared before the dots, and the letters each stood for
     /// (`LetterShapesCard`). iPhone only; its words live in `LetterShape.all`.
     case letterShapes
+    /// How the ten readings came to us, drawn (QiraatHistoryDiagrams.swift, 2026-12-08): the Prophet ﷺ,
+    /// his Companions, the six cities and the ten imams (`QiraatJourneyCard`); the seven readers beside
+    /// the seven aHruf (`SevenAndSevenCard`); the ten inside the Uthmanic copies inside the seven aHruf
+    /// (`QiraatWithinAhrufCard`). iPhone only; the paragraphs beside them carry their words.
+    case qiraatJourney
+    case sevenAndSeven
+    case qiraatWithinAhruf
 
     // The diagrams of 2026-11-29 (ArticleDiagrams.swift; Abu: "I want more diagrams and explanations
     // and prettier stuff rather than a wall of text"). A view-based page writes the same arguments to
@@ -1925,8 +1932,14 @@ struct ArticleBlockView: View {
                 ScriptStagesCard()
             case .letterShapes:
                 LetterShapesCard()
+            case .qiraatJourney:
+                QiraatJourneyCard()
+            case .sevenAndSeven:
+                SevenAndSevenCard()
+            case .qiraatWithinAhruf:
+                QiraatWithinAhrufCard()
             #else
-            case .scriptStages, .letterShapes:
+            case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .qiraatWithinAhruf:
                 EmptyView()
             #endif
             case .root(let key):
@@ -1966,7 +1979,7 @@ extension ArticleBlock {
         case .door(let door): return door.opens
         case .facts(let key), .mentions(let key): return ProphetFacts.named(key) != nil
         case .root(let key): return ArticleWordRoots.named(key) != nil
-        case .scriptStages, .letterShapes:
+        case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .qiraatWithinAhruf:
             #if os(iOS)
             return true
             #else
@@ -2856,10 +2869,9 @@ struct IslamArticleSearchSections: View {
 
         if titleHits.isEmpty, passages.isEmpty, !isSearching, !hasOtherResults, !showsReference {
             Section {
-                Text(verbatim: openViaHome ? String(localized: "No articles match your search.")
-                                           : AppLanguage.article("No articles match your search."))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView(openViaHome ? String(localized: "No articles match your search.")
+                                           : AppLanguage.article("No articles match your search."),
+                               symbol: "text.magnifyingglass", size: .page)
             }
         }
     }
@@ -3126,10 +3138,9 @@ private struct ArticleSearchResults: View {
                     Section(header: SectionPillHeader(title: translated ? String(localized: "ON THIS PAGE") : "IN THIS ARTICLE",
                                                       count: search.articleHits.count)) {
                         if search.articleHits.isEmpty {
-                            Text(verbatim: translated ? String(localized: "No matches on this page.")
-                                                      : AppLanguage.article("Nothing in this article matches your search."))
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView(translated ? String(localized: "No matches on this page.")
+                                                      : AppLanguage.article("Nothing in this article matches your search."),
+                                           symbol: "text.magnifyingglass")
                         }
 
                         ForEach(search.articleHits) { hit in

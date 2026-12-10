@@ -577,3 +577,71 @@ extension View {
     }
     #endif
 }
+
+#if os(iOS)
+// MARK: - Cards in popovers
+
+/// A card in a popover at a small control (a chip, a term, a legend row), kept ABOVE or BELOW it on
+/// whichever half of the screen leaves it more room, never beside it. Left to choose, UIKit set a tall
+/// card beside a chip in the middle of the screen, where a 320 pt card got about 276 pt and lost both
+/// its edges (Abu, 2026-12-09, the Asim card in the riwayat sheet: "the sheet gets cut off"). Above or
+/// below, the card has the screen's width and scrolls for height (each card's `ViewThatFits`).
+/// SwiftUI honours the edge on a phone from iOS 18.1; before that the system picks as it always has,
+/// and `popoverCardWidth` lets the card narrow instead of clipping. The edge names the side of the
+/// CARD its arrow sits on, not the side of the control: `.top` opens the card below the chip (measured
+/// on the 17 Pro simulator, 2026-12-09; the other reading sent a lower-half chip's card off the bottom).
+private struct VerticalCardPopover<Card: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let card: () -> Card
+    @State private var opensBelow = true
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.1, *) {
+            // A flag, not the frame: the action then runs when the control crosses the middle, not on
+            // every frame of a scroll for every chip on screen.
+            let middle = UIScreen.main.bounds.height / 2
+            content
+                .onGeometryChange(for: Bool.self) { $0.frame(in: .global).midY < middle } action: { opensBelow = $0 }
+                .popover(isPresented: $isPresented, arrowEdge: opensBelow ? .top : .bottom, content: card)
+        } else {
+            content.popover(isPresented: $isPresented, content: card)
+        }
+    }
+}
+
+/// `VerticalCardPopover` for a popover keyed by an item.
+private struct VerticalCardItemPopover<Item: Identifiable, Card: View>: ViewModifier {
+    @Binding var item: Item?
+    let card: (Item) -> Card
+    @State private var opensBelow = true
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.1, *) {
+            let middle = UIScreen.main.bounds.height / 2
+            content
+                .onGeometryChange(for: Bool.self) { $0.frame(in: .global).midY < middle } action: { opensBelow = $0 }
+                .popover(item: $item, arrowEdge: opensBelow ? .top : .bottom, content: card)
+        } else {
+            content.popover(item: $item, content: card)
+        }
+    }
+}
+
+extension View {
+    /// A card's popover above or below this control, never beside it (`VerticalCardPopover`).
+    func cardPopover<Card: View>(isPresented: Binding<Bool>, @ViewBuilder card: @escaping () -> Card) -> some View {
+        modifier(VerticalCardPopover(isPresented: isPresented, card: card))
+    }
+
+    /// A card's popover for `item`, above or below this control, never beside it.
+    func cardPopover<Item: Identifiable, Card: View>(item: Binding<Item?>, @ViewBuilder card: @escaping (Item) -> Card) -> some View {
+        modifier(VerticalCardItemPopover(item: item, card: card))
+    }
+
+    /// A popover card's width: `ideal` where the popover has the room, narrower where it has not. A
+    /// fixed width was clipped at both edges by a popover narrower than it.
+    func popoverCardWidth(_ ideal: CGFloat) -> some View {
+        frame(minWidth: 0, idealWidth: ideal, maxWidth: ideal, alignment: .leading)
+    }
+}
+#endif

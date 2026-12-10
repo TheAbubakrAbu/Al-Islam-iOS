@@ -283,13 +283,16 @@ struct TabCapsuleRow: View {
                         underTiles: underTiles)
     }
 
-    /// The tab's related resources, after its own doors.
+    /// The tab's related resources, after its own doors: ONE capsule that opens them all on a page of
+    /// their own (Abu, 2026-12-08: "instead of having all of those reosucres as tab buttons in adhan
+    /// like dhikr after prayer tasbih counter etc and the sam thing for quran and hadith lets instead
+    /// have them all be in one for each tab ... Just so its less messy adn cleaner"). Until then each
+    /// resource was a capsule of its own at the row's end, four on the Adhan tab.
     private var resourceDoors: [TabDoorCapsule] {
-        guard let openResource else { return [] }
-        return tab.relatedResources.compactMap { resource in
-            guard let symbol = resource.systemImage else { return nil }
-            return TabDoorCapsule(resource.capsuleTitle, systemImage: symbol) { openResource(resource) }
-        }
+        guard let openResource, !tab.resourceRows.isEmpty else { return [] }
+        let page = TabResource.page(tab)
+        guard let symbol = page.systemImage else { return [] }
+        return [TabDoorCapsule(page.capsuleTitle, systemImage: symbol) { openResource(page) }]
     }
 }
 
@@ -297,76 +300,197 @@ struct TabCapsuleRow: View {
 
 /// One of the Islam tab's resources, linked from the tab it belongs with (Abu, 2026-12-06: "Maybe
 /// include some things in each tab from Islamic resources that relates. Like for Quran put preservation
-/// of Quran for Hadith science of Hadith for adhan dhikr after prayer, rakah counter etc"). A capsule at
-/// the end of the tab's row pushes the resource on the tab's own stack, the same screen the Islam tab
-/// opens (`IslamView.openedElsewhere`), so Back returns to the tab and not to the Islam tab.
+/// of Quran for Hadith science of Hadith for adhan dhikr after prayer, rakah counter etc"). They are
+/// listed on the tab's Resources page (`TabResourcesView`), which one capsule at the end of the tab's
+/// row opens; each row pushes the resource on the tab's own stack, the same screen the Islam tab opens
+/// (`IslamView.openedElsewhere`), so Back returns to the tab and not to the Islam tab.
 enum TabResource: Hashable, Identifiable {
     /// A resource of the Islam tab's grid, by its `IslamDestination` raw value.
     case islam(String)
     /// The Fortress of the Muslim's "After Salaah" collection, the dhikr said after the prayer: one
     /// collection inside the Duas resource, opened straight.
     case afterSalahAdhkar
+    /// The tab's Resources page itself, every resource above it lists (2026-12-08).
+    case page(TutorialTab)
 
     var id: String {
         switch self {
         case .islam(let raw): return raw
         case .afterSalahAdhkar: return "afterSalahAdhkar"
+        case .page(let tab): return "resources.\(tab.rawValue)"
         }
     }
 
-    /// The capsule's name: shorter than the grid's titles, which have two lines to fill.
+    /// The Resources capsule's name. Since 2026-12-08 the page's capsule is the only one a tab draws.
     var capsuleTitle: String {
         switch self {
+        case .page(let tab): return tab.resourcesTitle
         case .afterSalahAdhkar: return String(localized: "Dhikr After Prayer")
-        case .islam(let raw):
-            switch raw {
-            case "quranPreservation": return String(localized: "Preservation")
-            case "miraclesOfQuran": return String(localized: "Miracles")
-            case "tajweedCourse": return String(localized: "Tajweed Course")
-            case "hadithScience": return String(localized: "Hadith Sciences")
-            case "sunnahsOfProphet": return String(localized: "Sunnahs")
-            case "sahabahAndSalaf": return String(localized: "Sahabah")
-            case "rakahCounter": return String(localized: "Rakah Counter")
-            case "tasbihCounter": return String(localized: "Tasbih")
-            case "masjidLocator": return String(localized: "Masjids")
-            default: return raw
-            }
+        case .islam(let raw): return IslamView.resourceInfo(raw)?.title ?? raw
         }
     }
 
-    /// Nil when this build does not carry it, and the capsule is then left off.
+    /// Nil when this build does not carry it, and it is then left off.
     var systemImage: String? {
         switch self {
         case .islam(let raw): return IslamView.resourceSymbol(raw)
         case .afterSalahAdhkar: return HisnDuasStore.isBundled ? "hands.sparkles.fill" : nil
+        case .page: return "square.grid.2x2"
         }
     }
 }
 
+/// What the Islam tab tells about a resource, for another tab's Resources page
+/// (`IslamView.resourceInfo`): its row's name and caption, and the Islam-tab section it sits in.
+struct IslamResourceInfo {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+    /// The Islam tab's section header ("WORSHIP & REMEMBRANCE"), as the reader sees it.
+    let section: String
+    let sectionSymbol: String
+    /// Where that section stands on the Islam tab, so the page lists its sections in the same order.
+    let sectionOrder: Int
+    let readsEnglishOnly: Bool
+}
+
+/// One row of a tab's Resources page.
+struct TabResourceRow: Identifiable {
+    let resource: TabResource
+    let title: String
+    let subtitle: String
+    let systemImage: String
+    let section: String
+    let sectionSymbol: String
+    let sectionOrder: Int
+    let readsEnglishOnly: Bool
+    var id: String { resource.id }
+}
+
 extension TutorialTab {
-    /// The Islam tab's resources this tab links to, in the capsule row's order. The Islam tab is
-    /// their home and links none.
+    /// The Resources page's title, and its capsule's name (Abu, 2026-12-08: "called like Quran
+    /// reosurces hadith resoruces adhan resources").
+    var resourcesTitle: String {
+        switch self {
+        #if HAS_ADHAN
+        case .adhan: return String(localized: "Adhan Resources")
+        #endif
+        #if HAS_QURAN
+        case .quran: return String(localized: "Quran Resources")
+        #endif
+        #if HAS_HADITH
+        case .hadith: return String(localized: "Hadith Resources")
+        #endif
+        case .islam: return String(localized: "Resources")
+        }
+    }
+
+    /// The Islam tab's resources this tab's Resources page lists. The Islam tab is their home and
+    /// lists none. Until 2026-12-08 these were capsules on the tab's row, so there was room for three
+    /// or four; the page has room for every resource that belongs with the tab: the Adhan tab's
+    /// remembrance, counters, guides and mosques, the Quran tab's whole QURAN & ARABIC shelf and the
+    /// two pages about the Quran, the Hadith tab's duas, sciences, Sunnahs, Sahabah and prophecies.
     var relatedResources: [TabResource] {
         switch self {
         #if HAS_ADHAN
         case .adhan:
-            return [.afterSalahAdhkar, .islam("rakahCounter"), .islam("tasbihCounter"), .islam("masjidLocator")]
+            return [.afterSalahAdhkar, .islam("commonAdhkar"), .islam("tasbihCounter"), .islam("rakahCounter"),
+                    .islam("masjidLocator"), .islam("howToGuides")]
         #endif
         #if HAS_QURAN
         case .quran:
-            return [.islam("quranPreservation"), .islam("miraclesOfQuran"), .islam("tajweedCourse")]
+            return [.islam("arabicAlphabet"), .islam("arabicPractice"), .islam("arabicGrammar"), .islam("quranWords"),
+                    .islam("tajweedFoundations"), .islam("tajweedCourse"), .islam("quranPreservation"),
+                    .islam("miraclesOfQuran")]
         #endif
         #if HAS_HADITH
         case .hadith:
-            return [.islam("hadithScience"), .islam("sunnahsOfProphet"), .islam("sahabahAndSalaf")]
+            return [.islam("commonDuas"), .islam("hadithScience"), .islam("sunnahsOfProphet"),
+                    .islam("sahabahAndSalaf"), .islam("propheciesOfProphet")]
         #endif
         case .islam:
             return []
         }
     }
+
+    /// `relatedResources` as the page draws them, each with the Islam tab's name, caption and section;
+    /// those this build does not carry are left off. The dhikr after the prayer sits with the Islam
+    /// tab's Dhikr, whose section it shares.
+    var resourceRows: [TabResourceRow] {
+        relatedResources.compactMap { resource in
+            switch resource {
+            case .islam(let raw):
+                guard let info = IslamView.resourceInfo(raw) else { return nil }
+                return TabResourceRow(resource: resource, title: info.title, subtitle: info.subtitle,
+                                      systemImage: info.systemImage, section: info.section,
+                                      sectionSymbol: info.sectionSymbol, sectionOrder: info.sectionOrder,
+                                      readsEnglishOnly: info.readsEnglishOnly)
+            case .afterSalahAdhkar:
+                guard let symbol = resource.systemImage, let home = IslamView.resourceInfo("commonAdhkar") else { return nil }
+                return TabResourceRow(resource: resource, title: resource.capsuleTitle,
+                                      subtitle: String(localized: "The adhkar said after each prayer"),
+                                      systemImage: symbol, section: home.section, sectionSymbol: home.sectionSymbol,
+                                      sectionOrder: home.sectionOrder, readsEnglishOnly: false)
+            case .page:
+                return nil
+            }
+        }
+    }
 }
 
-/// The screen a related-resource capsule pushes.
+/// A tab's Resources page: the Islam tab's resources that belong with the tab, under the Islam tab's
+/// own section headers and in its order, each row the name and one-line caption its full row there
+/// shows. Pushed from the Resources capsule on the tab's stack; each row pushes its resource on.
+struct TabResourcesView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    private let settings = Settings.shared
+
+    let tab: TutorialTab
+
+    private struct ResourceSection: Identifiable {
+        let header: String
+        let symbol: String
+        let order: Int
+        var rows: [TabResourceRow]
+        var id: String { header }
+    }
+
+    /// The rows by section, the sections in the Islam tab's order, the rows in `relatedResources`'s.
+    private var groups: [ResourceSection] {
+        var groups: [ResourceSection] = []
+        for row in tab.resourceRows {
+            if let index = groups.firstIndex(where: { $0.header == row.section }) {
+                groups[index].rows.append(row)
+            } else {
+                groups.append(ResourceSection(header: row.section, symbol: row.sectionSymbol, order: row.sectionOrder, rows: [row]))
+            }
+        }
+        return groups.sorted { $0.order < $1.order }
+    }
+
+    var body: some View {
+        List {
+            ForEach(groups) { group in
+                Section(header: SectionIconHeader(group.header, icon: group.symbol)) {
+                    ForEach(group.rows) { row in
+                        // One link per row (`one-link-per-list-row`).
+                        NavigationLink(destination: LazyDestination { TabResourceScreen(resource: row.resource) }) {
+                            SettingsRowLabel(title: row.title, systemImage: row.systemImage, subtitle: row.subtitle,
+                                             tint: tab.tint, secondaryTint: tab.secondaryTint,
+                                             accessory: row.readsEnglishOnly && EnglishOnly.isShown ? AnyView(EnglishOnlyTag()) : nil)
+                        }
+                        .tint(settings.accentColor.color)
+                    }
+                }
+            }
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(tab.resourcesTitle)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The screen a Resources capsule or row pushes.
 struct TabResourceScreen: View {
     let resource: TabResource
 
@@ -376,6 +500,8 @@ struct TabResourceScreen: View {
             IslamView.openedElsewhere(raw)
         case .afterSalahAdhkar:
             AfterSalahAdhkarScreen()
+        case .page(let tab):
+            TabResourcesView(tab: tab)
         }
     }
 }

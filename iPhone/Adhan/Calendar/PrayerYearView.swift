@@ -119,9 +119,7 @@ struct PrayerYearView: View {
                 timesSection(year)
                 fastSection(year)
             } else if live.currentLocation == nil {
-                Text("Prayer times need a location before a calendar can be built.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
             }
         }
         .applyConditionalListStyle()

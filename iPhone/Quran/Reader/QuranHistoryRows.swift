@@ -1338,9 +1338,8 @@ struct QuranHistoryView: View {
 
                 if reading.isEmpty, listenedAyahs.isEmpty, listenedSurahs.isEmpty, daily.isEmpty, searches.isEmpty {
                     Section {
-                        Text(String(localized: "Nothing yet. Read an ayah, play a surah or search, and it collects here."))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView(String(localized: "Nothing yet. Read an ayah, play a surah or search, and it collects here."),
+                                       symbol: "clock.arrow.circlepath", size: .page)
                     }
                 }
 

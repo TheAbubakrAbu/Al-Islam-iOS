@@ -1399,19 +1399,8 @@ struct PrayerTrackerView: View {
 
     /// A full-width informational row - the Day view's empty/exempt/future states.
     private func trackerNote(_ text: String, symbol: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: symbol)
-                .font(.subheadline)
-                .foregroundColor(settings.accentColor.accent2)
-                .frame(width: 22)
-
-            Text(text)
-                .font(.footnote)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.vertical, 6)
-        .listRowSeparator(.hidden)
+        EmptyStateView(text, symbol: symbol)
+            .listRowSeparator(.hidden)
     }
 
     // MARK: Shared summary line + formatters

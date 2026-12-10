@@ -204,9 +204,9 @@ enum TajweedLegendCategory: String, CaseIterable, Identifiable {
     var exampleAyah: (surah: Int, ayah: Int) {
         switch self {
         case .lamShamsiyah: return (91, 1)          // وَٱلشَّمْسِ
-        case .droppedLetter: return (2, 5)          // أُولَـٰئِكَ, the silent waw
+        case .droppedLetter: return (103, 3)        // ءَامَنُواْ, the plural alif (2:5 also colored هُدٗى's ى, a hard first example)
         case .hamzatWaslSilent: return (1, 2)       // لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ
-        case .idghamBilaGhunnah: return (2, 2)      // هُدًى لِّلْمُتَّقِينَ
+        case .idghamBilaGhunnah: return (104, 1)    // وَيۡلٞ لِّكُلِّ, a plain tanween before laam
         case .idghamGhunnah: return (104, 8)        // عَلَيۡهِم مُّؤۡصَدَةٞ (the engine's ghunnah merge: the meem into meem)
         case .generalGhunnah: return (114, 1)       // ٱلنَّاسِ
         case .ikhfaaLight: return (2, 3)            // يُنفِقُونَ
@@ -491,6 +491,34 @@ struct TajweedWordRule: Identifiable, Hashable {
     var englishTitle: String { alias?.englishTitle ?? category.englishTitle }
     var arabicTitle: String { alias?.arabicTitle ?? category.arabicTitle }
     var transliteration: String { alias?.transliteration ?? category.transliteration }
+
+    /// The lesson of the Tajweed course that teaches this rule (`TajweedLessonLink`): the word card
+    /// opens it from the rule's row (Abu, 2026-12-08).
+    var lessonID: String {
+        switch alias {
+        case .idghamWithGhunnah: return "idgham-with-ghunnah"
+        case .ikhfaaShafawi: return "mim-sakin-rules"
+        case nil: break
+        }
+        switch category {
+        case .lamShamsiyah: return "lam-shamsiyyah-qamariyyah"
+        case .droppedLetter: return "reading-the-script"
+        case .hamzatWaslSilent: return "hamzat-al-wasl"
+        case .idghamBilaGhunnah: return "idgham-without-ghunnah"
+        case .idghamGhunnah: return "idgham-with-ghunnah"
+        case .generalGhunnah: return "noon-mim-mushaddad"
+        case .ikhfaaLight, .ikhfaaHeavy: return "ikhfa"
+        case .iqlaab: return "iqlab"
+        case .qalqalah: return "qalqalah"
+        case .tafkhim: return "heavy-light-letters"
+        case .maddNatural: return "madd-tabii"
+        case .maddNaturalMiniature: return "madd-silah"
+        case .maddSukoon: return "madd-arid"
+        case .maddSeparated: return "madd-munfasil"
+        case .maddConnected: return "madd-muttasil"
+        case .maddNecessary: return "madd-lazim"
+        }
+    }
 }
 
 /// One letter of a tapped word whose weight is a question, and how heavy it is read there
@@ -526,6 +554,15 @@ struct TajweedLetterWeight: Identifiable, Hashable {
         case .light: return String(localized: "Light")
         }
     }
+
+    /// The lesson that teaches this letter's weight: the raa and the laam of Allah's name have their own.
+    var lessonID: String {
+        switch base {
+        case "ر": return "ra-tafkheem-tarqeeq"
+        case "ل": return "lafz-al-jalalah"
+        default: return "heavy-light-letters"
+        }
+    }
 }
 
 /// One thing about how a tapped word is read that the tajweed colors do not say
@@ -543,6 +580,12 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case tanweenJoined, longVowelDropped, alifAtStop
         case startFatha, startKasra, startDamma
         case stopTaaMarbootah, stopIwad, stopMadd, stopLeen, stopQalqalah
+        // The words Hafs reads in a way their letters do not show (2026-12-08).
+        case saadAsSeen, saadOrSeen, ishmam, softHamzah, fathaOrDamma
+        case pauseOrMerge, pauseKeepsClear, raaEitherWay
+        case startSingle, startEitherWay
+        case stopTanweenDropped, stopDoubled
+        case stopRaaHeavy, stopRaaLight, stopRaaEitherWay, stopEitherWay
     }
 
     /// The card a note is listed in.
@@ -562,8 +605,10 @@ struct TajweedReadingNote: Identifiable, Hashable {
 
     var group: Group {
         switch kind {
-        case .startFatha, .startKasra, .startDamma: return .starting
-        case .stopTaaMarbootah, .stopIwad, .stopMadd, .stopLeen, .stopQalqalah: return .stopping
+        case .startFatha, .startKasra, .startDamma, .startSingle, .startEitherWay: return .starting
+        case .stopTaaMarbootah, .stopIwad, .stopMadd, .stopLeen, .stopQalqalah,
+             .stopTanweenDropped, .stopDoubled, .stopRaaHeavy, .stopRaaLight, .stopRaaEitherWay, .stopEitherWay:
+            return .stopping
         default: return .reading
         }
     }
@@ -589,6 +634,21 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .stopIwad: return String(localized: "Tanween Becomes Alif")
         case .stopMadd: return TajweedLegendCategory.maddSukoon.englishTitle
         case .stopLeen: return String(localized: "Madd Leen")
+        case .saadAsSeen: return String(localized: "Saad Read as Seen")
+        case .saadOrSeen: return String(localized: "Saad, or Seen")
+        case .ishmam: return String(localized: "Lips Rounded, No Sound")
+        case .softHamzah: return String(localized: "Softened Hamzah")
+        case .fathaOrDamma: return String(localized: "Fatha or Damma")
+        case .pauseOrMerge: return String(localized: "Pause or Merge")
+        case .pauseKeepsClear: return String(localized: "Kept Clear by the Pause")
+        case .raaEitherWay, .stopRaaEitherWay: return String(localized: "Heavy or Light")
+        case .startSingle: return String(localized: "Read Once")
+        case .startEitherWay: return String(localized: "Two Ways to Start")
+        case .stopTanweenDropped: return String(localized: "Tanween Dropped")
+        case .stopDoubled: return String(localized: "Shaddah Kept")
+        case .stopRaaHeavy: return String(localized: "Raa Turns Heavy")
+        case .stopRaaLight: return String(localized: "Raa Turns Light")
+        case .stopEitherWay: return String(localized: "Two Ways to Stop")
         }
     }
 
@@ -615,6 +675,40 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .stopIwad: return "Madd Iwad"
         case .stopMadd: return "Madd AariD lis-Sukoon"
         case .stopLeen: return ""
+        case .ishmam: return "Ishmaam"
+        case .softHamzah: return "Tas-heel"
+        case .pauseOrMerge, .pauseKeepsClear: return "Sakt"
+        case .stopRaaHeavy: return "Tafkheem"
+        case .stopRaaLight: return "Tarqeeq"
+        case .saadAsSeen, .saadOrSeen, .fathaOrDamma, .raaEitherWay, .startSingle, .startEitherWay,
+             .stopTanweenDropped, .stopDoubled, .stopRaaEitherWay, .stopEitherWay:
+            return ""
+        }
+    }
+
+    /// The lesson of the Tajweed course that teaches what the note says, where one does. A note with
+    /// no lesson of its own stays a plain row.
+    var lessonID: String? {
+        switch kind {
+        case .clearNoon: return "idhhar"
+        case .clearNoonOneWord: return "idhhar-mutlaq"
+        case .clearMeem: return "mim-sakin-rules"
+        case .moonLetter: return "lam-shamsiyyah-qamariyyah"
+        case .lesserQalqalah, .greaterQalqalah, .stopQalqalah: return "qalqalah"
+        case .softLetter, .stopLeen: return "madd-leen"
+        case .heavyAlif: return "heavy-light-letters"
+        case .maddBadal: return "madd-badal"
+        case .mergedSame, .mergedSameExit, .mergedClose, .mergedIncomplete: return "idgham-mutamathilayn"
+        case .tanweenJoined, .longVowelDropped, .startFatha, .startKasra, .startDamma: return "hamzat-al-wasl"
+        case .alifAtStop, .saadAsSeen, .saadOrSeen, .ishmam, .softHamzah, .startEitherWay, .stopEitherWay:
+            return "special-words-hafs"
+        case .pauseOrMerge, .pauseKeepsClear: return "sakta-hafs"
+        case .raaEitherWay, .stopRaaHeavy, .stopRaaLight, .stopRaaEitherWay: return "ra-tafkheem-tarqeeq"
+        case .startSingle: return "reading-the-script"
+        case .stopTaaMarbootah, .stopTanweenDropped, .stopDoubled: return "waqf-changes"
+        case .stopIwad: return "madd-iwad"
+        case .stopMadd: return "madd-arid"
+        case .fathaOrDamma: return nil
         }
     }
 
@@ -640,6 +734,14 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .stopIwad: return "مَدّ العِوَض"
         case .stopMadd: return "مَدّ عَارِض لِلسُّكُون"
         case .stopLeen: return "مَدّ اللِّين"
+        case .ishmam: return "إِشمَام"
+        case .softHamzah: return "تَسهِيل"
+        case .pauseOrMerge, .pauseKeepsClear: return "سَكت"
+        case .stopRaaHeavy: return "تَفخِيم"
+        case .stopRaaLight: return "تَرقِيق"
+        case .saadAsSeen, .saadOrSeen, .fathaOrDamma, .raaEitherWay, .startSingle, .startEitherWay,
+             .stopTanweenDropped, .stopDoubled, .stopRaaEitherWay, .stopEitherWay:
+            return ""
         }
     }
 }
@@ -650,6 +752,36 @@ struct TajweedRuleLetter: Hashable {
     let text: String
     /// Indices into `text.unicodeScalars`.
     let painted: Set<Int>
+}
+
+/// A tapped word letter by letter, for the word card's walkthrough (`TajweedStore.wordSteps`; Abu,
+/// 2026-12-09: "allow me to go letter by letter graying out everything but the letter and showing what all
+/// the rules are there one at a time"). Who paints each character is the same answer the colors give.
+struct TajweedWordSteps: Hashable {
+    struct Letter: Hashable, Identifiable {
+        let id: Int
+        /// The letter with its marks, the pause signs left off.
+        let text: String
+        /// The utf16 slots of the word it covers: a tatweel carrying a mark and a small waaw or yaa
+        /// belong to the letter before.
+        let range: Range<Int>
+        let base: Character
+        /// The rules that win a character of it, in legend order.
+        let rules: [TajweedWordRule]
+    }
+
+    /// The word as the raw Hafs text writes it.
+    let word: String
+    let letters: [Letter]
+    /// Who paints each utf16 slot of `word` (nil: nothing; all nil when tajweed does not paint here).
+    let painters: [TajweedWordRule?]
+    /// Every rule on the word, in legend order.
+    let rules: [TajweedWordRule]
+
+    /// The slots a rule wins.
+    func slots(of rule: TajweedWordRule) -> Set<Int> {
+        Set(painters.indices.filter { painters[$0] == rule })
+    }
 }
 
 // MARK: - Custom rule colors
@@ -1090,5 +1222,472 @@ struct TajweedRules {
 
     static func shouldPaintCategory(_ category: TajweedLegendCategory) -> Bool {
         !stopBasedCategories.contains(category)
+    }
+}
+
+// MARK: - A rule's letters, its kinds, and short examples
+
+/// A few words of one ayah that show a rule, painted the way the reader paints them (Abu, 2026-12-09:
+/// "some examples are too hard make sure theyre basic and simple ... for idghaam bighunnah show one with
+/// nuun and one with meem same with anywhere else that applies"). The legend shows these under each kind
+/// of a rule instead of one whole ayah: one to three words, most of them from surahs every reader knows.
+/// `TajweedLegendExampleTests` holds every one to painting its colors inside its words.
+struct TajweedPhraseExample: Hashable, Identifiable {
+    let surah: Int
+    let ayah: Int
+    /// The ayah's whitespace tokens the phrase spans, 0-based and inclusive.
+    let first: Int
+    let last: Int
+    /// The colors painted on the phrase: the rule's own, and where a rule lends its sound to the next
+    /// letter, that letter's too (a noon merged with ghunnah is grey, and its ghunnah green on the letter
+    /// after it). Empty for a phrase shown to have no color (the laam before a moon letter).
+    let paints: [TajweedLegendCategory]
+
+    init(_ surah: Int, _ ayah: Int, _ first: Int, _ last: Int? = nil, paints: [TajweedLegendCategory]) {
+        self.surah = surah
+        self.ayah = ayah
+        self.first = first
+        self.last = last ?? first
+        self.paints = paints
+    }
+
+    var id: String { "\(surah):\(ayah):\(first)-\(last)" }
+}
+
+/// One kind of a legend rule, under its own name: the names a teacher uses for the cases one color covers
+/// (Abu, 2026-12-09: "break down the different names and stuff like meem and nuun"), each with what sets
+/// it apart and its examples.
+struct TajweedRuleKind: Identifiable, Hashable {
+    let id: String
+    /// Romanized, the way the rest of the legend names rules.
+    let name: String
+    let arabic: String
+    let detail: String
+    let examples: [TajweedPhraseExample]
+}
+
+extension TajweedLegendCategory {
+    /// The letters the rule is about, the way the legend's chips show them, with what they are to the
+    /// rule (Abu, 2026-12-09: "for tajweed legend even the short one have it where when I tap on it it
+    /// mentions the letters that are affected"). Nil where no letter set defines the rule.
+    var letterChips: (caption: String, letters: [String])? {
+        let afterNoon = String(localized: "After a noon sakin or a tanween")
+        switch self {
+        case .lamShamsiyah:
+            return (String(localized: "The sun letters: the laam of al- before them is silent"),
+                    ["ت", "ث", "د", "ذ", "ر", "ز", "س", "ش", "ص", "ض", "ط", "ظ", "ل", "ن"])
+        case .hamzatWaslSilent:
+            return (String(localized: "The connecting alif"), ["ٱ"])
+        case .idghamBilaGhunnah:
+            return (afterNoon, ["ل", "ر"])
+        case .idghamGhunnah:
+            return (afterNoon, ["ي", "ن", "م", "و"])
+        case .generalGhunnah:
+            return (String(localized: "With a shaddah"), ["نّ", "مّ"])
+        case .ikhfaaLight:
+            return (afterNoon, ["ت", "ث", "ج", "د", "ذ", "ز", "س", "ش", "ف", "ك"])
+        case .ikhfaaHeavy:
+            return (afterNoon, ["ص", "ض", "ط", "ظ", "ق"])
+        case .iqlaab:
+            return (afterNoon, ["ب"])
+        case .qalqalah:
+            return (String(localized: "The letters that bounce"), ["ق", "ط", "ب", "ج", "د"])
+        case .tafkhim:
+            return (String(localized: "Always heavy"), ["خ", "ص", "ض", "غ", "ط", "ق", "ظ"])
+        case .maddNatural, .maddSukoon, .maddSeparated, .maddConnected, .maddNecessary:
+            return (String(localized: "The long vowel letters"), ["ا", "ي", "و"])
+        case .maddNaturalMiniature:
+            return (String(localized: "The small letters"), ["ـٰ", "ـۦ", "ـۥ"])
+        case .droppedLetter:
+            return nil
+        }
+    }
+
+    /// The letter groups that gather this rule's letters (`LetterFamily` ids in ArabicLetterTraits.swift),
+    /// each with the phrase the tajweed books keep them in (يَنۡمُو, قُطۡبُ جَدٍّ).
+    var letterFamilyIDs: [String] {
+        switch self {
+        case .lamShamsiyah: return ["sunLetters", "moonLetters"]
+        case .idghamBilaGhunnah: return ["idghamBilaGhunnah", "idghamGhunnah"]
+        case .idghamGhunnah: return ["idghamGhunnah", "idghamShafawi"]
+        case .generalGhunnah: return ["ghunnah"]
+        case .ikhfaaLight: return ["ikhfaa", "ikhfaaShafawi"]
+        case .ikhfaaHeavy: return ["ikhfaa"]
+        case .iqlaab: return ["iqlaab", "ikhfaaShafawi"]
+        case .qalqalah: return ["qalqalah"]
+        case .tafkhim: return ["heavy"]
+        case .maddNatural, .maddSeparated, .maddConnected: return ["maddLetters"]
+        case .maddSukoon: return ["maddLetters", "leen"]
+        case .maddNecessary: return ["maddLetters", "openersSix"]
+        case .droppedLetter, .hamzatWaslSilent, .maddNaturalMiniature: return []
+        }
+    }
+
+    /// The rule broken into the kinds a teacher names, a noon and a meem kind side by side where the
+    /// rule has both, each with one or two short examples. Simple words on purpose: no alif maqSoorah
+    /// tanween like هُدٗى, the example the legend used to open on.
+    var kinds: [TajweedRuleKind] {
+        switch self {
+        case .lamShamsiyah:
+            return [
+                TajweedRuleKind(id: "shamsiyyah", name: "Laam Shamsiyyah", arabic: "اللَّامُ الشَّمسِيَّة",
+                                detail: String(localized: "Before a sun letter the laam of al- is not read, and the sun letter is doubled: ٱلنَّاسِ is an-naas."),
+                                examples: [TajweedPhraseExample(114, 1, 3, paints: [.lamShamsiyah])]),
+                TajweedRuleKind(id: "qamariyyah", name: "Laam Qamariyyah", arabic: "اللَّامُ القَمَرِيَّة",
+                                detail: String(localized: "Before a moon letter the laam is read clearly, with its sukoon. It has no color."),
+                                examples: [TajweedPhraseExample(54, 1, 3, paints: [])]),
+            ]
+        case .droppedLetter:
+            return [
+                TajweedRuleKind(id: "pluralAlif", name: String(localized: "Alif After a Plural Waaw"), arabic: "الأَلِفُ الفَارِقَة",
+                                detail: String(localized: "The alif written after the waaw of a plural verb is never read: ءَامَنُواْ is aamanuu."),
+                                examples: [TajweedPhraseExample(103, 3, 2, paints: [.droppedLetter])]),
+                TajweedRuleKind(id: "tanweenAlif", name: String(localized: "Alif of the Tanween"), arabic: "أَلِفُ تَنوِينِ الفَتح",
+                                detail: String(localized: "The alif after an \"an\" tanween is silent while you read on. Stop on the word and it is read as a long aa."),
+                                examples: [TajweedPhraseExample(99, 7, 4, paints: [.droppedLetter])]),
+            ]
+        case .hamzatWaslSilent:
+            return [
+                TajweedRuleKind(id: "wasl", name: "Hamzatul WaSl", arabic: "هَمزَةُ الوَصل",
+                                detail: String(localized: "Reading on from the word before, the connecting alif is not read: bismillaah, never bismi allaah. Start on its word and it is read with a vowel."),
+                                examples: [TajweedPhraseExample(1, 1, 0, 1, paints: [.hamzatWaslSilent])]),
+            ]
+        case .idghamBilaGhunnah:
+            return [
+                TajweedRuleKind(id: "bilaGhunnah", name: "Idghaam Bilaa Ghunnah", arabic: "إِدغَامٌ بِلَا غُنَّة",
+                                detail: String(localized: "A noon sakin or a tanween before ل or ر merges completely into it, with no ghunnah at all. These two and the four of يَنۡمُو make the six idghaam letters, يَرۡمَلُونَ."),
+                                examples: [TajweedPhraseExample(2, 157, 3, 4, paints: [.idghamBilaGhunnah]),
+                                           TajweedPhraseExample(104, 1, 0, 1, paints: [.idghamBilaGhunnah])]),
+            ]
+        case .idghamGhunnah:
+            let merge: [TajweedLegendCategory] = [.idghamBilaGhunnah, .generalGhunnah]
+            return [
+                TajweedRuleKind(id: "kaamil", name: "Idghaam Kaamil", arabic: "إِدغَامٌ كَامِل",
+                                detail: String(localized: "Noon sakin or tanween before ن or م: the noon disappears completely into the next letter, which is doubled and held with a ghunnah. The noon turns grey and the ghunnah is colored on the next letter."),
+                                examples: [TajweedPhraseExample(86, 6, 1, 2, paints: merge)]),
+                TajweedRuleKind(id: "naaqis", name: "Idghaam Naaqis", arabic: "إِدغَامٌ نَاقِص",
+                                detail: String(localized: "Noon sakin or tanween before ي or و: the noon is not read, but its ghunnah stays, held two counts."),
+                                examples: [TajweedPhraseExample(2, 8, 2, 3, paints: merge),
+                                           TajweedPhraseExample(99, 7, 4, 5, paints: merge)]),
+                TajweedRuleKind(id: "shafawi", name: "Idghaam Shafawi", arabic: "إِدغَامٌ شَفَوِيّ",
+                                detail: String(localized: "Meem sakin before another meem: the two become one doubled meem with a ghunnah. Also called idghaam mithlayn sagheer."),
+                                examples: [TajweedPhraseExample(50, 35, 0, 1, paints: [.idghamGhunnah, .generalGhunnah])]),
+            ]
+        case .generalGhunnah:
+            return [
+                TajweedRuleKind(id: "noon", name: "Noon Mushaddadah", arabic: "نُونٌ مُشَدَّدَة",
+                                detail: String(localized: "A noon with a shaddah is always held with a ghunnah of two counts."),
+                                examples: [TajweedPhraseExample(2, 6, 0, paints: [.generalGhunnah])]),
+                TajweedRuleKind(id: "meem", name: "Meem Mushaddadah", arabic: "مِيمٌ مُشَدَّدَة",
+                                detail: String(localized: "A meem with a shaddah is always held with a ghunnah of two counts."),
+                                examples: [TajweedPhraseExample(74, 21, 0, paints: [.generalGhunnah])]),
+                TajweedRuleKind(id: "received", name: String(localized: "On the Merged Letter"), arabic: "",
+                                detail: String(localized: "Where a noon or a tanween merges with ghunnah, the ghunnah is colored on the letter it merges into."),
+                                examples: [TajweedPhraseExample(2, 8, 2, 3, paints: [.idghamBilaGhunnah, .generalGhunnah])]),
+            ]
+        case .ikhfaaLight:
+            return [
+                TajweedRuleKind(id: "haqeeqi", name: "Ikhfaa Haqeeqi", arabic: "إِخفَاءٌ حَقِيقِيّ",
+                                detail: String(localized: "Noon sakin or tanween before one of the ten light letters: the noon is hidden and held two counts with a light hum."),
+                                examples: [TajweedPhraseExample(113, 2, 0, 1, paints: [.ikhfaaLight]),
+                                           TajweedPhraseExample(42, 26, 10, 11, paints: [.ikhfaaLight])]),
+                TajweedRuleKind(id: "shafawi", name: "Ikhfaa Shafawi", arabic: "إِخفَاءٌ شَفَوِيّ",
+                                detail: String(localized: "Meem sakin before ب: the meem is hidden at the lips with a two-count hum. It wears the Iqlaab color, the same lip-closed sound."),
+                                examples: [TajweedPhraseExample(105, 4, 0, 1, paints: [.iqlaab])]),
+            ]
+        case .ikhfaaHeavy:
+            return [
+                TajweedRuleKind(id: "haqeeqi", name: "Ikhfaa Haqeeqi", arabic: "إِخفَاءٌ حَقِيقِيّ",
+                                detail: String(localized: "Noon sakin or tanween before one of the five heavy letters: the noon is hidden, and its hum takes on the next letter's heaviness."),
+                                examples: [TajweedPhraseExample(15, 10, 2, 3, paints: [.ikhfaaHeavy]),
+                                           TajweedPhraseExample(67, 1, 7, 8, paints: [.ikhfaaHeavy])]),
+            ]
+        case .iqlaab:
+            return [
+                TajweedRuleKind(id: "iqlaab", name: "Iqlaab", arabic: "إِقلَاب",
+                                detail: String(localized: "Noon sakin or tanween before ب: the noon turns into a hidden meem, held two counts. The mushaf marks it with a small meem."),
+                                examples: [TajweedPhraseExample(2, 56, 2, 3, paints: [.iqlaab]),
+                                           TajweedPhraseExample(22, 75, 9, 10, paints: [.iqlaab])]),
+                TajweedRuleKind(id: "shafawi", name: "Ikhfaa Shafawi", arabic: "إِخفَاءٌ شَفَوِيّ",
+                                detail: String(localized: "Meem sakin before ب: the meem is hidden with the same two-count hum, so it wears the same color."),
+                                examples: [TajweedPhraseExample(105, 4, 0, 1, paints: [.iqlaab])]),
+            ]
+        case .qalqalah:
+            return [
+                TajweedRuleKind(id: "sughra", name: "Qalqalah Sughra", arabic: "قَلقَلَةٌ صُغرَى",
+                                detail: String(localized: "The letter has a sukoon and you read on: a light bounce."),
+                                examples: [TajweedPhraseExample(95, 4, 0, 1, paints: [.qalqalah])]),
+                TajweedRuleKind(id: "kubra", name: "Qalqalah Kubra", arabic: "قَلقَلَةٌ كُبرَى",
+                                detail: String(localized: "You stop on the letter at the end of the ayah: a stronger bounce."),
+                                examples: [TajweedPhraseExample(113, 1, 3, paints: [.qalqalah]),
+                                           TajweedPhraseExample(112, 1, 3, paints: [.qalqalah])]),
+            ]
+        case .tafkhim:
+            return [
+                TajweedRuleKind(id: "always", name: String(localized: "Always Heavy"), arabic: "حُرُوفُ الاِستِعلَاء",
+                                detail: String(localized: "The seven letters of خُصَّ ضَغۡطٍ قِظۡ are heavy whatever vowel they carry."),
+                                examples: [TajweedPhraseExample(109, 1, 0, paints: [.tafkhim]),
+                                           TajweedPhraseExample(112, 2, 1, paints: [.tafkhim])]),
+                TajweedRuleKind(id: "raa", name: String(localized: "Heavy Raa"), arabic: "الرَّاءُ المُفَخَّمَة",
+                                detail: String(localized: "A raa is heavy with a fatha or a damma, and light with a kasra."),
+                                examples: [TajweedPhraseExample(114, 1, 2, paints: [.tafkhim])]),
+                TajweedRuleKind(id: "laam", name: String(localized: "The Laam of Allah"), arabic: "لَامُ لَفظِ الجَلَالَة",
+                                detail: String(localized: "The laam of Allah's name is heavy after a fatha or a damma, and light after a kasra."),
+                                examples: [TajweedPhraseExample(112, 2, 0, paints: [.tafkhim])]),
+            ]
+        case .maddNatural:
+            return [
+                TajweedRuleKind(id: "alif", name: String(localized: "Alif"), arabic: "أَلِف",
+                                detail: String(localized: "An alif after a fatha: a long aa, two counts."),
+                                examples: [TajweedPhraseExample(20, 19, 0, paints: [.maddNatural])]),
+                TajweedRuleKind(id: "yaa", name: String(localized: "Yaa"), arabic: "يَاء",
+                                detail: String(localized: "A yaa with no vowel after a kasra: a long ii, two counts."),
+                                examples: [TajweedPhraseExample(78, 3, 2, paints: [.maddNatural])]),
+                TajweedRuleKind(id: "waaw", name: String(localized: "Waaw"), arabic: "وَاو",
+                                detail: String(localized: "A waaw with no vowel after a damma: a long uu, two counts."),
+                                examples: [TajweedPhraseExample(89, 24, 0, paints: [.maddNatural])]),
+            ]
+        case .maddNaturalMiniature:
+            return [
+                TajweedRuleKind(id: "dagger", name: String(localized: "Dagger Alif"), arabic: "أَلِفٌ خَنجَرِيَّة",
+                                detail: String(localized: "A small alif over a letter is a long aa, two counts."),
+                                examples: [TajweedPhraseExample(1, 4, 0, paints: [.maddNaturalMiniature])]),
+                TajweedRuleKind(id: "smallYaa", name: String(localized: "Small Yaa"), arabic: "يَاءٌ صَغِيرَة",
+                                detail: String(localized: "A small yaa after the haa of \"him\" with a kasra: a long ii, two counts."),
+                                examples: [TajweedPhraseExample(100, 4, 1, paints: [.maddNaturalMiniature])]),
+                TajweedRuleKind(id: "smallWaaw", name: String(localized: "Small Waaw"), arabic: "وَاوٌ صَغِيرَة",
+                                detail: String(localized: "A small waaw after the haa of \"him\" with a damma: a long uu, two counts."),
+                                examples: [TajweedPhraseExample(86, 13, 0, paints: [.maddNaturalMiniature])]),
+            ]
+        case .maddSukoon:
+            return [
+                TajweedRuleKind(id: "aarid", name: "Madd Aarid lis-Sukoon", arabic: "مَدٌّ عَارِضٌ لِلسُّكُون",
+                                detail: String(localized: "A long vowel before the last letter, when you stop on that letter."),
+                                examples: [TajweedPhraseExample(1, 5, 3, paints: [.maddSukoon])]),
+                TajweedRuleKind(id: "leen", name: "Madd Leen", arabic: "مَدُّ اللِّين",
+                                detail: String(localized: "A waaw or yaa with a sukoon after a fatha, before the letter you stop on."),
+                                examples: [TajweedPhraseExample(106, 1, 1, paints: [.maddSukoon])]),
+            ]
+        case .maddNecessary:
+            return [
+                TajweedRuleKind(id: "kalimi", name: "Madd Laazim Kalimi", arabic: "مَدٌّ لَازِمٌ كَلِمِيّ",
+                                detail: String(localized: "A long vowel before a shaddah in the same word: six counts."),
+                                examples: [TajweedPhraseExample(1, 7, 8, paints: [.maddNecessary])]),
+                TajweedRuleKind(id: "harfi", name: "Madd Laazim Harfi", arabic: "مَدٌّ لَازِمٌ حَرفِيّ",
+                                detail: String(localized: "The names of some of the letters that open a surah: الٓمٓ is alif laaam meeem, six counts each."),
+                                examples: [TajweedPhraseExample(2, 1, 0, paints: [.maddNecessary])]),
+            ]
+        case .maddSeparated:
+            return [
+                TajweedRuleKind(id: "munfasil", name: "Madd Munfasil", arabic: "مَدٌّ مُنفَصِل",
+                                detail: String(localized: "A long vowel ends the word, and the next word starts with a hamzah."),
+                                examples: [TajweedPhraseExample(97, 1, 0, 1, paints: [.maddSeparated])]),
+            ]
+        case .maddConnected:
+            return [
+                TajweedRuleKind(id: "muttasil", name: "Madd Muttasil", arabic: "مَدٌّ مُتَّصِل",
+                                detail: String(localized: "A hamzah comes right after the long vowel, in the same word."),
+                                examples: [TajweedPhraseExample(110, 1, 1, paints: [.maddConnected]),
+                                           TajweedPhraseExample(86, 1, 0, paints: [.maddConnected])]),
+            ]
+        }
+    }
+}
+
+// MARK: - Why a rule falls on a word
+
+/// Why a rule painted on a tapped word is there (`TajweedStore.ruleCauses`; Abu, 2026-12-09: "for tajweed
+/// rules when I double tap a word mention what makes the rule happen like if yarmaloon and whatnot and if I
+/// tap on it it explains it"): the letter the rule is painted on, the letter that sets it off, a sentence,
+/// and the letter groups that hold the rule (`LetterFamily` ids), which the word card shows as pills that
+/// explain the group when tapped.
+struct TajweedRuleCause: Hashable {
+    enum Kind: Hashable {
+        /// A noon sakin or tanween merging into the next letter.
+        case noonMerge(ghunnah: Bool, complete: Bool)
+        case noonHidden(heavy: Bool)
+        case noonToMeem
+        case meemMerge, meemHidden
+        /// A noon or meem with a shaddah, held with ghunnah.
+        case shaddahGhunnah
+        /// The letter a noon, tanween or meem merged into, where its ghunnah is heard.
+        case ghunnahReceived(fromMeem: Bool)
+        case sunLetter
+        case bounceSukoon, bounceStop
+        case heavyLetter, heavyRaa, heavyLaam
+        case longVowel, smallLongVowel, maddSeparated, maddConnected, maddNecessary, maddNecessaryLetter
+        case maddStop, leenStop
+        case connectingAlif
+        case silentPluralAlif, silentTanweenSeat, silentLetter
+        /// A long vowel dropped before a connecting alif (فِي ٱلۡأَرۡضِ).
+        case droppedBeforeWasl
+        /// The alif under the small upright zero (أَنَا۠), read only at a stop.
+        case stopOnlyAlif
+        /// Another letter merged into the one after it (the same letter, or one from the same place).
+        case mergedLetter
+        /// A waaw or yaa that only carries the small alif (ٱلصَّلَوٰةَ): the alif is read, not the letter.
+        case smallAlifSeat
+    }
+
+    let kind: Kind
+    /// The letters in reading order: the one that sets the rule off and the one it acts on, or just the
+    /// letter, when it is its own reason (a heavy letter, a long vowel).
+    let letters: [String]
+    /// Which of `letters` wears the rule's color.
+    let paintedIndex: Int
+    /// The two letters are in two words.
+    let crossesWords: Bool
+    /// The bare letters `letters` are written with, for naming them.
+    let bases: [Character]
+    /// The noon sound is a tanween, not a written noon.
+    let isTanween: Bool
+
+    /// The letter's name, spelled as the Arabic alphabet pages spell it.
+    static func name(of letter: Character) -> String {
+        switch letter {
+        case "ا", "ٱ": return "alif"
+        case "ب": return "baa"
+        case "ت": return "taa"
+        case "ث": return "thaa"
+        case "ج": return "jeem"
+        case "ح": return "Haa"
+        case "خ": return "khaa"
+        case "د": return "daal"
+        case "ذ": return "dhaal"
+        case "ر": return "raa"
+        case "ز": return "zaay"
+        case "س": return "seen"
+        case "ش": return "sheen"
+        case "ص": return "Saad"
+        case "ض": return "Daad"
+        case "ط": return "Taa"
+        case "ظ": return "Dhaa"
+        case "ع": return "'ayn"
+        case "غ": return "ghayn"
+        case "ف": return "faa"
+        case "ق": return "qaaf"
+        case "ك": return "kaaf"
+        case "ل": return "laam"
+        case "م": return "meem"
+        case "ن": return "nuun"
+        case "ه": return "haa"
+        case "و": return "waaw"
+        case "ي", "ى": return "yaa"
+        case "ة": return "taa marbuuTah"
+        default: return "hamza"
+        }
+    }
+
+    /// The name of the letter that sets the rule off (the second letter), or of the letter itself.
+    private var otherName: String {
+        let index = letters.count > 1 ? (paintedIndex == 0 ? 1 : 0) : 0
+        return bases.indices.contains(index) ? Self.name(of: bases[index]) : ""
+    }
+
+    /// Why, in a sentence or two.
+    var reason: String {
+        let next = otherName
+        switch kind {
+        case .noonMerge(ghunnah: true, complete: true):
+            return isTanween
+                ? String(localized: "The tanween ends in a noon sound, and a \(next) follows, one of the four letters of يَنۡمُو. The noon merges completely into the \(next), which is doubled and held with a ghunnah of two counts (idghaam kaamil).")
+                : String(localized: "A noon with no vowel meets a \(next), one of the four letters of يَنۡمُو. The noon merges completely into the \(next), which is doubled and held with a ghunnah of two counts (idghaam kaamil).")
+        case .noonMerge(ghunnah: true, complete: false):
+            return isTanween
+                ? String(localized: "The tanween ends in a noon sound, and a \(next) follows, one of the four letters of يَنۡمُو. The noon is not read, but its ghunnah stays on the \(next), held two counts (idghaam naaqis).")
+                : String(localized: "A noon with no vowel meets a \(next), one of the four letters of يَنۡمُو. The noon is not read, but its ghunnah stays on the \(next), held two counts (idghaam naaqis).")
+        case .noonMerge(ghunnah: false, _):
+            return isTanween
+                ? String(localized: "The tanween ends in a noon sound, and a \(next) follows. Before laam and raa the noon merges completely, with no ghunnah: the \(next) is simply doubled.")
+                : String(localized: "A noon with no vowel meets a \(next). Before laam and raa the noon merges completely, with no ghunnah: the \(next) is simply doubled.")
+        case .noonHidden(let heavy):
+            let sound = heavy
+                ? String(localized: "The \(next) is one of the five heavy ikhfaa letters, so the hum is heavy.")
+                : String(localized: "The \(next) is one of the ten light ikhfaa letters, so the hum is light.")
+            return (isTanween
+                ? String(localized: "The tanween's noon sound comes before a \(next), so the noon is hidden: the tongue gets ready for the \(next) while the nose holds a hum of two counts.")
+                : String(localized: "A noon with no vowel comes before a \(next), so the noon is hidden: the tongue gets ready for the \(next) while the nose holds a hum of two counts.")) + " " + sound
+        case .noonToMeem:
+            return isTanween
+                ? String(localized: "The tanween's noon sound comes before a baa, so it turns into a hidden meem, held two counts. The small meem in the mushaf marks it.")
+                : String(localized: "A noon with no vowel comes before a baa, so it turns into a hidden meem, held two counts. The small meem in the mushaf marks it.")
+        case .meemMerge:
+            return String(localized: "A meem with no vowel meets another meem, so the two become one doubled meem, held with a ghunnah of two counts (idghaam shafawi).")
+        case .meemHidden:
+            return String(localized: "A meem with no vowel comes before a baa, so it is hidden at the lips with a hum of two counts (ikhfaa shafawi). It wears the Iqlaab color, the same sound.")
+        case .shaddahGhunnah:
+            return String(localized: "A \(next) with a shaddah: a nasal letter doubled, always held with a ghunnah of two counts.")
+        case .ghunnahReceived(let fromMeem):
+            return fromMeem
+                ? String(localized: "The meem before it merges into this meem, so the ghunnah is heard here, held two counts.")
+                : String(localized: "The noon sound before it merges into this letter, so the ghunnah is heard here, held two counts.")
+        case .sunLetter:
+            return String(localized: "The laam of al- comes before a \(next), a sun letter, so the laam is not read and the \(next) is doubled.")
+        case .bounceSukoon:
+            return String(localized: "A \(next) is one of the five letters of قُطۡبُ جَدٍّ. It has a sukoon here, so it bounces lightly.")
+        case .bounceStop:
+            return String(localized: "A \(next) is one of the five letters of قُطۡبُ جَدٍّ. When you stop on it, it bounces, more strongly than inside a word.")
+        case .heavyLetter:
+            return String(localized: "The \(next) is one of the seven letters of خُصَّ ضَغۡطٍ قِظۡ, which are always heavy.")
+        case .heavyRaa:
+            return String(localized: "This raa is read heavy. HEAVY AND LIGHT below says why.")
+        case .heavyLaam:
+            return String(localized: "The laam of Allah's name is heavy after a fatha or a damma.")
+        case .longVowel:
+            return String(localized: "A long vowel letter after its matching vowel (alif after a fatha, yaa after a kasra, waaw after a damma): held two counts.")
+        case .smallLongVowel:
+            return String(localized: "A small letter written over or after a letter is a long vowel too, held two counts.")
+        case .maddSeparated:
+            return String(localized: "The long vowel ends this word and the next word starts with a hamzah, so it is held longer.")
+        case .maddConnected:
+            return String(localized: "A hamzah follows the long vowel in the same word, so it is held longer.")
+        case .maddNecessary:
+            return String(localized: "A shaddah or a sukoon follows the long vowel in the same word, so it is held six counts.")
+        case .maddNecessaryLetter:
+            return String(localized: "This opening letter is read by its name, and its long vowel is held six counts.")
+        case .maddStop:
+            return String(localized: "Stop on this word and its last letter takes a sukoon, so the long vowel before it may be held 2, 4 or 6 counts.")
+        case .leenStop:
+            return String(localized: "A waaw or yaa with a sukoon after a fatha, before the letter you stop on: it may be held 2, 4 or 6 counts.")
+        case .connectingAlif:
+            return String(localized: "A connecting alif: reading on from the word before, it is not read. Start on this word and it is read with a vowel.")
+        case .silentPluralAlif:
+            return String(localized: "The alif after the waaw of a plural is written but never read.")
+        case .silentTanweenSeat:
+            return String(localized: "This letter only carries the \"an\" tanween: silent while you read on, read as a long aa when you stop.")
+        case .silentLetter:
+            return String(localized: "Written in the mushaf but not read.")
+        case .droppedBeforeWasl:
+            return String(localized: "The next word starts with a connecting alif, so reading on, this long vowel is dropped and the word runs straight into the next one. Stop on this word and it is read.")
+        case .stopOnlyAlif:
+            return String(localized: "This alif is not read when you read on. It is read as a long aa only when you stop on the word.")
+        case .mergedLetter:
+            return String(localized: "This letter has no vowel and merges into the \(next) after it, so only the \(next) is read, doubled.")
+        case .smallAlifSeat:
+            return String(localized: "This letter only carries the small alif above it and is not read itself: read the small alif, a long aa.")
+        }
+    }
+
+    /// The letter groups that hold the rule (`LetterFamily` ids): the word card's pills.
+    var familyIDs: [String] {
+        switch kind {
+        case .noonMerge(ghunnah: true, _): return ["idghamGhunnah"]
+        case .noonMerge(ghunnah: false, _): return ["idghamBilaGhunnah"]
+        case .noonHidden: return ["ikhfaa"]
+        case .noonToMeem: return ["iqlaab"]
+        case .meemMerge: return ["idghamShafawi"]
+        case .meemHidden: return ["ikhfaaShafawi"]
+        case .shaddahGhunnah: return ["ghunnah"]
+        case .ghunnahReceived(let fromMeem): return [fromMeem ? "idghamShafawi" : "idghamGhunnah"]
+        case .sunLetter: return ["sunLetters"]
+        case .bounceSukoon, .bounceStop: return ["qalqalah"]
+        case .heavyLetter: return ["heavy"]
+        case .longVowel, .maddSeparated, .maddConnected, .maddNecessary, .maddStop: return ["maddLetters"]
+        case .maddNecessaryLetter: return ["openersSix"]
+        case .leenStop: return ["leen"]
+        case .heavyRaa, .heavyLaam, .smallLongVowel, .connectingAlif, .silentPluralAlif, .silentTanweenSeat,
+             .silentLetter, .mergedLetter, .droppedBeforeWasl, .stopOnlyAlif, .smallAlifSeat:
+            return []
+        }
     }
 }

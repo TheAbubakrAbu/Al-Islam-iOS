@@ -310,7 +310,8 @@ enum ReadingDisplay {
     /// Joined and always in the mushaf's own marks, whatever sukoon the reader has chosen: the
     /// tier is ABOUT those marks.
     case mushaf
-    /// No marks, in the plain system face (a mushaf face drops a final yaa's dots).
+    /// No marks: in the reader's face when it dots a final yaa, otherwise in the plain system face (the
+    /// mushaf face drops a final yaa's dots, Hijazi every dot). See `StudyArabicText`.
     case unmarked
 }
 

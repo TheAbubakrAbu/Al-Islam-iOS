@@ -1095,10 +1095,10 @@ final class TajweedStore {
         return painted
     }
 
-    /// `exampleText` by key (the legend's eighteen Hafs examples, at most).
+    /// `exampleText` and `phraseText` by key (the legend's eighteen Hafs ayahs and some forty phrases).
     private let exampleCache: NSCache<NSString, AttributedStringBox> = {
         let cache = NSCache<NSString, AttributedStringBox>()
-        cache.countLimit = 64
+        cache.countLimit = 160
         return cache
     }()
 
@@ -1137,6 +1137,91 @@ final class TajweedStore {
         paintWholeGlyphs(attributed, priorities: priorities)
         FontGlyphs.plainSajdahLine(attributed, fontName: drawingFontName, plain: platformLabelColor())
         return AttributedString(attributed)
+    }
+
+    /// A few words of an ayah, the whitespace tokens `first...last`, painted in `categories` (each in its
+    /// own color, resolved as the reader resolves them) with the pause signs left off: the legend's short
+    /// examples (`TajweedPhraseExample`; Abu, 2026-12-09: "make sure theyre basic and simple examples").
+    /// The whole ayah is painted and then cut, so a phrase shows exactly the colors it has in the reader.
+    /// An empty `categories` returns the phrase unpainted (the laam before a moon letter). Nil when the
+    /// tokens are not there, or none of `categories` is painted inside them. Only `legendExamples` answers.
+    func phraseText(surah: Int, ayah: Int, text: String, first: Int, last: Int,
+                    categories: [TajweedLegendCategory]) -> AttributedString? {
+        guard allCategoriesVisible, !text.isEmpty, first >= 0, last >= first else { return nil }
+        let signature = snapshotVisibility()
+        let cacheKey = paintCacheKey(
+            surah: surah, ayah: ayah, text: text, requestedDisplayText: nil,
+            cleanDisplayText: false, beginnerSpacing: false, removeArabicDots: false,
+            visibilitySignature: signature
+        )
+        let phraseKey = "\(cacheKey)|phrase:\(first)-\(last):\(categories.map(\.rawValue).joined(separator: ","))" as NSString
+        if let cached = exampleCache.object(forKey: phraseKey) { return cached.value }
+
+        let ns = text as NSString
+        var tokens: [NSRange] = []
+        var tokenStart: Int?
+        for index in 0...ns.length {
+            let isSpace = index == ns.length || CharacterSet.whitespacesAndNewlines.contains(UnicodeScalar(ns.character(at: index)) ?? " ")
+            if isSpace, let start = tokenStart {
+                tokens.append(NSRange(location: start, length: index - start))
+                tokenStart = nil
+            } else if !isSpace, tokenStart == nil {
+                tokenStart = index
+            }
+        }
+        guard last < tokens.count else { return nil }
+        let phrase = NSRange(location: tokens[first].location, length: NSMaxRange(tokens[last]) - tokens[first].location)
+
+        let ops: [PaintOp]
+        if let cached = opsCache.object(forKey: cacheKey) {
+            ops = cached.ops
+        } else {
+            ops = paint(
+                surah: surah, ayah: ayah, text: text, requestedDisplayText: nil,
+                cleanDisplayText: false, beginnerSpacing: false, removeArabicDots: false,
+                cacheKey: cacheKey, visibilitySignature: signature
+            ).ops
+        }
+        let wanted = Set(categories)
+        let attributed = NSMutableAttributedString(string: text)
+        let length = attributed.length
+        attributed.addAttribute(.foregroundColor, value: platformLabelColor(), range: NSRange(location: 0, length: length))
+        let skip = Self.utf16IndicesOfWaqfOrnaments(in: text)
+        // Every op, so a letter two rules claim shows the one the reader shows; only the wanted ones color.
+        var winner = [(priority: Int, category: TajweedLegendCategory)?](repeating: nil, count: length)
+        let ordered = ops.enumerated().sorted {
+            $0.element.priority == $1.element.priority ? $0.offset < $1.offset : $0.element.priority < $1.element.priority
+        }
+        for (_, op) in ordered {
+            let hit = NSIntersectionRange(op.range, phrase)
+            guard hit.length > 0 else { continue }
+            for index in hit.location..<min(NSMaxRange(hit), length) {
+                if let current = winner[index], op.priority < current.priority { continue }
+                winner[index] = (op.priority, op.category)
+            }
+        }
+        var priorities = [Int](repeating: 0, count: length)
+        for index in phrase.location..<min(NSMaxRange(phrase), length) where !skip.contains(index) {
+            guard let category = winner[index]?.category, wanted.contains(category) else { continue }
+            priorities[index] = 1
+            attributed.addAttribute(.foregroundColor, value: platformTajweedColor(category.color),
+                                    range: NSRange(location: index, length: 1))
+        }
+        if !categories.isEmpty, !priorities.contains(1) { return nil }
+        paintWholeGlyphs(attributed, priorities: priorities)
+
+        let cut = NSMutableAttributedString(attributedString: attributed.attributedSubstring(from: phrase))
+        // The pause signs belong to the ayah, not to a few words of it.
+        let cutText = cut.string as NSString
+        for index in stride(from: cutText.length - 1, through: 0, by: -1) {
+            let unit = cutText.character(at: index)
+            if (0x06D6...0x06DB).contains(unit) || unit == 0x06DE || unit == 0x06E9 {
+                cut.deleteCharacters(in: NSRange(location: index, length: 1))
+            }
+        }
+        let result = AttributedString(cut)
+        exampleCache.setObject(AttributedStringBox(result), forKey: phraseKey)
+        return result
     }
 
     /// One paint on an established cache miss: the styled string (nil when nothing was coloured) and
@@ -1374,6 +1459,54 @@ final class TajweedStore {
         return out
     }
 
+    /// The word letter by letter, each letter with the rules painted on it, for the word card's walkthrough
+    /// (`TajweedWordSteps`). `painted` false (tajweed colors off): the letters only, no rules.
+    func wordSteps(surah: Int, ayah: Int, text: String, wordRange: NSRange, painted: Bool) -> TajweedWordSteps {
+        let ns = text as NSString
+        guard wordRange.location >= 0, wordRange.length > 0, NSMaxRange(wordRange) <= ns.length else {
+            return TajweedWordSteps(word: "", letters: [], painters: [], rules: [])
+        }
+        let word = ns.substring(with: wordRange)
+        var painters = painted
+            ? wordRuleWinners(surah: surah, ayah: ayah, text: text, wordRange: wordRange)
+            : []
+        if painters.count != wordRange.length { painters = Array(repeating: nil, count: wordRange.length) }
+        let legendOrder = Dictionary(uniqueKeysWithValues: TajweedLegendCategory.allCases.enumerated().map { ($1, $0) })
+        func ordered(_ rules: Set<TajweedWordRule>) -> [TajweedWordRule] {
+            rules.sorted {
+                let (a, b) = (legendOrder[$0.category] ?? 0, legendOrder[$1.category] ?? 0)
+                return a != b ? a < b : $0.id < $1.id
+            }
+        }
+
+        var units: [(text: String, start: Int, end: Int, base: Character)] = []
+        var offset = 0
+        for character in word {
+            let length = character.utf16.count
+            defer { offset += length }
+            guard let first = character.unicodeScalars.first else { continue }
+            let value = first.value
+            if value == 0x06DE || value == 0x06E9 || first.properties.isWhitespace { continue }
+            let shown = String(String.UnicodeScalarView(character.unicodeScalars.filter {
+                !(0x06D6...0x06DB).contains($0.value)
+            }))
+            // A tatweel carrying a mark, a small waaw or yaa: part of the letter before.
+            if value == 0x0640 || value == 0x06E5 || value == 0x06E6, let last = units.popLast() {
+                units.append((last.text + shown, last.start, offset + length, last.base))
+                continue
+            }
+            guard !shown.isEmpty else { continue }
+            units.append((shown, offset, offset + length, Character(first)))
+        }
+        let letters = units.enumerated().map { index, unit in
+            let rules = Set((unit.start..<unit.end).compactMap { painters.indices.contains($0) ? painters[$0] : nil })
+            return TajweedWordSteps.Letter(id: index, text: unit.text, range: unit.start..<unit.end,
+                                           base: unit.base, rules: ordered(rules))
+        }
+        return TajweedWordSteps(word: word, letters: letters, painters: painters,
+                                rules: ordered(Set(painters.compactMap { $0 })))
+    }
+
     /// Who paints each utf16 character of `wordRange` (nil: nothing), resolved exactly as
     /// `attributedText` paints.
     private func wordRuleWinners(surah: Int, ayah: Int, text: String, wordRange: NSRange) -> [TajweedWordRule?] {
@@ -1422,6 +1555,209 @@ final class TajweedStore {
             }
         }
         return winner.map { $0?.rule }
+    }
+
+    /// Why each rule painted on the word is there (Abu, 2026-12-09: "mention what makes the rule happen like
+    /// if yarmaloon and whatnot and if I tap on it it explains it"): the letter the rule wears and the letter
+    /// that sets it off, found from the first character each rule wins (`wordRuleWinners`, the same answer
+    /// as the colors), so a reason is never given for a rule the reader does not color. A rule this cannot
+    /// explain is left out, and the card lists it without a reason.
+    func ruleCauses(surah: Int, ayah: Int, text: String, wordRange: NSRange) -> [TajweedWordRule: TajweedRuleCause] {
+        let winners = wordRuleWinners(surah: surah, ayah: ayah, text: text, wordRange: wordRange)
+        guard !winners.isEmpty else { return [:] }
+        let units = noteUnits(in: text)
+        guard !units.isEmpty else { return [:] }
+
+        func isTanween(_ unit: NoteUnit) -> Bool {
+            if unit.has(Self.fathatayn, Self.dammatayn, Self.kasratayn,
+                        Self.specialFathatayn, Self.specialDammatayn, Self.specialKasratayn) { return true }
+            return unit.base != "ن" && unit.has(Self.noteSmallHighMeem, Self.noteSmallLowMeem)
+        }
+        /// Sounded while reading on (the reading notes' test): not under the silent sign, and not the
+        /// alif or alif maqSoorah that only carries a tanween fath.
+        func isRead(_ j: Int) -> Bool {
+            let unit = units[j]
+            guard unit.isLetter, !unit.has(Self.sukoon) else { return false }
+            if let base = unit.base, base == "ا" || base == "ى", unit.isBare, j > 0, units[j - 1].word == unit.word,
+               units[j - 1].hasFathatan || units[j - 1].has(Self.noteSmallHighMeem, Self.noteSmallLowMeem) {
+                return false
+            }
+            return true
+        }
+        func nextRead(_ i: Int) -> Int? {
+            guard i + 1 < units.count else { return nil }
+            return ((i + 1)..<units.count).first(where: isRead)
+        }
+        func previousRead(_ i: Int) -> Int? {
+            guard i > 0 else { return nil }
+            return stride(from: i - 1, through: 0, by: -1).first(where: isRead)
+        }
+        func previousLetterInWord(_ i: Int) -> Int? {
+            var j = i - 1
+            while j >= 0, units[j].word == units[i].word {
+                if units[j].isLetter { return j }
+                j -= 1
+            }
+            return nil
+        }
+        let maddLetters: Set<Character> = ["ا", "و", "ي", "ى"]
+        /// The long vowel as two letters, the one carrying the vowel and the long letter after it, when
+        /// the long letter is written in full; else the one letter.
+        func maddPair(_ i: Int) -> [Int] {
+            if let base = units[i].base, maddLetters.contains(base), !units[i].has(Self.maddah),
+               let p = previousLetterInWord(i) {
+                return [p, i]
+            }
+            if i + 1 < units.count, units[i + 1].word == units[i].word, let base = units[i + 1].base,
+               maddLetters.contains(base), !units[i].has(Self.maddah) {
+                return [i, i + 1]
+            }
+            return [i]
+        }
+        func make(_ kind: TajweedRuleCause.Kind, _ indices: [Int], painted: Int, tanween: Bool = false) -> TajweedRuleCause {
+            TajweedRuleCause(kind: kind,
+                             letters: indices.map { Self.noteLetter(units[$0].text) },
+                             paintedIndex: painted,
+                             crossesWords: Set(indices.map { units[$0].word }).count > 1,
+                             bases: indices.map { units[$0].base ?? "ء" },
+                             isTanween: tanween)
+        }
+
+        var firstSlot: [TajweedWordRule: Int] = [:]
+        for (slot, rule) in winners.enumerated() {
+            if let rule, firstSlot[rule] == nil { firstSlot[rule] = slot }
+        }
+        var out: [TajweedWordRule: TajweedRuleCause] = [:]
+        for (rule, slot) in firstSlot {
+            let absolute = wordRange.location + slot
+            guard let i = units.lastIndex(where: { $0.start <= absolute }) else { continue }
+            let unit = units[i]
+            let n = nextRead(i)
+            let following = n.map { units[$0] }
+            let tanween = isTanween(unit)
+            let noonSound = unit.base == "ن" || tanween
+            var cause: TajweedRuleCause?
+
+            switch rule.category {
+            case .idghamBilaGhunnah:
+                if let n, let next = following?.base, noonSound {
+                    if rule.alias == .idghamWithGhunnah || TajweedRules.noonTanweenSplitIdghamLetters.contains(next) {
+                        cause = make(.noonMerge(ghunnah: true, complete: next == "م"), [i, n], painted: 0, tanween: tanween)
+                    } else if TajweedRules.noonTanweenSourceOnlyIdghamLetters.contains(next) {
+                        cause = make(.noonMerge(ghunnah: false, complete: true), [i, n], painted: 0, tanween: tanween)
+                    }
+                }
+                if cause == nil, let n, unit.base != nil { cause = make(.mergedLetter, [i, n], painted: 0) }
+            case .idghamGhunnah:
+                if let n, unit.base == "م", !tanween, following?.base == "م" {
+                    cause = make(.meemMerge, [i, n], painted: 0)
+                } else if let n, noonSound, following?.base == "ن" {
+                    cause = make(.noonMerge(ghunnah: true, complete: true), [i, n], painted: 0, tanween: tanween)
+                }
+            case .generalGhunnah:
+                if let base = unit.base, ["ن", "م", "ي", "و"].contains(base), let p = previousRead(i) {
+                    let before = units[p]
+                    let plain = !before.isVowelled && !before.has(Self.sukoonUthmani)
+                    let fromMeem = before.base == "م" && plain && !isTanween(before)
+                    if fromMeem || isTanween(before) || (before.base == "ن" && plain) {
+                        cause = make(.ghunnahReceived(fromMeem: fromMeem), [p, i], painted: 1, tanween: isTanween(before))
+                    }
+                }
+                if cause == nil, unit.has(Self.shadda), let base = unit.base, base == "ن" || base == "م" {
+                    cause = make(.shaddahGhunnah, [i], painted: 0)
+                }
+            case .ikhfaaLight, .ikhfaaHeavy:
+                if let n, noonSound {
+                    cause = make(.noonHidden(heavy: rule.category == .ikhfaaHeavy), [i, n], painted: 0, tanween: tanween)
+                } else if let n, unit.base == "م", following?.base == "ب" {
+                    cause = make(.meemHidden, [i, n], painted: 0)
+                }
+            case .iqlaab:
+                if let n {
+                    if rule.alias == .ikhfaaShafawi || (unit.base == "م" && !tanween && following?.base == "ب") {
+                        cause = make(.meemHidden, [i, n], painted: 0)
+                    } else if noonSound {
+                        cause = make(.noonToMeem, [i, n], painted: 0, tanween: tanween)
+                    }
+                }
+            case .lamShamsiyah:
+                if let n { cause = make(.sunLetter, [i, n], painted: 0) }
+            case .qalqalah:
+                if unit.base != nil {
+                    cause = make(unit.has(Self.sukoonUthmani) || unit.has(Self.sukoon) ? .bounceSukoon : .bounceStop, [i], painted: 0)
+                }
+            case .tafkhim:
+                if let base = unit.base {
+                    if base == "ر" {
+                        cause = make(.heavyRaa, [i], painted: 0)
+                    } else if base == "ل" {
+                        cause = make(.heavyLaam, [i], painted: 0)
+                    } else if TajweedRules.heavyBaseLetters.contains(base) {
+                        cause = make(.heavyLetter, [i], painted: 0)
+                    }
+                }
+            case .maddNatural:
+                let pair = maddPair(i)
+                cause = make(.longVowel, pair, painted: pair.count - 1)
+            case .maddNaturalMiniature:
+                if unit.base == nil, let p = previousLetterInWord(i) {
+                    cause = make(.smallLongVowel, [p, i], painted: 1)
+                } else {
+                    cause = make(.smallLongVowel, [i], painted: 0)
+                }
+            case .maddSeparated, .maddConnected:
+                let pair = maddPair(i)
+                if let last = pair.last, let h = nextRead(last) {
+                    cause = make(rule.category == .maddSeparated ? .maddSeparated : .maddConnected,
+                                 [last, h], painted: 0)
+                }
+            case .maddNecessary:
+                let pair = maddPair(i)
+                if let last = pair.last, let h = nextRead(last), units[h].word == units[last].word,
+                   units[h].has(Self.shadda) || units[h].has(Self.sukoonUthmani) {
+                    cause = make(.maddNecessary, [last, h], painted: 0)
+                } else {
+                    cause = make(.maddNecessaryLetter, [i], painted: 0)
+                }
+            case .maddSukoon:
+                let pair = maddPair(i)
+                if let last = pair.last {
+                    let leen = units[last].has(Self.sukoonUthmani) && (units[last].base == "و" || units[last].base == "ي")
+                    if let s = nextRead(last), units[s].word == units[last].word {
+                        cause = make(leen ? .leenStop : .maddStop, [last, s], painted: 0)
+                    } else {
+                        cause = make(leen ? .leenStop : .maddStop, [last], painted: 0)
+                    }
+                }
+            case .hamzatWaslSilent:
+                cause = make(.connectingAlif, [i], painted: 0)
+            case .droppedLetter:
+                let base = unit.base
+                let p = previousLetterInWord(i)
+                if base == "ا", unit.has(Self.smallHighUprightRectangularZero) {
+                    cause = make(.stopOnlyAlif, [i], painted: 0)
+                } else if unit.has(Self.sukoon) {
+                    if base == "ا", let p, units[p].base == "و" {
+                        cause = make(.silentPluralAlif, [p, i], painted: 1)
+                    } else {
+                        cause = make(.silentLetter, [i], painted: 0)
+                    }
+                } else if let base, base == "ا" || base == "ى" || base == "ي", let p,
+                          units[p].hasFathatan || units[p].has(Self.noteSmallHighMeem, Self.noteSmallLowMeem) {
+                    cause = make(.silentTanweenSeat, [p, i], painted: 1)
+                } else if let base, base == "و" || base == "ي" || base == "ى", unit.has(Self.daggerAlif) {
+                    // ٱلصَّلَوٰةَ: the waaw is only the seat of the small alif, which is read.
+                    cause = make(.smallAlifSeat, [i], painted: 0)
+                } else if let base, maddLetters.contains(base), let n, units[n].word != unit.word,
+                          units[n].base == Character(Self.hamzatWasl) {
+                    cause = make(.droppedBeforeWasl, [i, n], painted: 0)
+                } else if let n, base != nil {
+                    cause = make(.mergedLetter, [i, n], painted: 0)
+                }
+            }
+            if let cause { out[rule] = cause }
+        }
+        return out
     }
 
     /// How heavy each letter of the word is read whose weight is a question (Abu, 2026-11-29: "if there is
@@ -1578,6 +1914,44 @@ final class TajweedStore {
     /// لعن and لغو, whose laam is the verb's own (33:68, 41:26). Checked against the corpus roots for
     /// all 5,372 such words.
     private static let noteLaamIsNotTheArticle: Set<String> = ["33:68:وٱلعنهم", "41:26:وٱلغوا"]
+    /// The dot over the meem of تَأۡمَ۬نَّا (12:11) and the alif of ءَا۬عۡجَمِيّٞ (41:44).
+    private static let noteRoundDot = UnicodeScalar(0x06EC)!
+
+    /// The words Hafs reads in a way no mark on them shows, by surah:ayah:skeleton. The marked ones
+    /// (the seen over a saad, the round dot, the seen of a short pause) are found by their marks.
+    private enum NoteSpecialWord {
+        /// The Daad of 30:54's three words: a fatha or a damma.
+        case fathaOrDamma
+        /// فِرۡقٖ (26:63): the raa heavy or light.
+        case raaEitherWay
+        /// ءَاتَىٰنِۦَ (27:36): stop on the yaa or on the noon.
+        case stopOnYaaOrNoon
+        /// سَلَٰسِلَاْ (76:4): stop on the alif or on the laam.
+        case stopOnAlifOrLaam
+        /// ٱلِٱسۡمُ (49:11): start on the connecting alif or on the laam.
+        case startOnAlifOrLaam
+        /// أَسۡرِ and يَسۡرِ: a yaa was dropped after the raa, so a stop on it is read both ways, and
+        /// light is the preferred one (Ibn al-Jazari, an-Nashr, the tanbeehaat of the raa chapter).
+        /// وَنُذُرِ of al-Qamar is left out: an-Nashr does not name it and teachers differ over it.
+        case stopRaaAfterDroppedYaa
+    }
+
+    private static let noteSpecialWords: [String: NoteSpecialWord] = [
+        "30:54:ضعف": .fathaOrDamma, "30:54:ضعفا": .fathaOrDamma,
+        "26:63:فرق": .raaEitherWay,
+        "27:36:ءاتىن": .stopOnYaaOrNoon,
+        "76:4:سلسلا": .stopOnAlifOrLaam,
+        "49:11:ٱلٱسم": .startOnAlifOrLaam,
+        "11:81:فأسر": .stopRaaAfterDroppedYaa, "15:65:فأسر": .stopRaaAfterDroppedYaa, "44:23:فأسر": .stopRaaAfterDroppedYaa,
+        "20:77:أسر": .stopRaaAfterDroppedYaa, "26:52:أسر": .stopRaaAfterDroppedYaa, "89:4:يسر": .stopRaaAfterDroppedYaa,
+    ]
+
+    /// How a raa that ends its word is read when it is stopped on with a sukoon.
+    private enum StoppedRaa {
+        case heavy, light
+        /// Both, where a heavy saakin letter stands between a kasra and the raa (مِصۡرَ, ٱلۡقِطۡرِ).
+        case either
+    }
 
     private func noteUnits(in text: String) -> [NoteUnit] {
         var out: [NoteUnit] = []
@@ -1623,6 +1997,8 @@ final class TajweedStore {
         let mine = units.indices.filter { slots.contains(units[$0].start) }
         guard let firstMine = mine.first else { return [] }
         let word = units[firstMine].word
+        let skeleton = String(mine.compactMap { units[$0].base })
+        let special = Self.noteSpecialWords["\(surah):\(ayah):\(skeleton)"]
 
         /// Sounded while reading on: not under the silent sign, and not the alif that only carries a
         /// tanween fath (عَلِيمًا, سَمِيعَۢا).
@@ -1661,6 +2037,32 @@ final class TajweedStore {
             }
         }
         let last = units.indices.last(where: isRead)
+        /// The sounded letter before it in the same word.
+        func soundedBefore(_ i: Int) -> Int? {
+            var j = i - 1
+            while j >= 0, units[j].word == units[i].word {
+                if isRead(j) { return j }
+                j -= 1
+            }
+            return nil
+        }
+        /// A word-final raa stopped on with a sukoon takes its weight from what comes before it: light
+        /// after a kasra or a yaa with no vowel (long or soft), heavy after a fatha, a damma, or a long
+        /// aa or oo. A saakin letter in between is looked past, to the vowel before it.
+        func stoppedRaa(_ i: Int) -> StoppedRaa? {
+            guard let b = soundedBefore(i) else { return nil }
+            let before = units[b]
+            if before.base == "ي" || before.base == "ى", before.isBare || before.has(Self.sukoonUthmani) { return .light }
+            if before.has(Self.daggerAlif), !before.has(Self.kasra) { return .heavy }
+            if before.has(Self.kasra) { return .light }
+            if before.has(Self.fatha, Self.damma) { return .heavy }
+            if before.base == "ا" || before.base == "و", !before.isVowelled, !before.has(Self.sukoonUthmani) { return .heavy }
+            guard before.has(Self.sukoonUthmani), let a = soundedBefore(b) else { return nil }
+            if units[a].has(Self.kasra) {
+                return before.base.map(TajweedRules.heavyBaseLetters.contains) == true ? .either : .light
+            }
+            return .heavy
+        }
 
         var notes: [TajweedReadingNote] = []
         func add(_ kind: TajweedReadingNote.Kind, _ i: Int, _ detail: String, showing letter: String? = nil) {
@@ -1703,7 +2105,6 @@ final class TajweedStore {
                following.isHamzah || (following.base.map(Self.noteMoonLetters.contains) ?? false),
                let alif = previous(i), units[alif].base == Character(Self.hamzatWasl),
                mine.filter({ $0 < alif && units[$0].isLetter }).count <= 2 {
-                let skeleton = String(mine.compactMap { units[$0].base })
                 if !Self.noteLaamIsNotTheArticle.contains("\(surah):\(ayah):\(skeleton)") {
                     add(.moonLetter, i, String(localized: "A moon letter follows, so the laam of al- is read clearly."))
                 }
@@ -1772,10 +2173,48 @@ final class TajweedStore {
             if unit.has(Self.smallHighUprightRectangularZero) {
                 add(.alifAtStop, i, String(localized: "Reading on, this alif is not read. It is read as a long aa only when you stop on the word."))
             }
+
+            // The words Hafs reads in a way their letters do not show, as the notes at the back of
+            // the Madinah mushaf give them.
+            if unit.has(Self.noteSakt) {
+                if unit.base == "ص" {
+                    // Over a saad inside a word the small seen is no pause. The mushaf prints it under
+                    // the saad of ٱلۡمُصَيۡطِرُونَ (52:37), where the saad is the better known reading;
+                    // this text has it above there too (`isHeavyBaseLetter`).
+                    if skeleton == "ٱلمصيطرون" {
+                        add(.saadOrSeen, i, String(localized: "Hafs reads this word with a Saad, the better known way. Reading it with a seen is sound too."), showing: unit.text)
+                    } else {
+                        add(.saadAsSeen, i, String(localized: "The small seen over the Saad means Hafs reads this word with a seen, not a Saad."), showing: unit.text)
+                    }
+                } else if unit.base == "ه" {
+                    add(.pauseOrMerge, i, String(localized: "Hafs reads this in two ways. Read the haa clearly, pause for a moment without a breath, then read the next word: most reciters follow this, and it is the way the mushaf marks. Or merge the two haas into one doubled haa, with no pause."), showing: unit.text)
+                } else if unit.base == "ن" || unit.base == "ل" {
+                    add(.pauseKeepsClear, i, String(localized: "The short pause keeps this letter from merging into the raa after it. Read it clearly, pause without a breath, then read on."), showing: unit.text)
+                }
+            }
+            if unit.has(Self.noteRoundDot) {
+                if unit.base == "ا" {
+                    add(.softHamzah, i, String(localized: "The dot marks the second hamzah as softened: read it between a hamzah and an alif, without the full catch of a hamzah. This is the one word where Hafs always softens a hamzah."), showing: unit.text)
+                } else {
+                    add(.ishmam, i, String(localized: "The dot marks a damma that was dropped when the two noons merged. Hold the doubled noon and round the lips as if for a damma, with no sound of it. A second way is sound too: sound most of that damma, about two thirds of it, on the first noon."), showing: unit.text)
+                }
+            }
+            if special == .fathaOrDamma, i == firstMine {
+                add(.fathaOrDamma, i, String(localized: "Hafs reads the Daad of this word with a fatha or with a damma. Both are sound, and the fatha is given first."))
+            }
+            if special == .raaEitherWay, unit.base == "ر" {
+                add(.raaEitherWay, i, String(localized: "This raa is read both ways. Light, because a kasra comes before it. Or heavy, because a heavy letter follows it in the word. The kasra under that heavy letter is why both are sound, and light is the better known."))
+            }
         }
 
-        // How the word starts: a hamzatul wasl that opens it.
-        if let first = mine.first(where: { units[$0].isLetter }), units[first].base == Character(Self.hamzatWasl),
+        // How the word starts. ٱلِٱسۡمُ (49:11) has two connecting alifs and two ways to begin.
+        if special == .startOnAlifOrLaam, let first = mine.first(where: { units[$0].isLetter }) {
+            add(.startEitherWay, first, String(localized: "Start this word in either of two ways. Read the connecting alif with a fatha and then the laam with its kasra, which is preferred. Or leave the alif out and start on the laam with its kasra."), showing: "ٱلِ")
+        } else if let first = mine.first(where: { units[$0].isLetter }), units[first].has(Self.shadda) {
+            // A word never begins on a doubled letter of its own: the shaddah is the merge from the
+            // word before, which the mushaf marks across an ayah's end as well (لَّا opens 2:225).
+            add(.startSingle, first, String(localized: "The shaddah is there only because the word before merges into this letter when you read on. Start on this word and the letter is read once."))
+        } else if let first = mine.first(where: { units[$0].isLetter }), units[first].base == Character(Self.hamzatWasl),
            let codes = WaslSignStore.shared.codes(qiraah: nil, surah: surah, ayah: ayah, style: .dot) {
             let spaceWord = (text as NSString).substring(to: wordRange.location).unicodeScalars.filter { $0.value == 0x20 }.count
             let codeList = Array(codes.unicodeScalars)
@@ -1800,9 +2239,41 @@ final class TajweedStore {
                 add(.stopTaaMarbootah, end, String(localized: "The taa marbuuTah is read as a haa with sukoon, and its vowel is dropped."))
             } else if endsOnAlif {
                 add(.stopIwad, end, String(localized: "The tanween is dropped and an alif is held for two counts in its place."))
+            } else if ending.has(Self.dammatayn, Self.kasratayn, Self.specialDammatayn, Self.specialKasratayn) {
+                add(.stopTanweenDropped, end, String(localized: "The tanween is dropped and the last letter is read with a sukoon."))
+            }
+            // A doubled last letter stays doubled.
+            if ending.has(Self.shadda), ending.base != "ة", !endsOnAlif {
+                if ending.base == "ن" || ending.base == "م" {
+                    add(.stopDoubled, end, String(localized: "The shaddah stays when you stop. Hold the nasal sound of the doubled letter for two counts, then end on a sukoon."))
+                } else if let base = ending.base, TajweedRules.qalqalahLetters.contains(base) {
+                    add(.stopDoubled, end, String(localized: "The shaddah stays when you stop. Press on the doubled letter, then let it bounce: this is the strongest bounce there is."))
+                } else {
+                    add(.stopDoubled, end, String(localized: "The shaddah stays when you stop. Press on the letter so that the doubling is clearly heard."))
+                }
             }
             // The ayah's last word already wears these as colors (ending madd, qalqalah).
             let isLastWord = last.map { units[$0].word == word } ?? false
+            // A raa that ends the word: HEAVY AND LIGHT gives its weight for reading on, and a stop
+            // can turn it over. The ayah's last raa is weighed as stopped on already.
+            if special == .stopRaaAfterDroppedYaa, ending.base == "ر" {
+                add(.stopRaaEitherWay, end, String(localized: "When you stop on this raa it is read both ways: heavy by the rule, or light, because a yaa was dropped from the end of the word. Light is preferred."))
+            } else if !isLastWord, ending.base == "ر", !endsOnAlif, let stopped = stoppedRaa(end) {
+                let lightReadingOn = ending.has(Self.kasra, Self.kasratayn, Self.specialKasratayn)
+                let heavyReadingOn = ending.has(Self.fatha, Self.damma, Self.dammatayn, Self.specialDammatayn)
+                switch stopped {
+                case .heavy where lightReadingOn:
+                    add(.stopRaaHeavy, end, String(localized: "Reading on, its kasra keeps this raa light. When you stop on it the kasra is dropped, and the raa is read heavy, because a fatha, a damma, or a long aa or oo comes before it."))
+                case .light where heavyReadingOn:
+                    add(.stopRaaLight, end, String(localized: "Reading on, its vowel makes this raa heavy. When you stop on it the vowel is dropped, and the raa is read light, because a kasra or a yaa with no vowel comes before it."))
+                case .either where heavyReadingOn:
+                    add(.stopRaaEitherWay, end, String(localized: "When you stop on this raa it is read both ways, because a heavy letter with sukoon stands between it and the kasra. Heavy is preferred, as it is when reading on."))
+                case .either where lightReadingOn:
+                    add(.stopRaaEitherWay, end, String(localized: "When you stop on this raa it is read both ways, because a heavy letter with sukoon stands between it and the kasra. Light is preferred, as it is when reading on."))
+                default:
+                    break
+                }
+            }
             if !isLastWord, ending.isVowelled, !endsOnAlif {
                 if let base = ending.base, TajweedRules.qalqalahLetters.contains(base) {
                     add(.stopQalqalah, end, String(localized: "The last letter loses its vowel and bounces."))
@@ -1824,6 +2295,12 @@ final class TajweedStore {
                     }
                 }
             }
+        }
+        // The two words with two ways to stop.
+        if special == .stopOnYaaOrNoon, let end = sounded.last {
+            add(.stopEitherWay, end, String(localized: "Reading on, the yaa is read with a fatha. When you stop, either keep the yaa as a long ee, or drop it and stop on the noon with a sukoon."))
+        } else if special == .stopOnAlifOrLaam, let alif = mine.last(where: { units[$0].base == "ا" }) {
+            add(.stopEitherWay, alif, String(localized: "Reading on, the last alif is not read. When you stop, either read it as a long aa, or drop it and stop on the laam with a sukoon."), showing: units[alif].text)
         }
         return notes
     }
@@ -3648,14 +4125,14 @@ final class TajweedStore {
     /// keeps its own rule (Abu, 2026-10-27: "it was just supposed to be bottom and top meem"). The whole
     /// letter was painted from 4.4.0, which hid the weight of 33 raas (بَصِيرُۢ) and 14 isti'la letters.
     ///
-    /// The paint follows the GLYPH, though, because KFGQPC HAFS draws only 412 of the 609 small meems as
-    /// a glyph of their own: 61 share one with the kasra over them (قِۭ, a `liga` ligature) and 136 are
-    /// baked into the letter itself (مُحِيطُۢ, كَافِرِۭ, the noon of أَنۢبِئۡهُم: 21 `calt` ligatures). A glyph
-    /// takes the colour of its FIRST character, so a meem-only paint left those with no visible iqlab at
-    /// all, which is why the whole letter was painted. Deleting the ligatures is no way out: rendered
-    /// without them the meem lands on the letter or its vowel in every one (checked 2026-10-27). So the
-    /// range runs from the start of the glyph that draws the meem: the meem alone, the kasra and meem, or
-    /// the whole letter where the font leaves no choice.
+    /// The paint follows the GLYPH, though: a glyph takes the colour of its FIRST character, so a meem
+    /// drawn inside a bigger glyph shows no colour of its own. The face shipped with 136 meems baked into
+    /// the letter (حِلُّۢ, مُحِيطُۢ, كَافِرِۭ, the noon of أَنۢبِئۡهُم: 21 `calt` ligatures), so the whole letter
+    /// was painted there until `Scripts/patch_iqlab_meem_glyphs.py` split each into the letter and the
+    /// meem, drawn where they were (Abu, 2026-12-08: "the tiny meem isnt colored the whole letter is").
+    /// What is left: 61 meems still share a glyph with the kasra over them (قِۭ, a `liga` ligature whose
+    /// mark other lookups name), so there the range runs from the kasra. Another face may bake more, so
+    /// the range still starts where the glyph that draws the meem starts.
     private func tinyMeemPaintRanges(clusters: [CharacterClusterInfo], index: Int) -> [NSRange] {
         let cluster = clusters[index]
         guard clusterHasTinyMeemIqlaabMark(cluster) else { return [] }

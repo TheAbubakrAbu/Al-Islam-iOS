@@ -338,17 +338,44 @@ struct GrammarNegationView: View {
     var body: some View {
         GrammarPage(topic: .negation) {
             leadSection
+            timeSection
             verbNegationSection
             nounNegationSection
             yesNoSection
             questionWordsSection
-            GrammarRelatedSection([.moods, .kaana, .inna, .exception])
+            maaJobsSection
+            GrammarRelatedSection([.moods, .kaana, .inna, .exception, .inNumbers])
         }
     }
 
     private var leadSection: some View {
         Section {
             ArticleLead(String(localized: "Arabic has a word of no for each time and each kind of sentence, and some of them change the ending of the word after them. Questions open on hal or a hamzah for yes or no, and on a question word for everything else."), eyebrow: String(localized: "IN SHORT"))
+        }
+    }
+
+    /// Which no goes with which time, and one verb said four ways (Abu, 2026-12-09, from two marhaba!
+    /// reels: "how do you say not in Arabic?" and the timeline under 93:3).
+    private var timeSection: some View {
+        Section {
+            NegationTimeline()
+
+            GrammarExampleRow(arabic: "لَا يَذۡهَبُ", reading: "laa yadh-habu",
+                              note: String(localized: "He does not go: now, or as a habit; the present keeps its damma"), focus: ["يَذۡهَبُ"])
+            GrammarExampleRow(arabic: "لَنۡ يَذۡهَبَ", reading: "lan yadh-haba",
+                              note: String(localized: "He will not go: the future, and the present takes a fatha"), focus: ["يَذۡهَبَ"])
+            GrammarExampleRow(arabic: "مَا ذَهَبَ", reading: "maa dhahaba",
+                              note: String(localized: "He did not go: maa with the past verb itself, unchanged"), focus: ["ذَهَبَ"])
+            GrammarExampleRow(arabic: "لَمۡ يَذۡهَبۡ", reading: "lam yadh-hab",
+                              note: String(localized: "He did not go: lam with the present in jazm, meaning the past"), focus: ["يَذۡهَبۡ"])
+            GrammarExampleRow(arabic: "لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَا", reference: "2:286", reading: "laa yukallifu llaahu nafsan illaa wus\u{2018}ahaa",
+                              note: String(localized: "Allah does not charge a soul except with what it can bear: laa, for what is so at every time"), focus: ["يُكَلِّفُ"])
+            GrammarExampleRow(arabic: "وَلَن يُخۡلِفَ ٱللَّهُ وَعۡدَهُۥ", reference: "22:47", reading: "wa lan yukhlifa llaahu wa\u{2018}dah",
+                              note: String(localized: "And Allah will never fail His promise: lan, for every time to come"), focus: ["يُخۡلِفَ"])
+        } header: {
+            Text("NOT, IN EACH TIME")
+        } footer: {
+            Text("One verb, four ways to say not. Maa and lam both say did not: maa before the past verb itself, lam before the present, which it turns to the past and puts in jazm. Laa is for now and for what is always so, lan for what is to come. Said of Allah, both hold for every time, as in the last two rows.")
         }
     }
 
@@ -444,6 +471,104 @@ struct GrammarNegationView: View {
             Text("A question word comes first in its sentence and keeps its job inside it: man in the first row is the mubtada\u{2019}, kayfa says how. Most are mabnee, their ending fixed. Lima is li (for) with maa, its alif dropped as it always is after a harf of jarr.")
         }
     }
+
+    /// Maa's four commonest jobs, each with the test a teacher gives for it (Abu, 2026-12-09, from a
+    /// marhaba! reel, "maa has four jobs"); it has more, named in the footer and counted on Grammar in
+    /// Numbers.
+    private var maaJobsSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "مَّا هُنَّ أُمَّهَٰتِهِمۡ", reference: "58:2", reading: "maa hunna ummahaatihim",
+                              note: String(localized: "They are not their mothers. Not: put laysa in its place and the meaning holds"), focus: ["مَّا"])
+            GrammarExampleRow(arabic: "وَمَا تِلۡكَ بِيَمِينِكَ يَٰمُوسَىٰ", reference: "20:17", reading: "wa maa tilka bi-yameenika yaa moosaa",
+                              note: String(localized: "And what is that in your right hand, O Musa? A question: it asks for an answer, and Musa gives one in the next ayah, it is my staff"), focus: ["مَا"])
+            GrammarExampleRow(arabic: "مَا عِندَكُمۡ يَنفَدُ", reference: "16:96", reading: "maa \u{2018}indakum yanfad",
+                              note: String(localized: "What you have will end. What, that which: put alladhee in its place and the meaning holds"), focus: ["مَا"])
+            GrammarExampleRow(arabic: "فَمَآ أَصۡبَرَهُمۡ عَلَى ٱلنَّارِ", reference: "2:175", reading: "fa maa aSbarahum \u{2018}ala n-naar",
+                              note: String(localized: "How patient they are in pursuit of the Fire! Wonder: maa with a verb on the shape maa af\u{2018}ala"), focus: ["مَآ"])
+        } header: {
+            Text("FOUR JOBS OF MAA")
+        } footer: {
+            Text("Test a maa by what fits in its place: laysa for not, an answer for a question, alladhee for what, the shape maa af\u{2018}ala for wonder. It has more jobs than these four: if, whatever (wa maa taf\u{2018}aloo min khayrin ya\u{2018}lamhu llaah, 2:197); the maa that stops a word working (innamaa, only); the maa that makes a verb a noun (bimaa nasoo, for having forgotten, 38:26); and an extra maa for weight (fa bimaa raHmatin, 3:159). Grammar in Numbers counts each.")
+        }
+    }
+}
+
+/// Which word of no goes with which time: maa and lam over the past, laa over now, lan over what is to
+/// come, on one arrow that runs the way the interface reads (right to left in Arabic and Urdu).
+private struct NegationTimeline: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    private struct Stop: Identifiable {
+        let id: String
+        let words: [String]
+        let time: String
+    }
+
+    private var stops: [Stop] {
+        [
+            Stop(id: "past", words: ["مَا", "لَمۡ"], time: String(localized: "grammar.past", defaultValue: "Past")),
+            Stop(id: "now", words: ["لَا"], time: String(localized: "Now")),
+            Stop(id: "future", words: ["لَنۡ"], time: String(localized: "Future")),
+        ]
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(spacing: 6) {
+            HStack(spacing: 0) {
+                ForEach(stops) { stop in
+                    HStack(spacing: 6) {
+                        // Right to left inside a stop: maa, then lam.
+                        ForEach(stop.words, id: \.self) { word in
+                            Text(word)
+                                .font(useFontArabic ? appearance.islamArabicFont(base: 24, relativeTo: .title2) : .title2)
+                                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                                .foregroundColor(accent)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(accent.opacity(0.14)))
+                        }
+                    }
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .frame(maxWidth: .infinity)
+                }
+            }
+
+            // The arrow of time: three equal stretches with a tick between each, pointing on.
+            HStack(spacing: 0) {
+                ForEach(Array(stops.enumerated()), id: \.element.id) { index, _ in
+                    Rectangle().fill(accent.opacity(0.55)).frame(height: 2)
+                    if index < stops.count - 1 {
+                        Rectangle().fill(accent.opacity(0.55)).frame(width: 2, height: 12)
+                    }
+                }
+            }
+            .overlay(
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.bold))
+                    .foregroundColor(accent.opacity(0.8))
+                    .offset(x: 3),
+                alignment: .trailing
+            )
+
+            HStack(spacing: 0) {
+                ForEach(stops) { stop in
+                    Text(stop.time)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Past: maa and lam. Now: laa. Future: lan."))
+    }
 }
 
 // MARK: - Al-Faatiha, word by word
@@ -458,6 +583,7 @@ struct GrammarFaatihaView: View {
         GrammarPage(topic: .faatiha) {
             leadSection
             methodSection
+            workedSection
             ayah1
             ayah2
             ayah3
@@ -471,7 +597,7 @@ struct GrammarFaatihaView: View {
 
     private var leadSection: some View {
         Section {
-            ArticleLead(String(localized: "Parsing (i\u{2019}raab) is saying, for every word, what it is and what it is doing. Al-Faatiha is the place to start: you recite it in every rak\u{2018}ah, and its seven ayahs hold most of what these pages teach."), eyebrow: String(localized: "IN SHORT"))
+            ArticleLead(String(localized: "Parsing (i\u{2019}raab) is saying, for every word, what it is and what it is doing. Al-Faatiha is the place to start: you recite it in every rak\u{2018}ah, at least seventeen times a day, and its seven ayahs hold most of what these pages teach."), eyebrow: String(localized: "IN SHORT"))
         }
     }
 
@@ -486,6 +612,25 @@ struct GrammarFaatihaView: View {
             Text("HOW TO PARSE A WORD")
         } footer: {
             Text("Each row below answers the four questions for one word. Where the scholars of i\u{2019}raab give two common analyses, the first named is the more common.")
+        }
+    }
+
+    /// The four questions asked of one short ayah, word by word in a grid (Abu, 2026-12-09, from a
+    /// marhaba! reel, "how to do i'raab?": type, job, case, sign, on 27:16).
+    private var workedSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "وَوَرِثَ سُلَيۡمَٰنُ دَاوُۥدَ", reference: "27:16", reading: "wa waritha sulaymaanu daawood",
+                              note: String(localized: "And Sulaymaan inherited from Daawood"), focus: ["نُ", "دَ"])
+            IraabGrid(words: [
+                .init(arabic: "وَ", kind: String(localized: "harf"), job: String(localized: "and"), state: String(localized: "fixed"), sign: ""),
+                .init(arabic: "وَرِثَ", kind: String(localized: "verb"), job: String(localized: "action"), state: String(localized: "fixed"), sign: ""),
+                .init(arabic: "سُلَيۡمَٰنُ", kind: String(localized: "noun"), job: String(localized: "doer"), state: String(localized: "Raf\u{2019}"), sign: String(localized: "damma")),
+                .init(arabic: "دَاوُۥدَ", kind: String(localized: "noun"), job: String(localized: "done to"), state: String(localized: "NaSb"), sign: String(localized: "fatha")),
+            ])
+        } header: {
+            Text("THE FOUR QUESTIONS, WORKED")
+        } footer: {
+            Text("Sulaymaanu ends in a damma, so he is the doer (faa\u{2019}il), the one who inherits; Daawooda in a fatha, the one done to (maf\u{2019}ool bihi). Neither takes tanween: both are foreign names (Nouns Without Tanween). Wa and waritha are mabnee, their endings fixed whatever their job.")
         }
     }
 
@@ -607,6 +752,357 @@ struct GrammarFaatihaView: View {
             Text("AYAH 7: SIRAATA LLADHEENA")
         } footer: {
             Text("The path of those upon whom You have bestowed favor, not of those who have evoked Your anger or of those who are astray. The same \u{2018}alayhim appears twice with two jobs: after an\u{2018}amta it says on whom; after al-maghDoob it stands in for the doer of a passive.")
+        }
+    }
+}
+
+/// One ayah's words across the top, right to left, and under each its kind, its job, its case and the
+/// sign that shows it: the four questions of i'raab as a table.
+private struct IraabGrid: View {
+    struct Word: Identifiable {
+        var id: String { arabic }
+        let arabic: String
+        let kind: String
+        let job: String
+        let state: String
+        let sign: String
+    }
+
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    let words: [Word]
+    private let labelWidth: CGFloat = 44
+
+    private var rows: [(label: String, cell: (Word) -> String)] {
+        [
+            (String(localized: "Kind"), { $0.kind }),
+            (String(localized: "Job"), { $0.job }),
+            (String(localized: "Case"), { $0.state }),
+            (String(localized: "Sign"), { $0.sign }),
+        ]
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 4) {
+                Color.clear.frame(width: labelWidth, height: 1)
+                HStack(spacing: 4) {
+                    ForEach(words) { word in
+                        Text(word.arabic)
+                            .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                            .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                            .arabicLetterTypeFloor(steps: letterSizeSteps)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                // Right to left, like the ayah: wa on the right.
+                .environment(\.layoutDirection, .rightToLeft)
+            }
+
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                HStack(spacing: 4) {
+                    Text(row.label)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(width: labelWidth, alignment: .leading)
+                    HStack(spacing: 4) {
+                        ForEach(words) { word in
+                            let text = row.cell(word)
+                            Text(text)
+                                .font(.caption.weight(index >= 2 ? .semibold : .regular))
+                                .foregroundColor(index >= 2 ? accent : .primary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .padding(.vertical, 3)
+                                .frame(maxWidth: .infinity)
+                                .background(
+                                    Capsule().fill(text.isEmpty ? Color.clear : accent.opacity(index >= 2 ? 0.14 : 0.07))
+                                )
+                        }
+                    }
+                    .environment(\.layoutDirection, .rightToLeft)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Grammar in Numbers
+
+/// The Quran's grammar counted (Abu, 2026-12-09, from a marhaba! reel, "The Qur'an's grammar in
+/// numbers": "lets get all of those right"). Every figure is from the Quranic Arabic Corpus, revised
+/// edition, made by Scripts/count_quran_grammar.py, and matches the reel's, but for Forms I and IV: the
+/// corpus files the 24 verbs of four-letter roots under them (the reel's Form I is 12,323), the page
+/// counts them apart ("four").
+enum QuranGrammarCounts {
+    // Generated by Scripts/count_quran_grammar.py: 77429 words, 19353 verbs
+    static let words = 77429
+    /// Nouns, names and adjectives with a case, the adverbs of time and place and the question and
+    /// condition words left out.
+    static let nouns = (jarr: 12570, naSb: 9616, raf: 8791)
+    static let verbs = (past: 9151, present: 8330, command: 1872)
+    static let moods = (raf: 5582, naSb: 1328, jazm: 1420)
+    static let forms: [(form: String, count: Int)] = [
+        ("I", 12309),
+        ("IV", 3489),
+        ("II", 1300),
+        ("VIII", 963),
+        ("V", 414),
+        ("X", 369),
+        ("III", 338),
+        ("VI", 91),
+        ("VII", 51),
+        ("four", 24),
+        ("IX", 5),
+    ]
+    // Form IX at: 3:106, 3:106, 3:106, 3:107, 12:84
+
+    /// What maa is doing, in the corpus's own tags (REL, NEG, PREV, INTG, SUB, SUP, COND).
+    enum Job: String {
+        case relative, not, stopping, question, verbalNoun, extra, condition
+
+        var label: String {
+            switch self {
+            case .relative: return String(localized: "What, whatever (relative)")
+            case .not: return String(localized: "Not")
+            case .stopping: return String(localized: "Stops a word working (innamaa)")
+            case .question: return String(localized: "What? (question)")
+            case .verbalNoun: return String(localized: "Turns a verb into a noun")
+            case .extra: return String(localized: "Extra, for weight")
+            case .condition: return String(localized: "Whatever (condition)")
+            }
+        }
+    }
+
+    static let maa: [(job: Job, count: Int)] = [
+        (.relative, 1475),
+        (.not, 705),
+        (.stopping, 162),
+        (.question, 95),
+        (.verbalNoun, 83),
+        (.extra, 23),
+        (.condition, 22),
+    ]
+
+    static var nounTotal: Int { nouns.jarr + nouns.naSb + nouns.raf }
+    static var verbTotal: Int { verbs.past + verbs.present + verbs.command }
+    static var maaTotal: Int { maa.reduce(0) { $0 + $1.count } }
+    static var formOne: Int { forms.first { $0.form == "I" }?.count ?? 0 }
+    static var formNine: Int { forms.first { $0.form == "IX" }?.count ?? 0 }
+
+    static func percent(_ part: Int, of whole: Int) -> String {
+        (Double(part) / Double(max(whole, 1))).formatted(.percent.precision(.fractionLength(0)))
+    }
+}
+
+/// One count per row: the chart kit's ranked bars on the phone, the figures alone on the watch,
+/// which has no chart kit.
+private struct GrammarCountChart: View {
+    struct Row: Identifiable {
+        let id: String
+        let label: String
+        let count: Int
+    }
+
+    let title: String
+    var note: String? = nil
+    let rows: [Row]
+    /// What each row is a share of, for VoiceOver.
+    let total: Int
+    var emphasized: Int? = nil
+
+    var body: some View {
+        #if os(iOS)
+        DataChartBlock(title: title, note: note) {
+            DataRowChart(
+                bars: rows.map { row in
+                    DataBar(id: row.id, label: row.label, value: Double(row.count),
+                            spoken: String(localized: "\(row.count) times, \((Double(row.count) / Double(max(total, 1))).formatted(.percent.precision(.fractionLength(1))))"))
+                },
+                rowHeight: 26,
+                labelFont: .footnote,
+                emphasized: emphasized,
+                labelLimit: 190
+            )
+        }
+        .padding(.vertical, 4)
+        #else
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.headline)
+            ForEach(rows) { row in
+                HStack {
+                    Text(row.label)
+                    Spacer(minLength: 4)
+                    Text(row.count.formatted())
+                        .monospacedDigit()
+                        .foregroundColor(.secondary)
+                }
+                .font(.footnote)
+            }
+            if let note {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+        }
+        #endif
+    }
+}
+
+/// The Quran's grammar in numbers: nouns by ending, verbs by tense, the present by mood, the verb
+/// forms, and the jobs of maa, each with the Quran at work beside it.
+struct GrammarNumbersView: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    private typealias Counts = QuranGrammarCounts
+    private typealias Row = GrammarCountChart.Row
+
+    var body: some View {
+        GrammarPage(topic: .inNumbers) {
+            leadSection
+            nounsSection
+            verbsSection
+            moodsSection
+            formsSection
+            maaSection
+            countedSection
+            GrammarRelatedSection([.noun, .moods, .verbForms, .negation])
+        }
+    }
+
+    private var leadSection: some View {
+        Section {
+            ArticleLead(String(localized: "Count every word of the Quran by its kind and its ending, and a few rules turn out to carry most of it: jarr is the commonest ending, two verbs in three are Form I, and two present verbs in three are raf\u{2019}."), eyebrow: String(localized: "IN SHORT"))
+        }
+    }
+
+    private var nounsSection: some View {
+        let nouns = Counts.nouns
+        return Section {
+            GrammarCountChart(
+                title: String(localized: "\(Counts.nounTotal.formatted()) nouns, by their ending"),
+                note: String(localized: "Jarr leads, at \(Counts.percent(nouns.jarr, of: Counts.nounTotal)): every harf of jarr makes one, and so does every idaafah."),
+                rows: [
+                    Row(id: "jarr", label: "\(String(localized: "Jarr")) (majroor)", count: nouns.jarr),
+                    Row(id: "naSb", label: "\(String(localized: "NaSb")) (manSoob)", count: nouns.naSb),
+                    Row(id: "raf", label: "\(String(localized: "Raf\u{2019}")) (marfoo\u{2019})", count: nouns.raf),
+                ],
+                total: Counts.nounTotal,
+                emphasized: 1)
+
+            GrammarExampleRow(arabic: "لَا تُفۡسِدُواْ فِي ٱلۡأَرۡضِ", reference: "2:11", reading: "laa tufsidoo fi l-arD",
+                              note: String(localized: "Do not cause corruption on the earth: al-arD is jarr after the harf fee"), focus: ["ٱلۡأَرۡضِ"])
+            GrammarExampleRow(arabic: "مُّحَمَّدٞ رَّسُولُ ٱللَّهِ", reference: "48:29", reading: "muHammadur rasoolu llaah",
+                              note: String(localized: "Muhammad is the Messenger of Allah: Allah is jarr, the second noun of an idaafah"), focus: ["ٱللَّهِ"])
+        } header: {
+            Text("NOUNS BY ENDING")
+        } footer: {
+            Text("Found a jarr? Look before it: a harf of jarr, or the noun it completes in an idaafah. If neither is there, it follows a noun that is jarr already, as its adjective, its badal, or a word joined to it by wa.")
+        }
+    }
+
+    private var verbsSection: some View {
+        let verbs = Counts.verbs
+        return Section {
+            GrammarCountChart(
+                title: String(localized: "\(Counts.verbTotal.formatted()) verbs, by tense"),
+                note: String(localized: "Past and present are close to even. The command is about one verb in ten (\(Counts.percent(verbs.command, of: Counts.verbTotal))), many of them Allah\u{2019}s own commands: say, establish the prayer, fear Allah."),
+                rows: [
+                    Row(id: "past", label: String(localized: "grammar.past", defaultValue: "Past"), count: verbs.past),
+                    Row(id: "present", label: String(localized: "grammar.present", defaultValue: "Present"), count: verbs.present),
+                    Row(id: "command", label: String(localized: "grammar.command", defaultValue: "Command"), count: verbs.command),
+                ],
+                total: Counts.verbTotal)
+        } header: {
+            Text("VERBS BY TENSE")
+        }
+    }
+
+    private var moodsSection: some View {
+        let moods = Counts.moods
+        let present = Counts.verbs.present
+        return Section {
+            GrammarCountChart(
+                title: String(localized: "\(present.formatted()) present verbs, by mood"),
+                note: String(localized: "Two in three (\(Counts.percent(moods.raf, of: present))) are raf\u{2019}, with nothing before them to change them. Jazm is a little ahead of naSb."),
+                rows: [
+                    Row(id: "raf", label: "\(String(localized: "Raf\u{2019}")) (marfoo\u{2019})", count: moods.raf),
+                    Row(id: "jazm", label: "\(String(localized: "Jazm")) (majzoom)", count: moods.jazm),
+                    Row(id: "naSb", label: "\(String(localized: "NaSb")) (manSoob)", count: moods.naSb),
+                ],
+                total: present)
+
+            GrammarExampleRow(arabic: "لَمۡ يَلِدۡ وَلَمۡ يُولَدۡ", reference: "112:3", reading: "lam yalid wa lam yoolad",
+                              note: String(localized: "He neither begets nor is born: jazm after lam"), focus: ["يَلِدۡ", "يُولَدۡ"])
+            GrammarExampleRow(arabic: "لَا تَحۡزَنۡ إِنَّ ٱللَّهَ مَعَنَا", reference: "9:40", reading: "laa taHzan inna llaaha ma\u{2018}anaa",
+                              note: String(localized: "Do not grieve; indeed Allah is with us: jazm after the laa that forbids"), focus: ["تَحۡزَنۡ"])
+            GrammarExampleRow(arabic: "إِن تَنصُرُواْ ٱللَّهَ يَنصُرۡكُمۡ", reference: "47:7", reading: "in tanSuru llaaha yanSurkum",
+                              note: String(localized: "If you support Allah, He will support you: jazm after in, if, on both verbs"), focus: ["تَنصُرُواْ", "يَنصُرۡكُمۡ"])
+        } header: {
+            Text("THE PRESENT\u{2019}S MOODS")
+        } footer: {
+            Text("Jazm comes after lam and lammaa, after the laa that forbids and the li of command, and on the verbs of an if-sentence; tanSuroo drops its noon for it. NaSb comes after an, lan, kay, Hattaa and the li of purpose.")
+        }
+    }
+
+    private var formsSection: some View {
+        let total = Counts.verbTotal
+        return Section {
+            GrammarCountChart(
+                title: String(localized: "The verb forms, the commonest first"),
+                note: String(localized: "Form I alone is \(Counts.percent(Counts.formOne, of: total)) of every verb, \(Counts.formOne.formatted()) of \(total.formatted()). Form IV comes next, then II and VIII. No three-letter verb in the Quran goes past Form X."),
+                rows: Counts.forms.map { entry in
+                    Row(id: entry.form,
+                        label: entry.form == "four" ? String(localized: "Four-letter roots") : String(localized: "Form \(entry.form)"),
+                        count: entry.count)
+                },
+                total: total,
+                emphasized: 1)
+
+            GrammarExampleRow(arabic: "يَوۡمَ تَبۡيَضُّ وُجُوهٞ وَتَسۡوَدُّ وُجُوهٞ", reference: "3:106", reading: "yawma tabyaDDu wujoohuw wa taswaddu wujooh",
+                              note: String(localized: "On the Day faces will turn white and faces will turn black: Form IX twice here, and a third time, iswaddat, later in the same ayah"), focus: ["تَبۡيَضُّ", "وَتَسۡوَدُّ"])
+            GrammarExampleRow(arabic: "وَٱبۡيَضَّتۡ عَيۡنَاهُ مِنَ ٱلۡحُزۡنِ", reference: "12:84", reading: "wabyaDDat \u{2018}aynaahu mina l-Huzn",
+                              note: String(localized: "And his eyes turned white from grief: Ya\u{2018}qoob over Yoosuf, the last of the five"), focus: ["وَٱبۡيَضَّتۡ"])
+        } header: {
+            Text("THE VERB FORMS")
+        } footer: {
+            Text("Form IX has just two verbs in the whole Quran, ibyaDDa (to turn white) and iswadda (to turn black), five times in all: three in 3:106, one in 3:107, and 12:84. Both are colors, the meaning Form IX keeps to. Words like muswadd (blackened, 16:58) and mudhaammataan (dark green, 55:64, from the rarer Form XI) are nouns made from color verbs, not verbs themselves. Four-letter roots have forms of their own: zalzala, waswasa and iTma\u{2019}anna are among the 24 verbs of that row, which the corpus files under Forms I and IV.")
+        }
+    }
+
+    private var maaSection: some View {
+        Section {
+            GrammarCountChart(
+                title: String(localized: "Maa, \(Counts.maaTotal.formatted()) times, by its job"),
+                note: String(localized: "One small word, at least seven jobs. The commonest by far is what or whatever, the relative; the corpus counts the maa of wonder (fa maa aSbarahum, 2:175) among them."),
+                rows: Counts.maa.map { entry in
+                    Row(id: entry.job.rawValue, label: entry.job.label, count: entry.count)
+                },
+                total: Counts.maaTotal,
+                emphasized: 2)
+        } header: {
+            Text("MAA, ONE WORD WITH MANY JOBS")
+        } footer: {
+            Text("Negation and Questions shows four of its jobs side by side, with a test for each.")
+        }
+    }
+
+    private var countedSection: some View {
+        Section {
+            ArticleParagraph(verbatim: String(localized: "Every figure here is from the Quranic Arabic Corpus (revised edition), which tags each of the Quran\u{2019}s \(Counts.words.formatted()) words with its kind, its ending and its verb form, one part of a word at a time: wa-qaala counts once, as a verb. The nouns are the nouns, names and adjectives that carry a case; the words of time and place used as adverbs, and the question and condition words, are left out. Scholars of i\u{2019}raab read a few words differently, so another count can differ by a handful."))
+        } header: {
+            Text("HOW THEY WERE COUNTED")
         }
     }
 }

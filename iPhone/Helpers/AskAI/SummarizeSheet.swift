@@ -502,12 +502,11 @@ struct SummarizeSheet: View {
             }
 
             if summaryFailed {
-                Text(summaryFailureMessage
-                     ?? (gatherSource != nil
-                         ? String(localized: "Couldn't load the texts to summarize. Check your connection, close, and try again.")
-                         : String(localized: "The on-device model couldn't summarize this text. Close and try again.")))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView(summaryFailureMessage
+                               ?? (gatherSource != nil
+                                   ? String(localized: "Couldn't load the texts to summarize. Check your connection, close, and try again.")
+                                   : String(localized: "The on-device model couldn't summarize this text. Close and try again.")),
+                               symbol: "sparkles", tint: .orange)
             } else if !summaryStarted {
                 Text(isGathering ? "Gathering the texts…" : "Reading the text…")
                     .font(.subheadline)
@@ -572,9 +571,8 @@ struct SummarizeSheet: View {
                 .foregroundStyle(settings.accentColor.color)
 
                 if turn.failed {
-                    Text("The on-device model couldn't answer that. Try rephrasing.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("The on-device model couldn't answer that. Try rephrasing.",
+                                   symbol: "sparkles", tint: .orange)
                 } else if turn.answer.isEmpty, !turn.hasText {
                     Text("Thinking…")
                         .font(.subheadline)

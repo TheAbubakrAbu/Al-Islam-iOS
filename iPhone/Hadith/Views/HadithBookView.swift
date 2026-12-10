@@ -694,17 +694,8 @@ struct HadithBookView: View {
                 loadedBody(data)
             } else {
                 // The pack is bundled, so this only shows if its file is missing from the app itself.
-                VStack(spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .font(.largeTitle)
-                        .foregroundStyle(.secondary)
-
-                    Text("\(book.displayTitle) could not be opened.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding()
+                EmptyStateView("\(book.displayTitle) could not be opened.", symbol: "book.closed", tint: .orange, size: .page)
+                    .padding()
             }
         }
         // The chapter pushes this screen makes by itself, when no tab path is handed in
@@ -961,11 +952,10 @@ struct HadithBookView: View {
 
                     if shownChapters.isEmpty && matches.shown.isEmpty && !showsRanked {
                         Section {
-                            Text(aiHits.isEmpty
-                                 ? (searchFilters.hasSessionFilters ? "No matches with these filters." : "No matches found.")
-                                 : "No keyword matches. See the AI results above.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView(aiHits.isEmpty
+                                           ? (searchFilters.hasSessionFilters ? "No matches with these filters." : "No matches found.")
+                                           : "No keyword matches. See the AI results above.",
+                                           symbol: "text.magnifyingglass", size: aiHits.isEmpty ? .page : .row)
                         } footer: {
                             if searchFilters.hasSessionFilters, aiHits.isEmpty {
                                 Text("The filters above narrow this search. Reset them to search the whole book.")
@@ -2137,15 +2127,7 @@ struct HadithDetailColumn: View {
     }
 
     private var placeholder: some View {
-        VStack(spacing: 10) {
-            Image(systemName: "books.vertical")
-                .font(.largeTitle)
-                .foregroundStyle(settings.accentColor.color)
-
-            Text("Choose a chapter to start reading.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
+        EmptyStateView("Choose a chapter to start reading.", symbol: "books.vertical", size: .page)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // The standard washed background + Now Playing inset: without this, the empty detail column is
         // the one pane in the app with a bare system background - and the only place recitation had no
@@ -3250,9 +3232,8 @@ struct HadithChapterView: View {
                                                           compactToggle: allMatches.isEmpty ? nil : $searchCompact,
                                                           sortMenu: allMatches.isEmpty ? nil : chapterSortMenu)) {
                             if matches.isEmpty {
-                                Text(chapterEmptyMessage)
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                EmptyStateView(chapterEmptyMessage, symbol: "text.magnifyingglass",
+                                               size: chapterAIHits.isEmpty ? .page : .row)
                             } else if let notice {
                                 Text(notice)
                                     .font(.caption)
@@ -3691,50 +3672,64 @@ struct HadithChapterView: View {
                 .padding(.vertical, 6)
                 .conditionalGlassEffect()
 
-            VStack(alignment: .leading, spacing: 1) {
-                // ONE line, like every other floating overlay in the Quran and hadith readers: a two-line
-                // title made the pinned header grow and shove the reading surface down mid-scroll.
-                // The title is the one PRIMARY element - the chapter row's grammar, where the English
-                // name leads and the Arabic and the span sit secondary beneath it; an all-secondary bar
-                // read as one grey block with nothing to hold on to. In the Arabic interface the title
-                // IS the Arabic name, so the secondary Arabic line is left out.
-                Text(chapter.displayTitle(in: book).uppercased())
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+            // Each line runs to what stands at its own end (Abu, 2026-12-08: the title stopped at
+            // "KITAB A…" far from the right edge). The count pill and the span still sit in one column
+            // at the trailing end, as before, but the column no longer takes its widest member's width
+            // off both lines: the title runs up to the pill, and the Arabic up to the span. Each line
+            // keeps its room with an invisible copy of what sits at its end, so nothing is measured,
+            // and the copy beside the title has no height, so the bar stands exactly as tall as it did.
+            ZStack(alignment: .trailing) {
+                VStack(alignment: .leading, spacing: 1) {
+                    // ONE line, like every other floating overlay in the Quran and hadith readers: a two-line
+                    // title made the pinned header grow and shove the reading surface down mid-scroll.
+                    // The title is the one PRIMARY element, in the chapter row's grammar, where the English
+                    // name leads and the Arabic and the span sit secondary beneath it; an all-secondary bar
+                    // read as one grey block with nothing to hold on to. In the Arabic interface the title
+                    // IS the Arabic name, so the secondary Arabic line is left out.
+                    HStack(spacing: 8) {
+                        Text(chapter.displayTitle(in: book).uppercased())
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
 
-                if !AppLanguage.isArabicScript, !chapter.arabic.isEmpty {
-                    // Comma-safe via the snippet renderer, like every other Arabic label in this tab.
-                    HighlightedSnippet(
-                        source: chapter.arabic,
-                        term: "",
-                        font: settings.useFontArabic
-                            ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
-                            : .caption,
-                        accent: settings.accentColor.color,
-                        fg: .secondary,
-                        lineLimit: 1
-                    )
-                    .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                    .minimumScaleFactor(0.6)
+                        Spacer(minLength: 0)
+
+                        chapterHeaderCount
+                            .hidden()
+                            .frame(height: 0)
+                    }
+
+                    HStack(spacing: 8) {
+                        if !AppLanguage.isArabicScript, !chapter.arabic.isEmpty {
+                            // Comma-safe via the snippet renderer, like every other Arabic label in this tab.
+                            HighlightedSnippet(
+                                source: chapter.arabic,
+                                term: "",
+                                font: settings.useFontArabic
+                                    ? Font.arabic(settings.nonQuranArabicFontName, size: UIFont.preferredFont(forTextStyle: .caption1).pointSize + 2)
+                                    : .caption,
+                                accent: settings.accentColor.color,
+                                fg: .secondary,
+                                lineLimit: 1
+                            )
+                            .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                            .minimumScaleFactor(0.6)
+                        }
+
+                        Spacer(minLength: 0)
+
+                        // Its full height even with no Arabic beside it, so a lone title still lines
+                        // up with the pill rather than with the gap under it.
+                        chapterHeaderSpan
+                            .hidden()
+                    }
                 }
-            }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            Spacer(minLength: 8)
-
-            VStack(alignment: .trailing, spacing: 3) {
-                CountPill(count: allChapterHadiths.count)
-
-                if let range = chapterRange {
-                    Text(range.lowerBound == range.upperBound
-                         ? "HADITH \(HadithBookView.citation(range.lowerBound))"
-                         : "HADITHS \(HadithBookView.citation(range.lowerBound))-\(HadithBookView.citation(range.upperBound))")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                VStack(alignment: .trailing, spacing: 3) {
+                    chapterHeaderCount
+                    chapterHeaderSpan
                 }
             }
         }
@@ -3745,6 +3740,28 @@ struct HadithChapterView: View {
         .padding(.top, 4)
         .padding(.horizontal, settings.defaultView ? 20 : 16)
         .zIndex(1)
+    }
+
+    /// The pinned header's count, in the trailing column and (invisible) at the end of the title.
+    private var chapterHeaderCount: some View {
+        CountPill(count: allChapterHadiths.count)
+            .fixedSize()
+    }
+
+    /// The pinned header's "HADITHS 4240-4278", under the count and (invisible) at the end of the
+    /// Arabic line. Never shrunk or cut: both copies must keep one width.
+    @ViewBuilder
+    private var chapterHeaderSpan: some View {
+        if let range = chapterRange {
+            Text(range.lowerBound == range.upperBound
+                 ? "HADITH \(HadithBookView.citation(range.lowerBound))"
+                 : "HADITHS \(HadithBookView.citation(range.lowerBound))-\(HadithBookView.citation(range.upperBound))")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()
+        }
     }
 
     /// Previous | Next chapter, side by side - the surah reader's navigation pair, in ITS order:

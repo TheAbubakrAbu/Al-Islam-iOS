@@ -2634,7 +2634,7 @@ extension SunnahView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The narration that tells the angry man to make wuDu because anger is from fire (Sunan Abi Dawud 4784) is graded weak by al-Albani, so it is not among the steps here; wuDu does no harm, but the sunnah rests on the refuge, the sitting and the lying down. Anger for the sake of Allah, when His limits are crossed, is not what the advice forbids."),
-                      .card(.versus(ArticleVersus.Side("Weak", caption: "Make wuDu because anger is from fire (graded weak by al-Albani)"), ArticleVersus.Side("What the sunnah rests on", caption: "The **refuge**, the sitting and the lying down"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Weak", caption: "Make wuDu because anger is from fire (Sunan Abi Dawud 4784; graded weak by al-Albani, as-Silsilah ad-Da‘ifah 582)"), ArticleVersus.Side("What the sunnah rests on", caption: "The **refuge**, the sitting and the lying down"), quranic: false)),
                   ]),
               ]),
         .init(id: "calamity-dua", title: "The words for a loss",

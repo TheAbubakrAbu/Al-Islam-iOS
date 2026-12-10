@@ -319,28 +319,44 @@ def normalise_words(groups, where: str, problems: list[str]) -> list[dict]:
     return out
 
 
+def string_hits(chapters: list[dict], old: str) -> list:
+    """Every string of the evaluated chapters holding `old`, with a setter that replaces it in place."""
+    hits = []
+
+    def walk(node, setter):
+        if isinstance(node, str):
+            if old in node:
+                hits.append((node, setter))
+        elif isinstance(node, dict):
+            for key in node:
+                walk(node[key], lambda value, n=node, k=key: n.__setitem__(k, value))
+        elif isinstance(node, list):
+            for index in range(len(node)):
+                walk(node[index], lambda value, n=node, i=index: n.__setitem__(i, value))
+
+    walk(chapters, None)
+    return hits
+
+
 def apply_corrections(chapters: list[dict], problems: list[str]) -> None:
-    """tajweed_foundations.CORRECTIONS: each `old` must sit in exactly one string of Tilawa's text."""
+    """tajweed_foundations.CORRECTIONS: each `old` must sit in exactly one string of Tilawa's text.
+    tajweed_foundations.ORDER_CORRECTIONS: each `old` must occur exactly `count` times, all replaced
+    (one drill can recur in several lessons)."""
     for old, new in foundations.CORRECTIONS:
-        hits = []
-
-        def walk(node, setter):
-            if isinstance(node, str):
-                if old in node:
-                    hits.append((node, setter))
-            elif isinstance(node, dict):
-                for key in node:
-                    walk(node[key], lambda value, n=node, k=key: n.__setitem__(k, value))
-            elif isinstance(node, list):
-                for index in range(len(node)):
-                    walk(node[index], lambda value, n=node, i=index: n.__setitem__(i, value))
-
-        walk(chapters, None)
+        hits = string_hits(chapters, old)
         if len(hits) != 1 or hits[0][0].count(old) != 1:
             problems.append(f"foundations: correction {old[:60]!r} matches {len(hits)} Tilawa strings (needs exactly one)")
             continue
         text, setter = hits[0]
         setter(text.replace(old, new))
+    for old, new, count in foundations.ORDER_CORRECTIONS:
+        hits = string_hits(chapters, old)
+        found = sum(text.count(old) for text, _ in hits)
+        if found != count:
+            problems.append(f"foundations: order correction {old[:60]!r} occurs {found} times in Tilawa's text (needs {count})")
+            continue
+        for text, setter in hits:
+            setter(text.replace(old, new))
 
 
 def apply_foundations(chapters: list[dict], problems: list[str]) -> dict:

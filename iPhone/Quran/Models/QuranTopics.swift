@@ -594,71 +594,142 @@ struct AyahInsightsCard: View {
         let wash = themeHighlights.washSource(surah: surah.id, ayah: ayah.id)
 
         if passage != nil || !topics.isEmpty || !caption.isEmpty || wash != nil {
-            VStack(alignment: .leading, spacing: 10) {
-                if explains {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("THEMES")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        Text(topics.isEmpty
-                             ? String(localized: "What this ayah is about: the passage of the surah it belongs to, and where it falls in the Quran's divisions.")
-                             : String(localized: "What this ayah is about: the passage of the surah it belongs to, and the topics it is indexed under. Tap a topic to see every ayah on it."))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+            if explains {
+                sheetSections(passage: passage, topics: topics, caption: caption, wash: wash)
+            } else {
+                card(passage: passage, topics: topics, caption: caption, wash: wash)
+            }
+        }
+    }
 
-                if let wash {
-                    washRow(wash.color, source: wash.source)
-                }
-
-                if let passage {
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack(spacing: 6) {
-                            Text("PASSAGE")
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(.secondary)
-                            Text(passage.rangeLabel.localizedDigits)
-                                .font(.caption2.weight(.semibold).monospacedDigit())
-                                .foregroundColor(settings.accentColor.color)
-                            if passage.ayahCount > 1 {
-                                Text("· \(passage.ayahCount) ayahs")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
+    /// The ayah sheet's form: headed and carded like the action groups above it (Abu, 2026-12-09:
+    /// the theme section "looks so ugly" under the new pills). THEMES is the passage, the ayah's place
+    /// in the divisions and the colour Highlight Themes gives it, in one card; TOPICS are pills, every
+    /// row filled, as the actions' are; what the two hold is said once at the foot.
+    @ViewBuilder
+    private func sheetSections(passage: AyahThemesStore.Theme?, topics: [ThemeTopic], caption: String,
+                               wash: (color: ThemeWashColor, source: ThemeHighlights.WashSource)?) -> some View {
+        let hasCard = passage != nil || !caption.isEmpty || wash != nil
+        VStack(alignment: .leading, spacing: 0) {
+            if hasCard {
+                VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
+                    AyahSheetSectionHeader(title: String(localized: "THEMES"))
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let passage {
+                            passageBlock(passage)
                         }
-                        Text(passage.title)
-                            .font(.subheadline.weight(.medium))
-                            .fixedSize(horizontal: false, vertical: true)
+                        if !caption.isEmpty {
+                            Label(caption, systemImage: "map")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
+                                .padding(.top, passage == nil ? 0 : 8)
+                        }
+                        if let wash {
+                            if passage != nil || !caption.isEmpty {
+                                Divider().padding(.vertical, 12)
+                            }
+                            washRow(wash.color, source: wash.source)
+                        }
                     }
-                }
-
-                if !caption.isEmpty {
-                    Label(caption, systemImage: "map")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                }
-
-                if !topics.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text("TOPICS")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                        TopicChipFlow(topics: topics)
-                    }
+                    .ayahSheetCard()
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.primary.opacity(0.05))
-            )
+
+            if !topics.isEmpty {
+                VStack(alignment: .leading, spacing: AyahActionsSheet.sectionHeaderSpacing) {
+                    AyahSheetSectionHeader(title: String(localized: "TOPICS"))
+                    AyahSheetTopicPills(topics: topics)
+                }
+                .padding(.top, hasCard ? AyahActionsSheet.actionGroupSpacing : 0)
+            }
+
+            Text(topics.isEmpty
+                 ? String(localized: "What this ayah is about: the passage of the surah it belongs to, and where it falls in the Quran's divisions.")
+                 : String(localized: "What this ayah is about: the passage of the surah it belongs to, and the topics it is indexed under. Tap a topic to see every ayah on it."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+                .padding(.top, 10)
         }
+    }
+
+    private func passageBlock(_ passage: AyahThemesStore.Theme) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text("PASSAGE")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(passage.rangeLabel.localizedDigits)
+                    .font(.caption2.weight(.semibold).monospacedDigit())
+                    .foregroundColor(settings.accentColor.color)
+                if passage.ayahCount > 1 {
+                    Text("· \(passage.ayahCount) ayahs")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            Text(passage.title)
+                .font(.subheadline.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Word Study's Themes tab: everything in one card.
+    private func card(passage: AyahThemesStore.Theme?, topics: [ThemeTopic], caption: String,
+                      wash: (color: ThemeWashColor, source: ThemeHighlights.WashSource)?) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let wash {
+                washRow(wash.color, source: wash.source)
+            }
+
+            if let passage {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text("PASSAGE")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text(passage.rangeLabel.localizedDigits)
+                            .font(.caption2.weight(.semibold).monospacedDigit())
+                            .foregroundColor(settings.accentColor.color)
+                        if passage.ayahCount > 1 {
+                            Text("· \(passage.ayahCount) ayahs")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Text(passage.title)
+                        .font(.subheadline.weight(.medium))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            if !caption.isEmpty {
+                Label(caption, systemImage: "map")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            }
+
+            if !topics.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("TOPICS")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    TopicChipFlow(topics: topics)
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color.primary.opacity(0.05))
+        )
     }
 
     /// The colour Highlight Themes washes this ayah in, said in words: what the colour stands for
@@ -728,6 +799,128 @@ struct TopicChipFlow: View {
                 }
                 .buttonStyle(.plain)
             }
+        }
+    }
+}
+
+/// The ayah sheet's topics: pills on the actions' glass, as many to a row as fit, each row filled
+/// edge to edge (`JustifiedFlowLayout`), so they end where the action pills above them end.
+struct AyahSheetTopicPills: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    let topics: [ThemeTopic]
+
+    private static let height: CGFloat = 38
+
+    /// A topic named in lower case ("false claim that they are female") starts with a capital, as
+    /// its neighbours do.
+    static func displayName(_ name: String) -> String {
+        guard let first = name.first, first.isLowercase else { return name }
+        return first.uppercased() + name.dropFirst()
+    }
+
+    var body: some View {
+        let accent = Settings.shared.accentColor.accent1
+        Group {
+            if #available(iOS 16.0, *) {
+                JustifiedFlowLayout(spacing: AyahActionsSheet.actionTileSpacing, lineSpacing: AyahActionsSheet.actionTileSpacing) {
+                    pills(accent)
+                }
+            } else {
+                VStack(spacing: AyahActionsSheet.actionTileSpacing) { pills(accent) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func pills(_ accent: Color) -> some View {
+        ForEach(topics) { topic in
+            NavigationLink {
+                LazyDestination {
+                    ThemeTopicDetailView(topic: topic, onOpenAyah: nil)
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    Text(Self.displayName(topic.name))
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Text(topic.ayahs.count.formatted())
+                        .font(.caption2.weight(.semibold).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                .foregroundStyle(accent)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity)
+                .frame(height: Self.height)
+                .contentShape(Capsule())
+                .dynamicTypeSize(...DynamicTypeSize.large)
+            }
+            .buttonStyle(.plain)
+            .ayahSheetPillGlass(height: Self.height)
+            .accessibilityLabel(Text(verbatim: "\(topic.name), \(topic.ayahs.count.formatted())"))
+        }
+    }
+}
+
+/// A wrapping row of views where every row is filled to both edges: a row whose views can all take
+/// one width does, otherwise each gets an equal share of the room left over. A lone last view takes
+/// the whole row, as a group's odd action pill does.
+@available(iOS 16.0, *)
+struct JustifiedFlowLayout: Layout {
+    var spacing: CGFloat = 8
+    var lineSpacing: CGFloat = 8
+
+    private struct Item { let index: Int; let size: CGSize }
+
+    private func lines(_ subviews: Subviews, width: CGFloat) -> [[Item]] {
+        var lines: [[Item]] = [[]]
+        var x: CGFloat = 0
+        for (index, subview) in subviews.enumerated() {
+            var size = subview.sizeThatFits(.unspecified)
+            size.width = min(size.width, width)
+            if let last = lines.last, !last.isEmpty, x + spacing + size.width > width {
+                lines.append([])
+                x = 0
+            }
+            x += (lines[lines.count - 1].isEmpty ? 0 : spacing) + size.width
+            lines[lines.count - 1].append(Item(index: index, size: size))
+        }
+        return lines.filter { !$0.isEmpty }
+    }
+
+    private func widths(of line: [Item], in width: CGFloat) -> [CGFloat] {
+        let count = CGFloat(line.count)
+        let equal = (width - spacing * (count - 1)) / count
+        if let widest = line.map(\.size.width).max(), widest <= equal {
+            return line.map { _ in equal }
+        }
+        let used = line.reduce(0) { $0 + $1.size.width } + spacing * (count - 1)
+        let extra = max(0, width - used) / count
+        return line.map { $0.size.width + extra }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let width = proposal.width, width.isFinite else {
+            let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+            return CGSize(width: sizes.reduce(0) { $0 + $1.width } + spacing * CGFloat(max(sizes.count - 1, 0)),
+                          height: sizes.map(\.height).max() ?? 0)
+        }
+        let lines = lines(subviews, width: width)
+        let height = lines.reduce(0) { $0 + ($1.map(\.size.height).max() ?? 0) }
+            + lineSpacing * CGFloat(max(lines.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for line in lines(subviews, width: bounds.width) {
+            let height = line.map(\.size.height).max() ?? 0
+            var x = bounds.minX
+            for (item, width) in zip(line, widths(of: line, in: bounds.width)) {
+                subviews[item.index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: width, height: height))
+                x += width + spacing
+            }
+            y += height + lineSpacing
         }
     }
 }

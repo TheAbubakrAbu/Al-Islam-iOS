@@ -7,10 +7,11 @@ import CoreLocation
 /// 2026-11-25: someone meeting four combined prayers for the first time had a one-line card and a
 /// footer to go on, and could wait for an Asr notification that was never going to come).
 ///
-/// Two doors lead here, both under the page's own name (`Settings.AutoChangeCard.explainerTitle`):
-/// the third button of the first "Traveling Mode On" card, which raises it as a sheet that ends in
-/// the card's two answers (`answersCard`), and the LEARN MORE group of the Traveling Mode settings
-/// page, which pushes it. The guides it links are the Islam tab's own pages.
+/// Three doors lead here: the third button of the first "Traveling Mode On" card, which raises it
+/// as a sheet that ends in the card's two answers (`answersCard`); the LEARN MORE group of the
+/// Traveling Mode settings page, which pushes it; and the Learn More button under the prayer list
+/// while traveling (Abu, 2026-12-09: "should be a button or something that says learn more"),
+/// which raises it as a plain sheet (`asSheet`). The guides it links are the Islam tab's own pages.
 struct TravelingModeExplainer: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
@@ -22,6 +23,8 @@ struct TravelingModeExplainer: View {
     /// Raised from the "Traveling Mode On" card: a sheet with a close button, ending in the card's
     /// own two answers. Closing it any other way keeps the mode on, as dismissing the card does.
     var answersCard = false
+    /// Raised as a sheet with nothing to answer: the close button alone.
+    var asSheet = false
 
     var body: some View {
         List {
@@ -38,16 +41,8 @@ struct TravelingModeExplainer: View {
         .navigationTitle(Settings.AutoChangeCard.explainerTitle)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                if answersCard {
-                    Button {
-                        settings.hapticFeedback()
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
-                    }
-                    .tint(settings.accentColor.color)
-                    .accessibilityLabel("Close")
+                if answersCard || asSheet {
+                    ExplainerCloseButton()
                 }
             }
         }
@@ -179,15 +174,65 @@ private struct TravelingExplainerRow: View {
     }
 }
 
-/// LEARN MORE: the Islam tab's three travel guides, as doors. On the explainer and on the Traveling
-/// Mode settings page (which adds the explainer itself above them). The guides are written in
-/// English, so their doors carry the titles the Islam tab shows.
+/// The explainers' close button, for the times they are raised as a sheet. Hand-rolled rather than
+/// `.sheetDismissToolbar()` because the same pages are also pushed, where the stack's back button
+/// stands in that corner.
+struct ExplainerCloseButton: View {
+    private let settings = Settings.shared
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button {
+            settings.hapticFeedback()
+            dismiss()
+        } label: {
+            Image(systemName: "xmark")
+                .font(.body.weight(.semibold))
+        }
+        .tint(settings.accentColor.color)
+        .accessibilityLabel("Close")
+    }
+}
+
+/// "Learn More" under the list a mode changes: the prayer list's footer while traveling, and the
+/// flight's board on the Adhan tab. Drawn as the prayer list's own footer buttons are (View Full
+/// Prayers, Travel Settings), so it reads as one of them.
+struct LearnMoreButton: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            settings.hapticFeedback()
+            action()
+        } label: {
+            Text("Learn More")
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundColor(settings.accentColor.accent2)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(8)
+                .conditionalGlassEffect()
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// LEARN MORE: the Islam tab's three travel guides, as doors. On the explainers, on the Traveling
+/// Mode settings page and on the Flight Mode page (each of which adds its own explainer above
+/// them). The guides are written in English, so their doors carry the titles the Islam tab shows.
 struct TravelingGuideDoors: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
-    /// The settings page's first door: the explainer itself.
-    var includesExplainer = false
+    /// The page whose explanation leads the doors, if any.
+    enum Explainer { case traveling, flight }
+
+    /// The first door: the explainer of the page these doors close.
+    var explainer: Explainer? = nil
     /// The fiqh of the mode in one sentence, under the doors (the settings page's).
     var footer: String? = nil
 
@@ -199,12 +244,21 @@ struct TravelingGuideDoors: View {
 
     var body: some View {
         Section {
-            if includesExplainer {
+            switch explainer {
+            case .traveling:
                 NavigationLink(destination: LazyDestination { TravelingModeExplainer() }) {
                     SettingsRowLabel(title: Settings.AutoChangeCard.explainerTitle, systemImage: "questionmark",
                                      tint: SettingsTint.prayer)
                 }
                 .tint(settings.accentColor.color)
+            case .flight:
+                NavigationLink(destination: LazyDestination { FlightModeExplainer() }) {
+                    SettingsRowLabel(title: FlightModeExplainer.title, systemImage: "questionmark",
+                                     tint: SettingsTint.prayer)
+                }
+                .tint(settings.accentColor.color)
+            case nil:
+                EmptyView()
             }
 
             ForEach(Self.guides, id: \.id) { guide in

@@ -140,7 +140,9 @@ SHELF_TITLE_RE = re.compile(r"ScholarBookshelf\(\[(?:[^\]\"]|" + STR + r")*\]\s*
 # One word in the canonical readings (`.readings("1:4", 0, rasm: "ملك")`, QiraatReadingsCard): read from the
 # same Qiraat table the card draws, each reading's meaning and its readers; the Arabic words go to the
 # search-only Arabic. A card given the shared skeleton (`rasm:`) closes on the line it draws under it.
-READINGS_RE = re.compile(r'(?<!\w)\.readings\(\s*"(\d+):(\d+)"\s*,\s*(\d+)(?:\s*,\s*rasm:\s*"([^"]*)")?')
+# A view-based page writes the card itself: `QiraatReadingsCard(reference: "1:4", index: 0, rasm: "ملك")`.
+READINGS_RE = re.compile(r'(?:(?<!\w)\.readings\(|(?<![\w.])QiraatReadingsCard\(\s*reference:)\s*"(\d+):(\d+)"\s*,\s*(?:index:\s*)?(\d+)'
+                         r'(?:\s*,\s*rasm:\s*"([^"]*)")?')
 # Rows a page draws with a view of its own instead of the kit's cards (2026-11-28, Abu: "Double check this for
 # everything"). None was read until then, so the corpus had no list of the 25 prophets, no four imams on the
 # madhaahib page, no MuqaTTa'aat table, no thirty juz by name and no imams or riwaayaat on the ten Qiraat page.
@@ -260,19 +262,24 @@ ROOT_RELATIVE_RE = re.compile(r"\.init\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s
 # What the Diagrams version of a page keeps: its diagrams and its key terms (`ArticleBlock.isVisual` in
 # ArticleLength.swift keeps the same list). By block case, and by the card a view-based page draws for it.
 VISUAL_CASES = ["term", "root", "stats", "chain", "timeline", "table", "tree", "isnad", "checklist", "versus",
-                "gradeLadder", "countLadder", "readings", "facts", "scriptStages", "letterShapes"]
+                "gradeLadder", "countLadder", "readings", "facts", "scriptStages", "letterShapes",
+                "qiraatJourney", "sevenAndSeven", "qiraatWithinAhruf"]
 VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleStatGrid": "stats", "ArticleChainDiagram": "chain",
                 "ArticleTimelineCard": "timeline", "ArticleTableCard": "table", "ArticleTreeCard": "tree", "ArticleIsnadCard": "isnad",
                 "ArticleChecklist": "checklist", "ArticleVersus": "versus", "HadithGradeLadder": "gradeLadder",
                 "HadithCountLadder": "countLadder", "ProphetFactsSection": "facts", "ScriptStagesCard": "scriptStages",
-                "LetterShapesCard": "letterShapes"}
+                "LetterShapesCard": "letterShapes", "QiraatReadingsCard": "readings",
+                # How the ten readings came to us (2026-12-08, QiraatHistoryDiagrams.swift): drawings of what
+                # the paragraphs beside them say, so they add no words of their own to the corpus.
+                "QiraatJourneyCard": "qiraatJourney", "SevenAndSevenCard": "sevenAndSeven",
+                "QiraatWithinAhrufCard": "qiraatWithinAhruf"}
 VISUAL_CASE_RE = re.compile(r"(?<!\w)\.(" + "|".join(VISUAL_CASES) + r")\b(?=\(|[\s,)\]])")
 VISUAL_VIEW_RE = re.compile(r"(?<![\w.])(" + "|".join(VISUAL_VIEWS) + r")\(")
 # The words a card's arguments may hold besides its literals: the kit's own types and argument labels. Anything
 # else is a value the page works out as it runs, which a generated table cannot carry.
 VISUAL_WORDS = {"ArticleStat", "ArticleChainLink", "ArticleVersus", "Side", "ArticleBranch", "ArticleMoment", "arabic", "caption",
                 "title", "icon", "systemImage", "meaning", "quranic", "true", "false", "nil", "columns", "rows", "note", "isnad",
-                "branches", "prophet"}
+                "branches", "prophet", "reference", "index", "rasm"}
 # The page's opening card, plain or with its key term in bold (`ArticleLead(articleMarkdown:)`, the how-to
 # guides' spelling: missed at first, so 24 guides opened their Diagrams version with no summary).
 LEAD_RE = re.compile(r"(?<![\w.])ArticleLead\(\s*(?:verbatim:\s*|articleMarkdown:\s*)?(" + STR + r")\s*\)", re.S)
@@ -1241,7 +1248,8 @@ def view_block(case: str, args: str):
     masked = _masked(args)
     if any(w not in VISUAL_WORDS for w in re.findall(r"(?<![\w.])[A-Za-z_]\w*", masked)):
         return None
-    if case in ("gradeLadder", "countLadder", "scriptStages", "letterShapes"):
+    if case in ("gradeLadder", "countLadder", "scriptStages", "letterShapes", "qiraatJourney", "sevenAndSeven",
+                "qiraatWithinAhruf"):
         return f".{case}"
     if case == "facts":
         key = re.search(STR, args, re.S)
@@ -1258,6 +1266,10 @@ def view_block(case: str, args: str):
         relabel("systemImage", "icon: ")
     if case == "isnad":
         relabel("isnad", "")
+    if case == "readings":
+        # `QiraatReadingsCard(reference: "1:4", index: 0, rasm: "ملك")` is `.readings("1:4", 0, rasm: "ملك")`.
+        relabel("reference", "")
+        relabel("index", "")
     return f".{case}({args.strip()})"
 
 

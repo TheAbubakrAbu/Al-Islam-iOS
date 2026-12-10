@@ -1,7 +1,8 @@
 import Foundation
 
-/// How the ayah actions sheet lays its tiles out: three across, group by group, and never a tile
-/// alone on a row beside empty cells.
+/// How the ayah actions sheet lays its actions out: rows as wide as the sheet, group by group, and
+/// never an action alone on a row beside empty cells. The tiles went three across; the pills that
+/// replaced them (2026-12-09) go two across, where a group's odd one out takes the whole row.
 ///
 /// The tiles come in the ayah menus' own groups (mark, study, play, text), and which of them exist
 /// depends on the riwayah on display, the bundled packs and Apple Intelligence. A plain three-column
@@ -13,9 +14,14 @@ enum AyahActionLayout {
     static let columns = 3
 
     /// The number of tiles in each row for `count` tiles, top to bottom.
-    static func rowSizes(count: Int) -> [Int] {
+    static func rowSizes(count: Int, columns: Int = AyahActionLayout.columns) -> [Int] {
         guard count > 0 else { return [] }
         guard count > 1 else { return [1] }
+        if columns <= 2 {
+            // Two across: pairs, and an odd last one across the whole row (a pill there is a wide
+            // button, where a tile was a square in an empty row).
+            return Array(repeating: 2, count: count / 2) + (count % 2 == 1 ? [1] : [])
+        }
         switch count % columns {
         case 0:
             return Array(repeating: columns, count: count / columns)
@@ -28,10 +34,10 @@ enum AyahActionLayout {
     }
 
     /// `items` cut into those rows, in order.
-    static func rows<Item>(of items: [Item]) -> [[Item]] {
+    static func rows<Item>(of items: [Item], columns: Int = AyahActionLayout.columns) -> [[Item]] {
         var rows: [[Item]] = []
         var start = 0
-        for size in rowSizes(count: items.count) {
+        for size in rowSizes(count: items.count, columns: columns) {
             rows.append(Array(items[start ..< start + size]))
             start += size
         }

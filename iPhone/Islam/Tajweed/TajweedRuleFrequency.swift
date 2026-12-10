@@ -20,11 +20,7 @@ struct TajweedRuleFrequencyView: View {
                     wordsSection
                 } else {
                     Section {
-                        HStack {
-                            Spacer()
-                            ProgressView()
-                            Spacer()
-                        }
+                        LoadingStateView(message: nil, symbol: "chart.bar", size: .page)
                     }
                 }
             }

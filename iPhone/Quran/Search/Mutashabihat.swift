@@ -195,6 +195,10 @@ struct PhraseOccurrencesView: View {
     let phrase: MutashabihatStore.Phrase
     /// The ayah the list was opened from, marked in the list.
     var originKey: String? = nil
+    /// The ayah rows' sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
+    @State private var rowSheet: AyahRowSheetRequest?
+    /// The reader's Compact switch (`SurahView.compactRows`, the same key), at the top of the ayahs.
+    @AppStorage("quranSurahSearchCompact") private var compactRows = false
 
     private struct Row: Identifiable {
         let key: String
@@ -259,11 +263,14 @@ struct PhraseOccurrencesView: View {
                 .padding(.vertical, 4)
             }
 
-            Section(header: SectionPillHeader(title: String(localized: "OCCURRENCES"), count: list.count)) {
+            Section(header: SectionPillHeader(title: String(localized: "OCCURRENCES"), count: list.count, compactToggle: $compactRows)) {
+                // The reader's own row (`ListedAyahRow`), the phrase in the accent and what differs in
+                // orange: the ⋯ and the hold carry Share, Copy, Tafsir and the rest, as in the Quran tab.
                 ForEach(list) { row in
-                    WordOccurrenceRow(surah: row.surah, ayah: row.ayah, tokens: row.tokens,
-                                      isOrigin: row.key == (originKey ?? phrase.sourceKey), contrastTokens: row.contrast)
-                        .equatable()
+                    ListedAyahRow(surah: row.surah, ayah: row.ayah,
+                                  caption: row.key == (originKey ?? phrase.sourceKey) ? String(localized: "This ayah") : nil,
+                                  markedWords: row.tokens, contrastWords: row.contrast,
+                                  compact: compactRows, sheet: $rowSheet)
                         .id(row.id)
                 }
             }
@@ -275,6 +282,7 @@ struct PhraseOccurrencesView: View {
         .applyConditionalListStyle()
         .navigationTitle("Repeated Phrase")
         .navigationBarTitleDisplayMode(.inline)
+        .listedAyahSheets($rowSheet)
     }
 }
 #endif

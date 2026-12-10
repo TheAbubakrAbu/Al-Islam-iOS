@@ -287,9 +287,7 @@ struct PrayerTimesMapView: View {
                 }
                 .padding(.vertical, 4)
             } else {
-                Label("No location available", systemImage: "location.slash")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("No location available", symbol: "location.slash")
             }
 
             Button {
@@ -431,9 +429,7 @@ struct PrayerTimesMapView: View {
             }
         } else {
             Section {
-                Label("Choose a city to see prayer times.", systemImage: "mappin.slash")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("Choose a city to see prayer times.", symbol: "mappin.slash")
             } header: {
                 Text("PRAYER TIMES")
             }
@@ -441,11 +437,7 @@ struct PrayerTimesMapView: View {
     }
 
     private var emptyPrayersLabel: some View {
-        Label("No prayer times available", systemImage: "moon.zzz")
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.vertical, 6)
+        EmptyStateView("No prayer times available", symbol: "moon.zzz")
     }
 
     private func cityPrayerRow(prayer: Prayer, location: Location) -> some View {
@@ -478,11 +470,7 @@ struct PrayerTimesMapView: View {
     private func comparisonContent(current: Location, selected: Location) -> some View {
         let rows = comparisonRows(selected: prayers, current: currentLocationPrayers)
         if rows.isEmpty {
-            Label("No comparison available", systemImage: "arrow.left.arrow.right")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, 6)
+            EmptyStateView("No comparison available", symbol: "arrow.left.arrow.right")
         } else {
             // Column header: the two city names appear once instead of on every row.
             HStack(spacing: 10) {

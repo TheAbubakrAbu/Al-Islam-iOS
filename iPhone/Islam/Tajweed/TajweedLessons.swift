@@ -521,13 +521,13 @@ struct TajweedLessonDetailView: View {
                 ForEach(lesson.mistakes) { mistake in
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            TajweedPill(text: String(localized: "Instead of"), color: .red)
+                            TajweedPill(text: String(localized: "Instead of"), color: .red, systemImage: "xmark")
                             Text(mistake.wrong.localizedDisplay)
                                 .font(.subheadline)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            TajweedPill(text: String(localized: "Do this"), color: .green)
+                            TajweedPill(text: String(localized: "Do this"), color: .green, systemImage: "checkmark")
                             Text(mistake.right.localizedDisplay)
                                 .font(.subheadline.weight(.semibold))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -846,17 +846,26 @@ struct TajweedCapsLabel: View {
 private struct TajweedPill: View {
     let text: String
     let color: Color
+    /// A mark before the words: the cross of the mistake, the check of the fix.
+    var systemImage: String? = nil
 
     var body: some View {
-        Text(text.localizedUppercase)
-            .font(.system(size: 9.5, weight: .heavy))
-            .tracking(AppLanguage.letterSpacing(0.5))
-            .foregroundColor(color)
-            .fixedSize()
-            .frame(minWidth: 70)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(Capsule().fill(color.opacity(0.14)))
+        HStack(spacing: 3) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.system(size: 8.5, weight: .black))
+                    .accessibilityHidden(true)
+            }
+            Text(text.localizedUppercase)
+                .font(.system(size: 9.5, weight: .heavy))
+                .tracking(AppLanguage.letterSpacing(0.5))
+        }
+        .foregroundColor(color)
+        .fixedSize()
+        .frame(minWidth: 70)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Capsule().fill(color.opacity(0.14)))
     }
 }
 
@@ -1109,8 +1118,8 @@ struct TajweedDoorRow: View {
 
 /// One example ayah: its reference and a play button, the words to listen at lifted out of it, the
 /// ayah itself in the reader's tajweed colours, its translation, what to listen for, and a way into
-/// the Quran at that ayah.
-private struct TajweedExampleCard: View {
+/// the Quran at that ayah. Also the Arabic Alphabet's Special Rules pages' (`SpecialRuleView`).
+struct TajweedExampleCard: View {
     @Environment(\.appearance) private var appearance
     @ObservedObject private var quranData = QuranData.shared
     @ObservedObject private var nowPlaying = QuranPlayer.shared.nowPlaying
@@ -1360,10 +1369,14 @@ struct TajweedQuizCards: View {
             if let chosen {
                 Divider()
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(chosen == question.answer ? String(localized: "CORRECT") : String(localized: "NOT QUITE"))
-                        .font(.caption2.weight(.heavy))
-                        .tracking(AppLanguage.letterSpacing(0.7))
-                        .foregroundColor(chosen == question.answer ? .green : .red)
+                    HStack(spacing: 5) {
+                        Image(systemName: chosen == question.answer ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .accessibilityHidden(true)
+                        Text(chosen == question.answer ? String(localized: "CORRECT") : String(localized: "NOT QUITE"))
+                            .tracking(AppLanguage.letterSpacing(0.7))
+                    }
+                    .font(.caption2.weight(.heavy))
+                    .foregroundColor(chosen == question.answer ? .green : .red)
                     Text(question.explain.localizedDisplay)
                         .font(.caption)
                         .foregroundStyle(.secondary)

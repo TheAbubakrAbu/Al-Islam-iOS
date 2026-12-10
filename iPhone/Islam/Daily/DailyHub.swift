@@ -64,6 +64,10 @@ struct DailyHubView: View {
     @State private var reminderDoor: ReminderOfTheDayCard.HeaderDoor?
     /// A card capsule's door (`DailyHubDoor`).
     @State private var door: DailyHubDoor?
+    #if HAS_QURAN
+    /// The Ayah of the Day row's sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
+    @State private var rowSheet: AyahRowSheetRequest?
+    #endif
 
     private var accent: Color { settings.accentColor.color }
 
@@ -97,6 +101,9 @@ struct DailyHubView: View {
         )) {
             doorDestination
         }
+        #if HAS_QURAN
+        .listedAyahSheets($rowSheet)
+        #endif
         .navigationTitle("Today")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -196,25 +203,9 @@ struct DailyHubView: View {
                 .hiddenInSimple(.dailyHubShuffles)
             }) {
                 VStack(alignment: .leading, spacing: 12) {
-                    // The surah's Arabic name in an Arabic interface; the line opens on an argument, so it
-                    // gets a right-to-left mark there (`interfaceParagraph`) or its parts swap.
-                    referencePill(String(localized: "\(surah.displayName) \(surah.id):\(ayah.id)").interfaceParagraph)
-
-                    Text(ayah.displayArabicText(surahId: surah.id, clean: settings.cleanArabicText))
-                        .font(Font.arabic(settings.quranDisplayFontName, size: 26))
-                        .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
-                        .multilineTextAlignment(.trailing)
-                        .lineSpacing(8)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-                        .environment(\.layoutDirection, .leftToRight)
-
-                    Text(ayah.textEnglishSaheeh)
-                        .font(.callout)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .leftToRightContent()
+                    // The reader's own row (`ListedAyahRow`): the ⋯ and the hold carry Share, Copy,
+                    // Tafsir and the rest, as everywhere else an ayah is shown. A tap opens it.
+                    ListedAyahRow(surah: surah, ayah: ayah, onOpen: { openAyah($0, $1) }, sheet: $rowSheet)
 
                     capsuleRow {
                         doorCapsule(OpenInTab.quranTitle, symbol: OpenInTab.quranSymbol) {
@@ -292,19 +283,9 @@ struct DailyHubView: View {
                 .hiddenInSimple(.dailyHubShuffles)
             }) {
                 VStack(alignment: .leading, spacing: 12) {
-                    referencePill(pick.book.displayReference(pick.hadith.displayNumber))
-
-                    if settings.showHadithArabic, !pick.arabicPreview.isEmpty {
-                        HadithArabicPreview(text: pick.arabicPreview, size: 19, lineLimit: 3)
-                    }
-
-                    if settings.showHadithEnglish, !pick.englishPreview.isEmpty {
-                        Text(pick.englishPreview)
-                            .font(.callout)
-                            .lineLimit(5)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .leftToRightContent()
-                    }
+                    // The Hadith tab's own row, the whole narration: the ⋯ and the hold carry Share,
+                    // Copy, the chain, the explanation and the rest, as everywhere else a hadith is shown.
+                    HadithRow(book: pick.book, hadith: pick.hadith)
 
                     capsuleRow {
                         doorCapsule(String(localized: "Read the hadith"), symbol: "book") {

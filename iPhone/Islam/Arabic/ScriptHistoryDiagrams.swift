@@ -30,7 +30,7 @@ enum ScriptHistoryPhrase {
     static let words: ClosedRange<Int> = 12...14
     static let hafs = "مِّنَ ٱلۡمُشۡرِكِينَ وَرَسُولُهُۥۚ"
 
-    /// Fatha, damma, kasra and the three tanween: the marks Abu al-Aswad wrote as dots.
+    /// Fatha, kasra, damma and the three tanween: the marks Abu al-Aswad wrote as dots.
     static let vowels: Set<UInt32> = [0x064B, 0x064C, 0x064D, 0x064E, 0x064F, 0x0650]
     static let dammas: Set<UInt32> = [0x064C, 0x064F]
     static let kasras: Set<UInt32> = [0x064D, 0x0650]

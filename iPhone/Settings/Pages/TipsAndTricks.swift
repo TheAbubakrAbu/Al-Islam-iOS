@@ -1437,9 +1437,7 @@ struct TipsView: View {
 
                 if groups.isEmpty {
                     Section {
-                        Text("No tip here matches. Each settings page keeps its own list.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No tip here matches. Each settings page keeps its own list.", symbol: "magnifyingglass", size: .page)
                     }
                 }
 
@@ -1812,9 +1810,7 @@ struct TipsHubView: View {
                     }
                 } else if matches.isEmpty {
                     Section {
-                        Text("No tip matches. Try a word from what you are looking for, like \(TipCatalog.searchHint).")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No tip matches. Try a word from what you are looking for, like \(TipCatalog.searchHint).", symbol: "magnifyingglass", size: .page)
                     }
                 } else {
                     // A section per area, so a result always says WHICH settings page it belongs to -

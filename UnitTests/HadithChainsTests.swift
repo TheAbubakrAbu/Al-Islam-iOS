@@ -115,6 +115,26 @@ final class HadithChainsTests: XCTestCase {
         XCTAssertNil(pack.carriesOn(slug: "no such book", idInBook: 1))
     }
 
+    /// The links the other way round (Abu, 2026-12-08, decision J): each row that carries on is listed
+    /// under the row it carries on from, in book order, and that row lists nothing else.
+    func testTheRowCarriedOnFromListsTheRowsThatCarryOn() throws {
+        let pack = try pack()
+        XCTAssertEqual(pack.carriedCount, pack.carriesCount)
+        for (slug, row, source) in HadithChainSamples.carries {
+            let listed = pack.carriedOnBy(slug: slug, idInBook: source)
+            XCTAssertTrue(listed.contains(row), "\(slug) \(source) does not list \(row)")
+            XCTAssertEqual(listed, listed.sorted(), "\(slug) \(source)")
+            for other in listed {
+                XCTAssertEqual(pack.carriesOn(slug: slug, idInBook: other), source, "\(slug) \(other)")
+            }
+        }
+        // al-Bukhari 484 (row 475): the eight reports of Musa ibn Uqbah from Nafi' that stand under its chain.
+        XCTAssertEqual(pack.carriedOnBy(slug: "bukhari", idInBook: 475), Array(476...483))
+        XCTAssertEqual(pack.carriedOnBy(slug: "bukhari", idInBook: 238), [239])
+        XCTAssertEqual(pack.carriedOnBy(slug: "bukhari", idInBook: 1), [])
+        XCTAssertEqual(pack.carriedOnBy(slug: "no such book", idInBook: 1), [])
+    }
+
     /// al-Bukhari 485 (row 476), "وأن عبد الله بن عمر حدثه", stands under the chain of 484 (row 475):
     /// its own chain is Ibn Umar alone, and under the compiler it says where it carries on from, not
     /// that he cites it without a chain.
@@ -133,6 +153,148 @@ final class HadithChainsTests: XCTestCase {
         let own = try XCTUnwrap(HadithChainStore.shared.chain(slug: "bukhari", idInBook: 1, arabic: first.arabic,
                                                               bookTitle: "Sahih al-Bukhari", carriesOnFrom: "484"))
         XCTAssertEqual(own.bottom.last?.nodes.first?.detail, "Sahih al-Bukhari")
+    }
+
+    // MARK: Chains joined across rows (Abu, 2026-12-08: "Build joined chains"; engine docs/16)
+
+    private func field(_ link: HadithChainPack.Link?) -> String {
+        guard let link else { return "" }
+        return "\(link.from)" + (link.at.map { ".\($0)" } ?? "") + (link.roads.map { ">\($0)" } ?? "")
+    }
+
+    private func rows(_ data: HadithBookData) -> (Int) -> HadithChainStore.SourceRow? {
+        { id in data.hadith(numbered: id).map { ($0.arabic, HadithCatalogBook.displayNumber($0.displayNumber)) } }
+    }
+
+    private func names(_ layers: [IsnadLayer]) -> [String] {
+        layers.flatMap { $0.nodes.filter { $0.role != .prophet }.map(\.arabic) }
+    }
+
+    /// The pack's joins block holds the engine's joins.json field for field, and a row with a join
+    /// opens a chain sheet.
+    func testTheJoinsBlockReadsBackAsTheEngineWroteIt() throws {
+        let pack = try pack()
+        XCTAssertGreaterThan(HadithChainSamples.joinsCount, 50)
+        XCTAssertGreaterThan(HadithChainSamples.joins.count, 5)
+        for (slug, row, join, also) in HadithChainSamples.joins {
+            let joined = try XCTUnwrap(pack.joined(slug: slug, idInBook: row), "\(slug) \(row)")
+            XCTAssertEqual(field(joined.join), join, "\(slug) \(row)")
+            XCTAssertEqual(joined.also.map { ($0.link.map { self.field($0) + ">" } ?? "") + $0.code }, also, "\(slug) \(row)")
+            if !join.isEmpty {
+                XCTAssertTrue(HadithChainStore.shared.hasChain(slug: slug, idInBook: row), "\(slug) \(row)")
+                XCTAssertNotNil(HadithChainStore.shared.joinedFrom(slug: slug, idInBook: row), "\(slug) \(row)")
+            }
+        }
+        XCTAssertNil(pack.joined(slug: "bukhari", idInBook: 1))
+        // A join's roads have nothing after their "=": read only as roads.
+        XCTAssertNotNil(HadithChainDecoder.parse("27:1.1.0@44^23=", roadsOnly: true))
+        XCTAssertNil(HadithChainDecoder.parse("27:1.1.0@44^23="))
+        XCTAssertNil(HadithChainDecoder.parse("27:1.1.0@44", roadsOnly: true))
+    }
+
+    /// Muslim 432b (row 875) names only three roads, "بهذا الإسناد": they meet al-A'mash's chain of
+    /// 432a (row 874), drawn above them up to Abu Mas'ud and the Prophet ﷺ.
+    func testRoadsMeetTheChainOfTheRowTheyGoOnIn() throws {
+        let data = try book("muslim")
+        let hadith = try XCTUnwrap(data.hadith(numbered: 875))
+        XCTAssertNil(HadithChainStore.shared.chain(slug: "muslim", idInBook: 875, arabic: hadith.arabic, bookTitle: "Sahih Muslim"))
+        let chain = try XCTUnwrap(HadithChainStore.shared.joinedChain(slug: "muslim", idInBook: 875, arabic: hadith.arabic,
+                                                                      bookTitle: "Sahih Muslim", row: rows(data)))
+        XCTAssertEqual(chain.top.first?.nodes.first?.role, .prophet)
+        let top = names(chain.top).map(HadithChainDecoder.clean)
+        XCTAssertEqual(top.count, 4)
+        XCTAssertTrue(top.first?.contains("مَسْعُودٍ") ?? false, "\(top)")
+        XCTAssertTrue(top.last?.contains("الأَعْمَشِ") ?? false, "\(top)")
+        XCTAssertEqual(chain.branches.count, 3)
+        XCTAssertEqual(chain.branches.map { names($0.layers).count }, [2, 2, 2])
+        // Each road reaches al-A'mash by the row's own word: "بهذا الإسناد".
+        for branch in chain.branches {
+            XCTAssertTrue(branch.layers.first?.title.contains("هَذَا") ?? false, branch.layers.first?.title ?? "")
+        }
+        let earlier = try XCTUnwrap(data.hadith(numbered: 874))
+        XCTAssertEqual(chain.bottom.last?.nodes.first?.detail,
+                       "Sahih Muslim · " + HadithIsnadEnglish.carriesOn(HadithCatalogBook.displayNumber(earlier.displayNumber)))
+    }
+
+    /// al-Bukhari 239, "وبإسناده قال": the row names no one, and its chain is all of 238's.
+    func testARowThatNamesNoOneTakesTheWholeChain() throws {
+        let data = try book("bukhari")
+        let hadith = try XCTUnwrap(data.hadith(numbered: 239))
+        let earlier = try XCTUnwrap(data.hadith(numbered: 238))
+        let chain = try XCTUnwrap(HadithChainStore.shared.joinedChain(slug: "bukhari", idInBook: 239, arabic: hadith.arabic,
+                                                                      bookTitle: "Sahih al-Bukhari", row: rows(data)))
+        let source = try XCTUnwrap(HadithChainStore.shared.chain(slug: "bukhari", idInBook: 238, arabic: earlier.arabic,
+                                                                 bookTitle: "Sahih al-Bukhari"))
+        XCTAssertEqual(names(chain.top), names(source.top))
+        XCTAssertEqual(chain.top.map(\.title), source.top.map(\.title))
+        XCTAssertEqual(chain.bottom.last?.nodes.first?.detail, "Sahih al-Bukhari · " + HadithIsnadEnglish.carriesOn("238"))
+        XCTAssertEqual(HadithChainStore.shared.furtherChains(slug: "bukhari", idInBook: 239, arabic: hadith.arabic,
+                                                              bookTitle: "Sahih al-Bukhari", row: rows(data)).count, 0)
+    }
+
+    /// Muslim 109b (row 207) has its own chain up to Abu Salih ("ذكوان") and goes on in 109a's: Abu
+    /// Hurairah stands above him, received by 109a's own word.
+    func testAChainThatStopsBelowItsTopTakesTheRestFromTheRowBefore() throws {
+        let data = try book("muslim")
+        let hadith = try XCTUnwrap(data.hadith(numbered: 207))
+        let own = try XCTUnwrap(HadithChainStore.shared.chain(slug: "muslim", idInBook: 207, arabic: hadith.arabic, bookTitle: "Sahih Muslim"))
+        let chain = try XCTUnwrap(HadithChainStore.shared.joinedChain(slug: "muslim", idInBook: 207, arabic: hadith.arabic,
+                                                                      bookTitle: "Sahih Muslim", row: rows(data)))
+        XCTAssertEqual(names(chain.top).count, names(own.top).count + 1)
+        XCTAssertTrue(HadithChainDecoder.clean(names(chain.top).first ?? "").contains("هُرَيْرَةَ"))
+        XCTAssertEqual(chain.top.first?.nodes.first?.role, .prophet)
+        XCTAssertEqual(chain.branches.count, own.branches.count)
+    }
+
+    /// The further chains a row gives: Muslim 480e's two roads that add Ibn Abbas; Muslim 1474c's road of
+    /// the book's transmitter, Abu Ishaq, standing at its foot; al-Bukhari's "وزادني محمد عن أبي النعمان",
+    /// joined to the row's own chain and saying nothing of another hadith.
+    func testTheFurtherChainsARowGives() throws {
+        let muslim = try book("muslim")
+        let row982 = try XCTUnwrap(muslim.hadith(numbered: 982))
+        let ibnAbbas = HadithChainStore.shared.furtherChains(slug: "muslim", idInBook: 982, arabic: row982.arabic,
+                                                              bookTitle: "Sahih Muslim", row: rows(muslim))
+        XCTAssertEqual(ibnAbbas.count, 1)
+        XCTAssertEqual(ibnAbbas.first?.branches.count, 2)
+        XCTAssertTrue(names(ibnAbbas.first?.top ?? []).map(HadithChainDecoder.clean).contains { $0.contains("عَبَّاسٍ") })
+
+        let row3557 = try XCTUnwrap(muslim.hadith(numbered: 3557))
+        let transmitter = try XCTUnwrap(HadithChainStore.shared.furtherChains(slug: "muslim", idInBook: 3557, arabic: row3557.arabic,
+                                                                               bookTitle: "Sahih Muslim", english: true,
+                                                                               row: rows(muslim)).first)
+        let foot = try XCTUnwrap(transmitter.bottom.last?.nodes.first)
+        XCTAssertEqual(HadithIsnadEnglish.key(foot.arabic), "ابو اسحاق ابراهيم")
+        XCTAssertEqual(foot.name, "Abu Ishaq Ibrahim ibn Sufyan")
+        XCTAssertTrue(HadithChainDecoder.clean(names(transmitter.top).first ?? "").contains("عَائِشَةَ"))
+
+        let bukhari = try book("bukhari")
+        let row4414 = try XCTUnwrap(bukhari.hadith(numbered: 4414))
+        let added = try XCTUnwrap(HadithChainStore.shared.furtherChains(slug: "bukhari", idInBook: 4414, arabic: row4414.arabic,
+                                                                         bookTitle: "Sahih al-Bukhari", row: rows(bukhari)).first)
+        XCTAssertEqual(names(added.top).count, 5)
+        XCTAssertEqual(added.bottom.last?.nodes.first?.detail, "Sahih al-Bukhari")
+    }
+
+    /// Every join and further chain in the pack draws against the words of the rows it is read from.
+    func testEveryJoinedAndFurtherChainIsDrawn() throws {
+        let pack = try pack()
+        var drawn = 0
+        for slug in pack.books.keys.sorted() where !pack.joinedRows(slug: slug).isEmpty {
+            let data = try book(slug)
+            for id in pack.joinedRows(slug: slug) {
+                let joined = try XCTUnwrap(pack.joined(slug: slug, idInBook: id))
+                let hadith = try XCTUnwrap(data.hadith(numbered: id), "\(slug) \(id)")
+                if joined.join != nil {
+                    XCTAssertNotNil(HadithChainStore.shared.joinedChain(slug: slug, idInBook: id, arabic: hadith.arabic,
+                                                                        bookTitle: slug, row: rows(data)), "\(slug) \(id)")
+                }
+                XCTAssertEqual(HadithChainStore.shared.furtherChains(slug: slug, idInBook: id, arabic: hadith.arabic,
+                                                                      bookTitle: slug, row: rows(data)).count,
+                               joined.also.count, "\(slug) \(id)")
+                drawn += 1
+            }
+        }
+        XCTAssertEqual(drawn, HadithChainSamples.joinsCount)
     }
 
     func testPackLoadsAndEveryChainFitsItsNarration() throws {

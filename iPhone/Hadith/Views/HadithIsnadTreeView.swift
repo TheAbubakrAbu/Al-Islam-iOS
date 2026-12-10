@@ -909,17 +909,17 @@ struct HadithIsnadTreeView: View {
             } else if let drawn {
                 canvas(drawn)
             } else if tree != nil {
-                Text("Every chain here belongs to a narration of similar wording.")
-                    .foregroundStyle(.secondary)
+                EmptyStateView("Every chain here belongs to a narration of similar wording.",
+                               symbol: "arrow.triangle.branch", size: .page)
                     .padding()
                 Spacer()
             } else if missing {
-                Text("This narration's tree could not be drawn.")
-                    .foregroundStyle(.secondary)
+                EmptyStateView("This narration's tree could not be drawn.",
+                               symbol: "arrow.triangle.branch", tint: .orange, size: .page)
                     .padding()
                 Spacer()
             } else {
-                ProgressView()
+                LoadingStateView(message: nil, symbol: "arrow.triangle.branch", size: .page)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

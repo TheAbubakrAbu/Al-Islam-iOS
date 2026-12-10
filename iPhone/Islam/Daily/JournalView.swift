@@ -617,17 +617,12 @@ struct JournalView: View {
 
                 if groups.isEmpty, notes.isEmpty {
                     Section {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(query.isEmpty ? String(localized: "Nothing written yet") : String(localized: "Nothing here matches that yet."))
-                                .font(.subheadline.weight(.semibold))
-                            Text(query.isEmpty
-                                 ? String(localized: "Write what you learn: a khuTbah, a class, an ayah you sat with. Notes you leave on bookmarked ayahs and hadiths show up here too.")
-                                 : String(localized: "Try another word, or clear the filter."))
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .padding(.vertical, 4)
+                        EmptyStateView(
+                            message: Text(query.isEmpty
+                                          ? String(localized: "Write what you learn: a khuTbah, a class, an ayah you sat with. Notes you leave on bookmarked ayahs and hadiths show up here too.")
+                                          : String(localized: "Try another word, or clear the filter.")),
+                            symbol: query.isEmpty ? "square.and.pencil" : "magnifyingglass",
+                            title: Text(query.isEmpty ? String(localized: "Nothing written yet") : String(localized: "Nothing here matches that yet.")))
                     }
                 }
 
@@ -1307,9 +1302,7 @@ struct JournalEditorSheet: View {
                         }
                     }) {
                         if entry.attachments.isEmpty {
-                            Text("An ayah, a bookmarked hadith or a dua, kept with the entry.")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("An ayah, a bookmarked hadith or a dua, kept with the entry.", symbol: "paperclip")
                         }
                         ForEach(entry.attachments) { attachment in
                             JournalAttachmentCard(attachment: attachment)

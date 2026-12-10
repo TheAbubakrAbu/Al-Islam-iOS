@@ -198,6 +198,11 @@ struct NameDetailView: View {
     #if HAS_QURAN
     @ObservedObject private var quranData = QuranData.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    /// The verses' sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
+    @State private var rowSheet: AyahRowSheetRequest?
+    /// The verse a tap opens in the reader. Pushed from state, not by a `NavigationLink` around the
+    /// row: a link takes every tap in its row, the ⋯ and the ▶ included (`one-link-per-list-row`).
+    @State private var openedVerse: HighlightedAyahRef?
     #endif
 
     let name: NameOfAllah
@@ -270,6 +275,14 @@ struct NameDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         // The house X, not a text "Done" (Abu, 2026-09-18): every sheet dismisses the same way.
         .sheetDismissToolbarIf(isSheet)
+        #if HAS_QURAN
+        .listedAyahSheets($rowSheet)
+        .pushDestination(item: $openedVerse) { verse in
+            if let surah = quranData.surah(verse.surahID) {
+                SurahView(surah: surah, ayah: verse.ayahID)
+            }
+        }
+        #endif
     }
 
     private var heroSection: some View {
@@ -337,10 +350,7 @@ struct NameDetailView: View {
         let verses = depth?.verses ?? []
         Section(header: SectionPillHeader(title: String(localized: "IN THE QURAN"), count: verses.count)) {
             if verses.isEmpty {
-                Text("The Quran carries this attribute in other wordings rather than in this exact name.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                EmptyStateView("The Quran carries this attribute in other wordings rather than in this exact name.", symbol: "book")
             } else {
                 #if HAS_QURAN
                 // The surah and the ayah are found HERE, not by an `if let` in the row: a row that
@@ -350,12 +360,14 @@ struct NameDetailView: View {
                         quranData.ayah(surah: verse.surah, ayah: verse.ayah).map { (verse: verse, surah: surah, ayah: $0) }
                     }
                 }
+                // The reader's own row, the name painted in the accent: the ⋯ and the hold carry
+                // Share, Copy, Tafsir and the rest, as in the Quran tab. A tap opens the ayah.
                 ForEach(found, id: \.verse.id) { match in
-                    NavigationLink(destination: LazyDestination { SurahView(surah: match.surah, ayah: match.verse.ayah) }) {
-                        WordOccurrenceRow(surah: match.surah, ayah: match.ayah, tokens: match.verse.tokens,
-                                          caption: match.verse.tokens.isEmpty ? String(localized: "Named in another form here") : nil)
-                            .equatable()
-                    }
+                    ListedAyahRow(surah: match.surah, ayah: match.ayah,
+                                  caption: match.verse.tokens.isEmpty ? String(localized: "Named in another form here") : nil,
+                                  markedWords: match.verse.tokens,
+                                  onOpen: { surahID, ayahID in openedVerse = HighlightedAyahRef(surahID: surahID, ayahID: ayahID) },
+                                  sheet: $rowSheet)
                 }
                 #else
                 // Without the Quran text (Al-Adhan) there is no verse to print or reader to open, so the

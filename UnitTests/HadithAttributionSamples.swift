@@ -78,5 +78,5 @@ enum HadithAttributionSamples {
 
     /// Rows checked by hand for agreed upon (the script's CHECKED_AGREED), and how many it marks.
     static let agreed: [(slug: String, idInBook: Int, isAgreed: Bool)] = [("bukhari", 1, true), ("bukhari", 8, true), ("muslim", 1, false), ("muslim", 21, true), ("muslim", 4791, true), ("muslim", 7371, false), ("nawawi40", 1, true), ("nawawi40", 2, false), ("riyad_assalihin", 1218, true)]
-    static let agreedCount = 10017
+    static let agreedCount = 10022
 }

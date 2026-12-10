@@ -606,8 +606,7 @@ struct HadithResolvedList<Header: View>: View {
 
                 if model.entries.isEmpty {
                     Section {
-                        Text(emptyText)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView(emptyText, symbol: "book.closed", size: .page)
                     }
                 } else {
                     if model.isNarrowed || model.searching {
@@ -687,10 +686,10 @@ struct HadithResolvedList<Header: View>: View {
                 Text("Searching")
                     .foregroundStyle(.secondary)
             } else if model.shown == 0 {
-                Text(model.matchedQuery.isEmpty
-                     ? String(localized: "No narration fits these filters.")
-                     : String(localized: "No narration here carries \u{201C}\(model.matchedQuery)\u{201D}."))
-                    .foregroundStyle(.secondary)
+                EmptyStateView(model.matchedQuery.isEmpty
+                               ? String(localized: "No narration fits these filters.")
+                               : String(localized: "No narration here carries \u{201C}\(model.matchedQuery)\u{201D}."),
+                               symbol: model.matchedQuery.isEmpty ? "line.3.horizontal.decrease.circle" : "text.magnifyingglass")
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Showing \(model.shown) of \(model.entries.count)"))
@@ -1412,7 +1411,7 @@ struct HadithReachLine: View {
             .allowsHitTesting(interactive)
         }
         // One card, at the line: the chip that asked fills it (`HadithTermCard`).
-        .popover(item: $explaining) { term in
+        .cardPopover(item: $explaining) { term in
             HadithTermCard(term: term, reach: term == .length ? reach : counted, attribution: attribution,
                            verdicts: verdicts, accent: accent,
                            open: open.map { open in { explaining = nil; open() } })
@@ -1744,7 +1743,7 @@ struct HadithTermCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
-        .frame(width: 320, alignment: .leading)
+        .popoverCardWidth(320)
     }
 
     /// "This hadith: 43 chains, over 52 narrations in 7 of this app's books." Where every narration has a
@@ -2010,8 +2009,7 @@ struct HadithEntryReader: View {
            let chapter = data.chapters.first(where: { $0.id == entry.hadith.chapterId }) {
             HadithChapterView(book: entry.book, bookData: data, chapter: chapter, scrollToHadithId: entry.hadith.idInBook)
         } else {
-            Text("This hadith could not be opened.")
-                .foregroundStyle(.secondary)
+            EmptyStateView("This hadith could not be opened.", symbol: "book.closed", tint: .orange, size: .page)
         }
     }
 }

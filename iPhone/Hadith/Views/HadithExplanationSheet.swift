@@ -46,14 +46,14 @@ struct HadithExplanationSheet: View {
                 } else if resolved {
                     List {
                         Section {
-                            Text("The Hadith Encyclopedia has no page for this narration.")
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("The Hadith Encyclopedia has no page for this narration.",
+                                           symbol: "text.book.closed", size: .page)
                         }
                         .themedListRowBackground()
                     }
                     .applyConditionalListStyle()
                 } else {
-                    ProgressView()
+                    LoadingStateView(message: nil, symbol: "text.book.closed", size: .page)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }

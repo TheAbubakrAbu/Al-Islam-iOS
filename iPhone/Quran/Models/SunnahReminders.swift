@@ -786,15 +786,9 @@ private struct SunnahHadithSheet: View {
                         HadithRow(book: book, hadith: hadith)
                     }
                 } else if failed {
-                    Text("This hadith could not be opened.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("This hadith could not be opened.", symbol: "book.closed", tint: .orange, size: .page)
                 } else {
-                    HStack {
-                        Spacer()
-                        ProgressView()
-                        Spacer()
-                    }
+                    LoadingStateView(message: nil, symbol: "book.closed", size: .page)
                 }
             }
             .applyConditionalListStyle()

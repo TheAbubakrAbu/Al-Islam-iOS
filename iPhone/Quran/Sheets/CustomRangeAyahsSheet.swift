@@ -92,19 +92,10 @@ struct CustomRangeAyahsSheet: View {
             rangeList(range)
         } else {
             // The range ended, or something else started playing, while the sheet was up.
-            VStack(spacing: 8) {
-                Image(systemName: "speaker.slash")
-                    .font(.largeTitle)
-                    .foregroundStyle(.secondary)
-                Text("Nothing Is Playing")
-                    .font(.headline)
-                Text("Play a custom range from an ayah's menu to see its ayahs here.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(32)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyStateView("Play a custom range from an ayah's menu to see its ayahs here.", symbol: "speaker.slash",
+                           title: "Nothing Is Playing", size: .page)
+                .padding(.horizontal, 32)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 

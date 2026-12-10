@@ -21,7 +21,8 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
     case verb, verbForms, weakVerbs, moods
     case nominal, verbal, kaana, inna, idaafah, adjectives
     case objects, haalTamyeez, exception, negation, conditional
-    case faatiha
+    // `inNumbers`, not `numbers`: the alphabet already has a "numbers" topic, and the two share an id space.
+    case faatiha, inNumbers
     case terms
 
     var id: String { rawValue }
@@ -54,7 +55,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verb, .verbForms, .weakVerbs, .moods: return .verb
         case .nominal, .verbal, .kaana, .inna, .idaafah, .adjectives: return .sentence
         case .objects, .haalTamyeez, .exception, .negation, .conditional: return .more
-        case .faatiha: return .quran
+        case .faatiha, .inNumbers: return .quran
         case .terms: return .reference
         }
     }
@@ -93,6 +94,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: return String(localized: "Negation and Questions")
         case .conditional: return String(localized: "If and Then")
         case .faatiha: return String(localized: "Al-Faatiha, Word by Word")
+        case .inNumbers: return String(localized: "Grammar in Numbers")
         case .terms: return String(localized: "Grammar Terms")
         }
     }
@@ -129,6 +131,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: return String(localized: "Laa, maa, lam, lan, laysa, and the question words")
         case .conditional: return String(localized: "In, man, maa, idhaa and law: the if-sentence")
         case .faatiha: return String(localized: "Every word of the Opening, parsed")
+        case .inNumbers: return String(localized: "Each ending, tense, mood and verb form, counted in the Quran")
         case .terms: return String(localized: "Every term on these pages, in Arabic and English")
         }
     }
@@ -167,6 +170,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: return "النَّفيُ وَالاستِفهَام"
         case .conditional: return "الشَّرط"
         case .faatiha: return "إِعرَابُ الفَاتِحَة"
+        case .inNumbers: return "النَّحوُ بِالأَرقَام"
         case .terms: return "المُصطَلَحَات"
         }
     }
@@ -204,6 +208,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: return "هَلۡ"
         case .conditional: return "إِنۡ"
         case .faatiha: return "ٱلۡحَمۡدُ"
+        case .inNumbers: return "عَدَدٌ"
         case .terms: return "مُصۡطَلَحٌ"
         }
     }
@@ -241,6 +246,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: return "questionmark.circle"
         case .conditional: return "arrow.triangle.turn.up.right.diamond"
         case .faatiha: return "book"
+        case .inNumbers: return "chart.bar"
         case .terms: return "character.book.closed"
         }
     }
@@ -264,7 +270,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .pointing: return ["demonstrative", "relative pronoun", "ism ishaarah", "ism mawsool", "haadhaa", "dhaalika", "alladhee", "alladhi", "which", "who", "إشارة", "موصول", "الذي"]
         case .derived: return ["active participle", "passive participle", "ism faa'il", "ism maf'ool", "masdar", "verbal noun", "ism makaan", "place", "elative", "comparative", "superlative", "af'al", "اسم فاعل", "اسم مفعول", "مصدر"]
         case .verb: return ["past", "present", "command", "imperative", "madi", "mudari", "amr", "passive"]
-        case .verbForms: return ["forms", "measures", "awzan", "form ii", "form x", "derived verbs", "mazeed", "mazid", "if'aal", "istif'aal", "tafa''ala", "أوزان", "مزيد"]
+        case .verbForms: return ["forms", "measures", "awzan", "form ii", "form x", "derived verbs", "mazeed", "mazid", "if'aal", "istif'aal", "tafa''ala", "أوزان", "مزيد", "form i", "abwab", "abwaab", "nasara", "daraba", "fataha", "sami'a", "karuma", "hasiba", "quadriliteral", "four-letter", "ruba'i", "form xi", "أبواب", "رباعي"]
         case .weakVerbs: return ["weak", "mu'tall", "hollow", "ajwaf", "defective", "naqis", "assimilated", "mithaal", "doubled", "mudaa'af", "hamzated", "mahmooz", "معتل", "أجوف", "ناقص", "مثال"]
         case .moods: return ["mood", "subjunctive", "jussive", "indicative", "nasb", "jazm", "lan", "lam", "an", "kay", "laa an-naahiyah", "لن", "لم", "جزم", "نصب"]
         case .nominal: return ["mubtada", "khabar", "subject", "predicate", "jumlah ismiyyah", "nominal sentence", "مبتدأ", "خبر", "جملة اسمية"]
@@ -279,6 +285,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: return ["negation", "not", "laa", "maa", "lam", "lan", "laysa", "question", "hal", "a-", "man", "maadhaa", "kayfa", "ayna", "mataa", "نفي", "استفهام", "هل"]
         case .conditional: return ["condition", "conditional", "shart", "jawab", "if", "in", "idhaa", "law", "man", "شرط", "إذا", "لو"]
         case .faatiha: return ["fatiha", "fatihah", "al-fatiha", "opening", "i'raab", "parse", "parsing", "word by word", "الفاتحة", "إعراب"]
+        case .inNumbers: return ["numbers", "statistics", "stats", "count", "how many", "how often", "frequency", "majroor", "majrur", "mansoob", "mansub", "marfoo'", "marfu", "majzoom", "form i", "form ix", "maa", "إحصاء", "أرقام"]
         case .terms: return ["glossary", "terms", "vocabulary", "definitions", "mustalahat", "مصطلحات"]
         }
     }
@@ -316,6 +323,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .negation: GrammarNegationView()
         case .conditional: GrammarConditionalView()
         case .faatiha: GrammarFaatihaView()
+        case .inNumbers: GrammarNumbersView()
         case .terms: GrammarTermsView()
         }
     }
@@ -330,6 +338,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .verbForms: return "verb-forms"
         case .weakVerbs: return "weak-verbs"
         case .haalTamyeez: return "haal-tamyeez"
+        case .inNumbers: return "in-numbers"
         default: return rawValue
         }
     }
@@ -451,9 +460,7 @@ struct ArabicGrammarView: View {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            Text("No grammar pages match \"\(query)\".")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No grammar pages match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: String(localized: "PAGES"), count: matches.count)) {

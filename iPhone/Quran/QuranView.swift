@@ -1338,13 +1338,8 @@ struct QuranView: View {
     }
 
     private var loadingFallbackView: some View {
-        VStack(spacing: 12) {
-            ProgressView()
-            Text("Loading Quran...")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        LoadingStateView("Loading Quran...", symbol: "book", size: .page)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     var body: some View {
@@ -1939,7 +1934,7 @@ struct QuranView: View {
             )) {
                 summaryDoorDestination
             }
-            // The row's related resources (Preservation, Miracles, Tajweed Course), on the same List
+            // The row's Quran Resources capsule (its page lists the related resources), on the same List
             // and through the same one-door-at-a-time guard.
             .pushDestination(item: $openResource) { TabResourceScreen(resource: $0) }
             #endif
@@ -3352,9 +3347,7 @@ struct QuranView: View {
                 accentTitle: true
             )) {
                 if matches.isEmpty {
-                    Text("No bookmarks yet. Hold an ayah and choose Bookmark to save it here.")
-                        .font(.subheadline)
-                        .foregroundColor(.secondary)
+                    EmptyStateView("No bookmarks yet. Hold an ayah and choose Bookmark to save it here.", symbol: "bookmark")
                 } else {
                     ForEach(matches.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                         bookmarkRow(pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context)
@@ -3692,14 +3685,7 @@ struct QuranView: View {
         // Full browse list only when browsing. Never stack it under explicit page/juz queries.
         if quranData.quran.isEmpty {
             Section {
-                HStack(spacing: 12) {
-                    ProgressView()
-                    Text("Loading…")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, 8)
+                LoadingStateView("Loading…", symbol: "book")
             }
         } else if context.explicitPageOrJuzMode && context.isSearching && !isPicker {
             EmptyView()
@@ -4035,12 +4021,7 @@ struct QuranView: View {
             Section {
                 VStack {
                     if isLoading {
-                        HStack {
-                            ProgressView()
-                            Spacer()
-                            Text("Calculating…")
-                                .foregroundStyle(.secondary)
-                        }
+                        LoadingStateView("Calculating…", symbol: "flag.checkered")
                     } else if let totals {
                         HStack {
                             Text("Words: \(totals.words)/\(totals.totalWords)")
@@ -4060,10 +4041,7 @@ struct QuranView: View {
                                 .monospacedDigit()
                         }
                     } else {
-                        HStack {
-                            Text("No data")
-                            Spacer()
-                        }
+                        EmptyStateView("No data", symbol: "flag.checkered")
                     }
                 }
                 .font(.caption)
@@ -4286,9 +4264,7 @@ struct QuranView: View {
             // A bare "0" pill reads as broken; say it outright.
             if filteredSurahs.isEmpty, context.isSearching {
                 Section {
-                    Text("No surahs match your search.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    EmptyStateView("No surahs match your search.", symbol: "magnifyingglass")
                 }
             }
         }
@@ -5277,14 +5253,7 @@ struct QuranView: View {
             }
         } else if !quranData.isVerseSearchReady {
             Section {
-                HStack(spacing: 12) {
-                    ProgressView()
-                    Text("Preparing ayah search…")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, 8)
+                LoadingStateView("Preparing ayah search…", symbol: "text.magnifyingglass")
             }
         } else {
             #if os(iOS)
@@ -5365,9 +5334,7 @@ struct QuranView: View {
                         if severalWordsAsPhrase {
                             // The words were searched side by side. Finding them apart used to be a
                             // typed symbol; now it is this button (and the Words button above).
-                            Text("No ayah has these words side by side.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No ayah has these words side by side.", symbol: "text.magnifyingglass")
                             Button {
                                 settings.hapticFeedback()
                                 searchFilters.combine = .allWords
@@ -5381,14 +5348,11 @@ struct QuranView: View {
                             }
                             .buttonStyle(.plain)
                         } else {
-                            Text(aiHits.isEmpty ? "No ayahs match your search." : "No keyword matches. See the AI results above.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView(aiHits.isEmpty ? "No ayahs match your search." : "No keyword matches. See the AI results above.",
+                                           symbol: "text.magnifyingglass", size: aiHits.isEmpty ? .page : .row)
                         }
                         #else
-                        Text("No ayahs match your search.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No ayahs match your search.", symbol: "text.magnifyingglass", size: .page)
                         #endif
                     }
                 }

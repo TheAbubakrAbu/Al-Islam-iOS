@@ -37,6 +37,9 @@ struct HadithTopic: Identifiable {
     let label: String
     let subtitle: String
     let lane: String
+    /// A lane with no subjects of its own, opened as one: Popular, whose 26 narrations are each filed
+    /// under a subject of another lane. Its narrations are the lane's, not a subject's.
+    var isWholeLane = false
 }
 
 struct HadithLane: Identifiable {
@@ -90,6 +93,21 @@ final class HadithTopicsStore: @unchecked Sendable {
 
     func topics(inLane lane: String) -> [HadithTopic] { topics.filter { $0.lane == lane } }
 
+    /// The rows a lane lists: its subjects, or, for a lane with none (Popular), the lane itself as one
+    /// row (Abu, 2026-12-08: "what is pills 26 what is that": Popular showed its count over nothing,
+    /// with no way in to the narrations it counted).
+    func rows(inLane lane: HadithLane) -> [HadithTopic] {
+        let own = topics(inLane: lane.id)
+        guard own.isEmpty, entries.contains(where: { $0.lane == lane.id }) else { return own }
+        return [HadithTopic(id: lane.id, label: lane.label, subtitle: lane.subtitle, lane: lane.id, isWholeLane: true)]
+    }
+
+    /// A subject by id, or a lane listed as one (`rows(inLane:)`).
+    func topic(id: String) -> HadithTopic? {
+        if let topic = topics.first(where: { $0.id == id }) { return topic }
+        return lanes.first(where: { $0.id == id }).flatMap { rows(inLane: $0).first { $0.isWholeLane } }
+    }
+
     /// The library's narration and subject counts if it is parsed, else nil (and the parse is
     /// kicked off-main): the Hadith tab's door reads this in its body, which must never parse.
     var countsIfLoaded: (entries: Int, topics: Int)? {
@@ -105,8 +123,24 @@ final class HadithTopicsStore: @unchecked Sendable {
     func entries(inTopic topic: String) -> [HadithTopicEntry] {
         entries.filter { $0.topic == topic }.sorted { $0.rank < $1.rank }
     }
+    /// What a row opens: a subject's narrations, or a whole lane's.
+    func entries(for topic: HadithTopic) -> [HadithTopicEntry] {
+        guard topic.isWholeLane else { return entries(inTopic: topic.id) }
+        return entries.filter { $0.lane == topic.lane }.sorted { $0.rank < $1.rank }
+    }
+    func count(for topic: HadithTopic) -> Int {
+        topic.isWholeLane ? entries.filter { $0.lane == topic.lane }.count : count(inTopic: topic.id)
+    }
     func count(inTopic topic: String) -> Int { entries.filter { $0.topic == topic }.count }
-    func count(inLane lane: String) -> Int { entries.filter { $0.lane == lane }.count }
+    /// A lane header's count: every narration its rows open, so it is the sum of the pills under it.
+    /// It counted the narrations FILED in the lane before, which left out the Popular ones each
+    /// subject also lists (Adhkar & Dua read 44 over rows of 17, 17 and 14).
+    func count(inLane lane: HadithLane) -> Int {
+        let laneRows = rows(inLane: lane)
+        if let whole = laneRows.first(where: \.isWholeLane) { return count(for: whole) }
+        let ids = Set(laneRows.map(\.id))
+        return entries.filter { ids.contains($0.topic) }.count
+    }
 
     private static func load() -> Library? {
         PackTrace.measure("HadithTopics") { () -> (result: Library?, bytes: Int) in
@@ -228,19 +262,28 @@ struct HadithTopicsView: View {
 
                 ForEach(store.lanes) { lane in
                     Section(header: laneHeader(lane)) {
-                        ForEach(store.topics(inLane: lane.id)) { topic in
+                        ForEach(store.rows(inLane: lane)) { topic in
                             NavigationLink(destination: LazyDestination { HadithTopicView(topic: topic) }) {
                                 HStack(spacing: 12) {
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(topic.label.localizedDisplay)
                                             .font(.subheadline.weight(.semibold))
-                                        Text(topic.subtitle.localizedDisplay)
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
+                                        if topic.isWholeLane {
+                                            // The header above already says what the lane is; the
+                                            // row names what is in it, in the titles its page shows.
+                                            Text(verbatim: store.entries(for: topic).map(\.title).joined(separator: ", "))
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                                .lineLimit(2)
+                                        } else {
+                                            Text(topic.subtitle.localizedDisplay)
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                                .fixedSize(horizontal: false, vertical: true)
+                                        }
                                     }
                                     Spacer(minLength: 8)
-                                    CountPill(count: store.count(inTopic: topic.id))
+                                    CountPill(count: store.count(for: topic))
                                 }
                                 .padding(.vertical, 2)
                             }
@@ -259,7 +302,7 @@ struct HadithTopicsView: View {
         .navigationBarTitleDisplayMode(.inline)
         #if DEBUG
         .debugPushDestination(isPresented: $debugOpenTopic) {
-            if let id = Self.debugTopicID, let topic = store.topics.first(where: { $0.id == id }) {
+            if let id = Self.debugTopicID, let topic = store.topic(id: id) {
                 HadithTopicView(topic: topic)
             }
         }
@@ -275,7 +318,7 @@ struct HadithTopicsView: View {
         VStack(alignment: .leading, spacing: 2) {
             // The count as the pill every counted header wears (a bare number until 2026-10-26).
             SectionHeaderLine(lane.label.localizedDisplay.localizedUppercase) {
-                CountPill(count: store.count(inLane: lane.id))
+                CountPill(count: store.count(inLane: lane))
             }
             Text(lane.subtitle.localizedDisplay)
                 .font(.caption2)
@@ -305,7 +348,9 @@ struct HadithTopicView: View {
 
     /// The lane this subject is filed under, as the index's section header names it.
     private var laneLabel: String {
-        (HadithTopicsStore.shared.lanes.first(where: { $0.id == topic.lane })?.label.localizedDisplay ?? String(localized: "Browse by Topic")).uppercased()
+        // A whole lane is its own headline, so the eyebrow names the library instead.
+        guard !topic.isWholeLane else { return String(localized: "BROWSE BY TOPIC") }
+        return (HadithTopicsStore.shared.lanes.first(where: { $0.id == topic.lane })?.label.localizedDisplay ?? String(localized: "Browse by Topic")).uppercased()
     }
 
     private static let bookOrder = ["bukhari", "muslim", "abudawud", "tirmidhi"]
@@ -333,11 +378,7 @@ struct HadithTopicView: View {
 
                 if loading {
                     Section {
-                        HStack {
-                            Spacer()
-                            ProgressView()
-                            Spacer()
-                        }
+                        LoadingStateView(message: nil, symbol: "book.closed", size: .page)
                     }
                 } else {
                     ForEach(groups, id: \.book.slug) { group in
@@ -379,7 +420,7 @@ struct HadithTopicView: View {
     }
 
     private func resolve() async {
-        let entries = HadithTopicsStore.shared.entries(inTopic: topic.id)
+        let entries = HadithTopicsStore.shared.entries(for: topic)
         var books: [String: (HadithCatalogBook, HadithBookData)] = [:]
         var rows: [Resolved] = []
         for entry in entries {
@@ -499,9 +540,8 @@ struct HadithHistoryView: View {
 
                 if derived.isEmpty, searches.isEmpty {
                     Section {
-                        Text("Nothing yet. Open a hadith, leave a book part-read or run a search, and it collects here.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("Nothing yet. Open a hadith, leave a book part-read or run a search, and it collects here.",
+                                       symbol: "clock.arrow.circlepath", size: .page)
                     }
                 }
 
@@ -631,7 +671,7 @@ private struct HadithHistoryDestination: View {
             } else if data != nil {
                 HadithReferenceView(book: book, chapter: nil, hadith: idInBook, suffix: nil)
             } else {
-                ProgressView()
+                LoadingStateView(message: nil, symbol: "book.closed", size: .page)
             }
         }
         .task {

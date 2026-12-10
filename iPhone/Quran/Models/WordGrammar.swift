@@ -467,7 +467,7 @@ struct WordGrammarPage: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                emptyCard(String(localized: "No grammar annotation is available for this word."))
+                emptyCard(String(localized: "No grammar annotation is available for this word."), symbol: "textformat", size: .page)
             }
         }
     }
@@ -603,7 +603,7 @@ struct WordRootPage: View {
                 occurrencesCard(occurrences)
                 siblingsCard(rootID: rootInfo.id, occurrences: occurrences, current: lemmaInfo?.id)
             } else {
-                emptyCard(String(localized: "No root is recorded for this word. Particles and some names have no root entry."))
+                emptyCard(String(localized: "No root is recorded for this word. Particles and some names have no root entry."), symbol: "leaf", size: .row)
                 if let lemmaInfo {
                     StudyCard(title: String(localized: "DICTIONARY FORM")) {
                         Text(lemmaInfo.lemma.text)
@@ -856,11 +856,8 @@ struct StudyCard<Content: View>: View {
     }
 }
 
-private func emptyCard(_ text: String) -> some View {
-    Text(text)
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
+private func emptyCard(_ text: String, symbol: String, size: EmptyStateView.Size) -> some View {
+    EmptyStateView(text, symbol: symbol, size: size)
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(

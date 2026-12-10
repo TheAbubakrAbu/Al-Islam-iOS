@@ -69,8 +69,8 @@ struct HadithNarratorView: View {
             if let profile = page.profile {
                 HadithNarratorContent(profile: profile, list: page.list)
             } else {
-                Text("This narrator's page could not be opened.")
-                    .foregroundStyle(.secondary)
+                EmptyStateView("This narrator's page could not be opened.",
+                               symbol: "person.text.rectangle", tint: .orange, size: .page)
                     .padding()
             }
         }
@@ -674,8 +674,8 @@ struct HadithNarratorsIndexView: View {
         HStack(spacing: 10) {
             if model.shown == 0 {
                 let query = model.query.trimmingCharacters(in: .whitespacesAndNewlines)
-                Text(query.isEmpty ? "No narrator stands at this place in the chain." : "No narrator's name carries \u{201C}\(query)\u{201D}.")
-                    .foregroundStyle(.secondary)
+                EmptyStateView(query.isEmpty ? "No narrator stands at this place in the chain." : "No narrator's name carries \u{201C}\(query)\u{201D}.",
+                               symbol: query.isEmpty ? "line.3.horizontal.decrease.circle" : "magnifyingglass")
             } else {
                 Text(String(localized: "Showing \(model.shown) of \(model.profiles.count)"))
                     .foregroundStyle(.secondary)
@@ -1075,7 +1075,7 @@ struct HadithNarratorCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
-        .frame(width: 320, alignment: .leading)
+        .popoverCardWidth(320)
     }
 
     /// His English name over his generation, his Arabic name at the far side.
@@ -1222,8 +1222,8 @@ struct HadithNarratorCardPopover: View {
             if let profile = HadithNarratorStore.shared.profile(id: narratorID) {
                 HadithNarratorCard(profile: profile, open: open)
             } else {
-                Text("This narrator's page could not be opened.")
-                    .foregroundStyle(.secondary)
+                EmptyStateView("This narrator's page could not be opened.",
+                               symbol: "person.text.rectangle", tint: .orange)
                     .padding()
             }
         }

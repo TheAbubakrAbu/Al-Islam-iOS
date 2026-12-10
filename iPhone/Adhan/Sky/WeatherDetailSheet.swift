@@ -99,13 +99,11 @@ struct WeatherDetailSheet: View {
                     } else {
                         Section {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(store.isFetching ? "Checking the sky..." : "No weather yet")
-                                    .font(.headline)
-                                Text((store.lastError.map { String(localized: "Apple Weather did not answer: \($0)") }
-                                     ?? String(localized: "The sky asks Apple Weather for your location the next time the Adhan tab is in front.")).localizedDigits)
-                                    .font(.footnote)
-                                    .foregroundColor(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
+                                EmptyStateView(message: Text((store.lastError.map { String(localized: "Apple Weather did not answer: \($0)") }
+                                                              ?? String(localized: "The sky asks Apple Weather for your location the next time the Adhan tab is in front.")).localizedDigits),
+                                               symbol: "cloud.sun",
+                                               title: Text(store.isFetching ? "Checking the sky..." : "No weather yet"),
+                                               tint: store.lastError == nil ? nil : Color.orange)
                                 Button {
                                     settings.hapticFeedback()
                                     store.refreshIfNeeded(force: true)

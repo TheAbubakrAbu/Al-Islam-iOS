@@ -82,7 +82,7 @@ extension MiracleArticle {
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "**The wind** has a role in triggering rain"), ArticleVersus.Side("What is known now", caption: "Wind carries sea salt and land dust to the clouds: **cloud seeding**"), quranic: false)),
         ],
         "clouds_weight": [
-            MiracleCard(after: 4, .term("Thikaal", arabic: "ثِّقَالَ", meaning: "**Heavy**. Here the clouds have weight.")),
+            MiracleCard(after: 4, .term("Thiqaal", arabic: "ثِقَال", meaning: "**Heavy**. Here the clouds have weight.")),
             MiracleCard(after: 5, .versus(ArticleVersus.Side("The Quran", caption: "**Clouds have weight**"), ArticleVersus.Side("What is known now", caption: "Clouds are **very heavy**: the average cloud above your head weighs about 100 elephants"), quranic: false)),
         ],
         "coal": [

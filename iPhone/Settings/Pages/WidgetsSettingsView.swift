@@ -237,7 +237,7 @@ enum WidgetCatalog {
                 .init(name: String(localized: "Current Prayer Time"), detail: String(localized: "Shows the current prayer and when it started"), systemImage: "clock", sizes: [.circular]),
                 .init(name: String(localized: "Prayer Ring"), detail: String(localized: "A ring that fills as the next prayer comes, with its time, countdown and your city"), systemImage: "circle.dashed", sizes: [.rectangular]),
                 .init(name: String(localized: "Prayer Wave"), detail: String(localized: "The day's prayers on the solar arc, with the current prayer's countdown"), systemImage: "water.waves", sizes: [.rectangular]),
-                .init(name: String(localized: "Current & Next Prayer"), detail: String(localized: "The current prayer with its progress, what comes next, and your city"), systemImage: "arrow.right.circle", sizes: [.rectangular]),
+                .init(name: String(localized: "Current & Next Prayer"), detail: String(localized: "The current prayer and the next one, with their times and the time left"), systemImage: "arrow.right.circle", sizes: [.rectangular]),
                 .init(name: String(localized: "Current Prayer Progress"), detail: String(localized: "The current prayer with a live countdown, progress bar, and what's up next"), systemImage: "chart.bar.fill", sizes: [.rectangular]),
                 .init(name: String(localized: "Prayer Row"), detail: String(localized: "All of today's prayers in one row, with the current one highlighted"), systemImage: "ellipsis.rectangle", sizes: [.rectangular]),
                 .init(name: String(localized: "First 3 Prayer Times"), detail: String(localized: "Shows the first three prayer times of the day"), systemImage: "list.number", sizes: [.rectangular]),

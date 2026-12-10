@@ -208,7 +208,7 @@ struct IsnadCardChip<Label: View>: View {
             label()
         }
         .buttonStyle(.plain)
-        .popover(isPresented: $shows) {
+        .cardPopover(isPresented: $shows) {
             card { shows = false }
         }
         .accessibilityHint(Text("Shows how much this narrator narrates, and opens his narrations"))

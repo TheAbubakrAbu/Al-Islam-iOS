@@ -107,6 +107,8 @@ struct ArabicView: View {
 
     private func setGrouping(_ option: Grouping) {
         settings.hapticFeedback()
+        // The grouping regroups the LETTERS: chosen from the menu on the Learn side, it brings them back.
+        paneRaw = Pane.letters.rawValue
         withAnimation(.easeInOut) {
             filterModeRaw = option.raw
             focusedFamilyID = nil
@@ -480,9 +482,10 @@ struct ArabicView: View {
                 if searchText.isEmpty { ResourceHeroSection(Self.hero.folding(.message)) }
                 #endif
                 // The study tools lead the page, above the favorite letters (Abu, 2026-10-20: "make
-                // explore above favorites"), as titled grids since 2026-11-30 (`shelfSections`).
-                if searchText.isEmpty { shelfSections }
-                favoriteLettersSection
+                // explore above favorites"), as titled grids since 2026-11-30 (`shelfSections`), and on
+                // the phone behind the Letters | Learn switch since 2026-12-08 (`topSections`).
+                if searchText.isEmpty { topSections }
+                if pane == .letters { favoriteLettersSection }
                 #if os(iOS)
                 if !searchText.isEmpty {
                     askAISection(hasResults: !aiHits.isEmpty || !keywordResults.isEmpty)
@@ -554,6 +557,10 @@ struct ArabicView: View {
             // since the alphabet sits under the hero and the Explore shelf, below the fold.
             if arguments.contains("-arabicScrollGrouping") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { scrollTarget = Self.groupingTopID }
+            }
+            // "-arabicPane letters|learn": open on that side of the switch.
+            if let idx = arguments.firstIndex(of: "-arabicPane"), arguments.indices.contains(idx + 1) {
+                paneRaw = arguments[idx + 1]
             }
             // "-arabicScrollTo <id>": any row id, e.g. "pronouns" (the GRAMMAR section's ForEach ids).
             if let idx = arguments.firstIndex(of: "-arabicScrollTo"), arguments.indices.contains(idx + 1) {
@@ -867,19 +874,92 @@ struct ArabicView: View {
     /// The scroll anchor on the active grouping's banner (the first row under the Explore shelf).
     private static let groupingTopID = "grouping_top"
 
+    /// The phone's alphabet in two sides under one switch (2026-12-08). Four shelves of small tiles
+    /// above the letters had pushed the alphabet itself almost two screens down (Abu: "arabic alphabet
+    /// needs to be completely revamped its so messy and chopped and ugly and overwhelming"). Shown
+    /// three layouts as real screens, he chose "Mix of B and C": B's Letters | Learn switch, with C's
+    /// compact two-across buttons on the Learn side. Letters is the alphabet as it was, the numbers,
+    /// signs and non-Arabic letters still at its foot ("Keep them at the bottom"); Learn is every
+    /// study page, a section per shelf. The watch keeps the shelves above its letters.
+    private enum Pane: String {
+        case letters, learn
+    }
+
+    /// Remembered, so the screen opens on the side it was left on.
+    @AppStorage("arabicAlphabetPane") private var paneRaw = Pane.letters.rawValue
+
+    private var pane: Pane {
+        #if os(iOS)
+        return Pane(rawValue: paneRaw) ?? .letters
+        #else
+        return .letters
+        #endif
+    }
+
+    @ViewBuilder
+    private var topSections: some View {
+        #if os(iOS)
+        paneSwitch
+        if pane == .learn { learnSections }
+        #else
+        shelfSections
+        #endif
+    }
+
+    #if os(iOS)
+    /// The switch itself, on the page's ground rather than in a card: a plain binding, because an
+    /// animated one makes the segmented indicator slide, snap back and slide again
+    /// (`SettingsQuranView.arabicFontPicker`).
+    private var paneSwitch: some View {
+        Section {
+            Picker(String(localized: "Arabic Alphabet"), selection: Binding(
+                get: { pane },
+                set: { new in
+                    settings.hapticFeedback()
+                    paneRaw = new.rawValue
+                }
+            )) {
+                Text("Letters").tag(Pane.letters)
+                Text("Learn").tag(Pane.learn)
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+        }
+    }
+
+    /// Every study page, a section per shelf, its pages as compact buttons two across (one across
+    /// at the accessibility sizes). The ids sit on the headers: `-arabicScrollTo shelf_<first page>`.
+    private var learnSections: some View {
+        ForEach(ArabicTopicCatalog.shelves) { shelf in
+            Section {
+                ArabicTopicPillGrid(topics: shelf.topics,
+                                    columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2) { topic in
+                    openDoor { door = .topic(topic.id) }
+                }
+            } header: {
+                SectionIconHeader(shelf.section.title.localizedUppercase, icon: shelf.systemImage)
+                    .id("shelf_" + (shelf.topics.first?.id ?? ""))
+            }
+        }
+    }
+    #endif
+
     @ViewBuilder
     private var mainLetterSections: some View {
-        if searchText.isEmpty {
+        if searchText.isEmpty, pane == .letters {
             standardLetterSections
 
             countedLetterSection(String(localized: "SPECIAL ARABIC LETTERS"), otherArabicLetters)
 
             // The numbers and the Quran signs are back under the special letters, where they were until
             // 2026-11-30 (Abu, 2026-12-01: "After special Arabic letters return to what it was how there
-            // were numbers and signs but now there's an easier way to reach it"): their tiles on the
-            // NUMBERS & SIGNS shelf stay as the short way to them, and the non-Arabic letters got one too.
-            // The shapes, the vowel letters and hamzatul waSl are shelf tiles only, and the practice,
-            // the grammar and Quran Words are Islam resources of their own.
+            // were numbers and signs but now there's an easier way to reach it"): their buttons in the
+            // NUMBERS & SIGNS section of the Learn side stay as the short way to them, and the non-Arabic
+            // letters got one too. They stayed here through the 2026-12-08 redesign ("Keep them at the
+            // bottom"). The shapes, the vowel letters and hamzatul waSl are Learn pages only, and the
+            // practice, the grammar and Quran Words are Islam resources of their own.
             Section {
                 ArabicNumberCollection(gridMode: isGridMode)
             } header: {
@@ -920,7 +1000,8 @@ struct ArabicView: View {
     /// Everything on the screen that is not a letter, as titled grids at the very top
     /// (`ArabicTopicCatalog.shelves`; Abu, 2026-11-30: "put it above at the top ... make them pretty
     /// and make them grid"). Below twenty-eight letters nobody found them. Buttons writing the one
-    /// `door`, not links: the tiles of a row share a List row.
+    /// `door`, not links: the tiles of a row share a List row. The watch's: the phone moved them to
+    /// the Learn side of its switch on 2026-12-08 (`learnSections`).
     private var shelfSections: some View {
         ForEach(ArabicTopicCatalog.shelves) { shelf in
             Section {
@@ -983,6 +1064,7 @@ struct ArabicView: View {
                     Text("\(family.displayName.localizedUppercase) \u{00B7} \(family.displayMeaning.localizedUppercase)")
 
                     Text(family.arabic)
+                        .islamArabicFace(base: 13, relativeTo: .footnote)
                         .font(.footnote)
                         .foregroundColor(family.legendColor ?? settings.accentColor.color)
                         .textCase(nil)
@@ -1325,15 +1407,12 @@ struct ArabicView: View {
                 Section {
                     if results.isEmpty {
                         #if os(iOS)
-                        Text(aiHits.isEmpty
-                             ? String(localized: "No letters match your search.")
-                             : String(localized: "No keyword matches. See the AI results above."))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView(aiHits.isEmpty
+                                       ? String(localized: "No letters match your search.")
+                                       : String(localized: "No keyword matches. See the AI results above."),
+                                       symbol: "magnifyingglass", size: aiHits.isEmpty ? .page : .row)
                         #else
-                        Text("No letters match your search.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No letters match your search.", symbol: "magnifyingglass", size: .page)
                         #endif
                     } else {
                         letterCollection(results)
@@ -1564,8 +1643,14 @@ struct ArabicShelfTile: View {
         switch topic.face {
         case .uthmani: return Font.arabic(Settings.hafsUthmaniFontName, size: base, relativeTo: style)
         case .reader where appearance.useFontArabic: return appearance.islamArabicFont(base: base, relativeTo: style)
-        case .reader, .plain: return .system(style)
+        case .dotted where dottedUsesReaderFace: return appearance.islamArabicFont(base: base, relativeTo: style)
+        case .reader, .plain, .dotted: return .system(style)
         }
+    }
+
+    /// `.dotted` in the reader's face: only when that face keeps a final yaa's dots.
+    private var dottedUsesReaderFace: Bool {
+        appearance.useFontArabic && arabicFaceDrawsEveryDot(appearance.islamArabicFontName)
     }
 
     private var usesCustomFace: Bool {
@@ -1573,7 +1658,128 @@ struct ArabicShelfTile: View {
         case .uthmani: return true
         case .reader: return appearance.useFontArabic && appearance.islamUsesCustomArabicFace
         case .plain: return false
+        case .dotted: return dottedUsesReaderFace && appearance.islamUsesCustomArabicFace
         }
+    }
+}
+
+// MARK: - The Learn side
+
+/// The Arabic of a topic in the face it asks for: the mushaf's for a shape only that face draws, the
+/// reader's chosen face, or the plain system face for digits and letters outside Arabic. Unmarked text
+/// whose point is a final yaa's dots (`.dotted`) takes the reader's face when it dots a final ي.
+private struct ArabicSpecimenText: View {
+    @Environment(\.appearance) private var appearance
+    let text: String
+    let face: ArabicTopicLinkLabel.Face
+    let base: CGFloat
+    let style: Font.TextStyle
+
+    var body: some View {
+        Text(text)
+            .font(font)
+            .arabicFontDesign(custom: usesCustomFace)
+            .foregroundColor(appearance.accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+    }
+
+    private var font: Font {
+        switch face {
+        case .uthmani: return Font.arabic(Settings.hafsUthmaniFontName, size: base, relativeTo: style)
+        case .reader where appearance.useFontArabic: return appearance.islamArabicFont(base: base, relativeTo: style)
+        case .dotted where dottedUsesReaderFace: return appearance.islamArabicFont(base: base, relativeTo: style)
+        case .reader, .plain, .dotted: return .system(style)
+        }
+    }
+
+    private var dottedUsesReaderFace: Bool {
+        appearance.useFontArabic && arabicFaceDrawsEveryDot(appearance.islamArabicFontName)
+    }
+
+    private var usesCustomFace: Bool {
+        switch face {
+        case .uthmani: return true
+        case .reader: return appearance.useFontArabic && appearance.islamUsesCustomArabicFace
+        case .plain: return false
+        case .dotted: return dottedUsesReaderFace && appearance.islamUsesCustomArabicFace
+        }
+    }
+}
+
+/// A section's pages as compact buttons, `columns` across, the whole grid ONE List row (as rows of
+/// their own, each pair showed a hairline seam, see `ArabicShelfRows`). A short last row keeps its
+/// buttons their width rather than stretching one across: every button on the side is the same size.
+struct ArabicTopicPillGrid: View {
+    let topics: [ArabicTopic]
+    let columns: Int
+    let open: (ArabicTopic) -> Void
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(Array(topics.chunked(into: columns).enumerated()), id: \.offset) { _, row in
+                HStack(alignment: .top, spacing: 8) {
+                    ForEach(row) { topic in
+                        ArabicTopicPill(topic: topic) { open(topic) }
+                    }
+                    ForEach(row.count..<columns, id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity)
+                    }
+                }
+                // Equal heights when one title wraps and its neighbour does not.
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}
+
+/// One page as a compact button: its Arabic in a small tinted box beside its title, no caption. The
+/// small shelf tiles carried a caption of up to three lines at the smallest size, and cut it off
+/// ("When alif, waaw and yaa are vowels, and when conson..."); the page itself says what it holds.
+/// A Button, not a link: the buttons of a section share one List row.
+struct ArabicTopicPill: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let topic: ArabicTopic
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            action()
+        } label: {
+            HStack(spacing: 10) {
+                ArabicSpecimenText(text: topic.specimen, face: topic.face, base: 18, style: .title3)
+                    // The box is a fixed size: at the accessibility sizes three letters ran past even
+                    // the 0.4 shrink floor and truncated ("...ص").
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .frame(width: 32, height: 32)
+                    .background(
+                        RoundedRectangle(cornerRadius: 9, style: .continuous)
+                            .fill(appearance.accent.opacity(0.12))
+                    )
+                    .accessibilityHidden(true)
+
+                // Wraps, never shrinks: a title shrunk to fit came out a size smaller than its
+                // neighbours ("Alif MaqSoorah or Yaa", 2026-11-30).
+                Text(topic.title)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 3)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .padding(8)
+            .contentShape(Rectangle())
+            .contentSurface(clear: true, rectangle: true, inRow: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(topic.title). \(topic.caption)")
+        .accessibilityAddTraits(.isButton)
     }
 }
 

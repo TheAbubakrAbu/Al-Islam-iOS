@@ -385,9 +385,7 @@ struct CreditsView: View {
 
         if credits.isEmpty, apps.isEmpty, bots.isEmpty {
             Section {
-                Text("Nothing in the credits matches your search.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("Nothing in the credits matches your search.", symbol: "magnifyingglass", size: .page)
             }
         }
 

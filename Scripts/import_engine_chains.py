@@ -32,6 +32,14 @@ HadithIsnadEnglish.narrator reads it; the engine's gate (tools/verify_packs.py) 
 A description the grammar there cannot read is printed here as "NO ENGLISH": add it to
 chain_phrases.WHOLE.
 
+AND ONE BLOCK AFTER THE CARRIES' (2026-12-08, Abu: "Build joined chains"): db/isnad/joins.json (engine
+docs/16), the chains that go on in another row's and the further chains a row gives beside its own, as
+UTF-8 lines "slug<TAB>idInBook<TAB>join<TAB>also<TAB>also...". `join` is "" (none), "R" (the row names no
+one: its chain is all of row R's), "R.g" (its chain in the books' blocks goes on in row R's from R's
+shared generation g) or "R.g>code" (the row names only the roads below that generation: `code` is
+their chain code with nothing after its "="). Each `also` is a chain code, "R.g>code" where it goes on
+in row R's. A joined chain reaches the Prophet ﷺ as row R's does. HadithChainStore.joined reads it.
+
 THE CODE (HadithChainDecoder.parse) gains three marks, read by the app from 2026-12-01:
   "<tokens>s:"           the chain is `suspended`: the compiler gives no link of his own to the first
                          narrator (Mishkat's "عن أبي هريرة", al-Bukhari's "وقال الليث"); drawn with a gap
@@ -136,10 +144,68 @@ def read_books(body):
 OWN_NAME = {"علي بن ابي طالب هاشمي": "علي بن ابي طالب"}
 
 
+def credit(entries, book, row, grade, roles, reach, joined=None):
+    """One row's narrators into their records: `roles` {narrator: role} with `reach` the tops whose
+    chain reaches the Prophet ﷺ, merged with the row's joined credit (`joined_credit`) when it has one."""
+    if joined:
+        extra, tops = joined
+        for narrator_id, role in extra.items():
+            roles[narrator_id] = max(roles.get(narrator_id, hc.ROLE_LINK), role,
+                                     key=lambda r: (r == hc.ROLE_TOP, r == hc.ROLE_TEACHER))
+        reach = reach | (tops & set(extra))
+    for narrator_id, role in roles.items():
+        entry = entries[narrator_id - 1]
+        if role == hc.ROLE_TOP and narrator_id not in reach:
+            role = hc.ROLE_END
+        entry["refs"].append((book, row, role, grade))
+        entry["from_prophet"] += role == hc.ROLE_TOP
+        entry["ends"] += role == hc.ROLE_END
+        entry["teacher"] += role == hc.ROLE_TEACHER
+        entry["grades"][grade] += 1
+        entry["books"][book] += 1
+
+
+def joined_credit(people, books):
+    """{(book, idInBook): ({narrator: role}, {narrators at the top of a chain that reaches the Prophet})}
+    for the rows of the engine's db/isnad/joins.json: the engine credits each narrator of a joined chain
+    and of a row's further chains (narrators.json), and a top reaches him as the chain he tops does: a
+    joined one as the row it goes on in, a further one not joined as its own record says."""
+    path = ENGINE / "db/isnad/joins.json"
+    if not path.exists():
+        return {}
+    joins = json.loads(path.read_text(encoding="utf-8"))["joins"]
+    engine = json.loads((ENGINE / "db/isnad/chains.json").read_text(encoding="utf-8"))["chains"]
+    rows = {(hc.BOOK_SLUGS.index(slug), int(row)) for slug, rs in joins.items() for row in rs}
+    roles = defaultdict(dict)
+    for e in people["narrators"]:
+        for book, row, role, _ in e["refs"]:
+            if (book, row) in rows:
+                roles[(book, row)][e["id"]] = role
+
+    def tops(record):
+        return {n[3] for n in record["shared"][-1] if n[3]} if record.get("prophet") and record.get("shared") else set()
+
+    out = {}
+    for slug, rs in joins.items():
+        for row, record in rs.items():
+            reach = set()
+            for link, own in [(record.get("join"), None)] + [(a.get("join"), a) for a in record.get("also", [])]:
+                if link:
+                    reach |= tops(engine[slug][str(link["from"])])
+                elif own is not None:
+                    reach |= tops(own)
+            key = (hc.BOOK_SLUGS.index(slug), int(row))
+            out[key] = (roles.get(key, {}), reach)
+    return out
+
+
 def narrators_of(people, books):
-    """The app's narrator records (build_hadith_chains.annotate's shape), by the engine's ids."""
+    """The app's narrator records (build_hadith_chains.annotate's shape), by the engine's ids. A row
+    with a joined chain or further chains (`joined_credit`) credits their narrators too."""
+    joined = joined_credit(people, books)
     forms = defaultdict(lambda: defaultdict(Counter))
     depths = defaultdict(Counter)
+    in_books = set()          # every narrator a chain of the books' blocks names
     entries = []
     for e in people["narrators"]:
         entries.append({"id": e["id"], "key": e["key"], "name": e["name"], "english": "", "depth": 0, "forms": [],
@@ -154,6 +220,7 @@ def narrators_of(people, books):
             for node, role, depth in hc.chain_nodes(chain):
                 if not node.narrator:
                     continue
+                in_books.add(node.narrator)
                 written = hc.narrator_key(hc.node_key(node, keys))
                 text = hc.node_text(raw, node)
                 # "عن أبيه سبرة بن معبد": the relation the chain writes before his name is no part of
@@ -174,16 +241,16 @@ def narrators_of(people, books):
                     role = hc.ROLE_LINK          # the compiler does not say he heard it from him
                 roles[node.narrator] = max(roles.get(node.narrator, hc.ROLE_LINK), role,
                                            key=lambda r: (r == hc.ROLE_TOP, r == hc.ROLE_TEACHER))
-            for narrator_id, role in roles.items():
-                entry = entries[narrator_id - 1]
-                if role == hc.ROLE_TOP and not chain["prophet"]:
-                    role = hc.ROLE_END
-                entry["refs"].append((book, int(id_text), role, grade))
-                entry["from_prophet"] += role == hc.ROLE_TOP
-                entry["ends"] += role == hc.ROLE_END
-                entry["teacher"] += role == hc.ROLE_TEACHER
-                entry["grades"][grade] += 1
-                entry["books"][book] += 1
+            reach = {n for n, r in roles.items() if r == hc.ROLE_TOP and chain["prophet"]}
+            credit(entries, book, int(id_text), grade, roles, reach, joined.pop((book, int(id_text)), None))
+    # The joined rows with no chain of their own in the books' blocks.
+    shelves = {}
+    for (book, row), extra in sorted(joined.items()):
+        slug = hc.BOOK_SLUGS[book]
+        if slug not in shelves:
+            shelf = hc.Hadith(slug)
+            shelves[slug] = {it.id_in_book: it for it in (shelf.item(i) for i in range(len(shelf.rows)))}
+        credit(entries, book, row, hc.grade_category(slug, shelves[slug][row].grades), {}, set(), extra)
     for entry in entries:
         k = entry["id"]
         if forms[k]:
@@ -197,8 +264,11 @@ def narrators_of(people, books):
             entry["forms"] = sorted(((c.most_common(1)[0][0], sum(c.values())) for key, c in forms[k].items() if key != own_key),
                                     key=lambda f: (-f[1], f[0]))
         # A page named only by relations keeps the engine's name (sunnah.com's, unvocalized) and no
-        # English of its own: the chain then reads the relation ("my father") in English.
-        entry["english"] = hc.transliterate(entry["name"]) if forms[k] else ""
+        # English of its own: the chain then reads the relation ("my father") in English. A page named
+        # only in a joined row's roads or further chains (docs/16: Ishaq al-Kalbi, al-Bukhari 3299) has
+        # no form counted here, and its engine name is the form that row writes: it reads in English.
+        only_joined = not forms[k] and entry["refs"] and k not in in_books
+        entry["english"] = hc.transliterate(entry["name"]) if forms[k] or only_joined else ""
         entry["depth"] = min(depths[k].most_common(1)[0][0], 255) if depths[k] else 0
         entry["refs"].sort()
     groups = [[tuple(m) for m in g["members"]] for g in people["groups"]]
@@ -221,7 +291,50 @@ def read_carries(books):
     return carries, dropped
 
 
-def write_samples(books, carries=None):
+def read_joins(books):
+    """{slug: {idInBook: (join, [also])}}: the engine's db/isnad/joins.json as the joins block's fields
+    (see the docstring). A row is kept where its words are the engine's (its token count) and every
+    row it joins has a chain in the app; the others are left out and counted."""
+    path = ENGINE / "db/isnad/joins.json"
+    if not path.exists():
+        return {}, 0
+    body = json.loads(path.read_text(encoding="utf-8"))["joins"]
+    out, dropped = {}, 0
+
+    def code_of(record):
+        shared = [[node_of(r) for r in layer] for layer in record.get("shared", [])]
+        branches = [[[node_of(r) for r in layer] for layer in b["layers"]] for b in record.get("branches", [])]
+        tops = [b.get("verb") for b in record.get("branches", [])]
+        return encode(record, shared, branches, tops)
+
+    def link_of(link):
+        return str(link["from"]) + (f".{link['at']}" if "at" in link else "")
+
+    for slug, rows in body.items():
+        counts = {}
+        shelf = hc.Hadith(slug)
+        for index in range(len(shelf.rows)):
+            it = shelf.item(index)
+            counts[it.id_in_book] = len(it.arabic.split())
+        kept = {}
+        for row, record in rows.items():
+            links = [record.get("join")] + [a.get("join") for a in record.get("also", [])]
+            if counts.get(int(row)) != record["tokens"] or any(link and str(link["from"]) not in books.get(slug, {}) for link in links):
+                dropped += 1
+                continue
+            join = ""
+            if record.get("join"):
+                join = link_of(record["join"])
+                if record["join"].get("roads"):
+                    join += ">" + code_of({"tokens": record["tokens"], "shared": [], "branches": record["join"]["roads"]})
+            also = [(link_of(a["join"]) + ">" if a.get("join") else "") + code_of(a) for a in record.get("also", [])]
+            kept[int(row)] = (join, also)
+        if kept:
+            out[slug] = kept
+    return out, dropped
+
+
+def write_samples(books, carries=None, joins=None):
     """build_hadith_chains.write_samples, and a chain of each mark the engine added (suspended, foot,
     "وعنه"), so HadithChainsTests holds the Swift decoder to all of them."""
     picks = []
@@ -260,6 +373,17 @@ def write_samples(books, carries=None):
               "    /// (slug, the row, the row it carries on from)",
               "    static let carries: [(String, Int, Int)] = ["]
     lines += [f'        ("{slug}", {row}, {carries[slug][row]}),' for slug, row in wanted if row in carries.get(slug, {})]
+    lines += ["    ]", ""]
+    # The rows whose chain goes on in another row's, and the further chains a row gives (the pack's
+    # joins block): how many, and a few of each kind read by hand.
+    joins = joins or {}
+    wanted = [("bukhari", 239), ("muslim", 875), ("muslim", 207), ("muslim", 982), ("muslim", 3557), ("bukhari", 4826),
+              ("darimi", 3015)]
+    lines += [f"    static let joinsCount = {sum(len(j) for j in joins.values())}",
+              "    /// (slug, the row, its join field, its further chains)",
+              "    static let joins: [(String, Int, String, [String])] = ["]
+    lines += [f'        ("{slug}", {row}, {json.dumps(joins[slug][row][0])}, [{", ".join(json.dumps(a) for a in joins[slug][row][1])}]),'
+              for slug, row in wanted if row in joins.get(slug, {})]
     lines += ["    ]", "}", ""]
     hc.SAMPLES.write_text("\n".join(lines), encoding="utf-8")
 
@@ -283,12 +407,16 @@ def main():
     for text, mentions, where in unread:
         print(f"  NO ENGLISH for the unnamed narrator \"{text}\" ({mentions}x, e.g. {where}): add it to chain_phrases.WHOLE")
     carries, dropped = read_carries(books)
-    total, raw = hc.write_pack(books, phrases, carries)
+    joins, unjoined = read_joins(books)
+    total, raw = hc.write_pack(books, phrases, carries, joins)
     print(f"  {sum(len(c) for c in carries.values()):,} rows that carry on from another"
           + (f" ({dropped} left out: the app has no chain for the row they name)" if dropped else ""))
+    print(f"  {sum(len(j) for j in joins.values()):,} rows with a joined chain or further chains, "
+          f"{sum(len(a) for j in joins.values() for _, a in j.values()):,} further chains"
+          + (f" ({unjoined} left out: their words or the row they join differ)" if unjoined else ""))
     print(f"{hc.OUT.relative_to(ROOT)}: {total:,} chains, {raw:,} -> {hc.OUT.stat().st_size:,} bytes, read back and verified; "
           f"{sum('|' not in k for k in phrases):,} descriptions and {sum('|' in k for k in phrases):,} other names in English")
-    write_samples(books, carries)
+    write_samples(books, carries, joins)
     raw = hc.write_narrators_pack(narrators, groups)
     print(f"{hc.NARRATORS_OUT.relative_to(ROOT)}: {len(narrators):,} narrators, {len(groups):,} groups, "
           f"{raw:,} -> {hc.NARRATORS_OUT.stat().st_size:,} bytes, read back and verified")

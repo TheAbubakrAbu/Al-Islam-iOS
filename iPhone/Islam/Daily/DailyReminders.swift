@@ -1510,15 +1510,8 @@ struct SavedReflectionsView: View {
         List {
             if reflections.items.isEmpty {
                 Section {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label("Nothing kept yet", systemImage: "bookmark")
-                            .font(.subheadline.weight(.semibold))
-                        Text("Tap Save on a Reminder of the Day to keep it here, with its source.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.vertical, 4)
+                    EmptyStateView(message: Text("Tap Save on a Reminder of the Day to keep it here, with its source."),
+                                   symbol: "bookmark", title: Text("Nothing kept yet"), size: .page)
                 }
                 .themedListRowBackground()
             } else if query.isEmpty {
@@ -1533,9 +1526,7 @@ struct SavedReflectionsView: View {
                 let matches = results
                 if matches.isEmpty {
                     Section {
-                        Text("No reflections match \"\(query)\".")
-                            .font(.body)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No reflections match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                     }
                     .themedListRowBackground()
                 } else {

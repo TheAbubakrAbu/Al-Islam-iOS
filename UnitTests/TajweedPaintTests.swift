@@ -180,7 +180,8 @@ final class TajweedPaintTests: XCTestCase {
     /// Iqlab colours the small meem that marks it, above (ۢ U+06E2) or below (ۭ U+06ED), and the letter
     /// carrying it keeps its own rule (Abu, 2026-10-27: "it was just supposed to be bottom and top meem").
     /// Where KFGQPC HAFS draws the meem inside a bigger glyph, the paint covers that glyph, since a glyph
-    /// takes one colour: the kasra and meem of قِۭ, or the whole letter of طُۢ and رِۭ (`tinyMeemPaintRanges`).
+    /// takes one colour: the kasra and meem of قِۭ (`tinyMeemPaintRanges`). The meems the face baked into
+    /// the letter (طُۢ, رِۭ, لُّۢ) are glyphs of their own since `Scripts/patch_iqlab_meem_glyphs.py`.
     func testIqlabPaintsTheSmallMeemsGlyph() async throws {
         guard Settings.quranArabicFontName(selectedFontName: Settings.shared.fontArabic, qiraah: nil,
                                            style: Settings.shared.arabicScriptStyle) == Settings.hafsUthmaniFontName else {
@@ -206,11 +207,14 @@ final class TajweedPaintTests: XCTestCase {
         try await check(2, 176, shiqaq, letter: 0x0642, occurrence: 1, mark: 0x06ED, letterRule: .tafkhim)
         try await assertRule(Site(surah: 2, ayah: 176, word: shiqaq, scalar: 0x0650, occurrence: 1), is: .iqlaab)
 
-        // The meem is baked into the letter's own glyph: only the whole letter can show it.
-        // مُحِيطُۢ, the meem above
-        try await check(2, 19, "\u{0645}\u{064F}\u{062D}\u{0650}\u{064A}\u{0637}\u{064F}\u{06E2}", letter: 0x0637, mark: 0x06E2, letterRule: .iqlaab)
-        // كَافِرِۭ, the meem below
-        try await check(2, 41, "\u{0643}\u{064E}\u{0627}\u{0641}\u{0650}\u{0631}\u{0650}\u{06ED}", letter: 0x0631, mark: 0x06ED, letterRule: .iqlaab)
+        // The face baked these meems into the letter's own glyph, so the whole letter was painted; split
+        // now, the meem alone, and the letter keeps its own rule.
+        // مُحِيطُۢ, the meem above: the taa keeps its weight
+        try await check(2, 19, "\u{0645}\u{064F}\u{062D}\u{0650}\u{064A}\u{0637}\u{064F}\u{06E2}", letter: 0x0637, mark: 0x06E2, letterRule: .tafkhim)
+        // كَافِرِۭ, the meem below: a light raa
+        try await check(2, 41, "\u{0643}\u{064E}\u{0627}\u{0641}\u{0650}\u{0631}\u{0650}\u{06ED}", letter: 0x0631, mark: 0x06ED, letterRule: nil)
+        // حِلُّۢ, the laam with its shadda and damma (Abu's screenshot, 2026-12-08)
+        try await check(90, 2, "\u{062D}\u{0650}\u{0644}\u{0651}\u{064F}\u{06E2}", letter: 0x0644, mark: 0x06E2, letterRule: nil)
     }
 
     /// J6: the plural waw before hamzatul-wasl is dropped, its silent alif notwithstanding.
@@ -576,6 +580,135 @@ final class TajweedLegendExampleTests: XCTestCase {
             let styled = TajweedStore.legendExamples.exampleText(surah: place.surah, ayah: place.ayah, text: text, category: item)
             XCTAssertNotNil(styled, "\(item.rawValue): \(place.surah):\(place.ayah) paints nothing of the rule")
         }
+    }
+
+    /// Every short example under a rule's kinds (`TajweedLegendCategory.kinds`, 2026-12-09) shows the
+    /// colors it lists inside its own words, and a phrase listed with no color has none of the rule it
+    /// stands beside (the moon-letter laam).
+    func testEveryPhraseExamplePaintsItsColors() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let painter = TajweedStore.legendExamples
+        for item in TajweedLegendCategory.allCases {
+            XCTAssertFalse(item.kinds.isEmpty, "\(item.rawValue) has no kinds")
+            for kind in item.kinds {
+                for example in kind.examples {
+                    let label = "\(item.rawValue)/\(kind.id) \(example.id)"
+                    let ayah = try XCTUnwrap(data.ayah(surah: example.surah, ayah: example.ayah), label)
+                    let text = ayah.rawArabicText(surahId: example.surah, qiraahOverride: "")
+                    let ranges = WordTokens.ranges(in: text)
+                    XCTAssertLessThan(example.last, ranges.count, label)
+                    guard example.last < ranges.count else { continue }
+                    var painted = Set<TajweedLegendCategory>()
+                    for token in example.first...example.last {
+                        painted.formUnion(painter.wordRules(surah: example.surah, ayah: example.ayah, text: text,
+                                                            wordRange: ranges[token]).map(\.category))
+                    }
+                    for category in example.paints {
+                        XCTAssertTrue(painted.contains(category), "\(label): \(category.rawValue) not painted, got \(painted.map(\.rawValue))")
+                    }
+                    let phrase = painter.phraseText(surah: example.surah, ayah: example.ayah, text: text,
+                                                    first: example.first, last: example.last, categories: example.paints)
+                    XCTAssertNotNil(phrase, label)
+                    if example.paints.isEmpty {
+                        XCTAssertFalse(painted.contains(item), "\(label): meant to show the rule absent")
+                    }
+                }
+            }
+        }
+    }
+
+    /// What sets a rule off, on words whose reason is known (`TajweedStore.ruleCauses`, 2026-12-09).
+    func testRuleCausesNameTheTrigger() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        func causes(_ surah: Int, _ ayah: Int, _ token: Int) throws -> [TajweedWordRule: TajweedRuleCause] {
+            let verse = try XCTUnwrap(data.ayah(surah: surah, ayah: ayah))
+            let text = verse.rawArabicText(surahId: surah, qiraahOverride: "")
+            let range = WordTokens.ranges(in: text)[token]
+            return TajweedStore.legendExamples.ruleCauses(surah: surah, ayah: ayah, text: text, wordRange: range)
+        }
+        func cause(_ found: [TajweedWordRule: TajweedRuleCause], _ category: TajweedLegendCategory,
+                   alias: TajweedRuleAlias? = nil) -> TajweedRuleCause? {
+            found.first { $0.key.category == category && $0.key.alias == alias }?.value
+        }
+
+        // هُدٗى مِّن (2:5): the tanween merges with ghunnah into the meem of the next word; its ى only carries it.
+        let hudan = try causes(2, 5, 2)
+        let merge = try XCTUnwrap(cause(hudan, .idghamBilaGhunnah, alias: .idghamWithGhunnah))
+        XCTAssertEqual(merge.kind, .noonMerge(ghunnah: true, complete: true))
+        XCTAssertTrue(merge.isTanween)
+        XCTAssertTrue(merge.crossesWords)
+        XCTAssertEqual(merge.bases.last, "م")
+        XCTAssertEqual(merge.familyIDs, ["idghamGhunnah"])
+        XCTAssertEqual(cause(hudan, .droppedLetter)?.kind, .silentTanweenSeat)
+
+        // يُنفِقُونَ (2:3): a light ikhfaa before the faa.
+        let yunfiqoon = try XCTUnwrap(cause(try causes(2, 3, 7), .ikhfaaLight))
+        XCTAssertEqual(yunfiqoon.kind, .noonHidden(heavy: false))
+        XCTAssertEqual(yunfiqoon.bases, ["ن", "ف"])
+        XCTAssertFalse(yunfiqoon.crossesWords)
+
+        // ٱلنَّاسِ (114:1): the laam before a sun letter, and the noon's own shaddah.
+        let naas = try causes(114, 1, 3)
+        XCTAssertEqual(cause(naas, .lamShamsiyah)?.kind, .sunLetter)
+        XCTAssertEqual(cause(naas, .lamShamsiyah)?.bases, ["ل", "ن"])
+        XCTAssertEqual(cause(naas, .generalGhunnah)?.kind, .shaddahGhunnah)
+
+        // تَرۡمِيهِم بِحِجَارَةٖ (105:4): the meem hidden before the baa, in the iqlab color.
+        XCTAssertEqual(cause(try causes(105, 4, 0), .iqlaab, alias: .ikhfaaShafawi)?.kind, .meemHidden)
+        // مَن يَقُولُ (2:8): the ghunnah heard on the yaa the noon merged into.
+        XCTAssertEqual(cause(try causes(2, 8, 3), .generalGhunnah)?.kind, .ghunnahReceived(fromMeem: false))
+        // لَهُم مَّا (50:35): meem into meem.
+        XCTAssertEqual(cause(try causes(50, 35, 0), .idghamGhunnah)?.kind, .meemMerge)
+        // ٱلصَّلَوٰةَ (2:3): the waw only carries the small alif; it merges into nothing.
+        XCTAssertEqual(cause(try causes(2, 3, 4), .droppedLetter)?.kind, .smallAlifSeat)
+        // ءَامَنُواْ (103:3): the alif after a plural waw.
+        XCTAssertEqual(cause(try causes(103, 3, 2), .droppedLetter)?.kind, .silentPluralAlif)
+        // لَقَدۡ (95:4) bounces on its sukoon, أَحَدٌ (112:1) at the stop.
+        XCTAssertEqual(cause(try causes(95, 4, 0), .qalqalah)?.kind, .bounceSukoon)
+        XCTAssertEqual(cause(try causes(112, 1, 3), .qalqalah)?.kind, .bounceStop)
+        // إِنَّآ أَنزَلۡنَٰهُ (97:1): a long vowel before the next word's hamzah.
+        XCTAssertEqual(cause(try causes(97, 1, 0), .maddSeparated)?.kind, .maddSeparated)
+        // ٱلضَّآلِّينَ (1:7): a long vowel before a shaddah.
+        XCTAssertEqual(cause(try causes(1, 7, 8), .maddNecessary)?.kind, .maddNecessary)
+
+        // Every reason reads as a sentence, and the families it names exist.
+        for found in [hudan, naas] {
+            for value in found.values {
+                XCTAssertFalse(value.reason.isEmpty)
+                for id in value.familyIDs { XCTAssertNotNil(LetterTraits.family(id: id), id) }
+            }
+        }
+        for item in TajweedLegendCategory.allCases {
+            for id in item.letterFamilyIDs { XCTAssertNotNil(LetterTraits.family(id: id), "\(item.rawValue): \(id)") }
+        }
+    }
+
+    /// The word card's letter-by-letter walkthrough (`TajweedStore.wordSteps`, 2026-12-09): ٱلنَّاسِ (114:1)
+    /// as five letters, each with the rules the colors put on it, and the article's alif started with a fatha.
+    func testWordStepsGiveEachLetterItsRules() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let verse = try XCTUnwrap(data.ayah(surah: 114, ayah: 1))
+        let text = verse.rawArabicText(surahId: 114, qiraahOverride: "")
+        let range = WordTokens.ranges(in: text)[3]
+        let steps = TajweedStore.legendExamples.wordSteps(surah: 114, ayah: 1, text: text, wordRange: range, painted: true)
+        XCTAssertEqual(steps.letters.map(\.base), ["ٱ", "ل", "ن", "ا", "س"])
+        XCTAssertEqual(steps.letters.last?.range.upperBound, range.length)
+        XCTAssertTrue(steps.letters[1].rules.contains { $0.category == .lamShamsiyah })
+        XCTAssertTrue(steps.letters[2].rules.contains { $0.category == .generalGhunnah })
+        XCTAssertEqual(Set(steps.rules), Set(steps.letters.flatMap(\.rules)))
+        // Colors off: the letters, no rules.
+        let plain = TajweedStore.legendExamples.wordSteps(surah: 114, ayah: 1, text: text, wordRange: range, painted: false)
+        XCTAssertEqual(plain.letters.count, 5)
+        XCTAssertTrue(plain.rules.isEmpty)
+
+        XCTAssertEqual(WaslSignStore.shared.hafsStartVowel(surah: 114, ayah: 1, wordIndex: 3), 0x064E)
+        // ٱهۡدِنَا (1:6) starts with a kasra.
+        XCTAssertEqual(WaslSignStore.shared.hafsStartVowel(surah: 1, ayah: 6, wordIndex: 0), 0x0650)
+        // قُلۡ (114:1) has no connecting alif.
+        XCTAssertNil(WaslSignStore.shared.hafsStartVowel(surah: 114, ayah: 1, wordIndex: 0))
     }
 
     /// The shared painter never answers (its snapshot is the reader's), so a row can never mistake it.
@@ -1586,7 +1719,7 @@ final class ReadingNoteTests: XCTestCase {
         let begets = try await notes(112, 3, "يلد")
         XCTAssertTrue(begets.contains("lesserQalqalah د"), "\(begets)")
         let one = try await notes(112, 1, "أحد")
-        XCTAssertEqual(one, ["greaterQalqalah د"])
+        XCTAssertEqual(one, ["greaterQalqalah د", "stopTanweenDropped د"])
         // قَد تَّبَيَّنَ (2:256): daal into taa, one place in the mouth.
         let surely = try await notes(2, 256, "قد")
         XCTAssertTrue(surely.contains("mergedSameExit د"), "\(surely)")
@@ -1642,6 +1775,191 @@ final class ReadingNoteTests: XCTestCase {
         XCTAssertTrue(me.contains("alifAtStop ا"), "\(me)")
     }
 
+    /// Every word of the ayah whose bare letters are `letters`, each with its notes.
+    private func everyWord(_ surah: Int, _ ayah: Int, _ letters: String) async throws -> [[String]] {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let raw = try XCTUnwrap(data.ayah(surah: surah, ayah: ayah)).rawArabicText(surahId: surah, qiraahOverride: "")
+        return WordTokens.ranges(in: raw)
+            .filter { bare((raw as NSString).substring(with: $0)) == letters }
+            .map { range in
+                TajweedStore.shared.readingNotes(surah: surah, ayah: ayah, text: raw, wordRange: range)
+                    .map { "\($0.kind.rawValue) \(bare($0.letter))" }
+            }
+    }
+
+    /// The handful of words Hafs reads in a way their letters do not show, as the notes at the back
+    /// of the Madinah mushaf describe them (Abu, 2026-12-08).
+    func testTheWordsHafsReadsInASpecialWay() async throws {
+        // وَيَبۡصُۜطُ (2:245) and بَصۜۡطَةٗ (7:69): the saad is read as a seen.
+        let extends = try await notes(2, 245, "ويبصط")
+        XCTAssertTrue(extends.contains("saadAsSeen ص"), "\(extends)")
+        let stature = try await notes(7, 69, "بصطة")
+        XCTAssertTrue(stature.contains("saadAsSeen ص"), "\(stature)")
+        // ٱلۡمُصَۜيۡطِرُونَ (52:37): a saad, with the seen allowed. بِمُصَيۡطِرٍ (88:22) is a plain saad.
+        let controllers = try await notes(52, 37, "ٱلمصيطرون")
+        XCTAssertTrue(controllers.contains("saadOrSeen ص"), "\(controllers)")
+        XCTAssertFalse(controllers.contains { $0.hasPrefix("saadAsSeen") }, "\(controllers)")
+        let controller = try await notes(88, 22, "بمصيطر")
+        XCTAssertFalse(controller.contains { $0.hasPrefix("saad") }, "\(controller)")
+        // تَأۡمَ۬نَّا (12:11): the lips round for a damma that is not sounded.
+        let trust = try await notes(12, 11, "تأمنا")
+        XCTAssertTrue(trust.contains("ishmam م"), "\(trust)")
+        // ءَا۬عۡجَمِيّٞ (41:44): the second hamzah is softened.
+        let foreign = try await notes(41, 44, "ءاعجمي")
+        XCTAssertTrue(foreign.contains("softHamzah ا"), "\(foreign)")
+        // The three words of 30:54 whose Daad takes a fatha or a damma.
+        let weak = try await everyWord(30, 54, "ضعف") + everyWord(30, 54, "ضعفا")
+        XCTAssertEqual(weak.count, 3)
+        XCTAssertTrue(weak.allSatisfy { $0.contains("fathaOrDamma ض") }, "\(weak)")
+        // مَالِيَهۡۜ (69:28): a short pause, or the haa merged into the next one.
+        let wealth = try await notes(69, 28, "ماليه")
+        XCTAssertTrue(wealth.contains("pauseOrMerge ه"), "\(wealth)")
+        // مَنۡۜ رَاقٖ (75:27) and بَلۡۜ رَانَ (83:14): the pause keeps the letter out of the raa.
+        let who = try await notes(75, 27, "من")
+        XCTAssertEqual(who, ["pauseKeepsClear ن"])
+        let rather = try await notes(83, 14, "بل")
+        XCTAssertEqual(rather, ["pauseKeepsClear ل"])
+        // عِوَجَاۜ (18:1) ends on an alif: nothing is kept from merging.
+        let crooked = try await notes(18, 1, "عوجا")
+        XCTAssertFalse(crooked.contains { $0.hasPrefix("pause") }, "\(crooked)")
+        // فِرۡقٖ (26:63): the raa is read both ways.
+        let part = try await notes(26, 63, "فرق")
+        XCTAssertTrue(part.contains("raaEitherWay ر"), "\(part)")
+        // فِرۡقَةٖ (9:122) is heavy only: its qaaf carries a fatha.
+        let party = try await notes(9, 122, "فرقة")
+        XCTAssertFalse(party.contains { $0.hasPrefix("raaEitherWay") }, "\(party)")
+        // ءَاتَىٰنِۦَ (27:36) and سَلَٰسِلَاْ (76:4): two ways to stop.
+        let gaveMe = try await notes(27, 36, "ءاتىن")
+        XCTAssertTrue(gaveMe.contains("stopEitherWay ن"), "\(gaveMe)")
+        let chains = try await notes(76, 4, "سلسلا")
+        XCTAssertTrue(chains.contains("stopEitherWay ا"), "\(chains)")
+        // ٱلِٱسۡمُ (49:11): two ways to start, in place of the plain "start with a fatha".
+        let name = try await notes(49, 11, "ٱلٱسم")
+        XCTAssertTrue(name.contains("startEitherWay ٱل"), "\(name)")
+        XCTAssertFalse(name.contains { $0.hasPrefix("startFatha") }, "\(name)")
+    }
+
+    /// A raa that ends a word inside the ayah: the card gives its weight for reading on, and
+    /// stopping on it can turn it over.
+    func testStoppingCanTurnARaaOver() async throws {
+        // ٱلنَّارِۖ (2:39): light under its kasra, heavy at a stop after the alif.
+        let fire = try await notes(2, 39, "ٱلنار")
+        XCTAssertTrue(fire.contains("stopRaaHeavy ر"), "\(fire)")
+        // بِٱلصَّبۡرِ (2:45): heavy at a stop, past the saakin baa to its fatha.
+        let patience = try await notes(2, 45, "بٱلصبر")
+        XCTAssertTrue(patience.contains("stopRaaHeavy ر"), "\(patience)")
+        // خَيۡرٞ (2:54): heavy with its damma, light at a stop after the soft yaa.
+        let better = try await notes(2, 54, "خير")
+        XCTAssertTrue(better.contains("stopRaaLight ر"), "\(better)")
+        // بَصِيرُۢ (2:96) after a long ee, ٱلسِّحۡرَ (2:102) past a saakin haa to a kasra, ٱلۡبِرَّ (2:177) doubled.
+        let seeing = try await notes(2, 96, "بصير")
+        XCTAssertTrue(seeing.contains("stopRaaLight ر"), "\(seeing)")
+        let magic = try await notes(2, 102, "ٱلسحر")
+        XCTAssertTrue(magic.contains("stopRaaLight ر"), "\(magic)")
+        let piety = try await notes(2, 177, "ٱلبر")
+        XCTAssertTrue(piety.contains("stopRaaLight ر"), "\(piety)")
+        // نَارٗا (2:17) keeps its fatha at a stop; ٱلنَّارَ (2:24) is heavy both ways. Neither turns over.
+        let aFire = try await notes(2, 17, "نارا")
+        XCTAssertFalse(aFire.contains { $0.hasPrefix("stopRaa") }, "\(aFire)")
+        let theFire = try await notes(2, 24, "ٱلنار")
+        XCTAssertFalse(theFire.contains { $0.hasPrefix("stopRaa") }, "\(theFire)")
+        // تُضَآرَّ (2:233): heavy both ways, after a held alif.
+        let harmed = try await notes(2, 233, "تضار")
+        XCTAssertFalse(harmed.contains { $0.hasPrefix("stopRaa") }, "\(harmed)")
+        // The ayah's last word says it in HEAVY AND LIGHT already: قَدِيرٞ (2:20).
+        let able = try await notes(2, 20, "قدير")
+        XCTAssertFalse(able.contains { $0.hasPrefix("stopRaa") }, "\(able)")
+        // مِصۡرَ (12:99) and ٱلۡقِطۡرِ (34:12): a heavy saakin letter between the kasra and the raa.
+        let egypt = try await notes(12, 99, "مصر")
+        XCTAssertTrue(egypt.contains("stopRaaEitherWay ر"), "\(egypt)")
+        let copper = try await notes(34, 12, "ٱلقطر")
+        XCTAssertTrue(copper.contains("stopRaaEitherWay ر"), "\(copper)")
+        // فَأَسۡرِ (11:81) and يَسۡرِ, the last word of 89:4: a yaa was dropped after the raa.
+        let travel = try await notes(11, 81, "فأسر")
+        XCTAssertTrue(travel.contains("stopRaaEitherWay ر"), "\(travel)")
+        XCTAssertFalse(travel.contains { $0.hasPrefix("stopRaaHeavy") }, "\(travel)")
+        let passes = try await notes(89, 4, "يسر")
+        XCTAssertTrue(passes.contains("stopRaaEitherWay ر"), "\(passes)")
+    }
+
+    /// A raa that turns over at a stop is the opposite of what HEAVY AND LIGHT says for reading on.
+    func testATurnedRaaDisagreesWithItsReadingOnWeight() async throws {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        var wrong: [String] = []
+        for surah in data.quran {
+            for ayah in surah.ayahs {
+                let raw = ayah.rawArabicText(surahId: surah.id, qiraahOverride: "")
+                for range in WordTokens.ranges(in: raw) {
+                    let turned = TajweedStore.shared.readingNotes(surah: surah.id, ayah: ayah.id, text: raw, wordRange: range)
+                        .filter { $0.kind == .stopRaaHeavy || $0.kind == .stopRaaLight }
+                    guard !turned.isEmpty else { continue }
+                    let weights = TajweedStore.shared.letterWeights(text: raw, wordRange: range)
+                    for note in turned {
+                        let readingOn = weights.first { $0.offset == note.offset }?.kind
+                        let expected: TajweedLetterWeight.Kind = note.kind == .stopRaaHeavy ? .light : .heavy
+                        if readingOn != expected { wrong.append("\(surah.id):\(ayah.id) \(note.kind.rawValue)") }
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(wrong, [])
+    }
+
+    func testTanweenAndShaddahAtAStop() async throws {
+        // عَلِيمٞ ends 2:29: the tanween goes and the meem takes a sukoon.
+        let knowing = try await notes(2, 29, "عليم")
+        XCTAssertTrue(knowing.contains("stopTanweenDropped م"), "\(knowing)")
+        // رَحۡمَةٗ and a taa marbuuTah with any tanween are said by their own notes.
+        let mercy = try await notes(2, 157, "ورحمة")
+        XCTAssertFalse(mercy.contains { $0.hasPrefix("stopTanweenDropped") }, "\(mercy)")
+        // ٱلۡحَقُّ (2:26): the shaddah stays, and the qaaf bounces once.
+        let truth = try await notes(2, 26, "ٱلحق")
+        XCTAssertTrue(truth.contains("stopDoubled ق"), "\(truth)")
+        XCTAssertTrue(truth.contains("stopQalqalah ق"), "\(truth)")
+        // عَدُوّٞ (2:36): tanween dropped, shaddah kept.
+        let enemy = try await notes(2, 36, "عدو")
+        XCTAssertTrue(enemy.contains("stopTanweenDropped و"), "\(enemy)")
+        XCTAssertTrue(enemy.contains("stopDoubled و"), "\(enemy)")
+        // حَقّٗا: the doubled letter is not the last sound at a stop, the alif is.
+        let truly = try await notes(2, 180, "حقا")
+        XCTAssertFalse(truly.contains { $0.hasPrefix("stopDoubled") }, "\(truly)")
+    }
+
+    func testStartingOnALetterDoubledByTheWordBefore() async throws {
+        // مِّن رَّبِّهِمۡ (2:5): each opens on a letter doubled only by the merge before it.
+        let from = try await notes(2, 5, "من")
+        XCTAssertTrue(from.contains("startSingle م"), "\(from)")
+        let lord = try await notes(2, 5, "ربهم")
+        XCTAssertTrue(lord.contains("startSingle ر"), "\(lord)")
+        // لَّا opens 2:225: the merge reaches back across the ayah's end.
+        let no = try await notes(2, 225, "لا")
+        XCTAssertTrue(no.contains("startSingle ل"), "\(no)")
+        // ٱلرَّحۡمَٰنِ (1:3): its doubled raa is inside the word.
+        let merciful = try await notes(1, 3, "ٱلرحمن")
+        XCTAssertFalse(merciful.contains { $0.hasPrefix("startSingle") }, "\(merciful)")
+    }
+
+    /// Every row of the card's Tajweed page that opens a lesson names one the course has.
+    func testEveryLessonARowOpensExists() throws {
+        var ids = Set(TajweedReadingNote.Kind.allCases.compactMap {
+            TajweedReadingNote(kind: $0, letter: "", detail: "", offset: 0).lessonID
+        })
+        for category in TajweedLegendCategory.allCases {
+            ids.insert(TajweedWordRule(category: category, alias: nil).lessonID)
+        }
+        for alias in TajweedRuleAlias.allCases {
+            ids.insert(TajweedWordRule(category: .idghamGhunnah, alias: alias).lessonID)
+        }
+        for base in ["ر", "ل", "ق"] as [Character] {
+            ids.insert(TajweedLetterWeight(letter: "", base: base, kind: .heavy, reason: "", offset: 0).lessonID)
+        }
+        XCTAssertEqual(ids.filter { TajweedLessonsStore.shared.lesson(id: $0) == nil }.sorted(), [])
+        // The one note the course has no lesson for.
+        XCTAssertNil(TajweedReadingNote(kind: .fathaOrDamma, letter: "", detail: "", offset: 0).lessonID)
+    }
+
     /// Every note in the Quran, counted. The numbers were checked letter by letter against the
     /// painted rules when the notes were written (every clear noon, clear meem and moon-letter laam
     /// sits on an unpainted letter, every merge and dropped long vowel on a grey one, every lesser
@@ -1670,7 +1988,16 @@ final class ReadingNoteTests: XCTestCase {
         "lesserQalqalah 3413", "greaterQalqalah 421", "softLetter 5708", "heavyAlif 2188", "maddBadal 1617",
         "mergedSame 124", "mergedSameExit 58", "mergedClose 13", "mergedIncomplete 4",
         "tanweenJoined 46", "longVowelDropped 2670", "alifAtStop 66",
-        "startFatha 9993", "startKasra 642", "startDamma 137",
+        // 9992 since 2026-12-08: ٱلِٱسۡمُ (49:11) has its own note, two ways to start.
+        "startFatha 9992", "startKasra 642", "startDamma 137",
         "stopTaaMarbootah 2344", "stopIwad 3234", "stopMadd 10342", "stopLeen 2625", "stopQalqalah 3545",
+        // Round two (2026-12-08). The start and stop counts equalled an independent count over the
+        // same text; the special words are the ones the Madinah mushaf's own notes list.
+        "saadAsSeen 2", "saadOrSeen 1", "ishmam 1", "softHamzah 1", "fathaOrDamma 3",
+        "pauseOrMerge 1", "pauseKeepsClear 2", "raaEitherWay 1",
+        "startSingle 3722", "startEitherWay 1",
+        "stopTanweenDropped 4212", "stopDoubled 3381",
+        // Either way: مِصۡرَ four times, ٱلۡقِطۡرِ, أَسۡرِ five times, يَسۡرِ.
+        "stopRaaHeavy 405", "stopRaaLight 539", "stopRaaEitherWay 11", "stopEitherWay 2",
     ]
 }

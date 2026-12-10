@@ -689,38 +689,27 @@ struct ArticleTermCard: View {
     }
 
     var body: some View {
-        let accent = appearance.accent
         VStack(alignment: .leading, spacing: 6) {
             if isPhrase {
-                Text(term.articleDisplayDigits)
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
-                    .font(appearance.islamArabicFont(base: 26, relativeTo: .title2))
-                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                    .foregroundColor(accent)
-                    .multilineTextAlignment(.trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .padding(.vertical, 2)
+                stacked
             } else {
-                HStack(alignment: .center, spacing: 12) {
-                    Text(term.articleDisplayDigits)
-                        .font(.headline)
-                        .foregroundColor(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    Spacer(minLength: 8)
-
-                    Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
-                        .font(appearance.islamArabicFont(base: 30, relativeTo: .title))
-                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                        .foregroundColor(accent)
-                        .multilineTextAlignment(.trailing)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                // A word sits beside its term while both fit on one line. When they do not ("Lemma
+                // (dictionary word)" beside المَدْخَل المُعْجَمِيّ), the term wrapped to two lines and the
+                // Arabic shrank beside it, a card unlike its neighbours (Abu's screenshot, 2026-12-08):
+                // the word takes its own line instead, as a phrase does.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 12) {
+                        title
+                            .fixedSize()
+                        Spacer(minLength: 8)
+                        Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
+                            .font(appearance.islamArabicFont(base: 30, relativeTo: .title))
+                            .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                            .foregroundColor(appearance.accent)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    stacked
                 }
             }
 
@@ -729,8 +718,31 @@ struct ArticleTermCard: View {
         .padding(.vertical, 11)
         .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ArticleCardGround(accent: accent, strength: 0.6))
+        .background(ArticleCardGround(accent: appearance.accent, strength: 0.6))
         .padding(.vertical, 2)
+    }
+
+    private var title: some View {
+        Text(term.articleDisplayDigits)
+            .font(.headline)
+            .foregroundColor(.primary)
+    }
+
+    /// The term, then its Arabic on a line of its own, where it can wrap.
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            title
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
+                .font(appearance.islamArabicFont(base: 26, relativeTo: .title2))
+                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                .foregroundColor(appearance.accent)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.vertical, 2)
+        }
     }
 }
 

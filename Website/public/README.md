@@ -1,5 +1,7 @@
 # theabubakrabu.github.io
 
+![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-222222?logo=github&logoColor=white) ![Universal Links for Al-Islam, Al-Quran and Al-Adhan](https://img.shields.io/badge/Universal%20Links-Al--Islam%20%C2%B7%20Al--Quran%20%C2%B7%20Al--Adhan-0D96F6?logo=apple&logoColor=white) ![HTML, CSS and JavaScript](https://img.shields.io/badge/HTML%20%C2%B7%20CSS%20%C2%B7%20JavaScript-E34F26?logo=html5&logoColor=white)
+
 The web side of the links shared from the Al-Islam, Al-Quran and Al-Adhan apps, such as
 
     https://theabubakrabu.github.io/alislam/?quran=2:255

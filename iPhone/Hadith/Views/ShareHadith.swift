@@ -173,8 +173,13 @@ enum HadithShareLoader {
         }
 
         if (options.map { $0.chain != .off }) ?? true {
-            source.chain = HadithChainStore.shared.chain(slug: slug, idInBook: idInBook, arabic: hadith.arabic,
-                                                         bookTitle: book.displayTitle, english: true)
+            // A chain that goes on in an earlier hadith's is shared whole, as its sheet draws it.
+            let data = HadithStore.shared.book(book)
+            source.chain = HadithChainStore.shared.joinedChain(slug: slug, idInBook: idInBook, arabic: hadith.arabic,
+                                                               bookTitle: book.displayTitle, english: true) { id in
+                data?.hadith(numbered: id).map { ($0.arabic, HadithCatalogBook.displayNumber($0.displayNumber)) }
+            } ?? HadithChainStore.shared.chain(slug: slug, idInBook: idInBook, arabic: hadith.arabic,
+                                               bookTitle: book.displayTitle, english: true)
             source.treeSummary = HadithIsnadTreeStore.shared.summary(slug: slug, idInBook: idInBook)
         }
         source.hasRelated = SimilarHadithsStore.shared.hasMatches(slug: slug, idInBook: idInBook)
@@ -933,7 +938,7 @@ struct HadithShareSheet: View {
                                 }
                             } else {
                                 // First render only.
-                                ProgressView()
+                                LoadingStateView(message: nil, symbol: "photo", size: .page)
                             }
                         case .text:
                             // With the English in it the preview reads left to right in the Arabic

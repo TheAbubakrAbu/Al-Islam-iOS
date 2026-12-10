@@ -107,7 +107,7 @@ struct TajweedCourseView: View {
 
                     if course != nil, shows("test") { testSection }
 
-                    if course == nil, TajweedLessonsStore.isBundled { loadingSection }
+                    if course == nil, TajweedLessonsStore.isBundled { loadingSection(.row) }
 
                     if shows("reference") { referenceSection }
 
@@ -138,14 +138,12 @@ struct TajweedCourseView: View {
                     ) { EmptyView() }
                 } else if course == nil, TajweedLessonsStore.isBundled {
                     // Typed before the pack landed: the spinner, not "no lessons match".
-                    loadingSection
+                    loadingSection(.page)
                 } else {
                     let matches = results(in: lessons)
                     if matches.isEmpty {
                         Section {
-                            Text("No lessons match \"\(query)\".")
-                                .font(.body)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No lessons match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                         }
                     } else {
                         Section(header: SectionPillHeader(title: String(localized: "LESSONS"), count: matches.count)) {
@@ -422,14 +420,11 @@ struct TajweedCourseView: View {
         }
     }
 
-    /// The spinner that stands in for the course until the pack is parsed.
-    private var loadingSection: some View {
+    /// The spinner that stands in for the course until the pack is parsed: a row among the index's
+    /// sections, or the whole page for a search typed before the pack landed.
+    private func loadingSection(_ size: EmptyStateView.Size) -> some View {
         Section {
-            HStack {
-                Spacer()
-                ProgressView()
-                Spacer()
-            }
+            LoadingStateView(message: nil, symbol: "graduationcap", size: size)
         }
     }
 
@@ -582,11 +577,9 @@ struct TajweedCourseView: View {
                     }
                 }
             } else if TajweedLessonsStore.isBundled {
-                ProgressView()
+                LoadingStateView(message: nil, symbol: "graduationcap", size: .page)
             } else {
-                Text("The tajweed course is not available on this watch.")
-                    .font(.footnote)
-                    .foregroundColor(.secondary)
+                EmptyStateView("The tajweed course is not available on this watch.", symbol: "graduationcap", size: .page)
             }
         }
         .navigationTitle("Tajweed Course")
@@ -692,12 +685,20 @@ struct TajweedLessonWatchView: View {
                 Section(header: Text("Common Mistakes")) {
                     ForEach(lesson.mistakes) { mistake in
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(mistake.wrong.localizedDisplay)
-                                .font(.footnote)
-                                .foregroundColor(.red)
-                            Text(mistake.right.localizedDisplay)
-                                .font(.footnote.weight(.semibold))
-                                .foregroundColor(.green)
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Image(systemName: "xmark.circle.fill")
+                                    .accessibilityHidden(true)
+                                Text(mistake.wrong.localizedDisplay)
+                            }
+                            .font(.footnote)
+                            .foregroundColor(.red)
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .accessibilityHidden(true)
+                                Text(mistake.right.localizedDisplay)
+                            }
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(.green)
                         }
                     }
                 }

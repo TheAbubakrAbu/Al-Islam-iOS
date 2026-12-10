@@ -140,14 +140,14 @@ final class WaslDataTests: XCTestCase {
 
     func testTanweenWordsWriteTheNoonOut() {
         let plain = "\u{0652}"
-        XCTAssertEqual(TanweenWord.all.map(\.tanweenName), ["Dammatayn", "Fathatayn", "Kasratayn"])
-        XCTAssertEqual(TanweenWord.all[0].word, "كِتَابٌ")
-        XCTAssertEqual(TanweenWord.all[0].writtenOut(sukoon: plain), "كِتَابُنْ")
-        XCTAssertEqual(TanweenWord.all[1].word, "كِتَابًا")
-        XCTAssertEqual(TanweenWord.all[1].writtenOut(sukoon: plain), "كِتَابَنْ", "the seat alif is gone")
-        XCTAssertEqual(TanweenWord.all[2].word, "كِتَابٍ")
-        XCTAssertEqual(TanweenWord.all[2].writtenOut(sukoon: plain), "كِتَابِنْ")
-        XCTAssertEqual(TanweenWord.all[0].writtenOut(sukoon: "\u{06E1}"), "كِتَابُنۡ")
+        XCTAssertEqual(TanweenWord.all.map(\.tanweenName), ["Fathatayn", "Kasratayn", "Dammatayn"])
+        XCTAssertEqual(TanweenWord.all[0].word, "كِتَابًا")
+        XCTAssertEqual(TanweenWord.all[0].writtenOut(sukoon: plain), "كِتَابَنْ", "the seat alif is gone")
+        XCTAssertEqual(TanweenWord.all[1].word, "كِتَابٍ")
+        XCTAssertEqual(TanweenWord.all[1].writtenOut(sukoon: plain), "كِتَابِنْ")
+        XCTAssertEqual(TanweenWord.all[2].word, "كِتَابٌ")
+        XCTAssertEqual(TanweenWord.all[2].writtenOut(sukoon: plain), "كِتَابُنْ")
+        XCTAssertEqual(TanweenWord.all[2].writtenOut(sukoon: "\u{06E1}"), "كِتَابُنۡ")
         // The letter tables' own writer agrees on the ending.
         for word in TanweenWord.all {
             let letterForm = tanweenWrittenOut(letter: "ب", tanweenName: word.tanweenName, sukoon: plain)

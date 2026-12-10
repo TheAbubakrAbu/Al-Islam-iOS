@@ -602,15 +602,12 @@ struct DuaView: View {
                 Section {
                     if shownCollections.isEmpty, matching.isEmpty {
                         #if os(iOS)
-                        Text(aiHits.isEmpty
-                             ? String(localized: "No duas match your search.")
-                             : String(localized: "No keyword matches; see the AI results above."))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView(aiHits.isEmpty
+                                       ? String(localized: "No duas match your search.")
+                                       : String(localized: "No keyword matches; see the AI results above."),
+                                       symbol: "magnifyingglass")
                         #else
-                        Text("No duas match your search.")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        EmptyStateView("No duas match your search.", symbol: "magnifyingglass")
                         #endif
                     }
 
@@ -2000,9 +1997,7 @@ struct HisnDuaLibraryView: View {
 
                     Section(header: SectionPillHeader(title: String(localized: "EVERY SITUATION"), count: categories.count)) {
                         if categories.isEmpty, matches.isEmpty {
-                            Text("No duas match your search.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No duas match your search.", symbol: "magnifyingglass")
                         }
                         if showsGrid {
                             situationTiles(categories, library: library)
@@ -2043,11 +2038,7 @@ struct HisnDuaLibraryView: View {
                     }
                 } else {
                     Section {
-                        HStack {
-                            Spacer()
-                            ProgressView()
-                            Spacer()
-                        }
+                        LoadingStateView(message: nil, symbol: "text.book.closed", size: .page)
                     }
                 }
             }

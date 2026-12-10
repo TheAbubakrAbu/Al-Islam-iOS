@@ -32,6 +32,8 @@ struct AyahQiraahComparisonSheet: View {
     /// text 16 pt until then.
     @State private var rowTextSpan: ClosedRange<CGFloat>?
     @State private var bandWidth: CGFloat?
+    /// The heights the pinned text's limit is worked out from (`pinnedTextCap`).
+    @State private var sheetParts: [ComparisonSheetPart: CGFloat] = [:]
     private static let sheetSpace = "qiraah-comparison-sheet"
     @State private var showSummarize = false
     @State private var showUnlock = false
@@ -147,10 +149,25 @@ struct AyahQiraahComparisonSheet: View {
         // from this sheet, and `navigationDestination` needs the stack (a NavigationView drops it).
         // Embedded, the enclosing sheet's stack takes the pushes.
         if embedded {
-            comparisonContent
+            measuredContent
         } else {
-            SheetNavigationContainer { comparisonContent }
+            SheetNavigationContainer { measuredContent }
         }
+    }
+
+    /// The content, with the room it is OFFERED under the title bar kept for `pinnedTextCap`. Read
+    /// from a reader around it, not from the content itself: content whose band outgrows the sheet
+    /// reports its own size, larger than the sheet (542 pt for 3:19 at a large size at half height).
+    private var measuredContent: some View {
+        GeometryReader { proxy in
+            comparisonContent
+                .onAppear { noteSheetHeight(proxy.size.height) }
+                .onChange(of: proxy.size.height) { noteSheetHeight($0) }
+        }
+    }
+
+    private func noteSheetHeight(_ height: CGFloat) {
+        if abs((sheetParts[.sheet] ?? -1) - height) > 0.5 { sheetParts[.sheet] = height }
     }
 
     /// The sheet's content below its container. The layout is the Qiraat Explorer's, the screen this
@@ -200,10 +217,15 @@ struct AyahQiraahComparisonSheet: View {
             .padding(.horizontal, 24)
             .padding(.bottom, BottomBarCushion.standard)
             .background(Color.white.opacity(0.00001))
+            .reportingHeight(of: .bottomBars)
         }
         // A safe-area inset rather than a VStack above the List: with a VStack, the half-height
         // (.medium) sheet detent laid the band out as a blank gap until the sheet was dragged up.
         .safeAreaInset(edge: .top, spacing: 0) { band }
+        .onPreferenceChange(ComparisonSheetPartsKey.self) { parts in
+            let changed = parts.contains { key, value in abs((sheetParts[key] ?? -1) - value) > 0.5 }
+            if changed { sheetParts.merge(parts) { $1 } }
+        }
         // The rows report where their Arabic sits and the band its width, both in this space, so
         // the pinned text can take the rows' exact edges (`rowTextSpan`).
         .coordinateSpace(name: Self.sheetSpace)
@@ -357,7 +379,23 @@ struct AyahQiraahComparisonSheet: View {
         .background(GeometryReader { geometry in
             Color.clear.preference(key: BandWidthKey.self, value: geometry.size.width)
         })
+        .reportingHeight(of: .band)
         .overlay(Divider(), alignment: .bottom)
+    }
+
+    /// How tall the pinned text may stand before it scrolls inside the band (Abu, 2026-12-08: the
+    /// half-height sheet "looks broken when it is shrunk"). Nothing held it, so at a large text size
+    /// the band outgrew the half-height sheet, SwiftUI spilled it over the title bar (the mode
+    /// switch under the grabber, the close button over the riwayah's name) and the rows had no room
+    /// at all. Now it takes at most three quarters of the room the rows and it share, between the
+    /// band's own lines and the bottom bars, so the rows always keep a quarter. At full height that
+    /// still holds 3:19 whole at a large size, so the full sheet reads as it did; the long ayahs
+    /// (2:282 is a page) scroll there too. Nil until the sheet has been measured.
+    private var pinnedTextCap: CGFloat? {
+        guard let sheet = sheetParts[.sheet], sheet > 0 else { return nil }
+        let bandLines = max(0, (sheetParts[.band] ?? 0) - (sheetParts[.pinnedText] ?? 0))
+        let room = sheet - (sheetParts[.bottomBars] ?? 0) - bandLines
+        return max(0, (room * 0.75).rounded())
     }
 
     /// The current riwayah's edges: the rows' measured Arabic span while one has laid out, the
@@ -414,13 +452,23 @@ struct AyahQiraahComparisonSheet: View {
             // The current riwayah's own khilaf wash paints here too: the same khilaf-only rule as
             // the comparison rows below (all other tajweed stays off in this sheet).
             if let text {
-                selectableArabic(text, styled: rowStyled(for: option, resolved: resolvedText(for: option)),
-                                 option: option, highlightsSearch: false)
+                HeightCappedScroll(maxHeight: pinnedTextCap, step: pinnedLineHeight(for: option)) {
+                    selectableArabic(text, styled: rowStyled(for: option, resolved: resolvedText(for: option)),
+                                     option: option, highlightsSearch: false)
+                }
+                .reportingHeight(of: .pinnedText)
             } else {
                 notSeparateText
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One line of the pinned text: a held text shows whole lines, and at least one.
+    private func pinnedLineHeight(for option: QiraahDisplay) -> CGFloat {
+        let size = CGFloat(shownFontSize)
+        let font = UIFont(name: comparisonArabicFontName(for: option), size: size) ?? .roundedSystemFont(ofSize: size)
+        return ceil(font.lineHeight + 6)
     }
 
     /// Compare Two's sides: the Explorer's band row, so the two screens pick their pair the same
@@ -488,9 +536,7 @@ struct AyahQiraahComparisonSheet: View {
 
         if filtered.isEmpty {
             Section {
-                Text("No riwayat found.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("No riwayat found.", symbol: "magnifyingglass", size: .page)
             }
         }
     }
@@ -624,13 +670,8 @@ struct AyahQiraahComparisonSheet: View {
                         }
                     }
                 } else {
-                    HStack(spacing: 10) {
-                        ProgressView()
-                        Text("Lining up the riwayat…")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    LoadingStateView("Lining up the riwayat…", symbol: "text.word.spacing")
+                        .frame(maxWidth: .infinity, minHeight: 56)
                 }
             }
         } header: {
@@ -1208,7 +1249,105 @@ private struct BandWidthKey: PreferenceKey {
     }
 }
 
+/// The parts of the Qiraah Comparison sheet whose heights limit its pinned text.
+private enum ComparisonSheetPart: Hashable {
+    /// Everything under the title bar (`measuredContent`, not a preference).
+    case sheet
+    /// The text size slider and the search bar.
+    case bottomBars
+    /// The pinned band: the mode switch, the riwayah's name and its text.
+    case band
+    /// The pinned text as shown (held or not).
+    case pinnedText
+}
+
+private struct ComparisonSheetPartsKey: PreferenceKey {
+    static var defaultValue: [ComparisonSheetPart: CGFloat] = [:]
+    static func reduce(value: inout [ComparisonSheetPart: CGFloat], nextValue: () -> [ComparisonSheetPart: CGFloat]) {
+        value.merge(nextValue()) { $1 }
+    }
+}
+
+/// Content at its own height up to `maxHeight`, and past it held and scrolled inside. Held, it
+/// shows whole `step`s (lines of text, at least one), never a line cut through the middle, with the
+/// top of the next one fading out under them to say there is more; its scroll bar flashes as it
+/// appears (iOS 17 and later). A nil limit holds nothing. Only an overflowing text is put in a
+/// scroll view, so a short one never bounces.
+private struct HeightCappedScroll<Content: View>: View {
+    let maxHeight: CGFloat?
+    let step: CGFloat
+    let content: Content
+    @State private var naturalHeight: CGFloat = 0
+
+    /// The fade at the held text's foot, and the room under its last line so that line clears it.
+    private static var fade: CGFloat { 14 }
+
+    init(maxHeight: CGFloat?, step: CGFloat, @ViewBuilder content: () -> Content) {
+        self.maxHeight = maxHeight
+        self.step = max(1, step)
+        self.content = content()
+    }
+
+    var body: some View {
+        Group {
+            if let maxHeight, naturalHeight > maxHeight + 0.5 {
+                ScrollView(.vertical) {
+                    measured
+                        .padding(.bottom, Self.fade)
+                }
+                // Whole lines, and under them the fade, which falls on the top of the next line.
+                .frame(height: max(1, (maxHeight / step).rounded(.down)) * step + Self.fade)
+                .mask(
+                    VStack(spacing: 0) {
+                        Color.black
+                        LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: Self.fade)
+                    }
+                )
+                .flashingScrollIndicatorsOnAppear()
+            } else {
+                measured
+            }
+        }
+        .onPreferenceChange(NaturalHeightKey.self) { height in
+            if let height, abs(height - naturalHeight) > 0.5 { naturalHeight = height }
+        }
+    }
+
+    /// The content reporting its own height, which is its natural one in both branches: the band
+    /// lays it out whole, and a scroll view offers it all the height it wants.
+    private var measured: some View {
+        content.background(GeometryReader { geometry in
+            Color.clear.preference(key: NaturalHeightKey.self, value: geometry.size.height)
+        })
+    }
+}
+
+/// `HeightCappedScroll`'s content height (a generic view cannot hold the key's static value).
+private struct NaturalHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat? = nil
+    static func reduce(value: inout CGFloat?, nextValue: () -> CGFloat?) {
+        value = value ?? nextValue()
+    }
+}
+
 private extension View {
+    /// Reports this view's height as `part` of the Qiraah Comparison sheet.
+    func reportingHeight(of part: ComparisonSheetPart) -> some View {
+        background(GeometryReader { geometry in
+            Color.clear.preference(key: ComparisonSheetPartsKey.self, value: [part: geometry.size.height])
+        })
+    }
+
+    @ViewBuilder
+    func flashingScrollIndicatorsOnAppear() -> some View {
+        if #available(iOS 17.0, *) {
+            scrollIndicatorsFlash(onAppear: true)
+        } else {
+            self
+        }
+    }
+
     /// Reports this view's horizontal span in `space` through `RowTextSpanKey`.
     func reportingRowTextSpan(in space: String) -> some View {
         background(GeometryReader { geometry in
@@ -1573,24 +1712,16 @@ struct AyahEnglishComparisonSheet: View {
                         }
 
                         if filteredInAppEditions.isEmpty {
-                            Text("No downloaded translations found.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No downloaded translations found.", symbol: "character.book.closed")
                         }
                     }
                 }
 
                 Section(header: Text("ONLINE TRANSLATIONS")) {
                     if viewModel.isLoading && viewModel.translations.isEmpty {
-                        HStack {
-                            ProgressView()
-                            Text("Loading translations...")
-                                .foregroundStyle(.secondary)
-                        }
+                        LoadingStateView("Loading translations...", symbol: "character.book.closed")
                     } else if let errorMessage = viewModel.errorMessage, viewModel.translations.isEmpty {
-                            Text(errorMessage)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView(errorMessage, symbol: "wifi.exclamationmark", tint: .orange)
                         } else {
                         ForEach(filteredOnlineEditions) { edition in
                             comparisonRow(
@@ -1602,9 +1733,7 @@ struct AyahEnglishComparisonSheet: View {
                         }
 
                         if filteredOnlineEditions.isEmpty {
-                            Text("No translations found.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
+                            EmptyStateView("No translations found.", symbol: "character.book.closed")
                         }
                     }
                 }

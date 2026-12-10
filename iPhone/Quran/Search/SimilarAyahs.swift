@@ -353,6 +353,8 @@ struct SimilarAyahsSheet: View {
     }
 
     @State private var tab: Tab
+    /// The match rows' sheet host (`ListedAyahRow`): the ⋯ menu's and the hold's sheets.
+    @State private var rowSheet: AyahRowSheetRequest?
 
     /// nil while the pack is still parsing. The first open pays a ~3.6 MB JSON parse, so it
     /// happens off the main thread behind a spinner instead of freezing the sheet's slide-up;
@@ -376,9 +378,7 @@ struct SimilarAyahsSheet: View {
                         if tab == .phrases {
                             let list = phrases ?? []
                             if list.isEmpty {
-                                Text("No repeated phrases are recorded for this ayah.")
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
+                                EmptyStateView("No repeated phrases are recorded for this ayah.", symbol: "text.quote", size: .page)
                             } else {
                                 Section(footer:
                                     Text("Phrases this ayah shares word for word with others, longest first, from the Quranic Universal Library's Mutashabihat ul Quran. Open one to read every occurrence side by side.")
@@ -387,17 +387,14 @@ struct SimilarAyahsSheet: View {
                                 }
                             }
                         } else if matches.isEmpty {
-                            Text("No similar ayahs are recorded for this ayah.")
-                                .font(.body)
-                                .foregroundColor(.secondary)
+                            EmptyStateView("No similar ayahs are recorded for this ayah.", symbol: "doc.text.magnifyingglass", size: .page)
                         } else {
                             let shown = matches.filter { filter.matches($0) }
                             let close = shown.filter(\.isClose)
                             let related = shown.filter { !$0.isClose }
                             if shown.isEmpty {
-                                Text("No \(filter.title.lowercased()) matches for this ayah. Try another filter.")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                EmptyStateView("No \(filter.title.lowercased()) matches for this ayah. Try another filter.",
+                                               symbol: "doc.text.magnifyingglass", size: .page)
                             }
                             // Two parts (2026-11-29): the close matches, every one, which are what
                             // the count beside the ayah's number says; then the matcher's related
@@ -454,13 +451,14 @@ struct SimilarAyahsSheet: View {
                         }
                     }
                 } else {
-                    ProgressView()
+                    LoadingStateView(message: nil, symbol: tab == .phrases ? "text.quote" : "doc.text.magnifyingglass", size: .page)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
             .navigationTitle(sheetTitle)
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
+            .listedAyahSheets($rowSheet)
         }
         .smallMediumSheetPresentation()
         .task {
@@ -539,112 +537,18 @@ struct SimilarAyahsSheet: View {
         }
     }
 
-    /// The tinted spans of a match, mapped from raw-text token indices onto the text on screen
-    /// (Hide Tashkeel deletes the standalone ۞ token, so the display can be one token shorter).
-    private func displayRanges(for match: SimilarAyahMatch, surah: Surah, ayah: Ayah, display: String) -> [NSRange] {
-        guard !match.spans.isEmpty else { return [] }
-        let raw = ayah.rawArabicText(surahId: surah.id, qiraahOverride: "")
-        let rawTokens = WordTokens.tokens(in: raw)
-        let displayRanges = WordTokens.ranges(in: display)
-        // Raw token index → display token index: identity when the counts agree, else the raw
-        // tokens that survive sign-stripping, in order.
-        var displayIndex: [Int] = []
-        if rawTokens.count == displayRanges.count {
-            displayIndex = Array(rawTokens.indices)
-        } else {
-            var next = 0
-            for token in rawTokens {
-                let survives = !token.removingArabicDiacriticsAndSigns.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                displayIndex.append(survives ? next : -1)
-                if survives { next += 1 }
-            }
-            guard next == displayRanges.count else { return [] }
-        }
-        var out: [NSRange] = []
-        for span in match.spans {
-            for token in span where displayIndex.indices.contains(token) {
-                let mapped = displayIndex[token]
-                if mapped >= 0, displayRanges.indices.contains(mapped) { out.append(displayRanges[mapped]) }
-            }
-        }
-        return out
-    }
-
-    @ViewBuilder
+    /// The reader's own row (`ListedAyahRow`), the shared words painted in the accent (QUL's placement
+    /// where it lists the pair, else the corpus's phrase located at build time): the ⋯ and the hold
+    /// carry Share, Copy, Tafsir and the rest, as in the Quran tab, and a double tap plays it.
     private func matchRow(_ match: SimilarAyahMatch, surah: Surah, ayah: Ayah) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text("\(surah.displayName) \(match.surah):\(match.ayah)")
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(settings.accentColor.color)
-
-                if match.verified {
-                    Text("Verified")
-                        .font(.caption2)
-                        .fontWeight(.semibold)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Capsule().fill(settings.accentColor.color.opacity(0.15)))
-                        .foregroundColor(settings.accentColor.color)
-                }
-
-                Spacer()
-
-                // The one action a row needs: hear this ayah where it lives.
-                Button {
-                    settings.hapticFeedback()
-                    QuranPlayer.shared.playAyah(surahNumber: match.surah, ayahNumber: match.ayah)
-                } label: {
-                    Image(systemName: "play.circle")
-                        .font(.body)
-                        .foregroundColor(settings.accentColor.color)
-                }
-                .buttonStyle(.plain)
-            }
-
+        ListedAyahRow(surah: surah, ayah: ayah,
+                      caption: match.verified ? String(localized: "Verified") : nil,
+                      markedWords: match.spans.flatMap { Array($0) },
+                      sheet: $rowSheet) {
             if !match.labels.isEmpty {
                 reasonChips(match.labels)
             }
-
-            // The shared words tinted, from the pack's spans into this ayah's own tokens (QUL's
-            // placement where it lists the pair, else the corpus's phrase located at build time).
-            let display = ayah.displayArabicText(surahId: surah.id, clean: settings.cleanArabicText, qiraahOverride: "")
-            let spans = displayRanges(for: match, surah: surah, ayah: ayah, display: display)
-            HighlightedSnippet(
-                source: display,
-                term: "",
-                font: .custom(settings.quranArabicFontName(for: nil), size: CGFloat(settings.fontArabicSize) - 4),
-                accent: settings.accentColor.color,
-                fg: .primary,
-                extraHighlightRanges: spans
-            )
-                .arabicFontDesign(custom: true)
-                .multilineTextAlignment(.trailing)
-                // Same fix as the theme topic rows: without an explicit "take the height you need",
-                // a long ayah in the bundled Uthmani face stops at two lines and ellipsizes mid-word.
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-                .environment(\.layoutDirection, .leftToRight)
-
-            if settings.showEnglishSaheeh || !settings.showEnglishMustafa {
-                Text(ayah.textEnglishSaheeh)
-                    .font(.system(size: CGFloat(settings.englishFontSize)))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
-            } else {
-                Text(ayah.textEnglishMustafa)
-                    .font(.system(size: CGFloat(settings.englishFontSize)))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
-            }
         }
-        .padding(.vertical, 6)
-        // Brings these rows in line with `AyahRow`, which has had selection all along - the same
-        // ayah shouldn't be copyable in the reader and inert in the similar-ayahs list.
-        .textSelection(.enabled)
     }
 }
 #endif

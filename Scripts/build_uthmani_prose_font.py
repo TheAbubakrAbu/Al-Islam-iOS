@@ -13,9 +13,13 @@ WHAT THIS BUILD CHANGES (and nothing else; the Quran keeps Uthmani.ttf):
     initial and medial ya), GDEF class mark
   * GSUB: a final U+064A becomes the same tail glyph as before PLUS `yehdots` (a multiple
     substitution in 'fina'); U+0649 keeps the old single substitution, so ى gets no dots
-  * GPOS: one mark-to-base lookup in 'mark' hangs `yehdots` inside the bowl of each of the
-    five final-ya tails the face draws (and the plain final glyph), at positions set by eye
-    against Amiri's naskh (the dots sit inside the bowl, under the joining stroke)
+  * GPOS: one mark-to-base lookup in 'mark' hangs `yehdots` under the bowl of each of the
+    five final-ya tails the face draws (and the plain final glyph): centred a little left of
+    the bowl's lowest point and 110 units below it, where naskh faces put them (Geeza Pro and
+    DecoType Naskh draw في and العالي that way, a kasra on the letter before sitting beside the
+    dots). The first build hung them inside the bowl, under the joining stroke; at reading sizes
+    they touched the stroke and looked like a smudge or a second kasra (Abu, 2026-12-08, on
+    العالي: "what happened with uthmani yaa ... where the two dots are there")
   * the standalone ي (`afii57450`, a copy of the ى glyph) gets the dots under its bowl
   * new names, so the app can register both faces: "KFGQPC HAFS Uthmanic Prose",
     PostScript KFGQPCHAFSUthmanicProse-Regular
@@ -44,15 +48,21 @@ POSTSCRIPT = "KFGQPCHAFSUthmanicProse-Regular"
 YEH, ALEF_MAKSURA = "afii57450", "afii57449"
 FINAL = "afii57450.zz04"
 DOTS = "yehdots"
-# Where the two dots go in each final tail (font units, 2048/em): the d2 mark's origin.
-TAIL_DOTS = {
-    FINAL: (330, -430),
-    "jbuf1": (300, -245),
-    "jjuf2": (300, -240),
-    "jmuf3": (300, -300),
-    "jluf4": (300, -400),
-    "jbuf5": (320, -380),
+# The lowest point of each final tail's bowl (font units, 2048/em), read from the outlines.
+TAIL_LOWEST = {
+    FINAL: (516, -683),
+    "jbuf1": (487, -453),
+    "jjuf2": (483, -443),
+    "jmuf3": (484, -542),
+    "jluf4": (483, -699),
+    "jbuf5": (514, -621),
 }
+# The d2 mark is 442 x 248 with its origin at the bottom left. Its centre goes 40 units left of
+# the lowest point (toward the tail's tip, away from a kasra on the letter before, which this face
+# hangs under the right half of the bowl) and its top 110 units below it.
+DOTS_WIDTH, DOTS_HEIGHT, DOTS_GAP, DOTS_SHIFT = 442, 248, 110, 40
+TAIL_DOTS = {name: (x - DOTS_SHIFT - DOTS_WIDTH // 2, y - DOTS_GAP - DOTS_HEIGHT)
+             for name, (x, y) in TAIL_LOWEST.items()}
 ISOLATED_DOTS = (471, -560)
 
 

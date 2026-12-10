@@ -31,6 +31,8 @@ struct PrayerList: View {
     @State private var expandedPrayerKey: String?
     /// Presents Adhan settings landed on the Traveling Mode screen - the footer's exit from Qasr mode.
     @State private var showTravelingModeSettings = false
+    /// Presents How Traveling Mode Works - the footer's Learn More.
+    @State private var showTravelingExplainer = false
     @State private var animatingBellPrayerName: String?
     @State private var bellAnimationActive = false
     @State private var selectedDate = Date()
@@ -937,6 +939,18 @@ struct PrayerList: View {
                         showTravelingModeSettings = true
                     }
                 }
+
+                // How Traveling Mode Works, from where the mode shows itself (Abu, 2026-12-09:
+                // "should be a button or something that says learn more and it opens the thing
+                // about it"). Until now it opened only from the first automatic card and from the
+                // bottom of the settings page.
+                LearnMoreButton { showTravelingExplainer = true }
+                    .sheet(isPresented: $showTravelingExplainer) {
+                        SheetNavigationContainer {
+                            TravelingModeExplainer(asSheet: true)
+                        }
+                        .smallMediumSheetPresentation()
+                    }
                 #endif
 
                 #if os(watchOS)

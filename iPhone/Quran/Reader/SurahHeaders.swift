@@ -45,7 +45,7 @@ struct SurahsHeader: View {
                     if let randomSurah {
                         SurahView(surah: randomSurah)
                     } else {
-                        Text("No surah found!")
+                        EmptyStateView("No surah found!", symbol: "book", size: .page)
                     }
                 }
                 .onDisappear {
@@ -208,7 +208,7 @@ struct JuzHeader: View {
                     if let randomSurah {
                         SurahView(surah: randomSurah)
                     } else {
-                        Text("No surah found in Juz \(juz.id).")
+                        EmptyStateView("No surah found in Juz \(juz.id).", symbol: "book", size: .page)
                     }
                 }
                 .onDisappear {
@@ -313,7 +313,7 @@ struct SurahSectionHeader: View {
             // The symbol and star share the same size so the centered text sits exactly in the middle.
             ZStack {
                 factsButton { ayahSummary }
-                    .popover(isPresented: $showsFacts) {
+                    .cardPopover(isPresented: $showsFacts) {
                         SurahFactsCard(surah: surah, riwayah: settings.displayQiraahForArabic) {
                             showsFacts = false
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { openInfo?() }
@@ -617,7 +617,7 @@ struct SurahFactsCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
-        .frame(width: 320, alignment: .leading)
+        .popoverCardWidth(320)
     }
 
     /// The name over its meaning and its place in the mushaf, the Arabic name at the far side.

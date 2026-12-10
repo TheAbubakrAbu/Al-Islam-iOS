@@ -179,7 +179,8 @@ extension ArticleBlock {
     var isVisual: Bool {
         switch self {
         case .term, .root, .stats, .chain, .timeline, .table, .tree, .isnad, .checklist, .versus,
-             .gradeLadder, .countLadder, .readings, .facts, .scriptStages, .letterShapes:
+             .gradeLadder, .countLadder, .readings, .facts, .scriptStages, .letterShapes,
+             .qiraatJourney, .sevenAndSeven, .qiraatWithinAhruf:
             return true
         case .longOnly(let block), .shortOnly(let block):
             return block.isVisual

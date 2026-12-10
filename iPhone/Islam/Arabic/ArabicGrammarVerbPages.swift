@@ -19,12 +19,15 @@ struct GrammarVerbFormsView: View {
             leadSection
             tableSection
             patternsSection
+            formOnePatternsSection
+            formOneQuranSection
             twoToFourSection
             fiveSixSection
             sevenEightSection
             nineTenSection
             fourLettersSection
-            GrammarRelatedSection([.verb, .roots, .derived, .weakVerbs])
+            fourLetterFormsSection
+            GrammarRelatedSection([.verb, .roots, .derived, .weakVerbs, .inNumbers])
         }
     }
 
@@ -89,6 +92,50 @@ struct GrammarVerbFormsView: View {
         }
     }
 
+    /// Form I's six vowel patterns (the abwaab of the bare verb): the past's middle vowel paired with the
+    /// present's, each named by the verb the books use for it.
+    private var formOnePatternsSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "نَصَرَ  يَنصُرُ", reading: "naSara, yanSuru",
+                              note: String(localized: "To help: a in the past, u in the present"))
+            GrammarExampleRow(arabic: "ضَرَبَ  يَضۡرِبُ", reading: "Daraba, yaDribu",
+                              note: String(localized: "To strike: a, then i"))
+            GrammarExampleRow(arabic: "فَتَحَ  يَفۡتَحُ", reading: "fataHa, yaftaHu",
+                              note: String(localized: "To open: a, then a"))
+            GrammarExampleRow(arabic: "سَمِعَ  يَسۡمَعُ", reading: "sami\u{2018}a, yasma\u{2018}u",
+                              note: String(localized: "To hear: i, then a"))
+            GrammarExampleRow(arabic: "كَرُمَ  يَكۡرُمُ", reading: "karuma, yakrumu",
+                              note: String(localized: "To be noble: u, then u"))
+            GrammarExampleRow(arabic: "حَسِبَ  يَحۡسِبُ", reading: "Hasiba, yaHsibu",
+                              note: String(localized: "To think: i, then i"))
+        } header: {
+            Text("FORM I: SIX VOWEL PATTERNS")
+        } footer: {
+            Text("Form I has no one present vowel. The past\u{2019}s middle vowel pairs with the present\u{2019}s in six ways, and Arabic books name each pair by a verb that follows it: the naSara pattern, the Daraba pattern, and so on. A dictionary gives each verb\u{2019}s pair, and its maSdar is learned with it too.")
+        }
+    }
+
+    private var formOneQuranSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ", reference: "1:5", reading: "iyyaaka na\u{2018}budu wa iyyaaka nasta\u{2018}een",
+                              note: String(localized: "It is You we worship and You we ask for help: \u{2018}abada, ya\u{2018}budu, on the naSara pattern"), focus: ["نَعۡبُدُ"])
+            GrammarExampleRow(arabic: "إِنَّ ٱللَّهَ يَغۡفِرُ ٱلذُّنُوبَ جَمِيعًا", reference: "39:53", reading: "inna llaaha yaghfiru dh-dhunooba jamee\u{2018}aa",
+                              note: String(localized: "Indeed, Allah forgives all sins: ghafara, yaghfiru, on the Daraba pattern"), focus: ["يَغۡفِرُ"])
+            GrammarExampleRow(arabic: "يَجۡمَعُ بَيۡنَنَا رَبُّنَا ثُمَّ يَفۡتَحُ بَيۡنَنَا بِٱلۡحَقِّ", reference: "34:26", reading: "yajma\u{2018}u baynanaa rabbunaa thumma yaftaHu baynanaa bil-Haqq",
+                              note: String(localized: "Our Lord will bring us together, then He will judge between us in truth: jama\u{2018}a and fataHa, both on the fataHa pattern"), focus: ["يَجۡمَعُ", "يَفۡتَحُ"])
+            GrammarExampleRow(arabic: "وَٱللَّهُ يَعۡلَمُ وَأَنتُمۡ لَا تَعۡلَمُونَ", reference: "2:216", reading: "wallaahu ya\u{2018}lamu wa antum laa ta\u{2018}lamoon",
+                              note: String(localized: "But Allah knows, while you know not: \u{2018}alima, ya\u{2018}lamu, on the sami\u{2018}a pattern"), focus: ["يَعۡلَمُ", "تَعۡلَمُونَ"])
+            GrammarExampleRow(arabic: "كَبُرَ مَقۡتًا عِندَ ٱللَّهِ أَن تَقُولُواْ مَا لَا تَفۡعَلُونَ", reference: "61:3", reading: "kabura maqtan \u{2018}inda llaahi an taqooloo maa laa taf\u{2018}aloon",
+                              note: String(localized: "Great is hatred in the sight of Allah that you say what you do not do: kabura, to be great, on the karuma pattern"), focus: ["كَبُرَ"])
+            GrammarExampleRow(arabic: "يَرِثُنِي وَيَرِثُ مِنۡ ءَالِ يَعۡقُوبَ", reference: "19:6", reading: "yarithunee wa yarithu min aali ya\u{2018}qoob",
+                              note: String(localized: "Who will inherit me and inherit from the family of Jacob: waritha, yarithu, on the Hasiba pattern, its waaw dropped"), focus: ["يَرِثُنِي", "وَيَرِثُ"])
+        } header: {
+            Text("THE SIX PATTERNS IN THE QURAN")
+        } footer: {
+            Text("The fataHa pattern almost always has a throat letter (ء\u{00A0}ه\u{00A0}ع\u{00A0}ح\u{00A0}غ\u{00A0}خ) as the second or third root letter, as fataHa and jama\u{2018}a do. The karuma pattern is for qualities that last, like being great or noble, and never takes an object. The Hasiba pattern is the rarest, and most of its verbs open on a waaw. Hasiba itself is read both ways: in 75:3 Hafs reads a-yaHsabu and Warsh a-yaHsibu, and both are Quran.")
+        }
+    }
+
     private var twoToFourSection: some View {
         Section {
             GrammarExampleRow(arabic: "عَلَّمَ ٱلۡإِنسَٰنَ مَا لَمۡ يَعۡلَمۡ", reference: "96:5", reading: "\u{2018}allama l-insaana maa lam ya\u{2018}lam",
@@ -136,10 +183,12 @@ struct GrammarVerbFormsView: View {
                               note: String(localized: "On the Day faces will turn white and faces will turn black: Form IX, for colors"), focus: ["تَبۡيَضُّ", "وَتَسۡوَدُّ"])
             GrammarExampleRow(arabic: "فَقُلۡتُ ٱسۡتَغۡفِرُواْ رَبَّكُمۡ", reference: "71:10", reading: "faqultu staghfiroo rabbakum",
                               note: String(localized: "And said, Ask forgiveness of your Lord: Form X, asking for it"), focus: ["ٱسۡتَغۡفِرُواْ"])
+            GrammarExampleRow(arabic: "مُدۡهَآمَّتَانِ", reference: "55:64", reading: "mudhaammataan",
+                              note: String(localized: "Dark green: from idhaamma, Form XI, a stronger Form IX for colors. Books add five rare forms after X, and this is the first"), focus: ["مُدۡهَآمَّتَانِ"])
         } header: {
             Text("FORMS IX AND X")
         } footer: {
-            Text("Form IX is rare and keeps to colors and defects: ibyaDDa, to turn white, from abyaD. Form X is common: ghafara is to forgive, istaghfara to ask for forgiveness.")
+            Text("Form IX is rare and keeps to colors and defects: ibyaDDa, to turn white, from abyaD. The whole Quran has two Form IX verbs, ibyaDDa and iswadda, five times: three in 3:106, then 3:107 and 12:84. Form X is common: ghafara is to forgive, istaghfara to ask for forgiveness.")
         }
     }
 
@@ -151,6 +200,26 @@ struct GrammarVerbFormsView: View {
             Text("FOUR-LETTER ROOTS")
         } footer: {
             Text("A few roots have four letters. Their plain verb is on fa\u{2018}lala (zalzala, to shake; waswasa, to whisper), the present on yufa\u{2018}lilu, and the maSdar on fa\u{2018}lalah or fi\u{2018}laal, as zilzaal is here.")
+        }
+    }
+
+    /// The three added forms of a four-letter root, the way Forms II to X add to a three-letter one.
+    private var fourLetterFormsSection: some View {
+        Section {
+            GrammarExampleRow(arabic: "تَفَعۡلَلَ  يَتَفَعۡلَلُ  تَفَعۡلُل", reading: "tafa\u{2018}lala, yatafa\u{2018}lalu, tafa\u{2018}lul",
+                              note: String(localized: "A taa in front, as in Form V: tadaHraja, to roll along"))
+            GrammarExampleRow(arabic: "ٱفۡعَنۡلَلَ  يَفۡعَنۡلِلُ  ٱفۡعِنۡلَال", reading: "if\u{2018}anlala, yaf\u{2018}anlilu, if\u{2018}inlaal",
+                              note: String(localized: "A noon after the second letter: iHranjama, to crowd together. Rare"))
+            GrammarExampleRow(arabic: "ٱفۡعَلَلَّ  يَفۡعَلِلُّ  ٱفۡعِلَّال", reading: "if\u{2018}alalla, yaf\u{2018}alillu, if\u{2018}illaal",
+                              note: String(localized: "The last letter doubled, as in Form IX: iTma\u{2019}anna, to be at rest"))
+            GrammarExampleRow(arabic: "أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ", reference: "13:28", reading: "alaa bi-dhikri llaahi taTma\u{2019}innu l-quloob",
+                              note: String(localized: "Unquestionably, by the remembrance of Allah hearts are assured: taTma\u{2019}innu, from iTma\u{2019}anna"), focus: ["تَطۡمَئِنُّ"])
+            GrammarExampleRow(arabic: "تَقۡشَعِرُّ مِنۡهُ جُلُودُ ٱلَّذِينَ يَخۡشَوۡنَ رَبَّهُمۡ", reference: "39:23", reading: "taqsha\u{2018}irru minhu juloodu lladheena yakhshawna rabbahum",
+                              note: String(localized: "The skins shiver therefrom of those who fear their Lord: taqsha\u{2018}irru, from iqsha\u{2018}arra"), focus: ["تَقۡشَعِرُّ"])
+        } header: {
+            Text("FOUR-LETTER ROOTS WITH ADDED LETTERS")
+        } footer: {
+            Text("A four-letter root takes three more forms, the way Forms II to X add to a three-letter one. The last two start on hamzatul waSl, and the last doubles its final letter as Form IX does.")
         }
     }
 }
@@ -305,7 +374,7 @@ struct GrammarMoodsView: View {
             nasbSection
             jazmSection
             weakLetterSection
-            GrammarRelatedSection([.verb, .conditional, .weakVerbs, .negation])
+            GrammarRelatedSection([.verb, .conditional, .weakVerbs, .negation, .inNumbers])
         }
     }
 

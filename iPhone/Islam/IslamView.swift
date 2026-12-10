@@ -2130,6 +2130,21 @@ struct IslamView: View {
         return destination.systemImage
     }
 
+    /// What another tab's Resources page shows for a resource (`TabResourcesView`, TabAbout.swift): the
+    /// name and caption the Islam tab's full row shows, and the Islam-tab section it lives in, so that
+    /// page groups its rows under the same headers in the same order. Nil when this build does not list
+    /// it, and the row is then left off.
+    static func resourceInfo(_ raw: String) -> IslamResourceInfo? {
+        guard let destination = IslamDestination(rawValue: raw),
+              IslamDestination.available.contains(destination) else { return nil }
+        let group = destination.group
+        return IslamResourceInfo(title: destination.displayTitle, subtitle: destination.displaySubtitle,
+                                 systemImage: destination.systemImage, section: group.displayTitle,
+                                 sectionSymbol: group.systemImage,
+                                 sectionOrder: ResourceGroup.allCases.firstIndex(of: group) ?? 0,
+                                 readsEnglishOnly: destination.readsEnglishOnly)
+    }
+
     /// A resource pushed on ANOTHER tab's stack, dressed as this tab dresses it (`destinationView`):
     /// the Islam Settings gear, Start Here's tick, and the tab's text size, which this tab sets once
     /// on its own container and a pushed copy elsewhere would not inherit.

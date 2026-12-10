@@ -359,7 +359,7 @@ struct HamzatulWaslView: View {
             VStack(alignment: .leading, spacing: 6) {
                 ArticleBullet(String(localized: "- **Why the kasra:** with the alif silent, the tanween\u{2019}s noon meets the sukoon of the letter after it. Two sukoons cannot be said together, so the noon takes a vowel like any other sukoon does: a kasra."))
                 ArticleBullet(String(localized: "- **Compare a plain damma:** نُوحُ ٱبۡنَهُۥ would be said نُوحُبۡنَهُۥ, the damma running straight into the baa. With the tanween you hear نُوحُنِبۡنَهُۥ: the extra نِ is the hidden noon."))
-                ArticleBullet(String(localized: "- **All three:** -un, -an and -in become -uni, -ani and -ini: نُوحٌ ٱبۡنَهُۥ is نُوحُنِبۡنَهُۥ, خَيۡرًا ٱلۡوَصِيَّةُ is خَيۡرَنِلۡوَصِيَّةُ, بِغُلَٰمٍ ٱسۡمُهُۥ is بِغُلَٰمِنِسۡمُهُۥ."))
+                ArticleBullet(String(localized: "- **All three:** -an, -in and -un become -ani, -ini and -uni: خَيۡرًا ٱلۡوَصِيَّةُ is خَيۡرَنِلۡوَصِيَّةُ, بِغُلَٰمٍ ٱسۡمُهُۥ is بِغُلَٰمِنِسۡمُهُۥ, نُوحٌ ٱبۡنَهُۥ is نُوحُنِبۡنَهُۥ."))
                 ArticleBullet(String(localized: "- **Hafs says the kasra even before a verb you would start on a damma:** خَبِيثَةٍ ٱجۡتُثَّتۡ is خَبِيثَتِنِجۡتُثَّتۡ, khabeethatinij-tuththat (14:26)."))
                 ArticleBullet(String(localized: "- **Stopping instead:** stop on the tanween word the way any stop goes (خَيۡرًا, khayraa), then start the next on its hamza (أَلۡوَصِيَّةُ, al-waSiyyatu)."))
             }

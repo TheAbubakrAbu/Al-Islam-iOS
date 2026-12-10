@@ -377,6 +377,14 @@ struct AyahPreviewCard: View {
     /// the card there sits above pages of commentary, and the actions sheet's stepper at 145% made it
     /// fill the screen. With a fixed scale the stepper never shows.
     var fixedScale: Double? = nil
+    /// Draw the Hafs text whatever the reader's riwayah. The tafsir sheet sets it: a tafsir explains the
+    /// Hafs ayah of that number, and under Warsh the only rows that open one draw Hafs (`ListedAyahRow`,
+    /// the comparison sheets' Hafs row), so the card above it must match ("Al-Fatihah 1:2" over
+    /// Warsh's ar-Rahman ar-Rahim read as the wrong verse).
+    var drawsHafs: Bool = false
+
+    /// Hafs on screen: the reader's riwayah, or this card's own choice (`drawsHafs`).
+    private var showsHafs: Bool { drawsHafs || settings.isHafsDisplay }
 
     /// Show the ayah as PLAIN standard text - full tashkeel and dots, no tajweed coloring, no Allah
     /// highlight, no beginner spacing - while the reader has any of those shaping it (user rule).
@@ -430,7 +438,7 @@ struct AyahPreviewCard: View {
     /// Non-Hafs: a tapped word opens the riwayah word card instead (its rules + the Hafs counterpart) -
     /// same rule as the list rows, only when the riwayah's pack is bundled.
     private var riwayahWordTag: String? {
-        guard !settings.isHafsDisplay else { return nil }
+        guard !showsHafs else { return nil }
         let tag = Settings.Riwayah.canonicalTag(settings.displayQiraahForArabic ?? "")
         return !tag.isEmpty && QiraahTajweedStore.shared.isAvailable(tag: tag) ? tag : nil
     }
@@ -442,14 +450,15 @@ struct AyahPreviewCard: View {
         let clean = choices.hideTashkeel && !plain
         let dots = choices.hideDots && !plain
         let beginner = choices.beginner && !plain
-        let qiraah = settings.displayQiraahForArabic
+        // "" is Hafs to the text functions; nil would be the reader's riwayah.
+        let qiraah = drawsHafs ? "" : settings.displayQiraahForArabic
         let raw = ayah.rawArabicText(surahId: surah.id, qiraahOverride: qiraah)
         let base = ayah.displayArabicText(surahId: surah.id, clean: clean, removeDots: dots, qiraahOverride: qiraah)
         let display = beginner ? base.beginnerSpaced : base
 
         let tajweedOn = !plain && choices.tajweed && settings.showArabicText
-        let hafsTajweed = tajweedOn && settings.isHafsDisplay
-        let riwayahTajweedTag = tajweedOn ? settings.riwayahTajweedPackTag : nil
+        let hafsTajweed = tajweedOn && showsHafs
+        let riwayahTajweedTag = tajweedOn && !drawsHafs ? settings.riwayahTajweedPackTag : nil
 
         // The tajweed-colored run, when either store paints this ayah.
         let preStyled: AttributedString? = {
@@ -476,17 +485,17 @@ struct AyahPreviewCard: View {
         // tajweed card the list rows offer. Empty (but still tappable) when the pack can't line up -
         // the card then shows the word's rules without a gloss. Beginner spacing splits every letter
         // into a token, so no word can be trusted there (the reader rows opt out the same way).
-        let glosses: [String] = settings.isHafsDisplay && !beginner
+        let glosses: [String] = showsHafs && !beginner
             ? (WordByWordStore.shared.glosses(
                 surah: surah.id, ayah: ayah.id,
-                rawText: ayah.rawArabicText(surahId: surah.id, qiraahOverride: nil),
+                rawText: ayah.rawArabicText(surahId: surah.id, qiraahOverride: ""),
                 displayText: display
               ) ?? [])
             : []
         let wordTag = beginner ? nil : riwayahWordTag
 
         let tajweedCanPaint = settings.showArabicText
-            && (settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
+            && (showsHafs || settings.riwayahTajweedPackTag != nil)
         let modified = choices.hideTashkeel || choices.hideDots || choices.beginner
             || (choices.tajweed && tajweedCanPaint) || choices.highlightAllah
 
@@ -497,7 +506,7 @@ struct AyahPreviewCard: View {
                 preStyled: preStyled,
                 ayahNumberArabic: AyahNumberGlue.number(ayah.id),
                 glosses: glosses,
-                alwaysTappable: (settings.isHafsDisplay && glosses.isEmpty && !beginner) || wordTag != nil,
+                alwaysTappable: (showsHafs && glosses.isEmpty && !beginner) || wordTag != nil,
                 highlightAllahNames: choices.highlightAllah && !plain
             ),
             glosses: glosses,
@@ -522,7 +531,7 @@ struct AyahPreviewCard: View {
                 segment: ref.segment, ayah: piece.ayah, index: ref.index,
                 word: tokens[ref.index], total: tokens.count, tag: tag
             )
-        } else if settings.isHafsDisplay {
+        } else if showsHafs {
             tappedWord = PreviewTappedWord(
                 segment: ref.segment, ayah: piece.ayah, index: ref.index,
                 word: tokens[ref.index],
@@ -554,7 +563,7 @@ struct AyahPreviewCard: View {
     /// when the group spans several), the reader's current one first (the precedence of
     /// `currentTranslationText(for:)`). Empty on a non-Hafs display, whose numbering they do not follow.
     private var translationBlocks: [TranslationBlock] {
-        guard settings.isHafsDisplay else { return [] }
+        guard showsHafs else { return [] }
         let saheeh = TranslationBlock(name: "Saheeh International", text: joinedTranslation(\.textEnglishSaheeh))
         let mustafa = TranslationBlock(name: "Clear Quran (Mustafa Khattab)", text: joinedTranslation(\.textEnglishMustafa))
         let currentIsSaheeh = settings.showEnglishSaheeh || !settings.showEnglishMustafa
@@ -812,10 +821,7 @@ struct AyahPreviewCard: View {
             }
 
             if pieces.isEmpty {
-                Text("Arabic ayah unavailable.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                EmptyStateView("Arabic ayah unavailable.", symbol: "book")
             } else {
                 // Rendered through the word-by-word TextKit view so every word is tappable - ONE tap
                 // here (Abu, 2026-09-05), where the reader rows take two: there is no row tap to collide
@@ -978,7 +984,13 @@ struct AyahActionsSheet: View {
     static let contentHorizontalPadding: CGFloat = 16
     static let contentTopPadding: CGFloat = 8
     static let contentSpacing: CGFloat = 14
-    static let actionTileHeight: CGFloat = 62
+    /// A square button's height: about its width with four across a phone.
+    static let squareHeight: CGFloat = 76
+    /// The squares' row (and the air above it): the first row of actions the medium detent has to
+    /// show for the sheet to open there.
+    static let firstActionRowHeight: CGFloat = squareHeight + 2
+    /// A pill's height; its ends are half of it.
+    static let pillHeight: CGFloat = 46
     /// The tiles' corner, gentler than `GlassCorner.rectangle`: at 24 pt a 62 pt tile is most of the
     /// way to a capsule. Share Ayah under them takes the same corner, so the block reads as one.
     static let actionTileCornerRadius: CGFloat = 18
@@ -986,6 +998,10 @@ struct AyahActionsSheet: View {
     static let actionTileSpacing: CGFloat = 10
     /// Between two groups of tiles, where the menus draw a divider.
     static let actionGroupSpacing: CGFloat = 18
+    /// Between a group's word and its first row.
+    static let sectionHeaderSpacing: CGFloat = 8
+    /// A content card's corner in this sheet: the ayah card's.
+    static let cardCornerRadius: CGFloat = 16
     /// How much of its colour a tile's glass carries (the accent, or the highlight an ayah wears).
     static let actionTileTint: Double = 0.10
     /// Air under the first row of actions before the medium detent counts as "fits". A hair only: the
@@ -1018,7 +1034,7 @@ struct AyahActionsSheet: View {
         if PlaybackVisibility.shared.showsNowPlaying { room -= nowPlayingBarAllowance }
         let card = AyahPreviewCard(surah: surah, ayahs: [ayah])
             .estimatedHeight(width: sheetWidth(in: window) - 2 * contentHorizontalPadding)
-        let needed = contentTopPadding + card + contentSpacing + actionTileHeight + fitAllowance
+        let needed = contentTopPadding + card + contentSpacing + firstActionRowHeight + fitAllowance
         #if DEBUG
         if AyahSheetFitProbe.enabled {
             NSLog("AyahSheetFit decide %d:%d window=%.0fx%.0f safe(top=%.0f,bottom=%.0f) card=%.1f [%@] needed=%.1f room=%.1f (%@) -> %@",
@@ -1060,54 +1076,11 @@ struct AyahActionsSheet: View {
         WordTokens.tokens(in: ayah.textHafs).count >= 24
     }
 
-    /// One action. A compact square rather than a full-width list row: the actions are icons with a word under
-    /// them, so a dozen of them fit a small sheet with no scrolling.
-    private func actionTile(_ title: String, systemImage: String, destructive: Bool = false,
-                            action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            actionTileLabel(title, systemImage: systemImage, destructive: destructive)
-        }
-        .buttonStyle(.plain)
-    }
-
     /// The colour a tile is drawn in. `tint` overrides the accent for one tile (the highlighter,
     /// showing its color). `destructive` still wins: a red tile is a warning, and nothing should be
     /// able to paint over that.
     private func actionTileColor(destructive: Bool = false, tint: Color? = nil) -> Color {
         destructive ? Color.red : (tint ?? settings.accentColor.accent1)
-    }
-
-    /// A tile's symbol and title. Its ground is `actionTileGlass`, put on the Button or the Menu
-    /// that holds this label rather than inside it, as every other glass control in the app is.
-    private func actionTileLabel(_ title: String, systemImage: String, destructive: Bool = false,
-                                 tint: Color? = nil) -> some View {
-        let color = actionTileColor(destructive: destructive, tint: tint)
-
-        return VStack(spacing: 6) {
-            Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .semibold))
-                // A fixed slot: the symbols differ in height (bookmark, note.text, text.quote), which set
-                // the titles of one row on three different lines.
-                .frame(height: 22)
-
-            // ONE line, always (Abu, 2026-10-25), at ONE size across the grid. The longest titles
-            // ("Play Custom Range", "Unbookmark Ayah", "Highlight: Purple") just fit a tile at the
-            // default text size, so the title stops growing there: above it the long ones shrank while
-            // their neighbours grew, a row of mismatched sizes, and "Play Custom Range" still
-            // truncated at the largest setting. The scale factor is only the fallback for a longer
-            // translation.
-            Text(title)
-                .font(.caption2.weight(.medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .allowsTightening(true)
-                .dynamicTypeSize(...DynamicTypeSize.large)
-        }
-        .padding(.horizontal, 6)
-        .foregroundStyle(color)
-        .frame(maxWidth: .infinity)
-        .frame(height: Self.actionTileHeight)
-        .contentShape(RoundedRectangle(cornerRadius: Self.actionTileCornerRadius, style: .continuous))
     }
 
     /// One entry in the grid. `repeatMenu` is the odd one out - it opens a menu rather than firing an action - 
@@ -1360,172 +1333,10 @@ struct AyahActionsSheet: View {
         return list
     }
 
-    /// The ONE full-width button on the sheet (Abu, 2026-09-22: "only share ayah takes up the whole
-    /// row"), closing the text group under Select Text and Copy Ayah. Liquid Glass with the accent on
-    /// its label since 2026-11-18 (`GlassActionButtonStyle`); it was a solid accent gradient under a
-    /// white label, with a shadow of its own (Abu: "that full colored background share ayah is
-    /// hideous ... lets make it liquid glass and look prettier").
-    private var shareRow: some View {
-        Button {
-            settings.hapticFeedback()
-            onRequestSheet?(.share)
-        } label: {
-            HStack(spacing: 10) {
-                Image(systemName: "square.and.arrow.up")
-                    .font(.system(size: 17, weight: .semibold))
-                Text("Share Ayah")
-                    .font(.headline)
-                    .lineLimit(1)
-            }
-        }
-        .buttonStyle(.glassAction(cornerRadius: Self.actionTileCornerRadius))
-    }
-
-    /// The sheet's own options, one card under Share (Abu, 2026-10-25): whether playing from here
-    /// closes the sheet, and whether the screen may sleep while it is up. It replaced the lone "Keep
-    /// Sheet Open" row, whose switch (Tafsir and the rest stacking on top of this sheet) still lives
-    /// in Quran Settings > Reading View. The playing switch goes with the playback tiles, so it shows
-    /// only where those do (Hafs). Choose Reciter led this card until 2026-11-18; it is a tile among
-    /// the playback tiles now, where the menus keep it.
-    private var optionsCard: some View {
-        VStack(spacing: 0) {
-            if settings.isHafsDisplay {
-                optionToggle(
-                    String(localized: "Keep Sheet Open While Playing"),
-                    caption: String(localized: "Play This Ayah, Repeat Ayah and a custom range of this one ayah leave this sheet up so you can keep reading. Play From Ayah and wider ranges still close it."),
-                    systemImage: "rectangle.stack",
-                    isOn: $quranDisplay.keepAyahSheetOpenOnPlay
-                )
-
-                Divider()
-                    .padding(.leading, 44)
-            }
-
-            optionToggle(
-                String(localized: "Keep Screen On"),
-                caption: String(localized: "The screen stays awake while this sheet is open."),
-                systemImage: "sun.max",
-                isOn: $quranDisplay.ayahSheetKeepsScreenOn
-            )
-        }
-        .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: Self.actionTileCornerRadius, style: .continuous)
-                .fill(settings.accentColor.accent1.opacity(0.10))
-        )
-        // The grid's rule: one-line titles at one size. "Keep Sheet Open While Playing" fills the
-        // row at the default text size, so the card stops growing there; above it that title shrank
-        // under its neighbours. The ayah card above still follows the reader's text size.
-        .dynamicTypeSize(...DynamicTypeSize.large)
-        .onChange(of: quranDisplay.keepAyahSheetOpenOnPlay) { _ in settings.hapticFeedback() }
-        .onChange(of: quranDisplay.ayahSheetKeepsScreenOn) { _ in settings.hapticFeedback() }
-        // On the card, not the Choose Reciter tile: picking a reciter of another riwayah can switch
-        // the display off Hafs, which removes the tile, and a sheet whose host vanishes is torn down
-        // mid-choice. The card is always here.
-        .reciterPickerSheet(isPresented: $showReciterPicker)
-    }
-
-    private func optionToggle(_ title: String, caption: String, systemImage: String,
-                              isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
-            HStack(spacing: 8) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(settings.accentColor.accent1)
-                    .frame(width: 22)
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(settings.accentColor.accent1)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Text(caption)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .tint(settings.accentColor.accent1)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-    }
-
-    /// The tiles, group by group in the menus' order, then Share Ayah closing the text group. Rows
-    /// are as wide as the sheet whatever a group holds (`AyahActionLayout`): three across, a pair as
-    /// halves, and never a tile by itself beside empty cells, which a plain three-column grid over
-    /// sixteen tiles gave Copy Ayah (Abu, 2026-11-18). A wider gap stands between groups where the
-    /// menus draw a divider.
-    private var actionGrid: some View {
-        // Mark, study and play can come out short (another riwayah has no playback, and may leave
-        // the study group one tile), so those three are settled together; the text group is always
-        // a pair or a three (`textActions`) and keeps its own block with Share Ayah.
-        let groups = AyahActionLayout.merged([markActions, studyActions, playActions])
-
-        return VStack(spacing: Self.actionGroupSpacing) {
-            ForEach(groups, id: \.first?.id) { group in
-                actionRows(group)
-            }
-
-            VStack(spacing: Self.actionTileSpacing) {
-                actionRows(textActions)
-                shareRow
-            }
-        }
-    }
-
-    /// One group's tiles in rows that each fill the width.
-    private func actionRows(_ group: [AyahAction]) -> some View {
-        VStack(spacing: Self.actionTileSpacing) {
-            ForEach(AyahActionLayout.rows(of: group), id: \.first?.id) { row in
-                HStack(spacing: Self.actionTileSpacing) {
-                    ForEach(row) { item in
-                        tile(for: item)
-                    }
-                }
-            }
-        }
-    }
-
-    /// A tile on its glass: Liquid Glass carrying a tenth of the tile's colour (the accent, or the
-    /// highlight the ayah wears), where the tiles were a flat fill of that tenth until 2026-11-18.
-    /// `inRow`, so a hot or 3 GB-class phone draws the plain fill: there are seventeen of these and
-    /// they scroll with the sheet.
+    /// The Button or Menu behind an action, under any label: a tile's, a pill's, a row's, or a menu
+    /// row's `Label` (inside a menu, a nested Menu is a submenu).
     @ViewBuilder
-    private func tile(for item: AyahAction) -> some View {
-        let tile = tileControl(for: item)
-            .conditionalGlassEffect(useColor: Self.actionTileTint,
-                                    customTint: actionTileColor(destructive: item.destructive, tint: item.tint),
-                                    inRow: true,
-                                    cornerRadius: Self.actionTileCornerRadius)
-            .overlay(alignment: .topTrailing) {
-                if let badge = item.badge {
-                    Text(verbatim: badge.formatted())
-                        .font(.caption2.weight(.bold))
-                        .monospacedDigit()
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 6)
-                        .frame(minWidth: 20, minHeight: 18)
-                        .background(Capsule().fill(actionTileColor(destructive: item.destructive, tint: item.tint)))
-                        .padding(5)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
-        if let label = item.accessibilityLabel {
-            tile
-                .accessibilityLabel(label)
-                .accessibilityHint(item.accessibilityHint ?? "")
-        } else {
-            tile
-        }
-    }
-
-    /// The Button or Menu behind a tile. A comparison tile is listed only where a comparison applies
-    /// (`canCompare`), so its cases need not answer for "neither".
-    @ViewBuilder
-    private func tileControl(for item: AyahAction) -> some View {
+    private func control<L: View>(for item: AyahAction, @ViewBuilder label: () -> L) -> some View {
         switch item.kind {
         case .repeatMenu:
             Menu {
@@ -1553,7 +1364,7 @@ struct AyahActionsSheet: View {
                 // Play Custom Range is its own tile beside this one; it no longer ends this
                 // menu as well (the menus' one-home rule, 2026-10-21).
             } label: {
-                actionTileLabel(item.title, systemImage: item.systemImage)
+                label()
             }
 
         case .playFromMenu:
@@ -1563,7 +1374,7 @@ struct AyahActionsSheet: View {
                 ayahPlayFromMenuItems(surah: surah.id, ayah: ayah.id, settings: settings,
                                       quranPlayer: quranPlayer) { dismiss() }
             } label: {
-                actionTileLabel(item.title, systemImage: item.systemImage)
+                label()
             }
             // Page first, top to bottom, wherever the tile sits: a tile low in the sheet opens
             // its menu upward, and the automatic order would put Page at the bottom.
@@ -1572,10 +1383,13 @@ struct AyahActionsSheet: View {
         case .comparisonMenu where !(settings.showQiraahDetails && settings.isHafsDisplay):
             // One choice (no riwayah details, or a non-Hafs display): the tile opens it directly
             // instead of a menu holding a single row.
-            actionTile(item.title, systemImage: item.systemImage) {
+            Button {
                 settings.hapticFeedback()
                 onRequestSheet?(settings.isHafsDisplay ? .translations : .qiraah)
+            } label: {
+                label()
             }
+            .buttonStyle(.plain)
 
         case .comparisonMenu:
             Menu {
@@ -1596,7 +1410,7 @@ struct AyahActionsSheet: View {
                     }
                 }
             } label: {
-                actionTileLabel(item.title, systemImage: item.systemImage)
+                label()
             }
 
         case .noteMenu:
@@ -1618,14 +1432,14 @@ struct AyahActionsSheet: View {
                     Label("Remove Note", systemImage: "minus.circle")
                 }
             } label: {
-                actionTileLabel(item.title, systemImage: item.systemImage)
+                label()
             }
 
         case .highlightMenu:
             Menu {
                 ayahHighlightMenuItems(surah: surah.id, ayah: ayah.id, settings: settings)
             } label: {
-                actionTileLabel(item.title, systemImage: item.systemImage, tint: item.tint)
+                label()
             }
 
         case .settingsMenu:
@@ -1633,12 +1447,260 @@ struct AyahActionsSheet: View {
                 ayahDisplayMenuItems(refs: [HighlightedAyahRef(surahID: surah.id, ayahID: ayah.id)],
                                      settings: settings, offersWordByWord: offersWordByWord)
             } label: {
-                actionTileLabel(item.title, systemImage: item.systemImage)
+                label()
             }
 
         case .button:
-            actionTile(item.title, systemImage: item.systemImage, destructive: item.destructive, action: item.action)
+            Button(action: item.action) {
+                label()
+            }
+            .buttonStyle(.plain)
         }
+    }
+
+    // MARK: Square buttons, Copy and Share, the highlighter's dots, then the rest as pills
+    //
+    // Abu, 2026-12-09: "holding down an ayah with all those options there's too many is overwhelming
+    // how can I make it prettier and less overwhelming". Shown three ways as real screens (the tiles
+    // that shipped, a short list of rows and menus, pills under a word per group), he picked the pills,
+    // with their rows filled the way the tiles filled theirs. The sheet's two switches moved to a menu
+    // in its toolbar (`optionsMenu`). The same day the round buttons became squares holding Play This
+    // Ayah and Play From Ayah, and Copy and Share went to a full-width row under them.
+
+    /// The four actions a hold is most often for, as square buttons over the rest: Bookmark, Note,
+    /// and on Hafs Play This Ayah and Play From Ayah, each with a short title. They leave their groups.
+    /// Abu, 2026-12-09: "Make copy and share ayahs take up full width and have play this ayah and play
+    /// from ayah instead there and have it be square instead of circle".
+    private var quickActions: [AyahAction] {
+        var list: [AyahAction] = []
+        if var bookmark = markActions.first(where: { $0.id == "bookmark" }) {
+            bookmark = AyahAction(id: bookmark.id,
+                                  title: isBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
+                                  systemImage: bookmark.systemImage, accessibilityLabel: bookmark.title, action: bookmark.action)
+            list.append(bookmark)
+        }
+        // Add Note, or once there is one the Note menu (Edit Note, Remove Note): the Mark group's last
+        // action, which alone under its word made a row of one.
+        if let note = markActions.first(where: { $0.id == "note" }) {
+            list.append(AyahAction(id: note.id, title: String(localized: "Note"), systemImage: note.systemImage,
+                                   kind: note.kind, accessibilityLabel: note.title, action: note.action))
+        }
+        if let play = playActions.first(where: { $0.id == "play" }) {
+            list.append(AyahAction(id: play.id, title: String(localized: "Play"), systemImage: "play.fill",
+                                   accessibilityLabel: play.title, action: play.action))
+        }
+        // The menu of how far to carry on (page, surah, juz, on and on), as in the Listen group it left.
+        if let playFrom = playActions.first(where: { $0.id == "playFrom" }) {
+            list.append(AyahAction(id: playFrom.id, title: String(localized: "Play From"), systemImage: "forward.fill",
+                                   kind: playFrom.kind, accessibilityLabel: playFrom.title))
+        }
+        return list
+    }
+
+    /// Copy Ayah and Share Ayah, one row as wide as the sheet under the squares.
+    private var copyShareActions: [AyahAction] {
+        var list: [AyahAction] = []
+        if let copy = textActions.first(where: { $0.id == "copy" }) { list.append(copy) }
+        list.append(AyahAction(id: "share", title: String(localized: "Share Ayah"), systemImage: "square.and.arrow.up", action: {
+            settings.hapticFeedback()
+            onRequestSheet?(.share)
+        }))
+        return list
+    }
+
+    private static let quickIDs: Set<String> = ["bookmark", "note", "play", "playFrom", "copy", "share"]
+    /// The highlighter is its own row of dots.
+    private static let paletteIDs: Set<String> = ["highlight"]
+
+    private var accent: Color { settings.accentColor.accent1 }
+
+    /// The squares, one width each, filling the row: the symbol over its title inside, the way the
+    /// tiles before them held theirs. Two on another riwayah (no playback), still edge to edge.
+    private var quickRow: some View {
+        HStack(spacing: Self.actionTileSpacing) {
+            ForEach(quickActions) { item in
+                control(for: item) {
+                    VStack(spacing: 7) {
+                        Image(systemName: item.systemImage)
+                            .font(.system(size: 20, weight: .semibold))
+                            .frame(height: 24)
+                        Text(item.title)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .allowsTightening(true)
+                            .dynamicTypeSize(...DynamicTypeSize.large)
+                    }
+                    .padding(.horizontal, 4)
+                    .foregroundStyle(accent)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: Self.squareHeight)
+                    .contentShape(RoundedRectangle(cornerRadius: Self.actionTileCornerRadius, style: .continuous))
+                }
+                .conditionalGlassEffect(useColor: 0.16, customTint: accent, inRow: true,
+                                        cornerRadius: Self.actionTileCornerRadius)
+                .accessibilityLabel(item.accessibilityLabel ?? item.title)
+            }
+        }
+        .padding(.top, 2)
+    }
+
+    /// Copy Ayah and Share Ayah as two pills, the row filled.
+    private var copyShareRow: some View {
+        HStack(spacing: Self.actionTileSpacing) {
+            ForEach(copyShareActions) { item in
+                pill(item)
+            }
+        }
+    }
+
+    /// The highlighter's six colours as dots in one row: a tap paints the ayah (and bookmarks it), a
+    /// tap on the colour it wears lifts it, as the Highlight menu does.
+    private var highlightPalette: some View {
+        let current = currentHighlight
+        return HStack(spacing: 0) {
+            Image(systemName: "highlighter")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(current?.color ?? accent)
+                .frame(width: 36)
+                .accessibilityHidden(true)
+            ForEach(AyahHighlightColor.allCases) { color in
+                let on = current == color
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) {
+                        settings.toggleBookmarkHighlight(surah: surah.id, ayah: ayah.id, color: color)
+                    }
+                } label: {
+                    Circle()
+                        .fill(color.color)
+                        .frame(width: on ? 30 : 24, height: on ? 30 : 24)
+                        .overlay(Circle().strokeBorder(Color.white.opacity(on ? 0.95 : 0), lineWidth: 2.5))
+                        .overlay {
+                            if on {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: 12, weight: .heavy))
+                                    .foregroundColor(.white)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text(color.title))
+                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(minHeight: 52)
+        .conditionalGlassEffect(useColor: Self.actionTileTint, customTint: current?.color ?? accent, inRow: true,
+                                cornerRadius: Self.actionTileCornerRadius)
+    }
+
+    /// Every action but the round buttons and the highlighter, in the menus' groups.
+    private var remainingGroups: [(title: String, items: [AyahAction])] {
+        let skip = Self.quickIDs.union(Self.paletteIDs)
+        let groups: [(String, [AyahAction])] = [
+            (String(localized: "Mark"), markActions),
+            (String(localized: "Study"), studyActions),
+            (String(localized: "Listen"), playActions),
+            (String(localized: "Text"), textActions),
+        ]
+        return groups.map { ($0.0, $0.1.filter { !skip.contains($0.id) }) }.filter { !$0.1.isEmpty }
+    }
+
+    /// The rest of the actions as pills, a word over each group. Two pills to a row at one width, every
+    /// row as wide as the sheet, the way the tiles before them filled theirs (Abu, 2026-12-09: "i like
+    /// pills but some of the buttons look chopped take inspiratin from what it looked like before"):
+    /// pills as wide as their words ended each row somewhere else and left one beside empty space. A
+    /// group's odd one out takes its whole row (`AyahActionLayout`).
+    private var pillSections: some View {
+        VStack(alignment: .leading, spacing: Self.actionGroupSpacing) {
+            ForEach(remainingGroups, id: \.title) { group in
+                VStack(alignment: .leading, spacing: Self.sectionHeaderSpacing) {
+                    AyahSheetSectionHeader(title: group.title)
+                    VStack(spacing: Self.actionTileSpacing) {
+                        ForEach(AyahActionLayout.rows(of: group.items, columns: 2), id: \.first?.id) { row in
+                            HStack(spacing: Self.actionTileSpacing) {
+                                ForEach(row) { item in
+                                    pill(item)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A pill on the tiles' glass: Liquid Glass carrying a tenth of its colour (the accent, or red
+    /// for a destructive one), the plain fill on a phone that should not draw glass in a scroll.
+    @ViewBuilder
+    private func pill(_ item: AyahAction) -> some View {
+        let color = actionTileColor(destructive: item.destructive, tint: item.tint)
+        let pill = control(for: item) { pillLabel(item, color: color) }
+            .conditionalGlassEffect(useColor: Self.actionTileTint, customTint: color, inRow: true,
+                                    cornerRadius: Self.pillHeight / 2)
+        if let label = item.accessibilityLabel {
+            pill
+                .accessibilityLabel(label)
+                .accessibilityHint(item.accessibilityHint ?? "")
+        } else {
+            pill
+        }
+    }
+
+    /// The symbol and title, centred, on ONE line at one size across the pills (the tiles' rule, Abu
+    /// 2026-10-25): the title stops growing past the default text size, and the scale factor is only
+    /// the fallback for a longer translation.
+    private func pillLabel(_ item: AyahAction, color: Color) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: item.systemImage)
+                .font(.system(size: 14, weight: .semibold))
+            Text(item.title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .allowsTightening(true)
+            if let badge = item.badge {
+                Text(verbatim: badge.formatted())
+                    .font(.caption2.weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 6)
+                    .frame(minWidth: 18, minHeight: 18)
+                    .background(Capsule().fill(color))
+            }
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.pillHeight)
+        .contentShape(Capsule())
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+
+    /// The sheet's two switches as a toolbar menu, where the app keeps a screen's options (the
+    /// comparison sheet's slider menu), instead of a card in the content.
+    private var optionsMenu: some View {
+        Menu {
+            if settings.isHafsDisplay {
+                Toggle(isOn: $quranDisplay.keepAyahSheetOpenOnPlay) {
+                    Label("Keep Sheet Open While Playing", systemImage: "rectangle.stack")
+                }
+                .toggleStyle(.automatic)
+            }
+            Toggle(isOn: $quranDisplay.ayahSheetKeepsScreenOn) {
+                Label("Keep Screen On", systemImage: "sun.max")
+            }
+            .toggleStyle(.automatic)
+        } label: {
+            Image(systemName: "slider.horizontal.3")
+                .accessibilityLabel(Text("Options"))
+        }
+        // The UI tests' sign that this sheet is up: its one control on every riwayah.
+        .accessibilityIdentifier("ayahSheetOptions")
     }
 
     var body: some View {
@@ -1652,21 +1714,24 @@ struct AyahActionsSheet: View {
                             AyahPreviewCard(surah: surah, ayahs: [ayah]).estimatedHeight(width: width)
                         }
 
-                    // The tiles, with Share Ayah closing their last group.
-                    actionGrid
-
-                    optionsCard
+                    quickRow
+                    copyShareRow
+                    highlightPalette
+                    pillSections
 
                     // With qiraah details on, the readings of the Ten at this ayah's variant words -
                     // who reads what, and what it means (Abu, 2026-09-07: "if qiraah is turned on
-                    // show other qiraat underneath").
+                    // show other qiraat underneath"). Headed and spaced like the groups above it
+                    // (Abu, 2026-12-09: the qiraat and theme sections "look so ugly" under the pills).
                     if settings.showQiraahDetails, QiraatVariantsStore.isBundled {
                         AyahQiraatVariantsSection(surah: surah, ayah: ayah)
+                            .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
                     }
 
                     // What the ayah is about and where it sits: its passage, hizb / ruku / manzil,
-                    // and the topics that annotate it, headed by what the card is.
+                    // and the topics that annotate it, as the sheet's last sections.
                     AyahInsightsCard(surah: surah, ayah: ayah, explains: true)
+                        .padding(.top, Self.actionGroupSpacing - Self.contentSpacing)
                 }
                 .padding(.horizontal, Self.contentHorizontalPadding)
                 .padding(.top, Self.contentTopPadding)
@@ -1677,7 +1742,14 @@ struct AyahActionsSheet: View {
             .navigationTitle(ayahSheetTitle(surahNumber: surah.id, ayahNumber: ayah.id))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) { optionsMenu }
+            }
             .accentWashedBackground()
+            // Here, not on the Choose Reciter pill: picking a reciter of another riwayah can switch the
+            // display off Hafs, which removes the pill, and a sheet whose host vanishes is torn down
+            // mid-choice. The sheet's content is always here.
+            .reciterPickerSheet(isPresented: $showReciterPicker)
         }
         .ayahSheetFitProbe("sheet")
         // "Keep Screen On": held while this sheet is up, including under a sheet stacked on it, and
@@ -1711,6 +1783,80 @@ struct AyahActionsSheet: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { dismiss() }
             }
         }
+    }
+}
+
+// MARK: - The sheet's section pieces
+//
+// Shared with the sections other files draw into the ayah sheet (the other qiraat, the themes), so
+// every group under the ayah card is headed, carded and buttoned the same way.
+
+/// A word over a group: small capitals in the secondary colour, a count or note on the far side.
+struct AyahSheetSectionHeader: View {
+    let title: String
+    var trailing: String? = nil
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: title.localizedUppercase)
+                .font(.caption.weight(.bold))
+                .tracking(AppLanguage.letterSpacing(0.6))
+                .foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if let trailing {
+                Text(trailing)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .padding(.horizontal, 4)
+    }
+}
+
+/// A pill's face for a control drawn outside `AyahActionsSheet` (a navigation link): the symbol and
+/// title centred on one line, at the actions' height. Put `ayahSheetPillGlass()` on the control.
+struct AyahSheetPillLabel: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    let title: String
+    let systemImage: String
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .semibold))
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .allowsTightening(true)
+        }
+        .foregroundStyle(Settings.shared.accentColor.accent1)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity)
+        .frame(height: AyahActionsSheet.pillHeight)
+        .contentShape(Capsule())
+        .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+}
+
+extension View {
+    /// The actions' glass under a pill: a tenth of the accent, the ends round.
+    func ayahSheetPillGlass(height: CGFloat = AyahActionsSheet.pillHeight) -> some View {
+        conditionalGlassEffect(useColor: AyahActionsSheet.actionTileTint, customTint: Settings.shared.accentColor.accent1,
+                               inRow: true, cornerRadius: height / 2)
+    }
+
+    /// A card of content (not a button) in the ayah sheet: the ayah card's own fill and corner.
+    func ayahSheetCard() -> some View {
+        padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: AyahActionsSheet.cardCornerRadius, style: .continuous)
+                    .fill(Color.primary.opacity(0.05))
+            )
     }
 }
 

@@ -69,11 +69,7 @@ struct TajweedTestView: View {
                     moreSection
                 } else if TajweedLessonsStore.isBundled {
                     Section {
-                        HStack {
-                            Spacer()
-                            ProgressView()
-                            Spacer()
-                        }
+                        LoadingStateView(message: nil, symbol: "checkmark.seal", size: .page)
                     }
                 }
             }
@@ -457,11 +453,7 @@ struct TajweedTestSessionView: View {
                         questionSections(questions[index])
                     } else if loading || questions.isEmpty {
                         Section {
-                            HStack {
-                                Spacer()
-                                ProgressView()
-                                Spacer()
-                            }
+                            LoadingStateView(message: nil, symbol: "checkmark.seal", size: .page)
                         }
                     }
                 }

@@ -13,12 +13,13 @@ struct ArabicTopic: Identifiable, Equatable {
     /// resource it moved to (Arabic Grammar, Quran Words, and Arabic Practice since 2026-12-01). The
     /// result row's eyebrow, and a search word in itself.
     enum Section: Equatable {
-        case letters, marks, shapes, numbers, practice, grammar, quranWords, readingTest
+        case letters, marks, specialRules, shapes, numbers, practice, grammar, quranWords, readingTest
 
         var title: String {
             switch self {
             case .letters: return String(localized: "Letters")
             case .marks: return String(localized: "Marks")
+            case .specialRules: return String(localized: "Special Rules")
             case .shapes: return String(localized: "Letter Shapes")
             case .numbers: return String(localized: "Numbers & Signs")
             case .practice: return String(localized: "Arabic Practice")
@@ -156,7 +157,7 @@ enum ArabicTopicCatalog {
     static let maqsurahYaa = ArabicTopic(
         id: "maqsurahYaa", section: .shapes,
         title: String(localized: "Alif MaqSoorah or Yaa"), caption: String(localized: "One shape at the end, two letters"),
-        specimen: MaqsurahOrYaaView.specimen, face: .plain,
+        specimen: MaqsurahOrYaaView.specimen, face: .dotted,
         aliases: ["Alif Maqsurah", "Alif Maqsura", "Maqsurah", "Maqsoorah", "Maqsura", "Maqsoora", "ألف مقصورة"],
         keywords: ["yaa", "ya", "dotless yaa", "ى", "ي", "ياء"])
 
@@ -240,7 +241,8 @@ enum ArabicTopicCatalog {
 
     // MARK: The alphabet's shelves
 
-    /// One titled grid of tiles at the top of the alphabet.
+    /// One titled grid of tiles: a section of the alphabet's Learn side on the phone, the top of the
+    /// alphabet on the watch.
     struct Shelf: Identifiable {
         let section: ArabicTopic.Section
         let systemImage: String
@@ -256,10 +258,12 @@ enum ArabicTopicCatalog {
     /// screen the same day for Islam resources of their own. The practice stayed a day longer ("leave
     /// that in Arabic"), then left too (Abu, 2026-12-01: "Arabic alphabet practice should be its own
     /// Islamic resource"; `ArabicPracticeView`). What the watch does not have is left out, and a shelf
-    /// left empty is not drawn.
+    /// left empty is not drawn. On the phone the shelves moved behind the Learn side of the alphabet's
+    /// Letters | Learn switch on 2026-12-08 (`ArabicView.learnSections`): four shelves of small tiles
+    /// above the letters were "messy and chopped and ugly and overwhelming".
     static let shelves: [Shelf] = [
         Shelf(section: .letters, systemImage: "character.ar", topics: letterTopics),
-        Shelf(section: .marks, systemImage: "textformat.superscript", topics: [tashkeel, defaultTashkeel, wasl]),
+        Shelf(section: .marks, systemImage: "textformat.superscript", topics: markTopics),
         Shelf(section: .shapes, systemImage: "square.on.circle", topics: shapes),
         Shelf(section: .numbers, systemImage: "number", topics: [numbers, signs, nonArabicLetters]),
     ].filter { !$0.topics.isEmpty }
@@ -274,7 +278,32 @@ enum ArabicTopicCatalog {
         return topics
     }()
 
+    /// The marks, then the one Special Rules page (the fourth Marks button of the Learn side since the
+    /// 2026-12-08 redesign; a wide tile at the shelf's end before it). Each special rule is
+    /// read off a mark of its own, and the Hamzatul WaSl tile leads into its exceptions (Abu,
+    /// 2026-12-08: "add a special rules things like the ishmaam the imaalah and hamzatul wasl against
+    /// the norm ... put it as an arabic alphabet section"). The nine were a shelf of their own under
+    /// this one for a day, then moved behind the one tile ("put speical rules all in one navigation
+    /// detail"): three rows of them pushed the shapes and the numbers off the screen.
+    private static let markTopics: [ArabicTopic] = {
+        var topics = [tashkeel, defaultTashkeel, wasl]
+        #if os(iOS)
+        topics.append(specialRules)
+        #endif
+        return topics
+    }()
+
     static let shapes: [ArabicTopic] = [baaHaa, laamAlif, maqsurahYaa]
+
+    /// The places Hafs reads against its own rules (`SpecialRule`), a page each, the tiles of the
+    /// Special Rules page (`SpecialRulesView`): the phone's.
+    static let specialRuleTopics: [ArabicTopic] = {
+        #if os(iOS)
+        return SpecialRule.allCases.map(\.topic)
+        #else
+        return []
+        #endif
+    }()
 
     /// What is done rather than read, the Arabic Practice resource's pages (2026-12-01): the test,
     /// then the drills in the order their pages come on the alphabet's shelves, then the tongue
@@ -305,6 +334,16 @@ enum ArabicTopicCatalog {
         specimen: VowelLettersView.specimen, face: .reader,
         aliases: ["Huroof al-Madd", "Huruf al-Madd", "Madd Letters", "حروف المد", "حروف العلة"],
         keywords: ["long vowels", "alif waaw yaa", "alif waw ya", "vowel or consonant", "consonant", "leen", "soft letters"])
+
+    /// The page the nine special rules sit on (`SpecialRulesView`, 2026-12-08), the last tile of the
+    /// MARKS shelf: the phone's, like the rule pages. Its specimen is the one imaalah of Hafs.
+    static let specialRules = ArabicTopic(
+        id: "specialRules", section: .marks,
+        title: ArabicTopic.Section.specialRules.title,
+        caption: String(localized: "Where Hafs reads against the norm"),
+        specimen: SpecialRule.imaalah.specimen, face: .uthmani,
+        aliases: ["Special Words", "Against the Norm", "Hafs Exceptions", "Exceptions"],
+        keywords: ["hafs", "exception", "special", "irregular", "rules"])
 
     /// How often each letter is written in the Quran (2026-12-07), as a chart: the phone's.
     static let quranLetters = ArabicTopic(
@@ -339,7 +378,8 @@ enum ArabicTopicCatalog {
     /// Every tier of the Reading Test, so "tanween" also finds the tier that drills it.
     static let readingTiers: [ArabicTopic] = ReadingTier.all.map { tier in
         ArabicTopic(id: "tier:" + tier.id, section: .readingTest,
-                    title: tier.title, caption: tier.summary, specimen: tier.specimen, face: .plain,
+                    title: tier.title, caption: tier.summary, specimen: tier.specimen,
+                    face: tier.display == .unmarked ? .dotted : .reader,
                     aliases: [tier.arabic],
                     keywords: ["tier", "reading test", "level"] + (tier.feature.map { [$0] } ?? []))
     }
@@ -397,6 +437,8 @@ enum ArabicTopicCatalog {
     /// still finds them: the row opens the page all the same.
     static let all: [ArabicTopic] = {
         var topics = shelves.flatMap(\.topics)
+        // Behind the one Special Rules tile, but each found by its own name.
+        topics += specialRuleTopics
         topics += practiceTopics
         topics += grammarShelf
         topics += quranWordsTopics
@@ -481,6 +523,11 @@ struct ArabicTopicDestination: View {
         case "quranLetters": QuranLettersView()
         case "vowelPractice": VowelOrConsonantPracticeView(letter: nil)
         case "tongueTwisters": TongueTwistersView()
+        case "specialRules": SpecialRulesView()
+        case let special where SpecialRule(topicID: special) != nil:
+            if let rule = SpecialRule(topicID: special) {
+                SpecialRuleView(rule: rule)
+            }
         #if HAS_QURAN
         case "quranWords": QuranWordsView()
         #endif

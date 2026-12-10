@@ -42,7 +42,7 @@ extension PropheciesView {
                       .text("Early in the seventh century Persia overran the Byzantine East: Damascus fell in 613 CE and Jerusalem in 614, and a Persian army reached the shore facing Constantinople itself. In those years, in Makkah, these verses came down:"),
                       .quran("30:2-5"),
                       .text("The span, bid' in Arabic, is a small number: three to nine. Ibn Abbas describes how Makkah took it:"),
-                      .card(.term("Bid'", arabic: "بِضۡعِ", meaning: "The span the verse gives: a small number, **three to nine** years.")),
+                      .card(.term("BiD‘", arabic: "بِضۡعِ", meaning: "The span the verse gives: a small number, **three to nine** years.")),
                       .hadith("tirmidhi:3193", cite: "Jami‘ at-Tirmidhi 3193; graded Sahih by al-Albani", arabic: 45...86, english: 34...95),
                   ]),
                   SignSection("WHAT HAPPENED", [
@@ -861,7 +861,7 @@ extension PropheciesView {
                           ArticleMoment("The musalla", "The funeral prayer", "The people in rows behind him; four takbirs"),
                       ], title: "One day, two lands")),
                       .text("No rider or ship could have carried that news from Abyssinia to Madinah in a day, yet the Companions who narrate it say it was the very day he died. He called the king 'your brother', and the prayer he led over a man buried far away is the main precedent jurists cite for the funeral prayer in absentia."),
-                      .card(.versus(ArticleVersus.Side("Any messenger", caption: "No rider or ship could have carried the news from Abyssinia to Madinah in a day"), ArticleVersus.Side("He announced it", caption: "On the very day the king died, the Companions say, and led the funeral prayer for “your brother”"), quranic: false)),
+                      .card(.versus(ArticleVersus.Side("Any messenger", caption: "No rider or ship could have carried the news from Abyssinia to Madinah in a day"), ArticleVersus.Side("He announced it", caption: "On the very day the king died, the Companions say, and led the funeral prayer for “your brother” (Sahih al-Bukhari 3877)"), quranic: false)),
                   ]),
               ]),
         .init(id: "tabuk-wind", title: "The wind at Tabuk",
@@ -1168,7 +1168,7 @@ extension PropheciesView {
                   ]),
                   SignSection("A NOTE", [
                       .text("The word he used, baaghiyah, comes from the root the Quran uses for a party of believers that wrongs another:"),
-                      .card(.term("Baaghiyah", arabic: "الْفِئَةُ الْبَاغِيَةُ", meaning: "**The transgressing party**: from the root the Quran uses for a party of believers that wrongs another (49:9).")),
+                      .card(.term("Al-Fi’ah al-Baaghiyah", arabic: "الْفِئَةُ الْبَاغِيَةُ", meaning: "**The transgressing party**: from the root the Quran uses for a party of believers that wrongs another (49:9).")),
                       .quran("49:9"),
                       .text("The ayah still calls both parties believers, and the Prophet said al-Hasan would reconcile two great parties of Muslims. So Ahl as-Sunnah hold that the Companions on the other side were Muslims who acted on their own judgment and erred, and they speak of both sides with respect."),
                       .card(.tree("Two parties of believers", note: "Ahl as-Sunnah speak of both sides with respect.", branches: [
@@ -1501,7 +1501,7 @@ extension PropheciesView {
                       .hadith("abudawud:4297", cite: "Sunan Abi Dawud 4297", arabic: 28...68, english: 4...79),
                       .text("Asked what that weakness, wahn, would be, he named two things:"),
                       .hadith("abudawud:4297", cite: "Sunan Abi Dawud 4297", arabic: 79...82, english: 92...99),
-                      .card(.term("Wahn", arabic: "الْوَهَنَ", meaning: "The weakness cast into the hearts: **love of the world and dislike of death**.")),
+                      .card(.term("Al-Wahan", arabic: "الْوَهَنَ", meaning: "The weakness cast into the hearts: **love of the world and dislike of death**.")),
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("The hadith gives no date, and its words have fitted more than one period. Many modern scholars see it most clearly in the colonial age. By the early twentieth century most Muslim lands, from Morocco to Indonesia, were ruled or controlled by European powers. After the First World War the Arab provinces of the Ottoman Empire were divided between Britain and France, broadly along the lines of the secret Sykes-Picot agreement of 1916, and in 1924 the caliphate itself was abolished."),
@@ -2173,8 +2173,8 @@ extension PropheciesView {
                       .text("The commentators report sayings of the Salaf about what it says and that it marks believer and disbeliever apart; Ibn Kathir gives these as reports. The narration that gives it the staff of Musa and the ring of Sulayman is graded weak by al-Albani and by every grader the shelf lists, so it is not quoted here."),
                       .card(.table("What rests on what", columns: ["Source", "What it gives"], rows: [
                           ["Surah an-Naml 27:82", "It comes out, and it speaks"],
-                          ["Abdullah ibn Amr (Muslim)", "Beside the sun from the west"],
-                          ["Hudhayfah ibn Usayd", "The third of the ten signs"],
+                          ["Abdullah ibn Amr (Sahih Muslim 2941)", "Beside the sun from the west"],
+                          ["Hudhayfah ibn Usayd (Sahih Muslim 2901)", "The third of the ten signs"],
                           ["Sayings of the Salaf", "Given as reports"],
                           ["Musa’s staff, Sulayman’s ring", "Weak: not quoted"],
                       ], note: "What is known is the verse and the two sound hadiths.")),
@@ -2199,7 +2199,7 @@ extension PropheciesView {
                   SignSection("WHAT THE SCHOLARS SAY", [
                       .text("The scholars place this in the age of Dajjal and Isa, not before it. Sahih Muslim records that seventy thousand Jews of Isfahan follow Dajjal when he comes out, and the long narration of an-Nawwaas has Isa kill him and then pursue those who stood with him; Ibn Kathir and an-Nawawi read the stone and the tree as the end of that battle, when the earth itself is made to speak for the believers. It is a thing Allah will bring about on that day, in that war, under that prophet. It is not a programme, and it was never given as one."),
                       .card(.timeline([
-                          ArticleMoment("First", "Dajjal comes out", "Seventy thousand Jews of Isfahan follow him (Sahih Muslim)"),
+                          ArticleMoment("First", "Dajjal comes out", "Seventy thousand Jews of Isfahan follow him (Sahih Muslim 2944)"),
                           ArticleMoment("Then", "Isa kills Dajjal", "And pursues those who stood with him"),
                           ArticleMoment("The end", "The stone and the tree speak", "The earth itself made to speak for the believers"),
                       ], title: "Where the scholars place it")),
@@ -2218,7 +2218,7 @@ extension PropheciesView {
                   SignSection("WHAT HE SAID", [
                       .text("Abu Hurayrah heard it in a single sentence, which al-Bukhari records twice and Muslim three times:"),
                       .hadith("bukhari:1591", cite: "Sahih al-Bukhari 1591", arabic: 34...39, english: 3...15),
-                      .card(.term("Dhul-Suwayqatayn", arabic: "ذُو السُّوَيْقَتَيْنِ", meaning: "**The man with two thin shanks**: a description. The hadith names him by it and by his land, and by nothing else.")),
+                      .card(.term("Dhus-Suwayqatayn", arabic: "ذُو السُّوَيْقَتَيْنِ", meaning: "**The man with two thin shanks**: a description. The hadith names him by it and by his land, and by nothing else.")),
                       .text("Ibn Abbas heard him say he could almost see the man at it:"),
                       .hadith("bukhari:1595", cite: "Sahih al-Bukhari 1595", arabic: 34...40, english: 4...25),
                       .text("But the House is visited until then, through the greatest of the signs:"),
@@ -2491,8 +2491,8 @@ extension PropheciesView {
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("The beginning is a matter of record. In Makkah the believers were a handful, hiding their prayer, tortured for it, driven out to Abyssinia and then to Madinah. The Arabic word ghareeb means a foreigner, someone with no people around him, and that is what a Muslim was in his own city. Within the Prophet's lifetime all of Arabia had entered Islam, and the strangeness seemed to have ended for good."),
-                      .text("The return is the part the scholars read with care. An-Nawawi read it as a dwindling: Islam would be held by few again, as at the start. Ibn Rajab, writing in the eighth century AH, gave the strangers a treatise of their own and described them as the people who hold to the Sunnah as the Companions knew it when their own people have left it: strangers not among unbelievers, but among Muslims."),
-                      .card(.versus(ArticleVersus.Side("As it began", caption: "In Makkah: a handful, hiding their prayer, tortured for it, driven out to Abyssinia and then Madinah"), ArticleVersus.Side("As it returns", caption: "Held by few again (an-Nawawi): strangers not among unbelievers, but among Muslims (Ibn Rajab)"), quranic: false)),
+                      .text("The return is the part the scholars read with care. An-Nawawi, passing on al-QaaDi IyaaD’s reading, took it as a dwindling: Islam would be held by few again, as at the start. Ibn Rajab, writing in the eighth century AH, gave the strangers a treatise of their own and described them as the people who hold to the Sunnah as the Companions knew it when their own people have left it: strangers not among unbelievers, but among Muslims."),
+                      .card(.versus(ArticleVersus.Side("As it began", caption: "In Makkah: a handful, hiding their prayer, tortured for it, driven out to Abyssinia and then Madinah"), ArticleVersus.Side("As it returns", caption: "Held by few again (an-Nawawi, SharH Sahih Muslim 2/177): strangers not among unbelievers, but among Muslims (Ibn Rajab, Kashf al-Kurbah, in Majmoo‘ Rasaa’il Ibn Rajab 1/319)"), quranic: false)),
                       .text("The word in Ibn Mas‘ud's narration, nuzzaa', is those who pull away from their tribes. The commentators took it in two ways that do not conflict: the first Muslims, who left their tribes for the religion, and anyone since who leaves what his people are on in order to hold to it."),
                       .card(.tree("Who are the strangers?", note: "Ibn Mas‘ud’s narration: strangers who have left their families and tribes.", branches: [
                           ArticleBranch("The first Muslims", "Who left their tribes for the religion"),
@@ -2696,7 +2696,7 @@ extension PropheciesView {
                   ]),
                   SignSection("WHAT HAPPENED", [
                       .text("Najd is high land, and whose Najd is meant depends on where the speaker stands. Ibn Hajar, following al-KhaTTaabi, explains that Madinah's Najd, the high country to its east, is the land of Iraq and what lies beyond it, and in Muslim's narrations the Prophet points east as he speaks. Ibn Baz and Ibn Uthaymin read it the same way. The hadith marks a direction, not a people."),
-                      .card(.term("Najd", arabic: "نَجْدِنَا", meaning: "**“Our Najd”**: high land. For Madinah, the high country to its east: Iraq and what lies beyond it (Ibn Hajar, following al-KhaTTaabi). A direction, not a people.")),
+                      .card(.term("Najdinaa", arabic: "نَجْدِنَا", meaning: "**“Our Najd”**: high land. For Madinah, the high country to its east: Iraq and what lies beyond it (Ibn Hajar, following al-KhaTTaabi, Fath al-Bari 13/47). A direction, not a people.")),
                       .text("What rose in that direction is a matter of record. The Khawaarij gathered at Harooraa' near Kufah in 37 AH and were fought at an-Nahrawaan the next year; Ali was killed in Kufah in 40 AH; al-Husayn was killed at Karbala in 61 AH. The first man to deny the divine decree did so in Basrah, as the hadith of Jibril in Sahih Muslim records, and the Jahmiyyah and the Mu‘tazilah took shape in the same lands. Saalim's words to the people of Iraq, quoted above, were spoken into the middle of it."),
                       .card(.timeline([
                           ArticleMoment("37 AH", "The Khawaarij gather at Harooraa'", "Near Kufah"),

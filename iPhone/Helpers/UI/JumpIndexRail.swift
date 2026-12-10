@@ -51,6 +51,18 @@ struct JumpIndexItem: Identifiable, Equatable {
 /// height cannot fit every label (a phone in landscape), it prints every other one with a dot
 /// between, as UIKit does; the finger still reaches every stop. While it shows, the list's own scroll
 /// indicator is off, as under UIKit's index: it runs down the same strip of the edge.
+private extension View {
+    /// The default design for a rail label, out of the app's rounded one (`appFontDesign`, iOS 16.1+).
+    @ViewBuilder
+    func railLabelDesign() -> some View {
+        if #available(iOS 16.1, *) {
+            fontDesign(.default)
+        } else {
+            self
+        }
+    }
+}
+
 struct JumpIndexRail: View {
     let items: [JumpIndexItem]
     let accent: Color
@@ -98,14 +110,25 @@ struct JumpIndexRail: View {
     /// ran out of the 16 pt gutter onto the cards and the Musnad's four-figure chapters printed "10…"
     /// (Abu, 2026-11-10: "Fix the right numbers theres overlap in the scrolling and whatnot"). Now it
     /// is as wide as the widest label at full size, and the rows make room for it (`listRoom`).
-    /// No condensed face for the long numbers: the app draws in SF Rounded, which has none, and
-    /// `.width(.condensed)` under it is silently dropped (measured).
-    private static let labelFont: Font = .system(size: 11, weight: .bold).monospacedDigit()
+    ///
+    /// The labels are SF condensed, 10 pt semibold, not the app's SF Rounded at 11 pt bold. A Musnad
+    /// chapter's "2440" in the rounded face took 27 pt and pushed every card 19 pt in, a column of
+    /// heavy four-figure numbers down the edge (Abu, 2026-12-08: "the numbers are toooooo big too
+    /// wide"). SF Rounded has no condensed cut, and `.width(.condensed)` under it is silently dropped
+    /// (measured 2026-11-10), so the labels set the default design themselves, as UIKit's own section
+    /// index does.
+    private static let labelSize: CGFloat = 10
+    private static let labelFont: Font = .system(size: labelSize, weight: .semibold, design: .default)
+        .width(.condensed).monospacedDigit()
 
-    /// `labelFont` as UIKit measures it, in the app's rounded design (`appFontDesign`).
+    /// `labelFont` as UIKit measures it.
     private static let measuringFont: UIFont = {
-        let font = UIFont.monospacedDigitSystemFont(ofSize: 11, weight: .bold)
-        return font.fontDescriptor.withDesign(.rounded).map { UIFont(descriptor: $0, size: 11) } ?? font
+        let font = UIFont.systemFont(ofSize: labelSize, weight: .semibold, width: .condensed)
+        let figures = font.fontDescriptor.addingAttributes([.featureSettings: [[
+            UIFontDescriptor.FeatureKey.type: kNumberSpacingType,
+            UIFontDescriptor.FeatureKey.selector: kMonospacedNumbersSelector,
+        ]]])
+        return UIFont(descriptor: figures, size: labelSize)
     }()
 
     /// Space each side of a label inside the column.
@@ -125,8 +148,8 @@ struct JumpIndexRail: View {
         return min(fitted, fixedLaneWidth)
     }
 
-    /// How far the list's rows move in so the column clears them: 4 pt for two figures (the juz
-    /// rail), 12 for three (an ayah rail on a long surah), 19 for four (the Musnad's chapters).
+    /// How far the list's rows move in so the column clears them: nothing for two figures (the juz
+    /// rail), a few points for three or four (a long surah's ayahs, a Musnad chapter's hadiths).
     /// Nothing without stops.
     static func listRoom(for items: [JumpIndexItem]) -> CGFloat {
         guard !items.isEmpty else { return 0 }
@@ -172,6 +195,8 @@ struct JumpIndexRail: View {
                 case .label(let index):
                     Text(verbatim: items[index].label)
                         .font(Self.labelFont)
+                        // Under the rounded design the condensed width would be dropped.
+                        .railLabelDesign()
                         .lineLimit(1)
                         // Full size wherever the column is fitted to the labels; only the fixed
                         // column before iOS 17 shrinks them.

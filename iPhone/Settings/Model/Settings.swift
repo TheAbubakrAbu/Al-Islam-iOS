@@ -1446,7 +1446,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// (`cloudBackup.` is this device's iCloud claim: which profile it writes, its device id, the
     /// history, the offer's seen flag; a reset that wiped it turned the backup off silently, and the
     /// next launch minted a new device id, so the device's own profile looked like another device's).
-    static let deviceOnlyStoragePrefixes: [String] = ["watchSync.", "cloudBackup."]
+    /// `whatsNew.`: the version this device was last shown What's New for (WhatsNew.swift).
+    static let deviceOnlyStoragePrefixes: [String] = ["watchSync.", "cloudBackup.", "whatsNew."]
 
     /// A keep-content reset spares these along with the content, because they are neither a
     /// preference nor content. A full erase deletes them: it IS a fresh install, and
@@ -3941,7 +3942,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }
     static func isHijaziFontName(_ name: String) -> Bool { HijaziMarkStyle(rawValue: name) != nil }
     /// What a five-way face picker shows for a stored name: every Hijazi mark style reads as "Hijazi".
-    static func pickerFaceName(for name: String) -> String { isHijaziFontName(name) ? hijaziFontName : name }
+    static func pickerFaceName(for name: String) -> String {
+        if name == hafsUthmaniProseFontName { return hafsUthmaniFontName }
+        return isHijaziFontName(name) ? hijaziFontName : name
+    }
     /// The Hijazi mark style the Quran font picker is on, or the default (light) one when it is on
     /// another face: what "Hijazi" means everywhere that offers a single Hijazi entry.
     static var currentHijaziFontName: String {

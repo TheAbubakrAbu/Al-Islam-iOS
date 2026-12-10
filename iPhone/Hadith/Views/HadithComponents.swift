@@ -66,32 +66,15 @@ struct HadithReferenceView: View {
                         .applyConditionalListStyle()
                     }
                 } else {
-                    VStack(spacing: 10) {
-                        Image(systemName: "questionmark.circle")
-                            .font(.largeTitle)
-                            .foregroundStyle(.secondary)
-
-                        Text(chapter.map { "No hadith \(hadith) in chapter \($0) of \(book.displayTitle)." }
-                             ?? "No hadith numbered \(HadithCatalogBook.displayNumber(requestedNumber)) in \(book.displayTitle).")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding()
+                    EmptyStateView(chapter.map { "No hadith \(hadith) in chapter \($0) of \(book.displayTitle)." }
+                                   ?? "No hadith numbered \(HadithCatalogBook.displayNumber(requestedNumber)) in \(book.displayTitle).",
+                                   symbol: "number", size: .page)
+                        .padding()
                 }
             } else {
                 // The pack is bundled, so this only shows if its file is missing from the app itself.
-                VStack(spacing: 10) {
-                    Image(systemName: "exclamationmark.triangle")
-                        .font(.largeTitle)
-                        .foregroundStyle(.secondary)
-
-                    Text("\(book.displayTitle) could not be opened.")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding()
+                EmptyStateView("\(book.displayTitle) could not be opened.", symbol: "book.closed", tint: .orange, size: .page)
+                    .padding()
             }
         }
         .navigationTitle(book.displayReference(chapter.map { "\($0):\(hadith)" } ?? requestedNumber))

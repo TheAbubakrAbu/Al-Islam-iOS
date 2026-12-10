@@ -107,6 +107,9 @@ struct AlIslamApp: App {
                 // A newer version on the App Store is offered when the app opens (AppUpdateCheck.swift);
                 // it waits for the reveal and for the screen to be free, like the review ask above.
                 .appUpdatePrompt()
+                // What changed, the first time the app opens after an update (WhatsNew.swift). It goes
+                // before the update dialog and the review ask, which wait while it is up.
+                .whatsNewPrompt()
                 // Set ABOVE (outside) the two modifiers above too: the copy inside `rootContent` sits
                 // BELOW them in the tree, and environment only flows down, so an
                 // `@Environment(\.appRevealed)` read up here would see the key's default (true). (The

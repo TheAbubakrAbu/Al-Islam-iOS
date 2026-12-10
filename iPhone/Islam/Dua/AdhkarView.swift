@@ -864,15 +864,12 @@ struct AdhkarView: View {
         if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
            !commonDhikrItems.contains(where: { matchesSearch($0) }) {
             #if os(iOS)
-            Text(aiHits.isEmpty
-                 ? String(localized: "No remembrances match your search.")
-                 : String(localized: "No keyword matches; see the AI results above."))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            EmptyStateView(aiHits.isEmpty
+                           ? String(localized: "No remembrances match your search.")
+                           : String(localized: "No keyword matches; see the AI results above."),
+                           symbol: "magnifyingglass")
             #else
-            Text("No remembrances match your search.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            EmptyStateView("No remembrances match your search.", symbol: "magnifyingglass")
             #endif
         }
     }

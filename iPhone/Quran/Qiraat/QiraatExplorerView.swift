@@ -837,13 +837,8 @@ struct QiraatExplorerView: View {
     }
 
     private var loadingRow: some View {
-        HStack(spacing: 10) {
-            ProgressView()
-            Text("Lining up the riwayat…")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, minHeight: 72)
+        LoadingStateView("Lining up the riwayat…", symbol: "arrow.left.and.right.text.vertical")
+            .frame(maxWidth: .infinity, minHeight: 72)
     }
 
     private func readAlikeRow(_ title: String, detail: String) -> some View {
@@ -1267,8 +1262,18 @@ struct QiraatSiteReadingRow: View {
                     // the Arabic interface; the row around them follows it.
                     .leftToRightContent()
             }
-            if site.sharedEnglish == nil, !reading.english.isEmpty {
+            // A one-sense site says its meaning once, under the readings (`QiraatSiteCopy.footer`).
+            if site.sharedEnglish == nil, site.oneMeaning == nil, !reading.english.isEmpty {
                 Text(reading.english)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .leftToRightContent()
+            }
+            // The reference's word on the form ("This is a passive form IV verb."): why two readings
+            // of one sense are put in different English, and what a reading of another sense does.
+            if !reading.explanation.isEmpty {
+                Text(reading.explanation)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1278,22 +1283,34 @@ struct QiraatSiteReadingRow: View {
         // `OneRow`, not a `Group`: this is a List row on the explorer, and a Group round a branch
         // leaves it a branch.
         return OneRow {
-            if stacked {
-                VStack(alignment: .leading, spacing: 6) {
-                    arabic
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
-                        .environment(\.layoutDirection, .leftToRight)
-                    details
-                        .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 8) {
+                if stacked {
+                    VStack(alignment: .leading, spacing: 6) {
+                        arabic
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
+                            .environment(\.layoutDirection, .leftToRight)
+                        details
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
+                    HStack(alignment: .center, spacing: 14) {
+                        details
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        arabic
+                            .fixedSize()
+                    }
                 }
-            } else {
-                HStack(alignment: .center, spacing: 14) {
-                    details
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    arabic
-                        .fixedSize()
+                // The notes on the words that change (a silah, a haa of the pronoun) take the row's
+                // whole width, under the words as well as the readers: beside the Arabic, a reader
+                // column as narrow as one name squeezed each note to a word a line.
+                if !reading.notes.isEmpty {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(reading.notes) { note in
+                            QiraatSiteNoteChip(note: note, accent: accent, fontName: fontName)
+                        }
+                    }
                 }
             }
         }
@@ -1330,6 +1347,32 @@ struct QiraatSiteReadingRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+    }
+}
+
+/// One change a reading makes to one word that the reference does not name, as a pill: the word in
+/// the accent and what its print marks on it ("Plural mīm linked with a small wāw").
+struct QiraatSiteNoteChip: View {
+    let note: QiraatSiteNote
+    let accent: Color
+    let fontName: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text(verbatim: note.word)
+                .font(.custom(fontName, size: 18, relativeTo: .body))
+                .foregroundColor(accent)
+                .environment(\.layoutDirection, .rightToLeft)
+                .fixedSize()
+            Text(verbatim: note.text)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.opacity(0.10)))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -1391,8 +1434,8 @@ struct QiraatReadersFlow: View {
         }
         .buttonStyle(.plain)
         // The card's arrow at the chip that asked.
-        .popover(isPresented: Binding(get: { explaining == qiraah.id },
-                                      set: { if !$0, explaining == qiraah.id { explaining = nil } })) {
+        .cardPopover(isPresented: Binding(get: { explaining == qiraah.id },
+                                          set: { if !$0, explaining == qiraah.id { explaining = nil } })) {
             QiraahCard(qiraah: qiraah, accent: accent) { profile in
                 explaining = nil
                 // The page rises once the card has gone.
@@ -1493,7 +1536,7 @@ struct QiraahCard: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(16)
-        .frame(width: 320, alignment: .leading)
+        .popoverCardWidth(320)
     }
 
     /// A full-width tinted button at the card's foot, as a hadith term's card opens its tree.
@@ -1739,7 +1782,7 @@ struct RiwayahCardModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .popover(isPresented: $isPresented) {
+            .cardPopover(isPresented: $isPresented) {
                 QiraahCard(qiraah: .picking(tag), accent: accent, focus: .picked(line: line, badge: badge)) { profile in
                     isPresented = false
                     // The page rises once the card has gone.
@@ -1911,8 +1954,8 @@ struct QiraatSiteHeader: View {
             .fixedSize()
         }
         .buttonStyle(.plain)
-        .popover(isPresented: Binding(get: { explaining == term },
-                                      set: { if !$0, explaining == term { explaining = nil } })) {
+        .cardPopover(isPresented: Binding(get: { explaining == term },
+                                          set: { if !$0, explaining == term { explaining = nil } })) {
             QiraatSiteTermCard(term: term, accent: accent)
                 .qiraahCardPresentation()
         }
@@ -1973,7 +2016,7 @@ struct QiraatSiteTermCard: View {
         // A section header writes its words in capitals; the card is prose.
         .textCase(nil)
         .padding(16)
-        .frame(width: 320, alignment: .leading)
+        .popoverCardWidth(320)
     }
 }
 
@@ -1990,6 +2033,7 @@ enum QiraatSiteCopy {
     static func footer(_ site: QiraatSite) -> String? {
         // The reference's renderings carry their own quotation marks.
         let shared = site.sharedEnglish.map { String(localized: "Every reading here is rendered \($0).") }
+            ?? site.oneMeaning.map(QiraatVariantsStore.oneMeaningLine)
         let parts = [shared, site.note.isEmpty ? nil : site.note].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }

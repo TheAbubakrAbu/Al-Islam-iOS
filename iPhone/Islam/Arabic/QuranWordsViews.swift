@@ -56,11 +56,7 @@ struct QuranWordsView: View {
                     moreSection
                 } else {
                     Section {
-                        HStack {
-                            Spacer()
-                            ProgressView()
-                            Spacer()
-                        }
+                        LoadingStateView(message: nil, symbol: "character.book.closed", size: .page)
                     }
                 }
             }
@@ -473,7 +469,9 @@ struct QuranWordRow: View {
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 6) {
                             if !word.root.isEmpty {
+                                // The reader's Islam-tab face, not the system one (Abu, 2026-12-09).
                                 Text(word.root)
+                                    .islamArabicFace(base: 12, relativeTo: .caption)
                                     .font(.caption.weight(.semibold))
                                     .foregroundColor(appearance.accent)
                                     .environment(\.layoutDirection, .rightToLeft)
@@ -540,8 +538,7 @@ struct QuranWordStudySheet: View {
                              startTab: word.root.isEmpty ? .meaning : .root)
                 .environmentObject(Settings.shared)
         } else {
-            Text("The Quran is still loading. Try again in a moment.")
-                .foregroundStyle(.secondary)
+            EmptyStateView("The Quran is still loading. Try again in a moment.", symbol: "book", tint: .orange, size: .page)
                 .padding()
                 .smallMediumSheetPresentation()
         }
@@ -603,11 +600,7 @@ struct QuranWordsSessionView: View {
                         questionSections(questions[index])
                     } else {
                         Section {
-                            HStack {
-                                Spacer()
-                                ProgressView()
-                                Spacer()
-                            }
+                            LoadingStateView(message: nil, symbol: "character.book.closed", size: .page)
                         }
                     }
                 }

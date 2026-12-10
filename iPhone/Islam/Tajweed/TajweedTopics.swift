@@ -273,17 +273,19 @@ struct TajweedMakharijView: View {
 
                     ArticleParagraph(verbatim: String(localized: "This section focuses on awareness, not memorization. The goal is to know where a sound comes from and what moves to produce it."))
 
-                    Image("Makhaarij1")
+                    // The asset names keep the old spelling: a 4.6.7 sweep respelled them "Makhaarij"
+                    // and both pictures went blank (MakhrajChartAssetTests pins the names).
+                    Image("Makharij1")
                         .resizable()
                         .scaledToFit()
                         .cornerRadius(24)
-                        .focusableImage("Makhaarij1", title: String(localized: "Makhaarij al-Huroof"))
+                        .focusableImage("Makharij1", title: String(localized: "Makhaarij al-Huroof"))
 
-                    Image("Makhaarij2")
+                    Image("Makharij2")
                         .resizable()
                         .scaledToFit()
                         .cornerRadius(24)
-                        .focusableImage("Makhaarij2", title: String(localized: "Makhaarij al-Huroof"))
+                        .focusableImage("Makharij2", title: String(localized: "Makhaarij al-Huroof"))
 
                     ArticleParagraph(verbatim: String(localized: "Use these diagrams as references, not something to stare at while reciting. Over time, correct makharij become muscle memory."))
                 }
@@ -1084,8 +1086,8 @@ struct TajweedIdghamIkhfaView: View {
                     ArticleParagraph(verbatim: String(localized: "The MuSHaf often hints whether tanween is normal idhaar or whether a special noon sakinah rule is coming."))
 
                     TajweedWordCard(String(localized: "Two ways of writing tanween"), words: [
-                        TajweedWord("رٞ  لٖ  رٗ", String(localized: "special tanween marks"), note: String(localized: "Apply ikhfaa, idghaam, iqlaab, or ghunnah by the next letter")),
-                        TajweedWord("نٌ  قٍ  بً", String(localized: "normal tanween marks"), note: String(localized: "Usually clear idhaar when followed by idhaar letters")),
+                        TajweedWord("رٗ  لٖ  رٞ", String(localized: "special tanween marks"), note: String(localized: "Apply ikhfaa, idghaam, iqlaab, or ghunnah by the next letter")),
+                        TajweedWord("بً  قٍ  نٌ", String(localized: "normal tanween marks"), note: String(localized: "Usually clear idhaar when followed by idhaar letters")),
                     ])
                 }
 
@@ -1627,13 +1629,13 @@ struct TajweedWaqfView: View {
                     TajweedKeyLine(String(localized: "The Golden Rule of Waqf: every vowel at the end of a word becomes a sukun when stopping, except special cases."), systemImage: "star.fill")
                 }
 
-                Section(header: ArticleHeader(String(localized: "1. FINAL DAMMAH, FATHAH, OR KASRAH"))) {
+                Section(header: ArticleHeader(String(localized: "1. FINAL FATHAH, KASRAH, OR DAMMAH"))) {
                     ArticleParagraph(verbatim: String(localized: "When stopping, the vowel is dropped, and the letter becomes saakin."))
 
                     TajweedWordCard(String(localized: "Connected → Stopping"), words: [
                         TajweedWord("ٱلۡعَٰلَمِينَ ← ٱلۡعَٰلَمِينۡ", "al-'alamina → al-'alamin"),
-                        TajweedWord("نَسۡتَعِينُ ← نَسۡتَعِينۡ", "nasta'inu → nasta'in"),
                         TajweedWord("ٱلۡكِتَٰبِ ← ٱلۡكِتَٰبۡ", "al-kitabi → al-kitab"),
+                        TajweedWord("نَسۡتَعِينُ ← نَسۡتَعِينۡ", "nasta'inu → nasta'in"),
                     ], stacked: true, size: 23)
 
                     ArticleParagraph(verbatim: String(localized: "The sound is cut cleanly, without adding extra vowels."))
@@ -1643,8 +1645,8 @@ struct TajweedWaqfView: View {
                     ArticleParagraph(verbatim: String(localized: "Tanween is never pronounced when stopping."))
 
                     TajweedWordCard(String(localized: "Tanween at a stop"), words: [
-                        TajweedWord("بَصِيرٌ ← بَصِيرۡ", String(localized: "Dammatayn: dropped")),
                         TajweedWord("عَلِيمٍ ← عَلِيمۡ", String(localized: "Kasratayn: dropped")),
+                        TajweedWord("بَصِيرٌ ← بَصِيرۡ", String(localized: "Dammatayn: dropped")),
                         TajweedWord("رَحۡمَةً ← رَحۡمَهۡ", String(localized: "Fathatayn on ة: a sakin ha, no alif")),
                         TajweedWord("كِتَٰبًا ← كِتَٰبَا", String(localized: "Fathatayn + alif: the alif stays")),
                     ], stacked: true, size: 23)

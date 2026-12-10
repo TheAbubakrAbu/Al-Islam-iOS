@@ -48,7 +48,7 @@
     verbal: "The Verbal Sentence", kaana: "Kaana and Its Sisters", inna: "Inna and Its Sisters",
     idaafah: "IDaafah", adjectives: "Adjectives", objects: "The Five Objects", "haal-tamyeez": "Haal and Tamyeez",
     exception: "Exception with Illaa", negation: "Negation and Questions", conditional: "If and Then",
-    faatiha: "Al-Faatiha, Word by Word", terms: "Grammar Terms"
+    faatiha: "Al-Faatiha, Word by Word", "in-numbers": "Grammar in Numbers", terms: "Grammar Terms"
   };
   var KINDS = ["quran", "hadith", "article", "sunnah", "prophecy", "sign", "miracle", "name", "islam", "tajweed",
                "lesson", "grammar", "tafsir", "translations", "qiraah", "explanation", "tab"];

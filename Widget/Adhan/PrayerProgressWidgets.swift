@@ -776,6 +776,13 @@ struct FastingCountdownSkyWidget: Widget {
 
 /// The whole day in one accessoryRectangular strip: a column per mandatory prayer - abbreviation, its
 /// symbol, and its time - with the current one at full strength and the rest dimmed.
+///
+/// Every column is set at ONE size, the largest the whole row fits at. Each text used to shrink on its
+/// own (`minimumScaleFactor`) to fit its fifth of 160pt, so "12:30 PM" came out smaller than "5:30 AM"
+/// beside it, the labels over them sat at different heights, and the row filled half the widget's
+/// height (Abu, 2026-12-08, a lock screen photo: "the text for the times are different looks so
+/// hideous"). The times drop AM/PM, which is what pushed them to 9pt: five of them in order, from Fajr
+/// to Isha, say which half of the day each is in. A 24-hour phone gets its own "17:30".
 @available(iOS 16.0, *)
 struct PrayerRowLockView: View {
     var entry: PrayersProvider.Entry
@@ -784,33 +791,56 @@ struct PrayerRowLockView: View {
         entry.prayers.filter { Settings.adhanEligiblePrayerNames.contains($0.nameTransliteration) }
     }
 
+    /// The sizes the row tries, largest first. `ViewThatFits` takes the first whose texts all fit at full
+    /// size, so the five columns can never disagree.
+    private static let sizes: [CGFloat] = [13, 12, 11, 10]
+
     var body: some View {
         if rowPrayers.isEmpty {
             Text("Open app to get prayer times")
                 .font(.caption)
         } else {
-            HStack(alignment: .center, spacing: 4) {
-                ForEach(rowPrayers, id: \.nameTransliteration) { prayer in
-                    let isCurrent = isCurrentPrayer(prayer, entry: entry)
-
-                    VStack(spacing: 2) {
-                        Text(prayerAbbreviation(prayer))
-                            .font(.system(size: 10, weight: isCurrent ? .bold : .semibold))
-
-                        Image(systemName: prayer.image)
-                            .font(.system(size: 10))
-
-                        Text(prayer.time, style: .time)
-                            .font(.system(size: 9).monospacedDigit())
-                    }
-                    .frame(maxWidth: .infinity)
-                    .opacity(isCurrent ? 1 : 0.6)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+            ViewThatFits(in: .horizontal) {
+                ForEach(Self.sizes, id: \.self) { size in
+                    row(size: size)
                 }
+                // Past the smallest size (a very long localized label): that size, shrunk as one.
+                row(size: Self.sizes.last ?? 10)
+                    .minimumScaleFactor(0.7)
             }
         }
     }
+
+    private func row(size: CGFloat) -> some View {
+        // A gap of half the type size at least, so the chosen size never runs two times together
+        // ("12:03 2:33" read as one number at a size that only just fit).
+        HStack(alignment: .top, spacing: (size / 2).rounded()) {
+            ForEach(rowPrayers, id: \.nameTransliteration) { prayer in
+                let isCurrent = isCurrentPrayer(prayer, entry: entry)
+
+                VStack(spacing: 3) {
+                    Text(prayerAbbreviation(prayer))
+                        .font(.system(size: size, weight: isCurrent ? .bold : .semibold))
+
+                    // One height for every symbol: the sunrise ones are shorter than the moon, and a
+                    // symbol's own height moved its column's time up or down.
+                    Image(systemName: prayer.image)
+                        .font(.system(size: size + 1))
+                        .frame(height: size + 4)
+
+                    Text(prayer.time, format: Self.clockTime)
+                        .font(.system(size: size, weight: isCurrent ? .bold : .medium).monospacedDigit())
+                }
+                .fixedSize()
+                .frame(maxWidth: .infinity)
+                .opacity(isCurrent ? 1 : 0.6)
+            }
+        }
+        .lineLimit(1)
+    }
+
+    /// "5:30", "12:30" ("05:30", "17:30" on a 24-hour phone): the hour and minute without the day half.
+    private static let clockTime = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .omitted)).minute()
 }
 
 @available(iOS 16.0, *)
@@ -1075,10 +1105,17 @@ struct PrayerRingLockView: View {
                 // allowed to shrink, was set at its floor although the row then took its 44 pt.
                 .fixedSize(horizontal: false, vertical: true)
 
+                // The location arrow before the city, as on every other widget that names one
+                // (Abu, 2026-12-08: "for prayer ring use the location sf sumbol").
                 if !entry.currentCity.isEmpty {
-                    WidgetCityText(city: entry.currentCity)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 3) {
+                        Image(systemName: "location.fill")
+                            .font(.system(size: 9))
+                            .accessibilityHidden(true)
+                        WidgetCityText(city: entry.currentCity)
+                    }
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
                 }
             }
             .lineLimit(1)

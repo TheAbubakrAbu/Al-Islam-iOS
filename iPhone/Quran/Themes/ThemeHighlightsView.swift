@@ -99,9 +99,7 @@ struct ThemeHighlightsView: View {
             surahPicker
 
             if sections.isEmpty {
-                Text("No passage outline for this surah.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                EmptyStateView("No passage outline for this surah.", symbol: "text.alignleft")
             }
 
             ForEach(sections) { section in
