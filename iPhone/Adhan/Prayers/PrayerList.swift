@@ -66,20 +66,19 @@ struct PrayerList: View {
         case grid = "Prayer Grid"
         case list = "Prayer List"
         case split = "Prayer Split"
-        /// Every prayer side by side on one line, name over icon over time (Abu, 2026-12-10, from
-        /// Tilawa's prayer strip: "the prayers being one line as an option").
+        /// Name over icon over time, adding rows when the prayers do not fit side by side.
         case row = "Prayer Row"
 
         var id: String { rawValue }
 
         var displayName: String {
             switch self {
-            case .tiles: return String(localized: "TILES")
-            case .centeredTiles: return String(localized: "CENTERED TILES")
-            case .grid: return String(localized: "GRID")
-            case .list: return String(localized: "LIST")
-            case .split: return String(localized: "SPLIT")
-            case .row: return String(localized: "ONE ROW")
+            case .tiles: return String(localized: "Glass Cards")
+            case .centeredTiles: return String(localized: "Filled Cards")
+            case .grid: return String(localized: "Simple Grid")
+            case .list: return String(localized: "List")
+            case .split: return String(localized: "Two Columns")
+            case .row: return String(localized: "Compact Rows")
             }
         }
 
@@ -676,33 +675,27 @@ struct PrayerList: View {
         .frame(maxWidth: .infinity, alignment: .top)
     }
 
-    /// One Row: every prayer on one line, name over icon over time, the current one in an accent well
-    /// (Abu, 2026-12-10, from Tilawa's prayer strip). Up to six (the day's five and sunrise, or the
-    /// four of Qasr) share the row's width equally; with the optional times on (up to nine) the cells
-    /// would be too narrow to read, so the row scrolls sideways instead, each cell as wide as the
-    /// widest.
-    ///
-    /// When the six don't fit at the reader's text size (large type, a long translation) the whole
-    /// row steps down a size or two together, never one name on its own (`ShrinkTogether`): a name
-    /// left smaller than its neighbours, or cut to "Shur...", read as broken. Past that it wraps to
-    /// two lines of three (two of two for Qasr) at the reader's own size, every prayer still in view,
-    /// rather than scrolling the last ones out of sight.
+    /// Compact Rows keeps the reader's text size and adds rows when names or optional times need
+    /// more room. Every candidate measures the widest cell, so no prayer is clipped or scrolled away.
     @ViewBuilder
     private func rowContent(prayers: [Prayer], isComparisonBaseline: Bool = false, highlightsCurrent: Bool = true) -> some View {
         Group {
-            if prayers.count <= Self.rowMaximumSharedCells {
-                ShrinkTogether {
+            if #available(iOS 16.0, watchOS 9.0, *) {
+                ViewThatFits(in: .horizontal) {
                     rowBoard(prayers: prayers, columns: prayers.count, isComparisonBaseline: isComparisonBaseline,
                              highlightsCurrent: highlightsCurrent)
-                } fallback: {
-                    rowWrapped(prayers: prayers, isComparisonBaseline: isComparisonBaseline,
-                               highlightsCurrent: highlightsCurrent)
+                    rowBoard(prayers: prayers, columns: min(prayers.count, 4), isComparisonBaseline: isComparisonBaseline,
+                             highlightsCurrent: highlightsCurrent)
+                    rowBoard(prayers: prayers, columns: min(prayers.count, 3), isComparisonBaseline: isComparisonBaseline,
+                             highlightsCurrent: highlightsCurrent)
+                    rowBoard(prayers: prayers, columns: min(prayers.count, 2), isComparisonBaseline: isComparisonBaseline,
+                             highlightsCurrent: highlightsCurrent)
+                    rowBoard(prayers: prayers, columns: 1, isComparisonBaseline: isComparisonBaseline,
+                             highlightsCurrent: highlightsCurrent)
                 }
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    rowBoard(prayers: prayers, columns: prayers.count, minimumCellWidth: Self.rowScrollingCellWidth,
-                             isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
-                }
+                rowBoard(prayers: prayers, columns: 2, isComparisonBaseline: isComparisonBaseline,
+                         highlightsCurrent: highlightsCurrent)
             }
         }
         // Most of the card's width: six names side by side need it more than the row needs its inset.
@@ -711,42 +704,20 @@ struct PrayerList: View {
         expandedPrayerDetail(for: prayers)
     }
 
-    private static let rowMaximumSharedCells = 6
     private static let rowCellSpacing: CGFloat = 3
-    /// A scrolling cell is never narrower than this (about a sixth of the row), so short names like
-    /// "Asr" don't leave a cramped little cell.
-    private static let rowScrollingCellWidth: CGFloat = 56
 
     /// The cells in `columns` equal columns, every cell as wide as the widest: offered the row they
     /// share it equally, and asked their ideal they ask for the widest cell's width once per column,
-    /// which is what `ShrinkTogether` and `ViewThatFits` measure.
-    private func rowBoard(prayers: [Prayer], columns: Int, minimumCellWidth: CGFloat = 0, isComparisonBaseline: Bool,
+    /// which is what `ViewThatFits` measures.
+    private func rowBoard(prayers: [Prayer], columns: Int, isComparisonBaseline: Bool,
                           highlightsCurrent: Bool) -> some View {
         SummaryTileGrid(columns: max(columns, 1), spacing: 6, columnSpacing: Self.rowCellSpacing) {
-            rowCells(prayers: prayers, minimumWidth: minimumCellWidth, isComparisonBaseline: isComparisonBaseline,
+            rowCells(prayers: prayers, isComparisonBaseline: isComparisonBaseline,
                      highlightsCurrent: highlightsCurrent)
         }
     }
 
-    /// The row too wide even two sizes down: half the prayers to a line (three and three), or two to a
-    /// line when even three don't fit, the text at the reader's own size.
-    @ViewBuilder
-    private func rowWrapped(prayers: [Prayer], isComparisonBaseline: Bool, highlightsCurrent: Bool) -> some View {
-        let half = (prayers.count + 1) / 2
-        if #available(iOS 16.0, watchOS 9.0, *) {
-            ViewThatFits(in: .horizontal) {
-                rowBoard(prayers: prayers, columns: half, isComparisonBaseline: isComparisonBaseline,
-                         highlightsCurrent: highlightsCurrent)
-                rowBoard(prayers: prayers, columns: min(half, 2), isComparisonBaseline: isComparisonBaseline,
-                         highlightsCurrent: highlightsCurrent)
-            }
-        } else {
-            rowBoard(prayers: prayers, columns: half, isComparisonBaseline: isComparisonBaseline,
-                     highlightsCurrent: highlightsCurrent)
-        }
-    }
-
-    private func rowCells(prayers: [Prayer], minimumWidth: CGFloat, isComparisonBaseline: Bool,
+    private func rowCells(prayers: [Prayer], isComparisonBaseline: Bool,
                           highlightsCurrent: Bool) -> some View {
         let currentName = currentPrayerName
         let currentIndex = prayers.firstIndex { $0.nameTransliteration == live.currentPrayer?.nameTransliteration }
@@ -768,7 +739,6 @@ struct PrayerList: View {
                 accent: accent,
                 trackerMark: isComparisonBaseline ? nil : trackerMark(for: prayer)
             )
-            .frame(minWidth: minimumWidth, maxWidth: .infinity)
             .contentShape(Rectangle())
             .onTapGesture {
                 togglePrayerExpansion(for: prayer)
@@ -1890,6 +1860,8 @@ private struct PrayerGlassTile<Bell: View>: View {
                 Text(prayer.compactDisplayName)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(color)
+                    .lineLimit(nil)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 // The tracker is the phone's; the watch compiles this struct but never draws it.
                 #if os(iOS)
@@ -1943,6 +1915,9 @@ private struct PrayerCenteredTile<Bell: View>: View {
                 Text(prayer.compactDisplayName)
                     .font(.subheadline.weight(isCurrent ? .heavy : .bold))
                     .foregroundColor(color)
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 // The tracker is the phone's; the watch compiles this struct but never draws it.
                 #if os(iOS)
@@ -1986,6 +1961,9 @@ private struct PrayerGridCell: View {
 
                 Text(prayer.compactDisplayName)
                     .font(.subheadline.weight(.bold))
+                    .lineLimit(nil)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 #if os(iOS)
                 PrayerMarkDot(mark: trackerMark)
@@ -2000,7 +1978,7 @@ private struct PrayerGridCell: View {
     }
 }
 
-/// One cell of the One Row layout: the name, the icon, then the time, centred, on nothing; the current
+/// One cell of Compact Rows: the name, the icon, then the time, centred, on nothing; the current
 /// prayer's cell sits in the accent well (the Centered Tiles' `PrayerCellWell`), so the one that
 /// matters reads along the line. The time drops AM/PM: six clocks side by side have no room for it,
 /// and the order of the day already says which is which (VoiceOver still reads the full time from the
@@ -2019,6 +1997,9 @@ private struct PrayerRowCell: View {
         VStack(spacing: 6) {
             Text(prayer.compactDisplayName)
                 .font(.caption.weight(isCurrent ? .heavy : .semibold))
+                .lineLimit(nil)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
 
             Image(systemName: prayer.image)
                 .font(.title3)
@@ -2029,8 +2010,7 @@ private struct PrayerRowCell: View {
                 .font(.subheadline.weight(.semibold).monospacedDigit())
         }
         .foregroundColor(color)
-        // No `.minimumScaleFactor`: the row shrinks every cell together (`ShrinkTogether`), and a
-        // name shrinking on its own would hide the overflow that measures.
+        // Names can wrap in the final single-column fallback; the clock stays on one line.
         .lineLimit(1)
         .padding(.vertical, 10)
         .padding(.horizontal, 3)
@@ -2100,7 +2080,8 @@ private struct SplitPrayerRow: View {
         HStack(spacing: 5) {
             Text(prayer.compactDisplayName)
                 .font(.footnote.weight(isCurrent ? .heavy : .bold))
-                .lineLimit(1)
+                .lineLimit(stacked ? nil : 1)
+                .fixedSize(horizontal: false, vertical: true)
                 .layoutPriority(1)
 
             #if os(iOS)

@@ -261,7 +261,7 @@ struct AdhanView: View {
         Menu {
             Picker("Prayer Times Layout", selection: prayerLayoutSelection) {
                 ForEach(PrayerList.PrayerDisplayMode.allCases) { mode in
-                    Label(mode.displayName.capitalized, systemImage: mode.menuSymbol).tag(mode.rawValue)
+                    Label(mode.displayName, systemImage: mode.menuSymbol).tag(mode.rawValue)
                 }
             }
             .pickerStyle(.inline)
@@ -269,7 +269,7 @@ struct AdhanView: View {
             // The second Text is the row's subtitle (the Files app's Sort By): which layout is on,
             // without opening the submenu.
             Label("Prayer Times Layout", systemImage: layout.menuSymbol)
-            Text(layout.displayName.capitalized)
+            Text(layout.displayName)
         }
     }
 

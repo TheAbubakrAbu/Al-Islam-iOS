@@ -344,7 +344,7 @@ struct SettingsAdhanView: View {
         Section(header: Text("LAYOUT")) {
             Picker(selection: $prayerDisplayModeRawValue) {
                 ForEach(PrayerList.PrayerDisplayMode.allCases) { mode in
-                    Text(mode.displayName.capitalized).tag(mode.rawValue)
+                    Text(mode.displayName).tag(mode.rawValue)
                 }
             } label: {
                 Text("Prayer Times Layout")
@@ -2002,7 +2002,7 @@ extension SettingsSearchEntry {
         .init(title: "Prayer Tracker on the Adhan Tab", path: "Prayer Settings", keywords: "prayer tracker show hide remove collapse fold put away card streak checklist marks adhan tab", destination: .prayerSettings),
         .init(title: "At a Glance on the Adhan Tab", path: "Prayer Settings", keywords: "at a glance tiles show hide remove collapse fold put away qibla daylight fasting moon distance simple mode adhan tab", destination: .prayerSettings),
         .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .prayerSettings, isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
-        .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles grid list split row one line layout columns prayer times view display", destination: .prayerSettings),
+        .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles glass filled cards simple grid list split two columns compact rows wrapping layout prayer times view display", destination: .prayerSettings),
         .init(title: "Traveling Mode (Qasr)", path: "Prayer Settings → Traveling Mode", keywords: "travel shorten combine journey safar 48 miles automatic", destination: .prayerPage(.travelingMode)),
         .init(title: "Show Full Prayers", path: "Prayer Settings → Traveling Mode", keywords: "full prayers qasr shorten combine traveling travel", destination: .prayerPage(.travelingMode)),
         .init(title: "Automatic Traveling Mode", path: "Prayer Settings → Traveling Mode", keywords: "automatic auto detect 48 miles 77 km home city away location turn on by itself", destination: .prayerPage(.travelingMode)),
