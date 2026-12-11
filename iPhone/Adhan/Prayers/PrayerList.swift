@@ -66,6 +66,9 @@ struct PrayerList: View {
         case grid = "Prayer Grid"
         case list = "Prayer List"
         case split = "Prayer Split"
+        /// Every prayer side by side on one line, name over icon over time (Abu, 2026-12-10, from
+        /// Tilawa's prayer strip: "the prayers being one line as an option").
+        case row = "Prayer Row"
 
         var id: String { rawValue }
 
@@ -76,6 +79,7 @@ struct PrayerList: View {
             case .grid: return String(localized: "GRID")
             case .list: return String(localized: "LIST")
             case .split: return String(localized: "SPLIT")
+            case .row: return String(localized: "ONE ROW")
             }
         }
 
@@ -89,6 +93,7 @@ struct PrayerList: View {
             case .grid: return "tablecells"
             case .list: return "list.bullet"
             case .split: return "rectangle.split.2x1"
+            case .row: return "rectangle.split.3x1"
             }
         }
 
@@ -97,7 +102,7 @@ struct PrayerList: View {
         var drawsCellBells: Bool {
             switch self {
             case .tiles, .centeredTiles, .list: return true
-            case .grid, .split: return false
+            case .grid, .split, .row: return false
             }
         }
     }
@@ -341,113 +346,6 @@ struct PrayerList: View {
         #endif
     }
 
-    // MARK: - Rakaah guide
-
-    /// One row of the rakaah guide: a mandatory prayer, its fard count, and its sunnah rakahs
-    /// split by emphasis - primary (mu'akkadah) vs secondary (ghayr mu'akkadah).
-    private struct RakaahGuideRow: Identifiable {
-        let name: String
-        let arabic: String
-        let fard: String
-        let primary: [String]
-        let secondary: [String]
-
-        var id: String { name }
-    }
-
-    private static let rakaahGuideRows: [RakaahGuideRow] = [
-        .init(name: "Fajr",    arabic: "الفَجر",   fard: "2", primary: [String(localized: "2 before")],           secondary: []),
-        .init(name: "Dhuhr",   arabic: "الظُهر",   fard: "4", primary: [String(localized: "4 before"), String(localized: "2 after")], secondary: []),
-        .init(name: "Jumuah",  arabic: "الجُمُعَة",  fard: "2", primary: [String(localized: "2 after")],            secondary: []),
-        .init(name: "Asr",     arabic: "العَصر",   fard: "4", primary: [],                     secondary: [String(localized: "4 before")]),
-        .init(name: "Maghrib", arabic: "المَغرِب",  fard: "3", primary: [String(localized: "2 after")],            secondary: [String(localized: "2 before")]),
-        .init(name: "Isha",    arabic: "العِشَاء",  fard: "4", primary: [String(localized: "2 after")],            secondary: [String(localized: "2 before")]),
-    ]
-
-    /// The expandable rakaah guide content: every mandatory prayer with its fard count and both
-    /// kinds of sunnah. Lives inside the optional-prayers footer, disclosed by the "Rakaah Guide"
-    /// pill that shares a line with "Optional Times".
-    @ViewBuilder
-    private var rakaahGuideContent: some View {
-        VStack(spacing: 0) {
-            rakaahGuideHeaderRow
-
-            ForEach(Self.rakaahGuideRows) { row in
-                Divider()
-                rakaahGuideRow(row)
-            }
-        }
-
-        VStack(alignment: .leading, spacing: 4) {
-            Text("Primary (Sunnah Mu'akkadah): prayed consistently by the Prophet ﷺ. Secondary (Ghayr Mu'akkadah): prayed at times; rewarded, with lesser emphasis.")
-            Text("Jumuah replaces Dhuhr on Fridays; pray its 2 sunnah after as 4 (2 then 2) at the masjid, or 2 at home.")
-            Text("While traveling, the sunnah prayers are left except the 2 before Fajr.")
-        }
-        .font(.caption2)
-        .foregroundColor(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var rakaahGuideHeaderRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("Prayer")
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text("Fard")
-                .frame(width: 34)
-
-            Text("Primary")
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text("Secondary")
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .font(.caption2.weight(.semibold))
-        .foregroundColor(settings.accentColor.accent2)
-        .padding(.vertical, 6)
-    }
-
-    private func rakaahGuideRow(_ row: RakaahGuideRow) -> some View {
-        HStack(alignment: .center, spacing: 8) {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(row.name.localizedDisplay)
-                    .font(.caption.weight(.semibold))
-
-                Text(row.arabic)
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            // Through the locale ("٢" in Arabic, beside the Arabic names); English still reads "2".
-            Text(Int(row.fard).map { $0.formatted() } ?? row.fard)
-                .font(.caption.monospacedDigit())
-                .frame(width: 34)
-
-            rakaahGuideCell(row.primary)
-            rakaahGuideCell(row.secondary)
-        }
-        .padding(.vertical, 6)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-    }
-
-    private func rakaahGuideCell(_ lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            if lines.isEmpty {
-                Text("None")
-                    .foregroundColor(.secondary.opacity(0.5))
-            } else {
-                ForEach(lines, id: \.self) { line in
-                    Text(line.localizedDigits)
-                }
-            }
-        }
-        .font(.caption)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     /// Lets the optional/extra prayers (Duha, Islamic Midnight, Last Third) be shown or hidden right from
     /// the prayer page, so toggling them no longer means a trip into Settings. These bind to the same
     /// persisted settings used elsewhere - this is just a more discoverable entry point.
@@ -491,7 +389,7 @@ struct PrayerList: View {
             }
 
             if showRakaahGuide {
-                rakaahGuideContent
+                RakaahGuideTable()
             }
 
             Divider()
@@ -552,6 +450,8 @@ struct PrayerList: View {
         case .centeredTiles:
             tilesContent(prayers: prayers, centered: true, isComparisonBaseline: isComparisonBaseline,
                          highlightsCurrent: highlightsCurrent)
+        case .row:
+            rowContent(prayers: prayers, isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
         }
     }
 
@@ -631,17 +531,37 @@ struct PrayerList: View {
         // old grid"): wide gaps, nothing drawn behind a cell. The welled cell of 2026-10-03 is the
         // Centered Tiles' now (`PrayerCenteredTile`). The current prayer is the plain accent: there is no
         // tint under it here.
-        let columns = Array(
-            repeating: GridItem(.flexible(), spacing: 12),
-            count: prayers.count == 4 ? 2 : 3
-        )
+        let columnCount = prayers.count == 4 ? 2 : 3
+
+        // The board at the reader's text size, or a size or two smaller, all at once; past that a
+        // column fewer. Each name used to shrink on its own: at the accessibility sizes "Shurooq" came
+        // out half the size of "Fajr" beside it and "Dhuhr" ran off the edge (Abu, 2026-12-10: "it's
+        // chopped").
+        ShrinkTogether {
+            gridBoard(prayers: prayers, columns: columnCount, isComparisonBaseline: isComparisonBaseline,
+                      highlightsCurrent: highlightsCurrent)
+        } fallback: {
+            gridBoard(prayers: prayers, columns: max(columnCount - 1, 1), isComparisonBaseline: isComparisonBaseline,
+                      highlightsCurrent: highlightsCurrent)
+                // The last resort, drawn whatever its width: a trim rather than a cut word.
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, -20)
+        .lineLimit(1)
+
+        expandedPrayerDetail(for: prayers)
+    }
+
+    /// The Grid's cells in `columns` equal columns (`SummaryTileGrid`: asked its ideal width, it asks for
+    /// the widest cell once per column, which is what `ShrinkTogether` measures).
+    private func gridBoard(prayers: [Prayer], columns: Int, isComparisonBaseline: Bool, highlightsCurrent: Bool) -> some View {
         let currentName = currentPrayerName
         let currentIndex = prayers.firstIndex { $0.nameTransliteration == live.currentPrayer?.nameTransliteration }
         let accent = settings.accentColor.accent2
 
         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
         // each self-sizing pass, which iOS 26 traps on.
-        SummaryTileGrid(columns: columns.count, spacing: 12) {
+        return SummaryTileGrid(columns: columns, spacing: 12) {
             ForEach(Array(prayers.enumerated()), id: \.element.stableDisplayID) { index, prayer in
                 let color: Color = isComparisonBaseline
                     ? .secondary
@@ -667,11 +587,6 @@ struct PrayerList: View {
                 ))
             }
         }
-        .padding(.horizontal, -20)
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-
-        expandedPrayerDetail(for: prayers)
     }
 
     @ViewBuilder
@@ -684,24 +599,42 @@ struct PrayerList: View {
         // row then stacks its time under its name, so the two columns stay even.
         let stacked = prayers.contains { $0.nameTransliteration.contains("/") }
 
-        HStack(alignment: .top, spacing: 6) {
+        // The halves side by side at the reader's text size, or a size or two smaller, both at once;
+        // past that every row stacks its time under its name. Each name used to shrink on its own and
+        // then cut: "Shu... 6:45 AM" beside a full-size "Isha" at the largest standard text size
+        // (Abu, 2026-12-10: "it's chopped").
+        ShrinkTogether {
+            splitBoard(indexed: indexed, midpoint: midpoint, currentIndex: currentIndex, textAccent: textAccent,
+                       stacked: stacked, isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
+        } fallback: {
+            splitBoard(indexed: indexed, midpoint: midpoint, currentIndex: currentIndex, textAccent: textAccent,
+                       stacked: true, isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
+                // The last resort, drawn whatever its width: a trim rather than a cut word.
+                .minimumScaleFactor(0.8)
+        }
+        .padding(.horizontal, -8)
+        .lineLimit(1)
+
+        expandedPrayerDetail(for: prayers)
+    }
+
+    /// The two halves in equal columns (`SummaryTileGrid`: asked its ideal width, it asks for twice the
+    /// wider half, which is what `ShrinkTogether` measures), with a neutral hairline between them, not
+    /// the accent: the current row's fill is the only color.
+    private func splitBoard(indexed: [(offset: Int, element: Prayer)], midpoint: Int, currentIndex: Int?, textAccent: Color,
+                            stacked: Bool, isComparisonBaseline: Bool, highlightsCurrent: Bool) -> some View {
+        SummaryTileGrid(columns: 2, spacing: 0, columnSpacing: 12.5, alignment: .top) {
             splitColumn(Array(indexed.prefix(midpoint)), currentIndex: currentIndex, textAccent: textAccent,
                         stacked: stacked, isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
-
-            // A neutral hairline, not the accent: the current row's fill is the only color.
+            splitColumn(Array(indexed.suffix(indexed.count - midpoint)), currentIndex: currentIndex, textAccent: textAccent,
+                        stacked: stacked, isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
+        }
+        .overlay(
             Rectangle()
                 .fill(Color.primary.opacity(0.15))
                 .frame(width: 0.5)
                 .padding(.vertical, 6)
-
-            splitColumn(Array(indexed.suffix(prayers.count - midpoint)), currentIndex: currentIndex, textAccent: textAccent,
-                        stacked: stacked, isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
-        }
-        .padding(.horizontal, -8)
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-
-        expandedPrayerDetail(for: prayers)
+        )
     }
 
     /// One half of the Split layout. `column` keeps each prayer's index in the FULL list, so past /
@@ -743,6 +676,113 @@ struct PrayerList: View {
         .frame(maxWidth: .infinity, alignment: .top)
     }
 
+    /// One Row: every prayer on one line, name over icon over time, the current one in an accent well
+    /// (Abu, 2026-12-10, from Tilawa's prayer strip). Up to six (the day's five and sunrise, or the
+    /// four of Qasr) share the row's width equally; with the optional times on (up to nine) the cells
+    /// would be too narrow to read, so the row scrolls sideways instead, each cell as wide as the
+    /// widest.
+    ///
+    /// When the six don't fit at the reader's text size (large type, a long translation) the whole
+    /// row steps down a size or two together, never one name on its own (`ShrinkTogether`): a name
+    /// left smaller than its neighbours, or cut to "Shur...", read as broken. Past that it wraps to
+    /// two lines of three (two of two for Qasr) at the reader's own size, every prayer still in view,
+    /// rather than scrolling the last ones out of sight.
+    @ViewBuilder
+    private func rowContent(prayers: [Prayer], isComparisonBaseline: Bool = false, highlightsCurrent: Bool = true) -> some View {
+        Group {
+            if prayers.count <= Self.rowMaximumSharedCells {
+                ShrinkTogether {
+                    rowBoard(prayers: prayers, columns: prayers.count, isComparisonBaseline: isComparisonBaseline,
+                             highlightsCurrent: highlightsCurrent)
+                } fallback: {
+                    rowWrapped(prayers: prayers, isComparisonBaseline: isComparisonBaseline,
+                               highlightsCurrent: highlightsCurrent)
+                }
+            } else {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    rowBoard(prayers: prayers, columns: prayers.count, minimumCellWidth: Self.rowScrollingCellWidth,
+                             isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
+                }
+            }
+        }
+        // Most of the card's width: six names side by side need it more than the row needs its inset.
+        .padding(.horizontal, -12)
+
+        expandedPrayerDetail(for: prayers)
+    }
+
+    private static let rowMaximumSharedCells = 6
+    private static let rowCellSpacing: CGFloat = 3
+    /// A scrolling cell is never narrower than this (about a sixth of the row), so short names like
+    /// "Asr" don't leave a cramped little cell.
+    private static let rowScrollingCellWidth: CGFloat = 56
+
+    /// The cells in `columns` equal columns, every cell as wide as the widest: offered the row they
+    /// share it equally, and asked their ideal they ask for the widest cell's width once per column,
+    /// which is what `ShrinkTogether` and `ViewThatFits` measure.
+    private func rowBoard(prayers: [Prayer], columns: Int, minimumCellWidth: CGFloat = 0, isComparisonBaseline: Bool,
+                          highlightsCurrent: Bool) -> some View {
+        SummaryTileGrid(columns: max(columns, 1), spacing: 6, columnSpacing: Self.rowCellSpacing) {
+            rowCells(prayers: prayers, minimumWidth: minimumCellWidth, isComparisonBaseline: isComparisonBaseline,
+                     highlightsCurrent: highlightsCurrent)
+        }
+    }
+
+    /// The row too wide even two sizes down: half the prayers to a line (three and three), or two to a
+    /// line when even three don't fit, the text at the reader's own size.
+    @ViewBuilder
+    private func rowWrapped(prayers: [Prayer], isComparisonBaseline: Bool, highlightsCurrent: Bool) -> some View {
+        let half = (prayers.count + 1) / 2
+        if #available(iOS 16.0, watchOS 9.0, *) {
+            ViewThatFits(in: .horizontal) {
+                rowBoard(prayers: prayers, columns: half, isComparisonBaseline: isComparisonBaseline,
+                         highlightsCurrent: highlightsCurrent)
+                rowBoard(prayers: prayers, columns: min(half, 2), isComparisonBaseline: isComparisonBaseline,
+                         highlightsCurrent: highlightsCurrent)
+            }
+        } else {
+            rowBoard(prayers: prayers, columns: half, isComparisonBaseline: isComparisonBaseline,
+                     highlightsCurrent: highlightsCurrent)
+        }
+    }
+
+    private func rowCells(prayers: [Prayer], minimumWidth: CGFloat, isComparisonBaseline: Bool,
+                          highlightsCurrent: Bool) -> some View {
+        let currentName = currentPrayerName
+        let currentIndex = prayers.firstIndex { $0.nameTransliteration == live.currentPrayer?.nameTransliteration }
+        let accent = settings.accentColor.accent2
+        // The current cell's TEXT; its well keeps the plain accent, as on the tiles.
+        let textAccent = tileTextAccent(accent)
+
+        return ForEach(Array(prayers.enumerated()), id: \.element.stableDisplayID) { index, prayer in
+            let color: Color = isComparisonBaseline
+                ? .secondary
+                : (highlightsCurrent ? prayerColor(at: index, currentIndex: currentIndex, accent: textAccent) : .primary)
+            let isCurrent = highlightsCurrent && !isComparisonBaseline
+                && (currentName?.contains(prayer.nameTransliteration) ?? false)
+
+            PrayerRowCell(
+                prayer: prayer,
+                color: color,
+                isCurrent: isCurrent,
+                accent: accent,
+                trackerMark: isComparisonBaseline ? nil : trackerMark(for: prayer)
+            )
+            .frame(minWidth: minimumWidth, maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                togglePrayerExpansion(for: prayer)
+            }
+            .modifier(prayerAccessibility(
+                for: prayer,
+                name: prayer.compactDisplayName,
+                isCurrent: isCurrent,
+                mark: isComparisonBaseline ? nil : trackerMark(for: prayer),
+                showsBell: false
+            ))
+        }
+    }
+
     /// Both tile boards: `centered` picks the welled cell (Centered Tiles) over the glass one (Tiles).
     /// The grid around them, the colours and the gestures are the same; the watch draws its own tile
     /// either way.
@@ -753,18 +793,64 @@ struct PrayerList: View {
         // Tighter on the watch: the icon shares the name's line instead of taking one of its own, and the
         // padding comes down - that's what lets six prayers fit a screen at a readable size.
         let columnCount = 2
-        let tileSpacing: CGFloat = 5
         #else
         // Keyed on what is actually RENDERED: the combined Qasr set (4 rows) reads best two-up, but
         // "View Full Prayers" restores the six - which want the normal three columns, not two rows of
         // three stretched tiles with a hole (user rule: full prayers = grid of 3).
         let columnCount = (settings.travelingMode && !fullPrayers) ? 2 : 3
+        #endif
+
+        fittedTilesBoard(prayers: prayers, centered: centered, columns: columnCount,
+                         isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
+        #if os(watchOS)
+        // The tiles draw their own glass; the List's default row card behind them (plus its side
+        // insets) squeezed the grid and read as one chopped slab. Clear it and give the tiles the
+        // full row width.
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+        #endif
+        .onChange(of: settings.travelingMode) { _ in
+            withAnimation { settings.travelingShowFullPrayers = false }
+        }
+
+        expandedPrayerDetail(for: prayers)
+    }
+
+    /// The tile board at a size that fits. On the phone the board takes the reader's text size, or a
+    /// size or two smaller, all at once, and past that a column fewer: each name used to shrink on
+    /// its own, so at the accessibility sizes "Shurooq" and "Maghrib" came out smaller than "Fajr"
+    /// beside them (Abu, 2026-12-10: "it's chopped"). The watch keeps its own trimmed tiles.
+    @ViewBuilder
+    private func fittedTilesBoard(prayers: [Prayer], centered: Bool, columns: Int, isComparisonBaseline: Bool,
+                                  highlightsCurrent: Bool) -> some View {
+        #if os(watchOS)
+        tilesBoard(prayers: prayers, centered: centered, columns: columns, isComparisonBaseline: isComparisonBaseline,
+                   highlightsCurrent: highlightsCurrent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+        #else
+        ShrinkTogether {
+            tilesBoard(prayers: prayers, centered: centered, columns: columns, isComparisonBaseline: isComparisonBaseline,
+                       highlightsCurrent: highlightsCurrent)
+        } fallback: {
+            tilesBoard(prayers: prayers, centered: centered, columns: max(columns - 1, 1),
+                       isComparisonBaseline: isComparisonBaseline, highlightsCurrent: highlightsCurrent)
+                // The last resort, drawn whatever its width: a trim rather than a cut word.
+                .minimumScaleFactor(0.8)
+        }
+        .lineLimit(1)
+        #endif
+    }
+
+    /// Both tile boards in `columns` equal columns (`SummaryTileGrid`: asked its ideal width, it asks
+    /// for the widest tile once per column, which is what `ShrinkTogether` measures).
+    private func tilesBoard(prayers: [Prayer], centered: Bool, columns: Int, isComparisonBaseline: Bool,
+                            highlightsCurrent: Bool) -> some View {
+        #if os(watchOS)
+        let tileSpacing: CGFloat = 5
+        #else
         let tileSpacing: CGFloat = 8
         #endif
-        let columns = Array(
-            repeating: GridItem(.flexible(), spacing: tileSpacing),
-            count: columnCount
-        )
         // Once per grid, not per tile: the highlighted prayer, its index in this list and the accent.
         let currentName = currentPrayerName
         let currentIndex = prayers.firstIndex { $0.nameTransliteration == live.currentPrayer?.nameTransliteration }
@@ -777,7 +863,7 @@ struct PrayerList: View {
         // (the A11-A13 devices that stutter never run iOS 26).
         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
         // each self-sizing pass, which iOS 26 traps on.
-        SummaryTileGrid(columns: columns.count, spacing: tileSpacing) {
+        return SummaryTileGrid(columns: columns, spacing: tileSpacing) {
             ForEach(Array(prayers.enumerated()), id: \.element.stableDisplayID) { index, prayer in
                 let color: Color = isComparisonBaseline
                     ? .secondary
@@ -800,20 +886,6 @@ struct PrayerList: View {
                 ))
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        #if os(watchOS)
-        // The tiles draw their own glass; the List's default row card behind them (plus its side
-        // insets) squeezed the grid and read as one chopped slab. Clear it and give the tiles the
-        // full row width.
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
-        #endif
-        .onChange(of: settings.travelingMode) { _ in
-            withAnimation { settings.travelingShowFullPrayers = false }
-        }
-
-        expandedPrayerDetail(for: prayers)
     }
 
     /// One tile of either tile board. iOS: `PrayerGlassTile` (Tiles) or `PrayerCenteredTile` (Centered
@@ -981,25 +1053,23 @@ struct PrayerList: View {
             // At the accessibility sizes the stepper alone is about a row wide, and the label beside it
             // was squeezed to one letter per line: it gets its own line above the stepper there.
             // In Arabic too: a long date in the picker (a Hijri date) left the label beside it a column one
-            // word wide. English keeps the row below, as it always had.
+            // word wide. Elsewhere the label sits beside the stepper while it fits there in two lines,
+            // and goes above it when it doesn't: at the largest standard size it was squeezed until it
+            // broke inside words ("Show- / ing / prayer / s for", 2026-12-10).
             if dynamicTypeSize.isAccessibilitySize || AppLanguage.isArabicScript {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Showing prayers for")
-                        .fixedSize(horizontal: false, vertical: true)
+                dateSelectionStacked
+            } else if #available(iOS 16.0, *) {
+                ViewThatFits(in: .horizontal) {
+                    LabelBesideLayout {
+                        Text("Showing prayers for")
+                        dayStepper
+                    }
+                    .padding(4)
 
-                    dayStepper
-                        .frame(maxWidth: .infinity)
+                    dateSelectionStacked
                 }
-                .padding(4)
             } else {
-                HStack(spacing: 8) {
-                    Text("Showing prayers for")
-
-                    Spacer(minLength: 4)
-
-                    dayStepper
-                }
-                .padding(4)
+                dateSelectionLine
             }
 
             if isShowingDifferentDay {
@@ -1016,6 +1086,33 @@ struct PrayerList: View {
         }
         #endif
     }
+
+    #if os(iOS)
+    /// The label above the day stepper, each on its own line.
+    private var dateSelectionStacked: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Showing prayers for")
+                .fixedSize(horizontal: false, vertical: true)
+
+            dayStepper
+                .frame(maxWidth: .infinity)
+        }
+        .padding(4)
+    }
+
+    /// The label beside the day stepper as it was before iOS 16 (Al-Quran and Al-Adhan still ship this
+    /// file on iOS 15).
+    private var dateSelectionLine: some View {
+        HStack(spacing: 8) {
+            Text("Showing prayers for")
+
+            Spacer(minLength: 4)
+
+            dayStepper
+        }
+        .padding(4)
+    }
+    #endif
 
     private var travelingModeDescription: some View {
         #if os(watchOS)
@@ -1374,6 +1471,118 @@ struct PrayerList: View {
     }
 }
 
+/// The Rakaah Guide: every obligatory prayer with its fard count and both kinds of sunnah, then the
+/// notes on emphasis, Jumuah and travel. Drawn under the prayer list's "Rakaah Guide" pill and in
+/// the sheet the At a Glance Rakahs tile opens (`RakaahGuideSheet`).
+struct RakaahGuideTable: View {
+    private let settings = Settings.shared
+
+    /// One row of the rakaah guide: a mandatory prayer, its fard count, and its sunnah rakahs
+    /// split by emphasis - primary (mu'akkadah) vs secondary (ghayr mu'akkadah).
+    private struct RakaahGuideRow: Identifiable {
+        let name: String
+        let arabic: String
+        let fard: String
+        let primary: [String]
+        let secondary: [String]
+
+        var id: String { name }
+    }
+
+    private static let rakaahGuideRows: [RakaahGuideRow] = [
+        .init(name: "Fajr",    arabic: "الفَجر",   fard: "2", primary: [String(localized: "2 before")],           secondary: []),
+        .init(name: "Dhuhr",   arabic: "الظُهر",   fard: "4", primary: [String(localized: "4 before"), String(localized: "2 after")], secondary: []),
+        .init(name: "Jumuah",  arabic: "الجُمُعَة",  fard: "2", primary: [String(localized: "2 after")],            secondary: []),
+        .init(name: "Asr",     arabic: "العَصر",   fard: "4", primary: [],                     secondary: [String(localized: "4 before")]),
+        .init(name: "Maghrib", arabic: "المَغرِب",  fard: "3", primary: [String(localized: "2 after")],            secondary: [String(localized: "2 before")]),
+        .init(name: "Isha",    arabic: "العِشَاء",  fard: "4", primary: [String(localized: "2 after")],            secondary: [String(localized: "2 before")]),
+    ]
+
+    /// The table, then its notes. 18 pt apart, the spacing of the prayer list footer these two blocks
+    /// sat in directly until 2026-12-10.
+    var body: some View {
+        VStack(spacing: 18) {
+            VStack(spacing: 0) {
+                rakaahGuideHeaderRow
+
+                ForEach(Self.rakaahGuideRows) { row in
+                    Divider()
+                    rakaahGuideRow(row)
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Primary (Sunnah Mu'akkadah): prayed consistently by the Prophet ﷺ. Secondary (Ghayr Mu'akkadah): prayed at times; rewarded, with lesser emphasis.")
+                Text("Jumuah replaces Dhuhr on Fridays; pray its 2 sunnah after as 4 (2 then 2) at the masjid, or 2 at home.")
+                Text("While traveling, the sunnah prayers are left except the 2 before Fajr.")
+            }
+            .font(.caption2)
+            .foregroundColor(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var rakaahGuideHeaderRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("Prayer")
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text("Fard")
+                .frame(width: 34)
+
+            Text("Primary")
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text("Secondary")
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.caption2.weight(.semibold))
+        .foregroundColor(settings.accentColor.accent2)
+        .padding(.vertical, 6)
+    }
+
+    private func rakaahGuideRow(_ row: RakaahGuideRow) -> some View {
+        HStack(alignment: .center, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.name.localizedDisplay)
+                    .font(.caption.weight(.semibold))
+
+                Text(row.arabic)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            // Through the locale ("٢" in Arabic, beside the Arabic names); English still reads "2".
+            Text(Int(row.fard).map { $0.formatted() } ?? row.fard)
+                .font(.caption.monospacedDigit())
+                .frame(width: 34)
+
+            rakaahGuideCell(row.primary)
+            rakaahGuideCell(row.secondary)
+        }
+        .padding(.vertical, 6)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+
+    private func rakaahGuideCell(_ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            if lines.isEmpty {
+                Text("None")
+                    .foregroundColor(.secondary.opacity(0.5))
+            } else {
+                ForEach(lines, id: \.self) { line in
+                    Text(line.localizedDigits)
+                }
+            }
+        }
+        .font(.caption)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// A leaf that observes nothing: the highlight colour comes in as a value from the list, which
 /// already observes `Settings`.
 #if os(iOS)
@@ -1481,11 +1690,12 @@ private struct PrayerDetailBlock: View {
             HStack(spacing: 10) {
                 AccentIconChip(systemImage: prayer.image, tint: settings.accentColor.accent2, size: 26)
 
+                // The detail's lines wrap rather than shrink (2026-12-10).
                 Text(isOptionalPrayer ? prayer.nameEnglish.localizedDisplay : "\(prayer.nameEnglish.localizedDisplay) - \(prayer.nameArabic)")
                     .font(.title3)
                     .foregroundColor(settings.accentColor.accent2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // The window this time slot spans - from this prayer's own start to the next one, so it reads
@@ -1494,8 +1704,8 @@ private struct PrayerDetailBlock: View {
                 Text(timeWindowText)
                     .foregroundColor(.primary)
                     .font(.footnote)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // A combined row is titled "Daytime" / "Nighttime" and never names the two prayers it stands for,
@@ -1513,8 +1723,8 @@ private struct PrayerDetailBlock: View {
                     .rightToLeftLine()
                     .foregroundColor(.primary)
                     .font(.footnote)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Text("Both are prayed together in this one slot, starting at the first prayer's time.")
@@ -1790,6 +2000,65 @@ private struct PrayerGridCell: View {
     }
 }
 
+/// One cell of the One Row layout: the name, the icon, then the time, centred, on nothing; the current
+/// prayer's cell sits in the accent well (the Centered Tiles' `PrayerCellWell`), so the one that
+/// matters reads along the line. The time drops AM/PM: six clocks side by side have no room for it,
+/// and the order of the day already says which is which (VoiceOver still reads the full time from the
+/// list's label). The tracker's dot rides the cell's top corner, out of the name's way.
+private struct PrayerRowCell: View {
+    let prayer: Prayer
+    let color: Color
+    let isCurrent: Bool
+    let accent: Color
+    var trackerMark: PrayerMark? = nil
+
+    /// The icon's line grows with the text, so a large-type icon doesn't spill into the time.
+    @ScaledMetric(relativeTo: .title3) private var iconHeight: CGFloat = 24
+
+    var body: some View {
+        VStack(spacing: 6) {
+            Text(prayer.compactDisplayName)
+                .font(.caption.weight(isCurrent ? .heavy : .semibold))
+
+            Image(systemName: prayer.image)
+                .font(.title3)
+                .frame(height: iconHeight)
+                .accessibilityHidden(true)
+
+            Text(Self.clock(prayer.time))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+        }
+        .foregroundColor(color)
+        // No `.minimumScaleFactor`: the row shrinks every cell together (`ShrinkTogether`), and a
+        // name shrinking on its own would hide the overflow that measures.
+        .lineLimit(1)
+        .padding(.vertical, 10)
+        .padding(.horizontal, 3)
+        .frame(maxWidth: .infinity)
+        #if os(iOS)
+        .overlay(alignment: .topTrailing) {
+            PrayerMarkDot(mark: trackerMark)
+                .padding(5)
+        }
+        #endif
+        .background(PrayerCellWell(isCurrent: isCurrent, accent: accent, cornerRadius: 14, neutralOpacity: 0))
+    }
+
+    /// "5:31" from "5:31 AM", the locale's own short time with its AM/PM symbol taken out; a 24-hour
+    /// clock ("17:31") has none to take.
+    static func clock(_ time: Date) -> String {
+        let formatter = DateFormatter.timeEN
+        let whole = formatter.string(from: time)
+        for symbol in [formatter.amSymbol, formatter.pmSymbol] {
+            guard let symbol, !symbol.isEmpty, whole.contains(symbol) else { continue }
+            let clock = whole.replacingOccurrences(of: symbol, with: "")
+                .trimmingCharacters(in: .whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{202F}\u{00A0}")))
+            return clock.isEmpty ? whole : clock
+        }
+        return whole
+    }
+}
+
 /// One row of the Split layout: icon, name, time, on a rounded pill that fills with the accent
 /// for the current prayer. `stacked` puts the time under the name (traveling's combined names).
 private struct SplitPrayerRow: View {
@@ -1801,8 +2070,8 @@ private struct SplitPrayerRow: View {
     var trackerMark: PrayerMark? = nil
 
     var body: some View {
-        // Footnote type, not subheadline: half a row is narrow. The time keeps its size; the name
-        // trims last.
+        // Footnote type, not subheadline: half a row is narrow. Nothing shrinks on its own: the
+        // layout steps the whole board down together, then stacks (`splitContent`).
         HStack(spacing: 6) {
             Image(systemName: prayer.image)
                 .font(.footnote.weight(.semibold))
@@ -1832,7 +2101,6 @@ private struct SplitPrayerRow: View {
             Text(prayer.compactDisplayName)
                 .font(.footnote.weight(isCurrent ? .heavy : .bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
                 .layoutPriority(1)
 
             #if os(iOS)

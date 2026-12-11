@@ -321,8 +321,11 @@ struct WordLetterWalkthrough: View {
         let facts = Self.facts(WordLetterBreakdown.facts(of: steps.word, endsAyah: endsAyah), covering: index)
         // What the letter is doing, when no rule row below says it already (colors off, or no rule here);
         // a hamza's seat is never a rule's to explain.
-        let role = letter.rules.isEmpty || ["أ", "إ", "ؤ", "ئ"].contains(letter.base)
+        // The alif of a laam alif: the laam alif fact says what it does, with the word cut around it.
+        let saidByLaamAlif = letter.base != "ل" && facts.contains { !$0.pieces.isEmpty }
+        let role = (letter.rules.isEmpty || ["أ", "إ", "آ", "ؤ", "ئ"].contains(letter.base)) && !saidByLaamAlif
             ? Self.role(of: letter, previous: previous, next: next) : nil
+        let pair = laamAlifPair(index, shapes: shapes)
         let mine = notes.filter { letter.range.contains($0.offset) }
         let weighed = weights.filter { letter.range.contains($0.offset) }
         let exit = Self.makhraj(of: letter, previous: previous)
@@ -330,16 +333,21 @@ struct WordLetterWalkthrough: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                Text(shape?.shown ?? letter.text)
+                Text(pair?.text ?? shape?.shown ?? letter.text)
                     .font(Font.arabic(fontName, size: 30))
                     .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
                     .frame(minWidth: 58, minHeight: 58)
+                    .padding(.horizontal, pair == nil ? 0 : 6)
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .fill(accent.opacity(0.12)))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(Self.title(WordLetterBreakdown.name(of: letter.base)))
                         .font(.headline)
-                    if let shape {
+                    if let pair {
+                        Text(pair.caption)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    } else if let shape {
                         Text(String(localized: "Its \(shape.position.label.lowercased()) shape"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -356,7 +364,7 @@ struct WordLetterWalkthrough: View {
             .accessibilityElement(children: .combine)
 
             ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
-                if let entry = ArabicMarkGuide.entry(for: mark) {
+                if let entry = Self.markEntry(mark, on: letter) {
                     markRow(String(String.UnicodeScalarView([letter.text.unicodeScalars.first!, mark])), entry)
                 }
             }
@@ -366,6 +374,10 @@ struct WordLetterWalkthrough: View {
             }
             ForEach(facts) { fact in
                 infoRow(symbol: "lightbulb", title: fact.title, detail: fact.detail, tint: .secondary)
+                if !fact.pieces.isEmpty {
+                    WordPiecesSplit(pieces: fact.pieces, fontName: fontName)
+                        .padding(.leading, 32)
+                }
             }
 
             if !letter.rules.isEmpty {
@@ -571,6 +583,39 @@ struct WordLetterWalkthrough: View {
 
     // MARK: What a letter is
 
+    /// A laam alif's two letters are drawn as one shape, so the tile of either draws both and says so:
+    /// the laam alone in its start shape (لـ) was a shape the word never shows.
+    private func laamAlifPair(_ index: Int, shapes: [WordLetterBreakdown.Letter]) -> (text: String, caption: String)? {
+        let letters = steps.letters
+        let alifs: Set<Character> = ["ا", "أ", "إ", "آ", "ٱ"]
+        let laamIndex: Int
+        if letters[index].base == "ل", index + 1 < letters.count, alifs.contains(letters[index + 1].base) {
+            laamIndex = index
+        } else if alifs.contains(letters[index].base), index > 0, letters[index - 1].base == "ل" {
+            laamIndex = index - 1
+        } else {
+            return nil
+        }
+        let joinedBefore = shapes.count == letters.count
+            && (shapes[laamIndex].position == .middle || shapes[laamIndex].position == .end)
+        let text = (joinedBefore ? "\u{0640}" : "") + letters[laamIndex].text + letters[laamIndex + 1].text
+        let caption = laamIndex == index
+            ? String(localized: "One shape with the alif after it")
+            : String(localized: "One shape with the laam before it")
+        return (text, caption)
+    }
+
+    /// The mark in words, said for the letter it sits on where that changes it: the madd sign on أ is the
+    /// laam alif's way of writing ءَا, two counts, not the longer hold it asks for on a long vowel.
+    private static func markEntry(_ mark: UnicodeScalar, on letter: TajweedWordSteps.Letter) -> ArabicMarkGuide.Entry? {
+        if mark.value == maddah, letter.base == "أ" || letter.base == "آ" {
+            return ArabicMarkGuide.Entry(
+                title: String(localized: "Maddah on the Hamza"),
+                detail: String(localized: "Here it only says a long alif follows the hamza: two counts. It does not ask for the longer hold it marks on other letters."))
+        }
+        return ArabicMarkGuide.entry(for: mark)
+    }
+
     struct Role: Hashable {
         let title: String
         let detail: String
@@ -621,6 +666,10 @@ struct WordLetterWalkthrough: View {
         case "ٱ":
             return Role(title: String(localized: "Hamzatul WaSl"),
                         detail: String(localized: "A connecting alif: silent when you read on into the word, read with a vowel when you start on it."))
+        case "أ" where has(letter, maddah), "آ":
+            // ٱلۡأٓخِرَةِ: the laam alif's spelling of ءَا (all 277 أٓ of the Hafs text follow a laam).
+            return Role(title: String(localized: "A Hamza, Then a Long Alif"),
+                        detail: String(localized: "This one alif stands for two letters: a hamza with a fatha, then a long alif, ءَا. Read the catch in the throat, then hold the aa two counts."))
         case "أ", "إ":
             return Role(title: String(localized: "Hamza on an Alif"),
                         detail: String(localized: "The alif only carries the hamza: read the hamza, a catch in the throat, with its vowel."))

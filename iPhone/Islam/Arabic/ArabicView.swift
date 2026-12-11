@@ -1147,6 +1147,8 @@ struct ArabicView: View {
                         setGrouping(.alphabetical)
                     }
                 }
+                // The two buttons one height when a title takes two lines.
+                .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.vertical, 4)
             .id(Self.groupingTopID)
@@ -1252,13 +1254,15 @@ struct ArabicView: View {
                 Image(systemName: systemImage)
                     .font(.caption.weight(.semibold))
 
+                // The pair are equals: a long title wraps rather than shrinking beside the short one
+                // (Abu, 2026-12-10: "it's chopped").
                 Text(title)
                     .font(.caption.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.7)
             }
             .foregroundColor(settings.accentColor.color)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 8)
             .padding(.horizontal, 8)
             .contentShape(Rectangle())

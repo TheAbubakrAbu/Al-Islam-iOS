@@ -920,23 +920,30 @@ struct InheritanceCalculatorView: View {
     }
 
     private func heirRow(_ heir: FaraidHeir) -> some View {
-        HStack(spacing: 10) {
+        // The heir beside its control while both fit whole, the control under the name when they
+        // don't: the name used to shrink and then cut (Abu, 2026-12-10: "it's chopped").
+        BesideOrBelow(spacing: 12, lineSpacing: 6) {
             Text(heir.title)
                 .font(.subheadline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+        } value: {
+            heirControl(heir)
+        }
+        .padding(.vertical, 2)
+    }
 
-            Spacer(minLength: 8)
-
-            if heir.isSingular {
-                Toggle("", isOn: Binding(
-                    get: { count(heir) > 0 },
-                    set: { setCount(heir, $0 ? 1 : 0) }
-                ))
-                .labelsHidden()
-                .fixedSize()
-                .tint(settings.accentColor.color)
-            } else {
+    /// The heir's switch (one of a kind) or count and stepper.
+    @ViewBuilder
+    private func heirControl(_ heir: FaraidHeir) -> some View {
+        if heir.isSingular {
+            Toggle("", isOn: Binding(
+                get: { count(heir) > 0 },
+                set: { setCount(heir, $0 ? 1 : 0) }
+            ))
+            .labelsHidden()
+            .fixedSize()
+            .tint(settings.accentColor.color)
+        } else {
+            HStack(spacing: 10) {
                 Text("\(count(heir))")
                     .font(.subheadline.monospacedDigit())
                     .foregroundColor(count(heir) > 0 ? settings.accentColor.accent2 : .secondary)
@@ -953,7 +960,6 @@ struct InheritanceCalculatorView: View {
                 .fixedSize()
             }
         }
-        .padding(.vertical, 2)
     }
 
     private func amountRow(_ title: String, systemImage: String, text: Binding<String>) -> some View {
@@ -962,11 +968,12 @@ struct InheritanceCalculatorView: View {
                 .foregroundColor(settings.accentColor.color)
                 .frame(width: 24, alignment: .center)
 
+            // A third line before any shrinking, and then only a little.
             Text(title)
                 .font(.subheadline)
-                .lineLimit(2)
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.85)
 
             Spacer(minLength: 8)
 

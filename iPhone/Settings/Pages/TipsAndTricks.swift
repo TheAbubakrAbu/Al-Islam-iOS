@@ -447,7 +447,7 @@ enum TipCatalog {
                place: InterfaceText("Adhan tab"), tour: true),
         AppTip(id: "adhan.layouts", area: .adhan, group: InterfaceText("THE PRAYER LIST"), systemImage: "square.grid.2x2",
                title: InterfaceText("Four layouts for the prayer list"),
-               detail: InterfaceText("The ⋯ menu at the top of the Adhan tab switches between Prayer Tiles, Prayer Centered Tiles, Prayer Grid, Prayer List, and Prayer Split. Prayer Settings offers the same choice."),
+               detail: InterfaceText("The ⋯ menu at the top of the Adhan tab switches between Prayer Tiles, Prayer Centered Tiles, Prayer Grid, Prayer List, Prayer Split, and One Row, every prayer side by side on one line. Prayer Settings offers the same choice."),
                place: InterfaceText("Adhan tab")),
         AppTip(id: "adhan.optionalpill", area: .adhan, group: InterfaceText("THE PRAYER LIST"), systemImage: "moon.stars",
                title: InterfaceText("Optional times without leaving the tab"),
@@ -1964,10 +1964,12 @@ private struct SpotlightCard: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var scaledWidth: CGFloat = 164
 
-    /// At the accessibility sizes the fixed 164 x 176 card cut every title and pitch ("Auto
-    /// Travelin...", "Asks "Did..."), so the card widens with the text (short of the screen, so the
-    /// next one still peeks in) and grows to fit it; the strip evens the heights out.
-    private var grows: Bool { dynamicTypeSize.isAccessibilitySize }
+    /// Above the usual text size the fixed 164 x 176 card cut every title and pitch ("Auto
+    /// Travelin...", "Asks "Did you p..."), at the accessibility sizes first and then at the largest
+    /// standard ones too (Abu, 2026-12-10: "it's chopped"), so there the card widens with the text
+    /// (short of the screen, so the next one still peeks in) and grows to fit it; the strip evens the
+    /// heights out.
+    private var grows: Bool { dynamicTypeSize > .large }
 
     var body: some View {
         let tint = tip.area.tint

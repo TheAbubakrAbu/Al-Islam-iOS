@@ -663,6 +663,11 @@ final class TajweedLegendExampleTests: XCTestCase {
         XCTAssertEqual(cause(try causes(50, 35, 0), .idghamGhunnah)?.kind, .meemMerge)
         // ٱلصَّلَوٰةَ (2:3): the waw only carries the small alif; it merges into nothing.
         XCTAssertEqual(cause(try causes(2, 3, 4), .droppedLetter)?.kind, .smallAlifSeat)
+        // وَبِٱلۡأٓخِرَةِ (2:4), لَأٓيَٰتٖ (2:164): the laam alif's way of writing ءَا, madd badal, two counts.
+        XCTAssertEqual(cause(try causes(2, 4, 9), .maddNatural)?.kind, .hamzaThenAlif)
+        XCTAssertEqual(cause(try causes(2, 164, 40), .maddNatural)?.kind, .hamzaThenAlif)
+        // لَا (2:11), a plain laam alif, stays a long vowel after its fatha.
+        XCTAssertEqual(cause(try causes(2, 11, 3), .maddNatural)?.kind, .longVowel)
         // ءَامَنُواْ (103:3): the alif after a plural waw.
         XCTAssertEqual(cause(try causes(103, 3, 2), .droppedLetter)?.kind, .silentPluralAlif)
         // لَقَدۡ (95:4) bounces on its sukoon, أَحَدٌ (112:1) at the stop.

@@ -422,9 +422,12 @@ struct LoadMoreControls: View {
     }
 
     private func row(_ text: String) -> some View {
+        // Wraps rather than shrinking: the two rows came out at two sizes, one over the other, and
+        // then cut (Abu, 2026-12-10: "it's chopped").
         Text(text)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
             .padding(.vertical, 11)
             .padding(.horizontal, 12)

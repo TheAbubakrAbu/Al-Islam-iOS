@@ -213,18 +213,19 @@ struct QadaView: View {
                             .tracking(AppLanguage.letterSpacing(0.6))
                             .foregroundColor(.secondary)
 
+                        // Both wrap beside the ring rather than shrinking (Abu, 2026-12-10: "it's chopped").
                         Text(ledger.isFinished ? String(localized: "All made up")
                                                : String(localized: "\(qadaCount(left)) left"))
                             .font(.title2.weight(.bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
 
                         Text(String(localized: "of \(qadaCount(ledger.totalOwed))") + JoinSeparator.dot
                              + String(localized: "\(qadaCount(today)) today"))
                             .font(.subheadline)
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     Spacer(minLength: 0)
@@ -652,23 +653,25 @@ struct QadaNumberRow: View {
     @Binding var value: Int
     var range: ClosedRange<Int> = 0...100_000
 
+    /// The field and stepper beside the name while the line holds all three at full size, under it when
+    /// it doesn't, rather than the name shrinking (Abu, 2026-12-10: "it's chopped"). 18: the old line's
+    /// least gap (10, an 8 pt spacer).
     var body: some View {
-        HStack(spacing: 10) {
+        BesideOrBelow(spacing: 18, lineSpacing: 6) {
             Text(title)
                 .font(.subheadline)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+        } value: {
+            HStack(spacing: 10) {
+                TextField("0", value: clamped, format: .number)
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .font(.subheadline.monospacedDigit())
+                    // A set width, not a most: the row measures the controls at their own width.
+                    .frame(width: 90)
 
-            Spacer(minLength: 8)
-
-            TextField("0", value: clamped, format: .number)
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
-                .font(.subheadline.monospacedDigit())
-                .frame(maxWidth: 90)
-
-            Stepper(title, value: clamped, in: range)
-                .labelsHidden()
+                Stepper(title, value: clamped, in: range)
+                    .labelsHidden()
+            }
         }
         .accessibilityElement(children: .contain)
     }

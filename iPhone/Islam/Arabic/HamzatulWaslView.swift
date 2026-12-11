@@ -1248,13 +1248,16 @@ struct HamzatulWaslPracticeView: View {
                         .minimumScaleFactor(0.5)
                 }
 
+                // Answers are equals: each wraps rather than shrinking alone (Abu, 2026-12-10).
                 Text(choice.text)
                     .font(current == .start ? .title3.weight(.semibold) : .subheadline.weight(.semibold))
                     .foregroundColor(current == .start ? .primary : .secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, minHeight: current == .start ? 76 : 66)
+            // A row's answers one height, whichever wraps.
+            .frame(maxWidth: .infinity, minHeight: current == .start ? 76 : 66, maxHeight: .infinity)
             .padding(.horizontal, 6)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)

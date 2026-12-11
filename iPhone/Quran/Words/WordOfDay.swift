@@ -313,12 +313,21 @@ struct WordOfDayDetailView: View {
             }
 
             Section(header: Text("ACROSS THE QURAN")) {
-                HStack(spacing: 0) {
-                    stat(value: word.count, label: word.count == 1 ? String(localized: "Occurrence") : String(localized: "Occurrences"))
-                    Divider()
-                    stat(value: spread.ayahs, label: spread.ayahs == 1 ? String(localized: "Ayah") : String(localized: "Ayahs"))
-                    Divider()
-                    stat(value: spread.surahs, label: spread.surahs == 1 ? String(localized: "Surah") : String(localized: "Surahs"))
+                // Three equals: they shrink together, then stack, never one label shrunk alone (Abu,
+                // 2026-12-10: "it's chopped"). Equal columns, so the fit is judged by the widest.
+                ShrinkTogether {
+                    SummaryTileGrid(columns: 3, spacing: 0) { stats }
+                        .overlay {
+                            HStack(spacing: 0) {
+                                Color.clear
+                                Divider()
+                                Color.clear
+                                Divider()
+                                Color.clear
+                            }
+                        }
+                } fallback: {
+                    VStack(spacing: 12) { stats }
                 }
                 .padding(.vertical, 4)
 
@@ -426,6 +435,14 @@ struct WordOfDayDetailView: View {
         .padding(.vertical, 10)
     }
 
+    /// The word's count, its ayahs and its surahs, each a number over its name.
+    @ViewBuilder
+    private var stats: some View {
+        stat(value: word.count, label: word.count == 1 ? String(localized: "Occurrence") : String(localized: "Occurrences"))
+        stat(value: spread.ayahs, label: spread.ayahs == 1 ? String(localized: "Ayah") : String(localized: "Ayahs"))
+        stat(value: spread.surahs, label: spread.surahs == 1 ? String(localized: "Surah") : String(localized: "Surahs"))
+    }
+
     private func stat(value: Int, label: String) -> some View {
         VStack(spacing: 3) {
             Text("\(value)")
@@ -436,7 +453,6 @@ struct WordOfDayDetailView: View {
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
     }

@@ -1749,11 +1749,12 @@ struct DuaShelfTile: View {
             VStack(spacing: 5) {
                 AccentIconChip(systemImage: systemImage, size: 32)
 
+                // Wraps, never shrinks: tiles of one board shrunk one at a time came out at two sizes
+                // side by side (Abu, 2026-12-10: "it's chopped").
                 Text(title)
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.85)
+                    .lineLimit(3)
 
                 if let caption, !caption.isEmpty {
                     Text(caption)
@@ -1817,11 +1818,11 @@ struct HisnSituationTile: View {
 
                 Spacer(minLength: 0)
 
+                // On as many lines as it needs, never shrunk: tiles of one board shrunk one at a time
+                // came out at two sizes side by side (Abu, 2026-12-10: "it's chopped").
                 Text(category.displayLabel)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(4)
-                    .minimumScaleFactor(0.85)
                     .fixedSize(horizontal: false, vertical: true)
 
                 // The Arabic title once: in the Arabic interface it IS the title.
@@ -2183,13 +2184,19 @@ struct HisnDuaOfTheDayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: "sun.max.fill")
-                Text("DUA OF THE DAY")
-                Spacer()
+                // The situation trails the name while both fit whole, and drops under it when they
+                // don't, rather than shrinking and then cutting (Abu, 2026-12-10: "it's chopped").
                 if let category {
-                    Text(category.displayLabel)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    BesideOrBelow {
+                        cardName
+                    } value: {
+                        Text(category.displayLabel)
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    cardName
+                    Spacer()
                 }
                 // Everything of the day on one screen (2026-09-16): the door every daily card carries,
                 // chevron-less so the row keeps its edge clean.
@@ -2254,6 +2261,14 @@ struct HisnDuaOfTheDayCard: View {
         }
         .padding(.vertical, 6)
         .textSelection(.enabled)
+    }
+
+    /// The card's name, the line its situation trails.
+    private var cardName: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "sun.max.fill")
+            Text("DUA OF THE DAY")
+        }
     }
 }
 #endif

@@ -619,11 +619,11 @@ struct AyahInsightsCard: View {
                             passageBlock(passage)
                         }
                         if !caption.isEmpty {
+                            // A third line before any shrinking (Abu, 2026-12-10: "it's chopped").
                             Label(caption, systemImage: "map")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.8)
+                                .lineLimit(3)
                                 .padding(.top, passage == nil ? 0 : 8)
                         }
                         if let wash {
@@ -710,8 +710,7 @@ struct AyahInsightsCard: View {
                 Label(caption, systemImage: "map")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(3)
             }
 
             if !topics.isEmpty {

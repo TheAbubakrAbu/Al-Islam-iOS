@@ -1527,6 +1527,10 @@ struct TajweedRuleCause: Hashable {
         case mergedLetter
         /// A waaw or yaa that only carries the small alif (ٱلصَّلَوٰةَ): the alif is read, not the letter.
         case smallAlifSeat
+        /// أٓ after a laam (ٱلۡأٓخِرَةِ, لَأٓيَٰتٖ): the mushaf's spelling of ءَا inside a laam alif, a hamza and
+        /// then a long alif, madd badal (Abu, 2026-12-10: "الأخرة is ال ءا خرة"). All 277 of the Hafs
+        /// text's أٓ sit after a laam; everywhere else the same sound is written ءَا.
+        case hamzaThenAlif
     }
 
     let kind: Kind
@@ -1665,6 +1669,8 @@ struct TajweedRuleCause: Hashable {
             return String(localized: "This letter has no vowel and merges into the \(next) after it, so only the \(next) is read, doubled.")
         case .smallAlifSeat:
             return String(localized: "This letter only carries the small alif above it and is not read itself: read the small alif, a long aa.")
+        case .hamzaThenAlif:
+            return String(localized: "A hamza, then its long vowel: madd badal, two counts in Hafs, like a natural madd. After a laam the mushaf writes the pair ءَا as a hamza on the alif under the madd sign.")
         }
     }
 
@@ -1686,7 +1692,7 @@ struct TajweedRuleCause: Hashable {
         case .maddNecessaryLetter: return ["openersSix"]
         case .leenStop: return ["leen"]
         case .heavyRaa, .heavyLaam, .smallLongVowel, .connectingAlif, .silentPluralAlif, .silentTanweenSeat,
-             .silentLetter, .mergedLetter, .droppedBeforeWasl, .stopOnlyAlif, .smallAlifSeat:
+             .silentLetter, .mergedLetter, .droppedBeforeWasl, .stopOnlyAlif, .smallAlifSeat, .hamzaThenAlif:
             return []
         }
     }

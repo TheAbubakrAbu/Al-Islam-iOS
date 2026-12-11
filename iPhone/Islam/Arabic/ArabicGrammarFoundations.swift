@@ -692,6 +692,7 @@ private struct GrammarFoundationsHero: View {
                     .accessibilityLabel("\(door.name), \(door.gloss). Opens \(door.topic.title).")
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             // Right to left, like the script: the noun first, on the right.
             .environment(\.layoutDirection, .rightToLeft)
         }
@@ -707,22 +708,27 @@ private struct GrammarFoundationsHero: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
-            // In Arabic and Urdu the name IS the Arabic word above it (اسم under اسم): said once.
+            // The three chips' words are equals: they wrap, never shrink one by one (Abu, 2026-12-10:
+            // "it's chopped"). In Arabic and Urdu the name IS the Arabic word above it (اسم under
+            // اسم): said once.
             if door.name != door.arabic {
                 Text(door.name)
                     .font(.caption.weight(.semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Text(door.gloss)
                 .font(.caption2)
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        // The three chips one height, whichever word wraps.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 8)
         .padding(.horizontal, 6)
         .background(

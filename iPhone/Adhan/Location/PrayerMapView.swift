@@ -34,7 +34,10 @@ struct PrayerTimesMapView: View {
     // keeps the user's own global method.
     @State private var selectedCalculation: String = ""
 
-    private let columnWidth: CGFloat = 80
+    /// A comparison column: 80 at the usual text size, growing with the times in it (they used to
+    /// shrink one by one in a fixed 80, then cut), up to what two columns can take beside a name.
+    @ScaledMetric(relativeTo: .subheadline) private var scaledColumnWidth: CGFloat = 80
+    private var columnWidth: CGFloat { min(scaledColumnWidth, 120) }
 
     /// The place and day to open on: an Ask AI source's (`AskAISource.Kind.cityPrayer`), pushed from
     /// the chat, so with its back button instead of the sheet's close.
@@ -440,6 +443,8 @@ struct PrayerTimesMapView: View {
         EmptyStateView("No prayer times available", symbol: "moon.zzz")
     }
 
+    /// The time beside the name while both fit, under it when they don't, rather than both shrinking
+    /// (Abu, 2026-12-10: "it's chopped").
     private func cityPrayerRow(prayer: Prayer, location: Location) -> some View {
         HStack(spacing: 12) {
             Image(systemName: prayer.image)
@@ -447,21 +452,19 @@ struct PrayerTimesMapView: View {
                 .foregroundColor(prayer.nameTransliteration == "Shurooq" ? .primary : settings.accentColor.color)
                 .frame(width: 30, alignment: .center)
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(prayer.displayName)
-                    .font(.headline)
-                Text(prayer.nameEnglish.localizedDisplay)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
+            BesideOrBelow(spacing: 12) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(prayer.displayName)
+                        .font(.headline)
+                    Text(prayer.nameEnglish.localizedDisplay)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            } value: {
+                Text(formattedTime(prayer.time, for: location))
+                    .font(.body.monospacedDigit().weight(.medium))
             }
-
-            Spacer()
-
-            Text(formattedTime(prayer.time, for: location))
-                .font(.body.monospacedDigit().weight(.medium))
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
     }
 
     // MARK: - Comparison
@@ -472,23 +475,21 @@ struct PrayerTimesMapView: View {
         if rows.isEmpty {
             EmptyStateView("No comparison available", symbol: "arrow.left.arrow.right")
         } else {
-            // Column header: the two city names appear once instead of on every row.
-            HStack(spacing: 10) {
+            // Column header: the two city names appear once instead of on every row. A long name
+            // wraps in its column rather than shrinking beside the other.
+            BesideOrBelow(spacing: 10) {
                 Text("Cities:")
                     .font(.subheadline)
-
-                Spacer()
-
-                Text(shortCity(selected))
-                    .foregroundStyle(settings.accentColor.color)
-                    .frame(width: columnWidth, alignment: .trailing)
-                Text(shortCity(current))
-                    .foregroundStyle(.secondary)
-                    .frame(width: columnWidth, alignment: .trailing)
+            } value: {
+                comparisonColumns {
+                    Text(shortCity(selected))
+                        .foregroundStyle(settings.accentColor.color)
+                } second: {
+                    Text(shortCity(current))
+                        .foregroundStyle(.secondary)
+                }
             }
             .font(.caption.weight(.semibold))
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
 
             // Keyed on the canonical name: custom names can repeat, and duplicate ids can crash a List.
             ForEach(rows, id: \.selected.nameTransliteration) { row in
@@ -508,22 +509,40 @@ struct PrayerTimesMapView: View {
                 .foregroundColor(row.selected.nameTransliteration == "Shurooq" ? .primary : settings.accentColor.color)
                 .frame(width: 30, alignment: .center)
 
-            Text(row.name)
-                .font(.headline)
+            // The two times under the name when the name and both columns don't fit one line.
+            BesideOrBelow(spacing: 10) {
+                Text(row.name)
+                    .font(.headline)
+            } value: {
+                comparisonColumns {
+                    Text(formattedTime(row.selected.time, for: selected))
+                        .font(.subheadline.monospacedDigit().weight(.medium))
+                        .foregroundStyle(settings.accentColor.color)
+                } second: {
+                    Text(formattedTime(row.current.time, for: current))
+                        .font(.subheadline.monospacedDigit())
+                }
+            }
+        }
+    }
 
-            Spacer()
-
-            Text(formattedTime(row.selected.time, for: selected))
-                .font(.subheadline.monospacedDigit().weight(.medium))
-                .foregroundStyle(settings.accentColor.color)
+    /// The comparison's two columns, held to the trailing edge whether they sit beside the name or
+    /// under it, so the header's city names stay over their times. A label too long for its column
+    /// wraps there instead of shrinking beside its neighbour.
+    private func comparisonColumns<First: View, Second: View>(
+        @ViewBuilder _ first: () -> First,
+        @ViewBuilder second: () -> Second
+    ) -> some View {
+        HStack(spacing: 10) {
+            first()
                 .frame(width: columnWidth, alignment: .trailing)
-
-            Text(formattedTime(row.current.time, for: current))
-                .font(.subheadline.monospacedDigit())
+            second()
                 .frame(width: columnWidth, alignment: .trailing)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .multilineTextAlignment(.trailing)
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
     // MARK: - Small components

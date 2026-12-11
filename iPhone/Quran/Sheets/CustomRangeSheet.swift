@@ -784,11 +784,13 @@ struct PlayCustomRangeSheet: View {
                 }
             }
 
+            // A second line at large text, not a shrink (Abu, 2026-12-10: "it's chopped"). The surah's
+            // own size, so it never changes height under the steppers' taps.
             Text(surahTotals)
                 .font(.caption.monospacedDigit())
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
 
             // The fields and the shortcuts animate as one when the range moves; the picker above stays
@@ -817,12 +819,14 @@ struct PlayCustomRangeSheet: View {
     }
 
     /// The small line under a From / To field: the page the ayah is on, or the ayahs a page spans.
+    /// The two are equals: a long one takes a second line rather than shrinking beside the other
+    /// (Abu, 2026-12-10: "it's chopped"). Under the fields, so the steppers never move for it.
     private func fieldCaption(_ text: String) -> some View {
         Text(text)
             .font(.caption.monospacedDigit())
             .foregroundColor(.secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)
     }
 
@@ -868,8 +872,8 @@ struct PlayCustomRangeSheet: View {
         Text(surahData(number).map { "\($0.displayName) \(number)" } ?? String(localized: "Surah \(number)"))
             .font(.caption.weight(.semibold))
             .foregroundColor(settings.accentColor.color)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, alignment: .center)
     }
 
@@ -1259,11 +1263,11 @@ struct PlayCustomRangeSheet: View {
                     .foregroundStyle(settings.accentColor.color)
 
                 VStack(alignment: .leading, spacing: 2) {
+                    // A second line, not a shrink (Abu, 2026-12-10: "it's chopped").
                     Text(selectedRangeReciterName)
                         .font(.body)
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .lineLimit(2)
 
                     if selectedRangeReciter?.defaultToMinshawi == true {
                         Text("Ayahs default to \(Reciter.minshawiAyahFallbackName).")
@@ -1449,8 +1453,7 @@ struct PlayCustomRangeSheet: View {
                     Text(item.caption)
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .lineLimit(2)
                 }
 
                 Spacer(minLength: 8)

@@ -615,6 +615,15 @@ struct HadithResolvedList<Header: View>: View {
                         }
                     }
 
+                    if model.sections.count > 1 {
+                        Section(header: SectionPillHeader(title: String(localized: "HADITHS"), count: model.shown,
+                            countText: SearchResultCount.grouped(model.shown, .hadith,
+                                groups: Set(model.sections.flatMap { $0.rows.map { $0.book.slug } }).count, .book))) {
+                            EmptyView()
+                        }
+                        .padding(.bottom, -12)
+                    }
+
                     ForEach(Array(model.sections.enumerated()), id: \.element.id) { index, section in
                         Section {
                             ForEach(section.rows) { row in
@@ -631,7 +640,10 @@ struct HadithResolvedList<Header: View>: View {
                             // The app's section header: capitals, Compact, and the count in its pill. A
                             // list in one piece (no grouping) is headed HADITHS, so Compact has a place.
                             SectionPillHeader(title: (section.title.isEmpty ? String(localized: "Hadiths") : section.title).localizedUppercase,
-                                              count: section.rows.count, countText: section.rows.count.formatted(),
+                                              count: section.rows.count,
+                                              countText: model.grouping == .book
+                                                ? SearchResultCount.text(section.rows.count, .hadith)
+                                                : SearchResultCount.grouped(section.rows.count, .hadith, groups: Set(section.rows.map { $0.book.slug }).count, .book),
                                               compactToggle: $compactRows)
                         } footer: {
                             if index == model.sections.count - 1 {
@@ -1109,10 +1121,11 @@ struct HadithListRow: View {
                     }
                 }
 
+                // No shrink of its own: the two badges are equals, and one shrunk beside the other
+                // read as chopped (Abu, 2026-12-10).
                 Text(badge)
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
             .foregroundColor(accent)
             .padding(.horizontal, 7)
@@ -1128,7 +1141,6 @@ struct HadithListRow: View {
                 .padding(.vertical, 3)
                 .background(Capsule().fill(Color.primary.opacity(0.08)))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
     }
 
@@ -1802,7 +1814,7 @@ struct HadithTermCard: View {
     /// The four rungs, the ones this hadith's graders name filled in their colours.
     private func gradeLadder(_ verdicts: HadithVerdicts) -> some View {
         let named = Set(verdicts.tiers)
-        return HStack(spacing: 4) {
+        return rungs(HadithVerdictTier.allCases.count) {
             ForEach(HadithVerdictTier.allCases.reversed()) { tier in
                 let current = named.contains(tier)
                 VStack(spacing: 1) {
@@ -1812,7 +1824,6 @@ struct HadithTermCard: View {
                     Text(verbatim: tier.title)
                         .font(.caption2)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                 }
                 .foregroundColor(current ? .white : tier.color)
                 .frame(maxWidth: .infinity)
@@ -1838,7 +1849,7 @@ struct HadithTermCard: View {
 
     /// The steps of the division, this hadith's filled: the four names, or the three speakers.
     private func ladder(_ steps: [(title: String, detail: String, current: Bool)]) -> some View {
-        HStack(spacing: 4) {
+        rungs(steps.count) {
             ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
                 VStack(spacing: 1) {
                     Text(verbatim: step.detail)
@@ -1847,7 +1858,6 @@ struct HadithTermCard: View {
                     Text(verbatim: step.title)
                         .font(.caption2)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.7)
                 }
                 .foregroundColor(step.current ? .white : .primary.opacity(0.75))
                 .frame(maxWidth: .infinity)
@@ -1857,6 +1867,16 @@ struct HadithTermCard: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Equal rungs in one row, the whole row a size or two smaller where it must and then two to a
+    /// row (one for three), never one rung's name shrunk alone (Abu, 2026-12-10: "it's chopped").
+    private func rungs<Content: View>(_ count: Int, @ViewBuilder _ content: @escaping () -> Content) -> some View {
+        ShrinkTogether {
+            SummaryTileGrid(columns: count, spacing: 4) { content() }
+        } fallback: {
+            SummaryTileGrid(columns: count > 3 ? 2 : 1, spacing: 4) { content() }
+        }
     }
 }
 

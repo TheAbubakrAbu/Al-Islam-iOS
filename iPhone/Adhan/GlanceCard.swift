@@ -144,6 +144,10 @@ struct GlanceCard: View {
             }
         }
 
+        // In pairs that belong together (Abu, 2026-12-10, from Tilawa's info cards: the last third,
+        // the current prayer's rakahs and the Qiblah by the sun joined them): the day and its fast,
+        // the night and its last third, the moon and the next date, the prayer under way and the
+        // Qiblah, then the method the times come from, alone at full width.
         var today: [GlanceItem] = []
         if let daylight = daylightSummary {
             today.append(.init(icon: "sun.max.fill", title: String(localized: "Daylight"), value: daylight, action: .prayerCalendar))
@@ -154,10 +158,21 @@ struct GlanceCard: View {
         if let night = nightSummary {
             today.append(.init(icon: "moon.zzz.fill", title: String(localized: "Night"), value: night, action: .prayerCalendar))
         }
+        if let lastThird = lastThirdSummary {
+            today.append(.init(icon: "moon.stars.fill", title: String(localized: "Last Third"), value: lastThird,
+                               action: .prayerCalendar))
+        }
         today.append(.init(icon: "moon.stars.fill", title: String(localized: "Moon"), value: moonSummary, showsMoonPhase: true,
                            action: .hijriCalendar))
         if let event = nextEventSummary {
             today.append(.init(icon: "calendar", title: String(localized: "Next Islamic Date"), value: event, action: .hijriCalendar))
+        }
+        if let rakahs = rakahsSummary {
+            today.append(.init(icon: "figure.stand", title: String(localized: "Rakahs"), value: rakahs, action: .rakaahGuide))
+        }
+        if let bySun = sunQiblaSummary {
+            today.append(.init(icon: "sun.max.circle.fill", title: String(localized: "Qiblah by the Sun"), value: bySun,
+                               action: .qibla(bearing: qibla, distance: makkah)))
         }
         today.append(.init(icon: "function", title: String(localized: "Prayer Calculation"), value: calculationSummary,
                            action: .prayerCalculation))
@@ -293,6 +308,74 @@ struct GlanceCard: View {
         // the two prayers, which the list already shows.
         return "\(Self.durationText(fajr.timeIntervalSince(maghrib)))\n"
             + SymbolNumber.rightToLeftLine("\(settings.formatDate(maghrib)) – \(settings.formatDate(fajr))")
+    }
+
+    /// When the last third of TONIGHT begins, and Islamic Midnight under it: the same two times the
+    /// Optional Times put in the prayer list (`Settings` builds them from Maghrib and the next Fajr,
+    /// rounded the same way), so the tile and the list never disagree. Tonight is the night now
+    /// under way: before today's Fajr it is the one that began at yesterday's Maghrib.
+    private var lastThirdSummary: String? {
+        let calendar = Calendar.current
+        let now = Date()
+        guard let todays = settings.getPrayerTimes(for: now, fullPrayers: true),
+              let todaysFajr = todays.first(where: { $0.nameTransliteration == "Fajr" })?.time
+        else { return nil }
+        let eveningDay = now < todaysFajr ? calendar.date(byAdding: .day, value: -1, to: now) : now
+        guard let eveningDay,
+              let evening = settings.getPrayerTimes(for: eveningDay, fullPrayers: true),
+              let maghrib = evening.first(where: { $0.nameTransliteration == "Maghrib" })?.time,
+              let morningDay = calendar.date(byAdding: .day, value: 1, to: eveningDay),
+              let morning = settings.getPrayerTimes(for: morningDay, fullPrayers: true),
+              let fajr = morning.first(where: { $0.nameTransliteration == "Fajr" })?.time,
+              fajr > maghrib
+        else { return nil }
+        let night = fajr.timeIntervalSince(maghrib)
+        let midnight = PrayerMinute.rounded(maghrib.addingTimeInterval(night / 2 - 60), endsATime: true)
+        let lastThird = PrayerMinute.rounded(fajr.addingTimeInterval(-night / 3), endsATime: false)
+        return "\(settings.formatDate(lastThird))\n"
+            + String(localized: "Midnight \(settings.formatDate(midnight))")
+    }
+
+    /// The prayer under way and its rakahs: the fard count, then the sunnah around it. Between sunrise
+    /// and Dhuhr (no prayer under way) it is Dhuhr's, the one to get ready for. While traveling the
+    /// joined rows read "Dhuhr/Asr: 2 and 2", and the sunnah is left, as the Rakaah Guide says.
+    private var rakahsSummary: String? {
+        let candidates = [live.currentPrayer, live.nextPrayer].compactMap { $0 }
+        guard let prayer = candidates.first(where: {
+            $0.rakah != "0" && !Settings.optionalPrayerNames.contains($0.nameTransliteration)
+        }) else { return nil }
+        let headline = String(localized: "\(prayer.displayName): \(prayer.rakah.localizedDisplay) fard")
+        // "4 (primary)" -> "4": the emphasis is the Rakaah Guide's to explain, not a tile's.
+        func count(_ sunnah: String) -> String? {
+            let number = sunnah.split(separator: " ").first.map(String.init) ?? sunnah
+            return number == "0" ? nil : number
+        }
+        let detail: String
+        switch (count(prayer.sunnahBefore), count(prayer.sunnahAfter)) {
+        case let (before?, after?): detail = String(localized: "Sunnah: \(before) before, \(after) after")
+        case let (before?, nil): detail = String(localized: "Sunnah: \(before) before")
+        case let (nil, after?): detail = String(localized: "Sunnah: \(after) after")
+        case (nil, nil):
+            detail = settings.travelingMode ? String(localized: "No sunnah while traveling") : ""
+        }
+        return (detail.isEmpty ? headline : "\(headline)\n\(detail)").localizedDigits
+    }
+
+    /// The next moment the sun itself shows the way (Abu, 2026-12-10, from Tilawa's "Qibla by the
+    /// Sun"): either it stands in the Qiblah's direction (face it), or exactly opposite, when every
+    /// shadow points to the Qiblah (follow it). Today's next one, else tomorrow's first; no tile in a
+    /// place and season where the sun never lines up (`SunQibla`).
+    private var sunQiblaSummary: String? {
+        guard let coordinate = validCoordinate, let bearing = qiblaBearing,
+              let moment = SunQibla.next(after: Date(), latitude: coordinate.latitude,
+                                         longitude: coordinate.longitude, qibla: bearing)
+        else { return nil }
+        let how = moment.kind == .facing ? String(localized: "Face the sun") : String(localized: "Follow your shadow")
+        // "Tomorrow" rides the time, not the instruction: "Tomorrow · Follow your shadow" was too
+        // long for half a row and shrank the whole tile's text (2026-12-10, on the 17 Pro).
+        let time = settings.formatDate(moment.date)
+        let when = Calendar.current.isDateInToday(moment.date) ? time : String(localized: "Tomorrow, \(time)")
+        return "\(when)\n\(how)"
     }
 
     private var moonSummary: String {
@@ -459,6 +542,128 @@ enum GlanceAction: Hashable {
     case homeLocation
     /// The Adhan settings sheet, opened straight onto Traveling Mode.
     case travelingMode
+    /// The Rakaah Guide, every prayer's fard and sunnah, in a sheet (the Rakahs tile).
+    case rakaahGuide
+}
+
+/// When the sun lines up with the Qiblah (the Qiblah by the Sun tile): the moments its compass
+/// direction (azimuth) equals the Qiblah's bearing, when facing the sun is facing the Qiblah, and the
+/// opposite bearing, when every shadow points to it. Found by stepping through the day two minutes at
+/// a time and halving the step where the direction crosses, with the sun's position from the NOAA
+/// solar equations (checked 2026-12-10 against Tilawa's 1:17 PM for Irvine on 11 December: the
+/// crossing is at 1:16:55, shown as 1:17 PM; `SunQiblaTests`). A crossing counts only with the sun between 3°
+/// and 80° up: lower it is lost in the horizon's haze and buildings, higher its direction swings
+/// too fast to be any use and shadows shrink to nothing.
+@MainActor
+enum SunQibla {
+    enum Kind { case facing, shadow }
+
+    struct Moment: Equatable {
+        let date: Date
+        let kind: Kind
+    }
+
+    /// Today's and tomorrow's moments, worked out once per day and place: the card redraws on every
+    /// settings change, and a day's search is about a thousand sun positions.
+    private static var cache: (day: Date, latitude: Double, longitude: Double, qibla: Double, moments: [Moment])?
+
+    static func next(after now: Date, latitude: Double, longitude: Double, qibla: Double) -> Moment? {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        let moments: [Moment]
+        if let cached = cache, cached.day == today, abs(cached.latitude - latitude) < 0.01,
+           abs(cached.longitude - longitude) < 0.01, abs(cached.qibla - qibla) < 0.1 {
+            moments = cached.moments
+        } else {
+            var found: [Moment] = []
+            for offset in 0...1 {
+                guard let start = calendar.date(byAdding: .day, value: offset, to: today),
+                      let end = calendar.date(byAdding: .day, value: 1, to: start) else { continue }
+                found += Self.moments(from: start, to: end, latitude: latitude, longitude: longitude, qibla: qibla)
+            }
+            moments = found.sorted { $0.date < $1.date }
+            cache = (today, latitude, longitude, qibla, moments)
+        }
+        return moments.first { $0.date > now }
+    }
+
+    private static func moments(from start: Date, to end: Date, latitude: Double, longitude: Double,
+                                qibla: Double) -> [Moment] {
+        var result: [Moment] = []
+        for kind in [Kind.facing, .shadow] {
+            let target = kind == .facing ? qibla : (qibla + 180).truncatingRemainder(dividingBy: 360)
+            func offTarget(_ date: Date) -> Double {
+                signedDegrees(position(at: date, latitude: latitude, longitude: longitude).azimuth - target)
+            }
+            var time = start
+            var previous = offTarget(time)
+            while time < end {
+                let next = time.addingTimeInterval(120)
+                let current = offTarget(next)
+                // A change of sign is a crossing, unless the jump is the far side of the circle
+                // (the direction passing the bearing's OPPOSITE, where +180 turns into -180).
+                if (previous < 0) != (current < 0), abs(current - previous) < 90 {
+                    var low = time, high = next
+                    for _ in 0..<10 {
+                        let middle = low.addingTimeInterval(high.timeIntervalSince(low) / 2)
+                        if (offTarget(middle) < 0) == (previous < 0) { low = middle } else { high = middle }
+                    }
+                    let altitude = position(at: high, latitude: latitude, longitude: longitude).altitude
+                    if (3...80).contains(altitude) {
+                        // The whole minute nearest the crossing, as the tile prints it.
+                        let minute = (high.timeIntervalSinceReferenceDate / 60).rounded() * 60
+                        result.append(Moment(date: Date(timeIntervalSinceReferenceDate: minute), kind: kind))
+                    }
+                }
+                previous = current
+                time = next
+            }
+        }
+        return result
+    }
+
+    /// An angle folded into -180..<180.
+    private static func signedDegrees(_ degrees: Double) -> Double {
+        var folded = degrees.truncatingRemainder(dividingBy: 360)
+        if folded >= 180 { folded -= 360 }
+        if folded < -180 { folded += 360 }
+        return folded
+    }
+
+    /// The sun's compass direction (degrees clockwise from true north) and height above the horizon
+    /// (degrees), from the NOAA solar position equations.
+    static func position(at date: Date, latitude: Double, longitude: Double) -> (azimuth: Double, altitude: Double) {
+        let rad = Double.pi / 180
+        let julianDay = date.timeIntervalSince1970 / 86400 + 2440587.5
+        let t = (julianDay - 2451545) / 36525
+        var meanLongitude = (280.46646 + t * (36000.76983 + t * 0.0003032)).truncatingRemainder(dividingBy: 360)
+        if meanLongitude < 0 { meanLongitude += 360 }
+        let meanAnomaly = (357.52911 + t * (35999.05029 - 0.0001537 * t)) * rad
+        let eccentricity = 0.016708634 - t * (0.000042037 + 0.0000001267 * t)
+        let center = sin(meanAnomaly) * (1.914602 - t * (0.004817 + 0.000014 * t))
+            + sin(2 * meanAnomaly) * (0.019993 - 0.000101 * t) + sin(3 * meanAnomaly) * 0.000289
+        let omega = (125.04 - 1934.136 * t) * rad
+        let apparentLongitude = (meanLongitude + center - 0.00569 - 0.00478 * sin(omega)) * rad
+        let meanObliquity = 23 + (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60
+        let obliquity = (meanObliquity + 0.00256 * cos(omega)) * rad
+        let declination = asin(sin(obliquity) * sin(apparentLongitude))
+        let y = tan(obliquity / 2) * tan(obliquity / 2)
+        let l0 = meanLongitude * rad
+        // Minutes the sundial runs ahead of the clock.
+        let equationOfTime = 4 / rad * (y * sin(2 * l0) - 2 * eccentricity * sin(meanAnomaly)
+            + 4 * eccentricity * y * sin(meanAnomaly) * cos(2 * l0)
+            - 0.5 * y * y * sin(4 * l0) - 1.25 * eccentricity * eccentricity * sin(2 * meanAnomaly))
+        let utcMinutes = (date.timeIntervalSince1970 / 60).truncatingRemainder(dividingBy: 1440)
+        var solarMinutes = (utcMinutes + equationOfTime + 4 * longitude).truncatingRemainder(dividingBy: 1440)
+        if solarMinutes < 0 { solarMinutes += 1440 }
+        let hourAngle = (solarMinutes / 4 - 180) * rad
+        let phi = latitude * rad
+        let cosZenith = max(-1, min(1, sin(phi) * sin(declination) + cos(phi) * cos(declination) * cos(hourAngle)))
+        let altitude = 90 - acos(cosZenith) / rad
+        let azimuth = (atan2(sin(hourAngle), cos(hourAngle) * sin(phi) - tan(declination) * cos(phi)) / rad + 180)
+            .truncatingRemainder(dividingBy: 360)
+        return (azimuth, altitude)
+    }
 }
 
 /// One titled run of tiles in the card (see `GlanceCard.groups`).
@@ -550,34 +755,43 @@ private struct GlanceTile: View, Equatable {
                     }
                 }
 
+                // A title too long for its half of the row wraps to a second line instead of
+                // shrinking on its own and then cutting ("CURRENT LOC..." beside a full-size "TIME
+                // ZONE" at the largest standard text size; Abu, 2026-12-10: "it's chopped").
                 Text(tile.title.localizedUppercase)
                     .font(.caption2.weight(.semibold))
                     .foregroundColor(Self.secondaryInk)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                    .minimumScaleFactor(0.8)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // ONE Text carrying both styles, with two lines RESERVED for every tile: a long
             // headline wraps into the second line, a detail renders as the second line, and a
-            // short lone headline leaves it empty - but the tile is the same height in all three
-            // cases, so the grid never staggers. At the accessibility sizes the grid is one column
-            // (nothing to stagger against), so the value takes the lines it needs instead.
+            // short lone headline leaves it empty, so the tiles are one height at the usual sizes.
+            // A value that needs more than two lines takes them (it shrank and then cut to "First
+            // Day / of Ramadan..." at the largest standard size), and its row partner stretches to
+            // match (below). At the accessibility sizes the grid is one column, so the value simply
+            // takes the lines it needs.
             Group {
                 if dynamicTypeSize.isAccessibilitySize || fullWidth {
                     styledValue(headline: headline, detail: detail)
                         .fixedSize(horizontal: false, vertical: true)
-                } else if #available(iOS 16.0, *) {
-                    styledValue(headline: headline, detail: detail)
-                        .lineLimit(2, reservesSpace: true)
                 } else {
-                    styledValue(headline: headline, detail: detail)
-                        .lineLimit(2)
+                    ZStack(alignment: .top) {
+                        styledValue(headline: " ", detail: " ")
+                            .hidden()
+                            .accessibilityHidden(true)
+                        styledValue(headline: headline, detail: detail)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .multilineTextAlignment(.center)
-            .minimumScaleFactor(0.75)
         }
-        .frame(maxWidth: .infinity, alignment: .top)
+        // As tall as the row's taller tile: the grid offers each tile its row's height, so a tile
+        // beside one whose title or value took an extra line keeps the same outline.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))

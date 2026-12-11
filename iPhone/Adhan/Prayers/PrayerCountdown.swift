@@ -121,6 +121,10 @@ struct PrayerCountdown: View {
     /// The plain card (sky off), in the sky card's grammar: the two prayer columns, the countdown big
     /// and centred, the bar, then the moon and "until X" on one footer line (Abu, 2026-09-04, from the
     /// sky mock-up: "the time left is big in the middle and whatnot").
+    ///
+    /// Only the big digits shrink to fit, a hero sized to the card. The two prayer columns wrap and the
+    /// footer's "until X" drops under the moon at large text: a card-wide one-line shrink left "Started
+    /// at 12:45 PM" smaller than "Starts at 5:31 AM" beside it (Abu, 2026-12-10: "it's chopped").
     private func countdownBody(current: Prayer, next: Prayer) -> some View {
         VStack(spacing: 10) {
             prayerSummary(current: current, next: next)
@@ -128,10 +132,10 @@ struct PrayerCountdown: View {
                 bigTimeLeft(next: next)
                 countdownProgress(next: next)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.25)
             footerRow(next: next)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.25)
         .padding(.vertical, 4)
     }
 
@@ -150,6 +154,9 @@ struct PrayerCountdown: View {
     /// each side, is far too much text for a 40mm screen - you end up reading it rather than glancing at it.
     /// Here the time remaining is the biggest thing on the card, the next prayer names itself right above, and
     /// the prayer you're currently in is demoted to one quiet line underneath.
+    ///
+    /// Only the timer shrinks to fit. A name wraps beside its time, which keeps its whole width: shrunk
+    /// one by one, the name and the time came out at different sizes (Abu, 2026-12-10: "it's chopped").
     private func watchBody(current: Prayer, next: Prayer) -> some View {
         VStack(spacing: 3) {
             HStack(spacing: 4) {
@@ -158,17 +165,22 @@ struct PrayerCountdown: View {
 
                 Text(countdownDisplayName(for: next))
                     .font(.caption.weight(.semibold))
+                    .lineLimit(2)
 
                 Spacer(minLength: 2)
 
                 Text(next.time, style: .time)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .foregroundColor(next.nameTransliteration == "Shurooq" ? .primary : settings.accentColor.accent2)
 
             Text(next.time, style: .timer)
                 .font(.title2.monospacedDigit().weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, alignment: .center)
 
             countdownProgress(next: next)
@@ -176,14 +188,19 @@ struct PrayerCountdown: View {
             HStack(spacing: 4) {
                 Text("Now")
                     .foregroundStyle(.tertiary)
+                    .lineLimit(1)
+                    .fixedSize()
 
                 Text(countdownDisplayName(for: current))
                     .foregroundColor(current.nameTransliteration == "Shurooq" ? .primary : settings.accentColor.accent1)
+                    .lineLimit(2)
 
                 Spacer(minLength: 2)
 
                 Text(current.time, style: .time)
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .font(.caption2)
 
@@ -191,8 +208,6 @@ struct PrayerCountdown: View {
             // full SkyView has no business on a wrist, but these two facts survive the shrink.
             WatchSkyStrip()
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
     }
     #endif
 
@@ -332,16 +347,27 @@ struct PrayerCountdown: View {
         String(localized: "until \(countdownDisplayName(for: prayer))")
     }
 
-    /// The plain card's footer: tonight's moon on the left, the prayer the countdown runs to on the right.
+    /// The plain card's footer: tonight's moon on the left, the prayer the countdown runs to on the right,
+    /// or under the moon when the two don't fit one line at full size.
+    @ViewBuilder
     private func footerRow(next: Prayer) -> some View {
+        #if os(iOS)
+        let phase = MoonPhase.onCurrentHour()
+        BesideOrBelow(spacing: 8) {
+            HStack(spacing: 6) {
+                MoonPhaseGlyph(illumination: phase.illumination, isWaxing: phase.isWaxing)
+                    .frame(width: 14, height: 14)
+                Text("\(phase.name) · \(phase.illuminationPercent)%")
+            }
+        } value: {
+            Text(Self.untilLabel(for: next))
+                .fontWeight(.semibold)
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        #else
+        // The watch draws `watchBody`, never this card; kept so the card still compiles there.
         HStack(spacing: 6) {
-            #if os(iOS)
-            let phase = MoonPhase.onCurrentHour()
-            MoonPhaseGlyph(illumination: phase.illumination, isWaxing: phase.isWaxing)
-                .frame(width: 14, height: 14)
-            Text("\(phase.name) · \(phase.illuminationPercent)%")
-            #endif
-
             Spacer(minLength: 8)
 
             Text(Self.untilLabel(for: next))
@@ -349,6 +375,7 @@ struct PrayerCountdown: View {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
+        #endif
     }
 
     private func handleScenePhaseChange(_ phase: ScenePhase) {

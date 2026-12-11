@@ -203,6 +203,93 @@ struct WidgetWeatherChip: View {
     }
 }
 
+// MARK: - Equals shrink together
+
+/// Labels shown side by side as equals (the day's prayers across a row, a grid of prayer cells, the rows
+/// of a prayer list) shrink TOGETHER, never one at a time. Each used to carry its own
+/// `minimumScaleFactor`, which shrinks a label only if IT is long: at large text "Maghrib" came out
+/// smaller than "Asr" beside it (Abu, 2026-12-10: "it's chopped"). This lays the whole group out at the
+/// reader's text size, then one and two Dynamic Type sizes smaller, and only when none of those fits
+/// gives way to the group as it was drawn before, each label shrinking on its own: a widget is a fixed
+/// canvas, with nowhere to scroll or reflow to. The widget twin of the app's `ShrinkTogether`, which
+/// these targets do not compile.
+///
+/// `content` gets `lastGuard` true for that fallback only, and a label passes it to its own floor
+/// (`.minimumScaleFactor(lastGuard ? 0.5 : 1)`). The tries before it are judged by their ideal size, so
+/// they must ask for it honestly: text that does not stretch, and cells sharing a row equally measured
+/// with `widgetMeasured(as:)`. `axes` is `.horizontal` for a row inside a stack (a stack's first offer of
+/// height is no measure of the room); both axes where the group is given the widget's whole height.
+struct WidgetShrinkTogether<Content: View>: View {
+    private let axes: Axis.Set
+    private let content: (_ lastGuard: Bool) -> Content
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(in axes: Axis.Set = .horizontal, @ViewBuilder content: @escaping (_ lastGuard: Bool) -> Content) {
+        self.axes = axes
+        self.content = content
+    }
+
+    var body: some View {
+        if #available(iOS 16.0, watchOS 9.0, *) {
+            ViewThatFits(in: axes) {
+                content(false).minimumScaleFactor(1)
+                content(false).minimumScaleFactor(1).dynamicTypeSize(smaller(by: 1))
+                content(false).minimumScaleFactor(1).dynamicTypeSize(smaller(by: 2))
+                content(true)
+            }
+        } else {
+            content(true)
+        }
+    }
+
+    /// The text size `steps` below the reader's, stopping at the smallest.
+    private func smaller(by steps: Int) -> DynamicTypeSize {
+        let sizes = DynamicTypeSize.allCases
+        guard let index = sizes.firstIndex(of: typeSize) else { return typeSize }
+        return sizes[max(index - steps, 0)]
+    }
+}
+
+extension View {
+    /// Laid out at whatever width it is offered, but measured as `measure`, drawn hidden behind it. For
+    /// cells that share a row equally (a grid's flexible columns, tiles or columns side by side): their
+    /// own ideal width is the SUM of the cells' (or, for a `LazyVGrid`, nothing honest at all), and a row
+    /// that passed as fitting by that sum still cut its widest cell, which only got an equal share.
+    func widgetMeasured<Measure: View>(as measure: Measure) -> some View {
+        ZStack {
+            measure
+                .hidden()
+                .accessibilityHidden(true)
+
+            self.frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
+        }
+    }
+}
+
+/// `columns` columns `spacing` apart, each as wide as the widest of `cells` (all of them drawn in every
+/// column, on top of one another): the honest width of cells laid out in equal columns, for
+/// `widgetMeasured(as:)`.
+struct WidgetEqualColumns<Cells: View>: View {
+    let columns: Int
+    let spacing: CGFloat
+    let cells: Cells
+
+    init(columns: Int, spacing: CGFloat, @ViewBuilder cells: () -> Cells) {
+        self.columns = columns
+        self.spacing = spacing
+        self.cells = cells()
+    }
+
+    var body: some View {
+        HStack(spacing: spacing) {
+            ForEach(0..<columns, id: \.self) { _ in
+                ZStack { cells }
+            }
+        }
+    }
+}
+
 /// The tier ladder every full-day prayer list shares: past prayers recede, the current one takes
 /// the accent (white over a sky gradient), upcoming ones stay readable. One ladder - the same
 /// three tiers used to be copied per widget, each hand-edited in lockstep.
@@ -555,32 +642,42 @@ struct PrayerDayView: View {
                 SolarArcGraph(entry: entry, skyStyle: skyStyle, compact: true)
                     .frame(minHeight: 20, maxHeight: .infinity)
 
-                // Pinned to both edges: spacers only BETWEEN the columns (the tracker's rule).
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
-                        if index > 0 { Spacer(minLength: 4) }
-                        VStack(spacing: 3) {
-                            Text(prayer.displayName.localizedDisplay)
-                                .font(.caption2.weight(isCurrent(prayer) ? .bold : .semibold))
-
-                            Text(prayer.time, style: .time)
-                                .font(.caption2.monospacedDigit())
-
-                            // The underline marking the current prayer, mirrored from the row highlight
-                            // the app's list uses; a clear twin under the others keeps the row heights even.
-                            Capsule()
-                                .fill(isCurrent(prayer) ? (skyStyle ? .white : entry.accentColor.color) : .clear)
-                                .frame(width: 24, height: 2)
+                // Pinned to both edges: spacers only BETWEEN the columns (the tracker's rule). The
+                // columns shrink as one, never a long name on its own (`WidgetShrinkTogether`).
+                WidgetShrinkTogether { lastGuard in
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
+                            if index > 0 { Spacer(minLength: 4) }
+                            dayColumn(prayer, lastGuard: lastGuard)
                         }
-                        .foregroundColor(isCurrent(prayer) ? (skyStyle ? .white : entry.accentColor.color) : (skyStyle ? .white.opacity(0.8) : .primary))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
                     }
                 }
             }
         } else {
             PrayerWidgetEmptyState(tint: entry.accentColor.color, skyStyle: skyStyle)
         }
+    }
+
+    /// One prayer's column along the bottom: its name over its time, underlined when it is current.
+    private func dayColumn(_ prayer: Prayer, lastGuard: Bool) -> some View {
+        let current = isCurrent(prayer)
+        let accent: Color = skyStyle ? .white : entry.accentColor.color
+        return VStack(spacing: 3) {
+            Text(prayer.displayName.localizedDisplay)
+                .font(.caption2.weight(current ? .bold : .semibold))
+
+            Text(prayer.time, style: .time)
+                .font(.caption2.monospacedDigit())
+
+            // The underline marking the current prayer, mirrored from the row highlight
+            // the app's list uses; a clear twin under the others keeps the row heights even.
+            Capsule()
+                .fill(current ? accent : .clear)
+                .frame(width: 24, height: 2)
+        }
+        .foregroundColor(current ? accent : (skyStyle ? .white.opacity(0.8) : .primary))
+        .lineLimit(1)
+        .minimumScaleFactor(lastGuard ? 0.5 : 1)
     }
 }
 
@@ -1248,31 +1345,39 @@ struct PrayerListSmallView: View {
             // ONLY for the full six-row list: traveling mode's combined 4 rows spread across a whole
             // small tile read as rows adrift in empty space (user rule), so a short list keeps a
             // fixed-spacing stack centered in the tile instead.
+            //
+            // The rows shrink as one (`WidgetShrinkTogether`), so "Maghrib 5:45 PM" is never set smaller
+            // than "Asr 3:45 PM" above it; tried against the whole tile, its height included.
             let spread = entry.prayers.count >= 5
-            VStack(spacing: spread ? 0 : 5) {
-                ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
-                    if spread, index > 0 { Spacer(minLength: 2) }
-
-                    HStack {
-                        Image(systemName: prayer.image)
-                            .font(.caption2)
-                            .frame(width: 12, alignment: .center)
-
-                        Text(prayer.displayName.localizedDisplay)
-                            .font(.caption.weight(.semibold))
-
-                        Spacer(minLength: 4)
-
-                        Text(prayer.time, style: .time)
-                            .font(.caption.monospacedDigit())
+            WidgetShrinkTogether(in: [.horizontal, .vertical]) { lastGuard in
+                VStack(spacing: spread ? 0 : 5) {
+                    ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
+                        if spread, index > 0 { Spacer(minLength: 2) }
+                        listRow(prayer, lastGuard: lastGuard)
                     }
-                    .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+    }
+
+    private func listRow(_ prayer: Prayer, lastGuard: Bool) -> some View {
+        HStack {
+            Image(systemName: prayer.image)
+                .font(.caption2)
+                .frame(width: 12, alignment: .center)
+
+            Text(prayer.displayName.localizedDisplay)
+                .font(.caption.weight(.semibold))
+
+            Spacer(minLength: 4)
+
+            Text(prayer.time, style: .time)
+                .font(.caption.monospacedDigit())
+        }
+        .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
+        .lineLimit(1)
+        .minimumScaleFactor(lastGuard ? 0.5 : 1)
     }
 }
 
@@ -1384,25 +1489,16 @@ struct NextPrayerBoardView: View {
                 // progress bar. Full six-row lists only - traveling mode's combined 4 rows spread
                 // over the same height read as rows adrift in empty space (user rule), so a short
                 // list keeps a fixed-spacing stack instead.
+                //
+                // The rows shrink as one (`WidgetShrinkTogether`), never a long name on its own; only
+                // past two sizes smaller do they fall back to the 0.5 floor the whole board carries.
                 let spread = entry.prayers.count >= 5
-                VStack(spacing: spread ? 0 : 4) {
-                    ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
-                        if spread, index > 0 { Spacer(minLength: 2) }
-
-                        HStack {
-                            Image(systemName: prayer.image)
-                                .font(.caption2)
-                                .frame(width: 12, alignment: .center)
-
-                            Text(prayer.displayName.localizedDisplay)
-                                .font(.caption2.weight(.semibold))
-
-                            Spacer(minLength: 4)
-
-                            Text(prayer.time, style: .time)
-                                .font(.caption2.monospacedDigit())
+                WidgetShrinkTogether(in: [.horizontal, .vertical]) { _ in
+                    VStack(spacing: spread ? 0 : 4) {
+                        ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
+                            if spread, index > 0 { Spacer(minLength: 2) }
+                            listRow(prayer)
                         }
-                        .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1413,6 +1509,23 @@ struct NextPrayerBoardView: View {
         } else {
             PrayerWidgetEmptyState(tint: entry.accentColor.color, skyStyle: skyStyle)
         }
+    }
+
+    private func listRow(_ prayer: Prayer) -> some View {
+        HStack {
+            Image(systemName: prayer.image)
+                .font(.caption2)
+                .frame(width: 12, alignment: .center)
+
+            Text(prayer.displayName.localizedDisplay)
+                .font(.caption2.weight(.semibold))
+
+            Spacer(minLength: 4)
+
+            Text(prayer.time, style: .time)
+                .font(.caption2.monospacedDigit())
+        }
+        .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
     }
 }
 

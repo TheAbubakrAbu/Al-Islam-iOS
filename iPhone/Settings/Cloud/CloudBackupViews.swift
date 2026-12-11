@@ -593,12 +593,38 @@ struct CloudRestoreSheet: View {
         HStack(spacing: 0) {
             Text("WHAT CHANGES")
             Spacer(minLength: 8)
-            Text("HERE")
+            // The two column names are equals: they shrink together, a text size or two, before
+            // either shrinks on its own (Abu, 2026-12-10: "it's chopped"). Only where even that
+            // won't fit (the accessibility sizes, a long translation) does each fit its own column,
+            // as both always did; the columns are fixed, over the counts below.
+            ShrinkTogether {
+                columnNames(fitEach: false)
+            } fallback: {
+                columnNames(fitEach: true)
+            }
+            .frame(width: CloudComparisonRow.columnWidth * 2, alignment: .trailing)
+        }
+    }
+
+    /// HERE and BACKUP (or FILE), each over its column. Unfitted, each name keeps its own width, so
+    /// `ShrinkTogether` sees when one is wider than its column.
+    private func columnNames(fitEach: Bool) -> some View {
+        HStack(spacing: 0) {
+            columnName(Text("HERE"), fitEach: fitEach)
+            columnName(Text(isFile ? "FILE" : "BACKUP"), fitEach: fitEach)
+        }
+    }
+
+    @ViewBuilder
+    private func columnName(_ name: Text, fitEach: Bool) -> some View {
+        if fitEach {
+            name
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .frame(width: CloudComparisonRow.columnWidth, alignment: .trailing)
-            Text(isFile ? "FILE" : "BACKUP")
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .frame(width: CloudComparisonRow.columnWidth, alignment: .trailing)
+        } else {
+            name
+                .fixedSize()
+                .frame(minWidth: CloudComparisonRow.columnWidth, alignment: .trailing)
         }
     }
 

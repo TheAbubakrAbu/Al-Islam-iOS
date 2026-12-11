@@ -1495,10 +1495,27 @@ private struct QiraahReciterSectionHeader: View {
     let count: Int
 
     var body: some View {
+        #if os(iOS)
+        // The names beside the count while they fit, the count under them where they don't, the
+        // names then free to wrap: they used to shrink, each on its own, and then cut (Abu,
+        // 2026-12-10: "it's chopped").
+        AdaptiveSectionHeader {
+            HStack(spacing: 6) {
+                // In the Arabic interface the riwayah's Arabic name is the title, so the Latin one
+                // and the "- " line beside it are left out.
+                if arabicTitle {
+                    Text(arabic)
+                } else {
+                    Text(title)
+                    arabicLine
+                }
+            }
+        } controls: {
+            CountPill(count: count)
+        }
+        #else
         HStack(spacing: 6) {
-            // In the Arabic interface the riwayah's Arabic name is the title, so the Latin one and
-            // the "- " line beside it are left out.
-            if AppLanguage.isArabicScript, !arabic.isEmpty {
+            if arabicTitle {
                 Text(arabic)
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
@@ -1507,17 +1524,24 @@ private struct QiraahReciterSectionHeader: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.75)
 
-                Text("- \(arabic)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                arabicLine
                     .lineLimit(2)
                     .minimumScaleFactor(0.65)
-                    .padding(.vertical, 2)
             }
             Spacer(minLength: 0)
 
             CountPill(count: count)
         }
+        #endif
+    }
+
+    private var arabicTitle: Bool { AppLanguage.isArabicScript && !arabic.isEmpty }
+
+    private var arabicLine: some View {
+        Text("- \(arabic)")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.vertical, 2)
     }
 }
 
@@ -1532,35 +1556,64 @@ private struct QiraahGroupSectionHeader: View {
     let teacherArabic: String
     let riwayahCount: Int
 
+    /// The imam's Arabic name in the Arabic interface, which then needs no second line.
+    private var arabicTitle: Bool { AppLanguage.isArabicScript && !teacherArabic.isEmpty }
+
+    private var title: some View {
+        Text("QIRAAH OF \(arabicTitle ? teacherArabic : teacher.localizedUppercase)")
+            .foregroundStyle(settings.accentColor.color)
+    }
+
+    private var arabicLine: some View {
+        Text("- \(teacherArabic)")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.vertical, 2)
+    }
+
     var body: some View {
+        #if os(iOS)
+        // The names beside the count while they fit, the count under them where they don't, the
+        // names then free to wrap: they used to shrink, each on its own, and then cut (Abu,
+        // 2026-12-10: "it's chopped").
+        AdaptiveSectionHeader {
+            HStack(spacing: 6) {
+                title
+                if !arabicTitle {
+                    arabicLine
+                }
+            }
+        } controls: {
+            riwayatPill
+        }
+        #else
         HStack(spacing: 6) {
-            // The imam's Arabic name in the Arabic interface, which then needs no second line.
-            let arabicTitle = AppLanguage.isArabicScript && !teacherArabic.isEmpty
-            Text("QIRAAH OF \(arabicTitle ? teacherArabic : teacher.localizedUppercase)")
-                .foregroundStyle(settings.accentColor.color)
+            title
                 .lineLimit(2)
                 .minimumScaleFactor(0.75)
 
             if !arabicTitle {
-                Text("- \(teacherArabic)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                arabicLine
                     .lineLimit(1)
                     .minimumScaleFactor(0.65)
-                    .padding(.vertical, 2)
             }
 
             Spacer(minLength: 0)
 
-            Text(riwayahCount == 1 ? String(localized: "\(riwayahCount) riwayah") : String(localized: "\(riwayahCount) riwayat"))
-                .textCase(nil)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(settings.accentColor.color)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .contentSurface()
+            riwayatPill
         }
+        #endif
+    }
+
+    private var riwayatPill: some View {
+        Text(riwayahCount == 1 ? String(localized: "\(riwayahCount) riwayah") : String(localized: "\(riwayahCount) riwayat"))
+            .textCase(nil)
+            .font(.caption.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(settings.accentColor.color)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .contentSurface()
     }
 }
 
@@ -1577,8 +1630,9 @@ private struct MurattalSectionHeader: View {
                 .foregroundStyle(.secondary)
                 .padding(.vertical, 2)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
+        // Wraps rather than shrinking, then cutting (Abu, 2026-12-10: "it's chopped").
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -1634,12 +1688,21 @@ struct ReciterListView: View {
                 settings.hapticFeedback()
                 showReciterTypeLegendInfo = true
             } label: {
-                HStack(spacing: 8) {
-                    reciterTypeLegendItem(.blue, String(localized: "Full offline"))
-                    reciterTypeLegendItem(.green, String(localized: "Own voice"))
-                    reciterTypeLegendItem(.orange, String(localized: "Murattal"))
-                    reciterTypeLegendItem(.red, String(localized: "Surahs only"))
-                    reciterTypeLegendItem(.purple, String(localized: "Incomplete"))
+                // The five are equals: they shrink together, then take two lines, then one each,
+                // never one smaller than the rest (Abu, 2026-12-10: "it's chopped").
+                ShrinkTogether {
+                    reciterTypeLegendLine(0..<5)
+                } fallback: {
+                    ShrinkTogether {
+                        VStack(spacing: 6) {
+                            reciterTypeLegendLine(0..<3)
+                            reciterTypeLegendLine(3..<5)
+                        }
+                    } fallback: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            ForEach(0..<5, id: \.self) { reciterTypeLegendItem($0) }
+                        }
+                    }
                 }
                 .padding(.vertical, 2)
                 .contentShape(Rectangle())
@@ -1655,17 +1718,37 @@ struct ReciterListView: View {
         }
     }
 
-    private func reciterTypeLegendItem(_ color: Color, _ title: String) -> some View {
+    /// The legend's five reciter types, in order.
+    private static let reciterTypeLegendColors: [Color] = [.blue, .green, .orange, .red, .purple]
+
+    private func reciterTypeLegendTitle(_ index: Int) -> String {
+        switch index {
+        case 0: return String(localized: "Full offline")
+        case 1: return String(localized: "Own voice")
+        case 2: return String(localized: "Murattal")
+        case 3: return String(localized: "Surahs only")
+        default: return String(localized: "Incomplete")
+        }
+    }
+
+    /// Legend entries `range` on one line.
+    private func reciterTypeLegendLine(_ range: Range<Int>) -> some View {
+        HStack(spacing: 8) {
+            ForEach(range, id: \.self) { reciterTypeLegendItem($0) }
+        }
+    }
+
+    /// One legend entry. Its own width, never shrunk: the whole legend reflows instead.
+    private func reciterTypeLegendItem(_ index: Int) -> some View {
         HStack(spacing: 5) {
             Circle()
-                .fill(color)
+                .fill(Self.reciterTypeLegendColors[index])
                 .frame(width: 8, height: 8)
 
-            Text(title)
+            Text(reciterTypeLegendTitle(index))
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
     #endif

@@ -539,6 +539,17 @@ enum WordLetterBreakdown {
         let title: String
         let detail: String
         var link: Link? = nil
+        /// The word cut where it is read, for a laam alif: ٱلۡ + ءَا + خِرَةِ.
+        var pieces: [Piece] = []
+    }
+
+    /// One piece of a word as a laam alif fact cuts it (Abu, 2026-12-10: "الأرض is الـ أ رض While الأخرة
+    /// is ال ءا خرة"): the word up to its laam, what the alif is read as, and the rest.
+    struct Piece: Hashable {
+        let text: String
+        /// How the alif's piece sounds.
+        var reading: String? = nil
+        var isLit = false
     }
 
     private struct Unit {
@@ -667,16 +678,99 @@ enum WordLetterBreakdown {
                     detail: String(localized: "The \(first) sits on top of the \(second) here: in the mushaf's hand, a letter shaped like a baa rides above a jeem, Haa or khaa. Read the \(first) first, then the \(second)."),
                     link: .baaHaa))
             }
-            // Laam and alif, always one shape.
+            // Laam and alif, always one shape: what its alif is doing here.
             if unit.base == "ل", index + 1 < units.count, alifs.contains(units[index + 1].base) {
-                facts.append(Fact(
-                    id: "laamAlif\(index)", letters: "\(unit.text)\(units[index + 1].text)",
-                    title: String(localized: "Laam Alif"),
-                    detail: String(localized: "A laam joined to an alif is written as one shape, لا. Read the laam, then the alif."),
-                    link: .laamAlif))
+                facts.append(laamAlifFact(units, at: index))
             }
         }
         return facts
+    }
+
+    /// The word cut where its letters stop joining: ٱلۡأَرۡضِ is ٱ, لۡأَ, رۡ, ضِ. A letter that never joins the
+    /// next (an alif, daal, raa, waaw...) closes its piece.
+    static func joinedPieces(of word: String) -> [String] {
+        let units = Self.units(of: word)
+        var pieces: [String] = []
+        var current = ""
+        for index in units.indices {
+            current += units[index].text
+            if !joinsNext(units, index) {
+                pieces.append(current)
+                current = ""
+            }
+        }
+        if !current.isEmpty { pieces.append(current) }
+        return pieces
+    }
+
+    /// A laam alif, said for what its alif does: a seat for a hamza (ٱلۡأَرۡضِ), a hamza AND a long alif
+    /// under the madd sign (ٱلۡأٓخِرَةِ, which the mushaf writes أٓ only after a laam), silent (لِٱبۡنِهِۦ), a
+    /// tanween's carrier (مَثَلٗا), read only at a stop (ٱلرَّسُولَا۠), or the plain long aa. The pieces cut the
+    /// word around it the way Abu wrote it out: ٱلۡ + أَ + رۡضِ, ٱلۡ + ءَا + خِرَةِ.
+    private static func laamAlifFact(_ units: [Unit], at index: Int) -> Fact {
+        let laam = units[index], alif = units[index + 1]
+        let fatha: UInt32 = 0x064E, kasra: UInt32 = 0x0650, damma: UInt32 = 0x064F
+        let marks = alif.marks
+        func carries(_ values: UInt32...) -> Bool { !marks.isDisjoint(with: values) }
+
+        var middle = alif.text
+        let title: String, detail: String, reading: String?
+        if alif.base == "ٱ" {
+            title = String(localized: "Laam Alif: a Silent Alif")
+            detail = String(localized: "This alif is a connecting alif, never read in the middle of speech: the laam's vowel runs straight on into the next letter.")
+            reading = String(localized: "silent")
+        } else if alif.base == "آ" || (alif.base == "أ" && carries(0x0653)) {
+            // ءَا, written out as the reader hears it.
+            middle = "\u{0621}\u{064E}\u{0627}"
+            title = String(localized: "Laam Alif: a Hamza, Then a Long Alif")
+            detail = String(localized: "The madd sign says this one alif stands for two letters: a hamza with a fatha, then a long alif. Read ʾaa, two counts (madd badal). Elsewhere the mushaf writes this sound ءَا, the hamza on the line; after a laam the two letters are one shape, so the hamza sits on the alif instead.")
+            reading = "\u{02BE}aa"
+        } else if alif.base == "أ" || alif.base == "إ" {
+            title = String(localized: "Laam Alif: the Alif Is a Seat")
+            if carries(fatha) {
+                detail = String(localized: "The alif only carries the hamza. Read the laam, then the hamza with its fatha, a short ʾa: one count, and the alif adds no length.")
+                reading = "\u{02BE}a"
+            } else if carries(kasra) {
+                detail = String(localized: "The alif only carries the hamza, written under it. Read the laam, then the hamza with its kasra, a short ʾi: one count, and the alif adds no length.")
+                reading = "\u{02BE}i"
+            } else if carries(damma) {
+                detail = String(localized: "The alif only carries the hamza. Read the laam, then the hamza with its damma, a short ʾu: one count, and the alif adds no length.")
+                reading = "\u{02BE}u"
+            } else if carries(0x06E1) {
+                detail = String(localized: "The alif only carries the hamza, and the hamza has no vowel: the laam's vowel stops on a catch in the throat. The alif adds no length.")
+                reading = "\u{02BE}"
+            } else {
+                detail = String(localized: "The alif only carries the hamza: read the hamza with its marks. The alif adds no length.")
+                reading = nil
+            }
+        } else if carries(0x06E0) {
+            title = String(localized: "Laam Alif: Read Only at a Stop")
+            detail = String(localized: "The upright oval says this alif is read only when you stop on the word, a long aa. Reading on, it is silent and the laam keeps its short vowel.")
+            reading = String(localized: "at a stop")
+        } else if carries(0x0652, 0x06DF) {
+            title = String(localized: "Laam Alif: the Alif Is Not Read")
+            detail = String(localized: "The small circle says this alif is written but not read while you read on: the laam keeps its short vowel.")
+            reading = String(localized: "silent")
+        } else if !laam.marks.isDisjoint(with: [0x064B, 0x0657]) {
+            title = String(localized: "Laam Alif: the Alif Holds the Tanween")
+            detail = String(localized: "The alif only carries the tanween on the laam. Reading on it is silent and you read -lan; stop on the word and it is a long -laa.")
+            reading = String(localized: "silent")
+        } else if carries(0x0653) {
+            title = String(localized: "Laam Alif, Held Long")
+            detail = String(localized: "Two letters in one shape: read the laam with its fatha, then the alif draws it out. The madd sign on the alif says to hold it longer than two counts, because a hamza or a sukoon comes after it.")
+            reading = "aa"
+        } else {
+            title = String(localized: "Laam Alif")
+            detail = String(localized: "Two letters in one shape, لا: read the laam with its fatha, then the alif draws it out to a long laa. Before a word that starts with a connecting alif, as in وَلَا ٱلضَّآلِّينَ, the alif is dropped and the laam stays short.")
+            reading = "aa"
+        }
+
+        let before = units[..<index].map(\.text).joined() + laam.text
+        let after = units[(index + 2)...].map(\.text).joined()
+        var pieces = [Piece(text: before), Piece(text: middle, reading: reading, isLit: true)]
+        if !after.isEmpty { pieces.append(Piece(text: after)) }
+        return Fact(id: "laamAlif\(index)", letters: "\(laam.text)\(alif.text)", title: title, detail: detail,
+                    link: .laamAlif, pieces: pieces)
     }
 }
 
@@ -732,11 +826,60 @@ struct WordLettersCard: View {
                     .environment(\.layoutDirection, .rightToLeft)
                     .frame(maxWidth: .infinity, alignment: .trailing)
 
+                    piecesRow(letters)
+
                     ForEach(facts) { fact in
                         factRow(fact)
                     }
                 }
             }
+        }
+    }
+
+    /// The pieces the word is written in, and what the tiles' Start, Middle and End mean (Abu, 2026-12-10,
+    /// on ٱلۡأَرۡضِ: "what it means to be in the middle compared to at the end"): the hamza seat there is
+    /// labelled End in the middle of the word, because an alif closes its piece.
+    @ViewBuilder
+    private func piecesRow(_ letters: [WordLetterBreakdown.Letter]) -> some View {
+        let pieces = WordLetterBreakdown.joinedPieces(of: word)
+        if pieces.count > 1 {
+            let lastIndex = letters.count - 1
+            // A label that could be read as a place in the word and is not one.
+            let misleading = letters.contains { letter in
+                (letter.position == .end || letter.position == .alone) && letter.id != lastIndex
+                    || letter.position == .start && letter.id != 0
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "puzzlepiece")
+                        .accessibilityHidden(true)
+                    Text(String(localized: "WRITTEN IN \("\(pieces.count)".localizedDigits) PIECES"))
+                        .tracking(AppLanguage.letterSpacing(0.5))
+                }
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+                WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .leading) {
+                    ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+                        Text(piece)
+                            .font(Font.arabic(fontName, size: 22))
+                            .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 36)
+                            .background(Capsule().fill(settings.accentColor.color.opacity(0.10)))
+                    }
+                }
+                .environment(\.layoutDirection, .rightToLeft)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+
+                if misleading {
+                    Text("Start, middle and end are each letter's joined shape, not its place in the word. A letter that never joins the next one, like an alif, closes its piece, and the letter after it starts a new one.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -748,7 +891,8 @@ struct WordLettersCard: View {
                 .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
                 .frame(minWidth: 44)
                 .padding(.vertical, 2)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.secondary.opacity(0.12)))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(settings.accentColor.color.opacity(fact.pieces.isEmpty ? 0.08 : 0.14)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(fact.title)
                     .font(.subheadline.weight(.medium))
@@ -756,6 +900,10 @@ struct WordLettersCard: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if !fact.pieces.isEmpty {
+                    WordPiecesSplit(pieces: fact.pieces, fontName: fontName)
+                        .padding(.top, 6)
+                }
             }
             Spacer(minLength: 0)
             if fact.link != nil {
@@ -775,6 +923,52 @@ struct WordLettersCard: View {
         case nil:
             row
         }
+    }
+}
+
+/// A word cut where it is read around its laam alif, ٱلۡ + ءَا + خِرَةِ, right to left, the alif's piece tinted
+/// with its sound under it. Shared by the letters card and the letter by letter walkthrough.
+struct WordPiecesSplit: View {
+    private let settings = Settings.shared
+    let pieces: [WordLetterBreakdown.Piece]
+    let fontName: String
+
+    var body: some View {
+        let accent = settings.accentColor.color
+        HStack(alignment: .top, spacing: 5) {
+            ForEach(Array(pieces.enumerated()), id: \.offset) { index, piece in
+                if index > 0 {
+                    Text("+")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .frame(minHeight: 36)
+                        .accessibilityHidden(true)
+                }
+                VStack(spacing: 2) {
+                    Text(piece.text)
+                        .font(Font.arabic(fontName, size: 22))
+                        .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                        .foregroundStyle(piece.isLit ? accent : Color.primary)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .padding(.horizontal, 8)
+                        .frame(minHeight: 36)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(piece.isLit ? accent.opacity(0.16) : Color.secondary.opacity(0.10)))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .strokeBorder(piece.isLit ? accent.opacity(0.5) : .clear, lineWidth: 1))
+                    if let reading = piece.reading {
+                        Text(reading)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(accent)
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            }
+        }
+        // Right to left, as the word is read.
+        .environment(\.layoutDirection, .rightToLeft)
+        .accessibilityElement(children: .combine)
     }
 }
 

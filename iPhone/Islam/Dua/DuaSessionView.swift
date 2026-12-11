@@ -102,8 +102,9 @@ struct DuaSessionStartButton: View {
                          : String(localized: "Go through all \(collection.items.count) one at a time"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        // Wraps at the larger text sizes rather than shrinking, then cutting.
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 Spacer()

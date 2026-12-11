@@ -607,17 +607,21 @@ struct RootFamilyDiagram: View {
                         DiagramArabic(word.arabic, size: 22, lit: accent)
                             .frame(height: 36)
 
+                        // The four words' readings and meanings are equals: they wrap, never shrink
+                        // one by one (Abu, 2026-12-10: "it's chopped").
                         Text(verbatim: word.reading)
                             .font(.caption.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                             .leftToRightContent(true)
 
                         Text(word.gloss)
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity)
                 }

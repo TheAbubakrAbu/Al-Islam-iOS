@@ -130,9 +130,16 @@ struct PrayerCalendarView: View {
         }
         .font(.caption2.weight(.semibold))
         .foregroundColor(.secondary)
+        .dynamicTypeSize(Self.tableTypeSizes)
     }
 
     private let dayColumnWidth: CGFloat = 38
+
+    /// The table's one text size, shared by every name and time in it. Seven columns across a phone
+    /// cannot reflow, and past this size each label shrank on its own: "Maghrib" smaller than "Asr"
+    /// beside it, then cut (Abu, 2026-12-10: "it's chopped"). Capped, the cells stay equals; their
+    /// own scale factors are left only as the guard for the narrowest phones and longest translations.
+    private static let tableTypeSizes = ...DynamicTypeSize.xLarge
 
     private func dayRow(_ day: DayModel) -> some View {
         HStack(spacing: 2) {
@@ -154,6 +161,7 @@ struct PrayerCalendarView: View {
             }
         }
         .font(.caption2.monospacedDigit())
+        .dynamicTypeSize(Self.tableTypeSizes)
         .foregroundColor(day.isToday ? settings.accentColor.color : .primary)
         .listRowInsets(EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10))
         // Today's wash over the whole row, laid on the row's own ground (`rowWash` paints the reading

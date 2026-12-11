@@ -1618,22 +1618,32 @@ struct AyahRow: View, Equatable {
     @ViewBuilder
     private func footerLine(caption: String?, place: String?) -> some View {
         if let place {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Group {
+                #if os(iOS)
                 if let caption {
-                    Text(verbatim: caption)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                    // The place drops under the name when the two miss one line, never the name
+                    // shrunk alone (Abu, 2026-12-10: "it's chopped").
+                    BesideOrBelow {
+                        Text(verbatim: caption)
+                    } value: {
+                        placeLabel(place)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                } else {
+                    placeLabel(place)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
-                Spacer(minLength: 0)
-                // A plain stack, not a `Label`: in this row a `Label` drew the map without its words
-                // (measured 2026-11-30).
-                HStack(spacing: 4) {
-                    Image(systemName: "map")
-                    Text(verbatim: place)
-                        .monospacedDigit()
+                #else
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    if let caption {
+                        Text(verbatim: caption)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    Spacer(minLength: 0)
+                    placeLabel(place)
                 }
-                .lineLimit(1)
-                .fixedSize()
+                #endif
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
@@ -1642,6 +1652,18 @@ struct AyahRow: View, Equatable {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// The map and the place as one piece. A plain stack, not a `Label`: in this row a `Label` drew
+    /// the map without its words (measured 2026-11-30).
+    private func placeLabel(_ place: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: "map")
+            Text(verbatim: place)
+                .monospacedDigit()
+        }
+        .lineLimit(1)
+        .fixedSize()
     }
 
     /// Shifts UTF-16 spans forward when the rendered line carries an "N. " prefix the spans were not

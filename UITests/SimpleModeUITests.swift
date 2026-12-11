@@ -339,7 +339,7 @@ final class SimpleModeUITests: XCTestCase {
             XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "no \(item) capsule under the location")
         }
         // The layout is a submenu (Abu: "have it be a menu that opens the other"): its row names the
-        // layout in use, and the five choices wait inside it. Opened by hand, not through
+        // layout in use, and the six choices wait inside it. Opened by hand, not through
         // `openMoreMenu`: its row is found by a label prefix, and the menu's other item (Tutorial) is a
         // capsule on the tab too, so finding it would not prove the menu opened.
         let layoutRow = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Prayer Times Layout'")).firstMatch
@@ -351,7 +351,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(layoutRow.waitForExistence(timeout: 5), "the Adhan More menu has no Prayer Times Layout submenu")
         XCTAssertFalse(app.buttons["Tiles"].exists, "the layouts are listed in the menu itself, not behind the submenu")
         layoutRow.tap()
-        for item in ["Tiles", "Centered Tiles", "Grid", "List", "Split"] {
+        for item in ["Tiles", "Centered Tiles", "Grid", "List", "Split", "One Row"] {
             XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "the Prayer Times Layout submenu has no \(item)")
         }
         attachScreenshot("adhan-layout-submenu")

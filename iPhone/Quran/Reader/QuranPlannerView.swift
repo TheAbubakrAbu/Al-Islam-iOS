@@ -999,10 +999,12 @@ struct QuranPlannerView: View {
             .listRowSeparator(.hidden)
 
             if revisionScopeMode == .juz {
-                HStack(spacing: 8) {
-                    juzPresetButton(String(localized: "Juz 30"), from: 30)
-                    juzPresetButton(String(localized: "Juz 29 to 30"), from: 29)
-                    juzPresetButton(String(localized: "Juz 28 to 30"), from: 28)
+                // Equals: the three shrink together, then stack, never one alone (Abu, 2026-12-10:
+                // "it's chopped"). Equal columns, so the fit is judged by the widest.
+                ShrinkTogether {
+                    SummaryTileGrid(columns: 3, spacing: 8) { juzPresetButtons }
+                } fallback: {
+                    VStack(spacing: 8) { juzPresetButtons }
                 }
                 .padding(.vertical, 2)
                 .listRowSeparator(.hidden)
@@ -1127,6 +1129,13 @@ struct QuranPlannerView: View {
         .themedListRowBackground()
     }
 
+    @ViewBuilder
+    private var juzPresetButtons: some View {
+        juzPresetButton(String(localized: "Juz 30"), from: 30)
+        juzPresetButton(String(localized: "Juz 29 to 30"), from: 29)
+        juzPresetButton(String(localized: "Juz 28 to 30"), from: 28)
+    }
+
     private func juzPresetButton(_ label: String, from: Int) -> some View {
         Button {
             settings.hapticFeedback()
@@ -1135,7 +1144,6 @@ struct QuranPlannerView: View {
         } label: {
             Text(label.localizedDigits)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.accentChip)
@@ -1345,16 +1353,14 @@ struct QuranPlannerView: View {
                 .listRowSeparator(.hidden)
 
             VStack(spacing: 6) {
-                HStack(alignment: .firstTextBaseline) {
-                    let percent = progress.scopeCount > 0 ? Int((Double(progress.revised) / Double(progress.scopeCount) * 100).rounded()) : 0
+                let percent = progress.scopeCount > 0 ? Int((Double(progress.revised) / Double(progress.scopeCount) * 100).rounded()) : 0
+                // The count drops under the line when the two miss one line, never the line shrunk
+                // (Abu, 2026-12-10: "it's chopped").
+                BesideOrBelow(spacing: 24) {
                     Text("\(percent)% of \(setLabel)")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(accent)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-
-                    Spacer()
-
+                } value: {
                     Text("\(progress.revised)/\(progress.scopeCount)")
                         .font(.caption.monospacedDigit().weight(.semibold))
                         .foregroundStyle(.secondary)
@@ -1771,19 +1777,19 @@ struct QuranPlannerView: View {
                     .font(.caption)
                     .foregroundColor(accent2)
 
+                // The tiles are equals, one height a row: a second line rather than a shrink
+                // beside a shorter neighbour (Abu, 2026-12-10: "it's chopped").
                 Text(label.localizedUppercase)
                     .font(.caption2.weight(.semibold))
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value.localizedDigits)
                     .font(.title3.weight(.bold).monospacedDigit())
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
 
                 if !unit.isEmpty {
                     Text(unit)
@@ -1808,19 +1814,19 @@ struct QuranPlannerView: View {
                     .font(.title3)
                     .foregroundColor(accent)
 
+                // The pair are equals, one height: a second line rather than a shrink (Abu,
+                // 2026-12-10: "it's chopped").
                 Text(title)
                     .font(.footnote.weight(.semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(2)
 
                 Text(subtitle)
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(2)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(12)
             .contentShape(Rectangle())
         }

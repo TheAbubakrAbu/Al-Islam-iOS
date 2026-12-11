@@ -1245,7 +1245,7 @@ struct IslamView: View {
             }
 
             if !resources.isEmpty {
-                Section(header: SectionPillHeader(title: String(localized: "RESOURCES"), count: resources.count, icon: "magnifyingglass")) {
+                Section(header: SectionPillHeader(title: String(localized: "RESOURCES"), count: resources.count, icon: "magnifyingglass", countText: SearchResultCount.text(resources.count, .resource))) {
                     ForEach(resources, id: \.self) { item in
                         resourceSearchRow(item, query: query)
                     }
@@ -1515,6 +1515,9 @@ struct IslamView: View {
                     .id(Self.rowID(banner))
                 }
             }
+            // Every title at one size, the largest at which the longest fits a tile `columns` across
+            // (`PhoneResourceTitleSize`).
+            .modifier(PhoneResourceTitleSize(titles: IslamDestination.tileTitles, columns: columns))
             // 1, not 4: the section row already carries ~16pt of its own vertical inset, so 4
             // put the tiles 20pt from the container's top and bottom edges against 17pt at the
             // sides. Measured on the iPhone 17 Pro; 1 lands all four insets on 17pt.
@@ -2524,6 +2527,41 @@ private struct SidebarResourceGrid<Content: View>: View {
         let columns = columns
         SummaryTileGrid(columns: columns, spacing: Metrics.spacing) { content }
             .environment(\.resourceTileTitleSize, captionSize * scale(columns: columns))
+            .modifier(SidebarGridWidthReader { if abs($0 - width) > 0.5 { width = $0 } })
+    }
+}
+
+/// The iPhone grid's titles at ONE size. With a `.minimumScaleFactor` on each, the one title too long
+/// for its third of a row shrank below its neighbours: "Remembrances" beside a full-size "Tasbih
+/// Counter" at the largest standard text size (Abu, 2026-12-10: "it's chopped"). As in
+/// `SidebarResourceGrid`, every title takes the largest size at which the longest line of every tile
+/// fits a tile `columns` across, the rows of two included, so a section reads at one size. Where they
+/// all fit (the usual sizes) the caption style is left exactly as it was.
+@available(iOS 16.0, *)
+private struct PhoneResourceTitleSize: ViewModifier {
+    /// Every tile title the grid can show, lines split at "\n".
+    let titles: [String]
+    let columns: Int
+
+    /// `.caption2` at the reader's text size, the tile title's own style.
+    @ScaledMetric(relativeTo: .caption2) private var captionSize: CGFloat = 11
+    @State private var width: CGFloat = 0
+
+    private typealias Metrics = SidebarResourceGridMetrics
+
+    /// The shared size, or nil while every title fits at the caption size.
+    private var sharedSize: CGFloat? {
+        guard width > 0, columns > 0 else { return nil }
+        let widest = Metrics.widestLine(of: titles, size: captionSize)
+        guard widest > 0 else { return nil }
+        let column = (width - Metrics.spacing * CGFloat(columns - 1)) / CGFloat(columns)
+        let scale = (column - Metrics.tilePadding * 2) / widest
+        return scale < 1 ? captionSize * max(scale, 0.5) : nil
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.resourceTileTitleSize, sharedSize)
             .modifier(SidebarGridWidthReader { if abs($0 - width) > 0.5 { width = $0 } })
     }
 }

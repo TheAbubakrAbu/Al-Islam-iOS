@@ -2846,7 +2846,9 @@ struct IslamArticleSearchSections: View {
         }
 
         if !titleHits.isEmpty {
-            Section(header: SectionPillHeader(title: articlesTitle, count: titleHits.count)) {
+            Section(header: SectionPillHeader(title: articlesTitle, count: titleHits.count, countText: showHome
+                ? SearchResultCount.grouped(titleHits.count, .article, groups: Set(titleHits.map(\.home)).count, .resource)
+                : SearchResultCount.text(titleHits.count, .article))) {
                 ForEach(titleHits) { entry in
                     IslamArticleTitleRow(entry: entry, query: query, showHome: showHome, openViaHome: openViaHome,
                                          scrollLabel: scrollLabel(entry), onScrollTo: scrollAction(for: entry))
@@ -2856,7 +2858,10 @@ struct IslamArticleSearchSections: View {
         }
 
         if !passages.isEmpty {
-            Section(header: SectionPillHeader(title: passagesTitle, count: passages.count)) {
+            // The prose search caps both passages per article and the overall list. These are
+            // displayed counts, not a claim that every matching passage was retrieved.
+            let passageCount = SearchResultCount.grouped(passages.count, .passage, groups: Set(passages.map { $0.article.id }).count, .article)
+            Section(header: SectionPillHeader(title: passagesTitle, count: passages.count, countText: String(localized: "Shown: \(passageCount)"))) {
                 ForEach(passages) { hit in
                     IslamArticleContentRow(hit: hit, query: query, showHome: showHome, openViaHome: openViaHome,
                                            scrollLabel: hit.entry.map(scrollLabel) ?? "Scroll To Article",
@@ -3136,7 +3141,7 @@ private struct ArticleSearchResults: View {
                 // Held until the scan has run, so the page never flashes "nothing matches" mid-keystroke.
                 if !search.articleHits.isEmpty || !search.isSearching {
                     Section(header: SectionPillHeader(title: translated ? String(localized: "ON THIS PAGE") : "IN THIS ARTICLE",
-                                                      count: search.articleHits.count)) {
+                                                      count: search.articleHits.count, countText: SearchResultCount.text(search.articleHits.count, .passage))) {
                         if search.articleHits.isEmpty {
                             EmptyStateView(translated ? String(localized: "No matches on this page.")
                                                       : AppLanguage.article("Nothing in this article matches your search."),

@@ -795,12 +795,17 @@ struct MakhrajPictureCard<Picture: View>: View {
                 .frame(maxWidth: .infinity)
                 .padding(4)
 
+            // Two cards' labels side by side are equals: a long one wraps rather than shrinking
+            // beside "Side view" (Abu, 2026-12-10: "it's chopped").
             Text(label)
                 .font(.caption2.weight(.medium))
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        // Two cards in a row one height, whichever label wraps.
+        .frame(maxHeight: .infinity, alignment: .top)
         .padding(8)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -842,6 +847,7 @@ struct MakhrajPicturesRow: View {
                 }
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)

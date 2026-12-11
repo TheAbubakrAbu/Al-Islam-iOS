@@ -62,26 +62,19 @@ struct Prayers2EntryView: View {
                 
                 Spacer()
                 
-                HStack {
-                    // Rounded UP, and the second column takes the remainder. The old
-                    // `prefix(count/2)` + `suffix(count/2)` silently DROPPED the middle prayer on an
-                    // odd count - which traveling mode produces (Dhuhr/Asr and Maghrib/Isha combine
-                    // to five slots) - and left the two columns unequal heights on top of that.
-                    let split = (entry.prayers.count + 1) / 2
-                    let leftColumn = Array(entry.prayers.prefix(split))
-                    let rightColumn = Array(entry.prayers.dropFirst(split))
-
-                    prayerColumn(leftColumn)
-
-                    // Stretches to the columns beside it instead of being pinned to 65pt, which was
-                    // right for exactly three default-sized rows and wrong for every other case
-                    // (larger Dynamic Type, or a two-row column).
-                    Divider()
-                        .background(skyStyle ? Color.white.opacity(0.7) : entry.accentColor.color)
-                        .frame(maxHeight: .infinity)
-                        .padding(.horizontal, 4)
-
-                    prayerColumn(rightColumn)
+                // The two columns' rows shrink as one (`WidgetShrinkTogether`), never "Maghrib" on its
+                // own. The columns take equal halves, so each is measured with the widest row of EITHER.
+                WidgetShrinkTogether { lastGuard in
+                    if lastGuard {
+                        splitColumns(lastGuard: true)
+                    } else {
+                        splitColumns(lastGuard: false)
+                            .widgetMeasured(as: HStack {
+                                widestRow
+                                splitDivider
+                                widestRow
+                            })
+                    }
                 }
                 .frame(maxHeight: .infinity)
                 
@@ -124,32 +117,66 @@ struct Prayers2EntryView: View {
     /// Traveling mode's combined list is 4 rows (2+2), and spreading those across the tile read as
     /// rows adrift in empty space (user rule: don't equalize heights for traveling mode) - a short
     /// list keeps a plain fixed-spacing stack centered in the band instead.
-    private func prayerColumn(_ prayers: [Prayer]) -> some View {
+    private func prayerColumn(_ prayers: [Prayer], lastGuard: Bool) -> some View {
         let spread = entry.prayers.count >= 5
         return VStack(spacing: spread ? 0 : 4) {
             ForEach(Array(prayers.enumerated()), id: \.element.id) { index, prayer in
                 if spread, index > 0 { Spacer(minLength: 2) }
-
-                HStack {
-                    Image(systemName: prayer.image)
-                        .frame(width: 10, alignment: .center)
-
-                    Text(prayer.displayName.localizedDisplay)
-                        .fontWeight(.bold)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-
-                    Spacer()
-
-                    Text(prayer.time, style: .time)
-                        .monospacedDigit()
-                        .fontWeight(.bold)
-                }
-                .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
-                .font(.caption)
+                prayerRow(prayer, lastGuard: lastGuard)
             }
         }
         .frame(maxHeight: spread ? .infinity : nil)
+    }
+
+    private func prayerRow(_ prayer: Prayer, lastGuard: Bool) -> some View {
+        HStack {
+            Image(systemName: prayer.image)
+                .frame(width: 10, alignment: .center)
+
+            Text(prayer.displayName.localizedDisplay)
+                .fontWeight(.bold)
+                .lineLimit(1)
+                .minimumScaleFactor(lastGuard ? 0.5 : 1)
+
+            Spacer()
+
+            Text(prayer.time, style: .time)
+                .monospacedDigit()
+                .fontWeight(.bold)
+        }
+        .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
+        .font(.caption)
+    }
+
+    /// The day in two columns either side of a divider.
+    private func splitColumns(lastGuard: Bool) -> some View {
+        // Rounded UP, and the second column takes the remainder. The old
+        // `prefix(count/2)` + `suffix(count/2)` silently DROPPED the middle prayer on an
+        // odd count - which traveling mode produces (Dhuhr/Asr and Maghrib/Isha combine
+        // to five slots) - and left the two columns unequal heights on top of that.
+        let split = (entry.prayers.count + 1) / 2
+        return HStack {
+            prayerColumn(Array(entry.prayers.prefix(split)), lastGuard: lastGuard)
+            splitDivider
+            prayerColumn(Array(entry.prayers.dropFirst(split)), lastGuard: lastGuard)
+        }
+    }
+
+    /// Stretches to the columns beside it instead of being pinned to 65pt, which was
+    /// right for exactly three default-sized rows and wrong for every other case
+    /// (larger Dynamic Type, or a two-row column).
+    private var splitDivider: some View {
+        Divider()
+            .background(skyStyle ? Color.white.opacity(0.7) : entry.accentColor.color)
+            .frame(maxHeight: .infinity)
+            .padding(.horizontal, 4)
+    }
+
+    /// Every row on top of one another, so as wide as the widest: a column's honest width.
+    private var widestRow: some View {
+        ZStack {
+            ForEach(entry.prayers) { prayerRow($0, lastGuard: false) }
+        }
     }
 }
 

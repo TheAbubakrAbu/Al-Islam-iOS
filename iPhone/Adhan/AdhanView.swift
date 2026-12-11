@@ -528,6 +528,8 @@ struct AdhanView: View {
                     .onDisappear { AppReviewManager.shared.notePause() }
             case let .qibla(bearing, distance):
                 QiblaSheet(bearing: bearing, distance: distance)
+            case .rakaahGuide:
+                RakaahGuideSheet()
             case .weather:
                 #if HAS_WEATHER
                 WeatherDetailSheet()
@@ -540,7 +542,7 @@ struct AdhanView: View {
         #if DEBUG
         // "-glanceAction <name>": fire a glance tile's action after the reveal, since tiles are not
         // tappable from simctl. Names: city, calculation, qibla, prayerCalendar, hijriCalendar,
-        // home, traveling, weather.
+        // home, traveling, weather, rakahs.
         .onAppear {
             let args = ProcessInfo.processInfo.arguments
             guard let i = args.firstIndex(of: "-glanceAction"), args.indices.contains(i + 1) else { return }
@@ -554,6 +556,7 @@ struct AdhanView: View {
                 case "home": return .homeLocation
                 case "traveling": return .travelingMode
                 case "weather": return .weather
+                case "rakahs": return .rakaahGuide
                 default: return nil
                 }
             }()
@@ -621,6 +624,8 @@ struct AdhanView: View {
             if !sheetIsUp { settingsSheet = .travelingMode }
         case .weather:
             if !sheetIsUp { glanceSheet = .weather }
+        case .rakaahGuide:
+            if !sheetIsUp { glanceSheet = .rakaahGuide }
         }
     }
 
@@ -1232,17 +1237,19 @@ private struct HijriDateRow: View {
                         Spacer(minLength: 0)
                     }
                 } else {
+                    // Below them the dates share the line while both fit at full size, and the Arabic
+                    // goes under the English when they don't, as it does there, instead of each one
+                    // shrinking by up to half on its own (2026-12-10).
                     HStack(spacing: 12) {
                         AccentIconChip(systemImage: "calendar", size: 26)
 
-                        englishDate
-
-                        Spacer()
-
-                        arabicDate
+                        BesideOrBelow(spacing: 12, lineSpacing: 4) {
+                            englishDate
+                        } value: {
+                            arabicDate
+                        }
+                        .lineLimit(1)
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
                 }
             }
             .contextMenu {
@@ -1510,12 +1517,13 @@ private struct CurrentLocationRow: View {
                         .font(.system(size: 11, weight: .semibold))
                         .foregroundStyle(settings.accentColor.color)
 
+                    // Wraps rather than shrinking below the elevation line under it (2026-12-10).
                     Text(formatCoordinates(latitude: loc.latitude, longitude: loc.longitude))
                         .font(.caption2)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let altitude = displayedAltitude {
@@ -1528,8 +1536,8 @@ private struct CurrentLocationRow: View {
                             .font(.caption2)
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -1695,6 +1703,7 @@ private enum GlanceSheet: Identifiable {
     case homeLocation
     case qibla(bearing: String?, distance: String?)
     case weather
+    case rakaahGuide
 
     var id: String {
         switch self {
@@ -1702,7 +1711,27 @@ private enum GlanceSheet: Identifiable {
         case .homeLocation: return "home"
         case .qibla: return "qibla"
         case .weather: return "weather"
+        case .rakaahGuide: return "rakaah"
         }
+    }
+}
+
+/// The Rakahs tile's sheet: the Rakaah Guide the prayer list's footer opens, on its own page.
+private struct RakaahGuideSheet: View {
+    var body: some View {
+        SheetNavigationContainer {
+            ScrollView {
+                RakaahGuideTable()
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+            }
+            // The reading theme's ground, as the Qiblah sheet beside it.
+            .accentWashedBackground()
+            .navigationTitle("Rakaah Guide")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetDismissToolbar()
+        }
+        .smallMediumSheetPresentation()
     }
 }
 

@@ -61,6 +61,18 @@ struct PrayersEntryView: View {
         }
     }
 
+    /// Three across for the full day (two rows of three), two across otherwise.
+    private var gridColumns: Int { entry.prayers.count == 6 ? 3 : 2 }
+
+    private var prayerGrid: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: gridColumns),
+                  spacing: isMedium ? 6 : 12) {
+            ForEach(entry.prayers) { prayer in
+                gridCell(prayer)
+            }
+        }
+    }
+
     var body: some View {
         VStack(spacing: isMedium ? 2 : nil) {
             if entry.prayers.isEmpty {
@@ -82,30 +94,21 @@ struct PrayersEntryView: View {
                 
                 Spacer()
                 
-                if entry.prayers.count == 6 {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible(), spacing: 12),
-                        GridItem(.flexible(), spacing: 12),
-                        GridItem(.flexible(), spacing: 12),
-                    ], spacing: isMedium ? 6 : 12) {
-                        ForEach(entry.prayers) { prayer in
-                            gridCell(prayer)
-                        }
+                // The cells shrink as one (`WidgetShrinkTogether`), never "Maghrib" on its own; only past
+                // two sizes smaller do they fall back to the 0.5 floor the whole widget carries. A
+                // grid's columns are equal, so the tries are measured as columns of the widest cell.
+                WidgetShrinkTogether { lastGuard in
+                    if lastGuard {
+                        prayerGrid
+                    } else {
+                        prayerGrid
+                            .widgetMeasured(as: WidgetEqualColumns(columns: gridColumns, spacing: 12) {
+                                ForEach(entry.prayers) { gridCell($0) }
+                            })
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, isMedium ? 0 : 4)
-                } else {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible(), spacing: 12),
-                        GridItem(.flexible(), spacing: 12),
-                    ], spacing: isMedium ? 6 : 12) {
-                        ForEach(entry.prayers) { prayer in
-                            gridCell(prayer)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-                    .padding(.vertical, isMedium ? 0 : 4)
                 }
+                .padding(.horizontal, 4)
+                .padding(.vertical, isMedium ? 0 : 4)
                 
                 Spacer()
 
@@ -259,25 +262,55 @@ struct PrayerTilesEntryView: View {
         } else {
             // Rows of tiles that each take an equal share of the height, which a LazyVGrid can't do: its
             // rows only ever hug their content.
-            VStack(spacing: gap) {
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    HStack(spacing: gap) {
-                        ForEach(row) { tile($0) }
-                        // A short last row keeps every tile the same width.
-                        ForEach(row.count..<columns, id: \.self) { _ in
-                            Color.clear.frame(maxWidth: .infinity)
-                        }
-                    }
+            //
+            // The tiles shrink as one (`WidgetShrinkTogether`), never "Maghrib" on its own, tried against
+            // the whole widget. They share each row equally, so the tries are measured as columns of
+            // the widest tile.
+            WidgetShrinkTogether(in: [.horizontal, .vertical]) { lastGuard in
+                if lastGuard {
+                    tileRows
+                        .minimumScaleFactor(0.5)
+                } else {
+                    tileRows
+                        .widgetMeasured(as: WidgetEqualColumns(columns: columns, spacing: gap) {
+                            ForEach(entry.prayers) { tileLabel($0) }
+                        })
                 }
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+        }
+    }
+
+    private var tileRows: some View {
+        VStack(spacing: gap) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(spacing: gap) {
+                    ForEach(row) { tile($0) }
+                    // A short last row keeps every tile the same width.
+                    ForEach(row.count..<columns, id: \.self) { _ in
+                        Color.clear.frame(maxWidth: .infinity)
+                    }
+                }
+            }
         }
     }
 
     /// One tile, as the 4.6.5 Prayer Grid drew it: the symbol and name over the time, in the prayer's tier
     /// color, the name heavy on the current one, on a well that fills for the current prayer.
     private func tile(_ prayer: Prayer) -> some View {
+        tileLabel(prayer)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(PrayerWidgetCellWell(
+                isCurrent: isCurrentPrayer(prayer, entry: entry),
+                accent: entry.accentColor.color,
+                cornerRadius: 10,
+                skyStyle: skyStyle
+            ))
+            .accessibilityElement(children: .combine)
+    }
+
+    /// A tile's content without its well: also what the tiles are measured by.
+    private func tileLabel(_ prayer: Prayer) -> some View {
         let tint = prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle)
         let current = isCurrentPrayer(prayer, entry: entry)
         return VStack(spacing: 2) {
@@ -295,14 +328,6 @@ struct PrayerTilesEntryView: View {
         .font(.subheadline)
         .foregroundColor(tint)
         .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(PrayerWidgetCellWell(
-            isCurrent: current,
-            accent: entry.accentColor.color,
-            cornerRadius: 10,
-            skyStyle: skyStyle
-        ))
-        .accessibilityElement(children: .combine)
     }
 }
 

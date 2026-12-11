@@ -86,11 +86,12 @@ private struct TrackerCardTitle<Trailing: View>: View {
         HStack(spacing: 6) {
             AccentIconChip(systemImage: symbol, tint: settings.accentColor.accent2, size: 20)
 
+            // Wraps rather than shrinks at large text (Abu, 2026-12-10: "it's chopped").
             Text(title)
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 4)
 
@@ -102,6 +103,50 @@ private struct TrackerCardTitle<Trailing: View>: View {
 extension TrackerCardTitle where Trailing == EmptyView {
     init(title: String, symbol: String) {
         self.init(title: title, symbol: symbol) { EmptyView() }
+    }
+}
+
+/// One line of a bar card: its label, the bar, and the figure. The label and figure columns grow with
+/// the text (60 and 42 points, say, at the usual size), so a long name keeps its size beside a short
+/// one instead of shrinking on its own (Abu, 2026-12-10: "it's chopped"); a label longer still wraps
+/// in its column. At the accessibility sizes the label and figure share a line over the bar.
+private struct TrackerBarLine<Name: View, Bar: View, Figure: View>: View {
+    /// The columns' widths at the usual text size.
+    let labelWidth: CGFloat
+    let figureWidth: CGFloat
+    @ViewBuilder let label: () -> Name
+    @ViewBuilder let bar: () -> Bar
+    @ViewBuilder let figure: () -> Figure
+
+    /// How far the caption text has grown from the usual size (1 there).
+    @ScaledMetric(relativeTo: .caption) private var growth: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    label()
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    figure()
+                }
+                bar()
+            }
+        } else {
+            HStack(spacing: 10) {
+                label()
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: labelWidth * max(growth, 1), alignment: .leading)
+
+                bar()
+
+                figure()
+                    .lineLimit(1)
+                    .frame(width: figureWidth * max(growth, 1), alignment: .trailing)
+            }
+        }
     }
 }
 
@@ -199,25 +244,22 @@ struct TrackerInsightsSection: View {
 
             TrackerStackedBar(parts: parts.map { ($0.mark.tint, $0.count) }, total: insights.due, height: 10)
 
-            HStack(spacing: 12) {
-                ForEach(parts.filter { $0.count > 0 }, id: \.mark) { part in
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(part.mark.tint)
-                            .frame(width: 7, height: 7)
-
-                        // Led right to left in Arabic: the key is two arguments and a space, so nothing
-                        // outside their isolates set the line's direction, and the count drew after the word.
-                        Text(SymbolNumber.rightToLeftLine(String(localized: "\(part.count) \(part.mark.shortTitle.lowercased())")))
-                    }
+            // The three counts are equals: they step down a size together, and past two sizes they
+            // stack, rather than each shrinking on its own (Abu, 2026-12-10: "it's chopped").
+            ShrinkTogether {
+                HStack(spacing: 12) {
+                    summaryLegendItems(parts)
                 }
-
-                Spacer(minLength: 0)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } fallback: {
+                VStack(alignment: .leading, spacing: 4) {
+                    summaryLegendItems(parts)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             .font(.caption2.monospacedDigit())
             .foregroundColor(.secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
 
             if let previous = insights.previousOnTimeShare {
                 Text(previousLine(PrayerTrackerInsights.percent(previous)).localizedDigits)
@@ -227,6 +269,21 @@ struct TrackerInsightsSection: View {
         }
         .padding(12)
         .contentSurface(rectangle: true)
+    }
+
+    /// The summary card's key: each answer's count beside its colour.
+    private func summaryLegendItems(_ parts: [(mark: PrayerMark, count: Int)]) -> some View {
+        ForEach(parts.filter { $0.count > 0 }, id: \.mark) { part in
+            HStack(spacing: 4) {
+                Circle()
+                    .fill(part.mark.tint)
+                    .frame(width: 7, height: 7)
+
+                // Led right to left in Arabic: the key is two arguments and a space, so nothing
+                // outside their isolates set the line's direction, and the count drew after the word.
+                Text(SymbolNumber.rightToLeftLine(String(localized: "\(part.count) \(part.mark.shortTitle.lowercased())")))
+            }
+        }
     }
 
     // MARK: Over the span
@@ -392,24 +449,20 @@ struct TrackerInsightsSection: View {
                 ForEach(insights.prayers) { line in
                     let percent = PrayerTrackerInsights.percent(line.onTimeShare)
 
-                    HStack(spacing: 10) {
+                    TrackerBarLine(labelWidth: 60, figureWidth: 42) {
                         Text(trackerPrayerLabel(line.name, settings: settings))
                             .font(.caption.weight(.medium))
                             .foregroundColor(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(width: 60, alignment: .leading)
-
+                    } bar: {
                         TrackerStackedBar(
                             parts: [(PrayerMark.onTime.tint, line.onTime), (PrayerMark.late.tint, line.late),
                                     (PrayerMark.missed.tint, line.missed)],
                             total: line.due
                         )
-
+                    } figure: {
                         Text(trackerPercentText(percent))
                             .font(.caption.weight(.semibold).monospacedDigit())
                             .foregroundColor(line.due > 0 ? .primary : .secondary)
-                            .frame(width: 42, alignment: .trailing)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(trackerPrayerLabel(line.name, settings: settings)): \(percent)% \(PrayerMark.onTime.shortTitle)")
@@ -534,20 +587,19 @@ struct TrackerInsightsSection: View {
                     .foregroundColor(TrackerTint.congregation)
             }
 
-            HStack(spacing: 4) {
-                ForEach(insights.prayers) { line in
-                    VStack(spacing: 2) {
-                        Text("\(line.congregation)".localizedDigits)
-                            .font(.subheadline.weight(.bold).monospacedDigit())
-                            .foregroundColor(line.congregation > 0 ? .primary : .secondary)
-
-                        Text(trackerPrayerLabel(line.name, settings: settings))
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+            // The five are equals: a size or two smaller together, then two lines of them, never
+            // one name shrinking beside the others (Abu, 2026-12-10: "it's chopped").
+            let count = insights.prayers.count
+            ShrinkTogether {
+                congregationGrid(insights, columns: count)
+            } fallback: {
+                if #available(iOS 16.0, *) {
+                    ViewThatFits(in: .horizontal) {
+                        congregationGrid(insights, columns: (count + 1) / 2)
+                        congregationGrid(insights, columns: min((count + 1) / 2, 2))
                     }
-                    .frame(maxWidth: .infinity)
+                } else {
+                    congregationGrid(insights, columns: (count + 1) / 2)
                 }
             }
 
@@ -557,6 +609,26 @@ struct TrackerInsightsSection: View {
         }
         .padding(12)
         .contentSurface(rectangle: true)
+    }
+
+    /// Each prayer's congregation count over its name, every column as wide as the widest cell, so
+    /// `ShrinkTogether` measures the room the five really need.
+    private func congregationGrid(_ insights: PrayerTrackerInsights, columns: Int) -> some View {
+        SummaryTileGrid(columns: max(columns, 1), spacing: 8, columnSpacing: 4, alignment: .top) {
+            ForEach(insights.prayers) { line in
+                VStack(spacing: 2) {
+                    Text("\(line.congregation)".localizedDigits)
+                        .font(.subheadline.weight(.bold).monospacedDigit())
+                        .foregroundColor(line.congregation > 0 ? .primary : .secondary)
+
+                    Text(trackerPrayerLabel(line.name, settings: settings))
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+            }
+        }
     }
 
     // MARK: Sunnah prayers
@@ -572,22 +644,16 @@ struct TrackerInsightsSection: View {
                 ForEach(SunnahPrayer.allCases, id: \.self) { prayer in
                     let count = insights.sunnah[prayer] ?? 0
 
-                    HStack(spacing: 10) {
+                    TrackerBarLine(labelWidth: 96, figureWidth: 50) {
                         Text(prayer.title)
                             .font(.caption.weight(.medium))
                             .foregroundColor(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-                            .frame(width: 96, alignment: .leading)
-
+                    } bar: {
                         TrackerStackedBar(parts: [(accent, count)], total: days, height: 6)
-
+                    } figure: {
                         Text("\(count)/\(days)".localizedDigits)
                             .font(.caption2.weight(.semibold).monospacedDigit())
                             .foregroundColor(count > 0 ? .primary : .secondary)
-                            .frame(width: 50, alignment: .trailing)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
                     }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(prayer.title): \(count) / \(days)")
@@ -846,6 +912,7 @@ struct TrackerSunnahDayBlock: View {
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var prayerTracker = PrayerTracker.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let day: Date
 
     var body: some View {
@@ -860,17 +927,12 @@ struct TrackerSunnahDayBlock: View {
                     .foregroundColor(prayed.isEmpty ? .secondary : accent)
             }
 
-            VStack(spacing: 6) {
-                // Rows of two, by position.
-                ForEach(0..<(all.count + 1) / 2, id: \.self) { row in
-                    HStack(spacing: 6) {
-                        ForEach(0..<2, id: \.self) { column in
-                            let index = row * 2 + column
-                            if all.indices.contains(index) {
-                                chip(all[index], selected: prayed.contains(all[index]), tint: accent)
-                            }
-                        }
-                    }
+            // Two across, every chip of a row as tall as the taller (a long name wraps in its chip
+            // rather than shrinking beside its neighbour; Abu, 2026-12-10: "it's chopped"). One
+            // across at the accessibility sizes, where two names no longer fit side by side.
+            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 1 : 2, spacing: 6) {
+                ForEach(all, id: \.self) { prayer in
+                    chip(prayer, selected: prayed.contains(prayer), tint: accent)
                 }
             }
         }
@@ -889,13 +951,14 @@ struct TrackerSunnahDayBlock: View {
 
                 Text(prayer.title)
                     .font(.caption2.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
             }
             .foregroundColor(selected ? .white : tint)
             .padding(.horizontal, 8)
             .padding(.vertical, 7)
-            .frame(maxWidth: .infinity)
+            // Fills the height `SummaryTileGrid` gives its row, so a wrapped name leaves no chip short.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Capsule().fill(selected ? tint : tint.opacity(0.12)))
             .overlay(Capsule().strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
             .contentShape(Capsule())

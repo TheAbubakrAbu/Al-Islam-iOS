@@ -99,6 +99,7 @@ struct JuzHeader: View {
         HStack {
             SectionIconHeader(String(localized: "JUZ \(juz.id)"), icon: "square.grid.3x3.fill")
                 .lineLimit(1)
+                .layoutPriority(1)
 
             // The Arabic interface names the juz once, in Arabic.
             Group {
@@ -109,8 +110,14 @@ struct JuzHeader: View {
                 }
             }
             .font(.footnote)
+            #if os(iOS)
+            // A long name takes a second line rather than shrinking to half beside a short one in the
+            // next header (Abu, 2026-12-10: "it's chopped").
+            .lineLimit(2)
+            #else
             .lineLimit(1)
             .minimumScaleFactor(0.5)
+            #endif
 
             #if os(iOS)
             Spacer()
@@ -387,8 +394,16 @@ struct SurahSectionHeader: View {
         Text("\(surah.ayahCountLabel(for: settings.displayQiraahForArabic)) - \(surah.pageCountLabel)")
             .textCase(.uppercase)
             .font(micro ? .system(size: 10, weight: .semibold) : .subheadline)
+            #if os(iOS)
+            // The page strip's height is fixed, so there it shrinks. The list reader's header takes a
+            // second line instead of shrinking to a quarter (Abu, 2026-12-10: "it's chopped").
+            .lineLimit(compact ? 1 : 2)
+            .multilineTextAlignment(.center)
+            .minimumScaleFactor(compact ? 0.6 : 0.85)
+            #else
             .lineLimit(1)
-            .minimumScaleFactor(compact ? 0.6 : 0.25)
+            .minimumScaleFactor(0.25)
+            #endif
     }
     #if os(watchOS)
     private var watchPlaybackButton: some View {
@@ -649,21 +664,36 @@ struct SurahFactsCard: View {
         let juz = juzs.isEmpty ? nil : (juzs.first == juzs.last
                                         ? String(juzs[0]).localizedDigits
                                         : "\(String(juzs.first!).localizedDigits)–\(String(juzs.last!).localizedDigits)")
-        return HStack(spacing: 6) {
-            tile(String(localized: "Ayahs"), String(ayahs).localizedDigits,
-                 under: ayahs == surah.numberOfAyahs
-                    ? nil
-                    : "\(QiraatProfiles.shortName(of: Settings.Riwayah.hafsTag).localizedDisplay) \(String(surah.numberOfAyahs).localizedDigits)")
-            tile(String(localized: "Pages"), SurahPageLength.amount(twelfths: surah.pageLengthTwelfths))
-            if let juz {
-                tile(String(localized: "Juz"), juz)
-            }
-            if let order = surah.revelationOrder, order > 0 {
-                tile(String(localized: "Revelation"), "#" + String(order).localizedDigits)
+        let count = 2 + (juz == nil ? 0 : 1) + ((surah.revelationOrder ?? 0) > 0 ? 1 : 0)
+        // Equals: the tiles shrink together, then go two to a row, then one, never one label shrunk
+        // alone ("REVELATION" came out smaller than "AYAHS" beside it; Abu, 2026-12-10: "it's
+        // chopped"). Equal columns, so the fit is judged by the widest tile.
+        return ShrinkTogether {
+            SummaryTileGrid(columns: count, spacing: 6, alignment: .top) { tileCells(ayahs: ayahs, juz: juz) }
+        } fallback: {
+            ShrinkTogether {
+                SummaryTileGrid(columns: 2, spacing: 6, alignment: .top) { tileCells(ayahs: ayahs, juz: juz) }
+            } fallback: {
+                SummaryTileGrid(columns: 1, spacing: 6, alignment: .top) { tileCells(ayahs: ayahs, juz: juz) }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func tileCells(ayahs: Int, juz: String?) -> some View {
+        tile(String(localized: "Ayahs"), String(ayahs).localizedDigits,
+             under: ayahs == surah.numberOfAyahs
+                ? nil
+                : "\(QiraatProfiles.shortName(of: Settings.Riwayah.hafsTag).localizedDisplay) \(String(surah.numberOfAyahs).localizedDigits)")
+        tile(String(localized: "Pages"), SurahPageLength.amount(twelfths: surah.pageLengthTwelfths))
+        if let juz {
+            tile(String(localized: "Juz"), juz)
+        }
+        if let order = surah.revelationOrder, order > 0 {
+            tile(String(localized: "Revelation"), "#" + String(order).localizedDigits)
+        }
     }
 
     private func tile(_ label: String, _ value: String, under: String? = nil) -> some View {
@@ -672,19 +702,16 @@ struct SurahFactsCard: View {
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
             Text(verbatim: value)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
             if let under {
                 Text(verbatim: under)
                     .font(.caption2)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
             }
         }
         .frame(maxWidth: .infinity)

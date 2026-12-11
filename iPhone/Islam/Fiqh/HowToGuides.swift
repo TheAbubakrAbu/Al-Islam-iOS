@@ -4086,46 +4086,96 @@ struct GuidesPathHero: View {
         }.folding(.message)
     }
 
+    /// The five names are equals: they shrink together, and where even that leaves a column too narrow
+    /// the path turns to run down the card, never one name smaller than the rest or cut (Abu,
+    /// 2026-12-10: "it's chopped").
     private var path: some View {
-        let accent = appearance.accent
-        return ZStack(alignment: .top) {
+        ShrinkTogether {
+            acrossPath
+        } fallback: {
+            downPath
+        }
+    }
+
+    /// The steps side by side on a level path, in equal columns as wide as the widest name needs.
+    private var acrossPath: some View {
+        ZStack(alignment: .top) {
             // The path the steps sit on.
             Rectangle()
-                .fill(accent.opacity(0.3))
+                .fill(appearance.accent.opacity(0.3))
                 .frame(height: 2)
                 .padding(.horizontal, 30)
                 .padding(.top, 17)
 
-            HStack(alignment: .top, spacing: 0) {
+            SummaryTileGrid(columns: Self.steps.count, spacing: 0, alignment: .top) {
                 ForEach(Array(Self.steps.enumerated()), id: \.offset) { index, step in
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        open = step.id
-                    } label: {
+                    stepButton(index: index, step: step) {
                         VStack(spacing: 6) {
-                            ZStack {
-                                Circle()
-                                    .fill(LinearGradient(colors: [accent.opacity(0.95), accent.opacity(0.7)],
-                                                         startPoint: .topLeading, endPoint: .bottomTrailing))
-                                    .frame(width: 36, height: 36)
-                                Image(systemName: step.systemImage)
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundColor(.white)
-                            }
-                            Text("\(index + 1). \(step.name)")
-                                .font(.caption2.weight(.bold))
-                                .foregroundColor(.primary)
+                            stepCircle(step.systemImage)
+                            stepName(index: index, step: step)
                                 .lineLimit(1)
-                                .minimumScaleFactor(0.7)
                         }
                         .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Step \(index + 1): how to \(step.name)")
                 }
             }
         }
+    }
+
+    /// The steps one under another, the path running down beside their names.
+    private var downPath: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(Array(Self.steps.enumerated()), id: \.offset) { index, step in
+                stepButton(index: index, step: step) {
+                    HStack(spacing: 10) {
+                        stepCircle(step.systemImage)
+                        stepName(index: index, step: step)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+        }
+        .background(alignment: .leading) {
+            Rectangle()
+                .fill(appearance.accent.opacity(0.3))
+                .frame(width: 2)
+                .padding(.vertical, 18)
+                .padding(.leading, 17)
+        }
+    }
+
+    private func stepButton<Content: View>(index: Int, step: (id: String, name: String, systemImage: String),
+                                           @ViewBuilder label: () -> Content) -> some View {
+        let content = label()
+        return Button {
+            Settings.shared.hapticFeedback()
+            open = step.id
+        } label: {
+            content
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Step \(index + 1): how to \(step.name)")
+    }
+
+    private func stepCircle(_ systemImage: String) -> some View {
+        let accent = appearance.accent
+        return ZStack {
+            Circle()
+                .fill(LinearGradient(colors: [accent.opacity(0.95), accent.opacity(0.7)],
+                                     startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 36, height: 36)
+            Image(systemName: systemImage)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.white)
+        }
+    }
+
+    private func stepName(index: Int, step: (id: String, name: String, systemImage: String)) -> some View {
+        Text("\(index + 1). \(step.name)")
+            .font(.caption2.weight(.bold))
+            .foregroundColor(.primary)
     }
 }
 #endif

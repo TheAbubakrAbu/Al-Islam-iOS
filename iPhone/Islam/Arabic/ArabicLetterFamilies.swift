@@ -178,6 +178,22 @@ extension View {
     func islamArabicFace(base: CGFloat, relativeTo style: Font.TextStyle) -> some View {
         modifier(IslamArabicFaceModifier(base: base, style: style))
     }
+
+    /// A short label that is one of a row or board of equals (the names under a grid's glyphs, the
+    /// readings under a table's columns): on the phone it takes up to `lines` lines and never shrinks
+    /// on its own, since a per-label shrink set "Dhaal" smaller than "Baa" beside it (Abu, 2026-12-10:
+    /// "it's chopped"). The Watch's tiles are too narrow to wrap even one word, so there it keeps the
+    /// lines and the shrink it always had.
+    @ViewBuilder
+    func wrapOnPhone(lines: Int = 2, watchLines: Int = 1, watchScale: CGFloat = 0.5) -> some View {
+        #if os(watchOS)
+        self.lineLimit(watchLines)
+            .minimumScaleFactor(watchScale)
+        #else
+        self.lineLimit(lines)
+            .fixedSize(horizontal: false, vertical: true)
+        #endif
+    }
 }
 
 /// One letter as a small tile: the glyph over its name. The family pages, the Tajweed topic pages
@@ -203,10 +219,11 @@ struct LetterGlyphTile: View {
             Text(letter.transliteration)
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .multilineTextAlignment(.center)
+                .wrapOnPhone(watchScale: 0.5)
         }
-        .frame(maxWidth: .infinity)
+        // A grid row's tiles one height, whichever name takes two lines.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, appearance.useFontArabic ? 4 : 8)
         .padding(.horizontal, 4)
         .background(
@@ -957,18 +974,16 @@ struct LetterTajweedProfile: View {
     @ViewBuilder
     private func makhrajPictures(_ makhraj: LetterMakhraj) -> some View {
         let row = VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            // The place drops under the number when the two don't fit one line, rather than shrinking
+            // (Abu, 2026-12-10: "it's chopped").
+            BesideOrBelow {
                 Text("EXIT \(makhraj.id) OF 17")
                     .font(.caption2.weight(.semibold))
                     .foregroundColor(.secondary)
-
-                Spacer(minLength: 8)
-
+            } value: {
                 Text(makhraj.displayMeaning)
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
 
             MakhrajPicturesRow(exits: [makhraj], letter: letter)
@@ -1683,11 +1698,13 @@ struct LetterQuizView: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.4)
                 } else {
+                    // Answers are equals: each wraps rather than shrinking alone (Abu, 2026-12-10).
                     Text(choice.text)
                         .font(.title3.weight(.semibold))
                         .foregroundColor(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 // The caption NAMES the choice, so it appears only once the question is answered.
@@ -1695,11 +1712,13 @@ struct LetterQuizView: View {
                     Text(caption)
                         .font(.caption2.weight(.semibold))
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: 64)
+            // A row's two answers one height, whichever wraps.
+            .frame(maxWidth: .infinity, minHeight: 64, maxHeight: .infinity)
             .padding(.horizontal, 6)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)

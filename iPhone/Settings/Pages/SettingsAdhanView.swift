@@ -1305,14 +1305,18 @@ struct NotificationView: View {
             .redacted(reason: notifSettings == nil ? .placeholder : [])
 
             if permissionCardStacks {
-                VStack(spacing: 10) {
-                    requestAccessButton
-                    openSettingsButton
-                }
+                stackedPermissionButtons
             } else {
-                HStack(spacing: 10) {
-                    requestAccessButton
-                    openSettingsButton
+                // Side by side at the reader's text size or a size or two smaller, both together, and
+                // past that stacked as at the accessibility sizes: each title used to shrink to half on
+                // its own (2026-12-10).
+                ShrinkTogether {
+                    HStack(spacing: 10) {
+                        requestAccessButton(stacked: false)
+                        openSettingsButton(stacked: false)
+                    }
+                } fallback: {
+                    stackedPermissionButtons
                 }
             }
         }
@@ -1348,26 +1352,33 @@ struct NotificationView: View {
     // Plain-style Buttons, which a List row lets each answer its own taps (default-style ones in one
     // row all fire together). They were tap gestures, which VoiceOver read as the symbol's name
     // ("Verified") and a caption rather than as a button.
-    private var requestAccessButton: some View {
+    private func requestAccessButton(stacked: Bool) -> some View {
         Button {
             settings.hapticFeedback()
             Task { @MainActor in
                 await onRequestAccessTapped()
             }
         } label: {
-            smallButton(String(localized: "Request Access"), systemImage: "checkmark.seal")
+            smallButton(String(localized: "Request Access"), systemImage: "checkmark.seal", stacks: stacked)
         }
         .buttonStyle(.plain)
     }
 
-    private var openSettingsButton: some View {
+    private func openSettingsButton(stacked: Bool) -> some View {
         Button {
             settings.hapticFeedback()
             openSystemSettings()
         } label: {
-            smallButton(String(localized: "Open Settings"), systemImage: "gear")
+            smallButton(String(localized: "Open Settings"), systemImage: "gear", stacks: stacked)
         }
         .buttonStyle(.plain)
+    }
+
+    private var stackedPermissionButtons: some View {
+        VStack(spacing: 10) {
+            requestAccessButton(stacked: true)
+            openSettingsButton(stacked: true)
+        }
     }
     #endif
 
@@ -1433,18 +1444,19 @@ struct NotificationView: View {
         #endif
     }
 
-    private func smallButton(_ title: String, systemImage: String) -> some View {
-        let stacks = smallButtonsStack
+    /// `stacks`: one of a column of full-width buttons; nil, as the card is laid out (`smallButtonsStack`).
+    private func smallButton(_ title: String, systemImage: String, stacks: Bool? = nil) -> some View {
+        let stacks = stacks ?? smallButtonsStack
         return HStack(spacing: 6) {
             // Hidden: SF Symbols carry their own traits, and checkmark.seal made the button
             // "Request Access, selected".
             Image(systemName: systemImage)
                 .accessibilityHidden(true)
 
+            // No shrinking of its own: side by side the pair steps down together (`permissionCard`).
             Text(title)
                 .font(.footnote.weight(.semibold))
                 .lineLimit(stacks ? nil : 1)
-                .minimumScaleFactor(stacks ? 1 : 0.5)
         }
         // Full width once the buttons stack, so the pair reads as one column of equal targets.
         .frame(maxWidth: stacks ? .infinity : nil, minHeight: 44, alignment: .leading)
@@ -1990,7 +2002,7 @@ extension SettingsSearchEntry {
         .init(title: "Prayer Tracker on the Adhan Tab", path: "Prayer Settings", keywords: "prayer tracker show hide remove collapse fold put away card streak checklist marks adhan tab", destination: .prayerSettings),
         .init(title: "At a Glance on the Adhan Tab", path: "Prayer Settings", keywords: "at a glance tiles show hide remove collapse fold put away qibla daylight fasting moon distance simple mode adhan tab", destination: .prayerSettings),
         .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .prayerSettings, isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
-        .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles grid list split layout columns prayer times view display", destination: .prayerSettings),
+        .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles grid list split row one line layout columns prayer times view display", destination: .prayerSettings),
         .init(title: "Traveling Mode (Qasr)", path: "Prayer Settings → Traveling Mode", keywords: "travel shorten combine journey safar 48 miles automatic", destination: .prayerPage(.travelingMode)),
         .init(title: "Show Full Prayers", path: "Prayer Settings → Traveling Mode", keywords: "full prayers qasr shorten combine traveling travel", destination: .prayerPage(.travelingMode)),
         .init(title: "Automatic Traveling Mode", path: "Prayer Settings → Traveling Mode", keywords: "automatic auto detect 48 miles 77 km home city away location turn on by itself", destination: .prayerPage(.travelingMode)),

@@ -64,9 +64,11 @@ struct ZakatAlFitrView: View {
                 Section(header: Text("YOUR HOUSEHOLD")) {
                     Stepper(value: $fitrPeople, in: 1...30) {
                         HStack {
+                            // A third line before any shrinking, and then only a little.
                             Text("People you are responsible for")
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.7)
+                                .lineLimit(3)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .minimumScaleFactor(0.85)
                             Spacer(minLength: 8)
                             Text("\(fitrPeople)")
                                 .font(.subheadline.monospacedDigit())
@@ -82,8 +84,9 @@ struct ZakatAlFitrView: View {
 
                         Text("Cost of one sa\u{2018} locally")
                             .font(.subheadline)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .minimumScaleFactor(0.85)
 
                         Spacer(minLength: 8)
 

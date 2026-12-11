@@ -135,17 +135,19 @@ private struct AdhanBannerCard: View {
                     .tracking(AppLanguage.letterSpacing(0.8))
                     .foregroundStyle(accent)
 
+                // Both wrap rather than shrink: at the largest text the line under the name was cut
+                // to "Tap Stop to end the ad..." (Abu, 2026-12-10: "it's chopped").
                 Text(prayerName)
                     .font(.headline)
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(4)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 0)

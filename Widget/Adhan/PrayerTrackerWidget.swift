@@ -389,10 +389,13 @@ struct PrayerTrackerMediumView: View {
 
                 Spacer(minLength: 0)
 
-                HStack(spacing: 0) {
-                    ForEach(Array(model.slots.enumerated()), id: \.element.id) { index, slot in
-                        if index > 0 { Spacer(minLength: 4) }
-                        slotButton(slot, model: model)
+                // The five names shrink as one (`WidgetShrinkTogether`), never "Maghrib" on its own.
+                WidgetShrinkTogether { lastGuard in
+                    HStack(spacing: 0) {
+                        ForEach(Array(model.slots.enumerated()), id: \.element.id) { index, slot in
+                            if index > 0 { Spacer(minLength: 4) }
+                            slotButton(slot, model: model, lastGuard: lastGuard)
+                        }
                     }
                 }
                 .opacity(model.exempt ? 0.35 : 1)
@@ -401,7 +404,7 @@ struct PrayerTrackerMediumView: View {
         }
     }
 
-    private func slotButton(_ slot: TrackerWidgetModel.Slot, model: TrackerWidgetModel) -> some View {
+    private func slotButton(_ slot: TrackerWidgetModel.Slot, model: TrackerWidgetModel, lastGuard: Bool) -> some View {
         let tint = slot.mark?.tint ?? Color.secondary
 
         return TrackerWidgetButton(prayer: slot.name, dayKey: model.dayKey, enabled: slot.canMark && !model.exempt) {
@@ -432,7 +435,7 @@ struct PrayerTrackerMediumView: View {
                     .font(.caption2.weight(slot.mark != nil ? .semibold : .regular))
                     .foregroundStyle(slot.mark != nil ? tint : Color.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.55)
+                    .minimumScaleFactor(lastGuard ? 0.55 : 1)
             }
             .contentShape(Rectangle())
         }

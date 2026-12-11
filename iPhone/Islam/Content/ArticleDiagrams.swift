@@ -277,20 +277,16 @@ struct ArticleRootCard: View {
         return VStack(alignment: .leading, spacing: 14) {
             ArticleEyebrow(text: AppLanguage.article("WORD ORIGIN"), systemImage: "character.book.closed.fill", accent: accent)
 
-            HStack(alignment: .center, spacing: 12) {
+            // The Arabic under the word when the two won't share a line, never shrunk beside it.
+            ArticleNameBesideArabic(gap: 32) {
                 Text(verbatim: entry.word)
                     .font(.title2.weight(.bold))
                     .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Spacer(minLength: 8)
-
+            } arabic: {
                 Text.islamArabic(entry.arabic, highlightAllah: appearance.highlightAllahIslam)
                     .font(appearance.islamArabicFont(base: 38, relativeTo: .largeTitle))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
             }
 
             rootTiles(entry, accent: accent)
@@ -410,6 +406,13 @@ struct ArticleRootCard: View {
         }
     }
 
+    private func familyArabic(_ arabic: String, accent: Color) -> some View {
+        Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
+            .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
+            .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+            .foregroundColor(accent)
+    }
+
     /// The words that grow from the same root, each with its Arabic and what it means.
     private func family(_ entry: ArticleWordRoot, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -418,6 +421,9 @@ struct ArticleRootCard: View {
                 .tracking(AppLanguage.letterSpacing(1.1))
                 .foregroundColor(.secondary)
 
+            // Each word's Arabic whole beside it, and under it at the accessibility sizes: shrunk,
+            // each row's came out a size of its own (Abu, 2026-12-10: "it's chopped").
+            let arabicUnder = typeSize.isAccessibilitySize
             ForEach(entry.family, id: \.self) { relative in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     VStack(alignment: .leading, spacing: 1) {
@@ -428,16 +434,21 @@ struct ArticleRootCard: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+
+                        if arabicUnder {
+                            familyArabic(relative.arabic, accent: accent)
+                                .multilineTextAlignment(.trailing)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                        }
                     }
 
-                    Spacer(minLength: 8)
+                    if !arabicUnder {
+                        Spacer(minLength: 8)
 
-                    Text.islamArabic(relative.arabic, highlightAllah: appearance.highlightAllahIslam)
-                        .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
-                        .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                        .foregroundColor(accent)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        familyArabic(relative.arabic, accent: accent)
+                            .wholeArabicBesideWords()
+                    }
                 }
                 .padding(.vertical, 7)
                 .padding(.horizontal, 11)
@@ -677,21 +688,24 @@ struct ArticleTreeCard: View {
 
     private func plate(accent: Color) -> some View {
         VStack(spacing: 3) {
-            HStack(alignment: .center, spacing: 10) {
-                Text(verbatim: trunk)
-                    .font(.headline)
-                    .foregroundColor(.white)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if let arabic, !arabic.isEmpty {
+            let trunkText = Text(verbatim: trunk)
+                .font(.headline)
+                .foregroundColor(.white)
+                .multilineTextAlignment(.center)
+            if let arabic, !arabic.isEmpty {
+                // The Arabic under the name when the two won't share a line, never shrunk beside it
+                // (Abu, 2026-12-10: "it's chopped").
+                ArticleNameBesideArabic(gap: 10, centered: true) {
+                    trunkText
+                } arabic: {
                     Text(verbatim: arabic)
                         .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
                         .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                         .foregroundColor(.white.opacity(0.92))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
                 }
+            } else {
+                trunkText
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             if let note, !note.isEmpty {
@@ -747,12 +761,14 @@ struct ArticleTreeCard: View {
     private func tile(_ branch: ArticleBranch, accent: Color) -> some View {
         VStack(spacing: 4) {
             if let arabic = branch.arabic, !arabic.isEmpty {
+                // Wraps rather than shrinking: the tiles stand side by side, and one shrunk beside
+                // the others read as chopped (Abu, 2026-12-10).
                 Text(verbatim: arabic)
                     .font(appearance.islamArabicFont(base: 21, relativeTo: .title3))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Text(verbatim: branch.name)
@@ -787,22 +803,23 @@ struct ArticleTreeCard: View {
                 // The name and its Arabic on one line, the note under both at the tile's full width:
                 // beside a long Arabic phrase the note was squeezed into a narrow column.
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(verbatim: branch.name)
-                            .font(.subheadline.weight(.bold))
-                            .foregroundColor(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        Spacer(minLength: 6)
-
-                        if let arabic = branch.arabic, !arabic.isEmpty {
+                    let name = Text(verbatim: branch.name)
+                        .font(.subheadline.weight(.bold))
+                        .foregroundColor(.primary)
+                    if let arabic = branch.arabic, !arabic.isEmpty {
+                        // The Arabic under the name when the two won't share a line, never shrunk
+                        // beside it (Abu, 2026-12-10: "it's chopped").
+                        ArticleNameBesideArabic(gap: 26, firstTextBaseline: true) {
+                            name
+                        } arabic: {
                             Text(verbatim: arabic)
                                 .font(appearance.islamArabicFont(base: 20, relativeTo: .title3))
                                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                                 .foregroundColor(accent)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
                         }
+                    } else {
+                        name
+                            .fixedSize(horizontal: false, vertical: true)
                     }
 
                     if !branch.note.isEmpty {

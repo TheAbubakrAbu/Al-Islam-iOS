@@ -3011,6 +3011,54 @@ struct AdaptiveSectionHeader<Title: View, Controls: View>: View {
     }
 }
 
+/// A label beside its controls (subview 0 at the leading edge, subview 1 at the trailing edge), the
+/// label free to wrap to `maxLines` lines in the room the controls leave. Its IDEAL width is the
+/// narrowest line on which the label still takes no more than `maxLines` lines, so in a `ViewThatFits`
+/// the stacked alternative takes over before the label is squeezed so narrow it breaks inside a word:
+/// "Show- / ing / prayer / s for" beside the day stepper at the largest standard text size
+/// (2026-12-10), where "Showing prayers / for" beside it at the usual size is fine.
+@available(iOS 16.0, watchOS 9.0, *)
+struct LabelBesideLayout: Layout {
+    var spacing: CGFloat = 12
+    var maxLines = 2
+
+    /// The narrowest width at which the label takes `maxLines` lines or fewer, found by halving.
+    private func narrowestLabelWidth(_ label: LayoutSubview) -> CGFloat {
+        let line = label.sizeThatFits(.unspecified)
+        // Half a line of slack: two lines measure a hair over twice one, and three are a whole line more.
+        let tallest = line.height * (CGFloat(maxLines) + 0.5)
+        var tooNarrow = line.width / CGFloat(max(maxLines, 1)) - 1
+        var wide = line.width
+        for _ in 0..<12 where wide - tooNarrow > 1 {
+            let middle = (tooNarrow + wide) / 2
+            if label.sizeThatFits(ProposedViewSize(width: middle, height: nil)).height <= tallest {
+                wide = middle
+            } else {
+                tooNarrow = middle
+            }
+        }
+        return wide.rounded(.up)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 2 else { return .zero }
+        let controls = subviews[1].sizeThatFits(.unspecified)
+        let width = proposal.width ?? (narrowestLabelWidth(subviews[0]) + spacing + controls.width)
+        let room = max(width - spacing - controls.width, 0)
+        let label = subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil))
+        return CGSize(width: width, height: max(label.height, controls.height))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        let controls = subviews[1].sizeThatFits(.unspecified)
+        let room = max(bounds.width - spacing - controls.width, 0)
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(width: room, height: nil))
+        subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .unspecified)
+    }
+}
+
 /// `AdaptiveSectionHeader` before iOS 16: the one line it always was. Its own view, not an `HStack`
 /// written in the `else` above: with Al-Islam's floor at iOS 16 (2026-10-09), a several-child builder
 /// inside a dead `#available` branch made the compiler warn twice (no `buildLimitedAvailability`, and a
@@ -3064,6 +3112,98 @@ struct HeaderLineLayout: Layout {
     }
 }
 #endif
+
+/// A name and its value on one line when both fit at full size (the name leading, the value trailing),
+/// and the value on its own line under the name when they don't. For the rows where the value used
+/// to shrink and then cut instead: "Last Listened Surah" beside "Al-..." at the largest standard text
+/// size, a language row whose value was squeezed to a sliver (Abu, 2026-12-10: "it's chopped").
+///
+/// A `Layout`, not a `ViewThatFits`: it answers one size for one width, so a List row measures the
+/// form it draws (`ViewThatFits` in a List row measured the taller form while the shorter one drew,
+/// `SummaryLineLabel`). Before iOS 16 it is the one line it always was.
+struct BesideOrBelow<Name: View, Value: View>: View {
+    /// Between the name and the value on one line.
+    var spacing: CGFloat = 8
+    /// Between the name and the value when the value drops under it.
+    var lineSpacing: CGFloat = 2
+    @ViewBuilder let name: () -> Name
+    @ViewBuilder let value: () -> Value
+
+    var body: some View {
+        // One view by its type in a List row (`OneRow`).
+        OneRow {
+            if #available(iOS 16.0, watchOS 9.0, *) {
+                BesideOrBelowLayout(spacing: spacing, lineSpacing: lineSpacing) {
+                    name()
+                    value()
+                }
+            } else {
+                LegacyBesideLine(spacing: spacing, name: name, value: value)
+            }
+        }
+    }
+}
+
+/// `BesideOrBelow`'s two pieces, subview 0 the name and subview 1 the value.
+@available(iOS 16.0, watchOS 9.0, *)
+struct BesideOrBelowLayout: Layout {
+    var spacing: CGFloat = 8
+    var lineSpacing: CGFloat = 2
+
+    /// Whether both pieces fit one line of `width` at their full, unwrapped size.
+    private func fitsBeside(_ subviews: Subviews, width: CGFloat?) -> Bool {
+        guard let width, width.isFinite else { return true }
+        let name = subviews[0].sizeThatFits(.unspecified).width
+        let value = subviews[1].sizeThatFits(.unspecified).width
+        return name + spacing + value <= width + 0.5
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 2 else { return .zero }
+        if fitsBeside(subviews, width: proposal.width) {
+            let name = subviews[0].sizeThatFits(.unspecified)
+            let value = subviews[1].sizeThatFits(.unspecified)
+            return CGSize(width: proposal.width ?? (name.width + spacing + value.width),
+                          height: max(name.height, value.height))
+        }
+        let width = proposal.width ?? 0
+        let name = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil))
+        let value = subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return CGSize(width: width, height: name.height + lineSpacing + value.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        if fitsBeside(subviews, width: bounds.width) {
+            let value = subviews[1].sizeThatFits(.unspecified)
+            subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+                              proposal: ProposedViewSize(width: max(bounds.width - spacing - value.width, 0), height: nil))
+            subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .unspecified)
+        } else {
+            let column = ProposedViewSize(width: bounds.width, height: nil)
+            let name = subviews[0].sizeThatFits(column)
+            subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading, proposal: column)
+            subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + name.height + lineSpacing),
+                              anchor: .topLeading, proposal: column)
+        }
+    }
+}
+
+/// `BesideOrBelow` before iOS 16 (Al-Quran and Al-Adhan still ship this file on iOS 15): one line.
+/// Its own view so the dead `#available` branch above holds one child (see `LegacyHeaderLine`).
+private struct LegacyBesideLine<Name: View, Value: View>: View {
+    let spacing: CGFloat
+    let name: () -> Name
+    let value: () -> Value
+
+    var body: some View {
+        HStack(spacing: spacing) {
+            name()
+            Spacer(minLength: 0)
+            value()
+        }
+    }
+}
 
 // MARK: - Summary tile grid
 
@@ -3183,6 +3323,45 @@ extension Sequence {
     /// give an optional row.
     func paired<Found>(with find: (Element) -> Found?) -> [(item: Element, found: Found)] {
         compactMap { item in find(item).map { (item: item, found: $0) } }
+    }
+}
+
+/// Labels that sit side by side as equals (a row of prayer names, the tiles of one board) shrink
+/// TOGETHER when room runs short, never one by one. `.minimumScaleFactor` on each label shrinks only
+/// the long ones: in the One Row at large text "Maghrib" came out smaller than "Asr" beside it, and at
+/// the largest sizes "Shurooq" still cut to "Shur..." (Abu, 2026-12-10: "it's chopped"). This lays the
+/// content out at the reader's own text size, then one and two sizes smaller, the whole group at once,
+/// and when even that won't fit it gives way to `fallback` (a scroller, a second line) instead of
+/// shrinking further or cutting a word.
+///
+/// Each try is judged by its IDEAL width, the room it asks for when offered unlimited width, so the
+/// content must ask honestly: `SummaryTileGrid` (every cell as wide as the widest), or text that does
+/// not stretch. And the labels inside drop their own `.minimumScaleFactor`, which would hide the very
+/// overflow this measures.
+struct ShrinkTogether<Content: View, Fallback: View>: View {
+    @ViewBuilder let content: () -> Content
+    @ViewBuilder let fallback: () -> Fallback
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if #available(iOS 16.0, watchOS 9.0, *) {
+            ViewThatFits(in: .horizontal) {
+                content()
+                content().dynamicTypeSize(smaller(by: 1))
+                content().dynamicTypeSize(smaller(by: 2))
+                fallback()
+            }
+        } else {
+            content()
+        }
+    }
+
+    /// The text size `steps` below the reader's, stopping at the smallest.
+    private func smaller(by steps: Int) -> DynamicTypeSize {
+        let sizes = DynamicTypeSize.allCases
+        guard let index = sizes.firstIndex(of: typeSize) else { return typeSize }
+        return sizes[max(index - steps, 0)]
     }
 }
 
@@ -3650,6 +3829,38 @@ extension Color {
 }
 
 // MARK: - Section header accessories (count pill / collapse / shuffle)
+
+/// Explicit units for search pills. Group counts describe the loaded matches; a + marks
+/// a lower bound when more matches have yet to be retrieved.
+enum SearchResultCount {
+    enum Unit {
+        case ayah, surah, hadith, book, chapter, resource, article, passage, page, juz
+    }
+
+    static func text(_ count: Int, _ unit: Unit, overflow: Bool = false, total: Int? = nil) -> String {
+        let number = total.map { count < $0 ? String(localized: "\(count) of \($0)") : "\(count)" }
+            ?? "\(count)\(overflow ? "+" : "")"
+        let singular = (total ?? count) == 1 && !overflow
+        switch unit {
+        case .ayah: return singular ? String(localized: "\(number) Ayah") : String(localized: "\(number) Ayahs")
+        case .surah: return singular ? String(localized: "\(number) Surah") : String(localized: "\(number) Surahs")
+        case .hadith: return singular ? String(localized: "\(number) Hadith") : String(localized: "\(number) Hadiths")
+        case .book: return singular ? String(localized: "\(number) Book") : String(localized: "\(number) Books")
+        case .chapter: return singular ? String(localized: "\(number) Chapter") : String(localized: "\(number) Chapters")
+        case .page: return singular ? String(localized: "\(number) Page") : String(localized: "\(number) Pages")
+        case .juz: return String(localized: "\(number) Juz")
+        case .resource: return singular ? String(localized: "\(number) Resource") : String(localized: "\(number) Resources")
+        case .article: return singular ? String(localized: "\(number) Article") : String(localized: "\(number) Articles")
+        case .passage: return singular ? String(localized: "\(number) Passage") : String(localized: "\(number) Passages")
+        }
+    }
+
+    static func grouped(_ count: Int, _ unit: Unit, groups: Int, _ groupUnit: Unit,
+                        overflow: Bool = false, total: Int? = nil) -> String {
+        text(count, unit, overflow: overflow, total: total) + " • "
+            + text(groups, groupUnit, overflow: overflow || (total.map { count < $0 } ?? false))
+    }
+}
 
 /// The small numeric badge the Quran tab's section headers wear: caption-semibold, monospaced digits,
 /// on the content surface (glass until 2026-11-22: it is a read-out, not a control). One view so every counted section in the app shows the identical pill. Counts are details

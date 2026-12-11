@@ -653,11 +653,13 @@ private struct TajweedFoundationsHero: View {
                 .frame(width: 11, height: 11)
                 .overlay(Circle().strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
 
+            // The chips' names are equals: "Joining Hamzah" wraps rather than shrinking beside "Madd"
+            // (Abu, 2026-12-10: "it's chopped").
             Text(mark.name)
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer(minLength: 4)
 
@@ -668,6 +670,8 @@ private struct TajweedFoundationsHero: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
+        // A grid row's chips one height, whichever name wraps.
+        .frame(maxHeight: .infinity)
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
         .background(

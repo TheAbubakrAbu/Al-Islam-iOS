@@ -324,14 +324,28 @@ struct TasbihStatsStrip: View {
     @ObservedObject private var counts = TasbihCounters.shared
 
     var body: some View {
-        let streak = counts.currentStreak
-        HStack(spacing: 8) {
-            stat(value: counts.todayCount, label: String(localized: "Today"), systemImage: "sun.max.fill")
-            stat(value: streak, label: streak == 1 ? String(localized: "Day streak") : String(localized: "Day streak"), systemImage: "flame.fill", emphasized: streak > 0)
-            stat(value: counts.bestStreak, label: String(localized: "Best"), systemImage: "trophy.fill")
-            stat(value: counts.lifetimeCount, label: String(localized: "Lifetime"), systemImage: "infinity")
+        #if os(iOS)
+        // The four are equals: they shrink together, then go two by two, rather than each shrinking
+        // on its own (Abu, 2026-12-10: "it's chopped").
+        ShrinkTogether {
+            SummaryTileGrid(columns: 4, spacing: 8) { stats }
+        } fallback: {
+            SummaryTileGrid(columns: 2, spacing: 8) { stats }
         }
         .padding(.vertical, 2)
+        #else
+        HStack(spacing: 8) { stats }
+            .padding(.vertical, 2)
+        #endif
+    }
+
+    @ViewBuilder
+    private var stats: some View {
+        let streak = counts.currentStreak
+        stat(value: counts.todayCount, label: String(localized: "Today"), systemImage: "sun.max.fill")
+        stat(value: streak, label: streak == 1 ? String(localized: "Day streak") : String(localized: "Day streak"), systemImage: "flame.fill", emphasized: streak > 0)
+        stat(value: counts.bestStreak, label: String(localized: "Best"), systemImage: "trophy.fill")
+        stat(value: counts.lifetimeCount, label: String(localized: "Lifetime"), systemImage: "infinity")
     }
 
     private func stat(value: Int, label: String, systemImage: String, emphasized: Bool = false) -> some View {
@@ -344,7 +358,10 @@ struct TasbihStatsStrip: View {
                 .font(.headline.weight(.bold).monospacedDigit())
                 .foregroundColor(.primary)
                 .lineLimit(1)
+                // The watch's strip is one fixed line; the phone's shrinks as a group (`body`).
+                #if os(watchOS)
                 .minimumScaleFactor(0.6)
+                #endif
                 .numericContentTransition()
                 .animation(.easeOut(duration: 0.2), value: value)
 
@@ -352,10 +369,20 @@ struct TasbihStatsStrip: View {
                 .font(.caption2)
                 // The system secondary read 4.2:1 on this glass (see `secondaryOnGlass`).
                 .foregroundColor(.secondaryOnGlass)
+                #if os(watchOS)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                #else
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                #endif
         }
+        #if os(iOS)
+        // Every tile of a grid row its row's height, the contents from the top.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        #else
         .frame(maxWidth: .infinity)
+        #endif
         .padding(.vertical, 8)
         .contentSurface(rectangle: true, interactive: false)
     }
@@ -668,8 +695,10 @@ struct ActiveTasbihCard: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    // A long transliteration takes a second line before it shrinks, and then only a little.
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             ZStack {

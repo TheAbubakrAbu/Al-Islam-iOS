@@ -2757,6 +2757,8 @@ struct SurahPageReader<Controls: View>: View {
                     findScopeButtons(pages: pages, scopeSurah: scopeSurah, searchingSurah: searchingSurah,
                                      maxWidth: .infinity)
                 }
+                // The pair one height when either title takes a second line.
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Self.findBarSideMargin)
 
                 // The same buttons as the reader's search bar, edge to edge (the overlay is as wide as
@@ -2829,7 +2831,8 @@ struct SurahPageReader<Controls: View>: View {
                     searchingSurah ? String(localized: "Search this Page") : String(localized: "Search this Surah"),
                     systemImage: searchingSurah ? "doc.text.magnifyingglass" : "book.closed",
                     color: settings.accentColor.accent1,
-                    maxWidth: maxWidth
+                    maxWidth: maxWidth,
+                    fillsRowHeight: maxWidth == .infinity
                 )
             }
             .buttonStyle(.plain)
@@ -2848,20 +2851,27 @@ struct SurahPageReader<Controls: View>: View {
                 scopeButtonLabel(String(localized: "Search the whole Quran"),
                                  systemImage: "text.magnifyingglass",
                                  color: settings.accentColor.color,
-                                 maxWidth: maxWidth)
+                                 maxWidth: maxWidth,
+                                 fillsRowHeight: maxWidth == .infinity)
             }
             .buttonStyle(.plain)
         }
     }
 
+    /// `fillsRowHeight`: the scope row's pair, one height when either title wraps.
     private func scopeButtonLabel(_ title: String, systemImage: String, color: Color,
-                                  maxWidth: CGFloat = .infinity) -> some View {
-        Label(title, systemImage: systemImage)
+                                  maxWidth: CGFloat = .infinity, fillsRowHeight: Bool = false) -> some View {
+        let capped = maxWidth != .infinity
+        return Label(title, systemImage: systemImage)
             .font(.caption)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            // Capped beside the field (a compact height) the bar holds one line, so the title shrinks
+            // there. At full width it takes a second line instead, the pair never at two sizes (Abu,
+            // 2026-12-10: "it's chopped").
+            .lineLimit(capped ? 1 : 2)
+            .minimumScaleFactor(capped ? 0.6 : 1)
+            .multilineTextAlignment(.center)
             .foregroundColor(color)
-            .frame(maxWidth: maxWidth)
+            .frame(maxWidth: maxWidth, maxHeight: fillsRowHeight ? .infinity : nil)
             .padding(.vertical, 7)
             .padding(.horizontal, maxWidth == .infinity ? 0 : 10)
             .conditionalGlassEffect(rectangle: true)

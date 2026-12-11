@@ -208,9 +208,10 @@ struct LearnMoreButton: View {
             settings.hapticFeedback()
             action()
         } label: {
+            // Wraps rather than shrinks at the largest sizes (Abu, 2026-12-10: "it's chopped").
             Text("Learn More")
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
                 .foregroundColor(settings.accentColor.accent2)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(8)

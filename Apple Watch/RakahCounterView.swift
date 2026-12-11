@@ -275,11 +275,15 @@ private struct RakahCounterLiveView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Rakah \(current) of \(target)"))
 
+            // Two lines before it shrinks: on one line a long prompt ("Lower your arm and begin") could
+            // drop to 70% on a 41 mm watch (Abu, 2026-12-10: "it's chopped"). The 0.85 is only the last
+            // guard after wrapping.
             postureText
                 .font(.footnote.weight(.medium))
                 .foregroundColor(isPastTarget ? .orange : .primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
                 .padding(.top, 4)
 
             if !isLuminanceReduced {

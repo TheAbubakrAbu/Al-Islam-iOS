@@ -736,7 +736,7 @@ struct HadithView: View {
                             // A bare number never matches a book title - the numbered chapter/hadith
                             // sections below are the answer, so skip the "no books" noise for it.
                             boxed(
-                                Section(header: SectionPillHeader(title: String(localized: "MATCHING BOOKS"), count: 0, icon: "magnifyingglass")) {
+                                Section(header: SectionPillHeader(title: String(localized: "MATCHING BOOKS"), count: 0, icon: "magnifyingglass", countText: SearchResultCount.text(0, .book))) {
                                     EmptyStateView("No books match your search.", symbol: "magnifyingglass")
                                 }
                             )
@@ -1578,7 +1578,8 @@ struct HadithView: View {
             let citedLabel = "\(number)\(citation.suffix ?? "")"
             // Chapters numbered N - one flat section (each `globalChapterRow` names its own book).
             if !globalNumberChapters.isEmpty {
-                Section(header: SectionPillHeader(title: String(localized: "CHAPTER \(number)"), count: globalNumberChapters.count, icon: "book.closed")) {
+                Section(header: SectionPillHeader(title: String(localized: "CHAPTER \(number)"), count: globalNumberChapters.count, icon: "book.closed",
+                                                  countText: SearchResultCount.grouped(globalNumberChapters.count, .chapter, groups: Set(globalNumberChapters.map { $0.book.slug }).count, .book))) {
                     ForEach(globalNumberChapters) { hit in
                         NavigationLink {
                             LazyDestination {
@@ -1594,7 +1595,8 @@ struct HadithView: View {
             // Hadiths cited N - one flat section; each compact `HadithRow` shows its own "10 <book>"
             // citation, so no per-book grouping is needed.
             if !globalNumberHadiths.isEmpty {
-                Section(header: SectionPillHeader(title: String(localized: "HADITH \(HadithDigits.display(citedLabel))"), count: globalNumberHadiths.count, icon: "number")) {
+                Section(header: SectionPillHeader(title: String(localized: "HADITH \(HadithDigits.display(citedLabel))"), count: globalNumberHadiths.count, icon: "number",
+                                                  countText: SearchResultCount.grouped(globalNumberHadiths.count, .hadith, groups: Set(globalNumberHadiths.map { $0.book.slug }).count, .book))) {
                     ForEach(globalNumberHadiths) { hit in
                         NavigationLink {
                             LazyDestination {
@@ -1649,7 +1651,8 @@ struct HadithView: View {
             // Matching chapters sit ABOVE the AI/keyword switch, the Quran search's surah-list rule:
             // they are navigation, not a competing result kind, so they show in both modes.
             if !globalChapterResults.isEmpty {
-                Section(header: SectionPillHeader(title: String(localized: "MATCHING CHAPTERS"), count: globalChapterResults.count, icon: "magnifyingglass", overflow: globalHasMoreChapters)) {
+                Section(header: SectionPillHeader(title: String(localized: "MATCHING CHAPTERS"), count: globalChapterResults.count, icon: "magnifyingglass", overflow: globalHasMoreChapters,
+                                                  countText: SearchResultCount.grouped(globalChapterResults.count, .chapter, groups: Set(globalChapterResults.map { $0.book.slug }).count, .book, overflow: globalHasMoreChapters))) {
                     ForEach(globalChapterResults) { hit in
                         NavigationLink {
                             LazyDestination {
@@ -1691,7 +1694,8 @@ struct HadithView: View {
                 // The keyword matches' grammar for the semantic list too: the sparkles TOTAL pill up
                 // top, then one section per book with its own count - AI matches from different books
                 // never read as one undifferentiated list.
-                Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: globalAIResults.count, icon: "sparkles")) {
+                Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: globalAIResults.count, icon: "sparkles",
+                                                  countText: SearchResultCount.grouped(globalAIResults.count, .hadith, groups: globalAIResultsGroupedByBook.count, .book))) {
                     EmptyView()
                 }
                 .padding(.bottom, -12)
@@ -1740,6 +1744,9 @@ struct HadithView: View {
                 Section(header: SectionPillHeader(title: bestMatch ? String(localized: "MATCHING HADITHS") : String(localized: "TOP HADITH RESULTS"),
                                                   count: bestMatch ? rankedRows.count : rankedShown, icon: "magnifyingglass",
                                                   overflow: bestMatch && (globalRankedTotal > rankedRows.count || globalRankedHasMore),
+                                                  countText: SearchResultCount.grouped(bestMatch ? rankedRows.count : rankedShown, .hadith,
+                                                      groups: Set(rankedRows.prefix(bestMatch ? rankedRows.count : rankedShown).map { $0.hit.book.slug }).count, .book,
+                                                      overflow: bestMatch && (globalRankedTotal > rankedRows.count || globalRankedHasMore)),
                                                   sortMenu: bestMatch ? hadithSortMenu : nil)) {
                     rankedHadithNotice
                     // Under Best Match this list IS the hadith list, so it carries the Search All card:
@@ -1794,6 +1801,7 @@ struct HadithView: View {
                 // The Quran search's grammar: the TOTAL pill up top, then one section per book with its
                 // own count - so results from different books never read as one undifferentiated list.
                 Section(header: SectionPillHeader(title: String(localized: "MATCHING HADITHS"), count: globalHadithResults.count, icon: "magnifyingglass", overflow: globalHasMoreHadiths,
+                                                  countText: SearchResultCount.grouped(globalHadithResults.count, .hadith, groups: globalHadithResultsGroupedByBook.count, .book, overflow: globalHasMoreHadiths),
                                                   sortMenu: hadithSortMenu)) {
                     // The Search All card at the head of the list; the Load More card under it stays.
                     // The sweep stops one past its page, so the total is unknown until it has run whole.
@@ -1972,7 +1980,7 @@ struct HadithView: View {
             Spacer()
 
             // How many of the hadith matches live in THIS book - the total pill sits up top.
-            CountPill(count: matchCount)
+            CountPill(count: matchCount, countText: SearchResultCount.text(matchCount, .hadith))
         }
     }
 
@@ -2541,7 +2549,8 @@ struct HadithView: View {
                 if let random = books.randomElement() {
                     pushedBook = random
                 }
-            } : nil
+            } : nil,
+            countText: icon == "magnifyingglass" ? SearchResultCount.text(books.count, .book) : nil
         )
         // The Quran surah list's shape (and the chapter list's): the header stands alone, then each
         // book is its OWN Section - separate glass cards with compact spacing between them.
@@ -2674,19 +2683,51 @@ struct HadithView: View {
     /// counts; books do the same. Chapters, then hadiths - the one order every hadith surface uses.
     /// When the book was compiled, dated the classical way by its compiler's death ("d. 256 AH /
     /// 870 CE"), under the counts on a list row and a grid tile alike, so the shelf reads in time.
-    private func bookEraLabel(_ book: HadithCatalogBook) -> some View {
+    ///
+    /// Neither caption shrinks: a tile's "d. c. 741 AH / 1340..." came out smaller than its
+    /// neighbour's and still cut (Abu, 2026-12-10: "it's chopped"). A line too long for its tile or
+    /// row breaks at its separator instead, one half under the other (`bookCaption`).
+    private func bookEraLabel(_ book: HadithCatalogBook, alignment: HorizontalAlignment = .leading) -> some View {
         HStack(spacing: 3) {
             Image(systemName: "calendar")
                 .imageScale(.small)
-            Text(book.eraDisplay)
-                .monospacedDigit()
+            bookCaption(book.eraDisplay, separator: " / ", alignment: alignment)
         }
         .font(.caption2)
+        .monospacedDigit()
         .foregroundColor(.secondaryOnGlass)
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(book.eraAccessibilityLabel)
+    }
+
+    /// The counts under a book's title (see `bookEraLabel` for why it never shrinks).
+    private func bookCountsLabel(_ counts: (chapters: Int, hadiths: Int), alignment: HorizontalAlignment = .leading) -> some View {
+        bookCaption(bookCountsLine(counts), separator: " • ", alignment: alignment)
+            .font(.caption2)
+            .foregroundColor(.secondaryOnGlass)
+            .monospacedDigit()
+    }
+
+    /// `line` on one line while it fits, and otherwise its two halves (split at `separator`, which
+    /// is then left out) a line each; a line without the separator wraps where it must.
+    private func bookCaption(_ line: String, separator: String, alignment: HorizontalAlignment) -> some View {
+        let halves = line.components(separatedBy: separator)
+        let textAlignment: TextAlignment = alignment == .center ? .center : .leading
+        return ViewThatFits(in: .horizontal) {
+            Text(line)
+                .lineLimit(1)
+            if halves.count == 2 {
+                VStack(alignment: alignment, spacing: 0) {
+                    Text(halves[0])
+                    Text(halves[1])
+                }
+                .multilineTextAlignment(textAlignment)
+            } else {
+                Text(line)
+                    .multilineTextAlignment(textAlignment)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private func arabicTitleFont(_ style: UIFont.TextStyle, bump: CGFloat) -> Font {
@@ -2758,25 +2799,21 @@ struct HadithView: View {
                 // Two lines reserved for the title, so "Forty Hadith Qudsi" never stacks a word per line.
                 // The Arabic interface titles the row by its Arabic name and drops the trailing Arabic
                 // column below (the same name twice).
+                // A third line before any shrinking, and then only a little (2026-12-10).
                 HighlightedSnippet(
                     source: book.displayTitle,
                     term: searchText,
                     font: .subheadline.weight(.semibold),
                     accent: settings.accentColor.color,
                     fg: .primary,
-                    lineLimit: 2
+                    lineLimit: 3
                 )
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.85)
 
                 // Simple Mode leaves the counts and the era to the book's own screen.
                 if !settings.hides(.bookStats) {
                     if let counts = store.counts(for: book) {
-                        Text(bookCountsLine(counts))
-                            .font(.caption2)
-                            .foregroundColor(.secondaryOnGlass)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                        bookCountsLabel(counts)
                     }
 
                     bookEraLabel(book)
@@ -2850,12 +2887,14 @@ struct HadithView: View {
                         font: arabicTitleFont(.title3, bump: 0),
                         accent: settings.accentColor.color,
                         fg: .primary,
-                        lineLimit: 1
+                        lineLimit: 2
                     )
                     .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                // A second line before any shrinking: on one line a long name shrank to half
+                // beside full-size neighbours and still cut ("صحيح البخ..."; 2026-12-10).
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
                 // The star overlay sits in the trailing corner, so this line alone needs room for it,
                 // taken from both edges to keep it on the tile's true centre.
                 .padding(.horizontal, 20)
@@ -2872,26 +2911,23 @@ struct HadithView: View {
                         leadingPrefix: "\(book.number): ",
                         leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
                         leadingPrefixColor: settings.accentColor.color,
-                        lineLimit: 2
+                        lineLimit: 3
                     )
                     .multilineTextAlignment(.center)
                     .leftToRightContent()
-                    .minimumScaleFactor(0.55)
+                    // A third line before any shrinking ("The Forty Hadith of Imam Nawawi" came out
+                    // smaller than "Forty Hadith Qudsi" beside it; 2026-12-10).
+                    .minimumScaleFactor(0.85)
                 }
 
                 // Simple Mode leaves the counts and the era to the book's own screen, and the tile
                 // shrinks to what it still holds.
                 if !settings.hides(.bookStats) {
                     if let counts = store.counts(for: book) {
-                        Text(bookCountsLine(counts))
-                            .font(.caption2)
-                            .foregroundColor(.secondaryOnGlass)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
+                        bookCountsLabel(counts, alignment: .center)
                     }
 
-                    bookEraLabel(book)
+                    bookEraLabel(book, alignment: .center)
                 }
 
                 Spacer(minLength: 0)

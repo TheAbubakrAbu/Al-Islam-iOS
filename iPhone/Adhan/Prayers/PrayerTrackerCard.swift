@@ -92,8 +92,37 @@ extension View {
     }
 }
 
+/// The three answers as equals, side by side: a label too long for its chip wraps there, and every
+/// chip stays as tall as the tallest, rather than one label shrinking beside the others (Abu,
+/// 2026-12-10: "it's chopped"). At the accessibility sizes three no longer fit across, so they stack.
+struct TrackerMarkChipRow: View {
+    let selected: PrayerMark?
+    let choose: (PrayerMark) -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 6) { chips }
+            } else {
+                HStack(spacing: 6) { chips }
+            }
+        }
+        // Each chip fills the row's height (`TrackerMarkChip`), so a wrapped label leaves no chip short.
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var chips: some View {
+        ForEach(PrayerMark.allCases, id: \.self) { option in
+            TrackerMarkChip(mark: option, selected: selected == option) { choose(option) }
+        }
+    }
+}
+
 /// One answer as a capsule: filled when chosen, tinted outline when not. The Day view's rows and a
-/// prayer's expanded detail on the Adhan tab both use it, so the two can never drift apart.
+/// prayer's expanded detail on the Adhan tab both use it (in `TrackerMarkChipRow`), so the two can
+/// never drift apart.
 struct TrackerMarkChip: View {
     let mark: PrayerMark
     let selected: Bool
@@ -109,13 +138,13 @@ struct TrackerMarkChip: View {
 
                 Text(mark.shortTitle)
                     .font(.caption2.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
             }
             .foregroundColor(selected ? .white : tint)
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Capsule().fill(selected ? tint : tint.opacity(0.12)))
             .overlay(Capsule().strokeBorder(tint.opacity(selected ? 0 : 0.35), lineWidth: 1))
             .contentShape(Capsule())
@@ -149,10 +178,11 @@ struct TrackerCongregationChip: View {
                 Image(systemName: "person.2.fill")
                     .font(.system(size: 10, weight: .bold))
 
+                // Wraps rather than shrinks at the largest sizes.
                 Text("In congregation")
                     .font(.caption2.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .foregroundColor(selected ? .white : tint)
             .padding(.horizontal, 10)
@@ -198,14 +228,10 @@ struct PrayerMarkChooser: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else if settings.canMarkPrayer(startingAt: prayer.time, on: day) {
-                HStack(spacing: 6) {
-                    ForEach(PrayerMark.allCases, id: \.self) { option in
-                        TrackerMarkChip(mark: option, selected: mark == option) {
-                            settings.hapticFeedback()
-                            withAnimation(.easeInOut(duration: 0.15)) {
-                                settings.recordTrackerMark(mark == option ? nil : option, for: name, on: day)
-                            }
-                        }
+                TrackerMarkChipRow(selected: mark) { option in
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut(duration: 0.15)) {
+                        settings.recordTrackerMark(mark == option ? nil : option, for: name, on: day)
                     }
                 }
 
@@ -365,11 +391,15 @@ private struct TrackerPrayerToggle: View {
                         .accessibilityHidden(true)
                 }
 
+                // No scale factor of its own: one name shrinking beside the others read as broken
+                // (Abu, 2026-12-10: "it's chopped"). The row caps its text size instead, and a long
+                // translation wraps.
                 Text(prayer.displayName)
                     .font(.caption2.weight(mark != nil ? .semibold : .regular))
                     .foregroundColor(mark != nil ? tint : .secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .contentShape(Rectangle())
         }
@@ -525,26 +555,29 @@ private struct TrackerSunnahRow: View {
             HStack(spacing: 12) {
                 AccentIconChip(systemImage: "sparkles", tint: accent, size: 26)
 
-                Text("Sunnah Prayers")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                // The dots and the count under the name when the line can't hold all three at full
+                // size, rather than the name shrinking (Abu, 2026-12-10: "it's chopped"). 28: the old
+                // line's least gap (12, a 4 pt spacer, 12).
+                BesideOrBelow(spacing: 28) {
+                    Text("Sunnah Prayers")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                } value: {
+                    HStack(spacing: 12) {
+                        HStack(spacing: 3) {
+                            ForEach(SunnahPrayer.allCases, id: \.self) { prayer in
+                                Circle()
+                                    .fill(prayed.contains(prayer) ? accent : Color.secondary.opacity(0.22))
+                                    .frame(width: 6, height: 6)
+                            }
+                        }
+                        .accessibilityHidden(true)
 
-                Spacer(minLength: 4)
-
-                HStack(spacing: 3) {
-                    ForEach(SunnahPrayer.allCases, id: \.self) { prayer in
-                        Circle()
-                            .fill(prayed.contains(prayer) ? accent : Color.secondary.opacity(0.22))
-                            .frame(width: 6, height: 6)
+                        Text("\(prayed.count)/\(SunnahPrayer.allCases.count)".localizedDigits)
+                            .font(.caption.weight(.semibold).monospacedDigit())
+                            .foregroundColor(prayed.isEmpty ? .secondary : accent)
                     }
                 }
-                .accessibilityHidden(true)
-
-                Text("\(prayed.count)/\(SunnahPrayer.allCases.count)".localizedDigits)
-                    .font(.caption.weight(.semibold).monospacedDigit())
-                    .foregroundColor(prayed.isEmpty ? .secondary : accent)
             }
             .padding(.vertical, 2)
             .contentShape(Rectangle())
@@ -800,12 +833,18 @@ struct PrayerTrackerSection: View {
 
             // Spacers BETWEEN the slots only, so the first circle starts at the row's left edge and
             // the last ends at its right - the equal-columns layout left both floating inset.
-            HStack(spacing: 0) {
+            // Top-aligned, so a name that wraps leaves the circles in line. The five names share one
+            // text size, capped where five still fit across: past it each name shrank on its own.
+            HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(slots.enumerated()), id: \.element.nameTransliteration) { index, prayer in
                     if index > 0 { Spacer(minLength: 6) }
+                    // Before the spacers, so a name is offered its whole line before the gaps share
+                    // what is left.
                     TrackerPrayerToggle(prayer: prayer, date: day) { asking = $0 }
+                        .layoutPriority(1)
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             // An exempt day keeps the slots' height and shows none of them.
             .opacity(exempt ? 0 : 1)
             .disabled(exempt)

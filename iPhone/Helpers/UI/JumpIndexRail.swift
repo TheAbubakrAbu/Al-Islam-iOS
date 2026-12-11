@@ -694,4 +694,278 @@ private struct JumpIndexRailOverlay<ID: Hashable>: ViewModifier {
         }
     }
 }
+
+// MARK: - Floating juz
+
+/// The juz a row of the Quran tab's list belongs to, as the floating juz pill names it: "Juz 30 ·
+/// An-Naba". A surah that runs through several juz names them all ("Juz 1–3 · Al-Baqarah"); a row of
+/// the Juz sort, a page or an ayah names the one it sits in.
+struct FloatingJuzMark: Equatable {
+    let firstJuz: Int
+    let lastJuz: Int
+    let surahName: String
+
+    init(juz: Int, through lastJuz: Int? = nil, surahName: String) {
+        self.firstJuz = juz
+        self.lastJuz = max(lastJuz ?? juz, juz)
+        self.surahName = surahName
+    }
+
+    var juzTitle: String {
+        firstJuz == lastJuz
+            ? String(localized: "Juz \(firstJuz)")
+            : String(localized: "Juz \(firstJuz)–\(lastJuz)")
+    }
+}
+
+extension View {
+    /// Tags a row (or a grid tile) of the Quran tab's list with its juz, for the floating juz pill.
+    /// A zero-size UIKit view behind the row: the pill's probe finds the one under the pill among
+    /// the list's cells, which no SwiftUI preference can do from inside a List row.
+    func floatingJuzMark(_ mark: FloatingJuzMark?) -> some View {
+        background(FloatingJuzMarker(mark: mark))
+    }
+
+    /// The floating juz pill (Abu, 2026-12-10, from Tilawa's surah list: "the juz being at the top of
+    /// surahs no matter what not as a section header but as like a floating thing"): a glass capsule
+    /// at the top of the list naming the juz of the row under it, in every sort. It shows once the
+    /// first marked row reaches it (the summary and bookmarks above the surahs carry no mark) and
+    /// goes while `shown` is false (a search typed). It ignores touches, so the row under it stays
+    /// tappable.
+    func floatingJuzPill(_ shown: Bool) -> some View {
+        modifier(FloatingJuzPillModifier(shown: shown))
+    }
+}
+
+private struct FloatingJuzMarker: UIViewRepresentable {
+    let mark: FloatingJuzMark?
+
+    func makeUIView(context: Context) -> MarkerView {
+        let view = MarkerView()
+        view.isUserInteractionEnabled = false
+        view.mark = mark
+        return view
+    }
+
+    func updateUIView(_ uiView: MarkerView, context: Context) {
+        uiView.mark = mark
+    }
+
+    final class MarkerView: UIView {
+        var mark: FloatingJuzMark?
+    }
+}
+
+/// The mark the pill shows (nil = no pill). Plain state of the modifier, observed only by the overlay,
+/// so a scroll redraws the pill and nothing else; it publishes only when the mark CHANGES (a juz or a
+/// surah boundary passing the pill), never per frame.
+final class FloatingJuzModel: ObservableObject {
+    @Published private(set) var mark: FloatingJuzMark?
+
+    func set(_ value: FloatingJuzMark?) {
+        if value != mark { mark = value }
+    }
+}
+
+private struct FloatingJuzPillModifier: ViewModifier {
+    let shown: Bool
+    @State private var model = FloatingJuzModel()
+
+    func body(content: Content) -> some View {
+        content.overlay(alignment: .top) {
+            if shown {
+                FloatingJuzOverlay(model: model)
+            }
+        }
+    }
+}
+
+private struct FloatingJuzOverlay: View {
+    @ObservedObject var model: FloatingJuzModel
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @Environment(\.appearance) private var appearance
+
+    /// From the list's top edge to the pill: under the progress bar and its clearance.
+    private static let topInset: CGFloat = TopProgressBar.clearance + 4
+    /// The pill's height at the default text size, near enough for the probe's band.
+    private static let pillHeight: CGFloat = 30
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            GeometryReader { proxy in
+                FloatingJuzProbe(model: model, listMinimumHeight: proxy.size.height / 2,
+                                 band: Self.topInset...(Self.topInset + Self.pillHeight))
+                    .frame(width: 1, height: 1)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
+
+            if let mark = model.mark {
+                pill(mark)
+                    .padding(.top, Self.topInset)
+                    .transition(.opacity)
+            }
+        }
+        .animation(appearance.reduceAnimations ? nil : .easeOut(duration: 0.2), value: model.mark == nil)
+        .allowsHitTesting(false)
+    }
+
+    private func pill(_ mark: FloatingJuzMark) -> some View {
+        HStack(spacing: 6) {
+            Text(mark.juzTitle.localizedDigits)
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(appearanceSettings.accentColor.color)
+
+            Text(verbatim: "·")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.secondary)
+
+            Text(mark.surahName)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.primary)
+        }
+        .lineLimit(1)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 6)
+        // It floats over the list: glass, as the bars are (`contentSurface` is for what scrolls).
+        .conditionalGlassEffect(interactive: false)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Finds the row under the pill: a 1 pt view at the top of the overlay that finds the list beside it
+/// (`OverlaidList`, as the progress bar does), watches its offset and its content size, and reads the
+/// `FloatingJuzMarker` of the cell at the pill's line. In a grid row several tiles carry marks: the
+/// one the line crosses wins, the leading one of a pair; in the gap between two rows of tiles, the
+/// next one down. A line between rows reads the next row down; a line over a row with no mark (the
+/// summary, a bookmark) reads nothing, and the pill goes.
+///
+/// It also goes while a section header passes under it: the Juz sorts head every juz with its own
+/// "JUZ n" header, and the pill sat right on it after a jump from the rail (2026-12-10, on the 17 Pro).
+/// The header says it there; the pill comes back once the header has scrolled up past it.
+private struct FloatingJuzProbe: UIViewRepresentable {
+    let model: FloatingJuzModel
+    let listMinimumHeight: CGFloat
+    /// The pill's top and bottom, from the top of the overlay. The rows are read at its middle.
+    let band: ClosedRange<CGFloat>
+
+    func makeUIView(context: Context) -> ProbeView {
+        let view = ProbeView()
+        view.isUserInteractionEnabled = false
+        view.model = model
+        view.listMinimumHeight = listMinimumHeight
+        view.band = band
+        return view
+    }
+
+    func updateUIView(_ uiView: ProbeView, context: Context) {
+        uiView.model = model
+        uiView.listMinimumHeight = listMinimumHeight
+        uiView.band = band
+        uiView.attach()
+    }
+
+    static func dismantleUIView(_ uiView: ProbeView, coordinator: ()) {
+        uiView.release()
+    }
+
+    final class ProbeView: UIView {
+        weak var model: FloatingJuzModel?
+        var listMinimumHeight: CGFloat = 0
+        var band: ClosedRange<CGFloat> = 0...0
+        private weak var list: UIScrollView?
+        private var observations: [NSKeyValueObservation] = []
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard window != nil else { return release() }
+            attach()
+            // The list can join the window a pass after the overlay does.
+            DispatchQueue.main.async { [weak self] in self?.attach() }
+        }
+
+        func attach() {
+            guard window != nil else { return }
+            if list == nil, let found = OverlaidList.find(from: self, minimumHeight: listMinimumHeight) {
+                list = found
+                observations = [
+                    found.observe(\.contentOffset) { [weak self] _, _ in self?.measure() },
+                    found.observe(\.contentSize) { [weak self] _, _ in self?.measure() },
+                ]
+            }
+            // After this pass, never inside it: `attach` also runs while SwiftUI updates the overlay,
+            // and the model must not publish from within that update.
+            DispatchQueue.main.async { [weak self] in self?.measure() }
+        }
+
+        func release() {
+            observations.forEach { $0.invalidate() }
+            observations = []
+            list = nil
+        }
+
+        private func measure() {
+            guard let collection = list as? UICollectionView, window != nil else { return }
+            let top = convert(CGPoint(x: bounds.midX, y: band.lowerBound), to: collection).y
+            let bottom = convert(CGPoint(x: bounds.midX, y: band.upperBound), to: collection).y
+            let headerUnder = collection.visibleSupplementaryViews(ofKind: UICollectionView.elementKindSectionHeader)
+                .contains { header in
+                    let frame = header.frame
+                    return !header.isHidden && frame.height > 1 && frame.maxY > top && frame.minY < bottom
+                }
+            model?.set(headerUnder ? nil : Self.mark(in: collection, at: (top + bottom) / 2))
+        }
+
+        static func mark(in collection: UICollectionView, at y: CGFloat) -> FloatingJuzMark? {
+            var crossed: UICollectionViewCell?
+            var below: UICollectionViewCell?
+            for cell in collection.visibleCells where !cell.isHidden {
+                let frame = cell.frame
+                if frame.minY <= y, y < frame.maxY {
+                    crossed = cell
+                    break
+                }
+                if frame.minY > y, below.map({ frame.minY < $0.frame.minY }) ?? true {
+                    below = cell
+                }
+            }
+            guard let cell = crossed ?? below else { return nil }
+
+            var markers: [(view: FloatingJuzMarker.MarkerView, frame: CGRect)] = []
+            collect(in: cell.contentView, into: &markers, depth: 0)
+            let marked = markers.compactMap { entry -> (mark: FloatingJuzMark, frame: CGRect)? in
+                guard let mark = entry.view.mark else { return nil }
+                return (mark, entry.view.convert(entry.view.bounds, to: collection))
+            }
+            guard !marked.isEmpty else { return nil }
+            let leadingFirst: ((mark: FloatingJuzMark, frame: CGRect), (mark: FloatingJuzMark, frame: CGRect)) -> Bool = {
+                collection.effectiveUserInterfaceLayoutDirection == .rightToLeft
+                    ? $0.frame.maxX > $1.frame.maxX : $0.frame.minX < $1.frame.minX
+            }
+            if let hit = marked.filter({ $0.frame.minY <= y && y < $0.frame.maxY }).sorted(by: leadingFirst).first {
+                return hit.mark
+            }
+            let next = marked.filter { $0.frame.minY > y }
+            if let nearest = next.map(\.frame.minY).min() {
+                return next.filter { $0.frame.minY == nearest }.sorted(by: leadingFirst).first?.mark
+            }
+            // Under the last row of tiles in this cell: the last ones above the line.
+            let farthest = marked.map(\.frame.minY).max()
+            return marked.filter { $0.frame.minY == farthest }.sorted(by: leadingFirst).first?.mark
+        }
+
+        /// Every marker in a cell, depth first. Bounded: SwiftUI draws a row in a handful of views, and
+        /// the markers sit near the top of them.
+        private static func collect(in view: UIView, into markers: inout [(view: FloatingJuzMarker.MarkerView, frame: CGRect)],
+                                    depth: Int) {
+            if let marker = view as? FloatingJuzMarker.MarkerView {
+                markers.append((marker, marker.frame))
+                return
+            }
+            guard depth < 16 else { return }
+            for sub in view.subviews where !sub.isHidden {
+                collect(in: sub, into: &markers, depth: depth + 1)
+            }
+        }
+    }
+}
 #endif

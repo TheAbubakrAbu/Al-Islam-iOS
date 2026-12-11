@@ -2897,7 +2897,7 @@ struct SurahView: View {
                             }
                             #endif
 
-                            Text(String(searchCount).localizedDigits)
+                            Text(SearchResultCount.text(searchCount, dividerKeywordMode == .page ? .page : (dividerKeywordMode == .juz ? .juz : .ayah)).localizedDigits)
                                 .font(.caption.weight(.semibold))
                                 .foregroundStyle(settings.accentColor.color)
                                 .padding(.horizontal, 12)
@@ -3478,11 +3478,10 @@ struct SurahView: View {
                                     .foregroundStyle(.primary)
 
                                 if !AppLanguage.isArabicScript {
+                                    // Wraps as far as it needs, never shrunk (Abu, 2026-12-10: "it's chopped").
                                     Text(option.arabic)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
-                                        .lineLimit(2)
-                                        .minimumScaleFactor(0.8)
                                 }
                             }
                         }
@@ -5162,11 +5161,13 @@ struct SurahView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(targetSurah != nil ? .primary : .secondary)
 
+                    // The pair are equals: a long name takes a second line rather than coming out
+                    // smaller than the one across from it (Abu, 2026-12-10: "it's chopped").
                     Text(targetSurah.map { "\($0.id) - \($0.displayName)".localizedDigits } ?? endNote)
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                        .multilineTextAlignment(trailing ? .trailing : .leading)
                 }
                 .frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
 
@@ -5308,11 +5309,13 @@ struct ArabicTextRiwayahPicker: View {
                         .foregroundStyle(.secondary)
 
                     HStack(spacing: 4) {
+                        // The A and B cards are equals: a long riwayah takes a second line rather than
+                        // shrinking beside a short one (Abu, 2026-12-10: "it's chopped").
                         Text(currentLabel)
                             .font(.subheadline.weight(.semibold))
                             .foregroundColor(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
 
                         Image(systemName: "chevron.up.chevron.down")
                             .font(.caption2.weight(.semibold))

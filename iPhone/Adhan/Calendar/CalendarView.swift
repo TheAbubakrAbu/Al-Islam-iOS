@@ -688,8 +688,9 @@ struct HijriMonthCalendarView: View {
                         .font(.title2.weight(.bold))
                         .foregroundColor(.primary)
                         .multilineTextAlignment(.center)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        // Wraps at large text rather than shrinking (Abu, 2026-12-10: "it's chopped").
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let gregorianRange = gregorianRangeText {
                         Text(gregorianRange)
                             .font(.footnote)

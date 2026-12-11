@@ -428,26 +428,33 @@ struct SolarMoonBoardEntryView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
 
-                // Pinned to both edges: spacers only BETWEEN the columns (the tracker's rule).
-                HStack(alignment: .top, spacing: 0) {
-                    ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
-                        if index > 0 { Spacer(minLength: 4) }
-                        VStack(spacing: 3) {
-                            Text(prayer.displayName.localizedDisplay)
-                                .font(.caption2.weight(.semibold))
-
-                            Text(prayer.time, style: .time)
-                                .font(.caption2.monospacedDigit())
+                // Pinned to both edges: spacers only BETWEEN the columns (the tracker's rule). The
+                // columns shrink as one, never a long name on its own (`WidgetShrinkTogether`).
+                WidgetShrinkTogether { lastGuard in
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(Array(entry.prayers.enumerated()), id: \.element.id) { index, prayer in
+                            if index > 0 { Spacer(minLength: 4) }
+                            prayerColumn(prayer, lastGuard: lastGuard)
                         }
-                        .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
                     }
                 }
             }
         } else {
             PrayerWidgetEmptyState(tint: entry.accentColor.color, skyStyle: skyStyle)
         }
+    }
+
+    private func prayerColumn(_ prayer: Prayer, lastGuard: Bool) -> some View {
+        VStack(spacing: 3) {
+            Text(prayer.displayName.localizedDisplay)
+                .font(.caption2.weight(.semibold))
+
+            Text(prayer.time, style: .time)
+                .font(.caption2.monospacedDigit())
+        }
+        .foregroundColor(prayerTierColor(for: prayer, in: entry.prayers, entry: entry, skyStyle: skyStyle))
+        .lineLimit(1)
+        .minimumScaleFactor(lastGuard ? 0.5 : 1)
     }
 }
 

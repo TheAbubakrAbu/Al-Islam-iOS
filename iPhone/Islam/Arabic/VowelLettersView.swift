@@ -84,12 +84,14 @@ struct VowelLettersView: View {
                         Text(letter.name)
                             .font(.caption.weight(.semibold))
 
+                        // The three roles are equals: a third line rather than a smaller caption (Abu,
+                        // 2026-12-10: "it's chopped").
                         Text(letter.role)
                             .font(.caption2)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
-                            .lineLimit(2)
-                            .minimumScaleFactor(0.7)
+                            .lineLimit(3)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     // The three tiles one height, whichever caption wraps to two lines.
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -603,25 +605,29 @@ struct VowelOrConsonantPracticeView: View {
             withAnimation(StudyMotion.settle) { chosen = vowel }
             if isAnswer { correct += 1 }
         } label: {
+            // The two answers are equals: each wraps rather than shrinking alone (Abu, 2026-12-10).
             VStack(spacing: 2) {
                 Text(VowelRoleText.verdict(vowel))
                     .font(.title3.weight(.semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 if answered {
                     Text(vowel ? String(localized: "stretches the vowel before it") : String(localized: "a sound of its own"))
                         .font(.caption2.weight(.semibold))
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             // Room above and below the words: Nastaliq's tall strokes (Urdu) reached the tile's border.
             // The minimum height still sets the tile in English and Arabic.
             .padding(.vertical, AppLanguage.isUrdu ? 12 : 6)
-            .frame(maxWidth: .infinity, minHeight: 64)
+            // The two answers one height, whichever wraps.
+            .frame(maxWidth: .infinity, minHeight: 64, maxHeight: .infinity)
             .padding(.horizontal, 6)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)

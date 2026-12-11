@@ -302,8 +302,9 @@ struct SettingsRowLabel: View {
     /// app draws through this view (2026-10-26), so a row that carries one more thing passes it
     /// here rather than drawing its own chip, title and caption.
     var accessory: AnyView? = nil
-    /// Lines the caption may take: one on a settings row (the row stays one height), two on a
-    /// content row whose caption is a sentence (a dua collection's).
+    /// Lines the caption may take, two at the least: a settings row's caption used to keep one line
+    /// (the row stayed one height) by shrinking and then cutting, which at the larger text sizes
+    /// read as chopped (2026-12-10). A content row whose caption is a sentence may ask for more.
     var subtitleLineLimit: Int = 1
     /// Lines the TITLE may take. One everywhere, except a door whose name is another page's own
     /// title and cannot be shortened (a how-to guide's): "How to Combine Prayers While Tra..." named
@@ -333,6 +334,33 @@ struct SettingsRowLabel: View {
         #endif
     }
 
+    /// The title over its caption (and over the value, where the row stacks). The title keeps its
+    /// one line; a caption too long for one wraps to a second instead of shrinking and then cutting
+    /// ("How to add them, every widget, and wh..." at the largest standard text size, 2026-12-10).
+    private var textColumn: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title)
+                .foregroundColor(.primary)
+                .lineLimit(stacks ? nil : titleLineLimit)
+
+            // The caption column is an iPhone luxury - the 40mm screen has no room for it.
+            #if os(iOS)
+            if let subtitle {
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .lineLimit(stacks ? nil : max(subtitleLineLimit, 2))
+            }
+            #endif
+
+            if stacks, let value {
+                Text(value)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             if let chip {
@@ -341,40 +369,23 @@ struct SettingsRowLabel: View {
                 AccentIconChip(systemImage: systemImage, tint: tint, secondaryTint: secondaryTint)
             }
 
-            // The title never wraps: a long value ("All passages · 2 themes") shrinks and then
-            // truncates before the title gives up a line. Accessibility sizes aside (`stacks`).
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .foregroundColor(.primary)
-                    .lineLimit(stacks ? nil : titleLineLimit)
-
-                // The caption column is an iPhone luxury - the 40mm screen has no room for it.
-                #if os(iOS)
-                if let subtitle {
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .lineLimit(stacks ? nil : subtitleLineLimit)
-                        .minimumScaleFactor(stacks ? 1 : 0.8)
-                }
-                #endif
-
-                if stacks, let value {
+            // The value sits trailing while it fits beside the title and caption at full size, and
+            // under the caption when it doesn't, as at the accessibility sizes (`stacks`). Squeezed
+            // beside them it shrank and then cut: the Language row's "English" drew as a sliver at
+            // the largest standard text size (Abu, 2026-12-10: "it's chopped").
+            if !stacks, !isSidebarColumn, let value {
+                BesideOrBelow(spacing: 8) {
+                    textColumn
+                } value: {
                     Text(value)
                         .font(.caption)
                         .foregroundStyle(.secondary)
+                        .lineLimit(2)
                 }
-            }
-            .layoutPriority(1)
-
-            if !stacks, !isSidebarColumn, let value {
-                Spacer(minLength: 8)
-
-                Text(value)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                .layoutPriority(1)
+            } else {
+                textColumn
+                    .layoutPriority(1)
             }
 
             if let accessory {

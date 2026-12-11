@@ -13,31 +13,38 @@ struct LockScreen3EntryView: View {
                 // old `count / 2` dropped the middle prayer from BOTH halves on an odd count, which
                 // traveling mode produces (five slots once Dhuhr/Asr and Maghrib/Isha combine).
                 let prayers = Array(entry.prayers.prefix((entry.prayers.count + 1) / 2))
-                
-                ForEach(prayers) { prayer in
-                    HStack {
-                        Image(systemName: prayer.image)
-                            .font(.caption)
-                            .frame(width: 10, alignment: .center)
-                        
-                        Text(prayer.displayName.localizedDisplay)
-                            .fontWeight(.bold)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                        
-                        Spacer()
-                        
-                        Text(prayer.time, style: .time)
-                            .monospacedDigit()
-                            .fontWeight(.bold)
+
+                // The rows shrink as one (`WidgetShrinkTogether`), never "Maghrib" on its own.
+                WidgetShrinkTogether(in: [.horizontal, .vertical]) { lastGuard in
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(prayers) { prayerRow($0, lastGuard: lastGuard) }
                     }
-                    .foregroundColor((entry.currentPrayer?.nameTransliteration ?? "") == prayer.nameTransliteration ? .primary : .secondary)
                 }
             }
         }
         .font(.caption)
         .multilineTextAlignment(.leading)
         .lineLimit(1)
+    }
+
+    private func prayerRow(_ prayer: Prayer, lastGuard: Bool) -> some View {
+        HStack {
+            Image(systemName: prayer.image)
+                .font(.caption)
+                .frame(width: 10, alignment: .center)
+
+            Text(prayer.displayName.localizedDisplay)
+                .fontWeight(.bold)
+                .lineLimit(1)
+                .minimumScaleFactor(lastGuard ? 0.5 : 1)
+
+            Spacer()
+
+            Text(prayer.time, style: .time)
+                .monospacedDigit()
+                .fontWeight(.bold)
+        }
+        .foregroundColor((entry.currentPrayer?.nameTransliteration ?? "") == prayer.nameTransliteration ? .primary : .secondary)
     }
 }
 

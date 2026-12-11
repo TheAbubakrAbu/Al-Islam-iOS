@@ -67,8 +67,8 @@ private struct HadithBookHero: View {
                                 .font(appearance.islamArabicFont(base: 17, relativeTo: .subheadline))
                                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                                 .foregroundColor(appearance.accent)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
+                                // Wraps rather than shrinking (Abu, 2026-12-10: "it's chopped").
+                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -908,7 +908,7 @@ struct HadithBookView: View {
                     // Matching chapters sit ABOVE the AI/keyword switch (the Quran search's surah-list
                     // rule): navigation, not a competing result kind, so they show in both modes.
                     if !shownChapters.isEmpty {
-                        Section(header: SectionPillHeader(title: String(localized: "MATCHING CHAPTERS"), count: shownChapters.count)) {
+                        Section(header: SectionPillHeader(title: String(localized: "MATCHING CHAPTERS"), count: shownChapters.count, countText: SearchResultCount.text(shownChapters.count, .chapter))) {
                             ForEach(shownChapters.prefix(chapterMatchLimit)) { chapter in
                                 chapterRowLink(chapter, data: data)
                             }
@@ -1275,8 +1275,8 @@ struct HadithBookView: View {
                 statPill(String(localized: "\(data.hadiths.count) Hadiths"))
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        // No group-wide shrink: it shrank each pill to its own size once the header stacked. The
+        // header already drops its pills under the title when they don't fit.
     }
 
     /// A small stat chip on the content surface, in the count-pill language, padded to match the catalog's `statChip`,
@@ -1313,7 +1313,8 @@ struct HadithBookView: View {
                     // The keyword matches' grammar: the sparkles TOTAL pill up top, then one section
                     // per chapter with its own count - the same split `hadithMatchesSections` gives
                     // the keyword hits, so both lists read identically.
-                    Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: aiHits.count, icon: "sparkles")) {
+                    Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: aiHits.count, icon: "sparkles",
+                                                      countText: SearchResultCount.grouped(aiHits.count, .hadith, groups: Set(aiHits.map(\.chapterId)).count, .chapter))) {
                         EmptyView()
                     }
                     .padding(.bottom, -12)
@@ -1333,7 +1334,7 @@ struct HadithBookView: View {
 
                                 Spacer()
 
-                                CountPill(count: group.shown.count)
+                                CountPill(count: group.shown.count, countText: SearchResultCount.text(group.shown.count, .hadith))
                             }
                         }
                     }
@@ -1400,7 +1401,7 @@ struct HadithBookView: View {
 
                             Spacer()
 
-                            CountPill(count: group.shown.count)
+                            CountPill(count: group.shown.count, countText: SearchResultCount.text(group.shown.count, .hadith))
                         }
                     }
 
@@ -1428,6 +1429,8 @@ struct HadithBookView: View {
         // under the book's order says what it is.
         Section(header: SectionPillHeader(title: bestMatch ? String(localized: "MATCHING HADITHS") : String(localized: "CLOSEST HADITHS"),
                                           count: hadiths.count, overflow: inBookRanked.total > hadiths.count || inBookRanked.hasMore,
+                                          countText: SearchResultCount.grouped(hadiths.count, .hadith, groups: Set(hadiths.map(\.chapterId)).count, .chapter,
+                                              overflow: inBookRanked.total > hadiths.count || inBookRanked.hasMore),
                                           sortMenu: inBookSortMenu)) {
             rankedNotice(exactFoundNothing: inBookMatches.shown.isEmpty)
 
@@ -1492,18 +1495,14 @@ struct HadithBookView: View {
 
     @ViewBuilder
     private func matchGroupHeader(_ group: HadithMatchGroup, isFirst: Bool, matches: (shown: [HadithBookData.Hadith], hasMore: Bool)) -> some View {
-        HStack(spacing: 8) {
-            if isFirst {
-                Text("MATCHING HADITHS")
-                Spacer()
-                inBookSortMenu
-                CountPill(count: matches.shown.count, overflow: matches.hasMore)
-            } else {
-                Text(group.chapter.displayTitle.uppercased())
-                    .lineLimit(1)
-                Spacer()
-                CountPill(count: group.shown.count)
-            }
+        if isFirst {
+            SectionPillHeader(title: String(localized: "MATCHING HADITHS"), count: matches.shown.count,
+                              countText: SearchResultCount.grouped(matches.shown.count, .hadith,
+                                  groups: Set(matches.shown.map(\.chapterId)).count, .chapter, overflow: matches.hasMore),
+                              sortMenu: inBookSortMenu)
+        } else {
+            SectionPillHeader(title: group.chapter.displayTitle.uppercased(), count: group.shown.count,
+                              countText: SearchResultCount.text(group.shown.count, .hadith))
         }
     }
 
@@ -1722,10 +1721,11 @@ struct HadithBookView: View {
                                 : .caption,
                             accent: settings.accentColor.color,
                             fg: .primary,
-                            lineLimit: 1
+                            // A second line before any shrink (Abu, 2026-12-10: "it's chopped").
+                            lineLimit: 2
                         )
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.85)
                     }
 
                     Spacer(minLength: 8)
@@ -1742,6 +1742,18 @@ struct HadithBookView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
+    }
+
+    /// A grid tile's foot: the span, then "• count", as one text.
+    private func chapterGridSpan(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> Text? {
+        let range = chapterRangeText(chapter, data: data).map { Text($0) }
+        let count = chapterStats(data).counts[chapter.id].map { Text("• \($0)") }
+        switch (range, count) {
+        case let (range?, count?): return range + Text(" ") + count
+        case let (range?, nil): return range
+        case let (nil, count?): return count
+        case (nil, nil): return nil
+        }
     }
 
     /// The chapter grid's columns, on every width.
@@ -1812,12 +1824,14 @@ struct HadithBookView: View {
                                 : .subheadline,
                             accent: settings.accentColor.color,
                             fg: .primary,
-                            lineLimit: 1
+                            lineLimit: 2
                         )
                         .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    // Two lines before any shrink, as the English title below wraps: shrunk alone,
+                    // each tile's Arabic came out a size of its own (Abu, 2026-12-10: "it's chopped").
+                    .minimumScaleFactor(0.85)
+                    .fixedSize(horizontal: false, vertical: true)
                     // The star overlay sits in the trailing corner, so this line alone needs room for
                     // it. Taking that room from BOTH edges keeps it on the tile's true centre - the
                     // same centre the lines below use. A trailing-only inset (the `Spacer(minLength:
@@ -1858,24 +1872,15 @@ struct HadithBookView: View {
                 }
 
                 // Simple Mode leaves the span and the count to the reader's chapter header.
-                if !settings.hides(.chapterStats) {
-                    HStack(spacing: 4) {
-                        if let rangeText = chapterRangeText(chapter, data: data) {
-                            Text(rangeText)
-                                .font(.caption2)
-                                .foregroundColor(.secondaryOnGlass)
-                                .monospacedDigit()
-                        }
-
-                        if let count = chapterStats(data).counts[chapter.id] {
-                            Text("• \(count)")
-                                .font(.caption2)
-                                .foregroundColor(.secondaryOnGlass)
-                                .monospacedDigit()
-                        }
-                    }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                // One run that wraps onto a second line rather than each tile's span shrinking to a
+                // size of its own (Abu, 2026-12-10: "it's chopped").
+                if !settings.hides(.chapterStats), let span = chapterGridSpan(chapter, data: data) {
+                    span
+                        .font(.caption2)
+                        .foregroundColor(.secondaryOnGlass)
+                        .monospacedDigit()
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .multilineTextAlignment(.center)
@@ -3179,7 +3184,7 @@ struct HadithChapterView: View {
                     // A number query answers first: the labelled hadith(s) that number names, above
                     // whatever the same digits happen to match in the text.
                     if !numbered.isEmpty {
-                        Section(header: SectionPillHeader(title: String(localized: "BY NUMBER"), count: numbered.count)) {}
+                        Section(header: SectionPillHeader(title: String(localized: "BY NUMBER"), count: numbered.count, countText: SearchResultCount.text(numbered.count, .hadith))) {}
                             .padding(.bottom, -12)
 
                         ForEach(numbered) { match in
@@ -3189,8 +3194,8 @@ struct HadithChapterView: View {
                                         Text(match.caption)
                                             .font(.caption2.weight(.semibold))
                                             .foregroundStyle(.secondary)
-                                            .lineLimit(1)
-                                            .minimumScaleFactor(0.7)
+                                            // Wraps rather than shrinking (Abu, 2026-12-10: "it's chopped").
+                                            .lineLimit(2)
 
                                         // No `searchText`: highlighting the digits inside the narration is
                                         // noise - the number is the row's identity here, not a text match.
@@ -3208,7 +3213,7 @@ struct HadithChapterView: View {
                     let shownRows = Set(allMatches.map(\.row)).union(numbered.map(\.hadith.row))
                     let aiOnly = chapterAIHits.filter { !shownRows.contains($0.row) }
                     if !aiOnly.isEmpty {
-                        Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: aiOnly.count, icon: "sparkles")) {}
+                        Section(header: SectionPillHeader(title: String(localized: "AI MATCHES"), count: aiOnly.count, icon: "sparkles", countText: SearchResultCount.text(aiOnly.count, .hadith))) {}
                             .padding(.bottom, -12)
 
                         ForEach(aiOnly, id: \.row) { hadith in
@@ -3229,6 +3234,7 @@ struct HadithChapterView: View {
                         : (chapterRanked.isEmpty ? nil : chapterRankedNotice)
                     if !matches.isEmpty || numbered.isEmpty {
                         Section(header: SectionPillHeader(title: chapterMatchesTitle, count: allMatches.count,
+                                                          countText: SearchResultCount.text(matches.count, .hadith, total: allMatches.count),
                                                           compactToggle: allMatches.isEmpty ? nil : $searchCompact,
                                                           sortMenu: allMatches.isEmpty ? nil : chapterSortMenu)) {
                             if matches.isEmpty {
@@ -3824,11 +3830,13 @@ struct HadithChapterView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(enabled ? .primary : .secondary)
 
+                    // The pair's subtitles wrap rather than each shrinking to a size of its own
+                    // (Abu, 2026-12-10: "it's chopped").
                     Text(subtitle)
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                        .multilineTextAlignment(trailing ? .trailing : .leading)
                 }
                 .frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
 
@@ -3943,8 +3951,8 @@ struct HadithChapterPickerSheet: View {
                                 Text(chapter.displayTitle(in: book))
                                     .font(.subheadline.weight(chapter.id == currentChapterID ? .bold : .semibold))
                                     .foregroundColor(.primary)
-                                    .lineLimit(2)
-                                    .minimumScaleFactor(0.7)
+                                    // Another line rather than a shrink (Abu, 2026-12-10: "it's chopped").
+                                    .lineLimit(3)
 
                                 if !AppLanguage.isArabicScript, !chapter.arabic.isEmpty {
                                     HighlightedSnippet(
@@ -3955,10 +3963,10 @@ struct HadithChapterPickerSheet: View {
                                             : .caption,
                                         accent: settings.accentColor.color,
                                         fg: .secondary,
-                                        lineLimit: 1
+                                        lineLimit: 2
                                     )
                                     .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                                    .minimumScaleFactor(0.6)
+                                    .minimumScaleFactor(0.85)
                                 }
                             }
 

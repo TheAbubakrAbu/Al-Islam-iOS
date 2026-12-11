@@ -114,16 +114,12 @@ private struct HadithNarratorContent: View {
         ) {
             VStack(alignment: .leading, spacing: 10) {
                 // Where he stands: the four places of a chain, which between them are every
-                // narration naming him. Two to a row, so each name keeps one line.
-                let places = HadithListModel.places
-                VStack(spacing: 8) {
-                    ForEach([0, 2], id: \.self) { start in
-                        HStack(spacing: 8) {
-                            ForEach(places[start..<start + 2], id: \.role) { entry in
-                                place(entry.role, count(entry.role), entry.title)
-                            }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
+                // narration naming him. Two to a row, so each name keeps one line; one to a row
+                // where a count would not fit its half, never a count shrunk beside the others
+                // (Abu, 2026-12-10: "it's chopped"). A row's tiles share its height.
+                FittingColumnsGrid(columns: 2, spacing: 8) {
+                    ForEach(HadithListModel.places, id: \.role) { entry in
+                        place(entry.role, count(entry.role), entry.title)
                     }
                 }
 
@@ -201,14 +197,14 @@ private struct HadithNarratorContent: View {
                     .monospacedDigit()
                     .foregroundColor(active ? .white : accent)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
                 Text(title)
                     .font(.caption2)
                     .foregroundColor(active ? Color.white.opacity(0.9) : .secondary)
                     .lineLimit(2)
-                    .minimumScaleFactor(0.8)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    // No ideal width of its own: it wraps, so the count alone decides the columns.
+                    .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 7)
             .padding(.horizontal, 10)
@@ -705,11 +701,11 @@ struct HadithNarratorsIndexView: View {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline) {
+                        // Names wrap rather than shrinking (Abu, 2026-12-10: "it's chopped").
                         Text(profile.english.isEmpty ? profile.name : profile.english)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
 
                         Spacer(minLength: 8)
 
@@ -724,8 +720,7 @@ struct HadithNarratorsIndexView: View {
                                 .font(appearance.islamArabicFont(base: 17, relativeTo: .footnote))
                                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                                 .foregroundStyle(.primary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.7)
+                                .lineLimit(2)
                         }
 
                         Spacer(minLength: 8)
@@ -1047,14 +1042,9 @@ struct HadithNarratorCard: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 12) {
             heading
-            HStack(spacing: 6) {
-                tile(profile.narrations, String(localized: "Narrations"))
-                tile(profile.books.count, String(localized: "Books"))
-                if let place = Self.mainPlace(profile) {
-                    tile(place.count, place.title)
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
+            // Fewer to a row where a figure would not fit its own, never one figure shrunk beside
+            // the others (Abu, 2026-12-10: "it's chopped"). A row's tiles share its height.
+            FittingColumnsGrid(columns: Self.mainPlace(profile) == nil ? 2 : 3, spacing: 6) { tiles }
             grades
             books
             Text("Counted from the chains in this app's books, so a scholar's count from every book may be higher.")
@@ -1105,6 +1095,16 @@ struct HadithNarratorCard: View {
         }
     }
 
+    /// The card's figures, for its grid.
+    @ViewBuilder
+    private var tiles: some View {
+        tile(profile.narrations, String(localized: "Narrations"))
+        tile(profile.books.count, String(localized: "Books"))
+        if let place = Self.mainPlace(profile) {
+            tile(place.count, place.title)
+        }
+    }
+
     private func tile(_ value: Int, _ label: String) -> some View {
         VStack(spacing: 1) {
             Text(value.formatted())
@@ -1112,13 +1112,14 @@ struct HadithNarratorCard: View {
                 .monospacedDigit()
                 .foregroundColor(accent)
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
             Text(verbatim: label)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+                // No ideal width of its own: it wraps, so the figure alone decides the columns.
+                .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)

@@ -381,14 +381,17 @@ struct QiblaView: View {
         .accessibilityHidden(true)
     }
 
+    /// Its lines wrap at large text rather than shrinking and then cutting (Abu, 2026-12-10: "it's
+    /// chopped"): the card is beside the location's name, where width is what runs short.
     private var qiblaInfoCard: some View {
         VStack(spacing: 3) {
             if let qiblaTurnText {
                 Text(qiblaTurnText)
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(isWithinArc ? settings.accentColor.color : .primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // Distance and the reported error share a line: both are secondary to the turn
@@ -411,8 +414,9 @@ struct QiblaView: View {
                 )
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             if let calibrationHint {
@@ -420,8 +424,8 @@ struct QiblaView: View {
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(4)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal)

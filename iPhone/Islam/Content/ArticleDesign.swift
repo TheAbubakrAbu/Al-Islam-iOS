@@ -603,20 +603,15 @@ struct ArticleEtymologyCard: View {
     var body: some View {
         let accent = appearance.accent
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .center, spacing: 12) {
+            ArticleNameBesideArabic(gap: 32) {
                 Text(word)
                     .font(.title3.weight(.bold))
                     .foregroundColor(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Spacer(minLength: 8)
-
+            } arabic: {
                 Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
                     .font(appearance.islamArabicFont(base: 34, relativeTo: .title))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
             }
 
             HStack(spacing: 8) {
@@ -662,6 +657,212 @@ struct ArticleEtymologyCard: View {
         )
         .padding(.vertical, 3)
         .articleCardRow()
+    }
+}
+
+/// A name with its Arabic at the card's far edge while the two fit one line at full size, and the
+/// Arabic on a line of its own under it, trailing, when they don't: the term card's rule
+/// (`ArticleTermCard`). Shrunk beside the name instead, each card's Arabic came out a size of its own
+/// and still cut at the largest sizes (Abu, 2026-12-10: "it's chopped"). A `Layout`, not a
+/// `ViewThatFits`, because these cards are List rows, where a `ViewThatFits` answers its taller form
+/// and draws the shorter. `name` and `arabic` are one view each; the name is measured unwrapped.
+/// The watch keeps the one line it had.
+struct ArticleNameBesideArabic<Name: View, Arabic: View>: View {
+    /// The least room between the name and the Arabic on one line: the `HStack` spacing on both sides
+    /// of the `Spacer` it replaced, and the spacer's own minimum.
+    var gap: CGFloat = 28
+    /// On one line, the two sit on their first baselines rather than centred.
+    var firstTextBaseline = false
+    /// The two as one centred group (a plate's title), `gap` apart, and centred one over the other
+    /// when stacked, rather than at the two edges.
+    var centered = false
+    @ViewBuilder let name: () -> Name
+    @ViewBuilder let arabic: () -> Arabic
+
+    var body: some View {
+        #if os(iOS)
+        if #available(iOS 16.0, *) {
+            NameBesideArabicLayout(gap: gap, firstTextBaseline: firstTextBaseline, centered: centered) {
+                name()
+                arabic()
+                    .multilineTextAlignment(centered ? .center : .trailing)
+            }
+        } else {
+            oneLine
+        }
+        #else
+        oneLine
+        #endif
+    }
+
+    /// The line before iOS 16 and on the watch, as it always was.
+    private var oneLine: some View {
+        HStack(alignment: firstTextBaseline ? .firstTextBaseline : .center, spacing: centered ? gap : 0) {
+            name()
+            if !centered {
+                Spacer(minLength: gap)
+            }
+            arabic()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+        }
+    }
+}
+
+extension View {
+    /// Arabic at a row's far edge beside words that wrap round it (a name over its meaning): whole, at
+    /// its own size, where it used to shrink to a size of its own row by row (Abu, 2026-12-10: "it's
+    /// chopped"). The watch keeps the shrink: beside it there the words would have no room left.
+    @ViewBuilder
+    func wholeArabicBesideWords() -> some View {
+        #if os(watchOS)
+        lineLimit(1).minimumScaleFactor(0.6)
+        #else
+        lineLimit(1).fixedSize()
+        #endif
+    }
+}
+
+#if os(iOS)
+/// `ArticleNameBesideArabic`'s two pieces: subview 0 the name, subview 1 the Arabic. One size for one
+/// width, so a List row measures the form it draws.
+@available(iOS 16.0, *)
+struct NameBesideArabicLayout: Layout {
+    var gap: CGFloat
+    var firstTextBaseline = false
+    var centered = false
+    var lineSpacing: CGFloat = 4
+
+    /// Whether both fit one line of `width` at their full, unwrapped size.
+    private func fitsBeside(_ subviews: Subviews, width: CGFloat?) -> Bool {
+        guard let width, width.isFinite else { return true }
+        let name = subviews[0].sizeThatFits(.unspecified).width
+        let arabic = subviews[1].sizeThatFits(.unspecified).width
+        return name + gap + arabic <= width + 0.5
+    }
+
+    /// Each piece's top on one line, measured from the line's top, and the line's height.
+    private func line(_ subviews: Subviews) -> (name: CGFloat, arabic: CGFloat, height: CGFloat) {
+        let name = subviews[0].dimensions(in: .unspecified)
+        let arabic = subviews[1].dimensions(in: .unspecified)
+        guard firstTextBaseline else {
+            let height = max(name.height, arabic.height)
+            return ((height - name.height) / 2, (height - arabic.height) / 2, height)
+        }
+        let nameAscent = name[VerticalAlignment.firstTextBaseline]
+        let arabicAscent = arabic[VerticalAlignment.firstTextBaseline]
+        let ascent = max(nameAscent, arabicAscent)
+        let descent = max(name.height - nameAscent, arabic.height - arabicAscent)
+        return (ascent - nameAscent, ascent - arabicAscent, ascent + descent)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard subviews.count == 2 else {
+            return subviews.first?.sizeThatFits(proposal) ?? .zero
+        }
+        if fitsBeside(subviews, width: proposal.width) {
+            let name = subviews[0].sizeThatFits(.unspecified)
+            let arabic = subviews[1].sizeThatFits(.unspecified)
+            return CGSize(width: proposal.width ?? (name.width + gap + arabic.width), height: line(subviews).height)
+        }
+        let column = ProposedViewSize(width: proposal.width, height: nil)
+        let name = subviews[0].sizeThatFits(column)
+        let arabic = subviews[1].sizeThatFits(column)
+        return CGSize(width: proposal.width ?? max(name.width, arabic.width),
+                      height: name.height + lineSpacing + arabic.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else {
+            subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: proposal)
+            return
+        }
+        if fitsBeside(subviews, width: bounds.width) {
+            let tops = line(subviews)
+            if centered {
+                let name = subviews[0].sizeThatFits(.unspecified).width
+                let arabic = subviews[1].sizeThatFits(.unspecified).width
+                let start = bounds.midX - (name + gap + arabic) / 2
+                subviews[0].place(at: CGPoint(x: start, y: bounds.minY + tops.name), anchor: .topLeading,
+                                  proposal: .unspecified)
+                subviews[1].place(at: CGPoint(x: start + name + gap, y: bounds.minY + tops.arabic),
+                                  anchor: .topLeading, proposal: .unspecified)
+            } else {
+                subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops.name), anchor: .topLeading,
+                                  proposal: .unspecified)
+                subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.minY + tops.arabic), anchor: .topTrailing,
+                                  proposal: .unspecified)
+            }
+        } else {
+            let column = ProposedViewSize(width: bounds.width, height: nil)
+            let name = subviews[0].sizeThatFits(column)
+            let below = bounds.minY + name.height + lineSpacing
+            if centered {
+                subviews[0].place(at: CGPoint(x: bounds.midX, y: bounds.minY), anchor: .top, proposal: column)
+                subviews[1].place(at: CGPoint(x: bounds.midX, y: below), anchor: .top, proposal: column)
+            } else {
+                subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading, proposal: column)
+                subviews[1].place(at: CGPoint(x: bounds.maxX, y: below), anchor: .topTrailing, proposal: column)
+            }
+        }
+    }
+}
+#endif
+
+// MARK: - Fitting columns
+
+/// Equal columns, `columns` at most and as many as the widest cell's ideal width allows: a grid of
+/// figures that goes to fewer columns when one would not fit its column, instead of each figure
+/// shrinking to a size of its own (Abu, 2026-12-10: "it's chopped"). A `Layout` (one size for one
+/// width), so it is safe as a List row, where a `ViewThatFits` answers its taller form. A cell's ideal
+/// width is the part that must not be squeezed: give text that may wrap no ideal width of its own
+/// (`frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)`).
+struct FittingColumnsGrid<Content: View>: View {
+    let columns: Int
+    var spacing: CGFloat = 10
+    var alignment: VerticalAlignment = .center
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        // One view by its type, as a List row must be (`OneRow`).
+        OneRow {
+            if #available(iOS 16.0, watchOS 9.0, *) {
+                FittingColumnsLayout(columns: columns, spacing: spacing, alignment: alignment) { content() }
+            } else {
+                SummaryTileGrid(columns: columns, spacing: spacing, alignment: alignment) { content() }
+            }
+        }
+    }
+}
+
+/// `FittingColumnsGrid`'s layout: `EqualColumnsLayout` at the most columns that fit.
+@available(iOS 16.0, watchOS 9.0, *)
+struct FittingColumnsLayout: Layout {
+    let columns: Int
+    let spacing: CGFloat
+    let alignment: VerticalAlignment
+
+    private func grid(_ width: CGFloat?, _ subviews: Subviews) -> EqualColumnsLayout {
+        var count = max(columns, 1)
+        if let width, width.isFinite, count > 1 {
+            let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+            while count > 1, widest * CGFloat(count) + spacing * CGFloat(count - 1) > width + 0.5 {
+                count -= 1
+            }
+        }
+        return EqualColumnsLayout(columns: count, spacing: spacing, alignment: alignment)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let layout = grid(proposal.width, subviews)
+        var inner = layout.makeCache(subviews: subviews)
+        return layout.sizeThatFits(proposal: proposal, subviews: subviews, cache: &inner)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let layout = grid(bounds.width, subviews)
+        var inner = layout.makeCache(subviews: subviews)
+        layout.placeSubviews(in: bounds, proposal: proposal, subviews: subviews, cache: &inner)
     }
 }
 
@@ -776,22 +977,26 @@ struct ArticleStatGrid: View {
 
     var body: some View {
         let accent = appearance.accent
-        // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
-        // each self-sizing pass, which iOS 26 traps on. `.top`: the columns' own alignment.
-        SummaryTileGrid(columns: columns.count, spacing: 8, alignment: .top) {
+        // Not lazy (`EqualColumnsLayout`): a lazy grid in a List row can answer a different height on
+        // each self-sizing pass, which iOS 26 traps on. `.top`: the columns' own alignment. Fewer
+        // columns where a figure would not fit its own, never one figure shrunk beside the others
+        // (Abu, 2026-12-10: "it's chopped").
+        FittingColumnsGrid(columns: columns.count, spacing: 8, alignment: .top) {
             ForEach(stats, id: \.self) { stat in
                 VStack(alignment: .leading, spacing: 3) {
                     Text(stat.value)
                         .font(.system(.title2, design: .rounded).weight(.bold))
                         .foregroundColor(accent)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.5)
 
                     Text(stat.label)
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
+                        // No ideal width of its own: the label wraps to its column, so how many
+                        // columns fit is the figures' question alone.
+                        .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.vertical, 10)
                 .padding(.horizontal, 11)
@@ -1416,7 +1621,7 @@ struct HadithGradeLadder: View {
     /// One verdict: its heading, what it means, and its grades on a rail of their colours.
     private func side(_ verdict: HadithVerdict) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 10) {
+            ArticleNameBesideArabic {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verdict.name.uppercased())
                         .font(.caption2.weight(.bold))
@@ -1426,15 +1631,11 @@ struct HadithGradeLadder: View {
                         .font(.title2.weight(.bold))
                         .foregroundColor(verdict.color)
                 }
-
-                Spacer(minLength: 8)
-
+            } arabic: {
                 Text.islamArabic(verdict.arabic, highlightAllah: false)
                     .font(appearance.islamArabicFont(base: 30, relativeTo: .title))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(verdict.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
             }
             .accessibilityElement(children: .combine)
 
@@ -1475,7 +1676,7 @@ struct HadithGradeLadder: View {
 
     private func rung(_ grade: HadithGrade) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 10) {
+            ArticleNameBesideArabic {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(grade.name)
                         .font(.title3.weight(.bold))
@@ -1485,15 +1686,11 @@ struct HadithGradeLadder: View {
                         .tracking(AppLanguage.letterSpacing(1))
                         .foregroundColor(.secondary)
                 }
-
-                Spacer(minLength: 8)
-
+            } arabic: {
                 Text.islamArabic(grade.arabic, highlightAllah: false)
                     .font(appearance.islamArabicFont(base: 34, relativeTo: .largeTitle))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(grade.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
             }
 
             ArticleParagraph(verbatim: grade.definition, textStyle: .subheadline)
@@ -1525,17 +1722,15 @@ struct HadithGradeLadder: View {
     /// One kind of a grade: its name and Arabic on a line, what it means under them.
     private func kindRow(_ kind: HadithGradeKind, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .center, spacing: 8) {
+            ArticleNameBesideArabic(gap: 22) {
                 Text(kind.name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(color)
-                Spacer(minLength: 6)
+            } arabic: {
                 Text.islamArabic(kind.arabic, highlightAllah: false)
                     .font(appearance.islamArabicFont(base: 21, relativeTo: .title3))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
             }
             Text(kind.meaning)
                 .font(.caption)
@@ -1559,8 +1754,26 @@ struct HadithGradeLadder: View {
 /// the scale of authenticity until then, where "aaHaad" was easy to read as a grade of weakness.
 struct HadithCountLadder: View {
     @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init() {}
+
+    /// The Arabic under a row's words rather than beside them: at the accessibility sizes, where
+    /// beside them, whole, it left the words a sliver. The watch keeps its line.
+    private var arabicUnder: Bool {
+        #if os(watchOS)
+        false
+        #else
+        dynamicTypeSize.isAccessibilitySize
+        #endif
+    }
+
+    private func rowArabic(_ arabic: String, accent: Color) -> some View {
+        Text.islamArabic(arabic, highlightAllah: false)
+            .font(appearance.islamArabicFont(base: 24, relativeTo: .title2))
+            .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+            .foregroundColor(accent)
+    }
 
     var body: some View {
         let accent = appearance.accent
@@ -1605,16 +1818,21 @@ struct HadithCountLadder: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+
+                if arabicUnder {
+                    rowArabic(item.arabic, accent: accent)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
             }
 
-            Spacer(minLength: 8)
+            if !arabicUnder {
+                Spacer(minLength: 8)
 
-            Text.islamArabic(item.arabic, highlightAllah: false)
-                .font(appearance.islamArabicFont(base: 24, relativeTo: .title2))
-                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                .foregroundColor(accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                rowArabic(item.arabic, accent: accent)
+                    .wholeArabicBesideWords()
+            }
         }
         .padding(.vertical, 8)
         .padding(.horizontal, 10)
@@ -1735,8 +1953,10 @@ struct ResourceHero<Footer: View>: View {
             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
             .foregroundColor(accent)
             .multilineTextAlignment(.trailing)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
+            // On its own line it wraps rather than shrinking (Abu, 2026-12-10: "it's chopped"); beside
+            // the headline it is fixed at its size, one line.
+            .lineLimit(3)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The same card with its sentence behind Show More.

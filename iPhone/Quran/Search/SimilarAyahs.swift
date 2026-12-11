@@ -398,12 +398,13 @@ struct SimilarAyahsSheet: View {
                             }
                             // Two parts (2026-11-29): the close matches, every one, which are what
                             // the count beside the ayah's number says; then the matcher's related
-                            // ayahs, shown and never counted.
+                            // ayahs, counted separately from the close matches.
                             if !close.isEmpty {
                                 Section {
                                     matchRows(close)
                                 } header: {
-                                    Text(verbatim: SimilarAyahCountText.full((close.count, Set(close.map(\.surah)).count)))
+                                    SectionPillHeader(title: String(localized: "Similar Ayahs"), count: close.count,
+                                                      countText: SearchResultCount.grouped(close.count, .ayah, groups: Set(close.map(\.surah)).count, .surah))
                                 } footer: {
                                     Text("Every ayah qurani.ai's similar-ayah corpus (the verified mutashabihat) and the Quranic Universal Library's similar-ayah table list for this one, with the shared words tinted. This is the count beside the ayah's number.")
                                         .font(.caption2)
@@ -413,9 +414,10 @@ struct SimilarAyahsSheet: View {
                                 Section {
                                     matchRows(related)
                                 } header: {
-                                    Text("Related Ayahs")
+                                    SectionPillHeader(title: String(localized: "Related Ayahs"), count: related.count,
+                                                      countText: SearchResultCount.grouped(related.count, .ayah, groups: Set(related.map(\.surah)).count, .surah))
                                 } footer: {
-                                    Text("Ayahs that share a phrase, a root or a theme with this one, the closest a phrase-overlap matcher finds. Shown here, not counted.")
+                                    Text("Ayahs that share a phrase, a root or a theme with this one, the closest a phrase-overlap matcher finds. These are not included in the similar-ayah count beside the ayah’s number.")
                                         .font(.caption2)
                                 }
                             }

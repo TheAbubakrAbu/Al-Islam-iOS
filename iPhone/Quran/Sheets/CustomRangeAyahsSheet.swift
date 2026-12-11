@@ -158,11 +158,11 @@ struct CustomRangeAyahsSheet: View {
             HStack(alignment: .firstTextBaseline) {
                 // The Arabic interface names the surah once, in Arabic.
                 if !AppLanguage.isArabicScript {
+                    // A second line before any shrinking (Abu, 2026-12-10: "it's chopped").
                     Text(endSurah.map { "\(range.surah.nameTransliteration) \u{2013} \($0.nameTransliteration)" } ?? range.surah.nameTransliteration)
                         .font(.headline)
                         .foregroundColor(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .lineLimit(2)
 
                     Spacer(minLength: 8)
                 }

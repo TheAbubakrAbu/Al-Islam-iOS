@@ -399,13 +399,14 @@ struct QiraatExplorerView: View {
                 Settings.shared.hapticFeedback()
                 showPicker = true
             } label: {
+                // A second line at large text rather than a shrink, then a cut (Abu, 2026-12-10:
+                // "it's chopped").
                 VStack(spacing: 2) {
                     HStack(spacing: 4) {
                         Text(ayahSheetTitle(surahNumber: surahID, ayahNumber: hafsAyah))
                             .font(.headline)
                             .foregroundColor(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .lineLimit(2)
                         Image(systemName: "chevron.down")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.secondary)
@@ -418,10 +419,10 @@ struct QiraatExplorerView: View {
                         Text(band.caption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.75)
+                            .lineLimit(2)
                     }
                 }
+                .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
             }
@@ -1581,21 +1582,36 @@ struct QiraahCard: View {
     /// The imam's city, birth, death and age, a tile each. Where no birth year is recorded, the age
     /// tile says so rather than leaving the question open.
     private func facts(_ master: QiraahMasterProfile) -> some View {
-        let age = Self.age(born: master.bornAH, died: master.diedAH)
-        return HStack(spacing: 6) {
-            tile(String(localized: "City"), master.city.localizedDisplay)
-            if let born = master.bornAH {
-                tile(String(localized: "Born"), String(localized: "\(String(born).localizedDigits) AH"))
-            }
-            tile(String(localized: "Died"), String(localized: "\(String(master.diedAH).localizedDigits) AH"),
-                 under: String(localized: "\(String(master.diedCE).localizedDigits) CE"))
-            if let age {
-                tile(String(localized: "Age"), age.formatted())
-            } else {
-                tile(String(localized: "Age"), String(localized: "Unknown"), under: String(localized: "No birth year"))
+        let count = master.bornAH == nil ? 3 : 4
+        // Equals: the tiles shrink together, then go two to a row, then one, never one value shrunk
+        // alone ("Damascus" came out smaller than "118 AH" beside it; Abu, 2026-12-10: "it's
+        // chopped"). Equal columns, so the fit is judged by the widest tile.
+        return ShrinkTogether {
+            SummaryTileGrid(columns: count, spacing: 6, alignment: .top) { factTiles(master) }
+        } fallback: {
+            ShrinkTogether {
+                SummaryTileGrid(columns: 2, spacing: 6, alignment: .top) { factTiles(master) }
+            } fallback: {
+                SummaryTileGrid(columns: 1, spacing: 6, alignment: .top) { factTiles(master) }
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func factTiles(_ master: QiraahMasterProfile) -> some View {
+        tile(String(localized: "City"), master.city.localizedDisplay)
+        if let born = master.bornAH {
+            tile(String(localized: "Born"), String(localized: "\(String(born).localizedDigits) AH"))
+        }
+        tile(String(localized: "Died"), String(localized: "\(String(master.diedAH).localizedDigits) AH"),
+             under: String(localized: "\(String(master.diedCE).localizedDigits) CE"))
+        if let age = Self.age(born: master.bornAH, died: master.diedAH) {
+            tile(String(localized: "Age"), age.formatted())
+        } else {
+            tile(String(localized: "Age"), String(localized: "Unknown"), under: String(localized: "No birth year"))
+        }
     }
 
     private func tile(_ label: String, _ value: String, under: String? = nil) -> some View {
@@ -1604,19 +1620,16 @@ struct QiraahCard: View {
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
             Text(verbatim: value)
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
             if let under {
                 Text(verbatim: under)
                     .font(.caption2)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
             }
         }
         .frame(maxWidth: .infinity)
@@ -1651,13 +1664,14 @@ struct QiraahCard: View {
         let ink: Color = filled ? .white : .primary
         let soft: Color = filled ? Color.white.opacity(0.85) : .secondary
         let beta = Settings.Riwayah.option(for: narrator.id).beta
+        // The two boxes are equals, one height: a long line takes a second line in its box rather
+        // than shrinking beside the other's (Abu, 2026-12-10: "it's chopped").
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: narrator.arabic)
                     .font(.headline)
                     .foregroundColor(filled ? .white : accent)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
                 Spacer(minLength: 2)
                 if beta {
                     Text("BETA")
@@ -1671,8 +1685,7 @@ struct QiraahCard: View {
             Text(verbatim: narrator.name.localizedDisplay)
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(2)
             Group {
                 Text(verbatim: narrator.city.localizedDisplay)
                 if let born = narrator.bornAH {
@@ -1687,14 +1700,12 @@ struct QiraahCard: View {
             .font(.caption)
             .monospacedDigit()
             .foregroundColor(soft)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .lineLimit(2)
             if let caption = caption(filled: filled) {
                 Text(verbatim: caption)
                     .font(.caption2.weight(.bold))
                     .foregroundColor(filled ? .white : .secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .lineLimit(2)
                     .padding(.top, 3)
             }
         }
@@ -1738,17 +1749,17 @@ struct QiraahCard: View {
 
     private func group(_ title: String, names: [String], years: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // The years drop under the title when the two miss one line, never shrunk (Abu,
+            // 2026-12-10: "it's chopped").
+            BesideOrBelow(spacing: 16) {
                 Text(verbatim: title.localizedUppercase)
                     .font(.caption2.weight(.bold))
                     .foregroundColor(accent)
-                Spacer(minLength: 4)
+            } value: {
                 Text(verbatim: years)
                     .font(.caption2)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
             }
             Text(verbatim: names.joined(separator: AppLanguage.isArabicScript ? "\u{060C} " : ", "))
                 .font(.caption)

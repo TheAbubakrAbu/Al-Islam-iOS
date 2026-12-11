@@ -374,6 +374,8 @@ struct DefaultTashkeelView: View {
             .font(arabicFont(base: base, relativeTo: style))
             .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
             .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
     }
 
     private var heroSection: some View {
@@ -393,6 +395,8 @@ struct DefaultTashkeelView: View {
                                 .font(.title)
                                 .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
                                 .foregroundColor(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.4)
                         }
 
                         Image(systemName: "arrow.down")
@@ -402,18 +406,23 @@ struct DefaultTashkeelView: View {
                         heroArabic(pair.marked, base: 34, relativeTo: .largeTitle)
                             .foregroundColor(settings.accentColor.color)
 
+                        // The three tiles' words are equals: they wrap, never shrink one by one
+                        // (Abu, 2026-12-10: "it's chopped").
                         if !settings.hideEnglishInArabicLetters {
                             Text(pair.reading)
                                 .font(.caption.weight(.semibold))
+                                .multilineTextAlignment(.center)
+                                .wrapOnPhone(watchScale: 0.4)
 
                             Text(pair.mark)
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                                .wrapOnPhone(watchScale: 0.4)
                         }
                     }
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                    .frame(maxWidth: .infinity)
+                    // The three tiles one height, top-aligned, whichever word wraps.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .padding(.vertical, 10)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -423,6 +432,7 @@ struct DefaultTashkeelView: View {
                     .accessibilityLabel("\(pair.reading), read with a \(pair.mark)")
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .environment(\.layoutDirection, .rightToLeft)
             .padding(.vertical, 4)
         } footer: {
@@ -715,15 +725,18 @@ struct BaaHaaShapesView: View {
                 .font(uthmani(22, relativeTo: .title2))
                 .arabicFontDesign(custom: true)
                 .foregroundColor(settings.accentColor.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
 
+            // The heads' names are equals: they wrap, never shrink one by one (Abu, 2026-12-10).
             if !settings.hideEnglishInArabicLetters {
                 Text(name)
                     .font(.caption2)
                     .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.5)
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
@@ -779,9 +792,13 @@ struct BaaHaaShapesView: View {
 
 /// The one joined shape that is compulsory, laam onto alif, and the marks it carries: the sibling of
 /// `BaaHaaShapesView` (Abu, 2026-09-22: "make another thing similar to baa shape on a haa shape" for
-/// laam alif, with the two AL + hamza shapes from the laam alif letter page, ٱلۡأَ and ٱلۡأٓ). The
-/// shape, the forms it takes with each kind of alif, those two shapes, and the words it is met in.
-/// The reader's own face throughout: every face joins the pair, so there is no hand to insist on.
+/// laam alif). Rebuilt 2026-12-10 (Abu: "Explain more for laam alif ... الأرض is الـ أ رض While الأخرة
+/// is ال ءا خرة ... See if there's anything else we can add especially exceptions ... make it all look
+/// prettier"): the two letters adding up to the shape, the forms it takes, the alif as a seat or as a
+/// second letter (`LaamAlifHamzaSections`), where it sits in a word, the alifs inside it that are not read
+/// as aa, the laa sounds that never take the shape, and the words it is met in. The reader's own face
+/// throughout: every face joins the pair, so there is no hand to insist on. Every Quran spelling is
+/// escaped from the Hafs text by script, never typed.
 struct LaamAlifShapesView: View {
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
@@ -802,23 +819,147 @@ struct LaamAlifShapesView: View {
         ("\u{0640}\u{0644}\u{0627}", String(localized: "joined from before")),
     ]
 
+    /// A word cut into the pieces it is written in: where a letter does not join the next, a new piece
+    /// starts. `lit` is the piece holding the laam alif, and `litText` the laam alif inside it.
+    private struct PiecesExample: Identifiable {
+        let id: String
+        let pieces: [String]
+        let lit: Int
+        let litText: String
+        let reading: String
+        let title: String
+        let note: String
+    }
+
+    private static let positions: [PiecesExample] = [
+        PiecesExample(
+            id: "\u{0644}\u{064E}\u{0627}", pieces: ["\u{0644}\u{064E}\u{0627}"], lit: 0, litText: "\u{0644}\u{064E}\u{0627}",
+            reading: "laa", title: String(localized: "On Its Own (2:2)"),
+            note: String(localized: "The whole word is the one shape.")),
+        PiecesExample(
+            id: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}",
+            pieces: ["\u{0671}", "\u{0644}\u{06E1}\u{0623}\u{064E}", "\u{0631}\u{06E1}", "\u{0636}\u{0650}"], lit: 1,
+            litText: "\u{0644}\u{06E1}\u{0623}\u{064E}",
+            reading: "al-arDi", title: String(localized: "In the Middle, Standing Alone (2:11)"),
+            note: String(localized: "The alif before it never joins on, so the shape starts a piece of its own, and the raa after it starts the next.")),
+        PiecesExample(
+            id: "\u{0635}\u{064E}\u{0644}\u{064E}\u{0627}\u{062A}\u{0650}\u{064A}",
+            pieces: ["\u{0635}\u{064E}\u{0644}\u{064E}\u{0627}", "\u{062A}\u{0650}\u{064A}"], lit: 0,
+            litText: "\u{0644}\u{064E}\u{0627}",
+            reading: "Salaatii", title: String(localized: "In the Middle, Joined From Before (6:162)"),
+            note: String(localized: "The Saad joins on, and the taa after it starts a new piece.")),
+        PiecesExample(
+            id: "\u{0641}\u{064E}\u{0644}\u{064E}\u{0627}", pieces: ["\u{0641}\u{064E}\u{0644}\u{064E}\u{0627}"], lit: 0,
+            litText: "\u{0644}\u{064E}\u{0627}",
+            reading: "falaa", title: String(localized: "At the End, Joined From Before (2:22)"),
+            note: String(localized: "The faa joins on, and the word ends with the shape.")),
+    ]
+
+    /// An exception, with the symbol and color of what happens to the alif.
+    private struct CaseExample: Identifiable {
+        var id: String { arabic }
+        let arabic: String
+        let reading: String
+        let title: String
+        let note: String
+        let symbol: String
+        let tint: Color
+    }
+
+    /// Laam alifs whose alif is not read as a long aa.
+    private static let notRead: [CaseExample] = [
+        CaseExample(
+            arabic: "\u{0645}\u{064E}\u{062B}\u{064E}\u{0644}\u{0657}\u{0627}",
+            reading: String(localized: "mathalan; mathalaa at a stop"),
+            title: String(localized: "It Only Holds a Tanween (2:26)"),
+            note: String(localized: "The alif carries the tanween on the laam. Reading on you say -lan; only when you stop on the word is it a long -laa."),
+            symbol: "pause.circle", tint: .blue),
+        CaseExample(
+            arabic: "\u{0671}\u{0644}\u{0631}\u{0651}\u{064E}\u{0633}\u{064F}\u{0648}\u{0644}\u{064E}\u{0627}\u{06E0}",
+            reading: String(localized: "ar-rasoola; ar-rasoolaa at a stop"),
+            title: String(localized: "Read Only at a Stop (33:66)"),
+            note: String(localized: "The upright oval over the alif: silent while you read on, a long aa when you stop on the word."),
+            symbol: "pause.circle", tint: .blue),
+        CaseExample(
+            arabic: "\u{0644}\u{0650}\u{0671}\u{0628}\u{06E1}\u{0646}\u{0650}\u{0647}\u{0650}\u{06E6}",
+            reading: "libnihii",
+            title: String(localized: "A Connecting Alif (31:13)"),
+            note: String(localized: "The alif is hamzatul waSl, never read in the middle of speech: the laam's kasra runs straight on into the baa."),
+            symbol: "speaker.slash", tint: .orange),
+        CaseExample(
+            arabic: "\u{0644}\u{064E}\u{0623}\u{064E}\u{0627}\u{0652}\u{0630}\u{06E1}\u{0628}\u{064E}\u{062D}\u{064E}\u{0646}\u{0651}\u{064E}\u{0647}\u{064F}\u{06E5}\u{0653}",
+            reading: "la-adhbaHannahuu",
+            title: String(localized: "A Second Alif, Never Read (27:21)"),
+            note: String(localized: "The laam alif carries a hamza, and after it the mushaf writes one more alif under a small circle. That alif is never read."),
+            symbol: "eye.slash", tint: .orange),
+    ]
+
+    /// A long aa after a laam with no laam alif, because no full alif is written.
+    private static let noShape: [CaseExample] = [
+        CaseExample(
+            arabic: "\u{0648}\u{064E}\u{0644}\u{064E}\u{0670}\u{0643}\u{0650}\u{0646}",
+            reading: "walaakin",
+            title: String(localized: "A Small Alif (2:12)"),
+            note: String(localized: "The aa is the small alif over the laam, not a full alif, so the two never join into the shape. The mushaf writes the aa after a laam this way more than 850 times."),
+            symbol: "character", tint: .purple),
+        CaseExample(
+            arabic: "\u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}",
+            reading: "Allaahi",
+            title: String(localized: "The Name of Allah (1:1)"),
+            note: String(localized: "Its long aa is not written as an alif at all, so its two laams never take the shape."),
+            symbol: "character", tint: .purple),
+        CaseExample(
+            arabic: "\u{0671}\u{0644}\u{06E1}\u{0640}\u{0654}\u{064E}\u{0670}\u{0646}\u{064E}",
+            reading: "al-aana",
+            title: String(localized: "Now (2:71)"),
+            note: String(localized: "The hamza sits on a short stroke and its aa is a small alif, so this laam never meets a full alif."),
+            symbol: "character", tint: .purple),
+        CaseExample(
+            arabic: "\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}",
+            reading: "ʿalaa",
+            title: String(localized: "Alif MaqSoorah (2:5)"),
+            note: String(localized: "Shaped like a dotless yaa, so the laam joins it the way it joins a yaa, not as the laam alif shape."),
+            symbol: "character", tint: .purple),
+    ]
+
     private func arabicFont(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         settings.useFontArabic ? settings.scalableIslamArabicFont(base: base, relativeTo: style) : .system(style)
     }
 
     private var usesCustomFace: Bool { settings.useFontArabic && settings.islamUsesCustomArabicFace }
+    private var accent: Color { settings.accentColor.color }
 
     var body: some View {
-        List {
-            Group {
-                shapeSection
-                formsSection
-                LaamAlifHamzaSections()
-                quranSection
+        ScrollViewReader { proxy in
+            List {
+                Group {
+                    shapeSection
+                    formsSection
+                    LaamAlifHamzaSections()
+                    positionSection
+                    caseSection(Self.notRead, id: "notRead",
+                                header: String(localized: "WHEN THE ALIF IS NOT READ AS AA"), icon: "speaker.slash",
+                                footer: String(localized: "The shape is the same in each. The marks on the laam and the alif say what the alif does."))
+                    caseSection(Self.noShape, id: "noShape",
+                                header: String(localized: "SOUNDS LIKE LAA, BUT NO LAAM ALIF"), icon: "character",
+                                footer: String(localized: "The shape needs a full alif written after the laam. A small alif, a dotless yaa or no alif at all leaves the laam in its usual shape."))
+                    quranSection
+                    alphabetSection
+                }
+                .themedListRowBackground()
             }
-            .themedListRowBackground()
+            .selectableArticleList()
+            #if DEBUG
+            // "-laamAlifScrollTo forms|seat|position|notRead|noShape|quran|alphabet": the simulator cannot
+            // be scrolled from a script.
+            .onAppear {
+                let arguments = ProcessInfo.processInfo.arguments
+                guard let index = arguments.firstIndex(of: "-laamAlifScrollTo"), arguments.indices.contains(index + 1) else { return }
+                let target = arguments[index + 1]
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { proxy.scrollTo(target, anchor: .top) }
+            }
+            #endif
         }
-        .selectableArticleList()
         .navigationTitle("Laam Alif")
         .onDisappear {
             ArabicSpeech.shared.stop()
@@ -843,18 +984,30 @@ struct LaamAlifShapesView: View {
         #endif
     }
 
-    /// The glyph, then the lead and the words under it: `BaaHaaShapesView.shapeSection`'s layout.
+    // MARK: The shape
+
+    /// The glyph, then the sum that makes it, ل + ا = لا, right to left like the script.
     @ViewBuilder
     private var shapeSection: some View {
         Section {
-            VStack(spacing: 4) {
+            VStack(spacing: 10) {
                 Text(Self.skeleton)
                     .font(arabicFont(base: 64, relativeTo: .largeTitle))
                     .arabicFontDesign(custom: usesCustomFace)
                     .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
-                    .foregroundColor(settings.accentColor.color)
+                    .foregroundColor(accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
+
+                HStack(spacing: 8) {
+                    sumTile("\u{0644}", name: String(localized: "laam"))
+                    sumSign("+")
+                    sumTile("\u{0627}", name: String(localized: "alif"))
+                    sumSign("=")
+                    sumTile(Self.skeleton, name: String(localized: "laam alif"), lit: true)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .environment(\.layoutDirection, .rightToLeft)
 
                 Text("laam joined onto alif, as one shape")
                     .font(.caption)
@@ -862,10 +1015,11 @@ struct LaamAlifShapesView: View {
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
             .rowSeparatorFromLeadingEdge()
             .accessibilityElement(children: .combine)
         } header: {
-            Text("THE SHAPE")
+            SectionIconHeader(String(localized: "THE SHAPE"), icon: "link")
         }
 
         Section {
@@ -876,42 +1030,228 @@ struct LaamAlifShapesView: View {
         }
     }
 
+    private func sumTile(_ glyph: String, name: String, lit: Bool = false) -> some View {
+        VStack(spacing: 2) {
+            Text(glyph)
+                .font(arabicFont(base: 30, relativeTo: .title))
+                .arabicFontDesign(custom: usesCustomFace)
+                .foregroundColor(lit ? accent : .primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(minWidth: 40, minHeight: 44)
+            // The three names are equals: they wrap, never shrink one by one (Abu, 2026-12-10).
+            if !settings.hideEnglishInArabicLetters {
+                Text(name)
+                    .font(.caption2.weight(.medium))
+                    .foregroundColor(lit ? accent : .secondary)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.7)
+            }
+        }
+        // The sum's tiles one height, whichever name wraps.
+        .frame(maxHeight: .infinity)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(lit ? 0.16 : 0.06)))
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func sumSign(_ sign: String) -> some View {
+        Text(sign)
+            .font(.title3.weight(.semibold))
+            .foregroundColor(.secondary)
+            .accessibilityHidden(true)
+    }
+
     private var formsSection: some View {
         Section {
-            HStack(alignment: .top, spacing: 0) {
+            HStack(alignment: .top, spacing: 6) {
                 ForEach(Self.forms, id: \.form) { item in
-                    VStack(spacing: 2) {
+                    VStack(spacing: 4) {
                         Text(item.form)
                             .font(arabicFont(base: 34, relativeTo: .largeTitle))
                             .arabicFontDesign(custom: usesCustomFace)
                             .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
-                            .foregroundColor(settings.accentColor.color)
+                            .foregroundColor(accent)
                             .lineLimit(1)
                             .minimumScaleFactor(0.4)
                             .frame(height: 48)
 
+                        // Equals: a third line rather than a smaller name (Abu, 2026-12-10).
                         if !settings.hideEnglishInArabicLetters {
                             Text(item.name)
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.7)
+                                .wrapOnPhone(lines: 3, watchLines: 2, watchScale: 0.7)
                         }
                     }
-                    .frame(maxWidth: .infinity)
+                    // The five tiles one height, top-aligned, whichever name wraps.
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 2)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+                    .environment(\.layoutDirection, .leftToRight)
                     .accessibilityElement(children: .combine)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             // Right to left, like the script: the plain shape first, on the right.
             .environment(\.layoutDirection, .rightToLeft)
             .padding(.vertical, 4)
+            .id("forms")
         } header: {
-            Text("ONE SHAPE, WHATEVER THE ALIF CARRIES")
+            SectionIconHeader(String(localized: "ONE SHAPE, WHATEVER THE ALIF CARRIES"), icon: "square.on.square")
         } footer: {
-            Text("A hamza above or below the alif, or the madd sign over it, rides on the same shape. After a letter that joins (فَلَا, إِلَّا) the shape hangs off that letter; after one that does not (وَلَا, أَلَا) it stands on its own. Alif maqSoorah is not an alif here: لَىٰ, as in عَلَىٰ, is laam then a dotless yaa, and the two stay apart.")
+            Text("A hamza above or below the alif, or the madd sign over it, rides on the same shape. What that mark means for the sound is below.")
         }
     }
+
+    // MARK: In a word
+
+    /// The two shapes it takes, then four words cut into the pieces they are written in.
+    private var positionSection: some View {
+        Section {
+            HStack(alignment: .top, spacing: 10) {
+                positionTile("\u{0644}\u{0627}", title: String(localized: "Starts a Piece"),
+                             note: String(localized: "At the start of a word, or after a letter that does not join"))
+                positionTile("\u{0640}\u{0644}\u{0627}", title: String(localized: "Joined From Before"),
+                             note: String(localized: "After a letter that joins on to it"))
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+            .padding(.vertical, 4)
+            .id("position")
+
+            ForEach(Self.positions) { example in
+                piecesRow(example)
+            }
+        } header: {
+            SectionIconHeader(String(localized: "IN THE MIDDLE OR AT THE END"), icon: "rectangle.split.3x1")
+        } footer: {
+            Text("An alif never joins the letter after it, so nothing ever joins after a laam alif. That is why the word card calls its alif's shape the end shape even in the middle of a word: start, middle and end name how a letter joins, not where it sits.")
+        }
+    }
+
+    private func positionTile(_ glyph: String, title: String, note: String) -> some View {
+        VStack(spacing: 4) {
+            Text(glyph)
+                .font(arabicFont(base: 36, relativeTo: .largeTitle))
+                .arabicFontDesign(custom: usesCustomFace)
+                .foregroundColor(accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(height: 50)
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Text(note)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.opacity(0.08)))
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One word in its written pieces, the laam alif tinted inside its piece.
+    private func piecesRow(_ example: PiecesExample) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(example.title)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(example.note)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            VStack(alignment: .trailing, spacing: 4) {
+                HStack(spacing: 4) {
+                    ForEach(Array(example.pieces.enumerated()), id: \.offset) { index, piece in
+                        Text(index == example.lit ? tinted(piece, example.litText) : AttributedString(piece))
+                            .font(arabicFont(base: 26, relativeTo: .title2))
+                            .arabicFontDesign(custom: usesCustomFace)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 7)
+                            .frame(minHeight: 40)
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                .fill(index == example.lit ? accent.opacity(0.14) : Color.primary.opacity(0.06)))
+                    }
+                }
+                .environment(\.layoutDirection, .rightToLeft)
+                if !settings.hideEnglishInArabicLetters {
+                    Text(example.reading)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(accent)
+                }
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// `piece` with `part` in the accent: a color run inside one string, so the joining is untouched.
+    private func tinted(_ piece: String, _ part: String) -> AttributedString {
+        var attributed = AttributedString(piece)
+        if let range = attributed.range(of: part) {
+            attributed[range].foregroundColor = accent
+        }
+        return attributed
+    }
+
+    // MARK: Exceptions
+
+    private func caseSection(_ cases: [CaseExample], id: String, header: String, icon: String, footer: String) -> some View {
+        Section {
+            ForEach(Array(cases.enumerated()), id: \.element.id) { index, item in
+                caseRow(item)
+                    .id(index == 0 ? id : item.id)
+            }
+        } header: {
+            SectionIconHeader(header, icon: icon)
+        } footer: {
+            Text(footer)
+        }
+    }
+
+    private func caseRow(_ item: CaseExample) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            AccentIconChip(systemImage: item.symbol, tint: item.tint, size: 28)
+                .padding(.top, 2)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(item.title)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(item.note)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !settings.hideEnglishInArabicLetters {
+                    Text(item.reading)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(item.tint)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(item.arabic)
+                .font(arabicFont(base: 26, relativeTo: .title2))
+                .arabicFontDesign(custom: usesCustomFace)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .layoutPriority(1)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: The Quran and the alphabet
 
     private var quranSection: some View {
         Section {
@@ -920,8 +1260,9 @@ struct LaamAlifShapesView: View {
                 transliteration: "laa",
                 note: String(localized: "No, not (2:2): the shape on its own")
             )
+            .id("quran")
             ArabicExampleRow(
-                arabic: "لَآ إِلَٰهَ إِلَّا ٱللَّهُ",
+                arabic: "لَآ إِلَٰهَ إِلَّا ٱللَّهُ",
                 transliteration: "laaa ilaaha illallaah",
                 note: String(localized: "There is no god but Allah (37:35): the madd sign, then the shaddah, on the same shape")
             )
@@ -941,19 +1282,24 @@ struct LaamAlifShapesView: View {
                 note: String(localized: "And not (1:7): waaw does not join, so the shape stands alone")
             )
             ArabicExampleRow(
-                arabic: "ٱلۡإِنسَٰنَ",
-                transliteration: "al-insaana",
-                note: String(localized: "Man (10:12): AL on a hamza below the alif")
-            )
-            ArabicExampleRow(
                 arabic: "لَأَنتُمۡ",
                 transliteration: "la-antum",
                 note: String(localized: "You are indeed (59:13): the emphatic laam on a hamza above")
             )
         } header: {
-            Text("WORDS YOU MEET IN THE QURAN")
+            SectionIconHeader(String(localized: "WORDS YOU MEET IN THE QURAN"), icon: "book")
         } footer: {
             Text("These rows follow your Arabic font setting. Whichever face you read in, the laam and the alif are one shape.")
+        }
+    }
+
+    private var alphabetSection: some View {
+        Section {
+            ArticleCallout(
+                String(localized: "Some traditional alphabet lists put لا just before the last letter, as if it were a letter of its own. It is two letters, laam and alif. A long alif has no vowel of its own, so it cannot be said by itself: riding on a laam, it can be named and read."),
+                title: String(localized: "Why Some Alphabet Lists Show It"),
+                systemImage: "textformat.abc")
+            .id("alphabet")
         }
     }
 }

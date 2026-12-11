@@ -287,10 +287,13 @@ struct MoonViewer: View {
             }
 
             if let cycle {
+                // Both tiles as tall as the taller (each fills the row's height), so a line that
+                // wraps in one leaves no shorter neighbour.
                 HStack(spacing: 10) {
                     eventTile(String(localized: "NEXT FULL MOON"), cycle.nextFullMoon)
                     eventTile(String(localized: "NEXT NEW MOON"), cycle.nextNewMoon)
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             dayControl
@@ -325,9 +328,10 @@ struct MoonViewer: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // Wraps at large text rather than each tile shrinking on its own (Abu, 2026-12-10: "it's chopped").
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.07)))
     }

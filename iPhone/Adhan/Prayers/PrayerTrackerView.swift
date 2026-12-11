@@ -209,6 +209,7 @@ struct PrayerTrackerView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var prayerTracker = PrayerTracker.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private enum Scope: String, CaseIterable, Identifiable {
         case day = "Day", week = "Week", month = "Month", year = "Year"
         var id: String { rawValue }
@@ -329,8 +330,9 @@ struct PrayerTrackerView: View {
                                     : (prayed == total ? String(localized: "All prayers completed")
                                                        : String(localized: "\(prayed) of \(total) prayed")))
                             .font(.title3.weight(.bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            // Wraps beside the ring rather than shrinking (Abu, 2026-12-10: "it's chopped").
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
 
                         streakProgress(stats.currentStreak)
                     }
@@ -341,8 +343,9 @@ struct PrayerTrackerView: View {
                 // Plain stacks, not a lazy grid: four tiles inside one List row have nothing to be lazy
                 // about, and a lazy container's own diffing is one more moving part inside a row.
                 VStack(spacing: 10) {
-                    // Each pair sized by its taller tile (the tiles fill the row's height).
-                    HStack(spacing: 10) {
+                    // Each pair sized by its taller tile (the tiles fill the row's height); one tile to
+                    // a line at the accessibility sizes, where two across broke their captions inside words.
+                    statPair {
                         statTile(number: stats.bestStreak.formatted(.number.grouping(.never)),
                                  unit: Self.daysPhrase(stats.bestStreak),
                                  label: String(localized: "Best Streak"), symbol: "trophy.fill")
@@ -350,8 +353,7 @@ struct PrayerTrackerView: View {
                                  unit: Self.daysPhrase(stats.perfectDays),
                                  label: String(localized: "Perfect Days"), symbol: "star.fill")
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: 10) {
+                    statPair {
                         statTile(number: stats.totalPrayed.formatted(.number.grouping(.never)),
                                  unit: CountPhrase(AttributedString(localized: "**\(stats.totalPrayed)** prayers",
                                                                     comment: "Prayer Tracker stat tile: the count, drawn large (keep it inside the ** marks), and its unit")),
@@ -360,7 +362,6 @@ struct PrayerTrackerView: View {
                                  unit: nil,
                                  label: String(localized: "Prayed On Time"), symbol: "clock.badge.checkmark.fill")
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if let since = stats.trackingSince {
@@ -394,8 +395,8 @@ struct PrayerTrackerView: View {
             }
             .font(.subheadline.weight(.semibold))
             .foregroundColor(streak > 0 ? accent : .secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
 
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
@@ -414,9 +415,22 @@ struct PrayerTrackerView: View {
                             : String(localized: "\(left) days to a \(milestone.to)-day streak")).localizedDigits)
                 .font(.caption2)
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Two stat tiles side by side, or one over the other at the accessibility sizes.
+    private func statPair<Content: View>(@ViewBuilder _ tiles: () -> Content) -> some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 10) { tiles() }
+            } else {
+                HStack(spacing: 10) { tiles() }
+            }
+        }
+        // Each tile fills the height it is given (`statTile`): measured at its own height first.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// "**1** day" / "**12** days": the unit is read from a phrase on the count (`CountPhrase`), so Arabic can
@@ -437,11 +451,11 @@ struct PrayerTrackerView: View {
                 Text(label.localizedUppercase)
                     .font(.caption2.weight(.semibold))
                     .foregroundColor(.secondary)
-                    // Wraps to a second line at the large text sizes ("CURRENT STR..." before), and
-                    // only then scales.
-                    .lineLimit(2)
+                    // Wraps at the large text sizes ("CURRENT STR..." before). No scale factor: four
+                    // tiles of one board, and one caption shrinking beside the others read as broken
+                    // (Abu, 2026-12-10: "it's chopped").
+                    .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
-                    .minimumScaleFactor(0.7)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -518,8 +532,9 @@ struct PrayerTrackerView: View {
             VStack(spacing: 2) {
                 Text(periodTitle.localizedDigits)
                     .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 if !isCurrentPeriod {
                     Button {
@@ -689,14 +704,10 @@ struct PrayerTrackerView: View {
             }
 
             if canMark {
-                HStack(spacing: 6) {
-                    ForEach(PrayerMark.allCases, id: \.self) { option in
-                        TrackerMarkChip(mark: option, selected: mark == option) {
-                            settings.hapticFeedback()
-                            withAnimation(.easeInOut(duration: 0.15)) {
-                                settings.recordTrackerMark(mark == option ? nil : option, for: name, on: day)
-                            }
-                        }
+                TrackerMarkChipRow(selected: mark) { option in
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut(duration: 0.15)) {
+                        settings.recordTrackerMark(mark == option ? nil : option, for: name, on: day)
                     }
                 }
                 .padding(.leading, 36)
@@ -915,12 +926,7 @@ struct PrayerTrackerView: View {
 
     private func weekRow<Cell: View>(leading: String, records: [DayRecord], @ViewBuilder cell: @escaping (DayRecord) -> Cell) -> some View {
         HStack(spacing: 4) {
-            Text(leading)
-                .font(.caption2.weight(.medium))
-                .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.55)
-                .frame(width: 52, alignment: .leading)
+            TrackerWeekLabel(text: leading)
 
             // Positional identity (see DayRecord).
             ForEach(Array(records.enumerated()), id: \.offset) { _, record in
@@ -928,6 +934,9 @@ struct PrayerTrackerView: View {
                     .frame(maxWidth: .infinity)
             }
         }
+        // The grid's text shares one size, stopping at the largest standard size, where the names'
+        // column and seven days still fit across.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// One prayer on one day of the week: a filled circle in the mark's color (check, clock, or cross),
@@ -1171,7 +1180,7 @@ struct PrayerTrackerView: View {
 
     /// What the ring's colours mean, under the month.
     private var markLegend: some View {
-        HStack(spacing: 12) {
+        TrackerLegendLine {
             ForEach(PrayerMark.allCases, id: \.self) { mark in
                 HStack(spacing: 4) {
                     Circle()
@@ -1186,13 +1195,7 @@ struct PrayerTrackerView: View {
                     .font(.system(size: 8))
                 Text("exempt")
             }
-
-            Spacer(minLength: 0)
         }
-        .font(.caption2)
-        .foregroundColor(.secondary)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
         .padding(.top, 2)
         .accessibilityHidden(true)
     }
@@ -1326,7 +1329,7 @@ struct PrayerTrackerView: View {
 
     /// The year's own key: its squares say how much of a day was on time, not which prayer.
     private var yearLegend: some View {
-        HStack(spacing: 12) {
+        TrackerLegendLine {
             HStack(spacing: 4) {
                 HStack(spacing: 2) {
                     ForEach(1...5, id: \.self) { step in
@@ -1351,13 +1354,7 @@ struct PrayerTrackerView: View {
                     .frame(width: 9, height: 9)
                 Text("exempt")
             }
-
-            Spacer(minLength: 0)
         }
-        .font(.caption2)
-        .foregroundColor(.secondary)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
         .padding(.top, 2)
         .accessibilityHidden(true)
     }
@@ -1439,7 +1436,18 @@ struct PrayerTrackerView: View {
                     if totals.missed > 0 { missed }
                 }
             }
-            .minimumScaleFactor(0.7)
+            .fixedSize()
+
+            // One to a line where even two rows don't fit, rather than every item shrinking on its
+            // own (Abu, 2026-12-10: "it's chopped").
+            VStack(alignment: .leading, spacing: 4) {
+                prayed
+                share
+                perfect
+                if totals.late > 0 { late }
+                if totals.missed > 0 { missed }
+            }
+            .lineLimit(2)
         }
         .font(.caption2.monospacedDigit())
         .lineLimit(1)
@@ -1506,6 +1514,46 @@ struct PrayerTrackerView: View {
 
     private static func monthSymbol(at index: Int) -> String {
         monthSymbols.indices.contains(index) ? monthSymbols[index] : "M\(index + 1)"
+    }
+}
+
+/// The week grid's prayer name: its column as wide as the text needs (52 points at the usual size),
+/// rather than each name shrinking in a fixed 52, where "Maghrib" came out smaller than "Asr" above
+/// it (Abu, 2026-12-10: "it's chopped"). A longer custom name wraps in the column.
+private struct TrackerWeekLabel: View {
+    let text: String
+
+    @ScaledMetric(relativeTo: .caption2) private var width: CGFloat = 52
+
+    var body: some View {
+        Text(text)
+            .font(.caption2.weight(.medium))
+            .foregroundColor(.secondary)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(width: width, alignment: .leading)
+    }
+}
+
+/// A legend's keys on one line, a size or two smaller together where they don't fit, then two to a
+/// line: they used to shrink one by one (Abu, 2026-12-10: "it's chopped").
+private struct TrackerLegendLine<Items: View>: View {
+    @ViewBuilder let items: () -> Items
+
+    var body: some View {
+        ShrinkTogether {
+            HStack(spacing: 12) { items() }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } fallback: {
+            SummaryTileGrid(columns: 2, spacing: 4, columnSpacing: 12) {
+                // Each key at its column's leading edge (the modifier reaches every key).
+                Group { items() }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .font(.caption2)
+        .foregroundColor(.secondary)
     }
 }
 

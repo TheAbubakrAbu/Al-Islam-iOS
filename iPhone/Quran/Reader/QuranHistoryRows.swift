@@ -162,21 +162,18 @@ struct LastListenedSurahRow: View {
                     }
                     .padding(.bottom, 1)
 
-                    HStack {
+                    // The reciter and the time on one line while both fit, the time under the reciter
+                    // when they don't; neither shrinks (2026-12-10).
+                    BesideOrBelow {
                         Text(lastListenedSurah.reciter.displayNameWithEnglishQiraah)
                             .font(.caption)
                             .foregroundColor(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-
-                        Spacer()
-
+                            .lineLimit(2)
+                    } value: {
                         Text("\(formatMMSS(lastListenedSurah.currentDuration).localizedDigits) / \(formatMMSS(lastListenedSurah.fullDuration).localizedDigits)")
                             .font(.caption2)
                             .foregroundColor(.secondary)
-                            .padding(.leading, 4)
                             .lineLimit(1)
-                            .minimumScaleFactor(0.5)
                     }
 
                     TinyProgressBar(
@@ -283,11 +280,12 @@ struct LastListenedSurahRow: View {
 
     private func lastListenedTitleRow(surah: Surah) -> some View {
         HStack {
+            // Wraps to a second line rather than shrinking to half size (2026-12-10).
             Text("Surah \(lastListenedSurah.surahNumber): \(lastListenedSurah.displaySurahName)")
                 .font(.title2.bold())
                 .foregroundColor(settings.accentColor.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
 
@@ -336,17 +334,17 @@ struct LastListenedSurahRow: View {
     private func listeningHistoryLabel(_ item: ListeningHistoryItem) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 4) {
+                // A long name or reciter wraps rather than shrinking, so every row of the history
+                // reads at one size (2026-12-10).
                 Text("Surah \(item.surahNumber): \(item.displaySurahName)")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(settings.accentColor.color.opacity(0.75))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .lineLimit(2)
 
                 Text(item.reciter.displayNameWithEnglishQiraah)
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .lineLimit(2)
 
                 // Where the user stopped, when the entry knows it (entries from older builds don't).
                 if let current = item.currentDuration, let full = item.fullDuration, full > 0 {
@@ -354,7 +352,6 @@ struct LastListenedSurahRow: View {
                         .font(.caption2)
                         .foregroundColor(.secondary)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.5)
                 }
             }
 
@@ -466,10 +463,18 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
                     }
                     Spacer(minLength: 6)
                 } else {
-                    name.layoutPriority(1)
-                    Spacer(minLength: 6)
-                    accessory
-                    referenceText
+                    // On one line while the name and the reference both fit at full size, and the
+                    // reference under the name when they don't: at the largest standard text size it
+                    // shrank and then cut to "Last Listened Surah  Al-..." (Abu, 2026-12-10: "it's
+                    // chopped").
+                    BesideOrBelow(spacing: 6) {
+                        name
+                    } value: {
+                        HStack(spacing: 6) {
+                            accessory
+                            referenceText
+                        }
+                    }
                 }
 
                 expander
@@ -494,20 +499,20 @@ struct SummaryLineLabel<Accessory: View, Detail: View>: View {
         .contentShape(Rectangle())
     }
 
+    /// Neither the name nor the reference shrinks: the names are a column of equals, and a line that
+    /// cannot hold both puts the reference under the name instead. Two lines each, as the last guard.
     private var name: some View {
         Text(title)
             .font(.footnote.weight(.medium))
             .foregroundColor(.secondaryOnGlass)
-            .lineLimit(1)
-            .minimumScaleFactor(0.85)
+            .lineLimit(2)
     }
 
     private var referenceText: some View {
         Text(reference.localizedDigits)
             .font(.subheadline.weight(.semibold))
             .foregroundColor(settings.accentColor.color)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .lineLimit(2)
     }
 
     @ViewBuilder

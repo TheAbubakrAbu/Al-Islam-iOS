@@ -224,15 +224,20 @@ private struct PronounColumnsHeader: View {
 
     var body: some View {
         HStack(alignment: .lastTextBaseline, spacing: PronounColumns.spacing) {
+            // The section's name wraps at a large text size rather than shrinking (Abu, 2026-12-10).
             Text(title)
+                .wrapOnPhone(lines: 3, watchScale: 0.7)
             Spacer(minLength: 8)
-            Text("ENDING")
-                .frame(width: columnWidth)
-            Text("ALONE")
-                .frame(width: columnWidth)
+            // The column names keep their columns' fixed widths, and the shrink that guards them.
+            Group {
+                Text("ENDING")
+                    .frame(width: columnWidth)
+                Text("ALONE")
+                    .frame(width: columnWidth)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
     }
 }
 
@@ -302,12 +307,13 @@ private struct PronounRow: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
 
+            // The two columns' readings are equals: they wrap, never shrink one by one (Abu, 2026-12-10).
             if !hideEnglish {
                 Text(reading)
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.6)
             }
         }
         .frame(width: columnWidth)
@@ -756,8 +762,10 @@ private struct CaseGrid: View {
                 .font(.caption.weight(.medium))
                 .foregroundColor(appearance.accent)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        // The readings and marks (the Arabic keeps its own one line): the three columns' words are
+        // equals, so they wrap rather than shrink one by one (Abu, 2026-12-10: "it's chopped").
+        .multilineTextAlignment(.center)
+        .wrapOnPhone(watchScale: 0.6)
     }
 }
 
@@ -1426,6 +1434,7 @@ private struct PluralCountLadder: View {
                             cell(step)
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     // Right to left, like the script: one on the right.
                     .environment(\.layoutDirection, .rightToLeft)
                 }
@@ -1454,9 +1463,12 @@ private struct PluralCountLadder: View {
                 .font(.caption.weight(.medium))
                 .foregroundColor(appearance.accent)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .frame(maxWidth: .infinity)
+        // The readings and counts (the Arabic keeps its own one line) are the three cells' equals:
+        // "three or more" wraps rather than shrinking beside "one" (Abu, 2026-12-10: "it's chopped").
+        .multilineTextAlignment(.center)
+        .wrapOnPhone(watchScale: 0.6)
+        // The row's cells one height, whichever wraps.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 8)
         .padding(.horizontal, 4)
         .background(
@@ -1675,8 +1687,10 @@ private struct PluralCaseTable: View {
                 .font(.caption.weight(.medium))
                 .foregroundColor(appearance.accent)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
+        // The readings and marks (the Arabic keeps its own one line) are the table's equals: "kasratayn,
+        // for both" wraps rather than shrinking beside "dammatayn" (Abu, 2026-12-10: "it's chopped").
+        .multilineTextAlignment(.center)
+        .wrapOnPhone(watchScale: 0.6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 8)
         .padding(.horizontal, 4)

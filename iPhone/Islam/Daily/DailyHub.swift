@@ -443,8 +443,10 @@ struct DailyHubView: View {
         Text(text)
             .font(.footnote.weight(.semibold))
             .foregroundColor(accent)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
+            // A long situation takes a second line rather than shrinking or cutting.
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .contentSurface(inRow: true)
@@ -821,25 +823,23 @@ struct IslamTodaySection: View {
         } label: {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 8) {
-                    AccentIconChip(systemImage: "hands.sparkles.fill", size: 22)
-                    Text("DUA OF THE DAY")
-                        .font(.caption2.weight(.bold))
-                        .foregroundStyle(.secondary)
-                        .lineLimit(large ? 2 : 1)
-                        .layoutPriority(1)
-                    Spacer(minLength: 8)
-                    // The situation trails the label, cut where the line ends; the accessibility sizes
-                    // have no room beside the label, and write it whole on a line of its own below.
-                    if let category, !large {
-                        situation(category, lines: 1)
+                    // The situation trails the label while both fit whole, and takes a line of its own
+                    // below when they don't, written whole: it used to be cut where the line ended
+                    // ("DUA OF THE DAY  After the last t..." at the largest standard size; Abu,
+                    // 2026-12-10: "it's chopped").
+                    if let category {
+                        BesideOrBelow(lineSpacing: 5) {
+                            duaLabel(large: large)
+                        } value: {
+                            situation(category, lines: 3)
+                        }
+                    } else {
+                        duaLabel(large: large)
+                        Spacer(minLength: 8)
                     }
                     Image(systemName: "chevron.forward")
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.tertiary)
-                }
-
-                if let category, large {
-                    situation(category, lines: 3)
                 }
 
                 Text.islamArabic(entry.saidArabic, highlightAllah: settings.highlightAllahNamesIslam)
@@ -867,6 +867,18 @@ struct IslamTodaySection: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint("Opens the duas for this situation")
+    }
+
+    /// The card's icon and name, the line the situation trails.
+    private func duaLabel(large: Bool) -> some View {
+        HStack(spacing: 8) {
+            AccentIconChip(systemImage: "hands.sparkles.fill", size: 22)
+            Text("DUA OF THE DAY")
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(.secondary)
+                .lineLimit(large ? 2 : 1)
+                .layoutPriority(1)
+        }
     }
 
     /// What the dua is for ("When waking up"), in the accent.
@@ -911,14 +923,17 @@ struct DailyPickTile: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 1) {
+                // Wraps rather than shrinking: shrunk one tile at a time, the two names came out at
+                // two sizes side by side at the larger text sizes (Abu, 2026-12-10: "it's chopped").
                 HStack(spacing: 4) {
                     Image(systemName: systemImage)
                     Text(label)
+                        .multilineTextAlignment(.center)
                 }
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
 
                 arabic
                     .arabicFontDesign(custom: arabicUsesCustomFace)

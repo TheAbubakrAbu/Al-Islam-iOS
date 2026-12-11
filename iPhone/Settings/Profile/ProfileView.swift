@@ -377,11 +377,12 @@ struct ProfileSettingsRow: View {
                         .font(.headline)
                         .foregroundColor(.primary)
 
+                    // Wraps rather than shrinking, then cutting (Abu, 2026-12-10: "it's chopped").
                     Text(caption(stats))
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.vertical, 4)
@@ -476,15 +477,24 @@ struct ProfileView: View {
     // MARK: Cards
 
     #if HAS_ADHAN
+    /// The three are equals: they shrink together, then stand one under another, never one label
+    /// smaller than the rest (Abu, 2026-12-10: "it's chopped").
     private func streakStrip(_ stats: ProfileStats) -> some View {
-        HStack(spacing: 10) {
-            miniStat("\(stats.prayer.currentStreak)".localizedDigits, String(localized: "Current"), systemImage: "flame.fill",
-                     spoken: String(localized: "Current prayer streak"))
-            miniStat("\(stats.prayer.bestStreak)".localizedDigits, String(localized: "Best"), systemImage: "trophy.fill",
-                     spoken: String(localized: "Best prayer streak"))
-            miniStat("\(stats.prayer.perfectDays)".localizedDigits, String(localized: "Perfect days"), systemImage: "checkmark.seal.fill",
-                     spoken: String(localized: "Perfect days"))
+        ShrinkTogether {
+            SummaryTileGrid(columns: 3, spacing: 10) { streakStats(stats) }
+        } fallback: {
+            SummaryTileGrid(columns: 1, spacing: 10) { streakStats(stats) }
         }
+    }
+
+    @ViewBuilder
+    private func streakStats(_ stats: ProfileStats) -> some View {
+        miniStat("\(stats.prayer.currentStreak)".localizedDigits, String(localized: "Current"), systemImage: "flame.fill",
+                 spoken: String(localized: "Current prayer streak"))
+        miniStat("\(stats.prayer.bestStreak)".localizedDigits, String(localized: "Best"), systemImage: "trophy.fill",
+                 spoken: String(localized: "Best prayer streak"))
+        miniStat("\(stats.prayer.perfectDays)".localizedDigits, String(localized: "Perfect days"), systemImage: "checkmark.seal.fill",
+                 spoken: String(localized: "Perfect days"))
     }
 
     private func prayerCard(_ stats: ProfileStats) -> some View {
@@ -679,19 +689,17 @@ struct ProfileView: View {
 
     // MARK: Row primitives
 
+    /// The value beside its name while both fit whole, under it when they don't: it used to shrink and
+    /// then cut (Abu, 2026-12-10: "it's chopped").
     private func statRow(_ title: String, value: String) -> some View {
-        HStack {
+        BesideOrBelow {
             Text(title)
                 .font(.subheadline)
                 .foregroundColor(.secondaryOnGlass)
-
-            Spacer(minLength: 8)
-
+        } value: {
             Text(value)
                 .font(.subheadline.weight(.semibold).monospacedDigit())
                 .foregroundColor(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
     }
@@ -715,13 +723,15 @@ struct ProfileView: View {
                 .font(.title3.weight(.bold).monospacedDigit())
                 .foregroundColor(.primary)
 
+            // Its own size, never shrunk: the strip shrinks or reflows as a whole (`streakStrip`).
             Text(label)
                 .font(.caption2)
                 .foregroundColor(.secondaryOnGlass)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
         }
-        .frame(maxWidth: .infinity)
+        // Every tile of a grid row its row's height, the contents from the top.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.vertical, 10)
         .contentSurface(rectangle: true, interactive: false)
         .accessibilityElement(children: .ignore)

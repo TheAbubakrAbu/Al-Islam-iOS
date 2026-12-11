@@ -1697,8 +1697,19 @@ final class TajweedStore {
                     }
                 }
             case .maddNatural:
-                let pair = maddPair(i)
-                cause = make(.longVowel, pair, painted: pair.count - 1)
+                // ٱلۡأٓخِرَةِ: the laam alif's spelling of ءَا, two counts, not a long vowel after a vowel. The
+                // madd is painted on the laam too (the joined glyph takes its first character's color), so
+                // the rule's first slot can be the laam.
+                let seat = [i, i + 1].first { j in
+                    j < units.count && units[j].word == unit.word && (units[j].base == "أ" || units[j].base == "آ")
+                        && units[j].has(Self.maddah)
+                }
+                if let seat {
+                    cause = make(.hamzaThenAlif, [seat], painted: 0)
+                } else {
+                    let pair = maddPair(i)
+                    cause = make(.longVowel, pair, painted: pair.count - 1)
+                }
             case .maddNaturalMiniature:
                 if unit.base == nil, let p = previousLetterInWord(i) {
                     cause = make(.smallLongVowel, [p, i], painted: 1)

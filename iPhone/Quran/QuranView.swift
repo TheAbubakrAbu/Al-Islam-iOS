@@ -1949,6 +1949,12 @@ struct QuranView: View {
             }
             // With the rail, how far down the list is: the bar under the navigation bar.
             .scrollProgressBar(!railItems.isEmpty, following: .juz)
+            // The juz of the row at the top, floating over the list in every sort (Abu, 2026-12-10:
+            // "the juz being at the top of surahs no matter what"). Rows carry their juz
+            // (`floatingJuzMark`); the summary above them carries none, so it shows once the
+            // surahs reach the top. Not while a search is typed: the answers are not a place in
+            // the Quran.
+            .floatingJuzPill(searchText.isEmpty)
             #else
             .listSectionIndexVisibilityWhenAvailable(visible: isJuzSort && searchText.isEmpty)
             #endif
@@ -3820,6 +3826,7 @@ struct QuranView: View {
                 SummaryTileGrid(columns: quranGridColumns.count) {
                     ForEach(start..<min(start + chunk, rows.count), id: \.self) { index in
                         specialAyahGridTile(item: rows[index], context: context)
+                            .floatingJuzMark(Self.juzMark(for: rows[index]))
                     }
                 }
                 .tileGridChunkRow(start: start, count: rows.count, chunk: chunk)
@@ -3828,6 +3835,7 @@ struct QuranView: View {
         } else {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, item in
                 specialAyahRow(item: item, context: context)
+                    .floatingJuzMark(Self.juzMark(for: item))
                     .id("\(rowPrefix)\(index)")
             }
         }
@@ -4140,6 +4148,7 @@ struct QuranView: View {
             ForEach(browsedSurahs, id: \.id) { surah in
                 Section {
                     surahRow(surah: surah, context: context, showsRevelationOrder: showsRevelationOrder)
+                        .floatingJuzMark(Self.juzMark(for: surah))
                 }
             }
         }
@@ -4171,6 +4180,7 @@ struct QuranView: View {
             SummaryTileGrid(columns: surahGridColumns.count) {
                 ForEach(surahs[start..<min(start + chunk, surahs.count)], id: \.id) { surah in
                     surahGridTile(surah: surah, context: context)
+                        .floatingJuzMark(Self.juzMark(for: surah))
                 }
             }
             .tileGridChunkRow(start: start, count: surahs.count, chunk: chunk)
@@ -4340,7 +4350,8 @@ struct QuranView: View {
     @ViewBuilder
     private func surahSectionHeader(context: SearchDisplayContext) -> some View {
         if context.isSearching {
-            SectionPillHeader(title: String(localized: "SURAH SEARCH RESULTS"), count: context.filteredSurahs.count, icon: "magnifyingglass")
+            SectionPillHeader(title: String(localized: "SURAH SEARCH RESULTS"), count: context.filteredSurahs.count, icon: "magnifyingglass",
+                              countText: SearchResultCount.text(context.filteredSurahs.count, .surah))
         } else {
             SurahsHeader()
         }
@@ -4378,6 +4389,7 @@ struct QuranView: View {
                         SummaryTileGrid(columns: surahGridColumns.count) {
                             ForEach(rows[start..<min(start + chunk, rows.count)]) { row in
                                 juzGridTile(row: row, isOpen: row.id == openRowID, context: context)
+                                    .floatingJuzMark(juzMark(juz: juz.id, surahID: row.surahID))
                             }
                         }
                         .tileGridChunkRow(start: start, count: rows.count, chunk: chunk)
@@ -4387,6 +4399,7 @@ struct QuranView: View {
                     let firstRowID = sectionData.rows.first?.id
                     ForEach(sectionData.rows.paired { quranData.surah($0.surahID) }, id: \.item.id) { pair in
                         preprocessedJuzRow(row: pair.item, surah: pair.found, context: context)
+                            .floatingJuzMark(FloatingJuzMark(juz: juz.id, surahName: pair.found.displayName))
                             .id(pair.item.id == firstRowID ? Self.juzRowAnchor(juz.id) : "juz\(juz.id)-\(pair.item.id)")
                     }
                 }
@@ -4559,6 +4572,26 @@ struct QuranView: View {
     }
     #endif
 
+    #if os(iOS)
+    /// What the floating juz pill says over a surah's row: every juz the surah runs through.
+    static func juzMark(for surah: Surah) -> FloatingJuzMark? {
+        guard let first = openingJuz(of: surah) else { return nil }
+        return FloatingJuzMark(juz: first, through: surah.lastJuz ?? surah.ayahs.last?.juz, surahName: surah.displayName)
+    }
+
+    /// Over a page, sajdah or muqatta'at row: the juz its ayah is in.
+    static func juzMark(for item: (surah: Surah, ayah: Ayah)) -> FloatingJuzMark? {
+        guard let juz = item.ayah.juz else { return nil }
+        return FloatingJuzMark(juz: juz, surahName: item.surah.displayName)
+    }
+
+    /// Over a row of the Juz sort: the juz whose section it is in.
+    private func juzMark(juz: Int, surahID: Int) -> FloatingJuzMark? {
+        guard let surah = quranData.surah(surahID) else { return nil }
+        return FloatingJuzMark(juz: juz, surahName: surah.displayName)
+    }
+    #endif
+
     /// The surahs juz `juz` opens, in the list's order (`openingJuzSections`).
     private func surahsOpening(_ juz: Int) -> [Surah] {
         let opened = quranData.quran.filter { Self.openingJuz(of: $0) == juz }
@@ -4585,6 +4618,7 @@ struct QuranView: View {
                 } else {
                     ForEach(surahs, id: \.id) { surah in
                         surahRow(surah: surah, context: context)
+                            .floatingJuzMark(Self.juzMark(for: surah))
                     }
                 }
                 #else
@@ -5306,7 +5340,7 @@ struct QuranView: View {
                 let showBest = !bestHits.isEmpty
                 #endif
                 if showBest {
-                    Section(header: bestAyahHeader(count: bestHits.count)) {
+                    Section(header: bestAyahHeader(count: bestHits.count, surahs: Set(bestHits.map(\.surah)).count)) {
                         rankedSearchNotice
                         ForEach(bestHits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                             ayahHitRow(hit: pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context,
@@ -5462,21 +5496,8 @@ struct QuranView: View {
     }
 
     private func aiResultsHeader(count: Int) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "sparkles")
-            Text("AI RESULTS")
-
-            Spacer()
-
-            Text(String(count).localizedDigits)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(settings.accentColor.color)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .contentSurface()
-                .padding(.vertical, -16)
-        }
+        SectionPillHeader(title: String(localized: "AI RESULTS"), count: count, icon: "sparkles",
+                          countText: SearchResultCount.grouped(count, .ayah, groups: Set(aiHits.map(\.surah)).count, .surah))
     }
 
     /// One semantic match - the standard compact ayah search row (same fonts, tajweed-off rule, arrival
@@ -5508,8 +5529,9 @@ struct QuranView: View {
     }
     #endif
 
-    private func bestAyahHeader(count: Int) -> some View {
-        SectionPillHeader(title: String(localized: "TOP AYAH RESULTS"), count: count, icon: "magnifyingglass")
+    private func bestAyahHeader(count: Int, surahs: Int) -> some View {
+        SectionPillHeader(title: String(localized: "TOP AYAH RESULTS"), count: count, icon: "magnifyingglass",
+                          countText: SearchResultCount.grouped(count, .ayah, groups: surahs, .surah))
     }
 
     /// How many ranked ayahs the top section shows: the best five, then every match in surah order
@@ -5523,7 +5545,7 @@ struct QuranView: View {
     /// One flat section, because grouping by surah would undo the very order that was asked for.
     @ViewBuilder
     private func rankedMainSections(outcome: QuranRankedSearch.Outcome, context: SearchDisplayContext) -> some View {
-        Section(header: rankedMainHeader(shown: outcome.hits.count, total: outcome.total)) {
+        Section(header: rankedMainHeader(shown: outcome.hits.count, total: outcome.total, surahs: Set(outcome.hits.map(\.surah)).count)) {
             rankedSearchNotice
             ForEach(outcome.hits.paired { surahAndAyah($0.surah, $0.ayah) }, id: \.item.id) { pair in
                 ayahHitRow(hit: pair.item, surah: pair.found.surah, ayah: pair.found.ayah, context: context,
@@ -5553,10 +5575,10 @@ struct QuranView: View {
         }
     }
 
-    private func rankedMainHeader(shown: Int, total: Int) -> some View {
+    private func rankedMainHeader(shown: Int, total: Int, surahs: Int) -> some View {
         // The list's name stays put whichever order it is in; the order is the capsule's to say.
         SectionPillHeader(title: String(localized: "MATCHING AYAHS"), count: total, icon: "magnifyingglass",
-                          countText: shown < total ? String(localized: "\(shown) of \(total)") : nil,
+                          countText: SearchResultCount.grouped(shown, .ayah, groups: surahs, .surah, total: total),
                           sortMenu: ayahSortMenu())
     }
 
@@ -5622,7 +5644,7 @@ struct QuranView: View {
                     if let matchCount {
                         Spacer()
 
-                        CountPill(count: matchCount)
+                        CountPill(count: matchCount, countText: SearchResultCount.text(matchCount, .ayah))
                     }
                 }
             } else if let s = quranData.surah(surahId) {
@@ -5644,7 +5666,7 @@ struct QuranView: View {
                     if let matchCount {
                         Spacer()
 
-                        CountPill(count: matchCount)
+                        CountPill(count: matchCount, countText: SearchResultCount.text(matchCount, .ayah))
                     }
                 }
             } else {
@@ -5673,30 +5695,13 @@ struct QuranView: View {
     }
 
     private func ayahSearchHeader(context: SearchDisplayContext) -> some View {
-        HStack {
-            // An ayah found by its name says the name back: the row alone shows "2:255". The keyword
-            // list is MATCHING AYAHS under TOP AYAH RESULTS, the Hadith tab's pair of names (and short
-            // enough to share its line with the order capsule).
-            Text(context.isExactAyahReference
-                 ? (NamedAyah.resolve(compiledSearch.navigation)?.title.localizedUppercase ?? String(localized: "AYAH SEARCH RESULTS"))
-                 : String(localized: "MATCHING AYAHS"))
-
-            Spacer()
-
-            if !context.isExactAyahReference, let sortMenu = ayahSortMenu(verticalPadding: 6) {
-                sortMenu
-                    .padding(.vertical, -16)
-            }
-
-            Text(context.ayahCountDisplayText.localizedDigits)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .foregroundStyle(settings.accentColor.color)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .contentSurface()
-                .padding(.vertical, -16)
-        }
+        SectionPillHeader(
+            title: context.isExactAyahReference
+                ? (NamedAyah.resolve(compiledSearch.navigation)?.title.localizedUppercase ?? String(localized: "AYAH SEARCH RESULTS"))
+                : String(localized: "MATCHING AYAHS"),
+            count: 0,
+            countText: context.ayahCountDisplayText,
+            sortMenu: context.isExactAyahReference ? nil : ayahSortMenu())
     }
 
     @ViewBuilder
@@ -5962,9 +5967,12 @@ struct QuranView: View {
             filteredSurahs: filteredSurahs,
             canShowMoreAyahHits: hasMoreHits && !verseHits.isEmpty,
             ayahCountDisplayText: {
-                let exactMatchBump = (exactMatch.surah != nil && exactMatch.ayah != nil) ? 1 : 0
-                let ayahCount = verseHits.count + exactMatchBump
-                return "\(ayahCount)\((hasMoreHits && !verseHits.isEmpty) ? "+" : "")"
+                if exactMatch.surah != nil && exactMatch.ayah != nil {
+                    return SearchResultCount.grouped(1, .ayah, groups: 1, .surah)
+                }
+                return SearchResultCount.grouped(verseHits.count, .ayah,
+                    groups: Set(verseHits.map(\.surah)).count, .surah,
+                    overflow: hasMoreHits && !verseHits.isEmpty)
             }(),
             columnDetailRoute: columnDetailRoute,
             columnDetailJuz: columnDetailJuz

@@ -2079,13 +2079,15 @@ struct HadithSearchAllRow: View {
             Settings.shared.hapticFeedback()
             action()
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "text.magnifyingglass")
-                Text("Search All Matches")
-                    .font(.subheadline.weight(.semibold))
-
-                Spacer(minLength: 8)
-
+            // The count drops under the title when both won't fit, instead of the two shrinking
+            // each to a size of its own (Abu, 2026-12-10: "it's chopped").
+            BesideOrBelow {
+                HStack(spacing: 8) {
+                    Image(systemName: "text.magnifyingglass")
+                    Text("Search All Matches")
+                        .font(.subheadline.weight(.semibold))
+                }
+            } value: {
                 if isLoading {
                     ProgressView()
                         .controlSize(.small)
@@ -2095,8 +2097,6 @@ struct HadithSearchAllRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
             .padding(.vertical, 11)
             .padding(.horizontal, 12)
             .contentShape(Rectangle())
@@ -2355,8 +2355,8 @@ struct HadithBookmarkRow: View, Equatable {
                         Text(bookmark.displayReference)
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(settings.accentColor.color)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                            // Wraps rather than shrinking (Abu, 2026-12-10: "it's chopped").
+                            .lineLimit(2)
 
                         // The reading rows' exact visibility rules: Arabic and English previews follow
                         // the same toggles the reader uses, so a bookmark looks like its hadith. Each
@@ -2504,11 +2504,13 @@ struct HadithBookmarkGridTile: View, Equatable {
     private var tile: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
+                // Wraps rather than each tile's reference shrinking to a size of its own (Abu,
+                // 2026-12-10: "it's chopped"); the row's tiles stretch to match (the frame below).
                 Text(bookmark.displayReference)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(settings.accentColor.color)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
 
                     // Leaves the corner clear for the tappable bookmark overlay below.
                     Spacer(minLength: 20)
@@ -2546,8 +2548,9 @@ struct HadithBookmarkGridTile: View, Equatable {
                 }
             }
             // Hug the content - the old fixed 78pt frame left a band of dead space whenever the
-            // preview ran short.
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // preview ran short. As tall as the grid row (`EqualColumnsLayout`) when a neighbour's
+            // reference takes two lines.
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(10)
             .contentSurface(clear: true, rectangle: true, inRow: true)
             .overlay {

@@ -652,10 +652,11 @@ struct ZakahCalculatorView: View {
             Text(title)
                 .font(.subheadline)
                 // Wraps before it scales: at the large text sizes "Cash & bank balances" was
-                // "Cash & bank bala..." beside the amount field.
-                .lineLimit(2)
+                // "Cash & bank bala..." beside the amount field. A third line before any shrinking,
+                // and then only a little.
+                .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.85)
 
             Spacer(minLength: 8)
 

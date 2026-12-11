@@ -384,17 +384,19 @@ struct SurahRow: View, Equatable {
                         lineLimit: 1
                     )
                     .arabicFontDesign(custom: settings.quranDisplayUsesCustomArabicFace)
+                    .minimumScaleFactor(0.75)
                 } else {
-                    // `lineLimit: 1` INSIDE both snippets: HighlightedSnippet applies its own `.lineLimit`
-                    // to the inner Text, so the outer clamps here were silently overridden and long names
-                    // ("The Enshrouded One" + the revelation emoji) wrapped to a second line.
+                    // The line limits go INSIDE both snippets: HighlightedSnippet applies its own `.lineLimit`
+                    // to the inner Text, so an outer clamp is silently overridden. Two lines, not one
+                    // shrunk: a long meaning ("The Woman to be Examined") came out smaller than the short
+                    // one in the next row, and still cut at large text (Abu, 2026-12-10: "it's chopped").
                     HighlightedSnippet(
                         source: surah.nameTransliteration,
                         term: searchQuery,
                         font: .subheadline.weight(.semibold),
                         accent: accentColor.color,
                         fg: .primary,
-                        lineLimit: 1
+                        lineLimit: 2
                     )
 
                     HighlightedSnippet(
@@ -404,7 +406,7 @@ struct SurahRow: View, Equatable {
                         accent: accentColor.color,
                         fg: showInfo ? .primary : .secondaryOnGlass,
                         trailingSuffix: showInfo ? "" : " \(revelationEmoji)",
-                        lineLimit: 1
+                        lineLimit: 2
                     )
                 }
 
@@ -431,7 +433,8 @@ struct SurahRow: View, Equatable {
 
                 khatmProgressLine
             }
-            .lineLimit(1)
+            .lineLimit(2)
+            .minimumScaleFactor(0.85)
             .layoutPriority(1)
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -461,7 +464,6 @@ struct SurahRow: View, Equatable {
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.75)
         .contentShape(Rectangle())
     }
 
@@ -522,24 +524,23 @@ struct SurahRow: View, Equatable {
             // the Arabic interface turned it into ":١٠٧ Al-Ma'un". The Arabic interface draws neither it
             // nor the English meaning: the top line already names the surah in Arabic.
             if !AppLanguage.isArabicScript {
-                HStack(spacing: 4) {
-                    Text(verbatim: "\(surah.id):")
-                        .font(.subheadline.monospacedDigit().weight(.bold))
-                        .foregroundColor(accentColor.color)
-                        .layoutPriority(1)
-
-                    // Inner `lineLimit: 1`, same as the list row - the outer clamp was overridden.
-                    HighlightedSnippet(
-                        source: surah.nameTransliteration,
-                        term: searchQuery,
-                        font: .subheadline.weight(.semibold),
-                        accent: accentColor.color,
-                        fg: .primary,
-                        lineLimit: 1
-                    )
-                }
+                // One run, number and name, so a name that wraps keeps its number on the first line.
+                // The tiles are one board: a long name or meaning takes a second line, its row grows
+                // with it, and it never comes out smaller than its neighbour's (Abu, 2026-12-10: "it's
+                // chopped"). Inner line limits, as the list row's: an outer clamp is overridden.
+                HighlightedSnippet(
+                    source: surah.nameTransliteration,
+                    term: searchQuery,
+                    font: .subheadline.weight(.semibold),
+                    accent: accentColor.color,
+                    fg: .primary,
+                    leadingPrefix: "\(surah.id): ",
+                    leadingPrefixFont: .subheadline.monospacedDigit().weight(.bold),
+                    leadingPrefixColor: accentColor.color,
+                    lineLimit: 2
+                )
                 .leftToRightContent()
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.85)
 
                 HighlightedSnippet(
                     source: surah.localizedMeaning,
@@ -548,38 +549,34 @@ struct SurahRow: View, Equatable {
                     accent: accentColor.color,
                     fg: showInfo ? .primary : .secondaryOnGlass,
                     trailingSuffix: showInfo ? "" : " \(revelationEmoji)",
-                    lineLimit: 1
+                    lineLimit: 2
                 )
-            .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.85)
             }
 
             if showInfo {
                 Text(pageLine)
                     .font(.caption2)
                     .foregroundColor(.secondaryOnGlass)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
 
                 Text(ayahAndRevelationLine)
                     .font(.caption2)
                     .foregroundColor(.secondaryOnGlass)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
 
                 if let sortedMetricLine,
                    settings.quranSortMode == .words || settings.quranSortMode == .letters {
                     Text(sortedMetricLine)
                         .font(.caption2)
                         .foregroundColor(.secondaryOnGlass)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
                 }
             } else if let sortedMetricLine {
                 Text(sortedMetricLine)
                     .font(.caption2)
                     .foregroundColor(.secondaryOnGlass)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
             }
 
             khatmProgressLine
@@ -882,11 +879,13 @@ struct SurahAyahRow: View, Equatable {
     /// over left-aligned prose.
     private var gridBody: some View {
         VStack(alignment: .center, spacing: 6) {
+            // A long reference takes a second line, its row growing with it, rather than shrinking to
+            // half beside its neighbour (Abu, 2026-12-10: "it's chopped").
             Text("\(surah.displayName) \(surah.id):\(ayah.id)")
                 .font(.subheadline.monospacedDigit().weight(.semibold))
                 .foregroundColor(settings.accentColor.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
                 .multilineTextAlignment(.center)
                 // Both edges, so the centered reference clears the corner bookmark symmetrically.
                 .padding(.horizontal, 20)
@@ -1126,12 +1125,12 @@ struct AyahSearchResultRow: View, Equatable {
                 .equatable()
 
             if settings.showFullSurahRow, let pageJuzLine {
+                // A second line at large text, not a shrink (Abu, 2026-12-10: "it's chopped").
                 Label(pageJuzLine, systemImage: "map")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(2)
             }
         }
 
@@ -1295,12 +1294,12 @@ struct AyahSearchRow: View, Equatable {
     @ViewBuilder
     private var pageJuzMetadata: some View {
         if settings.showFullSurahRow, let pageJuzLine {
+            // A second line at large text, not a shrink (Abu, 2026-12-10: "it's chopped").
             Label(pageJuzLine, systemImage: "map")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .lineLimit(2)
         }
     }
 
@@ -1641,8 +1640,7 @@ struct AyahSearchRow: View, Equatable {
                 ayahReferenceBadge
 
                 Text(Surah.displayName(id: surah, stored: surahName))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    .lineLimit(2)
             }
             .font(.caption)
             .foregroundColor(settings.accentColor.color)

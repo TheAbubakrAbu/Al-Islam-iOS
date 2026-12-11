@@ -145,4 +145,33 @@ final class WordSimplifierTests: XCTestCase {
         XCTAssertTrue(fee.contains { $0.id.hasPrefix("yaa") })
         XCTAssertFalse(fee.contains { $0.id.hasPrefix("maqsoorah") })
     }
+
+    /// The laam alif cut the way it is read (Abu, 2026-12-10: "الأرض is الـ أ رض While الأخرة is ال ءا خرة").
+    func testLaamAlifPieces() {
+        func pieces(_ word: String) -> [String] {
+            WordLetterBreakdown.facts(of: word, endsAyah: false).first { $0.link == .laamAlif }?.pieces.map(\.text) ?? []
+        }
+        // ٱلۡأَرۡضِ (2:11): the alif only seats the hamza.
+        XCTAssertEqual(pieces("\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"),
+                       ["\u{0671}\u{0644}\u{06E1}", "\u{0623}\u{064E}", "\u{0631}\u{06E1}\u{0636}\u{0650}"])
+        // ٱلۡأٓخِرَةِ (2:102): the madd sign writes ءَا.
+        XCTAssertEqual(pieces("\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}"),
+                       ["\u{0671}\u{0644}\u{06E1}", "\u{0621}\u{064E}\u{0627}", "\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}"])
+        // لَا (2:2): nothing after it.
+        XCTAssertEqual(pieces("\u{0644}\u{064E}\u{0627}"), ["\u{0644}\u{064E}", "\u{0627}"])
+        // مَثَلٗا (2:26) and لِٱبۡنِهِۦ (31:13): a silent alif.
+        let readings = ["\u{0645}\u{064E}\u{062B}\u{064E}\u{0644}\u{0657}\u{0627}",
+                        "\u{0644}\u{0650}\u{0671}\u{0628}\u{06E1}\u{0646}\u{0650}\u{0647}\u{0650}\u{06E6}"].map { word in
+            WordLetterBreakdown.facts(of: word, endsAyah: false).first { $0.link == .laamAlif }?.pieces.first(where: \.isLit)?.reading
+        }
+        XCTAssertEqual(readings, [String(localized: "silent"), String(localized: "silent")])
+    }
+
+    /// ٱلۡأَرۡضِ is written in four pieces: an alif closes its piece, so the hamza seat ends one mid-word.
+    func testJoinedPieces() {
+        XCTAssertEqual(WordLetterBreakdown.joinedPieces(of: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"),
+                       ["\u{0671}", "\u{0644}\u{06E1}\u{0623}\u{064E}", "\u{0631}\u{06E1}", "\u{0636}\u{0650}"])
+        XCTAssertEqual(WordLetterBreakdown.joinedPieces(of: "\u{0628}\u{0650}\u{0633}\u{06E1}\u{0645}\u{0650}"),
+                       ["\u{0628}\u{0650}\u{0633}\u{06E1}\u{0645}\u{0650}"])
+    }
 }

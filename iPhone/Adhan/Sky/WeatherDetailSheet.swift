@@ -164,6 +164,8 @@ struct WeatherDetailSheet: View {
                             .background(Capsule().fill(settings.accentColor.color.opacity(0.14)))
                     }
                 }
+                // Each wraps in its place at large text rather than shrinking (Abu, 2026-12-10:
+                // "it's chopped").
                 HStack(spacing: 10) {
                     Text("Feels like \(weather.apparentText)")
                     if let high = weather.highText, let low = weather.lowText {
@@ -172,8 +174,7 @@ struct WeatherDetailSheet: View {
                 }
                 .font(.footnote)
                 .foregroundColor(.secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
             }
 
             Spacer(minLength: 0)
@@ -242,25 +243,30 @@ struct WeatherDetailSheet: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    /// The value beside the name while both fit at full size, under it (still at the trailing edge)
+    /// when they don't, rather than shrinking (Abu, 2026-12-10: "it's chopped"). 32: the old line's
+    /// least gap (12, an 8 pt spacer, 12).
     private func row(_ title: String, systemImage: String, value: String, detail: String? = nil) -> some View {
         HStack(spacing: 12) {
             AccentIconChip(systemImage: systemImage, tint: SettingsTint.sky, size: 26)
-            Text(title)
-                .font(.subheadline)
-                .foregroundColor(.primary)
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 1) {
-                Text(value)
-                    .font(.subheadline.weight(.semibold).monospacedDigit())
+            BesideOrBelow(spacing: 32) {
+                Text(title)
+                    .font(.subheadline)
                     .foregroundColor(.primary)
-                if let detail {
-                    Text(detail)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+            } value: {
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text(value)
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .foregroundColor(.primary)
+                    if let detail {
+                        Text(detail)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
                 }
+                .multilineTextAlignment(.trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
         }
         .accessibilityElement(children: .combine)
     }

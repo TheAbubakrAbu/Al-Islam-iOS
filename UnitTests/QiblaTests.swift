@@ -384,3 +384,47 @@ final class QiblaTests: XCTestCase {
         return normalized(bearing)
     }
 }
+
+/// The Qiblah by the Sun tile (`SunQibla`, GlanceCard.swift): the moments the sun stands in the
+/// Qiblah's direction or exactly opposite it. Pinned on 2026-12-10 against Tilawa's "Qibla by the
+/// Sun" (1:17 PM at Irvine on 11 December, "Shadow points to the Qibla") and an independent run of
+/// the same NOAA equations. Sydney is the southern case: the sun stays in the north there all
+/// summer, so its direction runs the other way round the compass and both kinds come up in a day.
+@MainActor
+final class SunQiblaTests: XCTestCase {
+    private func utc(_ text: String) -> Date {
+        ISO8601DateFormatter().date(from: text)!
+    }
+
+    private func bearing(_ latitude: Double, _ longitude: Double) -> Double {
+        Qibla(coordinates: Coordinates(latitude: latitude, longitude: longitude)).direction
+    }
+
+    func testIrvineShadowPointsToTheQiblahAtSeventeenPastOne() throws {
+        let moment = try XCTUnwrap(SunQibla.next(after: utc("2026-12-11T20:00:00Z"), latitude: 33.6846,
+                                                 longitude: -117.8265, qibla: bearing(33.6846, -117.8265)))
+        XCTAssertEqual(moment.kind, .shadow)
+        // 1:16:55 PM PST, shown as the whole minute 1:17 PM.
+        XCTAssertEqual(moment.date.timeIntervalSince(utc("2026-12-11T21:17:00Z")), 0, accuracy: 60)
+    }
+
+    func testSydneyFacesTheSunInTheAfternoonAndFollowsItsShadowInTheMorning() throws {
+        let latitude = -33.8688, longitude = 151.2093
+        let qibla = bearing(latitude, longitude)
+        // Midnight in Sydney (AEDT): the next is the morning's shadow, then the afternoon's sun.
+        let morning = try XCTUnwrap(SunQibla.next(after: utc("2026-12-10T13:00:00Z"), latitude: latitude,
+                                                  longitude: longitude, qibla: qibla))
+        XCTAssertEqual(morning.kind, .shadow)
+        XCTAssertEqual(morning.date.timeIntervalSince(utc("2026-12-10T21:27:00Z")), 0, accuracy: 60)
+        let afternoon = try XCTUnwrap(SunQibla.next(after: morning.date, latitude: latitude,
+                                                    longitude: longitude, qibla: qibla))
+        XCTAssertEqual(afternoon.kind, .facing)
+        XCTAssertEqual(afternoon.date.timeIntervalSince(utc("2026-12-11T04:23:00Z")), 0, accuracy: 60)
+    }
+
+    func testTheSunAtIrvineNoonInDecember() {
+        let sun = SunQibla.position(at: utc("2026-12-11T19:46:00Z"), latitude: 33.6846, longitude: -117.8265)
+        XCTAssertEqual(sun.azimuth, 180, accuracy: 1)
+        XCTAssertEqual(sun.altitude, 33.3, accuracy: 0.2)
+    }
+}

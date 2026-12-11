@@ -25,6 +25,13 @@ enum WhatsNewCatalog {
     static let releases: [WhatsNewRelease] = [
         WhatsNewRelease(version: "4.6.8", items: [
             WhatsNewItem(
+                id: "4.6.8-one-row",
+                symbol: "rectangle.split.3x1",
+                tint: SettingsTint.prayer,
+                title: String(localized: "Prayer Times in One Row", comment: "What's New"),
+                detail: String(localized: "Choose One Row from the ⋯ menu's Prayer Times Layout to see every prayer side by side. At a Glance now shows when the last third of the night begins, the rakahs of the prayer under way, and when the sun lines up with the Qiblah. In the Quran tab, the juz you are in floats at the top of the surah list.", comment: "What's New")
+            ),
+            WhatsNewItem(
                 id: "4.6.8-qada",
                 symbol: "clock.arrow.circlepath",
                 tint: SettingsTint.prayer,
@@ -43,14 +50,14 @@ enum WhatsNewCatalog {
                 symbol: "textformat.ar",
                 tint: .green,
                 title: String(localized: "A Clearer Alphabet", comment: "What's New"),
-                detail: String(localized: "The Arabic Alphabet switches between Letters and Learn, shows Quran examples of heavy and light reading, and gathers the special rules on one page. A new switch writes shaddah and tanween out in full, and the examples follow your chosen Arabic font. The two Makhaarij charts, blank since the last update, are back on every letter page and in Tajweed.", comment: "What's New")
+                detail: String(localized: "The Arabic Alphabet switches between Letters and Learn, shows Quran examples of heavy and light reading, and gathers the special rules on one page. Laam Alif now shows when its alif is only a seat for a hamza and when it adds a long aa, how the shape sits in a word, and its exceptions. A new switch writes shaddah and tanween out in full, and the examples follow your chosen Arabic font. The two Makhaarij charts, blank since the last update, are back on every letter page and in Tajweed.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.6.8-reading-notes",
                 symbol: "text.magnifyingglass",
                 tint: .mint,
                 title: String(localized: "Calmer Ayah and Word Sheets", comment: "What's New"),
-                detail: String(localized: "Hold an ayah for square buttons, full-width Copy and Share, and tidy pills in place of the grid, with its other qiraat and themes laid out to match. Double tap a word for its grammar, why each tajweed rule falls on it, and a letter-by-letter walk through it that greys out all but one letter at a time. Its Simple tab writes the word the way it is read, kept going and stopped on, and sounds it out a beat at a time; comparing riwayat explains every change in a word.", comment: "What's New")
+                detail: String(localized: "Hold an ayah for square buttons, full-width Copy and Share, and tidy pills in place of the grid, with its other qiraat and themes laid out to match. Double tap a word for its grammar, why each tajweed rule falls on it, and a letter-by-letter walk through it that greys out all but one letter at a time, with every laam alif split into the sounds it makes. Its Simple tab writes the word the way it is read, kept going and stopped on, and sounds it out a beat at a time; comparing riwayat explains every change in a word.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.6.8-tajweed-legend",
@@ -105,8 +112,8 @@ enum WhatsNewCatalog {
                 id: "4.6.8-placeholders",
                 symbol: "wand.and.stars",
                 tint: .pink,
-                title: String(localized: "Clearer Empty Pages and Answers", comment: "What's New"),
-                detail: String(localized: "A search with no results, an empty list or a page still loading now shows a symbol of what belongs there. Quiz answers turn green when right and red when wrong.", comment: "What's New")
+                title: String(localized: "Clearer Pages, Even With Large Text", comment: "What's New"),
+                detail: String(localized: "A search with no results, an empty list or a page still loading now shows a symbol of what belongs there, and quiz answers turn green when right and red when wrong. With large text, names and captions move to a second line or shrink together instead of one of them being cut off.", comment: "What's New")
             ),
         ]),
     ]

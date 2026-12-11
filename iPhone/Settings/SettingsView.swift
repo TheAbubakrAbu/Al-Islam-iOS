@@ -1052,17 +1052,16 @@ struct SettingsView: View {
                 Text(title)
                     .foregroundColor(.primary)
 
-                // The caption column is an iPhone luxury: the 40mm screen has no room for it. One
-                // line, except at the accessibility sizes, where it cut every hub caption short
-                // ("Fonts, translations, tajweed...", see `SettingsRowLabel.stacks`).
+                // The caption column is an iPhone luxury: the 40mm screen has no room for it. Two
+                // lines where one won't hold it, rather than shrinking and then cutting ("How to add
+                // them, every widget, and wh..." at the largest standard text size, 2026-12-10), and
+                // as many as it needs at the accessibility sizes (see `SettingsRowLabel.stacks`).
                 #if os(iOS)
                 if let subtitle {
-                    let wraps = dynamicTypeSize.isAccessibilitySize
                     Text(subtitle)
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .lineLimit(wraps ? nil : 1)
-                        .minimumScaleFactor(wraps ? 1 : 0.8)
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 }
                 #endif
             }
@@ -2169,8 +2168,8 @@ struct SettingsGridTile: View {
                     .font(prominent ? .footnote.weight(.semibold) : .caption2.weight(.medium))
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.center)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
-                    .minimumScaleFactor(0.8)
+                    // A third line rather than one title shrinking below its neighbours (2026-12-10).
+                    .lineLimit(3)
 
                 if let caption {
                     // One line (Abu, 2026-10-11: "make sure each caption line is line limit 1"), as the

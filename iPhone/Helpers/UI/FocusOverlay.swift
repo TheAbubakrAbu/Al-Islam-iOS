@@ -226,6 +226,7 @@ struct FocusNameDetails: View {
         let firstFound: (surah: Int, ayah: Int)? = nil
         #endif
         if hasDetail || firstFound != nil {
+            // Both as tall as the taller, should one name take two lines.
             HStack(spacing: 10) {
                 if hasDetail {
                     Button {
@@ -252,6 +253,7 @@ struct FocusNameDetails: View {
                 }
                 #endif
             }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -259,13 +261,15 @@ struct FocusNameDetails: View {
         HStack(spacing: 6) {
             Image(systemName: systemImage)
                 .font(.caption.weight(.semibold))
+            // Wraps rather than shrinking: shrunk one at a time, the two doors' names came out at two
+            // sizes side by side (Abu, 2026-12-10: "it's chopped").
             Text(title)
                 .font(.caption.weight(.semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
         }
         .foregroundColor(settings.accentColor.color)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 10)
         .padding(.horizontal, 12)
         .contentShape(Capsule())

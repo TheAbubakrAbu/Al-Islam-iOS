@@ -407,11 +407,12 @@ struct TashkeelLettersView: View {
 
                 Text(displayName(mark))
                     .font(.caption2)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.6)
                     .foregroundColor(isSelected ? settings.accentColor.color : .secondary)
             }
-            .frame(maxWidth: .infinity)
+            // A row's chips one height, whichever name takes two lines.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 5)
             .padding(.horizontal, 2)
             .contentShape(Rectangle())
@@ -672,11 +673,12 @@ struct TashkeelLettersView: View {
                 Text(reading(letter))
                     .font(.caption2)
                     .foregroundColor(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.6)
             }
         }
-        .frame(maxWidth: .infinity)
+        // A row's tiles one height, whichever reading takes two lines.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 5)
         .contentShape(Rectangle())
         // Only the shaddah tiles are actionable (they open the three readings), so only they are filled.
@@ -3817,6 +3819,8 @@ struct ArabicNumberRow: View {
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(appearance.accent.opacity(0.12))
                 )
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(numberData.name)
@@ -3828,10 +3832,14 @@ struct ArabicNumberRow: View {
                     .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
                     .arabicLetterTypeFloor(steps: letterSizeSteps)
                     .foregroundColor(.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
 
+                // The reading wraps at a large text size rather than shrinking (Abu, 2026-12-10).
                 Text(numberData.transliteration)
                     .font(.caption)
                     .foregroundColor(.secondary)
+                    .wrapOnPhone(watchScale: 0.6)
             }
 
             Spacer(minLength: 4)
@@ -3845,9 +3853,9 @@ struct ArabicNumberRow: View {
                 .arabicFontDesign(custom: numeralUsesArabicFace && appearance.islamUsesCustomArabicFace)
                 .arabicLetterTypeFloor(steps: letterSizeSteps)
                 .foregroundColor(appearance.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
         // Negative: the Arabic numeral's line box is taller than the glyph (the Quranic faces leave room for
         // tashkeel above it), so the row already carries more height than it looks like it does.
         .padding(.vertical, -2)
@@ -4489,83 +4497,164 @@ extension View {
 
 // MARK: - The article on a hamza
 
-/// The two shapes the definite article makes on a hamza, ٱلۡأَ ("al-a") and ٱلۡأٓ ("al-aa"), as List
-/// sections. Kept from the retired LETTERS JOINED TOGETHER section, they live on the laam alif letter
-/// page and, since 2026-09-22, on `LaamAlifShapesView` too (Abu: "add Ala and Alaa from laam alif").
-/// Neither is a letter: they are the article written onto a hamza, and the pair differs ONLY by the
-/// madd sign.
+/// What the alif of a laam alif is doing when it carries a hamza: only its seat (ٱلۡأَرۡضِ, ٱلۡإِنسَٰنَ) or,
+/// under the madd sign, a hamza AND a long alif (ٱلۡأٓخِرَةِ), each word cut where it is read: ٱلۡ + أَ + رۡضِ
+/// against ٱلۡ + ءَا + خِرَةِ (Abu, 2026-12-10: "write it what it means ... الأرض is الـ أ رض While الأخرة is
+/// ال ءا خرة"). Then why the mushaf writes ءَا that way after a laam, and only there. Lives on the laam
+/// alif letter page and on `LaamAlifShapesView` (Abu, 2026-09-22: "add Ala and Alaa from laam alif").
 ///
-/// Each gets its own section with the shape drawn LARGE in the Arabic face (Abu, 2026-09-20). They
-/// used to be two bold lines of body text inside PURPOSE, where the one mark that separates them is
-/// a couple of pixels of system font and the two read as the same word.
+/// Before 2026-12-10 these were two sections, AL + HAMZA WITH FATHAH and AL + ALIF MAdd, each drawing the
+/// bare shape large (2026-09-20) with a sentence: they showed that the pair differ by the madd sign but not
+/// what the sign does to the alif. The spellings are escaped from the Hafs text, never typed.
 struct LaamAlifHamzaSections: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    /// A word, cut into what is read before the alif, the alif's own sound and the rest.
+    private struct Split: Identifiable {
+        var id: String { word }
+        let word: String
+        let pieces: [String]
+        let readings: [String]
+        /// The piece the card is about.
+        let lit: Int
+        let isLong: Bool
+        let title: String
+        let symbol: String
+        let citation: String
+        let detail: String
+    }
+
+    private static let splits: [Split] = [
+        Split(word: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}",
+              pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0623}\u{064E}", "\u{0631}\u{06E1}\u{0636}\u{0650}"],
+              readings: ["al", "\u{02BE}a", "rDi"], lit: 1, isLong: false,
+              title: String(localized: "The Alif Is Only a Seat"),
+              symbol: "chair",
+              citation: String(localized: "al-arDi, the earth (2:11)"),
+              detail: String(localized: "The hamza sits on the alif, and the alif does nothing else. Read the hamza with its fatha, a short ʾa: one count, and the alif adds no length.")),
+        Split(word: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}",
+              pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0621}\u{064E}\u{0627}", "\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}"],
+              readings: ["al", "\u{02BE}aa", "khirati"], lit: 1, isLong: true,
+              title: String(localized: "A Hamza, Then a Long Alif"),
+              symbol: "arrow.left.and.right",
+              citation: String(localized: "al-aakhirati, the Hereafter (2:102)"),
+              detail: String(localized: "The madd sign says this one alif stands for two letters: a hamza with a fatha, then a long alif, ءَا. Read ʾaa, two counts. A hamza before its long vowel is madd badal.")),
+        Split(word: "\u{0671}\u{0644}\u{06E1}\u{0625}\u{0650}\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}",
+              pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0625}\u{0650}", "\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}"],
+              readings: ["al", "\u{02BE}i", "nsaana"], lit: 1, isLong: false,
+              title: String(localized: "A Seat, With the Hamza Below"),
+              symbol: "chair",
+              citation: String(localized: "al-insaana, man (10:12)"),
+              detail: String(localized: "The hamza and its kasra sit under the alif. The alif is a seat again: a short ʾi, one count.")),
+    ]
+
+    private var accent: Color { settings.accentColor.color }
+
+    private func arabicFont(base: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        settings.useFontArabic ? settings.scalableIslamArabicFont(base: base, relativeTo: style) : .system(style)
+    }
+
     var body: some View {
         Group {
             Section {
-                shape("\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}", caption: String(localized: "alif waSl + laam + hamza with fatHah"))
-
-                Text("The definite article on a word that begins with a hamza carrying a short fatHah: one beat, \"a\".")
-                    .font(.body)
-
-                ArabicExampleRow(
-                    arabic: "ٱلۡأَرۡضِ",
-                    transliteration: "al-ardi",
-                    note: String(localized: "The earth (Quran 2:11)")
-                )
+                ForEach(Array(Self.splits.enumerated()), id: \.element.id) { index, split in
+                    splitRow(split)
+                        .id(index == 0 ? "seat" : split.id)
+                }
             } header: {
-                Text("AL + HAMZA WITH FATHAH")
+                SectionIconHeader(String(localized: "A SEAT, OR A SECOND LETTER?"), icon: "chair")
+            } footer: {
+                Text("Look at the mark on the alif. A hamza with a vowel: the alif is only its seat. The madd sign: a hamza, then a long alif.")
             }
 
             Section {
-                shape("\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}", caption: String(localized: "alif waSl + laam + hamza with the madd sign"))
-
-                Text("The same article on a word beginning with a LONG \"aa\": the madd sign (ٓ) over the hamza holds it about twice as long. This is the alif madd (آ) you already know, written the way the mushaf writes it here, as a hamza carrying the madd rather than as the single letter آ.")
-                    .font(.body)
-
-                ArabicExampleRow(
-                    arabic: "ٱلۡأٓخِرَةِ",
-                    transliteration: "al-aakhirati",
-                    note: String(localized: "The Hereafter (Quran 2:102)")
-                )
-            } header: {
-                Text("AL + ALIF MAdd")
-            } footer: {
-                Text("The two differ only in the mark above the hamza, and that mark is the whole difference in length: one beat against about two.")
+                ArticleCallout(
+                    paragraphs: [
+                        String(localized: "Everywhere else the mushaf writes this sound ءَا, a hamza on the line before the alif, as in ءَامَنُواْ (2:9). After a laam there is no room for that: the laam and the alif are one shape, so the hamza sits on the alif and the madd sign marks the long aa. All 277 of the Quran's أٓ come straight after a laam: ٱلۡأٓخِرَةِ, لَأٓيَٰتٖ, لِأٓدَمَ."),
+                        String(localized: "In Hafs it is two counts, like a natural madd. On other letters the madd sign means hold a long vowel longer than two counts; here it only stands for the alif."),
+                    ],
+                    title: String(localized: "Why the Madd Sign Is There"),
+                    systemImage: "questionmark.circle")
             }
         }
     }
 
-    /// One of the two shapes, centered and large, with how it is built spelled out beneath.
-    private func shape(_ shape: String, caption: String) -> some View {
-        VStack(spacing: 4) {
-            Text(shape)
-                .font(
-                    settings.useFontArabic
-                        ? settings.scalableIslamArabicFont(base: 52, relativeTo: .largeTitle)
-                        : .system(size: 48)
-                )
+    /// The word, then the word cut where it is read, the alif's piece tinted, each piece's sound under it.
+    private func splitRow(_ split: Split) -> some View {
+        let tint = split.isLong ? Color.orange : accent
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                AccentIconChip(systemImage: split.symbol, tint: tint, size: 26)
+                    .accessibilityHidden(true)
+                Text(split.title)
+                    .font(.subheadline.weight(.bold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Text(split.isLong ? String(localized: "2 COUNTS") : String(localized: "1 COUNT"))
+                    .font(.caption2.weight(.heavy))
+                    .foregroundColor(tint)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(tint.opacity(0.14)))
+            }
+
+            Text(split.word)
+                .font(arabicFont(base: 44, relativeTo: .largeTitle))
                 .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
                 .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
-                .foregroundColor(settings.accentColor.color)
                 .lineLimit(1)
-                .minimumScaleFactor(0.4)
+                .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity)
 
-            Text(caption)
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(Array(split.pieces.enumerated()), id: \.offset) { index, piece in
+                    if index > 0 {
+                        Text("+")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(.secondary)
+                            .frame(minHeight: 46)
+                            .accessibilityHidden(true)
+                    }
+                    VStack(spacing: 3) {
+                        Text(piece)
+                            .font(arabicFont(base: 28, relativeTo: .title))
+                            .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
+                            .foregroundColor(index == split.lit ? tint : .primary)
+                            .lineLimit(1)
+                            .fixedSize()
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 46)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill(index == split.lit ? tint.opacity(0.16) : Color.primary.opacity(0.06)))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(index == split.lit ? tint.opacity(0.55) : .clear, lineWidth: 1))
+                        if !settings.hideEnglishInArabicLetters {
+                            Text(split.readings[index])
+                                .font(.caption.weight(.semibold))
+                                .foregroundColor(index == split.lit ? tint : .secondary)
+                        }
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                }
+            }
+            // Right to left, as the word is read.
+            .environment(\.layoutDirection, .rightToLeft)
+            .frame(maxWidth: .infinity)
+
+            Text(split.detail)
+                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(split.citation)
                 .font(.caption)
                 .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, settings.useFontArabic ? 0 : 6)
-        .rowSeparatorFromLeadingEdge()
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 }
-
 
 #if os(iOS)
 // MARK: - Heavy and light, in the Quran's own words
@@ -5085,18 +5174,21 @@ struct LetterWeightScale: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 4) {
+            // Top: the bars stay level when a step's name takes two lines.
+            HStack(alignment: .top, spacing: 4) {
                 ForEach(Self.steps.indices, id: \.self) { step in
                     VStack(spacing: 4) {
                         Capsule()
                             .fill(lit.contains(step) ? color(step) : Color.secondary.opacity(0.15))
                             .frame(height: 6)
 
+                        // The three names are equals: they wrap, never shrink one by one (Abu, 2026-12-10).
                         Text(Self.steps[step])
                             .font(.caption2.weight(lit.contains(step) ? .semibold : .regular))
                             .foregroundColor(lit.contains(step) ? .primary : .secondary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity)
                 }

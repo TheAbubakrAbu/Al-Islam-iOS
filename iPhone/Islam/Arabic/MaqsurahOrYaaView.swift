@@ -146,26 +146,30 @@ struct MaqsurahOrYaaView: View {
                 .font(uthmani(20, relativeTo: .title3))
                 .arabicFontDesign(custom: true)
                 .foregroundColor(settings.accentColor.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
 
+            // The two heads' names are equals: "Alif MaqSoorah" wraps rather than shrinking beside
+            // "Yaa" (Abu, 2026-12-10: "it's chopped").
             if !settings.hideEnglishInArabicLetters {
                 Text(english)
                     .font(.caption2)
                     .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.5)
             }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
     }
 
     private func rowHead(_ text: String) -> some View {
+        // The two row heads are equals: a third line rather than a smaller head (Abu, 2026-12-10).
         Text(text)
             .font(.caption.weight(.semibold))
             .foregroundColor(.secondary)
-            .lineLimit(2)
-            .minimumScaleFactor(0.7)
+            .wrapOnPhone(lines: 3, watchLines: 2, watchScale: 0.7)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -186,19 +190,19 @@ struct MaqsurahOrYaaView: View {
                             .minimumScaleFactor(0.4)
                             .frame(height: 56)
 
+                        // The three spellings' words are equals: more lines rather than a smaller
+                        // caption (Abu, 2026-12-10: "it's chopped").
                         if !settings.hideEnglishInArabicLetters {
                             Text(spelling.name)
                                 .font(.caption2.weight(.semibold))
                                 .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.7)
+                                .wrapOnPhone(lines: 4, watchLines: 2, watchScale: 0.7)
 
                             Text(spelling.length)
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.7)
+                                .wrapOnPhone(lines: 3, watchLines: 2, watchScale: 0.7)
                         }
                     }
                     .frame(maxWidth: .infinity)
@@ -685,22 +689,26 @@ struct MaqsurahPracticeView: View {
             withAnimation(StudyMotion.settle) { chosen = choice.id }
             if isAnswer { correct += 1 }
         } label: {
+            // Answers are equals: each wraps rather than shrinking alone (Abu, 2026-12-10).
             VStack(spacing: 2) {
                 Text(choice.text)
                     .font(.title3.weight(.semibold))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 if answered {
                     Text(choice.caption)
                         .font(.caption2.weight(.semibold))
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(maxWidth: .infinity, minHeight: current == .letter ? 64 : 52)
+            // A row's answers one height, whichever wraps.
+            .frame(maxWidth: .infinity, minHeight: current == .letter ? 64 : 52, maxHeight: .infinity)
             .padding(.horizontal, 6)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)

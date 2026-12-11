@@ -153,13 +153,14 @@ struct TajweedLegendView: View {
                     .fill(entry.color)
                     .frame(width: 10, height: 10)
 
+                // The cards are one board: a long name takes more lines, its row growing with it,
+                // never shrunk beside a short one (Abu, 2026-12-10: "it's chopped").
                 VStack(alignment: .leading, spacing: 3) {
                     legendLine(entry.english.localizedDisplay)
                     legendLine(entry.arabic, primary: false)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .lineLimit(3)
             }
 
             if #available(iOS 16.0, *) {
@@ -178,22 +179,24 @@ struct TajweedLegendView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            HStack(alignment: .firstTextBaseline) {
-                // The words the print colors with it (the Hafs cards' count line).
-                if let riwayahTag = effectiveLegendTag,
-                   let count = TajweedLegendExamples.countLabel(QiraahTajweedStore.shared.ruleWordCounts(for: riwayahTag)[entry.key]) {
+            // Show/Hide sits on the card's foot, level across a row of cards of one height.
+            Spacer(minLength: 0)
+
+            // The words the print colors with it (the Hafs cards' count line), Show/Hide beside it, or
+            // under it when the two miss one line, never the count shrunk.
+            if let riwayahTag = effectiveLegendTag,
+               let count = TajweedLegendExamples.countLabel(QiraahTajweedStore.shared.ruleWordCounts(for: riwayahTag)[entry.key]) {
+                BesideOrBelow(spacing: 20) {
                     Text(count)
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(visible ? entry.color : .secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                } value: {
+                    visibilityLabel(visible, color: entry.color)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
-
-                Spacer(minLength: 4)
-
-                Label(visible ? "Hide" : "Show", systemImage: visible ? "eye.fill" : "eye.slash.fill")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(visible ? entry.color : .secondary)
+            } else {
+                visibilityLabel(visible, color: entry.color)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
         .contentShape(Rectangle())
@@ -204,14 +207,20 @@ struct TajweedLegendView: View {
             }
         }
         .opacity(visible ? 1 : 0.45)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(12)
         .contentSurface(rectangle: true)
         .overlay(
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .stroke(entry.color.opacity(0.35), lineWidth: 1)
         )
+    }
+
+    /// A quick card's Show / Hide at its foot.
+    private func visibilityLabel(_ visible: Bool, color: Color) -> some View {
+        Label(visible ? "Hide" : "Show", systemImage: visible ? "eye.fill" : "eye.slash.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(visible ? color : .secondary)
     }
 
     @ViewBuilder
@@ -238,13 +247,13 @@ struct TajweedLegendView: View {
                     .fill(item.color)
                     .frame(width: 10, height: 10)
 
+                // One board: more lines, never a shrink beside a short name (Abu, 2026-12-10).
                 VStack(alignment: .leading, spacing: 3) {
                     legendLine(item.transliteration)
                     legendLine(item.exactEnglishTranslation, primary: false)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+                .lineLimit(3)
             }
 
             countBadge(item)
@@ -290,69 +299,74 @@ struct TajweedLegendView: View {
         )
     }
 
+    /// Whose legend is on the page: Currently Reading, Hafs, then one submenu per qiraah.
+    private var previewMenu: some View {
+        Menu {
+            Button {
+                settings.hapticFeedback()
+                withAnimation { previewTag = nil }
+            } label: {
+                Label("Currently Reading", systemImage: previewTag == nil ? "checkmark" : "book")
+            }
+
+            Divider()
+
+            Button {
+                settings.hapticFeedback()
+                withAnimation { previewTag = Settings.Riwayah.hafsTag }
+            } label: {
+                selectionLabel(Settings.Riwayah.option(for: Settings.Riwayah.hafsTag).displayLabel(), tag: Settings.Riwayah.hafsTag)
+            }
+
+            // The same nested grammar as the riwayah picker everywhere else: one submenu
+            // per qiraah, each opening its two riwayat - not a flat list of all twenty. The
+            // six beta qiraat sit behind one Beta Riwayat door (2026-10-21): twelve rows were
+            // the legend's longest menu.
+            let groups = Settings.Riwayah.groups
+            ForEach(groups.filter { !$0.isBeta }) { group in
+                teacherMenu(group)
+            }
+
+            let beta = groups.filter(\.isBeta)
+            if !beta.isEmpty {
+                Menu {
+                    ForEach(beta) { group in
+                        teacherMenu(group)
+                    }
+                } label: {
+                    Label("Beta Riwayat", systemImage: "testtube.2")
+                }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(previewTag.map { optionLabel(forTag: $0) }
+                     ?? String(localized: "\(optionLabel(forTag: currentRiwayahLegendTag ?? Settings.Riwayah.hafsTag)) (reading)"))
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(settings.accentColor.color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .conditionalGlassEffect()
+        }
+        .fixedMenuOrder()
+    }
+
     /// The riwayah preview row: a menu naming whose legend is on the page, plus the compare toggle.
     /// Previewing never changes the reading riwayah - it only swaps which color code is explained below.
     private var riwayahPreviewCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
+            // The menu drops under "Showing" when the two miss one line, rather than a long riwayah
+            // shrinking (Abu, 2026-12-10: "it's chopped").
+            BesideOrBelow(spacing: 24, lineSpacing: 8) {
                 Text("Showing")
                     .font(.subheadline.weight(.semibold))
-
-                Spacer(minLength: 8)
-
-                Menu {
-                    Button {
-                        settings.hapticFeedback()
-                        withAnimation { previewTag = nil }
-                    } label: {
-                        Label("Currently Reading", systemImage: previewTag == nil ? "checkmark" : "book")
-                    }
-
-                    Divider()
-
-                    Button {
-                        settings.hapticFeedback()
-                        withAnimation { previewTag = Settings.Riwayah.hafsTag }
-                    } label: {
-                        selectionLabel(Settings.Riwayah.option(for: Settings.Riwayah.hafsTag).displayLabel(), tag: Settings.Riwayah.hafsTag)
-                    }
-
-                    // The same nested grammar as the riwayah picker everywhere else: one submenu
-                    // per qiraah, each opening its two riwayat - not a flat list of all twenty. The
-                    // six beta qiraat sit behind one Beta Riwayat door (2026-10-21): twelve rows were
-                    // the legend's longest menu.
-                    let groups = Settings.Riwayah.groups
-                    ForEach(groups.filter { !$0.isBeta }) { group in
-                        teacherMenu(group)
-                    }
-
-                    let beta = groups.filter(\.isBeta)
-                    if !beta.isEmpty {
-                        Menu {
-                            ForEach(beta) { group in
-                                teacherMenu(group)
-                            }
-                        } label: {
-                            Label("Beta Riwayat", systemImage: "testtube.2")
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Text(previewTag.map { optionLabel(forTag: $0) }
-                             ?? String(localized: "\(optionLabel(forTag: currentRiwayahLegendTag ?? Settings.Riwayah.hafsTag)) (reading)"))
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.6)
-
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption2.weight(.semibold))
-                    }
-                    .foregroundStyle(settings.accentColor.color)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .conditionalGlassEffect()
-                }
-                .fixedMenuOrder()
+            } value: {
+                previewMenu
             }
 
             Text("Preview any riwayah's tajweed color code here without changing what you are reading.")
@@ -503,17 +517,15 @@ struct TajweedLegendView: View {
             LazyVStack(alignment: .leading, spacing: 10) {
                 ForEach(ruleSections) { section in
                     VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .firstTextBaseline) {
+                        // The Arabic drops under the name when the two miss one line, never shrunk
+                        // (Abu, 2026-12-10: "it's chopped").
+                        BesideOrBelow(spacing: 22) {
                             Text(section.english.localizedDisplay)
                                 .font(.subheadline.weight(.semibold))
-
-                            Spacer(minLength: 6)
-
+                        } value: {
                             Text(section.arabic)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
                         }
 
                         if !section.description.isEmpty {
@@ -739,17 +751,15 @@ struct TajweedLegendView: View {
     private func compareCardShell<Rows: View>(title: String, arabic: String,
                                               @ViewBuilder rows: () -> Rows) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
+            // The Arabic drops under the title when the two miss one line, never shrunk (Abu,
+            // 2026-12-10: "it's chopped").
+            BesideOrBelow(spacing: 22) {
                 Text(title)
                     .font(.subheadline.weight(.semibold))
-
-                Spacer(minLength: 6)
-
+            } value: {
                 Text(arabic)
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
             }
 
             LazyVGrid(columns: quickLegendColumns, alignment: .leading, spacing: 6) {
@@ -783,11 +793,11 @@ struct TajweedLegendView: View {
                 .fill(color)
                 .frame(width: 8, height: 8)
 
+            // A second line rather than a shrink beside a short name (Abu, 2026-12-10: "it's chopped").
             Text(english)
                 .font(.caption2)
                 .foregroundStyle(.primary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .lineLimit(2)
 
             if let count {
                 Spacer(minLength: 2)
@@ -1413,7 +1423,8 @@ struct TajweedLegendView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
 
-                        LazyVGrid(columns: quickLegendColumns, alignment: .leading, spacing: 10) {
+                        // Rows as tall as their tallest card, as the Hafs cards' are.
+                        SummaryTileGrid(columns: 2, spacing: 10, alignment: .top) {
                             ForEach(entries) { entry in
                                 riwayahQuickCard(entry)
                             }
@@ -2651,8 +2662,7 @@ struct TajweedPhraseExampleRow: View {
                 Text(TajweedLegendExamples.reference(surah: example.surah, ayah: example.ayah))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .lineLimit(2)
                 Spacer(minLength: 4)
                 Text(styled)
                     .font(Font.arabic(appearance.quranDisplayFace, size: 26))
