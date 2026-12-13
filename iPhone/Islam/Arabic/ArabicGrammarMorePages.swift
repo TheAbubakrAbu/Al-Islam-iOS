@@ -495,7 +495,7 @@ struct GrammarNegationView: View {
 
 /// Which word of no goes with which time: maa and lam over the past, laa over now, lan over what is to
 /// come, on one arrow that runs the way the interface reads (right to left in Arabic and Urdu).
-private struct NegationTimeline: View {
+struct NegationTimeline: View {
     @Environment(\.appearance) private var appearance
     var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
     var useFontArabic: Bool = Settings.shared.useFontArabic
@@ -758,7 +758,7 @@ struct GrammarFaatihaView: View {
 
 /// One ayah's words across the top, right to left, and under each its kind, its job, its case and the
 /// sign that shows it: the four questions of i'raab as a table.
-private struct IraabGrid: View {
+struct IraabGrid: View {
     struct Word: Identifiable {
         var id: String { arabic }
         let arabic: String
@@ -906,7 +906,7 @@ enum QuranGrammarCounts {
 
 /// One count per row: the chart kit's ranked bars on the phone, the figures alone on the watch,
 /// which has no chart kit.
-private struct GrammarCountChart: View {
+struct GrammarCountChart: View {
     struct Row: Identifiable {
         let id: String
         let label: String

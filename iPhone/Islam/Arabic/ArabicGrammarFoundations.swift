@@ -1,413 +1,47 @@
 import SwiftUI
 
-// Arabic Grammar as a full reference (Abu, 2026-12-06: "Make a full Arabic grammar foundations that is
-// similar to tajweed foundations"). The resource was six pages (Basic Grammar, then Pronouns, Noun,
-// Plurals, Verb and Harf, 2026-10-28 to 11-30); it is now Tajweed Foundations' shape: an opening card,
-// one rule to a page in groups that read in order (the word, the noun, the verb, the sentence, then the
-// rest of the sentence and al-Faatiha parsed whole), a search, and the tools beside the pages. The six
-// pages kept their places, titles and words; the rest are ArabicGrammar*Pages.swift.
-//
-// Every page is a `GrammarPage` (ArabicGrammarViews.swift): the size slider, Hide English, tap a row to
-// hear it, and Previous | Next at its foot through the pages in this file's order
-// (`ArticleSequencePager`, the prophecies' and sunnahs' in-place turn). Every Quran phrase is the Hafs
-// text at its reference, byte for byte (Scripts/verify_grammar_quotes.py). Phone and watch; on the
-// watch the index is a plain list and the card, the search bar and the pager are not drawn.
+// Arabic Grammar, the course (Docs/Product/Grammar Course Design.md, 2026-12-12; Abu: "make it more
+// like the tajweed course, easier and organized, and don't just throw me in there"). The resource was
+// a reference of 31 pages in groups (2026-12-06); it is now one course of 35 lessons in 8 chapters, in
+// teaching order, in the Tajweed Course's look: the opening card with the chapters as a strip, Continue,
+// a card per chapter with its numbered lessons (a check once done), the quick reference, and a search
+// of the lessons. The catalog is GrammarCourse.swift; a lesson's page is GrammarLessonKit.swift. Every
+// Quran phrase is the Hafs text at its reference, byte for byte (Scripts/verify_grammar_quotes.py).
+// Phone and watch; the watch lists the chapters and lessons plainly.
 
-/// One page of Arabic Grammar, in the order the index lists it and Next turns through.
-enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
-    case overview, basics
-    case wordKinds, roots, pronouns, harf
-    case noun, gender, plurals, definite, fiveNouns, diptotes, pointing, derived
-    case verb, verbForms, weakVerbs, moods
-    case nominal, verbal, kaana, inna, idaafah, adjectives
-    case objects, haalTamyeez, exception, negation, conditional
-    // `inNumbers`, not `numbers`: the alphabet already has a "numbers" topic, and the two share an id space.
-    case faatiha, inNumbers
-    case terms
+// MARK: - The course
 
-    var id: String { rawValue }
-
-    /// The index's sections, in this order. `reference` is drawn with the tools beside the pages.
-    enum Group: CaseIterable {
-        case start, word, noun, verb, sentence, more, quran, reference
-
-        var title: String {
-            switch self {
-            case .start: return "START HERE"
-            case .word: return "THE WORD"
-            case .noun: return "THE NOUN"
-            case .verb: return "THE VERB"
-            case .sentence: return "THE SENTENCE"
-            case .more: return "SAYING MORE"
-            case .quran: return "READING THE QURAN"
-            case .reference: return "QUICK REFERENCE"
-            }
-        }
-
-        var topics: [ArabicGrammarTopic] { ArabicGrammarTopic.allCases.filter { $0.group == self } }
-    }
-
-    var group: Group {
-        switch self {
-        case .overview, .basics: return .start
-        case .wordKinds, .roots, .pronouns, .harf: return .word
-        case .noun, .gender, .plurals, .definite, .fiveNouns, .diptotes, .pointing, .derived: return .noun
-        case .verb, .verbForms, .weakVerbs, .moods: return .verb
-        case .nominal, .verbal, .kaana, .inna, .idaafah, .adjectives: return .sentence
-        case .objects, .haalTamyeez, .exception, .negation, .conditional: return .more
-        case .faatiha, .inNumbers: return .quran
-        case .terms: return .reference
-        }
-    }
-
-    /// The six pages from before 2026-12-06 keep their titles and captions word for word (their
-    /// translations are already in the catalog).
-    var title: String {
-        switch self {
-        case .overview: return String(localized: "Overview")
-        case .basics: return String(localized: "Basic Grammar")
-        case .wordKinds: return String(localized: "Noun, Verb or Harf")
-        case .roots: return String(localized: "Roots and Patterns")
-        case .pronouns: return String(localized: "Pronouns and Endings")
-        case .harf: return String(localized: "Basic Harf")
-        case .noun: return String(localized: "Basic Noun")
-        case .gender: return String(localized: "Masculine and Feminine")
-        case .plurals: return String(localized: "Plurals")
-        case .definite: return String(localized: "Definite and Indefinite")
-        case .fiveNouns: return String(localized: "The Five Nouns")
-        case .diptotes: return String(localized: "Nouns Without Tanween")
-        case .pointing: return String(localized: "This, That and Who")
-        case .derived: return String(localized: "Nouns Made from Verbs")
-        case .verb: return String(localized: "Basic Verb")
-        case .verbForms: return String(localized: "The Ten Verb Forms")
-        case .weakVerbs: return String(localized: "Weak Verbs")
-        case .moods: return String(localized: "The Present\u{2019}s Three Moods")
-        case .nominal: return String(localized: "The Nominal Sentence")
-        case .verbal: return String(localized: "The Verbal Sentence")
-        case .kaana: return String(localized: "Kaana and Its Sisters")
-        case .inna: return String(localized: "Inna and Its Sisters")
-        case .idaafah: return String(localized: "IDaafah")
-        case .adjectives: return String(localized: "Adjectives")
-        case .objects: return String(localized: "The Five Objects")
-        case .haalTamyeez: return String(localized: "Haal and Tamyeez")
-        case .exception: return String(localized: "Exception with Illaa")
-        case .negation: return String(localized: "Negation and Questions")
-        case .conditional: return String(localized: "If and Then")
-        case .faatiha: return String(localized: "Al-Faatiha, Word by Word")
-        case .inNumbers: return String(localized: "Grammar in Numbers")
-        case .terms: return String(localized: "Grammar Terms")
-        }
-    }
-
-    var caption: String {
-        switch self {
-        case .overview: return String(localized: "What grammar is, why it opens the Quran, and how to begin")
-        case .basics: return String(localized: "Gender, duals, plurals, and case endings")
-        case .wordKinds: return String(localized: "The three kinds of word, and the signs of each")
-        case .roots: return String(localized: "Three root letters, and the patterns built on them")
-        case .pronouns: return String(localized: "I, you, he: alone and as endings")
-        case .harf: return String(localized: "In, from, and, not: the little words")
-        case .noun: return String(localized: "The six endings and i\u{2019}raab")
-        case .gender: return String(localized: "Every noun is one or the other, and how to tell")
-        case .plurals: return String(localized: "For men, for women, and broken")
-        case .definite: return String(localized: "The book or a book, and what makes a noun definite")
-        case .fiveNouns: return String(localized: "Father, brother and the rest: the case in a long vowel")
-        case .diptotes: return String(localized: "Names and patterns with no tanween and no kasra")
-        case .pointing: return String(localized: "Pointing words, and the words that join a clause")
-        case .derived: return String(localized: "The doer, the done-to, the doing, the place and more")
-        case .verb: return String(localized: "Past, present, and command")
-        case .verbForms: return String(localized: "How added letters change what a verb means")
-        case .weakVerbs: return String(localized: "Roots with a waaw, a yaa or a hamzah, and doubled roots")
-        case .moods: return String(localized: "Raf\u{2019}, naSb and jazm, and the words that cause them")
-        case .nominal: return String(localized: "Mubtada\u{2019} and khabar: a sentence with no verb")
-        case .verbal: return String(localized: "The verb, its doer, and what it is done to")
-        case .kaana: return String(localized: "Was, became, remained: the khabar turns naSb")
-        case .inna: return String(localized: "Indeed, but, as if: the mubtada\u{2019} turns naSb")
-        case .idaafah: return String(localized: "The X of Y: two nouns joined, the second in jarr")
-        case .adjectives: return String(localized: "A describing word follows its noun in four things")
-        case .objects: return String(localized: "What, how, why, when and where, and with what")
-        case .haalTamyeez: return String(localized: "In what state, and in what respect")
-        case .exception: return String(localized: "Except: the noun after illaa, and its ending")
-        case .negation: return String(localized: "Laa, maa, lam, lan, laysa, and the question words")
-        case .conditional: return String(localized: "In, man, maa, idhaa and law: the if-sentence")
-        case .faatiha: return String(localized: "Every word of the Opening, parsed")
-        case .inNumbers: return String(localized: "Each ending, tense, mood and verb form, counted in the Quran")
-        case .terms: return String(localized: "Every term on these pages, in Arabic and English")
-        }
-    }
-
-    /// The page's name in Arabic, the term a teacher uses, in the plain spelling the Tajweed
-    /// Foundations index writes its names in.
-    var arabic: String {
-        switch self {
-        case .overview: return "النَّحوُ وَالصَّرف"
-        case .basics: return "مَبَادِئُ النَّحو"
-        case .wordKinds: return "أَقسَامُ الكَلِمَة"
-        case .roots: return "الجَذرُ وَالوَزن"
-        case .pronouns: return "الضَّمَائِر"
-        case .harf: return "الحُرُوف"
-        case .noun: return "إِعرَابُ الاسم"
-        case .gender: return "المُذَكَّرُ وَالمُؤَنَّث"
-        case .plurals: return "المُثَنَّى وَالجَمع"
-        case .definite: return "المَعرِفَةُ وَالنَّكِرَة"
-        case .fiveNouns: return "الأَسمَاءُ الخَمسَة"
-        case .diptotes: return "المَمنُوعُ مِنَ الصَّرف"
-        case .pointing: return "الإِشَارَةُ وَالمَوصُول"
-        case .derived: return "المُشتَقَّات"
-        case .verb: return "الفِعل"
-        case .verbForms: return "أَوزَانُ الفِعل"
-        case .weakVerbs: return "الفِعلُ المُعتَلّ"
-        case .moods: return "إِعرَابُ المُضَارِع"
-        case .nominal: return "الجُملَةُ الاسمِيَّة"
-        case .verbal: return "الجُملَةُ الفِعلِيَّة"
-        case .kaana: return "كَانَ وَأَخَوَاتُهَا"
-        case .inna: return "إِنَّ وَأَخَوَاتُهَا"
-        case .idaafah: return "الإِضَافَة"
-        case .adjectives: return "النَّعت"
-        case .objects: return "المَفَاعِيل"
-        case .haalTamyeez: return "الحَالُ وَالتَّميِيز"
-        case .exception: return "الاستِثنَاء"
-        case .negation: return "النَّفيُ وَالاستِفهَام"
-        case .conditional: return "الشَّرط"
-        case .faatiha: return "إِعرَابُ الفَاتِحَة"
-        case .inNumbers: return "النَّحوُ بِالأَرقَام"
-        case .terms: return "المُصطَلَحَات"
-        }
-    }
-
-    /// The Arabic on the page's badge where the alphabet's search lists it, and on the strips.
-    var specimen: String {
-        switch self {
-        case .overview: return "نَحۡوٌ"
-        case .basics: return "ال"
-        case .wordKinds: return "كَلِمَةٌ"
-        case .roots: return "فَعَلَ"
-        case .pronouns: return "هُوَ"
-        case .harf: return "حَرۡفٌ"
-        case .noun: return "ٱسۡمٌ"
-        case .gender: return "ـَةٌ"
-        case .plurals: return "جَمۡعٌ"
-        case .definite: return "ٱلۡ"
-        case .fiveNouns: return "أَبٌ"
-        case .diptotes: return "أَحۡمَدُ"
-        case .pointing: return "هَٰذَا"
-        case .derived: return "كَاتِبٌ"
-        case .verb: return "فِعۡلٌ"
-        case .verbForms: return "ٱسۡتَفۡعَلَ"
-        case .weakVerbs: return "قَالَ"
-        case .moods: return "لَمۡ"
-        case .nominal: return "مُبۡتَدَأٌ"
-        case .verbal: return "فَاعِلٌ"
-        case .kaana: return "كَانَ"
-        case .inna: return "إِنَّ"
-        case .idaafah: return "مُضَافٌ"
-        case .adjectives: return "نَعۡتٌ"
-        case .objects: return "مَفۡعُولٌ"
-        case .haalTamyeez: return "حَالٌ"
-        case .exception: return "إِلَّا"
-        case .negation: return "هَلۡ"
-        case .conditional: return "إِنۡ"
-        case .faatiha: return "ٱلۡحَمۡدُ"
-        case .inNumbers: return "عَدَدٌ"
-        case .terms: return "مُصۡطَلَحٌ"
-        }
-    }
-
-    /// SF Symbols that exist on iOS 15, the app's floor.
-    var systemImage: String {
-        switch self {
-        case .overview: return "doc.text.magnifyingglass"
-        case .basics: return "flag"
-        case .wordKinds: return "rectangle.split.3x1"
-        case .roots: return "leaf"
-        case .pronouns: return "person.2"
-        case .harf: return "link"
-        case .noun: return "tag"
-        case .gender: return "person.2.circle"
-        case .plurals: return "square.stack.3d.up"
-        case .definite: return "scope"
-        case .fiveNouns: return "5.circle"
-        case .diptotes: return "nosign"
-        case .pointing: return "hand.point.right"
-        case .derived: return "arrow.triangle.branch"
-        case .verb: return "bolt"
-        case .verbForms: return "10.circle"
-        case .weakVerbs: return "bandage"
-        case .moods: return "slider.horizontal.3"
-        case .nominal: return "text.alignright"
-        case .verbal: return "figure.walk"
-        case .kaana: return "clock.arrow.circlepath"
-        case .inna: return "checkmark.seal"
-        case .idaafah: return "link.circle"
-        case .adjectives: return "paintbrush"
-        case .objects: return "target"
-        case .haalTamyeez: return "eye"
-        case .exception: return "minus.circle"
-        case .negation: return "questionmark.circle"
-        case .conditional: return "arrow.triangle.turn.up.right.diamond"
-        case .faatiha: return "book"
-        case .inNumbers: return "chart.bar"
-        case .terms: return "character.book.closed"
-        }
-    }
-
-    /// What a searcher types for what the page is about, beyond its title and caption: the grammar's
-    /// own words in transliteration and Arabic. The index's search and the alphabet's both read them.
-    var keywords: [String] {
-        switch self {
-        case .overview: return ["nahw", "sarf", "grammar", "morphology", "syntax", "why learn", "how to start", "نحو", "صرف"]
-        case .basics: return ["gender", "dual", "plural", "case", "i'raab", "iraab", "beginner"]
-        case .wordKinds: return ["ism", "fi'l", "fil", "harf", "noun", "verb", "particle", "signs", "kalimah", "kalaam", "اسم", "فعل", "حرف", "كلمة"]
-        case .roots: return ["root", "pattern", "wazn", "awzan", "fa'ala", "jadhr", "jidhr", "morphology", "sarf", "جذر", "وزن", "ميزان"]
-        case .pronouns: return ["pronoun", "damir", "dameer", "huwa", "anta", "suffix", "ضمير"]
-        case .harf: return ["particle", "preposition", "harf jarr", "huroof", "حرف جر"]
-        case .noun: return ["i'raab", "iraab", "irab", "raf'", "nasb", "jarr", "nominative", "accusative", "genitive", "tanween", "mabni", "mabnee", "إعراب"]
-        case .gender: return ["masculine", "feminine", "mudhakkar", "muannath", "taa marbootah", "ta marbuta", "مذكر", "مؤنث"]
-        case .plurals: return ["dual", "muthanna", "sound plural", "broken plural", "جمع", "مثنى"]
-        case .definite: return ["ma'rifah", "marifa", "nakirah", "nakira", "al", "the", "definite article", "proper noun", "معرفة", "نكرة"]
-        case .fiveNouns: return ["abu", "akhu", "dhu", "hamu", "fu", "father", "brother", "asmaa khamsah", "الأسماء الخمسة"]
-        case .diptotes: return ["diptote", "mamnoo'", "mamnu min as-sarf", "no tanween", "triptote", "ممنوع من الصرف"]
-        case .pointing: return ["demonstrative", "relative pronoun", "ism ishaarah", "ism mawsool", "haadhaa", "dhaalika", "alladhee", "alladhi", "which", "who", "إشارة", "موصول", "الذي"]
-        case .derived: return ["active participle", "passive participle", "ism faa'il", "ism maf'ool", "masdar", "verbal noun", "ism makaan", "place", "elative", "comparative", "superlative", "af'al", "اسم فاعل", "اسم مفعول", "مصدر"]
-        case .verb: return ["past", "present", "command", "imperative", "madi", "mudari", "amr", "passive"]
-        case .verbForms: return ["forms", "measures", "awzan", "form ii", "form x", "derived verbs", "mazeed", "mazid", "if'aal", "istif'aal", "tafa''ala", "أوزان", "مزيد", "form i", "abwab", "abwaab", "nasara", "daraba", "fataha", "sami'a", "karuma", "hasiba", "quadriliteral", "four-letter", "ruba'i", "form xi", "أبواب", "رباعي"]
-        case .weakVerbs: return ["weak", "mu'tall", "hollow", "ajwaf", "defective", "naqis", "assimilated", "mithaal", "doubled", "mudaa'af", "hamzated", "mahmooz", "معتل", "أجوف", "ناقص", "مثال"]
-        case .moods: return ["mood", "subjunctive", "jussive", "indicative", "nasb", "jazm", "lan", "lam", "an", "kay", "laa an-naahiyah", "لن", "لم", "جزم", "نصب"]
-        case .nominal: return ["mubtada", "khabar", "subject", "predicate", "jumlah ismiyyah", "nominal sentence", "مبتدأ", "خبر", "جملة اسمية"]
-        case .verbal: return ["faa'il", "fa'il", "doer", "subject", "maf'ool bihi", "object", "jumlah fi'liyyah", "word order", "naa'ib al-faa'il", "فاعل", "مفعول به", "جملة فعلية"]
-        case .kaana: return ["kana", "kaana", "was", "asbaha", "laysa", "zaala", "sisters", "naaqis", "كان", "ليس", "أصبح"]
-        case .inna: return ["inna", "anna", "lakinna", "ka'anna", "layta", "la'alla", "sisters", "إن", "أن", "لكن", "ليت", "لعل"]
-        case .idaafah: return ["idafa", "idaafa", "possession", "mudaaf", "mudaf ilayh", "genitive construct", "of", "إضافة", "مضاف", "مضاف إليه"]
-        case .adjectives: return ["adjective", "na't", "sifah", "sifa", "agreement", "describe", "نعت", "صفة"]
-        case .objects: return ["objects", "maf'ool", "mutlaq", "li-ajlih", "fihi", "ma'ahu", "absolute object", "purpose", "time", "place", "zarf", "مفعول مطلق", "مفعول لأجله", "مفعول فيه", "ظرف"]
-        case .haalTamyeez: return ["haal", "hal", "circumstance", "state", "tamyeez", "tamyiz", "specification", "حال", "تمييز"]
-        case .exception: return ["istithnaa", "illaa", "except", "ghayr", "siwaa", "mustathnaa", "استثناء", "إلا", "غير"]
-        case .negation: return ["negation", "not", "laa", "maa", "lam", "lan", "laysa", "question", "hal", "a-", "man", "maadhaa", "kayfa", "ayna", "mataa", "نفي", "استفهام", "هل"]
-        case .conditional: return ["condition", "conditional", "shart", "jawab", "if", "in", "idhaa", "law", "man", "شرط", "إذا", "لو"]
-        case .faatiha: return ["fatiha", "fatihah", "al-fatiha", "opening", "i'raab", "parse", "parsing", "word by word", "الفاتحة", "إعراب"]
-        case .inNumbers: return ["numbers", "statistics", "stats", "count", "how many", "how often", "frequency", "majroor", "majrur", "mansoob", "mansub", "marfoo'", "marfu", "majzoom", "form i", "form ix", "maa", "إحصاء", "أرقام"]
-        case .terms: return ["glossary", "terms", "vocabulary", "definitions", "mustalahat", "مصطلحات"]
-        }
-    }
-
-    @ViewBuilder
-    var destination: some View {
-        switch self {
-        case .overview: GrammarOverviewView()
-        case .basics: ArabicBasicsView()
-        case .wordKinds: GrammarWordKindsView()
-        case .roots: GrammarRootsView()
-        case .pronouns: ArabicPronounsView()
-        case .harf: ArabicHarfView()
-        case .noun: ArabicNounView()
-        case .gender: GrammarGenderView()
-        case .plurals: ArabicPluralsView()
-        case .definite: GrammarDefiniteView()
-        case .fiveNouns: GrammarFiveNounsView()
-        case .diptotes: GrammarDiptotesView()
-        case .pointing: GrammarPointingView()
-        case .derived: GrammarDerivedNounsView()
-        case .verb: ArabicVerbView()
-        case .verbForms: GrammarVerbFormsView()
-        case .weakVerbs: GrammarWeakVerbsView()
-        case .moods: GrammarMoodsView()
-        case .nominal: GrammarNominalSentenceView()
-        case .verbal: GrammarVerbalSentenceView()
-        case .kaana: GrammarKaanaView()
-        case .inna: GrammarInnaView()
-        case .idaafah: GrammarIdaafahView()
-        case .adjectives: GrammarAdjectivesView()
-        case .objects: GrammarObjectsView()
-        case .haalTamyeez: GrammarHaalTamyeezView()
-        case .exception: GrammarExceptionView()
-        case .negation: GrammarNegationView()
-        case .conditional: GrammarConditionalView()
-        case .faatiha: GrammarFaatihaView()
-        case .inNumbers: GrammarNumbersView()
-        case .terms: GrammarTermsView()
-        }
-    }
-
-    /// What a shared link calls this page (`AppLink.grammar`, "?grammar=verb-forms"). Words are joined by
-    /// hyphens, the way Tajweed Foundations' keys are. A key that has shipped is never renamed: links
-    /// already sent carry it.
-    var linkKey: String {
-        switch self {
-        case .wordKinds: return "word-kinds"
-        case .fiveNouns: return "five-nouns"
-        case .verbForms: return "verb-forms"
-        case .weakVerbs: return "weak-verbs"
-        case .haalTamyeez: return "haal-tamyeez"
-        case .inNumbers: return "in-numbers"
-        default: return rawValue
-        }
-    }
-
-    /// The page a shared link names: its `linkKey`, or its raw value, in any case.
-    init?(linkKey: String) {
-        guard let topic = Self.allCases.first(where: {
-            $0.linkKey.caseInsensitiveCompare(linkKey) == .orderedSame
-                || $0.rawValue.caseInsensitiveCompare(linkKey) == .orderedSame
-        }) else { return nil }
-        self = topic
-    }
-
-    /// The id the page's Share button hands `AppLink.articlePage(id:)`. The Ask AI corpus does not carry
-    /// these pages yet, so the id is the page's own and not a corpus id.
-    var pageID: String { "Grammar-\(linkKey)" }
-
-    /// The page a page id belongs to (`AppLink.articlePage(id:)`).
-    static func topic(pageID: String) -> ArabicGrammarTopic? {
-        allCases.first { $0.pageID == pageID }
-    }
-
-    /// The pages in reading order, as the pager's Previous | Next names them.
-    static let readingOrder: [ArticlePageTurn.Neighbour] = allCases.map { .init(id: $0.rawValue, title: $0.title) }
-
-    /// The page with Previous | Next at its foot, turning in place through every page in the index's
-    /// order, wherever it is opened from: the index, a SEE ALSO row, the alphabet's search. The watch
-    /// has no pager: the page alone.
-    @ViewBuilder
-    var pagedDestination: some View {
-        #if os(iOS)
-        ArticleSequencePager(id: rawValue, pages: Self.readingOrder) { id in
-            if let topic = ArabicGrammarTopic(rawValue: id) {
-                topic.destination
-            }
-        }
-        #else
-        destination
-        #endif
-    }
-}
-
-// MARK: - The index
-
-/// The Arabic Grammar resource (Islam tab): the card, the pages by group, the quick reference and the
-/// resources beside it, and a search of the pages.
 struct ArabicGrammarView: View {
     @Environment(\.appearance) private var appearance
+    @ObservedObject private var progress = GrammarLessonProgress.shared
 
     @State private var searchText = ""
 
     #if os(iOS)
     @State private var barsCollapsed = false
-    /// The page a door in the card opened. The doors are Buttons in ONE List row writing this, with one
-    /// destination on the List (two NavigationLinks in one row both fire on any tap).
-    @State private var heroTopic: ArabicGrammarTopic?
+    /// The chapter a capsule in the card asked for: the List scrolls to its card.
+    @State private var scrollTarget: GrammarChapter?
     #endif
 
     private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// Every page with its folded search key (title, caption, Arabic name, keywords and the section it
-    /// sits in), built once, never per keystroke.
+    private var accent: Color { appearance.accent }
+
+    /// Each written lesson's reading time, worked out once (a lesson is rebuilt from its strings on
+    /// every read, and the rows would read all 35 on every body pass).
+    private static let minutes: [ArabicGrammarTopic: Int] = Dictionary(
+        uniqueKeysWithValues: ArabicGrammarTopic.lessons.compactMap { topic in topic.lesson.map { (topic, $0.minutes) } })
+
+    /// Every lesson with its folded search key (title, caption, Arabic name, reading, keywords, the
+    /// chapter, and the terms it teaches in English and Arabic), built once, never per keystroke.
     private static let searchIndex: [(topic: ArabicGrammarTopic, key: String)] = ArabicGrammarTopic.allCases.map { topic in
-        let words = [topic.title, topic.caption, topic.arabic, topic.specimen, topic.group.title,
-                     topic.group.title.localizedDisplay] + topic.keywords
+        var words = [topic.title, topic.caption, topic.arabic, topic.specimen, topic.reading,
+                     topic.chapter?.title ?? ""] + topic.keywords
+        for term in topic.lesson?.terms ?? [] { words += [term.english, term.arabic, term.reading] }
         return (topic: topic, key: IslamArticles.fold(words.joined(separator: " ")))
     }
 
-    /// Every term has to hit, the rule Tajweed Foundations searches by.
+    /// Every word has to hit, the rule the Tajweed Course searches by.
     private var results: [ArabicGrammarTopic] {
         let terms = IslamArticles.fold(query).split(separator: " ").map(String.init)
         guard !terms.isEmpty else { return [] }
@@ -415,56 +49,61 @@ struct ArabicGrammarView: View {
         return SearchRank.sorted(matched, by: query) { topic in [topic.title, topic.arabic] }
     }
 
-    private func topicLink(_ topic: ArabicGrammarTopic) -> some View {
-        NavigationLink(destination: LazyDestination { topic.pagedDestination }) {
-            GrammarTopicRow(topic: topic)
-        }
-    }
-
     #if DEBUG
-    /// `-grammarTopic <rawValue>`: that page pushed as the index appears, for screenshots.
+    /// `-grammarTopic <id>` (any lesson id, link key or old page id): that lesson pushed as the course
+    /// appears, for screenshots.
     @State private var debugOpenTopic = false
     private static var debugTopic: ArabicGrammarTopic? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let idx = arguments.firstIndex(of: "-grammarTopic"), arguments.indices.contains(idx + 1) else { return nil }
-        return ArabicGrammarTopic(rawValue: arguments[idx + 1])
+        return ArabicGrammarTopic.named(arguments[idx + 1])
     }
     #endif
 
     var body: some View {
+        #if os(iOS)
+        ScrollViewReader { proxy in
+            list
+                .onChange(of: scrollTarget) { target in
+                    guard let target else { return }
+                    withAnimation(appearance.reduceAnimations ? nil : .easeInOut(duration: 0.3)) {
+                        proxy.scrollTo(Self.chapterAnchor(target), anchor: .top)
+                    }
+                    scrollTarget = nil
+                }
+        }
+        #else
+        list
+        #endif
+    }
+
+    private var list: some View {
         List {
             Group {
                 if query.isEmpty {
                     #if os(iOS)
-                    Section {
-                        GrammarFoundationsHero(open: $heroTopic)
-                            .articleCardRow()
-                    }
+                    heroSection
                     #endif
+                    continueSection
 
-                    ForEach(ArabicGrammarTopic.Group.allCases.filter { $0 != .reference }, id: \.self) { group in
-                        // The titles stay English in the code: the search index folds them.
-                        Section(header: Text(group.title.localizedDisplay)) {
-                            ForEach(group.topics) { topicLink($0) }
-                        }
-                    }
+                    ForEach(GrammarChapter.allCases) { chapterSection($0) }
 
                     referenceSection
 
                     learnMoreSection
 
                     Section(footer:
-                        Text("Every Quran example on these pages is the Hafs an Aasim text in the mushaf\u{2019}s own spelling, with its surah and ayah beside it.")
+                        Text("Every Quran example in these lessons is the Hafs an Aasim text in the mushaf\u{2019}s own spelling, with its surah and ayah beside it. Example ayahs play in your chosen reciter.")
                     ) { EmptyView() }
                 } else {
                     let matches = results
                     if matches.isEmpty {
                         Section {
-                            EmptyStateView("No grammar pages match \"\(query)\".", symbol: "magnifyingglass", size: .page)
+                            EmptyStateView("No lessons match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                         }
                     } else {
-                        Section(header: SectionPillHeader(title: String(localized: "PAGES"), count: matches.count)) {
-                            ForEach(matches) { topicLink($0) }
+                        Section(header: SectionPillHeader(title: String(localized: "LESSONS"), count: matches.count)) {
+                            ForEach(matches) { lessonLink($0) }
                         }
                     }
                 }
@@ -472,7 +111,7 @@ struct ArabicGrammarView: View {
             .themedListRowBackground()
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search grammar"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search lessons"))
         .applyConditionalListStyle()
         #else
         // Before the bottom bar: insets added first sit nearest the content.
@@ -480,7 +119,7 @@ struct ArabicGrammarView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search grammar"),
+                               placeholder: String(localized: "Search lessons"),
                                share: PageShare(link: .resource("arabicGrammar"), title: String(localized: "Arabic Grammar")))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -490,15 +129,11 @@ struct ArabicGrammarView: View {
         }
         #endif
         .navigationTitle("Arabic Grammar")
-        #if os(iOS)
-        .pushDestination(isPresented: Binding(
-            get: { heroTopic != nil },
-            set: { if !$0 { heroTopic = nil } }
-        )) {
-            if let heroTopic { heroTopic.pagedDestination }
-        }
-        #endif
+        // Ask AI at the top right, over the whole course, in place of the Islam Settings gear (Abu,
+        // 2026-12-13: "Remove put ask ai like tajweed"); the Islam tab's door leaves this page alone.
+        .articleAIButton(article: "Grammar-course") { ArabicGrammarTopic.courseAIArticle() }
         #if DEBUG
+        // On the List itself: a hook on a lesson row only fires once that lazy row scrolls into view.
         .debugPushDestination(isPresented: $debugOpenTopic) {
             if let topic = Self.debugTopic { topic.pagedDestination }
         }
@@ -510,12 +145,159 @@ struct ArabicGrammarView: View {
         #endif
     }
 
+    // MARK: The card
+
+    #if os(iOS)
+    /// The course's opening card: what it is, its size, and the chapters as a strip of numbered
+    /// capsules (each scrolls to its chapter, filled once every lesson in it is done).
+    private var heroSection: some View {
+        let lessons = ArabicGrammarTopic.lessons
+        let doneCount = lessons.filter { progress.isDone($0.rawValue) }.count
+        let written = Self.minutes.count == lessons.count
+        let total = Self.minutes.values.reduce(0, +)
+        var stats = [
+            ResourceHeroStat(lessons.count.formatted(), String(localized: "lessons")),
+            ResourceHeroStat(GrammarChapter.allCases.count.formatted(), String(localized: "chapters")),
+        ]
+        if written { stats.append(ResourceHeroStat(Self.duration(total), String(localized: "in all"))) }
+        return ResourceHeroSection(ResourceHero(
+            eyebrow: String(localized: "LEARN ARABIC GRAMMAR"),
+            systemImage: "graduationcap.fill",
+            headline: String(localized: "Understand the Quran\u{2019}s Arabic, one step at a time"),
+            message: String(localized: "Thirty-five short lessons in teaching order. Each explains one idea in plain English, names every term in English and Arabic, shows each part of a Quran ayah in its own colour with its job under it, and asks one question after each step."),
+            stats: stats
+        ) {
+            VStack(alignment: .leading, spacing: 10) {
+                chapterStrip
+                if doneCount > 0 {
+                    VStack(alignment: .leading, spacing: 6) {
+                        ProgressView(value: Double(doneCount), total: Double(lessons.count))
+                            .tint(accent)
+                        Text("\(doneCount) of \(lessons.count) lessons done")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(accent)
+                    }
+                }
+            }
+        }.folding(.message))
+    }
+
+    private var chapterStrip: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("CHAPTERS")
+                .font(.system(size: 9, weight: .heavy))
+                .tracking(AppLanguage.letterSpacing(1.4))
+                .foregroundColor(accent)
+            WrappingHStack(spacing: 6, lineSpacing: 6) {
+                ForEach(GrammarChapter.allCases) { chapter in
+                    let topics = chapter.topics
+                    let complete = topics.allSatisfy { progress.isDone($0.rawValue) }
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        scrollTarget = chapter
+                    } label: {
+                        Text("\(chapter.rawValue)".localizedDigits)
+                            .font(.subheadline.weight(.heavy))
+                            .monospacedDigit()
+                            .foregroundColor(complete ? .white : accent)
+                            .frame(width: 34, height: 34)
+                            .background(Circle().fill(complete ? accent : accent.opacity(0.13)))
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(String(localized: "Chapter \(chapter.rawValue), \(chapter.title)"))
+                }
+            }
+        }
+    }
+    #endif
+
+    private static func duration(_ minutes: Int) -> String {
+        guard minutes >= 90 else { return String(localized: "\(minutes) minutes") }
+        let hours = (Double(minutes) / 60).rounded()
+        return String(localized: "\(Int(hours)) hours")
+    }
+
+    // MARK: Continue
+
+    @ViewBuilder
+    private var continueSection: some View {
+        if let next = ArabicGrammarTopic.continueLesson(done: progress.done), let number = next.number {
+            Section(header: Text("CONTINUE")) {
+                NavigationLink(destination: LazyDestination { next.pagedDestination }) {
+                    SettingsRowLabel(
+                        title: next.title,
+                        systemImage: "play.fill",
+                        subtitle: progress.done.isEmpty ? String(localized: "Start with Lesson 1")
+                                                        : String(localized: "Lesson \(number) of \(ArabicGrammarTopic.lessons.count)"),
+                        tint: accent
+                    )
+                    .padding(.vertical, 2)
+                }
+            }
+        }
+    }
+
+    // MARK: Chapters
+
+    /// A chapter's rows: its title card, then its lessons. One ForEach, so the strip's scroll finds the
+    /// title by the ForEach's own id.
+    private enum ChapterRow: Identifiable {
+        case title(GrammarChapter)
+        case lesson(ArabicGrammarTopic)
+
+        var id: String {
+            switch self {
+            case .title(let chapter): return ArabicGrammarView.chapterAnchor(chapter)
+            case .lesson(let topic): return topic.rawValue
+            }
+        }
+    }
+
+    static func chapterAnchor(_ chapter: GrammarChapter) -> String { "grammar-chapter-\(chapter.rawValue)" }
+
+    private func chapterSection(_ chapter: GrammarChapter) -> some View {
+        let topics = chapter.topics
+        let rows = [ChapterRow.title(chapter)] + topics.map { ChapterRow.lesson($0) }
+        return Section(header: Text("CHAPTER \(chapter.rawValue)")) {
+            ForEach(rows) { row in
+                switch row {
+                case .title(let chapter): chapterTitle(chapter, topics: topics)
+                case .lesson(let topic): lessonLink(topic)
+                }
+            }
+        }
+    }
+
+    private func chapterTitle(_ chapter: GrammarChapter, topics: [ArabicGrammarTopic]) -> some View {
+        let done = topics.filter { progress.isDone($0.rawValue) }.count
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(chapter.title)
+                .font(.headline.weight(.heavy))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(done > 0 ? String(localized: "\(done) of \(topics.count) done")
+                          : (topics.count == 1 ? String(localized: "1 lesson") : String(localized: "\(topics.count) lessons")))
+                .font(.caption2.weight(.bold))
+                .foregroundColor(done == topics.count ? accent : .secondary)
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// A lesson's row and its page: the chapter cards and the search results share it.
+    private func lessonLink(_ topic: ArabicGrammarTopic) -> some View {
+        NavigationLink(destination: LazyDestination { topic.pagedDestination }) {
+            GrammarLessonRow(topic: topic, done: progress.isDone(topic.rawValue), minutes: Self.minutes[topic])
+        }
+    }
+
     // MARK: Quick reference
 
     /// The glossary, then the alphabet's pages a grammar reader keeps going back to.
     private var referenceSection: some View {
         Section(header: Text("QUICK REFERENCE")) {
-            ForEach(ArabicGrammarTopic.Group.reference.topics) { topicLink($0) }
+            NavigationLink(destination: LazyDestination { ArabicGrammarTopic.terms.pagedDestination }) {
+                GrammarTopicRow(topic: .terms)
+            }
 
             #if os(iOS) && HAS_QURAN
             NavigationLink(destination: LazyDestination { QuranWordsView() }) {
@@ -556,7 +338,74 @@ struct ArabicGrammarView: View {
                 TajweedLinkLabel(systemImage: "waveform", title: String(localized: "Tajweed Foundations"),
                                  caption: String(localized: "Every rule of tajweed, one page each"))
             }
+
+            // The old Overview's door (its WHO WROTE IT DOWN section): how the dots and marks came to be
+            // written, the story Lesson 1 tells in short.
+            #if os(iOS)
+            ArticleDoorRow(door: .article("PreservationScriptView"))
+            #endif
         }
+    }
+}
+
+/// One lesson in the course: its number (a check once it is done), the title with its Arabic name
+/// across from it, what it teaches, and its minutes. The title takes the width first; the Arabic
+/// shrinks beside it, and at the accessibility sizes it is left out.
+struct GrammarLessonRow: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    let topic: ArabicGrammarTopic
+    let done: Bool
+    let minutes: Int?
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Group {
+                if done {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundColor(appearance.accent)
+                } else {
+                    Text(topic.number.map { String($0).localizedDigits } ?? "")
+                        .font(.caption.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(width: 26)
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(topic.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .layoutPriority(1)
+                    Spacer(minLength: 6)
+                    #if os(iOS)
+                    if !dynamicTypeSize.isAccessibilitySize {
+                        Text(topic.arabic)
+                            .font(appearance.islamArabicFont(base: 15, relativeTo: .subheadline))
+                            .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                            .foregroundColor(appearance.accent)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.55)
+                            .frame(maxWidth: 120, alignment: .trailing)
+                            .accessibilityHidden(true)
+                    }
+                    #endif
+                }
+                Text(minutes.map { String(localized: "\(topic.caption) \u{00B7} \($0) min") } ?? topic.caption)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(done ? String(localized: "Done") : "")
     }
 }
 
@@ -634,112 +483,542 @@ struct GrammarRelatedSection: View {
     }
 }
 
-#if os(iOS)
-/// The index's opening card (`ResourceHero`), the way Tajweed Foundations opens on the colors it
-/// teaches: the three kinds of word every page is built from, each a door to its page.
-private struct GrammarFoundationsHero: View {
-    @Environment(\.appearance) private var appearance
-    @Binding var open: ArabicGrammarTopic?
 
-    private struct Door: Identifiable {
-        let topic: ArabicGrammarTopic
-        let name: String
-        let arabic: String
-        let gloss: String
+#if DEBUG && os(iOS)
+// MARK: - THROWAWAY design probe (2026-12-12)
+// One course lesson (The Nominal Sentence) in the proposed layout, with three Quran-card styles to choose
+// from: `-launchTabIslam -islamDestination arabicGrammar -grammarProbe a|b|c`, and
+// `-grammarProbeOnly hero,words,idea,see,remember,check,next` to bring lower cards up for a screenshot.
+// Delete this whole block (and its hook in IslamView) once a style is chosen.
 
-        var id: String { topic.rawValue }
+enum GrammarProbe {
+    static var style: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let idx = arguments.firstIndex(of: "-grammarProbe"), arguments.indices.contains(idx + 1) else { return nil }
+        return arguments[idx + 1]
     }
 
-    private static let doors: [Door] = [
-        Door(topic: .noun, name: String(localized: "Noun"), arabic: "اسم", gloss: String(localized: "a name")),
-        Door(topic: .verb, name: String(localized: "Verb"), arabic: "فعل", gloss: String(localized: "an action")),
-        // Harf, as the headline above says it, with particle as its gloss.
-        Door(topic: .harf, name: String(localized: "Harf"), arabic: "حرف", gloss: String(localized: "a particle")),
-    ]
+    static var only: Set<String>? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let idx = arguments.firstIndex(of: "-grammarProbeOnly"), arguments.indices.contains(idx + 1) else { return nil }
+        return Set(arguments[idx + 1].split(separator: ",").map(String.init))
+    }
+
+    enum Role {
+        case subject, predicate
+
+        var color: Color {
+            switch self {
+            case .subject: return .blue
+            case .predicate: return .orange
+            }
+        }
+
+        var english: String {
+            switch self {
+            case .subject: return "Subject"
+            case .predicate: return "Predicate"
+            }
+        }
+
+        var arabic: String {
+            switch self {
+            case .subject: return "مُبۡتَدَأ"
+            case .predicate: return "خَبَر"
+            }
+        }
+
+        var reading: String {
+            switch self {
+            case .subject: return "mubtada\u{2019}"
+            case .predicate: return "khabar"
+            }
+        }
+
+        var gloss: String {
+            switch self {
+            case .subject: return "what you talk about"
+            case .predicate: return "what you say about it"
+            }
+        }
+    }
+
+    struct Part: Identifiable {
+        let id = UUID()
+        let arabic: String
+        let role: Role?
+        var ending: String = ""
+    }
+
+    struct Piece: Identifiable {
+        let id = UUID()
+        let text: String
+        let role: Role?
+    }
+
+    struct Example: Identifiable {
+        let id = UUID()
+        let parts: [Part]
+        let surah: String
+        let reference: String
+        let reading: String
+        let translation: [Piece]
+        let why: String
+
+        var arabic: String { parts.map(\.arabic).joined(separator: " ") }
+    }
+
+    static let ikhlaas = Example(
+        parts: [Part(arabic: "ٱللَّهُ", role: .subject, ending: "damma  ـُ"),
+                Part(arabic: "ٱلصَّمَدُ", role: .predicate, ending: "damma  ـُ")],
+        surah: "Al-Ikhlaas", reference: "112:2", reading: "allaahu S-Samad",
+        translation: [Piece(text: "Allah", role: .subject), Piece(text: ", ", role: nil),
+                      Piece(text: "the Eternal Refuge", role: .predicate), Piece(text: ".", role: nil)],
+        why: "Both parts end in a damma: allaah-u, aS-Samad-u. That u-sound is raf\u{2019}.")
+
+    static let fath = Example(
+        parts: [Part(arabic: "مُّحَمَّدٞ", role: .subject, ending: "tanween  ـٌ"),
+                Part(arabic: "رَّسُولُ ٱللَّهِ", role: .predicate, ending: "damma  ـُ")],
+        surah: "Al-Fath", reference: "48:29", reading: "muHammadur rasoolu llaah",
+        translation: [Piece(text: "Muhammad", role: .subject), Piece(text: " is ", role: nil),
+                      Piece(text: "the Messenger of Allah", role: .predicate), Piece(text: ".", role: nil)],
+        why: "MuHammad has no al, so its u-sound is doubled into tanween: muHammad-un. Rasool-u has a plain damma.")
+
+    static let faatiha = Example(
+        parts: [Part(arabic: "ٱلۡحَمۡدُ", role: .subject, ending: "damma  ـُ"),
+                Part(arabic: "لِلَّهِ", role: .predicate, ending: "a phrase")],
+        surah: "Al-Faatiha", reference: "1:2", reading: "al-Hamdu lillaah",
+        translation: [Piece(text: "All praise", role: .subject), Piece(text: " is due ", role: nil),
+                      Piece(text: "to Allah", role: .predicate), Piece(text: ".", role: nil)],
+        why: "The predicate here is not one word but a phrase: li, to, with Allah after it.")
+}
+
+struct GrammarCourseProbe: View {
+    @Environment(\.appearance) private var appearance
+
+    private var style: String { GrammarProbe.style ?? "a" }
+
+    private func shows(_ card: String) -> Bool { GrammarProbe.only?.contains(card) ?? true }
 
     var body: some View {
-        ResourceHero(
-            eyebrow: String(localized: "ARABIC GRAMMAR"),
-            systemImage: "character.textbox.ar",
-            headline: String(localized: "Every word is a noun, a verb or a harf"),
-            message: String(localized: "Arabic grammar starts there. Then come the endings that show what each word is doing, the verb and its forms, and the sentences they build, with every rule shown in the Quran. Read the pages in order, or look a rule up."),
-            stats: [
-                ResourceHeroStat("\(ArabicGrammarTopic.allCases.count)".localizedDigits, String(localized: "pages")),
-                ResourceHeroStat("3".localizedDigits, String(localized: "kinds of word")),
-            ]
-        ) {
-            doorsView
-        }.folding(.message)
+        List {
+            Group {
+                if shows("hero") { hero }
+                if shows("words") { newWords }
+                if shows("idea") { idea }
+                if shows("see") { seeIt }
+                if shows("remember") { remember }
+                if shows("check") { check }
+                if shows("next") { next }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("The Nominal Sentence")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("Lesson 23 of 35")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            ToolbarItemGroup(placement: .navigationBarTrailing) {
+                Button {} label: { Image(systemName: "chevron.backward") }
+                Button {} label: { Image(systemName: "chevron.forward") }
+            }
+        }
     }
 
-    private var doorsView: some View {
-        let accent = appearance.accent
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("EVERY WORD IS ONE OF THREE")
-                .font(.system(size: 9, weight: .heavy))
-                .tracking(AppLanguage.letterSpacing(1.4))
-                .foregroundColor(accent)
+    // MARK: Hero
 
-            HStack(spacing: 6) {
-                ForEach(Self.doors) { door in
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        open = door.topic
-                    } label: {
-                        chip(door, accent: accent)
+    private var hero: some View {
+        Section {
+            ResourceHero(eyebrow: "CHAPTER 5 \u{00B7} THE SENTENCE", systemImage: "graduationcap.fill",
+                         headline: "The Nominal Sentence", arabic: "الجُملَةُ الاسمِيَّة", source: "al-jumlah al-ismiyyah",
+                         message: "A sentence that starts with a noun. It has two parts, and it needs no word for is.") {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.uturn.backward.circle")
+                        Text("Builds on: The Three Endings, Al and Tanween")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(door.name), \(door.gloss). Opens \(door.topic.title).")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    HStack {
+                        Spacer()
+                        Text("6 min").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+                    }
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
-            // Right to left, like the script: the noun first, on the right.
-            .environment(\.layoutDirection, .rightToLeft)
+            .articleCardRow()
         }
-        .padding(.top, 2)
     }
 
-    private func chip(_ door: Door, accent: Color) -> some View {
-        VStack(spacing: 2) {
-            Text(door.arabic)
-                .font(appearance.islamArabicFont(base: 20, relativeTo: .title3))
-                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                .foregroundColor(accent)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+    // MARK: New words
 
-            // The three chips' words are equals: they wrap, never shrink one by one (Abu, 2026-12-10:
-            // "it's chopped"). In Arabic and Urdu the name IS the Arabic word above it (اسم under
-            // اسم): said once.
-            if door.name != door.arabic {
-                Text(door.name)
-                    .font(.caption.weight(.semibold))
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Text(door.gloss)
-                .font(.caption2)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
+    private var newWords: some View {
+        Section(header: StudyStageHeader(systemImage: "character.book.closed.ar", title: "New Words",
+                                         blurb: "Two words you will meet in every lesson from here on.")) {
+            VStack(spacing: 10) {
+                HStack(alignment: .top, spacing: 10) {
+                    termCard(.subject)
+                    termCard(.predicate)
+                }
                 .fixedSize(horizontal: false, vertical: true)
+                .environment(\.layoutDirection, .rightToLeft)
+
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text("Also used:").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("مَرۡفُوع")
+                        .font(termFont(17))
+                        .arabicFontDesign(custom: appearance.useFontArabic && appearance.islamUsesCustomArabicFace)
+                    Text("raf\u{2019}, the u-ending (Lesson 8)").font(.caption).foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                }
+            }
+            .padding(.vertical, 6)
         }
-        // The three chips one height, whichever word wraps.
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.vertical, 8)
-        .padding(.horizontal, 6)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(accent.opacity(0.1))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .strokeBorder(accent.opacity(0.35), lineWidth: 1))
-        )
-        .contentShape(Rectangle())
-        // The words inside read left to right again.
+    }
+
+    private func termFont(_ size: CGFloat) -> Font {
+        appearance.useFontArabic ? appearance.islamArabicFont(base: size, relativeTo: .title) : .system(size: size)
+    }
+
+    private func termCard(_ role: GrammarProbe.Role) -> some View {
+        VStack(spacing: 4) {
+            Text(role.arabic)
+                .font(termFont(30))
+                .arabicFontDesign(custom: appearance.useFontArabic && appearance.islamUsesCustomArabicFace)
+                .foregroundColor(role.color)
+            Text(role.english)
+                .font(.headline)
+            Text(role.gloss)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Text(role.reading)
+                .font(.caption2.italic())
+                .foregroundStyle(.tertiary)
+        }
         .environment(\.layoutDirection, .leftToRight)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(role.color.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(role.color.opacity(0.35), lineWidth: 1))
+    }
+
+    // MARK: The idea
+
+    private var idea: some View {
+        Section(header: StudyStageHeader(systemImage: "lightbulb", title: "The Idea")) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text("Some sentences start with a noun. Arabic calls these nominal sentences, and every one has two parts:")
+                formula
+                Text("There is no word for is. Put the two parts side by side and the sentence is already complete.")
+                Text("Both parts end in the u-sound, raf\u{2019}: a damma, or tanween when the word has no al.")
+            }
+            .font(.body)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 6)
+        }
+    }
+
+    /// Subject + predicate = a sentence, right to left like the script.
+    private var formula: some View {
+        HStack(spacing: 8) {
+            formulaBox(.subject)
+            Image(systemName: "plus").font(.caption.weight(.heavy)).foregroundStyle(.secondary)
+            formulaBox(.predicate)
+        }
+        .frame(maxWidth: .infinity)
+        .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    private func formulaBox(_ role: GrammarProbe.Role) -> some View {
+        VStack(spacing: 2) {
+            Text(role.arabic)
+                .font(termFont(22))
+                .arabicFontDesign(custom: appearance.useFontArabic && appearance.islamUsesCustomArabicFace)
+                .foregroundColor(role.color)
+            Text(role.english).font(.caption.weight(.bold))
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(role.color.opacity(0.12)))
+    }
+
+    // MARK: See it
+
+    private var seeIt: some View {
+        Group {
+            Section(header: StudyStageHeader(systemImage: "book.closed", title: "See It in the Quran",
+                                             blurb: "Each colour is one part of the sentence. Tap play to hear it.")) {
+                stepLabel(1, "Both parts are raf\u{2019}", "Listen for the u-sound at the end of each part.")
+                card(GrammarProbe.ikhlaas)
+                card(GrammarProbe.fath)
+            }
+            Section {
+                stepLabel(2, "The predicate can be a phrase", "A little word like li (to) with its noun can be the whole predicate.")
+                card(GrammarProbe.faatiha)
+            }
+        }
+    }
+
+    private func stepLabel(_ number: Int, _ title: String, _ line: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text("\(number)")
+                .font(.caption.weight(.heavy))
+                .foregroundColor(appearance.accent)
+                .frame(width: 22, height: 22)
+                .background(Circle().fill(appearance.accent.opacity(0.14)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.subheadline.weight(.bold))
+                Text(line).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    @ViewBuilder
+    private func card(_ example: GrammarProbe.Example) -> some View {
+        switch style {
+        case "b": ProbeCardB(example: example)
+        case "c": ProbeCardC(example: example)
+        default: ProbeCardA(example: example)
+        }
+    }
+
+    // MARK: Remember, check, next
+
+    private var remember: some View {
+        Section(header: StudyStageHeader(systemImage: "pin", title: "Remember")) {
+            VStack(alignment: .leading, spacing: 10) {
+                bullet("A nominal sentence starts with a noun: the subject.")
+                bullet("The predicate says something about it. There is no word for is.")
+                bullet("Both are raf\u{2019}: they end in the u-sound.")
+            }
+            .padding(.vertical, 6)
+        }
+    }
+
+    private func bullet(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "circle.fill").font(.system(size: 6)).foregroundColor(appearance.accent)
+            Text(text).font(.subheadline).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var check: some View {
+        Section(header: StudyStageHeader(systemImage: "target", title: "Check Yourself", blurb: "Answer from the lesson, not from a guess.")) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Which word is the subject?").font(.subheadline.weight(.semibold))
+                Text("وَٱللَّهُ غَفُورٞ رَّحِيمٞ")
+                    .font(Font.arabic(Settings.hafsUthmaniFontName, size: 28, relativeTo: .title2))
+                    .arabicFontDesign(custom: true)
+                    .frame(maxWidth: .infinity)
+                ForEach(["ٱللَّهُ  Allah", "غَفُورٞ  ghafoor", "رَّحِيمٞ  raHeem"], id: \.self) { option in
+                    Text(option)
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.secondary.opacity(0.12)))
+                }
+            }
+            .padding(.vertical, 6)
+        }
+    }
+
+    private var next: some View {
+        Section(header: StudyStageHeader(systemImage: "arrow.turn.down.right", title: "Next Lesson")) {
+            SettingsRowLabel(title: "The Verbal Sentence", systemImage: "arrow.right.circle.fill",
+                             subtitle: "A sentence that starts with a verb: who did it, and to what", tint: appearance.accent,
+                             showsChevron: true)
+        }
+    }
+}
+
+// MARK: Card pieces shared by the three styles
+
+private struct ProbeCardHeader: View {
+    @Environment(\.appearance) private var appearance
+    let example: GrammarProbe.Example
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                TajweedCapsLabel("Quran")
+                Text("\(example.surah) \u{00B7} \(example.reference)")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            Image(systemName: "play.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundColor(.white)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(appearance.accent))
+        }
+    }
+}
+
+private struct ProbeTranslation: View {
+    let example: GrammarProbe.Example
+
+    var body: some View {
+        example.translation.reduce(Text("")) { line, piece in
+            line + Text(piece.text)
+                .foregroundColor(piece.role?.color ?? .primary)
+                .fontWeight(piece.role == nil ? .regular : .semibold)
+        }
+        .font(.subheadline)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct ProbeWhy: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "lightbulb.fill").font(.caption).foregroundColor(.yellow)
+            Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+private let probeQuranFont: (CGFloat) -> Font = { Font.arabic(Settings.hafsUthmaniFontName, size: $0, relativeTo: .title) }
+
+// MARK: Style A: word blocks
+
+private struct ProbeCardA: View {
+    let example: GrammarProbe.Example
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ProbeCardHeader(example: example)
+
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(example.parts) { part in
+                    VStack(spacing: 6) {
+                        Text(part.arabic)
+                            .font(probeQuranFont(30))
+                            .arabicFontDesign(custom: true)
+                            .foregroundColor(part.role?.color ?? .primary)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 2)
+                            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .fill((part.role?.color ?? .secondary).opacity(0.13)))
+                        if let role = part.role {
+                            VStack(spacing: 0) {
+                                Text(role.english).font(.caption.weight(.bold)).foregroundColor(role.color)
+                                Text(role.arabic).font(.caption2).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .environment(\.layoutDirection, .leftToRight)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .environment(\.layoutDirection, .rightToLeft)
+
+            VStack(alignment: .leading, spacing: 4) {
+                ProbeTranslation(example: example)
+                Text(example.reading).font(.caption.italic()).foregroundStyle(.tertiary)
+            }
+            ProbeWhy(text: example.why)
+        }
+        .padding(.vertical, 8)
+    }
+}
+
+// MARK: Style B: the ayah as one line, a coloured bar and label under each part
+
+private struct ProbeCardB: View {
+    let example: GrammarProbe.Example
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ProbeCardHeader(example: example)
+
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(example.parts) { part in
+                    VStack(spacing: 5) {
+                        Text(part.arabic)
+                            .font(probeQuranFont(34))
+                            .arabicFontDesign(custom: true)
+                            .foregroundColor(part.role?.color ?? .primary)
+                        if let role = part.role {
+                            Capsule().fill(role.color).frame(height: 3)
+                            Text("\(role.english) \u{00B7} \(role.arabic)")
+                                .font(.caption2.weight(.semibold))
+                                .foregroundColor(role.color)
+                                .fixedSize()
+                        }
+                    }
+                    .fixedSize()
+                    .environment(\.layoutDirection, .leftToRight)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .environment(\.layoutDirection, .rightToLeft)
+
+            Divider()
+            ProbeTranslation(example: example)
+            ProbeWhy(text: example.why)
+        }
+        .padding(.vertical, 8)
+    }
+}
+
+// MARK: Style C: the ayah, then a word-by-word breakdown
+
+private struct ProbeCardC: View {
+    let example: GrammarProbe.Example
+
+    private var ayah: Text {
+        example.parts.enumerated().reduce(Text("")) { line, item in
+            line + Text((item.offset == 0 ? "" : " ") + item.element.arabic).foregroundColor(item.element.role?.color ?? .primary)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ProbeCardHeader(example: example)
+
+            ayah
+                .font(probeQuranFont(34))
+                .arabicFontDesign(custom: true)
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
+
+            ProbeTranslation(example: example)
+
+            VStack(spacing: 0) {
+                ForEach(example.parts) { part in
+                    if let role = part.role {
+                        HStack(spacing: 12) {
+                            RoundedRectangle(cornerRadius: 2).fill(role.color).frame(width: 4, height: 34)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("\(role.english)  \(role.arabic)").font(.subheadline.weight(.semibold))
+                                Text(part.ending).font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 8)
+                            Text(part.arabic)
+                                .font(probeQuranFont(24))
+                                .arabicFontDesign(custom: true)
+                                .foregroundColor(role.color)
+                        }
+                        .padding(.vertical, 6)
+                    }
+                }
+            }
+            .padding(.horizontal, 10)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.secondary.opacity(0.08)))
+
+            ProbeWhy(text: example.why)
+        }
+        .padding(.vertical, 8)
     }
 }
 #endif

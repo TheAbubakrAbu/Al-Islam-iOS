@@ -66,10 +66,10 @@ final class SimilarHadithsPack: @unchecked Sendable {
             ?? Bundle.main.url(forResource: "SimilarHadiths", withExtension: "qpk")
     }
 
-    /// Every book's block fits the cache at once (the budget only bounds a corrupt header); a memory
-    /// warning still empties it (`purge`).
+    /// Every book's block stays in the cache once read (`keepsEveryBlock`: 8.0 MB decompressed on
+    /// 2026-12-13); a memory warning still empties it (`purge`).
     init?(url: URL) {
-        guard let container = QuranPackContainer(url: url, budget: 12 * 1024 * 1024) else { return nil }
+        guard let container = QuranPackContainer(url: url, keepsEveryBlock: true) else { return nil }
         var reader = QuranPackReader(bytes: container.eager)
         let count = reader.u32()
         guard count > 0, count == container.recordCount, count == container.blockCount else { return nil }
@@ -115,6 +115,9 @@ final class SimilarHadithsPack: @unchecked Sendable {
     }
 
     func purge() { container.purge() }
+
+    /// `QuranPackContainer.holdsEveryBlock`, for the test that holds the pack to it.
+    var cacheHoldsEveryBlock: Bool { container.holdsEveryBlock }
 
     private func decode(_ payload: ArraySlice<UInt8>) -> [SimilarHadithMatch] {
         var out: [SimilarHadithMatch] = []

@@ -5,11 +5,19 @@ import CoreLocation
 // Flight Mode's screens.
 //
 //   FlightModeView        the page: Prayer Settings > Flight Mode, and the sheet the Adhan tab raises
+//   FlightPassFrame       the one card every state of the mode wears: the sky of its hour, the
+//                         mode's name and state, and what the screen has to say
+//   FlightPass            that card on the ground: both ends and the route between them
+//   FlightAloftCard       that card in the air: the globe (FlightGlobe.swift) with the aircraft on
+//                         it, its speed, height and position
 //   FlightBoardSections   the flight's prayers as List sections; the page shows them, and in the
 //                         air the Adhan tab shows them in place of its own sky and prayer list
 //   FlightModeBanner      the Adhan tab's one row for a flight waiting for its first fix, for one
 //                         still to leave, and for the landing
-//   FlightSetupView       the optional part: where the flight lands, and the ticket's two times
+//   FlightLocationRow     the Adhan tab's location row in the air: the aircraft's place, not the
+//                         city the phone last found on the ground
+//   FlightDraft           a flight being put together: its ends, its times, what stops it starting
+//   FlightSetupView       the form for a flight already on: where it lands, the ticket's two times
 //   AirportPickerView     the bundled airport list, searched in English and the interface's language
 //
 // The model is FlightMode.swift; nothing here computes a prayer time.
@@ -68,11 +76,46 @@ enum FlightFormat {
         return measure.string(from: value).localizedDigits
     }
 
+    /// "51.2° N, 30.4° W": where the aircraft is, to a tenth of a degree (about ten kilometres),
+    /// which is as well as a route between two fixes knows it. The Adhan tab's own wording and
+    /// direction rules (`formatCoordinates`).
+    static func position(_ coordinate: FlightCoordinate) -> String {
+        let latDir = coordinate.latitude >= 0 ? String(localized: "N") : String(localized: "S")
+        let lonDir = coordinate.longitude >= 0 ? String(localized: "E") : String(localized: "W")
+        let lat = SymbolNumber.degrees(abs(coordinate.latitude), places: 1)
+        let lon = SymbolNumber.degrees(abs(coordinate.longitude), places: 1)
+        return SymbolNumber.rightToLeftLine(String(localized: "\(lat) \(latDir), \(lon) \(lonDir)"))
+    }
+
+    /// Why the GPS cannot follow the plane, in a few words.
+    static func locationProblem(_ problem: Settings.FlightLocationProblem) -> String {
+        switch problem {
+        case .off: return String(localized: "Location is off")
+        case .approximate: return String(localized: "Precise Location is off")
+        }
+    }
+
     /// Fragments of a status line with the dot between them that the language uses (the catalog's
     /// "%@ · %@", which Arabic and Urdu write with a bullet), never a dot typed here.
     static func dotted(_ parts: [String]) -> String {
         guard let first = parts.first else { return "" }
         return parts.dropFirst().reduce(first) { String(localized: "\($0) · \($1)") }
+    }
+
+    /// How long the GPS has to have been looking before a screen says so. On the ground a search
+    /// is answered within seconds, and a line that came and went every two minutes would be noise.
+    static let searchWorthSaying: TimeInterval = 20
+
+    /// One line of state for a flight that is on with nothing yet to follow, shared by the page's
+    /// card and the Adhan tab's row. `looking` is how long the GPS has been searching, when it is.
+    static func waitingStatus(for plan: FlightPlan, lookingFor looking: TimeInterval = 0) -> String {
+        let searching = String(localized: "Looking for GPS: hold your phone beside a window")
+        if looking >= searchWorthSaying {
+            return looking >= 60 ? dotted([searching, duration(looking)]) : searching
+        }
+        return plan.everAloft == true
+            ? searching
+            : String(localized: "Waiting for takeoff: open the app in the air, beside a window")
     }
 
     /// "Santa Ana (SNA)" for an airport, the city alone for a place that is not one.
@@ -111,9 +154,22 @@ enum FlightFormat {
 
 // MARK: - The page
 
-/// Flight Mode's one page. Off: what the mode is, the one button that turns it on, the optional
-/// door to the flight's details, the switch for the automatic question. On and waiting for a fix:
-/// what it is waiting for. With a board: the board, and the ways to change or end it.
+/// The page's one programmatic door: an end of the flight being put together, or the form of a
+/// flight already on. One optional, so the flag and the target cannot disagree and two can never
+/// be raised at once (`PushItemDestination`).
+private enum FlightDoor: Hashable {
+    case origin, destination, setup
+}
+
+/// Flight Mode's one page, under one card in every state (`FlightPass`). Off: the card with where
+/// the flight starts and, if wanted, where it lands, and the one button that turns the mode on;
+/// nothing has to be chosen. On and waiting for a fix: what it is waiting for. With a board: the
+/// board, and the ways to change or end it.
+///
+/// Abu, 2026-12-12: "Doesn't work unless i put my arrival. Need to make it simpler UI and
+/// prettier. Add support for no airports at all." The separate Add Your Flight form is gone from
+/// the start: the two ends are on the card, both optional, and the button works with either,
+/// both or neither.
 struct FlightModeView: View {
     private let settings = Settings.shared
     @ObservedObject private var flight = FlightMode.shared
@@ -123,112 +179,259 @@ struct FlightModeView: View {
     /// The place the flight would start from, and the city whose times stand while it waits.
     @ObservedObject private var live = LiveState.shared
     @State private var confirmsEnd = false
+    /// The flight being put together on the card while the mode is off.
+    @State private var draft = FlightDraft(existing: nil)
+    @State private var door: FlightDoor?
+    /// The prayer whose sky the card wears on the ground, read once as the page opens.
+    @State private var groundPeriod: String?
 
     var body: some View {
+        ScrollViewReader { proxy in
+            page
+                #if DEBUG
+                .onAppear { scrollForDebug(proxy) }
+                #endif
+        }
+    }
+
+    private var page: some View {
         List {
             Group {
                 if let timeline = flight.timeline {
-                    FlightBoardSections(timeline: timeline)
+                    FlightBoardSections(timeline: timeline,
+                                        pickDestination: timeline.plan.hasDestination ? nil : { open(.setup) })
                     manageSection(timeline.plan)
                 } else if let plan = flight.plan {
                     waitingSection(plan)
+                    locationProblemSection
                     manageSection(plan)
                 } else {
-                    // The button first: turning it on takes one tap, and the reading is for
-                    // whoever wants it.
-                    startSection
-                    detailsSection
-                    introSection
+                    setupSections
                 }
                 detectionSection
-                TravelingGuideDoors(explainer: .flight)
+                // The page's own two: how the mode works, and how to pray on board. The other
+                // travel guides are a tap further, on How Flight Mode Works.
+                TravelingGuideDoors(explainer: .flight, guides: ["PlanePrayerView"])
             }
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
         .navigationTitle(String(localized: "Flight Mode"))
-        .onAppear { flight.refresh() }
-        .confirmationDialog(String(localized: "End Flight Mode?"), isPresented: $confirmsEnd, titleVisibility: .visible) {
-            Button(String(localized: "End Flight Mode")) {
-                settings.hapticFeedback()
-                withAnimation { flight.end(arrived: false) }
+        .pushDestination(item: $door) { door in
+            switch door {
+            case .origin:
+                AirportPickerView(title: String(localized: "Departure Airport"), showsNearby: true, selection: $draft.origin)
+            case .destination:
+                AirportPickerView(title: String(localized: "Arrival Airport"), showsNearby: false, allowsNone: true,
+                                  selection: $draft.destination)
+            case .setup:
+                FlightSetupView(existing: flight.plan)
             }
-        } message: {
-            Text("Prayer times and notifications go back to the place your phone last found.")
+        }
+        .onAppear {
+            flight.refresh()
+            offerOrigin()
+            if groundPeriod == nil { groundPeriod = settings.skyPeriodName(at: Date()) }
+            #if DEBUG
+            applyDebugArguments()
+            #endif
+        }
+        .onChange(of: draft.origin) { _ in draft.estimateArrival() }
+        .onChange(of: draft.destination) { _ in draft.estimateArrival() }
+        .onChange(of: draft.departure) { _ in draft.estimateArrival() }
+        .onChange(of: flight.plan == nil) { off in
+            // A flight that has ended leaves a clean card behind it, not its own two ends.
+            guard off else { return }
+            draft = FlightDraft(existing: nil)
+            offerOrigin()
         }
     }
 
-    private var introSection: some View {
-        Section(header: Text("PRAYER TIMES IN THE AIR")) {
-            FlightIntroRow(systemImage: "airplane",
-                           title: String(localized: "Each prayer at the plane's own time"),
-                           text: String(localized: "A plane covers a time zone an hour, so the times for the city you left, or for the ground beneath you, are not when a prayer comes in for you. Flight Mode follows the plane and gives the time each prayer will reach it."))
-            FlightIntroRow(systemImage: "sun.horizon.fill",
-                           title: String(localized: "By the sun you can see"),
-                           text: String(localized: "From cruising height the sun sets about a quarter of an hour later than on the ground below, and dawn comes earlier. You pray, and break a fast, by the sky outside your own window, so the times allow for the height."))
-            FlightIntroRow(systemImage: "bell.fill",
-                           title: String(localized: "A notification for each one"),
-                           text: String(localized: "Once the plane's course is known, from GPS or from where you land, a notification is set for each prayer. They need no signal, so they arrive in airplane mode, with the phone's short tone instead of the adhan. After landing, the times are the arrival city's."))
-        }
+    private func open(_ target: FlightDoor) {
+        guard door == nil else { return }
+        settings.hapticFeedback()
+        door = target
     }
 
-    /// The one thing needed to start: a button. Nothing is typed (Abu, 2026-11-26: "do we need
-    /// both airports? ... shouldn't u be able to still tell?").
-    private var startSection: some View {
-        Section(footer: Text(startFooter.localizedDigits)) {
-            Button {
-                settings.hapticFeedback()
-                withAnimation { flight.turnOn() }
-            } label: {
+    #if DEBUG
+    /// `-flightScroll qibla|manage|automatic`: brings that part of the page up, for a screenshot
+    /// of what lies under the card.
+    private func scrollForDebug(_ proxy: ScrollViewProxy) {
+        guard let target = UserDefaults.standard.string(forKey: "flightScroll") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { proxy.scrollTo("flight.\(target)", anchor: .top) }
+    }
+
+    @State private var appliedDebugArguments = false
+
+    /// DEBUG launch arguments, for a simulator nobody can tap: `-flightDraftTo LHR` chooses where
+    /// the flight being put together lands, `-flightDoor origin|destination|setup` opens that door.
+    private func applyDebugArguments() {
+        guard !appliedDebugArguments else { return }
+        appliedDebugArguments = true
+        let defaults = UserDefaults.standard
+        if flight.plan == nil, let code = defaults.string(forKey: "flightDraftTo"),
+           let place = Airports.airport(code: code)?.place {
+            draft.destination = place
+        }
+        switch defaults.string(forKey: "flightDoor") {
+        case "origin": door = .origin
+        case "destination": door = .destination
+        case "setup": door = .setup
+        default: break
+        }
+    }
+    #endif
+
+    /// Where the flight leaves from, filled in once from where the phone last was: its airport,
+    /// or the place itself where no airport is near (Abu, 2026-11-26: "base it off last known
+    /// location for starting airport"). It can still be changed on the card.
+    private func offerOrigin() {
+        if draft.origin == nil { draft.origin = flight.lastKnownPlace() }
+    }
+
+    // MARK: Off
+
+    /// The card and the button. Nothing is typed (Abu, 2026-11-26: "do we need both airports? ...
+    /// shouldn't u be able to still tell?"): where it lands is the card's own optional slot, and
+    /// the ticket's two times show only once that is chosen.
+    @ViewBuilder
+    private var setupSections: some View {
+        Section {
+            FlightPass(origin: draft.origin, destination: draft.destination, period: groundPeriod,
+                       pickOrigin: { open(.origin) }, pickDestination: { open(.destination) }) {
+                Text("Prayer times that follow the plane")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        }
+
+        locationProblemSection
+
+        if draft.destination != nil {
+            Section(footer: Text(draft.arrivalFooter.localizedDigits)) {
+                FlightTimeRows(draft: $draft)
+            }
+        }
+
+        Section(footer: startFooter) {
+            Button(action: start) {
                 Text("Turn On Flight Mode")
                     .font(.body.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
             }
-            .tint(settings.accentColor.color)
+            .buttonStyle(.glassAction)
+            .disabled(!draft.canStart)
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
         }
     }
 
-    private var startFooter: String {
-        var sentences: [String] = []
-        if let place = flight.lastKnownPlace() {
-            sentences.append(String(localized: "Nothing to type: the flight starts from where your phone last was, \(FlightFormat.placeName(place))."))
-        } else {
-            sentences.append(String(localized: "Nothing to type: the flight starts from where your phone last was."))
-        }
-        sentences.append(String(localized: "In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open."))
-        return sentences.joined(separator: " ")
-    }
-
-    /// The secondary part: what makes the times surer, and is never required.
-    private var detailsSection: some View {
-        Section(header: Text("OPTIONAL"),
-                footer: Text("With where you land, every prayer of the flight is worked out before you board and its notification is set, so the times reach you even if GPS never reaches your seat.")) {
-            NavigationLink(destination: LazyDestination { FlightSetupView(existing: nil) }) {
-                SettingsRowLabel(title: String(localized: "Add Your Flight"), systemImage: "airplane.arrival",
-                                 subtitle: String(localized: "Where you land, and your ticket's times"),
-                                 tint: SettingsTint.prayer)
-            }
-            .tint(settings.accentColor.color)
+    /// What stops the flight starting, in red; otherwise how the mode finds the plane. What saying
+    /// where it lands adds is said where that is chosen, not here: one thought under the button.
+    @ViewBuilder
+    private var startFooter: some View {
+        if let problem = draft.problem {
+            Text(problem.localizedDigits).foregroundColor(.red)
+        } else if draft.destination == nil {
+            Text("In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open.")
         }
     }
 
-    /// On, with nothing yet to follow: what Flight Mode is waiting for and what brings it.
+    private func start() {
+        settings.hapticFeedback()
+        if draft.destination == nil {
+            withAnimation { flight.turnOn(from: draft.origin) }
+        } else if let plan = draft.plan(over: nil) {
+            withAnimation { flight.begin(plan) }
+        }
+    }
+
+    // MARK: On
+
+    /// On, with nothing yet to follow: what Flight Mode is waiting for, in a line, and whose
+    /// times stand meanwhile. While the GPS has been looking for a while it says so and for how
+    /// long, and holds the screen on, so the lock does not cut the search short
+    /// (`FlightMode.keepsScreenOn`).
     private func waitingSection(_ plan: FlightPlan) -> some View {
-        Section(footer: Text(waitingFooter(plan).localizedDigits)) {
-            FlightWaitingCard(plan: plan, open: nil)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+        Section {
+            TimelineView(.periodic(from: .now, by: 15)) { context in
+                let looking = flight.lookingForGPS(at: context.date)
+                FlightPass(origin: plan.origin, destination: nil, plane: 0, period: groundPeriod,
+                           badge: String(localized: "On"), pickDestination: { open(.setup) }) {
+                    if let problem = flight.locationProblem {
+                        Text(FlightFormat.locationProblem(problem))
+                            .font(.subheadline.weight(.semibold))
+                    } else {
+                        HStack(spacing: 8) {
+                            // On the ground a search is answered in seconds, and says nothing.
+                            if looking >= FlightFormat.searchWorthSaying {
+                                ProgressView()
+                                    .controlSize(.small)
+                                    .tint(.white)
+                            }
+                            Text(FlightFormat.waitingStatus(for: plan, lookingFor: looking).localizedDigits)
+                                .font(.subheadline.weight(.semibold))
+                        }
+                    }
+                }
+                .keepScreenAwake(while: flight.keepsScreenOn(at: context.date))
+            }
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
+        } footer: {
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                waitingFooter(plan, looking: flight.lookingForGPS(at: context.date))
+            }
         }
     }
 
-    private func waitingFooter(_ plan: FlightPlan) -> String {
-        var sentences = [String(localized: "In the air, open the app beside a window. GPS works in airplane mode, and its first fix starts the board: each prayer's time for where the plane will be.")]
-        if let here = settings.currentLocation?.displayCity, !here.isEmpty, plan.everAloft != true {
-            sentences.append(String(localized: "Until then the prayer times stay those of \(here)."))
+    /// Under the waiting card, one thought: whose times stand until the plane is found, or, once
+    /// the GPS has been looking for a few minutes, the way that needs no GPS at all.
+    @ViewBuilder
+    private func waitingFooter(_ plan: FlightPlan, looking: TimeInterval) -> some View {
+        if flight.locationProblem != nil {
+            EmptyView()
+        } else if looking >= Self.offersNoGPSAfter {
+            Text("No window? Choose where you land below, and the times are worked out without GPS.")
+        } else if let here = settings.currentLocation?.displayCity, !here.isEmpty, plan.everAloft != true {
+            Text("Until then the prayer times stay those of \(here).")
         }
-        sentences.append(String(localized: "No window? Choose where you land below, and the times are worked out without GPS."))
-        return sentences.joined(separator: " ")
+    }
+
+    /// How long the GPS looks before the page points at the other way to get the flight's times.
+    private static let offersNoGPSAfter: TimeInterval = 3 * 60
+
+    /// Location off for this app, or only approximate: the GPS can never follow the plane, and
+    /// nothing on the page would say why it "never finds" the flight. Said once, with the way to
+    /// mend it. A flight with both ends chosen still works: its times come from the ticket.
+    @ViewBuilder
+    private var locationProblemSection: some View {
+        if let problem = flight.locationProblem {
+            Section {
+                HStack(alignment: .top, spacing: 12) {
+                    AccentIconChip(systemImage: "location.slash.fill", tint: .orange)
+                        .accessibilityHidden(true)
+                    Text(problem == .off
+                         ? String(localized: "Location is off for \(AppIdentifiers.displayName) in the Settings app. Prayer times and the Qiblah need it.")
+                         : String(localized: "Precise Location is off for \(AppIdentifiers.displayName) in the Settings app. Flight Mode needs it to follow the plane."))
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.vertical, 2)
+
+                Button {
+                    settings.hapticFeedback()
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                    }
+                } label: {
+                    Text("Open Settings")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .tint(settings.accentColor.color)
+            }
+        }
     }
 
     /// A door and a button, each in its own card (Design Grammar, section 8: a card holds doors or
@@ -246,6 +449,7 @@ struct FlightModeView: View {
                     tint: SettingsTint.prayer)
             }
             .tint(settings.accentColor.color)
+            .id("flight.manage")
         }
 
         Section {
@@ -258,14 +462,25 @@ struct FlightModeView: View {
                     .contentShape(Rectangle())
             }
             .tint(settings.accentColor.color)
+            // On the button that asks, so the dialog comes out of it (Abu, 2026-12-12).
+            .confirmationDialog(String(localized: "End Flight Mode?"), isPresented: $confirmsEnd, titleVisibility: .visible) {
+                Button(String(localized: "End Flight Mode")) {
+                    settings.hapticFeedback()
+                    withAnimation { flight.end(arrived: false) }
+                }
+            } message: {
+                Text("Prayer times and notifications go back to the place your phone last found.")
+            }
         }
     }
 
     private var detectionSection: some View {
         Section(header: Text("AUTOMATIC")) {
+            // The long version is on How Flight Mode Works; here, what it does in a line.
             SettingsToggle(String(localized: "Ask When I Am Flying"),
-                           caption: String(localized: "When your phone settles at an airport, or its GPS shows a plane's speed and height, a notification and the Adhan tab ask whether to turn Flight Mode on. Nothing changes until you answer."),
+                           caption: String(localized: "At an airport, or when GPS shows a plane's speed and height."),
                            isOn: $adhanSettings.flightAutomatic)
+                .id("flight.automatic")
         }
     }
 }
@@ -344,6 +559,9 @@ struct FlightModeExplainer: View {
                     FlightIntroRow(systemImage: "bell.fill",
                                    title: String(localized: "A notification for each one"),
                                    text: String(localized: "Once the plane's course is known, from GPS or from where you land, a notification is set for each prayer. They need no signal, so they arrive in airplane mode, with the phone's short tone instead of the adhan. After landing, the times are the arrival city's."))
+                    FlightIntroRow(systemImage: "snowflake",
+                                   title: String(localized: "Over the far north"),
+                                   text: String(localized: "On a route over the Arctic the sun may not rise for a whole day in winter, or not set in summer. Five prayers are still due in every 24 hours, so there the times are estimated from the nearest place where the sun rises and sets, and the board marks each one as estimated."))
                 }
 
                 Section(header: Text("HOW IT WORKS")) {
@@ -353,7 +571,7 @@ struct FlightModeExplainer: View {
                                           String(localized: "In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open.")]
                                        .joined(separator: " "))
                     FlightIntroRow(systemImage: "airplane.arrival",
-                                   title: String(localized: "Add Your Flight"),
+                                   title: String(localized: "Choose Where You Land"),
                                    text: String(localized: "With where you land, every prayer of the flight is worked out before you board and its notification is set, so the times reach you even if GPS never reaches your seat."))
                     FlightIntroRow(systemImage: "questionmark.bubble.fill",
                                    title: String(localized: "Ask When I Am Flying"),
@@ -364,12 +582,18 @@ struct FlightModeExplainer: View {
                     FlightIntroRow(systemImage: "list.bullet",
                                    title: String(localized: "The flight's prayers on the Adhan tab"),
                                    text: String(localized: "In the air they stand in place of the sky and the prayer list, each at the time it reaches the plane."))
+                    FlightIntroRow(systemImage: "globe.americas.fill",
+                                   title: String(localized: "Where the plane is"),
+                                   text: String(localized: "A globe shows the plane on its route, with its speed, height and position, and where night has fallen. It is drawn from a map kept inside the app, so it needs no signal."))
                     FlightIntroRow(systemImage: "arrow.triangle.merge",
                                    title: String(localized: "Where to pray each one"),
                                    text: String(localized: "Once it knows where you land, the board says beside each prayer that comes in during the flight whether it may be joined with the prayer before it on the ground before you board, whether it can wait for the ground after you land, or whether its time ends in the air, so it is prayed on board."))
+                    FlightIntroRow(systemImage: "hourglass",
+                                   title: String(localized: "When a time ends"),
+                                   text: String(localized: "Fajr ends at sunrise. Dhuhr and Asr are to be prayed before the sun yellows, taken here as half an hour before sunset, and Maghrib and Isha before the middle of the night."))
                     FlightIntroRow(systemImage: "location.north.fill",
                                    title: String(localized: "Qiblah from your seat"),
-                                   text: String(localized: "A phone's compass cannot be trusted inside an aircraft, so this comes from the route. Face it if you can stand and turn; if you cannot, pray as you are able."))
+                                   text: String(localized: "This comes from the route, because a phone's compass cannot be trusted inside an aircraft; the seat-back map or the crew can confirm it. In an obligatory prayer, stand and face it if you are able, and turn if the plane turns. If you are not able, pray as you can."))
                     FlightIntroRow(systemImage: "airplane.arrival",
                                    title: String(localized: "After you land"),
                                    text: String(localized: "The arrival city's times and notifications take over, on its own clock, and Flight Mode ends by itself."))
@@ -378,10 +602,10 @@ struct FlightModeExplainer: View {
                 Section(header: Text("YOUR CHOICE")) {
                     FlightIntroRow(systemImage: "eye.fill",
                                    title: String(localized: "The sky decides"),
-                                   text: String(localized: "These times are a calculation. Where they and the sky disagree, go by the sky: Maghrib has not come while the sun is still in sight."))
+                                   text: String(localized: "These times are a calculation. Where they and the sky disagree, go by the sky: Maghrib has not come while the sun is still in sight, and Fajr is prayed once the dawn is sure. If you are fasting, stop eating at the time shown."))
                     FlightIntroRow(systemImage: "figure.walk",
                                    title: String(localized: "You are a traveler"),
-                                   text: String(localized: "As a traveler, Dhuhr, Asr and Isha are 2 rakahs, and Dhuhr may be joined with Asr, Maghrib with Isha."))
+                                   text: String(localized: "Once you have left your own city, Dhuhr, Asr and Isha are 2 rakahs, and Dhuhr may be joined with Asr, Maghrib with Isha. At an airport inside your own city they are still prayed in full, and scholars differ on joining there: Ibn al-Uthaymin allowed it when the second prayer would otherwise be missed on the flight, and Ibn Baz did not."))
                 }
 
                 TravelingGuideDoors()
@@ -410,6 +634,9 @@ struct FlightBoardSections: View {
     /// On the Adhan tab, the Learn More button under the board, raising How Flight Mode Works. The
     /// page has its own door to it, in LEARN MORE, and passes nil.
     var learnMore: (() -> Void)? = nil
+    /// On the page, for a flight followed with nowhere to land yet: the card's empty end opens
+    /// the form that asks where.
+    var pickDestination: (() -> Void)? = nil
 
     @ObservedObject private var flight = FlightMode.shared
 
@@ -420,7 +647,7 @@ struct FlightBoardSections: View {
         let aloft = flight.status == .inFlight
 
         Section {
-            FlightCard(timeline: timeline, open: open)
+            FlightCard(timeline: timeline, open: open, pickDestination: pickDestination)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
         }
@@ -437,21 +664,29 @@ struct FlightBoardSections: View {
         Section(header: Text("ON THIS FLIGHT"), footer: Text(onBoardFooter.localizedDigits)) {
             let onBoard = timeline.inFlight
             if onBoard.isEmpty {
-                EmptyStateView("No prayer comes in during this flight.", symbol: "airplane")
+                if plan.hasDestination {
+                    EmptyStateView("No prayer comes in during this flight.", symbol: "airplane")
+                } else {
+                    // With nowhere to land, the board only looks as far ahead as the course is held.
+                    EmptyStateView(String(localized: "No prayer comes in over the next \(FlightFormat.duration(FlightPlan.openEndedHorizon)).").localizedDigits,
+                                   symbol: "airplane")
+                }
             } else {
                 ForEach(onBoard) { FlightPrayerRow(event: $0, timeline: timeline, zone: nil) }
             }
         }
 
         if aloft {
-            Section(header: Text("QIBLAH FROM YOUR SEAT"),
-                    footer: Text("A phone's compass cannot be trusted inside an aircraft, so this comes from the route. Face it if you can stand and turn; if you cannot, pray as you are able.")) {
+            // Why it is not the compass, and what to do when the seat cannot be left, are on How
+            // Flight Mode Works and in the plane guide; the row says which way.
+            Section(header: Text("QIBLAH FROM YOUR SEAT")) {
                 FlightQiblaRow(timeline: timeline)
+                    .id("flight.qibla")
             }
         }
 
         if let destination = plan.destination {
-            let landed = Array(timeline.events.filter { $0.phase == .afterLanding }.prefix(4))
+            let landed = Array(timeline.events.filter { $0.phase == .afterLanding }.prefix(3))
             if !landed.isEmpty {
                 Section(header: Text("AFTER YOU LAND"),
                         footer: Text("In \(destination.spokenCity.cityDisplay), on its own clock (\(FlightFormat.zoneName(destination.timeZone))).")) {
@@ -476,186 +711,563 @@ struct FlightBoardSections: View {
         }
     }
 
-    /// Whose clock, how sure, and what a traveler prays.
+    /// Whose clock and, while nothing but the ticket says where the plane is, how sure. What a
+    /// traveler prays, and that the sky outranks the table, are on How Flight Mode Works: said
+    /// under every list they were a paragraph nobody read (Abu, 2026-12-12: "too much info").
     private var onBoardFooter: String {
         var sentences = [String(localized: "On your phone's clock (\(FlightFormat.zoneName(.current))).")]
         if plan.anchor == nil {
-            sentences.append(String(localized: "Estimated from your flight's times: allow about 10 minutes either way, and go by the sky you can see. Maghrib has not come while the sun is in sight."))
-        } else {
-            sentences.append(String(localized: "Corrected by GPS. A prayer more than two hours ahead still rests on the route the plane is expected to keep."))
+            sentences.append(String(localized: "Estimated: allow 10 minutes either way, and go by the sky you can see."))
         }
-        sentences.append(String(localized: "As a traveler, Dhuhr, Asr and Isha are 2 rakahs, and Dhuhr may be joined with Asr, Maghrib with Isha."))
         return sentences.joined(separator: " ")
     }
 }
 
-/// The flight: where from and to, how far along, when it lands, and how the times are known.
+/// The flight on the board. In the air it is the globe (`FlightAloftCard`); before takeoff, and in
+/// the minutes after the landing time, the pass with the route's arc.
 private struct FlightCard: View {
     let timeline: FlightTimeline
     let open: (() -> Void)?
+    /// On the page, the way to say where a followed flight lands; nil where the card is a button.
+    var pickDestination: (() -> Void)? = nil
 
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    @Environment(\.colorScheme) private var colorScheme
 
     private var plan: FlightPlan { timeline.plan }
 
     var body: some View {
-        let fill = TravelingModeBanner.fill(for: settings.accentColor.color, dark: colorScheme == .dark)
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-
         TimelineView(.periodic(from: .now, by: 30)) { context in
             let now = context.date
-            let aloft = now >= timeline.takeoff
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    Image(systemName: aloft ? "airplane" : "airplane.departure")
-                        .font(.system(size: 16, weight: .bold))
-                        .frame(width: 34, height: 34)
-                        .background(Circle().fill(Color.white.opacity(0.22)))
-                        .accessibilityHidden(true)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        routeTitle
-                            .font(.headline.weight(.bold))
-                        Text(routeCaption)
-                            .font(.caption)
-                            .opacity(0.9)
-                    }
-
-                    Spacer(minLength: 8)
-
-                    if open != nil {
-                        Image(systemName: "chevron.forward")
-                            .font(.footnote.weight(.semibold))
-                            .opacity(0.8)
-                            .accessibilityHidden(true)
-                    }
-                }
-
-                if aloft, plan.hasDestination {
-                    FlightProgressBar(fraction: fraction(at: now))
-                }
-
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(statusLine(at: now).localizedDigits)
-                        .font(.subheadline.weight(.semibold))
-                    if let next = nextLine(at: now) {
-                        Text(next.localizedDigits)
+            Group {
+                if let reading = timeline.reading(at: now) {
+                    FlightAloftCard(timeline: timeline, reading: reading, now: now, period: period(at: now),
+                                    showsChevron: open != nil,
+                                    pickDestination: open == nil ? pickDestination : nil)
+                } else {
+                    FlightPass(origin: plan.origin, destination: plan.destination,
+                               departs: plan.origin == nil ? nil : timeline.takeoff,
+                               arrives: plan.hasDestination ? timeline.landing : nil,
+                               plane: now >= timeline.takeoff ? 1 : 0,
+                               flown: now >= timeline.takeoff,
+                               period: period(at: now),
+                               badge: String(localized: "On"),
+                               pickDestination: open == nil ? pickDestination : nil,
+                               showsChevron: open != nil) {
+                        Text(statusLine(at: now).localizedDigits)
                             .font(.subheadline.weight(.semibold))
+                        if let next = FlightCard.nextLine(in: timeline, at: now) {
+                            Text(next.localizedDigits)
+                                .font(.subheadline.weight(.semibold))
+                        }
                     }
-                    Text(detailLine(at: now).localizedDigits)
-                        .font(.caption)
-                        .opacity(0.9)
                 }
-                .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundColor(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(shape.fill(fill))
-            .contentShape(shape)
             .onTapGesture {
                 guard let open else { return }
                 settings.hapticFeedback()
                 open()
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: open == nil ? .contain : .combine)
             .accessibilityAddTraits(open == nil ? [] : .isButton)
         }
     }
 
-    /// "JFK → LHR", the arrow pointing the way the row reads.
-    @ViewBuilder
-    private var routeTitle: some View {
-        if let destination = plan.destination {
-            HStack(spacing: 6) {
-                if let origin = plan.origin {
-                    // An origin that is not an airport (where the phone last was) goes by its name.
-                    Text(verbatim: origin.isAirport ? origin.code : origin.spokenCity.cityDisplay)
-                    Image(systemName: "arrow.forward")
-                        .font(.subheadline.weight(.bold))
-                        .accessibilityHidden(true)
-                }
-                Text(verbatim: plan.origin == nil ? destination.spokenCity.cityDisplay : destination.code)
-            }
-        } else {
-            Text("Flight Mode")
-        }
-    }
-
-    private var routeCaption: String {
-        switch (plan.origin, plan.destination) {
-        case let (origin?, destination?):
-            return String(localized: "\(origin.spokenCity.cityDisplay) to \(destination.spokenCity.cityDisplay)")
-        case let (nil, destination?):
-            return String(localized: "Flying to \(destination.name)")
-        case let (origin?, nil):
-            return String(localized: "From \(origin.spokenCity.cityDisplay), following the course the plane is flying")
-        default:
-            return String(localized: "Following the course the plane is flying")
-        }
-    }
-
-    private func fraction(at now: Date) -> Double {
-        let progress = plan.path.progress(at: now)
-        return progress.total > 0 ? min(1, max(0, progress.covered / progress.total)) : 0
+    /// The sky the card wears: the prayer that is in for the plane, so at Maghrib over the ocean
+    /// the card is the colour of the window.
+    private func period(at now: Date) -> String? {
+        timeline.current(at: now).map { settings.flightPrayer(for: $0).nameTransliteration }
     }
 
     private func statusLine(at now: Date) -> String {
         if now < timeline.takeoff {
             return String(localized: "Takes off in \(FlightFormat.duration(timeline.takeoff.timeIntervalSince(now)))")
         }
-        guard plan.hasDestination else { return String(localized: "In the air") }
-        if now >= timeline.landing { return String(localized: "Landing") }
-        return String(localized: "In the air · lands in \(FlightFormat.duration(timeline.landing.timeIntervalSince(now)))")
+        return String(localized: "Landing")
     }
 
     /// "Next: Fajr in 2h 37m": the one thing the card is opened for, wherever on the journey it falls.
-    private func nextLine(at now: Date) -> String? {
+    static func nextLine(in timeline: FlightTimeline, at now: Date) -> String? {
         guard let next = timeline.next(after: now) else { return nil }
         let name = Settings.shared.flightPrayer(for: next).displayName
         return String(localized: "Next: \(name) in \(FlightFormat.duration(next.time.timeIntervalSince(now)))")
     }
+}
 
-    /// How the times are known, and what the GPS said.
-    private func detailLine(at now: Date) -> String {
-        guard let anchor = plan.anchor else {
-            return now < timeline.takeoff
-                ? String(localized: "Flight Mode starts by itself at takeoff")
-                : String(localized: "Estimated from your flight's times · no GPS fix yet")
+/// In the air: the Earth with the aircraft in the middle of it, the flight's two ends and how fast
+/// and how high it is in the four corners (a globe leaves its corners free), and under it where it
+/// is. Below the tear line, the one thing the card is opened for, the next prayer, and the landing.
+///
+/// Abu, 2026-12-12: "too overwhelming too much info. Make it prettier. Also I still can't find my
+/// coordinates when I'm on a flight ... Would be cool to also tell me speed ... see the whole
+/// globe and I can see where I am on the plane".
+private struct FlightAloftCard: View {
+    let timeline: FlightTimeline
+    let reading: FlightReading
+    let now: Date
+    var period: String?
+    var showsChevron = false
+    /// On the page, for a flight with nowhere to land yet: the empty corner asks where.
+    var pickDestination: (() -> Void)? = nil
+
+    private var plan: FlightPlan { timeline.plan }
+
+    private static let globeSize: CGFloat = 196
+    /// How far ahead the course is drawn for a flight with nowhere to land: far enough to show
+    /// past the aircraft's own symbol which way it is heading, not the six hours the times are
+    /// worked out for.
+    private static let courseShown: TimeInterval = 2 * 60 * 60
+
+    var body: some View {
+        let next = FlightCard.nextLine(in: timeline, at: now)
+        FlightPassFrame(period: period, badge: String(localized: "In the air"), showsChevron: showsChevron) {
+            VStack(spacing: 6) {
+                ZStack {
+                    FlightGlobe(scene: scene)
+                        .equatable()
+                        .frame(width: Self.globeSize, height: Self.globeSize)
+                    corners
+                }
+                .frame(height: Self.globeSize)
+
+                position
+            }
+            .frame(maxWidth: .infinity)
+        } lines: {
+            if let next {
+                Text(next.localizedDigits)
+                    .font(.headline)
+            }
+            if plan.hasDestination {
+                Text(landing.localizedDigits)
+                    .font(.subheadline)
+                    .opacity(0.9)
+            } else if next == nil {
+                Text("In the air")
+                    .font(.headline)
+            }
         }
-        var parts = [String(localized: "GPS \(FlightFormat.duration(now.timeIntervalSince(anchor.time))) ago")]
-        parts.append(FlightFormat.speed(anchor.speed))
-        if let altitude = anchor.altitude { parts.append(FlightFormat.altitude(altitude)) }
-        if !plan.hasDestination { parts.append(String(localized: "add where you land")) }
-        return FlightFormat.dotted(parts)
+    }
+
+    /// The two ends above, speed and height below. A fixed globe leaves them a fixed room, so they
+    /// follow the reader's text size only part of the way.
+    private var corners: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
+                if plan.origin != nil {
+                    FlightPassEnd(place: plan.origin, label: String(localized: "From"), trailing: false,
+                                  name: String(localized: "Departure Airport"), compact: true)
+                }
+                Spacer(minLength: 0)
+                if plan.destination != nil || pickDestination != nil {
+                    FlightPassEnd(place: plan.destination, label: String(localized: "To"), trailing: true,
+                                  name: String(localized: "Arrival Airport"), pick: pickDestination, compact: true)
+                }
+            }
+            Spacer(minLength: 0)
+            HStack(alignment: .bottom, spacing: 0) {
+                measure(String(localized: "Speed"), FlightFormat.speed(reading.speed), trailing: false)
+                Spacer(minLength: 0)
+                measure(String(localized: "Altitude"), FlightFormat.altitude(reading.altitude), trailing: true)
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private func measure(_ label: String, _ value: String, trailing: Bool) -> some View {
+        VStack(alignment: trailing ? .trailing : .leading, spacing: 1) {
+            Text(label)
+                .font(.caption2.weight(.semibold))
+                .textCase(.uppercase)
+                .opacity(0.75)
+            Text(value)
+                .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
+        }
+        .lineLimit(1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
+    }
+
+    /// Where the aircraft is, and whether the GPS or the timetable says so.
+    private var position: some View {
+        VStack(spacing: 1) {
+            Text(FlightFormat.position(reading.coordinate))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+            Text(source.localizedDigits)
+                .font(.caption2)
+                .opacity(0.8)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Position"))
+        .accessibilityValue("\(FlightFormat.position(reading.coordinate)), \(source)")
+    }
+
+    private var source: String {
+        guard let fixed = reading.fixedAt else {
+            return String(localized: "Estimated from your flight's times · no GPS fix yet")
+        }
+        // A fix is taken once a minute, so one younger than two is the newest there is.
+        let age = now.timeIntervalSince(fixed)
+        guard age >= 2 * 60 else { return String(localized: "From GPS, just now") }
+        return String(localized: "GPS \(FlightFormat.duration(age)) ago")
+    }
+
+    private var landing: String {
+        now >= timeline.landing
+            ? String(localized: "Landing")
+            : String(localized: "Lands in \(FlightFormat.duration(timeline.landing.timeIntervalSince(now)))")
+    }
+
+    /// The globe, turned to the aircraft: the way it came drawn solid, the way ahead dotted.
+    private var scene: FlightGlobeScene {
+        let path = plan.path
+        func route(from start: Date, to end: Date) -> [FlightCoordinate] {
+            let span = end.timeIntervalSince(start)
+            guard span > 0 else { return [] }
+            return (0...40).compactMap { path.state(at: start.addingTimeInterval(span * Double($0) / 40))?.coordinate }
+        }
+        let aheadUntil = plan.hasDestination ? timeline.landing
+                                             : min(timeline.landing, now.addingTimeInterval(Self.courseShown))
+        return FlightGlobeScene(
+            center: reading.coordinate, course: reading.course,
+            origin: plan.origin?.coordinate, destination: plan.destination?.coordinate,
+            flown: route(from: timeline.takeoff, to: now), ahead: route(from: now, to: aheadUntil),
+            sun: FlightGlobeScene.subsolarPoint(at: now))
     }
 }
 
-/// A track with the plane on it. Drawn left to right in every language: it is a route, and its
-/// card names the origin first on whichever side the language starts from, so the bar mirrors.
-private struct FlightProgressBar: View {
-    let fraction: Double
+// MARK: - The pass
+
+/// The card every state of the mode wears: the sky of its hour, the mode's name and its state in
+/// a word across the top, whatever the state has to show (`middle`), a tear line, and under it
+/// what the screen has to say (`lines`). One face for the page (Abu, 2026-12-12: "simpler UI and
+/// prettier").
+///
+/// The sky is the Adhan tab's own (`SkyPalette`, the traveler's colours if they changed them)
+/// under the same kind of scrim the sky card uses, so white reads on whichever two were picked.
+struct FlightPassFrame<Middle: View, Lines: View>: View {
+    /// The prayer whose sky the card wears.
+    var period: String?
+    /// The state in a word, in the corner ("On", "In the air"); nil shows none.
+    var badge: String? = nil
+    /// The whole card opens something (the Adhan tab's): it says so with a chevron.
+    var showsChevron = false
+    @ViewBuilder var middle: () -> Middle
+    @ViewBuilder var lines: () -> Lines
+
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+
+        VStack(alignment: .leading, spacing: 12) {
+            header
+
+            middle()
+
+            FlightTearLine()
+                .stroke(style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [3, 5]))
+                .frame(height: 1)
+                .opacity(0.38)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 3) {
+                lines()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundColor(.white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(sky.clipShape(shape))
+        .overlay(shape.strokeBorder(Color.white.opacity(0.12), lineWidth: 1))
+        .contentShape(shape)
+    }
+
+    private var header: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "airplane")
+                .font(.caption2.weight(.heavy))
+                .accessibilityHidden(true)
+            Text("Flight Mode")
+                .font(.caption2.weight(.heavy))
+                .textCase(.uppercase)
+
+            Spacer(minLength: 8)
+
+            if let badge {
+                Text(badge)
+                    .font(.caption2.weight(.heavy))
+                    .textCase(.uppercase)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color.white.opacity(0.24)))
+            }
+            if showsChevron {
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.semibold))
+                    .opacity(0.8)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    private var sky: some View {
+        let key = SkyPalette.editableKey(for: period)
+        return ZStack {
+            LinearGradient(colors: settings.skyGradientColors(forPrayer: period), startPoint: .top, endPoint: .bottom)
+            if key == "Isha" || key == "Fajr" {
+                FlightStars().opacity(key == "Isha" ? 1 : 0.5)
+            }
+            LinearGradient(
+                stops: [
+                    .init(color: .black.opacity(0.34), location: 0),
+                    .init(color: .black.opacity(0.22), location: 0.5),
+                    .init(color: .black.opacity(0.48), location: 1),
+                ],
+                startPoint: .top, endPoint: .bottom)
+        }
+    }
+}
+
+/// The card on the ground, a boarding pass: FROM and TO in the airports' own letters and the route
+/// between them with the plane on it. Off, waiting for a fix, and set up with a flight still to
+/// leave all wear it; in the air the globe takes the route's place (`FlightAloftCard`).
+struct FlightPass<Lines: View>: View {
+    var origin: FlightPlace?
+    var destination: FlightPlace?
+    /// Printed under each end, on that end's own clock.
+    var departs: Date? = nil
+    var arrives: Date? = nil
+    /// Where the plane is drawn along the route, 0...1.
+    var plane: Double = 0.5
+    /// Whether the way behind the plane is drawn as flown.
+    var flown = false
+    /// The prayer whose sky the pass wears.
+    var period: String?
+    /// The state in a word, in the corner ("On"); nil shows none.
+    var badge: String? = nil
+    /// Each end as a button, while the flight is being put together.
+    var pickOrigin: (() -> Void)? = nil
+    var pickDestination: (() -> Void)? = nil
+    /// The whole pass opens something (the Adhan tab's): it says so with a chevron.
+    var showsChevron = false
+    @ViewBuilder var lines: () -> Lines
+
+    var body: some View {
+        FlightPassFrame(period: period, badge: badge, showsChevron: showsChevron) {
+            HStack(alignment: .top, spacing: 10) {
+                FlightPassEnd(place: origin, label: String(localized: "From"), time: departs, trailing: false,
+                              name: String(localized: "Departure Airport"), pick: pickOrigin)
+                FlightArc(plane: plane, flown: flown, openEnded: destination == nil)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 42)
+                    .padding(.top, 10)
+                FlightPassEnd(place: destination, label: String(localized: "To"), time: arrives, trailing: true,
+                              name: String(localized: "Arrival Airport"), pick: pickDestination)
+            }
+        } lines: {
+            lines()
+        }
+    }
+}
+
+/// One end of the flight: its label, the airport's letters (a pin for a place that is not an
+/// airport, a dashed slot for one not chosen), and the city and time under them. `compact` is a
+/// corner of the globe's card, where there is room for the letters alone, or for the city's name
+/// where there are none.
+struct FlightPassEnd: View {
+    var place: FlightPlace?
+    var label: String
+    var time: Date? = nil
+    var trailing: Bool
+    /// What VoiceOver calls this end.
+    var name: String
+    var pick: (() -> Void)? = nil
+    var compact = false
+
+    var body: some View {
+        if let pick {
+            Button(action: pick) { column.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(name)
+                .accessibilityValue(place.map(FlightFormat.placeName) ?? String(localized: "Not set"))
+        } else {
+            column
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(name)
+                .accessibilityValue(place.map(FlightFormat.placeName) ?? String(localized: "Not set"))
+        }
+    }
+
+    private var column: some View {
+        VStack(alignment: trailing ? .trailing : .leading, spacing: 1) {
+            Text(label)
+                .font(.caption2.weight(.semibold))
+                .textCase(.uppercase)
+                .opacity(0.75)
+
+            if compact, let place, !place.isAirport {
+                Text(verbatim: place.spokenCity.cityDisplay)
+                    .font(.subheadline.weight(.bold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(trailing ? .trailing : .leading)
+            } else {
+                letters
+            }
+
+            if let place, !compact {
+                Text(verbatim: place.spokenCity.cityDisplay)
+                    .font(.caption.weight(.semibold))
+                if let time {
+                    Text(FlightFormat.time(time, in: place.timeZone))
+                        .font(.caption2)
+                        .opacity(0.85)
+                }
+            } else if place == nil {
+                Text(pick == nil ? String(localized: "Not set") : String(localized: "Choose"))
+                    .font(.caption.weight(.semibold))
+                if pick != nil, trailing, !compact {
+                    Text("OPTIONAL")
+                        .font(.caption2)
+                        .opacity(0.75)
+                }
+            }
+        }
+        .lineLimit(compact ? 2 : 1)
+        .minimumScaleFactor(0.75)
+        .frame(maxWidth: compact ? 96 : 128, alignment: trailing ? .trailing : .leading)
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var letters: some View {
+        HStack(spacing: 4) {
+            if let place, place.isAirport {
+                Text(verbatim: place.code)
+                    .font(.system(.title, design: .rounded).weight(.bold))
+                    .lineLimit(1)
+            } else if place != nil {
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.title2.weight(.bold))
+            } else {
+                Image(systemName: pick == nil ? "questionmark" : "plus")
+                    .font(.subheadline.weight(.bold))
+                    .frame(width: 48, height: 30)
+                    .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                        .opacity(0.8))
+            }
+            if pick != nil, place != nil {
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.heavy))
+                    .opacity(0.7)
+            }
+        }
+        .frame(minHeight: 36)
+    }
+}
+
+/// The pass's tear line.
+private struct FlightTearLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        }
+    }
+}
+
+/// A night sky's stars: the same few every time, so the card does not twinkle as it redraws.
+private struct FlightStars: View {
+    private static let stars: [(x: CGFloat, y: CGFloat, size: CGFloat, alpha: Double)] = [
+        (0.06, 0.30, 1.6, 0.7), (0.14, 0.12, 1.2, 0.5), (0.23, 0.44, 1.4, 0.45), (0.31, 0.20, 2.0, 0.8),
+        (0.39, 0.07, 1.2, 0.5), (0.47, 0.36, 1.3, 0.4), (0.55, 0.15, 1.8, 0.75), (0.63, 0.48, 1.2, 0.4),
+        (0.70, 0.09, 1.4, 0.6), (0.78, 0.28, 2.0, 0.8), (0.86, 0.14, 1.2, 0.5), (0.93, 0.40, 1.5, 0.55),
+        (0.18, 0.62, 1.2, 0.3), (0.52, 0.66, 1.3, 0.3), (0.84, 0.60, 1.2, 0.3),
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            for star in Self.stars {
+                let rect = CGRect(x: star.x * size.width, y: star.y * size.height, width: star.size, height: star.size)
+                context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(star.alpha)))
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The route as an arc with the plane on it. It runs from the origin's side to the destination's,
+/// so it mirrors with the layout (the card names the origin first on whichever side the language
+/// starts from). With nowhere to land, the far half fades out and ends on an open ring.
+private struct FlightArc: View {
+    var plane: Double
+    var flown: Bool
+    var openEnded: Bool
 
     var body: some View {
         GeometryReader { geometry in
-            let width = geometry.size.width
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color.white.opacity(0.25)).frame(height: 4)
-                Capsule().fill(Color.white).frame(width: max(4, width * fraction), height: 4)
-                Image(systemName: "airplane")
-                    .font(.system(size: 13, weight: .bold))
-                    .flipsForRightToLeftLayoutDirection(true)
-                    .offset(x: min(max(0, width * fraction - 8), width - 16))
+            let width = geometry.size.width, height = geometry.size.height
+            let start = CGPoint(x: 5, y: height - 6)
+            let end = CGPoint(x: max(width - 5, 6), y: height - 6)
+            let route = Path { path in
+                path.move(to: start)
+                path.addQuadCurve(to: end, control: CGPoint(x: width / 2, y: 18 - height))
             }
-            .frame(height: 16)
+            let at = min(max(plane, 0), 1)
+            let here = Self.point(on: route, at: at) ?? start
+            let ahead = Self.point(on: route, at: min(1, at + 0.03)) ?? end
+            let behind = Self.point(on: route, at: max(0, at - 0.03)) ?? start
+
+            ZStack {
+                route
+                    .stroke(Color.white.opacity(0.65), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.5, 6]))
+                    .mask(
+                        LinearGradient(colors: [.white, .white, openEnded ? .white.opacity(0.15) : .white],
+                                       startPoint: .leading, endPoint: .trailing))
+                if flown {
+                    route.trimmedPath(from: 0, to: at)
+                        .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                }
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 7, height: 7)
+                    .position(start)
+                Group {
+                    if openEnded {
+                        Circle().strokeBorder(Color.white.opacity(0.55), lineWidth: 1.5)
+                    } else {
+                        Circle().fill(Color.white)
+                    }
+                }
+                .frame(width: 7, height: 7)
+                .position(end)
+
+                Image(systemName: "airplane")
+                    .font(.system(size: 17, weight: .bold))
+                    .rotationEffect(.radians(atan2(ahead.y - behind.y, ahead.x - behind.x)))
+                    .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                    .position(here)
+            }
         }
-        .frame(height: 16)
+        .flipsForRightToLeftLayoutDirection(true)
         .accessibilityHidden(true)
+    }
+
+    /// The point a fraction of the way along a path, by length.
+    private static func point(on path: Path, at fraction: Double) -> CGPoint? {
+        path.trimmedPath(from: 0, to: max(fraction, 0.001)).currentPoint
     }
 }
 
@@ -717,31 +1329,43 @@ private struct FlightPrayerRow: View {
         return String(localized: "\(FlightFormat.duration(now.timeIntervalSince(event.time))) ago")
     }
 
-    /// The second line: what a traveler needs to decide where to pray this one.
+    /// The second line: what a traveler needs to decide where to pray this one, as it stands at
+    /// this minute. Once on board, "before you board" is no longer advice, and once a time has
+    /// run out there is nothing left to say of it.
     private func note(at now: Date) -> String? {
         if event.kind == .sunrise { return String(localized: "Fajr's time ends") }
         if event.kind == .maghrib, let until = event.sunReturnsUntil, event.phase == .beforeTakeoff {
             return String(localized: "The sun comes back into view as the plane climbs, until \(FlightFormat.time(until)). Maghrib has already come in.")
         }
         guard event.phase == .inFlight else { return nil }
+        if event.fromNearestLatitude {
+            return String(localized: "Estimated from the nearest place where the sun rises and sets today")
+        }
         if event.fromNightPortion {
-            return String(localized: "Set from the length of the night: the sky does not get dark enough on this route")
+            // In summer the sky never gets dark enough for the angle; on a winter night cut short
+            // by flying east it would, but later than the far north's rule lets Isha wait. Either
+            // way this is what was done, which is all the row should claim.
+            return String(localized: "Set from the length of the night, the rule for the far north")
         }
         // Where to pray it, in the order the guide gives (How to Pray on a Plane): on the ground
         // before boarding, on the ground after landing, and on board only when the time would
         // otherwise run out.
         func name(_ kind: FlightPrayerKind) -> String { kind.name.localizedDisplay }
+        func onBoard(until end: Date?) -> String? {
+            guard let end, end > now else { return nil }
+            return String(localized: "Its time ends in the air, at \(FlightFormat.time(end)): pray it on board")
+        }
         switch timeline.advice(for: event) {
-        case let .joinBeforeBoarding(with: partner, end?):
-            return String(localized: "May be joined with \(name(partner)) on the ground before you board. Otherwise pray it on board: its time ends in the air, at \(FlightFormat.time(end)).")
-        case let .joinBeforeBoarding(with: partner, nil):
+        case let .joinBeforeBoarding(with: partner, end):
+            // The gate closes well before the wheels leave the ground.
+            guard now < timeline.takeoff.addingTimeInterval(-FlightPlan.taxiOut) else { return onBoard(until: end) }
             return String(localized: "May be joined with \(name(partner)) on the ground before you board")
         case .waitsForLanding:
             return String(localized: "Its time lasts until after you land")
         case let .joinAfterLanding(with: follower):
             return String(localized: "May wait for the ground, joined with \(name(follower)) after you land")
         case let .onBoard(end):
-            return String(localized: "Its time ends in the air, at \(FlightFormat.time(end)): pray it on board")
+            return onBoard(until: end)
         case nil:
             return nil
         }
@@ -763,7 +1387,7 @@ private struct FlightQiblaRow: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(FlightFormat.qiblaPhrase(relative: reading.relative))
                             .font(.body.weight(.semibold))
-                        Text(String(localized: "Qiblah \(Int(reading.qibla.rounded()))°, the plane is flying \(Int(reading.course.rounded()))°").localizedDigits)
+                        Text("Worked out from the route, not the compass")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -810,62 +1434,6 @@ private struct FlightQiblaRow: View {
         .frame(width: 72, height: 72)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
-    }
-}
-
-// MARK: - Waiting for the first fix
-
-/// Flight Mode on with nothing typed, before a fix has found the plane: where it starts from and
-/// what it is waiting for. The page shows it in place of the board.
-struct FlightWaitingCard: View {
-    let plan: FlightPlan
-    let open: (() -> Void)?
-
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    @Environment(\.colorScheme) private var colorScheme
-
-    /// One line of state, shared with the Adhan tab's banner.
-    static func status(for plan: FlightPlan) -> String {
-        plan.everAloft == true
-            ? String(localized: "Looking for GPS: hold your phone beside a window")
-            : String(localized: "Waiting for takeoff: open the app in the air, beside a window")
-    }
-
-    var body: some View {
-        let fill = TravelingModeBanner.fill(for: settings.accentColor.color, dark: colorScheme == .dark)
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
-                Image(systemName: "airplane.departure")
-                    .font(.system(size: 16, weight: .bold))
-                    .frame(width: 34, height: 34)
-                    .background(Circle().fill(Color.white.opacity(0.22)))
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Flight Mode is on")
-                        .font(.headline.weight(.bold))
-                    if let origin = plan.origin {
-                        Text("From \(FlightFormat.placeName(origin))")
-                            .font(.caption)
-                            .opacity(0.9)
-                    }
-                }
-            }
-
-            Text(Self.status(for: plan).localizedDigits)
-                .font(.subheadline.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundColor(.white)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(shape.fill(fill))
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -929,9 +1497,16 @@ struct FlightModeBanner: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(shape.fill(fill))
                 .contentShape(shape)
+                // The search runs only while the app is in front: the lock must not end it.
+                .keepScreenAwake(while: isWaiting && FlightMode.shared.keepsScreenOn(at: context.date))
             }
         }
         .buttonStyle(.plain)
+    }
+
+    private var isWaiting: Bool {
+        if case .waiting = kind { return true }
+        return false
     }
 
     private var symbol: String {
@@ -961,7 +1536,8 @@ struct FlightModeBanner: View {
     private func detail(at now: Date) -> String {
         switch kind {
         case let .waiting(plan):
-            return FlightWaitingCard.status(for: plan)
+            if let problem = FlightMode.shared.locationProblem { return FlightFormat.locationProblem(problem) }
+            return FlightFormat.waitingStatus(for: plan, lookingFor: FlightMode.shared.lookingForGPS(at: now))
         case let .upcoming(timeline):
             let leaves = String(localized: "Takes off in \(FlightFormat.duration(timeline.takeoff.timeIntervalSince(now)))")
             let count = timeline.inFlight.filter { $0.kind != .sunrise }.count
@@ -978,30 +1554,79 @@ struct FlightModeBanner: View {
     }
 }
 
-// MARK: - Setting up a flight
+// MARK: - The Adhan tab's location in the air
 
-/// The optional form: where the flight lands, and the two times printed on the ticket, each on its
-/// own airport's clock. Where it leaves from is filled in from where the phone last was. For a
-/// flight already being followed in the air, only where it lands.
-struct FlightSetupView: View {
-    /// The flight being changed; nil for a new one.
-    let existing: FlightPlan?
+/// The Adhan tab's location row while the aircraft is in the air: where it is now, in place of
+/// the city the phone last found on the ground (Abu, 2026-12-12: "I still can't find my
+/// coordinates when I'm on a flight u don't tell me u keep to the old city and coordinates").
+/// No compass beside it: its needle would point from that old city, a phone's compass cannot be
+/// trusted inside an aircraft, and the board below has the Qiblah from the seat.
+struct FlightLocationRow: View {
+    let timeline: FlightTimeline
 
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    @ObservedObject private var live = LiveState.shared
-    @Environment(\.dismiss) private var dismiss
 
-    @State private var origin: FlightPlace?
-    @State private var destination: FlightPlace?
-    @State private var departure: Date
-    @State private var arrival: Date
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 30)) { context in
+            let reading = timeline.reading(at: context.date)
+            HStack(spacing: 4) {
+                Image(systemName: "airplane")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 18, height: 18)
+                    .foregroundColor(settings.accentColor.color)
+                    .padding(.trailing, 8)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("In the air")
+                        .font(.subheadline)
+                    if let reading {
+                        Text(FlightFormat.position(reading.coordinate))
+                            .font(.caption.monospacedDigit())
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .conditionalGlassEffect()
+            .contextMenu {
+                if let reading {
+                    Button {
+                        settings.hapticFeedback()
+                        UIPasteboard.general.string = String(format: "%.4f, %.4f", reading.coordinate.latitude,
+                                                             reading.coordinate.longitude)
+                    } label: {
+                        Label("Copy Coordinates", systemImage: "location.circle")
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .foregroundColor(.primary)
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+// MARK: - Setting up a flight
+
+/// A flight being put together: its two ends and the ticket's two times, what the distance makes
+/// of them, and what stops it being started. The page's card fills one in while the mode is off
+/// (both ends optional), and the form fills one in for a flight already on.
+struct FlightDraft: Equatable {
+    var origin: FlightPlace?
+    var destination: FlightPlace?
+    var departure: Date
+    var arrival: Date
     /// Once the traveler has set the arrival, the estimate stops overwriting it.
-    @State private var arrivalIsTheirs: Bool
+    var arrivalIsTheirs: Bool
+    /// The fix of a flight already being followed in the air: there is no gate time to give
+    /// then, only where it lands, and what is left is measured from here.
+    var anchor: FlightFix?
 
     init(existing: FlightPlan?) {
-        self.existing = existing
         // A flight turned on with nothing typed left about when it was turned on; a new one is
         // most likely the next departure on the board.
         let start: Date
@@ -1010,101 +1635,16 @@ struct FlightSetupView: View {
         } else {
             start = existing?.departure ?? Self.nextQuarterHour()
         }
-        _origin = State(initialValue: existing?.origin)
-        _destination = State(initialValue: existing?.destination)
-        _departure = State(initialValue: start)
-        _arrival = State(initialValue: existing?.arrival ?? start.addingTimeInterval(3 * 60 * 60))
-        _arrivalIsTheirs = State(initialValue: existing?.arrival != nil)
+        origin = existing?.origin
+        destination = existing?.destination
+        departure = start
+        arrival = existing?.arrival ?? start.addingTimeInterval(3 * 60 * 60)
+        arrivalIsTheirs = existing?.arrival != nil
+        anchor = existing?.detected == true ? existing?.anchor : nil
     }
 
-    /// A flight being followed in the air from a fix: there is no gate time to type, only where it lands.
-    private var isAloft: Bool { existing?.detected == true && existing?.anchor != nil }
-
-    var body: some View {
-        List {
-            Group {
-                if !isAloft {
-                    Section(header: Text("FROM")) {
-                        airportLink(title: String(localized: "Departure Airport"), place: origin, picks: $origin, nearby: true)
-                        if let origin {
-                            DatePicker(selection: $departure, displayedComponents: [.date, .hourAndMinute]) {
-                                FlightFormLabel(title: String(localized: "Departs"),
-                                                caption: FlightFormat.zoneName(origin.timeZone))
-                            }
-                            .environment(\.timeZone, origin.timeZone)
-                            .tint(settings.accentColor.color)
-                        }
-                    }
-                }
-
-                Section(header: Text("TO"), footer: Text(arrivalFooter.localizedDigits)) {
-                    airportLink(title: String(localized: "Arrival Airport"), place: destination, picks: $destination, nearby: false)
-                    if let destination {
-                        DatePicker(selection: arrivalBinding, displayedComponents: [.date, .hourAndMinute]) {
-                            FlightFormLabel(title: String(localized: "Arrives"),
-                                            caption: FlightFormat.zoneName(destination.timeZone))
-                        }
-                        .environment(\.timeZone, destination.timeZone)
-                        .tint(settings.accentColor.color)
-                    }
-                }
-
-                Section(footer: Text(problem ?? "").foregroundColor(.red)) {
-                    Button {
-                        settings.hapticFeedback()
-                        save()
-                    } label: {
-                        Text(existing == nil ? String(localized: "Start Flight Mode") : String(localized: "Save"))
-                            .font(.body.weight(.semibold))
-                            .frame(maxWidth: .infinity)
-                            .contentShape(Rectangle())
-                    }
-                    .tint(settings.accentColor.color)
-                    .disabled(!canSave)
-                }
-            }
-            .themedListRowBackground()
-        }
-        .applyConditionalListStyle()
-        .navigationTitle(pageTitle)
-        .onAppear(perform: offerOrigin)
-        .onChange(of: origin) { _ in estimateArrival() }
-        .onChange(of: destination) { _ in estimateArrival() }
-        .onChange(of: departure) { _ in estimateArrival() }
-    }
-
-    /// The page under the name of the door that opened it.
-    private var pageTitle: String {
-        guard let existing else { return String(localized: "Add Your Flight") }
-        return existing.hasDestination ? String(localized: "Change Flight") : String(localized: "Choose Where You Land")
-    }
-
-    private func airportLink(title: String, place: FlightPlace?, picks: Binding<FlightPlace?>, nearby: Bool) -> some View {
-        NavigationLink(destination: LazyDestination { AirportPickerView(title: title, showsNearby: nearby, selection: picks) }) {
-            HStack(spacing: 10) {
-                Text(title)
-                    .foregroundColor(.primary)
-                Spacer(minLength: 8)
-                if let place {
-                    Text(verbatim: FlightFormat.placeName(place))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
-                } else {
-                    Text("Choose")
-                        .foregroundColor(settings.accentColor.color)
-                }
-            }
-        }
-    }
-
-    private var arrivalBinding: Binding<Date> {
-        Binding(get: { arrival }, set: {
-            arrival = $0
-            arrivalIsTheirs = true
-        })
-    }
-
-    // MARK: Values
+    /// A flight being followed in the air from a fix.
+    var isAloft: Bool { anchor != nil }
 
     private static func nextQuarterHour() -> Date {
         let quarter: TimeInterval = 15 * 60
@@ -1116,40 +1656,30 @@ struct FlightSetupView: View {
         return Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / step).rounded(.down) * step)
     }
 
-    /// From where this flight is measured: the origin, or for a flight in the air the last fix.
-    private var startPoint: FlightCoordinate? {
-        isAloft ? existing?.anchor?.coordinate : origin?.coordinate
+    /// From where the flight is measured: the origin, or for a flight in the air its last fix.
+    var distance: Double? {
+        guard let start = anchor?.coordinate ?? origin?.coordinate, let destination else { return nil }
+        return FlightGeometry.distance(from: start, to: destination.coordinate)
     }
 
-    private var distance: Double? {
-        guard let startPoint, let destination else { return nil }
-        return FlightGeometry.distance(from: startPoint, to: destination.coordinate)
-    }
-
-    /// Gate to gate for a new flight: the distance at an airliner's cruise, plus the taxi and the
-    /// slower climb and descent. In the air: what is left, at the speed the GPS gave.
-    private var estimatedArrival: Date? {
+    /// Gate to gate for a flight still to leave: the distance at an airliner's cruise, plus the
+    /// taxi and the slower climb and descent. In the air: what is left, at the speed the GPS gave.
+    var estimatedArrival: Date? {
         guard let distance else { return nil }
-        if isAloft, let anchor = existing?.anchor {
+        if let anchor {
             return anchor.time.addingTimeInterval(distance / max(anchor.speed, 180) + 8 * 60 + FlightPlan.taxiIn)
         }
         return departure.addingTimeInterval(distance / 230 + 35 * 60)
     }
 
-    private func estimateArrival() {
+    /// Keeps the arrival at the estimate until the traveler sets their own.
+    mutating func estimateArrival() {
         guard !arrivalIsTheirs, let estimatedArrival else { return }
         arrival = estimatedArrival
     }
 
-    /// Where the flight leaves from, filled in once from where the phone last was: its airport,
-    /// or the place itself where no airport is near (Abu, 2026-11-26: "base it off last known
-    /// location for starting airport"). It can still be changed.
-    private func offerOrigin() {
-        guard !isAloft, origin == nil else { return }
-        origin = FlightMode.shared.lastKnownPlace()
-    }
-
-    private var arrivalFooter: String {
+    /// Under the two times: how far, how long, and that the arrival is only an estimate so far.
+    var arrivalFooter: String {
         guard destination != nil, let distance else {
             return String(localized: "Each time is on its own airport's clock, as your ticket prints it.")
         }
@@ -1165,8 +1695,8 @@ struct FlightSetupView: View {
         return sentences.joined(separator: " ")
     }
 
-    /// What stops the flight from being saved, in words; nil when it can be.
-    private var problem: String? {
+    /// What stops the flight from being saved, in words; nil when nothing does.
+    var problem: String? {
         guard let destination else { return nil }
         if !isAloft {
             guard let origin else { return nil }
@@ -1194,13 +1724,20 @@ struct FlightSetupView: View {
         return nil
     }
 
-    private var canSave: Bool {
+    /// Whether the form can be saved: it is the form of a flight with somewhere to land.
+    var canSave: Bool {
         guard destination != nil, problem == nil else { return false }
         return isAloft || origin != nil
     }
 
-    private func save() {
-        guard canSave, let destination else { return }
+    /// Whether the page's button can start it. With nowhere to land there is nothing to get
+    /// wrong: the flight starts from wherever the phone is and follows the GPS.
+    var canStart: Bool { destination == nil || canSave }
+
+    /// The plan this draft makes of `existing` (a new one when there is none); nil while it
+    /// cannot be saved.
+    func plan(over existing: FlightPlan?) -> FlightPlan? {
+        guard canSave, let destination else { return nil }
         var plan = existing ?? FlightPlan(origin: origin, destination: destination, departure: departure,
                                           arrival: arrival, anchor: nil, holdUntil: nil, detected: false)
         plan.destination = destination
@@ -1215,6 +1752,141 @@ struct FlightSetupView: View {
             if plan.departure != departure { plan.holdUntil = nil }
             plan.departure = departure
         }
+        return plan
+    }
+}
+
+/// The ticket's two times as rows, each on its own airport's clock. Shown once there is somewhere
+/// to land; the departure only for a flight still on the ground.
+struct FlightTimeRows: View {
+    @Binding var draft: FlightDraft
+
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+
+    var body: some View {
+        if !draft.isAloft, let origin = draft.origin {
+            DatePicker(selection: $draft.departure, displayedComponents: [.date, .hourAndMinute]) {
+                FlightFormLabel(title: String(localized: "Departs"), caption: FlightFormat.zoneName(origin.timeZone))
+            }
+            .environment(\.timeZone, origin.timeZone)
+            .tint(settings.accentColor.color)
+        }
+        if let destination = draft.destination {
+            DatePicker(selection: arrivalBinding, displayedComponents: [.date, .hourAndMinute]) {
+                FlightFormLabel(title: String(localized: "Arrives"), caption: FlightFormat.zoneName(destination.timeZone))
+            }
+            .environment(\.timeZone, destination.timeZone)
+            .tint(settings.accentColor.color)
+        }
+    }
+
+    private var arrivalBinding: Binding<Date> {
+        Binding(get: { draft.arrival }, set: {
+            draft.arrival = $0
+            draft.arrivalIsTheirs = true
+        })
+    }
+}
+
+/// The form for a flight already on: where it lands, and the two times printed on the ticket,
+/// each on its own airport's clock. For a flight being followed in the air, only where it lands.
+/// (A flight not yet on is put together on the page's own card.)
+struct FlightSetupView: View {
+    /// The flight being changed; nil for a new one.
+    let existing: FlightPlan?
+
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    @ObservedObject private var live = LiveState.shared
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var draft: FlightDraft
+
+    init(existing: FlightPlan?) {
+        self.existing = existing
+        _draft = State(initialValue: FlightDraft(existing: existing))
+    }
+
+    var body: some View {
+        List {
+            Group {
+                if !draft.isAloft {
+                    Section(header: Text("FROM")) {
+                        airportLink(title: String(localized: "Departure Airport"), place: draft.origin,
+                                    picks: $draft.origin, nearby: true)
+                    }
+                }
+
+                Section(header: Text("TO")) {
+                    airportLink(title: String(localized: "Arrival Airport"), place: draft.destination,
+                                picks: $draft.destination, nearby: false)
+                }
+
+                if draft.destination != nil {
+                    Section(footer: Text(draft.arrivalFooter.localizedDigits)) {
+                        FlightTimeRows(draft: $draft)
+                    }
+                }
+
+                Section(footer: Text(draft.problem ?? "").foregroundColor(.red)) {
+                    Button {
+                        settings.hapticFeedback()
+                        save()
+                    } label: {
+                        Text(existing == nil ? String(localized: "Start Flight Mode") : String(localized: "Save"))
+                            .font(.body.weight(.semibold))
+                    }
+                    .buttonStyle(.glassAction)
+                    .disabled(!draft.canSave)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(pageTitle)
+        .onAppear(perform: offerOrigin)
+        .onChange(of: draft.origin) { _ in draft.estimateArrival() }
+        .onChange(of: draft.destination) { _ in draft.estimateArrival() }
+        .onChange(of: draft.departure) { _ in draft.estimateArrival() }
+    }
+
+    /// The page under the name of the door that opened it.
+    private var pageTitle: String {
+        guard let existing, existing.hasDestination else { return String(localized: "Choose Where You Land") }
+        return String(localized: "Change Flight")
+    }
+
+    private func airportLink(title: String, place: FlightPlace?, picks: Binding<FlightPlace?>, nearby: Bool) -> some View {
+        NavigationLink(destination: LazyDestination { AirportPickerView(title: title, showsNearby: nearby, selection: picks) }) {
+            HStack(spacing: 10) {
+                Text(title)
+                    .foregroundColor(.primary)
+                Spacer(minLength: 8)
+                if let place {
+                    Text(verbatim: FlightFormat.placeName(place))
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                } else {
+                    Text("Choose")
+                        .foregroundColor(settings.accentColor.color)
+                }
+            }
+        }
+    }
+
+    /// Where the flight leaves from, filled in once from where the phone last was: its airport,
+    /// or the place itself where no airport is near. It can still be changed.
+    private func offerOrigin() {
+        guard !draft.isAloft, draft.origin == nil else { return }
+        draft.origin = FlightMode.shared.lastKnownPlace()
+    }
+
+    private func save() {
+        guard let plan = draft.plan(over: existing) else { return }
         withAnimation { FlightMode.shared.begin(plan) }
         dismiss()
     }
@@ -1241,6 +1913,9 @@ private struct FlightFormLabel: View {
 struct AirportPickerView: View {
     let title: String
     var showsNearby = true
+    /// The end being chosen may be left empty (where the flight lands): once one is chosen, the
+    /// list leads with the row that takes it back.
+    var allowsNone = false
     @Binding var selection: FlightPlace?
 
     private let settings = Settings.shared
@@ -1265,8 +1940,21 @@ struct AirportPickerView: View {
         let results = typed.isEmpty ? (showsNearby ? nearby : []) : Airports.search(typed)
         List {
             Group {
+                if allowsNone, typed.isEmpty, let chosen = selection {
+                    Section(footer: Text(whyChoose)) {
+                        Button {
+                            settings.hapticFeedback()
+                            selection = nil
+                            dismiss()
+                        } label: {
+                            SettingsRowLabel(title: String(localized: "Remove"), systemImage: "xmark",
+                                             subtitle: FlightFormat.placeName(chosen), tint: SettingsTint.prayer)
+                        }
+                        .tint(settings.accentColor.color)
+                    }
+                }
                 if results.isEmpty {
-                    Section {
+                    Section(footer: Text(allowsNone && typed.isEmpty && selection == nil ? whyChoose : "")) {
                         // Names are matched in the interface's language and in English; the code is
                         // the same in every script.
                         EmptyStateView(message: Text(typed.isEmpty ? String(localized: "Type a city, an airport or its three-letter code.")
@@ -1295,6 +1983,11 @@ struct AirportPickerView: View {
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: Text("City, airport or code"))
         .autocorrectionDisabled()
+    }
+
+    /// What an optional end is for, under the list's first card.
+    private var whyChoose: String {
+        String(localized: "With where you land, every prayer of the flight is worked out before you board and its notification is set, so the times reach you even if GPS never reaches your seat.")
     }
 
     private var nearby: [Airport] {

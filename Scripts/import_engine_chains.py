@@ -19,10 +19,11 @@ chains that are the same chain, docs/11). The packs here must be the engine's ow
 so a chain's token count is its row's; a row whose count differs is left out and counted.
 
 WHAT IT WORKS OUT HERE, THE WAY build_hadith_chains.annotate DOES (the engine does not carry these):
-a narrator page's title, the fullest written form the chains give him often enough (vocalized, so its
-English reads: "سُفْيَانُ بْنُ عُيَيْنَةَ", not sunnah.com's unvocalized "سفيان بن عيينة الهلالي"), its
-English (arabic_translit), his other written forms, his generation, and the role "top of a chain that
-does not name the Prophet ﷺ" (3). The engine's `key` stays his search key.
+a narrator page's title, his name in full as the chains themselves write it (vocalized, so its English
+reads: "سُفْيَانُ بْنُ عُيَيْنَةَ", not sunnah.com's unvocalized "سفيان بن عيينة الهلالي") and no two
+pages under one title where the books allow it (narrator_titles.py, 2026-12-13), its English
+(arabic_translit), his other written forms, his generation, and the role "top of a chain that does not
+name the Prophet ﷺ" (3). The engine's `key` stays his search key.
 
 AND ONE BLOCK MORE IN HadithChains.qpk (2026-12-05, Abu: "Every arabic chain should have english
 chain / Make sure they match too"): chain_phrases.build's {key: English}, the English of every
@@ -57,6 +58,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "Scripts"))
 import build_hadith_chains as hc  # noqa: E402
 import chain_phrases  # noqa: E402
+import narrator_titles  # noqa: E402
 
 ENGINE = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 and not sys.argv[1].startswith("-") \
     else ROOT.parent / "Hadith-JSON-Engine"
@@ -233,7 +235,7 @@ def narrators_of(people, books):
                 # of his name, so never his page's title. Nor is a description ("مولى لأسامة بن زيد",
                 # "بعض عمومته"), which the chain's English reads as it is written (chain_phrases).
                 if not node.pronoun and written and text and not chain_phrases.description_of(text) \
-                        and hc.key(parts[0]) not in ('بعض', 'احد'):
+                        and hc.key(parts[0]) not in ('بعض', 'احد') and not chain_phrases.relation_alone(text):
                     forms[node.narrator][hc.cleaned(written)][text] += 1
                 if chain["prophet"]:
                     depths[node.narrator][depth] += 1
@@ -251,27 +253,51 @@ def narrators_of(people, books):
             shelf = hc.Hadith(slug)
             shelves[slug] = {it.id_in_book: it for it in (shelf.item(i) for i in range(len(shelf.rows)))}
         credit(entries, book, row, hc.grade_category(slug, shelves[slug][row].grades), {}, set(), extra)
+    # The page's title: his name in full, and no two pages under one title where the books allow it
+    # (narrator_titles; until 2026-12-13 the fullest written form met in a fifth of his mentions).
+    persons = {e["id"] for e in people["narrators"] if e.get("sunnah")}
+    pages = {entry["id"]: {"key": entry["key"], "canonical": entry["name"], "person": entry["id"] in persons,
+                           "mentions": len(entry["refs"]), "forms": forms[entry["id"]],
+                           "own": OWN_NAME.get(entry["key"])}
+             for entry in entries if forms[entry["id"]]}
+    entries_by_id = {entry["id"]: entry for entry in entries}
+    titled = narrator_titles.titles(pages, hc.transliterate)
+    # A person the books never write by name ("عن أبيه" every time) is named in English from
+    # sunnah.com's name for him, where the shelf vocalizes its every word one way (2026-12-13; until
+    # then his page had no English at all, 270 people).
+    unwritten = sorted(((entry["id"], entry["name"]) for entry in entries
+                        if entry["id"] in persons and not forms[entry["id"]] and entry["refs"] and entry["id"] in in_books
+                        and not chain_phrases.relation_alone(entry["name"])),
+                       key=lambda pair: (-len(entries_by_id[pair[0]]["refs"]), pair[0]))
+    named = narrator_titles.from_canonical(unwritten, pages, hc.transliterate, hc.key,
+                                           {hc.transliterate(text).lower() for _, text, _ in titled.values()}
+                                           | {hc.transliterate(entry["name"]).lower() for entry in entries
+                                              if not forms[entry["id"]] and entry["refs"] and entry["id"] not in in_books})
     for entry in entries:
         k = entry["id"]
         if forms[k]:
-            # The page's title, as annotate gives it: the fullest written form met in a fifth of his
-            # mentions, as most often written; the other forms listed under it.
-            total = sum(sum(c.values()) for c in forms[k].values())
-            candidates = [(key, c) for key, c in forms[k].items()
-                          if sum(c.values()) * 5 >= total or key == OWN_NAME.get(entry["key"])] or list(forms[k].items())
-            own_key, own = max(candidates, key=lambda kc: (len(kc[0].split()), sum(kc[1].values()), kc[0]))
-            entry["name"] = own.most_common(1)[0][0]
-            entry["forms"] = sorted(((c.most_common(1)[0][0], sum(c.values())) for key, c in forms[k].items() if key != own_key),
+            # The other forms listed under it, "أبي بريدة" (my father Buraydah) counted as "بريدة".
+            own_key, entry["name"], _ = titled[k]
+            written = narrator_titles.own_forms(pages[k])
+            entry["forms"] = sorted(((c.most_common(1)[0][0], sum(c.values())) for key, c in written.items() if key != own_key),
                                     key=lambda f: (-f[1], f[0]))
-        # A page named only by relations keeps the engine's name (sunnah.com's, unvocalized) and no
-        # English of its own: the chain then reads the relation ("my father") in English. A page named
+        # A page named only by relations keeps the engine's name (sunnah.com's, unvocalized), with the
+        # English read from it where the shelf vocalizes its words (`named`), else none: the chain reads
+        # the relation ("my father") in English either way, the app's own tables first. A page named
         # only in a joined row's roads or further chains (docs/16: Ishaq al-Kalbi, al-Bukhari 3299) has
         # no form counted here, and its engine name is the form that row writes: it reads in English.
         only_joined = not forms[k] and entry["refs"] and k not in in_books
-        entry["english"] = hc.transliterate(entry["name"]) if forms[k] or only_joined else ""
+        entry["english"] = hc.transliterate(entry["name"]) if forms[k] or only_joined else named.get(k, "")
         entry["depth"] = min(depths[k].most_common(1)[0][0], 255) if depths[k] else 0
         entry["refs"].sort()
     groups = [[tuple(m) for m in g["members"]] for g in people["groups"]]
+    rules = Counter(why for _, _, why in titled.values())
+    shared = Counter(entry["english"].lower() for entry in entries if entry["english"])
+    print(f"narrator titles: {len(titled):,} pages; " + ", ".join(f"{n:,} {why}" for why, n in rules.most_common())
+          + f"; people titled by one word {sum(1 for e in entries if e['id'] in persons and len(e['english'].split()) == 1):,}"
+          + f"; titles on two pages or more {sum(1 for n in shared.values() if n > 1):,}"
+          + f" ({sum(n for n in shared.values() if n > 1):,} pages)"
+          + f"; people never written by name {len(unwritten):,}, named from sunnah.com's name {len(named):,}")
     return entries, groups
 
 

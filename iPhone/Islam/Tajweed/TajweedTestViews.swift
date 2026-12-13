@@ -92,14 +92,6 @@ struct TajweedTestView: View {
         .pushDestination(isPresented: Binding(get: { session != nil }, set: { if !$0 { session = nil } })) {
             if let session { TajweedTestSessionView(mode: session, tiers: tiers) }
         }
-        .confirmationDialog("Reset your Tajweed Test progress?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset Progress", role: .destructive) {
-                Settings.shared.hapticFeedback()
-                withAnimation(.easeInOut) { progress.reset() }
-            }
-        } message: {
-            Text("Every chapter goes back to not passed, and the questions kept for review are forgotten. The lessons you marked done stay done. This cannot be undone.")
-        }
         #if DEBUG
         .debugPushDestination(isPresented: $debugTierOpen) {
             if let id = Self.debugArgument("-tajweedTestTier"), let tier = tiers.first(where: { $0.id == id }) {
@@ -202,6 +194,15 @@ struct TajweedTestView: View {
                 StudyActionRow(title: String(localized: "Reset Progress"), systemImage: "arrow.counterclockwise",
                                caption: String(localized: "Start the ladder again from nothing"), tint: .red, trailingSymbol: nil) {
                     confirmReset = true
+                }
+                // On the row that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                .confirmationDialog("Reset your Tajweed Test progress?", isPresented: $confirmReset, titleVisibility: .visible) {
+                    Button("Reset Progress", role: .destructive) {
+                        Settings.shared.hapticFeedback()
+                        withAnimation(.easeInOut) { progress.reset() }
+                    }
+                } message: {
+                    Text("Every chapter goes back to not passed, and the questions kept for review are forgotten. The lessons you marked done stay done. This cannot be undone.")
                 }
             }
         } header: {

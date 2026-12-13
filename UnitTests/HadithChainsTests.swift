@@ -351,23 +351,26 @@ final class HadithChainsTests: XCTestCase {
         // Since 2026-12-01 each name is its narrator page's, one person by sunnah.com's tags: Sufyan is
         // ibn Uyainah. A relation is read as the Arabic writes it (2026-12-05, Abu: "Make sure they match"):
         // "حَدَّثَنَا أَبِي" is "my father narrated to us", though his page knows him as Mu'adh ibn Mu'adh.
+        // Since 2026-12-13 a page is titled by the narrator's name in full (Abu: "A lot of narrators dont
+        // have full names make sure no overlap"), and the line reads it: "شُعْبَةُ" is Shu'bah ibn
+        // al-Hajjaj, "يَحْيَى بْنُ سَعِيدٍ" here is al-Ansari, and al-Qattan in Muslim 1648 below.
         XCTAssertEqual(try englishLine("bukhari", 1),
-                       "Al-Humaidi narrated to us, Sufyan ibn Uyainah narrated to us, Yahya ibn Sa'id narrated to us, Muhammad ibn Ibrahim at-Taimi informed me, he heard Alqamah ibn Waqqas")
-        XCTAssertEqual(try englishLine("bukhari", 6058), "Qutaibah ibn Sa'id narrated to us, Hammad ibn Zaid narrated to us, from Kathir ibn Shinzir, from Ata'")
+                       "Al-Humaidi Abdullah ibn az-Zubair narrated to us, Sufyan ibn Uyainah narrated to us, Yahya ibn Sa'id al-Ansari narrated to us, Muhammad ibn Ibrahim at-Taimi informed me, he heard Alqamah ibn Waqqas")
+        XCTAssertEqual(try englishLine("bukhari", 6058), "Qutaibah ibn Sa'id narrated to us, Hammad ibn Zaid narrated to us, from Kathir ibn Shinzir al-Mazini, from Ata' ibn Abi Rabah")
         XCTAssertEqual(try englishLine("muslim", 5840),
-                       "Ubaidullah ibn Mu'adh al-Anbari narrated it to me, my father narrated to us, Shu'bah narrated to us, from Muhammad ibn Ziyad")
+                       "Ubaidullah ibn Mu'adh al-Anbari narrated it to me, my father narrated to us, Shu'bah ibn al-Hajjaj narrated to us, from Muhammad ibn Ziyad al-Qurashi")
     }
 
     func testTheEnglishLineReadsRoadByRoad() throws {
         // Two roads that each name the narrator where they meet, by their own word.
         XCTAssertEqual(try englishLine("muslim", 4892),
-                       "Qutaibah ibn Sa'id narrated to us, al-Laith narrated to us; and Muhammad ibn Rumh narrated to me, al-Laith informed us, from Nafi'")
+                       "Qutaibah ibn Sa'id narrated to us, al-Laith ibn Sa'd narrated to us; and Muhammad ibn Rumh narrated to me, al-Laith ibn Sa'd informed us, from Nafi' mawla Ibn Umar")
         // Three roads that name him once: "كُلُّهُمْ عَنْ عُبَيْدِ اللَّهِ".
         XCTAssertEqual(try englishLine("muslim", 1648),
-                       "Abu Bakr ibn Abi Shaibah narrated to us, Abu Usamah narrated to us; and Muhammad ibn Abdullah ibn Numair narrated to us, my father narrated to us; and Zuhair ibn Harb and Muhammad ibn al-Muthanna narrated to me, Yahya ibn Sa'id narrated to us; all from Ubaidullah ibn Umar, from Nafi'")
+                       "Abu Bakr ibn Abi Shaibah narrated to us, Abu Usamah narrated to us; and Muhammad ibn Abdullah ibn Numair narrated to us, my father narrated to us; and Zuhair ibn Harb and Muhammad ibn al-Muthanna narrated to me, Yahya ibn Sa'id al-Qattan narrated to us; all from Ubaidullah ibn Umar al-Adawi, from Nafi' mawla Ibn Umar")
         // Two: "كِلاَهُمَا عَنْ نَافِعٍ".
         let both = try englishLine("muslim", 4965)
-        XCTAssertEqual(both?.hasSuffix("ad-Dahhak ibn Uthman informed us; both from Nafi'"), true, both ?? "no line")
+        XCTAssertEqual(both?.hasSuffix("ad-Dahhak ibn Uthman informed us; both from Nafi' mawla Ibn Umar"), true, both ?? "no line")
     }
 
     func testOtherWordsThanTheChainWasReadFromHaveNoLine() throws {
@@ -424,31 +427,36 @@ final class HadithChainsTests: XCTestCase {
             let hadith = try XCTUnwrap(try book(slug).hadith(numbered: idInBook), "\(slug) \(idInBook)")
             return HadithChainStore.shared.englishLine(slug: slug, idInBook: idInBook, arabic: hadith.arabic, includingTop: true)
         }
-        // A name the narrator's page is not titled by is read as written: "عَنِ الزُّهْرِيِّ" on Ibn Shihab's page.
+        // A name the narrator's page is titled by reads as the page does: "عَنِ الزُّهْرِيِّ" is on the page
+        // of Ibn Shihab az-Zuhri, whose title holds both names he is written by (until 2026-12-13 it was
+        // "Ibn Shihab", and the line read "az-Zuhri" as written). A name the title does not hold is still
+        // read as written: "ابْنُ عُلَيَّةَ" in an-Nasa'i 3774 below, on Isma'il ibn Ibrahim's page.
         XCTAssertEqual(try englishLine("bukhari", 7),
-                       "Abu al-Yaman narrated to us, Shu'aib informed us, from az-Zuhri, Ubaidullah ibn Abdullah ibn Utbah informed me, that Ibn Abbas")
+                       "Abu al-Yaman narrated to us, Shu'aib ibn Abi Hamzah informed us, from Ibn Shihab az-Zuhri, Ubaidullah ibn Abdullah ibn Utbah informed me, that Abdullah ibn Abbas")
         // A narrator the chain describes and does not name has his words, not a gap.
         XCTAssertEqual(try whole("nasai", 3774),
                        "Ziyad ibn Ayyub informed me, Ibn Ulayyah narrated to us, Yahya ibn Abi Ishaq narrated to us, a man of Banu Ghifar narrated to me, Salim ibn Abdullah said, I heard Abdullah ibn Umar")
         XCTAssertEqual(try whole("abudawud", 3062),
-                       "Abdullah ibn Maslamah narrated to us, from Malik, from Rabi'ah ibn Abi Abd ar-Rahman, from more than one")
+                       "Abdullah ibn Maslamah narrated to us, from Malik ibn Anas, from Rabi'ah ibn Abi Abd ar-Rahman, from more than one")
         XCTAssertEqual(try englishLine("abudawud", 1989)?.hasSuffix("the messenger of Marwan informed me"), true)
         // A doubt between two names is an "or" in one generation, not two generations.
         XCTAssertEqual(try whole("bukhari", 5681),
-                       "Amr ibn Ali narrated to me, Mu'adh ibn Hani' narrated to us, Hammam narrated to us, Qatadah narrated to us, from Anas ibn Malik or a man, from Abu Hurairah")
+                       "Amr ibn Ali narrated to me, Mu'adh ibn Hani' al-Qaisi narrated to us, Hammam ibn Yahya narrated to us, Qatadah ibn Di'amah narrated to us, from Anas ibn Malik or a man, from Abu Hurairah")
         XCTAssertEqual(try whole("muslim", 46)?.hasSuffix("from Abu Salih, from Abu Hurairah or Abu Sa'id al-Khudri"), true)
-        // Two at the top, both named when the top is asked for.
-        XCTAssertEqual(try englishLine("ahmed", 13413), "Al-Hasan narrated to us, Hammad ibn Salamah narrated to us, from Humaid")
-        XCTAssertEqual(try whole("ahmed", 13413), "Al-Hasan narrated to us, Hammad ibn Salamah narrated to us, from Humaid, from Anas ibn Malik and al-Hasan")
+        // Two at the top, both named when the top is asked for. Each "الحسن" is the man his neighbours
+        // make him (the engine's rule 8, 2026-12-13): Ahmad's teacher is Hasan ibn Musa, and the one
+        // Humaid narrates from beside Anas is al-Hasan al-Basri.
+        XCTAssertEqual(try englishLine("ahmed", 13413), "Hasan ibn Musa narrated to us, Hammad ibn Salamah narrated to us, from Humaid ibn Abi Humaid at-Tawil")
+        XCTAssertEqual(try whole("ahmed", 13413), "Hasan ibn Musa narrated to us, Hammad ibn Salamah narrated to us, from Humaid ibn Abi Humaid at-Tawil, from Anas ibn Malik and al-Hasan al-Basri")
         // The Musnad's "قَرَأْتُ عَلَى عَبْدِ الرَّحْمَنِ : مَالِكٌ" is two narrators; where the line starts
         // again and meets Malik, two roads.
-        XCTAssertEqual(try whole("ahmed", 3306), "I read to Abd ar-Rahman, Malik, from Ibn Shihab, from Sulaiman ibn Yasar, from Ibn Abbas")
+        XCTAssertEqual(try whole("ahmed", 3306), "I read to Abd ar-Rahman ibn Mahdi, Malik ibn Anas, from Ibn Shihab az-Zuhri, from Sulaiman ibn Yasar, from Abdullah ibn Abbas")
         XCTAssertEqual(try englishLine("ahmed", 5257),
-                       "I read to Abd ar-Rahman, Malik; and Ishaq narrated to us, Malik informed me, from Muslim ibn Abi Maryam, from Ali ibn Abd ar-Rahman al-Mu'awi")
+                       "I read to Abd ar-Rahman ibn Mahdi, Malik ibn Anas; and Ishaq narrated to us, Malik ibn Anas informed me, from Muslim ibn Abi Maryam, from Ali ibn Abd ar-Rahman al-Mu'awi")
         // Two women of one name ("عَنْ عَائِشَةَ بِنْتِ طَلْحَةَ عَنْ خَالَتِهَا عَائِشَةَ") stay two.
-        XCTAssertEqual(try whole("nasai", 1952)?.hasSuffix("from A'ishah bint Talhah, from A'ishah"), true)
+        XCTAssertEqual(try whole("nasai", 1952)?.hasSuffix("from A'ishah bint Talhah, from A'ishah Umm al-Mu'minin"), true)
         // "أَنَّ عَائِشَةَ حَدَّثَتْهَا": the verb after her name is no part of it.
-        XCTAssertEqual(try whole("bukhari", 296), "Abu Nu'aim narrated to us, he heard Zuhair, from Mansur ibn Abd ar-Rahman, that his mother, that A'ishah")
+        XCTAssertEqual(try whole("bukhari", 296), "Abu Nu'aim narrated to us, he heard Zuhair ibn Mu'awiyah, from Mansur ibn Abd ar-Rahman al-Qurashi, that his mother, that A'ishah Umm al-Mu'minin")
         // "سَمِعَهُ مِنْ": he heard it from him.
         let heard = try XCTUnwrap(try englishLine("muslim", 5078))
         XCTAssertTrue(heard.contains(", he heard it from "), heard)

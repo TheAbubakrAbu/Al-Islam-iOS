@@ -324,6 +324,13 @@ extension Settings {
     // stop. While actually moving (road trip / walk / flight) we throttle commits so prayer times and the
     // city label don't churn on every cell-tower hop.
     private static var isRefiningLocation = false
+    /// The burst under way is Flight Mode's search for the plane (`searchForFlightFix`): it ends on
+    /// the first fix good enough to follow a route from, and tells Flight Mode when it stops.
+    private static var isFlightSearch = false
+    /// A fix this sharp ends a flight search. A route is followed across hundreds of kilometres,
+    /// so the compass's 12 m would only keep the GPS on (and commit a new place every second at
+    /// an aircraft's speed) for nothing.
+    private static let flightSearchTargetAccuracy: CLLocationDistance = 100   // m
     private static var refinementStartedAt: Date?
     private static var refinementTimeout: DispatchWorkItem?
     private static var lastFixAccuracy: CLLocationDistance?
@@ -643,7 +650,8 @@ extension Settings {
         // Flight Mode reads the fix first (speed and height: in an aircraft, landed, held at the
         // gate), so the commit below already schedules against the re-anchored flight.
         FlightMode.shared.note(fix: loc)
-        // Standing still, with a sharp fix: if that is an airport, Flight Mode offers itself.
+        // Standing still, with a sharp fix: if that is an airport, Flight Mode offers itself on
+        // the Adhan tab. (The banner is only ever earned by a visit, below.)
         if loc.speed >= 0, loc.speed < 2, loc.horizontalAccuracy <= 100 {
             FlightMode.shared.noteArrival(
                 at: FlightCoordinate(latitude: loc.coordinate.latitude, longitude: loc.coordinate.longitude),
@@ -654,7 +662,14 @@ extension Settings {
         if Self.isRefiningLocation {
             commitLocation(loc, refining: true)
             let elapsed = Date().timeIntervalSince(Self.refinementStartedAt ?? Date())
-            if loc.horizontalAccuracy <= Self.refinementTargetAccuracy || elapsed >= Self.activeRefinementMaxDuration {
+            // Flight Mode's search is for the GPS itself: a sharp position with no speed is Wi-Fi
+            // or cell towers answering (on a plane, the cabin router's last address), and ending
+            // on it would stop the search the moment it began, every time.
+            let found = Self.isFlightSearch
+                ? loc.horizontalAccuracy <= Self.flightSearchTargetAccuracy && loc.speed >= 0
+                    && abs(loc.timestamp.timeIntervalSinceNow) <= 120
+                : loc.horizontalAccuracy <= Self.refinementTargetAccuracy
+            if found || elapsed >= Self.activeRefinementMaxDuration {
                 endLocationRefinement()
             }
         } else {
@@ -664,13 +679,19 @@ extension Settings {
 
     #if os(iOS)
     /// The phone has settled somewhere, or left (iOS decides; delivered in the background too, to
-    /// an app allowed Always). Only an arrival matters, and only to Flight Mode.
+    /// an app allowed Always). Both matter only to Flight Mode: settling at an airport raises its
+    /// question and earns the banner behind it, and leaving again takes the banner back.
     func locationManager(_ mgr: CLLocationManager, didVisit visit: CLVisit) {
-        guard visit.departureDate == .distantFuture, visit.horizontalAccuracy > 0 else { return }
+        guard visit.horizontalAccuracy > 0 else { return }
+        let point = FlightCoordinate(latitude: visit.coordinate.latitude, longitude: visit.coordinate.longitude)
+        guard visit.departureDate == .distantFuture else {
+            // Left again: a stop at an airport too short to be a flight takes its banner back.
+            FlightMode.shared.noteDeparture(from: point, time: visit.departureDate)
+            return
+        }
         FlightMode.shared.noteArrival(
-            at: FlightCoordinate(latitude: visit.coordinate.latitude, longitude: visit.coordinate.longitude),
-            accuracy: visit.horizontalAccuracy,
-            time: visit.arrivalDate == .distantPast ? Date() : visit.arrivalDate)
+            at: point, accuracy: visit.horizontalAccuracy,
+            time: visit.arrivalDate == .distantPast ? Date() : visit.arrivalDate, settled: true)
     }
     #endif
 
@@ -806,6 +827,67 @@ extension Settings {
         #endif
     }
 
+    /// Flight Mode's search for the plane: the GPS itself at full accuracy, kept on for up to
+    /// `maxDuration` or until a fix good enough to follow a route from (`flightSearchTargetAccuracy`).
+    /// Unlike `refreshLocationIfStale` it does not ask the network first: an aircraft's Wi-Fi makes
+    /// the phone look online, and the one coarse request sent then never wakes a cold GPS. A burst
+    /// already running becomes the flight's, with the flight's time from now. Returns whether a
+    /// search is running; `FlightMode.fixSearchEnded` is told when it stops.
+    /// What keeps the GPS from Flight Mode: location turned off for the app, or left on with
+    /// Precise Location off (iOS then hands over a circle kilometres wide with no speed, and
+    /// nothing in it can be an aircraft). Nil when neither, and before the question was ever asked.
+    enum FlightLocationProblem: Equatable { case off, approximate }
+
+    var flightLocationProblem: FlightLocationProblem? {
+        #if os(iOS)
+        switch Self.locationManager.authorizationStatus {
+        case .denied, .restricted:
+            return .off
+        case .authorizedAlways, .authorizedWhenInUse:
+            return Self.locationManager.accuracyAuthorization == .reducedAccuracy ? .approximate : nil
+        default:
+            return nil
+        }
+        #else
+        return nil
+        #endif
+    }
+
+    /// Whether Flight Mode's own search is running now.
+    var isSearchingForFlightFix: Bool {
+        #if os(iOS)
+        return Self.isRefiningLocation && Self.isFlightSearch
+        #else
+        return false
+        #endif
+    }
+
+    @discardableResult
+    func searchForFlightFix(maxDuration: TimeInterval) -> Bool {
+        #if os(iOS)
+        let status = Self.locationManager.authorizationStatus
+        guard status == .authorizedAlways || status == .authorizedWhenInUse else { return false }
+        if Self.isRefiningLocation {
+            Self.isFlightSearch = true
+            Self.locationManager.activityType = .airborne
+            Self.refinementStartedAt = Date()
+            Self.activeRefinementMaxDuration = maxDuration
+            Self.refinementTimeout?.cancel()
+            let timeout = DispatchWorkItem { [weak self] in self?.endLocationRefinement() }
+            Self.refinementTimeout = timeout
+            DispatchQueue.main.asyncAfter(deadline: .now() + maxDuration, execute: timeout)
+            return true
+        }
+        beginLocationRefinement(maxDuration: maxDuration)
+        Self.isFlightSearch = Self.isRefiningLocation
+        // An aircraft's fix is nothing like a walker's or a car's, and Core Location is told so.
+        if Self.isFlightSearch { Self.locationManager.activityType = .airborne }
+        return Self.isRefiningLocation
+        #else
+        return false
+        #endif
+    }
+
     /// The expanded Qibla compass's burst: the one surface where a 12 m fix beats a 100 m one. Skipped
     /// on the reduced tier (Low Power Mode is the wrong time to pin the GPS for 25 s) and when the
     /// last commit is recent and already sharp. `refreshLocationIfStale`'s offline acquisition keeps
@@ -849,6 +931,8 @@ extension Settings {
     func endLocationRefinement() {
         #if os(iOS)
         guard Self.isRefiningLocation else { return }
+        let wasFlightSearch = Self.isFlightSearch
+        Self.isFlightSearch = false
         Self.isRefiningLocation = false
         Self.refinementStartedAt = nil
         Self.refinementTimeout?.cancel()
@@ -860,7 +944,12 @@ extension Settings {
         Self.locationManager.stopUpdatingLocation()
         Self.locationManager.distanceFilter = Self.halfMile
         Self.locationManager.desiredAccuracy = Self.restingAccuracy
+        if wasFlightSearch { Self.locationManager.activityType = .other }
         Self.logLocationBurst("end")
+        // After the state above is settled: a flight still without its fix starts the search again.
+        if wasFlightSearch, Self.isAppProcess {
+            DispatchQueue.main.async { FlightMode.shared.fixSearchEnded() }
+        }
         #endif
     }
 
@@ -1688,13 +1777,26 @@ extension Settings {
     }
 
     /// The phone has settled at an airport and no flight is on: the banner behind the card that
-    /// asks before the flight, sent while there is still a signal to send it with.
-    func notifyFlightSuggested(at airport: FlightPlace) {
+    /// asks before the flight, sent while there is still a signal to send it with. It goes out
+    /// `delay` seconds from now, once the phone has stayed long enough to be a traveler's and not
+    /// a driver's (`FlightMode.airportDwell`); iOS holds it meanwhile, so it arrives whether or not
+    /// the app is still running, and `cancelFlightSuggestion` takes it back if the phone leaves.
+    func notifyFlightSuggested(at airport: FlightPlace, after delay: TimeInterval = 1) {
         let body = String(localized: "You are at \(airport.name). If you are flying, turn on Flight Mode before you board and each prayer's time will follow the plane.")
         if postAutoChangeNotification(id: Self.flightNotificationId, title: String(localized: "Flying Today?"),
-                                      body: body, lastAnnouncedAt: flightLastNotificationAt) {
+                                      body: body, lastAnnouncedAt: flightLastNotificationAt, delay: delay) {
             flightLastNotificationAt = Date()
         }
+    }
+
+    /// Takes back a "Flying Today?" banner that has not gone out yet.
+    func cancelFlightSuggestion() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.flightNotificationId])
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-dumpNotifications") {
+            NSLog("AUTOCHANGENOTIF %@ | cancelled", Self.flightNotificationId)
+        }
+        #endif
     }
 
     /// The flight is over and the phone has not said where it is (airplane mode, no GPS yet): the
@@ -1721,8 +1823,12 @@ extension Settings {
     /// line shows one quiet, up-to-date banner instead of a stack of loud ones. A stamp in the future (a
     /// clock set back) counts as expired rather than silencing every announcement until the clock catches
     /// up. Returns whether the announcement was audible, i.e. whether the caller should refresh its stamp.
+    ///
+    /// `delay` is how long iOS holds the banner before showing it (a second, unless the caller is
+    /// waiting something out).
     @discardableResult
-    private func postAutoChangeNotification(id: String, title: String? = nil, body: String, lastAnnouncedAt: Date?) -> Bool {
+    private func postAutoChangeNotification(id: String, title: String? = nil, body: String, lastAnnouncedAt: Date?,
+                                            delay: TimeInterval = 1) -> Bool {
         // Allow Notifications off: the verdict still applies (the mode or method changed), only the banner
         // is withheld, and the stamp stays so the next one while it is on is audible.
         guard notificationsEnabled else { return false }
@@ -1740,10 +1846,11 @@ extension Settings {
         // "-dumpNotifications": the banner as written, since a simulator without notification
         // permission never shows it.
         if ProcessInfo.processInfo.arguments.contains("-dumpNotifications") {
-            NSLog("AUTOCHANGENOTIF %@ | %@ | %@", id, content.title, body.replacingOccurrences(of: "\n", with: " // "))
+            NSLog("AUTOCHANGENOTIF %@ | %@ | %@ | in %d s", id, content.title,
+                  body.replacingOccurrences(of: "\n", with: " // "), Int(max(1, delay)))
         }
         #endif
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, delay), repeats: false)
         let req = UNNotificationRequest(identifier: id, content: content, trigger: trigger)
         let center = UNUserNotificationCenter.current()
         center.removeDeliveredNotifications(withIdentifiers: [id])

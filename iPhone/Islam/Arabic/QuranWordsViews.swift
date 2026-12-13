@@ -77,17 +77,6 @@ struct QuranWordsView: View {
         .pushDestination(isPresented: Binding(get: { session != nil }, set: { if !$0 { session = nil } })) {
             if let session, let vocabulary { QuranWordsSessionView(mode: session, vocabulary: vocabulary) }
         }
-        .confirmationDialog("Reset your Quran Words progress?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset Progress", role: .destructive) {
-                Settings.shared.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    progress.reset()
-                    if let vocabulary { known.unmark(vocabulary.words) }
-                }
-            }
-        } message: {
-            Text("Every tier goes back to not passed, every word loses its known mark, and the words kept for review are forgotten. This cannot be undone.")
-        }
         #if DEBUG
         .debugPushDestination(isPresented: Binding(get: { debugTier != nil }, set: { if !$0 { debugTier = nil } })) {
             if let debugTier, let vocabulary { QuranWordsTierView(tier: debugTier, vocabulary: vocabulary) }
@@ -259,6 +248,18 @@ struct QuranWordsView: View {
                 StudyActionRow(title: String(localized: "Reset Progress"), systemImage: "arrow.counterclockwise",
                                caption: String(localized: "Start the list again from nothing"), tint: .red, trailingSymbol: nil) {
                     confirmReset = true
+                }
+                // On the row that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                .confirmationDialog("Reset your Quran Words progress?", isPresented: $confirmReset, titleVisibility: .visible) {
+                    Button("Reset Progress", role: .destructive) {
+                        Settings.shared.hapticFeedback()
+                        withAnimation(.easeInOut) {
+                            progress.reset()
+                            if let vocabulary { known.unmark(vocabulary.words) }
+                        }
+                    }
+                } message: {
+                    Text("Every tier goes back to not passed, every word loses its known mark, and the words kept for review are forgotten. This cannot be undone.")
                 }
             } header: {
                 StudySectionHeader(String(localized: "MORE"), systemImage: "ellipsis.circle")
@@ -518,6 +519,33 @@ struct QuranWordRow: View {
             .accessibilityHint(Text(isKnown ? "Removes the known mark" : "Marks the word known"))
         }
         .padding(.vertical, 2)
+        .contextMenu {
+            Button {
+                Settings.shared.hapticFeedback()
+                presentSystemShareSheet(items: [sharedText])
+            } label: {
+                Label("Share Word", systemImage: "square.and.arrow.up")
+            }
+
+            Button {
+                Settings.shared.hapticFeedback()
+                UIPasteboard.general.string = word.arabic
+            } label: {
+                Label("Copy Arabic", systemImage: "doc.on.doc")
+            }
+        }
+    }
+
+    /// The word as Share Word sends it: the Arabic and its meaning, its root, how often the Quran
+    /// uses it, and the link to the ayah it first appears in (it opens the reader there).
+    private var sharedText: String {
+        var lines = [word.arabic, word.meaning]
+        if !word.root.isEmpty { lines.append(String(localized: "Root: \(word.root)")) }
+        lines.append(String(localized: "\(word.uses) times in the Quran"))
+        let firstLink = AppLink.ayah(surah: word.surah, ayah: word.ayah)
+        lines.append(String(localized: "First Found: \(QuranSurahNames.naming("Quran \(word.surah):\(word.ayah)").localizedDigits)"))
+        lines.append(firstLink.url.absoluteString)
+        return lines.joined(separator: "\n")
     }
 }
 

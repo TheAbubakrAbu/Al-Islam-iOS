@@ -82,6 +82,14 @@ private struct WallpaperCell: View {
 
                 Button {
                     Settings.shared.hapticFeedback()
+                    guard let uiImage = ImageThumbnails.fullImage(wallpaper.imageName) else { return }
+                    presentSystemShareSheet(items: [uiImage])
+                } label: {
+                    Label("Share Image", systemImage: "square.and.arrow.up")
+                }
+
+                Button {
+                    Settings.shared.hapticFeedback()
                     if let uiImage = ImageThumbnails.fullImage(wallpaper.imageName) {
                         UIPasteboard.general.image = uiImage
                     }

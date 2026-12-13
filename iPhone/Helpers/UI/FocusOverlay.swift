@@ -36,8 +36,11 @@ struct FocusItem: Identifiable, Equatable {
     /// with one line of text (Abu, 2026-12-01: "when I click share name it just shares text I want it
     /// to open share name picker"). Nil for every other kind of item, which shares as before.
     var shareName: NameOfAllah? = nil
+    /// A letter of the alphabet, the same way: its Share button opens Share Letter (the card, the
+    /// text or the link) instead of sending one line of text (Abu, 2026-12-13).
+    var shareLetter: LetterData? = nil
     /// The link that opens this item in the app (AppLink.swift), for the items that are a place:
-    /// a surah, a hadith book, a Name. Nil for a letter, a number, a picture. Set with `linked`.
+    /// a surah, a hadith book, a Name, a letter. Nil for a number or a picture. Set with `linked`.
     var link: AppLink? = nil
     /// What the share sheet calls that link.
     var linkTitle: String? = nil
@@ -45,6 +48,12 @@ struct FocusItem: Identifiable, Equatable {
     func sharingName(_ name: NameOfAllah) -> FocusItem {
         var copy = self
         copy.shareName = name
+        return copy
+    }
+
+    func sharingLetter(_ letter: LetterData) -> FocusItem {
+        var copy = self
+        copy.shareLetter = letter
         return copy
     }
 
@@ -339,6 +348,8 @@ struct FocusOverlayHost: View {
     /// itself: the 99 Names screen's own host (`nameShareHost`) is not mounted when the overlay was
     /// opened from elsewhere (the Today screen's Name card).
     @State private var sharingName: NameOfAllah?
+    /// The letter whose Share Letter sheet is up (`FocusItem.shareLetter`), hung here for the same reason.
+    @State private var sharingLetter: LetterData?
 
     private var useQuranicFont: Bool {
         settings.useFontArabic && (presenter.item?.allowsQuranicFont ?? false)
@@ -400,6 +411,10 @@ struct FocusOverlayHost: View {
             }
             .sheet(item: $sharingName) { name in
                 NameShareSheet(name: name)
+            }
+            .sheet(item: $sharingLetter) { letter in
+                LetterShareSheet(letter: letter)
+                    .smallMediumSheetPresentation(startLarge: true)
             }
         }
     }
@@ -510,6 +525,8 @@ struct FocusOverlayHost: View {
                 settings.hapticFeedback()
                 if let name = item.shareName {
                     sharingName = name
+                } else if let letter = item.shareLetter {
+                    sharingLetter = letter
                 } else {
                     showingActivityView = true
                 }
@@ -760,6 +777,8 @@ extension FocusItem {
             shareText: "\(data.transliteration) - \(data.letter)",
             allowsQuranicFont: !data.isNonArabicScriptLetter
         )
+        .sharingLetter(data)
+        .linked(to: .letter(data.id), title: data.shareTitle)
     }
 
     /// Any asset image, blown up full screen and zoomable, with `marks` picked out on it.

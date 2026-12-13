@@ -311,13 +311,237 @@ final class FlightPrayerTests: XCTestCase {
                 }
                 for event in events where event.kind == .dhuhr || event.kind == .asr {
                     let state = try XCTUnwrap(plan.path.state(at: event.instant))
-                    let sun = SolarPosition(date: event.instant)
-                        .altitude(latitude: state.coordinate.latitude, longitude: state.coordinate.longitude)
-                    XCTAssertGreaterThan(sun + FlightPrayerRules.horizonAngle + FlightPrayerRules.horizonDip(altitude: state.altitude),
+                    let solar = SolarPosition(date: event.instant)
+                    let dip = FlightPrayerRules.horizonDip(altitude: state.altitude)
+                    // The sky the prayer was read from: the aircraft's own, or past the latitude
+                    // where the sun stops rising or setting, the nearest one where it still does.
+                    let sky = FlightPrayerRules.skyLatitude(for: state.coordinate.latitude, declination: solar.declination, dip: dip)
+                    let sun = solar.altitude(latitude: sky, longitude: state.coordinate.longitude)
+                    XCTAssertGreaterThan(sun + FlightPrayerRules.horizonAngle + dip,
                                          -0.01, "\(from)-\(to): \(event.kind) with the sun down")
+                    // Marked as an estimate when it was one. A noon the aircraft can see for
+                    // itself, under a midnight sun, is not.
+                    let own = solar.altitude(latitude: state.coordinate.latitude, longitude: state.coordinate.longitude)
+                    let seesNoon = event.kind == .dhuhr && own + FlightPrayerRules.horizonAngle + dip > 0
+                    XCTAssertEqual(event.fromNearestLatitude, sky != state.coordinate.latitude && !seesNoon,
+                                   "\(from)-\(to): \(event.kind)")
                 }
             }
         }
+    }
+
+    // MARK: - Where the sun does not rise, or does not set
+
+    /// The latitude whose sky is read: the aircraft's own wherever the sun rises and sets that
+    /// day, and past that the nearest one where it does, with no jump at the line between them.
+    func testTheSkyIsReadWhereTheSunStillRisesAndSets() {
+        let dip = FlightPrayerRules.horizonDip(altitude: 11_000)
+        // Ordinary latitudes read their own sky in every season.
+        for declination in [-23.44, 0, 23.44] {
+            for latitude in [-55.0, -30, 0, 25, 40, 58] {
+                XCTAssertEqual(FlightPrayerRules.skyLatitude(for: latitude, declination: declination, dip: dip), latitude)
+            }
+        }
+        // Midwinter in the far north: 65 degrees, the latitude the ground's own list falls back to.
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: 80, declination: -23.44, dip: dip), 65, accuracy: 0.01)
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: 89, declination: -23.44, dip: 0), 65, accuracy: 0.01)
+        // Midsummer: from a height the sun is seen further round the Earth, so it stops setting sooner.
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: 80, declination: 23.44, dip: dip), 65 - dip, accuracy: 0.01)
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: 80, declination: 23.44, dip: 0), 65, accuracy: 0.01)
+        // The south is the mirror of the north.
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: -80, declination: 23.44, dip: dip), -65, accuracy: 0.01)
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: -80, declination: -23.44, dip: dip), -(65 - dip), accuracy: 0.01)
+        // At an equinox the sun rises and sets almost to the pole.
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: 80, declination: 0, dip: 0), 80)
+        // No jump where the stand-in begins.
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: 64.99, declination: -23.44, dip: dip), 64.99, accuracy: 0.001)
+        XCTAssertEqual(FlightPrayerRules.skyLatitude(for: 65.01, declination: -23.44, dip: dip), 65, accuracy: 0.011)
+    }
+
+    /// Los Angeles to Dubai in December leaves just before sunset, crosses the polar night and
+    /// lands the next evening: the passenger's own sky shows no sunrise for about 26 hours, while a
+    /// whole day passes on the ground below. Five prayers are due in every day and night (the
+    /// Council of Senior Scholars' resolution 61, on the lands where the sun does not rise or set:
+    /// estimate from the nearest land where it does), so the board must hold that day's prayers,
+    /// in order, with the ones it had to estimate marked. It used to hold one Fajr.
+    func testAPolarNightStillOwesADaysPrayers() throws {
+        let midnight = Date(timeIntervalSince1970: 1_797_897_600)   // 22 December 2026, 00:00 UTC
+        let line = try timeline(try plan("LAX", "DXB", departs: midnight, hours: 16))
+        let aboard = line.inFlight.filter { $0.kind != .sunrise }
+        // The evening it left in, then a whole day by estimate, then the evening it lands in.
+        XCTAssertEqual(aboard.map(\.kind), [.maghrib, .isha, .fajr, .dhuhr, .asr, .maghrib, .isha])
+        XCTAssertEqual(aboard.map(\.fromNearestLatitude), [false, false, true, true, true, false, false])
+        // An estimate is only ever made past the latitude where the sun stops rising that day.
+        for event in line.inFlight where event.fromNearestLatitude {
+            XCTAssertGreaterThan(event.coordinate.latitude, 64.9, "\(event.kind)")
+        }
+        // Dhuhr and Asr of the estimated day are prayed before the sun the passenger does see,
+        // further south, has yellowed.
+        let dhuhr = try XCTUnwrap(aboard.first { $0.kind == .dhuhr })
+        let sunset = try XCTUnwrap(aboard.last { $0.kind == .maghrib })
+        XCTAssertEqual(line.windowEnd(for: dhuhr), sunset.time.addingTimeInterval(-FlightTimeline.sunYellows))
+        // No two prayers of the journey more than a day apart: nothing was skipped.
+        let prayers = line.events.filter { $0.kind != .sunrise }
+        for (earlier, later) in zip(prayers, prayers.dropFirst()) {
+            XCTAssertLessThan(later.time.timeIntervalSince(earlier.time), 16 * 3600, "\(earlier.kind) to \(later.kind)")
+        }
+        // Dubai's own next morning is on the board too (it was dropped as "the same Fajr again").
+        let landed = line.events.filter { $0.phase == .afterLanding }.map(\.kind)
+        XCTAssert(landed.contains(.fajr), "after landing: \(landed)")
+    }
+
+    /// A route that never goes near the pole reads its own sky from end to end.
+    func testAnOrdinaryRouteEstimatesNothing() throws {
+        let midnight = Date(timeIntervalSince1970: 1_797_897_600)
+        for (from, to, hour, length) in [("JFK", "LHR", 23.0, 7.0), ("DXB", "CGK", 3.0, 8.0), ("JED", "CAI", 14.0, 2.2)] {
+            let line = try timeline(try plan(from, to, departs: midnight.addingTimeInterval(hour * 3600), hours: length))
+            XCTAssertFalse(line.events.contains { $0.fromNearestLatitude }, "\(from)-\(to)")
+        }
+    }
+
+    /// The same flight in June never loses the sun. The short night the nearest land has is
+    /// estimated for it, and the day still runs forward.
+    func testAPolarDayStillRunsThroughANight() throws {
+        let midnight = Date(timeIntervalSince1970: 1_782_000_000)   // 21 June 2026, 00:00 UTC
+        let line = try timeline(try plan("LAX", "DXB", departs: midnight.addingTimeInterval(23 * 3600), hours: 16))
+        let night = line.inFlight.filter { [.maghrib, .isha, .fajr].contains($0.kind) }
+        XCTAssertEqual(night.map(\.kind), [.maghrib, .isha, .fajr], "the night the sun never showed")
+        XCTAssert(night.allSatisfy(\.fromNearestLatitude))
+        // Noon over the Arctic that day is one the passenger sees for himself: no estimate.
+        let noon = try XCTUnwrap(line.inFlight.first { $0.kind == .dhuhr })
+        XCTAssertGreaterThan(noon.coordinate.latitude, 62)
+        XCTAssertFalse(noon.fromNearestLatitude)
+        let order: [FlightPrayerKind] = [.fajr, .sunrise, .dhuhr, .asr, .maghrib, .isha]
+        for (earlier, later) in zip(line.events, line.events.dropFirst()) {
+            XCTAssertLessThan(earlier.time, later.time)
+            let steps = (order.firstIndex(of: later.kind)! - order.firstIndex(of: earlier.kind)! + 6) % 6
+            XCTAssert((1...3).contains(steps), "\(later.kind) after \(earlier.kind)")
+        }
+        let prayers = line.events.filter { $0.kind != .sunrise }
+        for (earlier, later) in zip(prayers, prayers.dropFirst()) {
+            XCTAssertLessThan(later.time.timeIntervalSince(earlier.time), 16 * 3600, "\(earlier.kind) to \(later.kind)")
+        }
+    }
+
+    /// Doha to Seattle in December: Dhuhr and Asr come in over Russia, the plane crosses the
+    /// polar night against the sun, and lands in a Seattle morning with that city's noon still
+    /// ahead. The day the passenger has already prayed is not handed to him twice: his next
+    /// prayer is Maghrib, five in his twenty-four hours.
+    func testFlyingBackIntoTheMorningDoesNotRepeatTheDay() throws {
+        let midnight = Date(timeIntervalSince1970: 1_797_897_600)
+        let line = try timeline(try plan("DOH", "SEA", departs: midnight.addingTimeInterval(4 * 3600), hours: 15))
+        XCTAssertEqual(line.inFlight.map(\.kind), [.dhuhr, .asr])
+        XCTAssertEqual(line.events.first { $0.phase == .afterLanding }?.kind, .maghrib)
+        let fajr = try XCTUnwrap(line.events.last { $0.kind == .fajr && $0.phase == .beforeTakeoff })
+        let isha = try XCTUnwrap(line.events.first { $0.kind == .isha && $0.phase == .afterLanding })
+        XCTAssertEqual(isha.time.timeIntervalSince(fajr.time) / 3600, 24, accuracy: 1.5)
+    }
+
+    // MARK: - Where the aircraft is
+
+    /// What the card prints: on the route by the timetable until the GPS speaks, then the fix's
+    /// own speed, height and heading while they are fresh.
+    func testTheReadingFollowsTheRouteThenTheFix() throws {
+        let start = Date(timeIntervalSince1970: (day.timeIntervalSince1970 / 86_400).rounded(.down) * 86_400 + 23 * 3600)
+        var flying = try plan("JFK", "LHR", departs: start, hours: 7)
+        var line = try timeline(flying)
+        XCTAssertNil(line.reading(at: start), "still at the gate")
+        XCTAssertNil(line.reading(at: line.landing.addingTimeInterval(600)), "on the ground again")
+
+        let middle = line.takeoff.addingTimeInterval(line.landing.timeIntervalSince(line.takeoff) / 2)
+        let estimated = try XCTUnwrap(line.reading(at: middle))
+        XCTAssertNil(estimated.fixedAt)
+        XCTAssertEqual(estimated.coordinate, try XCTUnwrap(flying.path.state(at: middle)).coordinate)
+        XCTAssertEqual(estimated.altitude, 11_000, accuracy: 1)
+        XCTAssert((200...290).contains(estimated.speed), "a jet's cruise, not \(estimated.speed) m/s")
+        XCTAssertEqual(flying.path.speed(at: start), 0, "no speed at the gate")
+        // Slower in the climb than in the cruise.
+        XCTAssertLessThan(flying.path.speed(at: line.takeoff.addingTimeInterval(120)), estimated.speed)
+
+        // A fix an hour short of the middle, off the planned track, slower and lower than the guess.
+        let fixTime = middle.addingTimeInterval(-3600)
+        flying.anchor = FlightFix(latitude: 52, longitude: -45, altitude: 10_300, speed: 231, course: 77, time: fixTime)
+        line = try timeline(flying)
+        let fresh = try XCTUnwrap(line.reading(at: fixTime.addingTimeInterval(60)))
+        XCTAssertEqual(fresh.fixedAt, fixTime)
+        XCTAssertEqual(fresh.speed, 231)
+        XCTAssertEqual(fresh.altitude, 10_300)
+        XCTAssertEqual(fresh.course, 77)
+        XCTAssertLessThan(FlightGeometry.distance(from: fresh.coordinate, to: FlightCoordinate(latitude: 52, longitude: -45)), 20_000)
+        // Ten minutes on the heading is the route's again; half an hour on, so are speed and height.
+        let later = try XCTUnwrap(line.reading(at: fixTime.addingTimeInterval(600)))
+        XCTAssertEqual(later.speed, 231)
+        XCTAssertNotEqual(later.course, 77)
+        let stale = try XCTUnwrap(line.reading(at: fixTime.addingTimeInterval(FlightTimeline.fixHolds + 60)))
+        XCTAssertNotEqual(stale.speed, 231)
+        XCTAssertEqual(stale.fixedAt, fixTime, "it still says how old the fix is")
+        // The place is printed to a tenth of a degree, north and west named.
+        let printed = FlightFormat.position(FlightCoordinate(latitude: 51.23, longitude: -30.44))
+        XCTAssert(printed.contains("51.2") && printed.contains("30.4"), printed)
+    }
+
+    // MARK: - The globe
+
+    /// The coastlines shipped for the globe: all there, the right way round, and on the sphere.
+    func testTheWorldsLandIsWholeAndTheRightWayRound() throws {
+        let rings = WorldLand.rings
+        XCTAssertGreaterThan(rings.count, 400)
+        XCTAssertGreaterThan(rings.reduce(0) { $0 + $1.points.count }, 12_000)
+        XCTAssertEqual(rings.filter(\.isHole).count, 1, "the Caspian")
+        for ring in rings {
+            for point in ring.points {
+                XCTAssertEqual((point * point).sum(), 1, accuracy: 0.001)
+            }
+        }
+        /// Whether any coast passes within a few degrees of a place.
+        func hasCoast(near latitude: Double, _ longitude: Double) -> Bool {
+            let target = WorldLand.unit(latitude: latitude, longitude: longitude)
+            return rings.contains { $0.points.contains { ($0 * target).sum() > 0.9986 } }   // about 3 degrees
+        }
+        XCTAssert(hasCoast(near: 21.5, 39.2), "Jeddah")
+        XCTAssert(hasCoast(near: 51.1, 1.3), "Dover")
+        XCTAssert(hasCoast(near: -33.9, 151.2), "Sydney")
+        XCTAssert(hasCoast(near: 40.6, -74.0), "New York")
+        XCTAssertFalse(hasCoast(near: 0, -30), "the middle of the Atlantic")
+        XCTAssertFalse(hasCoast(near: -40, 100), "the southern Indian Ocean")
+        // A file that is not the map draws no land instead of crashing.
+        XCTAssert(WorldLand.parse([]).isEmpty)
+        XCTAssert(WorldLand.parse(Array("WLND".utf8) + [1, 0, 9, 0, 200, 0]).isEmpty)
+        XCTAssert(WorldLand.parse(Array("nope, not a map at all".utf8)).isEmpty)
+    }
+
+    /// The globe is the Earth seen from above the aircraft, north up, and its night side is where
+    /// the sun is not.
+    func testTheGlobeIsSeenFromAboveThePlane() throws {
+        let view = FlightGlobeView(center: FlightCoordinate(latitude: 0, longitude: 0))
+        let here = view.project(WorldLand.unit(latitude: 0, longitude: 0))
+        XCTAssertEqual(here.x, 0, accuracy: 0.001)
+        XCTAssertEqual(here.y, 0, accuracy: 0.001)
+        XCTAssertEqual(here.depth, 1, accuracy: 0.001)
+        // East is to the right, north is up, and the far side of the Earth is not drawn.
+        XCTAssertEqual(view.project(WorldLand.unit(latitude: 0, longitude: 30)).x, 0.5, accuracy: 0.001)
+        XCTAssertEqual(view.project(WorldLand.unit(latitude: 30, longitude: 0)).y, 0.5, accuracy: 0.001)
+        let middle = CGPoint(x: 100, y: 100)
+        XCTAssertNil(view.place(FlightCoordinate(latitude: 0, longitude: 170), middle: middle, radius: 90))
+        let north = view.place(FlightCoordinate(latitude: 60, longitude: 0), middle: middle, radius: 90)
+        XCTAssertLessThan(try XCTUnwrap(north).y, 100, "north is toward the top of the screen")
+
+        // 10 March 2026, noon in Greenwich: the sun is overhead just south of the equator, near 0 E.
+        let sun = FlightGlobeScene.subsolarPoint(at: day)
+        XCTAssert((-6 ... -2).contains(sun.latitude), "\(sun.latitude)")
+        XCTAssert((-1...6).contains(sun.longitude), "\(sun.longitude)")
+        // Six hours on, it is over the Americas.
+        XCTAssertEqual(FlightGlobeScene.subsolarPoint(at: day.addingTimeInterval(6 * 3600)).longitude, sun.longitude - 90, accuracy: 1)
+        // Seen from under the sun the whole face is day; from the far side it is all night.
+        XCTAssertNil(FlightGlobeView(center: sun).night(sun: sun, middle: middle, radius: 90))
+        let far = FlightCoordinate(latitude: -sun.latitude, longitude: sun.longitude + 180)
+        let night = try? XCTUnwrap(FlightGlobeView(center: far).night(sun: sun, middle: middle, radius: 90))
+        XCTAssertEqual(night?.boundingRect.width ?? 0, 180, accuracy: 0.5)
+        // From the line between them, about half of the face.
+        let edge = FlightCoordinate(latitude: 0, longitude: sun.longitude + 90)
+        let half = FlightGlobeView(center: edge).night(sun: sun, middle: middle, radius: 90)
+        XCTAssertNotNil(half)
+        XCTAssert((80...100).contains(half?.boundingRect.width ?? 0), "\(half?.boundingRect.width ?? 0)")
     }
 
     // MARK: - The route
@@ -674,6 +898,229 @@ final class FlightPrayerTests: XCTestCase {
         XCTAssertNil(flight.detection)
     }
 
+    // MARK: - The airport's banner waits out a stay
+
+    /// Heathrow with the traveler's home far from it, and no banner left behind for the simulator.
+    private func atHeathrow(_ body: (FlightMode, FlightPlace) throws -> Void) throws {
+        let settings = Settings.shared
+        let savedHome = settings.homeLocation
+        defer {
+            settings.homeLocation = savedHome
+            settings.cancelFlightSuggestion()
+        }
+        settings.homeLocation = irvine
+        try body(FlightMode.shared, try place("LHR"))
+    }
+
+    /// Metres north of a place, near enough for a few kilometres.
+    private nonisolated func north(of place: FlightPlace, by metres: Double) -> FlightCoordinate {
+        FlightCoordinate(latitude: place.latitude + metres / 111_320, longitude: place.longitude)
+    }
+
+    /// Abu, 2026-12-12: "sometimes u give me a notification of me at an airport when im a couple
+    /// miles away so only do that if ive been there for a while (u can keep the airport question
+    /// on the screen...)". The card asks at once; the banner is set for half an hour after iOS
+    /// said the phone settled there.
+    func testTheAirportBannerWaitsOutAStay() throws {
+        try atHeathrow { flight, heathrow in
+            let settled = Date()
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, time: settled, settled: true, inline: true)
+            XCTAssertNotNil(flight.detection, "the card asks at once")
+            let due = try XCTUnwrap(flight.airportBannerDue)
+            XCTAssertEqual(due.timeIntervalSince(settled), FlightMode.airportDwell, accuracy: 1)
+            XCTAssertGreaterThanOrEqual(FlightMode.airportDwell, 20 * 60, "longer than a drop-off")
+        }
+    }
+
+    /// A still fix with the app open raises the card and owes no banner, however sharp: it cannot
+    /// tell a wait at the gate from a stop at the lights, and with the app closed nothing would
+    /// say the phone had driven on. iOS reporting the stay then earns it, from when the card rose.
+    func testAStillFixAloneOwesNoBanner() throws {
+        try atHeathrow { flight, heathrow in
+            let seen = Date().addingTimeInterval(-6 * 60)
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 10, time: seen, inline: true)
+            XCTAssertEqual(flight.detection?.airport?.code, "LHR")
+            XCTAssertNil(flight.airportBannerDue)
+
+            flight.noteArrival(at: north(of: heathrow, by: 300), accuracy: 800, time: Date(), settled: true, inline: true)
+            let due = try XCTUnwrap(flight.airportBannerDue)
+            XCTAssertEqual(due.timeIntervalSince(seen), FlightMode.airportDwell, accuracy: 1)
+        }
+    }
+
+    /// A coarse visit near an airport raises the card (it only asks, on a screen already open)
+    /// and owes no banner: its circle of doubt reaches past the terminals. A sharp fix at the
+    /// terminal then earns it, counted from when the phone first settled.
+    func testACoarseVisitNearAnAirportOwesNoBanner() throws {
+        try atHeathrow { flight, heathrow in
+            let airport = try XCTUnwrap(Airports.airport(code: "LHR"))
+            let near = north(of: heathrow, by: 2_000)
+            XCTAssertFalse(FlightMode.isSurely(at: airport, point: near, accuracy: 1_200))
+            XCTAssertTrue(FlightMode.isSurely(at: airport, point: heathrow.coordinate, accuracy: 50))
+
+            let settled = Date().addingTimeInterval(-10 * 60)
+            flight.noteArrival(at: near, accuracy: 1_200, time: settled, settled: true, inline: true)
+            XCTAssertEqual(flight.detection?.airport?.code, "LHR")
+            XCTAssertNil(flight.airportBannerDue, "perhaps the terminal, perhaps the motorway past it")
+
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, inline: true)
+            let due = try XCTUnwrap(flight.airportBannerDue)
+            XCTAssertEqual(due.timeIntervalSince(settled), FlightMode.airportDwell, accuracy: 1)
+        }
+    }
+
+    /// A drop-off: the visit ends before the banner was due, so nothing is sent, and the wait at
+    /// the gate for a real flight later the same day is asked about again.
+    func testLeavingBeforeTheBannerTakesTheQuestionBack() throws {
+        try atHeathrow { flight, heathrow in
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
+            XCTAssertNotNil(flight.airportBannerDue)
+            flight.noteDeparture(from: heathrow.coordinate, time: Date().addingTimeInterval(8 * 60))
+            XCTAssertNil(flight.detection)
+            XCTAssertNil(flight.airportBannerDue)
+
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
+            XCTAssertNotNil(flight.detection, "back for the flight itself")
+            XCTAssertNotNil(flight.airportBannerDue)
+        }
+    }
+
+    /// Driving on: a fix on the ground well clear of the airport takes the question with it. One
+    /// still on the airport's roads does not.
+    func testAGroundFixClearOfTheAirportTakesTheQuestionBack() throws {
+        try atHeathrow { flight, heathrow in
+            func driving(_ metres: Double) -> FlightFix {
+                let point = north(of: heathrow, by: metres)
+                return FlightFix(latitude: point.latitude, longitude: point.longitude, altitude: 30, speed: 20,
+                                 course: nil, time: Date())
+            }
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
+            flight.note(fix: driving(3_000), accuracy: 30)
+            XCTAssertNotNil(flight.detection)
+            XCTAssertNotNil(flight.airportBannerDue)
+            flight.note(fix: driving(9_000), accuracy: 30)
+            XCTAssertNil(flight.detection)
+            XCTAssertNil(flight.airportBannerDue)
+        }
+    }
+
+    /// Most fixes indoors carry no speed (Wi-Fi, cell towers). One of those at home, an hour's
+    /// drive from the airport, is enough to say the phone is not at it any more.
+    func testAPositionWithNoSpeedFarAwayTakesTheQuestionBack() throws {
+        try atHeathrow { flight, heathrow in
+            func position(_ coordinate: FlightCoordinate) -> CLLocation {
+                CLLocation(coordinate: CLLocationCoordinate2D(latitude: coordinate.latitude, longitude: coordinate.longitude),
+                           altitude: 0, horizontalAccuracy: 65, verticalAccuracy: -1, course: -1, speed: -1, timestamp: Date())
+            }
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, settled: true, inline: true)
+            flight.note(fix: position(north(of: heathrow, by: 1_000)))
+            XCTAssertNotNil(flight.detection, "still there")
+            flight.note(fix: position(north(of: heathrow, by: 40_000)))
+            XCTAssertNil(flight.detection)
+            XCTAssertNil(flight.airportBannerDue)
+        }
+    }
+
+    /// Once the stay has been long enough for the banner, a visit ending keeps the card: a visit
+    /// also ends when the plane leaves the ground, and the card is then all there is to ask with.
+    func testAVisitEndingAfterTheStayKeepsTheQuestion() throws {
+        try atHeathrow { flight, heathrow in
+            flight.noteArrival(at: heathrow.coordinate, accuracy: 50, time: Date().addingTimeInterval(-40 * 60),
+                               settled: true, inline: true)
+            XCTAssertLessThan(try XCTUnwrap(flight.airportBannerDue), Date(), "stayed already: the banner goes at once")
+            flight.noteDeparture(from: heathrow.coordinate)
+            XCTAssertNotNil(flight.detection)
+        }
+    }
+
+    // MARK: - Nothing has to be chosen
+
+    /// Abu, 2026-12-12: "Doesn't work unless i put my arrival ... Add support for no airports at
+    /// all." The page's button starts a flight with both ends, one, or neither.
+    func testAFlightStartsWithNeitherAirport() throws {
+        var draft = FlightDraft(existing: nil)
+        XCTAssertNil(draft.origin)
+        XCTAssertNil(draft.destination)
+        XCTAssertTrue(draft.canStart)
+        XCTAssertNil(draft.plan(over: nil), "nothing to save: it starts as a flight that follows the GPS")
+
+        // With somewhere to land it becomes a timetable, which needs both ends.
+        draft.destination = try place("LHR")
+        XCTAssertFalse(draft.canStart)
+        draft.origin = try place("JFK")
+        draft.estimateArrival()
+        XCTAssertTrue(draft.canStart)
+        XCTAssertEqual(draft.plan(over: nil)?.destination?.code, "LHR")
+
+        let flight = FlightMode.shared
+        let settings = Settings.shared
+        settings.currentLocation = nil
+        flight.turnOn()
+        var plan = try XCTUnwrap(flight.plan)
+        XCTAssertTrue(plan.isWaiting)
+        XCTAssertNil(plan.origin, "no airport, and no place either: the first fix in the air is all it needs")
+        XCTAssertEqual(flight.status, .waiting)
+
+        // The first fix in the air makes the board, with nothing ever chosen.
+        flight.note(fix: FlightFix(latitude: 40, longitude: -30, altitude: 11_000, speed: 240, course: 70, time: Date()))
+        plan = try XCTUnwrap(flight.plan)
+        XCTAssertFalse(plan.isWaiting)
+        XCTAssertNotNil(plan.anchor)
+        XCTAssertNotNil(flight.currentTimeline())
+        XCTAssertEqual(flight.status, .inFlight)
+        flight.end(arrived: false)
+
+        // Turned on again while that fix is fresh, the flight follows it at once. (Where it left
+        // from is then checked against the clock, `takeFirstFix`: this simulator stood on the
+        // ground seconds ago, so no origin survives over the Atlantic.)
+        flight.turnOn(from: try place("LAX"))
+        plan = try XCTUnwrap(flight.plan)
+        XCTAssertFalse(plan.isWaiting)
+        XCTAssertNotNil(plan.anchor)
+
+        // On the ground: the card's own choice of where it leaves from wins over where the phone
+        // last was, and left alone it is the airport beside that.
+        flight.replacePlanForTesting(nil)
+        settings.currentLocation = irvine
+        flight.turnOn(from: try place("LAX"))
+        XCTAssertEqual(flight.plan?.origin?.code, "LAX")
+        XCTAssertEqual(flight.plan?.isWaiting, true)
+        flight.end(arrived: false)
+        flight.turnOn()
+        XCTAssertEqual(flight.plan?.origin?.code, "SNA")
+    }
+
+    /// Turned on with no fix to follow, Flight Mode goes looking for one itself, and says so until
+    /// one arrives.
+    func testWaitingGoesLookingForTheGPS() throws {
+        let status = CLLocationManager().authorizationStatus
+        try XCTSkipUnless(status == .authorizedAlways || status == .authorizedWhenInUse, "needs location access on this simulator")
+        let flight = FlightMode.shared
+        flight.turnOn(from: try place("SNA"))
+        XCTAssertNotNil(flight.searchingSince)
+        XCTAssertEqual(FlightFormat.waitingStatus(for: try XCTUnwrap(flight.plan), lookingFor: 10),
+                       FlightFormat.waitingStatus(for: try XCTUnwrap(flight.plan)))
+        XCTAssertNotEqual(FlightFormat.waitingStatus(for: try XCTUnwrap(flight.plan), lookingFor: 90),
+                          FlightFormat.waitingStatus(for: try XCTUnwrap(flight.plan)))
+        // On the ground the phone still knows where it is without the GPS: that is a wait for
+        // takeoff, and the page does not call it a search.
+        XCTAssertGreaterThan(flight.lookingForGPS(at: Date().addingTimeInterval(300)), 290)
+        // A search that long is cut short by the lock, so the screen is held for it: not for a
+        // search of seconds, and not for the whole flight.
+        XCTAssertFalse(flight.keepsScreenOn(at: Date().addingTimeInterval(5)))
+        XCTAssertTrue(flight.keepsScreenOn(at: Date().addingTimeInterval(300)))
+        XCTAssertFalse(flight.keepsScreenOn(at: Date().addingTimeInterval(20 * 60)))
+        flight.note(fix: CLLocation(coordinate: CLLocationCoordinate2D(latitude: 33.6757, longitude: -117.8678),
+                                    altitude: 0, horizontalAccuracy: 65, verticalAccuracy: -1, course: -1, speed: -1,
+                                    timestamp: Date().addingTimeInterval(60)))
+        XCTAssertLessThan(flight.lookingForGPS(at: Date().addingTimeInterval(70)), 15)
+        XCTAssertNotNil(flight.searchingSince, "the GPS itself is still being asked")
+
+        flight.note(fix: FlightFix(latitude: 33.6757, longitude: -117.8678, altitude: 15, speed: 0, course: nil, time: Date()), accuracy: 20)
+        XCTAssertNil(flight.searchingSince, "found")
+        XCTAssertEqual(flight.lookingForGPS(), 0)
+    }
+
     // MARK: - Where to pray it (How to Pray on a Plane)
 
     /// The guide's plan, in its order: on the ground before boarding, joined; on the ground after
@@ -692,7 +1139,8 @@ final class FlightPrayerTests: XCTestCase {
             return XCTFail("Asr over the Indian Ocean: \(String(describing: east.advice(for: asrEast)))")
         }
         XCTAssertEqual(partner, .dhuhr)
-        XCTAssertEqual(end, east.inFlight.first { $0.kind == .maghrib }?.time, "Asr's time ends at the sunset seen from the plane")
+        XCTAssertEqual(end, east.inFlight.first { $0.kind == .maghrib }?.time.addingTimeInterval(-FlightTimeline.sunYellows),
+                       "Asr is prayed before the sun, as the plane sees it, has yellowed")
         let maghribEast = try XCTUnwrap(east.inFlight.first { $0.kind == .maghrib })
         guard case .onBoard? = east.advice(for: maghribEast) else {
             return XCTFail("Maghrib and Isha both end before a landing at four in the morning")

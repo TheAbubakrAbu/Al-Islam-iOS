@@ -9,6 +9,10 @@ struct AlIslamApp: App {
     // roots. The stores are still handed down as environment objects for the views that want them;
     // what the root itself reads (accent, color scheme, first launch) comes from `RootAppearance`,
     // which publishes only when one of those changes.
+    /// Declared FIRST so it starts first: stored properties are initialized in this order, and
+    /// `Settings.shared` below already asks for a string. The interface's strings table is read on a
+    /// background thread while the stores come up (`StringsTablePrewarm`).
+    private let stringsTablePrewarm: Void = StringsTablePrewarm.start()
     private let settings = Settings.shared
     private let quranData = QuranData.shared
     private let quranPlayer = QuranPlayer.shared
@@ -249,6 +253,38 @@ struct AlIslamApp: App {
     }
 }
 
+/// The interface's strings table, read once, off the main thread, before the first screen needs it.
+///
+/// Why this exists (measured 2026-12-12, macOS 27 and the iOS 27 simulator, the same on both): the
+/// app's `Localizable.strings` used to ship as a BINARY property list, Xcode's default. Foundation
+/// never loads a binary table whole. For every string it has not seen yet it walks the entire file
+/// looking for that one key, so each first use of a string cost 0.3 to 0.9 ms in English (a 0.7 MB
+/// table) and 0.6 to 2 ms in a translated language (3.6 MB), on whichever thread asked, which is
+/// almost always the main one. In the 4.6.7 build on Abu's Mac that was 21% of the main thread's
+/// samples over a launch ("Mad lag when i first open al islam on my mac"), most of it in
+/// `static let` catalogues built inside a first body.
+///
+/// A table that is NOT binary is read whole the first time and kept, and every later lookup is a
+/// dictionary hit (about a microsecond). So the iPhone target now writes its strings as UTF-8 text
+/// (`STRINGS_FILE_OUTPUT_ENCODING = "UTF-8"` in the project; the 15 tables come out 4 MB smaller
+/// together), and this does the one whole read (about 15 ms in English, 50 to 60 ms in a
+/// translated language) on a background thread. It is started by the app's FIRST stored property,
+/// ahead of the stores, whose inits already ask for a string and would otherwise do the read on
+/// the main thread. `LocalizationCoverageTests` fails if the tables ever go back to binary. The
+/// widgets and the watch keep binary tables: they show a handful of strings and have little memory
+/// to hold a whole table in. Docs/Engineering/Performance Guide.md, section 23, has the numbers.
+enum StringsTablePrewarm {
+    static func start() {
+        DispatchQueue.global(qos: .userInitiated).async {
+            // The table of the language on screen, then the English one `InterfaceText` reads beside
+            // it for search and Ask AI (en.lproj as its own bundle, so a table of its own).
+            _ = Bundle.main.localizedString(forKey: "Adhan", value: nil, table: nil)
+            InterfaceText.prewarmEnglishTable()
+            LaunchClock.mark("strings table read off main")
+        }
+    }
+}
+
 private struct MainTabView: View {
     // Deliberately NOT observing Settings, QuranData or QuranPlayer: this body reads none of them, but
     // an `@ObservedObject` subscription re-evaluated the ENTIRE TabView (all five tabs) on every
@@ -277,6 +313,8 @@ private struct MainTabView: View {
     // on the opening tab. All of this happens behind the launch cover, and the launch screen waits for it to finish
     // (see `LaunchWarmup`) before it reveals - so the user only ever sees a fully-built opening tab, and the first
     // tap on Quran reuses the warm tab instantly. No visible tab flip, no first-tap stall.
+    // (iPad and Mac since 2026-12-13: a two-column tab's RIGHT-HAND column is the exception. The walk
+    // builds the sidebar; the column is built when the tab is first opened. See `DetailColumnGate`.)
     @State private var selectedTab: AppTab = .adhan
     /// A deep link (an ayah widget's tap, a Sunnah reminder's, a shared link) arrived before the
     /// under-cover warm finished: the warm's last step must land on that link's tab. The pending
@@ -360,8 +398,17 @@ private struct MainTabView: View {
             }
             // iPad: a Dynamic Type change inside the tab bar's selection animation is the UIKit hang
             // DynamicTypeCoalescer.swift describes; the coalescer holds one until the switch settles.
-            .onChange(of: selectedTab) { _ in
+            .onChange(of: selectedTab) { tab in
                 DynamicTypeCoalescer.noteTabSelectionChanged()
+                // iPad and Mac: the tab's right-hand column, the first time the reader opens it.
+                openDetailColumn(of: tab)
+            }
+            // The cover has a time cap: lifted with the walk behind it still going (or stuck on a
+            // Quran text that never loaded), whatever tab is showing is the reader's from here on.
+            // (Handed in: this closure belongs to the body from before the change, whose own
+            // `isCovered` still says covered.)
+            .onChange(of: isCovered) { covered in
+                if !covered { openDetailColumn(of: selectedTab, uncovered: true) }
             }
             // A Reminder of the Day card's "Open" lands on the Islam tab (or the Hadith tab); the
             // Islam tab's own `.onReceive` pushes the resource from there.
@@ -471,6 +518,16 @@ private struct MainTabView: View {
                     guard !Task.isCancelled else { return }
                 }
                 MushafPagination.dumpPrintTokens(quranData: QuranData.shared)
+            }
+            // "-auditPageStretch [width height]": fit every mushaf page at one geometry and write how far
+            // each line's word gaps were opened (see MushafPageRenderCache.auditPageStretch).
+            .task {
+                guard ProcessInfo.processInfo.arguments.contains("-auditPageStretch") else { return }
+                while QuranData.shared.quran.count < 114 {
+                    try? await Task.sleep(nanoseconds: 250_000_000)
+                    guard !Task.isCancelled else { return }
+                }
+                MushafPageRenderCache.auditPageStretch(quranData: QuranData.shared)
             }
             // ("-auditPrintLines" is retired: print-matched lines were withdrawn on 2026-08-31 and
             // `MushafComposeConfig.printLines` is always nil, so it could only print "no table".)
@@ -829,13 +886,21 @@ private struct MainTabView: View {
         guard !didWarm else { return }
         didWarm = true
 
-        guard isCovered else { LaunchWarmup.shared.markWarm(); return }
+        guard isCovered else { finishWarm(); return }
 
         // Never before the cover's own first frame: a tab build in the same run-loop pass would sit
         // between the window and the icon.
         await LaunchWarmup.shared.waitUntilCoverUp(maxWaitNanos: 1_000_000_000)
         try? await Task.sleep(nanoseconds: 16_000_000)
-        if Task.isCancelled { LaunchWarmup.shared.markWarm(); return }
+        if Task.isCancelled { finishWarm(); return }
+
+        // iPad and Mac: the walk builds each tab's sidebar only (`DetailColumnGate`), except on the
+        // tab the app is about to land on, the one screen the reader sees at the reveal. Its gate
+        // opens BEFORE the walk reaches it, so that tab is built whole in its own visit, with the
+        // rest of the walk behind it to settle in, exactly as every tab was until 2026-12-13.
+        // (Opened at the END of the walk instead, the Quran reader's landing was still working
+        // 100 to 120 ms into the finale on six launches of six; built in its visit, none.)
+        detailColumnGate(of: landingTab)?.open()
 
         // 1) The light tabs, while the Quran text is still decoding off-main. Each is left only once
         //    its root has APPEARED (`LaunchWarmup.markTabBuilt`, from the tab roots below), then one
@@ -862,7 +927,7 @@ private struct MainTabView: View {
         // 2) The heavy Quran tab, once the real surah list can be built (not the empty loading state).
         await QuranData.shared.waitUntilCoreLoaded()
         LaunchClock.mark("quran core loaded")
-        if Task.isCancelled { LaunchWarmup.shared.markWarm(); return }
+        if Task.isCancelled { finishWarm(); return }
 
         // Readiness, not a fixed settle: the tab reports its first body (list mode) or its pushed reader
         // (page mode, where the pager wrapping ~604 page identities is the single heaviest view
@@ -878,11 +943,81 @@ private struct MainTabView: View {
 
         // 3) Back on the landing tab; let it become the rendered tab again before the reveal. A
         // launch from a Sunnah reminder's tap lands on the Quran tab instead.
-        selectedTab = landAfterWarm ?? (AppNavigation.shared.pendingQuran != nil ? .quran : launchTab)
+        let landing = landingTab
+        selectedTab = landing
         landAfterWarm = nil
+        // iPad and Mac: a landing tab that changed while the walk was running (a link that arrived
+        // after its tab had been walked) still has its right-hand column held back. It is built
+        // here, behind the cover, and given the time to finish: a reader lands on its ayah over
+        // several passes after it appears, and any of that under the finale freezes the bloom.
+        if let gate = detailColumnGate(of: landing), !gate.isOpen {
+            gate.open()
+            // The stand-in said so: an iPhone and a narrow iPad window have no column to wait for.
+            if gate.isHeldBack {
+                await LaunchWarmup.shared.waitUntilDetailBuilt(gate.tab, maxWaitNanos: 900_000_000)
+                await waitForQuietMainThread(maxWaitNanos: 1_200_000_000)
+                LaunchClock.mark("\(gate.tab) detail column built late")
+            }
+        }
         try? await Task.sleep(nanoseconds: 80_000_000)
 
+        finishWarm()
+    }
+
+    /// Where the walk ends: a link's tab if one arrived, else the reader's choice of opening tab.
+    private var landingTab: AppTab {
+        landAfterWarm ?? (AppNavigation.shared.pendingQuran != nil ? .quran : launchTab)
+    }
+
+    /// Returns once the main thread has kept three 16 ms appointments in a row (it is no longer
+    /// working through a screen's build), or at the cap. A late wake-up is the thread still busy.
+    @MainActor
+    private func waitForQuietMainThread(maxWaitNanos: UInt64) async {
+        let deadline = DispatchTime.now().uptimeNanoseconds + maxWaitNanos
+        var onTime = 0
+        while onTime < 3, DispatchTime.now().uptimeNanoseconds < deadline, !Task.isCancelled {
+            let asked = DispatchTime.now().uptimeNanoseconds
+            try? await Task.sleep(nanoseconds: 16_000_000)
+            let late = DispatchTime.now().uptimeNanoseconds - asked > 28_000_000
+            onTime = late ? 0 : onTime + 1
+        }
+    }
+
+    /// The end of the walk, on every path out of it: the launch screen may play its finale.
+    private func finishWarm() {
         LaunchWarmup.shared.markWarm()
+        // A tab reached while the walk was still running (a walk cut short, or a tap after the
+        // cover's time cap lifted it early) was selected with its right-hand column held back.
+        openDetailColumn(of: selectedTab)
+    }
+
+    /// The gate on a tab's right-hand column (iPad and Mac); nil for Adhan, which has no columns.
+    /// A switch, so a tab added to `AppTab` has to be answered for here.
+    private func detailColumnGate(of tab: AppTab) -> DetailColumnGate? {
+        switch tab {
+        case .adhan: return nil
+        case .quran: return .quran
+        case .hadith: return .hadith
+        case .islam: return .islam
+        case .settings: return .settings
+        }
+    }
+
+    /// iPad and Mac: build `tab`'s right-hand column now that the reader has opened the tab
+    /// (`DetailColumnGate`). Nothing during the walk behind the cover, whose selections are not the
+    /// reader's, and nothing for a tab that has no columns or whose column is already up.
+    private func openDetailColumn(of tab: AppTab, uncovered: Bool? = nil) {
+        // Warm, or simply in front of the reader: a walk that never finishes must not leave the
+        // columns of an uncovered app blank for good.
+        guard LaunchWarmup.shared.isWarm || (uncovered ?? !isCovered),
+              let gate = detailColumnGate(of: tab), !gate.isOpen else { return }
+        Task { @MainActor in
+            // After the switch itself has reached the screen: the sidebar was built behind the
+            // cover, so the tab lands at once and its right-hand column follows. Opened in the same
+            // pass, the column's build would hold the whole switch back instead.
+            try? await Task.sleep(nanoseconds: 32_000_000)
+            gate.open()
+        }
     }
 
     /// Selects the tab a pending target belongs to. While the under-cover warm is still walking the

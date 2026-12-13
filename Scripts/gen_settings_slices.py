@@ -34,7 +34,7 @@ SLICES = {
         {'firstLaunch', 'aboutYouVersionSeen', 'cloudOfferVersionSeen', 'startHereHidden', 'startHereVisitedRaw',
          'helpDoorsHiddenRaw', 'helpDoorsCollapsedRaw', 'tabSectionChoicesRaw', 'tabSectionsCollapsedRaw', 'launchTabRaw', 'launchTabChosen', 'hapticOn', 'keepScreenOnRaw',
          'advancedSettings', 'simpleMode', 'gridMode', 'gridModeArabicRaw', 'gridModeNamesRaw', 'gridModeIslamRaw',
-         'gridModeSettingsRaw', 'dailyRolloverAtFajr', 'showJumpRail', 'showJuzRail', 'tutorialNudgesSeenRaw'}),
+         'gridModeSettingsRaw', 'dailyRolloverAtFajr', 'showJumpRail', 'showJuzRail', 'tutorialNudgesSeenRaw', 'needAHandOpenedRaw'}),
     'AdhanSettings': (
         'Prayer times, notifications, nagging, adhan sounds, travel, calculation, the sky and the '
         'permission alerts: the Adhan tab and its settings pages.',

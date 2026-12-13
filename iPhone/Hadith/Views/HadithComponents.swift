@@ -906,6 +906,17 @@ struct HadithRow: View, Equatable {
         compact ? englishFontSize : englishFontSize * 0.82
     }
 
+    /// The grading in Arabic, over the English line (Abu, 2026-12-13: "I don't see Arabic grading
+    /// anywhere"): sunnah.com's own Arabic or the verdict's term (HadithArabicGrades.bin). With the
+    /// Arabic it is the grading of, so a reader who turned the Arabic off reads the English line alone.
+    @ViewBuilder
+    private func arabicGradeLine(_ grades: [(name: String, grade: String)]) -> some View {
+        if settings.showHadithArabic {
+            HadithArabicGradeLine(verdicts: HadithArabicGradeIndex.shared.verdicts(slug: book.slug, row: hadith.row),
+                                  english: grades, font: .system(size: gradeFontSize))
+        }
+    }
+
     /// Which fields confidently contain the query, and - when none does - which single field gets
     /// `guaranteeMatch` so the row still shows at least one highlight (the ayah rows'
     /// `SearchVisibility`, for hadiths). The confident test uses the highlighter's OWN fold, so a
@@ -1212,11 +1223,14 @@ struct HadithRow: View, Equatable {
                     settings.hapticFeedback()
                     showChainSheet = true
                 } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        HadithGradeLine(grades: grades, font: .system(size: gradeFontSize))
-                        Image(systemName: "point.3.connected.trianglepath.dotted")
-                            .font(.system(size: gradeFontSize * 0.9))
-                            .foregroundColor(settings.accentColor.color)
+                    VStack(alignment: .leading, spacing: dense ? 3 : 5) {
+                        arabicGradeLine(grades)
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            HadithGradeLine(grades: grades, font: .system(size: gradeFontSize))
+                            Image(systemName: "point.3.connected.trianglepath.dotted")
+                                .font(.system(size: gradeFontSize * 0.9))
+                                .foregroundColor(settings.accentColor.color)
+                        }
                     }
                     .contentShape(Rectangle())
                 }
@@ -1224,6 +1238,7 @@ struct HadithRow: View, Equatable {
                 .allowsHitTesting(!isSelecting)
                 .accessibilityHint(Text("Shows the chain of narrators"))
             } else {
+                if !compact { arabicGradeLine(grades) }
                 HadithGradeLine(grades: grades, font: .system(size: gradeFontSize))
             }
 
@@ -1380,53 +1395,70 @@ struct HadithRow: View, Equatable {
         Text(displayReference)
             .foregroundStyle(.secondary)
 
-        // The AyahRow menu's grammar: Bookmark, then the note actions, then the groups below, so the
-        // two rows read as one system.
-        if isBookmarked {
-            Button(role: .destructive) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    userData.toggleBookmarkOrConfirm(book: book, hadith: hadith)
-                }
-            } label: {
-                Label("Remove Bookmark", systemImage: "bookmark.fill")
-            }
-        } else {
-            Button {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    userData.toggleBookmarkOrConfirm(book: book, hadith: hadith)
-                }
-            } label: {
-                Label("Bookmark Hadith", systemImage: "bookmark")
-            }
-        }
-
+        // The ayah ⋯ menu's words, order and nesting (Abu, 2026-12-13: "consistency and
+        // standardization" between the Quran and the Hadith): Bookmark, then Add Note, or one Note
+        // submenu once a note is saved; then See Explanation where See Tafsir sits, Chain of
+        // Narrators beside it (Abu kept it on top), and the rest of the study under Study Hadith,
+        // as Study Ayah holds the ayah's.
         Button {
             settings.hapticFeedback()
-            noteDraft = noteText ?? ""
-            showNoteSheet = true
+            withAnimation(.easeInOut) {
+                userData.toggleBookmarkOrConfirm(book: book, hadith: hadith)
+            }
         } label: {
-            Label(noteText == nil ? "Add Note" : "Edit Note", systemImage: "note.text")
+            Label(
+                isBookmarked ? "Unbookmark Hadith" : "Bookmark Hadith",
+                systemImage: isBookmarked ? "bookmark.fill" : "bookmark"
+            )
         }
 
-        if noteText != nil {
-            Button(role: .destructive) {
+        if noteText == nil {
+            Button {
                 settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    userData.removeNote(slug: book.slug, idInBook: hadith.idInBook)
+                noteDraft = ""
+                showNoteSheet = true
+            } label: {
+                Label("Add Note", systemImage: "note.text")
+            }
+        } else {
+            Menu {
+                Button {
+                    settings.hapticFeedback()
+                    noteDraft = noteText ?? ""
+                    showNoteSheet = true
+                } label: {
+                    Label("Edit Note", systemImage: "note.text")
+                }
+
+                Button(role: .destructive) {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) {
+                        userData.removeNote(slug: book.slug, idInBook: hadith.idInBook)
+                    }
+                } label: {
+                    Label("Remove Note", systemImage: "minus.circle")
                 }
             } label: {
-                Label("Remove Note", systemImage: "minus.circle")
+                Label("Note", systemImage: "note.text")
             }
         }
 
         Divider()
 
         // The groups of the ayah menus, in their order (Abu, 2026-11-15: "Split up menus with dividers
-        // so it's cleaner all over"): marking above, then study (chain, similar, explanation), then
-        // reading aloud, then the text out (select, copy, share). A group that is absent takes its
-        // divider with it.
+        // so it's cleaner all over"): marking above, then study, then reading aloud, then the text
+        // out (select, copy, share). A group that is absent takes its divider with it.
+        // The Hadith Encyclopedia's explanation of this narration, when it has one (Abu, 2026-11-02:
+        // "bring hadith explanation"; HadithExplanations.swift): the hadith's See Tafsir.
+        if hasExplanation {
+            Button {
+                settings.hapticFeedback()
+                showExplanationSheet = true
+            } label: {
+                Label("See Explanation", systemImage: "text.book.closed")
+            }
+        }
+
         // The narration's isnad, drawn in Arabic and shareable (HadithChainSheet).
         if hasChain {
             Button {
@@ -1437,49 +1469,14 @@ struct HadithRow: View, Equatable {
             }
         }
 
-        // Every chain of it as one tree, the counts and its name by the narrowest point under the
-        // title, so a hold says them whatever the row shows.
         let counted = reach
-        if let counted, counted.hasTree {
-            Button {
-                settings.hapticFeedback()
-                showTreeSheet = true
-            } label: {
-                Label {
-                    Text("Tree of Narrators")
-                    Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution, qudsi: isQudsi, agreed: isAgreedUpon))
-                } icon: {
-                    Image(systemName: "arrow.triangle.branch")
-                }
-            }
-        } else if HadithReachLine.shows(counted, attribution, qudsi: isQudsi, agreed: isAgreedUpon) {
-            // One chain, no tree: what it is called and whose words it ends with, said as a line
-            // of the menu.
-            Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution, qudsi: isQudsi, agreed: isAgreedUpon))
+        let sunnahURL = hadith.sunnahComURL(bookSlug: book.slug)
+        let hasStudy = studyMenuHasItems(counted: counted, sunnahURL: sunnahURL)
+        if hasStudy {
+            studyMenu(counted: counted, sunnahURL: sunnahURL)
         }
 
-        // The other narrations on the shelf that carry this text, or nearly (SimilarHadithsSheet).
-        if hasSimilar {
-            Button {
-                settings.hapticFeedback()
-                showSimilarSheet = true
-            } label: {
-                Label("Similar Hadiths", systemImage: "doc.text.magnifyingglass")
-            }
-        }
-
-        // The Hadith Encyclopedia's explanation of this narration, when it has one (Abu, 2026-11-02:
-        // "bring hadith explanation"; HadithExplanations.swift).
-        if hasExplanation {
-            Button {
-                settings.hapticFeedback()
-                showExplanationSheet = true
-            } label: {
-                Label("Explanation", systemImage: "text.book.closed")
-            }
-        }
-
-        if hasChain || hasSimilar || hasExplanation || counted?.chains ?? 0 > 0 || attribution != nil {
+        if hasChain || hasExplanation || hasStudy {
             Divider()
         }
 
@@ -1534,7 +1531,7 @@ struct HadithRow: View, Equatable {
             settings.hapticFeedback()
             showSelectTextSheet = true
         } label: {
-            Label("Select Text", systemImage: "highlighter")
+            Label("Select Text", systemImage: "selection.pin.in.out")
         }
 
         // ONE share surface and ONE copy, both driven by the same composition options - the pile of
@@ -1549,29 +1546,105 @@ struct HadithRow: View, Equatable {
 
         // No "Select Hadiths" here, unlike the ayah menu's Select Ayahs: this menu's nine rows and
         // three dividers are all the 17 Pro shows without scrolling, and a tenth row cut Share
-        // Hadith in half (measured 2026-11-19). The chapter title's menu starts select mode.
+        // Hadith in half (measured 2026-11-19). Abu, 2026-12-13, kept Chain of Narrators on top
+        // over adding it. The chapter title's menu starts select mode.
         Button {
             settings.hapticFeedback()
             showShareSheet = true
         } label: {
             Label("Share Hadith", systemImage: "square.and.arrow.up")
         }
+    }
 
+    /// Whether Study Hadith has anything to hold, so an empty submenu never shows.
+    private func studyMenuHasItems(counted: HadithIsnadTreesPack.Summary?, sunnahURL: URL?) -> Bool {
+        if counted?.hasTree == true || hasSimilar || sunnahURL != nil { return true }
+        if HadithReachLine.shows(counted, attribution, qudsi: isQudsi, agreed: isAgreedUpon) { return true }
+        return summarizeOffered
+    }
+
+    /// Summarize with AI's gate: present only where Apple Intelligence runs (the OnDeviceAsk
+    /// pattern: absent rather than present and dead).
+    private var summarizeOffered: Bool {
         #if os(iOS) && canImport(FoundationModels)
-        // The availability check is INSIDE the menu, the pattern every other OnDeviceAsk entry
-        // point uses: the row is simply absent on a device without Apple Intelligence rather than
-        // present and dead. Last in the menu because it is the only item that leaves the screen.
-        if OnDeviceAsk.isAvailable, canSummarize {
-            Divider()
-
-            Button {
-                settings.hapticFeedback()
-                showSummarize = true
-            } label: {
-                Label("Summarize with AI", systemImage: "text.append")
-            }
-        }
+        return OnDeviceAsk.isAvailable && canSummarize
+        #else
+        return false
         #endif
+    }
+
+    /// The deeper study of the hadith as one submenu, Study Ayah's twin: the tree of its chains (or,
+    /// for one chain, what it is called), the narrations like it, the narration on sunnah.com, and
+    /// the AI summary last, as in Study Ayah.
+    @ViewBuilder
+    private func studyMenu(counted: HadithIsnadTreesPack.Summary?, sunnahURL: URL?) -> some View {
+        Menu {
+            // Every chain of it as one tree, the counts and its name by the narrowest point under the
+            // title, so a hold says them whatever the row shows.
+            if let counted, counted.hasTree {
+                Button {
+                    settings.hapticFeedback()
+                    showTreeSheet = true
+                } label: {
+                    Label {
+                        Text("Tree of Narrators")
+                        Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution, qudsi: isQudsi, agreed: isAgreedUpon))
+                    } icon: {
+                        Image(systemName: "arrow.triangle.branch")
+                    }
+                }
+            } else if HadithReachLine.shows(counted, attribution, qudsi: isQudsi, agreed: isAgreedUpon) {
+                // One chain, no tree: what it is called and whose words it ends with, said as a line
+                // of the menu.
+                Text(verbatim: HadithReachLine.spoken(counted, attribution: attribution, qudsi: isQudsi, agreed: isAgreedUpon))
+            }
+
+            // The other narrations on the shelf that carry this text, or nearly (SimilarHadithsSheet).
+            if hasSimilar {
+                Button {
+                    settings.hapticFeedback()
+                    showSimilarSheet = true
+                } label: {
+                    Label("Similar Hadiths", systemImage: "doc.text.magnifyingglass")
+                }
+            }
+
+            // The narration on sunnah.com, whose numbering and grades the app carries (Abu, 2026-12-12:
+            // "For Hadith have a button to open it in sunnah.com"). Absent for a book the site lacks.
+            if let sunnahURL {
+                Divider()
+                OpenOnSunnahComButton(url: sunnahURL)
+            }
+
+            #if os(iOS) && canImport(FoundationModels)
+            if summarizeOffered {
+                Divider()
+
+                Button {
+                    settings.hapticFeedback()
+                    showSummarize = true
+                } label: {
+                    Label("Summarize with AI", systemImage: "text.append")
+                }
+            }
+            #endif
+        } label: {
+            Label("Study Hadith", systemImage: "books.vertical")
+        }
+    }
+}
+
+/// "Open on Sunnah.com" in every hadith menu: the narration's own page there, in the browser.
+struct OpenOnSunnahComButton: View {
+    let url: URL
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            UIApplication.shared.open(url)
+        } label: {
+            Label("Open on Sunnah.com", systemImage: "safari")
+        }
     }
 }
 
@@ -2164,33 +2237,52 @@ struct HadithBookmarkMenu<Attachment: MenuAttachment>: ViewModifier {
         Text(bookmark.displayReference)
             .foregroundStyle(.secondary)
 
-        Button(role: .destructive) {
+        // The ayah menus' words (2026-12-13): Unbookmark Hadith, and Add Note or one Note submenu.
+        Button {
             settings.hapticFeedback()
             userData.toggleBookmarkOrConfirm(book: book, hadith: placeholderHadith, reference: bookmark.reference)
         } label: {
-            Label("Remove Bookmark", systemImage: "bookmark.fill")
+            Label("Unbookmark Hadith", systemImage: "bookmark.fill")
         }
 
-        Button {
-            settings.hapticFeedback()
-            noteDraft = bookmark.note ?? ""
-            showNoteSheet = true
-        } label: {
-            Label(bookmark.note == nil ? "Add Note" : "Edit Note", systemImage: "note.text")
-        }
-
-        if bookmark.note != nil {
-            Button(role: .destructive) {
+        if bookmark.note == nil {
+            Button {
                 settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    userData.removeNote(slug: bookmark.slug, idInBook: bookmark.idInBook)
+                noteDraft = ""
+                showNoteSheet = true
+            } label: {
+                Label("Add Note", systemImage: "note.text")
+            }
+        } else {
+            Menu {
+                Button {
+                    settings.hapticFeedback()
+                    noteDraft = bookmark.note ?? ""
+                    showNoteSheet = true
+                } label: {
+                    Label("Edit Note", systemImage: "note.text")
+                }
+
+                Button(role: .destructive) {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) {
+                        userData.removeNote(slug: bookmark.slug, idInBook: bookmark.idInBook)
+                    }
+                } label: {
+                    Label("Remove Note", systemImage: "minus.circle")
                 }
             } label: {
-                Label("Remove Note", systemImage: "minus.circle")
+                Label("Note", systemImage: "note.text")
             }
         }
 
         Divider()
+
+        if let url = fullHadith?.sunnahComURL(bookSlug: book.slug) {
+            OpenOnSunnahComButton(url: url)
+
+            Divider()
+        }
 
         Button {
             settings.hapticFeedback()

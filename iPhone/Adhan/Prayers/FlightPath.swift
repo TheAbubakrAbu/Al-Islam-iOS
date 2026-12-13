@@ -305,6 +305,15 @@ struct FlightPath {
         return cruiseAltitude * max(0, min(1, up, down))
     }
 
+    /// Metres per second over the ground at `time`, as the route has it: the ground covered in the
+    /// minute around it. Zero on the ground.
+    func speed(at time: Date) -> Double {
+        guard time > takeoff, time < landing,
+              let before = state(at: time.addingTimeInterval(-30)),
+              let after = state(at: time.addingTimeInterval(30)) else { return 0 }
+        return FlightGeometry.distance(from: before.coordinate, to: after.coordinate) / 60
+    }
+
     /// Metres of route in all, and how far along it the aircraft is at `time`.
     func progress(at time: Date) -> (covered: Double, total: Double) {
         var covered = 0.0, total = 0.0

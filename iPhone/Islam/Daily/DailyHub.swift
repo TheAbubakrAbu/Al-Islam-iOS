@@ -276,8 +276,8 @@ struct DailyHubView: View {
     @ViewBuilder
     private var hadithSection: some View {
         if let pick = hadithStore.daily {
-            Section(header: SectionHeaderLine(String(localized: "HADITH OF THE DAY"), icon: "text.book.closed.fill") {
-                shuffleButton(label: String(localized: "Pick a random hadith of the day")) {
+            Section(header: SectionHeaderLine(String(localized: "HADITH OF THE DAY"), icon: "sparkles") {
+                shuffleButton(label: String(localized: "Shuffle the Hadith of the Day")) {
                     Task { await hadithStore.shuffleDailyHadith() }
                 }
                 .hiddenInSimple(.dailyHubShuffles)
@@ -288,7 +288,7 @@ struct DailyHubView: View {
                     HadithRow(book: pick.book, hadith: pick.hadith)
 
                     capsuleRow {
-                        doorCapsule(String(localized: "Read the hadith"), symbol: "book") {
+                        doorCapsule(OpenInTab.hadithTitle, symbol: OpenInTab.hadithSymbol) {
                             open(.hadith(pick.book, pick.hadith.idInBook))
                         }
                     }

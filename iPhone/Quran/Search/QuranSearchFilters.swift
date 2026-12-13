@@ -558,7 +558,8 @@ struct QuranSearchFilterSheet: View {
             let list = matchingSurahs
             let visible = (showAllSurahs || !surahQuery.isEmpty) ? list : list.filter { filters.surahs.contains($0.id) }
             ForEach(visible, id: \.id) { surah in
-                optionRow(title: "\(surah.id). \(surah.displayName)".localizedDigits, detail: surah.displayMeaning,
+                // The surah list's own "2 - Al-Baqarah" (2026-12-13; was "2. Al-Baqarah").
+                optionRow(title: "\(surah.id) - \(surah.displayName)".localizedDigits, detail: surah.displayMeaning,
                           isOn: filters.surahs.contains(surah.id)) {
                     if filters.surahs.contains(surah.id) {
                         filters.surahs.remove(surah.id)

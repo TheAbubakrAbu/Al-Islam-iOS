@@ -87,7 +87,7 @@ final class QiraahTajweedStore: @unchecked Sendable {
         "raa_muraqqaqah": String(localized: "This rāʾ is pronounced LIGHT (muraqqaqah) where Ḥafṣ says it heavy, one of Warsh's well-known rāʾ rules after a kasrah or yāʾ."),
         "lam_mughallazah": String(localized: "This lām is pronounced HEAVY (mughallaẓah): Warsh thickens the lām after ṣād, ṭāʾ, or ẓāʾ, similar to the lām of Allāh."),
         "tashdid_ta": String(localized: "The tāʾ that begins this word is doubled and joined to the word before it (وَلَا تَّيَمَّمُوا, أَن تَّبَدَّلَ), al-Bazzī's best-known rule. It only happens when the two words are joined, so the particle before is colored with it; when stopping there, the tāʾ is read single."),
-        "ibtida_wasl": String(localized: "Joined to the word before, this waṣl hamzah is silent. But if you BEGIN reciting at this word, it takes a vowel and the silent hamzah after it becomes a long vowel: ٱئۡتِنَا is begun إِيتِنَا, and ٱؤۡتُمِنَ is begun اُوتُمِنَ. The dot's position on the alif is the vowel (below for kasrah, halfway up for ḍammah), and this muṣḥaf colors it in the sixteen places where beginning changes the word this way."),
+        "ibtida_wasl": String(localized: "Joined to the word before, this waṣl hamzah is silent. But if you BEGIN reciting at this word, it takes a vowel and the silent hamzah after it becomes a long vowel: ٱئۡتِنَا is begun إِيتِنَا, and ٱؤۡتُمِنَ is begun أُوتُمِنَ. The dot's position on the alif is the vowel (below for kasrah, halfway up for ḍammah), and this muṣḥaf colors it in the sixteen places where beginning changes the word this way."),
     ]
 
     // MARK: - The one order of the rules
@@ -513,6 +513,100 @@ final class QiraahTajweedStore: @unchecked Sendable {
     private func computeAttributedText(tag: String, surah: Int, ayah: Int, displayText: String,
                                        beginnerSpacing: Bool, hiddenRules: Set<String>,
                                        fullText: String?) -> AttributedString? {
+        // Beginner Mode writes a laam alif's أٓ as ءَ ا (`String.beginnerSpaced`), one letter more
+        // than the pack counts. Paint the text with the pair joined back, then spread the colours
+        // over the written-out form: the hamza plain, the alif in the madd's colour.
+        if beginnerSpacing {
+            let display = Self.joiningBeginnerMadd(displayText)
+            let full = fullText.map(Self.joiningBeginnerMadd)
+            if !display.splits.isEmpty || !(full?.splits.isEmpty ?? true) {
+                let painted = computeJoinedAttributedText(tag: tag, surah: surah, ayah: ayah,
+                                                          displayText: display.joined,
+                                                          beginnerSpacing: true, hiddenRules: hiddenRules,
+                                                          fullText: full?.joined)
+                // a stripped display has no madd sign, so nothing of it was written out
+                guard let painted, !display.splits.isEmpty else { return painted }
+                return Self.spreadingBeginnerMadd(painted, joined: display.joined,
+                                                  onto: displayText, splits: display.splits)
+            }
+        }
+        return computeJoinedAttributedText(tag: tag, surah: surah, ayah: ayah, displayText: displayText,
+                                           beginnerSpacing: beginnerSpacing, hiddenRules: hiddenRules,
+                                           fullText: fullText)
+    }
+
+    /// The split sites of `String.beginnerMaddWrittenOut` in a beginner-spaced text (UTF-16 offset of
+    /// each ء), and the text with each one joined back into أٓ. A site is ءَ ا right after a laam's
+    /// letter gap: no riwayah text has a genuine laam + ءَا, so after a laam the pair is always the split.
+    static func joiningBeginnerMadd(_ text: String) -> (joined: String, splits: [Int]) {
+        let units = Array(text.utf16)
+        let written = Array(String.beginnerMaddWrittenOut.utf16)
+        let seat = Array(String(String.beginnerMaddSeat).utf16)
+        guard units.count >= written.count + 2 else { return (text, []) }
+        var splits: [Int] = []
+        var out: [UInt16] = []
+        out.reserveCapacity(units.count)
+        var i = 0
+        while i < units.count {
+            if units[i] == written[0], i + written.count <= units.count,
+               Array(units[i..<(i + written.count)]) == written,
+               i >= 2, units[i - 1] == 0x20, followsLaam(units, before: i - 1) {
+                splits.append(i)
+                out.append(contentsOf: seat)
+                i += written.count
+            } else {
+                out.append(units[i])
+                i += 1
+            }
+        }
+        guard !splits.isEmpty else { return (text, []) }
+        return (String(decoding: out, as: UTF16.self), splits)
+    }
+
+    /// Whether the letter cluster ending just before `end` is built on a laam (its marks skipped).
+    private static func followsLaam(_ units: [UInt16], before end: Int) -> Bool {
+        var k = end - 1
+        while k >= 0, !isBase(units[k]), units[k] != 0x20 { k -= 1 }
+        return k >= 0 && units[k] == 0x0644
+    }
+
+    /// `painted` (over `joined`) carried onto the written-out `displayText`: every unit keeps its colour,
+    /// except at each split, where ءَ and its letter gap stay plain and the alif takes the seat's colour.
+    static func spreadingBeginnerMadd(_ painted: AttributedString, joined: String,
+                                      onto displayText: String, splits: [Int]) -> AttributedString? {
+        let source = NSAttributedString(painted)
+        guard source.string == joined else { return nil }
+        let ns = NSMutableAttributedString(string: displayText)
+        ns.addAttribute(.foregroundColor, value: UIColor.label, range: NSRange(location: 0, length: ns.length))
+        let writtenLength = String.beginnerMaddWrittenOut.utf16.count
+        let seatLength = String(String.beginnerMaddSeat).utf16.count
+        func colour(at index: Int) -> UIColor? {
+            guard index < source.length else { return nil }
+            return source.attribute(.foregroundColor, at: index, effectiveRange: nil) as? UIColor
+        }
+        var d = 0, j = 0
+        for split in splits + [ns.length] {
+            while d < split, d < ns.length {
+                if let c = colour(at: j) { ns.addAttribute(.foregroundColor, value: c, range: NSRange(location: d, length: 1)) }
+                d += 1; j += 1
+            }
+            guard split < ns.length else { break }
+            // the seat's colour, or the madd sign's when only that was painted
+            let seatColour = [colour(at: j), colour(at: j + 1)].compactMap { $0 }.first { $0 != .label }
+            if let seatColour {
+                ns.addAttribute(.foregroundColor, value: seatColour,
+                                range: NSRange(location: split + writtenLength - 1, length: 1))
+            }
+            d = split + writtenLength
+            j += seatLength
+        }
+        return AttributedString(ns)
+    }
+
+    /// The painting itself, over a text whose beginner أٓ (if any) is joined back.
+    private func computeJoinedAttributedText(tag: String, surah: Int, ayah: Int, displayText: String,
+                                             beginnerSpacing: Bool, hiddenRules: Set<String>,
+                                             fullText: String?) -> AttributedString? {
         // A display string with combining marks IS the full text - paint it directly. Without
         // marks it can only be the "Hide Tashkeel and Signs" rendering, whose token indices and
         // letter offsets no longer match the pack (stripping deletes the standalone ۞ token and

@@ -116,10 +116,10 @@ struct ContentCategory: Identifiable {
             keys: ["readingTestProgress", "readingTestPlacement", "readingTestMissed", "readingTestSpeedBest",
                    "tajweedTestProgress", "tajweedTestPlacement", "tajweedTestMissed", "tajweedTestSpeedBest",
                    "quranWordsProgress", "quranWordsPlacement", "quranWordsMissed", "quranWordsSpeedBest", "quranWordsKnown",
-                   "tajweedLessonsDone", "letterQuizBestStreak", "duaSessionProgressData"],
+                   "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak", "duaSessionProgressData"],
             files: [], summaryRank: 8,
             measure: { snapshot in
-                let lessons = snapshot.counted("tajweedLessonsDone")
+                let lessons = snapshot.counted("tajweedLessonsDone") + snapshot.counted("grammarLessonsDone")
                 let tiers = ["readingTestProgress", "tajweedTestProgress", "quranWordsProgress"].reduce(0) { sum, key in
                     sum + (CloudJSON.dictionary(snapshot.defaults[key])?.values
                         .filter { (($0 as? [String: Any])?["mastered"] as? Bool) == true }.count ?? 0)

@@ -723,7 +723,7 @@ enum WordLetterBreakdown {
             // ءَا, written out as the reader hears it.
             middle = "\u{0621}\u{064E}\u{0627}"
             title = String(localized: "Laam Alif: a Hamza, Then a Long Alif")
-            detail = String(localized: "The madd sign says this one alif stands for two letters: a hamza with a fatha, then a long alif. Read ʾaa, two counts (madd badal). Elsewhere the mushaf writes this sound ءَا, the hamza on the line; after a laam the two letters are one shape, so the hamza sits on the alif instead.")
+            detail = String(localized: "The madd sign here means what آ means outside the Quran: ءَا, a hamza with a fatha and then a long alif, as قرآن is read قرءان. Read ʾaa, two counts (madd badal), not the four to six it asks for over a long vowel. Elsewhere the mushaf writes ءَا itself; a laam alif has room for one alif only, so the hamza sits on it.")
             reading = "\u{02BE}aa"
         } else if alif.base == "أ" || alif.base == "إ" {
             title = String(localized: "Laam Alif: the Alif Is a Seat")

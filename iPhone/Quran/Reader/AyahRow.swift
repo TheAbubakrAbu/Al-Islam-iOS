@@ -1338,7 +1338,8 @@ struct AyahRow: View, Equatable {
                                 requestSheet(.secondary(.share))
                             }
                         ) {
-                            Text("Ayah Actions")
+                            // The ayah's reference, as the hadith menu names its hadith (2026-12-13).
+                            Text("\(surah.displayName) \(surah.id):\(ayah.id)")
                                 .foregroundStyle(.secondary)
 
                             // The same list every other ayah menu shows (user rule 2026-09-05: the Quran
@@ -1615,8 +1616,15 @@ struct AyahRow: View, Equatable {
 
     /// A translation's name with the ayah's place across from it (`pageJuzLine`), or either alone: the
     /// row's last line, so the place costs no line of its own wherever a translation shows.
+    ///
+    /// Sized from the English it sits under (`englishSize`), a step smaller, as the hadith grade line is
+    /// (`HadithRow.gradeFontSize`; Abu, 2026-12-12: "Same thing how we made grading smaller than English
+    /// text"). It was `.caption2`, a text style that follows the system's text size while the
+    /// translation follows the reader's own, so a reader who chose small English read the "Saheeh
+    /// International" line as large as the ayah's meaning, or larger.
     @ViewBuilder
-    private func footerLine(caption: String?, place: String?) -> some View {
+    private func footerLine(caption: String?, place: String?, englishSize: CGFloat) -> some View {
+        let font = Font.system(size: Self.footerFontSize(englishSize: englishSize))
         if let place {
             Group {
                 #if os(iOS)
@@ -1645,13 +1653,19 @@ struct AyahRow: View, Equatable {
                 }
                 #endif
             }
-            .font(.caption2)
+            .font(font)
             .foregroundStyle(.secondary)
         } else if let caption {
             Text(verbatim: caption)
-                .font(.caption2)
+                .font(font)
                 .foregroundStyle(.secondary)
         }
+    }
+
+    /// The translation name's size under English of `englishSize`: the grade line's ratio, never under
+    /// 9 pt.
+    static func footerFontSize(englishSize: CGFloat) -> CGFloat {
+        max(9, (englishSize * 0.82).rounded())
     }
 
     /// The map and the place as one piece. A plain stack, not a `Label`: in this row a `Label` drew
@@ -1999,7 +2013,7 @@ struct AyahRow: View, Equatable {
                     // left-to-right block; translated, it read as Arabic hugging the left edge.
                     // The leading dash is the attribution mark Abu asked back for the list view
                     // (2026-11-09); both captions had read bare since 4.6.0.
-                    footerLine(caption: saheehCaption, place: showEnglishMustafa ? nil : place)
+                    footerLine(caption: saheehCaption, place: showEnglishMustafa ? nil : place, englishSize: fontSizeEN)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2024,7 +2038,7 @@ struct AyahRow: View, Equatable {
                     )
                     // Always named, Simple Mode or not: it is the translation someone chose over the
                     // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
-                    footerLine(caption: "— Clear Quran (Mustafa Khattab)", place: place)
+                    footerLine(caption: "— Clear Quran (Mustafa Khattab)", place: place, englishSize: fontSizeEN)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2035,7 +2049,7 @@ struct AyahRow: View, Equatable {
 
             // No translation on screen: the place on a line of its own, where the captions would be.
             if !showEnglishSaheeh, !showEnglishMustafa, place != nil {
-                footerLine(caption: nil, place: place)
+                footerLine(caption: nil, place: place, englishSize: fontSizeEN)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .leftToRightContent()
             }

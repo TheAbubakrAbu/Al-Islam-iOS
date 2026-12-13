@@ -859,6 +859,10 @@ struct TasbihRow: View {
     /// An index into `TasbihCounters`, not a Binding: a Binding made fresh each parent pass holds new
     /// closures, which SwiftUI can never prove unchanged - an Int compares, so the row can be skipped.
     let counterIndex: Int
+    #if os(iOS)
+    /// Share Dhikr (`DuaShareSheet`), raised by the row's own menu.
+    @State private var sharing: DuaShareContent? = nil
+    #endif
 
     var body: some View {
         HStack {
@@ -871,6 +875,17 @@ struct TasbihRow: View {
         .contentShape(Rectangle())
         #if os(iOS)
         .contextMenu {
+            Button {
+                settings.hapticFeedback()
+                sharing = DuaShareContent(kind: .dhikr, arabic: tasbih.arabicText, transliteration: tasbih.transliteration,
+                                          translation: tasbih.translation, source: tasbih.source.map(QuranSurahNames.naming),
+                                          link: tasbih.linkNumber.map { .dhikr($0) })
+            } label: {
+                Label("Share Dhikr", systemImage: "square.and.arrow.up")
+            }
+
+            Divider()
+
             Text("Copy")
                 .foregroundStyle(.secondary)
 
@@ -894,6 +909,10 @@ struct TasbihRow: View {
             } label: {
                 Label("Copy Translation", systemImage: "doc.on.doc")
             }
+        }
+        .sheet(item: $sharing) { content in
+            DuaShareSheet(content: content)
+                .smallMediumSheetPresentation(startLarge: true)
         }
         #endif
     }

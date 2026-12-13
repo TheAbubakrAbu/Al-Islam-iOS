@@ -939,7 +939,16 @@ struct NotificationView: View {
         } message: {
             Text("Please go to Settings and enable notifications to be notified of prayer times.")
         }
-        .confirmationDialog("Notifications", isPresented: Binding(
+        #if !os(iOS)
+        .applyConditionalListStyle()
+        #endif
+        .navigationTitle("Notifications")
+    }
+
+    /// Request Access's answer, on the card (the watch's row) that holds the button, so the dialog
+    /// comes out of it rather than the middle of the page (Abu, 2026-12-12).
+    private func requestAccessDialog<Anchor: View>(on anchor: Anchor) -> some View {
+        anchor.confirmationDialog("Notifications", isPresented: Binding(
             get: { requestAccessAlertMessage != nil },
             set: { if !$0 { requestAccessAlertMessage = nil } }
         ), titleVisibility: .visible) {
@@ -954,10 +963,6 @@ struct NotificationView: View {
                 Text(msg)
             }
         }
-        #if !os(iOS)
-        .applyConditionalListStyle()
-        #endif
-        .navigationTitle("Notifications")
     }
 
     /// The sections on the page-search scaffold (iOS) or a plain list (the watch).
@@ -1007,14 +1012,14 @@ struct NotificationView: View {
                 #else
                 // watchOS has no detailed permission card UI; offer a simple request-access row instead.
                 Section(header: Text("PERMISSION")) {
-                    Label("Request Access", systemImage: "checkmark.seal")
+                    requestAccessDialog(on: Label("Request Access", systemImage: "checkmark.seal")
                         .font(.subheadline)
                         .foregroundColor(settings.accentColor.color)
                         .contentShape(Rectangle())
                         .onTapGesture {
                             settings.hapticFeedback()
                             Task { @MainActor in await onRequestAccessTapped() }
-                        }
+                        })
                 }
                 #endif
 
@@ -1228,7 +1233,8 @@ struct NotificationView: View {
             if notifSettings == nil || notificationsFullyAllowed {
                 allowedRow
             } else {
-                fullPermissionCard
+                // Request Access lives on this card, so its answer comes out of it.
+                requestAccessDialog(on: fullPermissionCard)
             }
         }
         .animation(.easeInOut(duration: 0.25), value: notifSettings?.authorizationStatus.rawValue)
@@ -2009,7 +2015,7 @@ extension SettingsSearchEntry {
         .init(title: "Set Home City", path: "Prayer Settings → Traveling Mode", keywords: "home city hometown where i live change home location traveling distance", destination: .prayerPage(.travelingMode)),
         .init(title: "Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "plane airplane aeroplane flying flight in the air prayer times on a plane airport takeoff landing altitude sunset later qibla seat", destination: .prayerPage(.flightMode)),
         .init(title: "Turn On Flight Mode", path: "Prayer Settings → Flight Mode", keywords: "start flight plane flying now gps follow no airport one tap", destination: .prayerPage(.flightMode)),
-        .init(title: "Add Your Flight", path: "Prayer Settings → Flight Mode", keywords: "flight plane airport departure arrival ticket boarding pass destination from to where you land set up", destination: .prayerPage(.flightMode)),
+        .init(title: "Choose Where You Land", path: "Prayer Settings → Flight Mode", keywords: "flight plane airport departure arrival ticket boarding pass destination from to where you land set up", destination: .prayerPage(.flightMode)),
         .init(title: "Ask When I Am Flying", path: "Prayer Settings → Flight Mode", keywords: "automatic detect flight plane gps speed altitude ask turn on by itself airport notification", destination: .prayerPage(.flightMode)),
         .init(title: "How Traveling Mode Works", path: "Prayer Settings → Traveling Mode", keywords: "explain why combined dhuhr asr maghrib isha one notification missing asr isha notification qasr jam plane guide learn", destination: .prayerPage(.travelingMode)),
         .init(title: "Optional Prayer Times", path: "Prayer Settings → Optional Prayers", keywords: "duha duhaa islamic midnight last third night tahajjud suhoor", destination: .prayerPage(.optionalPrayers)),

@@ -73,8 +73,9 @@ extension Settings {
 }
 
 extension View {
-    /// The question a tap raises once a prayer's time has ended. Goes on ONE view (the card, the week
-    /// grid), never on a Section: a presentation on a Section is one per row.
+    /// The question a tap raises once a prayer's time has ended. Goes on the slot that asked (the
+    /// card's circles, the week grid's cells, each bound to its own question so only one presents),
+    /// never on a Section: a presentation on a Section is one per row.
     func trackerAskDialog(_ asking: Binding<TrackerAsk?>) -> some View {
         confirmationDialog(
             asking.wrappedValue?.title ?? "",
@@ -696,7 +697,6 @@ struct PrayerTrackerSection: View {
                             trackerCard(day: shown, today: today, week: week)
                         }
                     }
-                    .trackerAskDialog($asking)
 
                     if settings.trackerSunnahEnabled, !settings.isTrackerExempt(on: shown) {
                         TrackerSunnahRow(day: shown)
@@ -841,6 +841,12 @@ struct PrayerTrackerSection: View {
                     // Before the spacers, so a name is offered its whole line before the gaps share
                     // what is left.
                     TrackerPrayerToggle(prayer: prayer, date: day) { asking = $0 }
+                        // On the slot that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                        // Every slot here is the card's one day, so the name picks the slot.
+                        .trackerAskDialog(Binding(
+                            get: { asking?.prayerName == prayer.nameTransliteration ? asking : nil },
+                            set: { asking = $0 }
+                        ))
                         .layoutPriority(1)
                 }
             }

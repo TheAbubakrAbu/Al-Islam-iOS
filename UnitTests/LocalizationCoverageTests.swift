@@ -22,6 +22,25 @@ final class LocalizationCoverageTests: XCTestCase {
         }
     }
 
+    /// The app's strings tables must not be binary property lists. Foundation reads a binary table one
+    /// key at a time, walking the whole file for each string it has not seen (0.6 ms a string in
+    /// English, 1 to 2 ms in a translated language, measured 2026-12-12), and reads any other format
+    /// whole, once. The iPhone target sets `STRINGS_FILE_OUTPUT_ENCODING = "UTF-8"` for that; if this
+    /// fails, the setting was lost and every screen's first open is paying for its labels again
+    /// (`StringsTablePrewarm` in Al-IslamApp.swift has the numbers).
+    func testStringsTablesAreNotBinaryPropertyLists() throws {
+        for language in ["en"] + Self.languages {
+            let strings = try XCTUnwrap(bundle(language), "\(language).lproj is missing")
+            let path = try XCTUnwrap(strings.path(forResource: "Localizable", ofType: "strings"),
+                                     "\(language) has no Localizable.strings")
+            let handle = try XCTUnwrap(FileHandle(forReadingAtPath: path))
+            defer { try? handle.close() }
+            let magic = handle.readData(ofLength: 6)
+            XCTAssertNotEqual(String(data: magic, encoding: .ascii), "bplist",
+                              "\(language).lproj/Localizable.strings is a binary property list")
+        }
+    }
+
     /// `Surah.localizedMeaning` reads `surah.meaning.<id>`; a missing one would fall back to the English.
     func testSurahMeaningsResolveInTheLeftToRightLanguages() throws {
         for language in ["id", "ms", "tr", "fr", "bn", "ru", "hi", "de", "es", "ml", "ta", "nl"] {

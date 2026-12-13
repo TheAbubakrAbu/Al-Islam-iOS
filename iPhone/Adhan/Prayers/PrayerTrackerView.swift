@@ -917,8 +917,7 @@ struct PrayerTrackerView: View {
             }
             .padding(.vertical, 6)
             .listRowSeparator(.hidden)
-            // On the grid, the one view of the week: a tap on a prayer whose time has ended asks.
-            .trackerAskDialog($asking)
+            // A tap on a prayer whose time has ended asks, from that cell (`weekCell`).
 
             summaryLine(PeriodTotals(records: records, since: settings.trackerEarliestDayKey()))
         }
@@ -987,6 +986,15 @@ struct PrayerTrackerView: View {
             }
             .accessibilityLabel("\(prayerName.localizedDisplay), \(dateLabel): \(mark?.spokenTitle ?? String(localized: "not marked"))")
             .accessibilityHint("Tap to mark prayed. Press and hold for late or missed.")
+            // On the cell that asks, so the dialog comes out of it (Abu, 2026-12-12).
+            .trackerAskDialog(Binding(
+                get: {
+                    guard let ask = asking, ask.prayerName == prayerName,
+                          calendar.isDate(ask.day, inSameDayAs: record.date) else { return nil }
+                    return ask
+                },
+                set: { asking = $0 }
+            ))
         } else {
             face
                 .opacity(record.counts && !hasBegun ? 0.4 : 1)

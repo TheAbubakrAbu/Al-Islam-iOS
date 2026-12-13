@@ -316,7 +316,8 @@ enum ArabicTopicCatalog {
         #endif
     }()
 
-    /// The drills between the Reading Test and the tongue twisters: one skill each.
+    /// The drills between the Reading Test and the tongue twisters: one skill each. Letter
+    /// Combinations is not one of them: it lives inside Tongue Twisters (2026-12-13).
     static let drills: [ArabicTopic] = {
         #if os(iOS)
         return [vowelPractice] + waslDrills
@@ -355,6 +356,18 @@ enum ArabicTopicCatalog {
         keywords: ["frequency", "count", "how many", "most common letter", "statistics", "numbers", "chart",
                    "heavy letters", "tafkheem"])
 
+    /// Rows of look-alike letters joined, a mark on each (2026-12-12, from a primer's HURUF KOMBINASI
+    /// page): `LetterCombinationsView`. A door inside Tongue Twisters, its warm-up (Abu, 2026-12-13:
+    /// "add it to tongue twisters"), with no tile of its own; a search still finds it.
+    static let letterCombinations = ArabicTopic(
+        id: "letterCombinations", section: .practice,
+        title: String(localized: "Letter Combinations"),
+        caption: String(localized: "Look-alike letters joined, a mark on each"),
+        specimen: LetterCombinationsView.specimen, face: .reader,
+        aliases: ["Huruf Kombinasi", "Mixed Letters", "Joined Letters", "حروف مركبة", "الحروف المركبة"],
+        keywords: ["combination", "combinations", "mixed", "joined", "look alike", "dots", "harakat", "tashkeel",
+                   "fluency", "qaidah", "iqra", "qiraati", "drill", "practice", "read", "letters"])
+
     static let vowelPractice = ArabicTopic(
         id: "vowelPractice", section: .practice,
         title: VowelOrConsonantPracticeView.title(for: nil),
@@ -390,13 +403,16 @@ enum ArabicTopicCatalog {
 
     static let grammar: [ArabicTopic] = [pronouns, noun, plurals, verb, harf]
 
-    /// Every page of the Arabic Grammar resource in its own order (2026-12-06, the full reference): the
-    /// six with entries above keep their aliases, the rest come from `ArabicGrammarTopic` (its Arabic
-    /// name an alias, its keywords). The alphabet's search still finds every one of them.
+    /// Every lesson of the Arabic Grammar course in its order, then Grammar Terms (2026-12-12): title,
+    /// caption and specimen from `ArabicGrammarTopic`, its Arabic name an alias, its keywords. The five
+    /// with entries above, and Basic Grammar's (folded into The Last Mark), add their aliases and
+    /// keywords. The alphabet's search still finds every one of them.
     static let grammarShelf: [ArabicTopic] = ArabicGrammarTopic.allCases.map { topic in
-        if let made = ([basics] + grammar).first(where: { $0.id == topic.rawValue }) { return made }
+        let madeID = topic == .endings ? basics.id : topic.rawValue
+        let made = ([basics] + grammar).first { $0.id == madeID }
         return ArabicTopic(id: topic.rawValue, section: .grammar, title: topic.title, caption: topic.caption,
-                           specimen: topic.specimen, aliases: [topic.arabic], keywords: topic.keywords)
+                           specimen: topic.specimen, aliases: [topic.arabic] + (made?.aliases ?? []),
+                           keywords: topic.keywords + (made?.keywords ?? []))
     }
 
     /// The Quran's most common words (2026-11-16), after the grammar pages: the phone's, and only
@@ -428,8 +444,11 @@ enum ArabicTopicCatalog {
                    "sound alikes", "tanaafur", "tanafur", "balagha", "fun", "say it fast"])
 
     static let tongueTwisterTopics: [ArabicTopic] = [tongueTwisters]
+    /// Pages reached from inside Tongue Twisters, found by a search all the same.
+    static let insideTongueTwisters: [ArabicTopic] = [letterCombinations]
     #else
     static let tongueTwisterTopics: [ArabicTopic] = []
+    static let insideTongueTwisters: [ArabicTopic] = []
     #endif
 
     /// Every topic, in the order the screen shows them: a tie in the ranking keeps this order. The
@@ -440,6 +459,7 @@ enum ArabicTopicCatalog {
         // Behind the one Special Rules tile, but each found by its own name.
         topics += specialRuleTopics
         topics += practiceTopics
+        topics += insideTongueTwisters
         topics += grammarShelf
         topics += quranWordsTopics
         #if os(iOS)
@@ -492,10 +512,20 @@ struct ArabicTopicDestination: View {
 
     var body: some View {
         // A grammar page opens with Previous | Next through the resource's pages, from anywhere.
-        if let grammar = ArabicGrammarTopic(rawValue: id) {
+        if let grammar = ArabicGrammarTopic.named(id) {
             grammar.pagedDestination
         } else {
+            #if os(iOS)
+            // Every page here shares its link (`arabic=`), as a grammar page does; Quran Words is a
+            // resource with its own.
+            if id == "quranWords" {
+                other
+            } else {
+                other.modifier(ArabicTopicShareButton(topicID: id))
+            }
+            #else
             other
+            #endif
         }
     }
 
@@ -523,6 +553,7 @@ struct ArabicTopicDestination: View {
         case "quranLetters": QuranLettersView()
         case "vowelPractice": VowelOrConsonantPracticeView(letter: nil)
         case "tongueTwisters": TongueTwistersView()
+        case "letterCombinations": LetterCombinationsView()
         case "specialRules": SpecialRulesView()
         case let special where SpecialRule(topicID: special) != nil:
             if let rule = SpecialRule(topicID: special) {

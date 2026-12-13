@@ -21,14 +21,14 @@ struct ArabicBasicsView: View {
                 pluralsSection
                 casesSection
                 // Previous | Next through the Arabic Grammar pages (`ArabicGrammarTopic.pagedDestination`).
-                ArticlePagerSection(article: ArabicGrammarTopic.basics.rawValue)
+                ArticlePagerSection(article: ArabicGrammarTopic.endings.rawValue)
             }
             .themedListRowBackground()
 
         }
         .selectableArticleList()
         .navigationTitle("Basic Grammar")
-        .articleShareButton(article: ArabicGrammarTopic.basics.pageID)
+        .articleShareButton(article: ArabicGrammarTopic.endings.pageID)
         .openScreen(.arabicGrammar, id: "basics")
         .onDisappear {
             ArabicSpeech.shared.stop()
@@ -937,10 +937,10 @@ struct LaamAlifShapesView: View {
                     formsSection
                     LaamAlifHamzaSections()
                     positionSection
-                    caseSection(Self.notRead, id: "notRead",
+                    caseSection(Self.notRead,
                                 header: String(localized: "WHEN THE ALIF IS NOT READ AS AA"), icon: "speaker.slash",
                                 footer: String(localized: "The shape is the same in each. The marks on the laam and the alif say what the alif does."))
-                    caseSection(Self.noShape, id: "noShape",
+                    caseSection(Self.noShape,
                                 header: String(localized: "SOUNDS LIKE LAA, BUT NO LAAM ALIF"), icon: "character",
                                 footer: String(localized: "The shape needs a full alif written after the laam. A small alif, a dotless yaa or no alif at all leaves the laam in its usual shape."))
                     quranSection
@@ -950,12 +950,16 @@ struct LaamAlifShapesView: View {
             }
             .selectableArticleList()
             #if DEBUG
-            // "-laamAlifScrollTo forms|seat|position|notRead|noShape|quran|alphabet": the simulator cannot
+            // "-laamAlifScrollTo forms|seat|madd|position|notRead|noShape|quran|alphabet": the simulator cannot
             // be scrolled from a script.
             .onAppear {
                 let arguments = ProcessInfo.processInfo.arguments
                 guard let index = arguments.firstIndex(of: "-laamAlifScrollTo"), arguments.indices.contains(index + 1) else { return }
-                let target = arguments[index + 1]
+                // A List finds a ForEach row only by the ForEach's own id, so the sections built
+                // from ForEach map to their first row.
+                let anchors = ["seat": LaamAlifHamzaSections.firstRowID,
+                               "notRead": Self.notRead[0].id, "noShape": Self.noShape[0].id]
+                let target = anchors[arguments[index + 1]] ?? arguments[index + 1]
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { proxy.scrollTo(target, anchor: .top) }
             }
             #endif
@@ -1207,11 +1211,10 @@ struct LaamAlifShapesView: View {
 
     // MARK: Exceptions
 
-    private func caseSection(_ cases: [CaseExample], id: String, header: String, icon: String, footer: String) -> some View {
+    private func caseSection(_ cases: [CaseExample], header: String, icon: String, footer: String) -> some View {
         Section {
-            ForEach(Array(cases.enumerated()), id: \.element.id) { index, item in
+            ForEach(cases) { item in
                 caseRow(item)
-                    .id(index == 0 ? id : item.id)
             }
         } header: {
             SectionIconHeader(header, icon: icon)

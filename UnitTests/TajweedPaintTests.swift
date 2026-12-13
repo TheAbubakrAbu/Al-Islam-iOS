@@ -493,6 +493,64 @@ final class TajweedPaintTests: XCTestCase {
                        plain, "19:58: سُجَّدٗاۤ draws its sajdah line in a colour")
     }
 
+    /// Beginner Mode writes a laam alif's أٓ out as the two letters it stands for, ءَ ا (Abu, 2026-12-12):
+    /// the spaced text and the painter's projection agree byte for byte (the mushaf justification and
+    /// word-by-word align them by offset), the hamza stays plain and the alif shows the madd.
+    func testBeginnerModeWritesTheMaddSeatOut() async throws {
+        let laamMaddSeat = "\u{0644}\u{06E1}\u{0623}\u{0653}"
+        XCTAssertEqual(laamMaddSeat.beginnerSpaced, "\u{0644}\u{06E1} \u{0621}\u{064E} \u{0627}")
+        XCTAssertEqual("\u{0622}".beginnerSpaced, "\u{0622}", "a plain آ is not the laam alif's seat")
+
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        guard TajweedLegendCategory.allCases.allSatisfy(Settings.shared.isTajweedCategoryVisible) else {
+            throw XCTSkip("a tajweed category is hidden in this simulator's settings")
+        }
+        let traits = UITraitCollection(userInterfaceStyle: .light)
+        func rgba(_ color: UIColor?) -> [CGFloat] {
+            var r: CGFloat = -1, g: CGFloat = -1, b: CGFloat = -1, a: CGFloat = -1
+            color?.resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return [r, g, b, a].map { ($0 * 255).rounded() }
+        }
+        // ٱلۡأٓزِفَةُ (53:57) and ٱلۡأٓخِرَةِ (2:4)
+        for (surah, ayah) in [(53, 57), (2, 4)] {
+            let verse = try XCTUnwrap(data.ayah(surah: surah, ayah: ayah))
+            let raw = verse.rawArabicText(surahId: surah, qiraahOverride: "")
+            let spaced = verse.displayArabicText(surahId: surah, clean: false, removeDots: false,
+                                                 qiraahOverride: "", waslSign: .print).beginnerSpaced
+            let styled = try XCTUnwrap(TajweedStore.shared.attributedText(
+                surah: surah, ayah: ayah, text: raw, displayText: spaced, cleanDisplayText: false,
+                beginnerSpacing: true, removeArabicDots: false, waslSign: .print))
+            XCTAssertEqual(String(styled.characters), spaced, "\(surah):\(ayah): the projection drifts from the spaced text")
+            let units = Array(spaced.utf16)
+            let written = Array(String.beginnerMaddWrittenOut.utf16)
+            let at = try XCTUnwrap(units.indices.first { units[$0...].starts(with: written) }, "\(surah):\(ayah): ءَ ا not written out")
+            let ns = NSAttributedString(styled)
+            func colour(_ offset: Int) -> [CGFloat] { rgba(ns.attribute(.foregroundColor, at: offset, effectiveRange: nil) as? UIColor) }
+            XCTAssertEqual(colour(at), rgba(UIColor.label), "\(surah):\(ayah): the written-out hamza took a colour")
+            XCTAssertNotEqual(colour(at + written.count - 1), rgba(UIColor.label), "\(surah):\(ayah): the alif lost the madd")
+            XCTAssertEqual(colour(at - 3), rgba(UIColor.label), "\(surah):\(ayah): the laam took the alif's madd")
+        }
+
+        // The other riwayat count أٓ as one letter: their painter joins the pair back, but only after a laam.
+        let joined = QiraahTajweedStore.joiningBeginnerMadd(laamMaddSeat.beginnerSpaced + " \u{0632}")
+        XCTAssertEqual(joined.joined, "\u{0644}\u{06E1} \u{0623}\u{0653} \u{0632}")
+        XCTAssertEqual(joined.splits, [3])
+        let quran = "\u{0631}\u{06E1} \u{0621}\u{064E} \u{0627}"   // the رۡءَا of ٱلۡقُرۡءَان stays two letters
+        XCTAssertEqual(QiraahTajweedStore.joiningBeginnerMadd(quran).splits, [])
+        let painted = NSMutableAttributedString(string: joined.joined)
+        painted.addAttribute(.foregroundColor, value: UIColor.label, range: NSRange(location: 0, length: painted.length))
+        painted.addAttribute(.foregroundColor, value: UIColor.systemOrange, range: NSRange(location: 3, length: 2))
+        let spread = try XCTUnwrap(QiraahTajweedStore.spreadingBeginnerMadd(
+            AttributedString(painted), joined: joined.joined,
+            onto: laamMaddSeat.beginnerSpaced + " \u{0632}", splits: joined.splits))
+        let out = NSAttributedString(spread)
+        func spreadColour(_ offset: Int) -> [CGFloat] { rgba(out.attribute(.foregroundColor, at: offset, effectiveRange: nil) as? UIColor) }
+        XCTAssertEqual(spreadColour(3), rgba(UIColor.label), "the written-out hamza took the seat's colour")
+        XCTAssertEqual(spreadColour(6), rgba(UIColor.systemOrange), "the alif lost the seat's colour")
+        XCTAssertEqual(spreadColour(8), rgba(UIColor.label), "the letter after the split shifted")
+    }
+
     /// Not a rule check: writes the whole Quran's painted rules, one JSON line per ayah
     /// (`{"s","a","t","c":[[cluster, [rule ids]], ...]}`, one entry per grapheme cluster of the raw
     /// text), to the file named by TAJWEED_DUMP_PATH (TEST_RUNNER_TAJWEED_DUMP_PATH on the xcodebuild
@@ -1698,8 +1756,9 @@ final class ReadingNoteTests: XCTestCase {
         let favoured = try await notes(1, 7, "أنعمت")
         XCTAssertEqual(favoured, ["clearNoon ن", "clearMeem م"])
         // ٱلۡحَمۡدُ (1:2): a moon-letter laam, a clear meem, al- starts with a fatha, and the daal bounces at a stop.
+        // A start note is shown as the hamza that is said (أَ, إِ, أُ), never as a bare alif.
         let praise = try await notes(1, 2, "ٱلحمد")
-        XCTAssertEqual(praise, ["moonLetter ل", "clearMeem م", "startFatha ا", "stopQalqalah د"])
+        XCTAssertEqual(praise, ["moonLetter ل", "clearMeem م", "startFatha أ", "stopQalqalah د"])
         // ٱلدُّنۡيَا (2:85): one of the four words whose noon is clear before a yaa in the same word.
         let world = try await notes(2, 85, "ٱلدنيا")
         XCTAssertTrue(world.contains("clearNoonOneWord ن"), "\(world)")
@@ -1742,10 +1801,10 @@ final class ReadingNoteTests: XCTestCase {
     func testHowAWordStartsAndStops() async throws {
         // ٱهۡدِنَا ٱلصِّرَٰطَ (1:6): starts with a kasra, and its alif drops before the next word's wasl.
         let guide = try await notes(1, 6, "ٱهدنا")
-        XCTAssertEqual(guide, ["longVowelDropped ا", "startKasra ا"])
+        XCTAssertEqual(guide, ["longVowelDropped ا", "startKasra إ"])
         // ٱعۡبُدُواْ (2:21): the third letter carries a damma.
         let worship = try await notes(2, 21, "ٱعبدوا")
-        XCTAssertTrue(worship.contains("startDamma ا"), "\(worship)")
+        XCTAssertTrue(worship.contains("startDamma أ"), "\(worship)")
         // وَٱلۡمَغۡرِبُ: a prefixed wasl is never started on.
         let west = try await notes(2, 142, "وٱلمغرب")
         XCTAssertFalse(west.contains { $0.hasPrefix("start") }, "\(west)")

@@ -102,14 +102,6 @@ struct ReadingTestView: View {
             if let session { ReadingSessionView(mode: session) }
         }
         .sheet(isPresented: $showKey) { ReadingKeySheet().smallMediumSheetPresentation() }
-        .confirmationDialog("Reset your Reading Test progress?", isPresented: $confirmReset, titleVisibility: .visible) {
-            Button("Reset Progress", role: .destructive) {
-                Settings.shared.hapticFeedback()
-                withAnimation(.easeInOut) { progress.reset() }
-            }
-        } message: {
-            Text("Every tier goes back to not passed, and the words kept for review are forgotten. This cannot be undone.")
-        }
         #if DEBUG
         .debugPushDestination(isPresented: $debugTierOpen) {
             if let id = Self.debugArgument("-readingTier"), let tier = ReadingTier.tier(id: id) {
@@ -240,6 +232,15 @@ struct ReadingTestView: View {
                 StudyActionRow(title: String(localized: "Reset Progress"), systemImage: "arrow.counterclockwise",
                                caption: String(localized: "Start the ladder again from nothing"), tint: .red, trailingSymbol: nil) {
                     confirmReset = true
+                }
+                // On the row that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                .confirmationDialog("Reset your Reading Test progress?", isPresented: $confirmReset, titleVisibility: .visible) {
+                    Button("Reset Progress", role: .destructive) {
+                        Settings.shared.hapticFeedback()
+                        withAnimation(.easeInOut) { progress.reset() }
+                    }
+                } message: {
+                    Text("Every tier goes back to not passed, and the words kept for review are forgotten. This cannot be undone.")
                 }
             }
         } header: {
@@ -1371,12 +1372,28 @@ struct ReadingSessionView: View {
                 }
             }
 
+            if total > 0 {
+                StudyResultButton(title: String(localized: "Share Result"), systemImage: "square.and.arrow.up") {
+                    presentSystemShareSheet(items: [Self.sharedResult(tier: tier, right: right, total: total, percent: percent, outcome: outcome)])
+                }
+            }
+
             StudyResultButton(title: String(localized: "Back"), systemImage: "chevron.backward") {
                 dismiss()
             }
         } header: {
             StudySectionHeader(String(localized: "RESULTS"), systemImage: "chart.bar")
         }
+    }
+
+    /// A round's score as Share Result sends it: the test and tier, the score, the outcome, and the
+    /// link that opens Arabic Practice.
+    private static func sharedResult(tier: ReadingTier?, right: Int, total: Int, percent: Int, outcome: StudyOutcome?) -> String {
+        var lines = [tier.map { String(localized: "Arabic Reading Test: \($0.title)") } ?? String(localized: "Arabic Reading Test")]
+        lines.append(String(localized: "\(right) of \(total) right (\(percent)%)"))
+        if let outcome, outcome != .failed { lines.append(outcome.title) }
+        lines.append(AppLink.resource("arabicPractice").url.absoluteString)
+        return lines.joined(separator: "\n")
     }
 
     private var speedMessage: String {

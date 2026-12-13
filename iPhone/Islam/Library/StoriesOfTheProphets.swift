@@ -5757,7 +5757,7 @@ struct StoryMusaPharaohView: View {
         ArticleSection("KEY TERMS", only: .long, [
             .term("Qawlun Layyin", arabic: "قَولٌ لَيِّن", meaning: "**A gentle word**: the manner Allah commanded Musa and Harun to use with Pharaoh (20:44), and the model for calling even the hardest of people."),
             .term("Yawm az-Zeenah", arabic: "يَومُ الزِّينَة", meaning: "**The day of adornment**, a festival of Egypt, chosen by Musa for the contest with the magicians so that everyone would see it in daylight (20:59)."),
-            .term("Istikhfaaf", arabic: "اِستِخفَاف", meaning: "**Making light-minded**: what Pharaoh did to his people so that they would obey him (43:54); a tyrant’s rule over minds."),
+            .term("Istikhfaaf", arabic: "إِستِخفَاف", meaning: "**Making light-minded**: what Pharaoh did to his people so that they would obey him (43:54); a tyrant’s rule over minds."),
             .term("Ashura", arabic: "عَاشُورَاء", meaning: "**The tenth of Muharram**, the day Allah saved Musa and drowned Pharaoh. The Sunnah is to fast it with the ninth (Sahih Muslim 1134b, 1162a)."),
         ]),
     ]

@@ -165,7 +165,7 @@ struct ArabicPronounsView: View {
 }
 
 /// One pronoun: the word on its own, and the ending it becomes, shown on رَبّ (Lord).
-private struct PronounEntry {
+struct PronounEntry {
     let alone: String
     let readingAlone: String
     let example: String
@@ -211,14 +211,14 @@ private struct PronounEntry {
 
 /// The two Arabic columns of a pronoun row share one width, so the rows line up as a table under
 /// the section header's column names.
-private enum PronounColumns {
+enum PronounColumns {
     static let width: CGFloat = 78
     static let spacing: CGFloat = 10
 }
 
 /// A pronoun section's header: its name, then the two column names over the Arabic, right to left
 /// like the columns (alone first, the ending after). One word each: "AS AN ENDING" truncated at 78 pt.
-private struct PronounColumnsHeader: View {
+struct PronounColumnsHeader: View {
     @ScaledMetric(relativeTo: .title2) private var columnWidth = PronounColumns.width
     let title: String
 
@@ -244,7 +244,7 @@ private struct PronounColumnsHeader: View {
 /// One pronoun on its own and as an ending: the person and the example's meaning leading, the two
 /// Arabic columns trailing in fixed widths (a selection's play button can never squeeze them), each
 /// with its reading under it. Tap to select; the voice says both.
-private struct PronounRow: View {
+struct PronounRow: View {
     @Environment(\.appearance) private var appearance
     /// Snapshotted at creation (the NameRow rule): the page observes the slices and rebuilds the rows.
     var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
@@ -600,7 +600,7 @@ struct ArabicNounView: View {
 /// The name of Allah in its three cases, a card each, right to left from raf\u{2019}: the word with its
 /// last letter tinted, the mark's name and the case's (`GrammarNounView.oneWordSection`). CaseGrid's
 /// cards with one word in place of the two rows.
-private struct EndingTrio: View {
+struct EndingTrio: View {
     @Environment(\.appearance) private var appearance
     /// The name of Allah in its three endings, or haadhaa, mabnee, the same in all three jobs.
     enum Kind { case moving, fixed }
@@ -681,7 +681,7 @@ private struct EndingTrio: View {
 
 /// The six endings at a glance: a column per case, right to left from raf\u{2019}; ٱلۡكِتَاب with its
 /// one mark on top, كِتَاب with its tanween underneath, the ending tinted in each.
-private struct CaseGrid: View {
+struct CaseGrid: View {
     @Environment(\.appearance) private var appearance
     var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
     var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
@@ -1353,7 +1353,7 @@ struct ArabicPluralsView: View {
 }
 
 /// The three kinds of plural side by side, the noun page's word kinds' cards: the page opens on them.
-private struct PluralKindsStrip: View {
+struct PluralKindsStrip: View {
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
 
@@ -1375,7 +1375,7 @@ private struct PluralKindsStrip: View {
 
 /// One, two, and three or more, for a man and for a woman: two rows read from the right, the ending
 /// that changes tinted in each word.
-private struct PluralCountLadder: View {
+struct PluralCountLadder: View {
     @Environment(\.appearance) private var appearance
     var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
     var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
@@ -1482,7 +1482,7 @@ private struct PluralCountLadder: View {
 /// How a word is built, drawn as a sum read from the right: the singular, the ending added (and for a
 /// woman's word, the ة taken off), and the plural it makes, its new ending tinted. A reading under
 /// each piece, and a caption naming the case the line is for.
-private struct PluralRecipe: View {
+struct PluralRecipe: View {
     @Environment(\.appearance) private var appearance
     var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
     var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
@@ -1584,7 +1584,7 @@ private struct PluralRecipe: View {
 
 /// The three cases of a plural kind in columns read from the right, raf\u{2019} first. Where naSb and jarr
 /// share their ending (both sound plurals) the two columns are one cell, so the diagram says it.
-private struct PluralCaseTable: View {
+struct PluralCaseTable: View {
     @Environment(\.appearance) private var appearance
     /// The interface's own direction, for the row names: the table itself runs right to left.
     @Environment(\.layoutDirection) private var interfaceDirection
@@ -1705,7 +1705,7 @@ private struct PluralCaseTable: View {
 /// A broken plural beside its singular, read from the right: the root letters tinted in both, so the
 /// eye sees them stay put while the shape around them changes, and under each the pattern it follows,
 /// written on ف ع ل with those three tinted the same way. Tap to select; the voice says both.
-private struct BrokenPluralRow: View {
+struct BrokenPluralRow: View {
     @Environment(\.appearance) private var appearance
     var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
     var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
@@ -2078,7 +2078,7 @@ struct GrammarCard: View {
 
 /// The three kinds of word, the page's own filled: the noun, verb and harf pages open on it, so each
 /// says where it sits among the other two.
-private struct WordKindsStrip: View {
+struct WordKindsStrip: View {
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     let current: ArabicGrammarTopic

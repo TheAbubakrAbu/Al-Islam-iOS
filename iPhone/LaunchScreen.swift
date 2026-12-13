@@ -107,6 +107,15 @@ final class LaunchWarmup: ObservableObject {
         await tabGate(tab).wait(maxWaitNanos: maxWaitNanos)
     }
 
+    /// The same pair for a two-column tab's RIGHT-HAND column (iPad and Mac, `DetailColumnGate`):
+    /// set when that column's real content has appeared. Only the tab the app lands on is waited
+    /// for, because only that one is built behind the cover.
+    func markDetailBuilt(_ tab: String) { tabGate(tab + ".detail").set() }
+
+    func waitUntilDetailBuilt(_ tab: String, maxWaitNanos: UInt64) async {
+        await tabGate(tab + ".detail").wait(maxWaitNanos: maxWaitNanos)
+    }
+
     /// Await `isWarm`, but never block the launch longer than `maxWaitNanos` (a safety cap so a failed warm can
     /// never strand the user on the launch screen).
     func waitUntilWarm(maxWaitNanos: UInt64) async {
@@ -121,6 +130,88 @@ final class LaunchWarmup: ObservableObject {
         await coverUpGate.wait(maxWaitNanos: maxWaitNanos)
     }
 }
+
+/// iPad and Mac: a two-column tab's RIGHT-HAND column is built when the reader first opens that tab,
+/// not behind the launch cover.
+///
+/// The Quran, Hadith, Islam and Settings tabs are split views there, and the walk behind the cover
+/// used to build both columns of each: the last-read surah's reader, the last-read hadith chapter,
+/// an Islam page and a Settings page, none of which the iPhone builds at launch. That was 0.9 to
+/// 2.3 s of main thread before the reveal on an iPad Pro simulator (Performance Guide, section 23),
+/// spent on screens the reader may never open that session, and the Mac's launch was the one Abu
+/// called "mad lag" (2026-12-12). His call on moving them, 2026-12-13: "I think it's fine to let
+/// them open".
+///
+/// So the walk builds each tab's sidebar only. `DeferredDetailColumn` stands a blank column on the
+/// same ground in the split view until the tab's gate opens, and `MainTabView` opens it: behind the
+/// cover for the tab the app lands on (the first screen is whole at the reveal), and for every other
+/// tab a frame after it is first selected, so the switch itself lands at once and the right-hand
+/// column follows it. One gate a tab, opened once, never closed.
+@MainActor
+final class DetailColumnGate: ObservableObject {
+    static let quran = DetailColumnGate(tab: "quran")
+    static let hadith = DetailColumnGate(tab: "hadith")
+    static let islam = DetailColumnGate(tab: "islam")
+    static let settings = DetailColumnGate(tab: "settings")
+
+    /// The tab's name, for the launch marks and for `LaunchWarmup.markDetailBuilt`.
+    let tab: String
+    @Published private(set) var isOpen = false
+    /// The split view has shown its stand-in, so there IS a column to wait for. Never set on an
+    /// iPhone or in a narrow iPad window: the tab is one stack there and nothing reads the gate.
+    private(set) var isHeldBack = false
+
+    private init(tab: String) {
+        self.tab = tab
+        #if DEBUG
+        // "-detailColumnsAtLaunch": every gate open from the start, which is the launch as it was
+        // before 2026-12-13 (both columns of every tab built behind the cover). It lets the two be
+        // measured against each other in ALTERNATING launches of one build, the only comparison
+        // that holds on a busy Mac (Performance Guide, section 23).
+        if ProcessInfo.processInfo.arguments.contains("-detailColumnsAtLaunch") { isOpen = true }
+        #endif
+    }
+
+    func open() {
+        guard !isOpen else { return }
+        LaunchClock.mark("\(tab) detail column asked for")
+        isOpen = true
+    }
+
+    fileprivate func noteHeldBack() { isHeldBack = true }
+}
+
+#if os(iOS)
+/// The detail closure of a two-column tab's split view: the tab's real right-hand column once its
+/// gate is open, a blank column on the same ground until then (`DetailColumnGate`).
+///
+/// The one view that observes the gate, so opening it re-evaluates this column and never the tab
+/// around it. No progress view while it waits: the column is a frame from being asked for, and a
+/// spinner that flashes for that long reads as a glitch.
+struct DeferredDetailColumn<Content: View>: View {
+    @ObservedObject var gate: DetailColumnGate
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        if gate.isOpen {
+            content()
+                .onAppear {
+                    #if DEBUG
+                    LaunchClock.markOnce("\(gate.tab) detail column up")
+                    #endif
+                    LaunchWarmup.shared.markDetailBuilt(gate.tab)
+                }
+        } else {
+            // The ground every detail screen stands on (and the Now Playing bar, which the sidebar
+            // leaves to this column), so the content arrives on it instead of replacing a bare one.
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .applyConditionalListStyle()
+                .onAppear { gate.noteHeldBack() }
+        }
+    }
+}
+#endif
 
 struct LaunchScreen: View {
     /// The accent and colour scheme come from the appearance environment (injected at the root, so the

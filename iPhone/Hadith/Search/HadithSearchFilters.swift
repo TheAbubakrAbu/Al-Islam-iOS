@@ -538,7 +538,7 @@ struct HadithSearchFilterBar: View {
                     booksMenu
                     // The short row keeps the one preset most readers want; the other shows once it is on.
                     if showsEveryButton || filters.books == HadithSearchFilters.sixBooks {
-                        chipButton(String(localized: "Six Books"), systemImage: nil, isOn: filters.books == HadithSearchFilters.sixBooks) {
+                        chipButton(String(localized: "The Six Books"), systemImage: nil, isOn: filters.books == HadithSearchFilters.sixBooks) {
                             filters.books = filters.books == HadithSearchFilters.sixBooks ? [] : HadithSearchFilters.sixBooks
                         }
                     }

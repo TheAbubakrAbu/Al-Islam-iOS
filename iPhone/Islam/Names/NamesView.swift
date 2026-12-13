@@ -703,9 +703,12 @@ struct NamesView: View {
                         }.folding(.message))
                     }
                     #endif
-                    // The names come straight after the card (Abu, 2026-12-05: "a lot of yap that isn't
-                    // very important at the top before getting to the meat"). The name Allah, the
-                    // hadith on the ninety-nine and the closing ayat follow the list, at its foot.
+                    // The name Allah comes first, above the names it gathers (Abu, 2026-12-12: "For 99
+                    // names put Allah above the 99 names"); from 2026-12-05 until then it sat at the
+                    // foot, after the list ("a lot of yap ... before getting to the meat"). The theme
+                    // chips stay beside the names they filter. The hadith on the ninety-nine and the
+                    // closing ayat still follow the list.
+                    allahSection(hasActiveSearch: hasActiveSearch)
                     favoriteNamesSection(favorites, hasActiveSearch: hasActiveSearch, proxy: proxy)
                     #if os(iOS)
                     if !hasActiveSearch, NamesDetailsStore.isBundled {
@@ -730,7 +733,6 @@ struct NamesView: View {
                             namesSections(filteredNames: names, favoriteSet: favoriteSet, hasActiveSearch: hasActiveSearch, proxy: proxy)
                         }
                     }
-                    allahSection(hasActiveSearch: hasActiveSearch)
                     finalInvocationSection
                     if !hasActiveSearch {
                         descriptionSection

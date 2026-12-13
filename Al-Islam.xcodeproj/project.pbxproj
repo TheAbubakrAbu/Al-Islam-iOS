@@ -121,6 +121,8 @@
 		51D1237F3755471B8387A1E0 /* HadithIsnadTreesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1D71BECECA4411397E97EF0 /* HadithIsnadTreesTests.swift */; };
 		7BE0000000000000000000D2 /* SimilarAyahIndexTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE0000000000000000000D1 /* SimilarAyahIndexTests.swift */; };
 		7BE0000000000000000000D4 /* HadithAttributionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE0000000000000000000D3 /* HadithAttributionTests.swift */; };
+		0010FA2013B542C5BA8E299B /* HadithArabicGradeSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3D4F819E958484C8F195D92 /* HadithArabicGradeSamples.swift */; };
+		DE59B4BE975E46D29B8CA31F /* HadithArabicGradesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24D64A13F59948C68D65A966 /* HadithArabicGradesTests.swift */; };
 		7BE0000000000000000000D6 /* HadithAttributionSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BE0000000000000000000D5 /* HadithAttributionSamples.swift */; };
 		525D2C5FAEE54CE3B03C3526 /* PrayerDayRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = B11B303160B6486797A1C7AF /* PrayerDayRing.swift */; };
 		539DB7415C074BCEAED294C0 /* HadithChainSamples.swift in Sources */ = {isa = PBXBuildFile; fileRef = 009B29396F1A4FBA92BD04DC /* HadithChainSamples.swift */; };
@@ -157,6 +159,7 @@
 		6A924966D8084587BF060337 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 062F910DCDD74DDBA9B376D1 /* PrivacyInfo.xcprivacy */; };
 		6B7FD94C6D3D4FFB83052E03 /* TravelingModeBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A725677AABB4CBD844F7F00 /* TravelingModeBanner.swift */; };
 		EEC63F49BB064F03BB5226BC /* FlightModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 536F230A80394ECCB6BBA95E /* FlightModeView.swift */; };
+		8853C001B8896E6642452700 /* FlightGlobe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50223EE7379F231EB539B0E4 /* FlightGlobe.swift */; };
 		6627AF84954540559A20E4CD /* TravelingModeExplainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96C1B3698CBA4CCDBD5869CB /* TravelingModeExplainer.swift */; };
 		6B98BA3AE52AE2015D39207F /* CloudMergeRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19C2D4CD2BEC8996606C3D6C /* CloudMergeRules.swift */; };
 		6BC3BA7721864963949CE2B7 /* IslamArticles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A4F753DC4B547428BA844E0 /* IslamArticles.swift */; };
@@ -213,6 +216,8 @@
 		7249B78B30770CAF007F1D04 /* AskAITextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B76A30770CAF007F1D04 /* AskAITextTests.swift */; };
 		7249B78C30770CAF007F1D04 /* AyahReferenceParsingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B76B30770CAF007F1D04 /* AyahReferenceParsingTests.swift */; };
 		7249B78D30770CAF007F1D04 /* AyahRowIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B76C30770CAF007F1D04 /* AyahRowIdentityTests.swift */; };
+		75F625647D7A4B93AA0043BC /* GrammarCourseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D07D78CDE4BA4647B24C3B20 /* GrammarCourseTests.swift */; };
+		BF5EA616BAB446259636A29B /* GrammarLessonModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C93141114F4E2D915C3B3E /* GrammarLessonModelTests.swift */; };
 		CAB50998AC854F368CCBDF2C /* LetterWeightFamiliesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B366C7C1CA0749578DBE03B7 /* LetterWeightFamiliesTests.swift */; };
 		D5EA88CB53A640A685FAB2D5 /* GrammarNumbersTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8E9DDDACCD441BAC0AE9D3 /* GrammarNumbersTests.swift */; };
 		C7C70E2F2CCA4412ACFFEED8 /* MakhrajChartAssetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAF062CE75B64B318902AAF2 /* MakhrajChartAssetTests.swift */; };
@@ -248,11 +253,15 @@
 		7249B7A330770CAF007F1D04 /* TypedAmountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B78230770CAF007F1D04 /* TypedAmountTests.swift */; };
 		7249B7A430770CAF007F1D04 /* ViewedLogDeadlockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B78330770CAF007F1D04 /* ViewedLogDeadlockTests.swift */; };
 		7249B7A530770CAF007F1D04 /* WordGrammarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B78430770CAF007F1D04 /* WordGrammarTests.swift */; };
+		5D65F9A29F824EFC95A11A6B /* WordPatternTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B86F9D8B39C4B1A965F0F64 /* WordPatternTests.swift */; };
 		7249B7A630770CAF007F1D04 /* WordStudyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B78530770CAF007F1D04 /* WordStudyTests.swift */; };
 		4E642E52C4234210967A917B /* WordSimplifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FC48BF8D54F471C8767E79F /* WordSimplifierTests.swift */; };
 		7249B7AA30770CB2007F1D04 /* MonkeyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B7A730770CB2007F1D04 /* MonkeyTests.swift */; };
 		7249B7AB30770CB2007F1D04 /* ScreenSweepTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B7A830770CB2007F1D04 /* ScreenSweepTests.swift */; };
 		7249B7AD30770CB2007F1D04 /* SurahSwapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7249B7AC30770CB2007F1D04 /* SurahSwapTests.swift */; };
+		D7ED40BD019B43FD956A9228 /* MushafFoldedPageWheelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01D6F276F0C24B479674C8ED /* MushafFoldedPageWheelTests.swift */; };
+		68B8192AAE924D04A47300BB /* MushafPageSwipeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1523AC940A5741F4A85B6E39 /* MushafPageSwipeTests.swift */; };
+		F33A42F7E2FE4165865D4845 /* SkyScrubSwipeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A49DB1DFA854BB6B3E00AC4 /* SkyScrubSwipeTests.swift */; };
 		724B8BD22FADD98500804C3D /* Uthmani.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 724B8BD12FADD98500804C3D /* Uthmani.ttf */; };
 		724B8BD32FADD98500804C3D /* Uthmani.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 724B8BD12FADD98500804C3D /* Uthmani.ttf */; };
 		724B8BE12FADE8D900804C3D /* Indopak.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 724B8BE02FADE8D900804C3D /* Indopak.ttf */; };
@@ -575,6 +584,7 @@
 		7805609B900E4769A9C3E503 /* WordOfDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1588E22EECD42598CE073C4 /* WordOfDay.swift */; };
 		78A29FE67A354331BCFA27F4 /* DailyReminders.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = 4FB4589028C64113869A0CCF /* DailyReminders.json.xz */; };
 		C84E6817F41041EA8E9FA6EE /* Airports.tsv.lzfse in Resources */ = {isa = PBXBuildFile; fileRef = 905DCE86207F4641A573DA12 /* Airports.tsv.lzfse */; };
+		0774F2E6D0F6D34D84435675 /* WorldLand.bin.lzfse in Resources */ = {isa = PBXBuildFile; fileRef = 55766602491A0C06C5E94B7F /* WorldLand.bin.lzfse */; };
 		311D758883154CF1BAA67CC8 /* AirportNames-nl.tsv.lzfse in Resources */ = {isa = PBXBuildFile; fileRef = C77DE66CE21940C09412C99B /* AirportNames-nl.tsv.lzfse */; };
 		6A0A6A0B30A647E1AD35B71C /* AirportNames-ta.tsv.lzfse in Resources */ = {isa = PBXBuildFile; fileRef = FD830CB337E0408EA0FC9DAA /* AirportNames-ta.tsv.lzfse */; };
 		C62DF0756D214B4EAE4E6547 /* AirportNames-ml.tsv.lzfse in Resources */ = {isa = PBXBuildFile; fileRef = 235B84D0CFB440F2890C4DF7 /* AirportNames-ml.tsv.lzfse */; };
@@ -674,6 +684,7 @@
 		7BE0000000000000000000C1 /* SimilarAyahs.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = 7BE0000000000000000000A2 /* SimilarAyahs.json.xz */; };
 		7BE0000000000000000000C3 /* SimilarAyahIndex.bin in Resources */ = {isa = PBXBuildFile; fileRef = 7BE0000000000000000000A3 /* SimilarAyahIndex.bin */; };
 		7BE0000000000000000000C4 /* HadithAttribution.bin in Resources */ = {isa = PBXBuildFile; fileRef = 7BE0000000000000000000A4 /* HadithAttribution.bin */; };
+		184B9F17A0FB48969C23394A /* HadithArabicGrades.bin in Resources */ = {isa = PBXBuildFile; fileRef = 3D093698D205473A85F9F7B9 /* HadithArabicGrades.bin */; };
 		7BF0000000000000000000B1 /* QuranThemes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BF0000000000000000000A1 /* QuranThemes.swift */; };
 		7BF0000000000000000000C1 /* ThematicTopics.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = 7BF0000000000000000000A2 /* ThematicTopics.json.xz */; };
 		7BF0000000000000000000C2 /* SurahSections.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = 7BF0000000000000000000A3 /* SurahSections.json.xz */; };
@@ -682,6 +693,7 @@
 		7C00000000000000000000C1 /* TajweedLessons.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000A2 /* TajweedLessons.json.xz */; };
 		7C00000000000000000000C2 /* TajweedLessons.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = 7C00000000000000000000A2 /* TajweedLessons.json.xz */; };
 		7C100000000000000000B001 /* Morphology.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C100000000000000000A001 /* Morphology.swift */; };
+		1E3B17A3E71C4252A71E1E40 /* WordPattern.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D76F7EC2F3C4819A53F264C /* WordPattern.swift */; };
 		7C100000000000000000B002 /* Mutashabihat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C100000000000000000A002 /* Mutashabihat.swift */; };
 		7C100000000000000000B003 /* QuranTopics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C100000000000000000A003 /* QuranTopics.swift */; };
 		7C100000000000000000B004 /* QiraatVariants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C100000000000000000A004 /* QiraatVariants.swift */; };
@@ -822,6 +834,8 @@
 		A0C998CDEB544A59BBD4CCCF /* QuranWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D91A378E1464EE08764DAE6 /* QuranWords.swift */; };
 		A0D6623086764BFEA59414BC /* HadithTopics.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = E93597B4E16E4F31879A61EA /* HadithTopics.json.xz */; };
 		A11CE5A19F0B4C0E9D7A3301 /* ShareName.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11CE5A19F0B4C0E9D7A3302 /* ShareName.swift */; };
+		D0A5A1E00000000000000001 /* ShareDua.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A5A1E00000000000000002 /* ShareDua.swift */; };
+		D0A5A1E00000000000000003 /* ShareLetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A5A1E00000000000000004 /* ShareLetter.swift */; };
 		A18FB45C956DF11731DBCE38 /* CloudBackupStoreProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEC4457E355E38A8378D06FD /* CloudBackupStoreProbe.swift */; };
 		A2E8BDFDDE4E4B1C942F898A /* ArabicReadingTestViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B686779ED3A4879B81B5F75 /* ArabicReadingTestViews.swift */; };
 		A53A70FEED7045E1A77A6994 /* NamesDetails.json.xz in Resources */ = {isa = PBXBuildFile; fileRef = 6B1ADF47224844378FD6E352 /* NamesDetails.json.xz */; };
@@ -835,6 +849,7 @@
 		AD6174459F37C6A8DE78B0D9 /* ThemeHighlightsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B141BD14955EFB97632A08 /* ThemeHighlightsView.swift */; };
 		AD85F042574D41308E5DB4FC /* QuranVocabularyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61351517E79D496DBB5A1F12 /* QuranVocabularyTests.swift */; };
 		AE0AA855961E44D9A55EF2F6 /* TongueTwistersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC3B91B320CA4B0A8EF8B408 /* TongueTwistersView.swift */; };
+		67D0DC37D1914124913EAA37 /* LetterCombinationsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1D6D3885C4433389693874 /* LetterCombinationsView.swift */; };
 		AEE903D6519A4E499DAF25FF /* PrayerTrackerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDAA0C6CBAA94FC8BE805A71 /* PrayerTrackerCard.swift */; };
 		AF3C3733D9243C3B39B84F4E /* DailyHub.swift in Sources */ = {isa = PBXBuildFile; fileRef = B109F421AF5F03426015FB72 /* DailyHub.swift */; };
 		B10058810D394FE7A7D64E1C /* TongueTwisterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD08ADCAD06341178BBC6856 /* TongueTwisterTests.swift */; };
@@ -935,6 +950,7 @@
 		EBD5D05D60A342F38EFB2ED7 /* SettingsSlices.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED81E5204E7A4F5A99DC12EF /* SettingsSlices.swift */; };
 		EBF1DDFBB25945D09FB96625 /* HadithQuote.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92248BE881F49D9879C0E7B /* HadithQuote.swift */; };
 		ECD7997C2BC849A0B1583D01 /* HadithIsnadTrees.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6CC6C192590D4D98888C62C9 /* HadithIsnadTrees.swift */; };
+		FAB1B5CBEDD343ACB974DF2A /* HadithArabicGrades.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCB877D83AB245A8AFBFEAE9 /* HadithArabicGrades.swift */; };
 		EE14B2575A0848A6B00DC8AE /* ThemeWashTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5772679CEB3D4ACF92A8FCCB /* ThemeWashTests.swift */; };
 		EF46C22F609449C99AA5131F /* LetterWordExamplesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9307DF5C29249BE86021382 /* LetterWordExamplesTests.swift */; };
 		5C41A7E5000000000000F101 /* ScriptHistoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C41A7E5000000000000F100 /* ScriptHistoryTests.swift */; };
@@ -968,7 +984,31 @@
 		0A0561FB40D028F9460B19BE /* TabAbout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7808FB41146B086EFFE42D18 /* TabAbout.swift */; };
 		1467C56CB34F7BD48FB3C56E /* WidgetsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7758EC466A19A87691B04B7 /* WidgetsSettingsView.swift */; };
 		7A51250DF9BACD6B9AA8B978 /* ArabicGrammarFoundations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AE5F38F97A68E3EC20ECB68 /* ArabicGrammarFoundations.swift */; };
+		659FFB033543497DA2E753AD /* GrammarFigures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28984D6FBC2D47B5A4D47E0A /* GrammarFigures.swift */; };
+		12E9E95D28BA47A2A5D3C1CC /* GrammarLessonKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD484D0DFA840C4A60BD6D6 /* GrammarLessonKit.swift */; };
+		EDA0E02BA22345E7B0C76FDA /* GrammarCh8Quran.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0606196DA5004A76A164C17F /* GrammarCh8Quran.swift */; };
+		487867A24F284115BB55FB06 /* GrammarCh7SayingMore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DCFCFDD46C741EB808C4043 /* GrammarCh7SayingMore.swift */; };
+		8F9570A3FBC748B191316D70 /* GrammarCh6Sentence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CC290F13A234032B4635913 /* GrammarCh6Sentence.swift */; };
+		CB9FAAE672384B1DAFE88340 /* GrammarCh5Verb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D1E3F5248A2453E880BE1E0 /* GrammarCh5Verb.swift */; };
+		16C6C6DBAAAF4CCA814A1B41 /* GrammarCh4LittleWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4129C9A9BEA454F96C9DE07 /* GrammarCh4LittleWords.swift */; };
+		80A7CE7EB43348C1989FD4D0 /* GrammarCh3Pronouns.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1B5EAA1B24479B803F1020 /* GrammarCh3Pronouns.swift */; };
+		1A9A59B8E19147B388DFE7C0 /* GrammarCh2Noun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2076811B2B2B42718831BDAE /* GrammarCh2Noun.swift */; };
+		34806D13ED96451E8627B6FC /* GrammarCh1FirstSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5EFA51A9B3241588E39E2D5 /* GrammarCh1FirstSteps.swift */; };
+		D663628B5D7045018A8CBC7F /* GrammarCourse.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8485A4019D64794B657698A /* GrammarCourse.swift */; };
+		8458AD661CF54ACC81745B25 /* GrammarLessonModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD17912C5AB48D49322F291 /* GrammarLessonModel.swift */; };
 		4221018931534E2DDED9ED10 /* ArabicGrammarFoundations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AE5F38F97A68E3EC20ECB68 /* ArabicGrammarFoundations.swift */; };
+		6833F288FE984FAAA21C385A /* GrammarFigures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28984D6FBC2D47B5A4D47E0A /* GrammarFigures.swift */; };
+		FDBB5BE408C14331A2EDD8AB /* GrammarLessonKit.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FD484D0DFA840C4A60BD6D6 /* GrammarLessonKit.swift */; };
+		0D3ACD0A8D4849BDBED1B635 /* GrammarCh8Quran.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0606196DA5004A76A164C17F /* GrammarCh8Quran.swift */; };
+		4BFD6AA189B14A248535A4B1 /* GrammarCh7SayingMore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DCFCFDD46C741EB808C4043 /* GrammarCh7SayingMore.swift */; };
+		1EFE8A1390744844B6EE7BDA /* GrammarCh6Sentence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CC290F13A234032B4635913 /* GrammarCh6Sentence.swift */; };
+		DD17DD67EEA74D5098377CC4 /* GrammarCh5Verb.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D1E3F5248A2453E880BE1E0 /* GrammarCh5Verb.swift */; };
+		D1856C909D1248569B7AE2C7 /* GrammarCh4LittleWords.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4129C9A9BEA454F96C9DE07 /* GrammarCh4LittleWords.swift */; };
+		3E2C0D71D7E04F0DA37D7FB4 /* GrammarCh3Pronouns.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1B5EAA1B24479B803F1020 /* GrammarCh3Pronouns.swift */; };
+		A1E2C38792CE4A28AF40D056 /* GrammarCh2Noun.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2076811B2B2B42718831BDAE /* GrammarCh2Noun.swift */; };
+		7B25F6581A52401C8E6BD7EA /* GrammarCh1FirstSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5EFA51A9B3241588E39E2D5 /* GrammarCh1FirstSteps.swift */; };
+		9CCA13C5785C488AB8DB7DE3 /* GrammarCourse.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8485A4019D64794B657698A /* GrammarCourse.swift */; };
+		7FEA84FA8E904DA39ED6059F /* GrammarLessonModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD17912C5AB48D49322F291 /* GrammarLessonModel.swift */; };
 		9B0099BB9A4C52B566045DC3 /* ArabicGrammarWordPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AB75469DD8276A7FFA71015 /* ArabicGrammarWordPages.swift */; };
 		388533E4330AF2C7CEDFDB1B /* ArabicGrammarWordPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AB75469DD8276A7FFA71015 /* ArabicGrammarWordPages.swift */; };
 		2199A9693F21988FCB2C8317 /* ArabicGrammarNounPages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90727826583F64514FD50E6B /* ArabicGrammarNounPages.swift */; };
@@ -1141,6 +1181,7 @@
 		24ED26D951DB41AE9FB3E84B /* HadithInNumbersView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HadithInNumbersView.swift; sourceTree = "<group>"; };
 		2F96C66D870A4A138FE73057 /* HadithIsnadTrees.qpk */ = {isa = PBXFileReference; lastKnownFileType = file; path = HadithIsnadTrees.qpk; sourceTree = "<group>"; };
 		7BE0000000000000000000A4 /* HadithAttribution.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = HadithAttribution.bin; sourceTree = "<group>"; };
+		3D093698D205473A85F9F7B9 /* HadithArabicGrades.bin */ = {isa = PBXFileReference; lastKnownFileType = file; path = HadithArabicGrades.bin; sourceTree = "<group>"; };
 		2F97FCF19068461EABA18494 /* HadithTopics.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HadithTopics.swift; sourceTree = "<group>"; };
 		32F8EFF57F1C70C947A8BF58 /* ContentCategories.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentCategories.swift; sourceTree = "<group>"; };
 		334250CAFEDF4097A6ED0294 /* AskAICrisis.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAICrisis.swift; sourceTree = "<group>"; };
@@ -1176,6 +1217,7 @@
 		4EC03791FC3A4A86BEAA46E5 /* CrossLanguageHighlightTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrossLanguageHighlightTests.swift; sourceTree = "<group>"; };
 		4FB4589028C64113869A0CCF /* DailyReminders.json.xz */ = {isa = PBXFileReference; lastKnownFileType = file; path = DailyReminders.json.xz; sourceTree = "<group>"; };
 		905DCE86207F4641A573DA12 /* Airports.tsv.lzfse */ = {isa = PBXFileReference; lastKnownFileType = file; path = Airports.tsv.lzfse; sourceTree = "<group>"; };
+		55766602491A0C06C5E94B7F /* WorldLand.bin.lzfse */ = {isa = PBXFileReference; lastKnownFileType = file; path = WorldLand.bin.lzfse; sourceTree = "<group>"; };
 		C77DE66CE21940C09412C99B /* AirportNames-nl.tsv.lzfse */ = {isa = PBXFileReference; lastKnownFileType = file; path = AirportNames-nl.tsv.lzfse; sourceTree = "<group>"; };
 		FD830CB337E0408EA0FC9DAA /* AirportNames-ta.tsv.lzfse */ = {isa = PBXFileReference; lastKnownFileType = file; path = AirportNames-ta.tsv.lzfse; sourceTree = "<group>"; };
 		235B84D0CFB440F2890C4DF7 /* AirportNames-ml.tsv.lzfse */ = {isa = PBXFileReference; lastKnownFileType = file; path = AirportNames-ml.tsv.lzfse; sourceTree = "<group>"; };
@@ -1219,6 +1261,7 @@
 		6AAE39F203894EA69D662185 /* QuranTestModeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranTestModeTests.swift; sourceTree = "<group>"; };
 		6B1ADF47224844378FD6E352 /* NamesDetails.json.xz */ = {isa = PBXFileReference; lastKnownFileType = file; path = NamesDetails.json.xz; sourceTree = "<group>"; };
 		6CC6C192590D4D98888C62C9 /* HadithIsnadTrees.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HadithIsnadTrees.swift; sourceTree = "<group>"; };
+		FCB877D83AB245A8AFBFEAE9 /* HadithArabicGrades.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HadithArabicGrades.swift; sourceTree = "<group>"; };
 		6CCCC9F024B74BD5A5023C76 /* HadithVocabulary.txt.xz */ = {isa = PBXFileReference; lastKnownFileType = file; path = HadithVocabulary.txt.xz; sourceTree = "<group>"; };
 		6FB947DE3A1743BF85A01EE6 /* SunnahReminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SunnahReminders.swift; sourceTree = "<group>"; };
 		6FDF78F55BAF4482B38F7AE2 /* StopSignTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StopSignTests.swift; sourceTree = "<group>"; };
@@ -1251,6 +1294,8 @@
 		7249B76A30770CAF007F1D04 /* AskAITextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAITextTests.swift; sourceTree = "<group>"; };
 		7249B76B30770CAF007F1D04 /* AyahReferenceParsingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahReferenceParsingTests.swift; sourceTree = "<group>"; };
 		7249B76C30770CAF007F1D04 /* AyahRowIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AyahRowIdentityTests.swift; sourceTree = "<group>"; };
+		D07D78CDE4BA4647B24C3B20 /* GrammarCourseTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCourseTests.swift; sourceTree = "<group>"; };
+		D1C93141114F4E2D915C3B3E /* GrammarLessonModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarLessonModelTests.swift; sourceTree = "<group>"; };
 		B366C7C1CA0749578DBE03B7 /* LetterWeightFamiliesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterWeightFamiliesTests.swift; sourceTree = "<group>"; };
 		AF8E9DDDACCD441BAC0AE9D3 /* GrammarNumbersTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarNumbersTests.swift; sourceTree = "<group>"; };
 		BAF062CE75B64B318902AAF2 /* MakhrajChartAssetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MakhrajChartAssetTests.swift; sourceTree = "<group>"; };
@@ -1286,11 +1331,15 @@
 		7249B78230770CAF007F1D04 /* TypedAmountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TypedAmountTests.swift; sourceTree = "<group>"; };
 		7249B78330770CAF007F1D04 /* ViewedLogDeadlockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewedLogDeadlockTests.swift; sourceTree = "<group>"; };
 		7249B78430770CAF007F1D04 /* WordGrammarTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordGrammarTests.swift; sourceTree = "<group>"; };
+		3B86F9D8B39C4B1A965F0F64 /* WordPatternTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPatternTests.swift; sourceTree = "<group>"; };
 		7249B78530770CAF007F1D04 /* WordStudyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordStudyTests.swift; sourceTree = "<group>"; };
 		9FC48BF8D54F471C8767E79F /* WordSimplifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordSimplifierTests.swift; sourceTree = "<group>"; };
 		7249B7A730770CB2007F1D04 /* MonkeyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonkeyTests.swift; sourceTree = "<group>"; };
 		7249B7A830770CB2007F1D04 /* ScreenSweepTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenSweepTests.swift; sourceTree = "<group>"; };
 		7249B7AC30770CB2007F1D04 /* SurahSwapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SurahSwapTests.swift; sourceTree = "<group>"; };
+		01D6F276F0C24B479674C8ED /* MushafFoldedPageWheelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MushafFoldedPageWheelTests.swift; sourceTree = "<group>"; };
+		1523AC940A5741F4A85B6E39 /* MushafPageSwipeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MushafPageSwipeTests.swift; sourceTree = "<group>"; };
+		5A49DB1DFA854BB6B3E00AC4 /* SkyScrubSwipeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyScrubSwipeTests.swift; sourceTree = "<group>"; };
 		724B8BD12FADD98500804C3D /* Uthmani.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Uthmani.ttf; sourceTree = "<group>"; };
 		724B8BE02FADE8D900804C3D /* Indopak.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Indopak.ttf; sourceTree = "<group>"; };
 		724C667C2FF0836600C0E1BB /* Watch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Watch.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1469,6 +1518,7 @@
 		78D76AD6D2AD4BA7A639676E /* AskAISuggestionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAISuggestionTests.swift; sourceTree = "<group>"; };
 		7A725677AABB4CBD844F7F00 /* TravelingModeBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelingModeBanner.swift; sourceTree = "<group>"; };
 		536F230A80394ECCB6BBA95E /* FlightModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightModeView.swift; sourceTree = "<group>"; };
+		50223EE7379F231EB539B0E4 /* FlightGlobe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlightGlobe.swift; sourceTree = "<group>"; };
 		96C1B3698CBA4CCDBD5869CB /* TravelingModeExplainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelingModeExplainer.swift; sourceTree = "<group>"; };
 		7A7E57000000000000000002 /* UnitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7A7E5700000000000000000D /* UITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -1523,6 +1573,7 @@
 		7C00000000000000000000A1 /* TajweedLessons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TajweedLessons.swift; sourceTree = "<group>"; };
 		7C00000000000000000000A2 /* TajweedLessons.json.xz */ = {isa = PBXFileReference; lastKnownFileType = file; path = TajweedLessons.json.xz; sourceTree = "<group>"; };
 		7C100000000000000000A001 /* Morphology.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Morphology.swift; sourceTree = "<group>"; };
+		4D76F7EC2F3C4819A53F264C /* WordPattern.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WordPattern.swift; sourceTree = "<group>"; };
 		7C100000000000000000A002 /* Mutashabihat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Mutashabihat.swift; sourceTree = "<group>"; };
 		7C100000000000000000A003 /* QuranTopics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranTopics.swift; sourceTree = "<group>"; };
 		7C100000000000000000A004 /* QiraatVariants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QiraatVariants.swift; sourceTree = "<group>"; };
@@ -1607,6 +1658,8 @@
 		9EE32489DB9C4809997DA011 /* IslamicEventBannerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslamicEventBannerTests.swift; sourceTree = "<group>"; };
 		A0B6D08955CF4C729D46D137 /* AppLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLink.swift; sourceTree = "<group>"; };
 		A11CE5A19F0B4C0E9D7A3302 /* ShareName.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShareName.swift; sourceTree = "<group>"; };
+		D0A5A1E00000000000000002 /* ShareDua.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShareDua.swift; sourceTree = "<group>"; };
+		D0A5A1E00000000000000004 /* ShareLetter.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ShareLetter.swift; sourceTree = "<group>"; };
 		A19A57E1BEBA420AB0FB314D /* SimpleTrims.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimpleTrims.swift; sourceTree = "<group>"; };
 		A35BA853BA404C1EBB82D969 /* HadithChains.qpk */ = {isa = PBXFileReference; lastKnownFileType = file; path = HadithChains.qpk; sourceTree = "<group>"; };
 		A752A6B79235424F965A26A4 /* HadithTabReturnTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithTabReturnTests.swift; sourceTree = "<group>"; };
@@ -1616,6 +1669,7 @@
 		A99E7E570000000000A0C001 /* AppReviewStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppReviewStorageTests.swift; sourceTree = "<group>"; };
 		AA390D9223364C16990360F8 /* MoonNormal.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = MoonNormal.jpg; sourceTree = "<group>"; };
 		AC3B91B320CA4B0A8EF8B408 /* TongueTwistersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TongueTwistersView.swift; sourceTree = "<group>"; };
+		5A1D6D3885C4433389693874 /* LetterCombinationsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterCombinationsView.swift; sourceTree = "<group>"; };
 		AD28C98DE6E64AA680D5F750 /* StudyKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyKit.swift; sourceTree = "<group>"; };
 		AE46061D3FEE434BA3D5390D /* TipsCatalogTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipsCatalogTests.swift; sourceTree = "<group>"; };
 		8DCB3888AED54054C56F5FFA /* SujoodDepthCounterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SujoodDepthCounterTests.swift; sourceTree = "<group>"; };
@@ -1628,6 +1682,8 @@
 		B1D71BECECA4411397E97EF0 /* HadithIsnadTreesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithIsnadTreesTests.swift; sourceTree = "<group>"; };
 		7BE0000000000000000000D1 /* SimilarAyahIndexTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarAyahIndexTests.swift; sourceTree = "<group>"; };
 		7BE0000000000000000000D3 /* HadithAttributionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithAttributionTests.swift; sourceTree = "<group>"; };
+		E3D4F819E958484C8F195D92 /* HadithArabicGradeSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithArabicGradeSamples.swift; sourceTree = "<group>"; };
+		24D64A13F59948C68D65A966 /* HadithArabicGradesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithArabicGradesTests.swift; sourceTree = "<group>"; };
 		7BE0000000000000000000D5 /* HadithAttributionSamples.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HadithAttributionSamples.swift; sourceTree = "<group>"; };
 		B32B50C814F74F4684AE1710 /* TajweedFoundations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TajweedFoundations.swift; sourceTree = "<group>"; };
 		B398E27B40476DE88FB609A7 /* CloudBackupDebug.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackupDebug.swift; sourceTree = "<group>"; };
@@ -1733,6 +1789,18 @@
 		7808FB41146B086EFFE42D18 /* TabAbout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabAbout.swift; sourceTree = "<group>"; };
 		D7758EC466A19A87691B04B7 /* WidgetsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsSettingsView.swift; sourceTree = "<group>"; };
 		1AE5F38F97A68E3EC20ECB68 /* ArabicGrammarFoundations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArabicGrammarFoundations.swift; sourceTree = "<group>"; };
+		28984D6FBC2D47B5A4D47E0A /* GrammarFigures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarFigures.swift; sourceTree = "<group>"; };
+		1FD484D0DFA840C4A60BD6D6 /* GrammarLessonKit.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarLessonKit.swift; sourceTree = "<group>"; };
+		0606196DA5004A76A164C17F /* GrammarCh8Quran.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh8Quran.swift; sourceTree = "<group>"; };
+		6DCFCFDD46C741EB808C4043 /* GrammarCh7SayingMore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh7SayingMore.swift; sourceTree = "<group>"; };
+		1CC290F13A234032B4635913 /* GrammarCh6Sentence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh6Sentence.swift; sourceTree = "<group>"; };
+		7D1E3F5248A2453E880BE1E0 /* GrammarCh5Verb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh5Verb.swift; sourceTree = "<group>"; };
+		B4129C9A9BEA454F96C9DE07 /* GrammarCh4LittleWords.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh4LittleWords.swift; sourceTree = "<group>"; };
+		CA1B5EAA1B24479B803F1020 /* GrammarCh3Pronouns.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh3Pronouns.swift; sourceTree = "<group>"; };
+		2076811B2B2B42718831BDAE /* GrammarCh2Noun.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh2Noun.swift; sourceTree = "<group>"; };
+		D5EFA51A9B3241588E39E2D5 /* GrammarCh1FirstSteps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCh1FirstSteps.swift; sourceTree = "<group>"; };
+		F8485A4019D64794B657698A /* GrammarCourse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarCourse.swift; sourceTree = "<group>"; };
+		8CD17912C5AB48D49322F291 /* GrammarLessonModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrammarLessonModel.swift; sourceTree = "<group>"; };
 		4AB75469DD8276A7FFA71015 /* ArabicGrammarWordPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArabicGrammarWordPages.swift; sourceTree = "<group>"; };
 		90727826583F64514FD50E6B /* ArabicGrammarNounPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArabicGrammarNounPages.swift; sourceTree = "<group>"; };
 		FC3FE9F629CF21BC4BFA1D8E /* ArabicGrammarVerbPages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArabicGrammarVerbPages.swift; sourceTree = "<group>"; };
@@ -1882,6 +1950,7 @@
 				6B1ADF47224844378FD6E352 /* NamesDetails.json.xz */,
 				4FB4589028C64113869A0CCF /* DailyReminders.json.xz */,
 				905DCE86207F4641A573DA12 /* Airports.tsv.lzfse */,
+				55766602491A0C06C5E94B7F /* WorldLand.bin.lzfse */,
 				C77DE66CE21940C09412C99B /* AirportNames-nl.tsv.lzfse */,
 				FD830CB337E0408EA0FC9DAA /* AirportNames-ta.tsv.lzfse */,
 				235B84D0CFB440F2890C4DF7 /* AirportNames-ml.tsv.lzfse */,
@@ -1990,6 +2059,7 @@
 				7260F91B2A8715D600E8FF87 /* QiblaView.swift */,
 				7A725677AABB4CBD844F7F00 /* TravelingModeBanner.swift */,
 				536F230A80394ECCB6BBA95E /* FlightModeView.swift */,
+				50223EE7379F231EB539B0E4 /* FlightGlobe.swift */,
 				96C1B3698CBA4CCDBD5869CB /* TravelingModeExplainer.swift */,
 				B7A68B6E324F44C18274FB5F /* PermissionsSheet.swift */,
 			);
@@ -2084,6 +2154,8 @@
 				B1D71BECECA4411397E97EF0 /* HadithIsnadTreesTests.swift */,
 				7BE0000000000000000000D1 /* SimilarAyahIndexTests.swift */,
 				7BE0000000000000000000D3 /* HadithAttributionTests.swift */,
+				E3D4F819E958484C8F195D92 /* HadithArabicGradeSamples.swift */,
+				24D64A13F59948C68D65A966 /* HadithArabicGradesTests.swift */,
 				7BE0000000000000000000D5 /* HadithAttributionSamples.swift */,
 				6479343151CA410680F07302 /* SimilarHadithsTests.swift */,
 				C39D729B0A2F4BF7B079DB1F /* QuranicInlineTests.swift */,
@@ -2103,6 +2175,8 @@
 				7249B76B30770CAF007F1D04 /* AyahReferenceParsingTests.swift */,
 				03F9DE499C174D3EABFAD5BB /* AppLinkTests.swift */,
 				7249B76C30770CAF007F1D04 /* AyahRowIdentityTests.swift */,
+				D07D78CDE4BA4647B24C3B20 /* GrammarCourseTests.swift */,
+				D1C93141114F4E2D915C3B3E /* GrammarLessonModelTests.swift */,
 				B366C7C1CA0749578DBE03B7 /* LetterWeightFamiliesTests.swift */,
 				AF8E9DDDACCD441BAC0AE9D3 /* GrammarNumbersTests.swift */,
 				BAF062CE75B64B318902AAF2 /* MakhrajChartAssetTests.swift */,
@@ -2177,6 +2251,7 @@
 				7249B78230770CAF007F1D04 /* TypedAmountTests.swift */,
 				7249B78330770CAF007F1D04 /* ViewedLogDeadlockTests.swift */,
 				7249B78430770CAF007F1D04 /* WordGrammarTests.swift */,
+				3B86F9D8B39C4B1A965F0F64 /* WordPatternTests.swift */,
 				7249B78530770CAF007F1D04 /* WordStudyTests.swift */,
 				9FC48BF8D54F471C8767E79F /* WordSimplifierTests.swift */,
 			);
@@ -2189,6 +2264,9 @@
 				7249B7A730770CB2007F1D04 /* MonkeyTests.swift */,
 				7249B7A830770CB2007F1D04 /* ScreenSweepTests.swift */,
 				7249B7AC30770CB2007F1D04 /* SurahSwapTests.swift */,
+				01D6F276F0C24B479674C8ED /* MushafFoldedPageWheelTests.swift */,
+				1523AC940A5741F4A85B6E39 /* MushafPageSwipeTests.swift */,
+				5A49DB1DFA854BB6B3E00AC4 /* SkyScrubSwipeTests.swift */,
 				CF217EB636AD43FF89096549 /* ChooseSurahModeSwitchTests.swift */,
 				11D1C1972D234F83A9253441 /* ChooseSurahFacsimileTests.swift */,
 				DB8353CEB2E94005BDB64CFC /* SimpleModeUITests.swift */,
@@ -2610,6 +2688,7 @@
 				92BA9EE8BB27443EAA9ED0C5 /* HadithNarrators.qpk */,
 				2F96C66D870A4A138FE73057 /* HadithIsnadTrees.qpk */,
 				7BE0000000000000000000A4 /* HadithAttribution.bin */,
+				3D093698D205473A85F9F7B9 /* HadithArabicGrades.bin */,
 				2E0DCAEFD8774688B4F05B57 /* SimilarHadiths.qpk */,
 				6CCCC9F024B74BD5A5023C76 /* HadithVocabulary.txt.xz */,
 				7DAD00000000000000000007 /* muslim.hpk */,
@@ -2662,18 +2741,32 @@
 				90727826583F64514FD50E6B /* ArabicGrammarNounPages.swift */,
 				4AB75469DD8276A7FFA71015 /* ArabicGrammarWordPages.swift */,
 				1AE5F38F97A68E3EC20ECB68 /* ArabicGrammarFoundations.swift */,
+				28984D6FBC2D47B5A4D47E0A /* GrammarFigures.swift */,
+				1FD484D0DFA840C4A60BD6D6 /* GrammarLessonKit.swift */,
+				0606196DA5004A76A164C17F /* GrammarCh8Quran.swift */,
+				6DCFCFDD46C741EB808C4043 /* GrammarCh7SayingMore.swift */,
+				1CC290F13A234032B4635913 /* GrammarCh6Sentence.swift */,
+				7D1E3F5248A2453E880BE1E0 /* GrammarCh5Verb.swift */,
+				B4129C9A9BEA454F96C9DE07 /* GrammarCh4LittleWords.swift */,
+				CA1B5EAA1B24479B803F1020 /* GrammarCh3Pronouns.swift */,
+				2076811B2B2B42718831BDAE /* GrammarCh2Noun.swift */,
+				D5EFA51A9B3241588E39E2D5 /* GrammarCh1FirstSteps.swift */,
+				F8485A4019D64794B657698A /* GrammarCourse.swift */,
+				8CD17912C5AB48D49322F291 /* GrammarLessonModel.swift */,
 				C5187EEE66CE4AC3BD0279C4 /* ArabicLetterFamilies.swift */,
 				2279D8909831F6AF8AFEBF41 /* MakhrajDiagrams.swift */,
 				A1D1A6A0000000000000D100 /* ArabicDiagrams.swift */,
 				A1D1A6A0000000000000E100 /* ScriptHistoryDiagrams.swift */,
 				88A9648E7E8049148013630C /* ArabicLetterTraits.swift */,
 				7ADD181C00000000AA0018 /* ArabicLetterViews.swift */,
+				D0A5A1E00000000000000004 /* ShareLetter.swift */,
 				8E5FE07F835D4EB682B586A4 /* ArabicReadingBank.swift */,
 				26D38725FD7A484A88620E63 /* ArabicReadingTest.swift */,
 				0D91A378E1464EE08764DAE6 /* QuranWords.swift */,
 				390162124BFC46DCB6C4AB25 /* VowelLettersView.swift */,
 				21680D9D52B748BF99637097 /* QuranLettersView.swift */,
 				AC3B91B320CA4B0A8EF8B408 /* TongueTwistersView.swift */,
+				5A1D6D3885C4433389693874 /* LetterCombinationsView.swift */,
 				7B686779ED3A4879B81B5F75 /* ArabicReadingTestViews.swift */,
 				DF1FB8A3DBC54B409B498CAC /* QuranWordsViews.swift */,
 				72E832C02F6F53760013428B /* ArabicView.swift */,
@@ -2691,6 +2784,7 @@
 				D312005294C4425A8E2EED32 /* WordAlignment.swift */,
 				D1588E22EECD42598CE073C4 /* WordOfDay.swift */,
 				7C100000000000000000A001 /* Morphology.swift */,
+				4D76F7EC2F3C4819A53F264C /* WordPattern.swift */,
 				FACE00012F7CB0E10066FBA9 /* Muqattaat.swift */,
 			);
 			path = Words;
@@ -2876,6 +2970,7 @@
 				14A8ABA1A6D84EF9A305132E /* HadithExplanations.swift */,
 				05C59DD749B945D1B29E6E70 /* HadithNarrators.swift */,
 				6CC6C192590D4D98888C62C9 /* HadithIsnadTrees.swift */,
+				FCB877D83AB245A8AFBFEAE9 /* HadithArabicGrades.swift */,
 				958F3BE4B7664735A9F66E50 /* SimilarHadiths.swift */,
 				7DAD00000000000000000003 /* HadithPack.swift */,
 				7DAD00000000000000000001 /* HadithFold.swift */,
@@ -2981,6 +3076,7 @@
 				72E8329C2F6F52BA0013428B /* DuaView.swift */,
 				72E832A32F6F52BA0013428B /* TasbihView.swift */,
 				8ADDB151B296DC1827E48A89 /* RakahCounterPhoneView.swift */,
+				D0A5A1E00000000000000002 /* ShareDua.swift */,
 			);
 			path = Dua;
 			sourceTree = "<group>";
@@ -3273,6 +3369,7 @@
 				9A59CC2957034D63A52EC245 /* HadithNarrators.qpk in Resources */,
 				C616E50C5E2F4D0E8DDF80C9 /* HadithIsnadTrees.qpk in Resources */,
 				7BE0000000000000000000C4 /* HadithAttribution.bin in Resources */,
+				184B9F17A0FB48969C23394A /* HadithArabicGrades.bin in Resources */,
 				7DA02D2F5ACF4947BC64394E /* SimilarHadiths.qpk in Resources */,
 				C4B01480A54E4AF89FCC77D3 /* HadithVocabulary.txt.xz in Resources */,
 				7DAD00000000000000000008 /* muslim.hpk in Resources */,
@@ -3328,6 +3425,7 @@
 				A53A70FEED7045E1A77A6994 /* NamesDetails.json.xz in Resources */,
 				78A29FE67A354331BCFA27F4 /* DailyReminders.json.xz in Resources */,
 				C84E6817F41041EA8E9FA6EE /* Airports.tsv.lzfse in Resources */,
+				0774F2E6D0F6D34D84435675 /* WorldLand.bin.lzfse in Resources */,
 				311D758883154CF1BAA67CC8 /* AirportNames-nl.tsv.lzfse in Resources */,
 				6A0A6A0B30A647E1AD35B71C /* AirportNames-ta.tsv.lzfse in Resources */,
 				C62DF0756D214B4EAE4E6547 /* AirportNames-ml.tsv.lzfse in Resources */,
@@ -3619,6 +3717,18 @@
 				2199A9693F21988FCB2C8317 /* ArabicGrammarNounPages.swift in Sources */,
 				9B0099BB9A4C52B566045DC3 /* ArabicGrammarWordPages.swift in Sources */,
 				7A51250DF9BACD6B9AA8B978 /* ArabicGrammarFoundations.swift in Sources */,
+				659FFB033543497DA2E753AD /* GrammarFigures.swift in Sources */,
+				12E9E95D28BA47A2A5D3C1CC /* GrammarLessonKit.swift in Sources */,
+				EDA0E02BA22345E7B0C76FDA /* GrammarCh8Quran.swift in Sources */,
+				487867A24F284115BB55FB06 /* GrammarCh7SayingMore.swift in Sources */,
+				8F9570A3FBC748B191316D70 /* GrammarCh6Sentence.swift in Sources */,
+				CB9FAAE672384B1DAFE88340 /* GrammarCh5Verb.swift in Sources */,
+				16C6C6DBAAAF4CCA814A1B41 /* GrammarCh4LittleWords.swift in Sources */,
+				80A7CE7EB43348C1989FD4D0 /* GrammarCh3Pronouns.swift in Sources */,
+				1A9A59B8E19147B388DFE7C0 /* GrammarCh2Noun.swift in Sources */,
+				34806D13ED96451E8627B6FC /* GrammarCh1FirstSteps.swift in Sources */,
+				D663628B5D7045018A8CBC7F /* GrammarCourse.swift in Sources */,
+				8458AD661CF54ACC81745B25 /* GrammarLessonModel.swift in Sources */,
 				1467C56CB34F7BD48FB3C56E /* WidgetsSettingsView.swift in Sources */,
 				0A0561FB40D028F9460B19BE /* TabAbout.swift in Sources */,
 				30318FEDCD047403DD7D3E58 /* ResourceArtwork.swift in Sources */,
@@ -3715,6 +3825,7 @@
 				8BB65BB35FAF4E1E8CB65212 /* HadithExplanations.swift in Sources */,
 				E5FB7E8CD57942FCA84EB8FB /* HadithNarrators.swift in Sources */,
 				ECD7997C2BC849A0B1583D01 /* HadithIsnadTrees.swift in Sources */,
+				FAB1B5CBEDD343ACB974DF2A /* HadithArabicGrades.swift in Sources */,
 				0D9EE4F62C3F4501BD03DDC3 /* SimilarHadiths.swift in Sources */,
 				7ADD171522F0000000AA0015 /* HadithView.swift in Sources */,
 				8C4F7302E3954AF0B3055410 /* ProfileDashboard.swift in Sources */,
@@ -3726,6 +3837,8 @@
 				9F8BCAF8265B419F95001686 /* QiraatIsnad.swift in Sources */,
 				8BC79DE7ED0C409080E5FF50 /* NamesDepth.swift in Sources */,
 				A11CE5A19F0B4C0E9D7A3301 /* ShareName.swift in Sources */,
+				D0A5A1E00000000000000001 /* ShareDua.swift in Sources */,
+				D0A5A1E00000000000000003 /* ShareLetter.swift in Sources */,
 				61AF8E73B7014978A2A58F89 /* DailyReminders.swift in Sources */,
 				7ADD171722F0000000AA0017 /* HadithBookView.swift in Sources */,
 				7ADD171922F0000000AA0019 /* HadithComponents.swift in Sources */,
@@ -3923,6 +4036,7 @@
 				4CF28E247D7442DB99E288A6 /* IslamicEventBanner.swift in Sources */,
 				6B7FD94C6D3D4FFB83052E03 /* TravelingModeBanner.swift in Sources */,
 				EEC63F49BB064F03BB5226BC /* FlightModeView.swift in Sources */,
+				8853C001B8896E6642452700 /* FlightGlobe.swift in Sources */,
 				6627AF84954540559A20E4CD /* TravelingModeExplainer.swift in Sources */,
 				A68AF22C72CF44A6BE037096 /* PermissionsSheet.swift in Sources */,
 				72A7C0022FB1000000AA1002 /* PrayerTrackerView.swift in Sources */,
@@ -3949,6 +4063,7 @@
 				052265EC9A19421099A51309 /* WordAlignment.swift in Sources */,
 				7BE0000000000000000000B1 /* SimilarAyahs.swift in Sources */,
 				7C100000000000000000B001 /* Morphology.swift in Sources */,
+				1E3B17A3E71C4252A71E1E40 /* WordPattern.swift in Sources */,
 				B5F20244B3F14E44A1F93929 /* WordGrammar.swift in Sources */,
 				7C100000000000000000B002 /* Mutashabihat.swift in Sources */,
 				7C100000000000000000B003 /* QuranTopics.swift in Sources */,
@@ -3968,6 +4083,7 @@
 				CD1558EDFB0B40308ABAB4FB /* VowelLettersView.swift in Sources */,
 				537DB1BCE73D4A36AF8686E7 /* QuranLettersView.swift in Sources */,
 				AE0AA855961E44D9A55EF2F6 /* TongueTwistersView.swift in Sources */,
+				67D0DC37D1914124913EAA37 /* LetterCombinationsView.swift in Sources */,
 				BC1FFEE9A0C44CC09727F2B4 /* ArabicReadingBank.swift in Sources */,
 				72BE7A012F90000000AAFF13 /* QiraahTajweed.swift in Sources */,
 				726200022F82000000AAFF00 /* MushafPageFitter.swift in Sources */,
@@ -3985,6 +4101,18 @@
 				355C0BEDFD13863BD5CB50A7 /* ArabicGrammarNounPages.swift in Sources */,
 				388533E4330AF2C7CEDFDB1B /* ArabicGrammarWordPages.swift in Sources */,
 				4221018931534E2DDED9ED10 /* ArabicGrammarFoundations.swift in Sources */,
+				6833F288FE984FAAA21C385A /* GrammarFigures.swift in Sources */,
+				FDBB5BE408C14331A2EDD8AB /* GrammarLessonKit.swift in Sources */,
+				0D3ACD0A8D4849BDBED1B635 /* GrammarCh8Quran.swift in Sources */,
+				4BFD6AA189B14A248535A4B1 /* GrammarCh7SayingMore.swift in Sources */,
+				1EFE8A1390744844B6EE7BDA /* GrammarCh6Sentence.swift in Sources */,
+				DD17DD67EEA74D5098377CC4 /* GrammarCh5Verb.swift in Sources */,
+				D1856C909D1248569B7AE2C7 /* GrammarCh4LittleWords.swift in Sources */,
+				3E2C0D71D7E04F0DA37D7FB4 /* GrammarCh3Pronouns.swift in Sources */,
+				A1E2C38792CE4A28AF40D056 /* GrammarCh2Noun.swift in Sources */,
+				7B25F6581A52401C8E6BD7EA /* GrammarCh1FirstSteps.swift in Sources */,
+				9CCA13C5785C488AB8DB7DE3 /* GrammarCourse.swift in Sources */,
+				7FEA84FA8E904DA39ED6059F /* GrammarLessonModel.swift in Sources */,
 				3B02B3F2A29F6A02028214A5 /* ArabicGrammarViews.swift in Sources */,
 				178EE43CD0FF68DB6547A48B /* HamzatulWaslView.swift in Sources */,
 				7E6822E2C0E6892D87FC2D31 /* Localization.swift in Sources */,
@@ -4224,6 +4352,8 @@
 				51D1237F3755471B8387A1E0 /* HadithIsnadTreesTests.swift in Sources */,
 				7BE0000000000000000000D2 /* SimilarAyahIndexTests.swift in Sources */,
 				7BE0000000000000000000D4 /* HadithAttributionTests.swift in Sources */,
+				0010FA2013B542C5BA8E299B /* HadithArabicGradeSamples.swift in Sources */,
+				DE59B4BE975E46D29B8CA31F /* HadithArabicGradesTests.swift in Sources */,
 				7BE0000000000000000000D6 /* HadithAttributionSamples.swift in Sources */,
 				030461ACC7D245418060D881 /* SimilarHadithsTests.swift in Sources */,
 				066AA213284D4F0CAC6298A3 /* QuranicInlineTests.swift in Sources */,
@@ -4243,6 +4373,8 @@
 				7249B78C30770CAF007F1D04 /* AyahReferenceParsingTests.swift in Sources */,
 				6559829AF60B4FE489F63B5F /* AppLinkTests.swift in Sources */,
 				7249B78D30770CAF007F1D04 /* AyahRowIdentityTests.swift in Sources */,
+				75F625647D7A4B93AA0043BC /* GrammarCourseTests.swift in Sources */,
+				BF5EA616BAB446259636A29B /* GrammarLessonModelTests.swift in Sources */,
 				CAB50998AC854F368CCBDF2C /* LetterWeightFamiliesTests.swift in Sources */,
 				D5EA88CB53A640A685FAB2D5 /* GrammarNumbersTests.swift in Sources */,
 				C7C70E2F2CCA4412ACFFEED8 /* MakhrajChartAssetTests.swift in Sources */,
@@ -4315,6 +4447,7 @@
 				7249B7A330770CAF007F1D04 /* TypedAmountTests.swift in Sources */,
 				7249B7A430770CAF007F1D04 /* ViewedLogDeadlockTests.swift in Sources */,
 				7249B7A530770CAF007F1D04 /* WordGrammarTests.swift in Sources */,
+				5D65F9A29F824EFC95A11A6B /* WordPatternTests.swift in Sources */,
 				7249B7A630770CAF007F1D04 /* WordStudyTests.swift in Sources */,
 				4E642E52C4234210967A917B /* WordSimplifierTests.swift in Sources */,
 			);
@@ -4327,6 +4460,9 @@
 				7249B7AA30770CB2007F1D04 /* MonkeyTests.swift in Sources */,
 				7249B7AB30770CB2007F1D04 /* ScreenSweepTests.swift in Sources */,
 				7249B7AD30770CB2007F1D04 /* SurahSwapTests.swift in Sources */,
+				D7ED40BD019B43FD956A9228 /* MushafFoldedPageWheelTests.swift in Sources */,
+				68B8192AAE924D04A47300BB /* MushafPageSwipeTests.swift in Sources */,
+				F33A42F7E2FE4165865D4845 /* SkyScrubSwipeTests.swift in Sources */,
 				7D5EDCC1595D4EC0AF9B1F97 /* ChooseSurahModeSwitchTests.swift in Sources */,
 				1419E28C8CE8431FA8A5E50D /* ChooseSurahFacsimileTests.swift in Sources */,
 				CCC256112F03453795F9BF5A /* SimpleModeUITests.swift in Sources */,
@@ -4432,7 +4568,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.watchkitapp.complication1";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -4470,7 +4606,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.watchkitapp.complication1";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -4496,7 +4632,7 @@
 				INFOPLIST_KEY_NSStickerSharingLevel = OS;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.Stickers";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4521,7 +4657,7 @@
 				INFOPLIST_KEY_NSStickerSharingLevel = OS;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.Stickers";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4555,7 +4691,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4590,7 +4726,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.Widget";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -4774,10 +4910,11 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				STRINGS_FILE_OUTPUT_ENCODING = "UTF-8";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
@@ -4823,10 +4960,11 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
+				STRINGS_FILE_OUTPUT_ENCODING = "UTF-8";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
@@ -4863,7 +5001,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -4902,7 +5040,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -4923,7 +5061,7 @@
 				DEVELOPMENT_TEAM = 8HQMC4MQ59;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.UnitTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -4945,7 +5083,7 @@
 				DEVELOPMENT_TEAM = 8HQMC4MQ59;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.UnitTests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -4966,7 +5104,7 @@
 				DEVELOPMENT_TEAM = 8HQMC4MQ59;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.UITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -4987,7 +5125,7 @@
 				DEVELOPMENT_TEAM = 8HQMC4MQ59;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				MARKETING_VERSION = 4.6.8;
+				MARKETING_VERSION = 4.6.9;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.Quran.Elmallah.Islamic-Pillars.UITests";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

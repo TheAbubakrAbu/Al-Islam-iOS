@@ -374,15 +374,24 @@ final class QuranPackContainer: @unchecked Sendable {
     /// Enough for the surah being read and its neighbours. Everything here is rebuildable
     /// from the bundle, so it can all go under memory pressure.
     private let budget: Int
+    /// The most a pack that keeps every block may claim for it (`keepsEveryBlock`). A table that
+    /// adds up to more is not believed, and the cache keeps to the budget it was given.
+    private static let residentCeiling = 32 * 1024 * 1024
 
-    init?(url: URL, budget: Int = 4 * 1024 * 1024, mapped useMapping: Bool = true) {
+    /// `keepsEveryBlock`: the cache is sized to hold the whole pack decompressed, whatever `budget`
+    /// says. For a pack whose blocks are all meant to stay resident once read (the hadith row packs),
+    /// where a number written beside the pack goes stale the day the pack grows: the narrators' pack
+    /// reached 6.6 MB against a 4 MB budget written when it was 2.3 MB, and its 3.95 MB block of names
+    /// was dropped as soon as 56 KB of its other blocks had been read, then inflated again by the next
+    /// row that named a narrator (21 ms, usually in a row's body on the main thread). In the pack
+    /// 4.6.8 shipped the block alone was larger than the cache (2026-12-13).
+    init?(url: URL, budget: Int = 4 * 1024 * 1024, keepsEveryBlock: Bool = false, mapped useMapping: Bool = true) {
         // Mapped, not read: the compressed text never enters the app's footprint, and the
         // pages that do get touched are clean file-backed pages the OS can evict for free.
         // (`mapped: false` is the small-pack fallback: a plain read when mapping is refused.)
         guard let mapped = try? Data(contentsOf: url, options: useMapping ? [.mappedIfSafe] : []),
               mapped.count >= 48 else { return nil }
         self.data = mapped
-        self.budget = budget
 
         var header = QuranPackReader(data: mapped, cursor: 0)
         guard header.u32() == 0x4B50_5251, header.u16() == 1 else { return nil }
@@ -414,6 +423,8 @@ final class QuranPackContainer: @unchecked Sendable {
                                compressedLength: reader.u32(), rawLength: reader.u32()))
         }
         blocks = table
+        let whole = table.reduce(0) { $0 + $1.rawLength }
+        self.budget = keepsEveryBlock && whole <= Self.residentCeiling ? max(budget, whole) : budget
 
         guard let decoded = Self.decompress(mapped, offset: eagerOffset, length: eagerLength,
                                             rawLength: eagerRawLength, codec: eagerCodec) else { return nil }
@@ -421,6 +432,11 @@ final class QuranPackContainer: @unchecked Sendable {
     }
 
     var blockCount: Int { blocks.count }
+
+    /// Whether the cache can hold every block of the pack at once, so that no read ever drops
+    /// another block. True by construction with `keepsEveryBlock`, unless the pack has passed the
+    /// ceiling; the hadith row packs are held to it by `HadithNarratorsTests`.
+    var holdsEveryBlock: Bool { blocks.reduce(0) { $0 + $1.rawLength } <= budget }
 
     /// Why `init?` returns nil for this file, as one line for a log or a failure row; nil when the
     /// container opens. Re-walks the same steps so the message names the FIRST one that fails: a

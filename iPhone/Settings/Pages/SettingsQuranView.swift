@@ -336,7 +336,21 @@ struct SettingsQuranView: View {
     }
 
     /// The merged Quran Tab + Surah Reading screen: both keep their own sections, one push.
+    @ViewBuilder
     private var readingViewsDestination: some View {
+        #if DEBUG && os(iOS)
+        // THROWAWAY settings-redesign probe (2026-12-13), see `readingProbeList`.
+        if let probe = Self.readingProbe {
+            readingProbeList(probe)
+        } else {
+            readingViewsList
+        }
+        #else
+        readingViewsList
+        #endif
+    }
+
+    private var readingViewsList: some View {
         quranSettingsSubList(title: String(localized: "Reading View")) {
             #if os(iOS)
             quranTabViewSection
@@ -366,22 +380,6 @@ struct SettingsQuranView: View {
         }
         .applyConditionalListStyle()
         .navigationTitle("Arabic Text")
-        .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
-            Button("Yes") {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) {
-                    settings.displayQiraah = Settings.Riwayah.hafsTag
-                    settings.showQiraahDetails = false
-                }
-            }
-
-            Button("No") {
-                settings.hapticFeedback()
-                settings.showQiraahDetails = true
-            }
-        } message: {
-            Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
-        }
     }
 
     /// Two cards (2026-11-25): who recites, a door, with the note on streaming and downloads under
@@ -1123,6 +1121,23 @@ struct SettingsQuranView: View {
     private var qiraahSection: some View {
         Section {
             SettingsToggle(String(localized: "Show Riwayah / Qiraah"), isOn: showQiraahDetailsBinding)
+                // On the switch that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
+                    Button("Yes") {
+                        settings.hapticFeedback()
+                        withAnimation(.easeInOut) {
+                            settings.displayQiraah = Settings.Riwayah.hafsTag
+                            settings.showQiraahDetails = false
+                        }
+                    }
+
+                    Button("No") {
+                        settings.hapticFeedback()
+                        settings.showQiraahDetails = true
+                    }
+                } message: {
+                    Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
+                }
 
             if settings.showQiraahDetails {
                 qiraahPicker
@@ -1392,6 +1407,10 @@ struct FavoritesView: View {
             #endif
         }
         .environment(\.editMode, $editMode)
+        #if os(iOS)
+        // The favourite letters' Share Letter sheet (ShareLetter.swift).
+        .letterShareHost()
+        #endif
     }
 
     private var isListEmpty: Bool {
@@ -1464,7 +1483,7 @@ extension SettingsSearchEntry {
         .init(title: "After Surah Recitation Ends", path: "Quran Settings → Recitation", keywords: "next surah previous end stop continue autoplay recitation end", destination: .quranPage(.recitation)),
         .init(title: "Reading View (Text List / Mushaf Pages)", path: "Quran Settings", keywords: "page mode mushaf pages text list mode grid last read layout read as", destination: .quranSettings),
         .init(title: "Show Full Surah Details", path: "Quran Settings → Reading View", keywords: "revelation type ayah count page count surah list details", destination: .quranPage(.readingView)),
-        .init(title: "Ayah of the Day", path: "Quran Settings → Reading View", keywords: "daily ayah quran tab summary", destination: .quranPage(.readingView)),
+        .init(title: "Show Ayah of the Day", path: "Quran Settings → Reading View", keywords: "daily ayah quran tab summary hide shuffle", destination: .quranPage(.readingView)),
         .init(title: "Daily Cards Turn Over at Fajr", path: "Quran Settings → Reading View", keywords: "midnight fajr rollover day change hadith dua reminder name", destination: .quranPage(.readingView)),
         .init(title: "Page and Juz Dividers", path: "Quran Settings → Reading View", keywords: "divider juz page label floating reading", destination: .quranPage(.readingView)),
         .init(title: "Show Similar Ayah Counts", path: "Quran Settings → Reading View", keywords: "similar ayahs count surahs mutashabihat alike verses repeated list", destination: .quranPage(.readingView)),
@@ -2619,6 +2638,27 @@ struct ReciterListView: View {
         }
     }
 
+    /// `hideQiraahDetails`'s question, on the Hide Other Qiraat Reciters button that asks it, so the
+    /// dialog comes out of it (Abu, 2026-12-12).
+    private func convertToHafsDialog<Anchor: View>(on anchor: Anchor) -> some View {
+        anchor.confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
+            Button("Yes") {
+                settings.hapticFeedback()
+                withAnimation(.easeInOut) {
+                    settings.displayQiraah = Settings.Riwayah.hafsTag
+                    settings.showQiraahDetails = false
+                }
+            }
+
+            Button("No") {
+                settings.hapticFeedback()
+                settings.showQiraahDetails = true
+            }
+        } message: {
+            Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
+        }
+    }
+
     var body: some View {
         ScrollViewReader { scrollProxy in
             List {
@@ -2755,19 +2795,19 @@ struct ReciterListView: View {
                     if !showDownloadedOnly {
                         if settings.showQiraahDetails {
                             Section {
-                                Button {
+                                convertToHafsDialog(on: Button {
                                     settings.hapticFeedback()
                                     hideQiraahDetails()
                                 } label: {
                                     HStack {
                                         Label("Hide Other Qiraat Reciters", systemImage: "character.book.closed.fill.ar")
-                                        
+
                                         Spacer()
-                                        
+
                                         Image(systemName: "chevron.up")
                                     }
                                     .foregroundColor(settings.accentColor.color)
-                                }
+                                })
                             }
                             
                             Section(header: Text("ABOUT QIRAAT"), footer: Text("Play Ayahs is unsupported for other qiraat. For full surahs, you can choose reciters by riwayah. If you play a surah while viewing a different qiraah on screen, the reciter may be in another riwayah, so the audio may not match the text you see. For beginners, staying with Hafs an Asim for both reading and listening is recommended.")) {
@@ -2826,19 +2866,19 @@ struct ReciterListView: View {
                     #else
                     if settings.showQiraahDetails {
                         Section {
-                            Button {
+                            convertToHafsDialog(on: Button {
                                 settings.hapticFeedback()
                                 hideQiraahDetails()
                             } label: {
                                 HStack {
                                     Label("Hide Other Qiraat Reciters", systemImage: "character.book.closed.fill.ar")
-                                    
+
                                     Spacer()
-                                    
+
                                     Image(systemName: "chevron.up")
                                 }
                                 .foregroundColor(settings.accentColor.color)
-                            }
+                            })
                         }
                         
                         Section(header: Text("ABOUT QIRAAT"), footer: Text("Play Ayahs is unsupported for other qiraat. For full surahs, you can choose reciters by riwayah. If you play a surah while viewing a different qiraah on screen, the reciter may be in another riwayah, so the audio may not match the text you see. For beginners, staying with Hafs an Asim for both reading and listening is recommended.")) {
@@ -2975,22 +3015,6 @@ struct ReciterListView: View {
                 }
             } message: {
                 Text("\(pendingMurattalStyleReciter?.name ?? String(localized: "This reciter")) has no separate ayah-by-ayah recording in this style, so individual ayahs and custom ranges will play in \(pendingMurattalStyleReciter?.ayahMurattalStyleNote ?? String(localized: "Murattal")). Full-surah playback is unaffected.")
-            }
-            .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
-                Button("Yes") {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        settings.displayQiraah = Settings.Riwayah.hafsTag
-                        settings.showQiraahDetails = false
-                    }
-                }
-
-                Button("No") {
-                    settings.hapticFeedback()
-                    settings.showQiraahDetails = true
-                }
-            } message: {
-                Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
             }
             .onChange(of: pendingScrollToReciterID) { id in
                 guard let id else { return }
@@ -3258,12 +3282,23 @@ private struct ReciterRow: View, Equatable {
                         // from the legend at the top of a 97-row list.
                         if !qiraah {
                             dotButton(color: reciterTypeDotColor) { showTypeDotInfo = true }
+                                // On the dot that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                                .confirmationDialog("Reciter Type", isPresented: $showTypeDotInfo, titleVisibility: .visible) {
+                                    Button("OK") {}
+                                } message: {
+                                    Text(typeDotExplanation)
+                                }
                         }
 
                         // Incomplete coverage is orthogonal to the playback-tier dot, so it gets its
                         // own purple dot - shown in qiraah sections too, where the tier dot is hidden.
                         if reciter.carriedSurahCount < 114 {
                             dotButton(color: .purple) { showCoverageDotInfo = true }
+                                .confirmationDialog("Incomplete Mushaf", isPresented: $showCoverageDotInfo, titleVisibility: .visible) {
+                                    Button("OK") {}
+                                } message: {
+                                    Text(coverageDotExplanation.localizedDigits)
+                                }
                         }
 
                         HighlightedSnippet(
@@ -3316,6 +3351,21 @@ private struct ReciterRow: View, Equatable {
                                 .onTapGesture {
                                     settings.hapticFeedback()
                                     confirmDownload = true
+                                }
+                                // On the download button that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                                .confirmationDialog("Download \(reciter.name)?", isPresented: $confirmDownload, titleVisibility: .visible) {
+                                    Button("Download All \(reciter.carriedSurahCount) Surahs") {
+                                        settings.hapticFeedback()
+                                        withAnimation {
+                                            downloadManager.beginDownloadAll(for: reciter)
+                                        }
+                                    }
+
+                                    Button("Cancel") {}
+                                } message: {
+                                    Text(reciter.supportsAyahSegments
+                                        ? String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback. This reciter also supports ayah segments, so individual ayahs and custom ranges then play offline too, cut from the downloaded surah. It runs in the background and may use significant data and storage.")
+                                        : String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback; it does not download ayah-by-ayah audio. It runs in the background and may use significant data and storage."))
                                 }
                         }
                     }
@@ -3374,30 +3424,6 @@ private struct ReciterRow: View, Equatable {
                     .foregroundColor(.red)
                     .padding(.vertical, 2)
             }
-        }
-        .confirmationDialog("Download \(reciter.name)?", isPresented: $confirmDownload, titleVisibility: .visible) {
-            Button("Download All \(reciter.carriedSurahCount) Surahs") {
-                settings.hapticFeedback()
-                withAnimation {
-                    downloadManager.beginDownloadAll(for: reciter)
-                }
-            }
-
-            Button("Cancel") {}
-        } message: {
-            Text(reciter.supportsAyahSegments
-                ? String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback. This reciter also supports ayah segments, so individual ayahs and custom ranges then play offline too, cut from the downloaded surah. It runs in the background and may use significant data and storage.")
-                : String(localized: "This downloads all \(reciter.carriedSurahCount) full-surah recitations for offline playback; it does not download ayah-by-ayah audio. It runs in the background and may use significant data and storage."))
-        }
-        .confirmationDialog("Reciter Type", isPresented: $showTypeDotInfo, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text(typeDotExplanation)
-        }
-        .confirmationDialog("Incomplete Mushaf", isPresented: $showCoverageDotInfo, titleVisibility: .visible) {
-            Button("OK") {}
-        } message: {
-            Text(coverageDotExplanation.localizedDigits)
         }
         .onAppear {
             downloadManager.ensureStateLoaded(for: reciter)
@@ -3537,5 +3563,144 @@ private struct WatchReciterRow: View {
         .buttonStyle(.plain)
     }
 
+}
+#endif
+
+#if DEBUG && os(iOS)
+// MARK: - THROWAWAY: settings redesign probe (2026-12-13)
+//
+// Three ways to put a page's secondary settings one level down, on Reading View, for Abu to compare:
+// `-settingsProbe readingA` (a More Options door; readingAMore opens what it holds),
+// `readingB` (More Options expands in place; readingBOpen starts open) and `readingC` (nothing
+// hidden, every caption one line). English only on purpose (nothing reaches the string catalog).
+// Delete this extension and its call site once he has chosen.
+private struct ReadingProbeExpandRow: View {
+    @Binding var expanded: Bool
+
+    var body: some View {
+        Button {
+            withAnimation(.easeInOut(duration: 0.25)) { expanded.toggle() }
+        } label: {
+            SettingsRowLabel(title: "More Options", systemImage: "slider.horizontal.3",
+                             subtitle: "Daily cards, ayah actions", tint: SettingsTint.quran,
+                             accessory: AnyView(
+                                Image(systemName: "chevron.down")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                                    .rotationEffect(.degrees(expanded ? 180 : 0))
+                             ))
+        }
+        .foregroundStyle(.primary)
+    }
+}
+
+private struct ReadingProbeExpandingList<Everyday: View, More: View>: View {
+    @State private var expanded: Bool
+    let everyday: Everyday
+    let more: More
+
+    init(startsOpen: Bool, @ViewBuilder everyday: () -> Everyday, @ViewBuilder more: () -> More) {
+        _expanded = State(initialValue: startsOpen)
+        self.everyday = everyday()
+        self.more = more()
+    }
+
+    var body: some View {
+        List {
+            Group {
+                everyday
+                Section {
+                    ReadingProbeExpandRow(expanded: $expanded)
+                }
+                if expanded {
+                    more
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(Text(verbatim: "Reading View"))
+    }
+}
+
+extension SettingsQuranView {
+    static var readingProbe: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let idx = arguments.firstIndex(of: "-settingsProbe"), arguments.indices.contains(idx + 1) else { return nil }
+        let value = arguments[idx + 1]
+        return value.hasPrefix("reading") ? value : nil
+    }
+
+    @ViewBuilder
+    func readingProbeList(_ probe: String) -> some View {
+        switch probe {
+        case "readingAMore":
+            readingProbeMorePage
+        case "readingB", "readingBOpen":
+            ReadingProbeExpandingList(startsOpen: probe == "readingBOpen") {
+                readingProbeEveryday
+            } more: {
+                readingProbeMore
+            }
+        case "readingC":
+            quranSettingsSubList(title: "Reading View") {
+                readingProbeEveryday
+                readingProbeMore
+            }
+        default:
+            quranSettingsSubList(title: "Reading View") {
+                readingProbeEveryday
+                Section {
+                    NavigationLink(destination: LazyDestination { readingProbeMorePage }) {
+                        SettingsRowLabel(title: "More Options", systemImage: "slider.horizontal.3",
+                                         subtitle: "Daily cards, ayah actions", tint: SettingsTint.quran)
+                    }
+                    .tint(settings.accentColor.color)
+                }
+            }
+        }
+    }
+
+    private var readingProbeMorePage: some View {
+        quranSettingsSubList(title: "More Options") {
+            readingProbeMore
+        }
+    }
+
+    @ViewBuilder
+    private var readingProbeEveryday: some View {
+        Section(header: Text(verbatim: "QURAN TAB")) {
+            SettingsToggle("Show Full Surah Details", caption: "Revelation, ayah count and pages on each surah.",
+                           isOn: $quranDisplay.showFullSurahRow)
+            SettingsToggle("Show Ayah of the Day", caption: "A new ayah at the top of the Quran tab each day.",
+                           isOn: $quranDisplay.showAyahOfTheDay)
+        }
+
+        Section(header: Text(verbatim: "READING")) {
+            SettingsToggle("Highlight Allah", caption: "The name of Allah in red throughout the Quran.",
+                           isOn: $quranDisplay.highlightAllahNames)
+            SettingsToggle("Show Page and Juz Dividers", caption: "A marker where each mushaf page and juz begins.",
+                           isOn: pageJuzDividers)
+            SettingsToggle("Show Similar Ayah Counts", caption: "How many ayahs are alike, beside each number.",
+                           isOn: $quranDisplay.showSimilarAyahCounts)
+        }
+    }
+
+    @ViewBuilder
+    private var readingProbeMore: some View {
+        Section(header: Text(verbatim: "DAILY CARDS")) {
+            SettingsToggle("Turn Over at Fajr", caption: "The daily cards change at Fajr, not midnight.",
+                           isOn: $systemSettings.dailyRolloverAtFajr)
+        }
+
+        Section(header: Text(verbatim: "AYAH ACTIONS")) {
+            SettingsToggle("Keep Sheet Open", caption: "Opening Tafsir keeps the ayah's actions underneath.",
+                           isOn: $quranDisplay.keepAyahSheetOpen)
+            SettingsToggle("Keep Sheet Open While Playing", caption: "Playing an ayah leaves its actions open.",
+                           isOn: $quranDisplay.keepAyahSheetOpenOnPlay)
+            SettingsToggle("Keep Screen On", caption: "The screen stays awake while the actions are open.",
+                           isOn: $quranDisplay.ayahSheetKeepsScreenOn)
+        }
+    }
 }
 #endif

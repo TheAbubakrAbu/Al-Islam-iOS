@@ -266,10 +266,11 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
             ?? Bundle.main.url(forResource: "HadithIsnadTrees", withExtension: "qpk")
     }
 
-    /// Every block decompressed comes to about 2.3 MB, so all of them fit the cache at once (the
-    /// budget only bounds a corrupt header); a memory warning still empties it (`purge`).
+    /// Every block stays in the cache once read (`keepsEveryBlock`: 7.1 MB decompressed on
+    /// 2026-12-13, past the fixed 6 MB written here when it was about 2.3 MB); a memory warning
+    /// still empties it (`purge`).
     init?(url: URL) {
-        guard let container = QuranPackContainer(url: url, budget: 6 * 1024 * 1024) else { return nil }
+        guard let container = QuranPackContainer(url: url, keepsEveryBlock: true) else { return nil }
         var reader = QuranPackReader(bytes: container.eager)
         let books = reader.u32()
         guard books > 0, books < 64 else { return nil }
@@ -416,6 +417,9 @@ final class HadithIsnadTreesPack: @unchecked Sendable {
     }
 
     func purge() { container.purge() }
+
+    /// `QuranPackContainer.holdsEveryBlock`, for the test that holds the pack to it.
+    var cacheHoldsEveryBlock: Bool { container.holdsEveryBlock }
 
     private func withBlock<T>(_ block: Int, count: Int, _ body: (HadithRowBlock, Int) -> T) -> T? {
         guard count > 0, let bytes = container.block(block),

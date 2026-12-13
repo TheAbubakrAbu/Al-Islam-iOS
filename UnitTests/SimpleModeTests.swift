@@ -336,7 +336,8 @@ final class SimpleModeTests: XCTestCase {
             ("Prayer Tracker on the Adhan Tab", SettingsSearchEntry.adhanEntries),
             ("At a Glance on the Adhan Tab", SettingsSearchEntry.adhanEntries),
             ("Your Summary on the Hadith Tab", SettingsSearchEntry.hadithEntries),
-            ("About Hadith & the Sunnah on the Hadith Tab", SettingsSearchEntry.hadithEntries),
+            // "About Hadith & the Sunnah on the Hadith Tab" left with its section (2026-12-01, now
+            // the About capsule); the dead entry went 2026-12-13.
         ]
         for (title, entries) in titles {
             let entry = entries.first { $0.englishTitle == title }

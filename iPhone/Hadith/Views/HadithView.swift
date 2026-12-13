@@ -641,7 +641,10 @@ struct HadithView: View {
                 }
                 .splitSidebarColumn()
             } detail: {
-                HadithDetailColumn()
+                // Built when the tab is first opened, not behind the launch cover (`DetailColumnGate`).
+                DeferredDetailColumn(gate: .hadith) {
+                    HadithDetailColumn()
+                }
             }
         } else if #available(iOS 16.0, *) {
             // iPhone: a real NavigationStack, not NavigationView - programmatic pushes live in
@@ -1075,6 +1078,9 @@ struct HadithView: View {
                 // Usually a no-op: the pick was resolved at app launch. This just covers day rollover
                 // while the app stays open.
                 store.prepareDailyHadith()
+                // iPad and Mac: the chapter the right-hand column will open on, chosen now so that
+                // column is built standing on it when the tab is first opened (`DetailColumnGate`).
+                if usesColumnNavigation { HadithColumnSelection.shared.openLastReadIfIdle() }
                 // The 17-book shelf sweep and the cross-language lexicon are the app root's post-reveal
                 // work (Al-IslamApp's schedule), not this tab's: the under-cover tab walk realizes this
                 // view too, and both used to start here, inside the launch window, un-gated.
@@ -1169,7 +1175,7 @@ struct HadithView: View {
                         settings.hapticFeedback()
                         Task { await store.shuffleDailyHadith() }
                     }
-                    .accessibilityLabel("Pick a random hadith of the day")
+                    .accessibilityLabel("Shuffle the Hadith of the Day")
             }
         }
         .padding(.vertical, 2)
@@ -1392,19 +1398,19 @@ struct HadithView: View {
         Divider()
 
         let bookmarked = HadithUserData.shared.isBookmarked(slug: pick.book.slug, idInBook: pick.hadith.idInBook)
-        Button(role: bookmarked ? .destructive : nil) {
+        Button {
             settings.hapticFeedback()
             withAnimation(.easeInOut) {
                 HadithUserData.shared.toggleBookmarkOrConfirm(book: pick.book, hadith: pick.hadith)
             }
         } label: {
-            Label(bookmarked ? "Remove Bookmark" : "Bookmark Hadith", systemImage: bookmarked ? "bookmark.fill" : "bookmark")
+            Label(bookmarked ? "Unbookmark Hadith" : "Bookmark Hadith", systemImage: bookmarked ? "bookmark.fill" : "bookmark")
         }
 
         Button {
             settings.hapticFeedback()
             Task { await store.shuffleDailyHadith() }
-        } label: { Label("Pick a Random Hadith", systemImage: "shuffle") }
+        } label: { Label("Shuffle the Hadith of the Day", systemImage: "shuffle") }
     }
 
 
@@ -1615,7 +1621,7 @@ struct HadithView: View {
 
             if isNumberSearching, globalNumberChapters.isEmpty, globalNumberHadiths.isEmpty {
                 Section {
-                    LoadingStateView("Searching every collection...", symbol: "number", size: .page)
+                    LoadingStateView("Searching every collection…", symbol: "number", size: .page)
                 }
             }
 
@@ -1721,7 +1727,7 @@ struct HadithView: View {
 
             if isGlobalSearching && globalChapterResults.isEmpty && globalHadithResults.isEmpty {
                 Section {
-                    LoadingStateView("Searching every collection...", symbol: "text.magnifyingglass", size: .page)
+                    LoadingStateView("Searching every collection…", symbol: "text.magnifyingglass", size: .page)
                 }
             }
 

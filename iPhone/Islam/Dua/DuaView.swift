@@ -140,6 +140,43 @@ struct DuaItem: Identifiable, Sendable {
         }
     }
 
+    /// The value a `dua=` link carries (AppLink.swift): a Hisn al-Muslim entry's own id ("hisn-12"),
+    /// or the transliteration as a slug, cut at a word within 48 letters
+    /// ("allahumma-inni-as-aluka-al-afiyah"). A public key once shared: a respelt transliteration
+    /// sends its old links to the Dua page itself instead of the dua. Nil for a dua with neither.
+    var linkKey: String? {
+        if let identity {
+            // A link carries letters, digits and - _ . only: "rabbana-2:201" travels as "rabbana-2-201".
+            return String(identity.lowercased().unicodeScalars.map { scalar -> Character in
+                let plain = scalar.isASCII && (scalar.properties.isAlphabetic || ("0"..."9").contains(Character(scalar)))
+                return plain || scalar == "-" || scalar == "_" || scalar == "." ? Character(scalar) : "-"
+            })
+        }
+        let slug = Self.linkSlug(transliteration)
+        return slug.isEmpty ? nil : slug
+    }
+
+    static func linkSlug(_ text: String) -> String {
+        let folded = text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "en_US_POSIX"))
+        var slug = ""
+        var pendingHyphen = false
+        for scalar in folded.unicodeScalars {
+            if scalar.isASCII, scalar.properties.isAlphabetic || ("0"..."9").contains(Character(scalar)) {
+                if pendingHyphen, !slug.isEmpty { slug.append("-") }
+                slug.unicodeScalars.append(scalar)
+                pendingHyphen = false
+            } else {
+                pendingHyphen = true
+            }
+        }
+        guard slug.count > 48 else { return slug }
+        let cut = slug.prefix(48)
+        if let lastHyphen = cut.lastIndex(of: "-"), slug[slug.index(slug.startIndex, offsetBy: 48)] != "-" {
+            return String(cut[..<lastHyphen])
+        }
+        return String(cut)
+    }
+
     /// Stable whether or not the words have been filled in: a reference names itself by its
     /// reference and transliteration, never by text that arrives later.
     var id: String {
@@ -493,6 +530,7 @@ struct DuaView: View {
                                 source: item.displayReference,
                                 sourceTarget: item.sourceTarget
                             )
+                            .shared(item.linkKey.map { .dua($0) }, as: .dua)
                             .equatable()
                             .spokenRowWash(item.arabicText)
                         }
@@ -660,6 +698,9 @@ struct DuaView: View {
                             },
                             scrollLabel: String(localized: "Scroll To Collection")
                         )
+                        #if os(iOS)
+                        .shared(item.linkKey.map { .dua($0) }, as: .dua)
+                        #endif
                         .equatable()
                         .spokenRowWash(item.arabicText)
                     }
@@ -1102,6 +1143,9 @@ struct DuaCollectionView: View {
                             } : nil,
                             scrollLabel: String(localized: "Scroll To Dua")
                         )
+                        #if os(iOS)
+                        .shared(item.linkKey.map { .dua($0) }, as: .dua)
+                        #endif
                         .equatable()
                     #if os(iOS)
                     case .recitation(_, let audio):

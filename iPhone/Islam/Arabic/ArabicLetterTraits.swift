@@ -168,8 +168,8 @@ enum LetterAxis: String, CaseIterable, Identifiable {
         case .exit: return "المَخَارِج السَّبعَةَ عَشَر"
         case .breath: return "الهَمس وَالجَهر"
         case .flow: return "الشِّدَّة وَالرَّخَاوَة"
-        case .elevation: return "الاِستِعلَاء وَالاِستِفَال"
-        case .closure: return "الإِطبَاق وَالاِنفِتَاح"
+        case .elevation: return "الِاستِعلَاء وَالِاستِفَال"
+        case .closure: return "الإِطبَاق وَالِانفِتَاح"
         case .fluency: return "الإِذلَاق وَالإِصمَات"
         case .special: return "صِفَات لَا ضِدَّ لَهَا"
         case .weight: return "التَّفخِيم وَالتَّرقِيق"
@@ -449,7 +449,7 @@ enum LetterTraits {
     )
 
     static let istila = LetterFamily(
-        id: "istila", name: "Isti'la", arabic: "الاِستِعلَاء", meaning: "Elevation",
+        id: "istila", name: "Isti'la", arabic: "الِاستِعلَاء", meaning: "Elevation",
         summary: String(localized: "The back of the tongue rises toward the roof of the mouth."),
         detail: [
             String(localized: "That lift fills the mouth with sound and makes the letter heavy (tafkheem). These seven are heavy whatever vowel they carry: a kasra makes them lighter, never light."),
@@ -462,7 +462,7 @@ enum LetterTraits {
     )
 
     static let istifal = LetterFamily(
-        id: "istifal", name: "Istifaal", arabic: "الاِستِفَال", meaning: "Lowering",
+        id: "istifal", name: "Istifaal", arabic: "الِاستِفَال", meaning: "Lowering",
         summary: String(localized: "The tongue lies low, so the letter stays light."),
         detail: [
             String(localized: "Every letter outside the seven isti'la letters is read light (tarqeeq). Three of them can still turn heavy: raa, the laam of Allah's Name, and alif, which copies the letter before it."),
@@ -486,7 +486,7 @@ enum LetterTraits {
     )
 
     static let infitah = LetterFamily(
-        id: "infitah", name: "InfitaaH", arabic: "الاِنفِتَاح", meaning: "Opening",
+        id: "infitah", name: "InfitaaH", arabic: "الِانفِتَاح", meaning: "Opening",
         summary: String(localized: "The tongue stays apart from the roof of the mouth, so the sound has an open path."),
         detail: [
             String(localized: "Every letter outside the four itbaq letters. Three of them are still heavy (خ غ ق): their tongue rises without clamping."),
@@ -560,7 +560,7 @@ enum LetterTraits {
     )
 
     static let inhiraf = LetterFamily(
-        id: "inhiraf", name: "InHiraaf", arabic: "الاِنحِرَاف", meaning: "Deviation",
+        id: "inhiraf", name: "InHiraaf", arabic: "الِانحِرَاف", meaning: "Deviation",
         summary: String(localized: "The sound starts at the tongue tip and escapes another way."),
         detail: [
             String(localized: "In laam it slips off the sides of the tongue. In raa it bends back over the tip."),
@@ -593,7 +593,7 @@ enum LetterTraits {
     )
 
     static let istitalah = LetterFamily(
-        id: "istitalah", name: "IstiTaalah", arabic: "الاِستِطَالَة", meaning: "Extension",
+        id: "istitalah", name: "IstiTaalah", arabic: "الِاستِطَالَة", meaning: "Extension",
         summary: String(localized: "The sound travels along the side of the tongue, from the back molars forward."),
         detail: [
             String(localized: "The extension is in distance, not in time: Daad is not held longer than any other letter. It is counted the hardest letter to pronounce, and Arabic is called the language of the Daad after it."),
@@ -867,7 +867,7 @@ enum LetterTraits {
     )
 
     static let heavyRaised = LetterFamily(
-        id: "heavyRaised", name: "Heavy", arabic: "اِستِعلَاء بِلَا إِطبَاق", meaning: "Lightest Under a Kasra",
+        id: "heavyRaised", name: "Heavy", arabic: "إِستِعلَاء بِلَا إِطبَاق", meaning: "Lightest Under a Kasra",
         summary: String(localized: "Heavy with every vowel, but under a kasra these three are the lightest heavy sounds of all: lighter, never light."),
         detail: [
             String(localized: "The back of the tongue rises without clamping, so these three are heavy but less full than the four that clamp."),

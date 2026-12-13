@@ -244,6 +244,7 @@ struct QiraatExplorerView: View {
         .sheet(isPresented: $showUnlock) { QiraatExplorerUnlockSheet() }
         .task(id: buildKey) { await rebuild() }
         .onChange(of: mode) { _ in Settings.shared.hapticFeedback() }
+        .onChange(of: everyDifference) { _ in Settings.shared.hapticFeedback() }
         .onChange(of: betaQiraatEnabled) { _ in store.invalidateVariantCache() }
         .onDisappear { warmTask?.cancel() }
     }
@@ -268,14 +269,7 @@ struct QiraatExplorerView: View {
                 Text("Large").tag(28.0)
                 Text("Extra Large").tag(34.0)
             }
-            Divider()
-            // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
-            // rows with stray checkmarks (see the memory note on menu toggles).
-            Toggle(isOn: $everyDifference) {
-                Label("Every Difference", systemImage: "textformat.abc.dottedunderline")
-                Text("Count one letter's dots, hamzah or vowel too")
-            }
-            .toggleStyle(.automatic)
+            // Real Differences | Every Difference left this menu for the page (`tierSection`).
             if lockedCount > 0 {
                 Divider()
                 Button {
@@ -537,14 +531,30 @@ struct QiraatExplorerView: View {
         }
     }
 
+    /// Real Differences | Every Difference, the word card's picker (Abu, 2026-12-12: "For the pickers I
+    /// really like that should we use for qiraat explorer?"): on the page above the ayah, whose count it
+    /// changes, in both modes. It was a switch in the options menu. The row a step scrolls back to.
+    private var tierSection: some View {
+        Section {
+            Picker(String(localized: "Differences"), selection: $everyDifference) {
+                Text("Real Differences").tag(false)
+                Text("Every Difference").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 2, trailing: 0))
+            .listRowBackground(Color.clear)
+            .id(Self.topRow)
+        }
+    }
+
     @ViewBuilder
     private var allSections: some View {
         introSection
+        tierSection
 
         if let place, isShowable(place.key) {
             Section {
                 ayahCard(place)
-                    .id(Self.topRow)
             } footer: {
                 // The twelve beta riwayat are one tap away where the count is read (Abu, 2026-11-29: "Qiraat
                 // explorer doesn't support beta riwayaat?"): they were offered only in the options menu
@@ -573,7 +583,7 @@ struct QiraatExplorerView: View {
                     readAlikeRow(String(localized: "No riwayah reads a word of this ayah differently"),
                                  detail: everyDifference
                                     ? String(localized: "Use the arrows to step to the nearest place where one does.")
-                                    : String(localized: "Use the arrows to step to the nearest place where one does. Every Difference (in the options) counts single dots and vowels too."))
+                                    : String(localized: "Use the arrows to step to the nearest place where one does. Every Difference, above, counts single dots and vowels too."))
                 }
             } else {
                 siteSections(place.sites, label: nil)
@@ -590,7 +600,6 @@ struct QiraatExplorerView: View {
             // 2026-11-30: "when I open qiraat explorer STILL PROGRESS VIEW FOR LOADING").
             Section {
                 pendingAyahCard
-                    .id(Self.topRow)
             }
             if showBusy {
                 Section {
@@ -774,6 +783,17 @@ struct QiraatExplorerView: View {
                 }
                 .buttonStyle(.plain)
             }
+            // The place as a link: it opens the reader at this ayah with its Qiraah Comparison over it
+            // (`AppLink.qiraah`), where every riwayah's reading of it is side by side.
+            Button {
+                AppLinkShare.share(.qiraah(surah: surahID, ayah: hafsAyah),
+                                   title: String(localized: "Qiraah Comparison of \(ayahSheetTitle(surahNumber: surahID, ayahNumber: hafsAyah))"))
+            } label: {
+                SettingsRowLabel(title: String(localized: "Share Link"), systemImage: "square.and.arrow.up",
+                                 subtitle: String(localized: "Opens this ayah's Qiraah Comparison in the app"))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
             // The reference is keyed by the Hafs number; the page's preview card wants the reader's own
             // row for it (see `readerAyahObject`).
             if hasReference, let surah = QuranData.shared.surah(surahID), let ayah = readerAyahObject {
@@ -859,11 +879,11 @@ struct QiraatExplorerView: View {
     @ViewBuilder
     private var duelSections: some View {
         introSection
+        tierSection
 
         if let duel, isShowable(duel.place.key), (duel.a == duelA && duel.b == duelB) || !showBusy {
             Section {
                 duelTextRow(duel, tag: duel.a, tinted: duel.aTint)
-                    .id(Self.topRow)
                 duelTextRow(duel, tag: duel.b, tinted: duel.bTint)
             } footer: {
                 // Either side beta: what its BETA badge means (2026-12-05).
@@ -901,10 +921,8 @@ struct QiraatExplorerView: View {
             Section {
                 if showBusy {
                     loadingRow
-                        .id(Self.topRow)
                 } else {
                     pendingAyahCard
-                        .id(Self.topRow)
                 }
             }
         }
@@ -1387,6 +1405,10 @@ struct QiraatSiteNoteChip: View {
 struct QiraatReadersFlow: View {
     let tags: [String]
     let accent: Color
+    /// The smaller chip of a narrow tile: the word card's by-qiraah grid names each tile's qiraah with
+    /// it (Abu, 2026-12-12: "use the pills though like in qiraat explorer"), and the full-size chip
+    /// with its BETA badge ran past a two-across tile.
+    var compact = false
     /// The qiraah whose card is up, by its imam.
     @State private var explaining: String?
     /// The imam whose page the card opened.
@@ -1421,14 +1443,14 @@ struct QiraatReadersFlow: View {
             // its chip is what names its reading of the word.
             HStack(spacing: 5) {
                 Text(qiraah.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
                     .lineLimit(1)
                 if qiraah.beta {
                     BetaBadge()
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
+            .padding(.horizontal, compact ? 8 : 10)
+            .padding(.vertical, compact ? 4 : 5)
             .background(Capsule().fill(accent.opacity(whole ? 0.12 : 0)))
             .overlay(Capsule().strokeBorder(accent.opacity(whole ? 0 : 0.45), lineWidth: 1))
             .contentShape(Capsule())

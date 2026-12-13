@@ -23,6 +23,14 @@ the chain and the words agree, and every rule below that cannot decide leaves th
   narrator at the top is the first generation. A narrator who stands there in at least 60% of his
   raised chains (and three of them) is a Companion; one who stands there in no more than 5% (and five
   of them) is a Successor or later; anyone between, or seen too seldom, is unknown, and so is his row.
+  A person (one of sunnah.com's, by Hadith-JSON-Engine's narrators.json) is counted by his own page. A
+  name as written is counted by the name, over every chain that writes it whoever it was read as
+  (2026-12-13). The engine now reads many written names as the person they are, by the men beside
+  them, and those are mostly the names inside a chain, so what stays on the page of a name as written
+  is no fair sample of it: "الحسن" left alone stood at the top in 18% of its raised chains, where
+  "الحسن" as the books write it stands there in under 5%, and 78 sayings of al-Hasan al-Basri in
+  ad-Darimi lost their maqToo'. A person is never asked by his written name: Ka'b al-Ahbar is no
+  Companion for the Companions written "كعب".
 
   Left unplaced on purpose:
   - a row that only points at another ("فذكر الحديث", "مثله", "نحوه", "بهذا الإسناد"; "a similar
@@ -49,6 +57,7 @@ bits a row.)
 
     python3 Scripts/build_hadith_attribution.py --audit-agreed 20   # a sample of the agreed rows, nothing written
 """
+import json
 import random
 import re
 import struct
@@ -57,6 +66,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+ENGINE = ROOT.parent / "Hadith-JSON-Engine"
 sys.path.insert(0, str(ROOT / "Scripts"))
 from islam_packs import Hadith  # noqa: E402
 import build_isnad_trees as trees  # noqa: E402
@@ -143,15 +153,19 @@ def generations(chain_rows):
     """{narrator id: 1 (a Companion), 2 (a Successor or later) or None} and the Companions' names."""
     seen = defaultdict(Counter)
     names = {}
+    people = engine_people()
     for (parsed, raw, keys) in chain_rows.values():
         for path in trees.paths(parsed):
             for depth, node in enumerate(path, start=1):
                 if not node.narrator:
                     continue
+                written = written_name(node, keys)
                 if node.narrator not in names:
-                    names[node.narrator] = tuple((chains.narrator_key(chains.node_key(node, keys)) or '').split())
+                    names[node.narrator] = tuple(written.split())
                 if parsed['prophet']:
                     seen[node.narrator][min(depth, 2)] += 1
+                    if written:
+                        seen[('name', written)][min(depth, 2)] += 1
     out = {}
     for narrator, counts in seen.items():
         total = sum(counts.values())
@@ -160,8 +174,34 @@ def generations(chain_rows):
             out[narrator] = 1
         elif total >= SUCCESSOR_SEEN and share <= SUCCESSOR_SHARE:
             out[narrator] = 2
-    companions = {names[n] for n, g in out.items() if g == 1 and names.get(n)}
+    companions = {names[n] for n, g in out.items() if g == 1 and not isinstance(n, tuple) and names.get(n)}
+    # A name as written is asked by the name alone (`generation_of`): its own page's count goes.
+    for narrator in [n for n in out if not isinstance(n, tuple) and n not in people]:
+        del out[narrator]
+    out['people'] = people
     return out, companions
+
+
+def engine_people():
+    """The narrator ids Hadith-JSON-Engine files as a person; every other id is a name as written. The
+    chains pack carries the engine's ids (Scripts/import_engine_chains.py) and no word of which is which."""
+    body = json.loads((ENGINE / 'db/isnad/narrators.json').read_text(encoding='utf-8'))
+    return {entry['id'] for entry in body['narrators'] if entry.get('sunnah')}
+
+
+def written_name(node, keys):
+    """The name a chain writes for a narrator, folded as the chains file a name."""
+    return chains.narrator_key(chains.node_key(node, keys)) or ''
+
+
+def generation_of(node, keys, generation):
+    """A narrator's generation: a person's by his own page, a name as written's by the name written
+    here (`generations` keeps a person under his id and a name under ('name', the written name))."""
+    if not node.narrator:
+        return None
+    if node.narrator in generation.get('people', ()):
+        return generation.get(node.narrator)
+    return generation.get(('name', written_name(node, keys)))
 
 
 def names_a_companion(keys, companions):
@@ -199,8 +239,7 @@ def classify(slug, item, chain, generation, companions, why):
     if slug in NO_ATHAR:
         why['none: an unraised row of the Musnad'] += 1
         return NONE
-    tops = {path[0].narrator if path and path[0].narrator else None for path in trees.paths(parsed)}
-    found = {generation.get(n) if n else None for n in tops}
+    found = {generation_of(path[0], keys, generation) if path else None for path in trees.paths(parsed)}
     if found == {1}:
         why['mawqoof'] += 1
         return MAWQOOF
@@ -484,7 +523,7 @@ def main():
     rows = sum(totals.values())
     print(f'{OUT.relative_to(ROOT)}: {rows} rows in {len(books)} books, {len(data)} bytes, read back and verified')
     print(f'   marfoo {totals[MARFOO]}, mawqoof {totals[MAWQOOF]}, maqtoo {totals[MAQTOO]}, unplaced {totals[NONE]}; '
-          f'{sum(1 for g in generation.values() if g == 1)} Companions and {sum(1 for g in generation.values() if g == 2)} '
+          f'{sum(1 for n, g in generation.items() if g == 1 and isinstance(n, int))} Companions and {sum(1 for n, g in generation.items() if g == 2 and isinstance(n, int))} '
           'later narrators told apart by the chains')
     for reason, count in why.most_common():
         print(f'   {count:6d}  {reason}')

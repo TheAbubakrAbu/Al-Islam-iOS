@@ -729,6 +729,7 @@ struct PreservationScriptView: View {
                 ArticleChainLink("NaSr ibn Aasim and Yahya ibn Ya‘mur", "under al-Hajjaaj: dots that tell the letters apart"),
                 ArticleChainLink("al-Khaleel ibn Ahmad", "d. 170 AH (786 CE): the vowel signs used today"),
                 ArticleChainLink("Abu Amr ad-Daani", "d. 444 AH (1053 CE): the rasm recorded place by place"),
+                ArticleChainLink("as-Sajaawandi", "d. 560 AH (1165 CE): letters for where to pause"),
                 ArticleChainLink("Cairo, 1342 AH (1924 CE)", "the printed standard, in the reading of Hafs"),
                 ArticleChainLink("Madinah, 1405 AH (1985 CE)", "the muSHaf of the King Fahd Complex"),
             ], caption: "From Uthman’s copies to the printed muSHaf: the marks added around the rasm, century by century, while its letters stayed as they were first written."),
@@ -759,6 +760,19 @@ struct PreservationScriptView: View {
             .longOnly(.ayah("4:24", words: 1...7)),
             .longOnly(.text("Ibn Taymiyyah (may Allah have mercy on him) preferred dividing the daily portions by whole surahs, which he held to be the Companions’ practice, over divisions by the count of letters, which came later and can cut a passage in two; the report he relied on for the Companions’ division is graded weak by al-Albani. Either way, both are aids for the reader. So are the small pause signs above the line, added by later scholars of where to stop and where to begin. They guide the reciter’s breath, and they are not part of the Quran.")),
             .shortOnly(.text("The earliest copies already mark where each ayah ends, though without numbers. Later copyists added signs for every fifth and tenth ayah and the names of the surahs, and later still the whole was divided into thirty parts for reading in a month. These parts are measured by length, not by meaning, and like the pause signs above the line they are aids for the reader, not part of the Quran.")),
+        ]),
+        ArticleSection("LETTERS FOR WHERE TO PAUSE", [
+            .longOnly(.markdown("The small letters above the line that tell a reciter where to stop are credited to **as-Sajaawandi**, Muhammad ibn Tayfoor of Ghazni (d. 560 AH / 1165 CE, may Allah have mercy on him), a scholar of the readings and of tafseer. In his works on stopping and starting, among them **‘Ilal al-Wuqoof**, he weighed every place in the Quran where a reader might stop, graded each by how complete the meaning is there, and gave every grade a letter that a copyist could write above the word. The muSHafs printed in South Asia still carry his letters.")),
+            .shortOnly(.text("The small letters above the line that tell a reciter where to stop are credited to as-Sajaawandi (d. 560 AH / 1165 CE), who graded every place in the Quran where a reader might stop by how complete the meaning is there, and gave each grade a letter.")),
+            .table("As-Sajaawandi’s pause letters", columns: ["Letter", "What it tells the reciter"], rows: [
+                ["م", "Stop: going on would change the meaning"],
+                ["ط", "A full stop: the sentence is complete, so start afresh after it"],
+                ["ج", "Stop or go on: both are good"],
+                ["ز", "Stopping is allowed, but going on is better"],
+                ["ص", "Stop only when out of breath"],
+                ["لا", "Do not stop here"],
+            ], note: "Each letter is taken from the name of its grade: laazim, necessary; muTlaq, absolute; jaa’iz, allowed; mujawwaz, permitted; murakhkhaS, allowed out of need."),
+            .longOnly(.text("The Madinah muSHaf uses a smaller set of its own. Its closing note says its pauses and their signs were set by the committee that checked it: a stop one must make, a place one should not stop, a place where either is fine, two signs for where going on or stopping is better, and paired dots where the reader stops at one place or the other but not both. The Quran Signs page on the Arabic tab explains each of them.")),
         ]),
         ArticleSection("KEEP THE FIRST WRITING", [
             .text("Every mark described so far was added around the letters. The letters themselves the scholars refused to touch. As Arabic spelling changed in later generations, an alif that had been left out came to be written and a waw that is not pronounced came to be dropped, and Malik ibn Anas (d. 179 AH / 795 CE) was asked whether a muSHaf should follow the new spelling. Ad-Daani records his answer from Malik’s student Ashhab:"),

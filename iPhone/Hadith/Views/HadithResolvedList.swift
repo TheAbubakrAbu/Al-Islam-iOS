@@ -1018,6 +1018,11 @@ struct HadithListRow: View {
             if showsArabic { arabicBlock(text.arabic) }
             if showsEnglish { englishBlock(narrator: text.narrator, body: text.text) }
 
+            // The grading in Arabic with the Arabic, as in the reader (`HadithRow.arabicGradeLine`).
+            if showsArabic {
+                HadithArabicGradeLine(verdicts: HadithArabicGradeIndex.shared.verdicts(slug: entry.book.slug, row: entry.hadith.row),
+                                      english: grades, font: .system(size: CGFloat(settings.hadithEnglishFontSize) * textScale * 0.82))
+            }
             if !grades.isEmpty {
                 // A step under the English it grades, as in the reader (`HadithRow.gradeFontSize`):
                 // a text style here outgrew the narration at a small English size.
@@ -1215,20 +1220,12 @@ struct HadithListRow: View {
         Text(entry.book.displayReference(entry.hadith.displayNumber))
             .foregroundStyle(.secondary)
 
-        if isBookmarked {
-            Button(role: .destructive) {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: entry.book, hadith: entry.hadith) }
-            } label: {
-                Label("Remove Bookmark", systemImage: "bookmark.fill")
-            }
-        } else {
-            Button {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: entry.book, hadith: entry.hadith) }
-            } label: {
-                Label("Bookmark Hadith", systemImage: "bookmark")
-            }
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: entry.book, hadith: entry.hadith) }
+        } label: {
+            Label(isBookmarked ? "Unbookmark Hadith" : "Bookmark Hadith",
+                  systemImage: isBookmarked ? "bookmark.fill" : "bookmark")
         }
 
         Divider()
@@ -1252,8 +1249,14 @@ struct HadithListRow: View {
             }
         }
 
+        // The narration on sunnah.com, as in the reader's menu.
+        let sunnahURL = entry.hadith.sunnahComURL(bookSlug: entry.book.slug)
+        if let sunnahURL {
+            OpenOnSunnahComButton(url: sunnahURL)
+        }
+
         // Where it opens, then the text out: the reader's menu groups.
-        if openInBook != nil || hasChain {
+        if openInBook != nil || hasChain || sunnahURL != nil {
             Divider()
         }
 

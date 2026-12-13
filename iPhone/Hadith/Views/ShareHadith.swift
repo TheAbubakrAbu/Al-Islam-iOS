@@ -442,6 +442,12 @@ enum HadithShareText {
         // ALWAYS, with no option gating it: whoever receives a hadith must be able to tell sahih from
         // da'if, so the grading is not something a share can drop.
         let grades = hadith.grades
+        // In Arabic too when the share carries the Arabic (HadithArabicGrades.bin): a reader of that half
+        // alone is owed the grading as much.
+        if includeArabic, hadith.row >= 0 {
+            let arabicGrades = HadithArabicGradeIndex.shared.verdicts(slug: book.slug, row: hadith.row)
+            if !arabicGrades.isEmpty { parts.append(HadithArabicGradeLine.label + HadithArabicGradeLine.joined(arabicGrades)) }
+        }
         if !grades.isEmpty { parts.append(String(localized: "Grade: \(HadithGradeLine.joined(grades))")) }
         if options.tags, !source.tagsLine.isEmpty { parts.append(source.tagsLine) }
 

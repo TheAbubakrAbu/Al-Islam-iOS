@@ -70,15 +70,16 @@ final class WhatsNewTests: XCTestCase {
         XCTAssertEqual(Set(versions(releases)).count, releases.count, "one entry per version")
         let ids = releases.flatMap { $0.items.map(\.id) }
         XCTAssertEqual(Set(ids).count, ids.count, "item ids are unique")
+        let installed = WhatsNewCenter.installedVersion
         for release in releases {
             XCTAssertFalse(release.items.isEmpty, "\(release.version) has no notes")
-            XCTAssertLessThanOrEqual(release.items.count, 10, "\(release.version): merge small things, 10 at most")
+            // No cap on how many: Abu, 2026-12-12, "Doesn't have to hold max of 10". A release holds
+            // what it needs (4.6.8 went out with 13).
             for item in release.items {
                 XCTAssertNotNil(UIImage(systemName: item.symbol), "\(item.id): no such SF Symbol")
                 XCTAssertFalse(item.title.contains("\u{2014}") || item.detail.contains("\u{2014}"), "\(item.id): no em dashes")
             }
         }
-        let installed = WhatsNewCenter.installedVersion
         XCTAssertTrue(releases.contains { $0.version == installed },
                       "MARKETING_VERSION \(installed) has no What's New notes: add its release at the top of WhatsNewNotes.swift")
     }

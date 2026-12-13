@@ -631,11 +631,35 @@ final class HadithStore: ObservableObject {
     /// Decode the text the Last Read card opens on (a block, two at a seam) off the main thread, so
     /// its chapter opens with its rows. `HadithBookView` does the same for a book's chapters.
     private func prewarmLastReadText() {
-        guard let lastRead, let data = books[lastRead.slug],
+        guard let lastRead else { return }
+        // And what its rows read beside their text: that chapter opens with no book screen before it.
+        // Not on a weak or power-saving phone, which may never open it: its first row inflates them.
+        if !AppPerformance.shouldAvoidBroadPrewarm { Self.prewarmRowPacks(slug: lastRead.slug) }
+        guard let data = books[lastRead.slug],
               let hadith = data.hadiths.first(where: { $0.idInBook == lastRead.idInBook }),
               let chapter = data.chapter(of: hadith) else { return }
         let landing = data.landingRows(of: chapter, at: hadith)
         Task.detached(priority: .utility) { data.prewarmLandingText([landing]) }
+    }
+
+    /// One book's per-row packs, inflated off the main thread before a row of it is drawn: its chains
+    /// with the narrators' names (HadithChains.swift), its similar narrations (SimilarHadiths.swift),
+    /// its links to the explanations (HadithExplanations.swift) and the counts each row says under its
+    /// reference (HadithIsnadTrees.swift). A row reads all four in its body, and the first row to ask
+    /// inflates the block where it stands, on the main thread.
+    ///
+    /// The book screen asks as it appears. So must every road into a chapter that passes no book
+    /// screen: the Hadith tab's Last Read card (`prewarmLastReadText`) and the iPad's and the Mac's
+    /// right-hand column, which opens on the last-read chapter by itself
+    /// (`HadithColumnSelection.openLastReadIfIdle`). Measured 2026-12-13 on that column's first open
+    /// (Sahih Muslim, a CPU sample of the main thread): 66 of its 1,007 busy samples were these four
+    /// packs being inflated under `HadithRow.body`, 43 of them the narrators' names alone. A list
+    /// across books (search, bookmarks) still inflates a book as its first row arrives.
+    nonisolated static func prewarmRowPacks(slug: String) {
+        HadithChainStore.shared.prewarm(slug: slug)
+        SimilarHadithsStore.shared.prewarm(slug: slug)
+        HadithExplanationStore.shared.prewarm(slug: slug)
+        HadithIsnadTreeStore.shared.prewarm(slug: slug)
     }
 
     /// Delete the per-book AI corpora (`hadith-<slug>-*.vec3`, ~10 MB each, up to 17 of them) that

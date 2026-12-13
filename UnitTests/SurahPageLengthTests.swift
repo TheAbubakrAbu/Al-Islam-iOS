@@ -1,3 +1,4 @@
+import CoreText
 import XCTest
 @testable import iPhone
 
@@ -379,4 +380,700 @@ final class RiwayahPageTableTests: XCTestCase {
             XCTAssertEqual(table[item.surah]?[item.ayah], item.page, "\(item.tag) \(item.surah):\(item.ayah)")
         }
     }
+}
+
+/// A short section of a page is set so that its lines are full (Abu, 2026-12-12: "End of mutaffifin
+/// begining of dhariyaat so spaced out how can we fix this in any way?").
+///
+/// The page's size is fitted to its whole text, so the two ayahs that close al-Mutaffifin at the head
+/// of page 589 came out as a line and a fifth, and the justification stretched both lines to the
+/// margins: 2 em between words, where an ordinary line sits at 0.15. `MushafPageComposer.segmentSettings`
+/// now sets such a section a little smaller in one line fewer, a little larger, or with its surah's
+/// closing line centered. The sizes are an iPhone 17 Pro's page, with the reader's bars shown and folded.
+final class MushafShortSectionTests: XCTestCase {
+    private static let measure: CGFloat = 378
+    private static let heights: [CGFloat] = [534.3, 638.7]
+
+    private var config: MushafComposeConfig {
+        MushafComposeConfig(
+            pageLanguage: .arabic, removeArabicDots: false, quranUsesSystemArabicFont: false,
+            arabicFontName: Settings.hafsUthmaniFontName, displayQiraah: nil, waslSign: .print,
+            cleanArabicText: false, beginnerMode: false, ayahOverrides: [:], showTajweed: false,
+            tajweedAvailable: false, riwayahTajweedTag: nil, khilafMarkerTag: nil, riwayahHiddenRules: [],
+            highlightAllahNames: false, fontSize: 24, fitPage: true, printLines: nil, accent: .systemGreen
+        )
+    }
+
+    /// One section of a justified page as it lays out: its lines, the widest any of its word gaps
+    /// was opened (in ems of the gap's own type), and whether its last line is a centered one.
+    private struct Setting {
+        var lines = 0
+        var widestGap: CGFloat = 0
+        var centeredClose = false
+    }
+
+    @MainActor
+    private func pages() async -> [MushafPage] {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        return MushafPagination.pages(quran: data.quran, qiraah: nil)
+    }
+
+    /// Fits `page` to `height` and reads back how the section of `surahID` on it was set.
+    @MainActor
+    private func setting(of surahID: Int, on page: MushafPage, height: CGFloat) -> (Setting, MushafPageComposer.SegmentSetting, CGFloat) {
+        let width = Self.measure
+        let composer = MushafPageComposer(page: page, config: config)
+        let size = composer.fittedSize(availableWidth: width, availableHeight: height)
+        let composed = composer.attributed(size: size, colored: false, width: width)
+        let string = composed.text.string as NSString
+        let ayahs = composed.ranges.filter { $0.surahID == surahID && $0.ayahID > 0 }
+        guard let first = ayahs.map(\.range.location).min(), let last = ayahs.map({ NSMaxRange($0.range) }).max(),
+              let index = page.segments.firstIndex(where: { $0.surah.id == surahID }) else {
+            XCTFail("page \(page.page) has no section of surah \(surahID)")
+            return (Setting(), .init(), size)
+        }
+        let stack = MushafPageComposer.layoutStack(for: composed.text, width: width)
+        var result = Setting()
+        var glyph = 0
+        while glyph < stack.manager.numberOfGlyphs {
+            var glyphs = NSRange()
+            stack.manager.lineFragmentRect(forGlyphAt: glyph, effectiveRange: &glyphs)
+            glyph = NSMaxRange(glyphs)
+            let line = stack.manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+            guard line.location >= first, line.location < last else { continue }
+            result.lines += 1
+            // The gaps between the line's words: every space but the ones it ends on.
+            var end = NSMaxRange(line)
+            while end > line.location, [0x20, 0x0A].contains(string.character(at: end - 1)) { end -= 1 }
+            for c in line.location..<end where string.character(at: c) == 0x20 {
+                let tracking = (composed.text.attribute(.tracking, at: c, effectiveRange: nil) as? CGFloat) ?? 0
+                let font = composed.text.attribute(.font, at: c, effectiveRange: nil) as? UIFont
+                result.widestGap = max(result.widestGap, tracking / max(font?.pointSize ?? size, 1))
+            }
+            let style = composed.text.attribute(.paragraphStyle, at: line.location, effectiveRange: nil) as? NSParagraphStyle
+            result.centeredClose = style?.alignment == .center
+        }
+        return (result, composer.segmentSettings(size: size, width: width)[index], size)
+    }
+
+    /// Page 589 opens on al-Mutaffifin's last two ayahs: one full line, as the print sets them.
+    @MainActor
+    func testTheCloseOfAlMutaffifinIsNotSpreadAcrossTwoLines() async {
+        let pages = await pages()
+        for height in Self.heights {
+            let (set, plan, size) = setting(of: 83, on: pages[588], height: height)
+            XCTAssertEqual(set.lines, 1, "height \(height), \(size)pt: 83:35-36 take \(set.lines) lines")
+            XCTAssertLessThan(set.widestGap, 0.5, "height \(height): a gap opened \(set.widestGap) em")
+            XCTAssertGreaterThanOrEqual(plan.scale, 0.86, "height \(height): set at \(plan.scale) of the page")
+        }
+    }
+
+    /// Page 520 closes on adh-Dhariyat's first six ayahs: the print's two lines, not three loose ones.
+    @MainActor
+    func testTheOpeningOfAdhDhariyatIsNotSpreadAcrossThreeLines() async {
+        let pages = await pages()
+        for height in Self.heights {
+            let (set, plan, size) = setting(of: 51, on: pages[519], height: height)
+            XCTAssertEqual(set.lines, 2, "height \(height), \(size)pt: 51:1-6 take \(set.lines) lines")
+            XCTAssertLessThan(set.widestGap, 0.5, "height \(height): a gap opened \(set.widestGap) em")
+            XCTAssertGreaterThanOrEqual(plan.scale, 0.78, "height \(height): set at \(plan.scale) of the page")
+            XCTAssertFalse(set.centeredClose, "the surah runs on over the page: its last line reaches the margin")
+        }
+    }
+
+    /// A surah's short closing line, where no size within reach fills it, is centered at its
+    /// natural gaps instead of stretched: al-Kawthar at the foot of page 602.
+    @MainActor
+    func testAShortSurahsClosingLineIsCentered() async {
+        let pages = await pages()
+        let (set, plan, _) = setting(of: 108, on: pages[601], height: 638.7)
+        XCTAssertTrue(plan.centersClosingLine)
+        XCTAssertTrue(set.centeredClose)
+        XCTAssertLessThan(set.widestGap, 0.5, "the line above the centered one opened \(set.widestGap) em")
+    }
+
+    /// The rule is for the rare sparse section: a page of running text keeps the page's own setting
+    /// in every section, at every size.
+    @MainActor
+    func testOrdinaryPagesAreLeftAlone() async {
+        let pages = await pages()
+        for number in [3, 50, 151, 300, 452] {
+            let composer = MushafPageComposer(page: pages[number - 1], config: config)
+            for size in [CGFloat(19), 22, 24] {
+                let plan = composer.segmentSettings(size: size, width: Self.measure)
+                XCTAssertTrue(plan.allSatisfy { $0 == .init() }, "page \(number) at \(size)pt: \(plan)")
+            }
+        }
+    }
+
+    /// Centering a closing line turns its wrap space into a line break IN PLACE: the justified page
+    /// holds the same characters at the same indices as the plain one the tajweed colors are laid
+    /// on, so the justification carried across by index lands on the right letters.
+    @MainActor
+    func testTheJustifiedPageKeepsEveryCharacterIndex() async {
+        let pages = await pages()
+        var centered = 0
+        for page in pages where page.page >= 582 || page.page % 40 == 0 {
+            let composer = MushafPageComposer(page: page, config: config)
+            for size in [CGFloat(21), 24, 28] {
+                let plain = composer.attributed(size: size, colored: false, width: Self.measure, justified: false).text.string as NSString
+                let justified = composer.attributed(size: size, colored: false, width: Self.measure).text.string as NSString
+                XCTAssertEqual(plain.length, justified.length, "page \(page.page) at \(size)pt")
+                guard plain.length == justified.length else { continue }
+                for c in 0..<plain.length where plain.character(at: c) != justified.character(at: c) {
+                    XCTAssertTrue(plain.character(at: c) == 0x20 && justified.character(at: c) == 0x0A,
+                                  "page \(page.page) at \(size)pt: character \(c) changed")
+                    centered += 1
+                }
+            }
+        }
+        XCTAssertGreaterThan(centered, 0, "the sample must hold a centered closing line")
+    }
+
+    /// A page that holds surah headings reaches its height like any other. A heading's lines take
+    /// none of the leading the fit spreads, so pages 602 and 603 (three short surahs each) stood
+    /// 29 and 35 points short of their height once a surah was set on one line fewer; the line
+    /// gaps of the running text now take that as well. And a page is drawn at the height it was
+    /// fitted to, the opening spread included: page 2's centered last line used to add a line gap
+    /// the fit never saw, so filling its height ran it past the page.
+    @MainActor
+    func testAPageWithSurahHeadingsReachesItsHeight() async {
+        let pages = await pages()
+        for height in Self.heights {
+            for number in [1, 2, 3, 151, 300, 520, 589, 599, 601, 602, 603, 604] {
+                let composer = MushafPageComposer(page: pages[number - 1], config: config)
+                let metrics = MushafPageRenderCache.fitMetrics(composer: composer, width: Self.measure, height: height)
+                let drawn = composer.justification(size: metrics.size, extraLineSpacing: metrics.extraSpacing,
+                                                   width: Self.measure, spaceTracking: metrics.spaceTracking).height
+                let label = "page \(number) at \(height)"
+                XCTAssertLessThanOrEqual(drawn, height, "\(label): \(drawn) runs past the page")
+                XCTAssertGreaterThanOrEqual(drawn, height - 2, "\(label): \(drawn) leaves a band")
+                XCTAssertEqual(drawn, metrics.measured, "\(label): the drawn height is not the fitted one")
+            }
+        }
+    }
+
+    // MARK: Washes, tints and the bookmark badge
+
+    /// The page as the reader draws it at `height`: fitted, justified, its tracking on the text.
+    @MainActor
+    private func drawn(_ page: MushafPage, height: CGFloat) -> (text: NSMutableAttributedString, ranges: [MushafAyahRange]) {
+        let composer = MushafPageComposer(page: page, config: config)
+        let metrics = MushafPageRenderCache.fitMetrics(composer: composer, width: Self.measure, height: height)
+        let justification = composer.justification(size: metrics.size, extraLineSpacing: metrics.extraSpacing,
+                                                   width: Self.measure, spaceTracking: metrics.spaceTracking)
+        let built = composer.attributed(size: metrics.size, extraLineSpacing: metrics.extraSpacing,
+                                        width: Self.measure, justified: false)
+        let text = NSMutableAttributedString(attributedString: built.text)
+        for tail in justification.centeredTails { MushafPageComposer.applyCenteredTail(to: text, tail: tail) }
+        for run in justification.tracking { text.addAttribute(.tracking, value: run.value, range: run.range) }
+        return (text, built.ranges)
+    }
+
+    /// `text` on the reader's own layout manager, laid out.
+    private func pageStack(_ text: NSAttributedString) -> (storage: NSTextStorage, manager: MushafPageLayoutManager, container: NSTextContainer) {
+        let storage = NSTextStorage(attributedString: text)
+        let manager = MushafPageLayoutManager()
+        let container = NSTextContainer(size: CGSize(width: Self.measure, height: .greatestFiniteMagnitude))
+        container.lineFragmentPadding = 0
+        manager.addTextContainer(container)
+        storage.addLayoutManager(manager)
+        manager.ensureLayout(for: container)
+        return (storage, manager, container)
+    }
+
+    /// The page's background paint alone, drawn at 2x: a reader of the color at a point of the page.
+    /// The paint reaches a little past the column at a margin, so the bitmap has room round it.
+    private func backgroundPaint(of manager: MushafPageLayoutManager, container: NSTextContainer) -> (CGFloat, CGFloat) -> [UInt8] {
+        let scale: CGFloat = 2
+        let room: CGFloat = 12
+        let size = manager.usedRect(for: container).size
+        let width = Int(((Self.measure + 2 * room) * scale).rounded(.up))
+        let height = Int(((size.height + 2 * room) * scale).rounded(.up))
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            XCTFail("no bitmap")
+            return { _, _ in [0, 0, 0, 0] }
+        }
+        context.translateBy(x: 0, y: CGFloat(height))
+        context.scaleBy(x: scale, y: -scale)
+        context.translateBy(x: room, y: room)
+        UIGraphicsPushContext(context)
+        manager.drawBackground(forGlyphRange: NSRange(location: 0, length: manager.numberOfGlyphs), at: .zero)
+        UIGraphicsPopContext()
+        // Copied out: the context owns its buffer and is gone when this returns.
+        let bytes = [UInt8](UnsafeBufferPointer(start: context.data!.bindMemory(to: UInt8.self, capacity: width * height * 4),
+                                                count: width * height * 4))
+        return { x, y in
+            let column = min(max(Int(((x + room) * scale).rounded(.down)), 0), width - 1)
+            let row = min(max(Int(((y + room) * scale).rounded(.down)), 0), height - 1)
+            let at = (row * width + column) * 4
+            return [bytes[at], bytes[at + 1], bytes[at + 2], bytes[at + 3]]
+        }
+    }
+
+    /// A bookmarked ayah's badge is centered on the number's own ink. The number's glue (a space
+    /// and a word joiner) shapes into one cluster with the medallion, so the box TextKit reports
+    /// for the number also holds that space, and a justified line stretches the space: centered on
+    /// that box, the badge sat half a gap off its number (Abu, 2026-12-12: "why is the bookmark
+    /// logo off and not centered").
+    @MainActor
+    func testABookmarkBadgeIsCenteredOnItsNumber() async {
+        let pages = await pages()
+        for number in [2, 602] {
+            let page = drawn(pages[number - 1], height: Self.heights[1])
+            let stack = pageStack(page.text)
+            let string = page.text.string as NSString
+            var widestMiss: CGFloat = 0
+            for marker in page.ranges where marker.ayahID == MushafAyahRange.ayahMarkerID {
+                let range = marker.range
+                let label = "page \(number), the number at \(range.location)"
+                XCTAssertEqual(string.character(at: range.location), 0x20, "\(label): the marker opens with the glue's space")
+                guard let ink = stack.manager.inkBounds(forCharacterRange: range) else {
+                    XCTFail("\(label): no ink")
+                    continue
+                }
+                // The medallion stands between the glue's space (on its right: the line runs right
+                // to left) and the spot its own digits sit at (its left edge).
+                let glue = stack.manager.glyphIndexForCharacter(at: range.location)
+                let digits = stack.manager.glyphIndexForCharacter(at: range.location + 2)
+                let fragment = stack.manager.lineFragmentRect(forGlyphAt: glue, effectiveRange: nil)
+                let right = fragment.minX + stack.manager.location(forGlyphAt: glue).x
+                let left = fragment.minX + stack.manager.location(forGlyphAt: digits).x
+                XCTAssertGreaterThan(right - left, 10, "\(label): the medallion has a width")
+                XCTAssertGreaterThanOrEqual(ink.minX, left - 1, "\(label): the ink starts left of the medallion")
+                XCTAssertLessThanOrEqual(ink.maxX, right + 1, "\(label): the ink runs into the gap before the number")
+                XCTAssertEqual(ink.midX, (left + right) / 2, accuracy: 1.5, "\(label): the ink is not centered in the medallion")
+
+                // What the badge used to be centered on: the number's characters, glue's joiner included.
+                var old: CGRect?
+                stack.manager.enumerateEnclosingRects(
+                    forGlyphRange: stack.manager.glyphRange(forCharacterRange: NSRange(location: range.location + 1, length: range.length - 2),
+                                                           actualCharacterRange: nil),
+                    withinSelectedGlyphRange: NSRange(location: NSNotFound, length: 0), in: stack.container
+                ) { rect, stop in
+                    old = rect
+                    stop.pointee = true
+                }
+                widestMiss = max(widestMiss, abs((old?.midX ?? ink.midX) - ink.midX))
+            }
+            XCTAssertGreaterThan(widestMiss, 3, "page \(number): the number's reported box is its own again; the ink may no longer be needed")
+        }
+    }
+
+    /// A wash or a tint stops at its ayah's number when the line runs on (Abu, 2026-12-12: "look
+    /// at how it's longer than the ayah number make the ayah number be the limit"), and is left
+    /// whole where its ayah ends the surah or the page.
+    @MainActor
+    func testAHighlightStopsAtItsAyahsNumber() async {
+        let pages = await pages()
+        let page = drawn(pages[601], height: Self.heights[1])
+        let string = page.text.string as NSString
+        func range(_ surah: Int, _ ayah: Int) -> NSRange {
+            page.ranges.first { $0.surahID == surah && $0.ayahID == ayah }?.range ?? NSRange(location: 0, length: 0)
+        }
+        let first = range(106, 1)
+        let closed = MushafPageTextView.closingAtTheNumber(first, in: string)
+        XCTAssertEqual(closed.location, first.location)
+        XCTAssertEqual(closed.length, first.length - 1, "106:1 shares its line with 106:2: the gap after its number is not its own")
+        XCTAssertTrue((0x0660...0x0669).contains(string.character(at: NSMaxRange(closed) - 1)), "106:1 now ends on its number")
+        XCTAssertEqual(MushafPageTextView.closingAtTheNumber(range(106, 4), in: string), range(106, 4), "106:4 ends its surah")
+        XCTAssertEqual(MushafPageTextView.closingAtTheNumber(range(108, 3), in: string), range(108, 3), "108:3 ends the page")
+        // A tint keeps to its ayah wherever the ayah ends.
+        XCTAssertEqual(MushafPageTextView.closingAtTheNumber(range(108, 3), in: string, evenAtItsEnd: true).length,
+                       range(108, 3).length - 1, "a tapped 108:3 ends on its number")
+    }
+
+    /// A highlight is a ROW: as tall as its page's line pitch and centered on where the weight of
+    /// the text is, so it has the same air over its words as under them. TextKit's own fill is the
+    /// line's fragment, whose leading is all under the line and whose text sits below its middle:
+    /// that sat high on a tight page and hung low on a loose one. Taking the leading out left the
+    /// words on the floor of their box (Abu, 2026-12-12: "there's NO PADDING and now looks like the
+    /// bottom is too small").
+    @MainActor
+    func testAHighlightsRowIsCenteredOnItsLinesText() async {
+        let pages = await pages()
+        for number in [2, 42, 602] {
+            let page = drawn(pages[number - 1], height: Self.heights[1])
+            let stack = pageStack(page.text)
+            let string = page.text.string as NSString
+            var lines: [(fragment: CGRect, glyphs: NSRange, box: CGFloat, leading: CGFloat, isRunningText: Bool)] = []
+            // The weight of the page's running text, counted here on its own: how far the middle
+            // of its ink is under the middle of its line box, as a share of the box.
+            var weight: CGFloat = 0
+            var moment: CGFloat = 0
+            stack.manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: stack.manager.numberOfGlyphs)) { fragment, _, _, glyphs, _ in
+                let first = stack.manager.characterIndexForGlyph(at: glyphs.location)
+                guard first < string.length,
+                      let style = page.text.attribute(.paragraphStyle, at: first, effectiveRange: nil) as? NSParagraphStyle,
+                      style.maximumLineHeight > 0, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 else {
+                    lines.append((fragment, glyphs, fragment.height, 0, false))
+                    return
+                }
+                let box = style.maximumLineHeight
+                lines.append((fragment, glyphs, box, max(0, style.lineSpacing), true))
+                for index in glyphs.location..<NSMaxRange(glyphs) {
+                    guard !stack.manager.notShownAttribute(forGlyphAt: index),
+                          stack.manager.propertyForGlyph(at: index).isDisjoint(with: [.null, .controlCharacter]),
+                          let font = page.text.attribute(.font, at: stack.manager.characterIndexForGlyph(at: index),
+                                                         effectiveRange: nil) as? UIFont else { continue }
+                    var glyph = stack.manager.cgGlyph(at: index)
+                    let ink = CTFontGetBoundingRectsForGlyphs(font as CTFont, .horizontal, &glyph, nil, 1)
+                    guard ink.width > 0, ink.height > 0 else { continue }
+                    weight += ink.width * ink.height
+                    moment += ink.width * ink.height * (stack.manager.location(forGlyphAt: index).y - ink.midY - box / 2) / box
+                }
+            }
+            XCTAssertGreaterThan(lines.filter(\.isRunningText).count, 3, "page \(number)")
+            let center = moment / max(weight, 1)
+            XCTAssertEqual(stack.manager.inkCenter, center, accuracy: 0.002, "page \(number): the weight of its text")
+            XCTAssertLessThan(abs(center), 0.2, "page \(number): the weight of its text is nowhere near its line box")
+            /// The row a line asks for: one pitch tall, its middle on the weight of the text.
+            func wanted(_ index: Int) -> (top: CGFloat, bottom: CGFloat) {
+                let line = lines[index]
+                let middle = line.fragment.minY + line.box * (0.5 + center)
+                return (middle - (line.box + line.leading) / 2, middle + (line.box + line.leading) / 2)
+            }
+            func follows(_ lower: Int, _ upper: Int) -> Bool {
+                abs(lines[lower].fragment.minY - lines[upper].fragment.maxY) < 0.5
+            }
+            var whole = 0
+            for index in lines.indices where lines[index].isRunningText {
+                let label = "page \(number), line \(index)"
+                guard let row = stack.manager.paintedRow(forGlyphAt: lines[index].glyphs.location) else {
+                    XCTFail("\(label): no row")
+                    continue
+                }
+                // Lines of one paragraph ask for rows that already meet. A paragraph's last line
+                // has no leading under it, so it and the line after it meet halfway.
+                var top = wanted(index).top, bottom = wanted(index).bottom
+                if index > 0, lines[index - 1].isRunningText, follows(index, index - 1) {
+                    top = (wanted(index - 1).bottom + top) / 2
+                }
+                if index + 1 < lines.count, lines[index + 1].isRunningText, follows(index + 1, index) {
+                    bottom = (bottom + wanted(index + 1).top) / 2
+                }
+                XCTAssertEqual(row.top, top, accuracy: 0.05, "\(label): the top of its row")
+                XCTAssertEqual(row.bottom, bottom, accuracy: 0.05, "\(label): the foot of its row")
+                if abs(top - wanted(index).top) < 0.01, abs(bottom - wanted(index).bottom) < 0.01 {
+                    whole += 1
+                    XCTAssertEqual(row.bottom - row.top, lines[index].box + lines[index].leading, accuracy: 0.05,
+                                   "\(label): a row is one line pitch tall")
+                    XCTAssertEqual((row.top + row.bottom) / 2, lines[index].fragment.minY + lines[index].box * (0.5 + center),
+                                   accuracy: 0.05, "\(label): the row is centered on the weight of the text")
+                }
+                if index + 1 < lines.count, follows(index + 1, index),
+                   let next = stack.manager.paintedRow(forGlyphAt: lines[index + 1].glyphs.location) {
+                    XCTAssertEqual(row.bottom, next.top, accuracy: 0.001, "\(label): its row ends where the next one starts")
+                }
+            }
+            XCTAssertGreaterThan(whole, 2, "page \(number): no line of it has a whole row to test")
+        }
+    }
+
+    /// What a highlight looks like, read off the drawn page. Page 602 with the bars folded: three
+    /// short surahs whose lines carry leading. Quraysh is lit, its first ayah tapped.
+    @MainActor
+    func testAHighlightHasAirRoundItsWordsAndRoundCorners() async {
+        typealias Stack = (storage: NSTextStorage, manager: MushafPageLayoutManager, container: NSTextContainer)
+        let pages = await pages()
+        let page = drawn(pages[601], height: Self.heights[1])
+        func range(_ surah: Int, _ ayah: Int) -> NSRange {
+            page.ranges.first { $0.surahID == surah && $0.ayahID == ayah }?.range ?? NSRange(location: 0, length: 0)
+        }
+        let red = UIColor(red: 1, green: 0, blue: 0, alpha: 1)
+        let green = UIColor(red: 0, green: 1, blue: 0, alpha: 1)
+        let blue = UIColor(red: 0, green: 0, blue: 1, alpha: 1)
+        let isRed: ([UInt8]) -> Bool = { $0[0] > 200 && $0[1] < 50 && $0[2] < 50 && $0[3] > 200 }
+        let isGreen: ([UInt8]) -> Bool = { $0[1] > 200 && $0[0] < 50 && $0[2] < 50 && $0[3] > 200 }
+        let isBlue: ([UInt8]) -> Bool = { $0[2] > 200 && $0[0] < 50 && $0[1] < 50 && $0[3] > 200 }
+        let isBare: ([UInt8]) -> Bool = { $0[3] < 10 }
+        let nowhere = NSRange(location: NSNotFound, length: 0)
+        /// Where `characters` lie on the line that holds the character at `anchor` (their first).
+        func extent(of characters: NSRange, in stack: Stack, onLineOf anchor: Int? = nil) -> CGRect {
+            var line = NSRange(location: 0, length: 0)
+            _ = stack.manager.lineFragmentRect(forGlyphAt: stack.manager.glyphIndexForCharacter(at: anchor ?? characters.location),
+                                               effectiveRange: &line)
+            let glyphs = NSIntersectionRange(stack.manager.glyphRange(forCharacterRange: characters, actualCharacterRange: nil), line)
+            var found = CGRect.null
+            stack.manager.enumerateEnclosingRects(forGlyphRange: glyphs, withinSelectedGlyphRange: nowhere, in: stack.container) { rect, _ in
+                found = found.union(rect)
+            }
+            return found
+        }
+        let string = page.text.string as NSString
+        let tapped = MushafPageTextView.closingAtTheNumber(range(106, 1), in: string, evenAtItsEnd: true)
+        let closing = MushafPageTextView.closingAtTheNumber(range(106, 4), in: string, evenAtItsEnd: true)
+
+        // Quraysh lit whole, its first ayah tapped.
+        let lit = NSMutableAttributedString(attributedString: page.text)
+        MushafPageTextView.layPaint(on: lit, washes: (1...4).map { (range(106, $0), red) },
+                                    tints: [(range(106, 1), blue)], word: nil)
+        let stack = pageStack(lit)
+        var boxes: [CGFloat] = []
+        stack.manager.enumerateLineFragments(forGlyphRange: NSRange(location: 0, length: stack.manager.numberOfGlyphs)) { _, _, _, glyphs, _ in
+            let first = stack.manager.characterIndexForGlyph(at: glyphs.location)
+            guard first < lit.length, let style = lit.attribute(.paragraphStyle, at: first, effectiveRange: nil) as? NSParagraphStyle,
+                  style.maximumLineHeight > 0, abs(style.maximumLineHeight - style.minimumLineHeight) < 0.01 else { return }
+            boxes.append(style.maximumLineHeight)
+        }
+        boxes.sort()
+        guard tapped.length > 4, closing.length > 4, !boxes.isEmpty,
+              let style = lit.attribute(.paragraphStyle, at: tapped.location, effectiveRange: nil) as? NSParagraphStyle,
+              let first = stack.manager.paintedRow(forGlyphAt: stack.manager.glyphIndexForCharacter(at: tapped.location)),
+              let last = stack.manager.paintedRow(forGlyphAt: stack.manager.glyphIndexForCharacter(at: NSMaxRange(closing) - 1)),
+              last.top > first.bottom - 0.01 else {
+            XCTFail("Quraysh is not set on several lines of page 602")
+            return
+        }
+        XCTAssertGreaterThan(style.lineSpacing, 3, "page 602 folded no longer carries leading under its lines: pick another page")
+        // The page's own line box sets the padding and the rounding, as it does in the painter.
+        let body = boxes[boxes.count / 2]
+        let padding = MushafPageLayoutManager.sidePadding(forLineBox: body)
+        let radius = MushafPageLayoutManager.cornerRadius(forLineBox: body)
+        XCTAssertGreaterThanOrEqual(padding, 3)
+        XCTAssertLessThanOrEqual(padding, 5.5)
+        XCTAssertGreaterThan(radius, padding, "a corner is rounder than the padding is wide")
+        XCTAssertLessThanOrEqual(radius, 8)
+        let middle = (first.top + first.bottom) / 2
+        // The tapped ayah on its line: from its first letter, at the right margin, to its number.
+        let ayah = extent(of: tapped, in: stack)
+        let gap = extent(of: NSRange(location: NSMaxRange(tapped), length: 1), in: stack)
+        let close = extent(of: closing, in: stack, onLineOf: NSMaxRange(closing) - 1)
+        var firstLine = NSRange(location: 0, length: 0)
+        let used = stack.manager.lineFragmentUsedRect(forGlyphAt: stack.manager.glyphIndexForCharacter(at: tapped.location),
+                                                      effectiveRange: &firstLine)
+        guard !ayah.isNull, !gap.isNull, !close.isNull, ayah.width > 40, gap.width > 3,
+              ayah.maxX > Self.measure - 2.5, used.minX < 2.5 else {
+            XCTFail("106:1 no longer opens a full line of page 602: pick another ayah")
+            return
+        }
+        let tintEdge = ayah.minX - min(padding, gap.width / 2)
+        let inWord = ayah.maxX - 30
+        let inWash = gap.minX - 20
+        let left = -padding, right = Self.measure + padding
+
+        var paint = backgroundPaint(of: stack.manager, container: stack.container)
+        // Up and down: the whole row, and nothing over or under the block.
+        XCTAssertTrue(isBlue(paint(inWord, middle)), "the tapped ayah is tinted")
+        XCTAssertTrue(isBlue(paint(inWord, first.top + 1)), "the tint fills its row to the top")
+        XCTAssertTrue(isBlue(paint(inWord, first.bottom - 1)), "the tint fills its row to the foot")
+        XCTAssertTrue(isBare(paint(inWash, first.top - 1)), "nothing is painted over the lit surah's first row")
+        XCTAssertTrue(isRed(paint(inWash, first.top + 1)), "the lit surah starts at its first row's top")
+        XCTAssertTrue(isRed(paint(inWash, first.bottom)), "a lit surah is one block from line to line")
+        XCTAssertTrue(isRed(paint(close.midX, last.bottom - 1)), "the lit surah's last row is lit to its foot")
+        XCTAssertTrue(isBare(paint(close.midX, last.bottom + 1)), "nothing is painted under the lit surah's last row")
+        // Side to side: a little padding past the number, and the lit surah carries on after it.
+        XCTAssertTrue(isBlue(paint(ayah.minX + 2, middle)), "the number itself is tinted")
+        XCTAssertTrue(isBlue(paint(tintEdge + 1, middle)), "the tint takes its padding past the number")
+        XCTAssertTrue(isRed(paint(tintEdge - 1.5, middle)), "the tint stops a padding past its number, and the lit surah carries on")
+        // At a margin the paint reaches a padding past the column, on both sides.
+        XCTAssertTrue(isRed(paint(left + 1, middle)), "the wash reaches past the column on the left")
+        XCTAssertTrue(isBare(paint(left - 1, middle)), "and no further than its padding")
+        XCTAssertTrue(isBlue(paint(right - 1, middle)), "the tint reaches past the column on the right")
+        XCTAssertTrue(isBare(paint(right + 1, middle)), "and no further than its padding")
+        // The corners: the block's own are round, and the wash shows in the tint's inner ones.
+        XCTAssertTrue(isBare(paint(left + 0.6, first.top + 0.6)), "the lit surah's top left corner is round")
+        XCTAssertTrue(isRed(paint(left + radius, first.top + radius)), "and filled inside the rounding")
+        XCTAssertTrue(isBare(paint(right - 0.6, first.top + 0.6)), "the tint's corner at the block's corner is round")
+        XCTAssertTrue(isBlue(paint(right - radius, first.top + radius)), "and filled inside the rounding")
+        XCTAssertTrue(isRed(paint(tintEdge + 0.6, first.bottom - 0.6)), "the wash shows in the tint's lower inner corner")
+        XCTAssertTrue(isRed(paint(tintEdge + 0.6, first.top + 0.6)), "the wash shows in the tint's upper inner corner")
+        // A centered closing line: its wash runs to both margins all the same.
+        if lit.attribute(.mushafWashFillsMeasure, at: NSMaxRange(closing) - 1, effectiveRange: nil) != nil {
+            let lastMiddle = (last.top + last.bottom) / 2
+            XCTAssertTrue(isRed(paint(left + 1, lastMiddle)), "a centered closing line's wash reaches the left margin")
+            XCTAssertTrue(isRed(paint(right - 1, lastMiddle)), "a centered closing line's wash reaches the right margin")
+        }
+
+        // The tapped ayah alone.
+        let alone = NSMutableAttributedString(attributedString: page.text)
+        MushafPageTextView.layPaint(on: alone, washes: [], tints: [(range(106, 1), blue)], word: nil)
+        let single = pageStack(alone)
+        paint = backgroundPaint(of: single.manager, container: single.container)
+        XCTAssertTrue(isBlue(paint(inWord, middle)), "the tapped ayah is tinted")
+        XCTAssertTrue(isBlue(paint(inWord, first.top + 1)) && isBlue(paint(inWord, first.bottom - 1)), "the tint fills its row")
+        XCTAssertTrue(isBare(paint(inWord, first.top - 1)) && isBare(paint(inWord, first.bottom + 1)), "and nothing over or under it")
+        XCTAssertTrue(isBlue(paint(tintEdge + 1, middle)), "the tint takes its padding past the number")
+        XCTAssertTrue(isBare(paint(tintEdge - 1.5, middle)), "the tint stops a padding past its number")
+        XCTAssertTrue(isBare(paint(tintEdge + 0.6, first.bottom - 0.6)), "a tint's corners are round")
+        XCTAssertTrue(isBlue(paint(tintEdge + radius, first.bottom - radius)), "and filled inside the rounding")
+
+        // Two washes that meet in a gap split it, on a straight edge: the outline they share is
+        // rounded, the edge between them is not.
+        let two = NSMutableAttributedString(attributedString: page.text)
+        MushafPageTextView.layPaint(on: two, washes: [(range(106, 1), red), (range(106, 2), green)], tints: [], word: nil)
+        let pair = pageStack(two)
+        paint = backgroundPaint(of: pair.manager, container: pair.container)
+        for y in [first.top + 0.6, middle] {
+            XCTAssertTrue(isRed(paint(gap.midX + 1.5, y)), "106:1's wash has the half of the gap by its number (y \(y))")
+            XCTAssertTrue(isGreen(paint(gap.midX - 1.5, y)), "106:2's wash has the half of the gap by its first word (y \(y))")
+        }
+
+        // An ayah over two lines is one block where its lines lie over each other. The ayah is
+        // found, not named, so a refit that moves the page's line breaks does not quietly empty
+        // this part of the test.
+        func lineCount(_ characters: NSRange) -> Int {
+            var count = 0
+            single.manager.enumerateLineFragments(forGlyphRange: single.manager.glyphRange(forCharacterRange: characters, actualCharacterRange: nil)) {
+                _, _, _, _, _ in count += 1
+            }
+            return count
+        }
+        guard let wrapped = page.ranges.first(where: {
+            $0.ayahID > 0 && lineCount(MushafPageTextView.closingAtTheNumber($0.range, in: string, evenAtItsEnd: true)) == 2
+        }) else { return }
+        let closed = MushafPageTextView.closingAtTheNumber(wrapped.range, in: string, evenAtItsEnd: true)
+        let both = NSMutableAttributedString(attributedString: page.text)
+        MushafPageTextView.layPaint(on: both, washes: [], tints: [(wrapped.range, blue)], word: nil)
+        let block = pageStack(both)
+        let upper = extent(of: closed, in: block)
+        let lower = extent(of: closed, in: block, onLineOf: NSMaxRange(closed) - 1)
+        guard !upper.isNull, !lower.isNull, lower.minY > upper.minY,
+              let upperRow = block.manager.paintedRow(forGlyphAt: block.manager.glyphIndexForCharacter(at: closed.location)) else { return }
+        paint = backgroundPaint(of: block.manager, container: block.container)
+        // The upper line holds the ayah's opening words (its left part), the lower its close (its
+        // right part): they need not lie over each other at all.
+        let sharedLeft = max(upper.minX, lower.minX), sharedRight = min(upper.maxX, lower.maxX)
+        if sharedLeft + 3 * radius < sharedRight {
+            let x = (sharedLeft + sharedRight) / 2
+            XCTAssertTrue(isBlue(paint(x, upperRow.bottom - 0.6)) && isBlue(paint(x, upperRow.bottom + 0.6)),
+                          "an ayah over two lines is one block where its lines lie over each other")
+        }
+        if upper.minX + 3 * radius < lower.minX {
+            XCTAssertTrue(isBlue(paint(upper.minX + radius, upperRow.bottom - 1)), "the ayah's first line is tinted to its left end")
+            XCTAssertTrue(isBare(paint(upper.minX + radius, upperRow.bottom + 1)), "nothing is painted under it where the second line stops short")
+        }
+    }
+
+    /// The outline of a painted shape: everything its rects cover, every corner rounded.
+    func testAPaintedShapesOutline() {
+        func holds(_ path: CGPath, _ x: CGFloat, _ y: CGFloat) -> Bool { path.contains(CGPoint(x: x, y: y), using: .winding) }
+        func loops(_ path: CGPath) -> Int {
+            var count = 0
+            path.applyWithBlock { if $0.pointee.type == .closeSubpath { count += 1 } }
+            return count
+        }
+        /// An arc's ends land a hair off the edge they are tangent to, so the box is compared loosely.
+        func spans(_ path: CGPath, _ rect: CGRect) -> Bool {
+            let box = path.boundingBoxOfPath
+            return abs(box.minX - rect.minX) < 0.01 && abs(box.minY - rect.minY) < 0.01
+                && abs(box.maxX - rect.maxX) < 0.01 && abs(box.maxY - rect.maxY) < 0.01
+        }
+        // One rect.
+        let one = MushafPaintOutline.path(around: [CGRect(x: 10, y: 10, width: 100, height: 40)], radius: 6)
+        XCTAssertTrue(holds(one, 60, 30))
+        XCTAssertFalse(holds(one, 10.6, 10.6), "an outer corner is rounded off")
+        XCTAssertTrue(holds(one, 16, 16))
+        XCTAssertTrue(spans(one, CGRect(x: 10, y: 10, width: 100, height: 40)), "rounding a corner moves no edge")
+        XCTAssertEqual(loops(one), 1)
+        // The same, square.
+        XCTAssertTrue(holds(MushafPaintOutline.path(around: [CGRect(x: 10, y: 10, width: 100, height: 40)], radius: 0), 10.6, 10.6))
+        // A staircase: a full line over a shorter one. Its inner corner is filled in as a fillet.
+        let stairs = MushafPaintOutline.path(around: [CGRect(x: 0, y: 0, width: 100, height: 20), CGRect(x: 0, y: 20, width: 60, height: 20)], radius: 4)
+        XCTAssertTrue(holds(stairs, 80, 10) && holds(stairs, 30, 30))
+        XCTAssertFalse(holds(stairs, 80, 30))
+        XCTAssertTrue(holds(stairs, 60.8, 20.8), "an inner corner is rounded too: a fillet")
+        XCTAssertFalse(holds(stairs, 63, 23), "and only a fillet")
+        XCTAssertEqual(loops(stairs), 1, "two rows of one color are one shape")
+        // Rects that lie over each other, and rects that only abut: one shape either way.
+        let over = MushafPaintOutline.path(around: [CGRect(x: 0, y: 0, width: 50, height: 20), CGRect(x: 30, y: 0, width: 50, height: 20),
+                                                    CGRect(x: 80, y: 0, width: 20, height: 20)], radius: 3)
+        XCTAssertEqual(loops(over), 1)
+        XCTAssertTrue(holds(over, 40, 10) && holds(over, 80, 0.5), "no corner is cut where two rects meet in a straight line")
+        XCTAssertTrue(spans(over, CGRect(x: 0, y: 0, width: 100, height: 20)))
+        // A step shorter than two radii takes a smaller rounding, so two roundings never cross.
+        let step = MushafPaintOutline.path(around: [CGRect(x: 0, y: 0, width: 100, height: 20), CGRect(x: 0, y: 20, width: 98, height: 20)], radius: 6)
+        XCTAssertTrue(holds(step, 97, 21) && holds(step, 50, 39))
+        XCTAssertTrue(holds(step, 99.5, 19.5), "a short step's corner is cut by half the step at most")
+        XCTAssertFalse(holds(step, 99.9, 19.9))
+        XCTAssertFalse(holds(step, 97.8, 39.8), "the long corner beside it keeps its full rounding")
+        // Two rects that touch at a corner only are two shapes.
+        let apart = MushafPaintOutline.path(around: [CGRect(x: 0, y: 0, width: 40, height: 20), CGRect(x: 40, y: 20, width: 40, height: 20)], radius: 4)
+        XCTAssertEqual(loops(apart), 2)
+        XCTAssertFalse(holds(apart, 39.6, 19.6), "each keeps its own rounded corner")
+        XCTAssertTrue(holds(apart, 20, 10) && holds(apart, 60, 30))
+        // A ring has a hole.
+        let ring = MushafPaintOutline.path(around: [CGRect(x: 0, y: 0, width: 60, height: 20), CGRect(x: 0, y: 20, width: 20, height: 20),
+                                                    CGRect(x: 40, y: 20, width: 20, height: 20), CGRect(x: 0, y: 40, width: 60, height: 20)], radius: 3)
+        XCTAssertEqual(loops(ring), 2)
+        XCTAssertTrue(holds(ring, 10, 30))
+        XCTAssertFalse(holds(ring, 30, 30), "the middle of a ring is not painted")
+        // Nothing at all.
+        XCTAssertTrue(MushafPaintOutline.path(around: [], radius: 4).isEmpty)
+    }
+}
+
+/// A mushaf page a reader can see is drawn as itself, never as a loading placeholder (Abu, 2026-12-12:
+/// "I NEVER WANT PROGRESS VIEW TO HAPPEN").
+///
+/// The page view used to fall back to a placeholder whenever it had neither a cached render nor a
+/// stand-in, and three ordinary things left it with neither: a typed Go to Page, a run of turns
+/// quicker than the background fits, and memory pressure emptying the cache under the page being
+/// read. `MushafPageRenderCache.renderNow` makes the page on the spot for a page ON SCREEN, at any
+/// band, and a memory warning keeps the renders of the pages the pager has mounted.
+final class MushafPageOnScreenTests: XCTestCase {
+    /// A band no reader rests in and no pager has reported: nothing here is proven, cached or stored.
+    private static let width: CGFloat = 371
+    private static let height: CGFloat = 487
+
+    /// The pages of the riwayah on display (the render cache refuses any other pagination).
+    @MainActor
+    private func pages() async throws -> [MushafPage] {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let settings = Settings.shared
+        try XCTSkipIf(settings.resolvedMushafPageLanguage.isPDF, "the printed facsimile composes no pages")
+        return MushafPagination.pages(quran: data.quran, qiraah: settings.displayQiraahForArabic)
+    }
+
+    @MainActor
+    func testAPageOnScreenIsDrawnWithNothingComposed() async throws {
+        let pages = try await pages()
+        for number in [7, 300, 603] {
+            guard let page = pages.first(where: { $0.page == number }) else { return XCTFail("no page \(number)") }
+            XCTAssertNil(MushafPageRenderCache.renderedIfAvailable(page: page, width: Self.width, height: Self.height),
+                         "page \(number): the band was meant to be one nothing is cached for")
+            // Out of sight (a neighbour typeset ahead of a swipe): nothing is made on the main thread.
+            XCTAssertNil(MushafPageRenderCache.renderNow(page: page, width: Self.width, height: Self.height, onScreen: false),
+                         "page \(number): a page nobody can see was fitted on the spot")
+            // On screen: the page, whatever the band and with no fit numbers stored for it.
+            let rendered = MushafPageRenderCache.renderNow(page: page, width: Self.width, height: Self.height)
+            XCTAssertNotNil(rendered, "page \(number) on screen had nothing to draw")
+            XCTAssertGreaterThan(rendered?.text.length ?? 0, 0, "page \(number) was drawn empty")
+            XCTAssertTrue(MushafPageRenderCache.renderedIfAvailable(page: page, width: Self.width, height: Self.height) === rendered,
+                          "page \(number): the render made on the spot is not the one the next pass finds")
+        }
+    }
+
+    #if DEBUG
+    @MainActor
+    func testAMemoryWarningKeepsThePagesOnScreen() async throws {
+        let pages = try await pages()
+        let height = Self.height + 9
+        let numbers = Array(20...29)
+        // Composed in reading order, so the last are the newest: the pages a pager would have mounted.
+        for number in numbers {
+            guard let page = pages.first(where: { $0.page == number }) else { return XCTFail("no page \(number)") }
+            XCTAssertNotNil(MushafPageRenderCache.renderNow(page: page, width: Self.width, height: height))
+        }
+        MushafPageRenderCache.noteShown(width: Self.width, height: height)
+        // Memory pressure: the warning's purge, and the cache shedding everything by itself.
+        MushafPageRenderCache.purgeFallbackRenders()
+        MushafPageRenderCache.debugEmptyCache()
+
+        for number in numbers.suffix(3) {
+            guard let page = pages.first(where: { $0.page == number }) else { continue }
+            XCTAssertNotNil(MushafPageRenderCache.renderedIfAvailable(page: page, width: Self.width, height: height),
+                            "page \(number) was just on screen and lost its render to the purge")
+        }
+        // The purge still frees what no page is showing.
+        if let oldest = pages.first(where: { $0.page == numbers[0] }) {
+            XCTAssertNil(MushafPageRenderCache.renderedIfAvailable(page: oldest, width: Self.width, height: height))
+            XCTAssertNil(MushafPageRenderCache.nearestRendered(page: oldest, width: Self.width, height: height))
+        }
+    }
+    #endif
 }

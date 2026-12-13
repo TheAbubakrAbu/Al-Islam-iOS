@@ -219,6 +219,11 @@ struct SkyView: View {
     /// the card was hidden or the app sat in the background.
     @State private var clockAnchor = Date()
 
+    #if DEBUG
+    /// `-fakeAdhanSequence` runs once per launch, however often the row re-appears.
+    private static var debugSequenceStarted = false
+    #endif
+
     /// Horizontal row inset, measured off the sections around this card rather than assumed. A grouped row
     /// already carries the list's own 20pt margin, so the card adds nothing; a plain row carries none, and
     /// its neighbours (the location pill, the prayer tiles) sit at 19.33pt. On the wrapper, not the card:
@@ -237,6 +242,9 @@ struct SkyView: View {
         // made this card sit inset from every other section. Plain rows carry almost none, so without this
         // the card bleeds out past the sections above and below it.
         .listRowInsets(EdgeInsets(top: 6, leading: sideInset, bottom: 6, trailing: sideInset))
+        #if DEBUG
+        .background { if SkyScrubProbe.isEnabled { SkyScrubProbeView() } }
+        #endif
         .onAppear {
             isOnScreen = true
             clockAnchor = Date()
@@ -251,6 +259,24 @@ struct SkyView: View {
             // `-fakeAdhanPending <name>`: the same for the tap-to-play offer, the third branch.
             if let index = args.firstIndex(of: "-fakeAdhanPending"), args.indices.contains(index + 1) {
                 ForegroundAdhanPlayer.shared.debugSetPending(args[index + 1])
+            }
+            // `-fakeAdhanSequence <name>`: the banner's whole life with the app already running, so
+            // each step can be filmed: the offer rises (2 s), a tap on Play turns it into the playing
+            // card (5 s), the adhan ends (9 s), and a new one starts straight into playing (11 s).
+            if !Self.debugSequenceStarted,
+               let index = args.firstIndex(of: "-fakeAdhanSequence"), args.indices.contains(index + 1) {
+                Self.debugSequenceStarted = true
+                let name = args[index + 1]
+                let player = ForegroundAdhanPlayer.shared
+                let steps: [(TimeInterval, () -> Void)] = [
+                    (2, { player.debugSetPending(name) }),
+                    (5, { player.debugSetPending(nil); player.debugSetPlaying(name) }),
+                    (9, { player.debugSetPlaying(nil) }),
+                    (11, { player.debugSetPlaying(name) }),
+                ]
+                for (delay, step) in steps {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: step)
+                }
             }
             #endif
         }
@@ -420,9 +446,6 @@ struct SkyCard: View {
     /// matched in, so on iOS 18 the viewer grows out of that moon and shrinks back into it.
     @State private var moonViewer: MoonViewerRequest?
     @Namespace private var moonZoom
-    /// When the touch now on the card began: a TAP on the night's moon opens the viewer, while a hold
-    /// or a drag that starts on it scrubs as it always has.
-    @State private var touchBegan: Date?
     // (VoiceOver's focus on the arc is `DayPreviewFocus`'s, not the card's: see it for why.)
     /// The night's trough never dips closer than this to the card's bottom edge.
     private static let troughInset: CGFloat = 8
@@ -1069,11 +1092,27 @@ struct SkyCard: View {
                 }
             }
             .contentShape(Rectangle())
-            .gesture(dragGesture(in: rect, window: window, liveMoon: liveMoonPoint(curve: curve, window: window, shape: shape, rect: rect)))
+            // Sideways scrubs the sun; up and down scrolls the tab (`SkyScrubInput`). It used to be a
+            // DragGesture from the first touch, which took every swipe that began on the card, so the
+            // tab would not scroll from the countdown (Abu, 2026-12-12).
+            .modifier(SkyScrubInput(
+                onChanged: { location in scrub(toX: location.x, in: rect, window: window) },
+                onEnded: { scrubber.end() }
+            ))
+            // A tap ON the night's moon opens it up close. A tap no longer scrubs at all, so the card
+            // stays still under it.
+            .simultaneousGesture(
+                SpatialTapGesture().onEnded { tap in
+                    guard let moon = liveMoonPoint(curve: curve, window: window, shape: shape, rect: rect),
+                          hypot(tap.location.x - moon.x, tap.location.y - moon.y) < 26 else { return }
+                    openMoonViewer(from: "arc")
+                }
+            )
             // VoiceOver cannot drag, so the arc is also an adjustable element: a swipe up or down moves
             // the sun to the next or previous prayer, the same preview a drag gives (the sky, the moon
             // and the list's highlight all follow). "Back to Now", or leaving the arc, returns to live.
             .accessibilityElement(children: .ignore)
+            .accessibilityIdentifier("skyDayPreview")
             .accessibilityLabel("Day Preview")
             .accessibilityValue(dayPreviewValue)
             .accessibilityHint("Swipe up or down to move the sun to each prayer time.")
@@ -1182,31 +1221,16 @@ struct SkyCard: View {
 
     // MARK: Interaction
 
-    private func dragGesture(in rect: CGRect, window: SolarWindow, liveMoon: CGPoint?) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                if !scrubber.isScrubbing {
-                    settings.hapticFeedback()
-                    scrubber.begin(timeline: highlightTimeline)
-                    touchBegan = value.time
-                }
-                let fraction = fractionOf(x: value.location.x, in: rect)
-                scrubber.scrub(to: window.date(atFraction: fraction))
-            }
-            .onEnded { value in
-                scrubber.end()
-                // A quick tap ON the night's moon opens it up close. The scrub it began was at the
-                // moon's own position, so the card barely stirs before the viewer covers it; a drag
-                // or a hold still only scrubs.
-                let began = touchBegan
-                touchBegan = nil
-                guard let liveMoon, let began, value.time.timeIntervalSince(began) < 0.4 else { return }
-                let moved = hypot(value.translation.width, value.translation.height)
-                let offMoon = hypot(value.startLocation.x - liveMoon.x, value.startLocation.y - liveMoon.y)
-                if moved < 10, offMoon < 26 {
-                    openMoonViewer(from: "arc")
-                }
-            }
+    /// One step of a scrub: the sun to the moment under the finger's x.
+    private func scrub(toX x: CGFloat, in rect: CGRect, window: SolarWindow) {
+        if !scrubber.isScrubbing {
+            settings.hapticFeedback()
+            scrubber.begin(timeline: highlightTimeline)
+            #if DEBUG
+            SkyScrubProbe.shared.noteScrub()
+            #endif
+        }
+        scrubber.scrub(to: window.date(atFraction: fractionOf(x: x, in: rect)))
     }
 
     private func fractionOf(x: CGFloat, in rect: CGRect) -> Double {
@@ -1233,4 +1257,175 @@ struct SkyCard: View {
         )
     }
 }
+
+// MARK: - Scrub or scroll
+
+/// Whether a touch on the sky card is a scrub or a scroll, judged from its first few points of travel
+/// (Abu, 2026-12-12: swiping up and down on the countdown moved the sun instead of the tab).
+///
+/// The card sits in the Adhan tab's scrolling list, so most swipes that start on it are someone
+/// scrolling past. Only a mostly sideways movement scrubs: within `maxScrubAngle` of horizontal.
+/// Anything steeper is left to the list, which scrolls as it does everywhere else. Once a scrub has
+/// begun it stays a scrub to the end, however the finger wanders, since only its x moves the sun.
+enum SkyScrubDirection {
+    /// How far the finger travels, in points, before its direction is judged. Under the list's own
+    /// pan threshold, so the call is made before the list can claim a sideways swipe.
+    static let decisionDistance: CGFloat = 8
+
+    /// The steepest movement, in degrees from horizontal, that still scrubs. Below 45 so a thumb's
+    /// slanted scroll (often 50 to 70 degrees) always scrolls; a scrub is a sideways stroke.
+    static let maxScrubAngle: Double = 35
+
+    /// Nil until the finger has travelled `decisionDistance`; then true for a scrub, false for a scroll.
+    static func verdict(dx: CGFloat, dy: CGFloat) -> Bool? {
+        guard max(abs(dx), abs(dy)) >= decisionDistance else { return nil }
+        return isSideways(dx: dx, dy: dy)
+    }
+
+    /// Whether a movement lies within `maxScrubAngle` of horizontal, however short it is.
+    static func isSideways(dx: CGFloat, dy: CGFloat) -> Bool {
+        Double(abs(dy)) <= Double(abs(dx)) * tan(maxScrubAngle * .pi / 180)
+    }
+}
+
+/// The sky card's scrub input: `SkyScrubDirection` decides, and only a scrub reaches the card.
+private struct SkyScrubInput: ViewModifier {
+    let onChanged: (CGPoint) -> Void
+    let onEnded: () -> Void
+
+    /// The fallback drag's verdict for the touch now down (iOS 16 and 17).
+    @State private var fallbackVerdict: Bool?
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            // A UIKit recognizer, because only UIKit lets a gesture FAIL early: a vertical swipe makes
+            // it give up before the list's pan begins, so the list scrolls as if the card were not
+            // there. A SwiftUI DragGesture has no way to decline a touch once it is watching it.
+            content.gesture(SkyScrubGesture(onChanged: onChanged, onEnded: onEnded))
+        } else {
+            // Before iOS 18 a SwiftUI gesture cannot host a UIKit recognizer. The drag waits for the
+            // same distance and then ignores a vertical swipe, so at least the sun never moves for one.
+            content.gesture(
+                DragGesture(minimumDistance: SkyScrubDirection.decisionDistance)
+                    .onChanged { value in
+                        if fallbackVerdict == nil {
+                            fallbackVerdict = SkyScrubDirection.isSideways(
+                                dx: value.translation.width, dy: value.translation.height)
+                        }
+                        if fallbackVerdict == true { onChanged(value.location) }
+                    }
+                    .onEnded { _ in
+                        if fallbackVerdict == true { onEnded() }
+                        fallbackVerdict = nil
+                    }
+            )
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+private struct SkyScrubGesture: UIGestureRecognizerRepresentable {
+    let onChanged: (CGPoint) -> Void
+    let onEnded: () -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> SkyScrubRecognizer {
+        SkyScrubRecognizer()
+    }
+
+    func handleUIGestureRecognizerAction(_ recognizer: SkyScrubRecognizer, context: Context) {
+        switch recognizer.state {
+        case .began, .changed:
+            onChanged(context.converter.localLocation)
+        case .ended, .cancelled:
+            onEnded()
+        default:
+            break
+        }
+    }
+}
+
+/// One finger, judged by `SkyScrubDirection`: it begins on a sideways movement and fails on anything
+/// steeper, which hands the touch to the list's scrolling.
+private final class SkyScrubRecognizer: UIGestureRecognizer {
+    private var start: CGPoint?
+
+    private var isActive: Bool { state == .began || state == .changed }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesBegan(touches, with: event)
+        guard start == nil else {
+            // A second finger joining a scrub is not part of it.
+            touches.forEach { ignore($0, for: event) }
+            return
+        }
+        guard touches.count == 1, let touch = touches.first else {
+            state = .failed
+            return
+        }
+        start = touch.location(in: nil)
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesMoved(touches, with: event)
+        guard let start, let touch = touches.first else { return }
+        if isActive {
+            state = .changed
+            return
+        }
+        guard state == .possible else { return }
+        let point = touch.location(in: nil)
+        switch SkyScrubDirection.verdict(dx: point.x - start.x, dy: point.y - start.y) {
+        case .some(true): state = .began
+        case .some(false): state = .failed
+        case .none: break
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesEnded(touches, with: event)
+        state = isActive ? .ended : .failed
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesCancelled(touches, with: event)
+        state = isActive ? .cancelled : .failed
+    }
+
+    override func reset() {
+        super.reset()
+        start = nil
+    }
+}
+
+#if DEBUG
+/// "-skyScrubProbe": how many scrubs the sky card has begun, on an invisible accessibility element,
+/// for `SkyScrubSwipeTests`. A scrub leaves nothing behind once the finger lifts (the sun goes back
+/// to now), so a UI test that swipes across the card has no other way to tell whether the card took
+/// the swipe or let the tab scroll.
+@MainActor
+final class SkyScrubProbe: ObservableObject {
+    static let shared = SkyScrubProbe()
+    nonisolated static let isEnabled = ProcessInfo.processInfo.arguments.contains("-skyScrubProbe")
+    @Published fileprivate(set) var scrubs = 0
+
+    fileprivate func noteScrub() {
+        guard Self.isEnabled else { return }
+        scrubs += 1
+    }
+}
+
+private struct SkyScrubProbeView: View {
+    @ObservedObject private var probe = SkyScrubProbe.shared
+
+    var body: some View {
+        Color.clear
+            .frame(width: 1, height: 1)
+            .accessibilityElement()
+            .accessibilityIdentifier("skyScrubProbe")
+            .accessibilityLabel("sky scrub probe")
+            .accessibilityValue("scrubs=\(probe.scrubs)")
+            .allowsHitTesting(false)
+    }
+}
+#endif
 #endif

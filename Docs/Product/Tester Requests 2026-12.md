@@ -38,7 +38,7 @@ Each prayer's notification now says when its time ends, for example "Time for Dh
 
 **We built:** one setting instead of a new widget. The existing countdown widgets count to the optional prayers.
 
-- **Setting:** "Include Optional Prayers in Widgets" in Prayer Settings → Optional Prayers. It's off by default.
+- **Setting:** "Include Optional Prayers in Widgets" in Prayer Settings → Optional Prayers. On by default since 2026-12-12 (it was off at first); it does nothing until an optional time is turned on.
 - **It follows the person's own choices:** with the setting on, widgets count to whichever optional prayers the person has turned on (Duhaa, Islamic Midnight, Last Third).
   - With Islamic Midnight on, the countdown after Isha shows "Next: Islamic Midnight", and then Fajr.
   - With Duhaa on, it shows Duhaa after sunrise, and then Dhuhr.

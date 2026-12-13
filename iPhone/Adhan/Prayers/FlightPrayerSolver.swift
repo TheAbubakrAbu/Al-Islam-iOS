@@ -27,6 +27,16 @@ import Adhan
 //    apart, and a fast westbound aircraft in high latitudes can hold the sun still or bring it
 //    back up after it has set. A prayer is taken at the FIRST time its sign appears: what came
 //    in has come in, and the sun returning does not undo it.
+// 3. THE SUN MAY NOT RISE, OR NOT SET. A winter route over the Arctic (Los Angeles to Dubai in
+//    December) leaves after Isha, crosses the polar night and lands in the middle of the next
+//    night: the passenger's own sky never shows a sun, while a whole day passes on the ground
+//    beneath. Five prayers are owed in every day and night, and where the sky gives no sign for
+//    them they are estimated from the nearest place where it does (the scholars' ruling for the
+//    lands of the midnight sun, and what the ground's own list does: `Settings.polarFallbackTimes`).
+//    So past the latitude where the sun stops rising, or stops setting, the sky is read at the
+//    nearest latitude on the same meridian where it still does (`FlightPrayerRules.skyLatitude`),
+//    and the board says so beside each prayer it gave. (Until 2026-12-12 nothing was worked out
+//    for such a stretch, and that flight's board showed one Fajr in fifteen hours.)
 
 enum FlightPrayerKind: String, CaseIterable, Codable {
     case fajr, sunrise, dhuhr, asr, maghrib, isha
@@ -82,6 +92,25 @@ struct FlightPrayerRules {
     static func horizonDip(altitude: Double) -> Double {
         altitude > 0 ? 2.076 * altitude.squareRoot() / 60 : 0
     }
+
+    /// How far short of the latitude where the sun stops rising (or setting) the stand-in sky is
+    /// read. With it the stand-in is 65 degrees at the solstices, the latitude the ground's list
+    /// uses for a place in polar day or night (`Settings.polarFallbackTimes`), and a day there
+    /// is long enough to hold a Dhuhr and an Asr apart.
+    static let polarMargin = 1.56
+
+    /// The latitude whose sky is read for an aircraft at `latitude`: its own, unless the sun does
+    /// not rise there today (the winter side of the Earth, past 90 less the sun's declination) or
+    /// does not set there (the summer side; from a height the sun is seen further round the
+    /// Earth, so that begins lower by the horizon's `dip`). Past either, the nearest latitude on
+    /// the same meridian where it still does both. Continuous in the latitude, so crossing the
+    /// line moves no prayer by a jump.
+    static func skyLatitude(for latitude: Double, declination: Double, dip: Double) -> Double {
+        let summer = latitude * declination > 0
+        let limit = 90 - abs(declination) - polarMargin - (summer ? dip : 0)
+        guard abs(latitude) > limit else { return latitude }
+        return latitude < 0 ? -limit : limit
+    }
 }
 
 struct FlightPrayerEvent: Identifiable, Equatable {
@@ -98,6 +127,9 @@ struct FlightPrayerEvent: Identifiable, Equatable {
     let altitude: Double
     /// Set from the night's length (the high-latitude rule), not from an angle the sun reached.
     var fromNightPortion = false
+    /// Read from the sky of the nearest latitude where the sun still rises and sets: at the
+    /// aircraft's own it does not, that day (`FlightPrayerRules.skyLatitude`).
+    var fromNearestLatitude = false
     /// Maghrib only: the sun comes back into view after this sunset (a climb just after sunset, a
     /// fast westbound leg) and sets for good at this time.
     var sunReturnsUntil: Date?
@@ -106,6 +138,9 @@ struct FlightPrayerEvent: Identifiable, Equatable {
 }
 
 enum FlightPrayerSolver {
+    /// How long after a prayer its own sign, seen again, is taken as the next day's.
+    static let sameSignIsANewDay: TimeInterval = 18 * 60 * 60
+
     /// One evaluation of the sky from the aircraft.
     private struct Sample {
         let time: Date
@@ -117,6 +152,10 @@ enum FlightPrayerSolver {
         let dip: Double
         /// The altitude at which Asr begins here.
         let asrAltitude: Double
+        /// The sky was read at the nearest latitude with a sunrise and a sunset, not the aircraft's.
+        let standsIn: Bool
+        /// Whether the sun is in sight from the aircraft itself, whichever sky was read.
+        let sunInSight: Bool
     }
 
     private enum Metric: CaseIterable { case horizon, dawn, dusk, lateMaghrib, asr, noon }
@@ -129,12 +168,20 @@ enum FlightPrayerSolver {
         func sample(_ time: Date) -> Sample? {
             guard let state = path.state(at: time) else { return nil }
             let solar = SolarPosition(date: time)
+            let dip = FlightPrayerRules.horizonDip(altitude: state.altitude)
+            // Where the sun neither rises nor sets today, the nearest sky where it does (header, 3).
+            let sky = FlightPrayerRules.skyLatitude(for: state.coordinate.latitude, declination: solar.declination, dip: dip)
+            let standsIn = sky != state.coordinate.latitude
+            let sun = solar.altitude(latitude: sky, longitude: state.coordinate.longitude)
+            let own = standsIn ? solar.altitude(latitude: state.coordinate.latitude, longitude: state.coordinate.longitude) : sun
             return Sample(
                 time: time, state: state,
-                sun: solar.altitude(latitude: state.coordinate.latitude, longitude: state.coordinate.longitude),
+                sun: sun,
                 hourAngle: solar.hourAngle(longitude: state.coordinate.longitude),
-                dip: FlightPrayerRules.horizonDip(altitude: state.altitude),
-                asrAltitude: solar.asrAltitude(latitude: state.coordinate.latitude, shadowLength: rules.asrShadow))
+                dip: dip,
+                asrAltitude: solar.asrAltitude(latitude: sky, shadowLength: rules.asrShadow),
+                standsIn: standsIn,
+                sunInSight: own + FlightPrayerRules.horizonAngle + dip > 0)
         }
 
         func value(_ metric: Metric, _ s: Sample) -> Double? {
@@ -282,9 +329,8 @@ enum FlightPrayerSolver {
         // twice) is the same prayer, and the first Maghrib remembers when the sun finally goes.
         // A sign that belongs EARLIER in the day than the last prayer (a second noon after Asr,
         // which an aircraft crossing the pole against the sun can be shown) is that same day's
-        // prayer seen again, not a new one: what has come in has come in. Where the sun does not
-        // rise or set at all for a stretch (polar night, polar day) nothing changes in the sky, so
-        // no prayer is invented for it: the traveler is still in the time he was in.
+        // prayer seen again, not a new one: what has come in has come in. (Where the sun does not
+        // rise or set at all, the sky read above was already the nearest one where it does.)
         let order = FlightPrayerKind.allCases
         var kept: [Draft] = []
         for draft in drafts {
@@ -294,6 +340,13 @@ enum FlightPrayerSolver {
             }
             let steps = (order.firstIndex(of: draft.kind)! - order.firstIndex(of: last.kind)! + order.count) % order.count
             if steps == 0 {
+                // The same sign most of a day later is the next day's prayer, not this one seen
+                // again: nothing that hovers lasts that long, and dropping it would leave a
+                // traveler's first Fajr after landing off the board.
+                if draft.instant.timeIntervalSince(last.instant) >= Self.sameSignIsANewDay {
+                    kept.append(draft)
+                    continue
+                }
                 if draft.kind == .maghrib { kept[kept.count - 1].sunReturnsUntil = draft.instant }
                 continue
             }
@@ -312,6 +365,9 @@ enum FlightPrayerSolver {
                 coordinate: draft.sample.state.coordinate,
                 altitude: draft.sample.state.altitude,
                 fromNightPortion: draft.fromNightPortion,
+                // Noon is the same instant at every latitude of a meridian: under a midnight sun
+                // the aircraft sees it for itself, and nothing about that Dhuhr is an estimate.
+                fromNearestLatitude: draft.sample.standsIn && !(draft.kind == .dhuhr && draft.sample.sunInSight),
                 sunReturnsUntil: draft.sunReturnsUntil)
         }
     }

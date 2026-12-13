@@ -2232,11 +2232,11 @@ final class TajweedStore {
             if spaceWord < codeList.count, (0x31...0x39).contains(codeList[spaceWord].value) {
                 switch (Int(codeList[spaceWord].value) - 0x31) % 3 {
                 case 0:
-                    add(.startFatha, first, String(localized: "The connecting alif of al- is always read with a fatha."), showing: "اَ")
+                    add(.startFatha, first, String(localized: "The connecting alif of al- is always read with a fatha."), showing: "أَ")
                 case 1:
-                    add(.startKasra, first, String(localized: "Read the connecting alif with a kasra."), showing: "اِ")
+                    add(.startKasra, first, String(localized: "Read the connecting alif with a kasra."), showing: "إِ")
                 default:
-                    add(.startDamma, first, String(localized: "Read the connecting alif with a damma, because the third letter of the verb carries a damma."), showing: "اُ")
+                    add(.startDamma, first, String(localized: "Read the connecting alif with a damma, because the third letter of the verb carries a damma."), showing: "أُ")
                 }
             }
         }
@@ -2356,6 +2356,33 @@ final class TajweedStore {
             let clusterDisplayStart = displayUTF16Offset
             var primaryRange: NSRange?
             var emittedVisibleClusterContent = false
+
+            // Beginner Mode writes a laam alif's أٓ out as ءَ ا, exactly as `String.beginnerSpaced`
+            // does (only when the seat and the madd sign both survive, so with the marks and dots
+            // shown). Both raw units map onto the alif, so the madd's colour lands there and the
+            // hamza stays plain.
+            if beginnerSpacing, !cleanDisplayText, !removeArabicDots, character == String.beginnerMaddSeat {
+                if pendingBeginnerSpacer {
+                    projectedScalars.append(" ")
+                    displayUTF16Offset += 1
+                }
+                for scalar in String.beginnerMaddWrittenOut.unicodeScalars.dropLast() {
+                    projectedScalars.append(scalar)
+                    displayUTF16Offset += utf16Length(of: scalar)
+                }
+                let alif = UnicodeScalar(0x0627)!
+                let alifStart = displayUTF16Offset
+                projectedScalars.append(alif)
+                displayUTF16Offset += 1
+                let rawLength = character.utf16.count
+                for rawUnit in clusterRawStart..<(clusterRawStart + rawLength) where rawUnit < rawUTF16Count {
+                    rawUTF16ToDisplayRange[rawUnit] = alifStart..<displayUTF16Offset
+                    fallbackDisplayRangeByRawUTF16[rawUnit] = NSRange(location: alifStart, length: 1)
+                }
+                rawUTF16Offset += rawLength
+                pendingBeginnerSpacer = true
+                continue
+            }
 
             for scalar in String(character).unicodeScalars {
                 let rawLength = utf16Length(of: scalar)

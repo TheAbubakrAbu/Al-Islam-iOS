@@ -27,7 +27,7 @@ final class GrammarNumbersTests: XCTestCase {
     }
 
     func testTheNumbersPageIsAGrammarPage() {
-        XCTAssertEqual(ArabicGrammarTopic.inNumbers.group, .quran)
+        XCTAssertEqual(ArabicGrammarTopic.inNumbers.chapter, .quran)
         XCTAssertEqual(ArabicGrammarTopic(linkKey: "in-numbers"), .inNumbers)
     }
 }

@@ -262,8 +262,9 @@ struct TabAboutView: View {
 /// menu and Settings › Tutorials. About stays.
 ///
 /// Need a Hand? follows About (2026-12-01): the tab's questions moved off the tab into the sheet this
-/// capsule opens (HelpDoors.swift). Its settings page's switch takes the capsule away, and Simple Mode
-/// leaves it out, as it left the section out.
+/// capsule opens (HelpDoors.swift). Its first open takes the capsule away, as the Tutorial's does
+/// (2026-12-12), by turning off its settings page's switch, which brings it back; Simple Mode leaves it
+/// out, as it left the section out. The ⋯ menu always has it.
 struct TabCapsuleRow: View {
     /// The slice that publishes `tutorialNudgesSeen`, `helpDoorsHidden` and `simpleMode`, so the
     /// Tutorial capsule leaves as the tutorial opens over it and Need a Hand? follows its switch.

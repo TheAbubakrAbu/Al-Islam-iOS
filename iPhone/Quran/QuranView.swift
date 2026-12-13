@@ -345,6 +345,8 @@ struct QuranView: View {
     /// summary. One value rather than four booleans, so opening one item's recents closes whichever
     /// was open before.
     @State private var summaryHistoryExpansion: SummaryHistoryKind?
+    /// Delete Forever on the Ayah of the Day's hold menu asks first (the Hadith of the Day's twin).
+    @State private var confirmDeleteAyahOfTheDayForever = false
     /// The tab's grids go to one column, and the summary's header stacks, at the accessibility text sizes.
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -1580,18 +1582,22 @@ struct QuranView: View {
                     content
                         .splitSidebarColumn()
                 } detail: {
-                    // Detail needs its own NavigationStack so NavigationLinks inside a surah push within
-                    // the detail column instead of hijacking the split. `.id` resets it when the selected
-                    // surah changes.
-                    NavigationStack {
-                        quranSelectedDetail
+                    // The reader is built when the tab is first opened, not behind the launch cover
+                    // (`DetailColumnGate`).
+                    DeferredDetailColumn(gate: .quran) {
+                        // Detail needs its own NavigationStack so NavigationLinks inside a surah push within
+                        // the detail column instead of hijacking the split. `.id` resets it when the selected
+                        // surah changes.
+                        NavigationStack {
+                            quranSelectedDetail
+                        }
+                        // Keyed on the surah AND the re-tap token: a same-route re-tap must also pop
+                        // whatever the detail stack has pushed and land back on the reader.
+                        .id(QuranDetailIdentity(
+                            route: .ayahs(surahID: (selectedRoute ?? defaultDetailRoute).surahID, ayah: nil),
+                            token: detailRefreshToken
+                        ))
                     }
-                    // Keyed on the surah AND the re-tap token: a same-route re-tap must also pop
-                    // whatever the detail stack has pushed and land back on the reader.
-                    .id(QuranDetailIdentity(
-                        route: .ayahs(surahID: (selectedRoute ?? defaultDetailRoute).surahID, ayah: nil),
-                        token: detailRefreshToken
-                    ))
                 }
             } else if #available(iOS 16.0, *) {
                 pathNavigation
@@ -2143,8 +2149,11 @@ struct QuranView: View {
             }
             // List mode's launch readiness: the under-cover warm waits for this body to have been
             // evaluated once (plus a turn of the run loop for it to commit) instead of a fixed settle.
-            // Page mode reports from the pushed reader instead (`SurahPageReader.onAppear`).
-            if !settings.quranPageMode {
+            // Page mode reports from the pushed reader instead (`SurahPageReader.onAppear`), except in
+            // the iPad's and Mac's columns while the reader's column is still held back
+            // (`DetailColumnGate`): a reader that is not built cannot report, and the walk would wait
+            // out its whole cap for it.
+            if !settings.quranPageMode || (usesColumnNavigation && !DetailColumnGate.quran.isOpen) {
                 LaunchClock.mark("quran view appeared")
                 Task { @MainActor in
                     await Task.yield()
@@ -2216,7 +2225,9 @@ struct QuranView: View {
         }
         .onDisappear {
             withAnimation {
-                persistQuranSearchHistoryIfNeeded(searchText)
+                // Three letters, as everywhere else a search is saved (here and on the Hadith tab):
+                // leaving the tab mid-word saved "a" or "ba" into Recent Searches (2026-12-13).
+                persistQuranSearchHistoryIfNeeded(searchText, requireMinLength: true)
             }
         }
         .onChange(of: settings.showOtherQiraatReciters) { enabled in
@@ -2854,6 +2865,10 @@ struct QuranView: View {
                                 }
                                 .accessibilityLabel("Shuffle the Ayah of the Day")
                         }
+                        // Today's row carries the line's menu, as the Hadith of the Day's does.
+                        .contextMenu {
+                            ayahOfTheDayMenuItems(surah: entry.surah, ayah: entry.ayah)
+                        }
                     } else {
                         summaryHistoryRow(surah: entry.surah, ayah: entry.ayah, caption: entry.dayLabel)
                     }
@@ -2903,6 +2918,43 @@ struct QuranView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    /// The Ayah of the Day's own items, the Hadith of the Day's `dailyMenuItems` twin (2026-12-13):
+    /// Hide for Today and Delete Forever lead (destructive, then a divider), then the bookmark and
+    /// the shuffle. On the summary line's hold and on today's row of its history.
+    @ViewBuilder
+    private func ayahOfTheDayMenuItems(surah: Surah, ayah: Ayah) -> some View {
+        Text("\(surah.displayName) \(surah.id):\(ayah.id)")
+            .foregroundStyle(.secondary)
+
+        Button(role: .destructive) {
+            settings.hapticFeedback()
+            // The DAILY day (Fajr rollover by default), the key the line compares against.
+            withAnimation { settings.ayahOfTheDayHiddenDate = settings.dailyDayKey() }
+        } label: { Label("Hide for Today", systemImage: "eye.slash") }
+
+        Button(role: .destructive) {
+            settings.hapticFeedback()
+            confirmDeleteAyahOfTheDayForever = true
+        } label: { Label("Delete Forever", systemImage: "trash") }
+
+        Divider()
+
+        let bookmarked = settings.isBookmarked(surah: surah.id, ayah: ayah.id)
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) {
+                settings.toggleBookmarkOrConfirm(surah: surah.id, ayah: ayah.id)
+            }
+        } label: {
+            Label(bookmarked ? "Unbookmark Ayah" : "Bookmark Ayah", systemImage: bookmarked ? "bookmark.fill" : "bookmark")
+        }
+
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut) { settings.shuffleAyahOfTheDay() }
+        } label: { Label("Shuffle the Ayah of the Day", systemImage: "shuffle") }
     }
 
     private func summaryHistoryRow(surah: Surah, ayah: Ayah, caption: String?, timestamp: Date? = nil, dimmed: Bool = true) -> some View {
@@ -3018,26 +3070,60 @@ struct QuranView: View {
     /// surah's name, and under the Ayah of the Day its verse. A tap opens the ayah (or the surah).
     private func summaryLine(_ entry: SummaryEntry, expandersHidden: Bool) -> some View {
         let showsVerse = entry.kind == .ayahOfTheDay && entry.ayah != nil
-        return SummaryLine(
-            title: entry.title,
-            icon: entry.icon,
-            reference: entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName,
-            hasDetail: showsVerse,
-            keepsExpanderSlot: !expandersHidden,
-            isExpanded: summaryHistoryExpansion == entry.kind,
-            onExpand: entry.onExpand,
-            onTap: { push(surahID: entry.surah.id, ayahID: entry.ayah?.id) },
-            accessory: {
-                if let last = entry.lastListened {
-                    SummarySurahPlayButton(surah: entry.surah, lastListenedSurah: last)
+        let reference = entry.ayah.map { "\(entry.surah.displayName) \(entry.surah.id):\($0.id)" } ?? entry.surah.displayName
+        return Group {
+            if entry.kind == .ayahOfTheDay, let ayah = entry.ayah {
+                // The Hadith of the Day's line, to the letter (2026-12-13): a tap opens the ayah, a
+                // hold opens its own menu (Hide for Today, Delete Forever, Bookmark, Shuffle). A
+                // `GridTileMenu`, not a `contextMenu`: every line shares ONE List row, and a context
+                // menu would lift them all. Until now these items lived only on a card row (`AyahOfTheDayRow`,
+                // deleted then) that nothing showed, so the Quran tab had no way to hide the ayah.
+                GridTileMenu(primaryAction: {
+                    settings.hapticFeedback()
+                    push(surahID: entry.surah.id, ayahID: ayah.id)
+                }) {
+                    ayahOfTheDayMenuItems(surah: entry.surah, ayah: ayah)
+                } label: {
+                    SummaryLineLabel(
+                        title: entry.title,
+                        icon: entry.icon,
+                        reference: reference,
+                        hasDetail: showsVerse,
+                        keepsExpanderSlot: !expandersHidden,
+                        isExpanded: summaryHistoryExpansion == entry.kind,
+                        onExpand: entry.onExpand,
+                        accessory: { EmptyView() },
+                        detail: { SummaryVerseLines(surah: entry.surah, ayah: ayah) }
+                    )
                 }
-            },
-            detail: {
-                if showsVerse, let ayah = entry.ayah {
-                    SummaryVerseLines(surah: entry.surah, ayah: ayah)
+                .confirmationDialog("Are you sure?", isPresented: $confirmDeleteAyahOfTheDayForever, titleVisibility: .visible) {
+                    Button("Remove Permanently", role: .destructive) {
+                        settings.hapticFeedback()
+                        withAnimation { settings.showAyahOfTheDay = false }
+                    }
+                    Button("Cancel") {}
+                } message: {
+                    Text("You can re-enable Ayah of the Day later in Quran Settings.")
                 }
+            } else {
+                SummaryLine(
+                    title: entry.title,
+                    icon: entry.icon,
+                    reference: reference,
+                    hasDetail: showsVerse,
+                    keepsExpanderSlot: !expandersHidden,
+                    isExpanded: summaryHistoryExpansion == entry.kind,
+                    onExpand: entry.onExpand,
+                    onTap: { push(surahID: entry.surah.id, ayahID: entry.ayah?.id) },
+                    accessory: {
+                        if let last = entry.lastListened {
+                            SummarySurahPlayButton(surah: entry.surah, lastListenedSurah: last)
+                        }
+                    },
+                    detail: { EmptyView() }
+                )
             }
-        )
+        }
         // What the line names changing (a new last read, a shuffled Ayah of the Day) cross-fades.
         .animation(.easeInOut, value: entry.surah.id * 1000 + (entry.ayah?.id ?? 0))
         // "summaryLine.reading", "summaryLine.ayahOfTheDay", ...: what the UI tests find a line by.
@@ -4350,7 +4436,7 @@ struct QuranView: View {
     @ViewBuilder
     private func surahSectionHeader(context: SearchDisplayContext) -> some View {
         if context.isSearching {
-            SectionPillHeader(title: String(localized: "SURAH SEARCH RESULTS"), count: context.filteredSurahs.count, icon: "magnifyingglass",
+            SectionPillHeader(title: String(localized: "MATCHING SURAHS"), count: context.filteredSurahs.count, icon: "magnifyingglass",
                               countText: SearchResultCount.text(context.filteredSurahs.count, .surah))
         } else {
             SurahsHeader()
@@ -5188,7 +5274,7 @@ struct QuranView: View {
         if let page = context.pageJuzQuery.page {
             let ayahs = quranData.ayahs(onPage: page)
             if let first = ayahs.first {
-                Section(header: pageSearchHeader(title: String(localized: "PAGE SEARCH RESULT"), valueText: String(localized: "Page \(page) • \(ayahs.count) Ayahs"))) {
+                Section(header: pageSearchHeader(title: String(localized: "GO TO PAGE"), valueText: String(localized: "Page \(page) • \(ayahs.count) Ayahs"))) {
                     pageJuzRangeRows(first: first, last: ayahs.last, count: ayahs.count)
                 }
             }
@@ -5200,7 +5286,7 @@ struct QuranView: View {
         if let juz = context.pageJuzQuery.juz {
             let ayahs = quranData.ayahs(inJuz: juz)
             if let first = ayahs.first {
-                Section(header: pageSearchHeader(title: String(localized: "JUZ SEARCH RESULT"), valueText: String(localized: "Juz \(juz) • \(ayahs.count) Ayahs"))) {
+                Section(header: pageSearchHeader(title: String(localized: "GO TO JUZ"), valueText: String(localized: "Juz \(juz) • \(ayahs.count) Ayahs"))) {
                     pageJuzRangeRows(first: first, last: ayahs.last, count: ayahs.count)
                 }
             }
@@ -5496,7 +5582,7 @@ struct QuranView: View {
     }
 
     private func aiResultsHeader(count: Int) -> some View {
-        SectionPillHeader(title: String(localized: "AI RESULTS"), count: count, icon: "sparkles",
+        SectionPillHeader(title: String(localized: "AI MATCHES"), count: count, icon: "sparkles",
                           countText: SearchResultCount.grouped(count, .ayah, groups: Set(aiHits.map(\.surah)).count, .surah))
     }
 

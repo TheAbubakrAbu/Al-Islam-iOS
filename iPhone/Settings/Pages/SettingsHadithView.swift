@@ -191,25 +191,26 @@ struct SettingsHadithView: View {
                     ))
                 }
 
-                if settings.showHadithArabic {
-                    // Where the isnad sits (Abu, 2026-11-15: "For chain of narration put it at the top
-                    // not the bottom"): on, the default, the chain stands above the hadith, smaller and
-                    // secondary, in both languages; off, beneath it, as from 2026-11-02 until then.
-                    // Abu, 2026-12-01: "u think we should have an option to hide the chain? Not just for
-                    // sharing but overall": a third place for it, nowhere. One picker over the two
-                    // switches behind it (`hadithChainFirst`, `hadithChainHidden`).
-                    Section(header: Text("CHAIN OF NARRATORS"),
-                            footer: Text("A hadith's chain of narrators is set apart from it in smaller text, in Arabic and in English, and the hadith opens at its final narrator. Above or below puts the chain there; Hidden leaves it out, and Chain of Narrators in the hadith's menu still opens it. Only a narration whose chain the app can read is set apart this way.")) {
-                        Picker("Chain of Narrators", selection: chainPlacement) {
-                            Text("Above").tag(ChainPlacement.above)
-                            Text("Below").tag(ChainPlacement.below)
-                            Text("Hidden").tag(ChainPlacement.hidden)
-                        }
-                        #if os(iOS)
-                        .pickerStyle(.segmented)
-                        #endif
+                // Where the isnad sits (Abu, 2026-11-15: "For chain of narration put it at the top
+                // not the bottom"): on, the default, the chain stands above the hadith, smaller and
+                // secondary, in both languages; off, beneath it, as from 2026-11-02 until then.
+                // Abu, 2026-12-01: "u think we should have an option to hide the chain? Not just for
+                // sharing but overall": a third place for it, nowhere. One picker over the two
+                // switches behind it (`hadithChainFirst`, `hadithChainHidden`). Outside the Arabic-only
+                // block (2026-12-13): it moves the English chain too, so it stays with Arabic off.
+                Section(header: Text("CHAIN OF NARRATORS"),
+                        footer: Text("A hadith's chain of narrators is set apart from it in smaller text, in Arabic and in English, and the hadith opens at its final narrator. Above or below puts the chain there; Hidden leaves it out, and Chain of Narrators in the hadith's menu still opens it. Only a narration whose chain the app can read is set apart this way.")) {
+                    Picker("Chain of Narrators", selection: chainPlacement) {
+                        Text("Above").tag(ChainPlacement.above)
+                        Text("Below").tag(ChainPlacement.below)
+                        Text("Hidden").tag(ChainPlacement.hidden)
                     }
+                    #if os(iOS)
+                    .pickerStyle(.segmented)
+                    #endif
+                }
 
+                if settings.showHadithArabic {
                     // The footer is the chosen face's own story (same captions as the Quran font picker).
                     Section(header: Text("FONT"), footer: Text(settings.islamArabicFace.historyCaption.localizedDigits)) {
                         IslamArabicFontPicker()
@@ -289,7 +290,6 @@ extension SettingsSearchEntry {
     static let hadithEntries: [SettingsSearchEntry] = [
         .init(title: "Hadith Settings", path: "Al-Hadith", keywords: "bukhari muslim books", destination: .hadithSettings),
         .init(title: "Your Summary on the Hadith Tab", path: "Hadith Settings", keywords: "your summary tiles show hide remove collapse fold put away hadith of the day last read today hadith tab", destination: .hadithSettings),
-        .init(title: "About Hadith & the Sunnah on the Hadith Tab", path: "Hadith Settings", keywords: "about hadith sunnah show hide remove collapse fold put away sciences preserved rejectors hadith tab", destination: .hadithSettings),
         .init(title: "Need a Hand? on the Hadith Tab", path: "Hadith Settings", keywords: "need a hand help shortcuts questions show hide hadith tab one language arabic english allah red", destination: .hadithSettings, isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Show Hadith Arabic", path: "Hadith Settings → Arabic Text", keywords: "hadith arabic text toggle display", destination: .hadithPage(.arabicText)),
         .init(title: "Chain of Narrators: Above, Below or Hidden", path: "Hadith Settings → Arabic Text", keywords: "chain isnad narrators hide hidden show above below before after top bottom sanad", destination: .hadithPage(.arabicText)),

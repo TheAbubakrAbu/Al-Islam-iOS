@@ -178,6 +178,11 @@ struct GuideDuaRow: View {
             source: shown.reference,
             sourceTarget: shown.sourceTarget
         )
+        // A dua the Duas page carries too shares with its link, which opens it there; one only the
+        // guide has shares as a card and as text.
+        #if os(iOS)
+        .shared(shown.linkKey.flatMap { DuaLinks.authoredKeys.contains($0) ? .dua($0) : nil }, as: .dua)
+        #endif
         .equatable()
         .spokenRowWash(shown.arabicText)
         .task(id: dua.id) {
@@ -1523,7 +1528,7 @@ struct IstikharahView: View {
                 ArticleLengthSection()
 
                 Section(header: ArticleHeader("SUMMARY")) {
-                    ArticleLead(articleMarkdown: "In short: **Istikhaarah (اِستِخَارَة)** is asking Allah to choose for you. When a permissible matter is before you and you are unsure, pray two voluntary rak‘ah, then say the Prophet's supplication naming the matter, and go ahead with what your affairs open onto. It is not a dream to wait for; it is a decision entrusted to Allah.")
+                    ArticleLead(articleMarkdown: "In short: **Istikhaarah (إِستِخَارَة)** is asking Allah to choose for you. When a permissible matter is before you and you are unsure, pray two voluntary rak‘ah, then say the Prophet's supplication naming the matter, and go ahead with what your affairs open onto. It is not a dream to wait for; it is a decision entrusted to Allah.")
                     ArticleRootCard("istikharah")
                 }
 
@@ -2669,7 +2674,7 @@ struct ItikafView: View {
                 ArticleLengthSection()
 
                 Section(header: ArticleHeader("SUMMARY")) {
-                    ArticleLead(articleMarkdown: "In short: **I‘tikaaf (اِعتِكَاف)** is to withdraw into a mosque and remain there for worship, leaving only for what is necessary. The Prophet (peace and blessings be upon him) observed it every year in the last ten nights of Ramadan, seeking Laylat al-Qadr, until he died.")
+                    ArticleLead(articleMarkdown: "In short: **I‘tikaaf (إِعتِكَاف)** is to withdraw into a mosque and remain there for worship, leaving only for what is necessary. The Prophet (peace and blessings be upon him) observed it every year in the last ten nights of Ramadan, seeking Laylat al-Qadr, until he died.")
                     ArticleRootCard("itikaf")
                 }
 

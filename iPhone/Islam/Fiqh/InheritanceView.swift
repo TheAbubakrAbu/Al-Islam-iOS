@@ -1114,13 +1114,34 @@ struct InheritanceCalculatorView: View {
         .contextMenu {
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = distributable > 0
-                    ? "\(award.heir.title): \(award.share.displayString.localizedDigits) (\(formattedAmount(award.share.doubleValue * distributable)))"
-                    : "\(award.heir.title): \(award.share.displayString.localizedDigits)"
+                presentSystemShareSheet(items: [sharedResults])
+            } label: {
+                Label("Share All Shares", systemImage: "square.and.arrow.up")
+            }
+
+            Button {
+                settings.hapticFeedback()
+                UIPasteboard.general.string = shareLine(award)
             } label: {
                 Label("Copy Share", systemImage: "doc.on.doc")
             }
         }
+    }
+
+    /// One heir's share as a line of text: "Wife: 1/8 ($1,250.00)".
+    private func shareLine(_ award: Faraid.Award) -> String {
+        distributable > 0
+            ? "\(award.heir.title): \(award.share.displayString.localizedDigits) (\(formattedAmount(award.share.doubleValue * distributable)))"
+            : "\(award.heir.title): \(award.share.displayString.localizedDigits)"
+    }
+
+    /// Every heir's share, a line each, then what no heir claims, for Share All Shares.
+    private var sharedResults: String {
+        var lines = result.awards.map(shareLine)
+        if !result.unclaimed.isZero {
+            lines.append("\(String(localized: "Unassigned")): \(result.unclaimed.displayString.localizedDigits)")
+        }
+        return lines.joined(separator: "\n")
     }
 
     private func resultBadge(_ text: String, systemImage: String) -> some View {

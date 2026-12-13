@@ -31,7 +31,7 @@ enum ArabicMarkGuide {
         case 0x06E6: return Entry(title: String(localized: "Small Yaa"), detail: String(localized: "The kasra held long, ii, two counts."))
         case 0x06E7: return Entry(title: String(localized: "Small Yaa Above"), detail: String(localized: "A yaa the line leaves out: read it."))
         case 0x06E8: return Entry(title: String(localized: "Small Noon"), detail: String(localized: "A noon the line leaves out: read it."))
-        case 0x0653: return Entry(title: String(localized: "Maddah"), detail: String(localized: "Hold the long vowel longer than its usual two counts."))
+        case 0x0653: return Entry(title: String(localized: "Maddah"), detail: String(localized: "In the Quran it asks for a longer hold: four, five or six counts, not the usual two."))
         case 0x0652, 0x06DF: return Entry(title: String(localized: "Small Circle"), detail: String(localized: "Written but never read."))
         case 0x06E0: return Entry(title: String(localized: "Upright Oval"), detail: String(localized: "This alif is read only when you stop on the word; reading on, it is silent."))
         case 0x06E2, 0x06ED: return Entry(title: String(localized: "Small Meem"), detail: String(localized: "The noon sound before a baa is read as a meem, with ghunnah (iqlab)."))
@@ -70,52 +70,141 @@ struct WordLetterWalkthrough: View {
 
     private var accent: Color { settings.accentColor.color }
 
+    /// Open or folded (Abu, 2026-12-12: "For tajweed by default make it look like kind of what it looked like
+    /// before ... compact and not overwhelming but allowing users to do more if they want", then "letter by
+    /// letter looks good when compact like that, put it back at the top and when clicked start or clicked on
+    /// a letter then make it expand"). Folded, the card is the word's letters as tiles and two buttons; Start,
+    /// By Rule or a tile opens it. The word card owns the flag: every card opens folded, and once opened the
+    /// walk stays open while the reader steps from word to word.
+    var isOpen: Binding<Bool> = .constant(true)
+    /// Open with no fold button: the card is the whole page (`QuranWordLettersSheet`).
+    var alwaysOpen = false
+
+    private var showsOpen: Bool { alwaysOpen || isOpen.wrappedValue }
+
     var body: some View {
         if !steps.letters.isEmpty {
             StudyCard(title: String(localized: "LETTER BY LETTER")) {
-                VStack(alignment: .leading, spacing: 12) {
+                if showsOpen {
+                    openCard
+                } else {
+                    foldedCard
+                }
+            }
+            #if DEBUG
+            // "-wordStep <n>" opens the card on that step (from 1), "-wordStepByRule" on By Rule: the
+            // simulator cannot be tapped from a script. Without either it opens folded.
+            .onAppear {
+                let arguments = ProcessInfo.processInfo.arguments
+                if arguments.contains("-wordStepByRule") { mode = .rules; isOpen.wrappedValue = true }
+                if let i = arguments.firstIndex(of: "-wordStep"), arguments.indices.contains(i + 1),
+                   let step = Int(arguments[i + 1]) {
+                    isOpen.wrappedValue = true
+                    if mode == .rules { ruleIndex = step - 1 } else { letterIndex = step - 1 }
+                }
+            }
+            #endif
+        }
+    }
+
+    private var openCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // no rules to pick between and nothing to fold: no header row at all
+            if !steps.rules.isEmpty || !alwaysOpen {
+                HStack(spacing: 10) {
                     if !steps.rules.isEmpty {
                         Picker(String(localized: "Step Through"), selection: $mode) {
                             Text("By Letter").tag(Mode.letters)
                             Text("By Rule").tag(Mode.rules)
                         }
                         .pickerStyle(.segmented)
+                    } else if !alwaysOpen {
+                        Spacer(minLength: 0)
                     }
-
-                    Text(litWord)
-                        .font(Font.arabic(fontName, size: CGFloat(settings.fontArabicSize) + 16))
-                        .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
-                        .accessibilityLabel(Text(counterTitle))
-
-                    stepper
-
-                    if !inRuleMode {
-                        letterStrip
-                        Divider()
-                        letterPage(clampedLetter)
-                    } else {
-                        ruleStrip
-                        Divider()
-                        rulePage(steps.rules[clampedRule])
+                    if !alwaysOpen {
+                        Button {
+                            settings.hapticFeedback()
+                            withAnimation(.easeInOut(duration: 0.2)) { isOpen.wrappedValue = false }
+                        } label: {
+                            Image(systemName: "chevron.up")
+                                .font(.footnote.weight(.bold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 32, height: 32)
+                                .background(Circle().fill(Color.secondary.opacity(0.13)))
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Fold Letter by Letter"))
                     }
                 }
             }
-            #if DEBUG
-            // "-wordStep <n>" opens on that step (from 1), "-wordStepByRule" on By Rule: the simulator
-            // cannot be tapped from a script.
-            .onAppear {
-                let arguments = ProcessInfo.processInfo.arguments
-                if arguments.contains("-wordStepByRule") { mode = .rules }
-                if let i = arguments.firstIndex(of: "-wordStep"), arguments.indices.contains(i + 1),
-                   let step = Int(arguments[i + 1]) {
-                    if mode == .rules { ruleIndex = step - 1 } else { letterIndex = step - 1 }
-                }
+
+            Text(litWord)
+                .font(Font.arabic(fontName, size: CGFloat(settings.fontArabicSize) + 16))
+                .arabicFontDesign(custom: settings.quranUsesCustomArabicFace)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 4)
+                .accessibilityLabel(Text(counterTitle))
+
+            stepper
+
+            if !inRuleMode {
+                letterStrip
+                Divider()
+                letterPage(clampedLetter)
+            } else {
+                ruleStrip
+                Divider()
+                rulePage(steps.rules[clampedRule])
             }
-            #endif
         }
+    }
+
+    /// The folded card: one line of what it does, the letters as tiles with a dot for each rule on them, and
+    /// Start (or By Rule). Small enough to sit at the top of the Tajweed tab without pushing the rules down.
+    private var foldedCard: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Go through the word one letter at a time, the rest greyed: its shape, where it is said, its marks and the rules on it. Tap a letter to start there.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            letterStrip
+            HStack(spacing: 10) {
+                foldedButton(String(localized: "Start"), system: "chevron.left", prominent: true) {
+                    open(mode: .letters, at: 0)
+                }
+                if !steps.rules.isEmpty {
+                    foldedButton(String(localized: "By Rule"), system: "paintpalette", prominent: false) {
+                        open(mode: .rules, at: 0)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+        }
+    }
+
+    private func open(mode: Mode, at index: Int) {
+        settings.hapticFeedback()
+        self.mode = mode
+        if mode == .rules { ruleIndex = index } else { letterIndex = index }
+        withAnimation(.easeInOut(duration: 0.2)) { isOpen.wrappedValue = true }
+    }
+
+    private func foldedButton(_ title: String, system: String, prominent: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: system)
+                Text(title)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(prominent ? accent : Color.primary)
+            .padding(.horizontal, 16)
+            .frame(minHeight: 40)
+            .background(Capsule().fill((prominent ? accent : Color.secondary).opacity(0.13)))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private var inRuleMode: Bool { mode == .rules && !steps.rules.isEmpty }
@@ -245,8 +334,9 @@ struct WordLetterWalkthrough: View {
     private var letterStrip: some View {
         WrappingHStack(spacing: 6, lineSpacing: 6, alignment: .leading) {
             ForEach(steps.letters) { letter in
-                let isOn = letter.id == clampedLetter
+                let isOn = showsOpen && letter.id == clampedLetter
                 Button {
+                    guard showsOpen else { return open(mode: .letters, at: letter.id) }
                     guard letter.id != clampedLetter else { return }
                     settings.hapticFeedback()
                     withAnimation(.easeInOut(duration: 0.15)) { letterIndex = letter.id }
@@ -611,7 +701,7 @@ struct WordLetterWalkthrough: View {
         if mark.value == maddah, letter.base == "أ" || letter.base == "آ" {
             return ArabicMarkGuide.Entry(
                 title: String(localized: "Maddah on the Hamza"),
-                detail: String(localized: "Here it only says a long alif follows the hamza: two counts. It does not ask for the longer hold it marks on other letters."))
+                detail: String(localized: "Here it has its meaning outside the Quran: آ is short for ءَا, a hamza and then a long alif, as قرآن is read قرءان. Two counts, not the four to six it asks for over a long vowel."))
         }
         return ArabicMarkGuide.entry(for: mark)
     }
@@ -745,4 +835,118 @@ private extension String {
         return first.lowercased() + dropFirst()
     }
 }
+// MARK: - One word, letter by letter, anywhere
+
+/// One Quran word, letter by letter, on a sheet of its own (Abu, 2026-12-12: "I like the letter by letter thing
+/// see if there's anywhere else we can add that"): a page that teaches with a Quran word opens it here, the
+/// walkthrough already open. Read from the Hafs text, as the word card's walkthrough is.
+struct QuranWordLettersSheet: View {
+    private let settings = Settings.shared
+    let surah: Int
+    let ayah: Int
+    /// The word as the Hafs text spells it; its first match in the ayah is the one walked through.
+    let word: String
+
+    private struct Place {
+        let text: String
+        let range: NSRange
+        let isLast: Bool
+    }
+
+    private var place: Place? {
+        guard let found = QuranData.shared.ayah(surah: surah, ayah: ayah) else { return nil }
+        let text = found.rawArabicText(surahId: surah, qiraahOverride: "")
+        let tokens = WordTokens.tokens(in: text)
+        let ranges = WordTokens.ranges(in: text)
+        guard tokens.count == ranges.count, let index = tokens.firstIndex(of: word) else { return nil }
+        return Place(text: text, range: ranges[index], isLast: index == tokens.count - 1)
+    }
+
+    var body: some View {
+        SheetNavigationContainer {
+            Group {
+                if let place {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text(reference)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(settings.accentColor.color)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Capsule().fill(settings.accentColor.color.opacity(0.13)))
+                            walkthrough(place)
+                        }
+                        .padding()
+                    }
+                } else {
+                    EmptyStateView("The Quran is still loading. Try again in a moment.", symbol: "book", tint: .orange, size: .page)
+                        .padding()
+                }
+            }
+            .navigationTitle("Letter by Letter")
+            .navigationBarTitleDisplayMode(.inline)
+            .sheetDismissToolbar()
+        }
+        .smallMediumSheetPresentation()
+    }
+
+    private var reference: String {
+        let name = QuranData.shared.surah(surah)?.nameTransliteration ?? ""
+        return "\(name) \(surah):\(ayah)".trimmingCharacters(in: .whitespaces)
+    }
+
+    private func walkthrough(_ place: Place) -> some View {
+        let tajweed = TajweedStore.shared
+        let painted = settings.showTajweedColors
+        return WordLetterWalkthrough(
+            steps: tajweed.wordSteps(surah: surah, ayah: ayah, text: place.text, wordRange: place.range, painted: painted),
+            causes: painted ? tajweed.ruleCauses(surah: surah, ayah: ayah, text: place.text, wordRange: place.range) : [:],
+            notes: tajweed.readingNotes(surah: surah, ayah: ayah, text: place.text, wordRange: place.range),
+            weights: tajweed.letterWeights(text: place.text, wordRange: place.range),
+            endsAyah: place.isLast,
+            fontName: settings.quranArabicFontName(for: nil),
+            alwaysOpen: true
+        )
+    }
+}
+
+/// A small "Letter by Letter" button that opens `QuranWordLettersSheet` for one word. It carries its own
+/// sheet: a presentation hung on a List section is applied to every row in it.
+struct QuranWordLettersButton: View {
+    private let settings = Settings.shared
+    let surah: Int
+    let ayah: Int
+    let word: String
+    @State private var isPresented = false
+
+    var body: some View {
+        Button {
+            settings.hapticFeedback()
+            isPresented = true
+        } label: {
+            Label("Letter by Letter", systemImage: "character.cursor.ibeam")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(settings.accentColor.color)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Capsule().fill(settings.accentColor.color.opacity(0.13)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.borderless)
+        .sheet(isPresented: $isPresented) {
+            QuranWordLettersSheet(surah: surah, ayah: ayah, word: word)
+        }
+        #if DEBUG
+        // "-openLettersSheet <surah:ayah>" opens this button's sheet: the simulator cannot be tapped.
+        .onAppear {
+            let arguments = ProcessInfo.processInfo.arguments
+            if let i = arguments.firstIndex(of: "-openLettersSheet"), arguments.indices.contains(i + 1),
+               arguments[i + 1] == "\(surah):\(ayah)" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { isPresented = true }
+            }
+        }
+        #endif
+    }
+}
+
 #endif

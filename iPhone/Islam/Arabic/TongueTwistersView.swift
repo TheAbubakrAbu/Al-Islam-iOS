@@ -223,6 +223,20 @@ struct TongueTwistersView: View {
                     Text("Tap Slow to hear it first, then Fast to hear the speed to aim for.")
                 }
 
+                // The warm-up (Abu, 2026-12-13: "add it to tongue twisters"): letters before lines.
+                Section {
+                    NavigationLink(destination: LazyDestination { LetterCombinationsView() }) {
+                        ArabicTopicLinkLabel(specimen: ArabicTopicCatalog.letterCombinations.specimen,
+                                             title: ArabicTopicCatalog.letterCombinations.title,
+                                             caption: ArabicTopicCatalog.letterCombinations.caption)
+                    }
+                    .tint(appearance.accent)
+                } header: {
+                    Text("WARM UP")
+                } footer: {
+                    Text("Rows of look-alike letters joined together, a different mark on each. Read a row without a slip, then try the lines below.")
+                }
+
                 twisterSection(.classical, header: String(localized: "FROM THE BOOKS OF BALAAGHA"),
                                footer: String(localized: "Balaagha, the study of eloquence, names it tanaafur when letters clash. These are its two classic examples."))
                 twisterSection(.wellKnown, header: String(localized: "WELL KNOWN"), footer: nil)

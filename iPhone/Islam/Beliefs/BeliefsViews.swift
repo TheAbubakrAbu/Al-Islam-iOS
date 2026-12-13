@@ -4238,11 +4238,11 @@ struct MadhabView: View {
             .markdown("**Daleel (دَلِيل)**, plural **adillah (أَدِلَّة)**: from د-ل-ل, to guide or point the way; a proof, that which leads to a ruling. The Quran uses the word of the sun, which marks out the movement of the shadow:"),
             .ayah("25:45", words: 11...15),
             .text("A daleel may be textual (naqli: an ayah or a hadith) or rational (‘aqli), and definitive (qaT‘i) or probable (Dhanni). Most differences in fiqh arise over probable evidences, which is why they are tolerated; no difference is tolerated over what is definitive."),
-            .markdown("**Ijtihaad (اِجتِهَاد)** and **mujtahid (مُجتَهِد)**: from ج-ه-د, to exert oneself to the utmost. Ijtihaad is the qualified scholar’s utmost effort to reach the ruling of Allah on a question the texts do not settle explicitly, and the mujtahid is the one qualified to make it: he must know the Quran, the Sunnah and its chains, the Arabic language, the points of consensus, the abrogating and the abrogated, and the rules of uSool. Allah rewards the sincere, qualified effort even when it misses the mark:"),
+            .markdown("**Ijtihaad (إِجتِهَاد)** and **mujtahid (مُجتَهِد)**: from ج-ه-د, to exert oneself to the utmost. Ijtihaad is the qualified scholar’s utmost effort to reach the ruling of Allah on a question the texts do not settle explicitly, and the mujtahid is the one qualified to make it: he must know the Quran, the Sunnah and its chains, the Arabic language, the points of consensus, the abrogating and the abrogated, and the rules of uSool. Allah rewards the sincere, qualified effort even when it misses the mark:"),
             .hadith("bukhari:7352", cite: "Sahih al-Bukhari 7352, Sahih Muslim 1716", arabic: 46...60, english: [7...71]),
             .text("Ijtihaad reaches for the ruling of Allah but is not the same as it, which is why the Prophet (peace be upon him) instructed his commanders:"),
             .hadith("muslim:1731a", cite: "Sahih Muslim 1731", arabic: 248...275, english: [304...361]),
-            .markdown("**Taqleed (تَقلِيد)** and **ittibaa‘ (اِتِّبَاع)**: taqleed is from qilaadah (قِلَادَة), a collar or necklace; to make taqleed of someone is to hang your affair around his neck, accepting his statement without knowing its evidence. Ittibaa‘ is from ت-ب-ع, to follow; it is following a statement because its evidence has become clear to you. The Quran condemns the taqleed that turns away from revelation:"),
+            .markdown("**Taqleed (تَقلِيد)** and **ittibaa‘ (إِتِّبَاع)**: taqleed is from qilaadah (قِلَادَة), a collar or necklace; to make taqleed of someone is to hang your affair around his neck, accepting his statement without knowing its evidence. Ittibaa‘ is from ت-ب-ع, to follow; it is following a statement because its evidence has become clear to you. The Quran condemns the taqleed that turns away from revelation:"),
             .ayah("2:170"),
             .text("and it makes ittibaa‘ of the Messenger (peace be upon him) the proof of love for Allah:"),
             .ayah("3:31", words: 0...10),
@@ -4653,7 +4653,7 @@ struct SeerahView: View {
                     }
 
                     Section(header: ArticleHeader("THE FIRST REVELATION")) {
-                        ArticleParagraph(articleMarkdown: "At the age of forty, while worshipping alone in the cave of **Hira (حِرَاء)** near Makkah, the angel **Jibril (جِبرِيل)** brought him the first revelation, beginning with **Iqra (اِقرَأ)**:")
+                        ArticleParagraph(articleMarkdown: "At the age of forty, while worshipping alone in the cave of **Hira (حِرَاء)** near Makkah, the angel **Jibril (جِبرِيل)** brought him the first revelation, beginning with **Iqra (إِقرَأ)**:")
                         ScriptureQuote(quran: "96:1")
 
                         ArticleParagraph(verbatim: "This began twenty-three years of the revelation of the Quran, which continued until shortly before his death.")
@@ -4780,7 +4780,7 @@ struct TafsirView: View {
                     }
 
                     Section(header: ArticleHeader("WELL-KNOWN WORKS")) {
-                        ArticleParagraph(articleMarkdown: "Among the most trusted classical works of tafsir are those of **at-Tabari (الطَّبَرِي)**, **Ibn Kathir (اِبن كَثِير)**, and **al-Baghawi (البَغَوِي)**, and among later concise works, that of **as-Sa‘di (السَّعدِي)**. They are prized for explaining the Quran by the Quran, the Sunnah, and the understanding of the early generations.")
+                        ArticleParagraph(articleMarkdown: "Among the most trusted classical works of tafsir are those of **at-Tabari (الطَّبَرِي)**, **Ibn Kathir (إِبن كَثِير)**, and **al-Baghawi (البَغَوِي)**, and among later concise works, that of **as-Sa‘di (السَّعدِي)**. They are prized for explaining the Quran by the Quran, the Sunnah, and the understanding of the early generations.")
                     }
                 }
 
@@ -4829,7 +4829,7 @@ struct FiqhAqeedahManhajView: View {
                         ArticleRootCard("fiqh")
                         ArticleParagraph(articleMarkdown: "**Fiqh (فِقه)** is the understanding of the practical rulings of Islam derived from the Quran and Sunnah: the “how” of worship, **Ibaadah (عِبَادَة)**, and of dealings, **Muaamalaat (مُعَامَلَات)**, such as prayer, fasting, trade, and marriage.")
 
-                        ArticleParagraph(articleMarkdown: "Because deriving detailed rulings involves **Ijtihaad (اِجتِهَاد)**, qualified scholarly effort, sincere scholars sometimes differ, and such differences are excused; they are not division in the religion.")
+                        ArticleParagraph(articleMarkdown: "Because deriving detailed rulings involves **Ijtihaad (إِجتِهَاد)**, qualified scholarly effort, sincere scholars sometimes differ, and such differences are excused; they are not division in the religion.")
                         ArticleVersus(ArticleVersus.Side("Aqeedah", arabic: "عَقِيدَة", caption: "One for all the believers. It does not change with time or place."),
                                       ArticleVersus.Side("Fiqh", arabic: "فِقه", caption: "Sincere scholars sometimes differ in its detailed rulings. Such differences are excused; they are not division in the religion."), quranic: false)
                     }
@@ -4871,7 +4871,7 @@ struct FiqhAqeedahManhajView: View {
                         ArticleRootCard("fiqh")
                         ArticleParagraph(articleMarkdown: "**Fiqh (فِقه)** is the understanding of the practical rulings of Islam derived from the Quran and Sunnah: the “how” of worship, **Ibaadah (عِبَادَة)**, and of dealings, **Muaamalaat (مُعَامَلَات)**, such as prayer, fasting, trade, and marriage.")
 
-                        ArticleParagraph(articleMarkdown: "Because deriving detailed rulings involves **Ijtihaad (اِجتِهَاد)**, qualified scholarly effort, sincere scholars sometimes differ. This is the source of the accepted schools of fiqh, and such differences are excused and even rewarded (Sahih al-Bukhari 7352); they are not division in the religion.")
+                        ArticleParagraph(articleMarkdown: "Because deriving detailed rulings involves **Ijtihaad (إِجتِهَاد)**, qualified scholarly effort, sincere scholars sometimes differ. This is the source of the accepted schools of fiqh, and such differences are excused and even rewarded (Sahih al-Bukhari 7352); they are not division in the religion.")
                         ScriptureQuote(hadith: "bukhari:7352", cite: "Sahih al-Bukhari 7352, Sahih Muslim 1716", arabic: 46...60, english: 7...71)
                         ArticleVersus(ArticleVersus.Side("Aqeedah", arabic: "عَقِيدَة", caption: "One for all the believers. It does not change with time or place."),
                                       ArticleVersus.Side("Fiqh", arabic: "فِقه", caption: "Sincere scholars sometimes differ in its detailed rulings. Such differences are excused; they are not division in the religion."), quranic: false)

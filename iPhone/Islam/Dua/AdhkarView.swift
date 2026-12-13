@@ -11,6 +11,12 @@ struct CommonDhikr: Identifiable {
 
     var id: String { transliteration }
 
+    /// The number a `dhikr=` link carries: the dhikr's place in `commonDhikrItems`, counted from 1.
+    /// Stable because that list is only ever appended to (the Tasbih Counter's rule).
+    var linkNumber: Int? {
+        commonDhikrItems.firstIndex { $0.id == id }.map { $0 + 1 }
+    }
+
     init(arabicText: String, transliteration: String, translation: String, source: String? = nil) {
         self.arabicText = arabicText
         self.transliteration = transliteration
@@ -223,6 +229,16 @@ struct AdhkarRow: View, Equatable {
     /// decides a redraw). Nil where the screen has nowhere to scroll to.
     var onScrollTo: (() -> Void)? = nil
     var scrollLabel: String = String(localized: "Scroll To Dhikr")
+    #if os(iOS)
+    /// The link Share Dua / Share Dhikr offers (`DuaShareSheet`): the `dua=` or `dhikr=` link that opens
+    /// this row in the app. Nil shares the words and the card only.
+    var shareLink: AppLink? = nil
+    /// Which word the menu says, Dua or Dhikr. Nil reads it off the row: a dua row is always trailing.
+    var shareKind: DuaShareContent.Kind? = nil
+    /// The Share sheet, raised by the row's own menu: on the row's content, a single view, never on
+    /// the Section the body wraps it in (see `sheet-on-section-double-bridge`).
+    @State private var sharing: DuaShareContent? = nil
+    #endif
 
     /// The body lays out a full dhikr/dua (Arabic + transliteration + translation) and re-measures the
     /// Arabic's wrap - the expensive rows of the Adhkar and Dua screens, whose parents re-render on every
@@ -239,8 +255,35 @@ struct AdhkarRow: View, Equatable {
         l.speechEnabled == r.speechEnabled &&
         l.source == r.source &&
         l.sourceTarget == r.sourceTarget &&
+        l.sameShare(as: r) &&
         l.renderSettingsSignature == r.renderSettingsSignature
     }
+
+    private func sameShare(as other: Self) -> Bool {
+        #if os(iOS)
+        return shareLink == other.shareLink && shareKind == other.shareKind
+        #else
+        return true
+        #endif
+    }
+
+    #if os(iOS)
+    /// The row with its Share link and word set. A method rather than initializer arguments: the row
+    /// is built in files the watch compiles too, where links do not exist.
+    func shared(_ link: AppLink?, as kind: DuaShareContent.Kind) -> AdhkarRow {
+        var row = self
+        row.shareLink = link
+        row.shareKind = kind
+        return row
+    }
+
+    /// What the row's Share sends: its own words and the citation as it shows it.
+    private var shareContent: DuaShareContent {
+        DuaShareContent(kind: shareKind ?? (alwaysTrailing ? .dua : .dhikr),
+                        arabic: arabicText, transliteration: transliteration, translation: translation,
+                        source: source.map(QuranSurahNames.naming), link: shareLink)
+    }
+    #endif
 
     /// The rendered height of the Arabic, and the height of a single line of it. A short dhikr ("سُبحَانَ اللَّهِ")
     /// is one line and reads best leading, like every other row on the screen; a long one wraps, and a wrapped
@@ -426,6 +469,15 @@ struct AdhkarRow: View, Equatable {
         #endif
         #if os(iOS)
         .contextMenu {
+            Button {
+                Settings.shared.hapticFeedback()
+                sharing = shareContent
+            } label: {
+                Label(shareContent.title, systemImage: "square.and.arrow.up")
+            }
+
+            Divider()
+
             Text("Copy")
                 .foregroundStyle(.secondary)
 
@@ -472,6 +524,10 @@ struct AdhkarRow: View, Equatable {
                 }
                 .tint(.secondary)
             }
+        }
+        .sheet(item: $sharing) { content in
+            DuaShareSheet(content: content)
+                .smallMediumSheetPresentation(startLarge: true)
         }
         #endif
         .modifier(OptionalRowID(id: rowID))
@@ -655,6 +711,8 @@ struct AdhkarView: View {
                                 speechEnabled: true,
                                 source: dhikr.source
                             )
+                            // The same Share Dhikr, link and all, as the dhikr's own row.
+                            .shared(dhikr.linkNumber.map { .dhikr($0) }, as: .dhikr)
                             .equatable()
                             .spokenRowWash(dhikr.arabicText)
                         }
@@ -816,6 +874,9 @@ struct AdhkarView: View {
                 scrollTarget = dhikr.id
             } : nil
         )
+        #if os(iOS)
+        .shared(dhikr.linkNumber.map { .dhikr($0) }, as: .dhikr)
+        #endif
         .equatable()
         .spokenRowWash(dhikr.arabicText)
     }

@@ -15,6 +15,19 @@ final class HadithNarratorsTests: XCTestCase {
         return try XCTUnwrap(HadithNarratorsPack(url: url), "HadithNarrators.qpk does not open")
     }
 
+    /// The four packs a hadith row reads in its body keep every block they have read. A cache smaller
+    /// than its pack drops one block to read another and inflates it again for the next row: the
+    /// narrators' pack did that from the day it outgrew a fixed 4 MB (6.6 MB by 2026-12-13, the block
+    /// of names alone 3.95 MB and 21 ms to inflate), so each pack sizes its own cache now
+    /// (`QuranPackContainer.keepsEveryBlock`). Fails if one is opened with a fixed budget it has
+    /// outgrown, or passes the container's ceiling.
+    func testTheRowPacksKeepEveryBlockTheyRead() throws {
+        XCTAssertTrue(try pack().cacheHoldsEveryBlock, "HadithNarrators.qpk")
+        XCTAssertTrue(try XCTUnwrap(HadithChainStore.shared.pack).cacheHoldsEveryBlock, "HadithChains.qpk")
+        XCTAssertTrue(try XCTUnwrap(SimilarHadithsStore.shared.pack).cacheHoldsEveryBlock, "SimilarHadiths.qpk")
+        XCTAssertTrue(try XCTUnwrap(HadithIsnadTreeStore.shared.pack).cacheHoldsEveryBlock, "HadithIsnadTrees.qpk")
+    }
+
     func testThePackOpensAsTheScriptWroteIt() throws {
         let pack = try pack()
         XCTAssertEqual(pack.slugs, HadithNarratorSamples.books)
@@ -382,10 +395,11 @@ final class HadithNarratorsTests: XCTestCase {
 
         model.query = "aishah"
         XCTAssertTrue(model.isNarrowed)
-        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "A'ishah" })
+        // Her page is titled in full since 2026-12-13, by the fullest form the books write of her.
+        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "A'ishah Umm al-Mu'minin" })
         XCTAssertLessThan(model.shown, 100)
         model.query = "عائشة"
-        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "A'ishah" })
+        XCTAssertTrue(model.buckets.flatMap(\.rows).contains { $0.english == "A'ishah Umm al-Mu'minin" })
         model.query = ""
         XCTAssertEqual(model.shown, model.profiles.count)
 

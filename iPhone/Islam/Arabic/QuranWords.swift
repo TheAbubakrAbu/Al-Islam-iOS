@@ -135,7 +135,10 @@ struct QuranVocabulary {
                   let key = row[0] as? String, let arabic = row[1] as? String, let meaning = row[2] as? String,
                   let root = row[3] as? String, let count = row[4] as? Int, let uses = row[5] as? Int,
                   let surah = row[6] as? Int, let ayah = row[7] as? Int, let token = row[8] as? Int else { return nil }
-            words.append(QuranWord(rank: index + 1, key: key, arabic: arabic, meaning: meaning, root: root,
+            // The pack prints a root's hamza on an alif seat (أ خ ر); the word card prints it as the
+            // letter itself, ء خ ر, and so does this list (2026-12-12), so one root reads one way.
+            let shownRoot = root.replacingOccurrences(of: "\u{0623}", with: "\u{0621}")
+            words.append(QuranWord(rank: index + 1, key: key, arabic: arabic, meaning: meaning, root: shownRoot,
                                    count: count, uses: uses, surah: surah, ayah: ayah, token: token))
         }
         let milestones = (root["milestones"] as? [[Any]] ?? []).compactMap { pair -> Milestone? in

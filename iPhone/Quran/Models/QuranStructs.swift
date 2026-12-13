@@ -8,9 +8,20 @@ extension String {
     /// `QiraahTajweedStore.tokenSpans` recovers word boundaries from the fact that an
     /// original word gap comes out as a run of 2+ spaces while the inserted letter gaps
     /// are single. Change the spacing here and those two must change with it.
+    ///
+    /// One cluster is written out instead of spaced: a laam alif's أٓ (hamza seat + madd sign)
+    /// stands for two letters, a hamza and then a long alif, so a beginner reads it as ءَ ا
+    /// (user rule 2026-12-12). `tajweedProjection` emits the same four units (hamza plain, the
+    /// madd's colour on the alif), and `QiraahTajweedStore` joins them back before it counts
+    /// letters. No riwayah text has a genuine laam + ءَا, so after a laam the pair is always this.
     var beginnerSpaced: String {
-        map { String($0) }.joined(separator: " ")
+        map { $0 == Self.beginnerMaddSeat ? Self.beginnerMaddWrittenOut : String($0) }.joined(separator: " ")
     }
+
+    /// أٓ, the laam alif's hamza seat carrying the madd sign.
+    static let beginnerMaddSeat: Character = "\u{0623}\u{0653}"
+    /// What Beginner Mode writes for it: a hamza with its fatha, a letter gap, then the long alif.
+    static let beginnerMaddWrittenOut = "\u{0621}\u{064E} \u{0627}"
 }
 
 struct Juz: Codable, Identifiable, Equatable {

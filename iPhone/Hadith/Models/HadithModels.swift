@@ -74,6 +74,17 @@ struct HadithCatalogBook: Identifiable, Hashable {
 
     var id: String { slug }
 
+    /// The app's book slug -> sunnah.com's collection name, for the books the site carries
+    /// (`HadithBookData.Hadith.sunnahComURL`). The Virtues of the Qur'an and the Thulathiyyat are not
+    /// among them.
+    static let sunnahComCollection: [String: String] = [
+        "bukhari": "bukhari", "muslim": "muslim", "ibnmajah": "ibnmajah", "abudawud": "abudawud",
+        "tirmidhi": "tirmidhi", "nasai": "nasai", "malik": "malik", "ahmed": "ahmad", "darimi": "darimi",
+        "qudsi40": "qudsi40", "nawawi40": "nawawi40", "shahwaliullah40": "shahwaliullah40", "aladab_almufrad": "adab",
+        "shamail_muhammadiyah": "shamail", "riyad_assalihin": "riyadussalihin",
+        "mishkat_almasabih": "mishkat", "bulugh_almaram": "bulugh",
+    ]
+
     /// `era` for the catalog's grid tiles and list rows (Abu, 2026-10-03: "mention the date of each
     /// hadith book for grid and list"): the same date, with the spoken form VoiceOver reads for it.
     var eraAccessibilityLabel: String {
@@ -721,6 +732,24 @@ struct HadithBookData: @unchecked Sendable {
                 return "\(place.chapter):\(place.hadith)"
             }
             return String(idInBook)
+        }
+
+        /// This narration's page on sunnah.com, the site the app's numbering and grades come from (Abu,
+        /// 2026-12-12: "For Hadith have a button to open it in sunnah.com"): `collection:citation` where
+        /// the row has the standard number ("muslim:8a"), the site's book-and-hadith form where it has
+        /// only a place ("malik/1/1", Muwatta Malik and most of Bulugh al-Maram), and Sahih Muslim's
+        /// Introduction page for its muqaddimah, whose numbers the site keys apart. Nil for a book the
+        /// site does not carry and for placeholder rows.
+        func sunnahComURL(bookSlug: String) -> URL? {
+            guard let collection = HadithCatalogBook.sunnahComCollection[bookSlug] else { return nil }
+            if isIntroduction { return URL(string: "https://sunnah.com/\(collection)/introduction") }
+            if let citation, !citation.isEmpty {
+                return URL(string: "https://sunnah.com/\(collection):\(citation)")
+            }
+            if case let .packed(pack, row) = storage, let place = pack.place(ofRow: row), place.chapter > 0 {
+                return URL(string: "https://sunnah.com/\(collection)/\(place.chapter)/\(place.hadith)")
+            }
+            return nil
         }
 
         /// Whether this row is in Sahih Muslim's muqaddimah, whose 91 rows carry the Introduction's

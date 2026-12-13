@@ -274,7 +274,7 @@ let nonArabicLetterOrigins: [String: NonArabicLetterOrigin] = [
 let numbers = [
     (number: "٠", name: "صِفر", transliteration: "sifr", englishNumber: "0"),
     (number: "١", name: "وَاحِد", transliteration: "waahid", englishNumber: "1"),
-    (number: "٢", name: "اِثنَان", transliteration: "ithnaan", englishNumber: "2"),
+    (number: "٢", name: "إِثنَان", transliteration: "ithnaan", englishNumber: "2"),
     (number: "٣", name: "ثَلاثَة", transliteration: "thalaathah", englishNumber: "3"),
     (number: "٤", name: "أَربَعَة", transliteration: "arba'ah", englishNumber: "4"),
     (number: "٥", name: "خَمسَة", transliteration: "khamsah", englishNumber: "5"),

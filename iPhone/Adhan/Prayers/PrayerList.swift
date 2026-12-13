@@ -66,7 +66,7 @@ struct PrayerList: View {
         case grid = "Prayer Grid"
         case list = "Prayer List"
         case split = "Prayer Split"
-        /// Name over icon over time, adding rows when the prayers do not fit side by side.
+        /// Name over icon over time: up to six on one line, more on two even lines (`rowContent`).
         case row = "Prayer Row"
 
         var id: String { rawValue }
@@ -675,26 +675,27 @@ struct PrayerList: View {
         .frame(maxWidth: .infinity, alignment: .top)
     }
 
-    /// Compact Rows keeps the reader's text size and adds rows when names or optional times need
-    /// more room. Every candidate measures the widest cell, so no prayer is clipped or scrolled away.
+    /// Compact Rows: every prayer at once, never a scroller (Abu, 2026-12-12: "by default I want it to
+    /// show all the prayer times so maybe make it like 6 per row? But then what do we do if 9? How to make
+    /// that pretty? 5 and 4?"). Up to six share one line. Seven to twelve (the optional times on) split
+    /// into two lines as even as they go, the longer first: 7 = 4 + 3, 8 = 4 + 4, 9 = 5 + 4, so the day
+    /// (Fajr to Asr) sits over the evening and the night. Until then the board took as many columns as
+    /// fitted, four, and nine came out 4 + 4 + 1 with the last third alone on a third line.
+    ///
+    /// Each arrangement is tried at the reader's text size, then one and two sizes smaller for the whole
+    /// board (`ShrinkTogether`), before a line is added; the last resort is two to a line.
     @ViewBuilder
     private func rowContent(prayers: [Prayer], isComparisonBaseline: Bool = false, highlightsCurrent: Bool = true) -> some View {
-        Group {
-            if #available(iOS 16.0, watchOS 9.0, *) {
-                ViewThatFits(in: .horizontal) {
-                    rowBoard(prayers: prayers, columns: prayers.count, isComparisonBaseline: isComparisonBaseline,
-                             highlightsCurrent: highlightsCurrent)
-                    rowBoard(prayers: prayers, columns: min(prayers.count, 4), isComparisonBaseline: isComparisonBaseline,
-                             highlightsCurrent: highlightsCurrent)
-                    rowBoard(prayers: prayers, columns: min(prayers.count, 3), isComparisonBaseline: isComparisonBaseline,
-                             highlightsCurrent: highlightsCurrent)
-                    rowBoard(prayers: prayers, columns: min(prayers.count, 2), isComparisonBaseline: isComparisonBaseline,
-                             highlightsCurrent: highlightsCurrent)
-                    rowBoard(prayers: prayers, columns: 1, isComparisonBaseline: isComparisonBaseline,
-                             highlightsCurrent: highlightsCurrent)
-                }
-            } else {
-                rowBoard(prayers: prayers, columns: 2, isComparisonBaseline: isComparisonBaseline,
+        let lines = Self.rowLines(for: prayers.count)
+        ShrinkTogether {
+            rowBoard(prayers: prayers, lines: lines, isComparisonBaseline: isComparisonBaseline,
+                     highlightsCurrent: highlightsCurrent)
+        } fallback: {
+            ShrinkTogether {
+                rowBoard(prayers: prayers, lines: lines + 1, isComparisonBaseline: isComparisonBaseline,
+                         highlightsCurrent: highlightsCurrent)
+            } fallback: {
+                rowBoard(prayers: prayers, lines: (prayers.count + 1) / 2, isComparisonBaseline: isComparisonBaseline,
                          highlightsCurrent: highlightsCurrent)
             }
         }
@@ -704,16 +705,32 @@ struct PrayerList: View {
         expandedPrayerDetail(for: prayers)
     }
 
+    /// The fewest lines that keep a line to six prayers: one for the five prayers and Shurooq, two once
+    /// optional times join them.
+    static func rowLines(for count: Int) -> Int {
+        max(1, (count + 5) / 6)
+    }
+
     private static let rowCellSpacing: CGFloat = 3
 
-    /// The cells in `columns` equal columns, every cell as wide as the widest: offered the row they
-    /// share it equally, and asked their ideal they ask for the widest cell's width once per column,
-    /// which is what `ViewThatFits` measures.
-    private func rowBoard(prayers: [Prayer], columns: Int, isComparisonBaseline: Bool,
+    /// The cells on `lines` even lines (`BalancedLinesLayout`): every cell as wide as one on the longest
+    /// line, a shorter line centred under it. Asked their ideal they ask for the widest cell's width once
+    /// per place on the longest line, which is what `ShrinkTogether` measures.
+    private func rowBoard(prayers: [Prayer], lines: Int, isComparisonBaseline: Bool,
                           highlightsCurrent: Bool) -> some View {
-        SummaryTileGrid(columns: max(columns, 1), spacing: 6, columnSpacing: Self.rowCellSpacing) {
-            rowCells(prayers: prayers, isComparisonBaseline: isComparisonBaseline,
-                     highlightsCurrent: highlightsCurrent)
+        OneRow {
+            if #available(iOS 16.0, watchOS 9.0, *) {
+                BalancedLinesLayout(lines: lines, spacing: Self.rowCellSpacing, lineSpacing: 6) {
+                    rowCells(prayers: prayers, isComparisonBaseline: isComparisonBaseline,
+                             highlightsCurrent: highlightsCurrent)
+                }
+            } else {
+                SummaryTileGrid(columns: BalancedLinesLayout.counts(prayers.count, lines: lines).max() ?? 1,
+                                spacing: 6, columnSpacing: Self.rowCellSpacing) {
+                    rowCells(prayers: prayers, isComparisonBaseline: isComparisonBaseline,
+                             highlightsCurrent: highlightsCurrent)
+                }
+            }
         }
     }
 
@@ -1975,6 +1992,76 @@ private struct PrayerGridCell: View {
         }
         .foregroundColor(color)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// Compact Rows' board: its cells on `lines` lines as even as they go, the longer lines first (nine on
+/// two = 5 + 4, seven on three = 3 + 2 + 2). Every cell is as wide as one on the longest line, and a
+/// shorter line sits centred under it, so the columns stagger like bricks instead of leaving a hole at
+/// the end of the last line. Lines are as tall as their tallest cell. Asked its ideal width it asks for
+/// the widest cell once per place on the longest line, which is what `ViewThatFits` measures. Mirrors
+/// itself in a right-to-left interface, as every `Layout` does.
+@available(iOS 16.0, watchOS 9.0, *)
+struct BalancedLinesLayout: Layout {
+    let lines: Int
+    /// Between the cells of a line.
+    let spacing: CGFloat
+    /// Between the lines.
+    let lineSpacing: CGFloat
+
+    /// How many cells each line holds, the longer lines first.
+    static func counts(_ total: Int, lines: Int) -> [Int] {
+        let lineCount = max(1, min(lines, max(total, 1)))
+        let base = total / lineCount, extra = total % lineCount
+        return (0..<lineCount).map { $0 < extra ? base + 1 : base }
+    }
+
+    private func places(_ counts: [Int]) -> Int { max(counts.max() ?? 1, 1) }
+
+    private func cellWidth(_ width: CGFloat?, places: Int, _ subviews: Subviews) -> CGFloat {
+        if let width, width.isFinite {
+            return max(0, (width - spacing * CGFloat(places - 1)) / CGFloat(places))
+        }
+        return subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+    }
+
+    private func lineHeights(_ counts: [Int], cellWidth: CGFloat, _ subviews: Subviews) -> [CGFloat] {
+        var start = 0
+        return counts.map { count in
+            defer { start += count }
+            return subviews[start..<start + count]
+                .map { $0.sizeThatFits(ProposedViewSize(width: cellWidth, height: nil)).height }
+                .max() ?? 0
+        }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let counts = Self.counts(subviews.count, lines: lines)
+        let places = places(counts)
+        let width = cellWidth(proposal.width, places: places, subviews)
+        let heights = lineHeights(counts, cellWidth: width, subviews)
+        return CGSize(width: width * CGFloat(places) + spacing * CGFloat(places - 1),
+                      height: heights.reduce(0, +) + lineSpacing * CGFloat(max(heights.count - 1, 0)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let counts = Self.counts(subviews.count, lines: lines)
+        let places = places(counts)
+        let width = cellWidth(bounds.width, places: places, subviews)
+        let heights = lineHeights(counts, cellWidth: width, subviews)
+        var start = 0
+        var y = bounds.minY
+        for (line, count) in counts.enumerated() {
+            // A shorter line starts half a cell (or more) in, so it sits centred under the longest.
+            let inset = CGFloat(places - count) * (width + spacing) / 2
+            for column in 0..<count {
+                let x = bounds.minX + inset + CGFloat(column) * (width + spacing) + width / 2
+                subviews[start + column].place(at: CGPoint(x: x, y: y + heights[line] / 2), anchor: .center,
+                                               proposal: ProposedViewSize(width: width, height: heights[line]))
+            }
+            start += count
+            y += heights[line] + lineSpacing
+        }
     }
 }
 

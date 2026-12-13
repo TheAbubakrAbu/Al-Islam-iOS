@@ -28,14 +28,18 @@ Working document for Claude Code sessions. Not user-facing. Abu asked for this o
 | 9 | Regression counters + sanitizer pass after the three feature batches | done 2026-09-05: idle counters still zero on every tab; a surah start now publishes Settings 3 times (was 6); Main Thread Checker, Thread Sanitizer and Address Sanitizer over 67 screens: zero reports, zero crashes | 2026-09-05 |
 | 13 | Scrolling, every list (section 19) | done 2026-11-13: a scroll stopwatch (`-scrollProbe`, `Scripts/qa/scroll.sh`) and a 67-screen baseline; the ayah reader typesets each ayah once instead of three times (8 to 12% less main thread per second scrolled); five other ideas measured and reverted; then, by Abu's decisions the same day, glass in rows and tiles draws the Classic Look's fill on a hot or 3 GB phone (21 to 34% less main thread there) and the Quran tab opens as a list | 2026-11-13 |
 | 16 | A tab's first open (section 22) | done 2026-11-29: the walk behind the launch screen waits for each tab instead of sleeping 16 ms (it skipped a tab on 2 of 6 launches), and the tips catalogue is built off the main thread (half of the Settings tab's first build); first open of Settings 72 to 96 ms, the same as any later open | 2026-11-29 |
+| 17 | The launch on the Mac (section 23) | done 2026-12-13, NOT yet seen on the Mac itself: the strings tables ship as text, so a string's first lookup is a dictionary hit instead of a walk of the whole table (0.3 to 2 ms each before; the tips catalogue builds in 19 to 24 ms instead of 460 to 513); and on iPad and Mac the walk behind the launch screen builds each two-column tab's sidebar only, the right-hand column when its tab is first opened (Abu's decision), which takes the reveal from 6.5 to 7.7 s down to 4.8 to 5.3 s on the iPad simulator, the finale untouched; and a hadith row no longer inflates its data packs on the main thread (about 50 ms on a chapter's first row; the narrators' pack had outgrown a fixed 4 MB cache and inflated its names again, 21 ms, after any other read) | 2026-12-13 |
 | Pre | One-day crash triage in Xcode Organizer | not started (Abu does this, not a session) | |
 
 ## Decisions pending Abu
 
-None open. On 2026-11-13 Abu answered the one that section 19 raised, Liquid Glass inside scrolling rows ("sure do the third option": the Classic Look's fill there, on a weak phone only); section 19 has what was built. The earlier ones he answered on 2026-09-04 ("word by word meanings off, tajweed colours stay on; do the others if you think they are right"), so the rest were decided by the session below. Add new items here as they come up.
+None open. The one section 23 raised on 2026-12-12 (the iPad and Mac detail columns at launch) was answered on 2026-12-13 and is under "Decisions made".
+
+The earlier ones are closed. On 2026-11-13 Abu answered the one that section 19 raised, Liquid Glass inside scrolling rows ("sure do the third option": the Classic Look's fill there, on a weak phone only); section 19 has what was built. The earlier ones he answered on 2026-09-04 ("word by word meanings off, tajweed colours stay on; do the others if you think they are right"), so the rest were decided by the session below. Add new items here as they come up.
 
 ## Decisions made
 
+- 2026-12-13, Abu, on the iPad and Mac detail columns at launch (section 23): "What do u think is best I think it's fine to let them open but is there anything else we can do". Read as yes to building each two-column tab's right-hand column when the tab is first opened, and done that day (`DetailColumnGate`, LaunchScreen.swift). The standing rule that the first tap on a tab finds it fully built now reads: the tab and its sidebar are built behind the launch screen on every device; on iPad and Mac the right-hand column follows the first open by a beat. The tab the app lands on is still built whole behind the cover. If he meant the opposite (keep both columns at launch), the DEBUG argument `-detailColumnsAtLaunch` is that behaviour and making it the default is one line in `DetailColumnGate.init`.
 - 2026-09-04, Abu: `wordByWordMeanings` defaults to **off** (`Settings.swift`, done that day); `showTajweedColors` stays on by default. A user who turned word-by-word on explicitly keeps it (the key is stored); a user who never touched it now sees it off. **Reversed 2026-09-05 (Abu: "by default tap a word for its meaning should be true"): `wordByWordMeanings` defaults to on again, and a word now takes TWO taps to open in list mode as in page mode; the study layout `wordByWordInline` is independent of it and stays off, and its rows are memoized so the default costs one attributed string per row, not the old UITextView inflate.**
 - 2026-09-04, session (delegated): the two finale blurs (`LaunchScreen.swift:315-345`) **stay**. The finale is the one thing Abu has said must look identical everywhere, and a blur is not pixel-equal to a wider gradient. Phase 3 step 11 keeps only the `.compositingGroup()` half.
 - 2026-09-04, session: `quran.qpk` is **not** re-encoded as LZFSE. Phase 3 step 5 takes the no-install-cost route (split the text blocks and decode them concurrently).
@@ -893,6 +897,264 @@ window before discarding one.
 first open (the 338 to 385 ms here) is the tab's own SwiftUI and UIKit build, which that mode skips at launch
 by design (section 5).
 
+## 23. Phase 17: the launch on the Mac (2026-12-12)
+
+Abu: "Mad lag when i first open al islam or al quran or al adhan on my mac for the beginning launch", "Double
+check launch screen crazy lag at the beginning", "Work on lag and efficiency". Measured first, on the Mac
+itself and then on the simulator.
+
+**What the Mac does.** The installed App Store build (4.6.7, build 266, `/Applications/iPhone.app`; macOS
+27.0.1) opened with `open` and watched from outside: the process holds a whole core for 5.4 s from launch
+(6.2 s of CPU by then) and is idle after. `sample` over the launch: the main thread busy in 5,954 of 6,014
+samples. Al-Adhan 2.6.5 on the same Mac: 2.6 s. Where the main thread's samples were (the buckets overlap):
+
+| | Share of main-thread samples |
+|---|---|
+| Lists being built (`UICollectionView`) | 23% |
+| Localized string lookups (`String(localized:)`) | 21.5% |
+| `static let` initializers run from a body (`_dispatch_once_callout`) | 20%, nine tenths of it string lookups |
+| Navigation bars and toolbars (`prepareNavigationBar`, the toolbar bridge, menus) | 14% |
+| Swift metadata and generics | 10% |
+| Text layout | 6.5% |
+| The conformance scan | 1.3% |
+
+The last row answers, for the Mac, the question the 2026-10-08 entries of the progress log left open: the scan
+that is a third to a half of a simulator launch is next to nothing there.
+
+**Cause 1: a binary strings table is searched whole for every new string.** Xcode writes
+`Localizable.strings` as a binary property list, and CoreFoundation does not load a binary table: for each key
+it has not seen it parses the file filtered to that key (`_CFPropertyListCreateFiltered` under
+`_copyStringTable`), creating a string for every key in the table on the way, and keeps only that one answer.
+Timed with a command-line program against bundles holding the app's real tables, 600 first lookups each,
+natively on macOS 27 and inside the iOS 27 simulator:
+
+| The table CoreFoundation is given | Per first lookup, macOS | iOS 27 simulator |
+|---|---|---|
+| English, binary, as shipped (4,829 keys, 0.74 MB) | 0.57 to 0.70 ms | 0.34 to 0.89 ms |
+| English, binary, only the 141 entries whose English differs from the key | 0.008 to 0.016 ms | 0.014 to 0.021 ms |
+| Arabic, binary, as shipped (16,713 keys, 3.6 MB) | 1.1 to 2.0 ms | 0.60 to 0.80 ms |
+| Arabic, XML or UTF-8 text (2.9 to 3.3 MB) | one read of 45 to 60 ms, then 0.001 ms | one read of 45 ms, then 0.0015 ms |
+
+A repeated lookup is 0.001 ms in every case. So the cost is per NEW string, it grows with the table, a missing
+key costs the same as a present one, and on macOS a translated language paid two to three times what
+English did. (4,688 of the English table's entries are the catalog's `manual` keys, each mapped to itself.)
+On the Mac's 4.6.7 the largest single site was the tips catalogue, 11% of the launch by itself, which section
+22 moved off the main thread without knowing why it was slow; a disassembly of the sample's hot return
+addresses names the others (the tab tutorials' catalogue, the Arabic reading test's).
+
+**The fix.** The iPhone target sets `STRINGS_FILE_OUTPUT_ENCODING = "UTF-8"` (both configurations), so its
+tables are copied as text (they stay XML, as `xcstringstool` writes them), which CoreFoundation reads whole
+once and keeps. `StringsTablePrewarm` (Al-IslamApp.swift) does that one read on a background thread, started
+by the app struct's first stored property so it is ahead of the stores, whose inits already ask for a string;
+`InterfaceText.prewarmEnglishTable` does the same for the English table read beside the interface's own.
+`LocalizationCoverageTests.testStringsTablesAreNotBinaryPropertyLists` fails if a table is binary again. The
+Watch, Complication and Widget keep binary tables: `trim_strings.py` leaves them a few hundred keys, and they
+have no memory to spare for a whole table.
+
+| iPad Pro 13-inch simulator, iOS 27, Debug | Binary tables | Text tables |
+|---|---|---|
+| Tips catalogue built (off main), every launch | 460 to 513 ms | 19 to 24 ms |
+| Main thread, app init to warm, English, six launches each, alternating (medians) | 5,012 ms | 4,775 ms |
+| The same in Arabic | 5,077 ms | 4,900 ms |
+| When the strings read finishes | (none) | before the first Settings mark |
+| The fifteen `.lproj` folders | 54 MB | 50 MB |
+| Footprint 14 s after launch, English and Arabic, two launches each | 266 to 306 MB | 278 to 313 MB |
+
+Read the two launch rows honestly: 4 to 5% less, the same direction in both languages, and inside the spread
+of single runs (about a second). The current tree had already taken its largest catalogue off the main thread;
+what is left on it at launch is a few hundred lookups spread over a hundred call sites. The Mac's installed
+4.6.7 has the catalogue on the main thread, so the next build it gets removes about a fifth of what was
+measured there. The memory row is the price: the table of the language on screen and the English one, held
+whole, 5 to 15 MB by the size of the files and not separable from run-to-run noise in the measurement.
+
+**Cause 2, measured on 2026-12-12 and changed on 2026-12-13 (below): the iPad and the Mac build four screens more.** There the Quran, Hadith,
+Islam and Settings tabs are `NavigationSplitView`s, and the walk behind the launch screen builds each detail
+column with its sidebar. Same Debug build, main-thread CPU from app init to warm, four launches each:
+
+| | Main thread, app init to warm |
+|---|---|
+| iPhone 17 Pro, list mode, last read 2:255 | 3,360 ms |
+| iPad Pro 13-inch, list mode, last read 1:1 (the lightest detail) | 4,263 ms |
+| iPad Pro 13-inch, page mode, last read 2:255 | 4,289 ms |
+| iPad Pro 13-inch, list mode, last read 2:255 (Al-Baqarah's list scrolled to 255 in the detail) | 5,603 ms |
+
+By tab, iPhone against iPad: Islam 405 against 748 ms, Settings 294 against 573, Quran 444 against 956 (1,597
+with Al-Baqarah), the return to the Adhan tab 196 against 471. In the 1.2 s sample window where the Quran tab is built, 39% of
+the samples were inside `NavigationSplitCoordinator.makeExpandedStackCoordinator`. A fresh simulator has no hadith last
+read, so the Hadith detail was its placeholder; Abu's Mac opens a chapter there as well. This is the
+Mac-specific part of the complaint. It was a decision, not a bug, and Abu made it the next day.
+
+**Cause 2, the change (2026-12-13): a right-hand column waits for its tab.** Abu: "I think it's fine to let them
+open". `DetailColumnGate` (LaunchScreen.swift) holds one gate for each two-column tab, and `DeferredDetailColumn`
+is the detail closure of the four split views: the real column once the gate is open, a blank column on the same
+washed ground until then (no progress view). `MainTabView` opens a gate in three places: before the walk, for
+the tab the app is about to land on, so that one tab is built whole in its own visit exactly as before; 32 ms
+after any tab is first selected once the walk is over (`onChange(of: selectedTab)`), so the switch itself reaches
+the screen first; and for whatever tab is showing when the cover lifts or the walk ends by another road, so a
+walk that never finishes cannot leave a column blank. The Hadith tab picks its last-read chapter during the walk
+(`HadithColumnSelection.openLastReadIfIdle`, a mapped pack, no view), so its column is built standing on that
+chapter and never shows "Choose a chapter" first. In page mode the Quran tab reports itself laid out from the
+sidebar while its reader's column is held back, or the walk would wait out its 900 ms cap for a reader that is
+not there.
+
+Measured the only way that holds on this Mac: ONE Debug build, launches alternating between the DEBUG argument
+`-detailColumnsAtLaunch` (every gate open from the start, the launch as it was) and nothing. iPad Pro 13-inch
+(M5) simulator, iOS 27; main thread is that thread's CPU from app init to warm, the reveal is wall time from app
+init (median, then the range):
+
+| Launch, last read 2:255 | Both columns behind the cover | Right-hand columns held back |
+|---|---|---|
+| List mode, no hadith chapter to restore, 8 launches each | main thread 5,180 ms; reveal 6,486 ms (5,951 to 7,342) | 3,674 ms; 4,753 ms (4,221 to 5,177) |
+| Page mode, a hadith chapter to restore, 6 each | 5,598 ms; 6,861 ms (5,895 to 7,601) | 3,812 ms; 4,879 ms (4,541 to 5,151) |
+| List mode, a hadith chapter to restore, 4 each | 6,251 ms; 7,731 ms (7,441 to 7,784) | 3,938 ms; 5,346 ms (4,827 to 6,126) |
+| Opening on the QURAN tab (`-launchTabQuran`), list mode, 4 and 6 | 6,164 ms; 7,440 ms (6,883 to 7,921) | 4,654 ms; 5,816 ms (5,437 to 5,955) |
+
+In the first row every one of the eight new launches is ahead of every one of the eight old ones. By tab, in the
+page-mode row (main thread, old against new): Hadith with the Adhan tab's own build 1,824 against 1,328 ms,
+Islam 1,077 against 754, Settings 749 against 414, Quran 1,164 against 647, the return and the settle 389
+against 300.
+
+The finale, which is the thing that may not change: the stall watch found no stall inside it on any of the 36
+launches that land on the Adhan tab, old or new. Landing on the Quran tab is where the first version of this
+went wrong. It opened the landing tab's gate at the END of the walk, and the list reader, which goes on landing
+on its ayah for several passes after it appears, was still working 52 to 120 ms into the finale on six launches
+of six (the old launch: 0, 0, 50, 0, 53, 0). Opening that gate BEFORE the walk gives the tab the walk's own
+settle time again: 0, 59, 0, 57, 0, 0 against the old launch's 0, 78, 0, 0 in the same batch. So an occasional
+50 to 80 ms stall in the finale when the app opens on the Quran tab in list mode at a deep ayah is older than
+this change and still there; it was not chased. A landing tab that changes mid-walk (a link arriving after its
+tab was walked) is the one case still opened at the end, and it waits for the main thread to go quiet first
+(`waitForQuietMainThread`, capped at 1.2 s). That path was not exercised.
+
+What the reader pays instead, the first time each tab is opened (same simulator, Debug, a hadith chapter to
+restore; the Mac at a load average of 300 to 1,000 while these ran):
+
+| First open of | Column on screen after it is asked for | Main thread busy in the next 1.5 s |
+|---|---|---|
+| Quran (list mode, Al-Baqarah at 255) | 187 to 208 ms | 537 to 1,199 ms |
+| Hadith (Sahih Muslim, chapter 50, at 2770a) | 60 to 85 ms | 806 to 1,101 ms |
+| Islam | 68 to 103 ms | 200 to 219 ms |
+| Settings | 28 to 46 ms | 93 to 171 ms |
+
+A recording of the Quran tab's first open, made at a load average over 600: the last Adhan frame, 567 ms,
+the Quran sidebar beside a blank column, 905 ms, the reader. Both gaps are stretched by the load (the stall
+watch at a calmer moment put the switch itself at 110 ms), and a Release build on real hardware will be a
+fraction of them, but the shape is the trade Abu accepted: the tab answers at once and its right-hand column
+follows. The two readers' second column of numbers is the work worth looking at next (what a reader does in the
+second after it appears: the scroll to the ayah, its retries and its checks), and it could not be profiled in
+this session: at that load `sample` at 1 ms froze the app outright (every thread on one stack for every sample,
+the open happening the instant sampling stopped), and at 10 ms it attached a minute late.
+
+**With the Mac quiet (2026-12-13, later): what the profiler said.** Abu: "Anything else". The load average had
+fallen to between 10 and 45, and `sample` at 1 ms worked again. Three readings, and one more cause.
+
+*What is left of the launch is SwiftUI's own work.* One whole launch as it now is (list mode at 2:255), 3,756
+busy main-thread samples (the buckets overlap): the loader 22% (`dyld4::JustInTimeLoader::matchesPath`, a
+Debug build in the simulator and nothing a shipped build pays), the conformance scan 18% (the simulator's,
+see the top of this section), lists being built 19% (`UICollectionView layoutSubviews`), types looked up by
+mangled name 9%, the focus system 7% (nine `updateFocusIfNeeded` passes, one per tab selected, each walking
+the preferred focus environments of the tab it lands on), and the app's own frames a few percent between
+them: the tile grids measuring their tiles 4.2% (`EqualColumnsLayout`), `Settings.init` 1%,
+`ReciterDownloadManager.restoreOngoingDownloads` 0.7%, localized strings 0.2%. A launch that builds only the
+Adhan and Quran tabs (`-avoidBroadPrewarm`) reads the same way. The largest single pass is the Adhan tab's own
+build, the tab the app lands on: about 630 ms of main thread in one 777 ms pass (one launch, Debug). So no one
+thing is left in the app's code to move. What remains is how many views five tabs hold, behind the standing
+rule that every tab is built before its first tap.
+
+*The Quran reader after it appears* (1,066 busy samples around its first open): half in the layout flush, 37%
+in transaction flushes, and of the app's own code only the reader's `ForEach`, which runs over all 286 ayahs of
+Al-Baqarah on every pass of `SurahView.body` (73 samples, 7%): the one-section-per-row cost section 19
+describes. Left as it is.
+
+*The Hadith reader after it appears* (1,007 busy samples): 49% building and measuring the list's cells,
+`HadithRow.body` 13%, and 66 samples, 6.5%, spent INFLATING DATA PACKS under the row's body: the narrators'
+names 43, the similar narrations 15, the chains 5, the counts under the reference 2, the phrases 1.
+
+**Cause 3: a hadith row inflated its packs on the main thread, and one pack had outgrown its cache.** Timed on
+their own (a throwaway test, cold blocks, the simulator; this is the system's decompressor, so a shipped build
+pays the same): the narrators' names 21 ms, a book's similar narrations 18.5 to 25 ms, its chains 5 to 6 ms,
+its counts 2.5 ms, its explanations 0.3 ms, and 0.0 ms for all five once resident. Two faults stood behind it.
+
+1. *Only the book screen warmed them.* `HadithBookView.onAppear` inflates its book's four packs off the main
+   thread while the reader picks a chapter. A chapter reached by any other road had nothing warmed: the Hadith
+   tab's Last Read card, and the iPad's and the Mac's right-hand column, which opens on the last-read chapter by
+   itself. Its first row paid about 50 ms.
+2. *The narrators' pack had outgrown its cache.* Each pack's cache was a number written beside it with a
+   comment saying every block fits. The narrators' was 4 MB, written on 2026-10-28 when the pack was 2.3 MB:
+
+| Pack | Decompressed, every block | Largest block | The fixed cache |
+|---|---|---|---|
+| HadithNarrators.qpk | 6.60 MB (7.08 MB in 4.6.8) | 3.95 MB, the names (4.42 MB in 4.6.8) | 4 MB |
+| HadithIsnadTrees.qpk | 7.13 MB | 0.53 MB | 6 MB |
+| HadithChains.qpk | 4.90 MB | 1.68 MB | 6 MB |
+| SimilarHadiths.qpk | 8.04 MB | 2.60 MB | 12 MB |
+| HadithExplanations.qpk | 0.08 MB | 0.01 MB | 0.5 MB |
+
+   The cache drops its oldest block when it is over. In the pack 4.6.8 shipped the block of names is larger
+   than the whole cache, so reading ANY other block of the pack drops the names and the next row that names a
+   narrator inflates them again, 21 ms in its body; in today's pack 56 KB of other blocks does it. A chapter's
+   NARRATORS door reads a book's lists (58 blocks) the first time a chapter of that book opens, so the first
+   chapter opened in each book paid this, on every device; so did a narrator's page, which reads his names and
+   then his lists. The chains' pack had done the same once before (its comment records a 2 MB budget
+   that "made a list across books inflate a book again for every other row") and was given a larger number.
+
+**The fix.** `HadithStore.prewarmRowPacks(slug:)` is the one place that inflates a book's four packs off the
+main thread, and all three roads call it: the book screen as before, `prewarmLastReadText` (after the reveal,
+with the Last Read card's text) and `HadithColumnSelection.openLastReadIfIdle` (behind the launch screen, while
+the column is still held back). The two that act on a guess keep off a weak or power-saving phone
+(`shouldAvoidBroadPrewarm`). `HadithChainStore.prewarm` reads the phrase table too. And a pack that means to
+keep every block says so, `QuranPackContainer(url:keepsEveryBlock: true)`, and its cache is sized from its own
+block table (up to a 32 MB ceiling, past which the table is not believed): the narrators', the trees', the
+chains' and the similar narrations'. `HadithNarratorsTests.testTheRowPacksKeepEveryBlockTheyRead` holds the
+four to it.
+
+Checked with the profiler, the Hadith tab's first open again: 66 samples of decompression on the main thread
+before; 27 with the warm-up alone, every one of them the narrators' names, which is what gave the cache away;
+none in two opens with both (906 and 1,003 busy samples). The price is memory the cache used to refuse: the
+narrators' pack can now hold all 6.6 MB of itself where it held 4 MB by dropping and inflating, the trees' 7.1
+where it held 6, and a reader with a hadith last read has the names (3.95 MB) and that book's blocks (up to
+2.6, 1.7 and 0.5 MB) resident from just after launch whether or not the Hadith tab is opened. A memory warning
+still empties all of it.
+
+**What Abu is running on the Mac.** `/Applications/iPhone.app` is 4.6.7 (build 266, installed 2026-11-01):
+older than section 22 (the tips catalogue, 11% of that launch) and than everything in this section. The lag he
+reports there is the launch measured at the top of this section, and it stays until the Mac has a newer build.
+
+**Tried and taken back out: the reveal.** The stall watch reads 233 to 424 ms of stalls in the 600 ms after
+the reveal on every launch, both table formats. A sample of that window shows the main thread waiting, not
+working: about 120 ms inside `CA::Render::Context::wait_for_synchronize` under `-[CALayer _display]` (a
+`CGDrawingLayer`), that is, for the simulator's render server. Moving the audio set-up and the two
+`BGTaskScheduler` submits from the reveal to 600 ms after it changed nothing (235 to 386 ms) and was
+reverted. A frame count from `simctl io recordVideo`: the finale draws 52 to 68 frames in its 0.95 s with one
+to three gaps over 33 ms; the dissolve's longest gap is 47 to 153 ms. Whether a real Mac window shows the same
+could not be seen from the session (the screen was locked).
+
+**Not measured.** The Mac with the new build: a development build opens there only through Xcode (the Mac
+Crash Sweep Guide), which was not done with six other sessions editing the tree and the screen locked. A
+phone. A Release build's launch. And the Mac was busy throughout: load averages between 25 and 560 on 12
+cores, from the other sessions' builds and five booted simulators, which is itself a reason every app on it
+opens slowly.
+
+**Rules that fall out.** An app that looks up thousands of keys does not ship a binary strings table. A cache budget written beside a pack is a number that goes stale: a pack whose blocks all stay resident sizes its cache from its own table (`keepsEveryBlock`). Whatever a row reads in its body is inflated before the row on EVERY road to its screen, not only the usual one. Profile again after half a fix: the samples that stay are the next cause. Whatever
+is built last behind the cover needs time to finish before the finale: a screen goes on working after it
+appears, so build the landing tab early in the walk, never as its last step. A profiler that stops the process
+to read it cannot be used on a Mac at a load average in the hundreds. A
+launch comparison alternates the two builds launch by launch: a mark's "main cpu" figure (below) drifted by
+400 to 900 ms between batches run minutes apart on the busy Mac, and one batch after the other showed the
+text tables "slower" where six alternating launches showed them faster.
+
+**Tools.** A whole launch in ONE `sample`, started 0.6 s after `simctl launch` returns: started earlier (`--wait-for-debugger`), 1,985 of 5,167 samples came back as `??? (in <unknown binary>)` because the images were not loaded when it attached, and consecutive one-second `sample` runs leave a hole of one to two seconds between them while each symbolicates. A first open: `-settingsProbe tab=hadith@20` and `sample <pid> 6 1` from 18 s. `-avoidBroadPrewarm` builds the Adhan and Quran tabs only. A pack's block sizes: the table is 16 bytes a block from byte 48 (first record, offset, compressed length, raw length, little-endian `u32`s), the block count the `u16` at byte 8. `-detailColumnsAtLaunch` (DEBUG) opens every right-hand column's gate from the start: the old launch,
+for an alternating comparison inside one build; the marks "<tab> detail column asked for" and "<tab> detail
+column up" time a first open, and `-settingsProbe tab=quran@16` makes one without a tap. `-launchTiming` marks made on the main thread end "(main cpu N ms)", that thread's CPU so far
+(`CLOCK_THREAD_CPUTIME_ID`); `Scripts/qa/launch.sh` reads the marks as before. The installed Mac app:
+`open /Applications/iPhone.app`, then `sample <pid> 12 1`; its process path is
+`/private/var/folders/.../X/<uuid>/d/Wrapper/iPhone.app/iPhone`, so `pgrep -f "/d/Wrapper/iPhone.app/iPhone$"`
+finds it (and Datapad's too: compare against the pids from before). A store build has no symbols, but
+`lldb <binary> -b -o "disassemble --start-address 0x1000NNNNN --end-address ..."` around a hot return address
+(0x100000000 plus the sample's offset) prints the string literals beside each call, which names the source
+file. The lookup timings: a 30-line Swift program that opens a bundle directory holding an `en.lproj` with
+the table under test and times `String(localized:bundle:)` over keys it has not asked for before; built with
+`-target arm64-apple-ios17.0-simulator` it runs inside a booted simulator through `simctl spawn`.
+
 ## Appendix: acceptance checklist per phase
 
 Paste this, with the boxes ticked or explicitly marked "needs real device", into the closing report of every phase session.
@@ -958,3 +1220,6 @@ Append one entry per session, newest last. Format: date, phase, steps done (numb
 - 2026-11-25 (Phase 15, Abu: "Lag sometimes when going from Islam to settings"): section 21. Tab roots behind input-free wrappers (Al-IslamApp.swift), `DismissHandle` in QuranView.swift, `DayPreviewFocus` in SkyView.swift. Islam to Settings: longest pass 100 to 125 ms down to 56 to 87 ms in Debug on the simulator; no off-screen tab runs a body on a switch or under a sheet any more. Not measured on a phone.
 - 2026-11-29 (Abu: the hadith "English text doesn't change unless I leave ... fix all settings like this"): section 18's rule for views, tightened. `HadithRow` (and `HadithListRow`, `HadithArabicText`, `HadithArabicPreview`) observed nothing and waited for a parent to rebuild them, on a comment from before the slices existed; that works only where an ancestor observes the hadith settings, and the iPad and Mac detail column, an opened citation, the full-screen reader and the one-hadith sheet have none. They observe their own slices now, as `AyahRow` always has (a slice publishes for its own few keys, so `==` still skips everything else). `Scripts/qa/settings_observers.py --stale` checks the whole app for the same fault from the source, two ways: STALE (reads a setting live, does not observe its slice) and HOST (takes a snapshot at creation, and a view that builds it does not observe the slice: the observer goes on the host, never on an Equatable row that takes its inputs in `init`). It found 22 views of the first kind (the four hadith rows, the accent readers in Helpers, the tajweed legend's examples) and 17 hosts of the second (the Arabic grammar and basics pages, the Miracles and HadeethEnc lists, the calendar); 0 now, with eight deliberate one-time reads in `ALLOW`. `UnitTests/SettingPublishTests.swift` > `SettingRedrawTests` is the bug as a test: a hadith row in a host that observes nothing must grow when its English size does (RED at 630 pt both times without the observer). The Quran and hadith size previews in Settings host the readers' own rows now (`ReaderRowPreview`), so they cannot drift from the reader again.
 - 2026-11-29 (Phase 16, Abu: "Mad lag going opening settings for the first time idk why"): section 22. Two causes, both measured: the walk behind the launch screen gave each light tab a fixed 16 ms and skipped one on 2 of 6 launches (a skipped Settings tab cost one 765 to 867 ms pass on its first open, against 65 to 72 ms later), and half of that pass was `TipCatalog.all` being built in the card strip's body. Files: iPhone/LaunchScreen.swift (`LaunchWarmup.tabGates`, `markTabBuilt`, `waitUntilTabBuilt`), iPhone/Al-IslamApp.swift (`warmUnderCover` waits per tab and logs "<tab> tab walked"; the three light tab roots report `onAppear`; `TipCatalog.prewarm()` in `init`), iPhone/Settings/Pages/TipsAndTricks.swift (`prewarm`), iPhone/Settings/Model/Globals.swift (`-avoidBroadPrewarm`), Scripts/qa/launch.sh (`MISSED`). Verified on the iPhone 17 Pro simulator (iOS 26.5, Debug): 11 of 11 launches build every tab; first open of Settings 72 to 96 ms; reveal 4.7 to 5.3 s. Not measured: a phone, Release, real Low Power Mode, iOS 27. Everything uncommitted.
+- 2026-12-12 (Phase 17, Abu: "Mad lag when i first open al islam or al quran or al adhan on my mac for the beginning launch"): section 23. Measured on the Mac's installed 4.6.7 first (`open` + `sample`): the main thread busy for the whole 5.4 s launch, 21.5% of it in `String(localized:)`. Cause found and fixed: a binary `Localizable.strings` is searched whole for every new key (0.3 to 0.9 ms a string in English, 0.6 to 2 ms translated, timed natively on macOS 27 and in the iOS 27 simulator); a text table is read once and kept. Files: Al-Islam.xcodeproj/project.pbxproj (`STRINGS_FILE_OUTPUT_ENCODING = "UTF-8"` on the iPhone target, Debug and Release), iPhone/Al-IslamApp.swift (`StringsTablePrewarm`, started by the app struct's first stored property), iPhone/Settings/SettingsView.swift (`InterfaceText.prewarmEnglishTable`), iPhone/Settings/Model/Globals.swift (`LaunchClock.mark` adds "(main cpu N ms)" on the main thread, DEBUG), UnitTests/LocalizationCoverageTests.swift (`testStringsTablesAreNotBinaryPropertyLists`). Verified on the iPad Pro 13-inch simulator (iOS 27, Debug): the tips catalogue builds in 19 to 24 ms instead of 460 to 513; six alternating launches each way read 4 to 5% less main thread to warm in English and Arabic, inside the noise; `LocalizationCoverageTests` 4 of 4. Measured and left for Abu's decision ("Decisions pending Abu"): the iPad and Mac detail columns built behind the launch screen, 0.9 to 2.3 s of main thread the iPhone does not pay. Tried and reverted: moving the audio set-up and the BGTask submits past the reveal's dissolve (no change in the stall watch; the stall there is the simulator's render server). Not measured: the Mac with the new build, a phone, a Release launch. The Mac ran at a load average of 25 to 560 all session (other sessions' builds, five simulators). The siblings (Al-Quran, Al-Adhan) need the same build setting in their own projects when the engine is synced. Everything uncommitted.
+- 2026-12-13 (Phase 17 continued, Abu on the open decision: "I think it's fine to let them open but is there anything else we can do"): section 23, "Cause 2, the change". On iPad and Mac the walk behind the launch screen builds each two-column tab's sidebar only; the right-hand column is built when its tab is first opened, and the landing tab is still built whole. Files: iPhone/LaunchScreen.swift (`DetailColumnGate`, `DeferredDetailColumn`, `LaunchWarmup.markDetailBuilt` / `waitUntilDetailBuilt`), iPhone/Al-IslamApp.swift (`warmUnderCover` opens the landing tab's gate before the walk; `openDetailColumn`, `detailColumnGate(of:)`, `finishWarm`, `waitForQuietMainThread`, the `onChange` hooks on `selectedTab` and `isCovered`), the four split views (iPhone/Quran/QuranView.swift, iPhone/Hadith/Views/HadithView.swift, iPhone/Islam/IslamView.swift, iPhone/Settings/SettingsView.swift), iPhone/Hadith/Views/HadithBookView.swift (`HadithColumnSelection.openLastReadIfIdle`), iPhone/WhatsNewNotes.swift (one line, 4.6.9). Verified on the iPad Pro 13-inch simulator (iOS 27, Debug), alternating launches of one build: reveal 6.5 to 7.7 s before, 4.8 to 5.3 s after, by reading position; no stall in the finale on 36 launches landing on Adhan; landing on Quran equal to the old launch after the first version (gate opened at the end of the walk) put 52 to 120 ms into the finale on 6 of 6 and was reworked; first opens 0.03 to 0.2 s to the column plus 0.1 to 1.2 s of main thread after it (Debug, simulator, loaded Mac). Screenshots of the Quran and Hadith tabs after their first open match the old launch's. Not measured: the Mac itself, an iPad, a Release build's timing, the late-landing path, and what the readers do in the second after they appear (the profiler could not run at a load average of 300 to 1,000). Everything uncommitted.
+- 2026-12-13, later (Phase 17 continued, Abu: "Anything else"): section 23, "With the Mac quiet" and "Cause 3". The load fell to 10 to 45 and the profiler worked. The launch that is left is SwiftUI's own work (the app's own frames a few percent; lists 19%, the focus system 7%, the tile grids 4.2%), so nothing more was moved there. The Hadith reader's first open spent 66 of 1,007 busy main-thread samples inflating data packs under `HadithRow.body`. Two causes, both fixed: a chapter reached without its book screen (the Last Read card, the iPad and Mac right-hand column) had nothing warmed, and the narrators' pack (6.6 MB decompressed; its block of names 3.95 MB, 4.42 MB in 4.6.8) had outgrown a fixed 4 MB cache, so the names were dropped by any other read of the pack and inflated again, 21 ms, by the next row. Files: iPhone/Quran/Models/QuranPack.swift (`QuranPackContainer.init(keepsEveryBlock:)`, `holdsEveryBlock`), iPhone/Hadith/Models/HadithStore.swift (`prewarmRowPacks`, called from `prewarmLastReadText`), iPhone/Hadith/Models/HadithChains.swift, HadithNarrators.swift, HadithIsnadTrees.swift, SimilarHadiths.swift (`keepsEveryBlock: true`, `cacheHoldsEveryBlock`; the chains' prewarm reads the phrase table), iPhone/Hadith/Views/HadithBookView.swift (the book screen and `openLastReadIfIdle` call `prewarmRowPacks`), UnitTests/HadithNarratorsTests.swift (`testTheRowPacksKeepEveryBlockTheyRead`). Verified on the iPad Pro 13-inch simulator (iOS 27, Debug): no decompression on the main thread in two profiled first opens of the Hadith tab (66 samples before, 27 with the warm-up alone); cold timings 21 ms (names), 18.5 to 25 ms (similar), 5 to 6 ms (chains), 2.5 ms (counts); the hadith pack suites and `LocalizationCoverageTests`, 63 tests, 62 pass. The one failure, `HadithNarratorsTests.testNoWordOfTheReportIsANarratorAndAliCarriesHisName` ("not narrators: لنا يقال لها ليلي"), is the content of the narrators pack another session rebuilt at 01:33 that night, not the cache. Found on the way: the Mac's installed Al-Islam is 4.6.7 of 2026-11-01, older than every launch fix since section 22. Not measured: the Mac, a phone, a Release build's timing. No What's New line (nothing a reader would name). Everything uncommitted.

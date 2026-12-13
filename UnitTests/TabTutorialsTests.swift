@@ -9,18 +9,21 @@ final class TabTutorialsTests: XCTestCase {
     private var savedSimpleMode: Any?
     private var savedNudges: Any?
     private var savedHelpHidden: Any?
+    private var savedHandOpened: Any?
 
     override func setUp() {
         super.setUp()
         savedSimpleMode = UserDefaults.standard.object(forKey: "simpleMode")
         savedNudges = UserDefaults.standard.object(forKey: "tutorialNudgesSeen")
         savedHelpHidden = UserDefaults.standard.object(forKey: "helpDoorsHidden")
+        savedHandOpened = UserDefaults.standard.object(forKey: "needAHandOpened")
     }
 
     /// Raw writes on purpose, as SimpleModeTests does: going through `Settings.simpleMode` would run
     /// rule 9's fold again on an off-to-on restore.
     override func tearDown() {
-        for (key, value) in [("simpleMode", savedSimpleMode), ("tutorialNudgesSeen", savedNudges), ("helpDoorsHidden", savedHelpHidden)] {
+        for (key, value) in [("simpleMode", savedSimpleMode), ("tutorialNudgesSeen", savedNudges), ("helpDoorsHidden", savedHelpHidden),
+                             ("needAHandOpened", savedHandOpened)] {
             if let value {
                 UserDefaults.standard.set(value, forKey: key)
             } else {
@@ -235,5 +238,27 @@ final class TabTutorialsTests: XCTestCase {
         for tab in TutorialTab.allCases {
             XCTAssertFalse(TabHelpCapsules.doors(for: tab) {}.map(\.title).contains(hand), "\(tab): Simple Mode leaves it out")
         }
+    }
+
+    /// The first open of a tab's Need a Hand? puts its capsule away, as the Tutorial's goes (Abu,
+    /// 2026-12-12: "Need a hand should also disappear after I open it the first time"), by turning off
+    /// that tab's switch; switched back on, it stays, since a later open changes nothing.
+    func testTheFirstNeedAHandOpenPutsTheCapsuleAwayAndTheSwitchBringsItBack() {
+        let settings = Settings.shared
+        let hand = String(localized: "Need a Hand?")
+        UserDefaults.standard.set(false, forKey: "simpleMode")
+        settings.helpDoorsHiddenRaw = ""
+        settings.needAHandOpenedRaw = ""
+        settings.noteNeedAHandOpened(.adhan)
+        XCTAssertFalse(TabHelpCapsules.doors(for: .adhan) {}.map(\.title).contains(hand), "the first open takes it away")
+        XCTAssertFalse(settings.showsHelpDoors(.adhan), "through the tab's own switch, which says so")
+        XCTAssertTrue(TabHelpCapsules.doors(for: .quran) {}.map(\.title).contains(hand), "one tab's open takes only its own")
+        settings.setShowsHelpDoors(.adhan, true)
+        settings.noteNeedAHandOpened(.adhan)
+        XCTAssertTrue(TabHelpCapsules.doors(for: .adhan) {}.map(\.title).contains(hand), "switched back on, it stays")
+        XCTAssertEqual(settings.needAHandOpenedRaw, "adhan")
+        settings.noteNeedAHandOpened(.islam)
+        XCTAssertEqual(settings.needAHandOpenedRaw, "adhan,islam", "stored in the tabs' own order")
+        XCTAssertTrue(Settings.deviceOnlyStorageKeys.contains("needAHandOpened"), "a device's onboarding, never backed up")
     }
 }

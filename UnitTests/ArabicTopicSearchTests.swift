@@ -11,7 +11,7 @@ final class ArabicTopicSearchTests: XCTestCase {
 
     func testEveryRowOfTheScreenIsATopic() {
         let all = ArabicTopicCatalog.all.map(\.id)
-        for expected in ["families", "soundAlikes", "readingTest", "tashkeel", "defaultTashkeel", "basics",
+        for expected in ["families", "soundAlikes", "readingTest", "tashkeel", "defaultTashkeel", "endings",
                          "baaHaa", "laamAlif", "maqsurahYaa", "vowelLetters", "vowelPractice",
                          "wasl", "waslStart", "waslTanween", "waslReadOn",
                          "pronouns", "noun", "verb", "harf", "numbers", "signs", "nonArabicLetters", "quiz"] {
@@ -71,9 +71,9 @@ final class ArabicTopicSearchTests: XCTestCase {
                       "readingTest", "vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"] {
             XCTAssertFalse(shelved.contains(moved), "\(moved) is its own resource now")
         }
-        // The full reference (2026-12-06): the Overview leads, Basic Grammar next, every page once.
+        // The course (2026-12-12): its lessons in order, What Grammar Is first, every lesson once.
         XCTAssertEqual(ArabicTopicCatalog.grammarShelf.map(\.id), ArabicGrammarTopic.allCases.map(\.rawValue))
-        XCTAssertEqual(ArabicTopicCatalog.grammarShelf.prefix(2).map(\.id), ["overview", "basics"])
+        XCTAssertEqual(ArabicTopicCatalog.grammarShelf.prefix(2).map(\.id), ["overview", "wordKinds"])
     }
 
     /// Arabic Practice (2026-12-01, "Arabic alphabet practice should be its own Islamic resource"): the
@@ -90,6 +90,14 @@ final class ArabicTopicSearchTests: XCTestCase {
         XCTAssertEqual(ids("reading test").first, "readingTest")
         XCTAssertTrue(ids("persian").contains("nonArabicLetters"))
         XCTAssertTrue(ids("non-arabic letters").contains("nonArabicLetters"))
+    }
+
+    /// Letter Combinations lives inside Tongue Twisters (2026-12-13): no drill tile, still found by name.
+    func testLetterCombinationsIsFoundButHasNoTile() {
+        XCTAssertFalse(ArabicTopicCatalog.drills.contains { $0.id == "letterCombinations" })
+        XCTAssertFalse(ArabicTopicCatalog.practiceTopics.contains { $0.id == "letterCombinations" })
+        XCTAssertEqual(ids("letter combinations").first, "letterCombinations")
+        XCTAssertEqual(ids("huruf kombinasi").first, "letterCombinations")
     }
 
     func testShortQueriesAnswerNothingUntilThreeLetters() {
@@ -109,16 +117,17 @@ final class ArabicTopicSearchTests: XCTestCase {
     func testGrammarAndVowelLetters() {
         XCTAssertEqual(ids("pronouns").first, "pronouns")
         XCTAssertTrue(ids("iraab").contains("noun"))
-        XCTAssertTrue(ids("i'raab").contains("basics"))
+        XCTAssertTrue(ids("i'raab").contains("endings"))
         XCTAssertEqual(ids("vowel letters").first, "vowelLetters")
         XCTAssertTrue(ids("vowel or consonant").contains("vowelPractice"))
         XCTAssertEqual(ids("maqsurah").first, "maqsurahYaa")
     }
 
     func testTheOrderOfTiesIsTheScreensOrder() {
-        // "drill" is a keyword of exactly these five, none of which is named for it, so they tie and
+        // "drill" is a keyword of exactly these six, none of which is named for it, so they tie and
         // come back in the order the screen shows them: the vowel practice, the three wasl drills,
-        // then the tongue twisters (2026-11-17).
-        XCTAssertEqual(ids("drill"), ["vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters"])
+        // the tongue twisters (2026-11-17), then Letter Combinations inside them (2026-12-13).
+        XCTAssertEqual(ids("drill"), ["vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters",
+                                      "letterCombinations"])
     }
 }

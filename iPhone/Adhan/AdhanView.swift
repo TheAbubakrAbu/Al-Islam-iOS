@@ -342,7 +342,10 @@ struct AdhanView: View {
                 // Simple Mode leaves it out until Prayer Settings turns it on: each tile is a shortcut
                 // to a door the tab already has (the calendar button, the compass, the city pill, the
                 // sky's moon). Folded, the card is not in the List at all.
-                if settings.showsTabSection(.adhanGlance) {
+                // Not in the air: every tile is worked out for the place the phone last found on
+                // the ground (its sunrise, its Qiblah, its last third of the night), and beside
+                // the flight's board those would be another city's answers.
+                if settings.showsTabSection(.adhanGlance), flightBoard == nil {
                     Section(header: TabSectionHeader(.adhanGlance)) {
                         if settings.tabSectionExpanded(.adhanGlance) {
                             GlanceCard(onSelect: handleGlance)
@@ -512,6 +515,18 @@ struct AdhanView: View {
             guard isOnScreen, appRevealed else { return }
             openQiblaFromControl()
         }
+        #if DEBUG
+        // "-openHomeLocationMap": the Set Home City map as its sheet, after the reveal like a real tap
+        // (screenshot runs of the map's floating bottom bar).
+        .onAppear {
+            guard ProcessInfo.processInfo.arguments.contains("-openHomeLocationMap") else { return }
+            Task { @MainActor in
+                await AppReveal.waitUntilRevealed()
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                handleGlance(.homeLocation)
+            }
+        }
+        #endif
         .sheet(item: $glanceSheet) { sheet in
             switch sheet {
             case .cityPrayerTimes:
@@ -1188,6 +1203,9 @@ private struct DateAndLocationSection: View {
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    #if os(iOS)
+    @ObservedObject private var flight = FlightMode.shared
+    #endif
     @Binding var showBigQibla: Bool
 
     var body: some View {
@@ -1195,11 +1213,20 @@ private struct DateAndLocationSection: View {
             HijriDateRow(hijriDate: hijriDate)
         }
 
+        #if os(iOS)
+        if flight.status == .inFlight, let timeline = flight.timeline {
+            // In the air the phone's last city is not where the reader is, and the compass beside
+            // it would point from there: the aircraft's own place stands in (FlightModeView.swift).
+            FlightLocationRow(timeline: timeline)
+        } else {
+            CurrentLocationRow(showBigQibla: showBigQibla, toggleQibla: toggleQibla)
+                .animation(.easeInOut, value: showBigQibla)
+                .onTapGesture(perform: toggleQibla)
+        }
+        #else
         CurrentLocationRow(showBigQibla: showBigQibla, toggleQibla: toggleQibla)
             .animation(.easeInOut, value: showBigQibla)
-            #if os(iOS)
-            .onTapGesture(perform: toggleQibla)
-            #endif
+        #endif
     }
 
     private func toggleQibla() {

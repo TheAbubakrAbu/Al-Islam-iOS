@@ -131,6 +131,7 @@ enum CloudMergeRules {
         "quranWordsSpeedBest": .maxNumber,
         "quranWordsKnown": .unionScalars(cap: nil),
         "tajweedLessonsDone": .unionScalars(cap: nil),
+        "grammarLessonsDone": .unionScalars(cap: nil),
         "letterQuizBestStreak": .maxNumber,
         "duaSessionProgressData": .maxPerKey,
         "customReminders": .unionObjects(identity: ["id"], stamp: nil, newestFirst: false, cap: nil),

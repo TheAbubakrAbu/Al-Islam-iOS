@@ -1060,6 +1060,12 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
         // actions in the same order), minus Apply Settings, whose per-ayah pins only the readers draw,
         // plus the surah's own actions as a last submenu. Four groups, ten rows at most (Abu,
         // 2026-10-21: "make sure not too long if need be put menus in menus"; it was twenty-three).
+        // Named by the ayah's reference, as the hadith menus name their hadith (2026-12-13).
+        if let surahObj {
+            Text("\(surahObj.displayName) \(surahObj.id):\(ayah)")
+                .foregroundStyle(.secondary)
+        }
+
         if ayahOfTheDay {
             Button(role: .destructive) {
                 settings.hapticFeedback()
@@ -1090,7 +1096,9 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             Divider()
         }
 
-        Button(role: isBookmarked ? .destructive : .cancel) {
+        // No role, as in the reader's ⋯ (2026-12-13): `.cancel` styled this row unlike every other
+        // ayah and hadith menu's Bookmark.
+        Button {
             settings.hapticFeedback()
             toggleBookmarkOrConfirm()
         } label: {
@@ -1256,9 +1264,6 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             .overlay(alignment: .topTrailing) {
                 if inlineEllipsis {
                     Menu {
-                        Text("Ayah Actions")
-                            .foregroundStyle(.secondary)
-
                         menuItems(surahObj: surahObj)
                     } label: {
                         // The compact HadithRow's size (a 19 pt glyph in a 22 pt glass square), not the

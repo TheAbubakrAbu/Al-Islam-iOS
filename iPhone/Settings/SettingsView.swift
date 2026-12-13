@@ -53,6 +53,12 @@ struct InterfaceText {
         String(localized: value, table: englishLookup.table, bundle: englishLookup.bundle, locale: englishLocale)
     }
 
+    /// Reads the English table whole, once, on the caller's thread (`StringsTablePrewarm`, at launch):
+    /// the first `english(_:)` would otherwise do that read inside a view's body.
+    static func prewarmEnglishTable() {
+        _ = englishLookup.bundle.localizedString(forKey: "Adhan", value: nil, table: englishLookup.table)
+    }
+
     private static let englishLocale = Locale(identifier: "en_US_POSIX")
 
     /// en.lproj as a bundle of its own, so no other language can answer. A build without an English
@@ -548,11 +554,14 @@ struct SettingsView: View {
                         // Detail gets its own NavigationStack so the sub-screen NavigationLinks
                         // (e.g. Quran settings → Recitation) push within the detail column instead of
                         // replacing the whole split. `.id` rebuilds it when the sidebar selection changes.
-                        NavigationStack {
-                            settingsSplitDetail
+                        // Built when the tab is first opened, not behind the launch cover (`DetailColumnGate`).
+                        DeferredDetailColumn(gate: .settings) {
+                            NavigationStack {
+                                settingsSplitDetail
+                            }
+                            .id(settingsDetailIdentity)
+                            .animation(.easeInOut(duration: 0.25), value: settingsDetailIdentity)
                         }
-                        .id(settingsDetailIdentity)
-                        .animation(.easeInOut(duration: 0.25), value: settingsDetailIdentity)
                     }
                 } else {
                     NavigationStack {
@@ -813,7 +822,16 @@ struct SettingsView: View {
             if !settingsSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 settingsSearchResultsSection
             } else {
+                #if DEBUG
+                // THROWAWAY settings-redesign probe (2026-12-13), see the extension at the end of the file.
+                if let probe = Self.settingsProbe, probe.hasPrefix("root") {
+                    probeRootSections(split: split, essentials: probe == "rootB")
+                } else {
+                    settingsSections(split: split)
+                }
+                #else
                 settingsSections(split: split)
+                #endif
             }
             #else
             settingsSections(split: split)
@@ -2804,6 +2822,161 @@ struct AppLanguagePickerView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+#endif
+
+#if DEBUG && os(iOS)
+// MARK: - THROWAWAY: settings redesign probe (2026-12-13)
+//
+// Two layouts of the Settings home for Abu to compare, behind `-settingsProbe rootA|rootB`:
+// A is the proposed home (the areas, then GENERAL, HELP, ABOUT); B adds ESSENTIALS at the top, the
+// everyday settings themselves. English only on purpose (verbatim text, nothing reaches the string
+// catalog). Delete this extension and its call site once he has chosen.
+extension SettingsView {
+    static var settingsProbe: String? { launchValue("-settingsProbe") }
+
+    @ViewBuilder
+    func probeRootSections(split: Bool, essentials: Bool) -> some View {
+        ProfileTilesSection(rows: split || !Self.canPushProgrammatically) { door in
+            openDoor { profileDoor = door }
+        }
+
+        if essentials {
+            probeEssentialsSection
+        }
+
+        Group {
+            if usesGrid(split: split) {
+                settingsHubGridSection
+            } else {
+                settingsHubSection
+            }
+        }
+
+        Section(header: SectionIconHeader("GENERAL", icon: "gearshape.2.fill")) {
+            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .appearance) }) {
+                SettingsRowLabel(title: "Appearance", systemImage: "paintpalette.fill",
+                                 subtitle: "Theme, accent color, look and feel", tint: SettingsTint.appearance)
+            }
+            if !essentials {
+                languageRow
+            }
+            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .widgets) }) {
+                SettingsRowLabel(title: WidgetsSettingsSection.rowTitle, systemImage: WidgetsSettingsSection.rowImage,
+                                 subtitle: "Add and change widgets", tint: SettingsTint.appearance)
+            }
+            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .simpleMode) }) {
+                SettingsRowLabel(title: "Simple Mode", systemImage: "rectangle.compress.vertical",
+                                 subtitle: "Keep each tab to its essentials",
+                                 tint: SettingsTint.appearance, value: systemSettings.simpleMode ? "On" : "Off")
+            }
+        }
+        .tint(settings.accentColor.color)
+
+        Section(header: SectionIconHeader("HELP", icon: "lightbulb.fill")) {
+            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .tips(nil)) }) {
+                SettingsRowLabel(title: "Tips & Tricks", systemImage: "lightbulb.fill",
+                                 subtitle: "Unique features and things easy to miss", tint: SettingsTint.appearance)
+            }
+            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .tutorials) }) {
+                SettingsRowLabel(title: "Tutorials", systemImage: "graduationcap.fill",
+                                 subtitle: "Each tab from the basics", tint: SettingsTint.appearance)
+            }
+            whatsNewButton
+        }
+        .tint(settings.accentColor.color)
+
+        Section(header: SectionIconHeader("ABOUT", icon: "info.circle.fill")) {
+            NavigationLink(destination: LazyDestination { probeAboutPage }) {
+                SettingsRowLabel(title: "About Al-Islam", systemImage: "scroll.fill",
+                                 subtitle: "Credits, website, contact, version", tint: SettingsTint.credits)
+            }
+            leaveReviewButton
+            Button(role: .destructive) {} label: {
+                toolLabel("Reset All Settings", systemImage: "arrow.counterclockwise", chipTint: .red)
+            }
+        }
+        .tint(settings.accentColor.color)
+
+        AlIslamAppsSection()
+    }
+
+    /// The everyday settings, on the home itself: a menu where the choice is short, a door where the
+    /// choice needs its own page (the twenty methods, the reciters with their downloads).
+    private var probeEssentialsSection: some View {
+        Section(header: SectionIconHeader("ESSENTIALS", icon: "star.fill")) {
+            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .prayerCalculation) }) {
+                SettingsRowLabel(title: "Prayer Times Method", systemImage: "function",
+                                 tint: SettingsTint.prayer, value: Self.probeShortName(settings.prayerCalculation))
+            }
+
+            Picker(selection: $adhanSettings.adhanNotificationSound) {
+                ForEach(Settings.supportedAlertTones) { option in
+                    Text(verbatim: option.title).tag(option.id)
+                }
+                ForEach(Settings.supportedAdhanRecordings) { option in
+                    Text(verbatim: option.title).tag(option.id)
+                }
+            } label: {
+                probePickerLabel("Adhan Sound", systemImage: "speaker.wave.2.fill", tint: SettingsTint.notifications)
+            }
+            .pickerStyle(.menu)
+
+            NavigationLink(destination: LazyDestination { ReciterListView().environmentObject(settings) }) {
+                SettingsRowLabel(title: "Reciter", systemImage: "headphones",
+                                 tint: SettingsTint.quran, value: Self.probeShortName(settings.reciter, keepParenthesis: false))
+            }
+
+            Picker(selection: Binding(get: { settings.quranPageMode }, set: { settings.quranPageMode = $0 })) {
+                Text(verbatim: "Text List").tag(false)
+                Text(verbatim: "Mushaf Pages").tag(true)
+            } label: {
+                probePickerLabel("Quran Layout", systemImage: "book.pages.fill", tint: SettingsTint.quran)
+            }
+            .pickerStyle(.menu)
+
+            Picker(selection: $appearanceSettings.colorSchemeString) {
+                Text(verbatim: "System").tag("system")
+                Text(verbatim: "Light").tag("light")
+                Text(verbatim: "Dark").tag("dark")
+                Text(verbatim: "Gray").tag("gray")
+                Text(verbatim: "Sepia").tag("sepia")
+            } label: {
+                probePickerLabel("Theme", systemImage: "circle.lefthalf.filled", tint: SettingsTint.appearance)
+            }
+            .pickerStyle(.menu)
+
+            languageRow
+        }
+        .tint(settings.accentColor.color)
+    }
+
+    private func probePickerLabel(_ title: String, systemImage: String, tint: Color) -> some View {
+        HStack(spacing: 12) {
+            AccentIconChip(systemImage: systemImage, tint: tint)
+            Text(verbatim: title)
+                .foregroundStyle(.primary)
+        }
+    }
+
+    /// "Islamic Society of North America (ISNA)" reads as "ISNA"; a reciter drops its "(Murattal)".
+    private static func probeShortName(_ name: String, keepParenthesis: Bool = true) -> String {
+        guard let open = name.firstIndex(of: "("), let close = name.lastIndex(of: ")"), open < close else { return name }
+        if keepParenthesis {
+            return String(name[name.index(after: open)..<close])
+        }
+        return name[..<open].trimmingCharacters(in: .whitespaces)
+    }
+
+    /// CREDITS, moved off the home onto a page of its own.
+    private var probeAboutPage: some View {
+        List {
+            creditsSection(grid: false)
+                .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(Text(verbatim: "About Al-Islam"))
     }
 }
 #endif

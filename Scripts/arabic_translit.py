@@ -73,6 +73,16 @@ def units(word):
             out[-1][1].append(ch)
         elif ch not in MARKS:
             out.append([ch, []])
+    for index, unit in enumerate(out):
+        # The lam-alef's marks are typed after its alef ("سَلاَّم", "الْخَلاَّل"): a shadda there is the
+        # lam's, no alef being doubled (until 2026-12-13 "Salam", "al-Khalal").
+        if index and unit[0] == ALEF and SHADDA in unit[1]:
+            out[index - 1][1].extend(unit[1])
+            unit[1] = []
+        # A ya typed without its dots is still a ya where it carries a shadda, a kasrah or a dammah, which
+        # the alif maqsurah never does ("سُمَىٍّ", "عَلِىٍّ": until 2026-12-13 "Suma", "Alia").
+        if unit[0] == ALEF_MAQSURAH and {SHADDA, KASRA, KASRATAN, DAMMA, DAMMATAN} & set(unit[1]):
+            unit[0] = YA
     return [(letter, set(marks)) for letter, marks in out]
 
 
@@ -91,10 +101,15 @@ def capitalise(text):
     return text
 
 
-def transliterate_word(word, after_ibn=False, first=False):
+def transliterate_word(word, after_ibn=False, first=False, before_ibn=False):
     sk = skeleton(word)
     if sk in OVERRIDES:
         return OVERRIDES[sk]
+    # "أُبَيّ" is Ubayy, the Companion's own name, and no kunyah: the dammah on its hamza says so, and so
+    # does "بن" right after it, which follows no "أبي" of a kunyah (until 2026-12-13 Ubayy ibn Ka'b's
+    # page, and every chain through him, read "Abu ibn Ka'b").
+    if sk == 'ابي' and (before_ibn or DAMMA in dict(units(word)).get('أ', ())):
+        return 'Ubai'
     if sk in WORDS:
         out = WORDS[sk]
         if out == 'Abu' and after_ibn:
@@ -236,7 +251,12 @@ def transliterate(name):
                 out.append(transliterate_word(words[index + 1]))
                 index += 2
                 continue
-        out.append(transliterate_word(word, after_ibn=after_ibn, first=not out))
+        before_ibn = index + 1 < len(words) and skeleton(words[index + 1]) == 'بن'
+        part = transliterate_word(word, after_ibn=after_ibn, first=not out, before_ibn=before_ibn)
+        # "نافع مولى ابن عمر": the man he was freed by is named by his own "Ibn", no son of the word before.
+        if part == 'ibn' and out and out[-1].lower() == 'mawla':
+            part = 'Ibn'
+        out.append(part)
         index += 1
     return ' '.join(part for part in out if part)
 

@@ -134,6 +134,18 @@ struct ZakahCalculatorView: View {
     /// wealth already in hand is a real difference among the scholars.
     private var zakahBeforeDebts: Double { totalAssets * yearBasis.rate }
 
+    /// The result card as text, for Share Summary: what is due, then the working the card shows.
+    private var shareSummary: String {
+        var lines = [isBelowNisab ? String(localized: "Nothing due")
+                                  : "\(String(localized: "Zakaah due (\(yearBasis.rateText))")): \(formatted(zakahDue))"]
+        if totalAssets > 0 {
+            lines.append("\(String(localized: "Total assets")): \(formatted(totalAssets))")
+            if debtsDue > 0 { lines.append("\(String(localized: "Less debts due")): \(formatted(-debtsDue))") }
+            if knowsNisab { lines.append("\(String(localized: "NiSaab")): \(formatted(nisabValue))") }
+        }
+        return lines.joined(separator: "\n")
+    }
+
     private func formatted(_ value: Double) -> String {
         Self.currencyFormatter.string(from: NSNumber(value: value)) ?? String(format: "%.2f", value)
     }
@@ -399,6 +411,13 @@ struct ZakahCalculatorView: View {
                 }
             }
             .contextMenu {
+                Button {
+                    settings.hapticFeedback()
+                    presentSystemShareSheet(items: [shareSummary])
+                } label: {
+                    Label("Share Summary", systemImage: "square.and.arrow.up")
+                }
+
                 Button {
                     settings.hapticFeedback()
                     UIPasteboard.general.string = formatted(zakahDue)

@@ -76,6 +76,10 @@ enum IslamLinkedPage: Hashable {
     case lesson(String)
     /// A page of Arabic Grammar, by its `ArabicGrammarTopic` raw value.
     case grammar(String)
+    /// A letter's page in the Arabic Alphabet, by `LetterData.id`.
+    case letter(Int)
+    /// A page of the Arabic Alphabet or Arabic Practice, by its `ArabicTopic.id`.
+    case arabicTopic(String)
 }
 
 /// Cross-tab navigation requests. A notification tap arrives in the AppDelegate with no view in

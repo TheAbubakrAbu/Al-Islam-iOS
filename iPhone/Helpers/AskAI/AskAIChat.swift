@@ -167,18 +167,19 @@ struct AskAIChatView: View {
                 }
                 .tint(settings.accentColor.accent1)
                 .accessibilityLabel("Conversation options")
+                // On the menu that asks, so the dialog comes out of the ⋯ (Abu, 2026-12-12).
+                .confirmationDialog("Delete this conversation?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                    Button("Delete Conversation", role: .destructive) {
+                        settings.hapticFeedback()
+                        // The transcript is cleared (an answer still streaming stops first); a
+                        // typed-but-unsent draft is the reader's, and stays.
+                        chat.reset()
+                    }
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("This conversation and its sources will be cleared.")
+                }
             }
-        }
-        .confirmationDialog("Delete this conversation?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete Conversation", role: .destructive) {
-                settings.hapticFeedback()
-                // The transcript is cleared (an answer still streaming stops first); a
-                // typed-but-unsent draft is the reader's, and stays.
-                chat.reset()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This conversation and its sources will be cleared.")
         }
         #if DEBUG
         .onChange(of: chat.isAnswering) { answering in

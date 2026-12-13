@@ -29,6 +29,8 @@ import LinkPresentation
 //   lesson=sukoon      a lesson of the Tajweed Course
 //   grammar=verb-forms a page of Arabic Grammar (`ArabicGrammarTopic.linkKey`)
 //   tafsir=2:255  translations=2:255  qiraah=2:255               an ayah's tafsir or comparison sheet
+//   dua=hisn-12  dhikr=4                                          one dua, one dhikr
+//   letter=2           a letter's page (`LetterData.id`)    arabic=tashkeel   a page of the Arabic Alphabet
 //   explanation=bukhari:1   a hadith's explanation   explanation=5907   a Hadith Encyclopedia entry
 //   tab=settings       a tab, nothing pushed
 //
@@ -73,6 +75,15 @@ enum AppLink: Equatable {
     case explanation(slug: String, reference: String)
     /// A Hadith Encyclopedia entry, by its id ("5907"): the same page, for one the shelf does not link.
     case encyclopedia(String)
+    /// One dua, by `DuaItem.linkKey`: a Hisn al-Muslim id ("hisn-12") or a transliteration slug.
+    case dua(String)
+    /// One dhikr, by its place in `commonDhikrItems` counted from 1 (the list is only appended to).
+    case dhikr(Int)
+    /// A letter's page in the Arabic Alphabet, by `LetterData.id`: alif 1, baa 2 ... yaa 28, then the
+    /// special letters and the non-Arabic ones (the tables are only appended to).
+    case letter(Int)
+    /// A page of the Arabic Alphabet or Arabic Practice, by its `ArabicTopic.id` ("tashkeel").
+    case arabicTopic(String)
 
     static let tabNames: Set<String> = ["adhan", "quran", "hadith", "islam", "settings", "qibla"]
 
@@ -97,6 +108,10 @@ enum AppLink: Equatable {
         case .translations: return "translations"
         case .qiraah: return "qiraah"
         case .explanation, .encyclopedia: return "explanation"
+        case .dua: return "dua"
+        case .dhikr: return "dhikr"
+        case .letter: return "letter"
+        case .arabicTopic: return "arabic"
         }
     }
 
@@ -118,6 +133,10 @@ enum AppLink: Equatable {
             return "\(surah):\(ayah)"
         case .explanation(let slug, let reference): return "\(slug):\(reference)"
         case .encyclopedia(let id): return id
+        case .dua(let key): return key
+        case .dhikr(let number): return String(number)
+        case .letter(let id): return String(id)
+        case .arabicTopic(let id): return id
         }
     }
 
@@ -208,6 +227,20 @@ enum AppLink: Equatable {
                 guard value.count <= 9, value.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
                 self = .encyclopedia(value)
             }
+        case "dua":
+            let lowered = value.lowercased()
+            guard Self.isIdentifier(lowered) else { return nil }
+            self = .dua(lowered)
+        case "dhikr":
+            guard let number = Self.number(Substring(value)), (1...999).contains(number) else { return nil }
+            self = .dhikr(number)
+        case "letter":
+            guard let number = Self.number(Substring(value)), (1...999).contains(number) else { return nil }
+            self = .letter(number)
+        case "arabic":
+            // Topic ids are camelCase ("defaultTashkeel"): the case is kept.
+            guard Self.isIdentifier(value) else { return nil }
+            self = .arabicTopic(value)
         default:
             return nil
         }
@@ -517,6 +550,18 @@ enum AppLinkRouter {
             let _ = id
             navigation.pendingTab = "islam"
             #endif
+        case .dua(let key):
+            // The Duas page, the dua over it in a sheet (`DuaLinkSheet`).
+            navigation.openIslam(.resource("commonDuas"))
+            AppLinkSheets.shared.present(.dua(key))
+        case .dhikr(let number):
+            navigation.openIslam(.resource("commonAdhkar"))
+            AppLinkSheets.shared.present(.dhikr(number))
+        case .letter(let id):
+            // A letter this build does not have (a later version's) opens the Arabic Alphabet itself.
+            navigation.openIslam(LetterData.linked(id) != nil ? .page(.letter(id)) : .resource("arabicAlphabet"))
+        case .arabicTopic(let id):
+            navigation.openIslam(ArabicTopicCatalog.topic(id: id) != nil ? .page(.arabicTopic(id)) : .resource("arabicAlphabet"))
         }
     }
 
@@ -867,6 +912,8 @@ enum AppLinkSheet: Identifiable, Equatable {
     case qiraah(surah: Int, ayah: Int)
     case explanation(slug: String, idInBook: Int)
     case encyclopedia(String)
+    case dua(String)
+    case dhikr(Int)
 
     var id: String {
         switch self {
@@ -875,6 +922,8 @@ enum AppLinkSheet: Identifiable, Equatable {
         case .qiraah(let surah, let ayah): return "qiraah-\(surah):\(ayah)"
         case .explanation(let slug, let idInBook): return "explanation-\(slug):\(idInBook)"
         case .encyclopedia(let id): return "encyclopedia-\(id)"
+        case .dua(let key): return "dua-\(key)"
+        case .dhikr(let number): return "dhikr-\(number)"
         }
     }
 }
@@ -911,6 +960,19 @@ final class AppLinkSheets: ObservableObject {
                 #else
                 break
                 #endif
+            case .dua(let key):
+                // A Hisn al-Muslim dua is in the book's pack, read off the main thread; the Dua page's
+                // own duas quote the Quran and the shelf, filled in once the Quran is ready.
+                if key.hasPrefix("hisn-") {
+                    _ = await Task.detached(priority: .userInitiated) { HisnDuasStore.shared.loaded() }.value
+                } else {
+                    DuaLibrary.shared.load()
+                    #if HAS_QURAN
+                    await QuranQuoteSource.waitUntilReady()
+                    #endif
+                }
+            case .dhikr:
+                break
             }
             try? await Task.sleep(nanoseconds: 700_000_000)
             guard mine == generation else { return }
@@ -951,6 +1013,10 @@ struct AppLinkSheetView: View {
             let _ = id
             EmptyView()
             #endif
+        case .dua(let key):
+            DuaLinkSheet(target: .dua(key))
+        case .dhikr(let number):
+            DuaLinkSheet(target: .dhikr(number))
         }
     }
 

@@ -22,14 +22,20 @@ import Combine
 //   by GPS    a fix shows airliner speed and height (`note(fix:)`), and the Adhan tab asks, with a
 //             notification behind it (Abu, 2026-11-25: "be able to tell automatically and ask").
 //   at the    the phone settles at an airport (`noteArrival`), and the same card asks before the
-//   airport   flight, while there is still a signal to ask with.
-//   in full   Add Your Flight: where it lands, and the ticket's two times if wanted. That is what
-//             lets the times be worked out for the whole flight before boarding, so they arrive
-//             even where GPS never reaches the seat.
+//   airport   flight, while there is still a signal to ask with. The banner behind the card waits
+//             until the phone has stayed half an hour (`airportDwell`; Abu, 2026-12-12: "only do
+//             that if ive been there for a while").
+//   in full   where it lands, chosen on the page's own card, and the ticket's two times if wanted.
+//             That is what lets the times be worked out for the whole flight before boarding, so
+//             they arrive even where GPS never reaches the seat.
 // How it ends: a fix on the ground away from the origin, the landing time passing, or by hand.
 //
 // A GPS fix in the air is the best evidence there is, so each one re-anchors the route (window
 // seats get them even in airplane mode; aisle seats mostly do not, and the timetable carries on).
+// With nothing typed the fix is ALL there is, so while a flight wants one and the app is open the
+// GPS is kept on until it answers (`askForFix`; Abu, 2026-12-12: "doesn't work unless i put my
+// arrival"). It used to be asked in 90 second bursts with a minute between them, and not at all
+// on a plane whose Wi-Fi made the phone look online: a cold GPS at 900 km/h rarely locks that fast.
 
 /// A flight and the prayers along it, worked out once and read many times.
 struct FlightTimeline: Equatable {
@@ -79,10 +85,21 @@ struct FlightTimeline: Equatable {
             .min { abs($0.time.timeIntervalSince(time)) < abs($1.time.timeIntervalSince(time)) }
     }
 
+    /// How long before sunset the sun is taken to have yellowed. No angle defines it, and from a
+    /// height it comes later than on the ground; half an hour is this app's allowance.
+    static let sunYellows: TimeInterval = 30 * 60
+
     /// When an in-flight prayer's time runs out for a traveler, who may join Dhuhr with Asr and
-    /// Maghrib with Isha: Fajr at sunrise; Dhuhr and Asr at sunset; Maghrib and Isha at the middle
-    /// of the night (from that sunset to the next dawn). Nil for sunrise, and when the board does
-    /// not reach far enough to say.
+    /// Maghrib with Isha: Fajr at sunrise; Dhuhr and Asr when the sun yellows; Maghrib and Isha at
+    /// the middle of the night (from that sunset to the next dawn). Nil for sunrise, and when the
+    /// board does not reach far enough to say.
+    ///
+    /// These are the ends of the time a prayer should be prayed in, not of the time in which it
+    /// still counts for one with an excuse (Asr to sunset; Isha, with Ibn Baz, to dawn). Ibn Baz
+    /// words it so for the traveler who joins (Majmu' 12/296): Dhuhr and Asr "before the sun
+    /// yellows", Maghrib and Isha "before the middle of the night", Fajr "before the sun rises";
+    /// and one who would reach the ground only after the sun has yellowed prays Asr on board
+    /// (his fatwa 21561). Until 2026-12-12 Asr ran to sunset here, the looser of the two limits.
     func windowEnd(for event: FlightPrayerEvent) -> Date? {
         func next(_ kind: FlightPrayerKind) -> Date? {
             events.first { $0.kind == kind && $0.time > event.time }?.time
@@ -90,7 +107,13 @@ struct FlightTimeline: Equatable {
         switch event.kind {
         case .sunrise: return nil
         case .fajr: return next(.sunrise)
-        case .dhuhr, .asr: return next(.maghrib)
+        case .dhuhr, .asr:
+            guard let sunset = next(.maghrib) else { return nil }
+            let yellowed = sunset.addingTimeInterval(-Self.sunYellows)
+            // A winter day in the far north can bring Asr in later than that: sunset is then all
+            // there is.
+            let asr = event.kind == .asr ? event.time : next(.asr) ?? event.time
+            return yellowed > asr ? yellowed : sunset
         case .maghrib, .isha:
             let sunset = event.kind == .maghrib
                 ? event.time
@@ -269,6 +292,43 @@ struct FlightTimeline: Equatable {
     }
 }
 
+/// Where the aircraft is at an instant, as far as the flight knows: what the card prints and the
+/// globe is turned to (Abu, 2026-12-12: "I still can't find my coordinates when I'm on a flight
+/// ... u keep to the old city and coordinates. Would be cool to also tell me speed").
+struct FlightReading: Equatable {
+    var coordinate: FlightCoordinate
+    /// Metres per second over the ground.
+    var speed: Double
+    /// Metres up.
+    var altitude: Double
+    /// Degrees from true north.
+    var course: Double?
+    /// When the GPS last said where the aircraft was; nil when it never has, and all of this is
+    /// the timetable's word.
+    var fixedAt: Date?
+}
+
+extension FlightTimeline {
+    /// How long a fix's own speed and height are taken as the aircraft's: a cruise holds both.
+    static let fixHolds: TimeInterval = 20 * 60
+
+    /// Where the aircraft is at `now`: on the route, which passes through the newest fix and
+    /// carries on from it. Nil on the ground at either end.
+    func reading(at now: Date) -> FlightReading? {
+        let path = plan.path
+        guard let state = path.state(at: now), state.phase == .inFlight else { return nil }
+        var reading = FlightReading(coordinate: state.coordinate, speed: path.speed(at: now), altitude: state.altitude,
+                                    course: state.course, fixedAt: plan.anchor?.time)
+        if let anchor = plan.anchor, now >= anchor.time, now.timeIntervalSince(anchor.time) <= Self.fixHolds {
+            reading.speed = anchor.speed
+            if let altitude = anchor.altitude { reading.altitude = altitude }
+            // The heading turns sooner than the speed changes: the fix's own for a few minutes.
+            if let course = anchor.course, now.timeIntervalSince(anchor.time) < 180 { reading.course = course }
+        }
+        return reading
+    }
+}
+
 /// A flight's day as the widgets draw one: in place of the ground's list, city, current and next.
 struct FlightWidgetDay {
     var city: String
@@ -362,6 +422,13 @@ final class FlightMode: ObservableObject {
     @Published private(set) var status: Status = .off
     @Published var detection: Detection?
     @Published var arrival: Arrival?
+    /// Since when the GPS has been looking for the plane on this flight's behalf without an answer;
+    /// nil when it is not looking. The page counts up from it.
+    @Published private(set) var searchingSince: Date?
+    /// What stands between Flight Mode and the GPS, if anything does: location off for the app,
+    /// or only approximate. Either way no fix with a speed ever arrives and the mode would wait
+    /// for a plane it can never see, so the page says so (`Settings.flightLocationProblem`).
+    @Published private(set) var locationProblem: Settings.FlightLocationProblem?
 
     private var settings: Settings { Settings.shared }
     private var statusTimer: Timer?
@@ -374,6 +441,7 @@ final class FlightMode: ObservableObject {
 
     private init() {
         plan = Self.storedPlan()
+        Self.retireAirportQuestionIfOld(now: Date())
         if plan == nil { detection = Self.pendingAirportQuestion() }
         #if DEBUG
         if let demo = Self.demoPlan() { plan = demo }
@@ -389,10 +457,40 @@ final class FlightMode: ObservableObject {
            let airport = Airports.airport(code: arguments[index + 1]) {
             detection = Detection(fix: nil, airport: airport.place, origin: airport.place, originSeenAt: Date())
         }
-        // "-flightWaiting": on with nothing typed, as the one-tap start leaves it.
+        // "-flightVisitAt LAX": iOS reporting that the phone has settled at that airport, as a
+        // visit does, so the banner's wait can be read with "-dumpNotifications".
+        if let index = arguments.firstIndex(of: "-flightVisitAt"), arguments.indices.contains(index + 1),
+           let airport = Airports.airport(code: arguments[index + 1]) {
+            DispatchQueue.main.async { [weak self] in
+                self?.noteArrival(at: airport.place.coordinate, accuracy: 50, settled: true)
+            }
+        }
+        // "-flightWaiting": on with nothing typed, as the one-tap start leaves it. With
+        // "-flightSearching", a minute and a half into looking for the plane.
         if arguments.contains("-flightWaiting") {
-            plan = FlightPlan(origin: nil, destination: nil, departure: Date(), arrival: nil, anchor: nil,
-                              holdUntil: nil, detected: true, waitingSince: Date())
+            plan = FlightPlan(origin: Airports.airport(code: "SNA")?.place, destination: nil, departure: Date(),
+                              arrival: nil, anchor: nil, holdUntil: nil, detected: true, waitingSince: Date())
+            if arguments.contains("-flightSearching") {
+                searchingSince = Date().addingTimeInterval(-95)
+                // A simulator always knows where it is; in airplane mode in the air a phone does not.
+                ignoresKnownPosition = true
+            }
+        }
+        // "-flightFollowed 58,-30,70": a flight nobody typed, found by GPS a minute ago at that
+        // latitude and longitude on that heading, for a simulator whose fixes carry no speed.
+        if let index = arguments.firstIndex(of: "-flightFollowed"), arguments.indices.contains(index + 1) {
+            let parts = arguments[index + 1].split(separator: ",").compactMap { Double($0) }
+            if parts.count == 3 {
+                let found = Date().addingTimeInterval(-60)
+                plan = FlightPlan(origin: nil, destination: nil, departure: found.addingTimeInterval(-40 * 60), arrival: nil,
+                                  anchor: FlightFix(latitude: parts[0], longitude: parts[1], altitude: 11_280, speed: 247,
+                                                    course: parts[2], time: found),
+                                  holdUntil: nil, detected: true, everAloft: true)
+            }
+        }
+        // "-flightLocationProblem off|approximate": what the page says when the GPS is not allowed.
+        if let index = arguments.firstIndex(of: "-flightLocationProblem"), arguments.indices.contains(index + 1) {
+            debugLocationProblem = arguments[index + 1] == "approximate" ? .approximate : .off
         }
         #endif
         status = status(at: Date())
@@ -449,22 +547,24 @@ final class FlightMode: ObservableObject {
     }
 
     /// "Turn On Flight Mode", with nothing typed. If the phone already knows it is in the air the
-    /// flight follows that fix at once; otherwise it starts from where the phone last was and
-    /// waits for the first fix in the air.
-    func turnOn(now: Date = Date()) {
+    /// flight follows that fix at once; otherwise it starts from where the phone last was (or from
+    /// `origin`, when the traveler chose another place on the card) and waits for the first fix in
+    /// the air.
+    func turnOn(from origin: FlightPlace? = nil, now: Date = Date()) {
         if let fix = lastFix, Self.isAirborne(speed: fix.speed, altitude: fix.altitude),
            now.timeIntervalSince(fix.time) < 5 * 60 {
-            detection = Detection(fix: fix, airport: nil, origin: lastGroundPlace, originSeenAt: lastGroundSeenAt)
+            // What the card showed is what the flight starts from, in the air too.
+            detection = Detection(fix: fix, airport: nil, origin: origin ?? lastGroundPlace, originSeenAt: lastGroundSeenAt)
             beginFromDetection()
             return
         }
         clearQuestion()
         arrival = nil
-        store(FlightPlan(origin: lastKnownPlace(), destination: nil, departure: now, arrival: nil, anchor: nil,
-                         holdUntil: nil, detected: true,
+        store(FlightPlan(origin: origin ?? lastKnownPlace(), destination: nil, departure: now, arrival: nil,
+                         anchor: nil, holdUntil: nil, detected: true,
                          originSeenAt: Settings.lastLocationFixAt ?? now, waitingSince: now))
         // The sooner a fix arrives, the sooner there is a board.
-        settings.refreshLocationIfStale(olderThan: 60)
+        askForFix(now: now)
     }
 
     /// "Turn On" on the card. From a fix in the air: a flight that starts where the phone last was
@@ -473,12 +573,20 @@ final class FlightMode: ObservableObject {
     /// destination.
     func beginFromDetection() {
         guard let found = detection else { return }
+        if found.fix == nil, let code = found.airport?.code {
+            // Said yes here: its banner is wanted, however often it went unanswered before.
+            var ignored = Self.ignoredAirports()
+            if ignored.removeValue(forKey: code) != nil {
+                UserDefaults.standard.set(ignored, forKey: Self.ignoredAirportsKey)
+            }
+        }
         clearQuestion()
         arrival = nil
         guard let fix = found.fix else {
             let now = Date()
             store(FlightPlan(origin: found.airport ?? found.origin, destination: nil, departure: now, arrival: nil,
                              anchor: nil, holdUntil: nil, detected: true, originSeenAt: now, waitingSince: now))
+            askForFix(now: now)
             return
         }
         var plan = FlightPlan(origin: found.origin, destination: nil, departure: fix.time, arrival: nil,
@@ -501,7 +609,17 @@ final class FlightMode: ObservableObject {
 
     private func clearQuestion() {
         detection = nil
-        UserDefaults.standard.removeObject(forKey: Self.pendingAirportKey)
+        let defaults = UserDefaults.standard
+        defaults.removeObject(forKey: Self.pendingAirportKey)
+        // Answered, or overtaken: a banner still waiting out the stay has nothing left to ask.
+        if defaults.object(forKey: Self.airportBannerDueKey) != nil {
+            if Date().timeIntervalSince1970 < defaults.double(forKey: Self.airportBannerDueKey) {
+                settings.cancelFlightSuggestion()
+            }
+            defaults.removeObject(forKey: Self.airportBannerDueKey)
+        }
+        defaults.removeObject(forKey: Self.airportVisitKey)
+        defaults.removeObject(forKey: Self.airportSureKey)
     }
 
     /// The first fix in the air of a flight nobody typed: it becomes the anchor, and the takeoff
@@ -548,6 +666,7 @@ final class FlightMode: ObservableObject {
         settings.reloadWidgets(deferred: true)
         stopStatusTimer()
         updateStatus()
+        if searchingSince != nil { searchingSince = nil }
         switch ending {
         case .expired:
             // On for a day with no fix in the air: nothing to say, and nothing was changed.
@@ -636,11 +755,42 @@ final class FlightMode: ObservableObject {
     private static let pendingAirportKey = "flightPendingAirport"
     private static let lastAirportQuestionKey = "flightLastAirportQuestionAt"
     private static let declinedAirportsKey = "flightDeclinedAirports"
+    /// When the banner behind the question goes out (`airportDwell` after the phone settled);
+    /// absent when none is owed.
+    private static let airportBannerDueKey = "flightAirportBannerDue"
+    /// Airports whose banner went out and was never answered, and how often.
+    private static let ignoredAirportsKey = "flightIgnoredAirportBanners"
+    /// The two things a banner has to have earned, about the question now standing. iOS itself
+    /// has said the phone settled there (a visit: reported only after minutes of staying, and
+    /// its end is reported too, so the banner can be taken back). And a reading has put the phone
+    /// at the terminals beyond its own doubt (`isSurely`). A still fix with the app open gives the
+    /// second but never the first: it cannot tell a wait at the gate from a stop at the lights,
+    /// and once the app is closed nothing would say the phone had driven on.
+    private static let airportVisitKey = "flightAirportVisit"
+    private static let airportSureKey = "flightAirportSure"
     /// How long the question stands: about as long as anyone waits at a gate.
     private static let airportQuestionLife: TimeInterval = 4 * 60 * 60
+    /// How long the phone must have stayed at an airport before the banner goes out (Abu,
+    /// 2026-12-12: "sometimes u give me a notification of me at an airport when im a couple miles
+    /// away so only do that if ive been there for a while"). Half an hour outlasts a drop-off, a
+    /// pick-up and a wait at the lights beside the runway, and is still well ahead of boarding.
+    static let airportDwell: TimeInterval = 30 * 60
+    /// How far from the airport a fix has to be before the phone has plainly left it.
+    private static let airportLeftDistance = 5_000.0
 
     private static func declinedAirports() -> [String: Int] {
         (UserDefaults.standard.dictionary(forKey: declinedAirportsKey) as? [String: Int]) ?? [:]
+    }
+
+    private static func ignoredAirports() -> [String: Int] {
+        (UserDefaults.standard.dictionary(forKey: ignoredAirportsKey) as? [String: Int]) ?? [:]
+    }
+
+    /// When the banner for the question now standing goes out, or went; nil when none is owed.
+    var airportBannerDue: Date? {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: Self.airportBannerDueKey) != nil else { return nil }
+        return Date(timeIntervalSince1970: defaults.double(forKey: Self.airportBannerDueKey))
     }
 
     private static func pendingAirportQuestion(now: Date = Date()) -> Detection? {
@@ -653,11 +803,37 @@ final class FlightMode: ObservableObject {
                          originSeenAt: Date(timeIntervalSince1970: defaults.double(forKey: lastAirportQuestionKey)))
     }
 
+    /// A question nobody answered in its four hours is over. If its banner had gone out by then,
+    /// the airport is one whose banner was ignored: after two of those it keeps the card on the
+    /// Adhan tab and sends no banner (someone works beside it, or prays near it).
+    private static func retireAirportQuestionIfOld(now: Date) {
+        let defaults = UserDefaults.standard
+        guard let code = defaults.string(forKey: pendingAirportKey),
+              now.timeIntervalSince1970 - defaults.double(forKey: lastAirportQuestionKey) >= airportQuestionLife else { return }
+        if defaults.object(forKey: airportBannerDueKey) != nil,
+           defaults.double(forKey: airportBannerDueKey) <= now.timeIntervalSince1970 {
+            var ignored = ignoredAirports()
+            ignored[code, default: 0] += 1
+            defaults.set(ignored, forKey: ignoredAirportsKey)
+        }
+        defaults.removeObject(forKey: pendingAirportKey)
+        defaults.removeObject(forKey: airportBannerDueKey)
+        defaults.removeObject(forKey: airportVisitKey)
+        defaults.removeObject(forKey: airportSureKey)
+    }
+
     // MARK: - The clock
 
     /// Called when the app comes forward and once a minute while a flight is on: a flight whose
     /// landing time has passed is over.
     func refresh(now: Date = Date()) {
+        if Settings.isAppProcess {
+            var problem = settings.flightLocationProblem
+            #if DEBUG
+            if let forced = debugLocationProblem { problem = forced }
+            #endif
+            if problem != locationProblem { locationProblem = problem }
+        }
         guard var plan else {
             // No flight here means no flight in the widgets: their copy of the plan lives in the App
             // Group, which outlasts this app's own store (a restore, a reinstall beside a sibling
@@ -673,6 +849,7 @@ final class FlightMode: ObservableObject {
                 #if DEBUG
                 if ProcessInfo.processInfo.arguments.contains("-flightAtAirport") { return }
                 #endif
+                Self.retireAirportQuestionIfOld(now: now)
                 clearQuestion()
             }
             return
@@ -685,7 +862,7 @@ final class FlightMode: ObservableObject {
                 return
             }
             updateStatus(now: now)
-            askForFix(olderThan: 90)
+            askForFix(now: now)
             return
         }
         if !plan.hasDestination {
@@ -695,7 +872,7 @@ final class FlightMode: ObservableObject {
                 plan.anchor = nil
                 plan.waitingSince = now
                 store(plan)
-                askForFix(olderThan: 90)
+                askForFix(now: now)
                 return
             }
         } else if now > plan.landing.addingTimeInterval(20 * 60) {
@@ -705,23 +882,99 @@ final class FlightMode: ObservableObject {
         }
         // In the air, a fix older than ten minutes (or none yet) is worth replacing: a course held
         // for hours drifts from the route, and a timetable is only a timetable.
-        if now >= plan.takeoff, now <= plan.landing,
-           plan.anchor.map({ now.timeIntervalSince($0.time) > 10 * 60 }) ?? true {
-            askForFix(olderThan: 120)
-        }
+        askForFix(now: now)
         currentTimeline()
         updateStatus(now: now)
     }
 
+    /// How old the newest fix may be before the flight wants another; nil when it wants none
+    /// (no flight, one still at the gate, one whose anchor is fresh).
+    private func wantedFixAge(at now: Date) -> TimeInterval? {
+        guard let plan else { return nil }
+        if plan.isWaiting { return 90 }
+        guard now >= plan.takeoff, now <= plan.landing else { return nil }
+        if let anchor = plan.anchor, now.timeIntervalSince(anchor.time) <= 10 * 60 { return nil }
+        return 120
+    }
+
+    /// How long one search runs before it is looked at again. Nothing ends it early but a fix; a
+    /// search that runs out while the flight still wants one starts again (`fixSearchEnded`), so
+    /// in the air the GPS stays on for as long as the app is open.
+    private static let coldSearch: TimeInterval = 8 * 60
+    private static let warmSearch: TimeInterval = 3 * 60
+
     /// A fix, asked for while the app is running (`refresh` is called as it comes forward and by a
     /// timer that only runs then): what turns a waiting flight into a board and keeps a followed
-    /// course honest. In airplane mode this is the GPS alone, which needs a view
-    /// of the sky (`Settings.refreshLocationIfStale` runs its longer offline acquisition then).
-    private func askForFix(olderThan age: TimeInterval) {
+    /// course honest. In the air this is the GPS alone, which needs a view of the sky and, with
+    /// no network to help it, minutes of looking without a break. So the search is Flight Mode's
+    /// own (`Settings.searchForFlightFix`): kept on until a fix arrives, whatever the network says.
+    /// (It used to go through `refreshLocationIfStale`, whose bursts stop after 90 seconds and
+    /// which asks only once, at coarse accuracy, when a plane's Wi-Fi makes the phone look online.)
+    private func askForFix(now: Date = Date()) {
         guard Settings.isAppProcess else { return }
-        if let fix = lastFix, Date().timeIntervalSince(fix.time) < age { return }
-        settings.refreshLocationIfStale(olderThan: age)
+        guard let age = wantedFixAge(at: now),
+              lastFix.map({ now.timeIntervalSince($0.time) >= age }) ?? true else {
+            if searchingSince != nil { searchingSince = nil }
+            return
+        }
+        let wasLooking = settings.isSearchingForFlightFix
+        let looking = settings.searchForFlightFix(maxDuration: plan?.isWaiting == true ? Self.coldSearch : Self.warmSearch)
+        if looking {
+            if !wasLooking { searchBeganAt = Date() }
+            if searchingSince == nil { searchingSince = now }
+        } else if searchingSince != nil {
+            searchingSince = nil
+        }
     }
+
+    /// When the search now running, or the last one, began.
+    private var searchBeganAt: Date?
+
+    /// `Settings.endLocationRefinement`: the search stopped, with a fix or out of time. A flight
+    /// that still wants one looks again at once. Unless it was over within seconds: then it was
+    /// answered by something this flight could not use, and asking again this instant would be
+    /// answered the same way. The minute's timer looks next (`refresh`), so nothing can spin.
+    func fixSearchEnded() {
+        if let began = searchBeganAt, Date().timeIntervalSince(began) < 20 { return }
+        askForFix()
+    }
+
+    /// When the phone last had a position of any kind, with a speed or without.
+    private var lastPositionAt: Date?
+
+    /// How long the GPS has been looking with nothing to show for it, for the screens that say
+    /// so. Before the flight has been in the air, a phone that still knows where it is (Wi-Fi,
+    /// cell towers) is waiting for takeoff, not searching: the count starts when that stops, as
+    /// it does in airplane mode in the air. A flight that was followed and lost is a search
+    /// whatever else answers.
+    func lookingForGPS(at now: Date = Date()) -> TimeInterval {
+        guard var since = searchingSince else { return 0 }
+        if plan?.everAloft != true, !ignoresKnownPosition, let known = lastPositionAt, known > since { since = known }
+        return max(0, now.timeIntervalSince(since))
+    }
+
+    /// Only ever set by the DEBUG launch argument "-flightSearching".
+    private var ignoresKnownPosition = false
+
+    #if DEBUG
+    /// Only ever set by the DEBUG launch argument "-flightLocationProblem".
+    private var debugLocationProblem: Settings.FlightLocationProblem?
+    #endif
+
+    /// Whether the screen should be kept on for the search. A cold GPS in airplane mode needs
+    /// minutes of looking without a break, and the search only runs while the app is in front
+    /// (there is no background location): a screen that locks after thirty seconds ends it each
+    /// time, which on a real flight looks exactly like "it never finds me". Only for a flight
+    /// with nothing else to go on, only while the phone truly has no position, and for a quarter
+    /// of an hour at most, so a phone left face up on a tray table does not run flat.
+    func keepsScreenOn(at now: Date = Date()) -> Bool {
+        guard plan?.isWaiting == true, locationProblem == nil else { return false }
+        let looking = lookingForGPS(at: now)
+        return looking >= Self.screenHoldAfter && looking < Self.screenHoldFor
+    }
+
+    static let screenHoldAfter: TimeInterval = 20
+    static let screenHoldFor: TimeInterval = 15 * 60
 
     private func startStatusTimer() {
         guard statusTimer == nil, Settings.isAppProcess else { return }
@@ -750,18 +1003,30 @@ final class FlightMode: ObservableObject {
     func note(fix location: CLLocation) {
         guard Settings.isAppProcess,
               location.horizontalAccuracy > 0, location.horizontalAccuracy <= 5_000,
-              location.speed >= 0, abs(location.timestamp.timeIntervalSinceNow) <= 120 else { return }
+              abs(location.timestamp.timeIntervalSinceNow) <= 120 else { return }
+        lastPositionAt = location.timestamp
+        guard location.speed >= 0 else {
+            // No speed: a position from Wi-Fi or cell towers (most fixes indoors, and every one a
+            // simulator is handed). Nothing to follow a flight with, but enough to say the phone
+            // is not at the airport its question is about.
+            noteAway(at: FlightCoordinate(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude),
+                     accuracy: location.horizontalAccuracy, time: location.timestamp)
+            return
+        }
         let altitude = location.verticalAccuracy > 0 ? location.altitude : nil
         let fix = FlightFix(latitude: location.coordinate.latitude, longitude: location.coordinate.longitude,
                             altitude: altitude, speed: location.speed,
                             course: location.course >= 0 ? location.course : nil, time: location.timestamp)
-        note(fix: fix)
+        note(fix: fix, accuracy: location.horizontalAccuracy)
     }
 
-    func note(fix: FlightFix) {
+    func note(fix: FlightFix, accuracy: Double = 0) {
+        // The GPS has answered: whatever the page was counting, it is found.
+        if searchingSince != nil { searchingSince = nil }
         // Where the phone was before this fix, while that is still the ground's word: the origin
         // of a flight this fix turns out to begin.
         let airborne = Self.isAirborne(speed: fix.speed, altitude: fix.altitude)
+        if !airborne { noteAway(at: fix.coordinate, accuracy: accuracy, time: fix.time) }
         if !airborne, fix.speed < 30 {
             lastGroundSeenAt = fix.time
             lastGroundPlace = nil
@@ -776,6 +1041,8 @@ final class FlightMode: ObservableObject {
             guard airborne, settings.flightAutomatic, detection?.fix == nil,
                   fix.time.timeIntervalSince1970 > settings.flightAskSnoozedUntil else { return }
             UserDefaults.standard.removeObject(forKey: Self.pendingAirportKey)
+            // Its banner too: the one sent below takes its place (the same identifier).
+            UserDefaults.standard.removeObject(forKey: Self.airportBannerDueKey)
             detection = Detection(fix: fix, airport: nil, origin: lastGroundPlace, originSeenAt: lastGroundSeenAt)
             settings.notifyFlightDetected()
             return
@@ -878,32 +1145,72 @@ final class FlightMode: ObservableObject {
         guard accuracy > 0, accuracy <= 1_500 else { return nil }
         guard let airport = Airports.nearest(to: point, within: 3_000), airport.size != "S" else { return nil }
         let away = FlightGeometry.distance(from: point, to: FlightCoordinate(latitude: airport.latitude, longitude: airport.longitude))
-        guard away <= (airport.size == "L" ? 2_500 : 1_500) else { return nil }
+        guard away <= terminalRadius(of: airport) else { return nil }
         if let home, FlightGeometry.distance(from: home, to: FlightCoordinate(latitude: airport.latitude, longitude: airport.longitude)) < 5_000 {
             return nil
         }
         return airport
     }
 
-    /// The phone has settled somewhere (a visit, `Settings.locationManager(_:didVisit:)`, or a
-    /// still, sharp fix with the app open). At an airport, with no flight on, Flight Mode asks
-    /// before the flight (Abu, 2026-11-26: "Send notification if assumed u are on plane"): this is
-    /// the one moment iOS will run the app for it. In the air in airplane mode nothing wakes an
-    /// app, so a question left for the cruise reaches only someone who opens the app there.
-    func noteArrival(at point: FlightCoordinate, accuracy: Double, time: Date = Date(), inline: Bool = false) {
-        guard mayAskAtAnAirport(at: time) else { return }
+    /// How far from an airport's centre its terminals reach: a hub's stand two kilometres and more
+    /// from the middle of the field (Paris CDG's Terminal 2, Istanbul), a regional airport's do not.
+    private static func terminalRadius(of airport: Airport) -> Double {
+        airport.size == "L" ? 2_500 : 1_500
+    }
+
+    /// Whether a point is at the airport beyond what its own accuracy could explain: the whole
+    /// circle of doubt lies inside the terminals' reach. The card may be raised on less (it only
+    /// asks, on a screen already open); the banner may not, because a coarse fix two miles off
+    /// that happens to land inside the reach is how a banner said "You are at the airport" to
+    /// someone who was not (Abu, 2026-12-12).
+    static func isSurely(at airport: Airport, point: FlightCoordinate, accuracy: Double) -> Bool {
+        let away = FlightGeometry.distance(from: point, to: FlightCoordinate(latitude: airport.latitude, longitude: airport.longitude))
+        return away + accuracy <= terminalRadius(of: airport)
+    }
+
+    /// The phone has settled somewhere: iOS says so (a visit, `Settings.locationManager(_:didVisit:)`,
+    /// `settled`), or a still, sharp fix arrived with the app open. At an airport, with no flight
+    /// on, Flight Mode asks before the flight (Abu, 2026-11-26: "Send notification if assumed u
+    /// are on plane"): this is the one moment iOS will run the app for it. In the air in airplane
+    /// mode nothing wakes an app, so a question left for the cruise reaches only someone who opens
+    /// the app there.
+    ///
+    /// The card is raised at once, by either. The banner behind it has to be earned (a visit, and
+    /// a reading surely at the terminals: `airportVisitKey`), waits until the phone has stayed
+    /// `airportDwell`, and is taken back if the phone leaves first (`noteAway`, `noteDeparture`).
+    func noteArrival(at point: FlightCoordinate, accuracy: Double, time: Date = Date(), settled: Bool = false,
+                     inline: Bool = false) {
+        // A question already standing about an airport can still earn its banner: the first word
+        // of a stay is often a still fix, or a coarse visit, and the other follows.
+        let standing = detection.flatMap { $0.fix == nil ? $0.airport?.code : nil }
+        guard standing != nil || mayAskAtAnAirport(at: time) else { return }
         let home = settings.homeLocation.map { FlightCoordinate(latitude: $0.latitude, longitude: $0.longitude) }
         // The airport list is unpacked the first time it is read (a few milliseconds), and a fix
         // standing still arrives at every launch: off the main thread, so no launch pays for it.
         // (`inline` is for tests, which read the answer on the next line.)
-        let look = { Self.airport(around: point, accuracy: accuracy, home: home) }
+        let look = { () -> (airport: Airport, sure: Bool)? in
+            guard let airport = Self.airport(around: point, accuracy: accuracy, home: home) else { return nil }
+            return (airport, Self.isSurely(at: airport, point: point, accuracy: accuracy))
+        }
+        let settle = { [weak self] (found: (airport: Airport, sure: Bool)) in
+            guard let self else { return }
+            if let standing = self.detection.flatMap({ $0.fix == nil ? $0.airport?.code : nil }) {
+                guard standing == found.airport.code else { return }
+            } else {
+                guard self.ask(at: found.airport, time: time) else { return }
+            }
+            let defaults = UserDefaults.standard
+            if settled { defaults.set(true, forKey: Self.airportVisitKey) }
+            if found.sure { defaults.set(true, forKey: Self.airportSureKey) }
+            self.oweBannerIfEarned(for: found.airport)
+        }
         if inline {
-            if let airport = look() { ask(at: airport, time: time) }
+            if let found = look() { settle(found) }
             return
         }
         DispatchQueue.global(qos: .utility).async {
-            guard let airport = look() else { return }
-            DispatchQueue.main.async { [weak self] in self?.ask(at: airport, time: time) }
+            guard let found = look() else { return }
+            DispatchQueue.main.async { settle(found) }
         }
     }
 
@@ -917,13 +1224,69 @@ final class FlightMode: ObservableObject {
         return time.timeIntervalSince1970 - UserDefaults.standard.double(forKey: Self.lastAirportQuestionKey) > 12 * 60 * 60
     }
 
-    private func ask(at airport: Airport, time: Date) {
-        guard mayAskAtAnAirport(at: time), Self.declinedAirports()[airport.code, default: 0] < 2 else { return }
+    /// Raises the card about `airport`. False when it may not be asked about (answered lately,
+    /// turned down twice).
+    private func ask(at airport: Airport, time: Date) -> Bool {
+        guard mayAskAtAnAirport(at: time), Self.declinedAirports()[airport.code, default: 0] < 2 else { return false }
         let defaults = UserDefaults.standard
         defaults.set(airport.code, forKey: Self.pendingAirportKey)
         defaults.set(time.timeIntervalSince1970, forKey: Self.lastAirportQuestionKey)
+        for key in [Self.airportBannerDueKey, Self.airportVisitKey, Self.airportSureKey] {
+            defaults.removeObject(forKey: key)
+        }
         detection = Detection(fix: nil, airport: airport.place, origin: airport.place, originSeenAt: time)
-        settings.notifyFlightSuggested(at: airport.place)
+        return true
+    }
+
+    /// Sets the banner behind the question standing about `airport`, once it has been earned
+    /// (`airportVisitKey`), for `airportDwell` after the phone settled there (at once, if it
+    /// already has stayed that long: iOS often reports a visit well after it began). Once per
+    /// question, and not for an airport whose banner went unanswered twice. iOS delivers it
+    /// whether or not the app is still running then; leaving first takes it back.
+    private func oweBannerIfEarned(for airport: Airport) {
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: Self.airportVisitKey), defaults.bool(forKey: Self.airportSureKey),
+              defaults.object(forKey: Self.airportBannerDueKey) == nil,
+              Self.ignoredAirports()[airport.code, default: 0] < 2 else { return }
+        let settled = defaults.double(forKey: Self.lastAirportQuestionKey)
+        let due = Date(timeIntervalSince1970: settled).addingTimeInterval(Self.airportDwell)
+        defaults.set(due.timeIntervalSince1970, forKey: Self.airportBannerDueKey)
+        settings.notifyFlightSuggested(at: airport.place, after: due.timeIntervalSinceNow)
+    }
+
+    /// A fix on the ground. If a question is standing about an airport and this is plainly not
+    /// there, the phone has left without flying, and the question goes with it.
+    private func noteAway(at point: FlightCoordinate, accuracy: Double, time: Date) {
+        guard plan == nil, let found = detection, found.fix == nil, let airport = found.airport else { return }
+        let away = FlightGeometry.distance(from: point, to: airport.coordinate)
+        guard away - max(accuracy, 0) > Self.airportLeftDistance else { return }
+        withdrawAirportQuestion(at: time)
+    }
+
+    /// iOS says a visit has ended (`Settings.locationManager(_:didVisit:)`). If it was a stay at
+    /// the airport a question is standing about and no banner has gone out (not due yet, or never
+    /// earned), it was a drop-off, not a flight, and the question goes with it. After the banner
+    /// the question stays: a visit also ends when the plane leaves the ground, and the card is
+    /// then the only thing left to ask with.
+    func noteDeparture(from point: FlightCoordinate, time: Date = Date()) {
+        guard plan == nil, let found = detection, found.fix == nil, let airport = found.airport,
+              FlightGeometry.distance(from: point, to: airport.coordinate) <= Self.airportLeftDistance else { return }
+        // Whatever comes next there is a new stay, which has to earn its banner again.
+        UserDefaults.standard.removeObject(forKey: Self.airportVisitKey)
+        if let due = airportBannerDue, time >= due { return }
+        withdrawAirportQuestion(at: time)
+    }
+
+    /// The phone left the airport its question was about. Before the banner was due nothing is
+    /// sent, and a real wait at the gate later the same day may be asked about again; after it,
+    /// only the card comes down (it would say "You are at" an airport the phone has left).
+    private func withdrawAirportQuestion(at time: Date) {
+        let defaults = UserDefaults.standard
+        let due = airportBannerDue
+        if due.map({ time < $0 }) ?? true {
+            defaults.removeObject(forKey: Self.lastAirportQuestionKey)
+        }
+        clearQuestion()
     }
 
     // MARK: - Screenshots and tests
@@ -954,7 +1317,11 @@ final class FlightMode: ObservableObject {
         lastFix = nil
         lastGroundPlace = nil
         lastGroundSeenAt = nil
-        for key in [Self.pendingAirportKey, Self.lastAirportQuestionKey, Self.declinedAirportsKey] {
+        searchingSince = nil
+        searchBeganAt = nil
+        lastPositionAt = nil
+        for key in [Self.pendingAirportKey, Self.lastAirportQuestionKey, Self.declinedAirportsKey,
+                    Self.airportBannerDueKey, Self.ignoredAirportsKey, Self.airportVisitKey, Self.airportSureKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
         updateStatus()

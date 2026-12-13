@@ -2400,7 +2400,23 @@ enum LaunchClock {
     static let enabled = ProcessInfo.processInfo.arguments.contains("-launchTiming")
     static func mark(_ label: String) {
         guard enabled else { return }
-        NSLog("LAUNCH TIMING %@ +%d ms", label, elapsedMS())
+        // A mark made on the main thread also says how much CPU that thread has used so far. The
+        // wall clock swings by hundreds of milliseconds with whatever else the Mac is doing (other
+        // builds, other simulators); the thread's own CPU time swings less, so it is the better
+        // number to compare two builds by. Less, not nothing: on a Mac at a load average over 100 it
+        // still drifted by 400 to 900 ms across runs made minutes apart (2026-12-12), so compare two
+        // builds in ALTERNATING runs, never one batch after the other.
+        if Thread.isMainThread {
+            NSLog("LAUNCH TIMING %@ +%d ms (main cpu %d ms)", label, elapsedMS(), threadCPUMS())
+        } else {
+            NSLog("LAUNCH TIMING %@ +%d ms", label, elapsedMS())
+        }
+    }
+    /// CPU time the calling thread has used since it started, in milliseconds.
+    private static func threadCPUMS() -> Int {
+        var time = timespec()
+        guard clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time) == 0 else { return 0 }
+        return time.tv_sec * 1000 + time.tv_nsec / 1_000_000
     }
     /// Called from `didFinishLaunching`, which iOS never prewarms: when the app struct was initialized
     /// long before it (iOS prewarming ran the process ahead of the tap; one run read "stores ready

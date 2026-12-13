@@ -323,3 +323,35 @@ final class SkyWeatherTests: XCTestCase {
         XCTAssertLessThan(snow, SkyWeatherField.slowFrameInterval, "both faster than the drifting clouds")
     }
 }
+
+/// Scrub or scroll on the sky card (`SkyScrubDirection`, 2026-12-12): only a mostly sideways swipe
+/// moves the sun; anything steeper is the tab scrolling, which used to be swallowed by the card.
+final class SkyScrubDirectionTests: XCTestCase {
+
+    func testNoVerdictUntilTheFingerHasTravelled() {
+        XCTAssertNil(SkyScrubDirection.verdict(dx: 0, dy: 0))
+        XCTAssertNil(SkyScrubDirection.verdict(dx: 5, dy: -4), "jitter under the decision distance")
+        XCTAssertNotNil(SkyScrubDirection.verdict(dx: SkyScrubDirection.decisionDistance, dy: 0))
+    }
+
+    func testSidewaysScrubsEitherWay() {
+        XCTAssertEqual(SkyScrubDirection.verdict(dx: 12, dy: 0), true)
+        XCTAssertEqual(SkyScrubDirection.verdict(dx: -12, dy: 2), true, "right to left, slightly off level")
+        XCTAssertEqual(SkyScrubDirection.verdict(dx: 12, dy: -6), true, "about 27 degrees still scrubs")
+    }
+
+    func testUpAndDownScrolls() {
+        XCTAssertEqual(SkyScrubDirection.verdict(dx: 0, dy: -12), false)
+        XCTAssertEqual(SkyScrubDirection.verdict(dx: 2, dy: 12), false)
+        XCTAssertEqual(SkyScrubDirection.verdict(dx: 10, dy: 10), false, "a 45 degree swipe is a scroll")
+        XCTAssertEqual(SkyScrubDirection.verdict(dx: -6, dy: -10), false, "a thumb's slanted scroll")
+    }
+
+    func testTheBoundaryIsTheScrubAngle() {
+        let angle = SkyScrubDirection.maxScrubAngle * .pi / 180
+        let dx: CGFloat = 20
+        XCTAssertTrue(SkyScrubDirection.isSideways(dx: dx, dy: dx * CGFloat(tan(angle)) - 0.01))
+        XCTAssertFalse(SkyScrubDirection.isSideways(dx: dx, dy: dx * CGFloat(tan(angle)) + 0.01))
+        XCTAssertLessThan(SkyScrubDirection.maxScrubAngle, 45, "ties go to the scroll")
+    }
+}

@@ -88,10 +88,11 @@ final class HadithChainPack: @unchecked Sendable {
 
     /// The whole file decompressed comes to 5.1 MB (76,153 chains; it was 1.5 MB for the 27,650 the app
     /// read itself, and the 2 MB budget kept from then made a list across books, search or bookmarks,
-    /// inflate a book again for every other row). Every book fits the cache at once: the budget only
-    /// bounds a corrupt header, and a memory warning still empties it (`purge`).
+    /// inflate a book again for every other row). Every book stays in the cache once read
+    /// (`keepsEveryBlock`, so the next growth cannot bring that back: 4.9 MB of the old fixed 6 MB on
+    /// 2026-12-13), and a memory warning still empties it (`purge`).
     init?(url: URL) {
-        guard let container = QuranPackContainer(url: url, budget: 6 * 1024 * 1024) else { return nil }
+        guard let container = QuranPackContainer(url: url, keepsEveryBlock: true) else { return nil }
         var reader = QuranPackReader(bytes: container.eager)
         let count = reader.u32()
         // A block per book, and at most three after them: the phrases', the rows that carry on, the joins.
@@ -267,6 +268,9 @@ final class HadithChainPack: @unchecked Sendable {
 
     func purge() { container.purge() }
 
+    /// `QuranPackContainer.holdsEveryBlock`, for the test that holds the pack to it.
+    var cacheHoldsEveryBlock: Bool { container.holdsEveryBlock }
+
     private func withBlock<T>(_ slug: String, _ body: (HadithRowBlock, Int) -> T) -> T? {
         guard let book = books[slug], let bytes = container.block(book.block),
               // The ids, the offsets, and at least the codes' start: anything shorter is not this layout.
@@ -349,8 +353,10 @@ final class HadithChainStore: @unchecked Sendable {
     func prewarm(slug: String) {
         DispatchQueue.global(qos: .utility).async {
             _ = self.pack?.contains(slug: slug, idInBook: 0)
-            // The narrators' names too: a row's English chain line reads them (`englishLine`).
+            // The narrators' names too: a row's English chain line reads them (`englishLine`), and the
+            // table of the names a chain writes its own way (`phrase`, read once and kept).
             _ = HadithNarratorStore.shared.profile(id: 1)
+            _ = self.pack?.phrase("")
         }
     }
 
@@ -1128,6 +1134,13 @@ struct HadithIsnadEnglish {
         "ابوه": "his father", "اباك": "your father", "ابيك": "your father", "ابوك": "your father",
         "امي": "my mother", "خالي": "my maternal uncle", "خالتي": "my maternal aunt",
         "عميه": "his two paternal uncles", "اختها": "her sister", "جدتها": "her grandmother",
+        // Met standing alone with no English until 2026-12-13: in the speaker's own voice, or with
+        // the letter that joins the word to its sentence ("قَالَ لأَبِيهِ"); ten narrators' pages were
+        // titled by one of them ("Walidati", "Khali"). Abu Dawud 575 writes "أبيه أنه" as one word.
+        "لابيه": "his father", "والده": "his father", "والدي": "my father", "والدتي": "my mother",
+        "امهما": "their mother", "اختي": "my sister", "وجده": "his grandfather", "لامراته": "his wife",
+        "مولاي": "my mawla", "مولاتها": "her mawla", "عماي": "my two paternal uncles",
+        "سيدي": "my master", "صاحبي": "my companion", "صاحبك": "your companion", "ابيهانه": "his father",
     ]
 
     /// Someone the narration leaves unnamed, as the text writes him (the script's UNNAMED: no
@@ -1223,7 +1236,8 @@ struct HadithIsnadEnglish {
         // the engine says. Where it names no one the word is the relation: the engine files a bare
         // "أبي" it takes for Ubayy under his page, and joins a kunyah ("عن أبي علي") to its name, so
         // what is left is "حدثني أبي" in a text with no vowels (Riyad as-Salihin 118, ash-Shama'il 216).
-        if key == "ابي" {
+        // "قُلْتُ لأَبِي" is the same word with the letter that joins it (at-Tirmidhi 403).
+        if key == "ابي" || key == "لابي" {
             let marks = arabic.unicodeScalars.filter { (0x064B...0x0652).contains($0.value) }
             if marks.contains(where: { $0.value == 0x064F }) { return profile.isEmpty ? "Ubayy" : profile }
             return marks.isEmpty && !profile.isEmpty ? profile : "my father"
@@ -1244,7 +1258,7 @@ struct HadithIsnadEnglish {
         guard let id else { return nil }
         let key = Self.key(arabic)
         let reading = narrator(arabic: arabic, id: id)
-        let isRelation = key == "ابي" ? reading == "my father" : (key != "امراه" && Self.relations[key] == reading)
+        let isRelation = key == "ابي" || key == "لابي" ? reading == "my father" : (key != "امراه" && Self.relations[key] == reading)
         guard isRelation, let profile = HadithNarratorStore.shared.profile(id: id), !profile.english.isEmpty else { return nil }
         let title = Self.key(profile.name)
         guard title != "ابي", title != key, Self.relations[title] == nil else { return nil }

@@ -225,10 +225,12 @@ struct IslamView: View {
         /// and the journal have a trailing button of their own and place the gear themselves, after it
         /// (`islamSettingsToolbar(own:)`): a gear added from outside lands on the wrong side of that
         /// button. Ask AI gets none: it is an assistant with its own toolbar, and nothing in Islam
-        /// Settings changes how it reads.
+        /// Settings changes how it reads. Arabic Grammar gets none either: its top right is Ask AI over
+        /// the whole course, as a Tajweed lesson's is (Abu, 2026-12-13: "Remove put ask ai like tajweed").
         var placesOwnSettingsGear: Bool {
             switch self {
-            case .arabicAlphabet, .namesOfAllah, .commonDuas, .inheritanceCalculator, .journal, .askAI: return true
+            case .arabicAlphabet, .namesOfAllah, .commonDuas, .inheritanceCalculator, .journal, .askAI,
+                 .arabicGrammar: return true
             default: return false
             }
         }
@@ -993,10 +995,13 @@ struct IslamView: View {
                     // hijacking the whole split. `.id` rebuilds the stack when the sidebar selection
                     // changes - or when the same row is re-tapped (the token) - so switching sections
                     // always resets to that section's root.
-                    NavigationStack {
-                        islamDetail
+                    // Built when the tab is first opened, not behind the launch cover (`DetailColumnGate`).
+                    DeferredDetailColumn(gate: .islam) {
+                        NavigationStack {
+                            islamDetail
+                        }
+                        .id(islamDetailIdentity)
                     }
-                    .id(islamDetailIdentity)
                 }
             } else if #available(iOS 16.0, *) {
                 NavigationStack(path: $islamPath) {
@@ -1929,6 +1934,14 @@ struct IslamView: View {
         case .tajweed: return .tajweedFoundations
         case .lesson: return .tajweedCourse
         case .grammar: return .arabicGrammar
+        case .letter: return .arabicAlphabet
+        case .arabicTopic(let id):
+            switch ArabicTopicCatalog.topic(id: id)?.section {
+            case .practice, .readingTest: return .arabicPractice
+            case .grammar: return .arabicGrammar
+            case .quranWords: return .quranWords
+            default: return .arabicAlphabet
+            }
         }
     }
 
@@ -1993,10 +2006,23 @@ struct IslamView: View {
             TajweedLessonScreen(lessonID: id)
         case .grammar(let raw):
             // With Previous | Next at its foot, as the index opens it.
-            if let topic = ArabicGrammarTopic(rawValue: raw) {
+            if let topic = ArabicGrammarTopic.named(raw) {
                 topic.pagedDestination
             } else {
-                ArabicGrammarView().islamSettingsToolbar()
+                ArabicGrammarView()
+            }
+        case .letter(let id):
+            // Stepped through its run with the bar's arrows, as the alphabet opens it.
+            if let letter = LetterData.linked(id) {
+                ArabicLetterView(letterData: letter)
+            } else {
+                ArabicView().islamSettingsToolbar()
+            }
+        case .arabicTopic(let id):
+            if ArabicTopicCatalog.topic(id: id) != nil {
+                ArabicTopicDestination(id: id)
+            } else {
+                ArabicView().islamSettingsToolbar()
             }
         }
     }
@@ -2045,7 +2071,16 @@ struct IslamView: View {
         case .arabicPractice:
             ArabicPracticeView()
         case .arabicGrammar:
+            #if DEBUG && os(iOS)
+            // THROWAWAY design probe (2026-12-12), see GrammarCourseProbe.
+            if GrammarProbe.style != nil {
+                GrammarCourseProbe()
+            } else {
+                ArabicGrammarView()
+            }
+            #else
             ArabicGrammarView()
+            #endif
         case .quranWords:
             // Listed only with the Quran on the phone (`available`).
             #if HAS_QURAN && os(iOS)

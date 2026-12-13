@@ -236,6 +236,9 @@ struct TravelingGuideDoors: View {
     var explainer: Explainer? = nil
     /// The fiqh of the mode in one sentence, under the doors (the settings page's).
     var footer: String? = nil
+    /// Only these guides, by their article ids; nil shows all three. The Flight Mode page keeps
+    /// to the one about praying on board, so its list of doors stays short.
+    var guides: [String]? = nil
 
     private static let guides: [(id: String, systemImage: String)] = [
         ("TravelPrayerView", "figure.walk"),
@@ -262,7 +265,7 @@ struct TravelingGuideDoors: View {
                 EmptyView()
             }
 
-            ForEach(Self.guides, id: \.id) { guide in
+            ForEach(Self.guides.filter { guides?.contains($0.id) ?? true }, id: \.id) { guide in
                 if let entry = IslamArticleCatalog.byID[guide.id] {
                     NavigationLink(destination: LazyDestination { IslamArticleCatalog.destination(id: guide.id) }) {
                         SettingsRowLabel(title: entry.title, systemImage: guide.systemImage,

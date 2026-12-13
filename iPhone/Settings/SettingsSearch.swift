@@ -163,7 +163,7 @@ enum SettingsHadithPage: String, CaseIterable, Hashable {
 
     var caption: String {
         switch self {
-        case .readingView: return String(localized: "The name of Allah in red")
+        case .readingView: return String(localized: "The Hadith tab, the name of Allah in red, chain counts")
         case .arabicText: return String(localized: "Show Arabic, its face and size")
         case .englishText: return String(localized: "Show English, its size")
         }

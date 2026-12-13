@@ -179,6 +179,22 @@ struct DateView: View {
         return "\(arabicNumberString(from: day)) \(name) \(arabicNumberString(from: year)) هـ"
     }
 
+    #if os(iOS)
+    /// Both dates of the day as one text, from either date's menu: the Hijri date (with its Arabic
+    /// line where the screen shows one) and the Gregorian.
+    private func shareDatesButton(hijri: String, gregorian: String) -> some View {
+        Button {
+            settings.hapticFeedback()
+            var lines = [hijri]
+            if !AppLanguage.isArabicScript { lines.append(hijriArabicText) }
+            lines.append(gregorian)
+            presentSystemShareSheet(items: [lines.joined(separator: "\n")])
+        } label: {
+            Label("Share Dates", systemImage: "square.and.arrow.up")
+        }
+    }
+    #endif
+
     private var convertedDateSection: some View {
         Section("CONVERTED DATES") {
             let hijriDateText = formatted(convertedDate, using: hijriCalendar)
@@ -207,6 +223,8 @@ struct DateView: View {
             .contextMenu {
                 Text("Date Actions")
                     .foregroundStyle(.secondary)
+
+                shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
 
                 Button {
                     settings.hapticFeedback()
@@ -238,6 +256,8 @@ struct DateView: View {
             .contextMenu {
                 Text("Date Actions")
                     .foregroundStyle(.secondary)
+
+                shareDatesButton(hijri: hijriDateText, gregorian: gregorianDateText)
 
                 Button {
                     settings.hapticFeedback()

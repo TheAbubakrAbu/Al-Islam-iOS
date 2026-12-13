@@ -90,14 +90,16 @@ private struct ArabicDoorDestination: ViewModifier {
         case .letter(let letter): ArabicLetterView(letterData: letter)
         case .family(let family): LetterFamilyView(family: family)
         case .axes(let title, let axes): LetterFamiliesView(title: title, axes: axes)
-        case .families: LetterFamiliesView()
-        case .soundAlikes: SoundAlikeLettersView()
+        // The catalogue's pages open through its one switch, whichever door: there each one carries
+        // its Share Link (`ArabicTopicShareButton`).
+        case .families: ArabicTopicDestination(id: "families")
+        case .soundAlikes: ArabicTopicDestination(id: "soundAlikes")
         case .quiz: quizDestination
         case .readingTest: readingTestDestination
-        case .tashkeel: TashkeelLettersView()
-        case .defaultTashkeel: DefaultTashkeelView()
-        case .baaHaa: BaaHaaShapesView()
-        case .laamAlif: LaamAlifShapesView()
+        case .tashkeel: ArabicTopicDestination(id: "tashkeel")
+        case .defaultTashkeel: ArabicTopicDestination(id: "defaultTashkeel")
+        case .baaHaa: ArabicTopicDestination(id: "baaHaa")
+        case .laamAlif: ArabicTopicDestination(id: "laamAlif")
         case .basics: ArabicBasicsView()
         case .topic(let id): ArabicTopicDestination(id: id)
         case nil: EmptyView()
@@ -108,7 +110,7 @@ private struct ArabicDoorDestination: ViewModifier {
     @ViewBuilder
     private var quizDestination: some View {
         #if os(iOS)
-        LetterQuizView()
+        ArabicTopicDestination(id: "quiz")
         #else
         EmptyView()
         #endif
@@ -118,7 +120,7 @@ private struct ArabicDoorDestination: ViewModifier {
     @ViewBuilder
     private var readingTestDestination: some View {
         #if os(iOS)
-        ReadingTestView()
+        ArabicTopicDestination(id: "readingTest")
         #else
         EmptyView()
         #endif

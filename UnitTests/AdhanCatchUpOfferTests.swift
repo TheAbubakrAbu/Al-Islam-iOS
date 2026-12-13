@@ -364,4 +364,35 @@ final class AdhanCatchUpOfferTests: XCTestCase {
                       "a dismissal must not silence the next adhan's banner")
         XCTAssertFalse(presenter.shouldShow(key: nil, dismissed: nil))
     }
+
+    /// A tap on Play turns the offer into the playing adhan on the SAME card (same prayer, new words),
+    /// rather than one card leaving while another arrives in its place (2026-12-12: "keeps going back
+    /// and forth"). When the adhan ends the card keeps its words while it slides out.
+    func testTheOfferBecomesThePlayingCardInPlace() {
+        let player = ForegroundAdhanPlayer.shared
+        let presenter = AdhanBannerPresenter.shared
+        defer {
+            player.debugSetPending(nil)
+            player.debugSetPlaying(nil)
+            presenter.sync(player: player)
+        }
+
+        player.debugSetPending("Dhuhr")
+        presenter.sync(player: player)
+        XCTAssertTrue(presenter.isShowing)
+        XCTAssertEqual(presenter.card?.key, "pending:Dhuhr")
+        XCTAssertEqual(presenter.card?.isPlaying, false)
+
+        player.debugSetPending(nil)
+        player.debugSetPlaying("Dhuhr")
+        presenter.sync(player: player)
+        XCTAssertTrue(presenter.isShowing, "the card never leaves between the offer and the adhan")
+        XCTAssertEqual(presenter.card?.prayerName, "Dhuhr", "same prayer, so the same card")
+        XCTAssertEqual(presenter.card?.isPlaying, true)
+
+        player.debugSetPlaying(nil)
+        presenter.sync(player: player)
+        XCTAssertFalse(presenter.isShowing)
+        XCTAssertEqual(presenter.card?.prayerName, "Dhuhr", "the leaving card keeps its words")
+    }
 }

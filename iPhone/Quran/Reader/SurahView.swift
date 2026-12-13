@@ -2518,20 +2518,6 @@ struct SurahView: View {
         } message: { info in
             Text(info.message)
         }
-        .confirmationDialog(
-            surahInfoDialog?.title ?? String(localized: "Surah Info"),
-            isPresented: Binding(
-                get: { surahInfoDialog != nil },
-                set: { if !$0 { surahInfoDialog = nil } }
-            ),
-            presenting: surahInfoDialog
-        ) { _ in
-            Button("OK") {
-                surahInfoDialog = nil
-            }
-        } message: { info in
-            Text(info.message)
-        }
         .onChange(of: playbackAlerts.showInternetAlert) { if $0 { showAlert = true; playbackAlerts.showInternetAlert = false } }
         .confirmationDialog(playbackAlerts.playbackAlertTitle, isPresented: $showAlert, titleVisibility: .visible) {
             if let offer = playbackAlerts.offlineReciterSwitch {
@@ -3366,35 +3352,6 @@ struct SurahView: View {
             }
             // The rows paint by the Match button's rule, not only filter by it.
             .environment(\.searchWordRule, searchFilters.highlightWordRule)
-            .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmConvertQiraahToHafs, titleVisibility: .visible) {
-                Button("Yes") {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        settings.displayQiraah = Settings.Riwayah.hafsTag
-                    }
-                }
-
-                Button("No") {
-                    settings.hapticFeedback()
-                }
-            } message: {
-                Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
-            }
-            #else
-            .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmConvertQiraahToHafs, titleVisibility: .visible) {
-                Button("Yes") {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut) {
-                        settings.displayQiraah = Settings.Riwayah.hafsTag
-                    }
-                }
-
-                Button("No") {
-                    settings.hapticFeedback()
-                }
-            } message: {
-                Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
-            }
             #endif
     }
 
@@ -3528,6 +3485,21 @@ struct SurahView: View {
                         .background(settings.accentColor.color.opacity(0.11), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    // On the button that asks, so the dialog comes out of it (Abu, 2026-12-12).
+                    .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmConvertQiraahToHafs, titleVisibility: .visible) {
+                        Button("Yes") {
+                            settings.hapticFeedback()
+                            withAnimation(.easeInOut) {
+                                settings.displayQiraah = Settings.Riwayah.hafsTag
+                            }
+                        }
+
+                        Button("No") {
+                            settings.hapticFeedback()
+                        }
+                    } message: {
+                        Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
+                    }
                 }
                 .padding(.vertical, 6)
             }
@@ -4641,6 +4613,21 @@ struct SurahView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The printed mushaf is this riwayah's exact published print. Its selectable text is beta:\n\n\(Settings.betaQiraatNotice)")
+        }
+        // Revelation Info, from the menu that asks, so the dialog comes out of the title (Abu, 2026-12-12).
+        .confirmationDialog(
+            surahInfoDialog?.title ?? String(localized: "Surah Info"),
+            isPresented: Binding(
+                get: { surahInfoDialog != nil },
+                set: { if !$0 { surahInfoDialog = nil } }
+            ),
+            presenting: surahInfoDialog
+        ) { _ in
+            Button("OK") {
+                surahInfoDialog = nil
+            }
+        } message: { info in
+            Text(info.message)
         }
     }
 

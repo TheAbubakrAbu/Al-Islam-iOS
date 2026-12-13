@@ -188,10 +188,13 @@ final class HadithNarratorsPack: @unchecked Sendable {
             ?? Bundle.main.url(forResource: "HadithNarrators", withExtension: "qpk")
     }
 
-    /// Every block decompressed comes to 2.3 MB, so all of them fit the cache at once (the budget
-    /// only bounds a corrupt header); a memory warning still empties it (`purge`).
+    /// Every block stays in the cache once read (`keepsEveryBlock`: 6.6 MB decompressed on
+    /// 2026-12-13, 3.95 MB of it the one block of names every chain line reads); a memory warning
+    /// still empties it (`purge`). The cache was a fixed 4 MB from the day the pack was 2.3 MB, and
+    /// once the pack passed it the names were dropped whenever a book's lists were read and inflated
+    /// again by the next row.
     init?(url: URL) {
-        guard let container = QuranPackContainer(url: url, budget: 4 * 1024 * 1024) else { return nil }
+        guard let container = QuranPackContainer(url: url, keepsEveryBlock: true) else { return nil }
         var reader = QuranPackReader(bytes: container.eager)
         let books = reader.u32()
         guard books > 0, books < 64 else { return nil }
@@ -353,6 +356,9 @@ final class HadithNarratorsPack: @unchecked Sendable {
     }
 
     func purge() { container.purge() }
+
+    /// `QuranPackContainer.holdsEveryBlock`, for the test that holds the pack to it.
+    var cacheHoldsEveryBlock: Bool { container.holdsEveryBlock }
 
     private func withBlock<T>(_ block: Int, count: Int, _ body: (HadithRowBlock, Int) -> T) -> T? {
         guard count > 0, let bytes = container.block(block),

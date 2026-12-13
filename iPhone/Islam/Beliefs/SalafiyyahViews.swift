@@ -166,7 +166,7 @@ struct TawhidView: View {
                         ArticleParagraph(articleMarkdown: "**3. Acceptance (قَبُول)**, the opposite of rejection. The pagans understood the word and refused it:")
                         ScriptureQuote(quran: "37:35")
 
-                        ArticleParagraph(articleMarkdown: "**4. Submission (اِنقِيَاد)**, the opposite of leaving it unacted upon:")
+                        ArticleParagraph(articleMarkdown: "**4. Submission (إِنقِيَاد)**, the opposite of leaving it unacted upon:")
                         ScriptureQuote(quran: "31:22", words: 1...11)
 
                         ArticleParagraph(articleMarkdown: "**5. Truthfulness (صِدق)**, the opposite of hypocrisy:")
@@ -304,7 +304,7 @@ struct TawhidView: View {
 
                     Section(header: ArticleHeader("THE CONDITIONS OF THE TESTIMONY")) {
                         ArticleParagraph(verbatim: "The scholars gathered from the Quran and the Sunnah the conditions without which the word is only a sound on the tongue. They are not extra duties added to it; each one is a verse.")
-                        ArticleParagraph(articleMarkdown: "They are seven: **knowledge (عِلم)** of what it negates and what it affirms, the opposite of ignorance; **certainty (يَقِين)**, the opposite of doubt; **acceptance (قَبُول)**, the opposite of rejection; **submission (اِنقِيَاد)**, the opposite of leaving it unacted upon; **truthfulness (صِدق)**, the opposite of hypocrisy; **sincerity (إِخلَاص)**, the opposite of showing off; and **love (مَحَبَّة)** of it and of its people, the opposite of hating what it requires. Of certainty Allah says:")
+                        ArticleParagraph(articleMarkdown: "They are seven: **knowledge (عِلم)** of what it negates and what it affirms, the opposite of ignorance; **certainty (يَقِين)**, the opposite of doubt; **acceptance (قَبُول)**, the opposite of rejection; **submission (إِنقِيَاد)**, the opposite of leaving it unacted upon; **truthfulness (صِدق)**, the opposite of hypocrisy; **sincerity (إِخلَاص)**, the opposite of showing off; and **love (مَحَبَّة)** of it and of its people, the opposite of hating what it requires. Of certainty Allah says:")
                         ScriptureQuote(quran: "49:15")
 
                         ArticleParagraph(verbatim: "Wahb ibn Munabbih (may Allah have mercy on him) was asked whether the key to Paradise is not “there is no deity except Allah,” and he answered: “Yes, but every key has teeth. If you come with a key that has teeth, it will open for you; if not, it will not open” (mentioned by al-Bukhari without a chain in the Book of Funerals, in the chapter heading over Sahih al-Bukhari 1237). The conditions are those teeth.")
@@ -688,7 +688,7 @@ struct SalafiyyahView: View {
             .longOnly(.hadith("bukhari:5787", cite: "Sahih al-Bukhari 5787", arabic: 27...34, english: [4...17])),
             .longOnly(.text("But they are branches, not the root. The first thing the Prophet (peace be upon him) told Mu‘adh to call to was tawHeed, not clothing (Sahih al-Bukhari 1395).")),
             .longOnly(.hadith("bukhari:1395", cite: "Sahih al-Bukhari 1395, Sahih Muslim 19a", arabic: 34...90, english: [0...98])),
-            .longOnly(.text("A man with a beard and an innovated creed is far from the Salaf, and a man who has just accepted Islam and knows nothing yet of these matters is nearer to them than he. The core of Salafiyyah is the tawHeed of Allah and ittibaa‘ (اِتِّبَاع, from ت-ب-ع, to follow) of His Messenger; appearance follows from that and never replaces it:")),
+            .longOnly(.text("A man with a beard and an innovated creed is far from the Salaf, and a man who has just accepted Islam and knows nothing yet of these matters is nearer to them than he. The core of Salafiyyah is the tawHeed of Allah and ittibaa‘ (إِتِّبَاع, from ت-ب-ع, to follow) of His Messenger; appearance follows from that and never replaces it:")),
             .longOnly(.ayah("49:13", words: 11...15)),
             .longOnly(.hadith("muslim:2564c", cite: "Sahih Muslim 2564", arabic: 28...39, english: [0...20])),
             .longOnly(.markdown("**Is Salafiyyah the way of the Khawaarij or of extremists?**")),
@@ -1188,7 +1188,7 @@ struct ShirkView: View {
             .text("Third, by the dua of a living righteous person. When drought struck, Umar (may Allah be pleased with him) did not go to the Prophet’s grave but asked his uncle al-Abbas to pray:"),
             .hadith("bukhari:1010", cite: "Sahih al-Bukhari 1010", arabic: 45...59, english: [23...64]),
             .text("Ibn Taymiyyah set out these kinds in Qaa‘idah Jaleelah fi at-Tawassul wal-Waseelah, and al-Albani in at-Tawassul: Anwaa‘uhu wa AHkaamuhu. Tawassul by the person, status, or “right” of someone dead is not found in the practice of the Companions, and calling on the dead themselves is shirk."),
-            .markdown("**Istighaathah (اِستِغَاثَة)**: seeking rescue (**ghawth**) from hardship. From Allah it is worship:"),
+            .markdown("**Istighaathah (إِستِغَاثَة)**: seeking rescue (**ghawth**) from hardship. From Allah it is worship:"),
             .ayah("8:9", words: 0...4),
             .text("Asking a living, present person for help in what he is able to do is ordinary and permitted, as the man of Musa’s people called to him for help (Quran 28:15)."),
             .ayah("28:15", words: 17...24),
@@ -1472,7 +1472,7 @@ struct KufrView: View {
                         ScriptureQuote(text: "“Major kufr is of five kinds: the kufr of denial, the kufr of arrogance and refusal despite acknowledgement, the kufr of turning away, the kufr of doubt, and the kufr of hypocrisy” (Ibn al-Qayyim, Madaarij as-Saalikeen 1/346).", arabic: "الكُفرُ الأَكبَرُ خَمسَةُ أَنوَاعٍ: كُفرُ تَكذِيبٍ، وَكُفرُ استِكبَارٍ وَإِبَاءٍ مَعَ التَّصدِيقِ، وَكُفرُ إِعرَاضٍ، وَكُفرُ شَكٍّ، وَكُفرُ نِفَاقٍ", dimmed: true)
                         ArticleParagraph(articleMarkdown: "**Takdheeb (تَكذِيب)** is calling the truth a lie (Quran 29:68).")
                         ScriptureQuote(quran: "29:68", words: 0...11)
-                        ArticleParagraph(articleMarkdown: "**Istikbaar (اِستِكبَار)** is refusing to submit out of pride while knowing the truth, the kufr of Iblis, who did not deny that Allah had commanded him:")
+                        ArticleParagraph(articleMarkdown: "**Istikbaar (إِستِكبَار)** is refusing to submit out of pride while knowing the truth, the kufr of Iblis, who did not deny that Allah had commanded him:")
                         ScriptureQuote(quran: "2:34", words: 5...12)
                         ArticleParagraph(articleMarkdown: "**Shakk (شَكّ)** is doubt about the truth of the message (Quran 14:9).")
                         ScriptureQuote(quran: "14:9", words: 24...36)
@@ -1493,7 +1493,7 @@ struct KufrView: View {
 
                         ArticleParagraph(articleMarkdown: "**Takfeer (تَكفِير)**: declaring someone a kaafir. It is a ruling of the Sharee‘ah, not a matter of opinion or anger: only Allah and His Messenger decide what is kufr and who is a kaafir, and applying that to a specific person has conditions and impediments that the section on the rules of takfeer sets out. It is the scholars and the Muslim judge who apply it to a named person, after examining him and establishing the proof; it is never the work of an individual acting on his own.")
 
-                        ArticleParagraph(articleMarkdown: "**IstiHlaal (اِستِحلَال)**: from Halaal: treating as lawful what Allah made unlawful, or as unlawful what He made lawful, as a matter of belief. The sinner who knows he is sinning has not left Islam; the one who says that what Allah forbade is permitted has rejected Allah’s ruling. This is how the Salaf explained the Christians’ taking their monks as lords (Quran 9:31): they did not pray to them, but they made lawful what the monks made lawful and unlawful what they made unlawful (Ibn Kathir, Tafsir, at Quran 9:31, citing the hadith of Adi ibn Haatim, Jami‘ at-Tirmidhi 3095; graded Hasan by al-Albani).")
+                        ArticleParagraph(articleMarkdown: "**IstiHlaal (إِستِحلَال)**: from Halaal: treating as lawful what Allah made unlawful, or as unlawful what He made lawful, as a matter of belief. The sinner who knows he is sinning has not left Islam; the one who says that what Allah forbade is permitted has rejected Allah’s ruling. This is how the Salaf explained the Christians’ taking their monks as lords (Quran 9:31): they did not pray to them, but they made lawful what the monks made lawful and unlawful what they made unlawful (Ibn Kathir, Tafsir, at Quran 9:31, citing the hadith of Adi ibn Haatim, Jami‘ at-Tirmidhi 3095; graded Hasan by al-Albani).")
                         ScriptureQuote(quran: "9:31", words: 0...6)
 
                         ArticleParagraph(articleMarkdown: "**JuHood (جُحُود)**: denial of what one knows in his heart to be true. Allah said of Pharaoh’s people:")

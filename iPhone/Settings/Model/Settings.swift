@@ -436,6 +436,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             // The khatm cache (up to 6,236 keys decoded into three sets) loads on its first use,
             // `ensureKhatmCacheLoaded`, not here on main during launch (Quality Guide F12).
             Self.locationManager.delegate = self
+            #if HAS_ADHAN
+            // The optional times the widgets count to, reseeded once per launch: the list is written only
+            // when a switch moves, so a default that changed under a reader (2026-12-12, "Include
+            // Optional Prayers in Widgets" now on) would never reach their widgets otherwise. Writes and
+            // reloads nothing when the mirror already matches.
+            DispatchQueue.main.async { self.widgetOptionalPrayersChanged() }
+            #endif
         }
 
         // Comparison mode is a riwayah feature: with riwayah/qiraah hidden it must be off. The
@@ -1337,7 +1344,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "readingTestProgress", "readingTestPlacement", "readingTestMissed", "readingTestSpeedBest",
         "tajweedTestProgress", "tajweedTestPlacement", "tajweedTestMissed", "tajweedTestSpeedBest",
         "quranWordsProgress", "quranWordsPlacement", "quranWordsMissed", "quranWordsSpeedBest", "quranWordsKnown",
-        "tajweedLessonsDone", "letterQuizBestStreak",
+        "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak",
         // Where each dua collection was left, the Islam tab's favorites, and the reminders the user
         // wrote (the Sunnah presets' switches are preferences; a custom reminder is authored).
         "duaSessionProgressData", "favoriteIslamResources", "customReminders",
@@ -1372,7 +1379,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "calculationAutoAnsweredCountryCode", "calculationAutoAnsweredMethod", "calculationAutoChanged",
         "calculationAutoDetectedCountryCode", "calculationAutoDetectedMethod", "calculationAutoPreviousMethod",
         // Onboarding and permission prompts this install has already been through.
-        "THEfirstLaunch", "aboutYouVersionSeen", "tutorialNudgesSeen",
+        "THEfirstLaunch", "aboutYouVersionSeen", "tutorialNudgesSeen", "needAHandOpened",
         "locationNeverAskAgain", "notificationNeverAskAgain", "showLocationAlert", "showNotificationAlert",
         "locationAlertSnoozedUntil", "notificationAlertSnoozedUntil",
         "travelingIntroNotified", "travelingModeExplained",
@@ -2668,11 +2675,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// is Duhaa, then Dhuhr; after Isha it is midnight (Isha's end, Sahih Muslim 612), the last third,
     /// then Fajr. They still never LIST optional times, and current is left alone
     /// (`Settings.nextMoment`). The app needs nothing: those times are in its list, so already next.
-    /// Off by default, so no one's widgets change under them. Reaches the widgets as one list of names
-    /// (`widgetOptionalPrayerNames`), since the show switches themselves are not mirrored. The watch
+    /// ON by default since 2026-12-12 (Abu: "by default for widgets show optional prayer times that are
+    /// on"): the optional times are themselves off by default, so this changes nothing until a reader
+    /// turns one on, and then the widgets agree with the Adhan tab without a second switch. Reaches the
+    /// widgets as one list of names (`widgetOptionalPrayerNames`), since the show switches themselves are
+    /// not mirrored; launch reseeds that list (`Settings.init`), so a reader who had optional times on
+    /// before the default moved sees them on the widgets without touching a switch. The watch
     /// complications follow it too (Abu, 2026-12-07): the switch syncs to the watch
     /// (`watchSyncedAppStorageKeys`) and the watch mirrors the same names for its complication.
-    @Setting("nextIncludesOptionalPrayers") var nextIncludesOptionalPrayers: Bool = false {
+    @Setting("nextIncludesOptionalPrayers") var nextIncludesOptionalPrayers: Bool = true {
         didSet {
             guard oldValue != nextIncludesOptionalPrayers else { return }
             widgetOptionalPrayersChanged()
@@ -4307,6 +4318,12 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// The tabs whose NEED A HAND? section was folded to its header. Nothing reads it since the section
     /// left the tabs (2026-12-01); kept so the settings slices and the cloud manifest stay as generated.
     @Setting("helpDoorsCollapsed") var helpDoorsCollapsedRaw: String = ""
+    /// The tabs whose Need a Hand? sheet has been opened at least once (HelpDoors.swift): raw
+    /// `HelpDoorArea`s, comma separated. The first open puts that tab's capsule away, as the Tutorial
+    /// capsule goes once its tutorial is taken (Abu, 2026-12-12: "Need a hand should also disappear after
+    /// I open it the first time"); a capsule switched back on afterwards stays. Written only from the
+    /// presenter's `open`, which only buttons call.
+    @Setting("needAHandOpened") var needAHandOpenedRaw: String = ""
     /// The tabs whose first-visit tutorial nudge has been answered (TabTutorials.swift): raw
     /// `TutorialTab`s, comma separated. Written only from a button (Take the Tutorial, the nudge's
     /// close, the tutorial's Finish, the doors that open it), never from a body or an appear.

@@ -1026,8 +1026,10 @@ struct AdaptiveSafeArea<InsetContent: View>: ViewModifier {
     let edge: VerticalEdge
     var spacing: CGFloat? = nil
     /// iOS 26, a BOTTOM bar only: the rows end in the system's blurred ground behind the bar (the
-    /// hard scroll-edge style, see `placed`). False for a bar that is one large card the page should
-    /// keep showing around (the Tasbih counter).
+    /// hard scroll-edge style, see `placed`). False for a bar that floats over a page that should keep
+    /// showing around it (the Tasbih counter, the Masjid Locator): a plain `safeAreaInset`, never a
+    /// `safeAreaBar`, so no blurred band is drawn behind it on any version (in a sheet the page still
+    /// ends above it, see `body`).
     var groundsBar: Bool = true
     let inset: InsetContent
 
@@ -1045,7 +1047,18 @@ struct AdaptiveSafeArea<InsetContent: View>: ViewModifier {
             let base = content.onPreferenceChange(SheetBottomBarHostsPlayerKey.self) { innerBarHostsPlayer = $0 }
             let bar = SheetBottomBarPlayer(standsDown: innerBarHostsPlayer, bar: inset)
             Group {
-                if sheetClaims != nil {
+                if !groundsBar, sheetClaims == nil {
+                    // A bar that floats over the page (the Masjid Locator's button and card, the
+                    // Tasbih counter) is a plain inset: no scroll-edge blur behind it. On iOS 27 a
+                    // `safeAreaBar` draws its blurred ground even left on `.automatic`, so the Masjid
+                    // Locator's location button sat in a blurred band the width of the screen (Abu,
+                    // 2026-12-12: "the location button has blur behind it taking up the whole row
+                    // ... rather than it just floating by itself"). Not in a sheet: there the page
+                    // still ends above its bar (below), because the Select Location sheet's map,
+                    // run under its card through a plain inset, never drew a tile (measured on the
+                    // iOS 27 simulator, 2026-12-12).
+                    base.safeAreaInset(edge: edge, spacing: spacing) { bar }
+                } else if sheetClaims != nil {
                     // In a sheet the screen ENDS above its bars, as it did above the player the
                     // container drew under the stack. A bar the rows scroll under shows them in full
                     // ink there, between the player and the field and under both: iOS 26's

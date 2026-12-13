@@ -133,9 +133,10 @@ final class SystemSettings: ObservableObject, SettingsSlice {
         "THEfirstLaunch", "aboutYouVersionSeen", "advancedSettings", "cloudBackup.offerVersionSeen",
         "dailyRolloverAtFajr", "gridModeArabicRaw", "gridModeIslamRaw", "gridModeNamesRaw",
         "gridModeSettingsRaw", "hapticOn", "helpDoorsCollapsed", "helpDoorsHidden",
-        "keepScreenOn", "launchTab", "launchTabChosen", "quranGridMode",
-        "showJumpRail", "showJuzRail", "simpleMode", "startHereHidden",
-        "startHereVisited", "tabSectionChoices", "tabSectionsCollapsed", "tutorialNudgesSeen",
+        "keepScreenOn", "launchTab", "launchTabChosen", "needAHandOpened",
+        "quranGridMode", "showJumpRail", "showJuzRail", "simpleMode",
+        "startHereHidden", "startHereVisited", "tabSectionChoices", "tabSectionsCollapsed",
+        "tutorialNudgesSeen",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -226,6 +227,11 @@ final class SystemSettings: ObservableObject, SettingsSlice {
     var launchTabRaw: String {
         get { Settings.shared.launchTabRaw }
         set { Settings.shared.launchTabRaw = newValue }
+    }
+
+    var needAHandOpenedRaw: String {
+        get { Settings.shared.needAHandOpenedRaw }
+        set { Settings.shared.needAHandOpenedRaw = newValue }
     }
 
     var showJumpRail: Bool {

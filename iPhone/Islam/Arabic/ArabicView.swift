@@ -617,6 +617,8 @@ struct ArabicView: View {
         .arabicDoorDestination($door)
         #if os(iOS)
         .aboutSignsDestination($aboutDoor)
+        // The letters' Share Letter sheet, for their rows and tiles (ShareLetter.swift).
+        .letterShareHost()
         #endif
         .navigationTitle("Arabic Alphabet")
         .onDisappear {

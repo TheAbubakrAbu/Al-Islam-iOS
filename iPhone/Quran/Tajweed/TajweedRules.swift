@@ -727,7 +727,7 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .mergedSameExit: return "إِدغَام مُتَجَانِسَين"
         case .mergedClose: return "إِدغَام مُتَقَارِبَين"
         case .mergedIncomplete: return "إِدغَام نَاقِص"
-        case .tanweenJoined, .longVowelDropped: return "اِلتِقَاء السَّاكِنَين"
+        case .tanweenJoined, .longVowelDropped: return "إِلتِقَاء السَّاكِنَين"
         case .alifAtStop: return ""
         case .startFatha, .startKasra, .startDamma: return "هَمزَةُ الوَصل"
         case .stopTaaMarbootah: return "تَاء مَربُوطَة"
@@ -1424,7 +1424,7 @@ extension TajweedLegendCategory {
             ]
         case .tafkhim:
             return [
-                TajweedRuleKind(id: "always", name: String(localized: "Always Heavy"), arabic: "حُرُوفُ الاِستِعلَاء",
+                TajweedRuleKind(id: "always", name: String(localized: "Always Heavy"), arabic: "حُرُوفُ الِاستِعلَاء",
                                 detail: String(localized: "The seven letters of خُصَّ ضَغۡطٍ قِظۡ are heavy whatever vowel they carry."),
                                 examples: [TajweedPhraseExample(109, 1, 0, paints: [.tafkhim]),
                                            TajweedPhraseExample(112, 2, 1, paints: [.tafkhim])]),
@@ -1670,7 +1670,7 @@ struct TajweedRuleCause: Hashable {
         case .smallAlifSeat:
             return String(localized: "This letter only carries the small alif above it and is not read itself: read the small alif, a long aa.")
         case .hamzaThenAlif:
-            return String(localized: "A hamza, then its long vowel: madd badal, two counts in Hafs, like a natural madd. After a laam the mushaf writes the pair ءَا as a hamza on the alif under the madd sign.")
+            return String(localized: "A hamza, then its long vowel: madd badal, two counts in Hafs, like a natural madd. After a laam the mushaf writes the pair ءَا as أٓ, the madd sign meaning what آ means outside the Quran (قرآن read قرءان), not the Quran's four to six counts.")
         }
     }
 

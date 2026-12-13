@@ -115,15 +115,6 @@ struct QadaView: View {
                 QadaCustomAmountSheet(prayer: custom.prayer)
                     .presentationDetents([.medium])
             }
-            .confirmationDialog(String(localized: "Reset Qada Prayers?"), isPresented: $confirmingReset, titleVisibility: .visible) {
-                Button("Reset", role: .destructive) {
-                    settings.hapticFeedback()
-                    settings.resetQada()
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("The count and the history of what you made up are both deleted. Your Prayer Tracker is not changed.")
-            }
             #if DEBUG
             // `-openQadaSetup`: the setup sheet over the page, for a headless screenshot. `-seedQadaDemo`:
             // a count and two weeks of history on a simulator that has none (never touches a real one).
@@ -568,6 +559,16 @@ struct QadaView: View {
         } label: {
             Image(systemName: "ellipsis")
                 .accessibilityLabel(Text("More"))
+        }
+        // On the menu that asks, so the dialog comes out of the ⋯ (Abu, 2026-12-12).
+        .confirmationDialog(String(localized: "Reset Qada Prayers?"), isPresented: $confirmingReset, titleVisibility: .visible) {
+            Button("Reset", role: .destructive) {
+                settings.hapticFeedback()
+                settings.resetQada()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("The count and the history of what you made up are both deleted. Your Prayer Tracker is not changed.")
         }
     }
 

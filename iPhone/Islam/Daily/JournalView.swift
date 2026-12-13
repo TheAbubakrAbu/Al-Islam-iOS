@@ -1028,19 +1028,20 @@ struct JournalEntryView: View {
                     }
                     .fixedMenuOrder()
                     .tint(accent)
+                    // On the menu that asks, so the dialog comes out of the ⋯ (Abu, 2026-12-12).
+                    .confirmationDialog("Delete this entry?", isPresented: $confirmDelete, titleVisibility: .visible) {
+                        Button("Delete", role: .destructive) {
+                            store.remove(id: entryID)
+                            dismiss()
+                        }
+                        Button("Cancel", role: .cancel) {}
+                    }
                 }
             }
         }
         // The editor closing is a natural break for the review prompt (AppReview.swift).
         .sheet(item: $editing, onDismiss: { AppReviewManager.shared.notePause() }) { entry in
             JournalEditorSheet(entry: entry)
-        }
-        .confirmationDialog("Delete this entry?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete", role: .destructive) {
-                store.remove(id: entryID)
-                dismiss()
-            }
-            Button("Cancel", role: .cancel) {}
         }
     }
 

@@ -428,3 +428,27 @@ final class SunQiblaTests: XCTestCase {
         XCTAssertEqual(sun.altitude, 33.3, accuracy: 0.2)
     }
 }
+
+/// The Adhan tab's Compact Rows board (`PrayerList.rowContent`, `BalancedLinesLayout`): every prayer on
+/// screen at once, at most six to a line, the lines as even as they go and the longer first (Abu,
+/// 2026-12-12: "maybe make it like 6 per row? But then what do we do if 9? ... 5 and 4?"). Here, beside
+/// the Adhan tab's other glance-and-layout tests, rather than in a file of its own.
+@MainActor
+final class CompactRowsLayoutTests: XCTestCase {
+    func testSixShareOneLineAndOptionalTimesSplitIntoTwoEvenLines() {
+        XCTAssertEqual(PrayerList.rowLines(for: 4), 1, "a traveler's four")
+        XCTAssertEqual(PrayerList.rowLines(for: 6), 1, "the five prayers and Shurooq")
+        XCTAssertEqual(PrayerList.rowLines(for: 7), 2)
+        XCTAssertEqual(PrayerList.rowLines(for: 9), 2, "every optional time on")
+        guard #available(iOS 16.0, *) else { return }
+        XCTAssertEqual(BalancedLinesLayout.counts(6, lines: 1), [6])
+        XCTAssertEqual(BalancedLinesLayout.counts(7, lines: 2), [4, 3])
+        XCTAssertEqual(BalancedLinesLayout.counts(8, lines: 2), [4, 4])
+        XCTAssertEqual(BalancedLinesLayout.counts(9, lines: 2), [5, 4], "Fajr to Asr over Maghrib to the last third")
+        XCTAssertEqual(BalancedLinesLayout.counts(6, lines: 2), [3, 3], "the first fallback")
+        XCTAssertEqual(BalancedLinesLayout.counts(9, lines: 3), [3, 3, 3])
+        XCTAssertEqual(BalancedLinesLayout.counts(7, lines: 4), [2, 2, 2, 1], "two to a line, the last resort")
+        XCTAssertEqual(BalancedLinesLayout.counts(2, lines: 5), [1, 1], "never an empty line")
+        XCTAssertEqual(BalancedLinesLayout.counts(0, lines: 2), [0])
+    }
+}

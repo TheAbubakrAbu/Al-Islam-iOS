@@ -79,6 +79,10 @@ PLACES = {
     'العلم': 'knowledge', 'الفقه': 'understanding', 'الخير': 'goodness',
 }
 OF_HIS = {'له': 'of his', 'لي': 'of mine', 'لنا': 'of ours', 'لهم': 'of theirs', 'لها': 'of hers'}
+# "عمة له", "جدة له": their letters are also "his uncle" and "his grandfather" (a relation, read by
+# the app's own table), so these heads are read only before a word of OF_HIS.
+BEFORE_OF_HIS = {'عمه': 'a paternal aunt', 'جده': 'a grandmother', 'خاله': 'a maternal aunt',
+                 'جد': 'a grandfather', 'خال': 'a maternal uncle'}
 
 # What the grammar does not read, by hand. Each was read in its narration (the reference beside it).
 WHOLE = {
@@ -243,6 +247,8 @@ def describe(text):
         return WHOLE[whole]
     if not keys:
         return None
+    if len(keys) == 2 and keys[0] in BEFORE_OF_HIS and keys[1] in OF_HIS:
+        return BEFORE_OF_HIS[keys[0]] + ' ' + OF_HIS[keys[1]]
     # "سمعته من ابن دينار": the name itself, with the word that brought it.
     if keys[0] == 'من' and len(keys) > 1 and keys[1] not in ('سمع', 'حدثه', 'راي', 'لا', 'شهد', 'صلي', 'هو'):
         return name(keys[1:], raws[1:])
@@ -307,6 +313,26 @@ RELATION_FIRST = {'ابيه', 'اباه', 'ابوه', 'ابيها', 'اباها'
                   'سيدي', 'ابائهم'}
 
 
+# A relation standing alone, in the speaker's own voice or with the letter that joins it to its
+# sentence ("قلت لأبي", "حدثتني والدتي", "عن مولاي"), and a word of the sentence the tagger took for
+# him ("له", "عنه"): no form of anyone's name, so never a page's title and never an English of its
+# own. Until 2026-12-13 ten people's pages were titled by one ("L'abi", "Khali", "Walidati").
+# "أبيهأنه" is Abu Dawud 575's "أبيه أنه" with its space lost.
+RELATION_ALONE = RELATION_FIRST | {'ابي', 'اختي', 'والدي', 'والده', 'والدتي', 'والدته', 'مولاي', 'مولاتي', 'عماي'}
+
+
+def relation_alone(text):
+    keys = [k for k in (hc.key(w) for w in text.split()) if k]
+    if len(keys) != 1:
+        return False
+    k = keys[0]
+    if k in RELATION_ALONE or k in ('له', 'عنه', 'انا'):
+        return True
+    if len(k) > 3 and k[0] in 'لوبف' and k[1:] in RELATION_ALONE:
+        return True
+    return any(k == relation + 'انه' for relation in RELATION_FIRST)
+
+
 def other_name(written, title):
     """The written form shares no word with the page's title ("الزهري" on "ابن شهاب"'s page): a name
     of his own that the English must give as written. Not a case ending ("أنسا" for "أنس"), not a
@@ -356,6 +382,8 @@ def description_of(text):
         return None
     sure = keys[0] in ('رجل', 'رجلا', 'رجلين', 'رجلان', 'رجال', 'رجالا', 'امراه', 'شيخ', 'شيخا', 'بعض', 'ناس', 'اناس',
                        'نفر', 'نفرا', 'عده', 'اعرابي', 'اعرابيا', 'عجوز', 'انسان') or keys[:2] == ['غير', 'واحد']
+    if len(keys) == 2 and keys[0] in BEFORE_OF_HIS and keys[1] in OF_HIS:
+        sure = True
     if not sure and keys[0] in ('مولي', 'ابن', 'بنت', 'اخ', 'اخت', 'عم', 'صاحب') and len(keys) > 1:
         nxt = raws[1]
         sure = keys[1] in OF_HIS or (nxt[:1] == 'ل' and nxt[1:2] == '\u0650' and len(keys[1]) > 2)
@@ -389,11 +417,13 @@ def build(books, narrators, static=frozenset()):
                 if not key:
                     continue
                 if node.narrator:
-                    if key in static or key == 'ابي':
+                    if key in static or key in ('ابي', 'لابي'):
                         continue
                     described = WHOLE.get(key) or description_of(text)
                     if described:
                         table[key] = described          # "مولى لأسامة بن زيد", whoever sunnah.com says he is
+                        continue
+                    if relation_alone(text):
                         continue
                     nameless = not english_of.get(node.narrator)
                     if nameless or other_name(key, title.get(node.narrator, '')):

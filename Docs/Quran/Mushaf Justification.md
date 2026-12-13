@@ -8,8 +8,10 @@ tajweed pack. Everything below runs on the riwayah's actual text, measured with 
 TextKit stack the page renders with.
 
 The goal, in one sentence: **every line, the closing one included, reaches both margins,
-with moderate word gaps as even as the words allow, and the leftover height (if any) sits as
-a quiet, symmetric band instead of as one exploded line.**
+with moderate word gaps as even as the words allow, and the leftover height (if any) goes
+between the lines instead of into one exploded line.** The one line that may stop short
+of the margins is a surah's short closing line, centered the way the print centers it
+(stage 1a).
 
 ## The pipeline, in order
 
@@ -24,6 +26,92 @@ RTL text that mixes fonts). Ceiling: Hafs may grow up to 2.5× the reader's size
 genuinely fill, so growth is uniform); every other riwayah holds the reader's own size:
 their text poured into page boundaries can leave pages short, and chasing the page bottom
 with type growth made page-to-page sizes visibly uneven (`fitCeiling`).
+
+### 1a. Set a short section so its lines are full: `segmentSettings`
+
+The page's size is fitted to its whole text, so a **short** section on it (a surah's last
+ayahs at the head of a page, a surah's opening at its foot, a whole short surah in juz 30)
+holds whatever lines that size happens to give it. Two ayahs the print sets as one full line
+come out as a line and a fifth; stage 3 pins that count and stage 4 stretches both lines to
+the margins, five words flung across each (2026-12-12: "End of mutaffifin begining of
+dhariyaat so spaced out"; page 589 measured 2 em per gap, where an ordinary line sits at
+0.15). A long section spreads a short last line over a dozen lines and nobody sees it. A
+short one has nowhere to put it.
+
+So each section gets its own setting, `SegmentSetting { scale, centersClosingLine }`, decided
+before anything is laid out:
+
+- **When.** Only when stretching the section's lines to the margins would open its gaps by
+  more than **0.4 em on average** (`sparseGap`). Ordinary sections sit far below that and are
+  never touched. Sections over 110 words are not even measured.
+- **How it is decided.** The section's words are measured once at a reference size and scaled
+  (`SectionModel`), and a greedy line simulation answers "how many lines at this size, and
+  how much room is left over". Every answer is then checked against a real TextKit layout of
+  the section (`verified`), stepping down a little where a number lays out wider in its line
+  than alone. If the model and the real layout disagree about the section as it stands, the
+  section keeps the page's setting.
+- **The ladder**, first rung that works:
+  1. a small shrink (to 0.93 at most) that drops one line;
+  2. a small growth (to 1.08 at most) that leaves the lines it has full (0.3 em per gap or less);
+  3. a larger shrink (to 0.86);
+  4. a larger growth (to 1.12);
+  5. for a section that **ends its surah**: the closing line is centered at its natural gaps
+     (`centerClosingLine`), under lines grown as far as they hold;
+  6. for a section the surah **runs on from** (its last line has to reach the margin, the text
+     carries on over the page): one line fewer at a smaller size still (to 0.80,
+     `deepShrinkFloor`), and failing that whatever growth the lines hold.
+- **A scaled section** is composed at `size × scale` with its own proportional line boxes and
+  carries the inert `.mushafLineScale` attribute: the baseline delegate scales the forced
+  baseline by it. Stages 3 and 4 run on it as on any other section. Stage 2 does not run at
+  all on a page with any section set this way (below).
+- **A centered closing line** keeps the lines above on their greedy breaks, full. Where the
+  line would be a stranded word or two, words come down from the line above for as long as
+  that line can spare them (the centered line reaches 40% of the measure at least, the line
+  above opens by no more than 0.2 em per gap). The soft-wrap space is replaced in place by a
+  newline, so no character index moves; the range travels to the colored compose in
+  `justification().centeredTails` and `applyCenteredTail` makes the same edit there. The new
+  paragraph takes the centered alignment and nothing else: adding the line spacing back as
+  paragraph spacing made the page taller than its fit by exactly that much.
+
+The settings are a pure function of (page, size, width, settings), remembered per pair in the
+composer's `SectionScratch`, so the fit's measurements, the justification and the colored
+compose all set the same page. Every measuring pass passes the measure as `planWidth` for
+that reason, even when it lays out unjustified.
+
+Three things to know when tuning:
+
+- The fit maximizes the page's size, so freeing a line lets the page grow until the shrunk
+  section sits at its floor. The floors are therefore the sizes that will actually be seen,
+  not rare worst cases.
+- Page height is no longer monotonic in size: a hair smaller can set a section a step larger
+  and the page a point taller. `fittedSize` rounds its answer down to the hundredth, so on a
+  page with a set section it lays the rounded size out too and keeps the proven one if the
+  rounded one does not fit (page 587 came out 0.7pt over its budget before that).
+- The fit can settle more than a line and a half short of the budget (the next size up needs
+  a line more). Stage 2 would then loosen the page, and with the set sections left alone the
+  whole loosening lands on the remaining ones: page 603's al-Masad went from three lines to
+  four, 1.3 em between words. So `balancedSpaceTracking` returns 0 for any page with a set
+  section, and the leftover height goes to the leading (stage 5).
+
+**Measuring it.** `-auditPageStretch [width height]` (DEBUG) fits all 604 pages at that size
+and writes one row per body line to `Documents/page-stretch.tsv`: the gap each line was
+opened by in ems, its fill, the section's scale, whether it is centered, and the page's
+justified height beside its fitted height (they must match). Every threshold above can be
+overridden for one launch (`-sectionShrinkFloor 0.9`, `-sectionSettingsOff YES`, and so on; the
+names are the constants' with a `section` prefix), so a change can be measured and looked at
+without a rebuild. The overrides salt the persisted fit numbers.
+
+One more switch, for looking at a choice rather than tuning one: `-surahHeadingScale 0.8`
+sets every surah heading's name line at that share of its size.
+
+**A smaller surah heading does not help (measured 2026-12-12).** The heading's name line is
+0.8 of the page's text, one size for every heading on the page. Setting it 20% smaller frees
+about 7 points a heading, and the fit spends them on text size: 1% more on the 98 pages that
+hold a heading (22.08 to 22.31pt with the bars shown, 24.35 to 24.49 folded). The word
+spacing does not improve (lines opened past 0.45 em: 93 to 100 with the bars shown, 146 to
+153 folded) and on the pages of short surahs it gets worse, because the larger text pushes a
+word down a line: page 603's an-Nasr went from two full lines back to three, page 602's
+al-Ma'un from four to five. The heading stays as it is.
 
 ### 2. Loosen the whole page a little: `balancedSpaceTracking`
 
@@ -83,7 +171,7 @@ too but try ur best to always squeeze it to one line"). Two things make that so:
   the tightened breaks, the program runs again without the squeeze.
 
 The line count is still pinned, so a squeeze moves a pair up within the lines the page was
-fitted at; it never removes a line. Pages the program does not run on (below) get the glue
+fitted at; it never removes a line (removing one is stage 1a's job, by size). Pages the program does not run on (below) get the glue
 alone.
 
 ### 4. Top every line up to the exact margins: `spaceJustified`
@@ -95,18 +183,123 @@ the closing one included, land flush on both margins.
 
 ### 5. Spread the leftover height: `fitMetrics`
 
-Whatever height stages 1–2 could not fill is spread between the lines as extra leading,
-capped at 0.2× the font size per gap: a subtle settle, not a rhythm change.
+Whatever height stages 1–2 could not fill is spread between the lines as extra leading, so
+the page spans its height. Only a page on the print's own lines caps it (3.2× its size a
+line), because its size is bound by width and the surplus can be far more than leading
+should take.
+
+It takes two helpings on a page that holds a surah heading. The first is budgeted over every
+line gap, but a heading's lines keep their own fixed hair of spacing (`surahOpeningHeading`),
+so their share is never spent. On most pages that was a few points. On a page of short
+surahs it was a visible band: pages 602 and 603 stood 29 and 35 points short once stage 1a
+had set a surah on one line fewer, clear of their top and bottom while the pages beside them
+reached theirs.
+
+So the second helping gives the rest to the running text's line gaps as well. How far the
+first helping moved the page says how many gaps carry the spacing, and the spacing is scaled
+to fill the page from that. (Abu, 2026-12-12, shown page 603 as real screens with the spare
+above and below the page, above each surah heading, and in the line gaps, chose the line
+gaps.)
+
+- It is worked out on the **unrounded** heights (`balancedLayoutExtent`). The first helping
+  can be half a point a line on a page of headings, and whole points then misjudge the count
+  of gaps by enough to overshoot the budget and be turned down: page 604 with its bars
+  folded kept 6 points that way.
+- The result is laid out once more and kept only if it fits, so a page can never come out
+  taller than its budget.
+- Page 603's lines sit 8.7pt apart instead of 3.8 (bars shown), page 602's 6.5 instead of
+  3.1 (folded). The pages whose one heading opens them gain about half a point a line and
+  lose the 6pt band they used to split above and below.
+
+**The opening spread's last line.** Pages 1 and 2 center their last line by making it a
+paragraph of its own (`centerLastLine`). That paragraph used to carry `paragraphSpacingBefore`
+equal to the line spacing, to make up for spacing the split was thought to remove. TextKit
+sets `lineSpacing` under every line, a paragraph's last included, so nothing was removed and
+the page was drawn one line gap taller than the height it was fitted to (page 2: 1 to 3
+points; page 1 has no spare spacing at these sizes and never showed it). Harmless while the
+page had spare height; with the page filled it ran 2pt past the budget. The compensation is
+gone, and the drawn height is the fitted one on all 604 pages.
+
+**What a highlight fills.** TextKit fills a line's whole fragment with its background color,
+and two things make that box sit badly on the words. All of the leading is UNDER each line,
+so an ayah's wash (a lit theme, the highlighter) or tint (a tapped, recited or selected ayah)
+hung as far below its words as the page had leading to spread, and nowhere above them: a
+fraction of a point on an ordinary page, 7 to 9 points on pages 602 and 603 (Abu, 2026-12-12:
+"don't add vertical padding to the selection when it is highlighted make it the same both
+ways"). And inside its pinned box the text sits low: the squeezed box and the forced baseline
+put the weight of the letters about a fourteenth of the box under the box's middle, so a fill
+of the box alone, the first fix, left the words on the floor of their highlight and flush
+with its sides (Abu, the same day: "there's NO PADDING and now looks like the bottom is too
+small"). What was wanted both times was the same air over the words as under them.
+
+`MushafPageLayoutManager` paints the page's washes and tints itself (`backgroundPaint`);
+TextKit's own fills are skipped.
+
+- **Rows.** A painted line fills a row as tall as the line pitch (the box plus the leading),
+  centered on the weight of the page's running text. The weight is measured, not assumed:
+  `inkCenter` is the middle of every glyph's ink box, counted by area, as a share of the line
+  box (0.069 to 0.080 under the middle on Hafs pages), so another face needs no number of its
+  own. Rows tile, one ending where the next starts, so paint over several lines is one block,
+  and a row has the same air over its words as under them on a tight page and a loose one. A
+  paragraph's last line has no leading under it: it and the line after it meet halfway.
+- **Sides.** An end takes a little padding (`sidePadding`: 9% of the line box, 3 to 5.5
+  points), held to half the word gap it stands in. A stretch that ends within 2.5pt of a
+  margin (a justified line's first glyph can sit a point in, by a different hair on each
+  line) is carried the padding past the column, into the text view's bleed, so a lit passage
+  has one straight edge on each side. A wash or tint still stops at its ayah's NUMBER
+  (`MushafPageTextView.closingAtTheNumber`; Abu, 2026-12-12: "make the ayah number be the
+  limit"): the word gap after the number is stretched by the justification, so the room past
+  the number is the painter's fixed padding and never the gap. The gap is painted only when
+  the next ayah is painted too, and two different washes that meet in a gap split it.
+- **Corners.** A color's stretches are joined into one outline with every corner rounded,
+  the inner ones too (`MushafPaintOutline`, `cornerRadius`: 15% of the box, 4.5 to 8 points),
+  so an ayah that starts mid-line and stops mid-line is one staircase and not three boxes.
+  All the washes share ONE outline and each fills its own square rects inside it: two rounded
+  shapes fitted into each other left a dark hairline along the curve, so the edge between two
+  washes is straight and on a pixel. A tint has its own rounded outline and is cut out of
+  what it stands on, so the wash shows in its corners. For that a tint notes the wash it
+  covers (`.mushafWashUnderTint`): the wash's shape runs on under it.
+- **The page's edges.** The page band clips at the text column plus
+  `MushafPageContent.verticalPadding` (2 points), and a row centered on its text reaches
+  about 7 points under a full page's last line. The first and last rows are held to what
+  shows (`reachAboveThePage`, `reachBelowThePage`), so a full page's last line has less air
+  under it than over it and keeps whole round corners, instead of a shape the band cuts
+  square. Widening the clip was tried: the pager clips at the band as well, and with the bars
+  folded the extra reach met the fold chevron.
+- **One pass.** The text view draws in 128-point bands, one `drawBackground` call each. The
+  whole page's paint is worked out once and kept until the text or the container changes, and
+  each band's clip cuts it; working out only the band's own lines would round the shapes off
+  at every band's edge. Edges are snapped to device pixels. A tint that moves in place (the
+  recited ayah) asks for its old and new lines to be redrawn with a line of room round them
+  (`redrawPaint(around:)`), because a row reaches past its line's fragment.
+
+Two things ride with it. A tint keeps to its ayah on a centered closing line, where a wash
+still closes the line to both margins (`.mushafWashFillsMeasure`). And a bookmark's badge is
+centered on the number's ink (`NSLayoutManager.inkBounds`), not on the box TextKit reports
+for the number's characters: the glue that ties a number to its last word shapes into one
+cluster with the medallion, so that box also holds the glue's space, which the justification
+stretches, and the badge sat half a gap off its number. Up and down it sits in the air
+between the row's top and the number's ink, inside the highlight.
+
+None of this is layout: `fitterVersion` does not move. `MushafShortSectionTests` pins it
+(`testAHighlightsRowIsCenteredOnItsLinesText`,
+`testAHighlightHasAirRoundItsWordsAndRoundCorners`, `testAPaintedShapesOutline`,
+`testAHighlightStopsAtItsAyahsNumber`, `testABookmarkBadgeIsCenteredOnItsNumber`).
 
 ### 6. The remainder centers
 
-Any still-unabsorbed height becomes the symmetric top/bottom band of the centered layout.
+Any still-unabsorbed height becomes the symmetric top/bottom band of the centered layout: a
+page on the print's lines, or the point stage 5 leaves on the table so a fitted page can
+never scroll.
 
 ## Where it deliberately does not run
 
 - English page languages (prose reads on constant leading, natural alignment).
 - The Basic face and "Hide Arabic Dots" (`usesSystemFont`, system-font typography).
 - The opening spread (pages 1–2 are centered ornaments).
+
+Stage 1a also stays out of sections set with beginner letter spacing and pages on the print's
+own lines.
 
 ## Per-riwayah caveats that shaped the design
 

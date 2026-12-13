@@ -173,6 +173,20 @@ extension Settings {
         if raw != helpDoorsHiddenRaw { helpDoorsHiddenRaw = raw }
     }
 
+    /// The first open of a tab's Need a Hand? sheet puts that tab's capsule away, as the Tutorial capsule
+    /// goes once its tutorial is taken (Abu, 2026-12-12: "Need a hand should also disappear after I open
+    /// it the first time"). It goes the way the tab's settings switch would take it, so that switch says
+    /// what the row shows and turning it back on keeps the capsule for good: the tab is remembered as
+    /// opened (`needAHandOpenedRaw`), and later opens change nothing. The ⋯ menu keeps Need a Hand?
+    /// either way. From the presenter's `open` only, which only buttons call.
+    func noteNeedAHandOpened(_ area: HelpDoorArea) {
+        var opened = Self.helpAreas(needAHandOpenedRaw)
+        guard !opened.contains(area.rawValue) else { return }
+        opened.insert(area.rawValue)
+        needAHandOpenedRaw = Self.helpRaw(opened)
+        setShowsHelpDoors(area, false)
+    }
+
     /// Look and Feel's one switch for all four: on while any tab still shows its questions; turning
     /// it off puts every tab's away, turning it on brings every tab's back.
     var showHelpShortcuts: Bool {
@@ -625,10 +639,12 @@ final class HelpDoorsPresenter: ObservableObject {
     private init() {}
 
     /// A request while this sheet or a tutorial is up is dropped: a second sheet raised over the first
-    /// is refused, and SwiftUI then holds it for the rest of the session.
+    /// is refused, and SwiftUI then holds it for the rest of the session. The first open from a tab
+    /// puts that tab's capsule away (`Settings.noteNeedAHandOpened`), under the sheet as it rises.
     func open(_ area: HelpDoorArea) {
         guard showing == nil, TabTutorialPresenter.shared.showing == nil, mountedPresenters > 0 else { return }
         showing = area
+        Settings.shared.noteNeedAHandOpened(area)
     }
 }
 

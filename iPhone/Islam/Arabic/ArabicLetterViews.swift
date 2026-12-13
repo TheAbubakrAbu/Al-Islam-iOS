@@ -869,6 +869,8 @@ struct ArabicLetterView: View {
 struct ArabicLetterPage: View {
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
+    /// The letter whose Share Letter sheet is up, from the bar's share button.
+    @State private var sharingLetter: LetterData?
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
@@ -965,7 +967,12 @@ struct ArabicLetterPage: View {
     /// The letter at a glance, as chips under the hero: its weight, where it is made, and whatever
     /// sets it apart. The TAJWEED PROFILE further down says each of these in full.
     private var quickFacts: [(text: String, systemImage: String, tint: Color?)] {
-        guard let letter = profileLetter else { return [] }
+        Self.quickFacts(for: letterData)
+    }
+
+    /// The same chips for any letter: the Share Letter card says them too (`LetterShareSheet`).
+    static func quickFacts(for letterData: LetterData) -> [(text: String, systemImage: String, tint: Color?)] {
+        guard let letter = LetterTraits.profileLetter(for: letterData) else { return [] }
         var facts: [(text: String, systemImage: String, tint: Color?)] = []
         if let weight = LetterTraits.family(of: letter, on: .weight) {
             facts.append((weight.displayMeaning, weight.systemImage, weight.legendColor))
@@ -1736,6 +1743,23 @@ struct ArabicLetterPage: View {
                     HideEnglishToolbarButton()
                 }
             }
+            // Share Letter, as the ayah and hadith pages share theirs: the card, the text, or the
+            // link that opens this page (ShareLetter.swift).
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    settings.hapticFeedback()
+                    sharingLetter = letterData
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.body.weight(.semibold))
+                }
+                .tint(settings.accentColor.color)
+                .accessibilityLabel("Share Letter")
+            }
+        }
+        .sheet(item: $sharingLetter) { letter in
+            LetterShareSheet(letter: letter)
+                .smallMediumSheetPresentation(startLarge: true)
         }
         #endif
     }
@@ -4202,9 +4226,10 @@ func arabicLetterContextItems(_ letterData: LetterData, isFavorite: Bool) -> som
         Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
     }
 
+    // The Share Letter sheet: the card, the text or the link to the letter's page (ShareLetter.swift).
     Button {
         settings.hapticFeedback()
-        presentSystemShareSheet(items: [FocusItem.letter(letterData).shareText])
+        LetterSharePresenter.shared.present(letterData)
     } label: {
         Label("Share Letter", systemImage: "square.and.arrow.up")
     }
@@ -4525,7 +4550,15 @@ struct LaamAlifHamzaSections: View {
         let symbol: String
         let citation: String
         let detail: String
+        /// Where the word is in the Quran, for its Letter by Letter sheet.
+        let surah: Int
+        let ayah: Int
     }
+
+    #if DEBUG
+    /// The first row's List identity, for the "-laamAlifScrollTo seat" launch argument.
+    static var firstRowID: String { splits[0].id }
+    #endif
 
     private static let splits: [Split] = [
         Split(word: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}",
@@ -4534,21 +4567,24 @@ struct LaamAlifHamzaSections: View {
               title: String(localized: "The Alif Is Only a Seat"),
               symbol: "chair",
               citation: String(localized: "al-arDi, the earth (2:11)"),
-              detail: String(localized: "The hamza sits on the alif, and the alif does nothing else. Read the hamza with its fatha, a short ʾa: one count, and the alif adds no length.")),
+              detail: String(localized: "The hamza sits on the alif, and the alif does nothing else. Read the hamza with its fatha, a short ʾa: one count, and the alif adds no length."),
+              surah: 2, ayah: 11),
         Split(word: "\u{0671}\u{0644}\u{06E1}\u{0623}\u{0653}\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}",
               pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0621}\u{064E}\u{0627}", "\u{062E}\u{0650}\u{0631}\u{064E}\u{0629}\u{0650}"],
               readings: ["al", "\u{02BE}aa", "khirati"], lit: 1, isLong: true,
               title: String(localized: "A Hamza, Then a Long Alif"),
               symbol: "arrow.left.and.right",
               citation: String(localized: "al-aakhirati, the Hereafter (2:102)"),
-              detail: String(localized: "The madd sign says this one alif stands for two letters: a hamza with a fatha, then a long alif, ءَا. Read ʾaa, two counts. A hamza before its long vowel is madd badal.")),
+              detail: String(localized: "The madd sign here means what آ means outside the Quran: two letters, a hamza with a fatha and then a long alif, ءَا. Read ʾaa, two counts. A hamza before its long vowel is madd badal."),
+              surah: 2, ayah: 102),
         Split(word: "\u{0671}\u{0644}\u{06E1}\u{0625}\u{0650}\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}",
               pieces: ["\u{0671}\u{0644}\u{06E1}", "\u{0625}\u{0650}", "\u{0646}\u{0633}\u{064E}\u{0670}\u{0646}\u{064E}"],
               readings: ["al", "\u{02BE}i", "nsaana"], lit: 1, isLong: false,
               title: String(localized: "A Seat, With the Hamza Below"),
               symbol: "chair",
               citation: String(localized: "al-insaana, man (10:12)"),
-              detail: String(localized: "The hamza and its kasra sit under the alif. The alif is a seat again: a short ʾi, one count.")),
+              detail: String(localized: "The hamza and its kasra sit under the alif. The alif is a seat again: a short ʾi, one count."),
+              surah: 10, ayah: 12),
     ]
 
     private var accent: Color { settings.accentColor.color }
@@ -4560,26 +4596,70 @@ struct LaamAlifHamzaSections: View {
     var body: some View {
         Group {
             Section {
-                ForEach(Array(Self.splits.enumerated()), id: \.element.id) { index, split in
+                ForEach(Self.splits) { split in
                     splitRow(split)
-                        .id(index == 0 ? "seat" : split.id)
                 }
             } header: {
                 SectionIconHeader(String(localized: "A SEAT, OR A SECOND LETTER?"), icon: "chair")
             } footer: {
-                Text("Look at the mark on the alif. A hamza with a vowel: the alif is only its seat. The madd sign: a hamza, then a long alif.")
+                Text("Look at the mark on the alif. A hamza with a vowel: the alif is only its seat. The madd sign: a hamza, then a long alif, ءَا.")
             }
 
+            // The madd sign has two meanings (Abu, 2026-12-12: "آ means something else in the Quran and outside
+            // of the Quran. In Quran it means four five or six counts outside of Quran it means ءا. So like
+            // قرءان even though written as قرآن").
             Section {
+                HStack(alignment: .top, spacing: 10) {
+                    maddTile(Self.dualleen, title: String(localized: "In the Quran"),
+                             note: String(localized: "Over a long vowel: hold it longer, four, five or six counts."),
+                             tint: .purple)
+                    maddTile("\u{0642}\u{0631}\u{0622}\u{0646} = \u{0642}\u{0631}\u{0621}\u{0627}\u{0646}",
+                             title: String(localized: "Outside the Quran"),
+                             note: String(localized: "Short for ءا, a hamza and then a long alif: قرآن is read قرءان."),
+                             tint: .orange)
+                }
+                .padding(.vertical, 4)
+                .id("madd")
+
                 ArticleCallout(
                     paragraphs: [
-                        String(localized: "Everywhere else the mushaf writes this sound ءَا, a hamza on the line before the alif, as in ءَامَنُواْ (2:9). After a laam there is no room for that: the laam and the alif are one shape, so the hamza sits on the alif and the madd sign marks the long aa. All 277 of the Quran's أٓ come straight after a laam: ٱلۡأٓخِرَةِ, لَأٓيَٰتٖ, لِأٓدَمَ."),
-                        String(localized: "In Hafs it is two counts, like a natural madd. On other letters the madd sign means hold a long vowel longer than two counts; here it only stands for the alif."),
+                        String(localized: "After a laam the mushaf uses the second meaning. A laam alif has room for only one alif, so the hamza sits on it and the madd sign stands for the long alif after it: ٱلۡأٓخِرَةِ is read ٱلۡءَاخِرَةِ, two counts (madd badal), like a natural madd."),
+                        String(localized: "Everywhere else the mushaf writes the pair out, a hamza on the line and then the alif: ءَامَنُواْ\u{200E} (2:9), ٱلۡقُرۡءَانُ\u{200E} (2:185). All 277 of the Quran's أٓ come straight after a laam: ٱلۡأٓخِرَةِ, لَأٓيَٰتٖ, لِأٓدَمَ."),
                     ],
-                    title: String(localized: "Why the Madd Sign Is There"),
+                    title: String(localized: "Which One After a Laam"),
                     systemImage: "questionmark.circle")
+            } header: {
+                SectionIconHeader(String(localized: "THE MADD SIGN HAS TWO MEANINGS"), icon: "arrow.left.and.right")
             }
         }
+    }
+
+    /// ٱلضَّآلِّينَ (1:7), the madd sign over a long vowel before a shaddah: six counts.
+    private static let dualleen = "\u{0671}\u{0644}\u{0636}\u{0651}\u{064E}\u{0627}\u{0653}\u{0644}\u{0651}\u{0650}\u{064A}\u{0646}\u{064E}"
+
+    /// One meaning of the madd sign: an example, where it applies, what it asks for.
+    private func maddTile(_ arabic: String, title: String, note: String, tint: Color) -> some View {
+        VStack(spacing: 4) {
+            Text(arabic)
+                .font(arabicFont(base: 30, relativeTo: .title))
+                .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
+                .foregroundColor(tint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(height: 46)
+            Text(title)
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
+            Text(note)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint.opacity(0.10)))
+        .accessibilityElement(children: .combine)
     }
 
     /// The word, then the word cut where it is read, the alif's piece tinted, each piece's sound under it.
@@ -4647,12 +4727,23 @@ struct LaamAlifHamzaSections: View {
             Text(split.detail)
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(split.citation)
-                .font(.caption)
-                .foregroundColor(.secondary)
+            HStack(alignment: .center, spacing: 8) {
+                Text(split.citation)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                #if os(iOS)
+                // The word itself, a letter at a time, on a sheet (Abu, 2026-12-12: "I like the letter by
+                // letter thing see if there's anywhere else we can add that").
+                QuranWordLettersButton(surah: split.surah, ayah: split.ayah, word: split.word)
+                #endif
+            }
         }
         .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        // the divider starts at the text, not at the Letter by Letter button's label
+        .rowSeparatorFromLeadingEdge()
+        .accessibilityElement(children: .contain)
     }
 }
 

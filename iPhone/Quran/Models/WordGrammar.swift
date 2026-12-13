@@ -273,8 +273,8 @@ enum WordGrammarLabels {
     static let verbForm: [String: String] = [
         "(I)": String(localized: "Form I (فَعَلَ)"), "(II)": String(localized: "Form II (فَعَّلَ)"), "(III)": String(localized: "Form III (فَاعَلَ)"),
         "(IV)": String(localized: "Form IV (أَفْعَلَ)"), "(V)": String(localized: "Form V (تَفَعَّلَ)"), "(VI)": String(localized: "Form VI (تَفَاعَلَ)"),
-        "(VII)": String(localized: "Form VII (اِنْفَعَلَ)"), "(VIII)": String(localized: "Form VIII (اِفْتَعَلَ)"), "(IX)": String(localized: "Form IX (اِفْعَلَّ)"),
-        "(X)": String(localized: "Form X (اِسْتَفْعَلَ)"), "(XI)": String(localized: "Form XI (اِفْعَالَّ)"), "(XII)": String(localized: "Form XII (اِفْعَوْعَلَ)"),
+        "(VII)": String(localized: "Form VII (إِنْفَعَلَ)"), "(VIII)": String(localized: "Form VIII (إِفْتَعَلَ)"), "(IX)": String(localized: "Form IX (إِفْعَلَّ)"),
+        "(X)": String(localized: "Form X (إِسْتَفْعَلَ)"), "(XI)": String(localized: "Form XI (إِفْعَالَّ)"), "(XII)": String(localized: "Form XII (إِفْعَوْعَلَ)"),
     ]
 
     static let person: [String: String] = ["1": String(localized: "first person"), "2": String(localized: "second person"), "3": String(localized: "third person")]
@@ -388,7 +388,7 @@ enum WordGrammarText {
     }
 
     /// The analysis card's rows for the word's stem, in the order a grammar lesson gives them.
-    static func facts(_ grammar: WordGrammar, root: String?, lemma: String?) -> [Fact] {
+    static func facts(_ grammar: WordGrammar, root: String?, lemma: String?, pattern: WordPattern? = nil) -> [Fact] {
         guard let stem = grammar.stem else { return [] }
         var facts: [Fact] = []
         func add(_ label: String, _ value: String, arabic: Bool = false, detail: String? = nil) {
@@ -402,6 +402,12 @@ enum WordGrammarText {
         add(String(localized: "Part of speech"), WordGrammarLabels.pos[stem.tag] ?? "")
         if let root { add(String(localized: "Root"), root, arabic: true) }
         if let lemma { add(String(localized: "Dictionary form"), lemma, arabic: true) }
+        if let pattern {
+            add(String(localized: "Pattern"), pattern.patternText, arabic: true,
+                detail: pattern.isFourLetter
+                    ? String(localized: "Its wazn: the root letters written as those of فَعۡلَلَ")
+                    : String(localized: "Its wazn: the root letters written as those of فَعَلَ"))
+        }
         if let form = stem.features.first(where: { WordGrammarLabels.verbForm[$0] != nil }) {
             add(String(localized: "Verb form"), WordGrammarLabels.verbForm[form] ?? "")
         }
@@ -533,7 +539,8 @@ struct WordGrammarPage: View {
     }
 
     private func analysisCard(_ grammar: WordGrammar) -> some View {
-        let facts = WordGrammarText.facts(grammar, root: root, lemma: lemma)
+        let facts = WordGrammarText.facts(grammar, root: root, lemma: lemma,
+                                          pattern: WordPattern.of(grammar, root: root, lemma: lemma))
         return StudyCard(title: String(localized: "ANALYSIS")) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(facts.enumerated()), id: \.element.id) { index, fact in
@@ -570,6 +577,223 @@ struct WordGrammarPage: View {
     }
 }
 
+// MARK: - Why a word has no root
+
+/// The kind of word a rootless word is, from the tag on its stem, and the reason that kind has no root.
+/// Nil when the grammar is missing or the stem is a noun, adjective or verb (a rootless one of those has
+/// no single reason to give, so the page keeps its general line).
+struct NoRootReason: Equatable {
+    /// The stem's part of speech as the Grammar page names it: "Restriction particle".
+    let kind: String
+    let explanation: String
+
+    init?(grammar: WordGrammar?) {
+        guard let tag = grammar?.stem?.tag, let kind = WordGrammarLabels.pos[tag] else { return nil }
+        switch tag {
+        case "N", "ADJ", "V", "IMPN":
+            return nil
+        case "PN":
+            explanation = String(localized: "Many names, above all those that came into Arabic from other languages, are not built from an Arabic root, so no root is recorded for this one.")
+        case "PRON", "DEM", "REL":
+            explanation = String(localized: "Pronouns, demonstratives and relative pronouns are fixed words that point to someone or something. They are not built from a three-letter root, so they have no root.")
+        case "INL":
+            explanation = String(localized: "These are separate letters read by their names, the openings of some surahs. They are not a word built from a root, so they have no root.")
+        case "T", "LOC":
+            explanation = String(localized: "This adverb is a fixed word, not built from a three-letter root the way nouns and verbs are, so it has no root.")
+        default:
+            // Prepositions, conjunctions, the article and every particle the corpus tags: the
+            // grammarians' huroof, small fixed words with no root.
+            explanation = String(localized: "A particle is a small fixed word, such as a preposition, a conjunction, or a word like \u{201C}not\u{201D} or \u{201C}except\u{201D}. Particles are not built from a three-letter root the way nouns and verbs are, so a particle has no root.")
+        }
+        self.kind = kind
+    }
+}
+
+// MARK: - The word's pattern (wazn)
+
+extension WordPattern {
+    /// The pattern of the word this grammar describes: its stem and suffixes, never its prefixes. Nil
+    /// when the segments were not cut from the word itself (their letters would not be the word's), or
+    /// whenever `derive` is not certain.
+    static func of(_ grammar: WordGrammar?, root: String?, lemma: String?) -> WordPattern? {
+        guard let grammar, grammar.isCutFromToken, let root, let stem = grammar.stem, !stem.isImplied else { return nil }
+        var stemText = stem.form
+        // A hamza on a tatweel is no base letter, so the slicer hands one that opens the stem to the
+        // prefix before it (لِّـَٔادَمَ): it is the stem's.
+        if let prefix = grammar.segments.last(where: { $0.kind == .prefix && $0.index < stem.index }) {
+            let scalars = Array(prefix.form.unicodeScalars)
+            if let tatweel = scalars.lastIndex(of: "\u{0640}"),
+               !scalars[(tatweel + 1)...].contains(where: WordGrammarStore.isBaseLetter) {
+                var tail = String.UnicodeScalarView()
+                tail.append(contentsOf: scalars[tatweel...])
+                stemText = String(tail) + stemText
+            }
+        }
+        let suffix = grammar.segments
+            .filter { $0.kind == .suffix && $0.index > stem.index }
+            .map(\.form)
+            .joined()
+        return derive(stem: stemText, suffix: suffix, root: root, tag: stem.tag, features: stem.features,
+                      lemma: lemma ?? "")
+    }
+
+    /// A four-letter root, whose pattern is weighed on فَعۡلَلَ.
+    var isFourLetter: Bool { pattern.contains { $0.root == 3 } }
+
+    /// Each note as a plain sentence, the same one said once.
+    var noteSentences: [String] {
+        var seen: [String] = []
+        for note in notes {
+            let sentence: String
+            switch note {
+            case .changed(let radical, let written):
+                sentence = String(localized: "The root’s \(radical) is written as \(written) here.")
+            case .dropped(let radical, let patternLetter):
+                sentence = String(localized: "The root’s \(radical) dropped out of this word, so \(patternLetter) drops out of the pattern too.")
+            case .merged(let radical):
+                sentence = String(localized: "The root’s two \(radical) are written once, with a shaddah. The pattern still counts both.")
+            case .infix(let written):
+                sentence = String(localized: "Form VIII adds a ت after the first root letter. Here it is written \(written).")
+            case .firstIntoTa(let radical):
+                sentence = String(localized: "The root’s \(radical) and the ت that Form VIII adds became one ت with a shaddah.")
+            case .mergedWithAdded(let radical, let written):
+                sentence = String(localized: "The root’s \(radical) and an added \(written) became one letter with a shaddah.")
+            }
+            if !seen.contains(sentence) { seen.append(sentence) }
+        }
+        return seen
+    }
+}
+
+/// The Root page's PATTERN card (Abu, 2026-12-13: the card "doesn't show the فَاعِلَة pattern or
+/// which letters are original and which are added"): the word beside its pattern, the root letters
+/// painted in the accent in both, which pattern letter each root letter became, and why a root letter
+/// looks different or is missing.
+struct WordPatternCard: View {
+    @Environment(\.appearance) private var appearance
+
+    let pattern: WordPattern
+    /// The root letters with spaces, ء for a hamza.
+    let root: String
+    let fontName: String
+    /// The word had a prefix (the article, a conjunction), which the pattern leaves out.
+    let hasPrefix: Bool
+
+    private var radicals: [String] { root.split(separator: " ").map(String.init) }
+
+    var body: some View {
+        StudyCard(title: String(localized: "PATTERN")) {
+            VStack(alignment: .leading, spacing: 12) {
+                // Right to left as Arabic is read: the word, then its pattern.
+                HStack(alignment: .top, spacing: 10) {
+                    column(painted(pattern.pattern), caption: String(localized: "Pattern"))
+                    Text(verbatim: "=")
+                        .font(.title2.weight(.light))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 14)
+                        .accessibilityHidden(true)
+                    column(painted(pattern.word), caption: String(localized: "Word"))
+                }
+                .environment(\.layoutDirection, .leftToRight)
+
+                letterTiles
+
+                HStack(spacing: 14) {
+                    legend(String(localized: "Root letters"), color: appearance.accent)
+                    legend(String(localized: "Added letters"), color: .primary)
+                }
+                .font(.caption)
+
+                ForEach(pattern.noteSentences, id: \.self) { sentence in
+                    Label {
+                        Text(sentence)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "info.circle")
+                            .foregroundColor(appearance.accent)
+                    }
+                    .font(.subheadline)
+                }
+
+                Text(footnote)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var footnote: String {
+        let rule = pattern.isFourLetter
+            ? String(localized: "Each root letter is swapped for its letter in فَعۡلَلَ, and every added letter stays as it is.")
+            : String(localized: "Each root letter is swapped for its letter in فَعَلَ, and every added letter stays as it is.")
+        guard hasPrefix else { return rule }
+        return rule + " " + String(localized: "Prefixes such as the article and “and” are separate words, so the pattern leaves them out.")
+    }
+
+    private func column(_ text: AttributedString, caption: String) -> some View {
+        VStack(spacing: 4) {
+            Text(text)
+                .font(.custom(fontName, size: 36))
+                .arabicFontDesign(custom: true)
+                .lineLimit(1)
+                .minimumScaleFactor(0.45)
+            Text(caption)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// One tile per root letter: the letter, and the pattern letter that stands for it; a letter
+    /// that dropped out says so.
+    private var letterTiles: some View {
+        HStack(spacing: 8) {
+            ForEach(Array(radicals.enumerated()), id: \.offset) { r, radical in
+                let present = pattern.pattern.contains { $0.root == r }
+                VStack(spacing: 2) {
+                    Text(radical)
+                        .font(.custom(fontName, size: 28))
+                        .arabicFontDesign(custom: true)
+                        .foregroundColor(present ? appearance.accent : .secondary)
+                        .strikethrough(!present)
+                    Text(present ? WordPattern.rootLetters[min(r, 3)] : String(localized: "dropped"))
+                        .font(present ? .custom(fontName, size: 20) : .caption.weight(.semibold))
+                        .arabicFontDesign(custom: present)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(appearance.accent.opacity(present ? 0.10 : 0.04))
+                )
+            }
+        }
+        // Root order runs right to left.
+        .environment(\.layoutDirection, .rightToLeft)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func legend(_ title: String, color: Color) -> some View {
+        HStack(spacing: 5) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(title).foregroundStyle(.secondary)
+        }
+    }
+
+    private func painted(_ letters: [WordPattern.Letter]) -> AttributedString {
+        var out = AttributedString()
+        for letter in letters {
+            var piece = AttributedString(letter.text)
+            piece.foregroundColor = letter.root != nil ? appearance.accent : Color.primary
+            out += piece
+        }
+        return out
+    }
+}
+
 // MARK: - The word card's Root page
 
 /// The Root page: the root and dictionary form, every word of the root in mushaf order (a page at a
@@ -579,6 +803,9 @@ struct WordRootPage: View {
 
     let location: WordLocation
     let fontName: String
+    /// The word's grammar (the Grammar page's), which says why a word has no root: a particle, a
+    /// pronoun, a name.
+    var grammar: WordGrammar? = nil
     /// Moves the card to another word (an occurrence, or another form's first use).
     let onOpenWord: (WordLocation) -> Void
 
@@ -600,10 +827,26 @@ struct WordRootPage: View {
             if let rootInfo {
                 let occurrences = store.occurrences(ofRoot: rootInfo.id)
                 rootCard(rootInfo.root, lemma: lemmaInfo, count: occurrences.count, occurrences: occurrences, rootID: rootInfo.id)
+                if let pattern = WordPattern.of(grammar, root: rootInfo.root.letters, lemma: lemmaInfo?.lemma.text) {
+                    WordPatternCard(pattern: pattern, root: rootInfo.root.letters, fontName: fontName,
+                                    hasPrefix: grammar?.segments.contains { $0.kind == .prefix && !$0.isImplied } ?? false)
+                } else if grammar?.isCutFromToken == true {
+                    // Said, so a missing card never reads as a fault.
+                    StudyCard(title: String(localized: "PATTERN")) {
+                        Text("No pattern is shown for this word. Its letters changed in a way the written text cannot settle for certain, or the grammarians weigh it in more than one way.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 occurrencesCard(occurrences)
                 siblingsCard(rootID: rootInfo.id, occurrences: occurrences, current: lemmaInfo?.id)
             } else {
-                emptyCard(String(localized: "No root is recorded for this word. Particles and some names have no root entry."), symbol: "leaf", size: .row)
+                if let reason = NoRootReason(grammar: grammar) {
+                    noRootCard(reason)
+                } else {
+                    emptyCard(String(localized: "No root is recorded for this word. Particles and some names have no root entry."), symbol: "leaf", size: .row)
+                }
                 if let lemmaInfo {
                     StudyCard(title: String(localized: "DICTIONARY FORM")) {
                         Text(lemmaInfo.lemma.text)
@@ -618,6 +861,29 @@ struct WordRootPage: View {
             }
         }
         .onChange(of: location) { _ in shown = 10 }
+    }
+
+    /// What the word is, named as its grammar names it ("Restriction particle"), and why that kind of
+    /// word has no root (Abu, 2026-12-12: "No root is associated for this word; if it's a particle like
+    /// illaa say it's a particle so that's why no root").
+    private func noRootCard(_ reason: NoRootReason) -> some View {
+        StudyCard(title: String(localized: "WHY NO ROOT")) {
+            VStack(alignment: .leading, spacing: 6) {
+                Label {
+                    Text(reason.kind)
+                        .font(.headline)
+                        .foregroundColor(appearance.accent)
+                } icon: {
+                    Image(systemName: "leaf")
+                        .foregroundColor(appearance.accent)
+                }
+                Text(reason.explanation)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private func rootCard(_ root: MorphologyStore.Root, lemma: (id: Int, lemma: MorphologyStore.Lemma)?,

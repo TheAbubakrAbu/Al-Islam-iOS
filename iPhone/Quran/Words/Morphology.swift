@@ -27,12 +27,30 @@ final class MorphologyStore: @unchecked Sendable {
     private init() {}
 
     struct Root: Equatable {
-        /// The letters with spaces between them, the way lexicons print a root: "ر ب ب".
+        /// The letters with spaces between them, the way lexicons print a root: "ر ب ب", a hamza as
+        /// ء ("ء خ ر", "س ء ل").
         let letters: String
         /// Buckwalter transliteration of the same letters ("rbb"), kept for Latin-typed lookups.
         let buckwalter: String
+        /// The letters as the pack spells them, a hamza as a bare alif ("ا خ ر"): what the search fold
+        /// compares, since the fold drops a bare ء and turns every hamza seat into ا.
+        let packLetters: String
 
-        var joined: String { letters.replacingOccurrences(of: " ", with: "") }
+        init(packLetters: String, buckwalter: String) {
+            self.packLetters = packLetters
+            self.buckwalter = buckwalter
+            self.letters = Self.shownLetters(packLetters)
+        }
+
+        var joined: String { packLetters.replacingOccurrences(of: " ", with: "") }
+
+        /// The corpus writes a root's hamza as a bare alif (Buckwalter `A`), and a root never holds a
+        /// long alif (a word's long alif comes from a waaw, a yaa or a hamza), so every alif in a root
+        /// is its hamza: shown as ء, the letter it is (Abu, 2026-12-12, on آخِرَة: the root is ء خ ر,
+        /// filed under the hamza in Mukhtaar as-SiHaaH and Lisaan al-'Arab; the card said ا خ ر).
+        static func shownLetters(_ packLetters: String) -> String {
+            packLetters.replacingOccurrences(of: "\u{0627}", with: "\u{0621}")
+        }
     }
 
     struct Lemma: Equatable {
@@ -233,7 +251,7 @@ final class MorphologyStore: @unchecked Sendable {
               let lemmaRows = root["lemmas"] as? [[String]],
               let rootIDs = root["r"] as? [String: [[Int]]],
               let lemmaIDs = root["l"] as? [String: [[Int]]] else { return nil }
-        let roots = rootRows.map { Root(letters: $0.first ?? "", buckwalter: $0.count > 1 ? $0[1] : "") }
+        let roots = rootRows.map { Root(packLetters: $0.first ?? "", buckwalter: $0.count > 1 ? $0[1] : "") }
         let lemmas = lemmaRows.map { Lemma(text: $0.first ?? "", clean: $0.count > 1 ? $0[1] : "") }
         func keyed(_ raw: [String: [[Int]]]) -> [Int: [[Int]]] {
             var out: [Int: [[Int]]] = [:]

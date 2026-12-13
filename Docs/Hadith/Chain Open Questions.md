@@ -1,6 +1,6 @@
 # Hadith Chains: What Is Still Open, and the Choices to Make
 
-Written 2026-12-07, brought up to date 2026-12-08. Nothing here is committed, in the app or in the engine.
+Written 2026-12-07, brought up to date 2026-12-08 and 2026-12-13 (section 9, narrators' names). Nothing here is committed, in the app or in the engine.
 
 **Short version.** On 2026-12-07 you said to go with my recommendations on A to F, and to read by hand
 the hadiths with no chain in ad-Darimi, Abu Dawud, Mishkat, Riyad as-Salihin, at-Tirmidhi, al-Adab
@@ -418,6 +418,89 @@ al-Maram 312** (1,293 in all); how many of them have a chain to give is not know
   carry on from an earlier one), the Muwatta' 356, Bulugh al-Maram 312, Hisn al-Muslim 268 and the Forty
   of Shah Waliullah 40 (the last two give no chains at all).
 - **Nothing is committed**, in the app or in the engine.
+
+---
+
+## 9. Narrators' names (2026-12-13)
+
+You wrote: "A lot of narrators dont have full names make sure no overlap." Three things were behind it,
+and each is changed. Nothing is committed.
+
+**Who a written name is (the engine).** A narrator outside sunnah.com's tags was a person only where
+his written name, with nothing around it, is one man in the tags 95% of at least 10 times. So "سفيان"
+was a page of 2,784 narrations beside the pages of Sufyan ath-Thawri and Sufyan ibn Uyaynah, whose
+narrations they are. Three rules now read a written name as a scholar does (the engine's docs/14,
+"Who a written name is"): by the men beside it (the student below and the teacher above, as the tags
+pair them), by its spelling ("هشامًا", "مالك ابن أنس"), and as a full name only one man answers to,
+met beside one of his students or teachers. None invents a person. Held out ten ways against the tags,
+they name the tagged man 99.66% to 99.69% of the time.
+
+| | Before | Now |
+|---|---:|---:|
+| narrator pages | 16,739 | 14,495 |
+| of them, people sunnah.com names | 6,684 | 6,684 |
+| narrations filed under a name nobody has read | 59,536 | 30,274 |
+
+**What a page is titled (the app, `Scripts/narrator_titles.py`).** A page was titled by the fullest
+form met in a fifth of its mentions, which for the most narrated men is one word: "Shu'bah", "Malik",
+"A'ishah". A person is now titled by the fullest form the books write that sits inside sunnah.com's
+name for him and holds what he is commonly called: "Shu'bah ibn al-Hajjaj", "Malik ibn Anas", "A'ishah
+Umm al-Mu'minin". Where two pages would share a title, the person takes a fuller form the books write,
+or sunnah.com's nisba after it ("Yahya ibn Sa'id al-Qattan" and "Yahya ibn Sa'id al-Ansari",
+"Muhammad ibn Ja'far Ghundar", "Ubaidullah ibn Umar al-Adawi"); a name nobody has read keeps the
+words it is written in, because they are all the page is. The chain's English line reads the same
+titles, so it says "Malik ibn Anas" where it said "Malik".
+
+| | Before | Now |
+|---|---:|---:|
+| people titled by one word | 314 | 124 |
+| titles shared by two pages or more | 1,608 | 718 |
+
+The 124 left hold 869 narrations: Thawban, Makhul and Miqsam, whom the books call nothing else, and
+small pages the books write one way only.
+
+**People the books never write by name.** 278 people are met only as "his father" or "my mother"
+(Aslam al-Adawi, 45 times). Their pages had no English at all, and ten were titled by the relation
+itself ("L'abi", "Khali", "Walidati"). A relation is no longer a form of anyone's name, and 187 of
+the 278 now have their English name, read from sunnah.com's name with the vowels the shelf gives
+each of its words ("Kulaib ibn Shihab al-Jarmi"); the chain says "his father · Aslam al-Adawi". A
+word is left unread where the same letters spell two names ("سَلَمَة" and "سَلِمَة", "عَلِيّ" and
+"عُلَيّ"), so 91 of them still show their Arabic name only. The chain's English also reads "my
+mother", "my sister", "his wife", "a paternal aunt of his" where it had no words for them.
+
+**Found on the way, and fixed.** Ubayy ibn Ka'b's page (269 narrations) was titled "Abu ibn Ka'b".
+A doubled letter written on the alif of "لا" was dropped ("Salam" for Sallam, "al-Khalal" for
+al-Khallal). "سُمَيّ" read "Suma" and "عَلِيّ" with a dotless ya read "Alia". "Nafi' mawla ibn Umar"
+is "Nafi' mawla Ibn Umar". Buraydah's page was "Abu Buraidah", from "أبي بريدة", my father Buraydah.
+
+**Whose words a narration is (the labels).** The same rebuild moved 104 labels: 26 that had none are
+now a Successor's saying, 26 a Companion's, 45 went from a Successor's to a Companion's, and 7 lost
+theirs. They are corrections where read (sayings of Umar, Ali and Abu Umamah had been labelled a
+Successor's). Two are doubtful: ad-Darimi 3020 is now a Companion's saying though its "Sa'd" is not
+the Companion, and ad-Darimi 2188 is a Successor's though it reports the practice of Zayd ibn Thabit.
+A narrator with no page of his own is now placed by the name as written, counted over every chain
+that writes it, which is why they moved (`Scripts/build_hadith_attribution.py`).
+
+**Checked.** The engine's `verify_packs.py` (1,380,070 assertions) and `verify_corpora.py` (3,695)
+are OK, both chain builders' `--check` too; the 79 hadith unit tests pass.
+
+**What is left.**
+
+- **30,274 narrations on 7,811 pages are still a name nobody has read.** Most are names two or more
+  men answer to with nobody beside them to tell which ("Muhammad ibn Ubaid" 212), one-word names
+  ("Sufyan" 610, "Abdullah" 497, "Yazid" 469), and narrators of the Musnad, the Muwatta' and
+  ad-Darimi whom the tags never met.
+- **718 titles are still on two pages or more.** 662 are a person and a name of the same spelling
+  that nobody has read ("al-Hasan al-Basri" 878 beside the same words unread 4; 4,218 narrations sit
+  on such unread pages). 52 are two people sunnah.com itself names alike ("Anas ibn Malik"
+  al-Ansari 6,027 and al-Ka'bi 8). 4 are two spellings that read the same in English.
+- **The app does not say which page is a person and which is a name as written.** The narrators pack
+  carries no mark for it. Adding one would let the two be told apart on the page and in the list; it
+  needs the pack's writer, its reader in the app and the engine's gate changed together.
+- **19 small pages in the engine are not narrators at all** (41 mentions): a relation in the speaker's
+  own voice the tags do not reach ("أمي" 12), and a name with a word of the sentence riding on it
+  ("عفان المعنى" 5). Taking them out renumbers every narrator, so they wait for the next rebuild.
+- **Arabic titles keep the case the books most often write** ("أَبِي هُرَيْرَةَ"), as before.
 
 ---
 

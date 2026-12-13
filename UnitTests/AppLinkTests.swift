@@ -25,6 +25,8 @@ final class AppLinkTests: XCTestCase {
         .tafsir(surah: 2, ayah: 255), .translations(surah: 1, ayah: 5), .qiraah(surah: 112, ayah: 1),
         .explanation(slug: "bukhari", reference: "1"), .explanation(slug: "muslim", reference: "8a"),
         .encyclopedia("5907"),
+        .dua("hisn-12"), .dua("allahumma-inni-as-aluka-al-afiyah"), .dhikr(1), .dhikr(26),
+        .letter(1), .letter(28), .letter(46), .arabicTopic("tashkeel"), .arabicTopic("defaultTashkeel"),
     ]
 
     // MARK: The grammar
@@ -380,6 +382,74 @@ final class AppLinkTests: XCTestCase {
         for dhikr in commonDhikrItems {
             XCTAssertFalse((dhikr.source ?? "").isEmpty, dhikr.transliteration)
         }
+    }
+
+    /// Every dhikr has a `dhikr=` link that names it, and every dua on the Dua page a `dua=` link
+    /// that finds it again: the keys are the link grammar's, and no two duas share one unless they
+    /// are the same dua.
+    func testEveryDuaAndDhikrHasALinkThatFindsIt() {
+        for (index, dhikr) in commonDhikrItems.enumerated() {
+            XCTAssertEqual(dhikr.linkNumber, index + 1, dhikr.transliteration)
+            let link = AppLink.dhikr(index + 1)
+            XCTAssertEqual(AppLink(url: link.url), link)
+        }
+        var seen: [String: DuaItem] = [:]
+        for item in DuaLibrary.authored.flatMap(\.items) {
+            guard let key = item.linkKey else {
+                XCTFail("no link key: \(item.id)")
+                continue
+            }
+            XCTAssertLessThanOrEqual(key.count, 48, key)
+            let link = AppLink.dua(key)
+            XCTAssertEqual(AppLink(url: link.url), link, key)
+            if let other = seen[key] {
+                XCTAssertEqual(other.transliteration, item.transliteration, "two duas share \(key)")
+            }
+            seen[key] = item
+            XCTAssertEqual(DuaLinks.dua(key, in: DuaLibrary.shared)?.item.transliteration, item.transliteration, key)
+        }
+        XCTAssertEqual(DuaItem.linkSlug("Rabbana aatina fid-dunya hasanatan"), "rabbana-aatina-fid-dunya-hasanatan")
+        XCTAssertEqual(DuaItem.linkSlug("A‘oodhu bikalimaatillahit-taammaati"), "a-oodhu-bikalimaatillahit-taammaati")
+        XCTAssertNil(AppLink(key: "dhikr", value: "0"))
+        XCTAssertNil(AppLink(key: "dua", value: "two words"))
+    }
+
+    /// Every letter's `letter=` link finds that letter again, and the numbers are the ones the page
+    /// counts by ("LETTER 2 OF 28"): alif 1, baa 2, yaa 28. The tables are only appended to; a letter
+    /// slipped in among them would send every older link to its neighbour.
+    func testEveryLetterHasALinkThatFindsIt() {
+        XCTAssertEqual(LetterData.linked(1)?.letter, "\u{0627}")
+        XCTAssertEqual(LetterData.linked(2)?.letter, "\u{0628}")
+        XCTAssertEqual(LetterData.linked(28)?.letter, "\u{064A}")
+        for (index, letter) in standardArabicLetters.enumerated() {
+            XCTAssertEqual(letter.id, index + 1, letter.transliteration)
+        }
+        var seen = Set<Int>()
+        for letter in LetterData.everyLetter {
+            XCTAssertTrue(seen.insert(letter.id).inserted, "two letters share \(letter.id)")
+            let link = AppLink.letter(letter.id)
+            XCTAssertEqual(AppLink(url: link.url), link, letter.transliteration)
+            XCTAssertEqual(LetterData.linked(letter.id), letter)
+        }
+        XCTAssertNil(LetterData.linked(999))
+        XCTAssertNil(AppLink(key: "letter", value: "0"))
+        XCTAssertNil(AppLink(key: "letter", value: "baa"))
+    }
+
+    /// Every page of the Arabic Alphabet and Arabic Practice whose id is a link word has an `arabic=`
+    /// link that opens it, and the ids keep their case ("defaultTashkeel").
+    func testEveryArabicTopicHasALinkThatFindsIt() {
+        var linked = 0
+        for topic in ArabicTopicCatalog.all {
+            guard let link = AppLink(key: "arabic", value: topic.id) else { continue }
+            linked += 1
+            XCTAssertEqual(link, .arabicTopic(topic.id))
+            XCTAssertEqual(AppLink(url: link.url), link, topic.id)
+            XCTAssertEqual(ArabicTopicCatalog.topic(id: topic.id)?.id, topic.id)
+        }
+        XCTAssertGreaterThan(linked, 20)
+        XCTAssertEqual(AppLink(url: URL(string: "alislam://open?arabic=defaultTashkeel")!), .arabicTopic("defaultTashkeel"))
+        XCTAssertNil(AppLink(key: "arabic", value: "tier:one"))
     }
 
     /// A reminder's hadith opens in its book on the Hadith tab by the same link a shared hadith

@@ -700,10 +700,10 @@ struct HadithBookView: View {
         }
         // The chapter pushes this screen makes by itself, when no tab path is handed in
         // (`onPushChapter` nil outside column mode): a book opened from somewhere other than the Hadith
-        // tab's own stack, such as the Daily Hub's "Read the hadith". A grid tile sets `pushedChapter`;
+        // tab's own stack, such as the Daily Hub's "Open in Hadith". A grid tile sets `pushedChapter`;
         // the auto-open sets `autoOpenTarget` (the hadith's chapter, scrolled to it). Until 2026-10-09
         // these rode on iOS 15 hidden `isActive` links that did not exist on iOS 16, so from the Daily
-        // Hub a grid tile did nothing and "Read the hadith" stopped at the chapter list. On the outer
+        // Hub a grid tile did nothing and "Open in Hadith" stopped at the chapter list. On the outer
         // container, not the chapters List: the List re-diffs whenever the pushed chapter records Last
         // Read through the store this screen observes. In the Hadith tab both stay nil.
         .pushDestination(isPresented: Binding(
@@ -1055,15 +1055,11 @@ struct HadithBookView: View {
             // The order and the Show choices are one preference shared with the tab root and the
             // chapter screen; coming back from either picks up what was chosen there.
             searchFilters.adoptStoredPreferences()
-            // This book's chains of narrators (HadithChains.swift), inflated off the main thread while
-            // the reader picks a chapter, so its rows' first question is a lookup.
-            HadithChainStore.shared.prewarm(slug: book.slug)
-            // Likewise this book's similar-narration lists (SimilarHadiths.swift) and its links to the
-            // Hadith Encyclopedia's explanations (HadithExplanations.swift).
-            SimilarHadithsStore.shared.prewarm(slug: book.slug)
-            HadithExplanationStore.shared.prewarm(slug: book.slug)
-            // And the counts each row says under its reference (HadithIsnadTrees.swift).
-            HadithIsnadTreeStore.shared.prewarm(slug: book.slug)
+            // This book's chains of narrators, its similar-narration lists, its links to the Hadith
+            // Encyclopedia's explanations and the counts each row says under its reference, inflated
+            // off the main thread while the reader picks a chapter, so its rows' first question is a
+            // lookup (`HadithStore.prewarmRowPacks`, which every other road into a chapter calls too).
+            HadithStore.prewarmRowPacks(slug: book.slug)
             // And the text each chapter opens on, so the chapter opens with its rows.
             prewarmChapterLandings(data)
 
@@ -2031,6 +2027,28 @@ final class HadithColumnSelection: ObservableObject {
     func noteChapterChanged(_ chapter: HadithBookData.Chapter) {
         currentChapterID = chapter.id
     }
+
+    /// Before anything is picked: the Quran's detail column opens on its last read, so this one does too.
+    ///
+    /// Asked for by the tab itself behind the launch cover as well as by the column: the column is not
+    /// built until the tab is first opened (`DetailColumnGate`), and with the chapter already chosen it
+    /// opens ON that chapter instead of showing "Choose a chapter" for the moment its own task took.
+    /// Cheap: a book's pack is mapped, not read (`HadithStore.book`).
+    func openLastReadIfIdle() {
+        let store = HadithStore.shared
+        guard target == nil,
+              let lastRead = store.lastRead,
+              let book = HadithCatalogBook.bySlug[lastRead.slug],
+              let data = store.book(book),
+              // Records saved by older builds carry no chapter id: resolve those through the hadith.
+              let chapter = data.chapters.first(where: { $0.id == lastRead.chapterId })
+                ?? data.hadiths.first(where: { $0.idInBook == lastRead.idInBook })
+                    .flatMap({ resolved in data.chapters.first { $0.id == resolved.chapterId } }) else { return }
+        // No book screen stands before this chapter, so nothing has inflated what its rows read
+        // beside their text: do it now, off the main thread, while the column is still held back.
+        if !AppPerformance.shouldAvoidBroadPrewarm { HadithStore.prewarmRowPacks(slug: book.slug) }
+        select(book: book, bookData: data, chapter: chapter, scrollToHadithId: lastRead.idInBook)
+    }
 }
 
 /// The sidebar ring (`gridSelectionRing`) for a CATALOG tile: the book the detail column is reading,
@@ -2112,23 +2130,10 @@ struct HadithDetailColumn: View {
             }
         }
         .task {
-            await openLastReadIfIdle()
+            // The backstop: the tab asks first, behind the launch cover (HadithView's own task). This
+            // covers a column that comes up without that, a window widened into columns later.
+            selection.openLastReadIfIdle()
         }
-    }
-
-    /// Before anything is picked - the Quran's detail column opens on its last read, so this one does too.
-    private func openLastReadIfIdle() async {
-        guard selection.target == nil,
-              let lastRead = store.lastRead,
-              let book = HadithCatalogBook.bySlug[lastRead.slug],
-              let data = store.book(book),
-              // Records saved by older builds carry no chapter id - resolve those through the hadith.
-              let chapter = data.chapters.first(where: { $0.id == lastRead.chapterId })
-                ?? data.hadiths.first(where: { $0.idInBook == lastRead.idInBook })
-                    .flatMap({ resolved in data.chapters.first { $0.id == resolved.chapterId } }),
-              // The reader may have picked a chapter while the book was loading - never override that.
-              selection.target == nil else { return }
-        selection.select(book: book, bookData: data, chapter: chapter, scrollToHadithId: lastRead.idInBook)
     }
 
     private var placeholder: some View {
@@ -3575,7 +3580,7 @@ struct HadithChapterView: View {
             bulkActionButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
                 presentSystemShareSheet(items: [selectedHadithsText])
             }
-            bulkActionButton(allSelectedBookmarked ? String(localized: "Remove Bookmarks") : String(localized: "Bookmark"),
+            bulkActionButton(allSelectedBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
                              systemImage: allSelectedBookmarked ? "bookmark.fill" : "bookmark") {
                 bulkToggleHadithBookmarks()
             }

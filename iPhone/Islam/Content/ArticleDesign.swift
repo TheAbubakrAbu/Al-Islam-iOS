@@ -1873,18 +1873,22 @@ struct ResourceHeroStat: Hashable {
 ///
 /// Folded on the libraries since 2026-12-05 (`folding(_:)`, Abu: "99 Names of Allah and Arabic alphabet
 /// got a lot of yap that isn't very important at the top before getting to the meat of everything. Fix
-/// everywhere."): the card still says what the screen is, but its sentence waits behind Show More, so
+/// everywhere."): the card still says what the screen is, but its sentence waited behind Show More, so
 /// the names, the letters or the chapters start on the first screen. The drawing stays: the same day it
 /// became one small strip (`ResourceArtwork.swift`, Abu: "Top artistic views need to be prettier and way
 /// smaller and not worthless"), and a strip that says the subject at a glance is the opposite of yap.
+///
+/// Since 2026-12-12 a folded card has no Show More and no sentence at all (Abu: "Show more for all
+/// beginning headers is annoying we don't need that. Just keep the info short and don't have that
+/// button"): the eyebrow, the headline, the figures and the strip are the whole card. VoiceOver still
+/// hears the sentence, as the card's hint.
 struct ResourceHero<Footer: View>: View {
     @Environment(\.appearance) private var appearance
     /// An English article page (`englishArticle()`): outside English, the card opens by saying so.
     @Environment(\.isEnglishArticle) private var isEnglishArticle
-    /// What waits behind Show More. `.none` by default: an article's, a lesson's or a tool's card whose
+    /// What the card leaves out. `.none` by default: an article's, a lesson's or a tool's card whose
     /// sentence is the page's own opening or its instructions stays whole.
     private(set) var fold: ResourceHeroFold = .none
-    @State private var showsMore = false
 
     let eyebrow: String
     let systemImage: String
@@ -1959,7 +1963,8 @@ struct ResourceHero<Footer: View>: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// The same card with its sentence behind Show More.
+    /// The same card without its sentence (the library heroes, 2026-12-12; until then it waited behind
+    /// Show More).
     func folding(_ fold: ResourceHeroFold) -> ResourceHero {
         var copy = self
         copy.fold = fold
@@ -1977,7 +1982,6 @@ struct ResourceHero<Footer: View>: View {
 
     var body: some View {
         let accent = appearance.accent
-        let canFold = foldsMessage
         VStack(alignment: .leading, spacing: 9) {
             if isEnglishArticle && EnglishOnly.isShown {
                 EnglishOnlyNotice()
@@ -2024,14 +2028,6 @@ struct ResourceHero<Footer: View>: View {
             }
 
             footer
-
-            if canFold {
-                HeroShowMoreButton(isExpanded: $showsMore)
-                if showsMore {
-                    messageText
-                        .transition(.opacity.combined(with: .move(edge: .top)))
-                }
-            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -2050,23 +2046,27 @@ struct ResourceHero<Footer: View>: View {
                 .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(accent.opacity(0.22), lineWidth: 1))
         )
         // One element when it is all words; a container when the footer holds buttons (the pillars,
-        // the How-to steps) or the card folds, which VoiceOver must still reach one by one.
-        .accessibilityElement(children: Footer.self == EmptyView.self && !canFold ? .combine : .contain)
+        // the How-to steps), which VoiceOver must still reach one by one.
+        .accessibilityElement(children: Footer.self == EmptyView.self ? .combine : .contain)
+        // The sentence a folded card leaves off the screen, still said to VoiceOver.
+        .accessibilityHint(foldsMessage ? Text(message.articleDisplayDigits) : Text(verbatim: ""))
     }
 }
 
-/// What a `ResourceHero` keeps behind Show More (`folding(_:)`).
+/// What a `ResourceHero` leaves out (`folding(_:)`).
 enum ResourceHeroFold {
     /// Nothing: the whole card shows.
     case none
-    /// The sentence. The footer always stays: a drawing small enough to say the subject at a glance
-    /// (`ResourceArtwork.swift`), or something the reader works with (a progress bar, Start).
+    /// The sentence (behind Show More from 2026-12-05, left out since 2026-12-12). The footer always
+    /// stays: a drawing small enough to say the subject at a glance (`ResourceArtwork.swift`), or
+    /// something the reader works with (a progress bar, Start).
     case message
 }
 
-/// The Show More / Show Less bar inside a hero card: the hadith book card's (2026-11-23), shared since
-/// every library's card folds the same way (2026-12-05). A full-width tinted capsule, so it reads as a
-/// button and not as one more line of the card.
+/// The Show More / Show Less bar inside a hero card: the hadith book card's (2026-11-23), where it opens
+/// the book's name, full title and story. Every library's card folded its sentence behind it from
+/// 2026-12-05 until 2026-12-12, when those cards dropped the sentence instead. A full-width tinted
+/// capsule, so it reads as a button and not as one more line of the card.
 struct HeroShowMoreButton: View {
     @Environment(\.appearance) private var appearance
     @Binding var isExpanded: Bool
