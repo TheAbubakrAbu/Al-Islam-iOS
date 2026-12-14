@@ -11,7 +11,9 @@ final class AppLinkTests: XCTestCase {
     private static let samples: [AppLink] = [
         .tab("settings"), .tab("qibla"),
         .surah(1), .surah(114), .ayah(surah: 2, ayah: 255), .ayah(surah: 114, ayah: 6),
+        .ayahRange(surah: 2, from: 255, to: 257), .ayahRange(surah: 1, from: 1, to: 7),
         .hadithBook(slug: "bukhari"), .hadithBook(slug: "aladab_almufrad"),
+        .hadithChapter(slug: "bukhari", chapter: 11), .hadithChapter(slug: "muslim", chapter: 1),
         .hadith(slug: "bukhari", reference: "1"), .hadith(slug: "muslim", reference: "8a"),
         .hadith(slug: "muslim", reference: "1211aa"), .hadith(slug: "muslim", reference: "intro-9"),
         .hadith(slug: "bulugh_almaram", reference: "3:12"), .hadith(slug: "tirmidhi", reference: "id-3033"),
@@ -54,6 +56,44 @@ final class AppLinkTests: XCTestCase {
         XCTAssertEqual(AppLink.ayah(surah: 2, ayah: 255).url.absoluteString, base + "?quran=2:255")
         XCTAssertEqual(AppLink.hadith(slug: "muslim", reference: "8a").url.absoluteString, base + "?hadith=muslim:8a")
         XCTAssertEqual(AppLink.article("pillars.shahadah").url.absoluteString, base + "?article=pillars.shahadah")
+    }
+
+    /// A run of ayahs and a chapter carry the older link first and a second pair that narrows it, so
+    /// a build from before them still opens the first ayah, or the book.
+    func testRunsAndChaptersKeepTheOlderLinkFirst() throws {
+        let base = "https://\(AppIdentifiers.linkHost)\(AppIdentifiers.linkPath)"
+        let run = AppLink.ayahRange(surah: 2, from: 255, to: 257)
+        XCTAssertEqual(run.url.absoluteString, base + "?quran=2:255&to=257")
+        XCTAssertEqual(run.schemeURL?.absoluteString, "\(AppIdentifiers.linkScheme)://open?quran=2:255&to=257")
+        let chapter = AppLink.hadithChapter(slug: "bukhari", chapter: 11)
+        XCTAssertEqual(chapter.url.absoluteString, base + "?hadith=bukhari&chapter=11")
+
+        // What an older build reads: the first pair alone.
+        let first = try XCTUnwrap(URLComponents(url: run.url, resolvingAgainstBaseURL: false)?.queryItems?.first)
+        XCTAssertEqual(AppLink(key: first.name, value: first.value ?? ""), .ayah(surah: 2, ayah: 255))
+        let book = try XCTUnwrap(URLComponents(url: chapter.url, resolvingAgainstBaseURL: false)?.queryItems?.first)
+        XCTAssertEqual(AppLink(key: book.name, value: book.value ?? ""), .hadithBook(slug: "bukhari"))
+    }
+
+    func testRunsAndChaptersReadEveryWayTheyArrive() {
+        let base = "https://\(AppIdentifiers.linkHost)\(AppIdentifiers.linkPath)"
+        let cases: [(String, AppLink)] = [
+            (base + "?quran=2:255-257", .ayahRange(surah: 2, from: 255, to: 257)),
+            (base + "?quran=2:257&to=255", .ayahRange(surah: 2, from: 255, to: 257)),
+            (base + "?quran=2:255&to=255", .ayah(surah: 2, ayah: 255)),
+            (base + "?TO=257&quran=2:255", .ayahRange(surah: 2, from: 255, to: 257)),
+            (base + "?quran=2:255&to=999", .ayah(surah: 2, ayah: 255)),
+            (base + "?quran=2&to=5", .surah(2)),
+            (base + "quran/2/255-257", .ayahRange(surah: 2, from: 255, to: 257)),
+            (base + "?hadith=bukhari:ch-11", .hadithChapter(slug: "bukhari", chapter: 11)),
+            (base + "?hadith=bukhari&chapter=0", .hadithBook(slug: "bukhari")),
+            (base + "?hadith=bukhari:1&chapter=11", .hadith(slug: "bukhari", reference: "1")),
+        ]
+        for (text, expected) in cases {
+            XCTAssertEqual(AppLink(url: URL(string: text)!), expected, text)
+        }
+        XCTAssertNil(AppLink(url: URL(string: base + "?quran=2:255-0")!))
+        XCTAssertNil(AppLink(url: URL(string: base + "?hadith=bukhari:ch-")!))
     }
 
     /// The ayah widgets' older form is the same grammar, read as a path.

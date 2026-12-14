@@ -61,8 +61,8 @@ enum OpenScreen: String, Hashable, CaseIterable {
     case letterFamily
     case letterFamilies
     case soundAlikes
-    /// The alphabet's grammar pages, by id ("pronouns", "noun", "verb", "harf", and "basics" for Basic
-    /// Grammar): each one's foot links to the others.
+    /// A grammar course lesson (or Grammar Terms), by `ArabicGrammarTopic` id; old page ids still
+    /// resolve through `ArabicGrammarTopic.named` ("basics" opens The Last Mark).
     case arabicGrammar
     /// A lesson of the tajweed course (by lesson id: "qalqalah", "mudood-chart"...). A lesson shows its
     /// letters as tiles and its letter families as rows, and a letter's or a family's page links back

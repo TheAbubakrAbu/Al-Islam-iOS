@@ -345,6 +345,66 @@ final class HadeethEncStore: @unchecked Sendable {
         return scored.prefix(limit).map { library.entries[$0.index] }
     }
 
+    /// The narrations that carry the most of `words`, for Ask AI (`AskAILibrary.encyclopediaSources`).
+    /// Unlike `search`, a narration need not carry every word (a question's words are rarely all in one
+    /// entry), but one of them must be in the narration or its title, not only in the explanation: a
+    /// story whose explanation mentions intentions in passing is not the hadith on intentions. Each
+    /// word counts by how rare it is across the encyclopedia, so "prophet" (in nearly every entry)
+    /// carries little and "yawning" much, and double in the title or the narration itself; a hit
+    /// must reach three fifths of what all the words weigh. English only: the chat reads English.
+    func ranked(words: [String], limit: Int) -> [HadeethEncEntry] {
+        guard let library = library() else { return [] }
+        var terms: [[UInt8]] = []
+        for word in words {
+            var folded: [UInt8] = []
+            Self.foldEnglish(word, into: &folded)
+            let term = Array(folded.drop(while: { $0 == 0x20 }).reversed().drop(while: { $0 == 0x20 }).reversed())
+            if term.count >= 3, !term.contains(0x20), !terms.contains(term) { terms.append(term) }
+            if terms.count == 12 { break }
+        }
+        guard !terms.isEmpty, let blob = folds(arabic: false) else { return [] }
+        // Pass 1: which words each narration carries (whole, and in its title and narration).
+        var found: [(index: Int, whole: UInt16, head: UInt16)] = []
+        var frequency = [Int](repeating: 0, count: terms.count)
+        blob.bytes.withUnsafeBufferPointer { text in
+            guard let base = text.baseAddress else { return }
+            func occurs(_ needle: [UInt8], in range: Range<Int>) -> Bool {
+                guard !needle.isEmpty, range.count >= needle.count else { return false }
+                return needle.withUnsafeBufferPointer { pattern in
+                    guard let patternBase = pattern.baseAddress else { return false }
+                    return memmem(base + range.lowerBound, range.count, patternBase, pattern.count) != nil
+                }
+            }
+            let count = min(library.entries.count, blob.headEnds.count, blob.starts.count - 1)
+            for index in 0..<count {
+                let whole = blob.starts[index]..<blob.starts[index + 1]
+                let head = blob.starts[index]..<blob.headEnds[index]
+                var inWhole: UInt16 = 0
+                var inHead: UInt16 = 0
+                for (n, term) in terms.enumerated() where occurs(term, in: whole) {
+                    inWhole |= 1 << n
+                    frequency[n] += 1
+                    if occurs(term, in: head) { inHead |= 1 << n }
+                }
+                if inHead != 0 { found.append((index, inWhole, inHead)) }
+            }
+        }
+        // Pass 2: score by rarity.
+        let total = Double(max(1, library.entries.count))
+        let weights = frequency.map { log(total / Double(1 + $0)) }
+        var scored: [(index: Int, score: Double)] = found.map { hit in
+            var score = 0.0
+            for n in terms.indices where hit.whole & (1 << n) != 0 {
+                score += weights[n] * (hit.head & (1 << n) != 0 ? 2 : 1)
+            }
+            return (hit.index, score)
+        }
+        let needed = 0.6 * weights.reduce(0) { $0 + max(0, $1) }
+        scored.removeAll { $0.score < needed }
+        scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.index < $1.index }
+        return scored.prefix(limit).map { library.entries[$0.index] }
+    }
+
     private func folds(arabic: Bool) -> FoldBlob? {
         lock.lock()
         if let ready = arabic ? arabicFolds : englishFolds { lock.unlock(); return ready }

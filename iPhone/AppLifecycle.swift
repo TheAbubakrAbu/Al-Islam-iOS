@@ -201,6 +201,8 @@ enum AppLifecycle {
         guard phase == .active else {
             // A hadith opened in the last second still has its log write on the debounce timer.
             HadithStore.shared.viewedLog.flush()
+            // The hadith widgets' cards are rendered in the reader's styling: re-rendered if it moved.
+            HadithWidgetFeed.refresh(.styling)
             return
         }
         // Re-resolve Hadith of the Day: `.task` fires only when the view tree is rebuilt, so an

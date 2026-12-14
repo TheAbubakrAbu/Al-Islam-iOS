@@ -3621,6 +3621,24 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     /// narrowest point (ghareeb, azeez, mashhoor, mutawaatir), all counted by the pack
     /// (HadithIsnadTrees.qpk). On by default; the rows of every list of narrations follow it too.
     @Setting("showHadithChainCounts") var showHadithChainCounts: Bool = true
+    /// A hadith's grading in Arabic, over the English grade line (HadithArabicGrades.bin). OFF by
+    /// default (Abu, 2026-12-13: "For hadith grading arabic by default have it off but people can turn
+    /// it on"): the English line is the grading every reader gets, and the Arabic one is for a reader
+    /// who asks for it on Hadith Settings > Arabic Text. It follows the Arabic it stands under, so it
+    /// shows only while `showHadithArabic` is on, and a shared or copied hadith carries it by the
+    /// same two switches.
+    @Setting("showHadithArabicGrade") var showHadithArabicGrade: Bool = false
+    /// The compilers' chapter headings (abwab) in the chapter reader (HadithChapterHeadings.bin; Abu,
+    /// 2026-12-13: "Should we include chapter headings?", then "I'm sure go ahead"): al-Bukhari's "How
+    /// the Divine Revelation started" above the first hadith it holds, in nine books, its opening words
+    /// behind a Show More. ON by default; Hadith Settings > Reading View turns them off.
+    @Setting("showHadithChapterHeadings") var showHadithChapterHeadings: Bool = true
+    /// Hide Tashkeel and Signs for the hadiths' Arabic, the Quran's `cleanArabicText` for the Hadith
+    /// tab (Abu, 2026-12-13, the Quran and Hadith consistency pass). OFF by default and "Not
+    /// recommended", as the Quran's is: the marks are part of the text. Every row, card and preview of
+    /// a hadith's Arabic follows it (`HadithTashkeel`), and the share and Select Text sheets start
+    /// from it.
+    @Setting("hideHadithTashkeel") var hideHadithTashkeel: Bool = false
     /// Hadith's own "Highlight Allah" toggle, split from the Quran's `highlightAllahNames` so the two
     /// readers can differ. Seeded from the Quran toggle once in `init` so the split changes nothing
     /// until the user actually flips it.

@@ -705,7 +705,7 @@ private struct ScriptureQuoteBody: View, Equatable {
                 .aspectRatio(contentMode: .fit)
                 .frame(width: 25, height: 25)
                 .foregroundColor(accent)
-                // The glass at the pill's 28pt height, as every row's (`HadithListRow.actionsMenu`).
+                // The glass at the pill's 28pt height, as every row's (`HadithRow.actionsControl`).
                 .frame(width: 28, height: 28)
                 .contentSurface(inRow: true)
                 .contentShape(Rectangle())

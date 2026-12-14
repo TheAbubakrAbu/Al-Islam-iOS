@@ -808,7 +808,7 @@ struct ArabicView: View {
             if let family = LetterTraits.family(id: String(topic.dropFirst("family:".count))) {
                 LetterFamilyView(family: family)
             }
-        default: ArabicBasicsView()
+        default: ArabicTopicDestination(id: "basics")
         }
     }
     #endif

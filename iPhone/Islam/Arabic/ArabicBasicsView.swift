@@ -1,172 +1,5 @@
 import SwiftUI
 
-/// Recognition-level Arabic grammar for someone who has just learned the letters: the feminine ة, the dual,
-/// the three plural shapes, and the three case endings - a few worked examples each, not a grammar course.
-/// Every row is the `ArabicExampleRow` shape the taa marbuuTah page uses: Arabic large in the app's Arabic
-/// face, transliteration and a one-line English note beside it, tap to hear it.
-///
-/// Sun and moon letters (the definite article ال) are deliberately NOT here: the Tajweed screens already
-/// teach Shamsiyyah and Qamariyyah in full.
-struct ArabicBasicsView: View {
-    /// Apple Music-style bar minimization: true while scrolling down.
-    @State private var barsCollapsed = false
-    private let settings = Settings.shared
-    @ObservedObject private var islamSettings = IslamSettings.shared
-    @ObservedObject private var quranDisplay = QuranDisplay.shared
-    var body: some View {
-        List {
-            Group {
-                genderSection
-                dualSection
-                pluralsSection
-                casesSection
-                // Previous | Next through the Arabic Grammar pages (`ArabicGrammarTopic.pagedDestination`).
-                ArticlePagerSection(article: ArabicGrammarTopic.endings.rawValue)
-            }
-            .themedListRowBackground()
-
-        }
-        .selectableArticleList()
-        .navigationTitle("Basic Grammar")
-        .articleShareButton(article: ArabicGrammarTopic.endings.pageID)
-        .openScreen(.arabicGrammar, id: "basics")
-        .onDisappear {
-            ArabicSpeech.shared.stop()
-            ArabicPracticeSelection.shared.clear()
-        }
-        #if os(iOS)
-        // Apple Music-style: the bottom bar minimizes while scrolling down, restores on scroll-up.
-        .collapseBarsOnScroll($barsCollapsed)
-        .adaptiveSafeArea(edge: .bottom) {
-            // The size slider stays: watching the letters grow IS the control. The face picker moved to
-            // Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
-            VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                ArabicSizeSlider()
-            }
-            .minimizedBarStyle(barsCollapsed)
-            .padding(.horizontal, 24)
-            .padding(.bottom, BottomBarCushion.standard)
-        }
-        .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
-                HideEnglishToolbarButton()
-            }
-        }
-        #endif
-    }
-
-    private var genderSection: some View {
-        Section {
-            ArabicExampleRow(
-                arabic: "مُسۡلِم",
-                transliteration: "muslim",
-                note: String(localized: "A Muslim man: no ة")
-            )
-            ArabicExampleRow(
-                arabic: "مُسۡلِمَة",
-                transliteration: "muslimah",
-                note: String(localized: "A Muslim woman: the ة marks the feminine")
-            )
-            ArabicExampleRow(
-                arabic: "مُعَلِّم \u{2190} مُعَلِّمَة",
-                transliteration: "mu'allim \u{2192} mu'allimah",
-                note: String(localized: "A teacher, male \u{2192} female")
-            )
-        } header: {
-            Text("GENDER: THE FEMININE ة")
-        } footer: {
-            Text("Adding taa marbuuTah (ة) to the end of a noun is the usual way Arabic marks it as feminine.")
-        }
-    }
-
-    private var dualSection: some View {
-        Section {
-            ArabicExampleRow(
-                arabic: "كِتَاب",
-                transliteration: "kitaab",
-                note: String(localized: "One book")
-            )
-            ArabicExampleRow(
-                arabic: "كِتَابَانِ",
-                transliteration: "kitaabaan(i)",
-                note: String(localized: "Two books, subject form (raf'): add ـَانِ")
-            )
-            ArabicExampleRow(
-                arabic: "كِتَابَيۡنِ",
-                transliteration: "kitaabayn(i)",
-                note: String(localized: "Two books, object or after-preposition form (nasb/jarr): add ـَيۡنِ")
-            )
-        } header: {
-            Text("THE DUAL: EXACTLY TWO")
-        } footer: {
-            Text("Arabic has a special ending for exactly two of something, and it changes with the word's role in the sentence.")
-        }
-    }
-
-    private var pluralsSection: some View {
-        Section {
-            ArabicExampleRow(
-                arabic: "مُسۡلِمُونَ",
-                transliteration: "muslimuun(a)",
-                note: String(localized: "Sound masculine plural, subject form: add ـُونَ")
-            )
-            ArabicExampleRow(
-                arabic: "مُسۡلِمِينَ",
-                transliteration: "muslimiin(a)",
-                note: String(localized: "Sound masculine plural, object or after-preposition form: add ـِينَ")
-            )
-            ArabicExampleRow(
-                arabic: "مُسۡلِمَات",
-                transliteration: "muslimaat",
-                note: String(localized: "Sound feminine plural: the ة opens into ـَات")
-            )
-            ArabicExampleRow(
-                arabic: "كِتَاب \u{2190} كُتُب",
-                transliteration: "kitaab \u{2192} kutub",
-                note: String(localized: "Book \u{2192} books (broken plural)")
-            )
-            ArabicExampleRow(
-                arabic: "رَجُل \u{2190} رِجَال",
-                transliteration: "rajul \u{2192} rijaal",
-                note: String(localized: "Man \u{2192} men (broken plural)")
-            )
-            ArabicExampleRow(
-                arabic: "بَيۡت \u{2190} بُيُوت",
-                transliteration: "bayt \u{2192} buyuut",
-                note: String(localized: "House \u{2192} houses (broken plural)")
-            )
-        } header: {
-            Text("PLURALS")
-        } footer: {
-            Text("Sound plurals add an ending and leave the word alone. Broken plurals reshape the inside of the word and follow no single rule; each one is memorized with its noun.")
-        }
-    }
-
-    private var casesSection: some View {
-        Section {
-            ArabicExampleRow(
-                arabic: "جَآءَ ٱلرَّجُلُ",
-                transliteration: "jaa'a r-rajulu",
-                note: String(localized: "Raf' (marfuu'): damma, the subject. \"The man came.\"")
-            )
-            ArabicExampleRow(
-                arabic: "رَأَيۡتُ ٱلرَّجُلَ",
-                transliteration: "ra'aytu r-rajula",
-                note: String(localized: "NaSb (mansuub): fatha, the object. \"I saw the man.\"")
-            )
-            ArabicExampleRow(
-                arabic: "فِي ٱلۡبَيۡتِ",
-                transliteration: "fi l-bayti",
-                note: String(localized: "Jarr (majruur): kasra, after a preposition or in idafah. \"In the house.\"")
-            )
-        } header: {
-            Text("THE THREE CASES (I'RAAB)")
-        } footer: {
-            Text("Recognition level only: the noun's final vowel changes with its job in the sentence. You will see these endings everywhere; you do not need to produce them yet.")
-        }
-    }
-}
-
 // MARK: - Alphabet topic links
 
 /// The label of a topic link on the Arabic Alphabet list (Letters with Tashkeel, Default Tashkeel, the
@@ -301,7 +134,7 @@ struct ArabicTopicLinkLabel: View {
 /// letters themselves force them (Abu, 2026-09-20). Reached from the alphabet's TASHKEEL section and from
 /// the WITH ALIF, YAA AND WAAW section of every letter page, which is where the idea first comes up.
 ///
-/// Same article grammar as `ArabicBasicsView`: a few worked `ArabicExampleRow`s per section, each rule
+/// A few worked `ArabicExampleRow`s per section, each rule
 /// stated once in the footer. Every example writes the bare spelling first and the marked one after it,
 /// because that is the direction the reader actually travels.
 struct DefaultTashkeelView: View {
@@ -1304,12 +1137,6 @@ struct LaamAlifShapesView: View {
                 systemImage: "textformat.abc")
             .id("alphabet")
         }
-    }
-}
-
-#Preview {
-    AlIslamPreviewContainer(embedInNavigation: true) {
-        ArabicBasicsView()
     }
 }
 

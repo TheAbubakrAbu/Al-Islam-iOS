@@ -29,6 +29,7 @@ Working document for Claude Code sessions. Not user-facing. Abu asked for this o
 | 13 | Scrolling, every list (section 19) | done 2026-11-13: a scroll stopwatch (`-scrollProbe`, `Scripts/qa/scroll.sh`) and a 67-screen baseline; the ayah reader typesets each ayah once instead of three times (8 to 12% less main thread per second scrolled); five other ideas measured and reverted; then, by Abu's decisions the same day, glass in rows and tiles draws the Classic Look's fill on a hot or 3 GB phone (21 to 34% less main thread there) and the Quran tab opens as a list | 2026-11-13 |
 | 16 | A tab's first open (section 22) | done 2026-11-29: the walk behind the launch screen waits for each tab instead of sleeping 16 ms (it skipped a tab on 2 of 6 launches), and the tips catalogue is built off the main thread (half of the Settings tab's first build); first open of Settings 72 to 96 ms, the same as any later open | 2026-11-29 |
 | 17 | The launch on the Mac (section 23) | done 2026-12-13, NOT yet seen on the Mac itself: the strings tables ship as text, so a string's first lookup is a dictionary hit instead of a walk of the whole table (0.3 to 2 ms each before; the tips catalogue builds in 19 to 24 ms instead of 460 to 513); and on iPad and Mac the walk behind the launch screen builds each two-column tab's sidebar only, the right-hand column when its tab is first opened (Abu's decision), which takes the reveal from 6.5 to 7.7 s down to 4.8 to 5.3 s on the iPad simulator, the finale untouched; and a hadith row no longer inflates its data packs on the main thread (about 50 ms on a chapter's first row; the narrators' pack had outgrown a fixed 4 MB cache and inflated its names again, 21 ms, after any other read) | 2026-12-13 |
+| 18 | The whole-app pass, by module (section 24) | M0 TOOLS BUILT 2026-12-13, the run TABLED by Abu until the other sessions finish (the Mac was at a load of 150 to 630; section 24 has "To resume M0"). Planned: M0 scoreboard (current tree, Release, a real phone), M1 shared layer + Settings, M2 Adhan, M3 Quran page mode, M4 Quran list mode, M5 the switch + Quran root, search, player, M6 Hadith, M7 Islam, M8 outside the tabs, M9 the gate. Each module is one session; update this row as each closes | 2026-12-13 |
 | Pre | One-day crash triage in Xcode Organizer | not started (Abu does this, not a session) | |
 
 ## Decisions pending Abu
@@ -1128,11 +1129,62 @@ reverted. A frame count from `simctl io recordVideo`: the finale draws 52 to 68 
 to three gaps over 33 ms; the dissolve's longest gap is 47 to 153 ms. Whether a real Mac window shows the same
 could not be seen from the session (the screen was locked).
 
-**Not measured.** The Mac with the new build: a development build opens there only through Xcode (the Mac
-Crash Sweep Guide), which was not done with six other sessions editing the tree and the screen locked. A
-phone. A Release build's launch. And the Mac was busy throughout: load averages between 25 and 560 on 12
-cores, from the other sessions' builds and five booted simulators, which is itself a reason every app on it
-opens slowly.
+**Not measured.** A phone. A Release build's launch. And the Mac was busy throughout: load averages between
+25 and 560 on 12 cores, from the other sessions' builds and five booted simulators, which is itself a reason
+every app on it opens slowly.
+
+**On the Mac itself (2026-12-13, afternoon; Abu: "Yeah can u run it").** Commit c928141 (4.6.9, Save 1, which
+holds everything in this section) as a Debug build, launched by Xcode on "My Mac (Designed for iPad)" in the
+installed app's own container, against the installed 4.6.7 (the store's Release build), the launches
+alternating. The load average ran from 20 to 970 the whole time, so the figure to compare is the main thread's
+CPU time, which a busy Mac barely moves; a wall clock is given only for launches the load did not distort.
+
+| Launch | Main-thread CPU for the launch | Wall clock from process start |
+| --- | --- | --- |
+| installed 4.6.7, 5 launches | 4.8, 5.2, 5.6, 5.7, 6.0 s until the thread goes quiet | quiet at 6.4 to 7.9 s |
+| 4.6.9 Debug, 5 launches | 2.5, 2.7, 3.1, 3.2, 3.7 s at the reveal (0.1 s more until quiet) | reveal at 4.3 s, quiet at 4.4 s; 5.9 s on the first launch after the build |
+| 4.6.9 Debug with `-detailColumnsAtLaunch`, 3 launches | 4.7, 5.4, 5.5 s at the reveal | reveal at 6.5 s |
+
+So on this Mac the right-hand columns were 2.0 to 2.9 s of main-thread work in every launch, and the new
+build, unoptimized, does about 3 s of main-thread work where the installed optimized one does about 5.6 s. The marks of the
+undistorted launch: the app's code 0.57 s after the process starts, then launch screen up +0.75 s, stores
+ready +1.14, Hadith walked +1.50, Islam +1.83, Settings +2.13, Quran settled +2.69, warm +2.84, reveal +3.77
+(the finale is its 0.93 s). No crash report from the 8 launches of the new build or the 5 of the old one. Not
+measured: a Release build of 4.6.9 on the Mac. Not judged: in the 25 s after its start the Debug build's other
+threads used 13 to 22 s of CPU on the launches the load left alone (the warm-ups: daily reminders, word by
+word, the surah and tajweed prewarm, the adhan clips, the hadith row packs) against 0.5 to 3.6 s in the 4.6.7
+Release build; unoptimized code, none of it on the main thread, and a Release build would have to be measured
+before calling it a cost.
+
+How it was run, and what went wrong first:
+
+- **Build a copy, not the live tree.** Xcode compiles the live sources, and with other sessions editing them
+  the first run failed on a file caught mid-edit. `git archive HEAD | tar -x -C <scratch>/src` gives a tree
+  that compiles and holds still: write the QA-Mac scheme into the copy (`write_mac_scheme.py` works from
+  wherever it sits), take WeatherKit out of the COPY's entitlements, open the copy in Xcode. The real tree's
+  entitlements and schemes are never touched, the build cannot collide with another session's in the default
+  DerivedData, and repeat launches do not rebuild (the full build took 4.5 minutes). Xcode reports the
+  document's path as `/tmp/...`, not `/private/tmp/...`. Afterwards: remove the copy's DerivedData folder
+  (Xcode names it `Al-Islam-<hash>`; its `info.plist` WorkspacePath says which), `lsregister -u` its app, and
+  quit Xcode if the session started it. A run that fails in the real project leaves `Debug-iphoneos` and
+  `Debug-watchos` folders in the default DerivedData (1.6 GB): remove those too.
+- **Two variants, two schemes**, both written before the project opens (QA-Mac and a copy with the other
+  arguments): the active scheme switches without closing the project. In the AppleScript, `reopen` and
+  `target` are words of Xcode's own dictionary and cannot be variable names (-10006, -10003).
+- **An Xcode launch on a busy Mac blocks on its own log.** The process writes its log to Xcode's console
+  through a pipe (`libLogRedirect`); when Xcode is starved it does not drain it, and the main thread sits in
+  `writev` under `os_log` and `NSLog`: 58.6% of the main thread's samples in one launch, and launches of 13 to
+  26 s on the wall clock holding 2.5 to 3.7 s of CPU. The stall watch shows it as one stall of several seconds
+  "after beforeSources" with almost no CPU between the marks around it. Such a launch's wall clock is void;
+  its "main cpu" figures stand. The installed app has no such pipe, which is why it looked immune to the load.
+- **`Scripts/qa/launchwatch.c`** (cc -O2): waits for a new `.../iPhone.app/iPhone` process outside the
+  simulators (optionally one whose arguments hold a token), then writes the main thread's CPU, every thread's
+  CPU and the resident size every 20 ms through libproc. It attaches to nothing, so the store build and a
+  development build are measured the same way and neither is slowed. `sample` started on the store build at a
+  load of 800 attached seconds late and missed the launch.
+- **The installed app's state.** A launch with any launch argument leaves What's New out and records nothing,
+  so the Mac's own "seen" version is as it was. The settings migrations of the newer build did run in the
+  shared container; 4.6.7 opened normally after them.
 
 **Rules that fall out.** An app that looks up thousands of keys does not ship a binary strings table. A cache budget written beside a pack is a number that goes stale: a pack whose blocks all stay resident sizes its cache from its own table (`keepsEveryBlock`). Whatever a row reads in its body is inflated before the row on EVERY road to its screen, not only the usual one. Profile again after half a fix: the samples that stay are the next cause. Whatever
 is built last behind the cover needs time to finish before the finale: a screen goes on working after it
@@ -1154,6 +1206,124 @@ finds it (and Datapad's too: compare against the pids from before). A store buil
 file. The lookup timings: a 30-line Swift program that opens a bundle directory holding an `en.lproj` with
 the table under test and times `String(localized:bundle:)` over keys it has not asked for before; built with
 `-target arm64-apple-ios17.0-simulator` it runs inside a booted simulator through `simctl spawn`.
+
+## 24. Phase 18: the whole-app pass, by module (planned 2026-12-13, nothing run yet)
+
+Abu, 2026-12-13: "I want optimization of the whole app. I want maximization of efficient performance speed everything no lag no problems. I want to come up with a plan no coding of how to do this. I want to break it into modules. I'm thinking settings first cause that's the glue that holds everything then adhan then Quran pages then Quran list then switching between the two then Hadith then Islam ... U can do it however u want whichever way is best." This section is that plan. No code changed when it was written. A session that hears "do module N" or "run the scoreboard" reads this section, the "How to run a phase session" protocol at the top, and the sections named under that module.
+
+### Where the app stands (read before believing any old number)
+
+- Phases 1 to 17 removed the structural causes in section 2. The last measurements, each from its own day: zero body evaluations and zero publishes on nine screens while idle (10-21), one publish on one slice per settings write (10-21), plain lists 57 to 60 fps and grids 34 to 41 (11-13, before the 11-22 change that took glass out of the content layer on every phone; that change was made for the look and no scroll run is recorded after it), a tab switch 56 to 87 ms (11-25), every tab built behind the cover on 11 of 11 launches (11-29).
+- Two things have never been done, and they are why this pass exists:
+  1. **No whole-app measurement of the current tree.** The last app-wide idle and publish run was 10-21, the last app-wide scroll run 11-13. Since then about eight weeks of feature batches have landed (the MEMORY.md batches dated 11-17 to 12-13: narrator names, chains and trees, charts and diagrams, word cards, the grammar course, widgets, the stories rebuild, sharing, a dozen more languages, Flight Mode and its globe, the sky scrub). None of those screens has been timed. The lag a person feels today most likely lives in what was added, not in what was fixed.
+  2. **Nothing has been measured on a phone or in a Release build.** Every section above ends "not measured: a phone, a Release build". Abu's own phone is a 17 Pro Max, where the least shows; the complaints of 09-03 came from older phones and Low Power Mode. The deployment target is iOS 16.0, so phones back to the iPhone 8 run this app.
+- The easy wins are spent. Sections 16 to 23 keep finding the same thing: what is left on the main thread is mostly SwiftUI's own work, and reshaping view trees bought nothing measurable (section 16's item 1, the attributegraph-layout-census memory). Expect a handful of real items per module, of the kind 11-25, 11-29 and 12-13 found (one wrapper, one static table, one cache budget), not a second halving across the board. A closing report says so plainly instead of claiming a speedup the numbers do not show.
+
+### The bars ("no lag" as numbers)
+
+| What | Bar | Measured by |
+|---|---|---|
+| Launch | Cover up by 0.5 s; reveal and the launch's main-thread CPU no worse than the M0 medians (the finale's timing is not touched) | `Scripts/qa/launch.sh` (`-launchTiming`), `launchwatch` on the Mac |
+| A tap | The response's first frame within 100 ms; no main-thread pass over 100 ms anywhere after the reveal (aim for 50 on a full-tier phone) | `-stallWatch`, the transition stopwatch (to build in M0) |
+| A push, a sheet, a mode switch | The destination's content on its first frame, no spinner and no placeholder (the 11-13 and 12-12 rules) | `-pageFitLog`, the `HADITH BLOCK` lines, the transition stopwatch |
+| Scrolling | 60 fps in the simulator's optimized build, 120 on a ProMotion phone; late time under 5 ms per second scrolled (Apple's hitch guidance calls that band hardly noticeable; confirm the figure against Apple's hitch documentation in M0) | `Scripts/qa/scroll.sh` |
+| Standing still | Zero body evaluations, zero publishes, 0% CPU, no timer, location or motion source running for a hidden screen | `Scripts/qa/idle.sh`, `top` on the process |
+| One action | One publish, on one slice, re-rendering only the views that show it | `Scripts/qa/settings_actions.sh` |
+| Memory | Landing-tab footprint not above the M0 Release figure (163 MB on 10-08); no growth across a 10-minute stress walk | `footprint`, `heap`, `Scripts/qa/stress-sim.sh` |
+| Nothing else changes | Screenshots identical (noise-masked diff), unit tests green, `settings_observers.py --stale` exits 0 | `Scripts/qa/sweep.sh`, the shot diff |
+
+### The loop, the same in every module
+
+1. Measure the module's screens and transitions against the bars: the optimized build that keeps the DEBUG probes (README in `Scripts/qa`), three runs, the Mac quiet (load under 6; a build beside a run doubles every number).
+2. Rank what misses a bar by how much of a person's time it costs (how often the screen is used times how far it misses).
+3. For the top item, find the cause with a profile (`sample`, `xctrace`, `-renderCounter`, one removal switch per part of a row as in section 19). Never from reading the code and guessing: most "this runs on the main thread" findings measured 4 to 7 ms (the measure-before-fixing-perf-claims memory).
+4. One change. Re-measure the same way.
+5. Keep it only when it beats the run-to-run noise AND the screenshots and tests did not move. Otherwise revert. Neutral is a revert.
+6. One ledger line either way, in the form of the tables in sections 19 and 23, so a dead idea is not tried twice.
+7. A fix that needs a visible or behavioural change stops there and goes to "Decisions pending Abu" with its numbers. Never a speed-for-size trade (the speed-over-storage memory).
+8. Close: the module's bars re-run, the progress log, the status table, memory.
+
+A module whose screens already meet every bar is closed with its numbers and no changes. That is a result, not a skipped module.
+
+### Already measured and rejected (do not retry without a new reason)
+
+`GlassEffectContainer` around tiles (pixels changed, 09-04; inside the noise per grid row, 11-13). `drawingGroup` over masked blurs. Glass as a `UIVisualEffectView`. Pooled `UIHostingController`s for tiles (worse). Decoration drawn a frame late. Any heading filter, publish gate or throttle on the compass needle. Running the tab walk under the launch finale. Bundling modifier chains or reshaping view trees for launch. `-Osize`. Bigger hadith blocks. An LZFSE re-encode of `quran.qpk`. Narrowing the seven-riwayat overlay. Windowing a hadith chapter's rows for deep scroll targets. Reworking `DailyReminderStore.resolveReferences`. One `Text` per tile instead of six.
+
+### The modules
+
+Abu's order is kept. It is the right order for dependencies: the shared layer first (a fix there pays on every screen, and every later module's numbers sit on top of it), then the tab everyone lands on, then the heaviest tab, reader by reader. Three additions: a scoreboard in front, the parts his list did not name (the Quran tab's own page, search and the player; the widgets, the watch, iPad and Mac), and a gate at the end. After M0 the scoreboard may reorder M2 to M7: the module furthest from its bars goes first and his order breaks ties.
+
+The "leads" under each module come from earlier sections and are unverified on today's tree. They are where to look first, not a to-do list; step 3 of the loop decides.
+
+**M0. The scoreboard. No fixes.**
+- Bring `scroll-screens.txt` and `screens.txt` up to date with every screen added since 11-13 (narrator pages, isnad trees and chain views, the word card, the grammar course's chapters, charts and diagrams, stories, the resources pages, Flight Mode, What's New).
+- Build the **transition stopwatch** (a DEBUG probe beside `ScrollProbe`): the time from an action to the first frame that shows the destination's content, driven by `-stressScript`, one line per transition in the form of a `SCROLLPROBE` line. Transitions: every tab-switch pair; a surah opening in page mode and in list mode; list to pages and back; Choose Surah; next and previous surah; a hadith book, a chapter, a hadith; an article; each gear sheet; a search field's focus to its first results; back.
+- Run everything on the current tree: `launch.sh`, `idle.sh`, `scroll.sh`, `settings_actions.sh`, the stopwatch, the footprint on each tab, a 10-minute stress walk for memory growth. The optimized build with the probes, and a Release build for launch and footprint.
+- **The phone.** Get the same probes running on a real device: install and launch with arguments through `devicectl`; the probes already write their lines to `tmp/` in the app's container, which can be copied off. Check `devicectl`'s argument passing and container copy before relying on either. Abu's 17 Pro Max first; an old phone in Low Power Mode if he has or can borrow one.
+- Ask Abu for Xcode Organizer screenshots of the latest version (Launch Time, Hang Rate, Scrolling, Memory, Battery, Disk Writes, by device where it offers that). It is the only real-user signal there is.
+- Output: one table in this section, every screen and transition against its bar, ranked; then the module order.
+
+**M0 status, 2026-12-13: the tools are built, the run is TABLED (Abu: "we can table this for now I'll start it once the other chats finish").** Five other sessions were building in this tree and the Mac's one-minute load stood between 150 and 630 (quiet is under 8), so no trustworthy number could be taken. What exists:
+- `TransitionProbe` (StressWalker.swift, DEBUG; `-transitionProbe '<script>'`), `Scripts/qa/transitions.sh` and `transition-screens.txt` (12 walks, 69 timed steps: every tab switch, a surah opening in each mode, list to pages and back on three surahs, Quran search, a hadith book, chapter and hadith, Islam resource pages and articles). Steps it adds to StressWalker's: `link:<key>=<value>` (the app's own links) and `mode` (flips `quranPageMode`; the menu's own "Read as Mushaf Pages" path also sets the landing, so add a DEBUG hook for that in M5 if the two differ).
+- `scroll-screens.txt` has 27 more screens (narrator pages, chain sheet, isnad tree, similar hadiths, grammar, practice, Quran words, stories and the other reading libraries, the planner, City Prayer Times, Qada, the widget gallery). Their launch arguments are untested: a line that answers `view=none` needs its arguments fixed.
+- `Scripts/qa/scoreboard.sh` runs the five stages unattended and waits for a quiet Mac before each launch group; `scoreboard.py` prints the tables.
+- Not built: the run on a phone (`devicectl`), a Release build, the 10-minute memory walk.
+
+**To resume M0** (a quiet Mac, no other session building): reuse a shut-down "Claude" iPhone 17 Pro simulator as the run's own (never one another session has booted), then
+1. `cp -Rc <repo> <scratchpad>/src` (a frozen copy, so other sessions' edits cannot move the code under the stopwatch), and in it `xcodebuild -project Al-Islam.xcodeproj -scheme iPhone -configuration Debug -destination "platform=iOS Simulator,id=<udid>" -derivedDataPath ~/Library/Developer/Xcode/DerivedData/Al-Islam-perf SWIFT_OPTIMIZATION_LEVEL=-O build` (10 minutes even under load; the folder exists from this session, 3 GB).
+2. `xcrun simctl install <udid> ~/Library/Developer/Xcode/DerivedData/Al-Islam-perf/Build/Products/Debug-iphonesimulator/iPhone.app`, `simctl privacy <udid> grant location <bundle id>`, one launch with `-skipNotificationPrompt -seedBool THEfirstLaunch=0`.
+3. `QA_OUT=<scratchpad>/qa QA_UDID=<udid> Scripts/qa/scoreboard.sh`, in the background (about 90 minutes), then `python3 Scripts/qa/scoreboard.py base`.
+
+**Indicative only (optimized build, the Mac at a load of 56 to 160; do not quote these as the baseline).** Launch on the Adhan tab, 5 runs: cover up 632 ms, reveal 4,393 ms. Tab switches: main-thread CPU 76 to 100 ms to Settings, Islam, Hadith or Adhan and 133 to 149 ms to Quran, each as one pass (longest frame gap 79 to 162 ms). List to pages on al-Kahf: 431 ms of main-thread CPU and a 526 ms gap the first time, 253 ms and 195 ms the second; pages to list 230 to 259 ms, a 234 to 273 ms gap. The switch is the first clear miss of the 100 ms bar, which is what M5 is for.
+
+**M1. The shared layer, then the Settings tab (Abu's "Settings").**
+In scope: the Settings model and its slices; `AppearanceEnvironment`; the app shell (launch, the walk behind the cover, the tab bar and tab switches, sheet presentation); the pieces every screen draws with (`contentSurface` / `conditionalGlassEffect`, the TextKit views, the pack reader and its caches); then the Settings tab's own pages and its search. Read sections 3, 5, 17, 18, 21, 22, 23.
+Leads:
+- The appearance snapshot carries the reading sizes and faces, so a Quran size change re-runs every `@Environment(\.appearance)` reader on the mounted tabs (section 18, "Left over": the next cut is chrome apart from reading faces).
+- `QuranView` and `HadithView.content` each evaluate once on an unrelated key; some object outside Settings wakes them (`_printChanges()` names it).
+- Quran to Settings was the one tab switch still made of two passes, 234 to 239 ms summed (section 21).
+- The gear sheets opened in 160 to 350 ms in Debug (section 21). Re-measure optimized, then split the list build from UIKit's presentation.
+- A tab's first open in Low Power Mode, 338 to 385 ms (section 22).
+- `ReciterListView`'s grouped sections (Phase 1 step 16, partial).
+- After launch the Debug build's background warm-ups used 13 to 22 s of CPU in 25 s on the Mac against 0.5 to 3.6 s for the 4.6.7 Release (section 23, unjudged). Measure in Release; if it is real it is heat and battery on every launch.
+- A string's first lookup under a non-English interface on iOS (the 12-12 strings-table finding was measured for the Mac).
+
+**M2. Adhan.**
+In scope: the landing tab at rest; the sky and its scrub; the compass (the needle is never throttled: Decisions made, 09-23); the countdown; the prayer list in each layout; the Glance; weather motion; the calendars and the tracker; City Prayer Times and its map; Flight Mode and the globe; the moon viewer; a Traveling Mode recalculation; notification scheduling and widget reloads per action. Read sections 6 and 4.
+Leads: the Adhan landing builds the most layouts of any tab (1,208 in the 10-08 census) and it is the first frame after the cover; the 3D pieces (globe, moon) for frame rate and memory; any timer, location or motion source still running while the tab is hidden.
+
+**M3. Quran, page mode.**
+In scope: the open (first frame, no placeholder); a turn by swipe, arrow and program; the chrome folding and unfolding; zoom; the find bar; landscape and the two-page spread; the facsimile PDF mushafs; the recitation highlight per ayah and per word; a word tap; the long-press sheet; a settings sheet over the page; a settings change that repaginates the book; memory across a long session. Read section 7, Decisions made 11-13, and the mushaf memories (no-spinner-on-open, mushaf-pager-uipageviewcontroller, mushaf-page-never-a-placeholder).
+Leads: the `finalize` compose and `inkSpan` on the main thread (sections 7 and 16, left); what `prewarmBookMetrics` costs in CPU after an open now that it covers the whole book; `MushafPageContent` is not Equatable (the `paginationKey` trap); every cache in the 11,700 lines of MushafReader.swift has a bound and a purge.
+
+**M4. Quran, list mode.**
+In scope: the open at an ayah (a deep landing); the scroll (49 to 51 fps on 11-13, below the plain lists); what a row costs part by part (tajweed paint, word by word, the translation, riwayat word notes, chips, cards); playback following the recited ayah; select mode; search inside a surah; a settings change re-rendering the visible rows and nothing else. Read sections 7 and 19.
+Leads: one removal switch per row part, as section 19 did; the tajweed prewarm (`collectMaddAndWaslPaintOps` was 0.25 s of 0.67 s, `strongerMaddRuleCovers` rebuilds a Set per call); `WordGrammarStore`'s `[String: Any]` tree.
+
+**M5. Moving around the Quran: the switch, the tab's own page, search, the player.**
+In scope: list to pages and back; Choose Surah; next and previous surah; back to the root; the Quran tab's root (surah list and grid, the juz rail, the cards, history rows); Quran search from the first keystroke to results, cross-language included; the player (start latency, publishes per advance, the mini player and Now Playing over both readers); downloads.
+Leads: the switch has been checked for where it lands (10-20) and never timed; it tears one reader down and builds the other, so each side's caches should already hold the landing before the tap (the page render cache, the list's landing rows); the Quran grid ran 34 to 41 fps on 11-13.
+
+**M6. Hadith.**
+In scope: the tab root; a book screen; a chapter as list and as grid; the reader's rows; page mode; search (in a book, across books, Load More); narrator pages, isnad trees and chain diagrams; HadeethEnc. Read sections 9, 19 and 23 ("Cause 3").
+Leads: the Bukhari chapter grid was the slowest scroll in the app on 11-13 (35 fps), and grid is the default outside the Quran; a row reads four packs in its body and the chain, narrator and tree material is all newer than the last scroll pass; 12-13 found two faults in one sample of a first open (a stale cache budget, packs not warmed on every road), so sample every road into a chapter the same way.
+
+**M7. Islam.**
+In scope: the tab root (resource grid, sections, hero); an article opening (the largest ones; static trees against the data-backed five); the Arabic section (letters, the grammar course, practice, the tests); stories; the 99 Names; duas, adhkar and Hisn in grid mode; tasbih; wallpapers (memory); Ask AI (first token, stream flushes, corpus load); Islam search. Read sections 8 and 15.
+Leads: 150,000 lines in 119 files, most of it content compiled as view trees (what that costs in binary size and static initialisation at launch); the charts and diagrams; the AI vectors' memory after a search (about 30 MB, the Float32 widening).
+
+**M8. Outside the tabs.**
+Widgets (the reload budget), the watch, the complication, the live activity, CarPlay, iPad and Mac (two columns, window resize). A regression check against Phase 2, the 10-12 watch pass and section 23, not a new audit. A Release build's launch on the Mac is still owed (section 23).
+
+**M9. The gate.**
+One script (`Scripts/qa/perf-gate.sh`): the launch, idle, scroll and transition lines for the screens a round touched, compared with the stored scoreboard, printing what moved beyond the noise. Then the standing rule: a feature round that changes a screen re-runs that screen's lines before it closes, the way What's New is kept current. This is what stops the next eight weeks of features from undoing the pass, and its absence is why "optimize the whole app" has now been asked four times (09-03, 10-03, 10-08, 12-13).
+
+### What a session needs from Abu
+
+- Organizer screenshots (M0).
+- The phone on the cable for M0 and at each module's close; an old phone if there is one.
+- A save commit before each module, so a revert has a clean point to return to (the tree held 55 modified files when this was written), and no other chat building or editing that module's files while it is being measured.
+- The contract, unless he says otherwise: no visible and no behavioural change, as in Phases 10 and 12. Anything that needs one is brought to him with numbers.
 
 ## Appendix: acceptance checklist per phase
 
@@ -1223,3 +1393,6 @@ Append one entry per session, newest last. Format: date, phase, steps done (numb
 - 2026-12-12 (Phase 17, Abu: "Mad lag when i first open al islam or al quran or al adhan on my mac for the beginning launch"): section 23. Measured on the Mac's installed 4.6.7 first (`open` + `sample`): the main thread busy for the whole 5.4 s launch, 21.5% of it in `String(localized:)`. Cause found and fixed: a binary `Localizable.strings` is searched whole for every new key (0.3 to 0.9 ms a string in English, 0.6 to 2 ms translated, timed natively on macOS 27 and in the iOS 27 simulator); a text table is read once and kept. Files: Al-Islam.xcodeproj/project.pbxproj (`STRINGS_FILE_OUTPUT_ENCODING = "UTF-8"` on the iPhone target, Debug and Release), iPhone/Al-IslamApp.swift (`StringsTablePrewarm`, started by the app struct's first stored property), iPhone/Settings/SettingsView.swift (`InterfaceText.prewarmEnglishTable`), iPhone/Settings/Model/Globals.swift (`LaunchClock.mark` adds "(main cpu N ms)" on the main thread, DEBUG), UnitTests/LocalizationCoverageTests.swift (`testStringsTablesAreNotBinaryPropertyLists`). Verified on the iPad Pro 13-inch simulator (iOS 27, Debug): the tips catalogue builds in 19 to 24 ms instead of 460 to 513; six alternating launches each way read 4 to 5% less main thread to warm in English and Arabic, inside the noise; `LocalizationCoverageTests` 4 of 4. Measured and left for Abu's decision ("Decisions pending Abu"): the iPad and Mac detail columns built behind the launch screen, 0.9 to 2.3 s of main thread the iPhone does not pay. Tried and reverted: moving the audio set-up and the BGTask submits past the reveal's dissolve (no change in the stall watch; the stall there is the simulator's render server). Not measured: the Mac with the new build, a phone, a Release launch. The Mac ran at a load average of 25 to 560 all session (other sessions' builds, five simulators). The siblings (Al-Quran, Al-Adhan) need the same build setting in their own projects when the engine is synced. Everything uncommitted.
 - 2026-12-13 (Phase 17 continued, Abu on the open decision: "I think it's fine to let them open but is there anything else we can do"): section 23, "Cause 2, the change". On iPad and Mac the walk behind the launch screen builds each two-column tab's sidebar only; the right-hand column is built when its tab is first opened, and the landing tab is still built whole. Files: iPhone/LaunchScreen.swift (`DetailColumnGate`, `DeferredDetailColumn`, `LaunchWarmup.markDetailBuilt` / `waitUntilDetailBuilt`), iPhone/Al-IslamApp.swift (`warmUnderCover` opens the landing tab's gate before the walk; `openDetailColumn`, `detailColumnGate(of:)`, `finishWarm`, `waitForQuietMainThread`, the `onChange` hooks on `selectedTab` and `isCovered`), the four split views (iPhone/Quran/QuranView.swift, iPhone/Hadith/Views/HadithView.swift, iPhone/Islam/IslamView.swift, iPhone/Settings/SettingsView.swift), iPhone/Hadith/Views/HadithBookView.swift (`HadithColumnSelection.openLastReadIfIdle`), iPhone/WhatsNewNotes.swift (one line, 4.6.9). Verified on the iPad Pro 13-inch simulator (iOS 27, Debug), alternating launches of one build: reveal 6.5 to 7.7 s before, 4.8 to 5.3 s after, by reading position; no stall in the finale on 36 launches landing on Adhan; landing on Quran equal to the old launch after the first version (gate opened at the end of the walk) put 52 to 120 ms into the finale on 6 of 6 and was reworked; first opens 0.03 to 0.2 s to the column plus 0.1 to 1.2 s of main thread after it (Debug, simulator, loaded Mac). Screenshots of the Quran and Hadith tabs after their first open match the old launch's. Not measured: the Mac itself, an iPad, a Release build's timing, the late-landing path, and what the readers do in the second after they appear (the profiler could not run at a load average of 300 to 1,000). Everything uncommitted.
 - 2026-12-13, later (Phase 17 continued, Abu: "Anything else"): section 23, "With the Mac quiet" and "Cause 3". The load fell to 10 to 45 and the profiler worked. The launch that is left is SwiftUI's own work (the app's own frames a few percent; lists 19%, the focus system 7%, the tile grids 4.2%), so nothing more was moved there. The Hadith reader's first open spent 66 of 1,007 busy main-thread samples inflating data packs under `HadithRow.body`. Two causes, both fixed: a chapter reached without its book screen (the Last Read card, the iPad and Mac right-hand column) had nothing warmed, and the narrators' pack (6.6 MB decompressed; its block of names 3.95 MB, 4.42 MB in 4.6.8) had outgrown a fixed 4 MB cache, so the names were dropped by any other read of the pack and inflated again, 21 ms, by the next row. Files: iPhone/Quran/Models/QuranPack.swift (`QuranPackContainer.init(keepsEveryBlock:)`, `holdsEveryBlock`), iPhone/Hadith/Models/HadithStore.swift (`prewarmRowPacks`, called from `prewarmLastReadText`), iPhone/Hadith/Models/HadithChains.swift, HadithNarrators.swift, HadithIsnadTrees.swift, SimilarHadiths.swift (`keepsEveryBlock: true`, `cacheHoldsEveryBlock`; the chains' prewarm reads the phrase table), iPhone/Hadith/Views/HadithBookView.swift (the book screen and `openLastReadIfIdle` call `prewarmRowPacks`), UnitTests/HadithNarratorsTests.swift (`testTheRowPacksKeepEveryBlockTheyRead`). Verified on the iPad Pro 13-inch simulator (iOS 27, Debug): no decompression on the main thread in two profiled first opens of the Hadith tab (66 samples before, 27 with the warm-up alone); cold timings 21 ms (names), 18.5 to 25 ms (similar), 5 to 6 ms (chains), 2.5 ms (counts); the hadith pack suites and `LocalizationCoverageTests`, 63 tests, 62 pass. The one failure, `HadithNarratorsTests.testNoWordOfTheReportIsANarratorAndAliCarriesHisName` ("not narrators: لنا يقال لها ليلي"), is the content of the narrators pack another session rebuilt at 01:33 that night, not the cache. Found on the way: the Mac's installed Al-Islam is 4.6.7 of 2026-11-01, older than every launch fix since section 22. Not measured: the Mac, a phone, a Release build's timing. No What's New line (nothing a reader would name). Everything uncommitted.
+- 2026-12-13, afternoon (Phase 17 continued, Abu: "Yeah can u run it"): section 23, "On the Mac itself". The saved 4.6.9 commit (c928141) ran on the Mac as a Debug build through Xcode, from a `git archive` copy in a scratch folder (the live tree did not compile with other sessions mid-edit, and a copy leaves the real entitlements and schemes alone), launches alternating with the installed 4.6.7. Main-thread CPU for a launch: 4.8 to 6.0 s in 4.6.7 (Release), 2.5 to 3.7 s in 4.6.9 (Debug), 4.7 to 5.5 s in 4.6.9 with the right-hand columns built at launch (`-detailColumnsAtLaunch`). Reveal 4.3 s after the process starts on the one launch the load did not distort, against 6.4 to 7.9 s for 4.6.7's thread to go quiet. Launches made while the Mac was at a load of 500 to 970 took 13 to 26 s on the wall clock with the same CPU: the main thread was blocked writing its log to Xcode's starved console (`writev` under `libLogRedirect`), an artifact of the Xcode launch, not the app. New tool: Scripts/qa/launchwatch.c (a row in Scripts/qa/README.md). No source change. Not measured: a Release build of 4.6.9 on the Mac, a phone.
+- 2026-12-13 (Phase 18 PLANNED, Abu: "I want optimization of the whole app ... come up with a plan no coding ... break it into modules"): section 24 written and a status row added. No code changed and nothing measured. The plan keeps his order (Settings, Adhan, Quran pages, Quran list, the switch, Hadith, Islam) and adds a scoreboard in front (M0: the current tree, a Release build, a real phone, Organizer numbers), the Quran root, search and player (inside M5), the widgets, watch, iPad and Mac (M8) and a regression gate (M9). Next: M0.
+- 2026-12-13, later (Phase 18, M0 started then TABLED; Abu: "Okay fire let's do it", then "we can table this for now I'll start it once the other chats finish"): the scoreboard's tools were built and tried, the run itself was not made, because five other sessions were building here and the load stood at 150 to 630. Files: iPhone/Helpers/System/StressWalker.swift (`TransitionProbe`, DEBUG; `ScrollProbe`'s two CPU readers lost `private`), Scripts/qa/transitions.sh, transition-screens.txt, scoreboard.sh, scoreboard.py (new), scroll-screens.txt (27 screens added, arguments untested), README.md (two rows; the optimized build goes to ~/Library/Developer/Xcode/DerivedData/Al-Islam-perf, never into the project). Verified: the optimized build of a frozen copy succeeded twice; one trial of the transition stopwatch wrote all 16 lines it was asked for, each naming the screen it landed on; launch.sh finished two of its three start screens. Not verified: the 13 other walks, the 27 new scroll lines, anything on a quiet Mac. Section 24 has "To resume M0" and the indicative numbers. No app behaviour changed.

@@ -3,8 +3,8 @@ import SwiftUI
 // A grammar lesson's page (Docs/Product/Grammar Course Design.md, "A lesson, top to bottom"): the
 // Tajweed Course lesson's frame with the grammar course's cards. Hero, New Words, The Idea, numbered
 // steps (each with its cards and one check), Remember, Mark as Done and Next Lesson. Previous | Next in
-// the bar replace the lesson in place, so the back button goes to the course. A lesson whose chapter is
-// not written yet opens its old page under the same bar. The watch draws a compact text lesson.
+// the bar replace the lesson in place, so the back button goes to the course; Builds On pushes the
+// earlier lesson over this one. The watch draws a compact text lesson.
 
 #if os(iOS)
 
@@ -15,6 +15,8 @@ struct GrammarLessonView: View {
     @ObservedObject private var progress = GrammarLessonProgress.shared
 
     @State private var topic: ArabicGrammarTopic
+    /// An earlier lesson opened from Builds On: pushed over this one, so Back returns to the reader's place.
+    @State private var reviewing: ArabicGrammarTopic?
 
     /// The hero's anchor: Previous and Next scroll back to it, and the search lands on it.
     private var topID: String { ArticleHeader.anchorID(GrammarLesson.anchor(topic, "hero")) }
@@ -37,10 +39,6 @@ struct GrammarLessonView: View {
             if let lesson {
                 page(lesson)
                     .openScreen(.arabicGrammar, id: topic.rawValue)
-            } else {
-                // Not written yet: the old page, which carries its own title and screen id.
-                topic.destination
-                    .id(topic)
             }
         }
         .navigationTitle(topic.title)
@@ -99,6 +97,11 @@ struct GrammarLessonView: View {
                 }
                 .themedListRowBackground()
             }
+            // English until the translation round: in Arabic and Urdu the lesson reads left to right,
+            // and the hero says it is in English only. The word blocks keep their own right to left.
+            .englishArticle()
+            // Builds On opens the earlier lesson over this one (one destination for the row's capsules).
+            .pushDestination(item: $reviewing) { $0.pagedDestination }
             // The page search at the foot with its share circle, the AI at the top right, as the
             // Tajweed lesson. Its words as the page shows them.
             .searchablePage(id: topic.pageID,
@@ -116,7 +119,14 @@ struct GrammarLessonView: View {
 
     /// The steps keyed by lesson, so a check answered in one lesson starts fresh in the next.
     private func keyedSteps(_ lesson: GrammarLesson) -> [(id: String, number: Int, step: GrammarStep)] {
-        lesson.steps.enumerated().map { (id: "\(topic.rawValue)-step\($0.offset + 1)", number: $0.offset + 1, step: $0.element) }
+        lesson.steps.enumerated().map { (id: Self.stepRowID(topic, $0.offset + 1), number: $0.offset + 1, step: $0.element) }
+    }
+
+    /// A step's ForEach id is its search anchor's id: `scrollTo` reaches a row inside a ForEach only by
+    /// the ForEach's own id, so the page search lands on the step. Unique per lesson, so a lesson turned
+    /// in place still gets fresh checks.
+    static func stepRowID(_ topic: ArabicGrammarTopic, _ number: Int) -> String {
+        ArticleHeader.anchorID(GrammarLesson.anchor(topic, "step\(number)"))
     }
 
     private func step(to other: ArabicGrammarTopic?) {
@@ -162,7 +172,8 @@ struct GrammarLessonView: View {
                                 .foregroundStyle(.secondary)
                             ForEach(lesson.buildsOn) { earlier in
                                 Button {
-                                    step(to: earlier)
+                                    Settings.shared.hapticFeedback()
+                                    reviewing = earlier
                                 } label: {
                                     Text(earlier.title)
                                         .font(.caption.weight(.semibold))
@@ -487,8 +498,10 @@ struct GrammarQuranCard: View {
     private var isPlayingThis: Bool { false }
     #endif
 
+    /// The reader's Arabic size, held to 20...40 as the ayah sheets hold it: the card shows a few words
+    /// at a time, and Dynamic Type still scales it (relativeTo).
     private var arabicFont: Font {
-        let size = CGFloat(appearance.fontArabicSize)
+        let size = min(max(CGFloat(appearance.fontArabicSize), 20), 40)
         return isQuran ? Font.arabic(Settings.hafsUthmaniFontName, size: size, relativeTo: .title)
                        : appearance.islamArabicFont(base: size, relativeTo: .title)
     }
@@ -584,6 +597,8 @@ struct GrammarQuranCard: View {
             Text(GrammarPaint.part(part, highlightAllah: appearance.highlightAllahIslam, focus: accent))
                 .font(arabicFont)
                 .arabicFontDesign(custom: customFace)
+                // A block wider than the card wraps (WrappingHStack); its lines stay centred.
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, tint == nil ? 2 : 12)
                 .padding(.vertical, 2)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -950,8 +965,6 @@ struct GrammarLessonWatchView: View {
                 }
             }
             .navigationTitle(topic.title)
-        } else {
-            topic.destination
         }
     }
 }

@@ -3244,6 +3244,16 @@ let tileGridRowsPerChunk = 1
 /// Tiles per List row of a chunked grid with `columns` columns (see `tileGridRowsPerChunk`).
 func tileGridChunk(columns: Int) -> Int { max(1, columns) * tileGridRowsPerChunk }
 
+/// The columns of a tab's tile grids (the Quran tab's bookmarks, favorites and surahs; the Hadith
+/// tab's bookmarks, books and a book's chapters): two across. A phone held in landscape doubles the
+/// columns rather than each tile's width, which left a name adrift in a field of empty glass; the
+/// accessibility text sizes step down a column, where two cut the names to "...الفَ". One rule for
+/// both tabs (2026-12-13): the Hadith grids were two on every width until then.
+func tabGridColumnCount(accessibilitySize: Bool, compactHeight: Bool) -> Int {
+    if accessibilitySize { return compactHeight ? 2 : 1 }
+    return compactHeight ? 4 : 2
+}
+
 /// A List row's default leading / trailing content inset on iOS 26 (measured: the tiles of a
 /// default-inset row start 16 pt inside the section card, in both list styles). Restated by the rows
 /// that must set `listRowInsets` themselves, since the modifier takes all four edges at once.
@@ -3847,7 +3857,7 @@ extension Color {
 /// a lower bound when more matches have yet to be retrieved.
 enum SearchResultCount {
     enum Unit {
-        case ayah, surah, hadith, book, chapter, resource, article, passage, page, juz
+        case ayah, surah, hadith, book, chapter, heading, resource, article, passage, page, juz
     }
 
     static func text(_ count: Int, _ unit: Unit, overflow: Bool = false, total: Int? = nil) -> String {
@@ -3860,6 +3870,7 @@ enum SearchResultCount {
         case .hadith: return singular ? String(localized: "\(number) Hadith") : String(localized: "\(number) Hadiths")
         case .book: return singular ? String(localized: "\(number) Book") : String(localized: "\(number) Books")
         case .chapter: return singular ? String(localized: "\(number) Chapter") : String(localized: "\(number) Chapters")
+        case .heading: return singular ? String(localized: "\(number) Heading") : String(localized: "\(number) Headings")
         case .page: return singular ? String(localized: "\(number) Page") : String(localized: "\(number) Pages")
         case .juz: return String(localized: "\(number) Juz")
         case .resource: return singular ? String(localized: "\(number) Resource") : String(localized: "\(number) Resources")

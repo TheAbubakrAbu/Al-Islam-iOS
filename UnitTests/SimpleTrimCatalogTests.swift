@@ -78,7 +78,9 @@ final class SimpleTrimCatalogTests: XCTestCase {
     /// `.wordOfDayTile` went with the tile it hid, when YOUR SUMMARY became lines and the Word of the
     /// Day stayed the capsule under them in both modes. 45 since 2026-12-06: `.qadaRow`, the Qada
     /// Prayers row Simple Mode leaves out of the Adhan tab's PRAYER TRACKER until a count is set up.
+    /// 44 since 2026-12-13: `.sortRow` went, when the Quran tab's sort row started showing in Simple
+    /// too and the ⋯ menu's copy of it was dropped.
     func testCatalogCount() {
-        XCTAssertEqual(SimpleTrim.allCases.count, 45)
+        XCTAssertEqual(SimpleTrim.allCases.count, 44)
     }
 }

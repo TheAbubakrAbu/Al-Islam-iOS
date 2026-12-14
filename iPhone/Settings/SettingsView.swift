@@ -168,6 +168,9 @@ struct SettingsSearchEntry: Identifiable {
         #endif
         /// Tips & Tricks: one area's list, or all six behind one door when nil.
         case tips(TipArea?)
+        /// A settings page's Help & Tips page (2026-12-13): its tutorial, its tips and the feature lists,
+        /// then its tab's Need a Hand? questions with their switch.
+        case helpAndTips(TipArea)
         /// Unique Features or Beginner Features: the two settings lists every settings page opens beside
         /// its Tips & Tricks (`FeatureList`, 2026-10-26).
         case featureList(FeatureList)
@@ -223,9 +226,10 @@ struct SettingsSearchEntry: Identifiable {
             case .cloudBackup: return "icloud.fill"
             #endif
             case .tips: return "lightbulb.fill"
+            case .helpAndTips: return "questionmark.circle.fill"
             case .featureList(let list): return list.systemImage
             case .tutorial, .tutorials: return TutorialTab.doorSymbol
-            case .widgets: return WidgetsSettingsSection.rowImage
+            case .widgets: return WidgetsSettingsDoor.systemImage
             case .credits: return "scroll.fill"
             case .whatsNew: return "sparkles"
             case .credit: return "link"
@@ -256,11 +260,7 @@ struct SettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     #endif
 
-    @State private var showingCredits = false
     @State private var showingWhatsNew = false
-    #if os(iOS)
-    @State private var showingLanguagePicker = false
-    #endif
     /// The About sheet behind the ⓘ in the toolbar's trailing slot (`aboutButton`).
     @State private var showingAbout = false
     @State private var selectedDestination: SettingsDestination? = SettingsView.defaultDestination
@@ -272,11 +272,6 @@ struct SettingsView: View {
     @State private var settingsSearchText = ""
 
     #if os(iOS)
-    /// The featured card that was tapped. ONE programmatic push serves every card, because several
-    /// links inside one List row all fire on any tap (see `SettingsSpotlightSection`).
-    /// The spotlight card tapped, and its push: non-nil while the card's page is pushing or pushed.
-    @State private var spotlightTarget: AppTip?
-
     /// The tile tapped on the three-up Your Progress / About You / iCloud Backup row, and its push:
     /// non-nil while that page is pushing or pushed.
     @State private var profileDoor: ProfileTilesSection.Door?
@@ -285,9 +280,10 @@ struct SettingsView: View {
     /// page is pushing or pushed.
     @State private var gridDoor: SettingsGridDoor?
 
-    /// True while ANY of the three programmatic doors above is pushing or pushed.
+    /// True while EITHER programmatic door above is pushing or pushed (there were three until the
+    /// spotlight cards moved onto the Tips & Tricks page, 2026-12-13).
     ///
-    /// The three `pushDestination(item:)`s are three `navigationDestination(isPresented:)` on ONE
+    /// The `pushDestination(item:)`s are `navigationDestination(isPresented:)`s on ONE
     /// stack. Each tap handler used to set only its own door, so tapping a second tile before the first
     /// push had settled left TWO of them raised at once and asked the stack to push two destinations in
     /// one frame. That is the hazard this file's neighbours already document: the presentation stack
@@ -308,7 +304,7 @@ struct SettingsView: View {
     /// couple times as a blank tab then after a couple loaded properly"). `PushItemDestination` in
     /// Globals.swift has the account.
     private var anyDoorOpen: Bool {
-        spotlightTarget != nil || profileDoor != nil || gridDoor != nil
+        profileDoor != nil || gridDoor != nil
     }
 
     /// Raises one door, and only if no other is in flight - see `anyDoorOpen`.
@@ -335,7 +331,6 @@ struct SettingsView: View {
         case hadith
         #endif
         case islam
-        case appearance(SettingsAppearancePage)
     }
 
     @ViewBuilder
@@ -352,7 +347,6 @@ struct SettingsView: View {
         case .hadith: SettingsHadithView(presentedAsSheet: false)
         #endif
         case .islam: SettingsIslamView()
-        case .appearance(let page): AppearancePageView(page: page)
         }
     }
 
@@ -434,7 +428,15 @@ struct SettingsView: View {
         // one English index whatever the interface shows, so it keeps the version it always had.
         let texts = SettingsSearchEntry.all.map { "\($0.englishTitle) \($0.path) \($0.keywords)" }
         let keys = SettingsSearchEntry.all.map(\.id)
-        semanticEngine.prepare(corpusID: Self.settingsSemanticCorpusID, version: "v1-\(texts.count)", texts: texts, keys: keys)
+        // The count alone kept a saved index whose entries had changed page (2026-12-13: Need a Hand?
+        // moved under Help & Tips, same count): their new ids were never in it. FNV-1a over the texts,
+        // not `Hasher`, which is seeded per launch.
+        var digest: UInt64 = 0xcbf29ce484222325
+        for byte in texts.joined(separator: "\n").utf8 {
+            digest = (digest ^ UInt64(byte)) &* 0x100000001b3
+        }
+        semanticEngine.prepare(corpusID: Self.settingsSemanticCorpusID,
+                               version: "v1-\(texts.count)-\(String(digest, radix: 36))", texts: texts, keys: keys)
     }
 
     private func runSettingsAISearch(query: String) {
@@ -486,19 +488,14 @@ struct SettingsView: View {
         case hadithSettings
         #endif
         case islamSettings
-        /// The Simple Mode page, from the What Moves Where row under the SIMPLE MODE switch: a
-        /// selection like the hub rows, so the page fills the detail column rather than pushing inside
-        /// the sidebar.
+        /// The home's doors under the areas (2026-12-13): each a selection like the hub rows, so its
+        /// page fills the detail column rather than pushing inside the sidebar.
+        case appearance
         case simpleMode
-        /// The Widgets page, from the WIDGETS section under Simple Mode, a selection like Simple Mode's.
         case widgets
-        /// A spotlight card's screen in the iPad/Mac detail column, by tip id. A SELECTION like the
-        /// rows, deliberately: no row is tagged with it, so the hub rows show no highlight while a
-        /// card fills the detail (the card wears the ring instead), and every card-to-card switch is
-        /// a selection change, the one thing that resets the detail column's stack. Held as separate
-        /// state, only the detail's `.id` moved, and the previous card's pushed page (Nagging Mode,
-        /// opened a beat after its root) stayed on screen over the new card's.
-        case spotlight(String)
+        case tips
+        case tutorials
+        case about
     }
 
     /// What re-identifies the iPad detail stack: the selected destination, or a re-tap of the same
@@ -526,14 +523,6 @@ struct SettingsView: View {
             }
         }
     }
-
-    #if os(iOS)
-    /// The spotlight card filling the split detail, if one is (see `SettingsDestination.spotlight`).
-    private var splitSpotlightID: String? {
-        if case let .spotlight(id) = selectedDestination { return id }
-        return nil
-    }
-    #endif
 
     var body: some View {
         #if DEBUG
@@ -657,22 +646,12 @@ struct SettingsView: View {
             }
             // Each door is pushed from the value that raised it (`pushDestination(item:)`): the target
             // and the flag are one state, so the page can never build without its target. (A flag
-            // beside a target did exactly that, see `anyDoorOpen`.) A spotlight tip without a
-            // destination is never raised (`openDoor` below checks), so the empty branch there is the
-            // same floor `EmptyDoor` is everywhere: it closes rather than leaving a blank page.
+            // beside a target did exactly that, see `anyDoorOpen`.)
             .pushDestination(item: $profileDoor) { door in
                 door.destination
             }
             .pushDestination(item: $gridDoor) { door in
                 gridDestination(door)
-            }
-            .pushDestination(item: $spotlightTarget) { tip in
-                if let destination = tip.destination {
-                    searchDestinationView(destination)
-                        .revealsAdvancedSettings(tip.advanced)
-                } else {
-                    EmptyDoor { spotlightTarget = nil }
-                }
             }
             #if DEBUG
             // `-openCredit <CreditItem.id>`: what a credit row in the search results does, headlessly.
@@ -739,6 +718,7 @@ struct SettingsView: View {
         case "flightMode": return .prayerPage(.flightMode)
         case "notifications": return .notifications
         case "prayerReminders": return .notificationsPage(.prayerReminders)
+        case "prayerRemindersMore": return .notificationsPage(.prayerRemindersMore)
         case "nagging": return .notificationsPage(.naggingMode)
         #endif
         #if HAS_QURAN
@@ -747,6 +727,9 @@ struct SettingsView: View {
         case "quranRecitation": return .quranPage(.recitation)
         case "quranReading": return .quranPage(.readingView)
         case "quranArabic": return .quranPage(.arabicText)
+        // The More Options pages behind Reading View and Arabic Text (2026-12-13).
+        case "quranReadingMore": return .quranPage(.readingViewMore)
+        case "quranArabicMore": return .quranPage(.arabicTextMore)
         case "quranEnglish": return .quranPage(.englishText)
         case "quranTestMode": return .quranPage(.testMode)
         case "quranFavorites": return .quranPage(.favorites)
@@ -768,6 +751,9 @@ struct SettingsView: View {
         case "cloudBackup": return .cloudBackup
         #endif
         case "tips": return .tips(nil)
+        // An area's Help & Tips page (2026-12-13): `helpquran`, `helpadhan`, `helpnotifications` and so on.
+        case let key? where key.hasPrefix("help"):
+            return TipArea(rawValue: String(key.dropFirst(4))).map { .helpAndTips($0) }
         case "tipsAdhan": return .tips(.adhan)
         case "tipsNotifications": return .tips(.notifications)
         case "tipsQuran": return .tips(.quran)
@@ -780,6 +766,7 @@ struct SettingsView: View {
         case "appearance": return .appearance
         case "appearanceColors": return .appearancePage(.customColors)
         case "appearanceLook": return .appearancePage(.lookAndFeel)
+        case "appearanceLookMore": return .appearancePage(.lookAndFeelMore)
         default: return nil
         }
     }
@@ -822,16 +809,7 @@ struct SettingsView: View {
             if !settingsSearchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 settingsSearchResultsSection
             } else {
-                #if DEBUG
-                // THROWAWAY settings-redesign probe (2026-12-13), see the extension at the end of the file.
-                if let probe = Self.settingsProbe, probe.hasPrefix("root") {
-                    probeRootSections(split: split, essentials: probe == "rootB")
-                } else {
-                    settingsSections(split: split)
-                }
-                #else
                 settingsSections(split: split)
-                #endif
             }
             #else
             settingsSections(split: split)
@@ -840,8 +818,13 @@ struct SettingsView: View {
         .themedListRowBackground()
     }
 
-    /// Every Settings section, once. Only the hub swaps its link grammar per shape; everything after
-    /// it is literally the same views on iPhone, iPad, and the watch.
+    /// Every Settings section, once. Only the hub and the doors under it swap their link grammar per
+    /// shape (a push on iPhone, a selection in the iPad/Mac split); the watch keeps its own short list.
+    ///
+    /// The home since 2026-12-13 (Docs/Product/Settings Redesign Design.md, option A): the profile,
+    /// the five areas, then three short cards of doors, GENERAL, HELP and ABOUT, where Appearance,
+    /// Simple Mode, Widgets, the spotlight cards and the credits had been drawn in full (about eight
+    /// screens). Each of those is one door now; nothing was taken away.
     @ViewBuilder
     private func settingsSections(split: Bool) -> some View {
         // Above the settings themselves, because it is not a setting: it is the one place the app tells
@@ -871,78 +854,112 @@ struct SettingsView: View {
             #endif
         }
 
-        // Directly under the settings rows, in both modes (Abu, 2026-10-10): the switch that changes
-        // how busy every tab is has to be the first thing found here, and in Simple Mode it is also
-        // the way back out (Docs/Product/Simple Mode Guide.md). iPhone, iPad and Mac only: the watch's screens
-        // do not read it.
-        #if os(iOS)
-        if split, #available(iOS 16.0, *) {
-            // The split root reaches the Simple Mode page the way it reaches the hub's pages: a
-            // selection that fills the detail column (`splitResourceLink`).
-            SimpleModeSection(splitCatalogRow: AnyView(splitResourceLink(
-                title: SimpleModeSection.catalogRowTitle,
-                systemImage: SimpleModeSection.catalogRowImage,
-                value: .simpleMode
-            )))
-        } else {
-            SimpleModeSection()
-        }
-
-        // Every widget and what changes them, under Simple Mode (Abu, 2026-12-06: "Create a widgets
-        // section in settings").
-        if split, #available(iOS 16.0, *) {
-            WidgetsSettingsSection(splitRow: AnyView(splitResourceLink(
-                title: WidgetsSettingsSection.rowTitle,
-                systemImage: WidgetsSettingsSection.rowImage,
-                subtitle: WidgetsSettingsSection.rowSubtitle,
-                value: .widgets
-            )))
-        } else {
-            WidgetsSettingsSection()
-        }
-        #endif
-
         // No ADVANCED section here (Abu, 2026-09-22: "dont do one general advanced settings there,
         // do that for each one"): the hub hides nothing of its own, and each page below owns the
         // switch for its own second half.
 
-        // Front and center (Abu, 2026-09-20): the app's unusual settings as cards, directly under the
-        // hub, each opening the screen that owns it, with every Tips & Tricks list one row below.
-        // The iPad/Mac sidebar keeps the card strip too, opening each card in the DETAIL column: its
-        // fallback of one row per card was a tall column of twelve rows (Abu, 2026-09-25: "this looks
-        // awful on mac/ipad while it looks great on phone"). Only iOS 15, with no programmatic push
-        // and no split, still gets rows.
         #if os(iOS)
-        SettingsSpotlightSection(
-            rows: !Self.canPushProgrammatically,
-            selectedTipID: split ? splitSpotlightID : nil
-        ) { tip in
-            if split {
-                // The split's detail column is a SELECTION, not a push: swapping it cannot stack two
-                // destinations, so it needs no door guard.
-                selectSplitDestination(.spotlight(tip.id))
-            } else if tip.destination != nil {
-                openDoor { spotlightTarget = tip }
-            }
-        }
-        #endif
-
-        #if os(iOS)
-        appearanceSection(grid: usesGrid(split: split))
+        generalSection(split: split)
+        helpSection(split: split)
+        aboutSection(split: split)
         #else
-        appearanceSection(grid: false)
-        #endif
-        // Reset stays a row in both modes: a destructive action keeps its explanation and its two
-        // confirmations, never a tile's one tap.
-        resetSection
-        #if os(iOS)
-        creditsSection(grid: usesGrid(split: split))
-        #else
-        creditsSection(grid: false)
+        appearanceSection
+        creditsSection
         #endif
 
         AlIslamAppsSection()
     }
+
+    #if os(iOS)
+    /// One door on the home: a push on iPhone, a selection filling the detail column in the iPad/Mac
+    /// split, where a push would land inside the narrow sidebar.
+    @ViewBuilder
+    private func homeDoor<Destination: View>(
+        _ title: String,
+        systemImage: String,
+        subtitle: String,
+        tint: Color? = SettingsTint.appearance,
+        value: String? = nil,
+        split: Bool,
+        selection: SettingsDestination,
+        @ViewBuilder destination: @escaping () -> Destination
+    ) -> some View {
+        if split, #available(iOS 16.0, *) {
+            splitResourceLink(title: title, systemImage: systemImage, subtitle: subtitle, tint: tint, value: selection)
+        } else {
+            NavigationLink(destination: LazyDestination(build: destination)) {
+                SettingsRowLabel(title: title, systemImage: systemImage, subtitle: subtitle, tint: tint, value: value)
+            }
+            .tint(settings.accentColor.color)
+        }
+    }
+
+    /// How the app looks and reads, and the two things about it that are not one tab's.
+    private func generalSection(split: Bool) -> some View {
+        Section(header: SectionIconHeader(String(localized: "GENERAL"), icon: "gearshape.2.fill")) {
+            homeDoor(String(localized: "Appearance"), systemImage: "paintpalette.fill",
+                     subtitle: String(localized: "Theme, accent color, look and feel"),
+                     split: split, selection: .appearance) {
+                AppearanceSettingsScreen()
+            }
+
+            LanguageSettingsRow()
+
+            homeDoor(WidgetsSettingsDoor.title, systemImage: WidgetsSettingsDoor.systemImage,
+                     subtitle: WidgetsSettingsDoor.subtitle, split: split, selection: .widgets) {
+                WidgetsSettingsView()
+            }
+
+            // The switch lives on its page now, above the list of what it moves and where.
+            homeDoor(String(localized: "Simple Mode"), systemImage: "rectangle.compress.vertical",
+                     subtitle: String(localized: "Keep each tab to its essentials"),
+                     value: systemSettings.simpleMode ? String(localized: "On") : String(localized: "Off"),
+                     split: split, selection: .simpleMode) {
+                SimpleModeSettingsView()
+            }
+
+            openAppSettingsButton
+        }
+    }
+
+    /// Everything that teaches the app: the tips (with the ONLY IN AL-ISLAM cards at their head),
+    /// the tutorials, and what changed in this version.
+    private func helpSection(split: Bool) -> some View {
+        Section(header: SectionIconHeader(String(localized: "HELP"), icon: "lightbulb.fill")) {
+            homeDoor(String(localized: "All Tips & Tricks"), systemImage: "lightbulb.fill",
+                     subtitle: String(localized: "\(TipCatalog.all.filter { $0.isAvailable() }.count) things that are easy to miss"),
+                     split: split, selection: .tips) {
+                TipsHubView()
+            }
+
+            homeDoor(String(localized: "Tutorials"), systemImage: TutorialTab.doorSymbol,
+                     subtitle: String(localized: "Each tab from the basics, and the welcome"),
+                     split: split, selection: .tutorials) {
+                TutorialsSettingsView()
+            }
+
+            whatsNewButton
+        }
+    }
+
+    /// The app itself: who made it and how to reach him (the ⓘ's page, pushed), a review, and the
+    /// reset, a row with its explanation and two confirmations, never a tile's one tap.
+    private func aboutSection(split: Bool) -> some View {
+        Section(header: SectionIconHeader(String(localized: "ABOUT"), icon: "info.circle.fill")) {
+            homeDoor(String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"),
+                     systemImage: "scroll.fill",
+                     subtitle: String(localized: "Credits, website, contact"),
+                     tint: SettingsTint.credits, split: split, selection: .about) {
+                AboutAppView(presentedAsSheet: false)
+            }
+            // `-scrollToCredits` (DEBUG) lands here: the foot of the list, out of a headless shot's reach.
+            .id(Self.creditsAnchor)
+
+            leaveReviewButton
+            resetButton
+        }
+    }
+    #endif
 
     #if os(iOS)
     @ViewBuilder
@@ -965,16 +982,18 @@ struct SettingsView: View {
             #endif
             case .islamSettings:
                 SettingsIslamView()
+            case .appearance:
+                AppearanceSettingsScreen()
             case .simpleMode:
                 SimpleModeSettingsView()
             case .widgets:
                 WidgetsSettingsView()
-            case .spotlight(let id):
-                // Exactly what the card pushes on iPhone (`spotlightTarget`), as the detail's root.
-                if let tip = TipCatalog.spotlight.first(where: { $0.id == id }), let destination = tip.destination {
-                    searchDestinationView(destination)
-                        .revealsAdvancedSettings(tip.advanced)
-                }
+            case .tips:
+                TipsHubView()
+            case .tutorials:
+                TutorialsSettingsView()
+            case .about:
+                AboutAppView(presentedAsSheet: false)
             }
         }
     }
@@ -1253,9 +1272,9 @@ struct SettingsView: View {
     }
 
     @ViewBuilder
-    private var resetSection: some View {
+    private var resetButton: some View {
         #if os(iOS)
-        Section(header: SectionIconHeader(String(localized: "RESET"), icon: "arrow.counterclockwise")) {
+        Group {
             Button(role: .destructive) {
                 settings.hapticFeedback()
                 showResetConfirmation = true
@@ -1317,129 +1336,36 @@ struct SettingsView: View {
         #endif
     }
 
-    /// `grid`: the two appearance pages as tiles under the theme and accent controls (which stay).
-    private func appearanceSection(grid: Bool) -> some View {
+    #if !os(iOS)
+    /// The watch's theme and accent, on its one list: the phone's are behind GENERAL's Appearance door.
+    private var appearanceSection: some View {
         Section(header: SectionIconHeader(String(localized: "APPEARANCE"), icon: "paintpalette.fill")) {
-            #if os(iOS)
-            if grid {
-                SettingsAppearanceView(openPage: { openGrid(.appearance($0)) })
-            } else {
-                SettingsAppearanceView()
-            }
-            languageRow
-            #else
             SettingsAppearanceView()
-            #endif
-        }
-    }
-
-    #if os(iOS)
-    /// The interface language (Arabic, 2026-10-24). The row names the language on screen and opens the
-    /// app's own picker (`AppLanguagePickerView`, 2026-11-29). Until then it opened the Settings app's
-    /// page for Al-Islam, where iOS keeps the per-app choice, and that page has no Language row at all
-    /// on a phone with a single preferred language: for those readers this row led nowhere. The picker
-    /// still has the door to that page.
-    private var languageRow: some View {
-        Button {
-            settings.hapticFeedback()
-            showingLanguagePicker = true
-        } label: {
-            SettingsRowLabel(
-                title: String(localized: "Language"),
-                systemImage: "globe",
-                subtitle: String(localized: "Read the app in another language"),
-                value: Locale(identifier: AppLanguage.code).localizedString(forLanguageCode: AppLanguage.code)?
-                    .localizedCapitalized,
-                showsChevron: true
-            )
-        }
-        .foregroundStyle(.primary)
-        .sheet(isPresented: $showingLanguagePicker) {
-            AppLanguagePickerView()
-                .smallMediumSheetPresentation()
         }
     }
     #endif
 
-    /// `grid`: the three actions as one row of tiles, the profile row's three-across grammar. The
-    /// website and email lines stay rows: they are text to read and copy, not buttons.
-    /// The CREDITS section's first row, which `-scrollToCredits` (DEBUG) scrolls to.
+    /// The row `-scrollToCredits` (DEBUG) scrolls to: About Al-Islam on the phone's ABOUT card, the
+    /// credits on the watch.
     static let creditsAnchor = "settings-credits"
 
-    private func creditsSection(grid: Bool) -> some View {
+    #if !os(iOS)
+    /// The watch's CREDITS: who made it, the website and the address, and the version. The phone moved
+    /// all of this behind ABOUT's About Al-Islam door (Settings Redesign Design.md, section 5), where the
+    /// review, App Settings and What's New rows of this section went too.
+    private var creditsSection: some View {
         Section(header: SectionIconHeader(String(localized: "CREDITS"), icon: "scroll.fill")) {
-            creditsIntro
+            Text(String(localized: "Made by Abubakr Elmallah, who was a 17-year-old high school student when this app was made.\n\nSpecial thanks to my parents and to Mr. Joe Silvey, my English teacher and Muslim Student Association Advisor.").localizedDigits)
+                .font(.footnote)
+                .foregroundColor(.primary)
                 .id(Self.creditsAnchor)
-            #if os(iOS)
-            if grid {
-                creditsTiles
-            } else {
-                viewCreditsButton
-                // App Settings first, the review below it (Abu, 2026-09-16).
-                openAppSettingsButton
-                leaveReviewButton
-            }
-            #else
-            viewCreditsButton
-            openAppSettingsButton
-            leaveReviewButton
-            #endif
-            #if os(iOS)
-            // A row in both modes, under the tiles: What's New opens on its own after an update
-            // (WhatsNew.swift), and this is the way back to it.
-            whatsNewButton
-            #endif
             websiteRow
             contactRow
             VersionNumber(width: glyphWidth)
                 .font(.subheadline)
         }
     }
-
-    #if os(iOS)
-    private var creditsTiles: some View {
-        SettingsGridTileRow {
-            SettingsGridTile(title: String(localized: "View Credits"), systemImage: "scroll.fill", tint: SettingsTint.credits) {
-                showingCredits = true
-            }
-            SettingsGridTile(title: String(localized: "Open App Settings"), systemImage: "gearshape.fill", tint: SettingsTint.credits,
-                             haptic: false) {
-                openAppSettings()
-            }
-            SettingsGridTile(title: String(localized: "Leave a Review"), systemImage: "star.bubble.fill", haptic: false) {
-                leaveReview()
-            }
-        }
-        .padding(.vertical, 1)
-        // On the row, not a tile: one presenter for the one sheet (the list row's own rule).
-        .sheet(isPresented: $showingCredits) {
-            CreditsView()
-                .smallMediumSheetPresentation()
-        }
-    }
     #endif
-
-    private var creditsIntro: some View {
-        Text(String(localized: "Made by Abubakr Elmallah, who was a 17-year-old high school student when this app was made.\n\nSpecial thanks to my parents and to Mr. Joe Silvey, my English teacher and Muslim Student Association Advisor.").localizedDigits)
-            .font(.footnote)
-            .foregroundColor(.primary)
-    }
-
-    @ViewBuilder
-    private var viewCreditsButton: some View {
-        #if os(iOS)
-        Button {
-            settings.hapticFeedback()
-            showingCredits = true
-        } label: {
-            toolLabel(String(localized: "View Credits"), systemImage: "scroll.fill", chipTint: SettingsTint.credits)
-        }
-        .sheet(isPresented: $showingCredits) {
-            CreditsView()
-                .smallMediumSheetPresentation()
-        }
-        #endif
-    }
 
     #if os(iOS)
     private var whatsNewButton: some View {
@@ -1494,80 +1420,27 @@ struct SettingsView: View {
         #endif
     }
 
+    #if !os(iOS)
+    /// The watch's credits lines: no "Website:" or "Contact:" label column, which the 40mm screen has no
+    /// room for, and the URL and the address name themselves.
     private var websiteRow: some View {
-        HStack {
-            // The watch drops the "Website:" label - the 40mm screen has no room for a label column, and the
-            // URL names itself.
-            #if os(iOS)
-            Text("Website: ")
-                .font(.subheadline)
-                .multilineTextAlignment(.leading)
-                .frame(width: glyphWidth)
-            #endif
-
+        Group {
             if let url = URL(string: "https://abubakrelmallah.com/") {
                 Link("abubakrelmallah.com", destination: url)
                     .font(.subheadline)
                     .foregroundColor(settings.accentColor.color)
                     .multilineTextAlignment(.leading)
-                    #if os(iOS)
-                    .padding(.leading, -4)
-                    #endif
             }
         }
-        #if os(iOS)
-        .contextMenu {
-            Text("Website")
-                .foregroundStyle(.secondary)
-
-            Button {
-                settings.hapticFeedback()
-                UIPasteboard.general.string = "abubakrelmallah.com"
-            } label: {
-                HStack {
-                    Image(systemName: "doc.on.doc")
-                    Text("Copy Website")
-                }
-            }
-        }
-        #endif
     }
 
     private var contactRow: some View {
-        HStack {
-            // Same as the website row: no "Contact:" label on the watch, the address speaks for itself.
-            #if os(iOS)
-            Text("Contact: ")
-                .font(.subheadline)
-                .multilineTextAlignment(.leading)
-                .frame(width: glyphWidth)
-            #endif
-
-            Text("contact@abubakrelmallah.com")
-                .font(.subheadline)
-                .foregroundColor(settings.accentColor.color)
-                .multilineTextAlignment(.leading)
-                #if os(iOS)
-                .padding(.leading, -4)
-                #endif
-        }
-        #if os(iOS)
-        .contextMenu {
-            Text("Email")
-                .foregroundStyle(.secondary)
-
-            Button {
-                settings.hapticFeedback()
-                UIPasteboard.general.string = "contact@abubakrelmallah.com"
-            } label: {
-                HStack {
-                    Image(systemName: "doc.on.doc")
-                    Text("Copy Email")
-                }
-            }
-        }
-        #endif
+        Text("contact@abubakrelmallah.com")
+            .font(.subheadline)
+            .foregroundColor(settings.accentColor.color)
+            .multilineTextAlignment(.leading)
     }
+    #endif
 
     #if os(iOS)
     private func leaveReview() {
@@ -1593,6 +1466,8 @@ struct SettingsView: View {
     }
     #endif
 
+    #if !os(iOS)
+    /// The version line's label column on the watch's CREDITS.
     private func columnWidth(for textStyle: UIFont.TextStyle, extra: CGFloat = 4, sample: String? = nil, fontName: String? = nil) -> CGFloat {
         let sampleString = (sample ?? "M") as NSString
         let font: UIFont
@@ -1609,11 +1484,46 @@ struct SettingsView: View {
     private var glyphWidth: CGFloat {
         columnWidth(for: .subheadline, extra: 0, sample: String(localized: "Contact: "))
     }
+    #endif
 }
 
 #if os(iOS)
 /// The appearance section as its own pushable screen - search results need a destination, and the
 /// section otherwise lives inline on the Settings tab with nothing to navigate to.
+#if os(iOS)
+/// The interface language (Arabic, 2026-10-24). The row names the language on screen and opens the
+/// app's own picker (`AppLanguagePickerView`, 2026-11-29). Until then it opened the Settings app's
+/// page for Al-Islam, where iOS keeps the per-app choice, and that page has no Language row at all
+/// on a phone with a single preferred language: for those readers this row led nowhere. The picker
+/// still has the door to that page. On the Settings home's GENERAL card and on Appearance, where
+/// the search's Language result lands (2026-12-13).
+struct LanguageSettingsRow: View {
+    private let settings = Settings.shared
+    @State private var showingLanguagePicker = false
+
+    var body: some View {
+        Button {
+            settings.hapticFeedback()
+            showingLanguagePicker = true
+        } label: {
+            SettingsRowLabel(
+                title: String(localized: "Language"),
+                systemImage: "globe",
+                subtitle: String(localized: "Read the app in another language"),
+                value: Locale(identifier: AppLanguage.code).localizedString(forLanguageCode: AppLanguage.code)?
+                    .localizedCapitalized,
+                showsChevron: true
+            )
+        }
+        .foregroundStyle(.primary)
+        .sheet(isPresented: $showingLanguagePicker) {
+            AppLanguagePickerView()
+                .smallMediumSheetPresentation()
+        }
+    }
+}
+#endif
+
 struct AppearanceSettingsScreen: View {
     var body: some View {
         SettingsScopedSearch(scope: .appearance, resolve: { destination in
@@ -1622,6 +1532,7 @@ struct AppearanceSettingsScreen: View {
         }) {
             Section(header: Text("APPEARANCE")) {
                 SettingsAppearanceView()
+                LanguageSettingsRow()
             }
         }
         .navigationTitle("Appearance")
@@ -1641,20 +1552,20 @@ extension SettingsSearchEntry {
         .init(title: "Custom Accent Color", path: "Appearance → Custom Colors", keywords: "custom color accent hex picker tint own", destination: .appearancePage(.customColors)),
         .init(title: "Top Accent Glow", path: "Appearance → Custom Colors", keywords: "glow wash gradient accent top background flat hide al islam green yellow brand", destination: .appearancePage(.customColors)),
         .init(title: "Open the App On", path: "Appearance → Look and Feel", keywords: "launch start first tab open adhan quran hadith islam default home landing", destination: .appearancePage(.lookAndFeel)),
-        .init(title: "Default List View", path: "Appearance → Look and Feel", keywords: "list style plain grouped inset layout", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Default List View", path: "Appearance → Look and Feel → More Options", keywords: "list style plain grouped inset layout", destination: .appearancePage(.lookAndFeelMore)),
         .init(title: "Classic Look (No Liquid Glass)", path: "Appearance → Look and Feel", keywords: "liquid glass classic look performance faster battery low power mode ios 26 old design", destination: .appearancePage(.lookAndFeel)),
-        .init(title: "Liquid Glass Everywhere", path: "Appearance → Look and Feel", keywords: "liquid glass everywhere more glass glassy shiny tiles cards buttons pills old look before", destination: .appearancePage(.lookAndFeel), isAvailable: {
+        .init(title: "Liquid Glass Everywhere", path: "Appearance → Look and Feel → More Options", keywords: "liquid glass everywhere more glass glassy shiny tiles cards buttons pills old look before", destination: .appearancePage(.lookAndFeelMore), isAvailable: {
             if #available(iOS 26.0, *) { return true }
             return false
         }),
         .init(title: "Show Juz Numbers", path: "Appearance → Look and Feel", keywords: "juz numbers 1 30 side right edge index rail jump scrub scrubber quran tab surah list overwhelming busy hide", destination: .appearancePage(.lookAndFeel)),
-        .init(title: "Show Side Numbers", path: "Appearance → Look and Feel", keywords: "side numbers right edge index rail jump scrub scrubber ayah hadith chapter names hisn list overwhelming busy hide", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Show Side Numbers", path: "Appearance → Look and Feel → More Options", keywords: "side numbers right edge index rail jump scrub scrubber ayah hadith chapter names hisn list overwhelming busy hide", destination: .appearancePage(.lookAndFeelMore)),
         .init(title: "Haptic Feedback", path: "Appearance → Look and Feel", keywords: "vibration taptic buzz feedback toggle", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Keep Screen On", path: "Appearance → Look and Feel", keywords: "screen display awake on sleep dim lock auto-lock autolock idle timer turn off stay always quran reading battery", destination: .appearancePage(.lookAndFeel)),
         .init(title: "Simple Mode", path: "Settings", keywords: "simple simpler busy clutter cluttered overwhelming overwhelmed essentials less minimal declutter calm fewer buttons", destination: .simpleMode),
         .init(title: "Need a Hand? on Every Tab", path: "Appearance → Look and Feel", keywords: "help shortcuts need a hand need help praying reading questions rows doors tabs hide show all nagging beginner transliteration", destination: .appearancePage(.lookAndFeel)),
-        .init(title: "Play the Launch Screen", path: "Appearance → Look and Feel", keywords: "launch screen opening animation splash intro logo replay again see", destination: .appearancePage(.lookAndFeel)),
-        .init(title: "Show the Welcome Again", path: "Appearance → Look and Feel", keywords: "welcome splash onboarding intro first launch pages tutorial walkthrough replay again reopen start over", destination: .appearancePage(.lookAndFeel)),
+        .init(title: "Play the Launch Screen", path: "Appearance → Look and Feel → More Options", keywords: "launch screen opening animation splash intro logo replay again see", destination: .appearancePage(.lookAndFeelMore)),
+        .init(title: "Show the Welcome Again", path: "Appearance → Look and Feel → More Options", keywords: "welcome splash onboarding intro first launch pages tutorial walkthrough replay again reopen start over", destination: .appearancePage(.lookAndFeelMore)),
     ]
 }
 
@@ -1754,13 +1665,19 @@ struct KeepScreenOnPicker: View {
         }
     }
 
-    /// The note under the picker, as its section's footer on Look and Feel.
-    static var footer: String {
-        #if HAS_QURAN
-        return String(localized: "Stops the screen from dimming and locking on its own. In the Quran: while a surah is open, in the list or on the page. Always: whenever the app is open, which uses more battery. A recitation highlighting along with you keeps it on either way.")
-        #else
-        return String(localized: "Stops the screen from dimming and locking on its own. Always: whenever the app is open, which uses more battery.")
-        #endif
+    /// The note under the picker, as its section's footer on Look and Feel: one line for the
+    /// chosen setting, as every segmented picker in Settings reads.
+    static func footer(for choice: Settings.KeepScreenOn) -> String {
+        switch choice {
+        case .never:
+            #if HAS_QURAN
+            return String(localized: "Dims as usual, except while a recitation highlights")
+            #else
+            return String(localized: "The screen dims and locks as usual")
+            #endif
+        case .quran: return String(localized: "While a surah is open, in the list or on the page")
+        case .always: return String(localized: "Whenever the app is open; uses more battery")
+        }
     }
 }
 
@@ -1780,12 +1697,14 @@ struct AppearancePageView: View {
                 switch page {
                 case .customColors: customColorsSections
                 case .lookAndFeel: lookAndFeelSections
+                case .lookAndFeelMore: lookAndFeelMoreSections
                 }
             }
             .themedListRowBackground()
         }
-        // Holds the "Default List View" switch, so it restyles live (G3).
-        .applyConditionalListStyle(followsListViewLive: page == .lookAndFeel)
+        // More Options holds the "Default List View" switch, so it restyles live (G3); Look and Feel,
+        // one back, follows along so the two never show different list looks side by side.
+        .applyConditionalListStyle(followsListViewLive: page != .customColors)
         .navigationTitle(page.title)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -1858,7 +1777,7 @@ struct AppearancePageView: View {
                          tint: Color(hex: settings.customBackgroundColorHex) ?? .gray)
                     .onChange(of: settings.colorSchemeString) { _ in settings.hapticFeedback() }
 
-                SettingsCaption(String(localized: "Pick any background color for the whole app. Light or dark text is chosen automatically so it stays readable."))
+                SettingsCaption(String(localized: "Any color, with text that stays readable"))
                     .padding(.vertical, 2)
             }
 
@@ -1867,7 +1786,7 @@ struct AppearancePageView: View {
                          tint: Color(hex: settings.customAccentColorHex) ?? .green)
                     .onChange(of: settings.accentColor) { _ in settings.hapticFeedback() }
 
-                SettingsCaption(String(localized: "An accent of your own in place of the swatches on the Settings tab. Turning it off goes back to the app's green."))
+                SettingsCaption(String(localized: "Your own accent instead of the swatches"))
                     .padding(.vertical, 2)
             }
         } header: {
@@ -1877,10 +1796,10 @@ struct AppearancePageView: View {
         // A row each (2026-11-25, Design Grammar section 3): a switch and the switch that hangs
         // under it shared one row here and under Show Liquid Glass, so no line ran between them.
         Section {
-            SettingsToggle(String(localized: "Top Accent Glow"), caption: String(localized: "A soft wash of your accent color at the top of each screen. Turn it off for a flat background."), isOn: $appearanceSettings.showAccentGlow)
+            SettingsToggle(String(localized: "Top Accent Glow"), caption: String(localized: "A soft wash of your accent atop each screen"), isOn: $appearanceSettings.showAccentGlow)
 
             if settings.showAccentGlow {
-                SettingsToggle(String(localized: "Al-Islam Glow"), caption: String(localized: "Color the glow with Al-Islam's yellow and green (yellow from the left, green from the right) instead of your accent color."), isOn: $appearanceSettings.alIslamGlow)
+                SettingsToggle(String(localized: "Al-Islam Glow"), caption: String(localized: "Al-Islam's yellow and green instead"), isOn: $appearanceSettings.alIslamGlow)
                 .settingsDependent()
             }
         } header: {
@@ -1890,41 +1809,26 @@ struct AppearancePageView: View {
 
     // MARK: Look and Feel
 
+    /// The everyday choices (Settings redesign phase 2): the opening tab, the glass, the juz numbers,
+    /// haptics, the screen and the help questions. The rest is behind More Options.
     @ViewBuilder
     private var lookAndFeelSections: some View {
-        Section {
-            if LaunchTab.isOffered {
+        if LaunchTab.isOffered {
+            Section {
                 LaunchTabPicker()
-            }
-
-            // Abu, 2026-11-29: "Option to reopen splash and launch screen". The launch screen plays
-            // over the running app and lifts back onto this page; the welcome's pages follow it with
-            // the second row, opening on the reader's own settings (`RootAppearance.replayLaunch`).
-            replayRow(String(localized: "Play the Launch Screen"), systemImage: "play.circle.fill",
-                      subtitle: String(localized: "The opening animation, as when the app starts"), welcome: false)
-            replayRow(String(localized: "Show the Welcome Again"), systemImage: "hand.wave.fill",
-                      subtitle: String(localized: "The first-launch pages, on your own settings"), welcome: true)
-        } header: {
-            Text("WHEN THE APP OPENS")
-        } footer: {
-            if LaunchTab.isOffered {
+            } header: {
+                Text("WHEN THE APP OPENS")
+            } footer: {
                 Text(LaunchTabPicker.footer)
             }
         }
 
         Section {
-            SettingsToggle(String(localized: "Default List View"), caption: String(localized: "Apple's standard list look, as in Notes. Screens already open switch the next time they open."), isOn: $appearanceSettings.defaultView)
-
             if #available(iOS 26.0, *) {
-                SettingsToggle(String(localized: "Show Liquid Glass"), caption: String(localized: "Off is the Classic Look from before iOS 26: faster and easier on the battery. iOS's own bars, sheets and search field keep Liquid Glass either way."), isOn: $appearanceSettings.showLiquidGlass)
+                SettingsToggle(String(localized: "Show Liquid Glass"), caption: String(localized: "Off: the faster Classic Look from before iOS 26"), isOn: $appearanceSettings.showLiquidGlass)
 
                 if settings.showLiquidGlass {
-                    SettingsToggle(String(localized: "Automatically in Low Power Mode"), caption: String(localized: "Turns Liquid Glass off while Low Power Mode is on and brings it back when Low Power Mode is off."), isOn: $appearanceSettings.classicLookInLowPower)
-                    .settingsDependent()
-
-                    // The look before 2026-11-22: glass on the content too, not only on what
-                    // floats (`Settings.liquidGlassEverywhere`, `contentSurface`). Off by default.
-                    SettingsToggle(String(localized: "Liquid Glass Everywhere"), caption: String(localized: "Also draws the tiles, cards and small buttons on each screen in Liquid Glass, as the app did before. Off keeps it to the bars and the main buttons."), isOn: $appearanceSettings.liquidGlassEverywhere)
+                    SettingsToggle(String(localized: "Automatically in Low Power Mode"), caption: String(localized: "Off while Low Power Mode is on"), isOn: $appearanceSettings.classicLookInLowPower)
                     .settingsDependent()
                 }
             }
@@ -1932,10 +1836,8 @@ struct AppearancePageView: View {
             // The right-edge indexes (`JumpIndexRail`), each with the progress bar its list draws
             // under the navigation bar, in two switches (Abu, 2026-11-30: "for right hand rail maybe
             // lets turn it off by default for everything except juz"): the Quran tab's 1 to 30, on
-            // by default, and every other list's, off by default.
-            SettingsToggle(String(localized: "Show Juz Numbers"), caption: String(localized: "The 1 to 30 down the edge of the Quran tab. Slide a finger along them to jump to a juz. A thin bar under the title shows how far down the list you are."), isOn: $systemSettings.showJuzRail)
-
-            SettingsToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Numbers down the edge of other long lists, such as a surah's ayahs, a chapter's hadiths and the 99 Names. Slide a finger along them to jump, with the same thin bar under the title."), isOn: $systemSettings.showJumpRail)
+            // by default, here; every other list's, off by default, under More Options.
+            SettingsToggle(String(localized: "Show Juz Numbers"), caption: String(localized: "Jump to a juz from the Quran tab's edge"), isOn: $systemSettings.showJuzRail)
         } header: {
             Text("HOW IT LOOKS")
         }
@@ -1951,7 +1853,7 @@ struct AppearancePageView: View {
         } header: {
             Text("SCREEN")
         } footer: {
-            Text(KeepScreenOnPicker.footer)
+            Text(KeepScreenOnPicker.footer(for: settings.keepScreenOn))
         }
 
         // The Need a Hand? questions on every tab (HelpDoors.swift), all four at once. Each tab's own
@@ -1961,19 +1863,45 @@ struct AppearancePageView: View {
         } header: {
             Text("NEED A HAND?")
         }
+
+        MoreOptionsSection(caption: SettingsAppearancePage.lookAndFeelMore.caption, tint: SettingsTint.appearance) {
+            AppearancePageView(page: .lookAndFeelMore)
+        }
     }
 
-    /// A replay door of WHEN THE APP OPENS: a Button, since it pushes nothing (the root raises its
-    /// launch cover, `RootAppearance.replayLaunch`).
-    private func replayRow(_ title: String, systemImage: String, subtitle: String, welcome: Bool) -> some View {
-        Button {
-            settings.hapticFeedback()
-            RootAppearance.shared.replayLaunch(welcome: welcome)
-        } label: {
-            SettingsRowLabel(title: title, systemImage: systemImage, subtitle: subtitle)
-                .contentShape(Rectangle())
+    /// Look and Feel's More Options: the list look, the side numbers, glass on the content too, and
+    /// the two replays of the first launch.
+    @ViewBuilder
+    private var lookAndFeelMoreSections: some View {
+        Section {
+            SettingsToggle(String(localized: "Default List View"), caption: String(localized: "Apple's standard list look, as in Notes"), isOn: $appearanceSettings.defaultView)
+
+            SettingsToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Jump along the edge of other long lists"), isOn: $systemSettings.showJumpRail)
+        } header: {
+            Text("LISTS")
         }
-        .buttonStyle(.plain)
+
+        // The look before 2026-11-22: glass on the content too, not only on what floats
+        // (`Settings.liquidGlassEverywhere`, `contentSurface`). Off by default; only while the glass
+        // itself is on, as when it hung under Show Liquid Glass.
+        if #available(iOS 26.0, *) {
+            if settings.showLiquidGlass {
+                Section {
+                    SettingsToggle(String(localized: "Liquid Glass Everywhere"), caption: String(localized: "On the tiles, cards and small buttons too"), isOn: $appearanceSettings.liquidGlassEverywhere)
+                } header: {
+                    Text("LIQUID GLASS")
+                }
+            }
+        }
+
+        // Abu, 2026-11-29: "Option to reopen splash and launch screen". The launch screen plays
+        // over the running app and lifts back onto this page; the welcome's pages follow it with
+        // the second row, opening on the reader's own settings (`RootAppearance.replayLaunch`).
+        Section {
+            ReplayLaunchRows()
+        } header: {
+            Text("REPLAY")
+        }
     }
 
     /// On while any tab shows its questions. The haptic rides the binding, not an `onChange`: hiding
@@ -1988,18 +1916,9 @@ struct AppearancePageView: View {
         )
     }
 
-    /// The examples name only the tabs this app has: Al-Adhan and Al-Quran share this file, and a
-    /// question about a tab the reader does not have would send them looking for it.
+    /// One line, then which tabs have hidden theirs, if any (but not all) have.
     private var helpShortcutsCaption: String {
-        #if HAS_ADHAN && HAS_QURAN
-        let intro = String(localized: "A few questions on each tab, each with the setting that answers it: Need Help Praying? on the prayer times opens Nagging Mode, and Need Help Reading? on the Quran answers with Arabic Beginner Mode. Each tab also has its own switch, on its settings page.")
-        #elseif HAS_ADHAN
-        let intro = String(localized: "A few questions on each tab, each with the setting that answers it: Need Help Praying? on the prayer times opens Nagging Mode. Each tab also has its own switch, on its settings page.")
-        #elseif HAS_QURAN
-        let intro = String(localized: "A few questions on each tab, each with the setting that answers it: Need Help Reading? on the Quran answers with Arabic Beginner Mode. Each tab also has its own switch, on its settings page.")
-        #else
-        let intro = String(localized: "A few questions on each tab, each with the setting that answers it. Each tab also has its own switch, on its settings page.")
-        #endif
+        let intro = String(localized: "A few questions on each tab, with their answers")
         let hidden = settings.hiddenHelpDoorTabs
         guard !hidden.isEmpty, hidden.count < HelpDoorArea.allCases.count else { return intro }
         let names = hidden.count == 1 ? hidden[0] : hidden.sentenceList { String(localized: "\($0.dropLast().joined(separator: ", ")) and \($0.last!)") }
@@ -2082,7 +2001,7 @@ struct SettingsAppearanceView: View {
             .pickerStyle(SegmentedPickerStyle())
             .onChange(of: settings.colorSchemeString) { _ in settings.hapticFeedback() }
 
-            SettingsCaption(String(localized: "System follows your device. Light theme in Light Mode, Dark theme in Dark Mode. Other themes are ignored."))
+            SettingsCaption(String(localized: "System follows your device's Light or Dark Mode"))
                 .padding(.vertical, 2)
         }
         #endif
@@ -2111,7 +2030,7 @@ struct SettingsAppearanceView: View {
             #endif
 
             #if os(iOS)
-            SettingsCaption(String(localized: "Anas ibn Malik (may Allah be pleased with him) said, “The most beloved of colors to the Messenger of Allah (peace be upon him) was green.” (aT-Tabaraani, al-Mu‘jam al-AwsaT 5731; graded hasan by al-Albani, as-Silsilah as-Sahihah 2054) (aT-Tabaraani, al-Mu‘jam al-AwsaT 5731; graded hasan by al-Albani, as-Silsilah as-Sahihah 2054)"))
+            SettingsCaption(String(localized: "Anas ibn Malik (may Allah be pleased with him) said, “The most beloved of colors to the Messenger of Allah (peace be upon him) was green.” (aT-Tabaraani, al-Mu‘jam al-AwsaT 5731; graded hasan by al-Albani, as-Silsilah as-Sahihah 2054)"))
                 .padding(.vertical, 2)
             #endif
         }
@@ -2119,7 +2038,7 @@ struct SettingsAppearanceView: View {
         #if os(iOS)
         if let openPage {
             SettingsGridTileRow {
-                ForEach(SettingsAppearancePage.allCases, id: \.self) { page in
+                ForEach(SettingsAppearancePage.rootPages, id: \.self) { page in
                     // By name alone, like the hub's tiles: the list's rows keep the caption.
                     SettingsGridTile(title: page.title, systemImage: page.systemImage,
                                      tint: SettingsTint.appearance, prominent: true) { openPage(page) }
@@ -2128,7 +2047,7 @@ struct SettingsAppearanceView: View {
             .padding(.vertical, 1)
         } else {
             // One List row each: a row may hold only one link.
-            ForEach(SettingsAppearancePage.allCases, id: \.self) { page in
+            ForEach(SettingsAppearancePage.rootPages, id: \.self) { page in
                 NavigationLink(destination: LazyDestination { AppearancePageView(page: page) }) {
                     SettingsRowLabel(title: page.title, systemImage: page.systemImage, subtitle: page.caption,
                                      tint: SettingsTint.appearance)
@@ -2433,80 +2352,44 @@ struct ProfileTilesSection: View {
 
 // MARK: - Simple Mode
 
-/// Simple Mode's one switch, directly under the Settings root's hub. The per-screen Advanced switches
-/// trim the SETTINGS screens; this trims the app's own chrome (Abu, 2026-10-07: "just make the app
-/// look less overwhelming and have a toggle to show more complicated stuff").
+/// Simple Mode's one switch, at the top of its page. The per-screen Advanced switches trim the
+/// SETTINGS screens; this trims the app's own chrome (Abu, 2026-10-07: "just make the app look less
+/// overwhelming and have a toggle to show more complicated stuff").
 ///
 /// One switch, app-wide, where Advanced is one per screen: Advanced answers "show me the rest of
 /// THIS screen", which is a question about the screen in front of you. Simple Mode answers "I find
 /// the app busy", which is not: hunting a dozen switches to settle it would be the clutter it is
 /// meant to remove.
 ///
-/// On the root the section ends with the What Moves Where row, the door to the Simple Mode page that
-/// lists every trim and where it went (Docs/Product/Simple Mode v2 Design.md, section 4.4). The page
-/// opens with this same section, without the row.
+/// A master switch's section has no header, as in the iOS Settings app; the page title names it. Its
+/// one caption line says what it does, and the footer the one worry it has to answer before it is
+/// turned on: nothing stops working, and the list below says where each thing went.
 struct SimpleModeSection: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    /// The What Moves Where row under the switch: on the Settings root, off on the page it opens.
-    var showsCatalogRow = true
-
-    /// The iPad/Mac split root's own copy of the row, a selection that fills the detail column as the
-    /// hub's rows do (`SettingsView.splitResourceLink`). Nil on the iPhone's list and grid roots, where
-    /// the row pushes the page.
-    var splitCatalogRow: AnyView? = nil
-
-    /// The row's title and symbol (the design's section 7), shared with the split root's copy.
-    static let catalogRowTitle = String(localized: "What Moves Where")
-    static let catalogRowImage = "list.bullet.rectangle"
 
     var body: some View {
-        Section(header: SectionIconHeader(String(localized: "SIMPLE MODE"), icon: "rectangle.compress.vertical")) {
-            SettingsToggle(String(localized: "Simple Mode"), caption: caption, isOn: $systemSettings.simpleMode)
-
-            // Its own row, one link per row: inside the switch's row, a tap anywhere there would push.
-            if showsCatalogRow {
-                if let splitCatalogRow {
-                    splitCatalogRow
-                } else {
-                    NavigationLink(destination: LazyDestination { SimpleModeSettingsView() }) {
-                        SettingsRowLabel(title: Self.catalogRowTitle, systemImage: Self.catalogRowImage)
-                    }
-                    .tint(settings.accentColor.color)
-                }
-            }
+        Section {
+            SettingsToggle(String(localized: "Simple Mode"), caption: String(localized: "Keep each tab to its essentials"),
+                           isOn: $systemSettings.simpleMode)
+        } footer: {
+            Text("Shortcuts move into the ⋯ menu at the top or into Settings, and the extras step aside. Nothing is turned off; the list below says where everything went.")
         }
-    }
-
-    /// Says what moves and, either way, that nothing stops working: the one worry a switch that
-    /// hides parts of the app has to answer before it is turned on. Short since the catalog page
-    /// exists: the row under it names every trim, so the caption no longer lists examples.
-    private var caption: String {
-        if settings.simpleMode {
-            // The page itself has no row under the switch, so its caption points at the list below.
-            if !showsCatalogRow {
-                return String(localized: "Each tab keeps to its essentials. Nothing is turned off; the list below says where everything went.")
-            }
-            return String(localized: "Each tab keeps to its essentials. Nothing is turned off; What Moves Where says where everything went.")
-        }
-        return String(localized: "Keeps each tab to its essentials: shortcuts move into the ⋯ menu at the top or into Settings, and the extras step aside. Nothing is turned off.")
     }
 }
 
 /// The Simple Mode page: the switch, then the live catalog of what Simple hides and where each thing
 /// went, one section per surface in the catalog's order (`SimpleTrim.grouped`, so a new trim lists
-/// itself here), then the two rules the catalog cannot show. The root's What Moves Where row, the
-/// search entry, the tip and the Islam tab's "Too Much on Screen?" door land here. The same in both
+/// itself here), then the two rules the catalog cannot show. The home's Simple Mode door, the search
+/// entry, the tip and the Islam tab's "Too Much on Screen?" door land here. The same in both
 /// modes: it is how someone in Full decides, and how someone in Simple finds a thing again.
 struct SimpleModeSettingsView: View {
     var body: some View {
         List {
             Group {
-                SimpleModeSection(showsCatalogRow: false)
+                SimpleModeSection()
 
                 ForEach(SimpleTrim.grouped, id: \.surface) { group in
-                    Section(header: SectionIconHeader(group.surface.title.localizedUppercase, icon: group.surface.systemImage)) {
+                    Section(header: Text(group.surface.title.localizedUppercase)) {
                         ForEach(group.entries) { entry in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(entry.title.localizedDigits)
@@ -2822,161 +2705,6 @@ struct AppLanguagePickerView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-#endif
-
-#if DEBUG && os(iOS)
-// MARK: - THROWAWAY: settings redesign probe (2026-12-13)
-//
-// Two layouts of the Settings home for Abu to compare, behind `-settingsProbe rootA|rootB`:
-// A is the proposed home (the areas, then GENERAL, HELP, ABOUT); B adds ESSENTIALS at the top, the
-// everyday settings themselves. English only on purpose (verbatim text, nothing reaches the string
-// catalog). Delete this extension and its call site once he has chosen.
-extension SettingsView {
-    static var settingsProbe: String? { launchValue("-settingsProbe") }
-
-    @ViewBuilder
-    func probeRootSections(split: Bool, essentials: Bool) -> some View {
-        ProfileTilesSection(rows: split || !Self.canPushProgrammatically) { door in
-            openDoor { profileDoor = door }
-        }
-
-        if essentials {
-            probeEssentialsSection
-        }
-
-        Group {
-            if usesGrid(split: split) {
-                settingsHubGridSection
-            } else {
-                settingsHubSection
-            }
-        }
-
-        Section(header: SectionIconHeader("GENERAL", icon: "gearshape.2.fill")) {
-            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .appearance) }) {
-                SettingsRowLabel(title: "Appearance", systemImage: "paintpalette.fill",
-                                 subtitle: "Theme, accent color, look and feel", tint: SettingsTint.appearance)
-            }
-            if !essentials {
-                languageRow
-            }
-            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .widgets) }) {
-                SettingsRowLabel(title: WidgetsSettingsSection.rowTitle, systemImage: WidgetsSettingsSection.rowImage,
-                                 subtitle: "Add and change widgets", tint: SettingsTint.appearance)
-            }
-            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .simpleMode) }) {
-                SettingsRowLabel(title: "Simple Mode", systemImage: "rectangle.compress.vertical",
-                                 subtitle: "Keep each tab to its essentials",
-                                 tint: SettingsTint.appearance, value: systemSettings.simpleMode ? "On" : "Off")
-            }
-        }
-        .tint(settings.accentColor.color)
-
-        Section(header: SectionIconHeader("HELP", icon: "lightbulb.fill")) {
-            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .tips(nil)) }) {
-                SettingsRowLabel(title: "Tips & Tricks", systemImage: "lightbulb.fill",
-                                 subtitle: "Unique features and things easy to miss", tint: SettingsTint.appearance)
-            }
-            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .tutorials) }) {
-                SettingsRowLabel(title: "Tutorials", systemImage: "graduationcap.fill",
-                                 subtitle: "Each tab from the basics", tint: SettingsTint.appearance)
-            }
-            whatsNewButton
-        }
-        .tint(settings.accentColor.color)
-
-        Section(header: SectionIconHeader("ABOUT", icon: "info.circle.fill")) {
-            NavigationLink(destination: LazyDestination { probeAboutPage }) {
-                SettingsRowLabel(title: "About Al-Islam", systemImage: "scroll.fill",
-                                 subtitle: "Credits, website, contact, version", tint: SettingsTint.credits)
-            }
-            leaveReviewButton
-            Button(role: .destructive) {} label: {
-                toolLabel("Reset All Settings", systemImage: "arrow.counterclockwise", chipTint: .red)
-            }
-        }
-        .tint(settings.accentColor.color)
-
-        AlIslamAppsSection()
-    }
-
-    /// The everyday settings, on the home itself: a menu where the choice is short, a door where the
-    /// choice needs its own page (the twenty methods, the reciters with their downloads).
-    private var probeEssentialsSection: some View {
-        Section(header: SectionIconHeader("ESSENTIALS", icon: "star.fill")) {
-            NavigationLink(destination: LazyDestination { SettingsSearchDestinationView.view(for: .prayerCalculation) }) {
-                SettingsRowLabel(title: "Prayer Times Method", systemImage: "function",
-                                 tint: SettingsTint.prayer, value: Self.probeShortName(settings.prayerCalculation))
-            }
-
-            Picker(selection: $adhanSettings.adhanNotificationSound) {
-                ForEach(Settings.supportedAlertTones) { option in
-                    Text(verbatim: option.title).tag(option.id)
-                }
-                ForEach(Settings.supportedAdhanRecordings) { option in
-                    Text(verbatim: option.title).tag(option.id)
-                }
-            } label: {
-                probePickerLabel("Adhan Sound", systemImage: "speaker.wave.2.fill", tint: SettingsTint.notifications)
-            }
-            .pickerStyle(.menu)
-
-            NavigationLink(destination: LazyDestination { ReciterListView().environmentObject(settings) }) {
-                SettingsRowLabel(title: "Reciter", systemImage: "headphones",
-                                 tint: SettingsTint.quran, value: Self.probeShortName(settings.reciter, keepParenthesis: false))
-            }
-
-            Picker(selection: Binding(get: { settings.quranPageMode }, set: { settings.quranPageMode = $0 })) {
-                Text(verbatim: "Text List").tag(false)
-                Text(verbatim: "Mushaf Pages").tag(true)
-            } label: {
-                probePickerLabel("Quran Layout", systemImage: "book.pages.fill", tint: SettingsTint.quran)
-            }
-            .pickerStyle(.menu)
-
-            Picker(selection: $appearanceSettings.colorSchemeString) {
-                Text(verbatim: "System").tag("system")
-                Text(verbatim: "Light").tag("light")
-                Text(verbatim: "Dark").tag("dark")
-                Text(verbatim: "Gray").tag("gray")
-                Text(verbatim: "Sepia").tag("sepia")
-            } label: {
-                probePickerLabel("Theme", systemImage: "circle.lefthalf.filled", tint: SettingsTint.appearance)
-            }
-            .pickerStyle(.menu)
-
-            languageRow
-        }
-        .tint(settings.accentColor.color)
-    }
-
-    private func probePickerLabel(_ title: String, systemImage: String, tint: Color) -> some View {
-        HStack(spacing: 12) {
-            AccentIconChip(systemImage: systemImage, tint: tint)
-            Text(verbatim: title)
-                .foregroundStyle(.primary)
-        }
-    }
-
-    /// "Islamic Society of North America (ISNA)" reads as "ISNA"; a reciter drops its "(Murattal)".
-    private static func probeShortName(_ name: String, keepParenthesis: Bool = true) -> String {
-        guard let open = name.firstIndex(of: "("), let close = name.lastIndex(of: ")"), open < close else { return name }
-        if keepParenthesis {
-            return String(name[name.index(after: open)..<close])
-        }
-        return name[..<open].trimmingCharacters(in: .whitespaces)
-    }
-
-    /// CREDITS, moved off the home onto a page of its own.
-    private var probeAboutPage: some View {
-        List {
-            creditsSection(grid: false)
-                .themedListRowBackground()
-        }
-        .applyConditionalListStyle()
-        .navigationTitle(Text(verbatim: "About Al-Islam"))
     }
 }
 #endif

@@ -1,9 +1,12 @@
 import SwiftUI
 
-// The drawings a grammar lesson shows, by `GrammarFigure` case. The figure views themselves still sit
-// in the old page files (ArabicGrammarViews.swift, ArabicGrammarMorePages.swift) until those pages are
-// deleted; then they move here. Phone only: the watch's compact lesson leaves figures out.
+// The drawings the grammar lessons show (`GrammarFigure`, drawn by `GrammarFigureView`), the colours they
+// share, and the Grammar Terms page. They outlived the old grammar pages when the course replaced them
+// (2026-12-13).
 
+// MARK: - The figure a lesson names
+
+/// Draws a `GrammarFigure`. Phone only: the watch's compact lesson leaves figures out.
 #if os(iOS)
 struct GrammarFigureView: View {
     let figure: GrammarFigure
@@ -53,3 +56,1211 @@ struct GrammarFigureView: View {
     }
 }
 #endif
+
+// MARK: - Pronouns
+
+/// One pronoun: the word on its own, and the ending it becomes, shown on رَبّ (Lord).
+struct PronounEntry {
+    let alone: String
+    let readingAlone: String
+    let example: String
+    let readingExample: String
+    /// The ending inside `example`, tinted.
+    let ending: String
+    let person: String
+    let gloss: String
+
+    static let first: [PronounEntry] = [
+        PronounEntry(alone: "أَنَا", readingAlone: "anaa", example: "رَبِّي", readingExample: "rabbee", ending: "ي",
+                     person: String(localized: "I"), gloss: String(localized: "my Lord")),
+        PronounEntry(alone: "نَحۡنُ", readingAlone: "naHnu", example: "رَبُّنَا", readingExample: "rabbunaa", ending: "نَا",
+                     person: String(localized: "we"), gloss: String(localized: "our Lord")),
+    ]
+
+    static let second: [PronounEntry] = [
+        PronounEntry(alone: "أَنتَ", readingAlone: "anta", example: "رَبُّكَ", readingExample: "rabbuka", ending: "كَ",
+                     person: String(localized: "you, one man"), gloss: String(localized: "your Lord")),
+        PronounEntry(alone: "أَنتِ", readingAlone: "anti", example: "رَبُّكِ", readingExample: "rabbuki", ending: "كِ",
+                     person: String(localized: "you, one woman"), gloss: String(localized: "your Lord")),
+        PronounEntry(alone: "أَنتُمَا", readingAlone: "antumaa", example: "رَبُّكُمَا", readingExample: "rabbukumaa", ending: "كُمَا",
+                     person: String(localized: "you two"), gloss: String(localized: "your Lord")),
+        PronounEntry(alone: "أَنتُمۡ", readingAlone: "antum", example: "رَبُّكُمۡ", readingExample: "rabbukum", ending: "كُمۡ",
+                     person: String(localized: "you all"), gloss: String(localized: "your Lord")),
+        PronounEntry(alone: "أَنتُنَّ", readingAlone: "antunna", example: "رَبُّكُنَّ", readingExample: "rabbukunna", ending: "كُنَّ",
+                     person: String(localized: "you all, women only"), gloss: String(localized: "your Lord")),
+    ]
+
+    static let third: [PronounEntry] = [
+        PronounEntry(alone: "هُوَ", readingAlone: "huwa", example: "رَبُّهُ", readingExample: "rabbuhu", ending: "هُ",
+                     person: String(localized: "he, it"), gloss: String(localized: "his Lord")),
+        PronounEntry(alone: "هِيَ", readingAlone: "hiya", example: "رَبُّهَا", readingExample: "rabbuhaa", ending: "هَا",
+                     person: String(localized: "she, it"), gloss: String(localized: "her Lord")),
+        PronounEntry(alone: "هُمَا", readingAlone: "humaa", example: "رَبُّهُمَا", readingExample: "rabbuhumaa", ending: "هُمَا",
+                     person: String(localized: "they two"), gloss: String(localized: "their Lord")),
+        PronounEntry(alone: "هُمۡ", readingAlone: "hum", example: "رَبُّهُمۡ", readingExample: "rabbuhum", ending: "هُمۡ",
+                     person: String(localized: "they"), gloss: String(localized: "their Lord")),
+        PronounEntry(alone: "هُنَّ", readingAlone: "hunna", example: "رَبُّهُنَّ", readingExample: "rabbuhunna", ending: "هُنَّ",
+                     person: String(localized: "they, women only"), gloss: String(localized: "their Lord")),
+    ]
+}
+
+/// The two Arabic columns of a pronoun row share one width, so the rows line up as a table under
+/// the section header's column names.
+enum PronounColumns {
+    static let width: CGFloat = 78
+    static let spacing: CGFloat = 10
+}
+
+/// A pronoun section's header: its name, then the two column names over the Arabic, right to left
+/// like the columns (alone first, the ending after). One word each: "AS AN ENDING" truncated at 78 pt.
+struct PronounColumnsHeader: View {
+    @ScaledMetric(relativeTo: .title2) private var columnWidth = PronounColumns.width
+    let title: String
+
+    var body: some View {
+        HStack(alignment: .lastTextBaseline, spacing: PronounColumns.spacing) {
+            // The section's name wraps at a large text size rather than shrinking (Abu, 2026-12-10).
+            Text(title)
+                .wrapOnPhone(lines: 3, watchScale: 0.7)
+            Spacer(minLength: 8)
+            // The column names keep their columns' fixed widths, and the shrink that guards them.
+            Group {
+                Text("ENDING")
+                    .frame(width: columnWidth)
+                Text("ALONE")
+                    .frame(width: columnWidth)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+        }
+    }
+}
+
+/// One pronoun on its own and as an ending: the person and the example's meaning leading, the two
+/// Arabic columns trailing in fixed widths (a selection's play button can never squeeze them), each
+/// with its reading under it. Tap to select; the voice says both.
+struct PronounRow: View {
+    @Environment(\.appearance) private var appearance
+    /// Snapshotted at creation (the NameRow rule): the page observes the slices and rebuilds the rows.
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+    @ObservedObject private var selection = ArabicPracticeSelection.shared
+    @ScaledMetric(relativeTo: .title2) private var columnWidth = PronounColumns.width
+
+    let entry: PronounEntry
+
+    var body: some View {
+        let id = "pronoun:" + entry.alone
+        let isSelected = selection.isSelected(id)
+        let ending = GrammarTint.ranges(of: [entry.ending], in: entry.example)
+
+        return HStack(alignment: .center, spacing: PronounColumns.spacing) {
+            if isSelected {
+                PracticeListenButton(text: "\(entry.alone)، \(entry.example)")
+            }
+
+            if !hideEnglish {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.person)
+                        .font(.subheadline.weight(.semibold))
+
+                    Text(entry.gloss)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 4)
+
+            cell(Text(GrammarTint.attributed(entry.example, ranges: ending, color: appearance.accent)),
+                 reading: entry.readingExample)
+
+            cell(Text(entry.alone).foregroundColor(appearance.accent), reading: entry.readingAlone)
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
+        .onTapGesture {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut) { selection.toggle(id) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(isSelected
+            ? String(localized: "\(entry.person), \(entry.gloss), selected")
+            : String(localized: "\(entry.person), \(entry.gloss)"))
+    }
+
+    private func cell(_ arabic: Text, reading: String) -> some View {
+        VStack(spacing: 0) {
+            arabic
+                .font(useFontArabic ? appearance.islamArabicFont(base: 24, relativeTo: .title2) : .title2)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+
+            // The two columns' readings are equals: they wrap, never shrink one by one (Abu, 2026-12-10).
+            if !hideEnglish {
+                Text(reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .wrapOnPhone(watchScale: 0.6)
+            }
+        }
+        .frame(width: columnWidth)
+    }
+}
+
+// MARK: - Cases
+
+/// The name of Allah in its three cases, a card each, right to left from raf\u{2018}: the word with its
+/// last letter tinted, the mark's name and the case's (`GrammarNounView.oneWordSection`). CaseGrid's
+/// cards with one word in place of the two rows.
+struct EndingTrio: View {
+    @Environment(\.appearance) private var appearance
+    /// The name of Allah in its three endings, or haadhaa, mabnee, the same in all three jobs.
+    enum Kind { case moving, fixed }
+    var kind: Kind = .moving
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    private struct Ending {
+        let word: String
+        let ending: String
+        let reading: String
+        let mark: String
+        let state: String
+    }
+
+    private var endings: [Ending] {
+        if kind == .fixed {
+            let fixed = String(localized: "fixed")
+            return [
+                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "Raf\u{2018}")),
+                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "NaSb")),
+                Ending(word: "هَٰذَا", ending: "", reading: "haadhaa", mark: fixed, state: String(localized: "Jarr")),
+            ]
+        }
+        return [
+            Ending(word: "ٱللَّهُ", ending: "هُ", reading: "allaahu", mark: String(localized: "damma"), state: String(localized: "Raf\u{2018}")),
+            Ending(word: "ٱللَّهَ", ending: "هَ", reading: "allaaha", mark: String(localized: "fatha"), state: String(localized: "NaSb")),
+            Ending(word: "ٱللَّهِ", ending: "هِ", reading: "allaahi", mark: String(localized: "kasra"), state: String(localized: "Jarr")),
+        ]
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(endings, id: \.state) { ending in
+                VStack(spacing: 3) {
+                    // A fixed word has no ending to light: the empty piece tints nothing.
+                    Text(GrammarTint.attributed(ending.word, ranges: ending.ending.isEmpty ? [] : GrammarTint.ranges(of: [ending.ending], in: ending.word), color: appearance.accent))
+                        .font(useFontArabic ? appearance.islamArabicFont(base: 30, relativeTo: .title) : .title)
+                        .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                        .arabicLetterTypeFloor(steps: letterSizeSteps)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.4)
+
+                    if !hideEnglish {
+                        Text(ending.reading)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                    }
+
+                    Text(ending.mark)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(appearance.accent)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(appearance.accent.opacity(0.14)))
+
+                    Text(ending.state)
+                        .font(.caption2.weight(.medium))
+                        .foregroundColor(.secondary)
+                }
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.vertical, 10)
+                .padding(.horizontal, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(appearance.accent.opacity(0.08))
+                )
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Right to left, like the script: raf\u{2018} first, on the right, as in the six endings above.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
+    }
+}
+
+/// The six endings at a glance: a column per case, right to left from raf\u{2018}; ٱلۡكِتَاب with its
+/// one mark on top, كِتَاب with its tanween underneath, the ending tinted in each.
+struct CaseGrid: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    private struct Column {
+        let name: String
+        let definite: String
+        let definiteReading: String
+        let definiteEnding: String
+        let definiteMark: String
+        let indefinite: String
+        let indefiniteReading: String
+        let indefiniteEnding: String
+        let indefiniteMark: String
+    }
+
+    private var columns: [Column] {
+        [
+            Column(name: String(localized: "Raf\u{2018}"),
+                   definite: "ٱلۡكِتَابُ", definiteReading: "al-kitaabu", definiteEnding: "بُ", definiteMark: String(localized: "damma"),
+                   indefinite: "كِتَابٌ", indefiniteReading: "kitaabun", indefiniteEnding: "بٌ", indefiniteMark: String(localized: "dammatayn")),
+            Column(name: String(localized: "NaSb"),
+                   definite: "ٱلۡكِتَابَ", definiteReading: "al-kitaaba", definiteEnding: "بَ", definiteMark: String(localized: "fatha"),
+                   indefinite: "كِتَابًا", indefiniteReading: "kitaaban", indefiniteEnding: "بًا", indefiniteMark: String(localized: "fathatayn")),
+            Column(name: String(localized: "Jarr"),
+                   definite: "ٱلۡكِتَابِ", definiteReading: "al-kitaabi", definiteEnding: "بِ", definiteMark: String(localized: "kasra"),
+                   indefinite: "كِتَابٍ", indefiniteReading: "kitaabin", indefiniteEnding: "بٍ", indefiniteMark: String(localized: "kasratayn")),
+        ]
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ForEach(columns, id: \.definite) { column in
+                VStack(spacing: 3) {
+                    Text(column.name)
+                        .font(.subheadline.weight(.semibold))
+
+                    word(column.definite, ending: column.definiteEnding, reading: column.definiteReading, mark: column.definiteMark)
+
+                    Divider()
+                        .padding(.vertical, 3)
+
+                    word(column.indefinite, ending: column.indefiniteEnding, reading: column.indefiniteReading, mark: column.indefiniteMark)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .padding(.vertical, 10)
+                .padding(.horizontal, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(appearance.accent.opacity(0.08))
+                )
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Right to left, like the script: raf\u{2018} first, on the right.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
+    }
+
+    private func word(_ arabic: String, ending: String, reading: String, mark: String) -> some View {
+        VStack(spacing: 1) {
+            Text(GrammarTint.attributed(arabic, ranges: GrammarTint.ranges(of: [ending], in: arabic), color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: 24, relativeTo: .title2) : .title2)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+
+            if !hideEnglish {
+                Text(reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+
+            Text(mark)
+                .font(.caption.weight(.medium))
+                .foregroundColor(appearance.accent)
+        }
+        // The readings and marks (the Arabic keeps its own one line): the three columns' words are
+        // equals, so they wrap rather than shrink one by one (Abu, 2026-12-10: "it's chopped").
+        .multilineTextAlignment(.center)
+        .wrapOnPhone(watchScale: 0.6)
+    }
+}
+
+// MARK: - Plurals
+
+/// The three kinds of plural side by side, the noun page's word kinds' cards: the page opens on them.
+struct PluralKindsStrip: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            GrammarCard(specimen: "مُسۡلِمُونَ", reading: "muslimoona",
+                        title: String(localized: "Sound masculine"), caption: String(localized: "for men: adds an ending"))
+            GrammarCard(specimen: "مُسۡلِمَاتٌ", reading: "muslimaatun",
+                        title: String(localized: "Sound feminine"), caption: String(localized: "for women, and words with ة"))
+            GrammarCard(specimen: "رِجَالٌ", reading: "rijaalun",
+                        title: String(localized: "Broken"), caption: String(localized: "for anyone: reshapes the word"))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Right to left, like the script: the sound masculine first, on the right.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
+    }
+}
+
+/// One, two, and three or more, for a man and for a woman: two rows read from the right, the ending
+/// that changes tinted in each word.
+struct PluralCountLadder: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    private struct Step {
+        let word: String
+        let ending: String
+        let reading: String
+        let count: String
+    }
+
+    private struct Line {
+        let title: String
+        let arabicTitle: String
+        let steps: [Step]
+    }
+
+    private var lines: [Line] {
+        [
+            Line(title: String(localized: "Masculine"), arabicTitle: "مُذَكَّر", steps: [
+                Step(word: "مُسۡلِمٌ", ending: "", reading: "muslimun", count: String(localized: "one")),
+                Step(word: "مُسۡلِمَانِ", ending: "انِ", reading: "muslimaani", count: String(localized: "two")),
+                Step(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimoona", count: String(localized: "three or more")),
+            ]),
+            Line(title: String(localized: "Feminine"), arabicTitle: "مُؤَنَّث", steps: [
+                Step(word: "مُسۡلِمَةٌ", ending: "ةٌ", reading: "muslimatun", count: String(localized: "one")),
+                Step(word: "مُسۡلِمَتَانِ", ending: "تَانِ", reading: "muslimataani", count: String(localized: "two")),
+                Step(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimaatun", count: String(localized: "three or more")),
+            ]),
+        ]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(lines, id: \.arabicTitle) { line in
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        Text(line.title.localizedUppercase)
+                            .font(.caption.weight(.semibold))
+                        Text(line.arabicTitle)
+                            .islamArabicFace(base: 12, relativeTo: .caption)
+                            .font(.caption)
+                    }
+                    .foregroundColor(.secondary)
+
+                    HStack(alignment: .center, spacing: 4) {
+                        ForEach(Array(line.steps.enumerated()), id: \.offset) { index, step in
+                            if index > 0 {
+                                // Forward in a right-to-left row points left, toward the larger number.
+                                Image(systemName: "chevron.forward")
+                                    .font(.caption2.weight(.bold))
+                                    .foregroundColor(appearance.accent.opacity(0.7))
+                                    .accessibilityHidden(true)
+                            }
+                            cell(step)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    // Right to left, like the script: one on the right.
+                    .environment(\.layoutDirection, .rightToLeft)
+                }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func cell(_ step: Step) -> some View {
+        let ranges = step.ending.isEmpty ? [] : GrammarTint.ranges(of: [step.ending], in: step.word)
+        return VStack(spacing: 2) {
+            Text(GrammarTint.attributed(step.word, ranges: ranges, color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+
+            if !hideEnglish {
+                Text(verbatim: step.reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+
+            Text(step.count)
+                .font(.caption.weight(.medium))
+                .foregroundColor(appearance.accent)
+        }
+        // The readings and counts (the Arabic keeps its own one line) are the three cells' equals:
+        // "three or more" wraps rather than shrinking beside "one" (Abu, 2026-12-10: "it's chopped").
+        .multilineTextAlignment(.center)
+        .wrapOnPhone(watchScale: 0.6)
+        // The row's cells one height, whichever wraps.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(appearance.accent.opacity(0.08))
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// How a word is built, drawn as a sum read from the right: the singular, the ending added (and for a
+/// woman's word, the ة taken off), and the plural it makes, its new ending tinted. A reading under
+/// each piece, and a caption naming the case the line is for.
+struct PluralRecipe: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    enum Piece {
+        case word(String, reading: String)
+        case ending(String, reading: String)
+        case result(String, ending: String, reading: String)
+        case plus, minus, equals
+
+        var reading: String? {
+            switch self {
+            case .word(_, let reading), .ending(_, let reading), .result(_, _, let reading): return reading
+            case .plus: return "+"
+            case .minus: return "\u{2212}"
+            case .equals: return "="
+            }
+        }
+    }
+
+    let caption: String
+    let pieces: [Piece]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(caption)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(Array(pieces.enumerated()), id: \.offset) { _, piece in
+                    view(for: piece)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            // Right to left, like the script: the singular first, on the right.
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(caption + ": " + pieces.compactMap(\.reading).joined(separator: " "))
+    }
+
+    @ViewBuilder
+    private func view(for piece: Piece) -> some View {
+        switch piece {
+        case .word(let arabic, let reading):
+            chip(Text(arabic), reading: reading, fill: Color.primary.opacity(0.06), stroke: .clear)
+        case .ending(let arabic, let reading):
+            chip(Text(arabic).foregroundColor(appearance.accent), reading: reading,
+                 fill: appearance.accent.opacity(0.12), stroke: appearance.accent.opacity(0.35))
+        case .result(let arabic, let ending, let reading):
+            chip(Text(GrammarTint.attributed(arabic, ranges: GrammarTint.ranges(of: [ending], in: arabic), color: appearance.accent)),
+                 reading: reading, fill: appearance.accent.opacity(0.08), stroke: appearance.accent.opacity(0.6))
+        case .plus:
+            operatorSymbol("plus")
+        case .minus:
+            operatorSymbol("minus")
+        case .equals:
+            operatorSymbol("equal")
+        }
+    }
+
+    private func chip(_ text: Text, reading: String, fill: Color, stroke: Color) -> some View {
+        VStack(spacing: 2) {
+            text
+                .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+                .padding(.horizontal, 8)
+                .padding(.vertical, useFontArabic ? 2 : 6)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(fill))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(stroke, lineWidth: 1))
+
+            if !hideEnglish {
+                Text(verbatim: reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+        }
+    }
+
+    private func operatorSymbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.caption.weight(.bold))
+            .foregroundColor(.secondary)
+            // One box for all three, so the short minus centres where the plus and equals do.
+            .frame(width: 14, height: 14)
+            // Level with the chips' Arabic, not with their readings under them.
+            .padding(.top, useFontArabic ? 12 : 14)
+    }
+}
+
+/// The three cases of a plural kind in columns read from the right, raf\u{2018} first. Where naSb and jarr
+/// share their ending (both sound plurals) the two columns are one cell, so the diagram says it.
+struct PluralCaseTable: View {
+    @Environment(\.appearance) private var appearance
+    /// The interface's own direction, for the row names: the table itself runs right to left.
+    @Environment(\.layoutDirection) private var interfaceDirection
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    enum Kind: CaseIterable {
+        case masculine, feminine, broken
+
+        var title: String {
+            switch self {
+            case .masculine: return String(localized: "Sound masculine")
+            case .feminine: return String(localized: "Sound feminine")
+            case .broken: return String(localized: "Broken")
+            }
+        }
+
+        /// Raf\u{2018}, then naSb and jarr: one entry for the two where they share an ending.
+        var cells: [Cell] {
+            switch self {
+            case .masculine:
+                return [Cell(word: "مُسۡلِمُونَ", ending: "ونَ", reading: "muslimoona", mark: String(localized: "waaw")),
+                        Cell(word: "مُسۡلِمِينَ", ending: "ينَ", reading: "muslimeena", mark: String(localized: "yaa, for both"))]
+            case .feminine:
+                return [Cell(word: "مُسۡلِمَاتٌ", ending: "اتٌ", reading: "muslimaatun", mark: String(localized: "dammatayn")),
+                        Cell(word: "مُسۡلِمَاتٍ", ending: "اتٍ", reading: "muslimaatin", mark: String(localized: "kasratayn, for both"))]
+            case .broken:
+                return [Cell(word: "رِجَالٌ", ending: "لٌ", reading: "rijaalun", mark: String(localized: "dammatayn")),
+                        Cell(word: "رِجَالًا", ending: "لًا", reading: "rijaalan", mark: String(localized: "fathatayn")),
+                        Cell(word: "رِجَالٍ", ending: "لٍ", reading: "rijaalin", mark: String(localized: "kasratayn"))]
+            }
+        }
+    }
+
+    struct Cell {
+        let word: String
+        let ending: String
+        let reading: String
+        let mark: String
+    }
+
+    let kinds: [Kind]
+
+    var body: some View {
+        Grid(horizontalSpacing: 6, verticalSpacing: 6) {
+            GridRow {
+                caseName(String(localized: "Raf\u{2018}"))
+                caseName(String(localized: "NaSb"))
+                caseName(String(localized: "Jarr"))
+            }
+
+            ForEach(kinds, id: \.self) { kind in
+                // A lone kind is named by its section; several need their names.
+                if kinds.count > 1 {
+                    Text(kind.title.localizedUppercase)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .environment(\.layoutDirection, interfaceDirection)
+                        .padding(.top, 4)
+                }
+
+                GridRow {
+                    let cells = kind.cells
+                    ForEach(Array(cells.enumerated()), id: \.offset) { index, item in
+                        cell(item)
+                            .gridCellColumns(cells.count == 2 && index == 1 ? 2 : 1)
+                    }
+                }
+            }
+        }
+        // Right to left, like the script: raf\u{2018} first, on the right.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
+    }
+
+    private func caseName(_ name: String) -> some View {
+        Text(name)
+            .font(.subheadline.weight(.semibold))
+            .frame(maxWidth: .infinity)
+    }
+
+    private func cell(_ item: Cell) -> some View {
+        VStack(spacing: 1) {
+            Text(GrammarTint.attributed(item.word, ranges: GrammarTint.ranges(of: [item.ending], in: item.word), color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+
+            if !hideEnglish {
+                Text(verbatim: item.reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+
+            Text(item.mark)
+                .font(.caption.weight(.medium))
+                .foregroundColor(appearance.accent)
+        }
+        // The readings and marks (the Arabic keeps its own one line) are the table's equals: "kasratayn,
+        // for both" wraps rather than shrinking beside "dammatayn" (Abu, 2026-12-10: "it's chopped").
+        .multilineTextAlignment(.center)
+        .wrapOnPhone(watchScale: 0.6)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(appearance.accent.opacity(0.08))
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A broken plural beside its singular, read from the right: the root letters tinted in both, so the
+/// eye sees them stay put while the shape around them changes, and under each the pattern it follows,
+/// written on ف ع ل with those three tinted the same way. Tap to select; the voice says both.
+struct BrokenPluralRow: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+    @ObservedObject private var selection = ArabicPracticeSelection.shared
+
+    let singular: String
+    let plural: String
+    /// The root letters, bare: each letter of a form whose base is one of these is tinted.
+    let root: String
+    let singularPattern: String
+    let pluralPattern: String
+    let reading: String
+    let gloss: String
+
+    var body: some View {
+        let id = "plural:" + singular
+        let isSelected = selection.isSelected(id)
+
+        return HStack(alignment: .center, spacing: 12) {
+            if isSelected {
+                PracticeListenButton(text: "\(singular)، \(plural)")
+            }
+
+            if !hideEnglish {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: reading)
+                        .font(.subheadline.weight(.semibold))
+                    Text(gloss)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 8)
+
+            HStack(alignment: .center, spacing: 10) {
+                form(singular, pattern: singularPattern)
+                // Forward in a right-to-left row points left, from the singular to the plural.
+                Image(systemName: "arrow.forward")
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(.secondary)
+                    .accessibilityHidden(true)
+                form(plural, pattern: pluralPattern)
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+        .padding(.vertical, 2)
+        .contentShape(Rectangle())
+        .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
+        .onTapGesture {
+            Settings.shared.hapticFeedback()
+            withAnimation(.easeInOut) { selection.toggle(id) }
+        }
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(isSelected ? String(localized: "\(reading), \(gloss), selected") : String(localized: "\(reading), \(gloss)"))
+    }
+
+    private func form(_ word: String, pattern: String) -> some View {
+        VStack(spacing: 1) {
+            Text(RootTint.attributed(word, root: root, color: appearance.accent))
+                .font(useFontArabic ? appearance.islamArabicFont(base: 24, relativeTo: .title2) : .title2)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+
+            Text(RootTint.attributed(pattern, root: "فعل", color: appearance.accent.opacity(0.75)))
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+        }
+    }
+}
+
+// MARK: - Colours, cards and word kinds
+
+/// Tints the letters of a word that belong to its root: each Character (a letter with its marks) whose
+/// base letter is one of `root`'s, so a vowel never splits from its letter.
+enum RootTint {
+    static func attributed(_ word: String, root: String, color: Color) -> AttributedString {
+        let letters = Set(root.unicodeScalars)
+        var attributed = AttributedString()
+        for character in word {
+            var piece = AttributedString(String(character))
+            if let base = character.unicodeScalars.first, letters.contains(base) {
+                piece.foregroundColor = color
+            }
+            attributed += piece
+        }
+        return attributed
+    }
+}
+
+/// Finds and tints the part of an Arabic phrase a grammar row is about.
+enum GrammarTint {
+    /// The ranges of each piece in `text`, matched Character by Character. A Character is a letter
+    /// with its marks, so a match always starts and ends on whole letters (a tinted ending never splits
+    /// a letter from its vowel), and Character equality is canonical, so a piece typed fatha-then-shaddah
+    /// still finds the Quran text's shaddah-then-fatha.
+    static func ranges(of pieces: [String], in text: String, every: Bool = false) -> [Range<String.Index>] {
+        let characters = Array(text)
+        let starts = Array(text.indices) + [text.endIndex]
+        var found: [Range<String.Index>] = []
+        for piece in pieces {
+            let target = Array(piece)
+            guard !target.isEmpty, target.count <= characters.count else { continue }
+            var matches: [Int] = []
+            for start in 0...(characters.count - target.count)
+            where characters[start..<(start + target.count)].elementsEqual(target) {
+                matches.append(start)
+            }
+            for start in every ? matches : Array(matches.suffix(1)) {
+                found.append(starts[start]..<starts[start + target.count])
+            }
+        }
+        return found
+    }
+
+    /// `text` with `ranges` in `color`: one attributed string, so the letters still join across a tint.
+    /// With `highlightAllah`, the name of Allah is red first (Islam Settings' Highlight Allah, as
+    /// `Text.islamArabic` paints it) and the tint goes over it only where a row is ABOUT that word, the
+    /// way a tajweed rule's paint outranks the name in the readers.
+    static func attributed(_ text: String, ranges: [Range<String.Index>], color: Color,
+                           highlightAllah: Bool = false) -> AttributedString {
+        var attributed = Text.islamHighlighted(text, highlightAllah: highlightAllah) ?? AttributedString(text)
+        for range in ranges {
+            if let start = AttributedString.Index(range.lowerBound, within: attributed),
+               let end = AttributedString.Index(range.upperBound, within: attributed) {
+                attributed[start..<end].foregroundColor = color
+            }
+        }
+        return attributed
+    }
+}
+
+/// A tile in a grammar page's strip: an Arabic specimen and its reading over a title and a caption,
+/// the Hamzatul WaSl page's two-hamza card. `isCurrent` fills it, for the page you are on.
+struct GrammarCard: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var hideEnglish: Bool = Settings.shared.hideEnglishInArabicLetters
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    let specimen: String
+    let reading: String
+    let title: String
+    let caption: String
+    var isCurrent = false
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Text(specimen)
+                .font(useFontArabic ? appearance.islamArabicFont(base: 28, relativeTo: .title) : .title)
+                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                .foregroundColor(appearance.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+
+            if !hideEnglish {
+                Text(reading)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .multilineTextAlignment(.center)
+
+            if !hideEnglish {
+                Text(caption)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.vertical, 8)
+        .padding(.horizontal, 6)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(appearance.accent.opacity(isCurrent ? 0.2 : 0.08))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(appearance.accent.opacity(isCurrent ? 0.6 : 0), lineWidth: 1.5)
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The three kinds of word, the page's own filled: the noun, verb and harf pages open on it, so each
+/// says where it sits among the other two.
+struct WordKindsStrip: View {
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+    let current: ArabicGrammarTopic
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            GrammarCard(specimen: ArabicGrammarTopic.noun.specimen, reading: "ism",
+                        title: String(localized: "Noun"), caption: String(localized: "a name: a person, a thing, an idea"),
+                        isCurrent: current == .noun)
+            GrammarCard(specimen: ArabicGrammarTopic.verb.specimen, reading: "fi\u{2018}l",
+                        title: String(localized: "Verb"), caption: String(localized: "an action, in a time"),
+                        isCurrent: current == .verb)
+            // "Particle" under the reading Harf, so the tile does not say Harf twice. Dotted keys here and on
+            // the verb page's cards: the catalog's plain "Particle" and "Command" are the word-grammar
+            // card's لام الحرف and لام الأمر (Localization Guide, "Two meanings, two keys").
+            GrammarCard(specimen: ArabicGrammarTopic.harf.specimen, reading: "Harf",
+                        title: String(localized: "grammar.particle", defaultValue: "Particle"), caption: String(localized: "a link: in, from, and"),
+                        isCurrent: current == .harf)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        // Right to left, like the script: the noun first, on the right.
+        .environment(\.layoutDirection, .rightToLeft)
+        .padding(.vertical, 4)
+    }
+}
+
+// MARK: - Negation, parsing and counts
+
+/// Which word of no goes with which time: maa and lam over the past, laa over now, lan over what is to
+/// come, on one arrow that runs the way the interface reads (right to left in Arabic and Urdu).
+struct NegationTimeline: View {
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    private struct Stop: Identifiable {
+        let id: String
+        let words: [String]
+        let time: String
+    }
+
+    private var stops: [Stop] {
+        [
+            Stop(id: "past", words: ["مَا", "لَمۡ"], time: String(localized: "grammar.past", defaultValue: "Past")),
+            Stop(id: "now", words: ["لَا"], time: String(localized: "Now")),
+            Stop(id: "future", words: ["لَنۡ"], time: String(localized: "Future")),
+        ]
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(spacing: 6) {
+            HStack(spacing: 0) {
+                ForEach(stops) { stop in
+                    HStack(spacing: 6) {
+                        // Right to left inside a stop: maa, then lam.
+                        ForEach(stop.words, id: \.self) { word in
+                            Text(word)
+                                .font(useFontArabic ? appearance.islamArabicFont(base: 24, relativeTo: .title2) : .title2)
+                                .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                                .arabicLetterTypeFloor(steps: letterSizeSteps)
+                                .foregroundColor(accent)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 4)
+                                .background(Capsule().fill(accent.opacity(0.14)))
+                        }
+                    }
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .frame(maxWidth: .infinity)
+                }
+            }
+
+            // The arrow of time: three equal stretches with a tick between each, pointing on.
+            HStack(spacing: 0) {
+                ForEach(Array(stops.enumerated()), id: \.element.id) { index, _ in
+                    Rectangle().fill(accent.opacity(0.55)).frame(height: 2)
+                    if index < stops.count - 1 {
+                        Rectangle().fill(accent.opacity(0.55)).frame(width: 2, height: 12)
+                    }
+                }
+            }
+            .overlay(
+                Image(systemName: "chevron.forward")
+                    .font(.footnote.weight(.bold))
+                    .foregroundColor(accent.opacity(0.8))
+                    .offset(x: 3),
+                alignment: .trailing
+            )
+
+            HStack(spacing: 0) {
+                ForEach(stops) { stop in
+                    Text(stop.time)
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Past: maa and lam. Now: laa. Future: lan."))
+    }
+}
+
+/// One ayah's words across the top, right to left, and under each its kind, its job, its case and the
+/// sign that shows it: the four questions of i'raab as a table.
+struct IraabGrid: View {
+    struct Word: Identifiable {
+        var id: String { arabic }
+        let arabic: String
+        let kind: String
+        let job: String
+        let state: String
+        let sign: String
+    }
+
+    @Environment(\.appearance) private var appearance
+    var letterSizeSteps: Int = Settings.shared.arabicLetterSizeIndex
+    var useFontArabic: Bool = Settings.shared.useFontArabic
+
+    let words: [Word]
+    private let labelWidth: CGFloat = 44
+
+    private var rows: [(label: String, cell: (Word) -> String)] {
+        [
+            (String(localized: "Kind"), { $0.kind }),
+            (String(localized: "Job"), { $0.job }),
+            (String(localized: "Case"), { $0.state }),
+            (String(localized: "Sign"), { $0.sign }),
+        ]
+    }
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 4) {
+                Color.clear.frame(width: labelWidth, height: 1)
+                HStack(spacing: 4) {
+                    ForEach(words) { word in
+                        Text(word.arabic)
+                            .font(useFontArabic ? appearance.islamArabicFont(base: 22, relativeTo: .title3) : .title3)
+                            .arabicFontDesign(custom: useFontArabic && appearance.islamUsesCustomArabicFace)
+                            .arabicLetterTypeFloor(steps: letterSizeSteps)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                // Right to left, like the ayah: wa on the right.
+                .environment(\.layoutDirection, .rightToLeft)
+            }
+
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                HStack(spacing: 4) {
+                    Text(row.label)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(width: labelWidth, alignment: .leading)
+                    HStack(spacing: 4) {
+                        ForEach(words) { word in
+                            let text = row.cell(word)
+                            Text(text)
+                                .font(.caption.weight(index >= 2 ? .semibold : .regular))
+                                .foregroundColor(index >= 2 ? accent : .primary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .padding(.vertical, 3)
+                                .frame(maxWidth: .infinity)
+                                .background(
+                                    Capsule().fill(text.isEmpty ? Color.clear : accent.opacity(index >= 2 ? 0.14 : 0.07))
+                                )
+                        }
+                    }
+                    .environment(\.layoutDirection, .rightToLeft)
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One count per row: the chart kit's ranked bars on the phone, the figures alone on the watch,
+/// which has no chart kit.
+struct GrammarCountChart: View {
+    struct Row: Identifiable {
+        let id: String
+        let label: String
+        let count: Int
+    }
+
+    let title: String
+    var note: String? = nil
+    let rows: [Row]
+    /// What each row is a share of, for VoiceOver.
+    let total: Int
+    var emphasized: Int? = nil
+
+    var body: some View {
+        #if os(iOS)
+        DataChartBlock(title: title, note: note) {
+            DataRowChart(
+                bars: rows.map { row in
+                    DataBar(id: row.id, label: row.label, value: Double(row.count),
+                            spoken: String(localized: "\(row.count) times, \((Double(row.count) / Double(max(total, 1))).formatted(.percent.precision(.fractionLength(1))))"))
+                },
+                rowHeight: 26,
+                labelFont: .footnote,
+                emphasized: emphasized,
+                labelLimit: 190
+            )
+        }
+        .padding(.vertical, 4)
+        #else
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.headline)
+            ForEach(rows) { row in
+                HStack {
+                    Text(row.label)
+                    Spacer(minLength: 4)
+                    Text(row.count.formatted())
+                        .monospacedDigit()
+                        .foregroundColor(.secondary)
+                }
+                .font(.footnote)
+            }
+            if let note {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+            }
+        }
+        #endif
+    }
+}
+
+// MARK: - Grammar Terms
+
+/// Grammar Terms: every term the course teaches, built from the lessons themselves
+/// (`ArabicGrammarTopic.allTerms`), by chapter in course order. Each row is one term in English and
+/// Arabic with what it means, and opens the lesson that teaches it.
+struct GrammarTermsView: View {
+    private typealias Item = (term: GrammarTerm, topic: ArabicGrammarTopic)
+
+    private let all = ArabicGrammarTopic.allTerms
+
+    private var chapters: [(chapter: GrammarChapter, terms: [Item])] {
+        GrammarChapter.allCases.compactMap { chapter in
+            let terms = all.filter { $0.topic.chapter == chapter }
+            return terms.isEmpty ? nil : (chapter: chapter, terms: terms)
+        }
+    }
+
+    var body: some View {
+        let page = ArabicGrammarTopic.terms
+        List {
+            Group {
+                Section {
+                    ResourceHero(eyebrow: String(localized: "Arabic Grammar").localizedUppercase, systemImage: page.systemImage,
+                                 headline: page.title, arabic: page.arabic, source: page.reading,
+                                 message: String(localized: "Every term the course teaches, in English and Arabic, in the order the lessons meet them. Tap one to open the lesson that teaches it."),
+                                 stats: [ResourceHeroStat(all.count.formatted(), String(localized: "terms")),
+                                         ResourceHeroStat(ArabicGrammarTopic.lessons.count.formatted(), String(localized: "lessons"))])
+                }
+                ForEach(chapters, id: \.chapter) { group in
+                    Section {
+                        ForEach(group.terms, id: \.term.id) { item in
+                            NavigationLink {
+                                item.topic.pagedDestination
+                            } label: {
+                                GrammarTermRow(term: item.term, lesson: item.topic.number ?? 0)
+                            }
+                        }
+                    } header: {
+                        Text("Chapter \(group.chapter.rawValue) \u{00B7} \(group.chapter.title)", comment: "Grammar Terms section header")
+                    }
+                }
+            }
+            .themedListRowBackground()
+        }
+        .navigationTitle(page.title)
+        .openScreen(.arabicGrammar, id: page.rawValue)
+    }
+}
+
+/// One row of Grammar Terms: the English name and what it means, the lesson that teaches it, and the
+/// Arabic in its job's colour (the accent for a term with no job).
+private struct GrammarTermRow: View {
+    @Environment(\.appearance) private var appearance
+    let term: GrammarTerm
+    let lesson: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(term.english)
+                    .font(.headline)
+                Text(term.gloss)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Lesson \(lesson) \u{00B7} \(term.reading)", comment: "Grammar Terms row: the lesson that teaches the term, then how it is read")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+            }
+            Spacer(minLength: 8)
+            Text(term.arabic)
+                .font(appearance.islamArabicFont(base: 22, relativeTo: .title3))
+                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                .foregroundColor(term.role?.color ?? appearance.accent)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+}

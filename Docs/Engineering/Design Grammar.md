@@ -5,8 +5,9 @@ below are the ones the 2026-10-26 consistency pass applied across the app; a new
 and a screen that needs something the grammar does not have gets a new shared part, never a one-off.
 
 The parts live in `iPhone/Helpers/ViewExtensions.swift` (headers, chips, badges), `iPhone/Settings/SettingsControls.swift`
-(switches, captions, sliders) and `iPhone/Settings/SettingsSearch.swift` (the row label). All three compile
-into every target, so a part may not need UIKit outside `#if os(iOS)`.
+(switches, captions, sliders, action rows, Essentials, More Options) and `iPhone/Settings/SettingsSearch.swift`
+(the row label). All three compile into every app target (the widget extension has no `SettingsControls.swift`),
+so a part may not need UIKit outside `#if os(iOS)`.
 
 ## 1. Section headers
 
@@ -57,7 +58,7 @@ Rules:
 | A door: a row that opens another screen and carries a caption, a value or an accessory | `SettingsRowLabel(title:systemImage:subtitle:value:)`: the accent chip, a body title, a one-line caption (two on a content row: `subtitleLineLimit: 2`), a trailing read-out. `chip:` takes a chip of the row's own (the theme legend), `accessory:` a count pill or an Arabic title. |
 | A switch | `SettingsToggle(title, caption:, systemImage:, isOn:)`: body title, caption inside the label, accent tint, haptic, the flagged page animation. Never a `Toggle` with `.font(.subheadline)` or `.font(.caption)`, never `.scaleEffect` on it (the share sheets' secondary options were 0.8 until 2026-10-26), never `.animation()` on its binding, never a second haptic in the binding's setter. The Adhan tab's optional-prayer switches keep the tab's second accent as their tint. The hadith and name share sheets' switches are plain accent `Toggle`s at full size in their scroll view, every one padded the same; Share Ayah's are chips (section 6). |
 | A text size | `FontSizeSlider` (one write on release). |
-| An action row (Set Home City, Preview Sound, Restore Default Colors) | Accent text, body size, default button style. Destructive: `role: .destructive`. |
+| An action row (Set Home City, Refresh Widgets, Restore Default Colors) | `SettingsActionLabel(title, systemImage:, caption:)`: accent symbol and accent title, an optional one-line gray caption, no chip, no chevron. Destructive: `role: .destructive` and `tint: .red`. The Settings home, a tab root, keeps chips on its action rows (section 8b). |
 | A content row (a surah, a book, a chapter, a theme, a name) | One family across the tabs (section 3a): a number pill, a `.subheadline.weight(.semibold)` title, `.caption2` captions in `.secondaryOnGlass`, the Arabic name in the primary colour with its number in the accent. |
 
 Rules:
@@ -192,50 +193,106 @@ was tried and fades the rows only near the screen's edge, which leaves text behi
 
 1. Headers: icon header on a tab root, plain `Text` everywhere else, `SectionHeaderLine` if it carries a control.
 2. Every switch is a `SettingsToggle`; every text size is a `FontSizeSlider`.
-3. Every door row is a `SettingsRowLabel`; counts are `CountPill`.
+3. Every door row is a `SettingsRowLabel`, every action row a `SettingsActionLabel`; counts are `CountPill`.
 4. Footers are plain `Text`; captions under one control are `SettingsCaption`.
 5. In-row chips are `.accentChip`; header accessories, tiles, cards and badges are `contentSurface`; glass
    (`conditionalGlassEffect`) is for what floats and for a button that acts (section 4a).
 6. Options live in a toolbar menu; modes in a segmented control.
 7. Nothing reads smaller than `.caption`; no literal colour outside the semantic set.
 
-## 8. Settings pages (2026-11-25)
+## 8. Settings pages (2026-12-13)
 
 Every settings page is built from sections 1 to 3. These rules are about how the pages relate to each other, so
-that the four areas (Prayer, Quran, Hadith, Islam) read as one screen with different content.
+that the five areas (Notifications, Prayer, Quran, Hadith, Islam) read as one screen with different content. The
+design behind them, with each page's rows, is `Docs/Product/Settings Redesign Design.md`. The motto: simple on
+top, everything underneath. Nothing is removed; the rarely used moves one door down.
 
-- **A page is titled as its door is named.** The Prayer Settings door opens "Prayer Settings" (it read "Al-Adhan
-  Settings"), Quran Settings opens "Quran Settings", Notifications opens "Notifications". The search breadcrumbs
-  and the page's own search field use the same name.
-- **One order on the four area pages.** The doors, in cards under plain headers: the area's main group first
-  (PRAYER TIMES, READING), then MORE for what belongs to the area but not to that group. Then the page's own
-  controls: LAYOUT (the layout choice, where the tab has one), ON THE ... TAB (`TabSectionsSettingsSection`).
-  Then DISCOVER and NEED A HAND?. A section a tab has nothing for is left out; the order never changes.
+### 8a. One order on every page
 
-  | Page | Doors | Controls |
-  | --- | --- | --- |
-  | Prayer Settings | NOTIFICATIONS, PRAYER TIMES, MORE | LAYOUT, ON THE ADHAN TAB |
-  | Quran Settings | READING, MORE | LAYOUT |
-  | Hadith Settings | READING | ON THE HADITH TAB |
-  | Islam Settings | READING, MORE | |
+A page leaves out what it does not have; it never reorders.
 
-- **A card holds doors or controls, never both.** A door among switches moves to the page's door card (Sunnah
-  Reminders on Notifications, beside Prayer Notifications and Nagging Mode under REMINDERS) or gets a section of
-  its own (RECITER over Choose Reciter, with RECITATION under it). The one exception is a door that only
-  customises the switch directly above it (Customize Tajweed Colors under Show Tajweed Colors).
-- **One control a row.** Two switches never share a row in a `VStack`: the List draws its line between rows, so a
-  shared row is a pair with no line between them beside pairs that have one. A switch that belongs to the one
-  above it is still its own row, with `.settingsDependent()` (Remind a Day Before, the word-by-word lines, Show
-  Full Prayers, Liquid Glass Everywhere). A size block is one control and stays one row: the preview, the
-  `FontSizeSlider` and Use Device Text Size.
-- **The same switch has the same name on every page:** Show Arabic, Show English, Highlight Allah, Use Device Text
-  Size, and SIZE over every size block. A switch the reader's own menus also offer takes their name (Hide
-  Tashkeel and Signs, Hide Dots). Row titles are in Title Case (Comparison Mode, Add a Reminder).
+1. **The master switch**, if the page has one (Allow Notifications, Nagging Mode, Traveling Mode), in a section
+   of its own, as the iOS Settings app does.
+2. **ESSENTIALS** on an area page, the **everyday settings** on a sub-page: what most people come for, three to
+   five rows (`EssentialsSection`).
+3. **The doors**, under the headers the page has always had (PRAYER TIMES, READING, MORE).
+4. **ON THE X TAB**, the switches that decide what the tab shows (`TabSectionsSettingsSection`).
+5. **More Options** on a sub-page that runs past about one screen (`MoreOptionsSection`): an `ellipsis` chip in
+   the area's tint and a caption naming what is behind it. Always the last section above Help & Tips. On the
+   watch, which has no doors, the same sections stay inline.
+6. **Help & Tips**, one row, last (`HelpAndTipsRow`). Its page holds the tutorial, Tips & Tricks and the
+   area's answers; no settings page carries a DISCOVER, LEARN MORE or NEED A HAND? card of its own.
+
+| Page | ESSENTIALS | Doors | Controls |
+| --- | --- | --- | --- |
+| Notifications | Prayer Notifications, Adhan Sound | MORE | ADHAN, ALERT TONE, THE ISLAMIC CALENDAR |
+| Prayer Settings | Notifications, Calculation Method, Asr Time, Adhan Sound, Layout | PRAYER TIMES, MORE | ON THE ADHAN TAB |
+| Quran Settings | Reciter, Layout, Show Translation, Tajweed Colors | READING, MORE | |
+| Hadith Settings | Show English, Chain of Narrators, Show Hadith of the Day | READING | ON THE HADITH TAB |
+| Islam Settings | Text Size, Arabic Font, Article Length, Grid Mode | READING, MORE | |
+
+- **A page is titled as its door is named.** The Prayer Settings door opens "Prayer Settings", Notifications
+  opens "Notifications". The search breadcrumbs and the page's own search field use the same name.
+- **Headers are plain text on every pushed page** (section 1). `SectionIconHeader` is for the Settings home and
+  the other tab roots only; Simple Mode, Widgets and All Widgets lost theirs on 2026-12-13.
+
+### 8b. Rows
+
+| Row | Look | Part |
+| --- | --- | --- |
+| Essentials, a door | Chip, title, the current value in gray, chevron. No caption. | `SettingsRowLabel(value:)` |
+| Essentials, a short choice | Chip, title, a menu showing the value in the accent with ⌃⌄. No caption. | `SettingsMenuRow` |
+| Essentials, a switch | Chip, title, the switch. No caption. | `SettingsToggle(chipTint:)` |
+| A door below Essentials | Chip, title, a one-line caption saying what is behind it, chevron. | `SettingsRowLabel(subtitle:)` |
+| A switch or control on a sub-page | Title, at most one caption line. | `SettingsToggle(caption:)` |
+| An action on a pushed page | Accent symbol and accent title, an optional gray caption; no chip, no chevron. Red when destructive. | `SettingsActionLabel` |
+
+- **Three kinds of row, three looks.** A chip, a primary title and a chevron open a page. An accent symbol and
+  title do something here (Refresh Widgets, Back Up Now, Set Home City, Play the Launch Screen, the About page's
+  Website and Contact). Plain text is information you cannot tap (the Widgets page's how-to steps). On
+  2026-12-13 Refresh Widgets and the how-to rows above it looked the same, and so did the About page's links
+  and its doors. iOS Settings draws an action as tinted text, and the HIG keeps colour for "elements that truly
+  benefit from emphasis, such as ... primary actions" (`color.md`).
+- **The Settings home keeps chips on its action rows** (Language, Open App Settings, Leave a Review, Reset All
+  Settings): it is a tab root, where every row is a chip row.
+- **A file the Widget target also compiles cannot use `SettingsActionLabel`** (`SettingsControls.swift` is not in
+  that target): `CustomPrayerNames.swift` and `SettingsQuranView.swift` draw the same thing with a `Label` tinted
+  by `foregroundColor`.
+- **Menu or door.** A menu when the choice is a short list that needs no explanation (Layout, Asr Time, Adhan
+  Sound). A door when the choice needs its own page (the twenty calculation methods, the reciters with their
+  downloads). A door's gray value and chevron say "opens a page"; a menu's accent value and ⌃⌄ say "choose here".
+- **One chip style in a card.** Every row in an Essentials card carries a chip; a chipless switch is never mixed
+  into it.
+- **An Essentials row is a shortcut.** Each one keeps its home on its full page (Adhan Sound stays on
+  Notifications; Asr Time stays on Calculation Method). Both read the same setting.
+- **A card holds doors or controls, never both.** A door among switches moves to the page's door card or gets a
+  section of its own (RECITER over Choose Reciter, with RECITATION under it). The one exception is a door that
+  only customises the switch directly above it (Customize Tajweed Colors under Show Tajweed Colors).
+- **One control a row.** Two switches never share a row in a `VStack`. A switch that belongs to the one above it
+  is still its own row, with `.settingsDependent()`. A size block is one control and stays one row: the preview,
+  the `FontSizeSlider` and Use Device Text Size.
+- **The same switch has the same name on every page:** Show Arabic, Show English, Highlight Allah, Use Device
+  Text Size, and SIZE over every size block. A switch the reader's own menus also offer takes their name (Hide
+  Tashkeel and Signs, Hide Dots). Row titles are in Title Case.
+
+### 8c. Words
+
+- **A caption is one line**, about 45 characters in English on an iPhone 17 Pro (about 38 beside a symbol). It
+  says what the row does or what is behind the door, never how it works. The longer explanation becomes the
+  section footer, moves to Help & Tips, or goes.
 - **Explanations are footers.** No paragraphs inside a card: what a riwayah is reads under the RIWAYAH / QIRAAH
-  card, and the three doors it points to are the next card, ABOUT QIRAAT.
+  card. A privacy note stays visible as a footer (the Apple Weather note under WEATHER).
+- **A segmented picker's footer reads the chosen value**, one line per choice (Article Length, Keep Screen On),
+  rather than explaining every choice at once.
+- **A history or long reference is a door, not a caption.** The Uthmani script history that ran under the font
+  picker on three pages is About the Scripts (`ArabicScriptsHistoryLink`), one page for the five faces.
+
+### 8d. Grouping
+
 - **A setting only one reader layout reads sits in a section named for that layout** (PAGES holds Fit Page to
   Screen and Two-Page Spread), and goes dead with its reason in the other layout (section 2).
 - **Everything about one thing is one section.** Manual Offsets is PRAYER OFFSETS, then HIJRI DATE (the day
-  offset, today's date, the Maghrib switch); it was HIJRI OFFSET, HIJRI DATE and PRAYER OFFSETS.
+  offset, today's date, the Maghrib switch).
 - **Short sections lead, a long list follows.** Prayer Calculation is AUTOMATIC, MADHAB, then the twenty METHODS.
-
+- **A catalog that is reference, not settings, gets a door.** The widget catalog (what each widget shows, and
+  how to add one) is All Widgets; the Widgets page keeps the switches and doors.

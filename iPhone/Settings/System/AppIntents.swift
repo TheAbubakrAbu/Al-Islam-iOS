@@ -128,6 +128,23 @@ struct AppShortcutsRoot: AppShortcutsProvider {
         )
         #endif
 
+        #if HAS_HADITH && os(iOS)
+        // The tenth, and the last a provider may list (2026-12-13): Open Hadith, Random Hadith and
+        // Continue Reading Hadith are Shortcuts app actions without a phrase (HadithShortcuts.swift).
+        AppShortcut(
+            intent: HadithOfTheDayAppIntent(),
+            phrases: [
+                "Hadith of the Day in \(.applicationName)",
+                "Show the hadith of the day in \(.applicationName)",
+                "Open the hadith of the day in \(.applicationName)",
+                "Today's hadith in \(.applicationName)",
+                "\(.applicationName), hadith of the day",
+            ],
+            shortTitle: "Hadith of the Day",
+            systemImageName: "books.vertical"
+        )
+        #endif
+
         #if HAS_ADHAN
         AppShortcut(
             intent: WhenIsPrayerIntent(),

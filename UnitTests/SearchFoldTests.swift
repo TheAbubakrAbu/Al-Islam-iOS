@@ -282,3 +282,31 @@ final class HadithMatchRuleTests: XCTestCase {
         XCTAssertFalse(english.matches(arabic: "mercy", english: ["", ""]))
     }
 }
+
+/// Hide Tashkeel and Signs for the hadiths' Arabic (2026-12-13): the spans a search worked out over the
+/// full text are moved onto the stripped text, so a cross-language or windowed match still paints the
+/// right letters, and a span that held only marks is dropped.
+@MainActor
+final class HadithTashkeelSpanTests: XCTestCase {
+
+    func testSpansFollowTheStrippedText() {
+        let settings = Settings.shared
+        let was = settings.hideHadithTashkeel
+        defer { settings.hideHadithTashkeel = was }
+
+        let full = "قَالَ رَسُولُ ٱللَّهِ"
+        let word = (full as NSString).range(of: "رَسُولُ")
+        let markOnly = NSRange(location: 1, length: 1)
+
+        settings.hideHadithTashkeel = false
+        XCTAssertEqual(HadithTashkeel.shown(full, spans: [word, markOnly]).text, full)
+        XCTAssertEqual(HadithTashkeel.shown(full, spans: [word, markOnly]).spans, [word, markOnly])
+
+        settings.hideHadithTashkeel = true
+        let shown = HadithTashkeel.shown(full, spans: [word, markOnly])
+        XCTAssertEqual(shown.text, "قال رسول الله")
+        XCTAssertEqual(shown.spans.map { (shown.text as NSString).substring(with: $0) }, ["رسول"])
+        // A span past the end is dropped, not trapped on.
+        XCTAssertTrue(HadithTashkeel.shown(full, spans: [NSRange(location: 40, length: 3)]).spans.isEmpty)
+    }
+}

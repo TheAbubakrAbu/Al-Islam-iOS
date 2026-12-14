@@ -173,7 +173,7 @@ struct NaggingModeView: View {
     private var masterSection: some View {
         Section(header: Text("NAGGING MODE")) {
             SettingsToggle(String(localized: "Nagging Mode"),
-                           caption: String(localized: "Asks \u{201C}Did you pray?\u{201D} as a prayer's time runs out, and keeps asking until you answer."),
+                           caption: String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer"),
                            isOn: Binding(
                 get: { settings.naggingMode },
                 set: { newValue in
@@ -241,7 +241,7 @@ struct NaggingModeView: View {
                 .contentShape(Rectangle())
             }
 
-            SettingsCaption(String(localized: "For a sick day or a flight. Adhans and prayer-time notifications keep coming."))
+            SettingsCaption(String(localized: "For a sick day or a flight; adhans still come"))
                 .padding(.vertical, 2)
         }
         #else
@@ -301,7 +301,7 @@ struct NaggingModeView: View {
                     .foregroundColor(settings.accentColor.color)
                     .fixedSize(horizontal: false, vertical: true)
             } else if !settings.advanced(.naggingMode) {
-                SettingsCaption(String(localized: "Each prayer has its own start time, under Which Prayers."))
+                SettingsCaption(String(localized: "Each prayer's start is under Which Prayers"))
                     .padding(.vertical, 2)
             }
 
@@ -320,7 +320,7 @@ struct NaggingModeView: View {
                 }
                 .onChange(of: settings.naggingLastCallsRaw) { _ in settings.hapticFeedback() }
 
-                SettingsToggle(String(localized: "Different Start for Each Prayer"), caption: String(localized: "A short lead before Shurooq, a long one before Maghrib: set each under Which Prayers."), isOn: $adhanSettings.naggingPerDeadlineStart)
+                SettingsToggle(String(localized: "Different Start for Each Prayer"), caption: String(localized: "Set each prayer's lead under Which Prayers"), isOn: $adhanSettings.naggingPerDeadlineStart)
                     .onChange(of: settings.naggingPerDeadlineStart) { _ in fitIntervalToLeads() }
 
                 SettingsCaption(budgetLine)
@@ -421,7 +421,7 @@ struct NaggingModeView: View {
                 }
                 .onChange(of: settings.naggingFollowUpMinutes) { _ in settings.hapticFeedback() }
 
-                SettingsCaption(String(localized: "One early nudge, \u{201C}Have you prayed Dhuhr yet?\u{201D}, this long after the adhan while the prayer is unmarked."))
+                SettingsCaption(String(localized: "An early \u{201C}Have you prayed yet?\u{201D} after the adhan"))
                     .padding(.vertical, 2)
             }
 
@@ -433,9 +433,9 @@ struct NaggingModeView: View {
             }
             .onChange(of: settings.naggingSound) { _ in settings.hapticFeedback() }
 
-            SettingsToggle(String(localized: "Louder Last Call"), caption: String(localized: "The final reminder before each deadline plays Alarm, the tone that carries furthest."), isOn: $adhanSettings.naggingLoudLastCall)
+            SettingsToggle(String(localized: "Louder Last Call"), caption: String(localized: "The final reminder plays the Alarm tone"), isOn: $adhanSettings.naggingLoudLastCall)
 
-            SettingsToggle(String(localized: "Add a Verse to the Last Call"), caption: String(localized: "A verse about prayer, such as \(nagAyahCitation), in Saheeh International."), isOn: $adhanSettings.naggingAyahInLastCall)
+            SettingsToggle(String(localized: "Add a Verse to the Last Call"), caption: String(localized: "A verse about prayer, such as \(nagAyahCitation)"), isOn: $adhanSettings.naggingAyahInLastCall)
         }
     }
 

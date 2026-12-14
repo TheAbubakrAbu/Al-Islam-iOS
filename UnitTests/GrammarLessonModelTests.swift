@@ -22,6 +22,18 @@ final class GrammarLessonModelTests: XCTestCase {
         }
     }
 
+    /// Search and Ask AI read a lesson as plain words: no `{role|words}` mark survives in any passage,
+    /// including the check explains, Why lines and Remember lines, which carry marks too.
+    func testLessonTextForSearchHasNoMarks() {
+        for topic in ArabicGrammarTopic.lessons {
+            guard let lesson = topic.lesson else { continue }
+            for section in lesson.aiArticle.sections {
+                XCTAssertFalse(section.text.contains("{") || section.text.contains("}"),
+                               "\(topic) \(section.heading): \(section.text.prefix(120))")
+            }
+        }
+    }
+
     func testMarkupRuns() {
         let runs = GrammarMarkup.runs("{subject|Allah} is {predicate|the Eternal Refuge}.")
         XCTAssertEqual(runs.map(\.text), ["Allah", " is ", "the Eternal Refuge", "."])
@@ -70,5 +82,28 @@ final class GrammarLessonModelTests: XCTestCase {
         let e = GrammarExample.quran(arabic: "ٱللَّهُ ٱلصَّمَدُ", reference: "112:2",
             parts: [.job("ٱللَّهُ", .subject), .job("ٱلصَّمَدُ", .predicate)], translation: "x", reading: "x")
         XCTAssertEqual(e.surah, 112); XCTAssertEqual(e.ayah, 2)
+    }
+
+    /// A step's row is keyed by its search anchor: `scrollTo` reaches a row inside a ForEach only by
+    /// the ForEach's own id, so a search hit in step 5 lands there instead of leaving the page at the top.
+    func testStepRowIsKeyedByItsSearchAnchor() {
+        XCTAssertEqual(GrammarLessonView.stepRowID(.verbForms, 5),
+                       ArticleHeader.anchorID(GrammarLesson.anchor(.verbForms, "step5")))
+        XCTAssertNotEqual(GrammarLessonView.stepRowID(.verbForms, 5), GrammarLessonView.stepRowID(.weakVerbs, 5))
+    }
+
+    /// A word block wider than the card wraps onto more lines and the run grows to hold them, instead
+    /// of keeping one line's height and cutting the Quran words off (large Arabic text, Dynamic Type).
+    @MainActor
+    func testABlockWiderThanTheLineWrapsInsteadOfClipping() {
+        let long = String(repeating: "word ", count: 40)
+        let run = WrappingHStack(spacing: 8, lineSpacing: 12, alignment: .center) {
+            Text(long).font(.body)
+        }
+        let oneLine = UIHostingController(rootView: Text("word").font(.body))
+            .sizeThatFits(in: CGSize(width: 120, height: CGFloat.greatestFiniteMagnitude)).height
+        let wrapped = UIHostingController(rootView: run)
+            .sizeThatFits(in: CGSize(width: 120, height: CGFloat.greatestFiniteMagnitude)).height
+        XCTAssertGreaterThan(wrapped, oneLine * 5, "40 words at 120 points need many lines")
     }
 }

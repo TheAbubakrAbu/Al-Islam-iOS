@@ -12,9 +12,13 @@ import SwiftUI
 /// The Quran settings' sub-screens, each a row on the Quran Settings root.
 enum SettingsQuranPage: String, CaseIterable, Hashable {
     case recitation, readingView, arabicText, englishText, testMode, highlightThemes, sunnahReminders, favorites
+    /// The More Options pages behind Reading View and Arabic Text (Settings Redesign Design.md,
+    /// section 3), named so a search result or a tip opens them on their own.
+    case readingViewMore, arabicTextMore
 
     var title: String {
         switch self {
+        case .readingViewMore, .arabicTextMore: return String(localized: "More Options")
         case .recitation: return String(localized: "Recitation")
         case .readingView: return String(localized: "Reading View")
         case .arabicText: return String(localized: "Arabic Text")
@@ -28,6 +32,7 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
 
     var systemImage: String {
         switch self {
+        case .readingViewMore, .arabicTextMore: return "ellipsis"
         case .recitation: return "headphones"
         case .readingView: return "book"
         case .arabicText: return "textformat.ar"
@@ -42,6 +47,13 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
     /// One line of what lives behind the row.
     var caption: String {
         switch self {
+        #if HAS_ADHAN
+        case .readingViewMore: return String(localized: "Daily cards, ayah actions")
+        #else
+        // The Fajr turnover is a prayer-times switch, on the page only where prayer times ship.
+        case .readingViewMore: return String(localized: "Ayah actions")
+        #endif
+        case .arabicTextMore: return String(localized: "Font details, pages, marks, riwayat")
         case .recitation: return String(localized: "Reciter, recitation type, what plays next")
         // What the page holds: the List or Pages choice is LAYOUT on the Quran Settings root.
         case .readingView: return String(localized: "The Quran tab, dividers, ayah actions")
@@ -104,6 +116,8 @@ enum SettingsAdhanPage: String, CaseIterable, Hashable {
 /// The notification settings' sub-screens.
 enum SettingsNotificationsPage: String, CaseIterable, Hashable {
     case prayerReminders, naggingMode
+    /// Prayer Notifications' More Options: the wording switches (Settings Redesign Design.md).
+    case prayerRemindersMore
     #if HAS_QURAN
     case sunnahReminders
     #endif
@@ -111,6 +125,7 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
     var title: String {
         switch self {
         case .prayerReminders: return String(localized: "Prayer Notifications")
+        case .prayerRemindersMore: return String(localized: "More Options")
         case .naggingMode: return String(localized: "Nagging Mode")
         #if HAS_QURAN
         case .sunnahReminders: return String(localized: "Sunnah Reminders")
@@ -121,6 +136,7 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
     var systemImage: String {
         switch self {
         case .prayerReminders: return "bell.and.waves.left.and.right.fill"
+        case .prayerRemindersMore: return "ellipsis"
         case .naggingMode: return "exclamationmark.bubble.fill"
         #if HAS_QURAN
         case .sunnahReminders: return "bell.badge"
@@ -131,6 +147,7 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
     var caption: String {
         switch self {
         case .prayerReminders: return String(localized: "Each prayer's alert, lead time and adhan")
+        case .prayerRemindersMore: return String(localized: "English meanings, end times")
         case .naggingMode: return String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer")
         #if HAS_QURAN
         case .sunnahReminders: return String(localized: "Al-Kahf on Friday, al-Mulk before sleep")
@@ -234,6 +251,12 @@ enum SettingsIslamPage: String, CaseIterable, Hashable {
 /// everything set once and left alone is one push away, the way the other areas are laid out.
 enum SettingsAppearancePage: String, CaseIterable, Hashable {
     case customColors, lookAndFeel
+    /// Look and Feel's rarer switches, one push down (Settings redesign phase 2): not a row on
+    /// Appearance, only Look and Feel's More Options door, the search and the deep links.
+    case lookAndFeelMore
+
+    /// The rows Appearance itself lists, in order.
+    static let rootPages: [SettingsAppearancePage] = [.customColors, .lookAndFeel]
 
     /// "Open the App On" is Al-Islam's alone. The companion apps share these files but not their
     /// roots (each has its own tabs, and nothing there reads the choice), so they leave the picker
@@ -244,6 +267,7 @@ enum SettingsAppearancePage: String, CaseIterable, Hashable {
         switch self {
         case .customColors: return String(localized: "Custom Colors")
         case .lookAndFeel: return String(localized: "Look and Feel")
+        case .lookAndFeelMore: return String(localized: "More Options")
         }
     }
 
@@ -251,13 +275,15 @@ enum SettingsAppearancePage: String, CaseIterable, Hashable {
         switch self {
         case .customColors: return "eyedropper.halffull"
         case .lookAndFeel: return "slider.horizontal.3"
+        case .lookAndFeelMore: return "ellipsis"
         }
     }
 
     var caption: String {
         switch self {
         case .customColors: return String(localized: "Background, accent, the glow")
-        case .lookAndFeel: return Self.offersLaunchTab ? String(localized: "Opening tab, Liquid Glass, haptics") : String(localized: "List style, Liquid Glass, haptics")
+        case .lookAndFeel: return Self.offersLaunchTab ? String(localized: "Opening tab, Liquid Glass, haptics") : String(localized: "Liquid Glass, haptics, screen")
+        case .lookAndFeelMore: return String(localized: "List style, side numbers, the welcome")
         }
     }
 }
@@ -559,6 +585,8 @@ extension SettingsSearchEntry.Destination {
             case .hadith: return .general
             #endif
             }
+        // A page's Help & Tips is that page's, like its tips.
+        case .helpAndTips(let area): return Self.tips(area).scope
         // A tutorial belongs to its tab's settings page, like that tab's tips.
         case .tutorial(let tab):
             switch tab {
@@ -614,7 +642,18 @@ extension SettingsSearchEntry {
     /// The entry an Ask AI transcript cites as `.setting(id:)`: by `id`, the same in every interface
     /// language, or else by the translated title an id from a pre-release Arabic build was made of.
     static func entry(withID id: String) -> SettingsSearchEntry? {
-        all.first { $0.id == id } ?? all.first { $0.path + $0.title == id }
+        all.first { $0.id == id } ?? all.first { $0.path + $0.title == id } ?? movedDown(id)
+    }
+
+    /// An id saved before its entry moved one page deeper: the title stayed, the path grew past the
+    /// old one. The four Need a Hand? entries went from "Quran Settings" to "Quran Settings → Help &
+    /// Tips" (2026-12-13), and an Ask AI transcript that cites one keeps the old id.
+    private static func movedDown(_ id: String) -> SettingsSearchEntry? {
+        all.first { entry in
+            guard !entry.englishTitle.isEmpty, id.hasSuffix(entry.englishTitle) else { return false }
+            let oldPath = String(id.dropLast(entry.englishTitle.count))
+            return !oldPath.isEmpty && entry.path.hasPrefix(oldPath + " → ")
+        }
     }
 
     static func entries(in scope: SettingsSearchScope) -> [SettingsSearchEntry] {
@@ -685,6 +724,7 @@ enum SettingsSearchDestinationView {
         case .notifications: NotificationView()
         case .notificationReminders: MoreNotificationView()
         case .notificationsPage(.prayerReminders): MoreNotificationView()
+        case .notificationsPage(.prayerRemindersMore): PrayerNotificationWordingView()
         case .notificationsPage(.naggingMode): NaggingModeView()
         #if HAS_QURAN
         case .notificationsPage(.sunnahReminders): SunnahRemindersView()
@@ -716,6 +756,7 @@ enum SettingsSearchDestinationView {
         #endif
         case .tips(let area):
             if let area { TipsView(area: area) } else { TipsHubView() }
+        case .helpAndTips(let area): HelpAndTipsView(area: area)
         case .featureList(let list): FeatureListView(list: list)
         case .tutorial(let tab): TabTutorialView(tab: tab)
         case .tutorials: TutorialsSettingsView()

@@ -1480,21 +1480,55 @@ struct AyahRow: View, Equatable {
             }
         }
         #if os(iOS)
-        // The tap-to-scroll jump, as a swipe too: while searching, swipe the result row to scroll down
-        // to that ayah in the full list.
-        // Not while selecting: the jump ends the search, which would swap the results being picked
-        // from for the whole surah mid-selection.
+        // The hadith rows' swipes, on every ayah row (Abu, 2026-12-13: "consistency between Quran and
+        // Hadith"): bookmark on the leading edge, share and copy on the trailing one. A searched row
+        // keeps the tap-to-scroll jump FIRST on the leading edge, so a full swipe still scrolls down to
+        // that ayah in the full list, with the bookmark after it. Inert outside a List. Off while
+        // selecting (the jump ends the search, which would swap the results being picked from for
+        // the whole surah mid-selection) and in a settings preview.
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
-            if !isSelecting, !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if !isSelecting, preview == nil {
+                if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    Button {
+                        settings.hapticFeedback()
+                        withAnimation {
+                            scrollDown = ayah.id
+                        }
+                    } label: {
+                        Label("Scroll Down", systemImage: "arrow.down.to.line")
+                    }
+                    .tint(settings.accentColor.color)
+                }
+
                 Button {
                     settings.hapticFeedback()
-                    withAnimation {
-                        scrollDown = ayah.id
-                    }
+                    toggleBookmarkOrConfirm()
                 } label: {
-                    Label("Scroll Down", systemImage: "arrow.down.to.line")
+                    Label(isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah",
+                          systemImage: isBookmarked ? "bookmark.fill" : "bookmark")
                 }
                 .tint(settings.accentColor.color)
+            }
+        }
+        .swipeActions(edge: .trailing) {
+            if !isSelecting, preview == nil {
+                if onRequestSheet != nil {
+                    Button {
+                        settings.hapticFeedback()
+                        requestSheet(.secondary(.share))
+                    } label: {
+                        Label("Share Ayah", systemImage: "square.and.arrow.up")
+                    }
+                    .tint(settings.accentColor.color)
+                }
+
+                Button {
+                    settings.hapticFeedback()
+                    ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah.id, ayahNumber: ayah.id, settings: settings, quranData: quranData)
+                } label: {
+                    Label("Copy Ayah", systemImage: "doc.on.doc")
+                }
+                .tint(.secondary)
             }
         }
         #endif
@@ -1722,29 +1756,14 @@ struct AyahRow: View, Equatable {
 
         VStack(alignment: .leading, spacing: compact ? 4 : 10) {
             if !currentNote.isEmpty {
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "note.text")
-                        .foregroundColor(settings.accentColor.color)
-
-                    Text(currentNote)
-                        .font(.callout)
-                        .foregroundColor(.primary)
-                        .lineLimit(3)
-                }
-                .padding(10)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 24)
-                        .stroke(settings.accentColor.color.opacity(0.25), lineWidth: 1)
-                )
-                .contentSurface(rectangle: true, inRow: true)
-                .frame(maxWidth: .infinity, alignment: .center)
                 #if os(iOS)
-                .onTapGesture {
+                ReaderNoteCard(text: currentNote, accent: settings.accentColor.color) {
                     settings.hapticFeedback()
                     requestSheet(.secondary(.note))
                 }
+                #else
+                ReaderNoteCard(text: currentNote, accent: settings.accentColor.color)
                 #endif
-                .padding(.top, 4)
             }
 
             muqattaatPronunciationBlock()
@@ -2317,7 +2336,7 @@ struct AyahRow: View, Equatable {
             Divider()
         }
 
-        Button(role: isBookmarked ? .destructive : nil) {
+        Button {
             settings.hapticFeedback()
             toggleBookmarkOrConfirm()
         } label: {
@@ -2395,7 +2414,7 @@ struct AyahRow: View, Equatable {
                 Divider()
             }
 
-            Button(role: isBookmarked ? .destructive : nil) {
+            Button {
                 settings.hapticFeedback()
                 toggleBookmarkOrConfirm()
             } label: {
@@ -2529,5 +2548,39 @@ private extension EdgeInsets {
     /// The same insets pulled in instead of pushed out.
     var negated: EdgeInsets {
         EdgeInsets(top: -top, leading: -leading, bottom: -bottom, trailing: -trailing)
+    }
+}
+
+/// A row's note, the one card both readers draw it in (Abu, 2026-12-13: "consistency between Quran and
+/// Hadith"): above the text, callout-sized, three lines at most, outlined in the accent, and a tap opens
+/// the note to edit. The ayah row drew it this way; the hadith row's note was a grey caption under the
+/// grading that a tap did nothing to, until the two rows took the better one.
+struct ReaderNoteCard: View {
+    let text: String
+    let accent: Color
+    /// Opens the note to edit; nil leaves the card to show it only, and lets taps through to the row.
+    var onTap: (() -> Void)? = nil
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: "note.text")
+                .foregroundColor(accent)
+
+            Text(text)
+                .font(.callout)
+                .foregroundColor(.primary)
+                .lineLimit(3)
+        }
+        .padding(10)
+        .overlay(
+            RoundedRectangle(cornerRadius: 24)
+                .stroke(accent.opacity(0.25), lineWidth: 1)
+        )
+        .contentSurface(rectangle: true, inRow: true)
+        // The card answers taps, not the room either side of it.
+        .onTapGesture { onTap?() }
+        .allowsHitTesting(onTap != nil)
+        .frame(maxWidth: .infinity, alignment: .center)
+        .padding(.top, 4)
     }
 }

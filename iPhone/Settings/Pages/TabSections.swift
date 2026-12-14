@@ -1,6 +1,6 @@
-// Only where a tab has a foldable section (the Adhan and Hadith tabs today): in Al-Quran every case
-// below compiles out, and an enum with no cases made each function here "will never be executed".
-#if os(iOS) && (HAS_ADHAN || HAS_HADITH)
+// Only where a tab has a foldable section (the Adhan, Quran and Hadith tabs): an app with none of
+// them would compile an enum with no cases, which made each function here "will never be executed".
+#if os(iOS) && (HAS_ADHAN || HAS_QURAN || HAS_HADITH)
 import SwiftUI
 
 // Sections a tab can fold or put away (Abu, 2026-10-28, from a reader's 4.6.5 feedback: a way to hide
@@ -36,6 +36,11 @@ enum TabSection: CaseIterable, Identifiable {
     /// AT A GLANCE, at the foot of the Adhan tab.
     case adhanGlance
     #endif
+    #if HAS_QURAN
+    /// YOUR SUMMARY at the top of the Quran tab: the Ayah of the Day and where you left off reading
+    /// and listening (Abu, 2026-12-13: the Hadith tab's summary folds and goes away, so the Quran's does).
+    case quranSummary
+    #endif
     #if HAS_HADITH
     /// YOUR SUMMARY, the Hadith of the Day and Last Read tiles at the top of the Hadith tab.
     case hadithSummary
@@ -47,6 +52,9 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_ADHAN
         case .adhanTracker: return "adhan.tracker"
         case .adhanGlance: return "adhan.glance"
+        #endif
+        #if HAS_QURAN
+        case .quranSummary: return "quran.summary"
         #endif
         #if HAS_HADITH
         case .hadithSummary: return "hadith.summary"
@@ -62,6 +70,9 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_ADHAN
         case .adhanTracker, .adhanGlance: return .adhan
         #endif
+        #if HAS_QURAN
+        case .quranSummary: return .quran
+        #endif
         #if HAS_HADITH
         case .hadithSummary: return .hadith
         #endif
@@ -74,6 +85,9 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_ADHAN
         case .adhanTracker: return String(localized: "PRAYER TRACKER")
         case .adhanGlance: return String(localized: "AT A GLANCE")
+        #endif
+        #if HAS_QURAN
+        case .quranSummary: return String(localized: "YOUR SUMMARY")
         #endif
         #if HAS_HADITH
         case .hadithSummary: return String(localized: "YOUR SUMMARY")
@@ -88,6 +102,9 @@ enum TabSection: CaseIterable, Identifiable {
         case .adhanTracker: return String(localized: "Prayer Tracker")
         case .adhanGlance: return String(localized: "At a Glance")
         #endif
+        #if HAS_QURAN
+        case .quranSummary: return String(localized: "Your Summary")
+        #endif
         #if HAS_HADITH
         case .hadithSummary: return String(localized: "Your Summary")
         #endif
@@ -99,6 +116,9 @@ enum TabSection: CaseIterable, Identifiable {
         #if HAS_ADHAN
         case .adhanTracker: return "checkmark.circle.fill"
         case .adhanGlance: return "rectangle.grid.2x2.fill"
+        #endif
+        #if HAS_QURAN
+        case .quranSummary: return "sparkles"
         #endif
         #if HAS_HADITH
         case .hadithSummary: return "sparkles"
@@ -115,6 +135,9 @@ enum TabSection: CaseIterable, Identifiable {
         case .adhanTracker: return true
         case .adhanGlance: return false
         #endif
+        #if HAS_QURAN
+        case .quranSummary: return true
+        #endif
         #if HAS_HADITH
         case .hadithSummary: return true
         #endif
@@ -129,6 +152,10 @@ enum TabSection: CaseIterable, Identifiable {
             return String(localized: "Today's prayers to mark and your streak, under the prayer times. Turned off, a prayer can still be marked from its detail or its notification.")
         case .adhanGlance:
             return String(localized: "Tiles at the foot of the tab: where you are, the Qiblah, daylight, the fast, the moon and the next Islamic date.")
+        #endif
+        #if HAS_QURAN
+        case .quranSummary:
+            return String(localized: "The Ayah of the Day and where you left off reading and listening, at the top of the tab. Turned off, the History button at the top of the tab still lists what you read and heard.")
         #endif
         #if HAS_HADITH
         case .hadithSummary:
@@ -150,6 +177,12 @@ enum TabSection: CaseIterable, Identifiable {
         // city pill, the sky's moon), so Simple leaves the wall out until it is turned on.
         case .adhanGlance:
             return settings.hides(.atAGlance)
+        #endif
+        #if HAS_QURAN
+        // Simple keeps the summary (its own trims drop the listening lines): the lines a reader
+        // comes back for, as on the Hadith tab.
+        case .quranSummary:
+            return false
         #endif
         #if HAS_HADITH
         // Simple keeps the summary: the two tiles a reader comes back for. (NARRATORS and ABOUT

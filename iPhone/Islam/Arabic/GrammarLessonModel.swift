@@ -127,30 +127,30 @@ enum GrammarRole: String, CaseIterable {
     /// The Latin reading of `arabic`, a small helper under it.
     var reading: String {
         switch self {
-        case .subject: return "mubtada'"
+        case .subject: return "mubtada\u{2019}"
         case .predicate: return "khabar"
         case .kaanaNoun: return "ism kaana"
         case .kaanaPredicate: return "khabar kaana"
         case .innaNoun: return "ism inna"
         case .innaPredicate: return "khabar inna"
-        case .verb: return "fi'l"
-        case .doer: return "faa'il"
-        case .standInDoer: return "naa'ib faa'il"
-        case .object: return "maf'ool bihi"
-        case .harf: return "harf"
+        case .verb: return "fi\u{2018}l"
+        case .doer: return "faa\u{2018}il"
+        case .standInDoer: return "naa\u{2019}ib faa\u{2018}il"
+        case .object: return "maf\u{2018}ool bihi"
+        case .harf: return "Harf"
         case .majroor: return "majroor"
         case .muDaaf: return "muDaaf"
         case .muDaafIlayhi: return "muDaaf ilayhi"
-        case .adjective: return "na't"
+        case .adjective: return "na\u{2018}t"
         case .haal: return "Haal"
         case .tamyeez: return "tamyeez"
-        case .absoluteObject: return "maf'ool muTlaq"
-        case .reasonObject: return "maf'ool li-ajlihi"
-        case .timePlaceObject: return "maf'ool feehi"
-        case .withObject: return "maf'ool ma'ahu"
+        case .absoluteObject: return "maf\u{2018}ool muTlaq"
+        case .reasonObject: return "maf\u{2018}ool li-ajlihi"
+        case .timePlaceObject: return "maf\u{2018}ool feehi"
+        case .withObject: return "maf\u{2018}ool ma\u{2018}ahu"
         case .excepted: return "mustathnaa"
         case .exceptedFrom: return "mustathnaa minhu"
-        case .condition: return "fi'l ash-sharT"
+        case .condition: return "fi\u{2018}l ash-sharT"
         case .answer: return "jawaab ash-sharT"
         }
     }
@@ -339,22 +339,22 @@ struct GrammarLesson {
                 switch item {
                 case .example(let e):
                     lines += [e.arabic, GrammarMarkup.plain(e.translation), e.reading]
-                    if let why = e.why { lines.append(why) }
+                    if let why = e.why { lines.append(GrammarMarkup.plain(why)) }
                 case .words(let list):
-                    lines += list.map { "\($0.arabic) \($0.reading): \($0.english)" }
+                    lines += list.map { "\($0.arabic) \($0.reading): \(GrammarMarkup.plain($0.english))" }
                 case .text(let t): lines.append(GrammarMarkup.plain(t))
                 case .figure: break
                 }
             }
-            lines.append(step.check.prompt)
+            lines.append(GrammarMarkup.plain(step.check.prompt))
             if let arabic = step.check.arabic { lines.append(arabic) }
-            lines += step.check.choices
-            lines.append(step.check.explain)
+            lines += step.check.choices.map(GrammarMarkup.plain)
+            lines.append(GrammarMarkup.plain(step.check.explain))
             out.append((step.title, anchor("step\(index + 1)"), lines.joined(separator: "\n")))
         }
 
         out.append((String(localized: "Remember", comment: "Grammar lesson section"), anchor("remember"),
-                    remember.joined(separator: "\n")))
+                    remember.map(GrammarMarkup.plain).joined(separator: "\n")))
         return out
     }
 

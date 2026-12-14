@@ -32,7 +32,6 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
     case quranTodayPill
     case lastListenedTiles
     case surahShuffle
-    case sortRow
     case juzRail
     case topSurahPair
     case ayahPlayMenu
@@ -165,8 +164,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.quranTodayPill, surface: .quran, title: "The Today pill on the Quran tab's YOUR SUMMARY", door: .moreMenu("Today")),
         Entry(.lastListenedTiles, surface: .quran, title: "The Last Listened Ayah and Surah tiles", door: .elsewhere("the play menu's Play Last Listened Surah")),
         Entry(.surahShuffle, surface: .quran, title: "The SURAHS shuffle", door: .elsewhere("the play menu's Play Random Surah")),
-        Entry(.sortRow, surface: .quran, title: "The sort row, while the sort is surah ascending", door: .moreMenu("Sort")),
-        Entry(.juzRail, surface: .quran, title: "The 1 to 30 juz index down the edge, outside the Juz sorts", door: .elsewhere("the Juz and Simple Juz sorts, under the ⋯ menu's Sort")),
+        Entry(.juzRail, surface: .quran, title: "The 1 to 30 juz index down the edge, outside the Juz sorts", door: .elsewhere("the Juz and Simple Juz sorts, in the sort row at the bottom")),
         Entry(.topSurahPair, surface: .listReader, title: "The top Previous/Next surah pair", door: .elsewhere("the bottom pair")),
         Entry(.ayahPlayMenu, surface: .listReader, title: "The ▶ button on each ayah", door: .elsewhere("the ayah ⋯ menu's Play This Ayah; More Actions… for the rest; a double tap on the ayah's text still plays it")),
         Entry(.ayahLongMenu, surface: .listReader, title: "The long ayah ⋯ menu", door: .elsewhere("five actions plus More Actions…, which opens the full actions sheet")),
@@ -190,7 +188,7 @@ enum SimpleTrim: String, CaseIterable, Identifiable {
         Entry(.cardTodayPills, surface: .islam, title: "Show All on the TODAY section and the Today pill on the Dua of the Day card", door: .moreMenu("Today")),
         Entry(.dailyHubShuffles, surface: .destinations, title: "The shuffle circles on the Ayah and Hadith of the Day", door: .dropped()),
         Entry(.spotlightCards, surface: .settings, title: "The ONLY IN AL-ISLAM spotlight cards", door: .elsewhere("the All Tips & Tricks row")),
-        Entry(.pageTipsRows, surface: .settings, title: "The Tips & Tricks, Unique Features and Beginner Features rows on each settings page", door: .settings("All Tips & Tricks")),
+        Entry(.pageTipsRows, surface: .settings, title: "The Help & Tips row on each settings page", door: .settings("All Tips & Tricks")),
         Entry(.pageHelpDoors, surface: .settings, title: "NEED A HAND? on the settings pages", door: .dropped("the tab sections it controls are hidden too")),
     ]
 

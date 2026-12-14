@@ -303,16 +303,54 @@ struct SettingsAdhanView: View {
         #endif
     }
 
-    /// The page in the order every area's settings page keeps (2026-11-25, Docs/Engineering/Design
-    /// Grammar.md section 8): the doors, grouped, each card holding doors alone; then LAYOUT, the tab's
-    /// one layout choice; then ON THE ADHAN TAB, DISCOVER and NEED A HAND?. Notifications still leads,
-    /// as it has since 2026-09-16: it is what the Adhan tab's gear is opened for most.
+    /// ESSENTIALS first (Docs/Product/Settings Redesign Design.md, 2026-12-13): Notifications, which
+    /// is what the Adhan tab's gear is opened for most and led the page from 2026-09-16, then the four
+    /// choices that decide the times and how they sound and look. Then the doors (Calculation Method
+    /// has left PRAYER TIMES for ESSENTIALS: one door per setting), ON THE ADHAN TAB, and Help & Tips,
+    /// which holds what DISCOVER and NEED A HAND? held at the foot of the page.
     @ViewBuilder
     private var rootSections: some View {
-        notificationsSection
+        #if os(iOS)
+        EssentialsSection {
+            NavigationLink(destination: LazyDestination { NotificationView() }) {
+                SettingsRowLabel(title: String(localized: "Notifications"), systemImage: "bell.badge.fill",
+                                 tint: SettingsTint.notifications,
+                                 value: settings.notificationsEnabled ? String(localized: "On") : String(localized: "Off"))
+            }
+
+            NavigationLink(destination: LazyDestination { prayerCalculationDestination }) {
+                SettingsRowLabel(title: String(localized: "Calculation Method"),
+                                 systemImage: SettingsAdhanPage.prayerCalculation.systemImage,
+                                 tint: SettingsTint.prayer, value: calculationMethodValue)
+            }
+
+            // The Hanafi switch on Prayer Calculation, as the choice it is.
+            SettingsMenuRow(String(localized: "Asr Time"), systemImage: "sun.max.fill", tint: SettingsTint.prayer,
+                            selection: $adhanSettings.hanafiMadhab) {
+                // Keyed: a bare "Standard" or "Hanafi" means something else on other screens.
+                Text(String(localized: "asr.standard", defaultValue: "Standard")).tag(false)
+                Text(String(localized: "asr.hanafi", defaultValue: "Hanafi")).tag(true)
+            }
+
+            SettingsMenuRow(String(localized: "Adhan Sound"), systemImage: "speaker.wave.2.fill",
+                            tint: SettingsTint.notifications, selection: $adhanSettings.adhanNotificationSound) {
+                AdhanSoundOptions()
+            }
+
+            // The watch always draws tiles, so the choice is the phone's alone.
+            SettingsMenuRow(String(localized: "Layout"), systemImage: "square.grid.2x2.fill", tint: SettingsTint.prayer,
+                            selection: $prayerDisplayModeRawValue) {
+                ForEach(PrayerList.PrayerDisplayMode.allCases) { mode in
+                    Text(mode.displayName).tag(mode.rawValue)
+                }
+            }
+        }
+        #endif
 
         Section(header: Text("PRAYER TIMES")) {
+            #if !os(iOS)
             adhanPageLink(.prayerCalculation) { prayerCalculationDestination }
+            #endif
             adhanPageLink(.travelingMode) { travelingModeDestination }
             #if os(iOS)
             adhanPageLink(.flightMode) { FlightModeView() }
@@ -338,21 +376,6 @@ struct SettingsAdhanView: View {
             .tint(settings.accentColor.color)
         }
 
-        // The watch always draws tiles, so the choice is the phone's alone. A section of its own,
-        // where Quran Settings keeps its List or Pages choice: it was the first row of PRAYER TIMES,
-        // a control leading a card of doors.
-        Section(header: Text("LAYOUT")) {
-            Picker(selection: $prayerDisplayModeRawValue) {
-                ForEach(PrayerList.PrayerDisplayMode.allCases) { mode in
-                    Text(mode.displayName).tag(mode.rawValue)
-                }
-            } label: {
-                Text("Prayer Times Layout")
-            }
-            .tint(settings.accentColor.color)
-            .onChange(of: prayerDisplayModeRawValue) { _ in settings.hapticFeedback() }
-        }
-
         // The tab's foldable sections, a switch each (TabSections.swift): PRAYER TRACKER and AT A
         // GLANCE. In Simple Mode too, where this is the way At a Glance comes back.
         TabSectionsSettingsSection(area: .adhan)
@@ -360,18 +383,21 @@ struct SettingsAdhanView: View {
         // No PRAYER TRACKER section here: the tracker's one switch ("Mark Only After the Time
         // Begins") moved onto the tracker itself in September 2026 and became its only behaviour on
         // 2026-10-19 (see `Settings.canMarkPrayer`); the tracker explains itself on its history page.
-        #endif
 
-        // Last on every settings page (Abu, 2026-10-10): a page opens on its own settings, and the
-        // tips and the Need a Hand? switch wait at the foot. They led every page from 2026-09-20
-        // until then, which put the first real setting most of a screen down. No ADVANCED switch
-        // since 2026-10-25: it hid one row, the Custom Prayer Names link.
-        #if os(iOS)
-        TipsSection(area: .adhan, resolve: resolveSearchDestination)
-        // The Adhan tab's Need a Hand? questions, named here with their switch (HelpDoors.swift).
-        HelpDoorsSettingsSection(area: .adhan)
+        HelpAndTipsRow(area: .adhan, resolve: resolveSearchDestination)
         #endif
     }
+
+    #if os(iOS)
+    /// The Calculation Method row's value: the short name a method carries in its parentheses
+    /// ("ISNA"), else its whole name ("Muslim World League").
+    private var calculationMethodValue: String {
+        let name = PrayerCalculationCatalog.methods.first { $0.id == settings.prayerCalculation }?.name
+            ?? settings.prayerCalculation
+        guard let open = name.lastIndex(of: "("), let close = name.lastIndex(of: ")"), open < close else { return name }
+        return String(name[name.index(after: open)..<close])
+    }
+    #endif
 
     /// The Skyline row's one value: "off" while the skyline is hidden, else the style's raw value.
     /// Picking a style also turns the skyline on, so one menu covers both settings.
@@ -403,13 +429,9 @@ struct SettingsAdhanView: View {
     }
 
     #if os(iOS)
-    /// The Sky Fills the Screen caption; the weather is Al-Islam's alone (`HAS_WEATHER`).
+    /// The Sky Fills the Screen caption, one line in every app (the weather is Al-Islam's alone).
     private static var skyFillsCaption: String {
-        #if HAS_WEATHER
-        return String(localized: "The whole Adhan tab wears the sky: its colors, stars and weather behind the prayer times and everything under them, with the rows turned to glass.")
-        #else
-        return String(localized: "The whole Adhan tab wears the sky: its colors and stars behind the prayer times and everything under them, with the rows turned to glass.")
-        #endif
+        String(localized: "The whole Adhan tab wears the sky")
     }
 
     /// Sky: whether the Adhan tab draws it, its skyline, and the door to its colors.
@@ -417,7 +439,7 @@ struct SettingsAdhanView: View {
         List {
             Group {
                 Section(header: Text("SKY")) {
-                    SettingsToggle(String(localized: "Show Sky"), caption: String(localized: "The sun on today's arc, the moon at its true phase, and the stars at night. Drag the sun to see any moment of the day. Turn it off for a plain Current/Upcoming card."), isOn: $adhanSettings.showSkyView)
+                    SettingsToggle(String(localized: "Show Sky"), caption: String(localized: "Today's sun, moon and stars above the times"), isOn: $adhanSettings.showSkyView)
 
                     if settings.showSkyView {
                         SettingsToggle(String(localized: "Sky Fills the Screen"), caption: Self.skyFillsCaption, isOn: $adhanSettings.skyFillsAdhanTab)
@@ -427,12 +449,17 @@ struct SettingsAdhanView: View {
                 // Nothing to color, and no ground for a skyline, when the sky isn't drawn.
                 if settings.showSkyView {
                     #if HAS_WEATHER
-                    Section(header: Text("WEATHER")) {
-                        SettingsToggle(String(localized: "Weather"), caption: String(localized: "Clouds, rain, snow and fog on the sky; temperature, UV, humidity and wind on the card and the widgets. Sends your location to Apple Weather about twice an hour while the tab is open; off, it never leaves your device."), isOn: $adhanSettings.skyShowsWeather)
+                    // What the switch sends, and where, stays whole: the section's footer, not a caption.
+                    Section {
+                        SettingsToggle(String(localized: "Weather"), isOn: $adhanSettings.skyShowsWeather)
 
                         if settings.skyShowsWeather {
                             weatherAttributionRow
                         }
+                    } header: {
+                        Text("WEATHER")
+                    } footer: {
+                        Text("Clouds, rain, snow and fog on the sky; temperature, UV, humidity and wind on the card and the widgets. Sends your location to Apple Weather about twice an hour while the tab is open; off, it never leaves your device.")
                     }
                     #endif
                     Section(header: Text("HORIZON"),
@@ -528,38 +555,25 @@ struct SettingsAdhanView: View {
     #endif
 
     @ViewBuilder
-    private var notificationsSection: some View {
-        #if os(iOS)
-        Section(header: Text("NOTIFICATIONS")) {
-            NavigationLink(destination: LazyDestination { NotificationView() }) {
-                SettingsRowLabel(title: String(localized: "Notifications"), systemImage: "bell.badge.fill",
-                                 subtitle: NotificationView.doorSubtitle, tint: SettingsTint.notifications)
-            }
-            .tint(settings.accentColor.color)
-        }
-        #endif
-    }
-
-    @ViewBuilder
     private var optionalTimesSection: some View {
         Section(header: Text("OPTIONAL PRAYERS")) {
             optionalPrayerToggle(
                 title: String(localized: "Duhaa"),
-                subtitle: String(localized: "A voluntary forenoon prayer after sunrise and before Dhuhr."),
+                subtitle: String(localized: "Voluntary, between sunrise and Dhuhr"),
                 icon: "sun.haze.fill",
                 isOn: $adhanSettings.showDuha
             )
 
             optionalPrayerToggle(
                 title: String(localized: "Islamic Midnight"),
-                subtitle: String(localized: "Halfway between Maghrib and the next Fajr. It marks the end of Isha."),
+                subtitle: String(localized: "Halfway to Fajr, when Isha ends"),
                 icon: "moon.fill",
                 isOn: $adhanSettings.showIslamicMidnight
             )
 
             optionalPrayerToggle(
                 title: String(localized: "Last Third of Night"),
-                subtitle: String(localized: "The final third before Fajr is a blessed time for dua and forgiveness."),
+                subtitle: String(localized: "A blessed time for dua, before Fajr"),
                 icon: "moon.stars.fill",
                 isOn: $adhanSettings.showLastThird
             )
@@ -572,7 +586,7 @@ struct SettingsAdhanView: View {
         Section {
             optionalPrayerToggle(
                 title: String(localized: "Include Optional Prayers in Widgets"),
-                subtitle: String(localized: "Widgets and the Apple Watch complications count down to the optional prayers you turned on above, without listing them."),
+                subtitle: String(localized: "Widgets and the watch count to them too"),
                 icon: "timer",
                 isOn: $adhanSettings.nextIncludesOptionalPrayers
             )
@@ -629,8 +643,7 @@ struct SettingsAdhanView: View {
     private var homeCityButton: some View {
         #if os(iOS)
         HStack(spacing: 8) {
-            Text("Set Home City")
-                .foregroundColor(settings.accentColor.color)
+            SettingsActionLabel(title: String(localized: "Set Home City"), systemImage: "mappin.and.ellipse")
 
             Spacer(minLength: 8)
 
@@ -670,7 +683,7 @@ struct SettingsAdhanView: View {
     private var automaticTravelToggle: some View {
         #if os(iOS)
         SettingsToggle(String(localized: "Automatic Traveling Mode"),
-                       caption: String(localized: "Turns Traveling Mode on more than 48 mi (77 km) from your home city, and off again once you are back."),
+                       caption: String(localized: "On past 48 mi (77 km) from home, off once back"),
                        isOn: $adhanSettings.travelAutomatic)
         #endif
     }
@@ -688,7 +701,7 @@ struct SettingsAdhanView: View {
         // footer, which held the View Full / View Qasr button. Same key the footer writes.
         #if os(iOS)
         if settings.travelingMode {
-            SettingsToggle(String(localized: "Show Full Prayers"), caption: String(localized: "Every prayer at its full time while traveling, instead of the shortened and combined Qasr list. You may still shorten and combine."), isOn: $adhanSettings.travelingShowFullPrayers)
+            SettingsToggle(String(localized: "Show Full Prayers"), caption: String(localized: "Each prayer at its own time, not combined"), isOn: $adhanSettings.travelingShowFullPrayers)
                 .settingsDependent()
         }
         #endif
@@ -699,11 +712,11 @@ struct SettingsAdhanView: View {
     /// it here" beside a switch that would not move. The watch's is never locked, and keeps those words.
     private var travelingModeCaption: String {
         guard settings.travelAutomatic else {
-            return String(localized: "Shortens and combines the prayers while you are away from home.")
+            return String(localized: "Shortens and combines the prayers while away")
         }
         return isWatch
             ? String(localized: "Shortens and combines the prayers while you are away from home. Turns on and off by itself; you can also set it here.")
-            : String(localized: "Shortens and combines the prayers while you are away from home. Automatic Traveling Mode sets it; turn that off to set it yourself.")
+            : String(localized: "Set by Automatic Traveling Mode above")
     }
 
     private var travelingModeBinding: Binding<Bool> {
@@ -793,7 +806,7 @@ struct SettingsAdhanView: View {
             }
             #endif
 
-            SettingsToggle(String(localized: "Switch Hijri Date at Maghrib"), caption: String(localized: "When enabled, the displayed Hijri date changes at the calculated Maghrib time instead of at midnight. Off by default."), isOn: $adhanSettings.switchHijriDateAtMaghrib)
+            SettingsToggle(String(localized: "Switch Hijri Date at Maghrib"), caption: String(localized: "The Hijri date turns over at Maghrib"), isOn: $adhanSettings.switchHijriDateAtMaghrib)
         }
         .onAppear {
             settings.fetchPrayerTimes()
@@ -809,6 +822,32 @@ struct SettingsAdhanView: View {
     }
 }
 
+
+#if os(iOS)
+/// The adhan choices in two groups, not one run of nineteen names: the tones (with Default, the same
+/// six the ALERT TONE picker offers) and then the calls to prayer. The one list behind both Adhan
+/// Sound rows, on Notifications and in Prayer Settings' ESSENTIALS.
+struct AdhanSoundOptions: View {
+    var body: some View {
+        Section {
+            ForEach(Settings.supportedAlertTones) { option in
+                Text(option.title).tag(option.id)
+            }
+        } header: {
+            Text("Tones")
+                .foregroundStyle(.secondary)
+        }
+        Section {
+            ForEach(Settings.supportedAdhanRecordings) { option in
+                Text(option.title.localizedDigits).tag(option.id)
+            }
+        } header: {
+            Text("Adhans")
+                .foregroundStyle(.secondary)
+        }
+    }
+}
+#endif
 
 struct PrayerOffsetsView: View {
     private let settings = Settings.shared
@@ -1023,6 +1062,24 @@ struct NotificationView: View {
                 }
                 #endif
 
+                #if os(iOS)
+                // ESSENTIALS (Docs/Product/Settings Redesign Design.md, 2026-12-13): the prayers'
+                // notifications, which most people come here for, with where they stand as the value,
+                // and the adhan they play. What a chosen adhan does follows under ADHAN; Nagging Mode
+                // and Sunnah Reminders are under MORE.
+                EssentialsSection {
+                    NavigationLink(destination: LazyDestination { MoreNotificationView() }) {
+                        SettingsRowLabel(title: String(localized: "Prayer Notifications"), systemImage: "bell.fill",
+                                         tint: SettingsTint.notifications, value: prayerNotificationsSummary.localizedDigits)
+                    }
+
+                    SettingsMenuRow(String(localized: "Adhan Sound"), systemImage: "speaker.wave.2.fill",
+                                    tint: SettingsTint.notifications, selection: $adhanSettings.adhanNotificationSound) {
+                        AdhanSoundOptions()
+                    }
+                    .onChange(of: settings.adhanNotificationSound) { _ in stopAdhanPreview() }
+                }
+                #else
                 // The doors first, in a card of their own: they are what most people come here
                 // for. Each row says where it stands, so the common check needs no push. Sunnah
                 // Reminders is the third (2026-11-25): it sat under the calendar's two switches, a
@@ -1054,70 +1111,69 @@ struct NotificationView: View {
                     .tint(settings.accentColor.color)
                     #endif
                 }
+                #endif
 
                 #if os(iOS)
-                Section(header: Text("ADHAN"),
-                        footer: Text("A notification can play 30 seconds of the adhan; the app plays it in full.")) {
-                    Picker("Adhan Sound", selection: $adhanSettings.adhanNotificationSound) {
-                        // Two groups, not one run of nineteen names: the tones (with Default, the same
-                        // six the ALERT TONE picker offers) and then the calls to prayer.
-                        Section {
-                            ForEach(Settings.supportedAlertTones) { option in
-                                Text(option.title).tag(option.id)
+                if notificationSoundsDisabled || settings.adhanNotificationSound != "default" {
+                    Section(header: Text("ADHAN"),
+                            footer: Text("A notification can play 30 seconds of the adhan; the app plays it in full.")) {
+                        if notificationSoundsDisabled {
+                            Label {
+                                SettingsCaption(String(localized: "Notification sounds are off in iPhone Settings, so the adhan will be silent."))
+                            } icon: {
+                                Image(systemName: "speaker.slash.fill")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
                             }
-                        } header: {
-                            Text("Tones")
-                                .foregroundStyle(.secondary)
+                            .padding(.vertical, 2)
                         }
-                        Section {
-                            ForEach(Settings.supportedAdhanRecordings) { option in
-                                Text(option.title.localizedDigits).tag(option.id)
-                            }
-                        } header: {
-                            Text("Adhans")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .onChange(of: settings.adhanNotificationSound) { _ in
-                        settings.hapticFeedback()
-                        stopAdhanPreview()
-                    }
 
-                    if notificationSoundsDisabled {
-                        Label {
-                            SettingsCaption(String(localized: "Notification sounds are off in iPhone Settings, so the adhan will be silent."))
-                        } icon: {
-                            Image(systemName: "speaker.slash.fill")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .padding(.vertical, 2)
-                    }
-
-                    if settings.adhanNotificationSound != "default" {
-                        Label(isPreviewingAdhan ? String(localized: "Stop Preview") : String(localized: "Preview Sound"),
-                              systemImage: isPreviewingAdhan ? "stop.circle.fill" : "play.circle.fill")
-                            .foregroundColor(settings.accentColor.color)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                settings.hapticFeedback()
-                                if isPreviewingAdhan {
-                                    stopAdhanPreview()
-                                } else {
-                                    playAdhanPreview()
+                        if settings.adhanNotificationSound != "default" {
+                            Label(isPreviewingAdhan ? String(localized: "Stop Preview") : String(localized: "Preview Sound"),
+                                  systemImage: isPreviewingAdhan ? "stop.circle.fill" : "play.circle.fill")
+                                .foregroundColor(settings.accentColor.color)
+                                .contentShape(Rectangle())
+                                .onTapGesture {
+                                    settings.hapticFeedback()
+                                    if isPreviewingAdhan {
+                                        stopAdhanPreview()
+                                    } else {
+                                        playAdhanPreview()
+                                    }
                                 }
+
+                            // The in-app adhan's two switches, together and in plain sight (Abu,
+                            // 2026-10-19). With "Default" chosen there is no recording for either to
+                            // act on, so they stay out of the way.
+                            SettingsToggle(String(localized: "Play Automatically"), caption: String(localized: "The full adhan when the app is open at the time"), isOn: $adhanSettings.adhanAutoPlayInApp)
+
+                            if settings.adhanAutoPlayInApp {
+                                SettingsToggle(String(localized: "Play in Silent Mode"), caption: String(localized: "Plays even when the phone is silenced"), isOn: $adhanSettings.adhanOverridesSilentMode)
+                                .settingsDependent()
                             }
-
-                        // The in-app adhan's two switches, together and in plain sight (Abu,
-                        // 2026-10-19). With "Default" chosen there is no recording for either to
-                        // act on, so they stay out of the way.
-                        SettingsToggle(String(localized: "Play Automatically"), caption: String(localized: "Starts the full adhan when the app is open at prayer time, or opened within five minutes of it. Off, a Play button appears instead."), isOn: $adhanSettings.adhanAutoPlayInApp)
-
-                        if settings.adhanAutoPlayInApp {
-                            SettingsToggle(String(localized: "Play in Silent Mode"), caption: String(localized: "Plays even with the phone silenced. Off, a silenced phone gets a Play button instead."), isOn: $adhanSettings.adhanOverridesSilentMode)
-                            .settingsDependent()
                         }
                     }
+                }
+
+                // The two doors that are not the prayers' own alerts (2026-12-13: they shared the
+                // first card with Prayer Notifications).
+                Section(header: Text("MORE")) {
+                    NavigationLink(destination: LazyDestination { NaggingModeView() }) {
+                        SettingsRowLabel(title: String(localized: "Nagging Mode"),
+                                         systemImage: SettingsNotificationsPage.naggingMode.systemImage,
+                                         subtitle: SettingsNotificationsPage.naggingMode.caption,
+                                         tint: SettingsTint.notifications,
+                                         value: NaggingModeView.statusValue(settings))
+                    }
+                    .tint(settings.accentColor.color)
+
+                    #if HAS_QURAN
+                    NavigationLink(destination: LazyDestination { SunnahRemindersView() }) {
+                        SettingsRowLabel(title: String(localized: "Sunnah Reminders"), systemImage: "bell.and.waves.left.and.right.fill",
+                                         subtitle: String(localized: "Al-Kahf on Friday, al-Mulk before sleep, and more"), tint: SettingsTint.notifications)
+                    }
+                    .tint(settings.accentColor.color)
+                    #endif
                 }
 
                 Section(header: Text("ALERT TONE"),
@@ -1160,15 +1216,15 @@ struct NotificationView: View {
                     SettingsToggle(String(localized: "Islamic Calendar Notifications"), isOn: $adhanSettings.dateNotifications)
 
                     if settings.dateNotifications {
-                        SettingsToggle(String(localized: "Remind a Day Before"), caption: String(localized: "A heads-up the evening before each Islamic date."), isOn: $adhanSettings.dateNotificationsDayBefore)
+                        SettingsToggle(String(localized: "Remind a Day Before"), caption: String(localized: "The evening before each Islamic date"), isOn: $adhanSettings.dateNotificationsDayBefore)
                         .settingsDependent()
                     }
                 }
 
                 #if os(iOS)
-                // Last on the page (Abu, 2026-10-10): see Prayer Settings. No ADVANCED switch since
-                // 2026-10-25: it hid the alert tone and the day-before reminder, three rows.
-                TipsSection(area: .notifications, resolve: resolveSearchDestination)
+                // Last on the page: the tips, the tutorial lists, behind one door (2026-12-13). No
+                // ADVANCED switch since 2026-10-25: it hid the alert tone and the day-before reminder.
+                HelpAndTipsRow(area: .notifications, resolve: resolveSearchDestination)
                 #endif
     }
 
@@ -1203,6 +1259,7 @@ struct NotificationView: View {
     private func notificationPageDestination(_ page: SettingsNotificationsPage) -> some View {
         switch page {
         case .prayerReminders: MoreNotificationView()
+        case .prayerRemindersMore: PrayerNotificationWordingView()
         case .naggingMode: NaggingModeView()
         #if HAS_QURAN
         case .sunnahReminders: SunnahRemindersView()
@@ -1711,21 +1768,7 @@ struct MoreNotificationView: View {
     }
 
     var body: some View {
-        #if DEBUG && os(iOS)
-        ScrollViewReader { proxy in
-            notificationBody
-                // "-scrollToEnglishMeanings": the WORDING section sits below the fold, and a simulator
-                // screenshot cannot scroll.
-                .onAppear {
-                    guard ProcessInfo.processInfo.arguments.contains("-scrollToEnglishMeanings") else { return }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        withAnimation { proxy.scrollTo("englishMeanings", anchor: .center) }
-                    }
-                }
-        }
-        #else
         notificationBody
-        #endif
     }
 
     // Revamped 2026-10-19 (Abu: "too complicated and ugly"). It was a Nagging Mode door (its third),
@@ -1767,37 +1810,16 @@ struct MoreNotificationView: View {
                 }
             }
 
-            // The gloss is part of every prayer notification's wording, and a nag body names the
-            // prayer too, so this applies whatever else is on.
-            Section(header: Text("WORDING")) {
-                SettingsToggle(String(localized: "Show English Meanings"), caption: String(localized: "\u{201C}Time for Maghrib (sunset)\u{201D}. Shurooq and Jumuah always name theirs."), isOn: $adhanSettings.prayerNotificationEnglishNames)
-                #if DEBUG
-                // On the ROW, not on the Toggle nested inside the VStack: `scrollTo` targets a list
-                // row, and an id buried in a row's subview is not one.
-                .id("englishMeanings")
-                #endif
-
-                SettingsToggle(String(localized: "Say When Each Prayer Ends"), caption: String(localized: "Adds the end of each prayer's time to its notification: Dhuhr ends at Asr, Asr at Maghrib, and Maghrib at Isha. Fajr always says when it ends."), isOn: $adhanSettings.prayerNotificationEndTimes)
-
-                // Scholars differ on where Isha's time ends; the notification follows the reader's view.
-                // Two choices, so two segments under the title, the Hijazi Marks picker's shape: a
-                // menu picker under a two-line caption dropped its value onto a line of its own.
-                if settings.prayerNotificationEndTimes {
-                    VStack(alignment: .leading, spacing: 10) {
-                        SettingsControlLabel(title: String(localized: "Isha Ends At"), caption: String(localized: "Many scholars end Isha's time at Islamic midnight, from the hadith in Sahih Muslim. Others hold it lasts until Fajr."))
-                        Picker(String(localized: "Isha Ends At"), selection: $adhanSettings.prayerNotificationIshaEndsAtFajr) {
-                            Text("Islamic Midnight").tag(false)
-                            Text("Fajr").tag(true)
-                        }
-                        #if os(iOS)
-                        .pickerStyle(.segmented)
-                        #endif
-                        .labelsHidden()
-                    }
-                    .padding(.vertical, 4)
-                    .onChange(of: settings.prayerNotificationIshaEndsAtFajr) { _ in settings.hapticFeedback() }
-                }
+            // How every prayer notification is worded, one door down (Settings Redesign Design.md: the
+            // page ran three screens). The watch keeps it on the page.
+            #if os(iOS)
+            MoreOptionsSection(caption: SettingsNotificationsPage.prayerRemindersMore.caption,
+                               tint: SettingsTint.notifications) {
+                PrayerNotificationWordingView()
             }
+            #else
+            PrayerNotificationWordingSection()
+            #endif
             }
             .themedListRowBackground()
         }
@@ -1844,6 +1866,53 @@ struct MoreNotificationView: View {
         }
         .applyConditionalListStyle()
         .navigationTitle("Prayer Notifications")
+    }
+}
+
+/// Prayer Notifications' More Options: how every prayer notification is worded. `-settingsOpen
+/// prayerRemindersMore` opens it on launch (DEBUG).
+struct PrayerNotificationWordingView: View {
+    var body: some View {
+        List {
+            PrayerNotificationWordingSection()
+                .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("More Options")
+    }
+}
+
+/// The wording switches. The gloss is part of every prayer notification's wording, and a nag body
+/// names the prayer too, so this applies whatever else is on.
+struct PrayerNotificationWordingSection: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+
+    var body: some View {
+        Section(header: Text("WORDING")) {
+            SettingsToggle(String(localized: "Show English Meanings"), caption: String(localized: "Adds \u{201C}(sunset)\u{201D} after Maghrib, and so on"), isOn: $adhanSettings.prayerNotificationEnglishNames)
+
+            SettingsToggle(String(localized: "Say When Each Prayer Ends"), caption: String(localized: "\u{201C}Dhuhr ends at Asr\u{201D} in each notification"), isOn: $adhanSettings.prayerNotificationEndTimes)
+
+            // Scholars differ on where Isha's time ends; the notification follows the reader's view.
+            // Two choices, so two segments under the title, the Hijazi Marks picker's shape: a
+            // menu picker under a two-line caption dropped its value onto a line of its own.
+            if settings.prayerNotificationEndTimes {
+                VStack(alignment: .leading, spacing: 10) {
+                    SettingsControlLabel(title: String(localized: "Isha Ends At"), caption: String(localized: "Islamic midnight, per Sahih Muslim, or Fajr"))
+                    Picker(String(localized: "Isha Ends At"), selection: $adhanSettings.prayerNotificationIshaEndsAtFajr) {
+                        Text("Islamic Midnight").tag(false)
+                        Text("Fajr").tag(true)
+                    }
+                    #if os(iOS)
+                    .pickerStyle(.segmented)
+                    #endif
+                    .labelsHidden()
+                }
+                .padding(.vertical, 4)
+                .onChange(of: settings.prayerNotificationIshaEndsAtFajr) { _ in settings.hapticFeedback() }
+            }
+        }
     }
 }
 
@@ -1935,11 +2004,11 @@ struct PrayerNotificationDetailView: View {
 
                 if isNotificationOn, hasAdhanRecording, let adhanSound {
                     Section(header: Text("SOUND")) {
-                        SettingsToggle(String(localized: "Play Adhan"), caption: String(localized: "Off, this prayer gets the alert tone while the others still call the adhan."), isOn: binding(adhanSound))
+                        SettingsToggle(String(localized: "Play Adhan"), caption: String(localized: "Off, this prayer gets the alert tone"), isOn: binding(adhanSound))
 
                         // Nothing to shorten once the adhan itself is off.
                         if settings[keyPath: adhanSound], let shortAdhan {
-                            SettingsToggle(String(localized: "Short Adhan"), caption: String(localized: "A brief excerpt instead of the adhan's first 30 seconds."), isOn: binding(shortAdhan))
+                            SettingsToggle(String(localized: "Short Adhan"), caption: String(localized: "A brief excerpt, not the first 30 seconds"), isOn: binding(shortAdhan))
                             .settingsDependent()
                         }
                     }
@@ -1980,9 +2049,9 @@ extension SettingsSearchEntry {
         .init(title: "Nag Tone & Louder Last Call", path: "Notifications → Nagging Mode", keywords: "nag sound tone alarm loud louder final last call escalate chime ring echo takbir", destination: .notificationsPage(.naggingMode), advanced: true),
         .init(title: "Add a Verse to the Last Call", path: "Notifications → Nagging Mode", keywords: "nag ayah verse quran wording reminder motivation last call", destination: .notificationsPage(.naggingMode), advanced: true),
         .init(title: "Pause Nagging", path: "Notifications → Nagging Mode", keywords: "pause snooze silence hold sick travel flight day week resume nag", destination: .notificationsPage(.naggingMode)),
-        .init(title: "Show English Meanings", path: "Notifications → Prayer Notifications", keywords: "english translation meaning sunset dawn midday afternoon night maghrib notification wording name", destination: .notificationsPage(.prayerReminders)),
-        .init(title: "Say When Each Prayer Ends", path: "Notifications → Prayer Notifications", keywords: "end time ends until last time window expires runs out dhuhr asr maghrib isha islamic midnight notification wording", destination: .notificationsPage(.prayerReminders)),
-        .init(title: "Isha Ends At", path: "Notifications → Prayer Notifications", keywords: "isha end time ends islamic midnight fajr dawn until last time night notification wording", destination: .notificationsPage(.prayerReminders)),
+        .init(title: "Show English Meanings", path: "Notifications → Prayer Notifications → More Options", keywords: "english translation meaning sunset dawn midday afternoon night maghrib notification wording name", destination: .notificationsPage(.prayerRemindersMore)),
+        .init(title: "Say When Each Prayer Ends", path: "Notifications → Prayer Notifications → More Options", keywords: "end time ends until last time window expires runs out dhuhr asr maghrib isha islamic midnight notification wording", destination: .notificationsPage(.prayerRemindersMore)),
+        .init(title: "Isha Ends At", path: "Notifications → Prayer Notifications → More Options", keywords: "isha end time ends islamic midnight fajr dawn until last time night notification wording", destination: .notificationsPage(.prayerRemindersMore)),
     ]
 
     /// The Sunnah Reminders' entry, where the Quran reader ships (`HAS_QURAN`): Al-Adhan has no such page.
@@ -2007,7 +2076,7 @@ extension SettingsSearchEntry {
         .init(title: "Prayer Settings", path: "Al-Adhan", keywords: "salah salat times adhan", destination: .prayerSettings),
         .init(title: "Prayer Tracker on the Adhan Tab", path: "Prayer Settings", keywords: "prayer tracker show hide remove collapse fold put away card streak checklist marks adhan tab", destination: .prayerSettings),
         .init(title: "At a Glance on the Adhan Tab", path: "Prayer Settings", keywords: "at a glance tiles show hide remove collapse fold put away qibla daylight fasting moon distance simple mode adhan tab", destination: .prayerSettings),
-        .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .prayerSettings, isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Adhan Tab", path: "Prayer Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide adhan tab need help praying traveling sky nagging", destination: .helpAndTips(.adhan), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Prayer Times Layout", path: "Prayer Settings", keywords: "tiles glass filled cards simple grid list split two columns compact rows wrapping layout prayer times view display", destination: .prayerSettings),
         .init(title: "Traveling Mode (Qasr)", path: "Prayer Settings → Traveling Mode", keywords: "travel shorten combine journey safar 48 miles automatic", destination: .prayerPage(.travelingMode)),
         .init(title: "Show Full Prayers", path: "Prayer Settings → Traveling Mode", keywords: "full prayers qasr shorten combine traveling travel", destination: .prayerPage(.travelingMode)),
@@ -2148,7 +2217,7 @@ struct PrayerCalculationListView: View {
 
     private var automaticSection: some View {
         Section(header: Text("AUTOMATIC")) {
-            SettingsToggle(String(localized: "Choose Automatically"), caption: String(localized: "Picks the method customary in the country you are in. Choosing a method by hand below turns this off."), isOn: $adhanSettings.calculationAutomatic)
+            SettingsToggle(String(localized: "Choose Automatically"), caption: String(localized: "The method customary where you are"), isOn: $adhanSettings.calculationAutomatic)
         }
     }
 
@@ -2260,7 +2329,7 @@ struct PrayerCalculationListView: View {
     /// settings-search index deep-links "hanafi"/"high latitude" to this screen.
     private var madhabAndHighLatitudeSection: some View {
         Section {
-            SettingsToggle(String(localized: "Hanafi Calculation for Asr"), caption: String(localized: "The Hanafi madhab uses the shadow ratio of 2 to 1 for Asr, while many other schools use 1 to 1. Enable this only if you follow the Hanafi method."), isOn: $adhanSettings.hanafiMadhab)
+            SettingsToggle(String(localized: "Hanafi Calculation for Asr"), caption: String(localized: "A later Asr, as the Hanafi madhab holds"), isOn: $adhanSettings.hanafiMadhab)
 
             if settings.advanced(.prayerCalculation) {
                 Picker("High Latitude Rule", selection: $adhanSettings.highLatitudeRule) {

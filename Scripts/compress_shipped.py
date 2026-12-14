@@ -50,6 +50,7 @@ SHIPPED = {
     os.path.join(DATA, "Quran", "TafsirKeywords.bin"): "lzfse",
     os.path.join(DATA, "Hadith", "HadithLexicon.bin"): "lzfse",
     os.path.join(DATA, "Hadith", "HadithSearchWords.bin"): "lzfse",
+    os.path.join(DATA, "Hadith", "HadithChapterHeadings.bin"): "lzfse",
     os.path.join(DATA, "Semantic", "quran-en.svec"): "lzfse",
     os.path.join(DATA, "Semantic", "hadith-all.svec"): "lzfse",
     os.path.join(DATA, "Islam", "Airports.tsv"): "lzfse",

@@ -33,6 +33,11 @@ enum AskAIRetriever {
         /// The major collections searched by what a narration SAYS (`HadithDescribedSearch`).
         case hadithDescribed
         case names, duas
+        /// The libraries with pages of their own (`AskAILibrary`): the Sunnahs, the Prophecies, the
+        /// Miracles, the lessons, the letters and the Alphabet's pages.
+        case library
+        /// The Hadith Encyclopedia's narrations with their explanations.
+        case encyclopedia
     }
 
     struct Outcome {
@@ -138,6 +143,10 @@ enum AskAIRetriever {
             if question.leansQuran, !question.leansHadith { scale([.hadithSemantic, .hadithRanked, .hadithTopics, .hadithDescribed], 0.35) }
             if question.leansHadith, !question.leansQuran { scale([.quranSemantic, .quranKeyword, .quranTopics, .quranDescribed], 0.35) }
         }
+        // The libraries' pages are the app's own writing, like the articles, and weigh as they do
+        // for each kind of question; the encyclopedia's narrations weigh as the hadith search's.
+        w[.library] = (w[.articles] ?? 1.1) * 0.95
+        w[.encyclopedia] = (w[.hadithRanked] ?? 0.9) * 0.8
         return w
     }
 
@@ -316,6 +325,18 @@ enum AskAIRetriever {
         async let articleHits = Task.detached(priority: .userInitiated) {
             IslamArticles.search(articleQuery, limit: articleLimit)
         }.value
+        let wantsLibrary = scope == .everything || scope == .articles
+        async let libraryHits = wantsLibrary
+            ? AskAILibrary.search(articleQuery, limit: scope == .articles ? 6 : 3)
+            : []
+        #if HAS_HADITH
+        // English words only: the encyclopedia's index here is its English layer.
+        let encyclopediaCharacters = budget.sourceCharacters + 300
+        async let encyclopediaHits = (scope == .everything || scope == .hadith) && !question.isArabic
+            ? AskAILibrary.encyclopediaSources(words: contentWords, limit: scope == .hadith ? 3 : 2,
+                                               maxCharacters: encyclopediaCharacters)
+            : []
+        #endif
         #if HAS_HADITH
         let books = keywordBookOrder.compactMap { slug -> (HadithCatalogBook, HadithBookData)? in
             guard let book = HadithCatalogBook.bySlug[slug], let data = store.book(book) else { return nil }
@@ -503,6 +524,34 @@ enum AskAIRetriever {
                                                 maxCharacters: steps != nil ? budget.subjectCharacters : budget.sourceCharacters + 200),
                      lane: .articles, rank: rank)
         }
+        // Lane: the libraries' pages. A question that names the library ("the sunnah of ...", "a
+        // prophecy") or carries a page's title words has that page lead the lane by more than its bare
+        // rank gives: the Sunnah library's own page on waking up is the answer to "what is the sunnah
+        // when waking up", where before the chat had only a weak hadith that mentions the word.
+        if wantsLibrary {
+            // The question's own words: "sunnah" and "letter" are stop words, gone from `contentWords`.
+            let asked = AskAILibrary.shelvesNamed(in: question.raw.lowercased()
+                .components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
+            let titleWords = question.contentWords.filter { $0.count >= 4 }
+            for (rank, hit) in (await libraryHits).enumerated() {
+                var boost = 0.0
+                if let shelf = AskAILibrary.shelf(of: hit.article.id), asked.contains(shelf) { boost += [1.4, 0.7, 0.35][min(rank, 2)] }
+                boost += min(1.0, Double(titleWords.filter { hit.article.foldedTitle.contains($0) }.count) * 0.4)
+                let section = (question.intent == .howTo ? stepSection(of: hit.article) : nil)
+                    ?? headingSection(of: hit.article, for: question) ?? hit.section
+                pool.add(AskAILibrary.source(hit.article, section: section, maxCharacters: budget.sourceCharacters + 200),
+                         lane: .library, rank: rank, boost: boost)
+            }
+            // A letter written on its own ("how is ض said?") is its page: one character is under
+            // what the search reads.
+            if let letter = await AskAILibrary.letterPage(asked: question.raw), let section = letter.sections.first {
+                pool.add(AskAILibrary.source(letter, section: section, maxCharacters: budget.sourceCharacters),
+                         lane: .library, rank: 0, boost: 2)
+            }
+        }
+        #if HAS_HADITH
+        for (rank, source) in (await encyclopediaHits).enumerated() { pool.add(source, lane: .encyclopedia, rank: rank) }
+        #endif
         if let focus {
             for (rank, section) in focusSections(of: focus, for: question, limit: 3).enumerated() {
                 pool.add(AskAISourceFactory.article(focus, section: section, maxCharacters: budget.sourceCharacters + 200),
@@ -948,6 +997,7 @@ enum AskAIRetriever {
     /// vectors from disk), so the first answer does not also pay for them. The chat calls this on
     /// appear; every step no-ops once done.
     static func prewarm() {
+        AskAILibrary.prewarm()
         Task { @MainActor in
             #if HAS_QURAN
             let quranData = QuranData.shared
@@ -972,6 +1022,16 @@ enum AskAIRetriever {
             if QiraatVariantsStore.isBundled { QiraatVariantsStore.shared.prewarm() }
             #endif
             #if HAS_HADITH
+            // The encyclopedia's English index, for its lane (`AskAILibrary.encyclopediaSources`).
+            let started = CFAbsoluteTimeGetCurrent()
+            _ = HadeethEncStore.shared.ranked(words: ["intention"], limit: 1)
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-askAILog") {
+                print(String(format: "askai: encyclopedia index in %.0f ms", (CFAbsoluteTimeGetCurrent() - started) * 1000))
+            }
+            #else
+            _ = started
+            #endif
             _ = HadithExplanationStore.shared.pack
             _ = SimilarHadithsStore.shared.pack
             #endif
@@ -1311,6 +1371,8 @@ enum AskAIRetriever {
         var duas: [(collection: Int, item: Int, title: String, blob: String)] = []
         var hisnKey = -1
         var hisn: [(entry: Int, category: String, head: String, body: String)] = []
+        /// The Dhikr & Remembrances list (`commonDhikrItems`): what it is called, and what it means.
+        var dhikr: [(number: Int, head: String, body: String)] = []
     }
     private static var foldedDuas = FoldedDuaIndex()
 
@@ -1388,6 +1450,22 @@ enum AskAIRetriever {
                     if entry.body.contains(term) { score += 1 }
                 }
                 if score > 0, let source = AskAISourceFactory.hisn(hisn.entries[entry.entry], category: entry.category) { scored.append((source, score)) }
+            }
+        }
+        // The dhikr list, scored like Hisn al-Muslim: its name ("SubhanAllah") over its meaning.
+        if foldedDuas.dhikr.count != commonDhikrItems.count {
+            foldedDuas.dhikr = commonDhikrItems.enumerated().map { index, dhikr in
+                (index + 1, AskAILexicon.fold(dhikr.transliteration), AskAILexicon.fold(dhikr.translation + " " + dhikr.searchBlob))
+            }
+        }
+        for entry in foldedDuas.dhikr {
+            var score = 0
+            for term in terms {
+                if entry.head.contains(term) { score += 3 }
+                if entry.body.contains(term) { score += 1 }
+            }
+            if score > 0, let source = AskAISourceFactory.dhikr(commonDhikrItems[entry.number - 1], number: entry.number) {
+                scored.append((source, score))
             }
         }
         return scored.sorted { $0.1 > $1.1 }.prefix(limit).map(\.0)

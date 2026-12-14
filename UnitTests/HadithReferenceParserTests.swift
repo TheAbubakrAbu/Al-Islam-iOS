@@ -134,3 +134,40 @@ final class HadithReferenceParserTests: XCTestCase {
         XCTAssertNil(parse("sunnah.com/"))
     }
 }
+
+/// A hadith bookmark's highlight (`HadithBookmark.highlightRaw`), the ayah bookmark's field: older
+/// saves decode without it, and a color this build doesn't know reads as no highlight rather than
+/// failing the list (one bad value must never wipe every bookmark).
+final class HadithBookmarkHighlightTests: XCTestCase {
+
+    private func decode(_ json: String) throws -> [HadithBookmark] {
+        try JSONDecoder().decode([HadithBookmark].self, from: Data(json.utf8))
+    }
+
+    func testOlderSavesDecodeWithoutAHighlight() throws {
+        let saved = try decode(#"[{"slug":"bukhari","idInBook":1,"reference":"Sahih al-Bukhari 1","preview":"Actions"}]"#)
+        XCTAssertEqual(saved.count, 1)
+        XCTAssertNil(saved[0].highlight)
+    }
+
+    func testAnUnknownColorIsNoHighlightAndTheListStillDecodes() throws {
+        let saved = try decode(#"""
+        [{"slug":"bukhari","idInBook":1,"reference":"Sahih al-Bukhari 1","preview":"A","highlightRaw":"teal"},
+         {"slug":"muslim","idInBook":2,"reference":"Sahih Muslim 2","preview":"B","highlightRaw":"green"}]
+        """#)
+        XCTAssertEqual(saved.count, 2)
+        XCTAssertNil(saved[0].highlight)
+        XCTAssertEqual(saved[1].highlight, .green)
+    }
+
+    func testTheHighlightRoundTripsAndClears() throws {
+        var bookmark = HadithBookmark(slug: "bukhari", idInBook: 1, reference: "Sahih al-Bukhari 1", preview: "A")
+        bookmark.highlight = .purple
+        XCTAssertEqual(bookmark.highlightRaw, "purple")
+        let back = try JSONDecoder().decode(HadithBookmark.self, from: JSONEncoder().encode(bookmark))
+        XCTAssertEqual(back.highlight, .purple)
+        XCTAssertEqual(back, bookmark)
+        bookmark.highlight = nil
+        XCTAssertNil(bookmark.highlightRaw)
+    }
+}

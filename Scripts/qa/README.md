@@ -21,11 +21,14 @@ One at a time:
 | `settings_observers.py --stale` | from the source, no simulator: a view that draws from a setting must observe the slice that owns it (STALE), or take a snapshot and be built by a view that observes it (HOST); exits 1 on either, `ALLOW` in the script holds the deliberate one-time reads |
 | `launch.sh <udid> [runs]` | `-launchTiming` medians per start screen, and a `MISSED` line for any tab the walk behind the cover did not build on every launch |
 | `scroll.sh <udid> [screens] [runs]` | the scroll stopwatch (`-scrollProbe`, ScrollProbe in StressWalker.swift): one six-second scroll per line of `scroll-screens.txt`, one `SCROLLPROBE` line each (frames per second, late ms per second, main-thread ms per second, the List's section and row counts, one full layout pass in ms) |
+| `transitions.sh <udid> [screens] [runs]` | the transition stopwatch (`-transitionProbe`, TransitionProbe in StressWalker.swift): one launch per line of `transition-screens.txt` (`name\|launch arguments\|script`), one `TRANSITION` line per step marked `m:<name>:` (a tab switch, a surah or a hadith opening, list to pages, back): main-thread CPU the action cost, the longest gap between two frames, ms until the main thread went quiet, a spinner seen or not |
+| `scoreboard.sh [stages]` then `scoreboard.py [tag]` | the whole battery unattended on the simulator in `QA_UDID` (launch, transitions, idle, settings, scroll), waiting for a quiet Mac before each launch group and recording the load each number was taken at; the second prints the tables as markdown (Performance Guide, section 24, M0) |
 | `tripwire.sh <udid>` | lldb backtrace of the first appearance-default read |
 | `tsan.sh <udid>` | the Thread Sanitizer flows (needs a TSan build in `$QA_OUT/dd-tsan`) |
 | `mac-sweep.sh <tag> [screens.txt]` | the sweep on "My Mac (Designed for iPad)", one hosted `HostSmokeTests` run per screen (held at `_dyld_start` on this Mac since 2026-09-29, see stress-mac.sh) |
 | `stress-sim.sh <udid> <tag> <steps> <seed> [args]` | one in-process stress walk (`-stressWalk`, StressWalker.swift) on a simulator: crash reports, HANG markers, the trail |
 | `stress-mac.sh <tag> <steps\|restore> <seed> [args]` | the same walk on "My Mac (Designed for iPad)", launched by Xcode through AppleScript (`write_mac_scheme.py` + `xcode-run-mac.scpt`); `restore` puts the container back after a crashed walk |
+| `launchwatch.c` (`cc -O2 -o launchwatch launchwatch.c`; `launchwatch <seconds> <out.csv> [argument token]`) | waits for the next Mac launch of the app (the installed store build or one Xcode starts; simulators ignored) and writes the main thread's CPU, every thread's CPU and the resident size every 20 ms, without attaching: the way to compare two builds' launches on the Mac (Performance Guide, section 23, "On the Mac itself") |
 | `stress-mac-seeds.sh <steps> <seed...>` | consecutive Mac walks, one result line each, then the restore pass |
 | `stress-screens.sh <sim\|mac> <udid\|-> <tag> <steps>` | one walk per `screens.txt` line, started with that screen's arguments ("start deep"); on the Mac the lines that write defaults are skipped |
 | `ipsreport.py [report.ips ...]` | one crash report in a few lines: where it ran, the message, the crashing thread, StressWalker on a stack or not |
@@ -48,7 +51,9 @@ this Mac shuts every simulator down now and then). On a fresh simulator seed the
 
 The scroll stopwatch (2026-11-13) needs an OPTIMIZED build that still carries the DEBUG probes, or the
 numbers are the unoptimized compiler's: `xcodebuild build -scheme iPhone -configuration Debug
--derivedDataPath build/DerivedDataOpt SWIFT_OPTIMIZATION_LEVEL=-O` and install that. Compare two builds by
+-derivedDataPath ~/Library/Developer/Xcode/DerivedData/Al-Islam-perf SWIFT_OPTIMIZATION_LEVEL=-O` and install that
+(build output never goes inside the project folder; when other sessions are editing the tree, build a
+frozen copy instead, `cp -Rc <repo> <scratch>/src`, so the code under the stopwatch cannot move). Compare two builds by
 `main` (main-thread ms per second scrolled), three runs each, with the Mac quiet (a build beside the run
 doubles every number; `idleAt` far from 6 or `openMain` far from 4.5 marks a disturbed run). `QA_ONLY`
 filters the screens by name and `QA_SCROLL_SECONDS` lengthens the scroll. To see what a screen spends its

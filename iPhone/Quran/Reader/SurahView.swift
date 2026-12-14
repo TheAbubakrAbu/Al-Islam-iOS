@@ -404,6 +404,30 @@ final class AyahArrivalTerm {
     }
 }
 
+/// A shared link's run of ayahs (`AppLink.ayahRange`, "quran=2:255&to=257") waiting for the reader
+/// it opens: the reader that lands on the run's first ayah takes the whole run as its Select Ayahs
+/// selection, so whoever opens the link sees exactly which ayahs were sent, with Copy, Share,
+/// Bookmark and Note for them at hand. One-shot like `AyahArrivalTerm`, and stale after half a
+/// minute, so a run the reader could not take (the printed mushaf) never lands on a later visit.
+final class AyahArrivalRange {
+    static let shared = AyahArrivalRange()
+    private var pending: (surahID: Int, from: Int, to: Int, at: CFAbsoluteTime)?
+
+    private init() {}
+
+    func set(surahID: Int, from: Int, to: Int) {
+        pending = (surahID, from, to, CFAbsoluteTimeGetCurrent())
+    }
+
+    /// The run if it starts at exactly this ayah, cleared on read so it can't fire twice.
+    func consume(surahID: Int, ayahID: Int) -> ClosedRange<Int>? {
+        guard let pending, pending.surahID == surahID, pending.from == ayahID, pending.to > pending.from else { return nil }
+        self.pending = nil
+        guard CFAbsoluteTimeGetCurrent() - pending.at < 30 else { return nil }
+        return pending.from...pending.to
+    }
+}
+
 /// Which ayahs (and boundary dividers) are on screen, held OUTSIDE SurahView's own state - the same
 /// isolation HadithChapterView carries, applied to its original home. Rows report in on every
 /// viewport crossing while scrolling; as `@State` sets on SurahView, each crossing re-ran the whole
@@ -2260,6 +2284,9 @@ struct SurahView: View {
             guard request.scope == linkScope, let target = quranData.surah(request.surahID) else { return }
             ReaderLinkLanding.shared.taken(request)
             goTo(surah: target, ayah: min(max(request.ayahID, 1), max(1, target.numberOfAyahs)))
+            if let run = AyahArrivalRange.shared.consume(surahID: target.id, ayahID: request.ayahID) {
+                selectArrivalRun(run, surahID: target.id)
+            }
         }
         .onAppear {
             quranPlayer.recordReadingHistory(surahNumber: surah.id, surahName: surah.nameTransliteration, ayahNumber: ayah ?? 1)
@@ -2289,6 +2316,10 @@ struct SurahView: View {
                 if let target = ayah {
                     highlightedAyah = HighlightedAyahRef(surahID: surah.id, ayahID: target)
                 }
+            }
+            // A shared run of ayahs opened this reader: the run as the selection.
+            if let target = ayah, let run = AyahArrivalRange.shared.consume(surahID: surah.id, ayahID: target) {
+                selectArrivalRun(run, surahID: surah.id)
             }
             #if DEBUG
             // Headless verification: `-showCustomRangeSheet` opens the custom-range sheet a beat
@@ -3605,6 +3636,20 @@ struct SurahView: View {
         selectedAyahs = first.map { [$0] } ?? []
         selectionAnchor = first
         isSelectingAyahs = true
+    }
+
+    /// A shared run of ayahs (`AyahArrivalRange`) as the selection: select mode on with the run
+    /// checked, the way a hold extends one. The printed mushaf selects nothing (the title menu's
+    /// rule), so there the run's first ayah keeps the plain arrival mark.
+    private func selectArrivalRun(_ run: ClosedRange<Int>, surahID: Int) {
+        guard !(settings.quranPageMode && settings.resolvedMushafPageLanguage.isPDF),
+              let target = quranData.surah(surahID) else { return }
+        let last = min(run.upperBound, target.numberOfAyahs)
+        guard last > run.lowerBound else { return }
+        withAnimation(.easeInOut) {
+            beginSelectingAyahs(with: HighlightedAyahRef(surahID: surahID, ayahID: run.lowerBound))
+            selectedAyahs = Set((run.lowerBound...last).map { HighlightedAyahRef(surahID: surahID, ayahID: $0) })
+        }
     }
 
     /// A row's ⋯ "Select Ayahs": select mode with that ayah checked. A function rather than a closure

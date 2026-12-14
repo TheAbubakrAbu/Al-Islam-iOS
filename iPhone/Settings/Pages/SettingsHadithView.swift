@@ -12,6 +12,8 @@ struct SettingsHadithView: View {
     @ObservedObject private var hadithSettings = HadithSettings.shared
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
+    /// The daily cards' Fajr switch, shared with Quran Settings (`dailyRolloverAtFajr`).
+    @ObservedObject private var systemSettings = SystemSettings.shared
     /// True when presented as a sheet (its own NavigationView + dismiss X); false when PUSHED from the
     /// Settings tab, where the surrounding navigation already provides the chrome.
     var presentedAsSheet: Bool = true
@@ -69,8 +71,35 @@ struct SettingsHadithView: View {
             },
             set: { placement in
                 settings.hapticFeedback()
-                hadithSettings.hadithChainHidden = placement == .hidden
-                if placement != .hidden { hadithSettings.hadithChainFirst = placement == .above }
+                applyChainPlacement(placement)
+            }
+        )
+    }
+
+    /// The CHAIN OF NARRATORS footer: one line for the chosen place, as every segmented picker in
+    /// Settings reads (Settings redesign phase 2).
+    private var chainPlacementCaption: String {
+        switch chainPlacement.wrappedValue {
+        case .above: return String(localized: "Above the hadith, in smaller text")
+        case .below: return String(localized: "Below the hadith, in smaller text")
+        case .hidden: return String(localized: "Left out; the hadith's menu still opens it")
+        }
+    }
+
+    private func applyChainPlacement(_ placement: ChainPlacement) {
+        hadithSettings.hadithChainHidden = placement == .hidden
+        if placement != .hidden { hadithSettings.hadithChainFirst = placement == .above }
+    }
+
+    /// The English Text page's Show English rule: one language always stays on.
+    private var showEnglish: Binding<Bool> {
+        Binding(
+            get: { settings.showHadithEnglish },
+            set: { newValue in
+                settings.showHadithEnglish = newValue
+                if !newValue && !settings.showHadithArabic {
+                    settings.showHadithArabic = true
+                }
             }
         )
     }
@@ -102,11 +131,29 @@ struct SettingsHadithView: View {
         )
     }
 
-    /// The root: one card of links, the Al-Quran Settings pattern exactly - the controls live one push
-    /// away so this screen reads as a table of contents rather than a wall of toggles - on the
-    /// page-search scaffold, so "font" here finds the size sliders.
+    /// The root, in Quran Settings' order (Docs/Product/Settings Redesign Design.md, 2026-12-13):
+    /// ESSENTIALS, the doors, ON THE HADITH TAB, then Help & Tips; on the page-search scaffold, so
+    /// "font" here finds the size sliders.
     private var settingsList: some View {
         SettingsScopedSearch(scope: .hadith, resolve: resolveSearchDestination) {
+            EssentialsSection {
+                SettingsToggle(String(localized: "Show English"), systemImage: "character.bubble.fill",
+                               chipTint: SettingsTint.hadith, isOn: showEnglish)
+
+                // The segmented control on Arabic Text, as a menu; its own binding sounds no haptic,
+                // the row does.
+                SettingsMenuRow(String(localized: "Chain of Narrators"), systemImage: "link",
+                                tint: SettingsTint.hadith,
+                                selection: Binding(get: { chainPlacement.wrappedValue }, set: { applyChainPlacement($0) })) {
+                    Text("Above").tag(ChainPlacement.above)
+                    Text("Below").tag(ChainPlacement.below)
+                    Text("Hidden").tag(ChainPlacement.hidden)
+                }
+
+                SettingsToggle(String(localized: "Show Hadith of the Day"), systemImage: "sun.max.fill",
+                               chipTint: SettingsTint.hadith, isOn: $hadithSettings.showHadithOfTheDay)
+            }
+
             Section(header: Text("READING")) {
                 hadithPageLink(.readingView) { readingViewDestination }
                 hadithPageLink(.arabicText) { arabicTextDestination }
@@ -117,11 +164,9 @@ struct SettingsHadithView: View {
             // HADITH & THE SUNNAH, here because a section put away from the tab comes back only here.
             TabSectionsSettingsSection(area: .hadith)
 
-            // Last on the page (Abu, 2026-10-10): a page opens on its own settings, and the tips and
-            // the Need a Hand? switch wait at the foot.
-            TipsSection(area: .hadith, resolve: resolveSearchDestination)
-            // The Hadith tab's Need a Hand? questions, named here with their switch (HelpDoors.swift).
-            HelpDoorsSettingsSection(area: .hadith)
+            // The tutorial, the tips and the Need a Hand? questions, one door down (they took half
+            // the page).
+            HelpAndTipsRow(area: .hadith, resolve: resolveSearchDestination)
         }
     }
 
@@ -157,16 +202,27 @@ struct SettingsHadithView: View {
                 // is also where the tile's "Delete Forever" sends you to bring it back.
                 Section(header: Text("HADITH TAB")) {
                     SettingsToggle(String(localized: "Show Hadith of the Day"), isOn: $hadithSettings.showHadithOfTheDay)
+
+                    // The Quran settings' switch, here too (2026-12-13): it already turns the Hadith
+                    // of the Day over, and a reader looking for that looks here. One stored value.
+                    // Fajr comes from the prayer calculation, which only an app with prayer times has.
+                    #if HAS_ADHAN
+                    SettingsToggle(String(localized: "Daily Cards Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
+                        .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
+                    #endif
                 }
 
                 // In Reading View - not under Arabic Text - because it colors the name in BOTH scripts:
                 // the Arabic الله and "Allah" in the English translation and narrator lines, like the Quran.
                 Section(header: Text("READING")) {
-                    SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "Colors the majestic and glorious name اللَّه (Allah) in red throughout the hadith texts, in both Arabic and English."), isOn: $hadithSettings.highlightAllahNamesHadith)
+                    SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "The name of Allah in red, in Arabic and English"), isOn: $hadithSettings.highlightAllahNamesHadith)
 
                     // Abu, 2026-11-28: "for every Hadith mention how many chains and book it's in ...
                     // Add a setting ... to turn it off though but by default turn it on".
-                    SettingsToggle(String(localized: "Show Chain Counts"), caption: String(localized: "Under each hadith's reference: how many chains carry it, how many hadiths and books they are in, and what the scholars of hadith call it by its narrowest point (Ghareeb, Azeez, Mashhoor or Mutawaatir), counted from the chains in this app's books."), isOn: $hadithSettings.showHadithChainCounts)
+                    SettingsToggle(String(localized: "Show Chain Counts"), caption: String(localized: "How many chains and books carry each hadith"), isOn: $hadithSettings.showHadithChainCounts)
+
+                    // Abu, 2026-12-13: "Should we include chapter headings?", then "I'm sure go ahead".
+                    SettingsToggle(String(localized: "Show Chapter Headings"), caption: String(localized: "The compilers' chapter titles, in nine books"), isOn: $hadithSettings.showHadithChapterHeadings)
                 }
             }
             .themedListRowBackground()
@@ -189,6 +245,15 @@ struct SettingsHadithView: View {
                             }
                         }
                     ))
+
+                    // Abu, 2026-12-13: "For hadith grading arabic by default have it off but people can
+                    // turn it on". Under Show Arabic and gone with it, as the font and size are: the
+                    // line stands with the Arabic it grades.
+                    if settings.showHadithArabic {
+                        SettingsToggle(String(localized: "Show Grading in Arabic"),
+                                       caption: String(localized: "Each grading in Arabic too, above the English"),
+                                       isOn: $hadithSettings.showHadithArabicGrade)
+                    }
                 }
 
                 // Where the isnad sits (Abu, 2026-11-15: "For chain of narration put it at the top
@@ -198,8 +263,7 @@ struct SettingsHadithView: View {
                 // sharing but overall": a third place for it, nowhere. One picker over the two
                 // switches behind it (`hadithChainFirst`, `hadithChainHidden`). Outside the Arabic-only
                 // block (2026-12-13): it moves the English chain too, so it stays with Arabic off.
-                Section(header: Text("CHAIN OF NARRATORS"),
-                        footer: Text("A hadith's chain of narrators is set apart from it in smaller text, in Arabic and in English, and the hadith opens at its final narrator. Above or below puts the chain there; Hidden leaves it out, and Chain of Narrators in the hadith's menu still opens it. Only a narration whose chain the app can read is set apart this way.")) {
+                Section(header: Text("CHAIN OF NARRATORS"), footer: Text(chainPlacementCaption)) {
                     Picker("Chain of Narrators", selection: chainPlacement) {
                         Text("Above").tag(ChainPlacement.above)
                         Text("Below").tag(ChainPlacement.below)
@@ -211,9 +275,13 @@ struct SettingsHadithView: View {
                 }
 
                 if settings.showHadithArabic {
-                    // The footer is the chosen face's own story (same captions as the Quran font picker).
-                    Section(header: Text("FONT"), footer: Text(settings.islamArabicFace.historyCaption.localizedDigits)) {
+                    // Where each face comes from is a door, as on the Quran's Arabic Text page: it was this
+                    // section's footer, about ten lines long.
+                    Section(header: Text("FONT")) {
                         IslamArabicFontPicker()
+                        #if os(iOS)
+                        ArabicScriptsHistoryLink(tint: SettingsTint.hadith)
+                        #endif
                     }
 
                     // The Quran settings' size controls, one for one: the hadith row as the preview
@@ -232,6 +300,13 @@ struct SettingsHadithView: View {
 
                             SettingsToggle(String(localized: "Use Device Text Size"), isOn: useSystemArabicFontSize)
                         }
+                    }
+
+                    // The Quran's Arabic Text page ends the same way (2026-12-13, the Quran and Hadith
+                    // consistency pass): its most drastic, least recommended switch, last, under the
+                    // same header and in the same words.
+                    Section(header: Text("LETTERS AND MARKS")) {
+                        SettingsToggle(String(localized: "Hide Tashkeel and Signs"), caption: String(localized: "No vowels or signs. Not recommended."), isOn: $hadithSettings.hideHadithTashkeel)
                     }
                 }
             }
@@ -290,15 +365,19 @@ extension SettingsSearchEntry {
     static let hadithEntries: [SettingsSearchEntry] = [
         .init(title: "Hadith Settings", path: "Al-Hadith", keywords: "bukhari muslim books", destination: .hadithSettings),
         .init(title: "Your Summary on the Hadith Tab", path: "Hadith Settings", keywords: "your summary tiles show hide remove collapse fold put away hadith of the day last read today hadith tab", destination: .hadithSettings),
-        .init(title: "Need a Hand? on the Hadith Tab", path: "Hadith Settings", keywords: "need a hand help shortcuts questions show hide hadith tab one language arabic english allah red", destination: .hadithSettings, isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Hadith Tab", path: "Hadith Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide hadith tab one language arabic english allah red", destination: .helpAndTips(.hadith), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Show Hadith Arabic", path: "Hadith Settings → Arabic Text", keywords: "hadith arabic text toggle display", destination: .hadithPage(.arabicText)),
+        .init(title: "Show Hadith Grading in Arabic", path: "Hadith Settings → Arabic Text", keywords: "grade grading graded verdict ruling authenticity sahih hasan daif da'if albani arabic الدرجة حكم صحيح حسن ضعيف", destination: .hadithPage(.arabicText)),
         .init(title: "Chain of Narrators: Above, Below or Hidden", path: "Hadith Settings → Arabic Text", keywords: "chain isnad narrators hide hidden show above below before after top bottom sanad", destination: .hadithPage(.arabicText)),
         .init(title: "Hadith Arabic Font & Size", path: "Hadith Settings → Arabic Text", keywords: "hadith arabic font face size slider system device", destination: .hadithPage(.arabicText)),
+        .init(title: "Hide Tashkeel and Signs (Hadith)", path: "Hadith Settings → Arabic Text", keywords: "hide tashkeel harakat diacritics vowels marks fatha kasra damma clean plain hadith arabic", destination: .hadithPage(.arabicText)),
         .init(title: "Show Hadith English", path: "Hadith Settings → English Text", keywords: "hadith english translation narrator toggle display", destination: .hadithPage(.englishText)),
         .init(title: "Hadith English Font Size", path: "Hadith Settings → English Text", keywords: "hadith english font size slider system device", destination: .hadithPage(.englishText)),
         .init(title: "Highlight Allah (Hadith)", path: "Hadith Settings → Reading View", keywords: "highlight name of allah red color hadith arabic english", destination: .hadithPage(.readingView)),
         .init(title: "Show Hadith of the Day", path: "Hadith Settings → Reading View", keywords: "hadith of the day daily tile summary show hide", destination: .hadithPage(.readingView)),
+        .init(title: "Daily Cards Turn Over at Fajr (Hadith)", path: "Hadith Settings → Reading View", keywords: "midnight fajr rollover day change hadith of the day daily", destination: .hadithPage(.readingView)),
         .init(title: "Show Chain Counts", path: "Hadith Settings → Reading View", keywords: "chains narrators books count ghareeb gharib azeez aziz mashhoor mashhur mutawaatir mutawatir ahad aahaad narrowest isnad", destination: .hadithPage(.readingView)),
+        .init(title: "Show Chapter Headings", path: "Hadith Settings → Reading View", keywords: "chapter headings titles abwab bab baab babs sections kitab opening words bukhari tarajim tarjamah", destination: .hadithPage(.readingView)),
     ]
 }
 

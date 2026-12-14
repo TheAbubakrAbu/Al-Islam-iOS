@@ -225,12 +225,10 @@ struct IslamView: View {
         /// and the journal have a trailing button of their own and place the gear themselves, after it
         /// (`islamSettingsToolbar(own:)`): a gear added from outside lands on the wrong side of that
         /// button. Ask AI gets none: it is an assistant with its own toolbar, and nothing in Islam
-        /// Settings changes how it reads. Arabic Grammar gets none either: its top right is Ask AI over
-        /// the whole course, as a Tajweed lesson's is (Abu, 2026-12-13: "Remove put ask ai like tajweed").
+        /// Settings changes how it reads.
         var placesOwnSettingsGear: Bool {
             switch self {
-            case .arabicAlphabet, .namesOfAllah, .commonDuas, .inheritanceCalculator, .journal, .askAI,
-                 .arabicGrammar: return true
+            case .arabicAlphabet, .namesOfAllah, .commonDuas, .inheritanceCalculator, .journal, .askAI: return true
             default: return false
             }
         }
@@ -2009,7 +2007,7 @@ struct IslamView: View {
             if let topic = ArabicGrammarTopic.named(raw) {
                 topic.pagedDestination
             } else {
-                ArabicGrammarView()
+                ArabicGrammarView().islamSettingsToolbar()
             }
         case .letter(let id):
             // Stepped through its run with the bar's arrows, as the alphabet opens it.
@@ -2071,16 +2069,7 @@ struct IslamView: View {
         case .arabicPractice:
             ArabicPracticeView()
         case .arabicGrammar:
-            #if DEBUG && os(iOS)
-            // THROWAWAY design probe (2026-12-12), see GrammarCourseProbe.
-            if GrammarProbe.style != nil {
-                GrammarCourseProbe()
-            } else {
-                ArabicGrammarView()
-            }
-            #else
             ArabicGrammarView()
-            #endif
         case .quranWords:
             // Listed only with the Quran on the phone (`available`).
             #if HAS_QURAN && os(iOS)

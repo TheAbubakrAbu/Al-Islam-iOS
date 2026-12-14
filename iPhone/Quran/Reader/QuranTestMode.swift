@@ -395,9 +395,12 @@ struct QuranTestModeSettingsView: View {
     var body: some View {
         List {
             Group {
-                Section(header: Text("TEST MODE")) {
+                // One caption line (Settings redesign phase 2); where else it is switched goes to the
+                // footer.
+                Section(header: Text("TEST MODE"),
+                        footer: Text("The play button's menu in the reader turns it on and off too. The printed mushaf (PDF) can't hide single ayahs.")) {
                     SettingsToggle(String(localized: "Test Mode"),
-                                   caption: String(localized: "Hides the Quran's text in the list and page readers until you tap an ayah, so you can recite from memory and check yourself. In the reader, the play button's menu turns it on and off, and the button wears a small eye while it is on. While a recitation plays, hold the playing bar for the same switch. The printed mushaf (PDF) can't hide single ayahs, so it works on text pages."),
+                                   caption: String(localized: "Hides the text until you tap an ayah"),
                                    isOn: Binding(get: { testMode.isOn }, set: { testMode.setOn($0) }))
                 }
 
@@ -429,9 +432,9 @@ struct QuranTestModeSettingsView: View {
                 }
 
                 Section(header: Text("MORE")) {
-                    SettingsToggle(String(localized: "Reveal as It's Recited"), caption: String(localized: "While an ayah plays, it shows the way a tap would show it. Off, the highlight moves across the hidden text so you can follow the reciter without seeing the words."), isOn: $quranDisplay.quranTestModeRevealsRecited)
+                    SettingsToggle(String(localized: "Reveal as It's Recited"), caption: String(localized: "Each ayah shows as it is recited"), isOn: $quranDisplay.quranTestModeRevealsRecited)
 
-                    SettingsToggle(String(localized: "Turn Off When Leaving the Reader"), caption: String(localized: "On, closing the surah you are reading turns Test Mode off, so the Quran never opens with its text hidden. Off, it stays on, across launches too, until you turn it off."), isOn: $quranDisplay.quranTestModeEndsOnLeave)
+                    SettingsToggle(String(localized: "Turn Off When Leaving the Reader"), caption: String(localized: "So the Quran never opens with its text hidden"), isOn: $quranDisplay.quranTestModeEndsOnLeave)
                         .onChange(of: settings.quranTestModeEndsOnLeave) { _ in testMode.syncStoredOn() }
                 }
             }

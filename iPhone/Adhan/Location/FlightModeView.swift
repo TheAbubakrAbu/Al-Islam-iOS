@@ -425,9 +425,7 @@ struct FlightModeView: View {
                         UIApplication.shared.open(url, options: [:], completionHandler: nil)
                     }
                 } label: {
-                    Text("Open Settings")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
+                    SettingsActionLabel(title: String(localized: "Open Settings"), systemImage: "gear")
                 }
                 .tint(settings.accentColor.color)
             }
@@ -457,9 +455,7 @@ struct FlightModeView: View {
                 settings.hapticFeedback()
                 confirmsEnd = true
             } label: {
-                Text("End Flight Mode")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                SettingsActionLabel(title: String(localized: "End Flight Mode"), systemImage: "xmark.circle")
             }
             .tint(settings.accentColor.color)
             // On the button that asks, so the dialog comes out of it (Abu, 2026-12-12).
@@ -478,7 +474,7 @@ struct FlightModeView: View {
         Section(header: Text("AUTOMATIC")) {
             // The long version is on How Flight Mode Works; here, what it does in a line.
             SettingsToggle(String(localized: "Ask When I Am Flying"),
-                           caption: String(localized: "At an airport, or when GPS shows a plane's speed and height."),
+                           caption: String(localized: "At an airport, or when the GPS shows a flight"),
                            isOn: $adhanSettings.flightAutomatic)
                 .id("flight.automatic")
         }

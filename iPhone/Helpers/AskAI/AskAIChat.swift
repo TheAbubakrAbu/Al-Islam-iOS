@@ -1276,9 +1276,9 @@ private struct AskAISourceCard: View {
         #if !HAS_TIPS
         case .tip: return false
         #endif
-        // A page built for the AI on the spot (a lesson, a hadith's explanation) has no screen of
-        // its own to push from here.
-        case .article(let id, _): return IslamArticles.destination(for: id) != nil
+        // A page of one of the libraries (`AskAILibrary`: a sunnah, a lesson, a letter, a hadith's
+        // explanation) opens the page its library shows.
+        case .article(let id, _): return IslamArticles.destination(for: id) != nil || AskAILibrary.opens(id)
         default: return true
         }
     }
@@ -1455,6 +1455,9 @@ enum AskAISourceLink {
         case .hadith: return (OpenInTab.hadithTitle, OpenInTab.hadithSymbol)
         #endif
         case .article(let id, _):
+            if let shelf = AskAILibrary.shelf(of: id), AskAILibrary.link(for: id) != nil {
+                return shelf.isArticle ? (String(localized: "Open Article"), "doc.text") : (String(localized: "Open"), "arrow.up.forward.app")
+            }
             return AppLink.articlePage(id: id) == nil ? nil : (String(localized: "Open Article"), "doc.text")
         case .name: return (String(localized: "Open in the 99 Names"), "sparkles")
         #if HAS_ADHAN
@@ -1481,8 +1484,9 @@ enum AskAISourceLink {
             let _ = (slug, idInBook)
             return nil
             #endif
-        case .article(let id, _): return AppLink.articlePage(id: id)?.link
+        case .article(let id, _): return AppLink.articlePage(id: id)?.link ?? AskAILibrary.link(for: id)
         case .name(let number): return AppLink(key: "name", value: String(number))
+        case .dhikr(let number): return .dhikr(number)
         default: return nil
         }
     }
@@ -1533,6 +1537,8 @@ enum AskAISourceDestination {
             // Through the catalog, so a cited article has its Previous | Next like every other.
             if IslamArticles.has(id) {
                 IslamArticleCatalog.destination(id: id)
+            } else if AskAILibrary.opens(id) {
+                AskAILibrary.destination(for: id)
             }
         case .name(let number):
             NamesView()
@@ -1545,6 +1551,8 @@ enum AskAISourceDestination {
             }
         case .hisnDua:
             HisnDuaLibraryView()
+        case .dhikr(let number):
+            AskAIDhikrPage(number: number)
         case .tip(let id):
             #if HAS_TIPS
             if let tip = TipCatalog.all.first(where: { $0.id == id }), let destination = tip.destination {

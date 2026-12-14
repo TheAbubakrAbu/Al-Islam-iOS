@@ -27,18 +27,26 @@ struct AdhanView: View {
     /// sheet was built with the target still at its old value (logged 2026-09-05), whereas an item
     /// sheet hands the content the exact value that presented it.
     @State private var settingsSheet: SettingsSheetTarget?
-    /// The sheet a glance tile opened, if any. DEBUG launch argument `-openQiblaSheet` opens the 220 pt
-    /// Qibla sheet on launch, the same way `-showBigQibla` expands the row compass (taps are not
-    /// scriptable in the simulator).
-    @State private var glanceSheet: GlanceSheet? = {
+    /// The sheet a glance tile opened, if any.
+    @State private var glanceSheet: GlanceSheet?
+    /// The Qiblah compass over the whole screen (`QiblaViewer`), and where it was opened from: holding
+    /// the location row's compass grows it out of that compass; the glance tiles and the Control
+    /// Center control raise it from below. DEBUG launch argument `-openQiblaSheet` opens it on launch,
+    /// the same way `-showBigQibla` expands the row compass (taps are not scriptable in the simulator).
+    @State private var qiblaCover: QiblaCoverOrigin? = {
         #if DEBUG
-        ProcessInfo.processInfo.arguments.contains("-openQiblaSheet") ? .qibla(bearing: nil, distance: nil) : nil
+        ProcessInfo.processInfo.arguments.contains("-openQiblaSheet") ? .elsewhere : nil
         #else
         nil
         #endif
     }()
+    @Namespace private var qiblaZoom
     /// The calendar a glance tile pushed, if any (the two calendars are pushes, like the toolbar's).
     @State private var pushedCalendar: GlancePush?
+    /// The Earth over the whole screen, from the glance card's Earth tile (`EarthViewer`), and the
+    /// namespace its globe grows out of.
+    @State private var showingEarth = false
+    @Namespace private var earthZoom
     #endif
     /// DEBUG launch argument `-showBigQibla`: the location row opens with the 100 pt compass expanded
     /// (a tap toggles it and taps are not scriptable in the simulator), which is the only state that
@@ -295,7 +303,9 @@ struct AdhanView: View {
                 // card fight the rows above it. `compactListSectionSpacing` below closes the gap between them
                 // so they still read as one stacked header rather than two floating islands.
                 Section {
-                    DateAndLocationSection(showBigQibla: $showBigQibla)
+                    DateAndLocationSection(showBigQibla: $showBigQibla, qiblaZoom: qiblaZoom) {
+                        if !isPresentingOver { qiblaCover = .compass }
+                    }
 
                     // The tab's doors under the location (Abu, 2026-12-01: "for adhan add something
                     // similar underneath location"): Tutorial and About first, as on every tab, then the
@@ -348,7 +358,7 @@ struct AdhanView: View {
                 if settings.showsTabSection(.adhanGlance), flightBoard == nil {
                     Section(header: TabSectionHeader(.adhanGlance)) {
                         if settings.tabSectionExpanded(.adhanGlance) {
-                            GlanceCard(onSelect: handleGlance)
+                            GlanceCard(onSelect: handleGlance, earthZoom: earthZoom)
                         }
                     }
                 }
@@ -471,7 +481,7 @@ struct AdhanView: View {
                     // Control Center tap, then the gear within a second) left SwiftUI holding a second
                     // sheet it could never show ("only presenting a single sheet is supported", logged
                     // on every update for the rest of the session; the stress walk, 2026-10-12).
-                    guard glanceSheet == nil else { return }
+                    guard !isPresentingOver else { return }
                     settingsSheet = .root
                 } label: {
                     Image(systemName: "gear")
@@ -541,8 +551,6 @@ struct AdhanView: View {
                     .environmentObject(settings)
                     .smallMediumSheetPresentation()
                     .onDisappear { AppReviewManager.shared.notePause() }
-            case let .qibla(bearing, distance):
-                QiblaSheet(bearing: bearing, distance: distance)
             case .rakaahGuide:
                 RakaahGuideSheet()
             case .weather:
@@ -554,10 +562,26 @@ struct AdhanView: View {
                 #endif
             }
         }
+        // Full screen, like the moon (`MoonViewer`); on iOS 18 it grows out of the tile's globe.
+        .fullScreenCover(isPresented: $showingEarth, onDismiss: { AppReviewManager.shared.notePause() }) {
+            EarthViewer()
+                .moonZoomTransition("earth", in: earthZoom)
+        }
+        // The compass full screen. Held in the location row it grows out of the compass that was held
+        // (iOS 18) and shrinks back into it; from a tile or Control Center it rises, since there is no
+        // one compass on screen for it to come from.
+        .fullScreenCover(item: $qiblaCover, onDismiss: { AppReviewManager.shared.notePause() }) { origin in
+            if origin == .compass {
+                QiblaViewer()
+                    .moonZoomTransition("qibla", in: qiblaZoom)
+            } else {
+                QiblaViewer()
+            }
+        }
         #if DEBUG
         // "-glanceAction <name>": fire a glance tile's action after the reveal, since tiles are not
         // tappable from simctl. Names: city, calculation, qibla, prayerCalendar, hijriCalendar,
-        // home, traveling, weather, rakahs.
+        // home, traveling, weather, rakahs, earth.
         .onAppear {
             let args = ProcessInfo.processInfo.arguments
             guard let i = args.firstIndex(of: "-glanceAction"), args.indices.contains(i + 1) else { return }
@@ -572,6 +596,7 @@ struct AdhanView: View {
                 case "traveling": return .travelingMode
                 case "weather": return .weather
                 case "rakahs": return .rakaahGuide
+                case "earth": return .earth
                 default: return nil
                 }
             }()
@@ -611,23 +636,25 @@ struct AdhanView: View {
     /// a second time.
     private func openQiblaFromControl() {
         AppNavigation.shared.pendingAdhan = nil
-        let values = live.currentLocation.map {
-            GlanceCard.qiblaValues(latitude: $0.latitude, longitude: $0.longitude)
-        }
-        handleGlance(.qibla(bearing: values?.bearing, distance: values?.distance))
+        handleGlance(.qibla(bearing: nil, distance: nil))
+    }
+
+    /// Anything this tab has raised over itself. One at a time (see the gear button): a second request
+    /// while one is up is dropped, the way a second tap on a door is dropped everywhere else in the app.
+    private var isPresentingOver: Bool {
+        settingsSheet != nil || glanceSheet != nil || qiblaCover != nil || showingEarth
     }
 
     private func handleGlance(_ action: GlanceAction) {
-        // One sheet at a time (see the gear button): a second request while one is up is dropped,
-        // the way a second tap on a door is dropped everywhere else in the app.
-        let sheetIsUp = glanceSheet != nil || settingsSheet != nil
+        let sheetIsUp = isPresentingOver
         switch action {
         case .cityPrayerTimes:
             if !sheetIsUp { glanceSheet = .cityPrayerTimes }
         case .homeLocation:
             if !sheetIsUp { glanceSheet = .homeLocation }
-        case let .qibla(bearing, distance):
-            if !sheetIsUp { glanceSheet = .qibla(bearing: bearing, distance: distance) }
+        case .qibla:
+            // The compass works out its own bearing and distance, so what the tile showed is not passed.
+            if !sheetIsUp { qiblaCover = .elsewhere }
         // One calendar at a time: flipping to the other mid-push swaps two isPresented flags on one stack.
         case .prayerCalendar:
             if pushedCalendar == nil { pushedCalendar = .prayerCalendar }
@@ -641,6 +668,8 @@ struct AdhanView: View {
             if !sheetIsUp { glanceSheet = .weather }
         case .rakaahGuide:
             if !sheetIsUp { glanceSheet = .rakaahGuide }
+        case .earth:
+            if !sheetIsUp { showingEarth = true }
         }
     }
 
@@ -775,13 +804,13 @@ struct AdhanView: View {
 
     /// Opens the Flight Mode page in the tab's settings sheet. One sheet at a time, as everywhere here.
     private func openFlightMode() {
-        guard settingsSheet == nil, glanceSheet == nil else { return }
+        guard !isPresentingOver else { return }
         settingsSheet = .flightMode
     }
 
     /// The Learn More button under the flight's board: How Flight Mode Works, in the same one sheet.
     private func openFlightExplainer() {
-        guard settingsSheet == nil, glanceSheet == nil else { return }
+        guard !isPresentingOver else { return }
         settingsSheet = .flightExplainer
     }
 
@@ -793,7 +822,7 @@ struct AdhanView: View {
             return
         }
         guard isOnScreen, appRevealed, scenePhase == .active, showAlert == nil,
-              settingsSheet == nil, glanceSheet == nil else { return }
+              !isPresentingOver else { return }
         showAlert = .flightDetected
     }
     #endif
@@ -1013,7 +1042,7 @@ struct AdhanView: View {
     /// dialog that is still on its way out, UIKit refuses it ("already presenting").
     private func openTravelingExplainer() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-            guard settingsSheet == nil, glanceSheet == nil else { return }
+            guard !isPresentingOver else { return }
             settingsSheet = .travelingExplainer
         }
     }
@@ -1207,6 +1236,12 @@ private struct DateAndLocationSection: View {
     @ObservedObject private var flight = FlightMode.shared
     #endif
     @Binding var showBigQibla: Bool
+    #if os(iOS)
+    /// What the full-screen compass grows out of: the row's own compass (`QiblaViewer`).
+    let qiblaZoom: Namespace.ID
+    /// The row's hold menu: the compass full screen.
+    let openQibla: () -> Void
+    #endif
 
     var body: some View {
         if let hijriDate = settings.hijriDate {
@@ -1219,7 +1254,8 @@ private struct DateAndLocationSection: View {
             // it would point from there: the aircraft's own place stands in (FlightModeView.swift).
             FlightLocationRow(timeline: timeline)
         } else {
-            CurrentLocationRow(showBigQibla: showBigQibla, toggleQibla: toggleQibla)
+            CurrentLocationRow(showBigQibla: showBigQibla, toggleQibla: toggleQibla,
+                               openQibla: openQibla, qiblaZoom: qiblaZoom)
                 .animation(.easeInOut, value: showBigQibla)
                 .onTapGesture(perform: toggleQibla)
         }
@@ -1235,6 +1271,7 @@ private struct DateAndLocationSection: View {
             showBigQibla.toggle()
         }
     }
+
 }
 
 private struct HijriDateRow: View {
@@ -1334,6 +1371,12 @@ private struct CurrentLocationRow: View {
     let showBigQibla: Bool
     /// The row's tap (big compass on and off), handed down so VoiceOver can reach it from the compass.
     var toggleQibla: () -> Void = {}
+    #if os(iOS)
+    /// The compass full screen: the first item of the row's hold menu, and VoiceOver's action.
+    var openQibla: () -> Void = {}
+    /// The full-screen compass grows out of this one.
+    let qiblaZoom: Namespace.ID
+    #endif
     @State private var showingPrayerTimesMap = false
     #if DEBUG
     @State private var showingWidgetGallery = false
@@ -1363,6 +1406,9 @@ private struct CurrentLocationRow: View {
                 Spacer()
 
                 QiblaView(size: showBigQibla ? 100 : 50)
+                    #if os(iOS)
+                    .moonZoomSource("qibla", in: qiblaZoom)
+                    #endif
                     .padding(.leading)
                     .padding(.trailing, 4)
                     // The whole row toggles the big compass, which VoiceOver could not find: the
@@ -1373,6 +1419,10 @@ private struct CurrentLocationRow: View {
                     .accessibilityHint(showBigQibla ? "Shows the small compass" : "Shows the large compass and your coordinates")
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { toggleQibla() }
+                    #if os(iOS)
+                    // The hold menu's first item, on the element VoiceOver announces.
+                    .accessibilityAction(named: Text("View Fullscreen")) { openQibla() }
+                    #endif
             }
             .foregroundColor(.primary)
             .font(.subheadline)
@@ -1450,7 +1500,22 @@ private struct CurrentLocationRow: View {
                     Text(currentCity)
                         .font(.subheadline)
                         .lineLimit(nil)
+                        // In a List a row's context menu answers a hold ANYWHERE on the row, the
+                        // compass included, so this is the row's one hold menu. The compass leads it
+                        // as View Fullscreen, the app's name for that item on every held thing (Abu,
+                        // 2026-12-13: "open the qibla full screen from the top like maybe holding it
+                        // down"). A hold that opened the compass straight away was tried first and
+                        // never fired: the menu's own hold takes the touch.
                         .contextMenu {
+                            Button {
+                                settings.hapticFeedback()
+                                openQibla()
+                            } label: {
+                                Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
+                            }
+
+                            Divider()
+
                             Text("City Actions")
                                 .foregroundStyle(.secondary)
 
@@ -1575,6 +1640,17 @@ private struct CurrentLocationRow: View {
             .padding(.top, 8)
             #if os(iOS)
             .contextMenu {
+                // The row's hold menu while the compass is enlarged: it leads with the compass too
+                // (see the city's menu).
+                Button {
+                    settings.hapticFeedback()
+                    openQibla()
+                } label: {
+                    Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
+                }
+
+                Divider()
+
                 Button {
                     settings.hapticFeedback()
                     UIPasteboard.general.string = "\(loc.latitude), \(loc.longitude)"
@@ -1728,7 +1804,6 @@ private struct GlanceCalendarLegacyLinks: View {
 private enum GlanceSheet: Identifiable {
     case cityPrayerTimes
     case homeLocation
-    case qibla(bearing: String?, distance: String?)
     case weather
     case rakaahGuide
 
@@ -1736,7 +1811,6 @@ private enum GlanceSheet: Identifiable {
         switch self {
         case .cityPrayerTimes: return "city"
         case .homeLocation: return "home"
-        case .qibla: return "qibla"
         case .weather: return "weather"
         case .rakaahGuide: return "rakaah"
         }
@@ -1762,49 +1836,147 @@ private struct RakaahGuideSheet: View {
     }
 }
 
-/// The Qibla and Distance to Makkah tiles' sheet: the big compass over the two lines the tiles showed.
-/// At this size `QiblaView` starts the heading updates and the GPS refinement burst by itself.
-private struct QiblaSheet: View {
+/// Where the full-screen compass was opened from, which decides how it arrives (see the cover).
+private enum QiblaCoverOrigin: String, Identifiable {
+    /// Held in the location row: it grows out of that compass.
+    case compass
+    /// A glance tile or the Control Center control: it rises from below.
+    case elsewhere
+
+    var id: String { rawValue }
+}
+
+/// The Qiblah compass over the whole screen: the dial as large as the screen allows, the turn line under
+/// it, and the place it is reckoned from with the bearing and the distance, as the Earth's panel shows
+/// them (`EarthViewer`). Reached by holding the location row's compass, from the Qiblah and Distance to
+/// Makkah glance tiles, and from the Control Center control; it replaced their medium sheet, whose
+/// 220 pt dial was half the screen at most. At this size `QiblaView` starts the heading updates and the
+/// GPS refinement burst by itself.
+private struct QiblaViewer: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    let bearing: String?
-    let distance: String?
+    /// Prayer times and the location publish from `LiveState`, not `Settings` (see its comment).
+    @ObservedObject private var live = LiveState.shared
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        SheetNavigationContainer {
-            VStack(spacing: 18) {
-                QiblaView(size: 220)
-                    .padding(.top, 12)
+        GeometryReader { root in
+            let wide = root.size.width > root.size.height * 1.1
+            VStack(spacing: 0) {
+                topBar
 
-                VStack(spacing: 4) {
-                    if let bearing {
-                        Text(bearing)
-                            .font(.title3.weight(.semibold))
-                            .foregroundColor(settings.accentColor.color)
+                if wide {
+                    HStack(alignment: .center, spacing: 20) {
+                        dial
+                        panel
+                            .frame(width: 340)
                     }
-                    if let distance {
-                        Text("\(distance) to the Kaaba")
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+                } else {
+                    dial
+                    panel
+                        .frame(maxWidth: 560)
                 }
-
-                Text("Hold the phone flat and turn until the arrow points straight up.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-
-                Spacer(minLength: 0)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            // The reading theme's ground (the system grouped color was white on Sepia).
-            .accentWashedBackground()
-            .navigationTitle("Qiblah")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
+            .padding(.horizontal, 16)
+            .padding(.bottom, 8)
         }
-        .smallMediumSheetPresentation()
+        // The reading theme's ground, as the sheet had: the dial is drawn for it (unlike the Earth and
+        // the moon, which are scenes in the dark).
+        .accentWashedBackground()
+        // The panel has to leave the dial most of the screen.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .statusBarHidden()
+    }
+
+    private var topBar: some View {
+        HStack {
+            Spacer()
+
+            // Where every full-screen overlay in the app keeps its X (`FocusOverlay`).
+            Button {
+                settings.hapticFeedback()
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(settings.accentColor.color)
+                    .frame(width: 36, height: 36)
+                    .contentShape(Circle())
+                    .conditionalGlassEffect(circle: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Close")
+            // The tab under the cover keeps its own Close buttons (the cards' X) in the tree.
+            .accessibilityIdentifier("qiblaViewerClose")
+        }
+        .padding(.top, 8)
+    }
+
+    /// The compass, as large as its space allows with room left under it for the turn line and the
+    /// accuracy (the card grows to a calibration hint of a few lines). Capped so it stays a compass on
+    /// an iPad rather than a wall.
+    private var dial: some View {
+        GeometryReader { slot in
+            let size = max(120, min(slot.size.width - 32, slot.size.height - 130, 380))
+            QiblaView(size: size, showsDistance: false)
+                .frame(width: slot.size.width, height: slot.size.height)
+        }
+    }
+
+    private var panel: some View {
+        let location = live.currentLocation.flatMap { $0.latitude == 1000 || $0.longitude == 1000 ? nil : $0 }
+        let qibla = location.map { GlanceCard.qiblaValues(latitude: $0.latitude, longitude: $0.longitude) }
+        return VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(location?.displayCity ?? String(localized: "No location"))
+                    .font(.title3.weight(.bold))
+                    .foregroundColor(.primary)
+
+                if let location {
+                    Text(formatCoordinates(latitude: location.latitude, longitude: location.longitude))
+                        .font(.subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            if let qibla, let bearing = qibla.bearing, let distance = qibla.distance {
+                // Both tiles as tall as the taller, like the Earth's.
+                HStack(spacing: 10) {
+                    valueTile(String(localized: "Qiblah"), bearing)
+                    valueTile(String(localized: "Distance to Makkah"), distance)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Text("Hold the phone flat and turn until the arrow points straight up.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Content, not a floating control: it sits in the layout rather than over anything.
+        .contentSurface(rectangle: true)
+    }
+
+    private func valueTile(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title.localizedUppercase)
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            Text(value.localizedDigits)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.primary)
+        }
+        // Wraps at large text rather than each tile shrinking on its own (Abu, 2026-12-10: "it's chopped").
+        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.06)))
+        .accessibilityElement(children: .combine)
     }
 }
 #endif

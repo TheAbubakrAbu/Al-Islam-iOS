@@ -215,8 +215,24 @@ struct ShareAyahSheet: View {
 
     private var surah: Surah? { quranData.surah(surahNumber) }
 
-    /// The Link mode's link (AppLink.swift): the first ayah, by the Hafs number every build opens.
-    private var shareLink: AppLink { .ayah(surah: surahNumber, ayah: ayahNumber) }
+    /// The Link mode's link (AppLink.swift), by the Hafs numbers every build opens: a run of ayahs in
+    /// one surah links the whole run (the reader it opens selects it), anything else its first ayah.
+    private var shareLink: AppLink {
+        if let last = linkedRunEnd { return AppLink.ayahs(surah: surahNumber, from: ayahNumber, to: last) }
+        return .ayah(surah: surahNumber, ayah: ayahNumber)
+    }
+
+    /// The last ayah of the run the link names: several ayahs, one surah, none skipped.
+    private var linkedRunEnd: Int? {
+        guard isMultiple, refs.allSatisfy({ $0.surahID == surahNumber }),
+              zip(refs, refs.dropFirst()).allSatisfy({ $1.ayahID == $0.ayahID + 1 }) else { return nil }
+        return refs.last?.ayahID
+    }
+
+    /// The link's own title: the run it opens ("Al-Baqarah 2:255-257"), or the first ayah.
+    private var linkTitle: String {
+        ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber, endAyah: linkedRunEnd)
+    }
 
     /// Whether this sheet shares more than one ayah (the reader's Select Ayahs bar).
     private var isMultiple: Bool { refs.count > 1 }
@@ -792,9 +808,8 @@ struct ShareAyahSheet: View {
                     ZStack {
                         switch actionMode {
                         case .link:
-                            // The link opens the first ayah of a selection: a link names one place.
-                            ShareLinkPreview(title: ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber),
-                                             link: shareLink)
+                            // A run of ayahs links the run; a scattered selection its first ayah.
+                            ShareLinkPreview(title: linkTitle, link: shareLink)
                         case .image:
                             if let img = generatedImage {
                                 // The PREVIOUS image stays on screen while a regeneration runs (it is never
@@ -1213,7 +1228,7 @@ struct ShareAyahSheet: View {
     private func performShareOrGenerate() {
         switch actionMode {
         case .link:
-            presentShareSheet(with: [AppLinkShareItem(link: shareLink, title: ayahSheetTitle(surahNumber: surahNumber, ayahNumber: ayahNumber))])
+            presentShareSheet(with: [AppLinkShareItem(link: shareLink, title: linkTitle)])
         case .text:
             presentShareSheet(with: [shareText])
         case .image:

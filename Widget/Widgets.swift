@@ -103,6 +103,18 @@ struct Widgets: WidgetBundle {
         }
         #endif
         #endif
+
+        #if HAS_HADITH
+        // The hadith's three, the ayah widgets' twins (HadithWidgets.swift): the day's hadith, the one
+        // last read, and one chosen from the bookmarks (iOS 17, like Chosen Ayah).
+        HadithOfTheDayWidget()
+        LastReadHadithWidget()
+        #if os(iOS)
+        if #available(iOS 17.0, *) {
+            ChosenHadithWidget()
+        }
+        #endif
+        #endif
     }
 }
 

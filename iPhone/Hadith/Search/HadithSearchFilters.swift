@@ -171,6 +171,13 @@ struct HadithSearchFilters: Equatable {
     var attribution: Set<HadithAttribution> = []
     var match: Match = .contains
     var words: Words = .phrase
+    /// Words no result may carry, separated by spaces or commas: the Quran search's Without
+    /// (2026-12-13). Read with Contains, as there.
+    var excluded: String = ""
+    /// The Bookmarks button (the Quran search's, 2026-12-13): the bookmarked hadiths by book, idInBook
+    /// in each, and nil while the button is off. A copy, not a switch, so the scans that test rows off
+    /// the main actor carry it with them; the tab refreshes it whenever a bookmark changes while it is on.
+    var bookmarked: [String: Set<Int>]? = nil
 
     // Preferences, persisted.
     var hiddenKinds: Set<Kind> = []
@@ -193,17 +200,27 @@ struct HadithSearchFilters: Equatable {
             hiddenKinds.insert(kind)
         }
     }
-    func includes(_ book: HadithCatalogBook) -> Bool { books.isEmpty || books.contains(book.slug) }
+    func includes(_ book: HadithCatalogBook) -> Bool {
+        (books.isEmpty || books.contains(book.slug)) && (bookmarked.map { $0[book.slug] != nil } ?? true)
+    }
+
+    var excludedWords: [String] {
+        excluded
+            .split(whereSeparator: { $0.isWhitespace || $0 == "," || $0 == "\u{060C}" })
+            .map(String.init)
+            .filter { !$0.isEmpty }
+    }
 
     /// Any filter that belongs to the search in hand (the Reset chip's trigger). Kept, not reset, when
     /// the field empties: the row comes back carrying them the next time the field is focused.
     var hasSessionFilters: Bool {
         !books.isEmpty || !grades.isEmpty || !narrowness.isEmpty || !attribution.isEmpty || match != .contains || words != .phrase
+            || !excludedWords.isEmpty || bookmarked != nil
     }
 
     var activeCount: Int {
         [!books.isEmpty, !grades.isEmpty, !narrowness.isEmpty, !attribution.isEmpty, match != .contains, words != .phrase,
-         !hiddenKinds.isEmpty, sort != .collection]
+         !excludedWords.isEmpty, bookmarked != nil, !hiddenKinds.isEmpty, sort != .collection]
             .filter { $0 }.count
     }
 
@@ -211,7 +228,8 @@ struct HadithSearchFilters: Equatable {
     func activeCount(in scope: Scope) -> Int {
         let hidesSomething = scope.kinds.contains { !shows($0, in: scope) }
         return [scope.choosesBooks && !books.isEmpty, !grades.isEmpty, !narrowness.isEmpty, !attribution.isEmpty,
-                match != .contains, words != .phrase, hidesSomething, sort != .collection]
+                match != .contains, words != .phrase, !excludedWords.isEmpty, scope.choosesBooks && bookmarked != nil,
+                hidesSomething, sort != .collection]
             .filter { $0 }.count
     }
 
@@ -222,6 +240,40 @@ struct HadithSearchFilters: Equatable {
         attribution = []
         match = .contains
         words = .phrase
+        excluded = ""
+        bookmarked = nil
+    }
+
+    // MARK: Bookmarks
+
+    /// The bookmarks as the button holds them: idInBook by book.
+    static func bookmarkIndex(_ bookmarks: [HadithBookmark]) -> [String: Set<Int>] {
+        bookmarks.reduce(into: [:]) { $0[$1.slug, default: []].insert($1.idInBook) }
+    }
+
+    /// The row test of the Bookmarks button (off main): the row's idInBook among the book's
+    /// bookmarks. Nil while the button is off.
+    func bookmarkTest(for book: HadithCatalogBook, data: HadithBookData) -> (@Sendable (Int) -> Bool)? {
+        guard let bookmarked else { return nil }
+        let ids = bookmarked[book.slug] ?? []
+        let pack = data.pack
+        return { row in pack.rows.indices.contains(row) && ids.contains(Int(pack.rows[row].idInBook)) }
+    }
+
+    /// The chapters holding a bookmarked hadith, for the chapter matches under the Bookmarks button
+    /// (the Quran search's surah list keeps to the surahs holding one). Nil while the button is off.
+    func bookmarkedChapters(for book: HadithCatalogBook, data: HadithBookData) -> Set<Int>? {
+        guard let bookmarked else { return nil }
+        return Set((bookmarked[book.slug] ?? []).compactMap { data.hadith(numbered: $0)?.chapterId })
+    }
+
+    /// The row test of Without (off main): no word to leave out anywhere in the row, Arabic or English.
+    /// Nil with nothing to leave out.
+    func exclusionTest(for book: HadithCatalogBook, data: HadithBookData) -> (@Sendable (Int) -> Bool)? {
+        let words = excludedWords
+        guard !words.isEmpty else { return nil }
+        let queries = words.map { HadithFold.query($0) }
+        return { row in !data.matches(row: row, queries: queries, requireAll: false, rule: .contains) }
     }
 
     // MARK: Book presets
@@ -291,13 +343,16 @@ struct HadithSearchFilters: Equatable {
     }
 
     /// Whether a filter narrows rows after they are found: a grading, a name by the narrowest point, an
-    /// attribution. The AI and ranked lanes over-fetch then.
-    var narrowsRows: Bool { !grades.isEmpty || !narrowness.isEmpty || !attribution.isEmpty }
+    /// attribution, the bookmarks, words to leave out. The AI and ranked lanes over-fetch then.
+    var narrowsRows: Bool {
+        !grades.isEmpty || !narrowness.isEmpty || !attribution.isEmpty || bookmarked != nil || !excludedWords.isEmpty
+    }
 
-    /// The grading, the narrowest point and the attribution as one row test (the AI lanes, which
-    /// read no words): nil when none is asked for.
+    /// The grading, the narrowest point, the attribution, the bookmarks and Without as one row test
+    /// (the AI lanes, which match no words of their own): nil when none is asked for.
     func narrowingTest(for book: HadithCatalogBook, data: HadithBookData) -> (@Sendable (Int) -> Bool)? {
-        both(gradeTest(for: book, data: data), reachTest(for: book, data: data))
+        both(both(gradeTest(for: book, data: data), reachTest(for: book, data: data)),
+             both(bookmarkTest(for: book, data: data), exclusionTest(for: book, data: data)))
     }
 
     /// Two row tests as one: both must pass; either alone stands for itself.
@@ -327,7 +382,7 @@ struct HadithSearchFilters: Equatable {
     /// grading, and under Exact the letter-for-letter check of the typed words against the row's own
     /// text. Nil when neither is asked for, so the plain sweep stays the plain sweep.
     func rowTest(for book: HadithCatalogBook, data: HadithBookData, query: String) -> (@Sendable (Int) -> Bool)? {
-        let grade = both(gradeTest(for: book, data: data), reachTest(for: book, data: data))
+        let grade = narrowingTest(for: book, data: data)
         guard match == .exact else { return grade }
         let letters = LetterMatch(query, words: words)
         let pack = data.pack
@@ -466,7 +521,8 @@ struct HadithSearchFilters: Equatable {
         }
         #if DEBUG
         // "-hadithSearchFilters books=bukhari+muslim,grade=sahih+hasan,match=wholeWord,words=allWords,
-        // sort=relevance,hide=ai": the buttons, pressed headlessly (pair with "-hadithSearch <term>").
+        // sort=relevance,hide=ai,without=camel,library=bookmarks": the buttons, pressed headlessly (pair
+        // with "-hadithSearch <term>").
         let arguments = ProcessInfo.processInfo.arguments
         if let index = arguments.firstIndex(of: "-hadithSearchFilters"), arguments.indices.contains(index + 1) {
             for pair in arguments[index + 1].split(separator: ",") {
@@ -480,6 +536,9 @@ struct HadithSearchFilters: Equatable {
                 case "attribution": filters.attribution = Set(HadithAttribution.allCases.filter { values.contains(String(describing: $0)) })
                 case "match": filters.match = Match(rawValue: parts[1]) ?? .contains
                 case "words": filters.words = Words(rawValue: parts[1]) ?? .phrase
+                case "without": filters.excluded = values.joined(separator: " ")
+                // On, and empty: the tab fills in the bookmarks as it does for every change to them.
+                case "library" where values.contains("bookmarks"): filters.bookmarked = [:]
                 case "sort": filters.sort = Sort(rawValue: parts[1]) ?? .collection
                 case "hide": filters.hiddenKinds = Set(values.compactMap(Kind.init(rawValue:)))
                 default: break
@@ -487,7 +546,10 @@ struct HadithSearchFilters: Equatable {
             }
         }
         #endif
-        if !scope.choosesBooks { filters.books = [] }
+        if !scope.choosesBooks {
+            filters.books = []
+            filters.bookmarked = nil
+        }
         return filters
     }
 
@@ -533,7 +595,19 @@ struct HadithSearchFilterBar: View {
                     chipButton(String(localized: "Reset"), systemImage: "xmark", isOn: false) { filters.resetSession() }
                 }
 
+                // The Quran search's order (2026-12-13): the full row leads with the words, Match,
+                // Words and Without; then the reader's own collection, the books, and the rest.
+                if showsEveryButton {
+                    divider
+                    matchMenu
+                    wordsMenu
+                    withoutChip
+                }
+
                 if scope.choosesBooks {
+                    // "Search my bookmarks" first, as the Quran's row leads with the reader's collections.
+                    divider
+                    bookmarksChip
                     divider
                     booksMenu
                     // The short row keeps the one preset most readers want; the other shows once it is on.
@@ -564,20 +638,17 @@ struct HadithSearchFilterBar: View {
                 // and in the sheet: not here.
                 if showsEveryButton {
                     divider
-                    matchMenu
-                    wordsMenu
-
-                    divider
                     ForEach(scope.kinds) { kind in
                         chipButton(kind.title, systemImage: kind.systemImage, isOn: filters.shows(kind, in: scope)) {
                             filters.toggle(kind, in: scope)
                         }
                     }
-                } else if filters.match != .contains || filters.words != .phrase {
-                    // The Match and Words rules only once set.
+                } else if filters.match != .contains || filters.words != .phrase || !filters.excludedWords.isEmpty {
+                    // The Match, Words and Without rules only once set.
                     divider
                     if filters.match != .contains { matchMenu }
                     if filters.words != .phrase { wordsMenu }
+                    if !filters.excludedWords.isEmpty { withoutChip }
                 }
 
                 divider
@@ -596,6 +667,21 @@ struct HadithSearchFilterBar: View {
 
     private var divider: some View {
         Capsule().fill(Color.secondary.opacity(0.3)).frame(width: 1, height: 18)
+    }
+
+    /// The Quran row's Bookmarks: the search held to the bookmarked hadiths, every one of them with
+    /// nothing typed.
+    private var bookmarksChip: some View {
+        chipButton(String(localized: "Bookmarks"), systemImage: "bookmark.fill", isOn: filters.bookmarked != nil) {
+            filters.bookmarked = filters.bookmarked == nil ? HadithSearchFilters.bookmarkIndex(HadithUserData.shared.bookmarks) : nil
+        }
+    }
+
+    /// The Quran row's Without: the words to leave out are typed in the sheet.
+    private var withoutChip: some View {
+        chipButton(filters.excludedWords.isEmpty ? String(localized: "Without")
+                                                 : String(localized: "Without: \(filters.excludedWords.joined(separator: ", "))"),
+                   systemImage: "minus.circle", isOn: !filters.excludedWords.isEmpty, action: onOpenSheet)
     }
 
     private var matchMenu: some View {
@@ -784,7 +870,68 @@ struct HadithSearchFilterSheet: View {
         SheetNavigationContainer {
             List {
                 Group {
+                    // The Quran sheet's order (2026-12-13): what shows and in what order, then the
+                    // words (Match, Several Words, Without), then this search's own scopes.
+                    Section {
+                        ForEach(scope.kinds) { kind in
+                            optionRow(kind.title, detail: kind.detail(in: scope), isOn: filters.shows(kind, in: scope)) {
+                                filters.toggle(kind, in: scope)
+                            }
+                        }
+                    } header: {
+                        header(String(localized: "SHOW"))
+                    } footer: {
+                        Text("Which kinds of result a search lists. Remembered between searches.")
+                    }
+
+                    Section {
+                        ForEach(HadithSearchFilters.Sort.allCases) { sort in
+                            optionRow(sort.title, detail: sort.detail(in: scope), isOn: filters.sort == sort) { filters.sort = sort }
+                        }
+                    } header: {
+                        header(String(localized: "HADITH ORDER"))
+                    } footer: {
+                        Text("Remembered between searches.")
+                    }
+
+                    Section {
+                        ForEach(HadithSearchFilters.Match.allCases) { match in
+                            optionRow(match.title, detail: match.detail, isOn: filters.match == match) { filters.match = match }
+                        }
+                    } header: {
+                        header(String(localized: "MATCH"))
+                    }
+
+                    Section {
+                        ForEach(HadithSearchFilters.Words.allCases) { words in
+                            optionRow(words.title, detail: words.detail, isOn: filters.words == words) { filters.words = words }
+                        }
+                    } header: {
+                        header(String(localized: "SEVERAL WORDS"))
+                    }
+
+                    Section {
+                        TextField("Words to leave out", text: $filters.excluded)
+                            .autocorrectionDisabled(true)
+                            .textInputAutocapitalization(.never)
+                    } header: {
+                        header(String(localized: "WITHOUT"))
+                    } footer: {
+                        Text("No result carries any of these words. Separate several with spaces.")
+                    }
+
                     if scope.choosesBooks {
+                    Section {
+                        optionRow(String(localized: "Bookmarks"), detail: String(localized: "Only your bookmarked hadiths, and the notes you wrote on them"),
+                                  isOn: filters.bookmarked != nil) {
+                            filters.bookmarked = filters.bookmarked == nil ? HadithSearchFilters.bookmarkIndex(HadithUserData.shared.bookmarks) : nil
+                        }
+                    } header: {
+                        header(String(localized: "YOUR COLLECTIONS"))
+                    } footer: {
+                        Text("With nothing typed, lists everything in them.")
+                    }
+
                     Section {
                         optionRow(String(localized: "Every Collection"), detail: String(localized: "All \(HadithCatalogBook.all.count) books on the shelf"),
                                   isOn: filters.books.isEmpty) { filters.books = [] }
@@ -844,44 +991,6 @@ struct HadithSearchFilterSheet: View {
                     }
 
                     Section {
-                        ForEach(HadithSearchFilters.Match.allCases) { match in
-                            optionRow(match.title, detail: match.detail, isOn: filters.match == match) { filters.match = match }
-                        }
-                    } header: {
-                        header(String(localized: "MATCH"))
-                    }
-
-                    Section {
-                        ForEach(HadithSearchFilters.Words.allCases) { words in
-                            optionRow(words.title, detail: words.detail, isOn: filters.words == words) { filters.words = words }
-                        }
-                    } header: {
-                        header(String(localized: "SEVERAL WORDS"))
-                    }
-
-                    Section {
-                        ForEach(HadithSearchFilters.Sort.allCases) { sort in
-                            optionRow(sort.title, detail: sort.detail(in: scope), isOn: filters.sort == sort) { filters.sort = sort }
-                        }
-                    } header: {
-                        header(String(localized: "HADITH ORDER"))
-                    } footer: {
-                        Text("Remembered between searches.")
-                    }
-
-                    Section {
-                        ForEach(scope.kinds) { kind in
-                            optionRow(kind.title, detail: kind.detail(in: scope), isOn: filters.shows(kind, in: scope)) {
-                                filters.toggle(kind, in: scope)
-                            }
-                        }
-                    } header: {
-                        header(String(localized: "SHOW"))
-                    } footer: {
-                        Text("Remembered between searches.")
-                    }
-
-                    Section {
                         optionRow(String(localized: "Keyword Results"), detail: String(localized: "The hadiths carrying your words, closest match first"),
                                   isOn: !opensOnAI) { opensOnAI = false }
                         optionRow(String(localized: "AI Results"), detail: String(localized: "The hadiths closest in meaning, found on this device"),
@@ -901,7 +1010,7 @@ struct HadithSearchFilterSheet: View {
                     } header: {
                         header(String(localized: "THE ROW OVER THE RESULTS"))
                     } footer: {
-                        Text("Off, the row keeps to the collections, the gradings and Best Match, plus any filter set here. The More button in the row does the same. For the Quran search too.")
+                        Text("Off, the row keeps to your bookmarks, the books, the gradings, the narrowest point and the attribution, plus any filter set here. The More button in the row does the same. For the Quran search too.")
                     }
 
                     Section {

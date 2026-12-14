@@ -75,10 +75,21 @@
     return null;
   }
 
-  function describe(kind, value) {
+  // A run of ayahs and a hadith chapter add a second pair to the first: quran=2:255&to=257 and
+  // hadith=bukhari&chapter=11. An app from before them reads the first pair alone.
+  var NARROWS = { quran: "to", hadith: "chapter" };
+  function narrowing(kind) {
+    var name = NARROWS[kind];
+    var value = name ? new URLSearchParams(location.search).get(name) : null;
+    return value && /^[0-9]{1,4}$/.test(value) ? [name, value] : null;
+  }
+
+  function describe(kind, value, extra) {
     var lower = value.toLowerCase();
     if (kind === "quran") {
       var q = value.split(/[:.\-]/);
+      var last = extra ? extra[1] : q[2];
+      if (q.length > 1 && last && last !== q[1]) return ["Quran " + q[0] + ":" + q[1] + "\u2013" + last, "Ayahs of the Quran."];
       return q.length > 1 ? ["Quran " + q[0] + ":" + q[1], "An ayah of the Quran."] : ["Surah " + q[0], "A surah of the Quran."];
     }
     if (kind === "hadith") {
@@ -86,6 +97,8 @@
       var slug = cut < 0 ? lower : lower.slice(0, cut);
       var ref = cut < 0 ? "" : lower.slice(cut + 1);
       var book = BOOKS[slug] || "A hadith";
+      var chapter = extra && cut < 0 ? extra[1] : (ref.indexOf("ch-") === 0 ? ref.slice(3) : "");
+      if (chapter) return [book + ", Chapter " + chapter, "A chapter of hadith."];
       if (!ref || ref.indexOf("id-") === 0) return [book, cut < 0 ? "A book of hadith." : "A hadith."];
       if (ref.indexOf("intro-") === 0) return [book + ", Introduction " + ref.slice(6), "A hadith."];
       return [book + " " + ref, "A hadith."];
@@ -125,14 +138,16 @@
   var found = pair();
   var open = document.getElementById("open");
   if (found) {
-    var text = describe(found[0], found[1]);
+    var extra = narrowing(found[0]);
+    var text = describe(found[0], found[1], extra);
     document.getElementById("what").textContent = text[0];
     document.title = text[0] + " · " + APP;
     if (text[1]) {
       document.getElementById("about").textContent =
         text[1] + " It opens in " + APP + ", a free app for iPhone, iPad, Mac and Apple Watch.";
     }
-    open.href = SCHEME + "://open?" + encodeURIComponent(found[0]) + "=" + encodeURIComponent(found[1]).replace(/%3A/g, ":");
+    open.href = SCHEME + "://open?" + encodeURIComponent(found[0]) + "=" + encodeURIComponent(found[1]).replace(/%3A/g, ":") +
+      (extra ? "&" + extra[0] + "=" + extra[1] : "");
   }
 
   // An iPhone or iPad that reaches this page does not have the app (with the app, the link opens

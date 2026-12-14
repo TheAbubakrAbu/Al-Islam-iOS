@@ -58,6 +58,11 @@ final class GrammarCourseTests: XCTestCase {
         p.toggle("roots")
     }
 
+    /// The old pages are gone, so a lesson with no data would open to nothing.
+    func testEveryLessonHasData() {
+        for topic in ArabicGrammarTopic.lessons { XCTAssertNotNil(topic.lesson, "\(topic) has no lesson") }
+    }
+
     func testLessonsThatExistAreWellFormed() {
         let order = ArabicGrammarTopic.lessons
         var taught = Set<String>()
@@ -74,6 +79,40 @@ final class GrammarCourseTests: XCTestCase {
             }
             for t in l.terms { XCTAssertTrue(taught.insert(t.id).inserted, "term \(t.id) taught twice") }
         }
+    }
+
+    /// Every term the old Grammar Terms page listed (copied here 2026-12-13, before the page was rebuilt
+    /// from the lessons) is taught by a lesson: by the same Arabic, by a fuller name that holds it
+    /// (فِعۡلٌ مَاضٍ for مَاضٍ), or, for the four cases, by the word for a noun in that case (مَرۡفُوع for
+    /// رَفۡع), which is how the lessons name them. Marks, tanween and al are not compared.
+    func testEveryGlossaryTermIsTaught() {
+        let old = ["كَلِمَةٌ", "كَلَامٌ", "ٱسۡمٌ", "فِعۡلٌ", "حَرۡفٌ", "جَذۡرٌ",
+                   "وَزۡنٌ", "ضَمِيرٌ", "ٱسۡمُ إِشَارَةٍ", "ٱسۡمٌ مَوۡصُولٌ", "صِلَةٌ", "مَعۡرِفَةٌ",
+                   "نَكِرَةٌ", "مُذَكَّرٌ", "مُؤَنَّثٌ", "مُفۡرَدٌ", "ٱلۡمُثَنَّىٰ", "جَمۡعٌ",
+                   "جَمۡعُ تَكۡسِيرٍ", "ٱلۡمَمۡنُوعُ مِنَ ٱلصَّرۡفِ", "ٱلۡأَسۡمَاءُ ٱلۡخَمۡسَةُ", "مَصۡدَرٌ", "ٱسۡمُ فَاعِلٍ", "ٱسۡمُ مَفۡعُولٍ",
+                   "مَاضٍ", "مُضَارِعٌ", "أَمۡرٌ", "مُجَرَّدٌ", "مَزِيدٌ", "صَحِيحٌ",
+                   "مُعۡتَلٌّ", "ٱلۡأَفۡعَالُ ٱلۡخَمۡسَةُ", "جُمۡلَةٌ ٱسۡمِيَّةٌ", "جُمۡلَةٌ فِعۡلِيَّةٌ", "شِبۡهُ جُمۡلَةٍ", "مُبۡتَدَأٌ",
+                   "خَبَرٌ", "فَاعِلٌ", "نَائِبُ ٱلۡفَاعِلِ", "مَفۡعُولٌ بِهِ", "مَفۡعُولٌ مُطۡلَقٌ", "مَفۡعُولٌ لِأَجۡلِهِ",
+                   "مَفۡعُولٌ فِيهِ", "مَفۡعُولٌ مَعَهُ", "حَالٌ", "تَمۡيِيزٌ", "ٱلۡمُسۡتَثۡنَىٰ", "إِضَافَةٌ",
+                   "مُضَافٌ", "مُضَافٌ إِلَيۡهِ", "نَعۡتٌ", "مَنۡعُوتٌ", "بَدَلٌ", "عَطۡفٌ",
+                   "تَوۡكِيدٌ", "شَرۡطٌ", "جَوَابُ ٱلشَّرۡطِ", "إِعۡرَابٌ", "مُعۡرَبٌ", "مَبۡنِيٌّ",
+                   "رَفۡعٌ", "نَصۡبٌ", "جَرٌّ", "جَزۡمٌ", "تَنۡوِينٌ"]
+        XCTAssertEqual(old.count, 65)
+        let caseNames = ["رفع": "مرفوع", "نصب": "منصوب", "جر": "مجرور", "جزم": "مجزوم"]
+        func bare(_ s: String) -> [String] {
+            var plain = String.UnicodeScalarView()
+            for u in s.unicodeScalars where !((0x064B...0x065F).contains(u.value) || u.value == 0x0670 || (0x06D6...0x06ED).contains(u.value)) {
+                plain.append(u.value == 0x0671 ? "\u{0627}" : u)
+            }
+            return String(plain).split(separator: " ").map { $0.hasPrefix("ال") && $0.count > 3 ? String($0.dropFirst(2)) : String($0) }
+        }
+        let taught = ArabicGrammarTopic.allTerms.map { bare($0.term.arabic) }
+        let missing = old.filter { term in
+            let words = bare(term)
+            let key = caseNames[words.joined(separator: " ")].map { [$0] } ?? words
+            return !taught.contains { $0 == key || Set(key).isSubset(of: Set($0)) }
+        }
+        XCTAssertEqual(missing, [], "taught by no lesson")
     }
 
     // Every example in every lesson that has data. They pass with no lessons and then guard every chapter.
@@ -102,19 +141,6 @@ final class GrammarCourseTests: XCTestCase {
                 rest = rest.dropFirst(part.text.count)
                 previous = part
             }
-        }
-    }
-
-    /// The course page's Ask AI reads the whole course: every lesson's title and caption in its chapter,
-    /// and the text of every lesson that is written.
-    func testCourseAIArticleReadsTheWholeCourse() {
-        let article = ArabicGrammarTopic.courseAIArticle()
-        XCTAssertEqual(article.id, "Grammar-course")
-        let text = article.sections.map { $0.heading + "\n" + $0.text }.joined(separator: "\n")
-        for topic in ArabicGrammarTopic.lessons { XCTAssertTrue(text.contains(topic.title), topic.title) }
-        for chapter in GrammarChapter.allCases { XCTAssertTrue(text.contains(chapter.title), chapter.title) }
-        for lesson in ArabicGrammarTopic.lessons.compactMap(\.lesson) {
-            XCTAssertTrue(text.contains(lesson.steps[0].title), "\(lesson.topic): its steps")
         }
     }
 }

@@ -34,8 +34,9 @@ struct CustomPrayerNamesSection: View {
                     drafts = [:]
                     withAnimation { settings.customPrayerNames = [:] }
                 } label: {
-                    Text("Reset to Default Names")
-                        .frame(maxWidth: .infinity)
+                    // A plain Label, which a destructive list button draws red: this file also builds into
+                    // the Widget target, which has no `SettingsActionLabel`. It reads the same.
+                    Label("Reset to Default Names", systemImage: "arrow.counterclockwise")
                 }
             }
         }

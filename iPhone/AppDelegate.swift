@@ -150,6 +150,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        #if HAS_HADITH
+        // A reminder that opens the hadith (one of the reader's own, or the hadith nudge): the Hadith
+        // tab, the day's hadith, the spot last read, a collection or one hadith (`HadithReminderTarget`).
+        if let encoded = response.notification.request.content.userInfo[ExtraRemindersStore.hadithTargetUserInfoKey] as? String,
+           let target = HadithReminderTarget(encoded: encoded) {
+            DispatchQueue.main.async { target.open() }
+            completionHandler()
+            return
+        }
+        #endif
         #if HAS_QURAN
         // A Sunnah reminder: open the Quran where the reminder points (`SunnahReminderStore`). The
         // target is parked on `AppNavigation`; the tab view and the Quran tab take it from there.

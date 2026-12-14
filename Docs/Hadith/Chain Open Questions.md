@@ -476,10 +476,46 @@ is "Nafi' mawla Ibn Umar". Buraydah's page was "Abu Buraidah", from "أبي بر
 **Whose words a narration is (the labels).** The same rebuild moved 104 labels: 26 that had none are
 now a Successor's saying, 26 a Companion's, 45 went from a Successor's to a Companion's, and 7 lost
 theirs. They are corrections where read (sayings of Umar, Ali and Abu Umamah had been labelled a
-Successor's). Two are doubtful: ad-Darimi 3020 is now a Companion's saying though its "Sa'd" is not
-the Companion, and ad-Darimi 2188 is a Successor's though it reports the practice of Zayd ibn Thabit.
-A narrator with no page of his own is now placed by the name as written, counted over every chain
-that writes it, which is why they moved (`Scripts/build_hadith_attribution.py`).
+Successor's). A narrator with no page of his own is now placed by the name as written, counted over
+every chain that writes it, which is why they moved (`Scripts/build_hadith_attribution.py`).
+
+**The labels, read again (2026-12-13, later).** You wrote: "Sunan ad-Darimi rows 3020 and 2188. Check
+those and other ones." Those two were row ids; in the app they are ad-Darimi **263** and **2837**, and
+both were wrong:
+
+- **ad-Darimi 263** ("عن سعد أنه أتى ابن منبه فسأله عن الحسن"): this Sa'd visits Wahb ibn Munabbih
+  and asks after al-Hasan al-Basri, so he is no Companion and the saying is Wahb's. It was a
+  Companion's saying; it is now a Successor's, set by hand.
+- **ad-Darimi 2837** ("عن الحسن: أن زيدا كان يشرك الجد مع الإخوة إلى الثلث"): al-Hasan reports the
+  practice of Zayd ibn Thabit. It was a Successor's saying; it now has no label.
+
+Then all 104 moved rows were read, and after them every label that rests on a name as written (123
+of a Companion's, 226 of a Successor's). What that found, and the rule each became:
+
+| What was wrong | Example | Now |
+|---|---|---|
+| A name is one man in raised chains and another at the head of a saying | "كعب": Ka'b ibn Malik in a raised chain, Ka'b al-Ahbar in every saying (ad-Darimi 3232, 3299, 3314, 302, 325) | such a name is asked first by who it was at the head of the other sayings; the five are a Successor's |
+| The narrator says he raised it | "عن أبي سعيد ورفعه" (ad-Darimi 2222), "رواية" (al-Bukhari 6410), "يبلغ به" | Marfoo' (59 rows); left alone where another narrator doubts it ("لم يرفعه", "أحسبه") |
+| A row that only points at another | "وساق الحديث" (Muslim 1751b), "بهذه القصة" (Abu Dawud 4177) | no label (100 rows) |
+| A Successor reporting a Companion | "قال عمر", "كان علي يشرك", "لو رفقت بابن عباس" (ad-Darimi 415) | no label (49 rows) |
+| A Successor telling of his father | Salim asked about Ibn Umar's Maghrib on a journey (Muwatta' 338) | no label |
+| An ordinary word read as a Companion's name | "عباده" (His servants) read as Ubadah, "على" as Ali | the word is read as the word; 38 rows have their Successor's label back |
+| A prophet's words | "قال سليمان بن داود عليه السلام لابنه" (ad-Darimi 306), Dawud's counsel (al-Adab al-Mufrad 138) | no label |
+
+263 labels differ from the last commit: Marfoo' 71,077 (was 71,018), Mawqoof 1,874 (was 1,958),
+MaqToo' 948 (was 998), none 4,419 (was 4,344). Seven rows no rule can read are set by hand, each with
+its reason (`BY_HAND` in the script), and 33 rows read by hand are asserted on every build
+(`CHECKED`), so a later change that moves one stops the build.
+
+Still open, on purpose:
+
+- **A Successor's own remark about a Companion loses its label too.** Sufyan ath-Thawri's "the caliphs
+  are five" (Abu Dawud 4631) names Abu Bakr and Umar, so it now has none. The rule cannot tell a
+  remark about a Companion from a report of what he did, and no label is the safer of the two.
+- **A chain the reader stopped one man short.** an-Nasa'i 1793 ("عن حميد بن عبد الرحمن عن عمر قال")
+  is Umar's saying, and has no label where it could say Mawqoof.
+- **"نُهي عن" from a Companion** (Abu Dawud 3828, Ali) stays Mawqoof: unvowelled it is also "نَهى
+  عن", he forbade, so it is not treated as the ban the scholars rule Marfoo'.
 
 **Checked.** The engine's `verify_packs.py` (1,380,070 assertions) and `verify_corpora.py` (3,695)
 are OK, both chain builders' `--check` too; the 79 hadith unit tests pass.

@@ -1,5 +1,5 @@
 """Counts the Quran's grammar for the Grammar in Numbers page
-(iPhone/Islam/Arabic/ArabicGrammarMorePages.swift, `QuranGrammarCounts`).
+(iPhone/Islam/Arabic/GrammarCh8Quran.swift, `QuranGrammarCounts`).
 
 Source: the Quranic Arabic Corpus morphology, revised edition (github.com/mustafa0x/quran-morphology,
 quran-morphology.txt): one line per segment of each of the 77,429 words, its part of speech (N, V, P)

@@ -3063,6 +3063,7 @@ extension Settings {
             var duaEnabled: Bool?
             var lastReadEnabled: Bool?
             var streakEnabled: Bool?
+            var hadithLastReadEnabled: Bool?
         }
 
         /// Pending slots the reader's own reminders, the dua notifications and the nudges can hold.
@@ -3077,6 +3078,7 @@ extension Settings {
                 if extra.duaEnabled == true { count += duaCap }
                 if extra.lastReadEnabled == true { count += nudgeDays }
                 if extra.streakEnabled == true { count += nudgeDays }
+                if extra.hadithLastReadEnabled == true { count += nudgeDays }
             }
             return count
         }

@@ -85,6 +85,35 @@ settings-appearance|-launchTabSettings -settingsOpen appearance
 settings-tips|-launchTabSettings -settingsOpen tips
 settings-credits|-launchTabSettings -showCredits
 
+# Added 2026-12-13 (Performance Guide section 24, M0): the screens built since the 11-13 pass
+hadith-narrators-hub|-launchTabHadith -launchHadithNarratorsHub
+hadith-most-chains|-launchTabHadith -launchHadithMostChains
+hadith-shortest-chains|-launchTabHadith -launchHadithShortestChains
+hadith-kinds|-launchTabHadith -launchHadithKinds
+hadith-numbers|-launchTabHadith -launchHadithNumbers
+hadith-chain-sheet|-launchTabHadith -launchHadithOpen bukhari:1 -openHadithChain
+hadith-isnad-tree|-launchTabHadith -launchHadithOpen bukhari:1 -openHadithChain -openIsnadTree
+hadith-similar|-launchTabHadith -launchHadithOpen bukhari:1 -openSimilarHadiths
+islam-grammar|-launchTabIslam -islamDestination arabicGrammar
+islam-practice|-launchTabIslam -islamDestination arabicPractice
+islam-quran-words|-launchTabIslam -islamDestination quranWords
+islam-stories|-launchTabIslam -islamDestination prophetStories
+islam-sunnahs|-launchTabIslam -islamDestination sunnahsOfProphet
+islam-companions|-launchTabIslam -islamDestination sahabahAndSalaf
+islam-preservation|-launchTabIslam -islamDestination quranPreservation
+islam-hadith-science|-launchTabIslam -islamDestination hadithScience
+islam-proving|-launchTabIslam -islamDestination provingIslam
+islam-refuting|-launchTabIslam -islamDestination refutingReligions
+islam-qiraat-explorer|-launchTabIslam -islamDestination qiraatExplorer
+quran-word-of-day|-launchTabQuran -openWordOfDay
+quran-planner|-launchTabQuran -openQuranPlanner
+adhan-city|-launchTabAdhan -openCityPrayerTimes
+adhan-qada|-launchTabAdhan -openQada
+adhan-prayer-year|-launchTabAdhan -openPrayerYear
+settings-hadith|-launchTabSettings -settingsOpen hadith
+settings-islam|-launchTabSettings -settingsOpen islam
+settings-widget-gallery|-launchTabSettings -widgetGallery
+
 # Back to the shipped defaults, whatever they are: the choices are unset, not seeded
 # (today: grid everywhere, the Quran tab and the chapter list lists)
 reset-defaults|-launchTabAdhan -quranSortMode surah -seedClear quranGridMode,hadithGridMode,hadithChapterGridMode,duaGridMode,hisnGridMode -seedInt gridModeIslamRaw=-1,gridModeNamesRaw=-1,gridModeArabicRaw=-1,gridModeSettingsRaw=-1

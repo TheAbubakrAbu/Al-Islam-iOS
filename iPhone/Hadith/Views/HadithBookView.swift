@@ -296,6 +296,11 @@ struct HadithBookView: View {
     /// The in-book keyword results, filled by `runInBookSearch` (debounced + off-main).
     @State private var inBookMatches: (shown: [HadithBookData.Hadith], hasMore: Bool) = ([], false)
     @State private var inBookSearchTask: Task<Void, Never>?
+    /// The compilers' chapter headings whose title holds the query (`runHeadingSearch`, debounced and
+    /// off-main), and how many in all; 5 at a time, as the chapters are.
+    @State private var headingMatches: (shown: [HadithChapterHeadingIndex.Match], total: Int) = ([], 0)
+    @State private var headingMatchLimit = 5
+    @State private var headingSearchTask: Task<Void, Never>?
     /// The tab root's button row (HadithSearchFilters.swift) minus the collection buttons: gradings,
     /// word mode, order, sections. The session filters are this screen's own and never reset by
     /// themselves; the order and the Show choices are the one remembered preference.
@@ -318,6 +323,9 @@ struct HadithBookView: View {
     /// Read from the environment, never from this screen's own size class - a split view's columns report
     /// their own (often compact) width, which would flip these rows back to pushing inside the column.
     @Environment(\.hadithUsesColumnNavigation) private var usesColumnNavigation
+    /// The chapter grid's columns follow the tab grids' rule (`chapterGridColumns`).
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     /// What the detail column is reading, shared with the tab root that hosts it.
     @ObservedObject private var columnSelection = HadithColumnSelection.shared
 
@@ -559,6 +567,7 @@ struct HadithBookView: View {
     private func runInBookSearch(_ data: HadithBookData) {
         inBookSearchTask?.cancel()
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        runHeadingSearch(query)
 
         // A pure citation ("5", or "8a" with the variant letter) is a hadith NUMBER: the hadith
         // CITED 5 in this book, all its variants when the base owns several, falling back to the
@@ -644,6 +653,69 @@ struct HadithBookView: View {
                 inBookMatches = (result.shown, result.hasMore)
                 inBookRanked = result.ranked
             }
+        }
+    }
+
+    /// The chapter headings matching the query, beside the chapters it matches: words only (a number
+    /// is a lookup), from three letters, while Show Chapter Headings is on and the filter row shows
+    /// chapters. Up to 200 kept, 5 shown at a time.
+    private func runHeadingSearch(_ query: String) {
+        headingSearchTask?.cancel()
+        guard settings.showHadithChapterHeadings, query.count >= 3, !HadithBookData.isNumberQuery(localQuery),
+              searchFilters.shows(.chapters, in: .oneBook) else {
+            if !headingMatches.shown.isEmpty || headingMatches.total > 0 { headingMatches = ([], 0) }
+            return
+        }
+        let slug = book.slug
+        let folded = HadithFold.query(query)
+        headingSearchTask = Task {
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            guard !Task.isCancelled else { return }
+            let found = await Task.detached(priority: .userInitiated) {
+                HadithChapterHeadingIndex.shared.search(slug: slug, query: folded, limit: 200)
+            }.value
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                guard query == searchText.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+                headingMatchLimit = 5
+                headingMatches = (found.matches, found.total)
+            }
+        }
+    }
+
+    /// The headings found, each with the hadith it stands above and that hadith's chapter: resolved
+    /// before the rows are built, so each row is one view (memory: list rows must be one view).
+    private func headingMatchRows(_ data: HadithBookData) -> [(match: HadithChapterHeadingIndex.Match, hadith: HadithBookData.Hadith, chapter: HadithBookData.Chapter)] {
+        headingMatches.shown.prefix(headingMatchLimit).compactMap { match in
+            guard data.hadiths.indices.contains(match.row) else { return nil }
+            let hadith = data.hadiths[match.row]
+            return data.chapter(of: hadith).map { (match, hadith, $0) }
+        }
+    }
+
+    /// One heading the search found: its title, the book's chapter it stands in under it. A tap opens
+    /// that chapter at the heading's first hadith, the heading shown above it.
+    private func headingMatchLink(_ match: HadithChapterHeadingIndex.Match, hadith: HadithBookData.Hadith,
+                                  chapter: HadithBookData.Chapter, data: HadithBookData) -> some View {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let arabic = HadithFold.isArabicScript(query) || (AppLanguage.isArabicScript && !match.heading.arabic.isEmpty)
+        let title = arabic ? HadithTashkeel.shown(match.heading.arabic) : match.heading.english
+        return chapterLink(chapter, data: data, scrollToHadithId: hadith.idInBook) {
+            VStack(alignment: arabic ? .trailing : .leading, spacing: 3) {
+                HighlightedSnippet(source: title, term: query, font: .subheadline.weight(.semibold),
+                                   accent: settings.accentColor.color, fg: .primary, lineLimit: 3, reservesSpace: false)
+                    .multilineTextAlignment(arabic ? .trailing : .leading)
+                    .frame(maxWidth: .infinity, alignment: arabic ? .trailing : .leading)
+                    // Left to right for both: `.trailing` is then the right edge for the Arabic in
+                    // every interface, and an English title only shows in a left-to-right one.
+                    .environment(\.layoutDirection, .leftToRight)
+                Text(chapter.displayTitle(in: book))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 2)
         }
     }
 
@@ -917,6 +989,20 @@ struct HadithBookView: View {
                         }
                     }
 
+                    // The compilers' own chapter headings inside the book's chapters (al-Bukhari's
+                    // "How the Divine Revelation started"), navigation like the chapters above.
+                    if !headingMatches.shown.isEmpty {
+                        Section(header: SectionPillHeader(title: String(localized: "MATCHING HEADINGS"), count: headingMatches.total,
+                                                          countText: SearchResultCount.text(min(headingMatches.shown.count, headingMatches.total), .heading,
+                                                                                            total: headingMatches.total))) {
+                            ForEach(headingMatchRows(data), id: \.match.id) { row in
+                                headingMatchLink(row.match, hadith: row.hadith, chapter: row.chapter, data: data)
+                            }
+
+                            HadithLoadMoreControls(label: String(localized: "heading matches"), hasMore: headingMatches.shown.count > headingMatchLimit, limit: $headingMatchLimit)
+                        }
+                    }
+
                     // Both HADITH result kinds landed: ONE segmented switch decides which list fills
                     // the page (the Quran search's rule). With only one kind present, no picker.
                     // The ranked list stands in for the exact one under Best Match, and whenever the
@@ -950,7 +1036,7 @@ struct HadithBookView: View {
                         }
                     }
 
-                    if shownChapters.isEmpty && matches.shown.isEmpty && !showsRanked {
+                    if shownChapters.isEmpty && headingMatches.shown.isEmpty && matches.shown.isEmpty && !showsRanked {
                         Section {
                             EmptyStateView(aiHits.isEmpty
                                            ? (searchFilters.hasSessionFilters ? "No matches with these filters." : "No matches found.")
@@ -974,9 +1060,9 @@ struct HadithBookView: View {
                             // different height on each self-sizing pass, which iOS 26 traps on. One
                             // grid row per List row (`tileGridChunk`), each with an id the chapter
                             // rail lands on; it was every chapter in one row (Bukhari's 97 tiles).
-                            let chunk = tileGridChunk(columns: Self.chapterGridColumns)
+                            let chunk = tileGridChunk(columns: chapterGridColumns)
                             ForEach(Array(stride(from: 0, to: shownChapters.count, by: chunk)), id: \.self) { start in
-                                SummaryTileGrid(columns: Self.chapterGridColumns) {
+                                SummaryTileGrid(columns: chapterGridColumns) {
                                     ForEach(shownChapters[start..<min(start + chunk, shownChapters.count)]) { chapter in
                                         chapterGridTile(chapter, data: data)
                                     }
@@ -1031,7 +1117,7 @@ struct HadithBookView: View {
         #if os(iOS)
         .jumpIndexRail(railItems, accessibilityName: String(localized: "Chapter index"), proxy: scrollProxy) { item -> String? in
             guard shownChapters.indices.contains(item.id) else { return nil }
-            let chunk = tileGridChunk(columns: Self.chapterGridColumns)
+            let chunk = tileGridChunk(columns: chapterGridColumns)
             return showsGrid
                 ? Self.chapterGridRowID(item.id - item.id % chunk)
                 : "hadith-chapter-\(shownChapters[item.id].id)"
@@ -1752,8 +1838,12 @@ struct HadithBookView: View {
         }
     }
 
-    /// The chapter grid's columns, on every width.
-    private static let chapterGridColumns = 2
+    /// The chapter grid's columns: the tab grids' rule (`tabGridColumnCount`), four in landscape and
+    /// one at the accessibility sizes. Two on every width until 2026-12-13.
+    private var chapterGridColumns: Int {
+        tabGridColumnCount(accessibilitySize: dynamicTypeSize.isAccessibilitySize,
+                           compactHeight: verticalSizeClass == .compact)
+    }
 
     /// A chapter grid row's id: the index of its first tile.
     private static func chapterGridRowID(_ start: Int) -> String { "hadith-chapter-row-\(start)" }
@@ -1911,6 +2001,15 @@ struct HadithBookView: View {
         }
     }
 
+    /// A chapter's shared link, and what the share sheet calls it ("Sahih al-Bukhari · Friday Prayer").
+    private func chapterLink(_ chapter: HadithBookData.Chapter) -> AppLink {
+        .hadithChapter(slug: book.slug, chapter: chapter.id)
+    }
+
+    private func chapterLinkTitle(_ chapter: HadithBookData.Chapter) -> String {
+        "\(book.displayTitle) \u{00B7} \(chapter.displayTitle(in: book))"
+    }
+
     /// The SurahContextMenu's shape, for a chapter: fullscreen and sharing on top, then favorite
     /// and scroll-to.
     @ViewBuilder
@@ -1930,14 +2029,35 @@ struct HadithBookView: View {
             Label("View Fullscreen", systemImage: "arrow.up.left.and.arrow.down.right")
         }
 
+        // Shared as its link (AppLink.swift, "hadith=bukhari&chapter=11"), which opens the chapter in the
+        // app: the whole chapter as text was pages of it in a message. The text and the link are both
+        // one level down, under Copy, as the letters' menu keeps its copies.
         Button {
             settings.hapticFeedback()
-            let hadiths = data.hadiths(in: chapter)
-            var parts = ["\(book.displayTitle) - \(chapter.displayTitle)"]
-            parts.append(contentsOf: hadiths.map { HadithShareSheet.composedText(book: book, hadith: $0, shelf: false) })
-            presentSystemShareSheet(items: [parts.joined(separator: "\n\n")])
+            AppLinkShare.share(chapterLink(chapter), title: chapterLinkTitle(chapter))
         } label: {
             Label("Share Chapter", systemImage: "square.and.arrow.up")
+        }
+
+        Menu {
+            Button {
+                settings.hapticFeedback()
+                AppLinkShare.copy(chapterLink(chapter))
+            } label: {
+                Label("Copy Link", systemImage: "link")
+            }
+
+            Button {
+                settings.hapticFeedback()
+                let hadiths = data.hadiths(in: chapter)
+                var parts = ["\(book.displayTitle) - \(chapter.displayTitle)"]
+                parts.append(contentsOf: hadiths.map { HadithShareSheet.composedText(book: book, hadith: $0, shelf: false) })
+                UIPasteboard.general.string = parts.joined(separator: "\n\n")
+            } label: {
+                Label("Copy Text", systemImage: "doc.on.doc")
+            }
+        } label: {
+            Label("Copy", systemImage: "doc.on.doc")
         }
 
         Divider()
@@ -2257,6 +2377,13 @@ struct HadithChapterView: View {
     /// Index in `allChapterHadiths` of the first row laid out: 0, always, in a chapter shown whole;
     /// the start of the part on screen in a long one (see "A long chapter, a part at a time").
     @State private var partStart: Int
+    /// Show Chapter Headings (Hadith Settings > Reading View), held here and refreshed when it flips
+    /// (`onReceive` below): this view observes no settings slice, so the whole reading body is not
+    /// rebuilt on every hadith setting a slider moves.
+    @State private var showsChapterHeadings = Settings.shared.showHadithChapterHeadings
+    /// The reading list's collection view, handed over by a probe in each heading, so a landing on a
+    /// hadith that opens a heading can bring the heading down into view (`revealSectionHeader`).
+    @State private var headingListScroll = ListScrollHolder()
 
     init(
         book: HadithCatalogBook,
@@ -2686,6 +2813,11 @@ struct HadithChapterView: View {
     // surah reader's select mode, for hadiths.
     @State private var isSelectingHadiths = false
     @State private var selectedHadithIDs: Set<Int> = []
+    // The select bar's Share and Note, the surah reader's (`SurahView.showBulkShareSheet`).
+    @State private var showBulkShareSheet = false
+    @State private var showBulkNoteSheet = false
+    @State private var bulkNoteDraft = ""
+    @State private var showBulkRespectAlert = false
     /// The hadith checked last by hand, which a hold on another runs the selection FROM
     /// (`extendHadithSelection`). Only trusted while it is still selected, so the places that empty
     /// the selection need not clear it.
@@ -2908,8 +3040,9 @@ struct HadithChapterView: View {
         .onAppear {
             searchFilters.adoptStoredPreferences()
             #if DEBUG
-            // `-hadithChapterSearch <term>` (with `-launchHadithOpen <slug>:<id>`): the in-chapter search.
-            HadithBookView.debugSeed("-hadithChapterSearch") { if searchText.isEmpty { searchText = $0 } }
+            // A chapter that lands on a hadith seeds its search after the landing instead
+            // (`scheduleArrivalScroll`).
+            if scrollToHadithId == nil { seedChapterSearch() }
             #endif
         }
         #if os(iOS)
@@ -2927,6 +3060,43 @@ struct HadithChapterView: View {
         .sheet(isPresented: $showChapterSettings) {
             SettingsHadithView()
                 .smallMediumSheetPresentation()
+        }
+        .sheet(isPresented: $showBulkShareSheet) {
+            // The share editor with the whole selection on one card, in reading order: the surah
+            // reader's bulk share. The selection stays as it was, like after the bar's other actions.
+            let picked = selectedHadiths
+            if !picked.isEmpty {
+                HadithShareSheet(book: book, hadiths: picked)
+                    .smallMediumSheetPresentation(startLarge: HadithShareSheet.opensLarge(hadithCount: picked.count))
+            }
+        }
+        .sheet(isPresented: $showBulkNoteSheet) {
+            // One note on every selected hadith (each becomes a bookmark carrying it), the surah
+            // reader's bulk note.
+            NoteEditorSheet(
+                title: String(localized: "Note for \(selectedHadiths.count) Hadiths"),
+                text: $bulkNoteDraft,
+                onAttemptSave: { text in
+                    if textContainsProfanity(text) {
+                        showBulkRespectAlert = true
+                        return false
+                    }
+                    withAnimation(.easeInOut) {
+                        for hadith in selectedHadiths {
+                            store.setNote(book: book, hadith: hadith, note: text)
+                        }
+                    }
+                    return true
+                },
+                onCancel: {},
+                onSave: {}
+            )
+            .smallMediumSheetPresentation()
+        }
+        .confirmationDialog("Note not saved", isPresented: $showBulkRespectAlert, titleVisibility: .visible) {
+            Button("OK") {}
+        } message: {
+            Text("Please keep notes Islamic and respectful.")
         }
         .sheet(isPresented: $showChapterPicker) {
             HadithChapterPickerSheet(book: book, bookData: bookData, currentChapterID: chapter.id) { picked in
@@ -3067,13 +3237,41 @@ struct HadithChapterView: View {
         // 2026-10-31: "for Quran when I search an ayah ... it opens on it but for Hadith it scrolls
         // down"). The List lays rows out as they come on screen, so a far target can land a little
         // off on the first jump; the later ones correct it from the rows measured around it.
+        // A search started meanwhile ends the landing: its rows are not the ones the jumps aim at.
         func jump(_ remaining: Int) {
+            guard !isSearchActive else { return }
             scrollProxy.scrollTo(anchorID, anchor: .top)
-            guard remaining > 0 else { return }
+            guard remaining > 0 else {
+                // The row lands at the top with its heading just above it, out of sight: down by the
+                // heading's height, so the landing shows where the hadith stands in the book.
+                if anchorID != "chapter-top-nav", let row = allChapterHadiths.first(where: { $0.idInBook == target })?.row,
+                   chapterHeadingPlacements[row]?.above.isEmpty == false {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        guard !isSearchActive else { return }
+                        headingListScroll.revealSectionHeader(animated: false, reach: 4_000)
+                    }
+                }
+                #if DEBUG
+                seedChapterSearch()
+                #endif
+                return
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { jump(remaining - 1) }
         }
         DispatchQueue.main.async { jump(3) }
     }
+
+    #if DEBUG
+    /// `-hadithChapterSearch <term>` (with `-launchHadithOpen <slug>:<id>`): the in-chapter search.
+    /// After the landing's last jump, never on a clock that can meet one: a jump and the search
+    /// landing in the same update crashed the app (2026-12-13). The jump aims at the reading list's
+    /// section for the hadith; the search swaps in a list with fewer sections before the jump is
+    /// applied, and UIKit raises on a section that is no longer there. A stalled main thread on a
+    /// cold launch is what lined the two up.
+    private func seedChapterSearch() {
+        HadithBookView.debugSeed("-hadithChapterSearch") { if searchText.isEmpty { searchText = $0 } }
+    }
+    #endif
 
     /// The SurahView title button, for a chapter: the glass label opens a menu with the chapter picker,
     /// multi-select, the pages/list flip, and - the mushaf's page-language picker - what text the page shows.
@@ -3204,7 +3402,7 @@ struct HadithChapterView: View {
 
                                         // No `searchText`: highlighting the digits inside the narration is
                                         // noise - the number is the row's identity here, not a text match.
-                                        chapterRow(match.hadith)
+                                        chapterRow(match.hadith) { openMatch(match.hadith, scrollProxy: scrollProxy) }
                                     },
                                     for: match.hadith
                                 ) { openMatch(match.hadith, scrollProxy: scrollProxy) }
@@ -3223,7 +3421,9 @@ struct HadithChapterView: View {
 
                         ForEach(aiOnly, id: \.row) { hadith in
                             Section {
-                                selectableRow(chapterRow(hadith), for: hadith) { openMatch(hadith, scrollProxy: scrollProxy) }
+                                selectableRow(chapterRow(hadith) { openMatch(hadith, scrollProxy: scrollProxy) }, for: hadith) {
+                                    openMatch(hadith, scrollProxy: scrollProxy)
+                                }
                             }
                             .readerSectionSpacing(compact: searchCompact)
                         }
@@ -3258,7 +3458,9 @@ struct HadithChapterView: View {
                         Section {
                             // The ranked rows paint the words the engine matched (a corrected spelling, say).
                             selectableRow(
-                                chapterRow(hadith, searchText: chapterRanked.isEmpty || chapterRanked.highlight.isEmpty ? searchText : chapterRanked.highlight),
+                                chapterRow(hadith, searchText: chapterRanked.isEmpty || chapterRanked.highlight.isEmpty ? searchText : chapterRanked.highlight) {
+                                    openMatch(hadith, scrollProxy: scrollProxy)
+                                },
                                 for: hadith
                             ) { openMatch(hadith, scrollProxy: scrollProxy) }
                         }
@@ -3276,24 +3478,12 @@ struct HadithChapterView: View {
                     // No rows until the landing text is resident, which `prefetchText` sees to as
                     // the screen appears (see `textReady`), and nothing in their place: the spinner
                     // that stood here only ever flashed.
+                    // The compilers' chapter headings (`HadithChapterHeadingIndex`): a hadith that
+                    // opens one carries it as its Section's header, and a closing note as its footer,
+                    // so the list keeps one Section a hadith. The rest keep the plain Section.
+                    let headingPlacements = chapterHeadingPlacements
                     ForEach(textReady ? shownHadiths : []) { hadith in
-                        Section {
-                            // The ayah list's tap grammar: selecting mode builds the selection
-                            // (accent tint, see `selectableRow`); otherwise tap-to-mark (grey
-                            // attention tint). Outside select mode the row's own controls (number
-                            // pill, menu) win their taps.
-                            selectableRow(chapterRow(hadith, searchText: searchText), for: hadith,
-                                          isMarked: highlightedHadithID == hadith.idInBook) {
-                                settings.hapticFeedback()
-                                withAnimation(.easeInOut(duration: 0.15)) {
-                                    highlightedHadithID = highlightedHadithID == hadith.idInBook ? nil : hadith.idInBook
-                                }
-                            }
-                                .id("chapter-hadith-\(hadith.idInBook)")
-                                .onAppear { visibility.visibleIDs.insert(hadith.idInBook) }
-                                .onDisappear { visibility.visibleIDs.remove(hadith.idInBook) }
-                        }
-                        .readerSectionSpacing(compact: searchCompact)
+                        readingSection(hadith, placement: headingPlacements[hadith.row])
                     }
 
                     // The chapter's narrators, under its last hadith: everyone its chains name. (In
@@ -3332,6 +3522,13 @@ struct HadithChapterView: View {
         }
         .onChange(of: textReady) { ready in
             if ready { scheduleArrivalScroll(scrollProxy) }
+        }
+        .onReceive(HadithSettings.shared.objectWillChange) { _ in
+            // Will-change: the new value lands after this returns.
+            DispatchQueue.main.async {
+                let shows = Settings.shared.showHadithChapterHeadings
+                if shows != showsChapterHeadings { showsChapterHeadings = shows }
+            }
         }
         // (The pinned chapter header + progress bar live at the BODY level now.)
         .onChange(of: chapterIndex) { _ in
@@ -3473,7 +3670,76 @@ struct HadithChapterView: View {
     /// The Compact switch draws the whole hadith, smaller and tighter (`HadithRow.dense`), searching or
     /// not (Abu, 2026-11-30: "compact should look the same when searching compared to not
     /// searching"); until then a compact search drew the tab-wide search's snippet rows.
-    private func chapterRow(_ hadith: HadithBookData.Hadith, searchText: String = "") -> some View {
+    /// `onScrollDown`: a search result's leading full swipe, the ayah search's "Scroll Down" (ends the
+    /// search on that hadith, as a tap on the result does).
+    /// A hadith of the reading list (not a search result), in its own Section.
+    private func readingRow(_ hadith: HadithBookData.Hadith) -> some View {
+        // The ayah list's tap grammar: selecting mode builds the selection (accent tint, see
+        // `selectableRow`); otherwise tap-to-mark (grey attention tint). Outside select mode the row's
+        // own controls (number pill, menu) win their taps.
+        selectableRow(chapterRow(hadith, searchText: searchText), for: hadith,
+                      isMarked: highlightedHadithID == hadith.idInBook) {
+            settings.hapticFeedback()
+            withAnimation(.easeInOut(duration: 0.15)) {
+                highlightedHadithID = highlightedHadithID == hadith.idInBook ? nil : hadith.idInBook
+            }
+        }
+            .id("chapter-hadith-\(hadith.idInBook)")
+            .onAppear { visibility.visibleIDs.insert(hadith.idInBook) }
+            .onDisappear { visibility.visibleIDs.remove(hadith.idInBook) }
+    }
+
+    /// The hadith's Section, with the chapter headings above it as its header and the closing notes
+    /// after it as its footer when it has them. Four arms rather than one Section with headers that
+    /// may be empty: an empty header still takes its height in a grouped List. The branch is round the
+    /// Section, never round the row, so the List still counts its rows from their type
+    /// (memory: list rows must be one view).
+    @ViewBuilder
+    private func readingSection(_ hadith: HadithBookData.Hadith,
+                                placement: HadithChapterHeadingIndex.Placement?) -> some View {
+        let dense = searchCompact
+        if let placement, !placement.above.isEmpty, placement.hasFooter {
+            Section {
+                readingRow(hadith)
+            } header: {
+                HadithChapterHeadingStack(headings: placement.above, dense: dense)
+                    .background(ListScrollProbe(holder: headingListScroll))
+            } footer: {
+                HadithChapterFooterStack(placement: placement, dense: dense)
+            }
+            .readerSectionSpacing(compact: dense)
+        } else if let placement, !placement.above.isEmpty {
+            Section {
+                readingRow(hadith)
+            } header: {
+                HadithChapterHeadingStack(headings: placement.above, dense: dense)
+                    .background(ListScrollProbe(holder: headingListScroll))
+            }
+            .readerSectionSpacing(compact: dense)
+        } else if let placement, placement.hasFooter {
+            Section {
+                readingRow(hadith)
+            } footer: {
+                HadithChapterFooterStack(placement: placement, dense: dense)
+            }
+            .readerSectionSpacing(compact: dense)
+        } else {
+            Section {
+                readingRow(hadith)
+            }
+            .readerSectionSpacing(compact: dense)
+        }
+    }
+
+    /// The chapter headings standing in this chapter, by row (`HadithChapterHeadingIndex.placements`,
+    /// built once per chapter and kept). Empty when the switch is off and in a book with none.
+    private var chapterHeadingPlacements: [Int: HadithChapterHeadingIndex.Placement] {
+        guard showsChapterHeadings else { return [:] }
+        return HadithChapterHeadingIndex.shared.placements(slug: book.slug, rows: Self.rowRange(of: chapter))
+    }
+
+    private func chapterRow(_ hadith: HadithBookData.Hadith, searchText: String = "",
+                            onScrollDown: (() -> Void)? = nil) -> some View {
         let id = hadith.idInBook
         let selectable = hadith.chapterId == chapter.id
         return HadithRow(
@@ -3483,7 +3749,15 @@ struct HadithChapterView: View {
             isSelected: isSelectingHadiths && selectedHadithIDs.contains(id),
             onToggleSelection: {
                 withAnimation(.easeInOut(duration: 0.1)) { toggleHadithSelection(id) }
-            }
+            },
+            onScrollDown: onScrollDown,
+            // The actions sheet's Select Hadiths: select mode, this hadith checked.
+            onSelectHadiths: selectable && !isSelectingHadiths ? {
+                withAnimation(.easeInOut) {
+                    beginSelectingHadiths()
+                    toggleHadithSelection(id)
+                }
+            } : nil
         )
         .equatable()
     }
@@ -3520,9 +3794,15 @@ struct HadithChapterView: View {
             )
             .opacity(standsAside ? 0.45 : 1)
             .allowsHitTesting(!standsAside)
-            .rowWash(isSelectingHadiths
-                     ? (isSelected ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
-                     : (isMarked ? ReaderRowTint.attention : nil))
+            // A hadith being read aloud takes the reciting ayah's wash, and a highlighted one its
+            // highlight's (`HadithReadAloudWash`).
+            .modifier(HadithReadAloudWash(
+                book: book, hadith: hadith, isSelecting: isSelectingHadiths,
+                fallback: isSelectingHadiths
+                    ? (isSelected ? ReaderRowTint.accent(settings.accentColor.color, defaultView: settings.defaultView) : nil)
+                    : (isMarked ? ReaderRowTint.attention : nil),
+                showsHighlight: true
+            ))
     }
 
     private var selectedHadiths: [HadithBookData.Hadith] {
@@ -3568,21 +3848,28 @@ struct HadithChapterView: View {
     }
 
     /// The bulk actions while selecting, the surah reader's bar exactly (`SurahView.selectionActionBar`,
-    /// 2026-11-09): one glass row of bare symbols, Copy, Share, Bookmark, where the search normally
-    /// sits. The count, Select All and Done moved up to the navigation bar for the duration (see the
-    /// toolbar), so the two readers' select modes read the same. The old bar put all six in one slab.
+    /// 2026-11-09): one glass row of bare symbols, Copy, Share, Bookmark, Highlight, Note, where the
+    /// search normally sits. Copy and Share make what the ayah bar's do: one card of the whole
+    /// selection, or its text (Abu, 2026-12-13: "consistency between Quran and Hadith"); Highlight
+    /// came over with hadith highlights. The display settings stay the Quran's: a hadith has no
+    /// tajweed to apply. The count, Select All and Done moved up to the navigation bar for the
+    /// duration (see the toolbar), so the two readers' select modes read the same.
     private var selectionActionBar: some View {
         HStack(spacing: 0) {
             bulkActionButton(String(localized: "Copy"), systemImage: "doc.on.doc") {
-                UIPasteboard.general.string = selectedHadithsText
-                CopyConfirmation.shared.show()
+                HadithShareSheet.copyToPasteboard(book: book, hadiths: selectedHadiths)
             }
             bulkActionButton(String(localized: "Share"), systemImage: "square.and.arrow.up") {
-                presentSystemShareSheet(items: [selectedHadithsText])
+                showBulkShareSheet = true
             }
             bulkActionButton(allSelectedBookmarked ? String(localized: "Unbookmark") : String(localized: "Bookmark"),
                              systemImage: allSelectedBookmarked ? "bookmark.fill" : "bookmark") {
                 bulkToggleHadithBookmarks()
+            }
+            HadithBulkHighlightMenu(book: book, hadiths: selectedHadiths)
+            bulkActionButton(String(localized: "Note"), systemImage: "note.text") {
+                bulkNoteDraft = ""
+                showBulkNoteSheet = true
             }
         }
         .disabled(selectedHadithIDs.isEmpty)
@@ -3590,13 +3877,6 @@ struct HadithChapterView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .conditionalGlassEffect()
-    }
-
-    /// Every selected hadith's share text, in reading order.
-    private var selectedHadithsText: String {
-        selectedHadiths
-            .map { HadithShareSheet.composedText(book: book, hadith: $0, shelf: false) }
-            .joined(separator: "\n\n")
     }
 
     /// Select mode's navigation bar, in place of the chapter title, the gear and the back button: the
@@ -3876,6 +4156,63 @@ struct HadithChapterView: View {
 
 /// The title menu's "Choose Chapter": every chapter with its ordinal, names, and count - the current
 /// one highlighted - swapping the chapter IN PLACE on selection, the surah picker's exact behavior.
+/// The select bar's Highlight (`SurahView.bulkHighlightMenu`): one color for the whole selection,
+/// bookmarking whatever wasn't saved; Remove Highlight only when something picked wears one. Its own
+/// view so the highlight state it shows is observed here, not by the whole chapter screen.
+private struct HadithBulkHighlightMenu: View {
+    private let settings = Settings.shared
+    @ObservedObject private var userData = HadithUserData.shared
+
+    let book: HadithCatalogBook
+    let hadiths: [HadithBookData.Hadith]
+
+    /// The one color every picked hadith wears, or nil for a mixed (or plain) selection.
+    private var uniformHighlight: AyahHighlightColor? {
+        guard let first = hadiths.first,
+              let color = userData.highlight(slug: book.slug, idInBook: first.idInBook) else { return nil }
+        return hadiths.allSatisfy { userData.highlight(slug: book.slug, idInBook: $0.idInBook) == color } ? color : nil
+    }
+
+    var body: some View {
+        let selected = uniformHighlight
+        let anyHighlighted = hadiths.contains { userData.highlight(slug: book.slug, idInBook: $0.idInBook) != nil }
+
+        Menu {
+            ForEach(AyahHighlightColor.allCases) { color in
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) {
+                        for hadith in hadiths { userData.setHighlight(book: book, hadith: hadith, color: color) }
+                    }
+                } label: {
+                    Label { Text(color.title) } icon: { color.swatchImage(selected: selected == color) }
+                }
+            }
+
+            if anyHighlighted {
+                Divider()
+
+                Button(role: .destructive) {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut) {
+                        for hadith in hadiths { userData.setHighlight(book: book, hadith: hadith, color: nil) }
+                    }
+                } label: {
+                    Label("Remove Highlight", systemImage: "highlighter")
+                }
+            }
+        } label: {
+            Image(systemName: "highlighter")
+                .font(.body.weight(.semibold))
+                .foregroundColor(selected?.color ?? settings.accentColor.color)
+                .frame(maxWidth: .infinity, minHeight: 36)
+                .contentShape(Rectangle())
+                .accessibilityLabel(String(localized: "Highlight"))
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct HadithChapterPickerSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared

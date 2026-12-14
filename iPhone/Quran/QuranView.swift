@@ -328,12 +328,7 @@ struct QuranView: View {
         // columns gave ~420pt tiles, a surah name adrift in a field of empty green. Four keeps a tile
         // roughly its portrait width, which is the width the row was designed at. The accessibility
         // sizes still step down, to two across instead of one.
-        let count: Int
-        if dynamicTypeSize.isAccessibilitySize {
-            count = isCompactHeight ? 2 : 1
-        } else {
-            count = isCompactHeight ? 4 : 2
-        }
+        let count = tabGridColumnCount(accessibilitySize: dynamicTypeSize.isAccessibilitySize, compactHeight: isCompactHeight)
         #else
         let count = 2
         #endif
@@ -514,13 +509,18 @@ struct QuranView: View {
         SectionIconHeader(String(localized: "ASK AI"), icon: "sparkles")
     }
 
-    /// The Ask AI entry as ONE section pinned ABOVE the surah results - ALWAYS present while searching
-    /// (even for "5:6" references and zero-result queries): the ask is an invitation, not a result.
+    /// The Ask AI entry as ONE section pinned ABOVE the surah results, present while searching, results
+    /// or none: the ask is an invitation, not a result. One rule with the Hadith search (2026-12-13):
+    /// from three letters, and never for a bare reference ("5:6", "50", "page 5", "baqarah 255"),
+    /// which names its place and asks nothing. It showed from the first letter, references too, until then.
     @ViewBuilder
     private func askAISection(context: SearchDisplayContext) -> some View {
+        let words = QuranSearchFilters.plainWords(searchText)
+        let bareReference = context.isExactAyahReference || context.explicitPageOrJuzMode
+            || words.allSatisfy { $0.isNumber || $0.isWhitespace || ":.,-\u{060C}".contains($0) }
         // Not in Choose Surah: the sheet searches surahs only (Abu, 2026-10-20).
         if !isPicker, context.isSearching, OnDeviceAsk.isAvailable, searchFilters.shows(.ai), searchFilters.goTo == nil,
-           !QuranSearchFilters.plainWords(searchText).isEmpty {
+           words.count >= 3, !bareReference {
             Section(header: askAIHeader) {
                 askPromptRow
             }
@@ -2339,20 +2339,11 @@ struct QuranView: View {
         // It also stands down while a query is on the page: it orders BROWSING, a search leads with
         // the surah named for the query, and over results it is one more row to read past. With
         // "Every Filter as a Button" on it stays, as it did.
-        // Simple Mode folds the sort row away too: it orders BROWSING, and the surah order it defaults
-        // to is the one the Quran is in - the row is a control most readers never touch.
-        //
-        // ONLY while the sort is still that default, though. The row is the sort's one and only home
-        // (there is no sort control in Settings), so hiding it while a juz/pages/khatm sort is active
-        // would leave a list in an order with nothing on screen to explain or undo it - a hidden
-        // control that changes what the app DOES, which is the one thing Simple Mode must never do.
-        // Sorted, the row stays and Simple Mode is the lighter for having let it.
-        let sortIsOffDefault = settings.quranSortMode != .surah || settings.quranSortDirection != .ascending
-        let simpleModeHidesSort = settings.hides(.sortRow, unless: sortIsOffDefault)
+        // The sort row shows in Simple Mode too: it is the sort's one home (the ⋯ menu's copy went on
+        // 2026-12-13, Abu: "keep it at the bottom and have simple mode always have it").
 
         let secondaryVisible = !isQuranSearchFocused
             && (searchText.isEmpty || showsEveryFilterButton)
-            && !simpleModeHidesSort
 
         // Landscape lays the two rows SIDE BY SIDE instead of stacking them. Stacked, this inset took
         // 162pt of a 402pt band and the browse list was left 162pt - less than one juz card, so JUMP TO
@@ -2501,14 +2492,6 @@ struct QuranView: View {
         #else
         EmptyView()
         #endif
-    }
-
-    private static func sortDirectionIcon(_ direction: Settings.QuranSortDirection) -> String {
-        switch direction {
-        case .surahOrder: return "list.number"
-        case .ascending: return "arrow.up"
-        case .descending: return "arrow.down"
-        }
     }
 
     private var sortDirectionOptions: [Settings.QuranSortDirection] {
@@ -3016,14 +2999,18 @@ struct QuranView: View {
         // The tab's doors, as capsules at the foot of the section (`summaryDoorCapsules`), after its
         // Tutorial and About (`TabCapsuleRow`).
         let doors = summaryDoorCapsules()
+        // The Hadith tab's summary, to the letter (2026-12-13): its arrow folds it, doors and all, and
+        // a folded summary's trash puts it away until Quran Settings brings it back
+        // (TabSections.swift). Put away, the capsules keep the top of the tab on their own.
+        let expanded = settings.tabSectionExpanded(.quranSummary)
         // The whole section's hide follows the listening lines' trim alone, since Simple Mode's trims flip together.
-        if !(listenedHidden && entries.isEmpty) {
+        if !(listenedHidden && entries.isEmpty), settings.showsTabSection(.quranSummary) {
             Section(header: summaryHeader) {
                 // ONE List row holding every line, with its own hairlines between them: a List row
                 // per line is at least the system's 52 pt on iOS 26, and four of them gave back most
                 // of the height the lines save. In a ForEach of one or none, so a summary with
-                // nothing in it is no row at all, and the row is never a bare branch (`OneRow`).
-                ForEach(entries.isEmpty ? [] : ["lines"], id: \.self) { _ in
+                // nothing in it (or folded) is no row at all, and the row is never a bare branch (`OneRow`).
+                ForEach(entries.isEmpty || !expanded ? [] : ["lines"], id: \.self) { _ in
                     VStack(spacing: 0) {
                         ForEach(Array(entries.enumerated()), id: \.element.id) { index, entry in
                             if index > 0 {
@@ -3042,7 +3029,7 @@ struct QuranView: View {
                 }
 
                 // The one open expansion, unfolded as plain rows right under the lines.
-                if !expandersHidden, let kind = summaryHistoryExpansion {
+                if expanded, !expandersHidden, let kind = summaryHistoryExpansion {
                     summaryHistoryRows(kind: kind)
                         .transition(.opacity)
                 }
@@ -3055,11 +3042,13 @@ struct QuranView: View {
                 // the path stack crashed against the mushaf auto-open.)
                 // The tab's Tutorial and About lead the line (Abu, 2026-12-01: "Put tutorial in summary",
                 // then "all one row horizotnal scroll tutorial and about come first").
-                TabCapsuleRow(tab: .quran, doors: doors, underTiles: true, openResource: raiseResource) { raiseSummaryDoor(.about) }
+                if expanded {
+                    TabCapsuleRow(tab: .quran, doors: doors, underTiles: true, openResource: raiseResource) { raiseSummaryDoor(.about) }
+                }
             }
         } else {
-            // Simple Mode with no line to show: the doors keep the top of the tab, without the
-            // summary's header.
+            // Simple Mode with no line to show, or the summary put away: the doors keep the top of
+            // the tab, without the summary's header.
             Section {
                 TabCapsuleRow(tab: .quran, doors: doors, openResource: raiseResource) { raiseSummaryDoor(.about) }
             }
@@ -3221,13 +3210,13 @@ struct QuranView: View {
         return doors
     }
 
-    /// "YOUR SUMMARY" and the Today pill. One heading for VoiceOver: the sparkle used to be announced
-    /// as its own heading, "Sparkle". Wherever the two do not fit on one line (the accessibility text
-    /// sizes, an iPad sidebar), the pill drops under the title, which beside it had room only for
-    /// "YOUR / SUM- / MARY".
+    /// "YOUR SUMMARY" and the Today pill, then the fold arrow and, folded, the trash
+    /// (`TabSectionHeader`, the Hadith tab's header since 2026-12-13). One heading for VoiceOver: the
+    /// sparkle used to be announced as its own heading, "Sparkle". Wherever the two do not fit on one
+    /// line (the accessibility text sizes, an iPad sidebar), the pill drops under the title, which
+    /// beside it had room only for "YOUR / SUM- / MARY".
     private var summaryHeader: some View {
-        SectionHeaderLine(String(localized: "YOUR SUMMARY"), icon: "sparkles", accentTitle: true,
-                          forceStacked: dynamicTypeSize.isAccessibilitySize) {
+        TabSectionHeader(.quranSummary, forceStacked: dynamicTypeSize.isAccessibilitySize) {
             // Everything of the day on one screen (2026-09-16): the door every daily card carries.
             // Simple Mode moves it into the More menu (Today).
             if !settings.hides(.quranTodayPill) {
@@ -3239,52 +3228,24 @@ struct QuranView: View {
         }
     }
 
-    /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): how the tab is shown (the sort, the
-    /// reading mode, the grid) and the tutorial. The doors left it on 2026-11-24 for the capsules under
+    /// The tab's ⋯ More menu (Docs/Product/Simple Mode Guide.md): how the tab is shown (the reading
+    /// mode, the grid) and the tutorial. The sort is the row at the bottom alone, in both modes (Abu,
+    /// 2026-12-13: "get rid of sort top left of Quran just keep it at the bottom and have simple mode
+    /// always have it"). The doors left it on 2026-11-24 for the capsules under
     /// the summary (`summaryDoorCapsules`; Abu: "so the top left ellipses has as little options as
-    /// possible"). Today stays only while Simple Mode hides the summary's Today pill, so the day's screen
+    /// possible"). Today stays only while no Today pill is on the tab (Simple Mode, or the summary put away), so the day's screen
     /// is never more than a tap away and never offered twice. Items, not NavigationLinks: a link
     /// activates with every OTHER link in the same List row (Abu, 2026-09-19), so one `@State` + one
     /// destination on the List pushes the door; see `summaryDoorDestination`.
     @ViewBuilder
     var moreMenuItems: some View {
-        if settings.hides(.quranTodayPill) {
+        // Also while the summary, and so its pill, is put away (the Hadith tab's rule).
+        if settings.hides(.quranTodayPill) || !settings.showsTabSection(.quranSummary) {
             TabMoreMenuItem(String(localized: "Today"), systemImage: "sun.horizon.fill") { openMenuDoor(.daily) }
         }
         TutorialMenuItem(tab: .quran)
 
         Divider()
-
-        // The sort row's only home in Simple while the sort is the default, so the sort lives here too,
-        // in both modes: the same buttons the row's menu draws, plus the direction.
-        Menu {
-            ForEach([Settings.QuranSortMode.surah, .juz, .simpleJuz, .khatm]) { mode in
-                sortModeButton(mode)
-            }
-            Divider()
-            ForEach([Settings.QuranSortMode.revelation, .page, .ayahs, .words, .letters]) { mode in
-                sortModeButton(mode)
-            }
-            Divider()
-            ForEach([Settings.QuranSortMode.muqattaat, .pages, .sajdah]) { mode in
-                sortModeButton(mode)
-            }
-            // Khatm swaps the direction for a Surah/Juz grouping in the row, so it has none here.
-            if settings.quranSortMode != .khatm {
-                Divider()
-                ForEach(sortDirectionOptions) { direction in
-                    Button {
-                        settings.hapticFeedback()
-                        withAnimation(.easeInOut(duration: 0.22)) { settings.quranSortDirection = direction }
-                    } label: {
-                        Label(direction.accessibilityTitle,
-                              systemImage: direction == settings.quranSortDirection ? "checkmark" : Self.sortDirectionIcon(direction))
-                    }
-                }
-            }
-        } label: {
-            Label("Sort", systemImage: "arrow.up.arrow.down")
-        }
 
         // "Text List" and "Mushaf Pages", not "List" and "Pages": beside Show as List the bare words read as
         // the same switch twice (Abu, 2026-11-27: "read and show as list are confusing make it clear the
@@ -6341,8 +6302,9 @@ final class ListScrollHolder {
     /// header ("JUZ 30") shows under the bar instead of just above the visible area. `headers` above 1
     /// also brings down the headers of that many empty sections right above it (Khatm's juz grouping,
     /// where juz 2 and 5 hold no surah). A no-op when the list was not found, the row is not the first
-    /// of its section, or the header already shows.
-    func revealSectionHeader(headers: Int = 1, animated: Bool = true) {
+    /// of its section, or the header already shows. `reach`: the tallest header it brings down (a hadith
+    /// chapter heading with al-Bukhari's long titles runs far past a juz header).
+    func revealSectionHeader(headers: Int = 1, animated: Bool = true, reach: CGFloat = 120) {
         guard let collectionView, headers > 0 else { return }
         let top = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
         // The row AT the top edge below the bar: rows scrolled under the glass bar count as visible,
@@ -6359,7 +6321,7 @@ final class ListScrollHolder {
             ofKind: UICollectionView.elementKindSectionHeader, at: IndexPath(item: 0, section: section))
         else { return }
         // Only when the header sits just above the top edge (the jump's landing), never further.
-        guard header.frame.maxY <= top + 2, top - header.frame.minY < 120 * CGFloat(headers) else { return }
+        guard header.frame.maxY <= top + 2, top - header.frame.minY < reach * CGFloat(headers) else { return }
         let target = max(-collectionView.adjustedContentInset.top,
                          header.frame.minY - collectionView.adjustedContentInset.top - 4)
         collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: target), animated: animated)

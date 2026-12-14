@@ -43,6 +43,8 @@ struct AskAISource: Identifiable, Equatable, Codable {
         case dua(collection: String, identity: String)
         /// A supplication of Hisn al-Muslim, by its entry id.
         case hisnDua(id: String)
+        /// A dhikr of the Dhikr & Remembrances list, by the number its `dhikr=` link carries.
+        case dhikr(number: Int)
         /// A Tips & Tricks entry: how to do something in THIS app.
         case tip(id: String)
         /// A settings search entry: where a setting lives in THIS app (`SettingsSearchEntry.id`).
@@ -162,7 +164,7 @@ struct AskAISource: Identifiable, Equatable, Codable {
     /// as wording; the rest (an article, a tip, the timetable) are prose it may restate.
     var isQuotable: Bool {
         switch kind {
-        case .ayah, .hadith, .dua, .hisnDua, .name: return true
+        case .ayah, .hadith, .dua, .hisnDua, .dhikr, .name: return true
         case .tafsir, .surah, .article, .prayer, .cityPrayer, .tip, .setting: return false
         }
     }
@@ -186,10 +188,13 @@ struct AskAISource: Identifiable, Equatable, Codable {
         case .tafsir: return String(localized: "Tafsir")
         case .surah: return String(localized: "Surah")
         // Its own key: "Article" is also the definite article in the tajweed course (لام التعريف).
-        case .article: return String(localized: "askai.article", defaultValue: "Article")
+        // A page of one of the libraries (`AskAILibrary`) names its library instead.
+        case .article(let id, _):
+            return AskAILibrary.shelf(of: id)?.label ?? String(localized: "askai.article", defaultValue: "Article")
         case .prayer, .cityPrayer: return String(localized: "Prayer times")
         case .name: return String(localized: "Name of Allah")
         case .dua, .hisnDua: return String(localized: "Dua")
+        case .dhikr: return String(localized: "Dhikr")
         case .tip: return String(localized: "App tip")
         case .setting: return String(localized: "Setting")
         }
@@ -201,11 +206,11 @@ struct AskAISource: Identifiable, Equatable, Codable {
         case .hadith: return "text.book.closed.fill"
         case .tafsir: return "text.magnifyingglass"
         case .surah: return "book.pages.fill"
-        case .article: return "doc.text.fill"
+        case .article(let id, _): return AskAILibrary.shelf(of: id)?.systemImage ?? "doc.text.fill"
         case .prayer: return "clock.fill"
         case .cityPrayer: return "globe.europe.africa.fill"
         case .name: return "sparkle"
-        case .dua, .hisnDua: return "hands.and.sparkles.fill"
+        case .dua, .hisnDua, .dhikr: return "hands.and.sparkles.fill"
         case .tip: return "lightbulb.fill"
         case .setting: return "gearshape.fill"
         }

@@ -91,3 +91,10 @@
 "When is the next prayer time in ${applicationName}" = "${applicationName} uygulamasında sonraki namaz vakti ne zaman";
 "Which prayer is next in ${applicationName}" = "${applicationName} uygulamasında sıradaki namaz hangisi";
 "Which prayer is now in ${applicationName}" = "${applicationName} uygulamasında şu an hangi vakit";
+
+/* Hadith of the Day (2026-12-13) */
+"Hadith of the Day in ${applicationName}" = "${applicationName} uygulamasında günün hadisi";
+"Show the hadith of the day in ${applicationName}" = "${applicationName} uygulamasında günün hadisini göster";
+"Open the hadith of the day in ${applicationName}" = "${applicationName} uygulamasında günün hadisini aç";
+"Today's hadith in ${applicationName}" = "${applicationName} uygulamasında bugünün hadisi";
+"${applicationName}, hadith of the day" = "${applicationName}, günün hadisi";

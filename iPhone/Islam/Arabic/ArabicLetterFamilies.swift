@@ -100,7 +100,7 @@ private struct ArabicDoorDestination: ViewModifier {
         case .defaultTashkeel: ArabicTopicDestination(id: "defaultTashkeel")
         case .baaHaa: ArabicTopicDestination(id: "baaHaa")
         case .laamAlif: ArabicTopicDestination(id: "laamAlif")
-        case .basics: ArabicBasicsView()
+        case .basics: ArabicTopicDestination(id: "basics")
         case .topic(let id): ArabicTopicDestination(id: id)
         case nil: EmptyView()
         }

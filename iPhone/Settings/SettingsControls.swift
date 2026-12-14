@@ -77,16 +77,26 @@ struct SettingsControlLabel: View {
     let title: String
     var caption: String? = nil
     var systemImage: String? = nil
+    /// The symbol as a coloured chip in this tint (`AccentIconChip`), the way the doors around it draw
+    /// theirs: every row of an ESSENTIALS card wears one. Nil keeps the plain accent symbol.
+    var chipTint: Color? = nil
+    /// The chip's second colour, for an area that wears two (Islam: `SettingsTint.islamSecondary`).
+    var chipSecondaryTint: Color? = nil
 
     @Environment(\.appearance) private var appearance
 
     var body: some View {
         HStack(spacing: 12) {
             if let systemImage {
-                Image(systemName: systemImage)
-                    .foregroundColor(appearance.accent)
-                    .frame(width: 22, alignment: .center)
-                    .accessibilityHidden(true)
+                if let chipTint {
+                    AccentIconChip(systemImage: systemImage, tint: chipTint, secondaryTint: chipSecondaryTint)
+                        .accessibilityHidden(true)
+                } else {
+                    Image(systemName: systemImage)
+                        .foregroundColor(appearance.accent)
+                        .frame(width: 22, alignment: .center)
+                        .accessibilityHidden(true)
+                }
             }
 
             VStack(alignment: .leading, spacing: 2) {
@@ -134,20 +144,27 @@ struct SettingsToggle: View {
     let title: String
     var caption: String? = nil
     var systemImage: String? = nil
+    /// The chip's tint, for a switch in an ESSENTIALS card (see `SettingsControlLabel.chipTint`).
+    var chipTint: Color? = nil
+    var chipSecondaryTint: Color? = nil
     @Binding var isOn: Bool
 
     @Environment(\.appearance) private var appearance
 
-    init(_ title: String, caption: String? = nil, systemImage: String? = nil, isOn: Binding<Bool>) {
+    init(_ title: String, caption: String? = nil, systemImage: String? = nil, chipTint: Color? = nil,
+         chipSecondaryTint: Color? = nil, isOn: Binding<Bool>) {
         self.title = title
         self.caption = caption
         self.systemImage = systemImage
+        self.chipTint = chipTint
+        self.chipSecondaryTint = chipSecondaryTint
         self._isOn = isOn
     }
 
     var body: some View {
         Toggle(isOn: pageAnimatedBinding) {
-            SettingsControlLabel(title: title, caption: caption, systemImage: systemImage)
+            SettingsControlLabel(title: title, caption: caption, systemImage: systemImage, chipTint: chipTint,
+                                 chipSecondaryTint: chipSecondaryTint)
         }
         .tint(appearance.accent)
     }
@@ -163,6 +180,239 @@ struct SettingsToggle: View {
         )
     }
 }
+
+// MARK: - Essentials
+
+#if os(iOS)
+/// The ESSENTIALS card at the top of every area's settings page (Docs/Product/Settings Redesign
+/// Design.md): the three to five choices most people come to the page for, each row a chip and a
+/// title with no caption. The full setting keeps its own page; a row here is the shortcut to it.
+struct EssentialsSection<Content: View>: View {
+    @Environment(\.appearance) private var appearance
+    @ViewBuilder let content: () -> Content
+
+    init(@ViewBuilder content: @escaping () -> Content) {
+        self.content = content
+    }
+
+    var body: some View {
+        Section(header: Text("ESSENTIALS")) {
+            content()
+        }
+        .tint(appearance.accent)
+    }
+}
+
+/// A short choice made in place, in the Settings grammar: the chip and the title, then a menu showing
+/// the value in the accent with its up and down chevrons (the HIG's pop-up button, beside the doors'
+/// gray value and chevron). For a list that needs no explanation; a choice that does gets a door.
+struct SettingsMenuRow<Selection: Hashable, Options: View>: View {
+    let title: String
+    let systemImage: String
+    let tint: Color
+    var secondaryTint: Color? = nil
+    @Binding var selection: Selection
+    @ViewBuilder let options: () -> Options
+
+    @Environment(\.appearance) private var appearance
+
+    init(_ title: String, systemImage: String, tint: Color, secondaryTint: Color? = nil,
+         selection: Binding<Selection>, @ViewBuilder options: @escaping () -> Options) {
+        self.title = title
+        self.systemImage = systemImage
+        self.tint = tint
+        self.secondaryTint = secondaryTint
+        self._selection = selection
+        self.options = options
+    }
+
+    var body: some View {
+        if #available(iOS 16.0, *) {
+            Picker(selection: hapticBinding) {
+                options()
+            } label: {
+                label
+            }
+            .pickerStyle(.menu)
+            .tint(appearance.accent)
+        } else {
+            // iOS 15 (Al-Adhan, Al-Quran) draws a menu picker in a list row as its value alone, with
+            // no label: the row sets the label beside it itself.
+            HStack {
+                label
+                Spacer(minLength: 8)
+                Picker(selection: hapticBinding) {
+                    options()
+                } label: {
+                    Text(title)
+                }
+                .labelsHidden()
+                .pickerStyle(.menu)
+                .tint(appearance.accent)
+            }
+        }
+    }
+
+    private var label: some View {
+        SettingsControlLabel(title: title, systemImage: systemImage, chipTint: tint, chipSecondaryTint: secondaryTint)
+    }
+
+    /// A haptic on every real change, written plainly: a picker's binding never carries an animation.
+    private var hapticBinding: Binding<Selection> {
+        Binding(
+            get: { selection },
+            set: { newValue in
+                guard newValue != selection else { return }
+                Settings.shared.hapticFeedback()
+                selection = newValue
+            }
+        )
+    }
+}
+
+// MARK: - More Options
+
+/// The door from a sub-page's everyday settings to the page holding the rest (Docs/Product/Settings
+/// Redesign Design.md, section 3): the chip, "More Options", and one line naming what waits behind
+/// it, in a section of its own after the everyday settings. The page it opens is titled "More
+/// Options" and uses its parent's list scaffold, so its back button names the page it belongs to.
+struct MoreOptionsSection<Destination: View>: View {
+    let caption: String
+    let tint: Color
+    let destination: () -> Destination
+
+    @Environment(\.appearance) private var appearance
+
+    init(caption: String, tint: Color, @ViewBuilder destination: @escaping () -> Destination) {
+        self.caption = caption
+        self.tint = tint
+        self.destination = destination
+    }
+
+    var body: some View {
+        Section {
+            NavigationLink(destination: LazyDestination(build: destination)) {
+                SettingsRowLabel(title: String(localized: "More Options"), systemImage: "ellipsis", subtitle: caption,
+                                 tint: tint)
+            }
+            .tint(appearance.accent)
+        }
+    }
+}
+
+// MARK: - Action rows
+
+/// An action row on a pushed settings page (Design Grammar, section 3): the symbol and the title in
+/// the accent, the way SwiftUI draws a `Button` in a List, and at most one gray caption line. No chip
+/// and no chevron. The accent says "this acts", a chevron says "this opens a page", a plain title says
+/// "this is information"; a chip says none of them, and on the Widgets page a how-to row and Refresh
+/// Widgets wore the same chip and could not be told apart (2026-12-13). The Settings home, a tab root
+/// whose every row wears a chip, keeps the chip on its actions too. `tint` is for a destructive row.
+struct SettingsActionLabel: View {
+    let title: String
+    let systemImage: String
+    var caption: String? = nil
+    var tint: Color? = nil
+
+    @Environment(\.appearance) private var appearance
+    /// A disabled action reads gray, as a disabled list button does (Back Up Now while a backup runs).
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Label {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                #if os(iOS)
+                if let caption {
+                    Text(caption)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                #endif
+            }
+        } icon: {
+            Image(systemName: systemImage)
+        }
+        .foregroundColor(isEnabled ? (tint ?? appearance.accent) : Color.secondary)
+        .contentShape(Rectangle())
+    }
+}
+
+// MARK: - About the scripts
+
+/// The last row of an Arabic Text page's FONT section: the door to where each face comes from. The
+/// history used to be the section's footer, about fifteen lines under the picker on three pages
+/// (Settings Redesign Design.md, Sub-pages).
+struct ArabicScriptsHistoryLink: View {
+    let tint: Color
+
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        NavigationLink(destination: LazyDestination { ArabicScriptsHistoryView() }) {
+            SettingsRowLabel(title: String(localized: "About the Scripts"), systemImage: "scroll.fill", tint: tint)
+        }
+        .tint(appearance.accent)
+    }
+}
+
+/// Every Arabic face the pickers offer, in their order, each with a line of the basmalah in it and
+/// its history, under the Uthmani rasm they all share.
+struct ArabicScriptsHistoryView: View {
+    private static let faces: [Settings.IslamArabicFace] = [.uthmani, .indopak, .hijazi, .kufi, .basic]
+    private static let sample = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+
+    var body: some View {
+        List {
+            Group {
+                // What every face shares comes first: the letters are the same whichever hand writes them.
+                Section {
+                    Text(Settings.uthmaniRasmCaption.localizedDigits)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                ForEach(Self.faces, id: \.self) { face in
+                    Section {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(Self.sample)
+                                .font(Font.arabic(face.fontName, size: 26))
+                                .arabicFontDesign(custom: face != .basic)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                                .accessibilityHidden(true)
+                            Text(face.historyCaption.localizedDigits)
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.vertical, 4)
+                    } header: {
+                        Text(face.pickerName.localizedUppercase)
+                    }
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("About the Scripts")
+    }
+}
+
+private extension Settings.IslamArabicFace {
+    /// The pickers' own segment labels.
+    var pickerName: String {
+        switch self {
+        case .uthmani: return String(localized: "Uthmani")
+        case .indopak: return String(localized: "Indopak")
+        case .hijazi: return String(localized: "Hijazi")
+        case .kufi: return String(localized: "Kufi")
+        case .basic: return String(localized: "Basic")
+        }
+    }
+}
+#endif
 
 // MARK: - Font size
 
@@ -499,7 +749,7 @@ struct HadithReadingPreview: View {
 
             if settings.showHadithArabic {
                 HighlightedSnippet(
-                    source: Self.arabic,
+                    source: settings.hideHadithTashkeel ? Self.arabic.removingArabicDiacriticsAndSigns : Self.arabic,
                     term: "",
                     font: customFace ? Font.arabic(settings.nonQuranArabicFontName, size: arabicPoints) : .system(size: arabicPoints),
                     accent: settings.accentColor.color,

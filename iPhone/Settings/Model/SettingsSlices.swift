@@ -1735,8 +1735,9 @@ final class HadithSettings: ObservableObject, SettingsSlice {
     static let label = "HadithSettings"
     static let keys: Set<String> = [
         "hadithArabicFontSize", "hadithChainFirst", "hadithChainHidden", "hadithEnglishFontSize",
-        "hadithOfTheDayHiddenDate", "hadithSearchHistoryData", "highlightAllahNamesHadith", "showHadithArabic",
-        "showHadithChainCounts", "showHadithEnglish", "showHadithOfTheDay",
+        "hadithOfTheDayHiddenDate", "hadithSearchHistoryData", "hideHadithTashkeel", "highlightAllahNamesHadith",
+        "showHadithArabic", "showHadithArabicGrade", "showHadithChainCounts", "showHadithChapterHeadings",
+        "showHadithEnglish", "showHadithOfTheDay",
     ]
 
     private init() { ObjectPublishCounter.attach(self, label: Self.label) }
@@ -1770,6 +1771,11 @@ final class HadithSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.hadithOfTheDayHiddenDate = newValue }
     }
 
+    var hideHadithTashkeel: Bool {
+        get { Settings.shared.hideHadithTashkeel }
+        set { Settings.shared.hideHadithTashkeel = newValue }
+    }
+
     var highlightAllahNamesHadith: Bool {
         get { Settings.shared.highlightAllahNamesHadith }
         set { Settings.shared.highlightAllahNamesHadith = newValue }
@@ -1780,9 +1786,19 @@ final class HadithSettings: ObservableObject, SettingsSlice {
         set { Settings.shared.showHadithArabic = newValue }
     }
 
+    var showHadithArabicGrade: Bool {
+        get { Settings.shared.showHadithArabicGrade }
+        set { Settings.shared.showHadithArabicGrade = newValue }
+    }
+
     var showHadithChainCounts: Bool {
         get { Settings.shared.showHadithChainCounts }
         set { Settings.shared.showHadithChainCounts = newValue }
+    }
+
+    var showHadithChapterHeadings: Bool {
+        get { Settings.shared.showHadithChapterHeadings }
+        set { Settings.shared.showHadithChapterHeadings = newValue }
     }
 
     var showHadithEnglish: Bool {

@@ -13,6 +13,9 @@ struct QiblaView: View {
     @ObservedObject private var live = LiveState.shared
 
     let size: CGFloat
+    /// Whether the card under the dial says how far away the Kaaba is. The full-screen compass
+    /// (`QiblaViewer`) leaves it out: its own tiles give the distance in miles and kilometres.
+    let showsDistance: Bool
 
     /// The same coordinate `Qibla(coordinates:)` computes the bearing from, to full precision. This
     /// was independently truncated to 4 decimals here, so the distance was measured to a point about
@@ -38,8 +41,9 @@ struct QiblaView: View {
     @State private var notedAlignment = false
     #endif
 
-    init(size: CGFloat = 50) {
+    init(size: CGFloat = 50, showsDistance: Bool = true) {
         self.size = size
+        self.showsDistance = showsDistance
         _compass = StateObject(wrappedValue: LocalQiblaCompass {
             Settings.shared.currentLocation
         })
@@ -49,9 +53,13 @@ struct QiblaView: View {
         QiblaLayoutMetrics(size: size)
     }
 
-    /// The expanded compass (100 pt in the location row, 160 pt in settings, 220 pt in the Glance
-    /// sheet). Only this one is worth a GPS refinement burst.
+    /// The expanded compass (100 pt in the location row, 160 pt in settings, the full-screen one in
+    /// `QiblaViewer`). Only this one is worth a GPS refinement burst.
     private var isExpanded: Bool { size > 50 }
+
+    /// The full-screen compass, whose card is read from arm's length: its lines step up from the
+    /// row's caption sizes.
+    private var isFullScreen: Bool { size >= 240 }
 
     private var distanceToQibla: Double {
         angularDistance(compass.direction, 0)
@@ -384,10 +392,10 @@ struct QiblaView: View {
     /// Its lines wrap at large text rather than shrinking and then cutting (Abu, 2026-12-10: "it's
     /// chopped"): the card is beside the location's name, where width is what runs short.
     private var qiblaInfoCard: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: isFullScreen ? 6 : 3) {
             if let qiblaTurnText {
                 Text(qiblaTurnText)
-                    .font(.caption2.weight(.semibold))
+                    .font(isFullScreen ? .title3.weight(.semibold) : .caption2.weight(.semibold))
                     .foregroundStyle(isWithinArc ? settings.accentColor.color : .primary)
                     .multilineTextAlignment(.center)
                     .lineLimit(3)
@@ -396,12 +404,12 @@ struct QiblaView: View {
 
             // Distance and the reported error share a line: both are secondary to the turn
             // instruction, and the card sits under a 100 pt compass in the location row.
-            if distanceToKaabaMiles != nil || accuracyText != nil {
+            if (showsDistance && distanceToKaabaMiles != nil) || accuracyText != nil {
                 Text(
                     // "0.1 miles away" inside the Haram is noise, and the turn line already says
                     // "You are at the Kaaba" - so the distance drops out entirely rather than
                     // repeating it, leaving the one line that tells you what to do.
-                    [isAtKaaba ? nil
+                    [isAtKaaba || !showsDistance ? nil
                                : distanceToKaabaMiles.map {
                                    // The locale's digits and decimal mark outside English ("٨٬٣٥٤٫٩",
                                    // "8.354,9"); English keeps its plain "8354.9".
@@ -412,7 +420,7 @@ struct QiblaView: View {
                         .compactMap { $0 }
                         .joined(separator: JoinSeparator.dot)
                 )
-                .font(.caption2)
+                .font(isFullScreen ? .subheadline : .caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -421,15 +429,15 @@ struct QiblaView: View {
 
             if let calibrationHint {
                 Text(calibrationHint.localizedDigits)
-                    .font(.caption2)
+                    .font(isFullScreen ? .footnote : .caption2)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .lineLimit(4)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
+        .padding(.horizontal, isFullScreen ? 20 : 16)
+        .padding(.vertical, isFullScreen ? 12 : 8)
         .contentSurface()
         .softShadow(color: .primary.opacity(0.08), radius: 8, y: 2)
     }

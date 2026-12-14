@@ -830,7 +830,8 @@ struct CloudBackupSettingsView: View {
     private var statusSection: some View {
         Section(footer: Text(statusFooter)) {
             if manager.isEnabled {
-                // The page's rows wear the Settings chips (What's Included, History), these two included.
+                // The status wears a Settings chip, as What's Included and History do; the action under it
+                // is accent text with its symbol, every settings page's action row (`SettingsActionLabel`).
                 HStack(spacing: 8) {
                     SettingsRowLabel(title: String(localized: "Backing Up"), systemImage: "icloud.fill",
                                      value: manager.isBusy ? nil : (manager.lastSavedAt.map(CloudProfileCard.relative) ?? String(localized: "Not yet")))
@@ -844,7 +845,7 @@ struct CloudBackupSettingsView: View {
                     settings.hapticFeedback()
                     backUpNow()
                 } label: {
-                    actionLabel(String(localized: "Back Up Now"), systemImage: "arrow.clockwise.icloud", enabled: canBackUp)
+                    SettingsActionLabel(title: String(localized: "Back Up Now"), systemImage: "arrow.clockwise.icloud")
                 }
                 .disabled(!canBackUp)
             } else {
@@ -852,7 +853,7 @@ struct CloudBackupSettingsView: View {
                     settings.hapticFeedback()
                     showOffer = true
                 } label: {
-                    actionLabel(String(localized: "Set Up iCloud Backup"), systemImage: "icloud.and.arrow.up", enabled: true)
+                    SettingsActionLabel(title: String(localized: "Set Up iCloud Backup"), systemImage: "icloud.and.arrow.up")
                 }
             }
             if let errorMessage {
@@ -879,16 +880,6 @@ struct CloudBackupSettingsView: View {
     }
 
     /// An action row: the chip, and its title in the accent, the way a button reads in a list.
-    private func actionLabel(_ title: String, systemImage: String, enabled: Bool) -> some View {
-        HStack(spacing: 12) {
-            AccentIconChip(systemImage: systemImage)
-            Text(title)
-                .foregroundColor(settings.accentColor.color)
-        }
-        .padding(.vertical, 3)
-        .opacity(enabled ? 1 : 0.45)
-    }
-
     private var profileSection: some View {
         Section(header: Text("THIS \(CloudDevice.kind.localizedUppercase)'S PROFILE")) {
             // One row for the name and its rename (the two used to be a Name row and a Rename row).

@@ -1473,8 +1473,20 @@ struct HadithBookmark: Codable, Identifiable, Equatable {
     /// When the bookmark was made (2026-09-07 on; older rows decode without it), for a bookmark
     /// anniversary one day (Tilawa Guide, Phase 9 step 8).
     var createdAt: Date? = nil
+    /// The highlighter's color, the ayah bookmark's field (`BookmarkedAyah.highlightRaw`; Abu,
+    /// 2026-12-13: "Hadith gets Quran-only features"). Raw, so a value this build doesn't know
+    /// decodes as no highlight instead of failing the whole list's decode. Optional so older
+    /// saves decode without it.
+    var highlightRaw: String? = nil
 
     var id: String { "\(slug)-\(idInBook)" }
+
+    /// The highlight, read leniently (`AyahHighlightColor.resolve`). A highlight lives on the
+    /// bookmark: removing the bookmark removes it, clearing it leaves the bookmark.
+    var highlight: AyahHighlightColor? {
+        get { AyahHighlightColor.resolve(highlightRaw) }
+        set { highlightRaw = newValue?.rawValue }
+    }
 
     /// The number on the bookmark's badge: the standard citation, or the row number for the books
     /// (and old saves) that have none. Sahih Muslim's Introduction is qualified the way the row is.

@@ -458,4 +458,12 @@ Run `-only-testing:UnitTests/WhatsNewTests` → exit 0.
 
 ## What was built
 
-(Filled in as tasks finish.)
+Built 2026-12-12 to 12-13, uncommitted on `main`. The full record, with every ruling, is the ledger in `.superpowers/sdd/Grammar Course Plan/progress.md` (git-ignored).
+
+- **The kit:** `GrammarLessonModel.swift` (lesson, term, step, example, part, check, figure), `GrammarLessonKit.swift` (the lesson page, the Quran word-block card, the per-step check, the watch page), `GrammarCourse.swift` (chapters, order, progress, Continue), `GrammarFigures.swift` (the figures and tables carried from the old pages, plus Grammar Terms rebuilt from the lessons).
+- **The lessons:** `GrammarCh1FirstSteps.swift` to `GrammarCh8Quran.swift`, 35 lessons in 8 chapters. 545 Quran quotes, every one matching the Hafs text (`Scripts/verify_grammar_quotes.py`), 432 of them split into word blocks. The old pages had 444.
+- **Deleted:** the six old page files (`ArabicGrammarNounPages`, `VerbPages`, `SentencePages`, `MorePages`, `Views`, `WordPages`), `ArabicBasicsView`, the probe, `GrammarRelatedSection`, `ArabicGrammarTopic.destination`. Old `-arabicTopic` ids still open their lesson through `ArabicGrammarTopic.named`; "basics" (Basic Grammar) opens The Last Mark: Why Endings Change.
+- **Course page:** same toolbar as the Tajweed Course (the Islam Settings gear); no course-wide Ask AI.
+- **Names:** the cases are the u-case, a-case and i-case (مَرۡفُوع, مَنۡصُوب, مَجۡرُور), jazm is the stop (مَجۡزُوم); particles are harfs from Chapter 4 on.
+- **Tests:** `GrammarCourseTests` (course shape, old ids, progress, well-formed lessons, every lesson has data, every old glossary term taught, parts rebuild the quote, splits fall between letter shapes), `GrammarLessonModelTests`, `GrammarNumbersTests`, `GrammarTintTests`.
+- **Owed:** every new string is English only until the next translation round.

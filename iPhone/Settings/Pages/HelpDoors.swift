@@ -1174,7 +1174,7 @@ private struct DayBeginsAnswer: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     var body: some View {
-        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "Every daily feature changes at Fajr rather than at midnight, so the day begins with the prayer. Without a location set, the boundary is midnight."), isOn: $systemSettings.dailyRolloverAtFajr)
+        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
             .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
     }
 }
@@ -1229,7 +1229,7 @@ struct HelpDoorsSettingsSection: View {
         let doors = HelpDoorCatalog.doors(for: area, settings: settings)
         Section(header: Text("NEED A HAND?")) {
             VStack(alignment: .leading, spacing: 10) {
-                SettingsToggle(String(localized: "Show on the \(area.tabName) Tab"), caption: String(localized: "A Need a Hand? button among the ones at the top of the tab: questions with the settings that answer them, then the tab's unique and beginner features."), isOn: shown)
+                SettingsToggle(String(localized: "Show on the \(area.tabName) Tab"), caption: String(localized: "Questions, and the settings that answer them"), isOn: shown)
 
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(doors) { door in
@@ -1256,7 +1256,7 @@ struct HelpDoorsSettingsSection: View {
             }
 
             if let searchHelpShown {
-                SettingsToggle(String(localized: "Quick Search Help"), caption: String(localized: "The tips over the \(area.tabName) tab's search while you type nothing. Its trash puts them away; your recent searches stay either way."), isOn: searchHelpShown)
+                SettingsToggle(String(localized: "Quick Search Help"), caption: String(localized: "Tips over the search before you type"), isOn: searchHelpShown)
             }
         }
         // Simple Mode keeps Need a Hand? off every tab and draws Quick Search Help without its stored

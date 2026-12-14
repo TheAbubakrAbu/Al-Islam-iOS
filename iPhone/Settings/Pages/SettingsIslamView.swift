@@ -66,13 +66,44 @@ struct SettingsIslamView: View {
         }
     }
 
-    /// The root: a table of contents, the Quran and Hadith settings pattern exactly - the controls live one
-    /// push away - on the page-search scaffold, so "arabic font" typed here finds the face picker.
+    /// The root, in Quran Settings' order (Docs/Product/Settings Redesign Design.md, 2026-12-13):
+    /// ESSENTIALS, the doors, then Help & Tips; on the page-search scaffold, so "arabic font" typed
+    /// here finds the face picker.
     private var settingsList: some View {
         SettingsScopedSearch(scope: .islam, resolve: resolveSearchDestination) {
+            EssentialsSection {
+                NavigationLink(destination: LazyDestination { IslamTextSizeSettingsView() }) {
+                    SettingsRowLabel(title: SettingsIslamPage.textSize.title, systemImage: SettingsIslamPage.textSize.systemImage,
+                                     tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary,
+                                     value: textSizeValue)
+                }
+
+                // The Arabic Text page's face picker, as a menu.
+                SettingsMenuRow(String(localized: "Arabic Font"), systemImage: "character.book.closed.ar",
+                                tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary, selection: arabicFace) {
+                    Text("Uthmani").tag(Settings.IslamArabicFace.uthmani)
+                    Text("IndoPak").tag(Settings.IslamArabicFace.indopak)
+                    Text("Hijazi").tag(Settings.IslamArabicFace.hijazi)
+                    Text("Kufi").tag(Settings.IslamArabicFace.kufi)
+                    Text("Basic").tag(Settings.IslamArabicFace.basic)
+                }
+
+                // Libraries' ARTICLES choice: which version an article opens in.
+                SettingsMenuRow(String(localized: "Article Length"), systemImage: "doc.text.fill",
+                                tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary,
+                                selection: $islamSettings.islamArticleLengthRaw) {
+                    Text("Short").tag(ArticleLength.short.rawValue)
+                    Text("Full").tag(ArticleLength.long.rawValue)
+                    Text("Diagrams").tag(ArticleLength.diagrams.rawValue)
+                }
+
+                SettingsToggle(String(localized: "Grid Mode"), systemImage: "square.grid.2x2.fill",
+                               chipTint: SettingsTint.islam, chipSecondaryTint: SettingsTint.islamSecondary,
+                               isOn: Binding(get: { settings.islamGridMode }, set: { settings.islamGridMode = $0 }))
+            }
+
             Section(header: Text("READING")) {
                 islamPageLink(.arabicText) { arabicTextDestination }
-                islamPageLink(.textSize) { IslamTextSizeSettingsView() }
                 islamPageLink(.alphabet) { alphabetDestination }
             }
 
@@ -96,12 +127,27 @@ struct SettingsIslamView: View {
                 AboutYouSettingsRow(tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary)
             }
 
-            // Last on the page (Abu, 2026-10-10): a page opens on its own settings, and the tips and
-            // the Need a Hand? switch wait at the foot.
-            TipsSection(area: .islam, resolve: resolveSearchDestination)
-            // The Islam tab's Need a Hand? questions, named here with their switch (HelpDoors.swift).
-            HelpDoorsSettingsSection(area: .islam)
+            // The tutorial, the tips and the Need a Hand? questions, one door down (they took half
+            // the page).
+            HelpAndTipsRow(area: .islam, resolve: resolveSearchDestination)
         }
+    }
+
+    /// The Text Size row's value: the size's name, or Device while it follows the device's own.
+    private var textSizeValue: String {
+        guard let size = IslamTextSize.size(for: settings.islamTextSize) else { return String(localized: "Device") }
+        return IslamTextSize.name(size)
+    }
+
+    /// The face, written plainly: the menu row sounds the haptic.
+    private var arabicFace: Binding<Settings.IslamArabicFace> {
+        Binding(
+            get: { settings.islamArabicFace },
+            set: { newValue in
+                guard newValue != settings.islamArabicFace else { return }
+                settings.islamArabicFace = newValue
+            }
+        )
     }
 
     private func islamPageLink<Destination: View>(
@@ -113,14 +159,6 @@ struct SettingsIslamView: View {
                              tint: SettingsTint.islam, secondaryTint: SettingsTint.islamSecondary)
         }
         .tint(settings.accentColor.color)
-    }
-
-    /// The FONT section's footer: what the face covers, then where the chosen hand comes from.
-    private var arabicFontFooter: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("The Arabic face used by the duas, the dhikr and remembrances, the 99 Names of Allah, and the Arabic alphabet. \(IslamSettingsCopy.ownFonts)")
-            Text(settings.islamArabicFace.historyCaption.localizedDigits)
-        }
     }
 
     /// The sub-screen behind each root row, for the deep links and the page search.
@@ -150,16 +188,20 @@ struct SettingsIslamView: View {
     private var arabicTextDestination: some View {
         List {
             Group {
-                // The footer is the chosen face's own story - the same caption the Quran and hadith
-                // font pickers show, from `IslamArabicFace.historyCaption`.
-                Section(header: Text("FONT"), footer: arabicFontFooter) {
+                // Where each face comes from is a door, as on the Quran's and the hadith books' Arabic
+                // Text pages (it was this footer, about ten lines). The footer keeps only the one thing
+                // a reader could get wrong: the Quran and the hadith books do not follow this face.
+                Section(header: Text("FONT"), footer: Text(IslamSettingsCopy.ownFonts)) {
                     IslamArabicFontPicker()
+                    #if os(iOS)
+                    ArabicScriptsHistoryLink(tint: SettingsTint.islam)
+                    #endif
                 }
 
                 // The Islam tab's own switch (Abu, 2026-09-20), beside the Quran's and the hadith
                 // books': each area of the app decides for itself.
                 Section(header: Text("HIGHLIGHTS")) {
-                    SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "The name of Allah in red across the duas, dhikr, tasbih, 99 Names, daily cards and article quotes. \(IslamSettingsCopy.ownSwitches)"), isOn: $islamSettings.highlightAllahNamesIslam)
+                    SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "The name of Allah in red on the Al-Islam tab"), isOn: $islamSettings.highlightAllahNamesIslam)
                 }
             }
             .themedListRowBackground()
@@ -182,7 +224,7 @@ struct SettingsIslamView: View {
                 // the device-size switch. The alphabet screens keep their own glass pill, where watching
                 // the letters grow is the point.
                 Section(header: Text("SIZE"),
-                        footer: Text("How much larger the Arabic reads on the alphabet screens. A floor: the letters never render smaller than your device's own text size.")) {
+                        footer: Text("How large the letters read on the alphabet screens")) {
                     VStack(alignment: .leading, spacing: 12) {
                         AlphabetReadingPreview(size: letterTypeSize(steps: liveLetterSteps ?? settings.arabicLetterSizeIndex))
                             .onChange(of: islamSettings.arabicLetterSizeIndex) { _ in liveLetterSteps = nil }
@@ -198,9 +240,9 @@ struct SettingsIslamView: View {
                 }
 
                 Section(header: Text("PRACTICE")) {
-                    SettingsToggle(String(localized: "Hide English Readings"), caption: String(localized: "Hides the transliterations (\"ba\", \"bi\", \"bu\") under the tashkeel glyphs, so the marks can be practised from the Arabic alone."), isOn: $islamSettings.hideEnglishInArabicLetters)
+                    SettingsToggle(String(localized: "Hide English Readings"), caption: String(localized: "No \u{201C}ba, bi, bu\u{201D} under the practice letters"), isOn: $islamSettings.hideEnglishInArabicLetters)
 
-                    SettingsToggle(String(localized: "Use Quranic Sukoon"), caption: String(localized: "Writes the practice syllables with the Uthmani sukoon (\u{06E1}) instead of the plain one (\u{0652}), the exact mark shape the mushaf prints."), isOn: $islamSettings.quranicSukoonInLetterPractice)
+                    SettingsToggle(String(localized: "Use Quranic Sukoon"), caption: String(localized: "The sukoon shaped as the mushaf prints it"), isOn: $islamSettings.quranicSukoonInLetterPractice)
                 }
             }
             .themedListRowBackground()
@@ -246,8 +288,9 @@ struct SettingsIslamView: View {
                 // reading (2026-11-29): which one a page opens on. The switch at the top of each article
                 // reads the others for that visit (ArticleLength.swift). An article with no diagrams
                 // opens short under Diagrams.
-                Section(header: Text("ARTICLES"),
-                        footer: Text("Short keeps each article's core and its key evidence; Full is the whole article; Diagrams shows only an article's diagrams and key terms. Articles open in the version you pick here, and the switch at the top of each article shows the others.")) {
+                // The footer reads the chosen version only, one line, as every segmented picker in
+                // Settings does; the switch atop each article says the rest.
+                Section(header: Text("ARTICLES"), footer: Text(articleLengthCaption)) {
                     Picker("Article Length", selection: $islamSettings.islamArticleLengthRaw) {
                         Text("Short").tag(ArticleLength.short.rawValue)
                         Text("Full").tag(ArticleLength.long.rawValue)
@@ -259,7 +302,7 @@ struct SettingsIslamView: View {
 
                 Section(header: Text("LAYOUT")) {
                     SettingsToggle(String(localized: "Grid Mode"),
-                                   caption: String(localized: "Shows the Islamic resources as tiles instead of rows. The 99 Names and the Arabic alphabet keep their own grid switches, in each screen's toolbar."),
+                                   caption: String(localized: "The resources as tiles instead of rows"),
                                    isOn: Binding(get: { settings.islamGridMode }, set: { settings.islamGridMode = $0 }))
                 }
 
@@ -267,7 +310,7 @@ struct SettingsIslamView: View {
                 // numbers stay in Your Progress, so turning this off loses nothing.
                 Section(header: Text("DHIKR AND DUA")) {
                     SettingsToggle(String(localized: "Show Tasbih Stats"),
-                                   caption: String(localized: "Today's count, your day streak, your best streak and the lifetime total, on the Tasbih Counter. Your Progress shows them either way."),
+                                   caption: String(localized: "Counts and streaks on the Tasbih Counter"),
                                    isOn: $islamSettings.showTasbihStats)
                 }
 
@@ -292,16 +335,25 @@ struct SettingsIslamView: View {
 
     #if HAS_QURAN
     private var wordOfTheDayToggle: some View {
-        SettingsToggle(String(localized: "Show Word of the Day"), caption: String(localized: "One Arabic word a day on the Al-Islam tab, with its root and where it appears in the Quran."), isOn: $quranDisplay.showWordOfTheDay)
+        SettingsToggle(String(localized: "Show Word of the Day"), caption: String(localized: "A new word atop the Al-Islam tab each day"), isOn: $quranDisplay.showWordOfTheDay)
     }
     #endif
 
     #if HAS_ADHAN
     private var fajrTurnoverToggle: some View {
-        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "Every daily feature changes at Fajr rather than at midnight, so the day begins with the prayer. Without a location set, the boundary is midnight."), isOn: $systemSettings.dailyRolloverAtFajr)
+        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
             .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
     }
     #endif
+
+    /// What the chosen article version holds, for the ARTICLES footer.
+    private var articleLengthCaption: String {
+        switch ArticleLength(rawValue: islamSettings.islamArticleLengthRaw) {
+        case .long: return String(localized: "The whole of each article")
+        case .diagrams: return String(localized: "Only each article's diagrams and key terms")
+        default: return String(localized: "Each article's core and its key evidence")
+        }
+    }
 }
 
 // MARK: - Text Size
@@ -404,7 +456,7 @@ struct IslamTextSizeSettingsView: View {
         List {
             Group {
                 Section(header: Text("SIZE"),
-                        footer: Text("Applies to everything on the Al-Islam tab: the articles and guides, the duas and dhikr, the 99 Names and the libraries. \(IslamSettingsCopy.ownTextSizes)")) {
+                        footer: Text(IslamSettingsCopy.ownTextSizes)) {
                     VStack(alignment: .leading, spacing: 12) {
                         // An article of the tab as the preview (`IslamReadingPreview`), moving with the
                         // thumb; following the device it reads at the device's size.
@@ -513,7 +565,7 @@ extension View {
 extension SettingsSearchEntry {
     static let islamEntries: [SettingsSearchEntry] = [
         .init(title: "Islam Settings", path: "Al-Islam", keywords: "islam arabic font dua dhikr names alphabet libraries sunnah reminders", destination: .islamSettings),
-        .init(title: "Need a Hand? on the Islam Tab", path: "Islam Settings", keywords: "need a hand help shortcuts questions show hide islam tab getting started text size fajr day begin", destination: .islamSettings, isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Need a Hand? on the Islam Tab", path: "Islam Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide islam tab getting started text size fajr day begin", destination: .helpAndTips(.islam), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Highlight Allah (Islam)", path: "Islam Settings → Arabic Text", keywords: "highlight allah name red color dua dhikr adhkar tasbih articles islam", destination: .islamPage(.arabicText)),
         .init(title: "Text Size (Islam)", path: "Islam Settings → Text Size", keywords: "text size font bigger smaller larger dynamic type articles guides duas islam reading device sample", destination: .islamPage(.textSize)),
         .init(title: "Arabic Font (Islam)", path: "Islam Settings → Arabic Text", keywords: "arabic font face uthmani indopak hijazi kufi basic dua dhikr adhkar names alphabet islam", destination: .islamPage(.arabicText)),
@@ -552,14 +604,11 @@ enum IslamSettingsCopy {
     #if HAS_QURAN && HAS_HADITH
     static let ownFonts = String(localized: "The Quran and the hadith books keep their own fonts, in Quran Settings and Hadith Settings.")
     static let ownTextSizes = String(localized: "The Quran and the hadith books keep their own text sizes, in Quran Settings and Hadith Settings.")
-    static let ownSwitches = String(localized: "The Quran and the hadith books have their own switches, in Quran Settings and Hadith Settings.")
     #elseif HAS_QURAN
     static let ownFonts = String(localized: "The Quran keeps its own fonts, in Quran Settings.")
     static let ownTextSizes = String(localized: "The Quran keeps its own text sizes, in Quran Settings.")
-    static let ownSwitches = String(localized: "The Quran has its own switch, in Quran Settings.")
     #else
     static let ownFonts = ""
     static let ownTextSizes = ""
-    static let ownSwitches = ""
     #endif
 }

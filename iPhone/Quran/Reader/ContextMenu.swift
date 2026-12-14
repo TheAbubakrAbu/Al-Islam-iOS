@@ -112,14 +112,29 @@ extension AyahHighlightColor {
 /// it already wears lifts the highlight - the same tap-to-toggle grammar the bookmark button itself has.
 @ViewBuilder
 func ayahHighlightMenuItems(surah: Int, ayah: Int, settings: Settings) -> some View {
-    let current = settings.bookmarkHighlight(surah: surah, ayah: ayah)
+    highlightPaletteMenuItems(
+        current: settings.bookmarkHighlight(surah: surah, ayah: ayah),
+        settings: settings,
+        toggle: { settings.toggleBookmarkHighlight(surah: surah, ayah: ayah, color: $0) },
+        remove: { settings.setBookmarkHighlight(surah: surah, ayah: ayah, color: nil) }
+    )
+}
 
+/// The palette itself, for anything that wears a highlight: an ayah (`ayahHighlightMenuItems`) or a
+/// hadith (`HadithRow`, the bookmark rows; Abu, 2026-12-13: "Hadith gets Quran-only features").
+/// One builder, so the six colors, their swatches and checkmark, and Remove Highlight read the same
+/// in every menu. `toggle` gets the color tapped: the caller lifts a highlight that already wears it.
+@ViewBuilder
+func highlightPaletteMenuItems(
+    current: AyahHighlightColor?,
+    settings: Settings,
+    toggle: @escaping (AyahHighlightColor) -> Void,
+    remove: @escaping () -> Void
+) -> some View {
     ForEach(AyahHighlightColor.allCases) { color in
         Button {
             settings.hapticFeedback()
-            withAnimation(.easeInOut) {
-                settings.toggleBookmarkHighlight(surah: surah, ayah: ayah, color: color)
-            }
+            withAnimation(.easeInOut) { toggle(color) }
         } label: {
             #if os(iOS)
             Label { Text(color.title) } icon: { color.swatchImage(selected: current == color) }
@@ -134,9 +149,7 @@ func ayahHighlightMenuItems(surah: Int, ayah: Int, settings: Settings) -> some V
 
         Button(role: .destructive) {
             settings.hapticFeedback()
-            withAnimation(.easeInOut) {
-                settings.setBookmarkHighlight(surah: surah, ayah: ayah, color: nil)
-            }
+            withAnimation(.easeInOut) { remove() }
         } label: {
             // Removing the highlight deliberately keeps the bookmark - the label says so, because a
             // destructive-red row otherwise reads as "this will unsave the ayah".

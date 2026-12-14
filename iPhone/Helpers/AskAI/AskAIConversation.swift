@@ -100,8 +100,10 @@ enum AskAIScope: String, CaseIterable, Identifiable, Codable {
         case (.everything, _): return true
         case (.quran, .ayah), (.quran, .tafsir), (.quran, .surah): return true
         case (.hadith, .hadith): return true
+        // A Hadith Encyclopedia page is a narration with its explanation: hadith as much as article.
+        case (.hadith, .article(let id, _)): return id.hasPrefix(IslamArticle.encyclopediaPrefix)
         case (.articles, .article): return true
-        case (.duas, .dua), (.duas, .hisnDua), (.duas, .name): return true
+        case (.duas, .dua), (.duas, .hisnDua), (.duas, .dhikr), (.duas, .name): return true
         case (.prayerTimes, .prayer), (.prayerTimes, .cityPrayer): return true
         default: return false
         }
@@ -114,7 +116,7 @@ enum AskAIScope: String, CaseIterable, Identifiable, Codable {
         case .quran: return "The reader chose to search the Quran only: answer from the Quran and tafsir sources alone. If they do not answer the question, say that the verses found do not address it; do not draw on anything else."
         case .hadith: return "The reader chose to search the hadith only: answer from the hadith sources alone. If they do not answer the question, say that the hadiths found do not address it; do not draw on anything else."
         case .articles: return "The reader chose to search this app\u{2019}s articles only: answer from the article sources alone. If they do not answer the question, say so; do not draw on anything else."
-        case .duas: return "The reader chose to search the duas and the Names of Allah only: answer from those sources alone, giving the words of a dua as its source has them. If they do not answer the question, say so."
+        case .duas: return "The reader chose to search the duas, the dhikr and the Names of Allah only: answer from those sources alone, giving the words of a dua or a dhikr as its source has them. If they do not answer the question, say so."
         }
     }
 

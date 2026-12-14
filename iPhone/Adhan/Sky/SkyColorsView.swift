@@ -34,8 +34,8 @@ struct SkyColorsView: View {
                         settings.hapticFeedback()
                         withAnimation { settings.resetSkyGradients() }
                     } label: {
-                        Text("Restore Default Colors")
-                            .frame(maxWidth: .infinity)
+                        SettingsActionLabel(title: String(localized: "Restore Default Colors"),
+                                            systemImage: "arrow.counterclockwise", tint: .red)
                     }
                 }
                 .themedListRowBackground()

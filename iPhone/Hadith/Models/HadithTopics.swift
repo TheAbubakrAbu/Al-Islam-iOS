@@ -474,15 +474,9 @@ struct HadithHistoryView: View {
     @ObservedObject private var viewedLog = HadithStore.shared.viewedLog
     @Environment(\.dismiss) private var dismiss
 
-    private static let dayFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .medium
-        formatter.timeStyle = .none
-        return formatter
-    }()
-
     private struct DayGroup: Equatable {
-        let day: String
+        /// "READ · TODAY" (`historyDayGroups`, the Quran History's headers).
+        let title: String
         let rows: [HadithStore.ViewedEntry]
     }
 
@@ -508,15 +502,7 @@ struct HadithHistoryView: View {
 
     private static func derive(entries: [HadithStore.ViewedEntry]) -> Derived {
         var next = Derived()
-        let calendar = Calendar.current
-        var groups: [Date: [HadithStore.ViewedEntry]] = [:]
-        var order: [Date] = []
-        for entry in entries {
-            let day = calendar.startOfDay(for: entry.viewedAt)
-            if groups[day] == nil { order.append(day) }
-            groups[day, default: []].append(entry)
-        }
-        next.viewedByDay = order.map { DayGroup(day: dayFormatter.string(from: $0), rows: groups[$0] ?? []) }
+        next.viewedByDay = historyDayGroups(entries, date: \.viewedAt).map { DayGroup(title: $0.title, rows: $0.entries) }
         next.daily = HadithStore.loadDailyHistory()
         next.leftOff = HadithStore.shared.lastReadByBook.values.sorted { $0.timestamp > $1.timestamp }
         return next
@@ -545,13 +531,16 @@ struct HadithHistoryView: View {
                     }
                 }
 
-                ForEach(derived.viewedByDay, id: \.day) { group in
-                    Section(header: Text("OPENED · \(group.day.localizedUppercase)")) {
+                // What you read, a section per day with the time on each row ("READ · TODAY"), the
+                // Quran History's grammar (2026-12-13; "OPENED · DEC 13, 2026" without times until then).
+                ForEach(derived.viewedByDay, id: \.title) { group in
+                    Section(header: Text(group.title)) {
                         ForEach(Self.inKnownBooks(group.rows, slug: \.slug), id: \.entry.id) { row in
                             let entry = row.entry
                             historyRow(book: row.book, idInBook: entry.idInBook,
                                        reference: HadithCatalogBook.displayReference(stored: entry.reference, slug: entry.slug),
-                                       arabic: entry.arabicPreview, english: entry.englishPreview, chapterId: entry.chapterId)
+                                       arabic: entry.arabicPreview, english: entry.englishPreview, chapterId: entry.chapterId,
+                                       time: entry.viewedAt)
                         }
                     }
                 }
@@ -621,11 +610,21 @@ struct HadithHistoryView: View {
         }
     }
 
-    private func historyRow(book: HadithCatalogBook, idInBook: Int, reference: String, arabic: String, english: String, chapterId: Int?) -> some View {
+    /// `time`: the row sits under its day's header, so the clock time is the whole "when" (the Quran
+    /// History rows' line over the reference).
+    private func historyRow(book: HadithCatalogBook, idInBook: Int, reference: String, arabic: String, english: String,
+                            chapterId: Int?, time: Date? = nil) -> some View {
         NavigationLink(destination: LazyDestination {
             HadithHistoryDestination(book: book, idInBook: idInBook, chapterId: chapterId)
         }) {
             VStack(alignment: .leading, spacing: 4) {
+                if let time {
+                    Text(formatHistoryTime(time))
+                        .font(.caption2)
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 Text(reference)
                     .font(.caption.weight(.semibold))
                     .foregroundColor(settings.accentColor.color)

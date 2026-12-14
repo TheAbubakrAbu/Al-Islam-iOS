@@ -22,6 +22,8 @@ struct GlanceCard: View {
     /// Every tile is a button (Abu, 2026-09-04: "when you click on certain ones have it do a certain
     /// thing"); the card only names what was tapped and the Adhan tab decides what opens.
     var onSelect: (GlanceAction) -> Void = { _ in }
+    /// Where the Earth tile's globe is marked for the viewer to grow out of (iOS 18; `EarthViewer`).
+    var earthZoom: Namespace.ID? = nil
 
     /// The one Kaaba coordinate, shared with `QiblaView` and with the bearing `Qibla(coordinates:)`
     /// computes from. This was a third independently-truncated copy.
@@ -47,6 +49,14 @@ struct GlanceCard: View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(groups) { group in
                 groupHeader(group)
+
+                // The Earth leads Here, across the whole row: where you are, and the way to Makkah.
+                if group.id == GlanceGroup.here, let here = EarthGlobe.here(live.currentLocation) {
+                    GlanceEarthTile(scene: EarthGlobe.scene(here: here, date: Date()),
+                                    symbol: EarthGlobe.symbol(longitude: here.longitude),
+                                    accent: accent, zoomNamespace: earthZoom, onSelect: onSelect)
+                        .equatable()
+                }
 
                 let paired = pairedTiles(group.tiles)
                 if !paired.isEmpty {
@@ -544,6 +554,8 @@ enum GlanceAction: Hashable {
     case travelingMode
     /// The Rakaah Guide, every prayer's fard and sunnah, in a sheet (the Rakahs tile).
     case rakaahGuide
+    /// The Earth over the whole screen, to turn and zoom (`EarthViewer`).
+    case earth
 }
 
 /// When the sun lines up with the Qiblah (the Qiblah by the Sun tile): the moments its compass
@@ -765,6 +777,8 @@ private struct GlanceTile: View, Equatable {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Clear of the chevron in the corner, on both sides so the eyebrow stays centred.
+            .padding(.horizontal, GlanceChevron.clearance)
 
             // ONE Text carrying both styles, with two lines RESERVED for every tile: a long
             // headline wraps into the second line, a detail renders as the second line, and a
@@ -794,6 +808,7 @@ private struct GlanceTile: View, Equatable {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
+        .overlay(alignment: .topTrailing) { GlanceChevron() }
         .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .contentSurface(rectangle: true, useColor: 0.15, flat: true)
     }
@@ -813,6 +828,91 @@ private struct GlanceTile: View, Equatable {
     /// The eyebrow and the detail line. The system `.secondary` turns vibrant on the tinted glass and
     /// measured 3.0:1 (dark) and 3.1:1 (light) for the 12 pt detail; a plain primary at 70% keeps the
     /// same step down from the headline and reads at about 5:1 in both.
-    private static let secondaryInk = Color.primary.opacity(0.7)
+    static let secondaryInk = Color.primary.opacity(0.7)
+}
+
+/// The mark that says a tile opens something (Abu, 2026-12-13: "if I can tap on them make it clear
+/// it's tappable so it's different from something that isn't tappable"). Every glance tile opens a
+/// screen, so every one carries it, in its top corner the way a Health card does; the summary tiles
+/// that only show a number (History & Insights) have none.
+private struct GlanceChevron: View {
+    /// How far an eyebrow keeps in from each side to stay clear of it.
+    static let clearance: CGFloat = 8
+
+    var body: some View {
+        Image(systemName: "chevron.forward")
+            .font(.caption2.weight(.bold))
+            .imageScale(.small)
+            .foregroundColor(Color.primary.opacity(0.45))
+            .padding(.top, 11)
+            .padding(.trailing, 11)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The Earth tile: the globe turned to you, the way to Makkah dotted across it, tonight's shadow on
+/// it. Equatable on its scene, whose sun moves in ten-minute steps, so the card's other updates do
+/// not draw the seventeen thousand coastline points again.
+private struct GlanceEarthTile: View, Equatable {
+    let scene: FlightGlobeScene
+    let symbol: String
+    let accent: Color
+    let zoomNamespace: Namespace.ID?
+    let onSelect: (GlanceAction) -> Void
+
+    static func == (lhs: GlanceEarthTile, rhs: GlanceEarthTile) -> Bool {
+        lhs.scene == rhs.scene && lhs.symbol == rhs.symbol && lhs.accent == rhs.accent
+            && lhs.zoomNamespace == rhs.zoomNamespace
+    }
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            onSelect(.earth)
+        } label: {
+            VStack(alignment: .center, spacing: 6) {
+                HStack(spacing: 6) {
+                    Image(systemName: symbol)
+                        .font(.caption2)
+                        .foregroundStyle(accent)
+                    Text(String(localized: "Earth").localizedUppercase)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundColor(GlanceTile.secondaryInk)
+                        .lineLimit(1)
+                }
+                .padding(.horizontal, GlanceChevron.clearance)
+
+                globe
+                    .frame(width: 156, height: 156)
+
+                Text("The dotted line is the shortest way to Makkah.")
+                    .font(.caption)
+                    .foregroundColor(GlanceTile.secondaryInk)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 9)
+            .overlay(alignment: .topTrailing) { GlanceChevron() }
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentSurface(rectangle: true, useColor: 0.15, flat: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Earth"))
+        .accessibilityValue(Text("The dotted line is the shortest way to Makkah."))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder
+    private var globe: some View {
+        let drawn = FlightGlobe(scene: scene, hereTint: accent)
+        if let zoomNamespace {
+            drawn.moonZoomSource("earth", in: zoomNamespace)
+        } else {
+            drawn
+        }
+    }
 }
 #endif

@@ -33,6 +33,27 @@ enum WhatsNewCatalog {
                 detail: String(localized: "Flight Mode is one simple card that works with both airports, one, or none: turn it on and your phone's GPS follows the plane. In the air a globe shows where you are, with your speed, altitude and position, and it needs no signal. Flights over the Arctic get estimated prayer times, and the airport reminder waits until you have been there half an hour.", comment: "What's New")
             ),
             WhatsNewItem(
+                id: "4.6.9-earth-at-a-glance",
+                symbol: "globe.americas",
+                tint: SettingsTint.prayer,
+                title: String(localized: "The Earth at a Glance", comment: "What's New"),
+                detail: String(localized: "At a Glance on the Adhan tab now opens with a globe showing where you are, the shortest way to Makkah, and where it is night right now. Tap it to turn the Earth with your finger and pinch to zoom in. Every tile there also has a small arrow now, since each one opens something.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-qibla-full-screen",
+                symbol: "location.north.line.fill",
+                tint: SettingsTint.prayer,
+                title: String(localized: "The Qiblah Compass, Full Screen", comment: "What's New"),
+                detail: String(localized: "Touch and hold the compass beside your city on the Adhan tab and choose View Fullscreen to see it full screen, with a bigger needle and your Qiblah and distance to Makkah under it. The Qiblah tiles in At a Glance open it too.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-settings-essentials",
+                symbol: "gearshape",
+                tint: SettingsTint.appearance,
+                title: String(localized: "Simpler Settings", comment: "What's New"),
+                detail: String(localized: "Every settings page now opens with its essentials, such as the reciter, the calculation method or the text size, which you can change right there. Every setting has a one-line description, and the rarer ones wait behind a More Options row, so each page is far shorter. Each page's tutorial, tips and quick answers sit together in one Help & Tips row at the bottom, About the Scripts shows every Arabic font with its history, and the main Settings page is half as long. The Widgets page is a quarter as long, with every widget described behind All Widgets, and buttons that do something, like Refresh Widgets or Back Up Now, now look the same on every page.", comment: "What's New")
+            ),
+            WhatsNewItem(
                 id: "4.6.9-page-spacing",
                 symbol: "text.justify",
                 tint: SettingsTint.quran,
@@ -82,6 +103,13 @@ enum WhatsNewCatalog {
                 detail: String(localized: "Folding the Quran's page view down to the page alone now keeps the Now Playing bar while a recitation plays, so you can pause or move between ayahs without unfolding.", comment: "What's New")
             ),
             WhatsNewItem(
+                id: "4.6.9-quran-sort-row",
+                symbol: "arrow.up.arrow.down",
+                tint: SettingsTint.quran,
+                title: String(localized: "Sort From the Bottom Row", comment: "What's New"),
+                detail: String(localized: "The Quran tab's sort is the row at the bottom of the screen, in Simple Mode too, so it is no longer repeated in the ⋯ menu.", comment: "What's New")
+            ),
+            WhatsNewItem(
                 id: "4.6.9-tidier-pages",
                 symbol: "rectangle.compress.vertical",
                 tint: SettingsTint.islam,
@@ -124,11 +152,95 @@ enum WhatsNewCatalog {
                 detail: String(localized: "A hadith's ⋯ menu now matches an ayah's: See Explanation, then Study Hadith for the tree of narrators, similar hadiths and Sunnah.com, and both menus open with the reference. Search headers and the Today screen use the same words for the Quran and the Hadith, and the Chain of Narrators setting now shows even with Arabic turned off.", comment: "What's New")
             ),
             WhatsNewItem(
+                id: "4.6.9-matching-rows",
+                symbol: "rectangle.stack",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Hadiths Laid Out Like Ayahs", comment: "What's New"),
+                detail: String(localized: "A hadith's note now sits above its text in a card, as an ayah's does, and shows in Compact too. A bookmarked hadith keeps its last-read mark, and a hadith being read aloud is highlighted like a reciting ayah. Similar hadiths and the other lists of hadiths now show the whole hadith, with its ⋯ menu, swipes and note.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-matching-swipes",
+                symbol: "hand.draw",
+                tint: SettingsTint.quran,
+                title: String(localized: "Swipe Ayahs and Hadiths", comment: "What's New"),
+                detail: String(localized: "Swipe an ayah or a hadith to the right to bookmark it, or to the left to share or copy it, and a hadith in your bookmarks on the Hadith tab swipes left the same way. While you search a chapter of hadiths, a full swipe to the right scrolls down to that hadith, as it does for an ayah.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-matching-search",
+                symbol: "magnifyingglass",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Search the Hadith Like the Quran", comment: "What's New"),
+                detail: String(localized: "The Hadith search now has Without, to leave a word out, and a Bookmarks filter, which the magnifier on the Bookmarks header also opens, with its filters in the same order as the Quran's. Ask AI comes first in both searches once you type three letters, never for a bare reference, and when no hadith has your words side by side, Search for All Words finds them apart.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-matching-tabs",
+                symbol: "square.split.2x1",
+                tint: SettingsTint.quran,
+                title: String(localized: "Quran and Hadith Tabs Alike", comment: "What's New"),
+                detail: String(localized: "Your Summary on the Quran tab can be folded, or turned off in Quran Settings, as on the Hadith tab. Hadith bookmarks are listed in book order, hadith grids show four across in landscape and one at the largest text sizes, and History groups what you read by day, with the time. Daily Cards Turn Over at Fajr and Hide Tashkeel and Signs are now in Hadith Settings too.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-hadith-highlights",
+                symbol: "highlighter",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Highlight Hadiths", comment: "What's New"),
+                detail: String(localized: "Highlight a hadith in one of six colors from its ⋯ menu, or several at once from Select Hadiths, as you can an ayah. Highlighting a hadith bookmarks it, and its bookmark wears the color on the Hadith tab.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-hold-a-hadith",
+                symbol: "hand.tap",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Hold a Hadith for Everything", comment: "What's New"),
+                detail: String(localized: "Holding a hadith now opens a sheet with all it offers, as holding an ayah does: bookmark, note, listen, copy, share and highlight, then its explanation, chain, tree and similar hadiths. The ⋯ button keeps its quick menu.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-hadith-widgets",
+                symbol: "square.grid.2x2",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Hadith Widgets", comment: "What's New"),
+                detail: String(localized: "Hadith of the Day, Last Read Hadith and Chosen Hadith join the ayah widgets on the Home Screen and the Lock Screen. Chosen Hadith shows a bookmark you pick, takes turns through a list of them, or picks one at random.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-hadith-siri",
+                symbol: "waveform",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Ask Siri for a Hadith", comment: "What's New"),
+                detail: String(localized: "Ask Siri for the Hadith of the Day. The Shortcuts app can also open a hadith by its number, a random hadith, or the one you last read.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-hadith-reminders",
+                symbol: "bell",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Hadith Reminders", comment: "What's New"),
+                detail: String(localized: "Your own reminders can now open the Hadith of the Day, where you left off, or any collection or hadith, and a new nudge brings you back to the hadith you were reading.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-select-hadiths",
+                symbol: "checklist",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Share Several Hadiths on One Card", comment: "What's New"),
+                detail: String(localized: "When you select hadiths, Share now puts them all on one card (as text past 10), and Note adds one note to all of them. Copy Hadith copies what Share last made, the card or the text, as Copy Ayah does. Select Text for a hadith now offers the Arabic font and Hide Tashkeel.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-chapter-headings",
+                symbol: "text.book.closed",
+                tint: SettingsTint.hadith,
+                title: String(localized: "The Compilers' Chapter Headings", comment: "What's New"),
+                detail: String(localized: "Nine books now show their compilers' own chapter headings above the hadiths they gather, such as al-Bukhari's \"How the Divine Revelation Started\", in Arabic and English. Where al-Bukhari opens a chapter with a verse or a saying, Show More reveals it. Searching a book finds its headings too, and Show Chapter Headings in Hadith Settings, under Reading View, turns them off.", comment: "What's New")
+            ),
+            WhatsNewItem(
                 id: "4.6.9-arabic-grading",
                 symbol: "checkmark.seal",
                 tint: SettingsTint.hadith,
                 title: String(localized: "Hadith Grading in Arabic", comment: "What's New"),
-                detail: String(localized: "When a hadith's Arabic is showing, its grading now appears in Arabic too, above the English grade, with each scholar's verdict in the source's own Arabic words where it gives them. Sharing a hadith with its Arabic includes it.", comment: "What's New")
+                detail: String(localized: "A hadith's grading can now appear in Arabic too, above the English grade, with each scholar's verdict in the source's own Arabic words where it gives them. It is off until you turn on Show Grading in Arabic in Hadith Settings, under Arabic Text, and a hadith shared with its Arabic then includes it.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-hadith-labels-rechecked",
+                symbol: "arrow.up.to.line",
+                tint: SettingsTint.hadith,
+                title: String(localized: "Marfoo‘, Mawqoof and MaqToo‘ Rechecked", comment: "What's New"),
+                detail: String(localized: "The labels that say whose words a hadith ends with were read again. A narration its narrator says he raised to the Prophet ﷺ is now Marfoo‘, the sayings of Ka'b al-Ahbar are no longer counted as a Companion's, and a narration that only points to another one, or that reports what a Companion did, is left without a label.", comment: "What's New")
             ),
             WhatsNewItem(
                 id: "4.6.9-narrator-full-names",
@@ -159,6 +271,20 @@ enum WhatsNewCatalog {
                 detail: String(localized: "Hold a dua, a dhikr or a letter of the Arabic Alphabet and tap Share to send it as a picture, as text, or as a link that opens it in the app. Every page of the Arabic Alphabet shares its link too. Hijri dates, Zakah and Inheritance results, wallpapers, Quran Words, your Reading Test score and a place in the Qiraat Explorer can be shared as well, and more of Arabic Practice and the Arabic Alphabet now reads in your language.", comment: "What's New")
             ),
             WhatsNewItem(
+                id: "4.6.9-range-chapter-links",
+                symbol: "link",
+                tint: SettingsTint.quran,
+                title: String(localized: "Links to Several Ayahs and to Chapters", comment: "What's New"),
+                detail: String(localized: "Share a run of ayahs picked with Select Ayahs and its link now opens the reader with all of them selected, not just the first. Share Chapter in a hadith book sends a link that opens that chapter, and Copy holds either its link or its text.", comment: "What's New")
+            ),
+            WhatsNewItem(
+                id: "4.6.9-ask-ai-libraries",
+                symbol: "sparkles",
+                tint: SettingsTint.islam,
+                title: String(localized: "Ask AI Reads More of the App", comment: "What's New"),
+                detail: String(localized: "Ask AI now answers from the Sunnahs, Prophecies and Miracles libraries, the Tajweed Course and Arabic Grammar lessons, the letters and pages of the Arabic Alphabet, the Dhikr & Remembrances list and the Hadith Encyclopedia's explanations. Tap one of its sources to open that page.", comment: "What's New")
+            ),
+            WhatsNewItem(
                 id: "4.6.9-faster-opening-ipad-mac",
                 symbol: "bolt",
                 tint: SettingsTint.islam,
@@ -170,7 +296,7 @@ enum WhatsNewCatalog {
                 symbol: "graduationcap",
                 tint: SettingsTint.islam,
                 title: String(localized: "Arabic Grammar, Step by Step", comment: "What's New"),
-                detail: String(localized: "Arabic Grammar is now a course of 35 short lessons in 8 chapters, in the order you need them. Each lesson explains the idea first, names every term in English and Arabic, shows each part of a Quran ayah in its own color with its job under it, and asks one question after each step. Your progress is saved, Continue takes you to your next lesson, and Ask AI at the top of the course answers from its lessons.", comment: "What's New")
+                detail: String(localized: "Arabic Grammar is now a course of 35 short lessons in 8 chapters, in the order you need them. Each lesson explains the idea first, names every term in English and Arabic, shows each part of a Quran ayah in its own color with its job under it, and asks one question after each step. Your progress is saved, and Continue takes you to your next lesson. Grammar Terms lists every term by chapter, each opening the lesson that teaches it.", comment: "What's New")
             ),
         ]),
         WhatsNewRelease(version: "4.6.8", items: [

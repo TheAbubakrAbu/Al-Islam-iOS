@@ -404,7 +404,14 @@ enum IslamArticles {
     ///
     /// Cheap enough to await from a detached task, which is what the caller does: scanning the whole
     /// corpus on the main actor showed up as a hitch on the keystroke that sent the question.
-    static func search(_ query: String, limit: Int) -> [(article: IslamArticle, section: IslamArticle.Section)] {
+    ///
+    /// `corpus` is another set of pages scored the same way (Ask AI's libraries, `AskAILibrary`); the
+    /// corpus itself when nil.
+    /// `titleAlone`: a page whose title or aliases hold a term is found even when its text does not
+    /// (Ask AI's libraries: the Byzantines prophecy lists "romans" as an alias, its text says Byzantines).
+    static func search(_ query: String, in corpus: [IslamArticle]? = nil, limit: Int,
+                       titleAlone: Bool = false) -> [(article: IslamArticle, section: IslamArticle.Section)] {
+        let all = corpus ?? Self.all
         let terms = Array(Set(fold(query).split(separator: " ").filter { $0.count > 2 }.map(String.init)))
         guard !terms.isEmpty, !all.isEmpty else { return [] }
 
@@ -448,6 +455,7 @@ enum IslamArticles {
                 score /= max(1, Double(section.text.count) / 1200).squareRoot()
                 if score > 0, score > (topSection?.1 ?? 0) { topSection = (section, score) }
             }
+            if topSection == nil, titleAlone, titleScore > 0, let first = article.sections.first { topSection = (first, 0) }
             guard let topSection, titleScore + topSection.1 > 0 else { continue }
             best.append((article, topSection.0, titleScore + topSection.1))
         }

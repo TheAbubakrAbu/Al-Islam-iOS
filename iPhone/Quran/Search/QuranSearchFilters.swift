@@ -7,8 +7,8 @@ import SwiftUI
 // MARK: - The filter bar
 
 /// The row of buttons over the search results. By default the few most readers reach for (their
-/// collections, Makki and Madani, Best Match) plus any filter that is set; with More, every filter
-/// one tap away, several at once.
+/// collections, Makki and Madani) plus any filter that is set; with More, every filter one tap away,
+/// several at once, the words first (Match, Words, Without), as the Hadith search's row has them.
 struct QuranSearchFilterBar: View {
     @Environment(\.appearance) private var appearance
     @AppStorage(SearchFilterBar.everyButtonKey) private var showsEveryButton = false
@@ -622,7 +622,7 @@ struct QuranSearchFilterSheet: View {
         } header: {
             header(String(localized: "THE ROW OVER THE RESULTS"))
         } footer: {
-            Text("Off, the row keeps to your collections, Makki and Madani, and Best Match, plus any filter set here. The More button in the row does the same. For the Hadith search too.")
+            Text("Off, the row keeps to your collections and Makki and Madani, plus any filter set here. The More button in the row does the same. For the Hadith search too.")
         }
     }
 

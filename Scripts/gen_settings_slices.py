@@ -75,7 +75,8 @@ SLICES = {
          'recitationSpeed'}),
     'HadithSettings': (
         'The Hadith tab: languages, sizes, Allah highlight, the daily hadith, search history.',
-        {'showHadithArabic', 'showHadithEnglish', 'highlightAllahNamesHadith', 'showHadithChainCounts', 'hadithArabicFontSize',
+        {'showHadithArabic', 'showHadithEnglish', 'highlightAllahNamesHadith', 'showHadithChainCounts',
+         'showHadithArabicGrade', 'showHadithChapterHeadings', 'hideHadithTashkeel', 'hadithArabicFontSize',
          'hadithEnglishFontSize', 'showHadithOfTheDay', 'hadithOfTheDayHiddenDate', 'hadithSearchHistoryData',
          'hadithChainFirst', 'hadithChainHidden'}),
     'IslamSettings': (

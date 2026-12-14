@@ -66,7 +66,8 @@ struct HadithShareOptions: Equatable {
             english: flag(Key.english, true),
             reference: flag(Key.reference, true),
             note: flag(Key.note, true),
-            hideTashkeel: flag(Key.hideTashkeel, Settings.shared.cleanArabicText),
+            // Until the sheet's own switch is touched, what the reader shows (the Hadith tab's switch).
+            hideTashkeel: flag(Key.hideTashkeel, Settings.shared.hideHadithTashkeel),
             tags: flag(Key.tags, false),
             chapter: flag(Key.chapter, false),
             fullTitle: flag(Key.fullTitle, false),
@@ -75,6 +76,19 @@ struct HadithShareOptions: Equatable {
             // A choice saved before the one switch ("own", "all") is on.
             chain: (HadithShareChain(rawValue: defaults.string(forKey: Key.chain) ?? "") ?? .off) == .off ? .off : .all
         )
+    }
+
+    /// The choices as several narrations shared at once can carry them (the Select Hadiths bar): what
+    /// names one narration alone (its tags, its chain, the narrations like it) is off, and its chapter
+    /// is said only when they all share one.
+    func fitted(count: Int, oneChapter: Bool) -> HadithShareOptions {
+        guard count > 1 else { return self }
+        var fitted = self
+        fitted.tags = false
+        fitted.related = false
+        fitted.chain = .off
+        if !oneChapter { fitted.chapter = false }
+        return fitted
     }
 
     /// The chain this narration's share draws: the one asked for where it has it, the nearest it
@@ -115,6 +129,10 @@ struct HadithShareSource {
     var chapterNumber = ""
     var chapterEnglish = ""
     var chapterArabic = ""
+    /// The compiler's own chapter heading over the hadith (al-Bukhari's "How the Divine Revelation
+    /// started"), under the book's chapter, while Show Chapter Headings is on; "" for none.
+    var headingEnglish = ""
+    var headingArabic = ""
     /// This narration's own chain, with its English.
     var chain: IsnadChain?
     /// The tree of every chain of it, when the pack built one.
@@ -170,6 +188,13 @@ enum HadithShareLoader {
             source.chapterNumber = hadith.isIntroduction || ordinal == 0 ? String(localized: "Introduction") : String(localized: "Chapter \(ordinal)")
             source.chapterEnglish = chapter.english
             source.chapterArabic = chapter.arabic
+            // A bare "باب" ("Chapter") names nothing the line above has not.
+            if Settings.shared.showHadithChapterHeadings, hadith.row >= 0,
+               let heading = HadithChapterHeadingIndex.shared.heading(slug: slug, row: hadith.row),
+               heading.arabic != "باب" {
+                source.headingEnglish = heading.english
+                source.headingArabic = heading.arabic
+            }
         }
 
         if (options.map { $0.chain != .off }) ?? true {
@@ -323,8 +348,9 @@ enum HadithShareText {
     /// them. `latin`: the share carries English, so they read in the interface's language; an
     /// Arabic-only share takes the Arabic names.
     static func details(book: HadithCatalogBook, options: HadithShareOptions, source: HadithShareSource,
-                        latin: Bool) -> (chapter: String?, titleArabic: String?, title: [String], compiler: String?) {
+                        latin: Bool) -> (chapter: String?, heading: String?, titleArabic: String?, title: [String], compiler: String?) {
         var chapter: String?
+        var heading: String?
         if options.chapter, source.hasChapter {
             let name: String
             if latin {
@@ -334,6 +360,12 @@ enum HadithShareText {
             }
             let shown = options.hideTashkeel ? name.removingArabicDiacriticsAndSigns : name
             chapter = [source.chapterNumber, shown].filter { !$0.isEmpty }.joined(separator: ": ")
+            // The compiler's heading under it, in the same script as the chapter's name.
+            let useArabic = latin ? AppLanguage.isArabicScript && !source.headingArabic.isEmpty : !source.headingArabic.isEmpty
+            let words = useArabic ? source.headingArabic : source.headingEnglish
+            if !words.isEmpty {
+                heading = options.hideTashkeel ? words.removingArabicDiacriticsAndSigns : words
+            }
         }
         var titleArabic: String?
         var title: [String] = []
@@ -353,7 +385,7 @@ enum HadithShareText {
             let shown = options.hideTashkeel && !latin ? who.removingArabicDiacriticsAndSigns : who
             compiler = [shown, book.eraDisplay].filter { !$0.isEmpty }.joined(separator: JoinSeparator.dot)
         }
-        return (chapter, titleArabic, title, compiler)
+        return (chapter, heading, titleArabic, title, compiler)
     }
 
     /// The chain as lines of names. Across: one line a road, the names joined by arrows from the
@@ -442,9 +474,9 @@ enum HadithShareText {
         // ALWAYS, with no option gating it: whoever receives a hadith must be able to tell sahih from
         // da'if, so the grading is not something a share can drop.
         let grades = hadith.grades
-        // In Arabic too when the share carries the Arabic (HadithArabicGrades.bin): a reader of that half
-        // alone is owed the grading as much.
-        if includeArabic, hadith.row >= 0 {
+        // In Arabic too when the share carries the Arabic (HadithArabicGrades.bin) and the reader has
+        // the Arabic grading on (`showHadithArabicGrade`, off by default): the text reads as the page does.
+        if includeArabic, Settings.shared.showHadithArabicGrade, hadith.row >= 0 {
             let arabicGrades = HadithArabicGradeIndex.shared.verdicts(slug: book.slug, row: hadith.row)
             if !arabicGrades.isEmpty { parts.append(HadithArabicGradeLine.label + HadithArabicGradeLine.joined(arabicGrades)) }
         }
@@ -456,6 +488,7 @@ enum HadithShareText {
         let details = details(book: book, options: options, source: source, latin: latin)
         var lines: [String] = []
         if let chapter = details.chapter { lines.append(chapter) }
+        if let heading = details.heading { lines.append(heading) }
         if let arabic = details.titleArabic {
             lines.append(details.title.isEmpty ? arabic : String(localized: "Full title: \(arabic)"))
         }
@@ -486,7 +519,37 @@ enum HadithShareText {
             let list = source.related.map { "\($0.book.displayTitle) \($0.numbers.joined(separator: ", "))" }.joined(separator: "\n")
             parts.append(String(localized: "Similar Hadiths") + ":\n" + list)
         }
-        if options.note, let note { parts.append(String(localized: "Note: \(note)")) }
+        // As the ayah share writes it (2026-12-13): "Note" on a line of its own, the note under it.
+        if options.note, let note { parts.append(String(localized: "Note") + "\n" + note) }
+        return parts.joined(separator: "\n\n")
+    }
+
+    /// Several narrations of one book as one share (the Select Hadiths bar, Copy from it): each whole,
+    /// under its own reference and with its own grading, one after another, and where they are from
+    /// said once at the foot. One narration is `compose(book:hadith:...)`.
+    static func compose(book: HadithCatalogBook, hadiths: [HadithBookData.Hadith], options: HadithShareOptions,
+                        source: HadithShareSource, notes: [Int: String]) -> String {
+        if hadiths.count == 1, let only = hadiths.first {
+            return compose(book: book, hadith: only, options: options, source: source, note: notes[only.idInBook])
+        }
+        var each = options
+        each.chapter = false
+        each.fullTitle = false
+        each.compiler = false
+        each.tags = false
+        each.related = false
+        each.chain = .off
+        var parts = hadiths.map { compose(book: book, hadith: $0, options: each, source: HadithShareSource(), note: notes[$0.idInBook]) }
+        let details = details(book: book, options: options, source: source, latin: options.english || !options.arabic)
+        var lines: [String] = []
+        if let chapter = details.chapter { lines.append(chapter) }
+        if let heading = details.heading { lines.append(heading) }
+        if let arabic = details.titleArabic {
+            lines.append(details.title.isEmpty ? arabic : String(localized: "Full title: \(arabic)"))
+        }
+        lines.append(contentsOf: details.title)
+        if let compiler = details.compiler { lines.append(compiler) }
+        if !lines.isEmpty { parts.append(lines.joined(separator: "\n")) }
         return parts.joined(separator: "\n\n")
     }
 }
@@ -518,6 +581,19 @@ enum HadithShareCard {
         var accent: UIColor
         var highlightAllahNames: Bool
         var screenWidth: CGFloat
+        /// The narrations after the first, on a card of several (the Select Hadiths bar): each drawn
+        /// whole under its own reference, the first's fields above being the first of them.
+        var more: [Item] = []
+    }
+
+    /// One narration of a card of several: what its block draws.
+    struct Item {
+        var number: String
+        var arabic: String
+        var narrator: String
+        var english: String
+        var grades: [(name: String, grade: String)]
+        var note: String?
     }
 
     /// How large the card's Arabic is drawn, as a multiple of the body size: a short narration is
@@ -541,12 +617,20 @@ enum HadithShareCard {
         let width = ShareCardComposer.width(screenWidth: input.screenWidth)
         let column = ShareCardComposer.column(width: width, backdrop: backdrop)
 
-        let arabic = options.arabic ? input.arabic : ""
+        // Every narration on the card, the first from the input's own fields. The measures below (the
+        // Arabic's size, what is centred) read them all together, so a card of several sets them
+        // as one long narration would.
+        let items = [Item(number: input.number, arabic: input.arabic, narrator: input.narrator, english: input.english,
+                          grades: input.grades, note: input.note)] + input.more
+        let several = items.count > 1
+        func joined(_ part: (Item) -> String) -> String { items.map(part).filter { !$0.isEmpty }.joined(separator: " ") }
+        let arabic = options.arabic ? joined(\.arabic) : ""
         // The narrator travels with the English, never separately.
-        let narrator = options.english ? input.narrator : ""
-        let english = options.english ? input.english : ""
+        let narrator = options.english ? joined(\.narrator) : ""
+        let english = options.english ? joined(\.english) : ""
         let hasLatin = !narrator.isEmpty || !english.isEmpty
-        let note = options.note ? input.note : nil
+        let notes = options.note ? items.compactMap(\.note).joined(separator: " ") : ""
+        let note: String? = notes.isEmpty ? nil : notes
 
         // --- Faces. Rounded, to match the app's system-font design (the `fontDesign` environment
         // does not reach this UIKit-drawn image, so the design is asked for explicitly).
@@ -615,45 +699,64 @@ enum HadithShareCard {
             ShareInk.readable(UIColor(tier.color), on: palette.ground, dark: palette.isDark, minimum: 4.5)
         }
 
-        // The Arabic under its reference: "صَحِيح البُخارِي ١" between two flanks (the title in the
-        // share's face, the digits in the rounded one).
-        if !arabic.isEmpty {
-            if options.reference {
-                let heading = NSMutableAttributedString(
-                    string: "\(HadithShareText.arabicReferenceTitle(book: input.book, hideTashkeel: options.hideTashkeel)) ", attributes: headingNameAttr)
-                heading.append(NSAttributedString(string: HadithShareText.arabicNumber(input.number), attributes: headingNumberAttr))
-                add(.heading(heading), gap: 0)
+        // One narration: the Arabic under its reference, "صَحِيح البُخارِي ١" between two flanks (the
+        // title in the share's face, the digits in the rounded one); the English, parted from the Arabic
+        // by the rule, its narrator line leading it; the note; and the grading, ALWAYS (whoever receives
+        // a hadith must be able to tell sahih from da'if), each verdict verbatim in the colour of the
+        // rung it names, its grader beside it. On a card of several each narration after the first
+        // stands well apart, and each closes on its own citation where the card carries English.
+        func addNarration(_ item: Item, opening: Bool) {
+            let start = pieces.count
+            // The gap above the block's first piece: the room between two narrations.
+            func gap(_ within: CGFloat) -> CGFloat { !opening && pieces.count == start ? 40 : within }
+            let arabic = options.arabic ? item.arabic : ""
+            let narrator = options.english ? item.narrator : ""
+            let english = options.english ? item.english : ""
+            let hasLatin = !narrator.isEmpty || !english.isEmpty
+
+            if !arabic.isEmpty {
+                if options.reference {
+                    let heading = NSMutableAttributedString(
+                        string: "\(HadithShareText.arabicReferenceTitle(book: input.book, hideTashkeel: options.hideTashkeel)) ", attributes: headingNameAttr)
+                    heading.append(NSAttributedString(string: HadithShareText.arabicNumber(item.number), attributes: headingNumberAttr))
+                    add(.heading(heading), gap: gap(0))
+                }
+                addText(words(arabic, arAttr), gap: gap(12))
             }
-            addText(words(arabic, arAttr), gap: 12)
-        }
 
-        // The English, parted from the Arabic by the rule, its narrator line leading it.
-        if hasLatin {
-            if !pieces.isEmpty { add(.rule, gap: 18) }
-            if !narrator.isEmpty { addText(words(narrator, narratorAttr), gap: 18) }
-            if !english.isEmpty { addText(words(english, bodyAttr), gap: narrator.isEmpty ? 18 : 6) }
-        }
-
-        if let note {
-            addText(ShareCardComposer.kicker(String(localized: "Note"), color: palette.caption, paragraph: labelParagraph), gap: 18)
-            addText(words(note, bodyAttr), gap: 5)
-        }
-
-        // The grading, ALWAYS (whoever receives a hadith must be able to tell sahih from da'if): each
-        // verdict verbatim in the colour of the rung it names, its grader beside it.
-        if !input.grades.isEmpty {
-            let line = NSMutableAttributedString(string: String(localized: "Grade: "), attributes: captionAttr)
-            if let isolate = HadithGradeLine.verdictRunIsolate { line.append(NSAttributedString(string: isolate.open, attributes: captionAttr)) }
-            for (index, entry) in input.grades.enumerated() {
-                if index > 0 { line.append(NSAttributedString(string: " · ", attributes: captionAttr)) }
-                var verdict = captionAttr
-                verdict[.foregroundColor] = HadithVerdictTier.of(entry.grade).map(tierInk) ?? palette.text.withAlphaComponent(0.85)
-                verdict[.font] = UIFont.roundedSystemFont(ofSize: captionSize, weight: .semibold)
-                line.append(NSAttributedString(string: entry.grade, attributes: verdict))
-                if !entry.name.isEmpty { line.append(NSAttributedString(string: " (\(entry.name))", attributes: captionAttr)) }
+            if hasLatin {
+                if pieces.count > start { add(.rule, gap: 18) }
+                if !narrator.isEmpty { addText(words(narrator, narratorAttr), gap: gap(18)) }
+                if !english.isEmpty { addText(words(english, bodyAttr), gap: gap(narrator.isEmpty ? 18 : 6)) }
             }
-            if let isolate = HadithGradeLine.verdictRunIsolate { line.append(NSAttributedString(string: isolate.close, attributes: captionAttr)) }
-            addText(line, gap: 20)
+
+            if options.note, let note = item.note {
+                addText(ShareCardComposer.kicker(String(localized: "Note"), color: palette.caption, paragraph: labelParagraph), gap: gap(18))
+                addText(words(note, bodyAttr), gap: 5)
+            }
+
+            if !item.grades.isEmpty {
+                let line = NSMutableAttributedString(string: String(localized: "Grade: "), attributes: captionAttr)
+                if let isolate = HadithGradeLine.verdictRunIsolate { line.append(NSAttributedString(string: isolate.open, attributes: captionAttr)) }
+                for (index, entry) in item.grades.enumerated() {
+                    if index > 0 { line.append(NSAttributedString(string: " · ", attributes: captionAttr)) }
+                    var verdict = captionAttr
+                    verdict[.foregroundColor] = HadithVerdictTier.of(entry.grade).map(tierInk) ?? palette.text.withAlphaComponent(0.85)
+                    verdict[.font] = UIFont.roundedSystemFont(ofSize: captionSize, weight: .semibold)
+                    line.append(NSAttributedString(string: entry.grade, attributes: verdict))
+                    if !entry.name.isEmpty { line.append(NSAttributedString(string: " (\(entry.name))", attributes: captionAttr)) }
+                }
+                if let isolate = HadithGradeLine.verdictRunIsolate { line.append(NSAttributedString(string: isolate.close, attributes: captionAttr)) }
+                addText(line, gap: gap(20))
+            }
+
+            if several, options.reference, hasLatin || arabic.isEmpty {
+                addText(NSAttributedString(string: input.book.displayReference(item.number), attributes: citationAttr), gap: gap(14))
+            }
+        }
+
+        for (index, item) in items.enumerated() {
+            addNarration(item, opening: index == 0)
         }
 
         // The tags, as the reading row's chips.
@@ -738,7 +841,8 @@ enum HadithShareCard {
         // Arabic has its own above it), then the chapter, the book's full title and its compiler.
         let latin = hasLatin || arabic.isEmpty
         var closes = false
-        if options.reference, latin {
+        // A card of several closed each narration on its own citation.
+        if options.reference, latin, !several {
             addText(NSAttributedString(string: input.book.displayReference(input.number), attributes: citationAttr), gap: 24)
             closes = true
         }
@@ -749,6 +853,7 @@ enum HadithShareCard {
         }
         func isArabic(_ string: String) -> Bool { string.unicodeScalars.contains { (0x0600...0x06FF).contains($0.value) } }
         if let chapter = details.chapter { detail(chapter, arabic: isArabic(chapter)) }
+        if let heading = details.heading { detail(heading, arabic: isArabic(heading)) }
         if let title = details.titleArabic { detail(title, arabic: true) }
         for line in details.title { detail(line, arabic: false) }
         if let compiler = details.compiler {
@@ -791,7 +896,30 @@ struct HadithShareSheet: View {
     @Environment(\.presentationMode) private var presentationMode
 
     let book: HadithCatalogBook
-    let hadith: HadithBookData.Hadith
+    /// What is shared: one narration from a row, or the Select Hadiths bar's picks, of one book, in
+    /// reading order, on one card or in one text (Abu, 2026-12-13: the Select Ayahs bar's Share).
+    let hadiths: [HadithBookData.Hadith]
+
+    init(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {
+        self.book = book
+        self.hadiths = [hadith]
+    }
+
+    init(book: HadithCatalogBook, hadiths: [HadithBookData.Hadith]) {
+        self.book = book
+        self.hadiths = hadiths
+    }
+
+    /// The first narration: the one a single share is of, and what a card of several leads with.
+    private var hadith: HadithBookData.Hadith { hadiths[0] }
+
+    /// Past this many narrations there is no card, only text, as past `ShareAyahSheet.imageAyahLimit`
+    /// ayahs: a hadith runs longer than an ayah, so the limit is lower.
+    static let imageHadithLimit = 10
+
+    private var imageAllowed: Bool { hadiths.count <= Self.imageHadithLimit }
+
+    private var oneChapter: Bool { Set(hadiths.map(\.chapterId)).count == 1 }
 
     // What travels with the share: persisted, and shared with Copy Hadith so the two always agree
     // (`HadithShareOptions.stored` reads the same keys). The keys are written out here, not taken
@@ -852,8 +980,13 @@ struct HadithShareSheet: View {
         Binding(get: { shareFace }, set: { shareFontFaceRaw = $0.rawValue })
     }
 
-    private var noteText: String? {
-        HadithStore.shared.note(slug: book.slug, idInBook: hadith.idInBook)
+    /// Each shared narration's note, by its number in the book.
+    private var notes: [Int: String] { Self.notes(book: book, hadiths: hadiths) }
+
+    static func notes(book: HadithCatalogBook, hadiths: [HadithBookData.Hadith]) -> [Int: String] {
+        Dictionary(hadiths.compactMap { hadith in
+            HadithStore.shared.note(slug: book.slug, idInBook: hadith.idInBook).map { (hadith.idInBook, $0) }
+        }, uniquingKeysWith: { first, _ in first })
     }
 
     private var options: HadithShareOptions {
@@ -864,12 +997,33 @@ struct HadithShareSheet: View {
             // A choice saved before the one switch ("own") is on.
             chain: (HadithShareChain(rawValue: chainRaw) ?? .off) == .off ? .off : .all
         )
+        .fitted(count: hadiths.count, oneChapter: oneChapter)
     }
 
     /// The words as the sheet shares them: the sheet's own source, so the preview shows the similar
     /// narrations and the tree as soon as they are read.
     private var composed: String {
-        HadithShareText.compose(book: book, hadith: hadith, options: options, source: source, note: noteText)
+        HadithShareText.compose(book: book, hadiths: hadiths, options: options, source: source, notes: notes)
+    }
+
+    /// The sheet's title: the reference, and for several the numbers while they fit, else the count.
+    private var title: String {
+        guard hadiths.count > 1 else { return book.displayReference(hadith.displayNumber) }
+        return hadiths.count <= 3
+            ? book.displayReference(hadiths.map(\.displayNumber).joined(separator: ", "))
+            : String(localized: "\(hadiths.count) Hadiths")
+    }
+
+    /// Which parts any shared narration has: what the chips and the options can offer.
+    private var parts: (arabic: Bool, english: Bool) {
+        var arabic = false, english = false
+        for hadith in hadiths {
+            let text = hadith.allText
+            arabic = arabic || !text.arabic.isEmpty
+            english = english || !text.text.isEmpty || !text.narrator.isEmpty
+            if arabic && english { break }
+        }
+        return (arabic, english)
     }
 
     private var composedAttributedText: AttributedString {
@@ -898,29 +1052,31 @@ struct HadithShareSheet: View {
 
     /// Whether the sheet opens at full height. It does when it opens on the card, which is drawn at
     /// its real size and needs the room; Text and Link fit the medium detent.
-    static func opensLarge() -> Bool {
+    static func opensLarge(hadithCount: Int = 1) -> Bool {
+        // A selection past the image limit opens on Text, which fits the medium detent.
+        guard hadithCount <= imageHadithLimit else { return false }
         let raw = UserDefaults.standard.string(forKey: "shareHadithLastActionMode") ?? ActionMode.image.rawValue
         return ActionMode.restored(raw) == .image
     }
 
     /// How many of the three parts are on: the last one standing can't be turned off (an empty share is nothing).
     private var enabledPartCount: Int {
-        let text = hadith.allText
+        let parts = self.parts
         return [includeReference,
-                includeArabic && !text.arabic.isEmpty,
-                includeEnglish && (!text.text.isEmpty || !text.narrator.isEmpty)].filter { $0 }.count
+                includeArabic && parts.arabic,
+                includeEnglish && parts.english].filter { $0 }.count
     }
 
     var body: some View {
-        let text = hadith.allText
-        let title = book.displayReference(hadith.displayNumber)
+        let parts = self.parts
+        let title = self.title
 
         SheetNavigationContainer {
             VStack(spacing: 0) {
                 // What is being made comes first, the picture, the words or a link; the preview and
-                // the choices under it follow.
+                // the choices under it follow. Past `imageHadithLimit` narrations there is no card.
                 Picker("Action Mode", selection: $actionMode) {
-                    Text("Image").tag(ActionMode.image)
+                    if imageAllowed { Text("Image").tag(ActionMode.image) }
                     Text("Text").tag(ActionMode.text)
                     Text("Link").tag(ActionMode.link)
                 }
@@ -950,7 +1106,7 @@ struct HadithShareSheet: View {
                             // With the English in it the preview reads left to right in the Arabic
                             // interface too, as the shared text does; Arabic alone follows the interface.
                             ShareTextPreview(text: composedAttributedText, slot: slot.size,
-                                             leftToRight: includeEnglish && (!text.text.isEmpty || !text.narrator.isEmpty)) {
+                                             leftToRight: includeEnglish && parts.english) {
                                 ShareCopyMenu(text: composed, image: generatedImage)
                             }
                         }
@@ -967,9 +1123,21 @@ struct HadithShareSheet: View {
                 if actionMode != .link {
                     VStack(spacing: 12) {
                         if actionMode == .image { ShareStyleRow(selection: $storedBackdrop) }
-                        includeRow(text)
+                        includeRow(parts)
                     }
                     .padding(.top, 10)
+                }
+
+                if !imageAllowed {
+                    // Past `imageHadithLimit` there is no card, and the sheet says why instead of greying
+                    // a segment (the ayah sheet's words).
+                    Text("Image cards are for up to \(Self.imageHadithLimit) hadiths; a longer selection shares as text.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 4)
                 }
 
                 ShareSheetActions(isSharing: isSharing, copy: performCopyOrGenerate, share: performShareOrGenerate)
@@ -988,7 +1156,7 @@ struct HadithShareSheet: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     // The options only shape the Arabic: nothing to offer without it, or for a link.
-                    if includeArabic, !text.arabic.isEmpty, actionMode != .link {
+                    if includeArabic, parts.arabic, actionMode != .link {
                         optionsMenu
                     }
                 }
@@ -1001,7 +1169,7 @@ struct HadithShareSheet: View {
         }
         // Switched to the card in a sheet that opened at the medium detent (on Text): the card is
         // drawn at its real size, so the sheet rises to show it.
-        .sheetPrefersLarge(didFinishInitialSetup && actionMode == .image)
+        .sheetPrefersLarge(didFinishInitialSetup && actionMode == .image && imageAllowed)
         .accentColor(settings.accentColor.color)
         .onAppear {
             guard !didInit else { return }
@@ -1009,8 +1177,8 @@ struct HadithShareSheet: View {
             source = HadithShareLoader.immediate(book: book, hadith: hadith)
 
             withAnimation {
-                actionMode = ActionMode.restored(storedActionModeRaw)
-                generatePreviewImage()
+                actionMode = imageAllowed ? ActionMode.restored(storedActionModeRaw) : .text
+                if imageAllowed { generatePreviewImage() }
             }
 
             DispatchQueue.main.async {
@@ -1020,7 +1188,8 @@ struct HadithShareSheet: View {
         .task {
             // The similar narrations and the tree name rows of other books: read once, off the main
             // thread, and drawn when they arrive if the share asks for them.
-            guard !source.shelfLoaded else { return }
+            // Several narrations carry nothing from the shelf (`HadithShareOptions.fitted`).
+            guard !source.shelfLoaded, hadiths.count == 1 else { return }
             let start = HadithShareLoader.immediate(book: book, hadith: hadith)
             guard start.hasRelated || start.treeSummary != nil else { return }
             let filled = await HadithShareLoader.shelf(book: book, hadith: hadith, into: start)
@@ -1037,8 +1206,9 @@ struct HadithShareSheet: View {
         }
         .onChange(of: actionMode) { newValue in
             if didFinishInitialSetup { settings.hapticFeedback() }
-            // A link is a one-off, never the mode the sheet reopens in (`ActionMode.restored`).
-            if newValue != .link { storedActionModeRaw = newValue.rawValue }
+            // A link is a one-off, never the mode the sheet reopens in (`ActionMode.restored`), and a
+            // selection forced to text by its length does not change what the next share opens in.
+            if imageAllowed, newValue != .link { storedActionModeRaw = newValue.rawValue }
             if newValue == .image && generatedImage == nil { generatePreviewImage() }
         }
         .onChange(of: showingActivityView) { open in
@@ -1065,19 +1235,20 @@ struct HadithShareSheet: View {
     /// own parts are chips; what says more about it (its tags, where it is from, the similar
     /// narrations) is behind More, and the chain behind Chain, each a menu that stays open while its
     /// switches are flipped. They were three switch rows, and none of the rest was offered at all.
-    private func includeRow(_ text: (arabic: String, narrator: String, text: String)) -> some View {
+    private func includeRow(_ parts: (arabic: Bool, english: Bool)) -> some View {
         CenteredChipFlow(spacing: 8) {
-            if !text.arabic.isEmpty {
+            if parts.arabic {
                 ShareIncludeChip("Arabic", isOn: includeArabic, locked: enabledPartCount == 1) { includeArabic = $0 }
             }
             // English carries its narrator line (no separate switch: see the include flags).
-            if !text.text.isEmpty || !text.narrator.isEmpty {
+            if parts.english {
                 ShareIncludeChip("English", isOn: includeEnglish, locked: enabledPartCount == 1) { includeEnglish = $0 }
             }
             ShareIncludeChip("Reference", isOn: includeReference, locked: enabledPartCount == 1) { includeReference = $0 }
             moreChip
-            if source.chain != nil || source.treeSummary != nil { chainChip }
-            if noteText != nil {
+            // Each narration's chain is its own: one share of several draws none.
+            if hadiths.count == 1, source.chain != nil || source.treeSummary != nil { chainChip }
+            if !notes.isEmpty {
                 ShareIncludeChip("Note", isOn: includeNote) { includeNote = $0 }
             }
         }
@@ -1090,11 +1261,13 @@ struct HadithShareSheet: View {
         Menu {
             // `.automatic`, not the app's padded switch: inside a menu that style draws double-height
             // rows with stray checkmarks (see the memory note on menu toggles).
-            if !source.tags.isEmpty {
+            // A share of several carries no one narration's tags or similar narrations, and names a
+            // chapter only when they share one (`HadithShareOptions.fitted`).
+            if hadiths.count == 1, !source.tags.isEmpty {
                 Toggle(isOn: $includeTags.animation(.easeInOut)) { Label("Tags", systemImage: "tag") }
                     .toggleStyle(.automatic)
             }
-            if source.hasChapter {
+            if source.hasChapter, oneChapter {
                 Toggle(isOn: $includeChapter.animation(.easeInOut)) { Label("Chapter", systemImage: "list.bullet.rectangle") }
                     .toggleStyle(.automatic)
             }
@@ -1102,7 +1275,7 @@ struct HadithShareSheet: View {
                 .toggleStyle(.automatic)
             Toggle(isOn: $includeCompiler.animation(.easeInOut)) { Label("Compiler", systemImage: "person.text.rectangle") }
                 .toggleStyle(.automatic)
-            if source.hasRelated {
+            if hadiths.count == 1, source.hasRelated {
                 Toggle(isOn: $includeRelated.animation(.easeInOut)) { Label("Similar Hadiths", systemImage: "doc.text.magnifyingglass") }
                     .toggleStyle(.automatic)
             }
@@ -1114,8 +1287,9 @@ struct HadithShareSheet: View {
     }
 
     private var moreIsOn: Bool {
-        (includeTags && !source.tags.isEmpty) || (includeChapter && source.hasChapter) || includeFullTitle || includeCompiler
-            || (includeRelated && source.hasRelated)
+        let fitted = options
+        return (fitted.tags && !source.tags.isEmpty) || (fitted.chapter && source.hasChapter) || fitted.fullTitle || fitted.compiler
+            || (fitted.related && source.hasRelated)
     }
 
     /// The chain, one switch (Abu, 2026-12-01: "only have one chain of narration type of sharing"):
@@ -1209,7 +1383,7 @@ struct HadithShareSheet: View {
     private func performShareOrGenerate() {
         switch actionMode {
         case .link:
-            presentShareSheet(with: [AppLinkShareItem(link: shareLink, title: book.displayReference(hadith.displayNumber))])
+            presentShareSheet(with: [AppLinkShareItem(link: shareLink, title: title)])
         case .text:
             presentShareSheet(with: [composed])
         case .image:
@@ -1224,7 +1398,8 @@ struct HadithShareSheet: View {
     }
 
     /// The Link mode's link (AppLink.swift): the hadith by the number printed beside it, checked
-    /// against the book so the link leads back to this row and no other.
+    /// against the book so the link leads back to this row and no other. Of several, the first, as
+    /// the ayah sheet links a selection's first ayah.
     private var shareLink: AppLink {
         AppLink.hadith(hadith, in: book, data: HadithStore.shared.book(book))
     }
@@ -1232,38 +1407,93 @@ struct HadithShareSheet: View {
     // MARK: Card rendering
 
     private func renderInput() -> HadithShareCard.Input {
-        let text = hadith.allText
+        Self.cardInput(book: book, hadiths: hadiths, options: options, source: source, notes: notes,
+                       face: shareFace, backdrop: ShareBackdrop(rawValue: storedBackdrop) ?? .classic)
+    }
+
+    /// What the card is drawn from, the sheet's and Copy Hadith's alike: captured on the main actor.
+    static func cardInput(book: HadithCatalogBook, hadiths: [HadithBookData.Hadith], options: HadithShareOptions,
+                          source: HadithShareSource, notes: [Int: String], face: Settings.IslamArabicFace,
+                          backdrop: ShareBackdrop) -> HadithShareCard.Input {
+        let settings = Settings.shared
         // Hide Tashkeel, the Share Ayah option's twin: strip the diacritics for a cleaner card.
-        let arabicText = hideTashkeel ? text.arabic.removingArabicDiacriticsAndSigns : text.arabic
+        let items: [HadithShareCard.Item] = hadiths.map { hadith in
+            let text = hadith.allText
+            return HadithShareCard.Item(
+                number: hadith.displayNumber,
+                arabic: options.hideTashkeel ? text.arabic.removingArabicDiacriticsAndSigns : text.arabic,
+                narrator: text.narrator,
+                english: text.text,
+                // No choice: the grading always travels with the share.
+                grades: hadith.grades,
+                note: notes[hadith.idInBook]
+            )
+        }
+        let first = items[0]
         // The KFGQPC faces DROP contextual shaping past a length cliff (every letter renders isolated),
         // so the longest narrations fall back to the system face on the card too, the live rows' rule,
         // see `arabicShapingCharacterLimit`. "Basic" is a sentinel with no real UIFont, and lands on the
         // rounded-system fallback in the composer.
-        let usesCustomFace = shareFace != .basic && arabicText.count < Settings.arabicShapingCharacterLimit
+        let longest = items.map(\.arabic.count).max() ?? 0
+        let usesCustomFace = face != .basic && longest < Settings.arabicShapingCharacterLimit
         return HadithShareCard.Input(
             book: book,
-            idInBook: hadith.idInBook,
-            number: hadith.displayNumber,
-            arabic: arabicText,
-            narrator: text.narrator,
-            english: text.text,
-            // No choice: the grading always travels with the share.
-            grades: hadith.grades,
-            note: noteText,
+            idInBook: hadiths[0].idInBook,
+            number: first.number,
+            arabic: first.arabic,
+            narrator: first.narrator,
+            english: first.english,
+            grades: first.grades,
+            note: first.note,
             options: options,
             source: source,
-            backdrop: ShareBackdrop(rawValue: storedBackdrop) ?? .classic,
-            arabicFontName: usesCustomFace ? shareFace.fontName : Settings.systemArabicFontName,
+            backdrop: backdrop,
+            arabicFontName: usesCustomFace ? face.fontName : Settings.systemArabicFontName,
             accent: settings.accentColor.color.uiColor,
             highlightAllahNames: settings.highlightAllahNamesHadith,
             // Clamped to a phone-like measure, exactly like the ayah card: on iPad/Mac the SCREEN is
             // 800-1400pt wide even when the window is narrow, and a card laid out that wide reads terribly.
-            screenWidth: min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth)
+            screenWidth: min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth),
+            more: Array(items.dropFirst())
         )
+    }
+
+    /// Copy Hadith, from a row's menu or swipe and from the Select Hadiths bar: what Share last made,
+    /// the card or the words, as Copy Ayah follows Share Ayah (Abu, 2026-12-13: "consistency between
+    /// Quran and Hadith"). The sheet's remembered choices shape either; past `imageHadithLimit`
+    /// narrations, or after a share of text, it copies the words. It copied the words alone until then.
+    static func copyToPasteboard(book: HadithCatalogBook, hadiths: [HadithBookData.Hadith]) {
+        guard let first = hadiths.first else { return }
+        let defaults = UserDefaults.standard
+        let options = HadithShareOptions.stored
+            .fitted(count: hadiths.count, oneChapter: Set(hadiths.map(\.chapterId)).count == 1)
+        var source = HadithShareLoader.immediate(book: book, hadith: first, options: options)
+        if hadiths.count == 1 { HadithShareLoader.shelfNow(book: book, hadith: first, options: options, into: &source) }
+        let notes = options.note ? notes(book: book, hadiths: hadiths) : [:]
+        let remembered = ActionMode.restored(defaults.string(forKey: HadithShareOptions.Key.actionMode) ?? ActionMode.image.rawValue)
+        guard remembered == .image, hadiths.count <= imageHadithLimit else {
+            UIPasteboard.general.string = HadithShareText.compose(book: book, hadiths: hadiths, options: options, source: source, notes: notes)
+            CopyConfirmation.shared.show()
+            return
+        }
+        let face = Settings.IslamArabicFace(rawValue: defaults.string(forKey: HadithShareOptions.Key.fontFace) ?? "")
+            ?? Settings.shared.islamArabicFace
+        let backdrop = ShareBackdrop(rawValue: defaults.string(forKey: HadithShareOptions.Key.backdrop) ?? "") ?? .classic
+        let input = cardInput(book: book, hadiths: hadiths, options: options, source: source, notes: notes,
+                              face: face, backdrop: backdrop)
+        shareImageQueue.async {
+            let image: UIImage = autoreleasepool { HadithShareCard.compose(input) }
+            DispatchQueue.main.async {
+                UIPasteboard.general.image = image
+                CopyConfirmation.shared.show()
+            }
+        }
     }
 
     /// Renders off the main thread on a serial queue, ShareAyah's way, so a choice never hitches the sheet.
     private func generatePreviewImage(completion: @escaping (UIImage) -> Void = { _ in }) {
+        // A selection past the image limit is text only (see `imageAllowed`); nothing to draw.
+        guard imageAllowed else { return }
         let input = renderInput()
         let generationID = imageGenerationID + 1
         imageGenerationID = generationID

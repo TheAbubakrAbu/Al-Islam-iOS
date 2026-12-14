@@ -451,7 +451,7 @@ enum TipCatalog {
                place: InterfaceText("Adhan tab")),
         AppTip(id: "adhan.optionalpill", area: .adhan, group: InterfaceText("THE PRAYER LIST"), systemImage: "moon.stars",
                title: InterfaceText("Optional times without leaving the tab"),
-               detail: InterfaceText("The Optional Times pill under the prayer list turns on Duhaa, Islamic Midnight, and the Last Third of the Night right there. They show in the app only, never in widgets."),
+               detail: InterfaceText("The Optional Times pill under the prayer list turns on Duhaa, Islamic Midnight, and the Last Third of the Night right there. Widgets and Apple Watch count down to the ones you turn on."),
                place: InterfaceText("Adhan tab"), destination: .prayerPage(.optionalPrayers), isAvailable: TipCatalog.outsideSimpleMode),
         AppTip(id: "adhan.rakaah", area: .adhan, group: InterfaceText("THE PRAYER LIST"), systemImage: "tablecells",
                title: InterfaceText("A rakah table at hand"),
@@ -472,7 +472,7 @@ enum TipCatalog {
 
         AppTip(id: "adhan.compass", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "location.north.line.fill",
                title: InterfaceText("Enlarge the compass"),
-               detail: InterfaceText("Tap the row with your city and the small compass to enlarge the Qiblah compass. It then shows your coordinates and elevation, and you can feel it: light taps while you are off, firmer ones as you close in, and a distinct one within five degrees."),
+               detail: InterfaceText("Tap the row with your city and the small compass to enlarge the Qiblah compass. It then shows your coordinates and elevation, and you can feel it: light taps while you are off, firmer ones as you close in, and a distinct one within five degrees. Touch and hold the row and choose View Fullscreen to see the compass full screen."),
                place: InterfaceText("Adhan tab"), tour: true),
         AppTip(id: "adhan.copy", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "doc.on.doc",
                title: InterfaceText("Copy where and when you are"),
@@ -624,7 +624,7 @@ enum TipCatalog {
         AppTip(id: "notif.meanings", area: .notifications, group: InterfaceText("WORDING AND DATES"), systemImage: "textformat",
                title: InterfaceText("Say what the names mean"),
                detail: InterfaceText("Show English Meanings words a notification as \u{201C}Time for Maghrib (sunset)\u{201D}."),
-               place: InterfaceText("Notifications, Prayer Notifications"), destination: .notificationsPage(.prayerReminders), beginner: true),
+               place: InterfaceText("Notifications, Prayer Notifications"), destination: .notificationsPage(.prayerRemindersMore), beginner: true),
         AppTip(id: "notif.daybefore", area: .notifications, group: InterfaceText("WORDING AND DATES"), systemImage: "calendar.badge.exclamationmark",
                title: InterfaceText("Never surprised by Ramadan"),
                detail: InterfaceText("Remind a Day Before sends a heads-up the evening before each Islamic date, so Ramadan, Eid, and the days of fasting do not arrive unannounced."),
@@ -720,7 +720,7 @@ enum TipCatalog {
         AppTip(id: "quran.fitpage", area: .quran, group: InterfaceText("MOVING AROUND"), systemImage: "rectangle.portrait.arrowtriangle.2.inward",
                title: InterfaceText("Pages set like the printed mushaf"),
                detail: InterfaceText("Fit Page to Screen sets each page the way the printed mushaf sets it, the same lines broken at the same words, at the largest size that fits your screen, in your own font and colors."),
-               place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicText)),
+               place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicTextMore)),
 
         AppTip(id: "quran.holdayah", area: .quran, group: InterfaceText("AYAHS AND WORDS"), systemImage: "ellipsis.circle.fill",
                title: InterfaceText("Touch and hold an ayah"),
@@ -745,7 +745,7 @@ enum TipCatalog {
         AppTip(id: "quran.keepopen", area: .quran, group: InterfaceText("AYAHS AND WORDS"), systemImage: "rectangle.stack",
                title: InterfaceText("Keep the actions open"),
                detail: InterfaceText("With Keep Sheet Open on, tafsir and the other tools open on top of an ayah's actions instead of replacing them, so you come back to where you were. Keep Sheet Open While Playing, in the actions themselves, leaves them up while Play This Ayah or Repeat Ayah recites (Play From Ayah still closes them), and Keep Screen On stops the screen from sleeping while they are open."),
-               place: InterfaceText("Quran Settings, Reading View"), destination: .quranPage(.readingView)),
+               place: InterfaceText("Quran Settings, Reading View"), destination: .quranPage(.readingViewMore)),
         AppTip(id: "quran.similar", area: .quran, group: InterfaceText("AYAHS AND WORDS"), systemImage: "arrow.triangle.branch",
                title: InterfaceText("Ayahs that resemble each other"),
                detail: InterfaceText("Similar Ayahs and Mutashabihat, in an ayah's actions, list the ayahs that resemble it and the phrases it shares with others: a help in memorizing."),
@@ -770,11 +770,11 @@ enum TipCatalog {
         AppTip(id: "quran.compare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "rectangle.split.2x1",
                title: InterfaceText("Compare the riwayat"),
                detail: InterfaceText("With Comparison mode on, a riwayah picker sits above the reader's search bar, and an ayah's Compare Ayah sets the readings side by side. The Qiraat Explorer steps through every place the riwayat differ."),
-               place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicText), card: (InterfaceText("Compare Riwayat"), InterfaceText("Read the riwayat side by side and step through where they differ."))),
+               place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicTextMore), card: (InterfaceText("Compare Riwayat"), InterfaceText("Read the riwayat side by side and step through where they differ."))),
         AppTip(id: "quran.bare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "textformat.abc.dottedunderline",
                title: InterfaceText("The text without its marks"),
                detail: InterfaceText("Hide Arabic Tashkeel and Hide Arabic Dots show the words the way the earliest mushafs were written, across every riwayah."),
-               place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicText)),
+               place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicTextMore)),
 
         AppTip(id: "quran.refs", area: .quran, group: InterfaceText("SEARCH"), systemImage: "magnifyingglass",
                title: InterfaceText("Search understands references"),
@@ -1154,7 +1154,7 @@ enum TipCatalog {
         #else
         let extras = InterfaceText("extras like Need a Hand? step aside")
         #endif
-        return InterfaceText { "Simple Mode keeps each tab to its essentials. Shortcuts move into a ⋯ menu at the top of the tab or into Settings, and \(extras[$0]). Nothing is turned off, and turning it back off brings everything back. What Moves Where, on the Simple Mode page, lists every shortcut and where it went." }
+        return InterfaceText { "Simple Mode keeps each tab to its essentials. Shortcuts move into a ⋯ menu at the top of the tab or into Settings, and \(extras[$0]). Nothing is turned off, and turning it back off brings everything back. The Simple Mode page in Settings lists every shortcut and where it went." }
     }
 
     /// The tabs with a Need a Hand? capsule (`TabHelpCapsules`, HelpDoors.swift), in tab-bar order.
@@ -1221,7 +1221,7 @@ enum TipCatalog {
         AppTip(id: "app.simple", area: .app, group: InterfaceText("FINDING THINGS"), systemImage: "rectangle.compress.vertical",
                title: InterfaceText("Too much on screen? Simple Mode"),
                detail: simpleModeDetail,
-               place: InterfaceText("Settings tab, under the settings"), destination: .simpleMode, beginner: true),
+               place: InterfaceText("Settings tab, Simple Mode"), destination: .simpleMode, beginner: true),
 
         AppTip(id: "app.search", area: .app, group: InterfaceText("FINDING THINGS"), systemImage: "magnifyingglass",
                title: InterfaceText("Search every setting"),
@@ -1353,6 +1353,68 @@ struct TipsSection: View {
         // drops the two lists the way it drops the root's ONLY IN AL-ISLAM cards: every setting in
         // them is still on its own page and in the search.
         .hiddenInSimple(.pageTipsRows)
+    }
+}
+
+// MARK: - Help & Tips
+
+extension TipArea {
+    /// The tab whose Need a Hand? questions this area's Help & Tips page carries: the four tabs map
+    /// across by name; Notifications and the app as a whole have no tab of their own, so nil.
+    var helpDoorArea: HelpDoorArea? {
+        HelpDoorArea(rawValue: rawValue)
+    }
+}
+
+/// The last row of every area's settings page (Docs/Product/Settings Redesign Design.md, 2026-12-13):
+/// one door to what DISCOVER and NEED A HAND? held there, which had taken about half of each page.
+/// Simple Mode hides both of those (`.pageTipsRows`, `.pageHelpDoors`), so it hides the door too
+/// rather than open an empty page.
+struct HelpAndTipsRow: View {
+    private let settings = Settings.shared
+    @ObservedObject private var systemSettings = SystemSettings.shared
+    let area: TipArea
+    var resolve: (SettingsSearchEntry.Destination) -> AnyView? = { _ in nil }
+
+    private var isEmpty: Bool {
+        settings.hides(.pageTipsRows) && (area.helpDoorArea == nil || settings.hides(.pageHelpDoors))
+    }
+
+    var body: some View {
+        if !isEmpty {
+            Section {
+                NavigationLink(destination: LazyDestination { HelpAndTipsView(area: area, resolve: resolve) }) {
+                    SettingsRowLabel(title: String(localized: "Help & Tips"), systemImage: "questionmark.circle.fill",
+                                     subtitle: area.helpDoorArea == nil
+                                        ? String(localized: "Tips and the feature lists")
+                                        : String(localized: "The tutorial, tips and quick answers"),
+                                     tint: area.tint, secondaryTint: area.secondaryTint)
+                }
+                .tint(settings.accentColor.color)
+            }
+        }
+    }
+}
+
+/// An area's Help & Tips page: its DISCOVER section (the tutorial, its tips, the two feature lists),
+/// then its tab's NEED A HAND? questions with their switch, exactly as they stood on the page.
+struct HelpAndTipsView: View {
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    let area: TipArea
+    var resolve: (SettingsSearchEntry.Destination) -> AnyView? = { _ in nil }
+
+    var body: some View {
+        List {
+            Group {
+                TipsSection(area: area, resolve: resolve)
+                if let doorArea = area.helpDoorArea {
+                    HelpDoorsSettingsSection(area: doorArea)
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Help & Tips")
     }
 }
 
@@ -1785,6 +1847,14 @@ struct TipsHubView: View {
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @State private var query = ""
     @State private var barsCollapsed = false
+    /// The spotlight card tapped, and its push: non-nil while its page is pushing or pushed.
+    @State private var openedTip: AppTip?
+
+    /// `pushDestination` needs iOS 16; iOS 15 draws the cards as rows of links instead.
+    private var canPushProgrammatically: Bool {
+        if #available(iOS 16.0, *) { return true }
+        return false
+    }
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -1797,7 +1867,12 @@ struct TipsHubView: View {
         List {
             Group {
                 if trimmedQuery.isEmpty {
-                    Section(footer: Text("Each settings page opens with its own list too, and every list has a tour.")) {
+                    SettingsSpotlightSection(rows: !canPushProgrammatically) { tip in
+                        guard tip.destination != nil, openedTip == nil else { return }
+                        openedTip = tip
+                    }
+
+                    Section(footer: Text("Each settings page has its own list too, under Help & Tips, and every list has a tour.")) {
                         ForEach(TipArea.offered) { area in
                             NavigationLink(destination: LazyDestination { TipsView(area: area) }) {
                                 SettingsRowLabel(title: area.title, systemImage: area.systemImage,
@@ -1841,6 +1916,16 @@ struct TipsHubView: View {
             .padding(.bottom, BottomBarCushion.standard)
             .background(Color.white.opacity(0.00001))
         }
+        // A card without a destination is never raised (above), so the empty branch is the floor
+        // `EmptyDoor` is everywhere: it closes rather than leaving a blank page.
+        .pushDestination(item: $openedTip) { tip in
+            if let destination = tip.destination {
+                SettingsSearchDestinationView.view(for: destination)
+                    .revealsAdvancedSettings(tip.advanced)
+            } else {
+                EmptyDoor { openedTip = nil }
+            }
+        }
         .navigationTitle("Tips & Tricks")
     }
 }
@@ -1852,81 +1937,67 @@ struct TipsHubView: View {
 /// tracker's pause lives on a history page, Highlight Themes behind a row named MORE.
 ///
 /// The cards are Buttons feeding ONE destination, never a link apiece: several NavigationLinks inside
-/// one List row all fire on any tap (see `one-link-per-list-row`). On iPhone that is a `pushDestination`
-/// on the list; in the iPad/Mac sidebar, where a push would land inside the narrow column, it is the
-/// split's detail column (`SettingsDestination.spotlight`). Only iOS 15, which has neither, takes
-/// `rows: true`: the same tips as ordinary rows.
+/// one List row all fire on any tap (see `one-link-per-list-row`). That is a `pushDestination` on the
+/// Tips & Tricks page's list. Only iOS 15, which has none, takes `rows: true`: the same tips as
+/// ordinary rows. They led the Settings home from 2026-09-20 until 2026-12-13, when the home became
+/// three short cards of doors and they moved to the head of the page its Tips & Tricks row opens.
 struct SettingsSpotlightSection: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     /// True for the fallback shape: one settings row per tip.
     let rows: Bool
-    /// The card whose screen fills the iPad/Mac detail column. It wears the ring every sidebar grid
-    /// marks its open tile with (`gridSelectionRing`), since the hub rows drop their highlight then.
-    var selectedTipID: String? = nil
-    /// Opens a card: the iPhone push (`SettingsView.spotlightTarget`) or the split's detail column.
+    /// Opens a card: the page's one push.
     var open: (AppTip) -> Void = { _ in }
 
     var body: some View {
         let tips = TipCatalog.spotlight
-        // Simple Mode keeps the one row to every tip and leaves the thirteen cards out
-        // (Docs/Product/Simple Mode Guide.md).
-        Section(header: SectionIconHeader(settings.hides(.spotlightCards) ? String(localized: "TIPS & TRICKS") : String(localized: "ONLY IN \(AppIdentifiers.displayName.localizedUppercase)"), icon: "lightbulb.fill")) {
-            if settings.hides(.spotlightCards) {
-                EmptyView()
-            } else if rows {
-                // A tip with nowhere to go is left out before the ForEach (see `OneRow`).
-                ForEach(tips.paired { $0.destination }, id: \.item.id) { pair in
-                    let tip = pair.item
-                    let destination = pair.found
-                    NavigationLink(destination: LazyDestination {
-                        SettingsSearchDestinationView.view(for: destination)
-                            .revealsAdvancedSettings(tip.advanced)
-                    }) {
-                        // The card's short title: the tip's own is written for a list row with
-                        // room to wrap, and truncated in these rows when the iPad sidebar still
-                        // used them ("Traveling mode turns its...").
-                        SettingsRowLabel(title: tip.card?.title ?? tip.title, systemImage: tip.systemImage,
-                                         subtitle: tip.place,
-                                         tint: tip.area.tint, secondaryTint: tip.area.secondaryTint)
-                    }
-                    .tint(settings.accentColor.color)
-                }
-            } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: 10) {
-                        ForEach(tips) { tip in
-                            Button {
-                                settings.hapticFeedback()
-                                open(tip)
-                            } label: {
-                                SpotlightCard(tip: tip)
-                                    .gridSelectionRing(tip.id == selectedTipID, cornerRadius: SpotlightCard.cornerRadius)
-                            }
-                            .buttonStyle(.plain)
+        // Simple Mode leaves the thirteen cards out (Docs/Product/Simple Mode Guide.md); the lists
+        // below them stay.
+        if !settings.hides(.spotlightCards) {
+            Section(header: Text("ONLY IN \(AppIdentifiers.displayName.localizedUppercase)")) {
+                if rows {
+                    // A tip with nowhere to go is left out before the ForEach (see `OneRow`).
+                    ForEach(tips.paired { $0.destination }, id: \.item.id) { pair in
+                        let tip = pair.item
+                        let destination = pair.found
+                        NavigationLink(destination: LazyDestination {
+                            SettingsSearchDestinationView.view(for: destination)
+                                .revealsAdvancedSettings(tip.advanced)
+                        }) {
+                            // The card's short title: the tip's own is written for a list row with
+                            // room to wrap, and truncated in these rows when the iPad sidebar still
+                            // used them ("Traveling mode turns its...").
+                            SettingsRowLabel(title: tip.card?.title ?? tip.title, systemImage: tip.systemImage,
+                                             subtitle: tip.place,
+                                             tint: tip.area.tint, secondaryTint: tip.area.secondaryTint)
                         }
+                        .tint(settings.accentColor.color)
                     }
-                    // Every card the tallest card's height: they are all 176 pt at the default sizes,
-                    // and grow with the text at the accessibility sizes (`SpotlightCard.grows`).
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 2)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: 10) {
+                            ForEach(tips) { tip in
+                                Button {
+                                    settings.hapticFeedback()
+                                    open(tip)
+                                } label: {
+                                    SpotlightCard(tip: tip)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        // Every card the tallest card's height: they are all 176 pt at the default sizes,
+                        // and grow with the text at the accessibility sizes (`SpotlightCard.grows`).
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 2)
+                    }
+                    // Edge to edge inside the section's card, so the strip scrolls under its corners
+                    // instead of stopping short of them.
+                    .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
                 }
-                // Edge to edge inside the section's card, so the strip scrolls under its corners
-                // instead of stopping short of them.
-                .listRowInsets(EdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0))
             }
-
-            NavigationLink(destination: LazyDestination { TipsHubView() }) {
-                SettingsRowLabel(title: String(localized: "All Tips & Tricks"), systemImage: "lightbulb.fill",
-                                 subtitle: String(localized: "\(TipCatalog.all.filter { $0.isAvailable() }.count) things that are easy to miss"),
-                                 tint: SettingsTint.appearance)
-            }
-            .tint(settings.accentColor.color)
-
-            // Every tab's tutorial, the welcome and the launch screen (2026-12-01, TabTutorials.swift).
-            TutorialsSettingsRow()
         }
     }
 }

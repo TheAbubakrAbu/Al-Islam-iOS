@@ -323,7 +323,7 @@ enum TutorialCatalog {
                      place: InterfaceText("Quran tab")),
         TutorialStep(id: "quran.further", tab: .quran, systemImage: "lightbulb.fill",
                      title: InterfaceText("Go further"),
-                     detail: InterfaceText("“Arabic Font” and “Arabic Font Size” are on Arabic Text, with “Show Riwayah / Qiraah” for the other readings. Tips & Tricks has everything else the Quran can do, each with where to find it."),
+                     detail: InterfaceText("“Arabic Font” and the text size are on Arabic Text, and “Show Riwayah / Qiraah”, for the other readings, is under its More Options. Tips & Tricks has everything else the Quran can do, each with where to find it."),
                      place: InterfaceText("Settings › Quran Settings › Arabic Text"),
                      actions: [.tips(.quran), .setting(.quranPage(.arabicText), label: InterfaceText("Arabic Text"))]),
         reopen(.quran),
@@ -808,8 +808,8 @@ struct TutorialDoorRow: View {
 /// Every tab's tutorial on one page, with the two things the app shows when it opens: the launch screen
 /// and the welcome (Abu, 2026-12-01: "make a tutorials screen that has each tutorial as well as show
 /// splash screen and launch screen"). Opened from the Settings root under All Tips & Tricks, from each
-/// tutorial's last card, and from settings search. The two replays are the same as Look and Feel's
-/// WHEN THE APP OPENS rows (`RootAppearance.replayLaunch`).
+/// tutorial's last card, and from settings search. The two replays are `ReplayLaunchRows`, which Look
+/// and Feel's More Options shows too.
 struct TutorialsSettingsView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -827,10 +827,7 @@ struct TutorialsSettingsView: View {
             }
 
             Section {
-                replayRow(String(localized: "Play the Launch Screen"), systemImage: "play.circle.fill",
-                          subtitle: String(localized: "The opening animation, as when the app starts"), welcome: false)
-                replayRow(String(localized: "Show the Welcome Again"), systemImage: "hand.wave.fill",
-                          subtitle: String(localized: "The first-launch pages, on your own settings"), welcome: true)
+                ReplayLaunchRows()
             } header: {
                 Text("WHEN THE APP OPENS")
             }
@@ -839,31 +836,29 @@ struct TutorialsSettingsView: View {
         .navigationTitle("Tutorials")
         .navigationBarTitleDisplayMode(.inline)
     }
+}
 
-    /// A Button, since it pushes nothing: the root raises its launch cover over the app.
-    private func replayRow(_ title: String, systemImage: String, subtitle: String, welcome: Bool) -> some View {
+/// Play the Launch Screen and Show the Welcome Again, on Tutorials and on Look and Feel's More
+/// Options (Abu, 2026-11-29: "Option to reopen splash and launch screen"). Actions, not doors: they
+/// push nothing, the root raises its launch cover over the app and lifts it back onto this page
+/// (`RootAppearance.replayLaunch`), the welcome's pages opening on the reader's own settings.
+struct ReplayLaunchRows: View {
+    private let settings = Settings.shared
+
+    var body: some View {
+        row(String(localized: "Play the Launch Screen"), systemImage: "play.circle",
+            caption: String(localized: "The opening animation, as when the app starts"), welcome: false)
+        row(String(localized: "Show the Welcome Again"), systemImage: "hand.wave",
+            caption: String(localized: "The first-launch pages, on your own settings"), welcome: true)
+    }
+
+    private func row(_ title: String, systemImage: String, caption: String, welcome: Bool) -> some View {
         Button {
             settings.hapticFeedback()
             RootAppearance.shared.replayLaunch(welcome: welcome)
         } label: {
-            SettingsRowLabel(title: title, systemImage: systemImage, subtitle: subtitle)
-                .contentShape(Rectangle())
+            SettingsActionLabel(title: title, systemImage: systemImage, caption: caption)
         }
-        .buttonStyle(.plain)
-    }
-}
-
-/// The Settings root's door to `TutorialsSettingsView`, under All Tips & Tricks.
-struct TutorialsSettingsRow: View {
-    private let settings = Settings.shared
-
-    var body: some View {
-        NavigationLink(destination: LazyDestination { TutorialsSettingsView() }) {
-            SettingsRowLabel(title: String(localized: "Tutorials"), systemImage: TutorialTab.doorSymbol,
-                             subtitle: String(localized: "Each tab from the basics, the welcome and the launch screen"),
-                             tint: SettingsTint.appearance)
-        }
-        .tint(settings.accentColor.color)
     }
 }
 

@@ -1459,14 +1459,14 @@ struct TajweedHamzatulWaslView: View {
                                       title: String(localized: "Dot, as in the Maghribi mushafs"),
                                       caption: String(localized: "The first alif carries the kasrah of سَبِّحِ, and the ring below says to start on “i”: ism. The second carries the fatḥah of رَبِّكَ, and the dot above says to start on “a”: al-aʿlā."))
 
-                    ArticleParagraph(verbatim: String(localized: "You can choose how the app writes it, on every riwayah: Quran Settings → Arabic Text → Hamzat al-WaSl. Follow the Print writes each riwayah the way its own mushaf does, Saad puts the small ṣād on every one, and Dot uses the Maghribi marks on every one."))
+                    ArticleParagraph(verbatim: String(localized: "You can choose how the app writes it, on every riwayah: Quran Settings → Arabic Text → More Options → Hamzat al-WaSl. Follow the Print writes each riwayah the way its own mushaf does, Saad puts the small ṣād on every one, and Dot uses the Maghribi marks on every one."))
 
                     #if os(iOS) && HAS_QURAN
                     NavigationLink(destination: LazyDestination {
-                        SettingsSearchDestinationView.view(for: .quranPage(.arabicText))
+                        SettingsSearchDestinationView.view(for: .quranPage(.arabicTextMore))
                     }) {
                         SettingsRowLabel(title: String(localized: "Hamzat al-WaSl"), systemImage: "textformat",
-                                         subtitle: String(localized: "Arabic Text"))
+                                         subtitle: String(localized: "Arabic Text, More Options"))
                     }
                     #endif
                 }

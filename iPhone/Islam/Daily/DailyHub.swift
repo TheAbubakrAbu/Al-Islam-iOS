@@ -514,6 +514,8 @@ struct DailyHubView: View {
 
 /// A run of views laid out left to right, wrapping onto new lines where the width runs out: the Today
 /// cards' capsules, which fit one line in English and need two in a longer language or a larger text size.
+/// A view wider than a whole line gets the line's width and wraps inside itself, and its line grows to
+/// its full height (a grammar card's long Quran block at a large Arabic size was cut off at one line).
 @available(iOS 16.0, *)
 struct WrappingHStack: Layout {
     var spacing: CGFloat = 8
@@ -536,11 +538,10 @@ struct WrappingHStack: Layout {
             case .trailing: x = bounds.maxX - line.width
             default: x = bounds.minX
             }
-            for index in line.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
+            for (index, size) in zip(line.indices, line.sizes) {
                 subviews[index].place(at: CGPoint(x: x, y: y + (line.height - size.height) / 2),
-                                      proposal: ProposedViewSize(width: min(size.width, bounds.width), height: size.height))
-                x += min(size.width, bounds.width) + spacing
+                                      proposal: ProposedViewSize(width: size.width, height: size.height))
+                x += size.width + spacing
             }
             y += line.height + lineSpacing
         }
@@ -548,24 +549,33 @@ struct WrappingHStack: Layout {
 
     private struct Line {
         var indices: [Int] = []
+        var sizes: [CGSize] = []
         var width: CGFloat = 0
         var height: CGFloat = 0
+    }
+
+    /// The view's one-line size, or, when that is wider than a line, its size wrapped to the line's width.
+    private func size(of subview: LayoutSubview, width: CGFloat) -> CGSize {
+        let natural = subview.sizeThatFits(.unspecified)
+        guard natural.width > width, width.isFinite else { return natural }
+        let wrapped = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return CGSize(width: min(wrapped.width, width), height: wrapped.height)
     }
 
     private func lines(for subviews: Subviews, width: CGFloat) -> [Line] {
         var lines: [Line] = []
         var current = Line()
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
-            let itemWidth = min(size.width, width)
-            let needed = current.indices.isEmpty ? itemWidth : current.width + spacing + itemWidth
+            let size = size(of: subviews[index], width: width)
+            let needed = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             if !current.indices.isEmpty, needed > width {
                 lines.append(current)
                 current = Line()
             }
-            current.width = current.indices.isEmpty ? itemWidth : current.width + spacing + itemWidth
+            current.width = current.indices.isEmpty ? size.width : current.width + spacing + size.width
             current.height = max(current.height, size.height)
             current.indices.append(index)
+            current.sizes.append(size)
         }
         if !current.indices.isEmpty { lines.append(current) }
         return lines

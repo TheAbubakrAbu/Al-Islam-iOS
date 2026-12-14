@@ -28,11 +28,12 @@ final class HadithUserData: ObservableObject {
         if let data = UserDefaults.standard.data(forKey: Self.bookmarksKey),
            let decoded = UserDataRescue.decodeList(HadithBookmark.self, from: data, key: Self.bookmarksKey) {
             bookmarks = decoded
-            // didSet does not fire inside init - seed the lookup index by hand.
+            // didSet does not fire inside init - seed the lookup index and the ordered list by hand.
             bookmarksByKey = Dictionary(
                 decoded.map { ("\($0.slug)|\($0.idInBook)", $0) },
                 uniquingKeysWith: { first, _ in first }
             )
+            bookmarksInCollectionOrder = Self.inCollectionOrder(decoded)
         }
         storageObserver = StoredContentObserver(reload: { HadithUserData.shared.reloadFromStorage() })
     }
@@ -64,6 +65,20 @@ final class HadithUserData: ObservableObject {
                 bookmarks.map { ("\($0.slug)|\($0.idInBook)", $0) },
                 uniquingKeysWith: { first, _ in first }
             )
+            bookmarksInCollectionOrder = Self.inCollectionOrder(bookmarks)
+        }
+    }
+
+    /// The bookmarks as the Hadith tab lists them: book by book in the shelf's order, each book's in
+    /// its own order, the way the Quran tab lists its bookmarks in mushaf order (2026-12-13; the tab
+    /// listed them newest first until then). Kept beside `bookmarks`, so no view body sorts.
+    private(set) var bookmarksInCollectionOrder: [HadithBookmark] = []
+
+    private static func inCollectionOrder(_ bookmarks: [HadithBookmark]) -> [HadithBookmark] {
+        let shelf = Dictionary(uniqueKeysWithValues: HadithCatalogBook.all.enumerated().map { ($1.slug, $0) })
+        return bookmarks.sorted {
+            let (left, right) = (shelf[$0.slug] ?? Int.max, shelf[$1.slug] ?? Int.max)
+            return left != right ? left < right : $0.idInBook < $1.idInBook
         }
     }
 
@@ -153,10 +168,38 @@ final class HadithUserData: ObservableObject {
         persistBookmarks()
     }
 
+    // MARK: Highlights (the bookmarked-ayah rule: a highlight is a color ON a bookmark)
+
+    func highlight(slug: String, idInBook: Int) -> AyahHighlightColor? {
+        bookmarksByKey["\(slug)|\(idInBook)"]?.highlight
+    }
+
+    /// Sets (or with `nil`, clears) the highlight, `Settings.setBookmarkHighlight` for a hadith:
+    /// a hadith that isn't bookmarked is bookmarked first, and clearing keeps the bookmark.
+    func setHighlight(book: HadithCatalogBook, hadith: HadithBookData.Hadith, color: AyahHighlightColor?) {
+        if !isBookmarked(slug: book.slug, idInBook: hadith.idInBook) {
+            guard color != nil else { return }
+            toggleBookmark(book: book, hadith: hadith)
+        }
+        setHighlight(slug: book.slug, idInBook: hadith.idInBook, color: color)
+    }
+
+    /// The same on a hadith already bookmarked (the bookmark rows, which hold no full hadith).
+    func setHighlight(slug: String, idInBook: Int, color: AyahHighlightColor?) {
+        guard let index = bookmarks.firstIndex(where: { $0.slug == slug && $0.idInBook == idInBook }),
+              bookmarks[index].highlight != color else { return }
+        bookmarks[index].highlight = color
+        persistBookmarks()
+    }
+
     private func persistBookmarks() {
         if let data = try? JSONEncoder().encode(bookmarks) {
             UserDefaults.standard.set(data, forKey: Self.bookmarksKey)
         }
+        #if os(iOS)
+        // The Chosen Hadith widget picks from the bookmarks, notes included.
+        HadithWidgetFeed.refresh(.bookmarks)
+        #endif
     }
 
     // MARK: One-shot citation refresh (driven by HadithStore's migration)
@@ -181,7 +224,8 @@ final class HadithUserData: ObservableObject {
                 englishPreview: old.englishPreview,
                 note: old.note,
                 citation: update.citation,
-                createdAt: old.createdAt
+                createdAt: old.createdAt,
+                highlightRaw: old.highlightRaw
             )
             changed = true
         }
@@ -568,6 +612,9 @@ final class HadithStore: ObservableObject {
         )
         lastReadByBook[book.slug] = entry
         persistLastRead()
+        #if os(iOS)
+        HadithWidgetFeed.refresh(.lastRead)
+        #endif
     }
 
     private func persistLastRead() {
@@ -985,6 +1032,11 @@ final class HadithStore: ObservableObject {
     private func resolveDaily(force: Bool) async {
         let dayKey = Settings.shared.dailyDayKey()
         if !force, dailyPreparedForDay == dayKey, daily != nil { return }
+        #if os(iOS)
+        // A resolve that got this far set the day's pick (a new day, a shuffle, a launch): the Hadith
+        // of the Day widget follows. Past the early return, so a same-day ask writes nothing.
+        defer { HadithWidgetFeed.refresh(.daily) }
+        #endif
 
         // 1. A shuffle override for today wins.
         if let ref = parseDailyRef(UserDefaults.standard.string(forKey: Self.dailyOverrideKey), dayKey: dayKey),
@@ -1011,18 +1063,11 @@ final class HadithStore: ObservableObject {
 
         // 3. Deterministic pick across the whole library - the day chooses the book, then the hadith
         //    within it, so only ONE book ever has to open.
-        let available = HadithCatalogBook.all
         // The daily day's number, not the calendar day's: a first resolve before Fajr filed today's
         // pick under yesterday's key and the hadith repeated (A10).
         let day = Settings.shared.dailyDayIndex()
-        for offset in 0..<available.count {
-            let candidate = available[(day + offset) % available.count]
-            guard let data = book(candidate) else { continue }
-            // OFF-MAIN, always: the worthiness filter reads the text of every hadith in the book, and
-            // over the packs that means decompressing all of it. On the main actor this ran at launch,
-            // behind the first frame. It returns a row, not a hadith, so nothing crosses back but an Int.
-            guard let pickedRow = await Self.dailyWorthyRow(in: data, index: day) else { continue }
-            let pick = data.hadiths[pickedRow]
+        if let found = await dailyPick(forDay: day) {
+            let (candidate, pick) = (found.book, found.hadith)
             let previews = await Self.previews(of: pick, book: candidate, dayKey: dayKey)
             daily = DailyPick(book: candidate, hadith: pick, arabicPreview: previews.arabic, englishPreview: previews.english)
             dailyPreparedForDay = dayKey
@@ -1032,6 +1077,25 @@ final class HadithStore: ObservableObject {
         }
         daily = nil
         dailyPreparedForDay = dayKey
+    }
+
+    /// The day's own pick, with no shuffle and nothing stored: the day chooses the book, then the
+    /// hadith within it, so only ONE book ever has to open. Today's card (`resolveDaily`) and the
+    /// Hadith of the Day widget's days ahead (`HadithWidgetFeed`) both come from here, so the widget
+    /// shows tomorrow what the app will.
+    func dailyPick(forDay day: Int) async -> (book: HadithCatalogBook, hadith: HadithBookData.Hadith)? {
+        let available = HadithCatalogBook.all
+        guard !available.isEmpty else { return nil }
+        for offset in 0..<available.count {
+            let candidate = available[(((day + offset) % available.count) + available.count) % available.count]
+            guard let data = book(candidate) else { continue }
+            // OFF-MAIN, always: the worthiness filter reads the text of every hadith in the book, and
+            // over the packs that means decompressing all of it. On the main actor this ran at launch,
+            // behind the first frame. It returns a row, not a hadith, so nothing crosses back but an Int.
+            guard let pickedRow = await Self.dailyWorthyRow(in: data, index: day) else { continue }
+            return (candidate, data.hadiths[pickedRow])
+        }
+        return nil
     }
 
     /// The card's two previews: from today's history entry when it already names this hadith (the
@@ -1051,17 +1115,23 @@ final class HadithStore: ObservableObject {
 
     /// A GENUINELY random hadith from any collection, stored as today's override.
     func shuffleDailyHadith() async {
+        guard let (candidate, pick) = await randomHadith() else { return }
+        // Filed under the DAILY day `resolveDaily` compares against: under the calendar day a
+        // shuffle before Fajr did nothing, and after Fajr yesterday's shuffle replaced the new
+        // day's hadith (Quality Guide A10).
+        UserDefaults.standard.set("\(Settings.shared.dailyDayKey())|\(candidate.slug)|\(pick.idInBook)", forKey: Self.dailyOverrideKey)
+        await prepareDailyHadith(force: true)?.value
+    }
+
+    /// A random hadith from the daily pool (short, gentle, with text in every script), in a random
+    /// collection: the shuffle's pick, and the Random Hadith action's (HadithShortcuts.swift).
+    func randomHadith() async -> (book: HadithCatalogBook, hadith: HadithBookData.Hadith)? {
         for candidate in HadithCatalogBook.all.shuffled() {
             guard let data = book(candidate) else { continue }
             guard let pickedRow = await Self.dailyWorthyRow(in: data, index: nil) else { continue }
-            let pick = data.hadiths[pickedRow]
-            // Filed under the DAILY day `resolveDaily` compares against: under the calendar day a
-            // shuffle before Fajr did nothing, and after Fajr yesterday's shuffle replaced the new
-            // day's hadith (Quality Guide A10).
-            UserDefaults.standard.set("\(Settings.shared.dailyDayKey())|\(candidate.slug)|\(pick.idInBook)", forKey: Self.dailyOverrideKey)
-            await prepareDailyHadith(force: true)?.value
-            return
+            return (candidate, data.hadiths[pickedRow])
         }
+        return nil
     }
 
     /// The row of a daily-worthy hadith in this book: the `index`-th one deterministically, or a

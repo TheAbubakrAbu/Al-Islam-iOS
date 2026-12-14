@@ -21,6 +21,7 @@ import LinkPresentation
 // The grammar (every value is validated on the way in, a link can carry anything):
 //
 //   quran=2            a surah                 quran=2:255        an ayah
+//   quran=2:255&to=257 a run of ayahs          hadith=bukhari&chapter=11   a chapter of a book
 //   hadith=bukhari     a book                  hadith=muslim:8a   a hadith, by the number readers cite
 //   article=pillars.shahadah                   an article of Pillars & Beliefs, How-To or Proving Islam
 //   sunnah=<id>  prophecy=<id>  sign=<id>  miracle=<slug>         a page of those four libraries
@@ -39,6 +40,10 @@ import LinkPresentation
 // with no citation, or the row number in a book that cites nothing. `id-<n>` is the row itself, used
 // only when the printed number does not lead back to the same row.
 //
+// A run of ayahs and a chapter are the older link plus a second pair (`to=`, `chapter=`): a build from
+// before them reads the first pair it knows and skips the rest, so it still opens the first ayah or the
+// book instead of nothing. Typed by hand, "quran=2:255-257" and "hadith=bukhari:ch-11" read too.
+//
 // The parser also reads the pair as a PATH (`.../alislam/quran/2/255`, `alislam://quran/2/255`) and
 // as a fragment, so the web address can move to path form later without stranding older builds.
 
@@ -47,7 +52,11 @@ enum AppLink: Equatable {
     case tab(String)
     case surah(Int)
     case ayah(surah: Int, ayah: Int)
+    /// A run of ayahs in one surah, `from` before `to` (a share of several ayahs, Select Ayahs).
+    case ayahRange(surah: Int, from: Int, to: Int)
     case hadithBook(slug: String)
+    /// A chapter of a book, by `HadithBookData.Chapter.id` (what chapter favorites keep).
+    case hadithChapter(slug: String, chapter: Int)
     case hadith(slug: String, reference: String)
     /// `IslamArticleEntry.linkKey`: "pillars.shahadah".
     case article(String)
@@ -92,8 +101,8 @@ enum AppLink: Equatable {
     var key: String {
         switch self {
         case .tab: return "tab"
-        case .surah, .ayah: return "quran"
-        case .hadithBook, .hadith: return "hadith"
+        case .surah, .ayah, .ayahRange: return "quran"
+        case .hadithBook, .hadithChapter, .hadith: return "hadith"
         case .article: return "article"
         case .sunnah: return "sunnah"
         case .prophecy: return "prophecy"
@@ -120,7 +129,9 @@ enum AppLink: Equatable {
         case .tab(let name): return name
         case .surah(let surah): return String(surah)
         case .ayah(let surah, let ayah): return "\(surah):\(ayah)"
+        case .ayahRange(let surah, let from, let to): return "\(surah):\(from)-\(to)"
         case .hadithBook(let slug): return slug
+        case .hadithChapter(let slug, let chapter): return "\(slug):ch-\(chapter)"
         case .hadith(let slug, let reference): return "\(slug):\(reference)"
         case .article(let key): return key
         case .sunnah(let id), .prophecy(let id), .prophetMiracle(let id), .miracle(let id): return id
@@ -153,13 +164,20 @@ enum AppLink: Equatable {
         case "quran", "ayah", "surah":
             // "2:255", and the separators a path or a hand-typed link arrives with. "ayah" (the
             // widgets' word) names an ayah and "surah" a surah; "quran" is either.
+            // A third part, after a dash only, is a run's last ayah ("2:255-257").
             let parts = value.split(whereSeparator: { ":/.-".contains($0) })
-            let wanted = key.lowercased() == "ayah" ? 2...2 : key.lowercased() == "surah" ? 1...1 : 1...2
+            let wanted = key.lowercased() == "ayah" ? 2...3 : key.lowercased() == "surah" ? 1...1 : 1...3
             guard wanted.contains(parts.count), let surah = Self.number(parts[0]), (1...114).contains(surah) else { return nil }
-            if parts.count == 2 {
+            if parts.count == 3, value.last(where: { ":/.-".contains($0) }) != "-" { return nil }
+            if parts.count >= 2 {
                 // 286 is the longest surah; the reader clamps to the surah's own count.
                 guard let ayah = Self.number(parts[1]), (1...286).contains(ayah) else { return nil }
-                self = .ayah(surah: surah, ayah: ayah)
+                if parts.count == 3 {
+                    guard let last = Self.number(parts[2]), (1...286).contains(last) else { return nil }
+                    self = Self.ayahs(surah: surah, from: ayah, to: last)
+                } else {
+                    self = .ayah(surah: surah, ayah: ayah)
+                }
             } else {
                 self = .surah(surah)
             }
@@ -172,7 +190,14 @@ enum AppLink: Equatable {
             }
             let slug = String(lowered[..<cut])
             let reference = String(lowered[lowered.index(after: cut)...]).replacingOccurrences(of: "/", with: ":")
-            guard Self.isIdentifier(slug), Self.isHadithReference(reference) else { return nil }
+            guard Self.isIdentifier(slug) else { return nil }
+            // "ch-11": a chapter, the hand-typed form of `hadith=bukhari&chapter=11`.
+            if reference.hasPrefix("ch-") || reference.hasPrefix("ch:") {
+                guard let chapter = Self.number(Substring(reference.dropFirst(3))), chapter >= 1 else { return nil }
+                self = .hadithChapter(slug: slug, chapter: chapter)
+                return
+            }
+            guard Self.isHadithReference(reference) else { return nil }
             self = .hadith(slug: slug, reference: reference)
         case "article":
             guard Self.isIdentifier(value) else { return nil }
@@ -246,6 +271,42 @@ enum AppLink: Equatable {
         }
     }
 
+    /// A run from `from` to `to`, in either order; one ayah when the two are the same.
+    static func ayahs(surah: Int, from: Int, to: Int) -> AppLink {
+        let (first, last) = (min(from, to), max(from, to))
+        return first == last ? .ayah(surah: surah, ayah: first) : .ayahRange(surah: surah, from: first, to: last)
+    }
+
+    /// The pairs a URL carries: one, or for a run of ayahs and a chapter the older link first and the
+    /// pair that narrows it second (see the grammar above), so an older build still lands near it.
+    var queryItems: [URLQueryItem] {
+        switch self {
+        case .ayahRange(let surah, let from, let to):
+            return [URLQueryItem(name: "quran", value: "\(surah):\(from)"), URLQueryItem(name: "to", value: String(to))]
+        case .hadithChapter(let slug, let chapter):
+            return [URLQueryItem(name: "hadith", value: slug), URLQueryItem(name: "chapter", value: String(chapter))]
+        default:
+            return [URLQueryItem(name: key, value: value)]
+        }
+    }
+
+    /// `link` narrowed by the pairs after it: `to=` makes an ayah a run, `chapter=` a book one chapter.
+    private static func narrowed(_ link: AppLink, by items: [URLQueryItem]) -> AppLink {
+        func number(_ name: String) -> Int? {
+            items.first { $0.name.lowercased() == name }?.value.flatMap { Self.number(Substring($0)) }
+        }
+        switch link {
+        case .ayah(let surah, let ayah):
+            guard let last = number("to"), (1...286).contains(last) else { return link }
+            return ayahs(surah: surah, from: ayah, to: last)
+        case .hadithBook(let slug):
+            guard let chapter = number("chapter"), chapter >= 1 else { return link }
+            return .hadithChapter(slug: slug, chapter: chapter)
+        default:
+            return link
+        }
+    }
+
     /// Western digits only, and few of them: `Int("٢")` is nil already, but "0000000000000000002" is not.
     private static func number(_ text: Substring) -> Int? {
         guard !text.isEmpty, text.count <= 5, text.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
@@ -274,7 +335,7 @@ enum AppLink: Equatable {
         components.scheme = "https"
         components.host = AppIdentifiers.linkHost
         components.path = AppIdentifiers.linkPath
-        components.queryItems = [URLQueryItem(name: key, value: value)]
+        components.queryItems = queryItems
         // Every part is validated ASCII from `init(key:value:)`'s alphabet or the constants above.
         return components.url ?? AppIdentifiers.appStoreURL
     }
@@ -285,7 +346,7 @@ enum AppLink: Equatable {
         var components = URLComponents()
         components.scheme = AppIdentifiers.linkScheme
         components.host = "open"
-        components.queryItems = [URLQueryItem(name: key, value: value)]
+        components.queryItems = queryItems
         return components.url
     }
 
@@ -313,7 +374,7 @@ enum AppLink: Equatable {
         // The pair as a query item: the shared form. Other items (a tracker's, a messenger's) are skipped.
         for item in components.queryItems ?? [] {
             if let value = item.value, let link = AppLink(key: item.name, value: value) {
-                self = link
+                self = Self.narrowed(link, by: components.queryItems ?? [])
                 return
             }
         }
@@ -451,6 +512,16 @@ enum AppLinkRouter {
             #else
             navigation.pendingTab = "islam"
             #endif
+        case .ayahRange(let surah, let from, let to):
+            #if HAS_QURAN
+            // The reader opens at the first ayah and takes the run as its selection on arrival
+            // (`AyahArrivalRange`), so the reader sees exactly which ayahs were sent.
+            AyahArrivalRange.shared.set(surahID: surah, from: from, to: to)
+            navigation.open(.ayah(surah, from))
+            #else
+            let _ = to
+            navigation.pendingTab = "islam"
+            #endif
         case .hadithBook(let slug):
             #if HAS_HADITH
             // A book this build does not carry still lands on the shelf.
@@ -475,6 +546,26 @@ enum AppLinkRouter {
                 navigation.pendingHadithBook = slug
             }
             #else
+            navigation.pendingTab = "islam"
+            #endif
+        case .hadithChapter(let slug, let chapterID):
+            #if HAS_HADITH
+            guard let book = HadithCatalogBook.bySlug[slug] else {
+                navigation.pendingTab = "hadith"
+                return
+            }
+            // The chapter opens at its top, through the door a narration takes (its first hadith),
+            // so the stack is Books, Chapters, Hadiths on a phone and the reading column on a Mac.
+            if let data = HadithStore.shared.book(book),
+               let chapter = data.chapters.first(where: { $0.id == chapterID }),
+               let first = data.hadiths(in: chapter).first {
+                navigation.openHadith(slug: slug, idInBook: first.idInBook)
+            } else {
+                // A chapter this build's copy of the book does not have: the book itself.
+                navigation.pendingHadithBook = slug
+            }
+            #else
+            let _ = (slug, chapterID)
             navigation.pendingTab = "islam"
             #endif
         case .article(let key):
@@ -589,8 +680,8 @@ extension AppLink {
     /// the tab it lands on.
     var openTitle: String {
         switch self {
-        case .surah, .ayah, .tafsir, .translations, .qiraah: return OpenInTab.quranTitle
-        case .hadith, .hadithBook, .explanation, .encyclopedia: return OpenInTab.hadithTitle
+        case .surah, .ayah, .ayahRange, .tafsir, .translations, .qiraah: return OpenInTab.quranTitle
+        case .hadith, .hadithBook, .hadithChapter, .explanation, .encyclopedia: return OpenInTab.hadithTitle
         default: return String(localized: "Open")
         }
     }
@@ -598,8 +689,8 @@ extension AppLink {
     /// The symbol of the tab it lands on (see `OpenInTab`).
     var openSystemImage: String {
         switch self {
-        case .surah, .ayah, .tafsir, .translations, .qiraah: return OpenInTab.quranSymbol
-        case .hadith, .hadithBook, .explanation, .encyclopedia: return OpenInTab.hadithSymbol
+        case .surah, .ayah, .ayahRange, .tafsir, .translations, .qiraah: return OpenInTab.quranSymbol
+        case .hadith, .hadithBook, .hadithChapter, .explanation, .encyclopedia: return OpenInTab.hadithSymbol
         default: return "arrow.up.forward.app"
         }
     }
@@ -612,13 +703,13 @@ extension AppLink {
     /// Islam tab) stays for a link that arrives from outside.
     var opensInThisApp: Bool {
         switch self {
-        case .surah, .ayah, .tafsir, .translations, .qiraah:
+        case .surah, .ayah, .ayahRange, .tafsir, .translations, .qiraah:
             #if HAS_QURAN
             return true
             #else
             return false
             #endif
-        case .hadith, .hadithBook, .explanation, .encyclopedia:
+        case .hadith, .hadithBook, .hadithChapter, .explanation, .encyclopedia:
             #if HAS_HADITH
             return true
             #else
@@ -888,6 +979,7 @@ extension AppLink {
     var citationTitle: String {
         switch self {
         case .ayah(let surah, let ayah): return "Quran \(surah):\(ayah)"
+        case .ayahRange(let surah, let from, let to): return "Quran \(surah):\(from)-\(to)"
         case .surah(let surah): return "Quran \(surah)"
         case .hadith(let slug, let reference):
             #if HAS_HADITH

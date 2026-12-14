@@ -93,7 +93,7 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(app.buttons["History"].waitForExistence(timeout: 5), "no History capsule on the Quran tab in Simple Mode")
         XCTAssertFalse(app.buttons["Random Surah"].exists, "the summary still has a Random Surah capsule")
         XCTAssertTrue(openMoreMenu(app, expecting: ["Today"]), "the Quran More menu did not open")
-        XCTAssertTrue(app.buttons["Sort"].waitForExistence(timeout: 5), "the More menu has no Sort")
+        XCTAssertFalse(app.buttons["Sort"].exists, "the More menu still has Sort (the row at the bottom is its home)")
         XCTAssertTrue(app.buttons["Read as Mushaf Pages"].exists || app.buttons["Read as Text List"].exists,
                       "the More menu has no reading-mode switch")
         XCTAssertTrue(app.buttons["Show as Grid"].exists || app.buttons["Show as List"].exists,
@@ -114,7 +114,8 @@ final class SimpleModeUITests: XCTestCase {
         for door in ["History", "Topics", "Planner"] {
             XCTAssertTrue(app.buttons[door].waitForExistence(timeout: 5), "no \(door) capsule under YOUR SUMMARY in Full Mode")
         }
-        XCTAssertTrue(openMoreMenu(app, expecting: ["Sort"]), "the Quran More menu did not open in Full Mode")
+        XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid", "Show as List"]), "the Quran More menu did not open in Full Mode")
+        XCTAssertFalse(app.buttons["Sort"].exists, "the Full Mode More menu still has Sort")
         XCTAssertTrue(app.buttons["Read as Mushaf Pages"].exists || app.buttons["Read as Text List"].exists,
                       "the Full Mode More menu has no reading-mode switch")
         XCTAssertTrue(app.buttons["Show as Grid"].exists || app.buttons["Show as List"].exists,
@@ -157,16 +158,27 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertTrue(opened, "the Last Read line did not open its ayah")
     }
 
-    /// The sort row hides in Simple while the sort is the default, so the ⋯ menu carries a Sort submenu in
-    /// both modes (Simple Mode v2, Task 6).
-    func testQuranMoreMenuHasSort() {
+    /// The sort is the row at the bottom of the Quran tab, in both modes, and nowhere else (Abu,
+    /// 2026-12-13: "get rid of sort top left of Quran just keep it at the bottom and have simple mode
+    /// always have it"). Simple Mode v2's Task 6 had put a copy in the ⋯ menu while Simple hid the row.
+    func testQuranSortIsTheBottomRowInBothModes() {
         for simple in [1, 0] {
             let app = launch(["-launchTabQuran", "-seedBool", "simpleMode=\(simple),quranPageMode=0"])
             XCTAssertTrue(app.buttons["tabMoreMenu"].waitForExistence(timeout: 15),
                           "no More menu on the Quran tab (simpleMode=\(simple))")
-            XCTAssertTrue(openMoreMenu(app, expecting: ["Sort"]), "the Quran More menu did not open (simpleMode=\(simple))")
-            XCTAssertTrue(app.buttons["Sort"].waitForExistence(timeout: 5),
-                          "the Quran More menu has no Sort (simpleMode=\(simple))")
+            // The segment reads "Asc" or, where its accessibility label carries through, "Ascending".
+            let ascending = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label IN %@", ["Asc", "Ascending"])).firstMatch
+            let found = ascending.waitForExistence(timeout: 8)
+            if !found { attachScreenshot("Quran sort row, simpleMode=\(simple)") }
+            XCTAssertTrue(found, "no sort row at the bottom (simpleMode=\(simple))")
+            if found {
+                XCTAssertGreaterThan(ascending.frame.minY, app.frame.height * 0.6,
+                                     "the sort row is not at the bottom (simpleMode=\(simple))")
+            }
+            XCTAssertTrue(openMoreMenu(app, expecting: ["Show as Grid", "Show as List"]),
+                          "the Quran More menu did not open (simpleMode=\(simple))")
+            XCTAssertFalse(app.buttons["Sort"].exists, "the Quran More menu still has Sort (simpleMode=\(simple))")
             app.terminate()
         }
     }
@@ -188,15 +200,17 @@ final class SimpleModeUITests: XCTestCase {
 
     /// The Simple Mode page is the live catalog of what Simple hides and where each thing went (Simple
     /// Mode v2, Task 11): the switch, then one section per surface in the catalog's order, each trim's
-    /// title over its door, in both modes, and no row back to itself. The root's SIMPLE MODE section
-    /// carries the What Moves Where row that pushes it, on the list root and on the grid root.
+    /// title over its door, in both modes, and no row back to itself. The root's GENERAL section
+    /// carries the Simple Mode row that pushes it, on the list root and on the grid root (2026-12-13:
+    /// the switch moved onto the page, and the root's What Moves Where row went with it).
     func testSimpleModePageListsTheCatalog() {
         let door = NSPredicate(format: "label BEGINSWITH 'What Moves Where'")
+        let rootDoor = NSPredicate(format: "label BEGINSWITH 'Simple Mode'")
         for simple in [1, 0] {
             let app = launch(["-launchTabSettings", "-settingsOpen", "simpleMode", "-seedBool", "simpleMode=\(simple)"])
             XCTAssertTrue(app.staticTexts["EVERY TAB"].waitForExistence(timeout: 15),
                           "the Simple Mode page has no EVERY TAB section (simpleMode=\(simple))")
-            XCTAssertTrue(app.switches["Simple Mode"].exists, "the Simple Mode page lost its switch (simpleMode=\(simple))")
+            XCTAssertTrue(app.switches.matching(rootDoor).firstMatch.exists, "the Simple Mode page lost its switch (simpleMode=\(simple))")
             XCTAssertFalse(app.buttons.matching(door).firstMatch.exists,
                            "the Simple Mode page links to itself (simpleMode=\(simple))")
             // The Adhan section's first row, under the eight of EVERY TAB: at most three swipes down.
@@ -242,11 +256,11 @@ final class SimpleModeUITests: XCTestCase {
 
         for grid in [0, 1] {
             let app = launch(["-launchTabSettings", "-seedBool", "simpleMode=1,gridModeSettingsRaw=\(grid)"])
-            XCTAssertTrue(app.staticTexts["SIMPLE MODE"].waitForExistence(timeout: 15) || app.navigationBars["Settings"].exists,
+            XCTAssertTrue(app.staticTexts["GENERAL"].waitForExistence(timeout: 15) || app.navigationBars["Settings"].exists,
                           "the Settings tab did not show its root (grid=\(grid))")
-            let row = app.buttons.matching(door).firstMatch
+            let row = app.buttons.matching(rootDoor).firstMatch
             row.scrollIntoViewIfNeeded(in: app)
-            XCTAssertTrue(row.exists, "the root's SIMPLE MODE section has no What Moves Where row (grid=\(grid))")
+            XCTAssertTrue(row.exists, "the root's GENERAL section has no Simple Mode row (grid=\(grid))")
             // The floating search bar's inset spans the foot of the screen and takes a tap there: on
             // the grid root the row lands at 748 of 874 points, under it, and the first run's tap
             // opened nothing. A slow drag, held at its end so nothing coasts, lifts the row clear.
@@ -259,7 +273,7 @@ final class SimpleModeUITests: XCTestCase {
             attachScreenshot("simple-mode-root-row-grid\(grid)")
             row.tap()
             XCTAssertTrue(app.staticTexts["EVERY TAB"].waitForExistence(timeout: 8),
-                          "What Moves Where did not open the Simple Mode page (grid=\(grid))")
+                          "the Simple Mode row did not open the Simple Mode page (grid=\(grid))")
             app.terminate()
         }
     }
@@ -271,7 +285,14 @@ final class SimpleModeUITests: XCTestCase {
     /// fresh launch shows it off, with the caption naming Simple Mode as the reason.
     func testSimpleModeSwitchFoldsAdvanced() {
         let seed = "advancedSettings_prayerCalculation=1,advancedSettings_naggingMode=1,simpleMode=0,gridModeSettingsRaw=1"
-        let advancedSwitch: (XCUIApplication) -> XCUIElement = { $0.switches["Show Advanced Settings"].firstMatch }
+        // A switch's label is its title then its caption ("Choose Automatically, Picks the method..."),
+        // so it is matched by its start; it sits at the foot of a long page, so the list scrolls to it.
+        let advancedSwitch: (XCUIApplication) -> XCUIElement = { app in
+            _ = app.navigationBars["Prayer Calculation"].waitForExistence(timeout: 15)
+            let toggle = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Show Advanced Settings'")).firstMatch
+            toggle.scrollIntoViewIfNeeded(in: app, tries: 12)
+            return toggle
+        }
 
         // The control: seeded on, nothing tapped, the Prayer Calculation page's switch reads on.
         var app = launch(["-launchTabSettings", "-settingsOpen", "prayerCalculation", "-seedBool", seed])
@@ -280,10 +301,12 @@ final class SimpleModeUITests: XCTestCase {
         attachScreenshot("advanced-fold-control")
         app.terminate()
 
-        // The same seed, then one tap on the Settings root's Simple Mode switch.
-        app = launch(["-launchTabSettings", "-seedBool", seed])
-        let simple = app.switches["Simple Mode"].firstMatch
-        XCTAssertTrue(simple.waitForExistence(timeout: 15), "the Settings root has no Simple Mode switch")
+        // The same seed, then one tap on the Simple Mode page's switch (the root's Simple Mode row
+        // pushes that page since 2026-12-13; the switch is no longer on the root). Matched by its
+        // start: a switch's label can carry its caption after the title.
+        app = launch(["-launchTabSettings", "-settingsOpen", "simpleMode", "-seedBool", seed])
+        let simple = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Simple Mode'")).firstMatch
+        XCTAssertTrue(simple.waitForExistence(timeout: 15), "the Simple Mode page has no Simple Mode switch")
         simple.scrollIntoViewIfNeeded(in: app)
         // The floating search bar's inset takes a tap at the foot of the screen (see the What Moves
         // Where row above): lift the switch clear first.

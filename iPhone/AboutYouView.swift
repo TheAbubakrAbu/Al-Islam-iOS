@@ -506,7 +506,8 @@ struct AboutYouSettingsView: View {
                 }
 
                 if settings.userBackground?.wantsStartHere == true {
-                    Section(header: Text("START HERE")) {
+                    Section(header: Text("START HERE"),
+                            footer: Text("It ticks off each step as you open it. It does not change which tab the app opens on.")) {
                         // Was "Start Here on the Islam Tab", which reads as "start the app on
                         // the Islam tab" (Abu read it that way himself, 2026-09-21). It shows a
                         // guide; the opening tab is Appearance > Look and Feel's picker, which
@@ -514,7 +515,7 @@ struct AboutYouSettingsView: View {
                         // about you, only keep that for the looks one"). The settings switch
                         // (haptic, flagged page animation) like every other switch in Settings.
                         SettingsToggle(String(localized: "Show the Start Here Guide"),
-                                       caption: String(localized: "A short guided path shown at the top of the Islam tab. It ticks off each step as you open it. This does not change which tab the app opens on."),
+                                       caption: String(localized: "A short guided path atop the Islam tab"),
                                        isOn: Binding(
                                            get: { !settings.startHereHidden },
                                            set: { settings.startHereHidden = !$0 }

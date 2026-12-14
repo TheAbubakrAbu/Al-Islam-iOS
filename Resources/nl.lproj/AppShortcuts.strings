@@ -91,3 +91,10 @@
 "When is the next prayer time in ${applicationName}" = "Wanneer is de volgende gebedstijd in ${applicationName}";
 "Which prayer is next in ${applicationName}" = "Welk gebed komt hierna in ${applicationName}";
 "Which prayer is now in ${applicationName}" = "Welk gebed is het op dit moment in ${applicationName}";
+
+/* Hadith of the Day (2026-12-13) */
+"Hadith of the Day in ${applicationName}" = "Hadith van de dag in ${applicationName}";
+"Show the hadith of the day in ${applicationName}" = "Toon de hadith van de dag in ${applicationName}";
+"Open the hadith of the day in ${applicationName}" = "Open de hadith van de dag in ${applicationName}";
+"Today's hadith in ${applicationName}" = "De hadith van vandaag in ${applicationName}";
+"${applicationName}, hadith of the day" = "${applicationName}, hadith van de dag";

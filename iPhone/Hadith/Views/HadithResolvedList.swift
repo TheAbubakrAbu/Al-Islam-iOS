@@ -935,185 +935,80 @@ private struct HadithOpenInBookRoot: ViewModifier {
 
 // MARK: - One row
 
-/// One resolved narration: its reference pill (bookmarkable, like the reader's), its badges, its counts,
-/// then the Arabic with the shared words tinted and the English, following the reader's show toggles,
-/// and the grade line at its foot (Abu, 2026-11-28: "put the grading back at the bottom rather than at
-/// the top"). A tap opens it in its chapter. The menu (ellipsis and long press alike) bookmarks, opens
-/// in the book, opens the chain, copies, shares.
+/// One resolved narration, drawn by the reader's OWN row (Abu, 2026-12-13: "consistency between Quran
+/// and Hadith"), as every listed ayah is `AyahRow` (`ListedAyahRow`, 2026-12-08). Everything is the
+/// reader's: the citation pill that bookmarks, the ⋯ menu (hold it to share) and the long press, the
+/// swipes, the note, Select Text, Play and Summarize, and every Arabic and English setting. The list
+/// adds what only a list has: its match badge after the citation, the words the narration shares tinted,
+/// its counts shown when the list is sorted by them, a tap that opens it in its chapter, its counts
+/// leading to the list's own tree, and (`hadithOpenInBook`) Open in Hadith in the menu. It drew a row of
+/// its own until then, with a shorter menu and no swipes, note or settings of the reader's.
 struct HadithListRow: View {
-    private var settings: Settings { .shared }
-    /// Snapshotted at creation, for the parents that re-render: the signature folds every hadith
-    /// display setting this body reads (Arabic/English shown, sizes, face, accent, Allah highlight),
-    /// so a change to one is a field change (2026-10-28). The row also observes the slices those
-    /// settings live in (below, the `HadithRow` rule of 2026-11-29), because a list whose host
-    /// observes none of them kept its old sizes until it was left and reopened.
-    var renderSettingsSignature: String = Settings.shared.hadithRenderSettingsSignature
-    @ObservedObject private var userData = HadithUserData.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var hadithSettings = HadithSettings.shared
-    @ObservedObject private var islamSettings = IslamSettings.shared
-    @ObservedObject private var quranDisplay = QuranDisplay.shared
-    @Environment(\.hadithOpenInBook) private var openInBook
-
     let entry: HadithListEntry
     /// The words the list was searched for, painted where the row carries them; "" paints nothing.
     var term = ""
     /// The row's counts under its reference (`HadithReachLine`): Show Chain Counts, or a list in
     /// an order read from them.
     var showsCounts = false
-    /// The list's Compact (`HadithResolvedList.compactRows`): the chapter reader's dense look, the whole
-    /// narration a quarter smaller (`HadithRow.dense`'s scale) with less air between its parts.
+    /// The list's Compact (`HadithResolvedList.compactRows`): the chapter reader's dense look.
     var compact = false
-    /// Opens the row's tree of narrators from its counts; nil draws them as a plain line.
+    /// Opens the row's tree of narrators from its counts; nil leaves the counts to the row's own sheet.
     var openTree: (() -> Void)? = nil
     /// Opens the row in its chapter: a tap anywhere on it but its pill, its counts and its menu.
     var open: (() -> Void)? = nil
 
-    /// The text's scale under Compact, the dense reader row's.
-    private var textScale: CGFloat { compact ? 0.76 : 1 }
-
-    @State private var showShareSheet = false
-    @State private var showChainSheet = false
-
-    private var accent: Color { settings.accentColor.color }
-
-    private var isBookmarked: Bool {
-        userData.isBookmarked(slug: entry.book.slug, idInBook: entry.hadith.idInBook)
+    var body: some View {
+        HadithRow(
+            book: entry.book,
+            hadith: entry.hadith,
+            searchText: term,
+            dense: compact,
+            match: HadithRowMatch(entry),
+            extraArabicRanges: entry.sharedRanges,
+            forcesCounts: showsCounts,
+            onOpen: open,
+            onOpenTree: openTree
+        )
+        .equatable()
+        // Read aloud, it wears the reciting ayah's wash (`HadithReadAloudWash`).
+        .modifier(HadithReadAloudWash(book: entry.book, hadith: entry.hadith))
     }
+}
 
-    private var hasChain: Bool {
-        HadithChainStore.shared.hasChain(slug: entry.book.slug, idInBook: entry.hadith.idInBook)
+/// A listed narration's match, for its badges (`HadithMatchBadges`): the tier and score of Similar
+/// Hadiths, and the words it is badged with ("82% similar", "Same text", a narrator's role).
+struct HadithRowMatch: Equatable {
+    let badge: String?
+    let secondaryBadge: String?
+    let tier: SimilarHadithMatch.Tier?
+    let score: Int
+
+    /// Nil for a row with no badge to show.
+    init?(_ entry: HadithListEntry) {
+        guard entry.badge != nil || entry.secondaryBadge != nil else { return nil }
+        badge = entry.badge
+        secondaryBadge = entry.secondaryBadge
+        tier = entry.tier
+        score = entry.score
     }
+}
+
+/// The match at a glance, after a listed narration's citation: a ring filled to the score for similar
+/// wording, a seal for the same text, then the words, and a second, quieter badge.
+struct HadithMatchBadges: View {
+    let match: HadithRowMatch
+    let accent: Color
 
     var body: some View {
-        // The row's words and verdicts, read here from the book's own blocks (one lookup each): the
-        // list keeps none of them, so it opens without reading any.
-        let text = entry.text
-        let grades = entry.grades
-        // Both toggles off still shows the Arabic: a row with nothing on it answers nothing.
-        let showsArabic = (settings.showHadithArabic || !settings.showHadithEnglish) && !text.arabic.isEmpty
-        let showsEnglish = settings.showHadithEnglish && !(text.narrator.isEmpty && text.text.isEmpty)
-        VStack(alignment: .leading, spacing: compact ? 6 : 10) {
-            // The citation and the chips as one flow (2026-11-30): the chains and books on the citation's
-            // line where it has room, the actions button over the end of it.
-            let reach = entry.reach, attribution = entry.attribution
-            let verdicts = HadithVerdicts(slug: entry.book.slug, grades: grades, chapterId: entry.hadith.chapterId)
-            let qudsi = entry.isQudsi, agreed = entry.isAgreedUpon
-            if showsCounts, HadithReachLine.shows(reach, attribution, verdicts: verdicts, qudsi: qudsi, agreed: agreed) {
-                HadithReachLine(reach: reach, attribution: attribution, verdicts: verdicts, qudsi: qudsi, agreed: agreed,
-                                accent: accent,
-                                leading: [AnyView(pill)] + (entry.badge != nil ? [AnyView(badges)] : []),
-                                firstLineTrailing: 28 + 8, firstLineSpacing: 8,
-                                open: reach?.hasTree == true ? openTree : nil)
-                    .overlay(alignment: .topTrailing) { actionsMenu }
-            } else {
-                HStack(spacing: 8) {
-                    pill
-                    badges
-                    Spacer(minLength: 0)
-                    actionsMenu
-                }
-            }
-
-            if showsArabic { arabicBlock(text.arabic) }
-            if showsEnglish { englishBlock(narrator: text.narrator, body: text.text) }
-
-            // The grading in Arabic with the Arabic, as in the reader (`HadithRow.arabicGradeLine`).
-            if showsArabic {
-                HadithArabicGradeLine(verdicts: HadithArabicGradeIndex.shared.verdicts(slug: entry.book.slug, row: entry.hadith.row),
-                                      english: grades, font: .system(size: CGFloat(settings.hadithEnglishFontSize) * textScale * 0.82))
-            }
-            if !grades.isEmpty {
-                // A step under the English it grades, as in the reader (`HadithRow.gradeFontSize`):
-                // a text style here outgrew the narration at a small English size.
-                HadithGradeLine(grades: grades, font: .system(size: CGFloat(settings.hadithEnglishFontSize) * textScale * 0.82))
-            }
-        }
-        .padding(.vertical, compact ? 0 : 4)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            guard let open else { return }
-            settings.hapticFeedback()
-            open()
-        }
-        .accessibilityAction(named: Text("Open Hadith")) { open?() }
-        .contextMenu { menuItems }
-        .sheet(isPresented: $showShareSheet) {
-            HadithShareSheet(book: entry.book, hadith: entry.hadith)
-                .smallMediumSheetPresentation(startLarge: HadithShareSheet.opensLarge())
-        }
-        .sheet(isPresented: $showChainSheet) {
-            HadithChainSheet(book: entry.book, hadith: entry.hadith)
-        }
-    }
-
-    private var actionsMenu: some View {
-        Menu {
-            menuItems
-        } label: {
-            Image(systemName: "ellipsis.circle")
-                .resizable()
-                .aspectRatio(contentMode: .fit)
-                .frame(width: 25, height: 25)
-                .foregroundColor(accent)
-                // The glass at the pill's 28pt height, as every row's (2026-11-16).
-                .frame(width: 28, height: 28)
-                .contentSurface(inRow: true)
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel("Hadith Actions")
-    }
-
-    /// The reader's pill: number, book, tinted when bookmarked, and a tap toggles the bookmark.
-    private var pill: some View {
-        HStack(spacing: 5) {
-            // The book's name on every row, under a book's own header too (Abu, 2026-12-06: "in
-            // narrators it has the book name in the section header but not for each hadith so easy
-            // to forget"): a long list scrolls its header away, and "26" alone says nothing.
-            HadithCitationText(hadith: entry.hadith, book: entry.book,
-                               numberFont: .subheadline.monospacedDigit().weight(.semibold),
-                               titleFont: .caption.weight(.semibold))
-        }
-        .foregroundColor(accent)
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-        .padding(.horizontal, 8)
-        .frame(height: 28)
-        .contentSurface(
-            useColor: isBookmarked ? 0.3 : nil,
-            customTint: isBookmarked ? accent : nil,
-            interactive: false,
-            inRow: true
-        )
-        .contentShape(Rectangle())
-        .onTapGesture {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: entry.book, hadith: entry.hadith) }
-        }
-        .overlay(alignment: .topTrailing) {
-            if isBookmarked {
-                Image(systemName: "bookmark.fill")
-                    .font(.caption2)
-                    .foregroundStyle(accent)
-                    .padding(4)
-                    .offset(x: 8, y: -6)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var badges: some View {
-        if let badge = entry.badge {
-            // The match at a glance: a ring filled to the score for similar wording, a seal for the
-            // same text, then the words.
+        if let badge = match.badge {
             HStack(spacing: 4) {
-                if let tier = entry.tier {
-                    if tier == .similar, entry.score < 100 {
+                if let tier = match.tier {
+                    if tier == .similar, match.score < 100 {
                         ZStack {
                             Circle()
                                 .stroke(accent.opacity(0.25), lineWidth: 2)
                             Circle()
-                                .trim(from: 0, to: CGFloat(max(0, min(100, entry.score))) / 100)
+                                .trim(from: 0, to: CGFloat(max(0, min(100, match.score))) / 100)
                                 .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                                 .rotationEffect(.degrees(-90))
                         }
@@ -1138,7 +1033,7 @@ struct HadithListRow: View {
             .background(Capsule().fill(accent.opacity(0.14)))
         }
 
-        if let secondary = entry.secondaryBadge {
+        if let secondary = match.secondaryBadge {
             Text(secondary)
                 .font(.caption2.weight(.semibold))
                 .foregroundColor(.secondary)
@@ -1146,133 +1041,6 @@ struct HadithListRow: View {
                 .padding(.vertical, 3)
                 .background(Capsule().fill(Color.primary.opacity(0.08)))
                 .lineLimit(1)
-        }
-    }
-
-    private func arabicBlock(_ arabic: String) -> some View {
-        let custom = settings.hadithArabicWantsCustomFace
-        let size = CGFloat(settings.hadithArabicFontSize) * textScale
-        let font: Font = custom ? Font.arabic(settings.nonQuranArabicFontName, size: size) : .system(size: size)
-        let lineSpacing: CGFloat = compact ? 3 : 6
-        return Group {
-            if HadithArabicChunks.needed(arabic) {
-                // The longest narrations, in the chosen face: sentence-bounded chunks (`HadithArabicChunks`).
-                HadithArabicText(
-                    text: arabic,
-                    term: term,
-                    font: font,
-                    lineSpacing: lineSpacing,
-                    extraHighlightRanges: entry.sharedRanges
-                )
-            } else {
-                HighlightedSnippet(
-                    source: arabic,
-                    term: term,
-                    font: font,
-                    accent: accent,
-                    fg: .primary,
-                    highlightAllahNames: settings.highlightAllahNamesHadith,
-                    extraHighlightRanges: entry.sharedRanges
-                )
-                .arabicFontDesign(custom: custom)
-                .multilineTextAlignment(.trailing)
-                .lineSpacing(lineSpacing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                // `.trailing` is the RIGHT edge only left to right: the Arabic hugs the right edge in
-                // the Arabic interface too.
-                .environment(\.layoutDirection, .leftToRight)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    @ViewBuilder
-    private func englishBlock(narrator: String, body: String) -> some View {
-        let size = CGFloat(settings.hadithEnglishFontSize) * textScale
-        if !narrator.isEmpty {
-            Text(narrator)
-                .font(.system(size: size).italic())
-                .foregroundColor(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-                // The English reads left to right in the Arabic interface too.
-                .leftToRightContent()
-        }
-
-        if !body.isEmpty {
-            HighlightedSnippet(
-                source: body,
-                term: term,
-                font: .system(size: size),
-                accent: accent,
-                fg: .primary,
-                highlightAllahNames: settings.highlightAllahNamesHadith
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .leftToRightContent()
-        }
-    }
-
-    /// The reader's menu grammar, for a listed row: reference, bookmark | open in book, chain, copy, share.
-    @ViewBuilder
-    private var menuItems: some View {
-        Text(entry.book.displayReference(entry.hadith.displayNumber))
-            .foregroundStyle(.secondary)
-
-        Button {
-            settings.hapticFeedback()
-            withAnimation(.easeInOut) { userData.toggleBookmarkOrConfirm(book: entry.book, hadith: entry.hadith) }
-        } label: {
-            Label(isBookmarked ? "Unbookmark Hadith" : "Bookmark Hadith",
-                  systemImage: isBookmarked ? "bookmark.fill" : "bookmark")
-        }
-
-        Divider()
-
-        if let openInBook {
-            Button {
-                settings.hapticFeedback()
-                openInBook(entry.book.slug, entry.hadith.idInBook)
-            } label: {
-                // The app's one "open this in its tab" (`OpenInTab`): the narration in its book.
-                Label(OpenInTab.hadithTitle, systemImage: OpenInTab.hadithSymbol)
-            }
-        }
-
-        if hasChain {
-            Button {
-                settings.hapticFeedback()
-                showChainSheet = true
-            } label: {
-                Label("Chain of Narrators", systemImage: "point.3.connected.trianglepath.dotted")
-            }
-        }
-
-        // The narration on sunnah.com, as in the reader's menu.
-        let sunnahURL = entry.hadith.sunnahComURL(bookSlug: entry.book.slug)
-        if let sunnahURL {
-            OpenOnSunnahComButton(url: sunnahURL)
-        }
-
-        // Where it opens, then the text out: the reader's menu groups.
-        if openInBook != nil || hasChain || sunnahURL != nil {
-            Divider()
-        }
-
-        Button {
-            settings.hapticFeedback()
-            UIPasteboard.general.string = HadithShareSheet.composedText(book: entry.book, hadith: entry.hadith)
-            CopyConfirmation.shared.show()
-        } label: {
-            Label("Copy Hadith", systemImage: "doc.on.doc")
-        }
-
-        Button {
-            settings.hapticFeedback()
-            showShareSheet = true
-        } label: {
-            Label("Share Hadith", systemImage: "square.and.arrow.up")
         }
     }
 }

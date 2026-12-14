@@ -43,6 +43,39 @@ func formatHistoryTimestamp(_ date: Date) -> String {
     return "\(historyDayFormatter.string(from: date)) \(time)"
 }
 
+/// The clock time alone ("5:30 PM"), for a row under a day's header (`historyDayGroups`).
+func formatHistoryTime(_ date: Date) -> String {
+    historyTimeFormatter.string(from: date)
+}
+
+/// A History screen's day header for what was read that day: "Today", "Yesterday", else the date
+/// ("Dec 11, 2026"), in capitals as section headers are.
+private let historyDayHeaderFormatter: DateFormatter = {
+    let f = DateFormatter()
+    f.dateStyle = .medium
+    f.timeStyle = .none
+    f.doesRelativeDateFormatting = true
+    return f
+}()
+
+/// What was read, grouped by the day it was read, newest day first, each day's entries in the order
+/// given: the Quran and Hadith History screens' "READ · TODAY" sections (2026-12-13, one grammar
+/// for both; the Quran listed one run with times, the Hadith day groups without).
+func historyDayGroups<Entry>(_ entries: [Entry], date: (Entry) -> Date) -> [(title: String, entries: [Entry])] {
+    let calendar = Calendar.current
+    var groups: [Date: [Entry]] = [:]
+    var order: [Date] = []
+    for entry in entries {
+        let day = calendar.startOfDay(for: date(entry))
+        if groups[day] == nil { order.append(day) }
+        groups[day, default: []].append(entry)
+    }
+    return order.map { day in
+        (title: String(localized: "READ · \(historyDayHeaderFormatter.string(from: day).localizedUppercase)"),
+         entries: groups[day] ?? [])
+    }
+}
+
 /// The tightest "when" that still means something, for the summary tiles' crowded title rows:
 /// the bare time today ("5:30 PM"), "\(n)d" inside a week ("1d", "6d"), then "Jul 12". Even
 /// "Yesterday" was too wide next to "Last Read Hadith" on a half-width tile.
@@ -1247,10 +1280,12 @@ struct QuranHistoryView: View {
                     }
                 }
 
-                if !reading.isEmpty {
-                    Section(header: Text("WHAT YOU READ")) {
-                        ForEach(readingRows, id: \.item.id) { row in
-                            ayahRow(surah: row.surah, ayah: row.ayah, caption: nil, timestamp: row.item.timestamp)
+                // What you read, a section per day with the time on each row ("READ · TODAY"), the
+                // Hadith History's grammar (2026-12-13; one WHAT YOU READ run until then).
+                ForEach(historyDayGroups(readingRows, date: { $0.item.timestamp }), id: \.title) { group in
+                    Section(header: Text(group.title)) {
+                        ForEach(group.entries, id: \.item.id) { row in
+                            ayahRow(surah: row.surah, ayah: row.ayah, caption: nil, timestamp: row.item.timestamp, timeOnly: true)
                         }
                     }
                 }
@@ -1316,7 +1351,8 @@ struct QuranHistoryView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func ayahRow(surah: Surah, ayah: Ayah, caption: String?, timestamp: Date?, dimmed: Bool = true) -> some View {
+    /// `timeOnly`: the row sits under its day's header, so the clock time is the whole "when".
+    private func ayahRow(surah: Surah, ayah: Ayah, caption: String?, timestamp: Date?, timeOnly: Bool = false, dimmed: Bool = true) -> some View {
         Button {
             settings.hapticFeedback()
             onOpen(surah.id, ayah.id)
@@ -1330,14 +1366,16 @@ struct QuranHistoryView: View {
                 }
 
                 // The "when" sits over SurahAyahRow's 65 pt number-pill column, the summary
-                // expansions' grammar.
+                // expansions' grammar. At least the column's width, never clipped to it: "1:41 PM"
+                // at a larger text size is wider than the pill, and read "1:41 P..." (2026-12-13).
                 if let timestamp {
-                    Text(formatCompactHistoryTimestamp(timestamp))
+                    Text(timeOnly ? formatHistoryTime(timestamp) : formatCompactHistoryTimestamp(timestamp))
                         .font(.caption2)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
-                        .frame(width: 65)
+                        .fixedSize()
+                        .frame(minWidth: 65)
                 }
 
                 SurahAyahRow(surah: surah, ayah: ayah)

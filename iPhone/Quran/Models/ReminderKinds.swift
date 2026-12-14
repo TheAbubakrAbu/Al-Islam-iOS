@@ -19,6 +19,9 @@ struct CustomReminder: Codable, Identifiable, Equatable {
     var surah: Int? = nil
     var ayah: Int? = nil
     var enabled: Bool = true
+    /// What it opens on the Hadith tab instead (`HadithReminderTarget.encoded`); nil opens the Quran
+    /// (Abu, 2026-12-13, Round 4: "Hadith gets Quran-only features"). Optional, so older saves decode.
+    var hadith: String? = nil
 
     var target: QuranOpenTarget {
         if let surah {
@@ -37,7 +40,122 @@ struct ExtraReminderConfig: Codable, Equatable {
     var lastReadMinutes = 20 * 60
     var streakEnabled = false
     var streakMinutes = 21 * 60
+    /// Pick Up the Hadith Where You Left Off: the Quran nudge's twin (2026-12-13).
+    var hadithLastReadEnabled = false
+    var hadithLastReadMinutes = 21 * 60
 }
+
+extension ExtraReminderConfig {
+    /// Every key read if present: a save from before a field existed decodes with that field's
+    /// default instead of failing (and the whole config with it).
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let defaults = ExtraReminderConfig()
+        duaEnabled = try container.decodeIfPresent(Bool.self, forKey: .duaEnabled) ?? defaults.duaEnabled
+        duaPerDay = try container.decodeIfPresent(Int.self, forKey: .duaPerDay) ?? defaults.duaPerDay
+        lastReadEnabled = try container.decodeIfPresent(Bool.self, forKey: .lastReadEnabled) ?? defaults.lastReadEnabled
+        lastReadMinutes = try container.decodeIfPresent(Int.self, forKey: .lastReadMinutes) ?? defaults.lastReadMinutes
+        streakEnabled = try container.decodeIfPresent(Bool.self, forKey: .streakEnabled) ?? defaults.streakEnabled
+        streakMinutes = try container.decodeIfPresent(Int.self, forKey: .streakMinutes) ?? defaults.streakMinutes
+        hadithLastReadEnabled = try container.decodeIfPresent(Bool.self, forKey: .hadithLastReadEnabled) ?? defaults.hadithLastReadEnabled
+        hadithLastReadMinutes = try container.decodeIfPresent(Int.self, forKey: .hadithLastReadMinutes) ?? defaults.hadithLastReadMinutes
+    }
+}
+
+#if HAS_HADITH
+/// What a reminder opens on the Hadith tab: the tab, the day's hadith, the spot last read, a
+/// collection, or one hadith in it by the number readers cite. Stored on `CustomReminder.hadith`
+/// and carried by the notification (`ExtraRemindersStore.hadithTargetUserInfoKey`) as `encoded`.
+enum HadithReminderTarget: Hashable {
+    case tab
+    case daily
+    case lastRead
+    case book(String)
+    case hadith(slug: String, reference: String)
+
+    var encoded: String {
+        switch self {
+        case .tab: return "tab"
+        case .daily: return "daily"
+        case .lastRead: return "lastRead"
+        case .book(let slug): return "book:\(slug)"
+        case .hadith(let slug, let reference): return "hadith:\(slug):\(reference)"
+        }
+    }
+
+    /// The reference may hold a colon of its own ("3:12"), so the split stops at the third part.
+    init?(encoded: String) {
+        let parts = encoded.split(separator: ":", maxSplits: 2).map(String.init)
+        switch parts.first {
+        case "tab": self = .tab
+        case "daily": self = .daily
+        case "lastRead": self = .lastRead
+        case "book" where parts.count == 2: self = .book(parts[1])
+        case "hadith" where parts.count == 3: self = .hadith(slug: parts[1], reference: parts[2])
+        default: return nil
+        }
+    }
+
+    /// The collection the target names, if it names one.
+    var slug: String? {
+        switch self {
+        case .book(let slug), .hadith(let slug, _): return slug
+        case .tab, .daily, .lastRead: return nil
+        }
+    }
+
+    /// The reminder's name when it has none of its own: its row's title and its notification's.
+    var title: String {
+        switch self {
+        case .tab: return String(localized: "Reminder")
+        case .daily: return String(localized: "Hadith of the Day")
+        case .lastRead: return String(localized: "Where You Left Off")
+        case .book(let slug): return HadithCatalogBook.bySlug[slug]?.displayTitle ?? slug
+        case .hadith(let slug, let reference):
+            guard let book = HadithCatalogBook.bySlug[slug] else { return "\(slug) \(reference)" }
+            return book.displayReference(reference)
+        }
+    }
+
+    /// Opens it, the way a shared link would.
+    @MainActor
+    func open() {
+        let navigation = AppNavigation.shared
+        let store = HadithStore.shared
+        switch self {
+        case .tab:
+            navigation.pendingTab = "hadith"
+        case .daily:
+            Task { @MainActor in
+                if !store.isDailyResolved { await store.prepareDailyHadith()?.value }
+                if let daily = store.daily {
+                    navigation.openHadith(slug: daily.book.slug, idInBook: daily.hadith.idInBook)
+                } else {
+                    navigation.pendingTab = "hadith"
+                }
+            }
+        case .lastRead:
+            store.loadLastRead()
+            if let last = store.lastRead {
+                navigation.openHadith(slug: last.slug, idInBook: last.idInBook)
+            } else {
+                navigation.pendingTab = "hadith"
+            }
+        case .book(let slug):
+            AppLinkRouter.open(.hadithBook(slug: slug))
+        case .hadith(let slug, let reference):
+            AppLinkRouter.open(.hadith(slug: slug, reference: reference))
+        }
+    }
+}
+
+extension CustomReminder {
+    /// The Hadith tab target, when the reminder opens the hadith instead of the Quran.
+    var hadithTarget: HadithReminderTarget? {
+        hadith.flatMap(HadithReminderTarget.init(encoded:))
+    }
+}
+#endif
 
 @MainActor
 final class ExtraRemindersStore: ObservableObject {
@@ -49,7 +167,11 @@ final class ExtraRemindersStore: ObservableObject {
     nonisolated static let duaPrefix = "DuaReminder-"
     nonisolated static let lastReadPrefix = "LastReadNudge-"
     nonisolated static let streakPrefix = "StreakNudge-"
-    nonisolated static let prefixes = [customPrefix, duaPrefix, lastReadPrefix, streakPrefix]
+    nonisolated static let hadithLastReadPrefix = "HadithLastReadNudge-"
+    nonisolated static let prefixes = [customPrefix, duaPrefix, lastReadPrefix, streakPrefix, hadithLastReadPrefix]
+    /// A hadith reminder's destination on its notification (`HadithReminderTarget.encoded`), routed
+    /// by the AppDelegate as the Quran's `SunnahReminderStore.targetUserInfoKey` is.
+    nonisolated static let hadithTargetUserInfoKey = "hadithReminderTarget"
     nonisolated static let threadIdentifier = "sunnah-reminders"
 
     /// Look-ahead for the one-shot kinds. Short on purpose: each fire is a pending slot, and the
@@ -120,6 +242,7 @@ final class ExtraRemindersStore: ObservableObject {
 
     var anythingOn: Bool {
         custom.contains { $0.enabled } || config.duaEnabled || config.lastReadEnabled || config.streakEnabled
+            || config.hadithLastReadEnabled
     }
 
     // MARK: Writing
@@ -175,6 +298,10 @@ final class ExtraRemindersStore: ObservableObject {
         /// A khatm mark OR a last-read write landed today (the daily anchor), so the nudge stays quiet
         /// for a page-mode reader without the khatm auto-mark too.
         let readToday: Bool
+        /// The hadith last read, with the reference the nudge names it by; nil when there is none.
+        let hadithLastRead: (slug: String, idInBook: Int, reference: String)?
+        /// A hadith was read today (the daily anchor): the hadith nudge stays quiet.
+        let hadithReadToday: Bool
         let streak: ActivityLog.Streak
         let corpus: [DuaCard]
         let surahNames: [Int: SurahName]
@@ -196,6 +323,18 @@ final class ExtraRemindersStore: ObservableObject {
         log.refreshSummaryIfDayChanged()
         let readToday = log.count(.read, on: dayKey) > 0
             || (settings.lastReadDate.map { settings.dailyAnchor(for: $0) == anchor } ?? false)
+        var hadithLastRead: (slug: String, idInBook: Int, reference: String)?
+        var hadithReadToday = false
+        #if HAS_HADITH
+        if config.hadithLastReadEnabled {
+            let hadithStore = HadithStore.shared
+            hadithStore.loadLastRead()
+            if let last = hadithStore.lastRead {
+                hadithLastRead = (last.slug, last.idInBook, last.displayReference)
+                hadithReadToday = settings.dailyAnchor(for: last.timestamp) == anchor
+            }
+        }
+        #endif
         var names: [Int: BuildInputs.SurahName] = [:]
         for reminder in custom where reminder.enabled {
             if let id = reminder.surah, names[id] == nil, let surah = data.surah(id) {
@@ -211,6 +350,7 @@ final class ExtraRemindersStore: ObservableObject {
                                            source: $0.source, isDhikr: $0.kind == .dhikr) }
             : []
         return BuildInputs(custom: custom, config: config, lastRead: lastRead, readToday: readToday,
+                           hadithLastRead: hadithLastRead, hadithReadToday: hadithReadToday,
                            streak: config.streakEnabled ? log.summary.streak : ActivityLog.Streak(),
                            corpus: corpus, surahNames: names, dayKey: dayKey, now: Date())
     }
@@ -221,11 +361,17 @@ final class ExtraRemindersStore: ObservableObject {
     /// and the dua times the reader may already have seen, where they are.
     nonisolated static func signature(of inputs: BuildInputs) -> String {
         let custom = inputs.custom
-            .map { "\($0.id):\($0.enabled ? 1 : 0):\($0.minutes):\($0.weekday ?? 0):\($0.surah ?? 0):\($0.ayah ?? 0)" }
+            .map { "\($0.id):\($0.enabled ? 1 : 0):\($0.minutes):\($0.weekday ?? 0):\($0.surah ?? 0):\($0.ayah ?? 0)\($0.hadith.map { ":" + $0 } ?? "")" }
             .joined(separator: ",")
         let config = inputs.config
-        let configPart = "\(config.duaEnabled ? 1 : 0):\(config.duaPerDay):\(config.lastReadEnabled ? 1 : 0):\(config.lastReadMinutes):\(config.streakEnabled ? 1 : 0):\(config.streakMinutes)"
-        let readPart = "\(inputs.lastRead?.surah ?? 0):\(inputs.lastRead?.ayah ?? 0):\(inputs.readToday ? 1 : 0)"
+        var configPart = "\(config.duaEnabled ? 1 : 0):\(config.duaPerDay):\(config.lastReadEnabled ? 1 : 0):\(config.lastReadMinutes):\(config.streakEnabled ? 1 : 0):\(config.streakMinutes)"
+        var readPart = "\(inputs.lastRead?.surah ?? 0):\(inputs.lastRead?.ayah ?? 0):\(inputs.readToday ? 1 : 0)"
+        // The hadith nudge's part only while it is on, so a queue armed before it existed keeps its
+        // signature (and its dua times) across this update.
+        if config.hadithLastReadEnabled {
+            configPart += ":h\(config.hadithLastReadMinutes)"
+            readPart += ":\(inputs.hadithLastRead.map { "\($0.slug)-\($0.idInBook)" } ?? "-"):\(inputs.hadithReadToday ? 1 : 0)"
+        }
         let streakPart = "\(inputs.streak.current):\(inputs.streak.activeToday ? 1 : 0)"
         // The interface language writes the bodies: a switch re-arms. English adds nothing, so an English
         // device keeps its armed queue across this update.
@@ -353,6 +499,25 @@ final class ExtraRemindersStore: ObservableObject {
                 requests.append(UNNotificationRequest(identifier: lastReadPrefix + Settings.dayKey(fireAt), content: content, trigger: trigger))
             }
         }
+
+        #if HAS_HADITH
+        // The Quran nudge's twin: the hadith last read, quiet on a day a hadith was read.
+        if config.hadithLastReadEnabled, let last = inputs.hadithLastRead {
+            for offset in 0..<nudgeDays {
+                if offset == 0, inputs.hadithReadToday { continue }
+                guard let fireAt = fireDate(dayOffset: offset, minutes: config.hadithLastReadMinutes, now: now, calendar: calendar),
+                      fireAt > now.addingTimeInterval(30) else { continue }
+                let content = UNMutableNotificationContent()
+                content.title = String(localized: "Pick up where you left off")
+                content.body = String(localized: "You stopped at \(last.reference). One more hadith?")
+                content.sound = .default
+                content.threadIdentifier = threadIdentifier
+                content.userInfo = [hadithTargetUserInfoKey: HadithReminderTarget.hadith(slug: last.slug, reference: "id-\(last.idInBook)").encoded]
+                let trigger = UNCalendarNotificationTrigger(dateMatching: calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fireAt), repeats: false)
+                requests.append(UNNotificationRequest(identifier: hadithLastReadPrefix + Settings.dayKey(fireAt), content: content, trigger: trigger))
+            }
+        }
+        #endif
 
         if config.streakEnabled {
             let streak = inputs.streak
@@ -488,6 +653,17 @@ final class ExtraRemindersStore: ObservableObject {
     nonisolated static func content(for reminder: CustomReminder, surah: BuildInputs.SurahName?) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         let label = reminder.label.trimmingCharacters(in: .whitespacesAndNewlines)
+        #if HAS_HADITH
+        // A reminder that opens the hadith: named after what it opens unless the reader named it.
+        if let target = reminder.hadithTarget {
+            content.title = label.isEmpty ? target.title : label
+            content.body = label.isEmpty || target == .tab ? String(localized: "Time to read a hadith.") : target.title
+            content.sound = .default
+            content.threadIdentifier = threadIdentifier
+            content.userInfo = [hadithTargetUserInfoKey: target.encoded]
+            return content
+        }
+        #endif
         if let id = reminder.surah, let surah {
             let name = surah.display
             // In Arabic the name already IS the Arabic one: the title names it once.
@@ -587,9 +763,7 @@ struct ExtraReminderSections: View {
     private var accent: Color { appearance.accent }
 
     var body: some View {
-        Section(header: Text("YOUR OWN REMINDERS"), footer:
-            Text("Any surah or ayah, every day or on one weekday. Tapping the reminder opens it in the Quran.")
-        ) {
+        Section(header: Text("YOUR OWN REMINDERS"), footer: ownRemindersFooter) {
             ForEach(store.custom) { reminder in
                 CustomReminderRow(reminder: reminder) { editing = reminder }
             }
@@ -650,18 +824,38 @@ struct ExtraReminderSections: View {
             }
         }
 
-        Section(header: Text("NUDGES"), footer:
-            Text("Pick Up Where You Left Off stays quiet on a day you have already read. Keep Your Streak only speaks while there is a streak to keep.")
-        ) {
+        Section(header: Text("NUDGES"), footer: nudgesFooter) {
             nudgeRow(title: String(localized: "Pick Up Where You Left Off"), symbol: "bookmark.fill",
                      enabled: store.config.lastReadEnabled, minutes: store.config.lastReadMinutes,
                      setEnabled: { on in store.updateConfig { $0.lastReadEnabled = on } },
                      setMinutes: { m in store.updateConfig { $0.lastReadMinutes = m } })
+            #if HAS_HADITH
+            nudgeRow(title: String(localized: "Pick Up the Hadith Where You Left Off"), symbol: "books.vertical.fill",
+                     enabled: store.config.hadithLastReadEnabled, minutes: store.config.hadithLastReadMinutes,
+                     setEnabled: { on in store.updateConfig { $0.hadithLastReadEnabled = on } },
+                     setMinutes: { m in store.updateConfig { $0.hadithLastReadMinutes = m } })
+            #endif
             nudgeRow(title: String(localized: "Keep Your Streak"), symbol: "flame.fill",
                      enabled: store.config.streakEnabled, minutes: store.config.streakMinutes,
                      setEnabled: { on in store.updateConfig { $0.streakEnabled = on } },
                      setMinutes: { m in store.updateConfig { $0.streakMinutes = m } })
         }
+    }
+
+    private var ownRemindersFooter: Text {
+        #if HAS_HADITH
+        Text("Any surah, ayah or hadith collection, every day or on one weekday. Tapping the reminder opens it.")
+        #else
+        Text("Any surah or ayah, every day or on one weekday. Tapping the reminder opens it in the Quran.")
+        #endif
+    }
+
+    private var nudgesFooter: Text {
+        #if HAS_HADITH
+        Text("The two Pick Up nudges stay quiet on a day you have already read. Keep Your Streak only speaks while there is a streak to keep.")
+        #else
+        Text("Pick Up Where You Left Off stays quiet on a day you have already read. Keep Your Streak only speaks while there is a streak to keep.")
+        #endif
     }
 
     private func nudgeRow(title: String, symbol: String, enabled: Bool, minutes: Int,
@@ -741,6 +935,9 @@ private struct CustomReminderRow: View {
     private var title: String {
         let label = reminder.label.trimmingCharacters(in: .whitespacesAndNewlines)
         if !label.isEmpty { return label }
+        #if HAS_HADITH
+        if let target = reminder.hadithTarget { return target.title }
+        #endif
         if let id = reminder.surah, let surah = quranData.surah(id) {
             if let ayah = reminder.ayah { return "\(surah.displayName) \(id):\(ayah)".localizedDigits }
             return String(localized: "Surat \(surah.displayName)")
@@ -748,10 +945,16 @@ private struct CustomReminderRow: View {
         return String(localized: "Reminder")
     }
 
+    /// A bell for the tab alone, a book for a surah, the Hadith tab's books for a hadith reminder.
+    private var symbol: String {
+        if reminder.hadith != nil { return "books.vertical" }
+        return reminder.surah == nil ? "bell" : "book.closed"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 12) {
-                AccentIconChip(systemImage: reminder.surah == nil ? "bell" : "book.closed", size: 30)
+                AccentIconChip(systemImage: symbol, size: 30)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.subheadline.weight(.semibold))
@@ -826,38 +1029,129 @@ private struct CustomReminderEditor: View {
         return surah.numberOfAyahs
     }
 
+    /// The surah (or the Quran tab) and, for a surah, the ayah.
+    @ViewBuilder
+    private var quranChoices: some View {
+        Picker("Surah", selection: Binding(
+            get: { draft.surah ?? 0 },
+            set: { id in
+                draft.surah = id == 0 ? nil : id
+                draft.ayah = nil
+            }
+        )) {
+            Text("The Quran tab").tag(0)
+            ForEach(quranData.quran, id: \.id) { surah in
+                Text("\(surah.id). \(surah.displayName)").tag(surah.id)
+            }
+        }
+        .pickerStyle(.menu)
+        .tint(appearance.accent)
+
+        if draft.surah != nil, ayahCount > 0 {
+            Stepper(value: Binding(
+                get: { draft.ayah ?? 0 },
+                set: { draft.ayah = $0 == 0 ? nil : $0 }
+            ), in: 0...ayahCount) {
+                Text(draft.ayah.map { String(localized: "Ayah \($0)") } ?? String(localized: "Whole surah"))
+                    .font(.subheadline)
+            }
+        }
+    }
+
+    private var nameFooter: Text {
+        draft.hadith != nil
+            ? Text("Optional. Without one the reminder is named after what it opens.")
+            : Text("Optional. Without one the reminder is named after its surah.")
+    }
+
+    private var whatToOpenFooter: Text? {
+        #if HAS_HADITH
+        // Under a collection's number field.
+        if draft.hadithTarget?.slug != nil {
+            return Text("A number as readers cite it, such as 1 or 8a. Leave it empty to open the collection.")
+        }
+        #endif
+        return nil
+    }
+
+    #if HAS_HADITH
+    /// The hadith's choices: the day's hadith, the spot last read, the Hadith tab, or a collection
+    /// and, in it, one hadith by number.
+    @ViewBuilder
+    private var hadithChoices: some View {
+        Picker("Hadith", selection: Binding(
+            get: { () -> String in
+                switch draft.hadithTarget {
+                case .book(let slug)?, .hadith(let slug, _)?: return HadithReminderTarget.book(slug).encoded
+                case let target?: return target.encoded
+                case nil: return HadithReminderTarget.daily.encoded
+                }
+            },
+            set: { draft.hadith = $0 }
+        )) {
+            Text("Hadith of the Day").tag(HadithReminderTarget.daily.encoded)
+            Text("Where You Left Off").tag(HadithReminderTarget.lastRead.encoded)
+            Text("The Hadith tab").tag(HadithReminderTarget.tab.encoded)
+            ForEach(HadithCatalogBook.all, id: \.slug) { book in
+                Text(book.displayTitle).tag(HadithReminderTarget.book(book.slug).encoded)
+            }
+        }
+        .pickerStyle(.menu)
+        .tint(appearance.accent)
+
+        if let slug = draft.hadithTarget?.slug {
+            TextField("Hadith number (optional)", text: Binding(
+                get: {
+                    if case .hadith(_, let reference)? = draft.hadithTarget { return reference }
+                    return ""
+                },
+                set: { typed in
+                    let number = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+                    draft.hadith = number.isEmpty
+                        ? HadithReminderTarget.book(slug).encoded
+                        : HadithReminderTarget.hadith(slug: slug, reference: number).encoded
+                }
+            ))
+            .keyboardType(.numbersAndPunctuation)
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+        }
+    }
+    #endif
+
     var body: some View {
         SheetNavigationContainer {
             List {
-                Section(header: Text("NAME"), footer: Text("Optional. Without one the reminder is named after its surah.")) {
+                Section(header: Text("NAME"), footer: nameFooter) {
                     TextField("What to call it", text: $draft.label)
                 }
 
-                Section(header: Text("WHAT TO OPEN")) {
-                    Picker("Surah", selection: Binding(
-                        get: { draft.surah ?? 0 },
-                        set: { id in
-                            draft.surah = id == 0 ? nil : id
+                Section(header: Text("WHAT TO OPEN"), footer: whatToOpenFooter) {
+                    #if HAS_HADITH
+                    // The Quran or the Hadith tab (2026-12-13): the Quran's choices below, or the
+                    // hadith's in their place.
+                    Picker("Open", selection: Binding(
+                        get: { draft.hadith != nil },
+                        set: { opensHadith in
+                            Settings.shared.hapticFeedback()
+                            draft.hadith = opensHadith ? HadithReminderTarget.daily.encoded : nil
+                            draft.surah = nil
                             draft.ayah = nil
                         }
                     )) {
-                        Text("The Quran tab").tag(0)
-                        ForEach(quranData.quran, id: \.id) { surah in
-                            Text("\(surah.id). \(surah.displayName)").tag(surah.id)
-                        }
+                        Text("Quran").tag(false)
+                        Text("Hadith").tag(true)
                     }
-                    .pickerStyle(.menu)
-                    .tint(appearance.accent)
+                    .pickerStyle(.segmented)
 
-                    if draft.surah != nil, ayahCount > 0 {
-                        Stepper(value: Binding(
-                            get: { draft.ayah ?? 0 },
-                            set: { draft.ayah = $0 == 0 ? nil : $0 }
-                        ), in: 0...ayahCount) {
-                            Text(draft.ayah.map { String(localized: "Ayah \($0)") } ?? String(localized: "Whole surah"))
-                                .font(.subheadline)
-                        }
+                    if draft.hadith != nil {
+                        hadithChoices
+                    } else {
+                        quranChoices
                     }
+                    #else
+                    quranChoices
+                    #endif
                 }
 
                 Section(header: Text("WHEN")) {

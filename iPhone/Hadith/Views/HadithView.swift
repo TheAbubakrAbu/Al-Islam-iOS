@@ -90,12 +90,16 @@ struct HadithView: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// A phone held in landscape: the grids go four across (`gridColumns`).
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
     @ObservedObject private var store = HadithStore.shared
     /// The favorites and bookmark sections render user marks, which the store only FORWARDS (they
     /// live in HadithUserData, their own publisher) - observing it here is what re-renders them.
     @ObservedObject private var userData = HadithUserData.shared
 
     @State private var searchText = ""
+    /// Bumped to focus the field: the BOOKMARKS header's magnifier (the Quran tab's `searchFocusRequestID`).
+    @State private var searchFocusRequestID = 0
     @State private var showHadithSettings = false
     /// Grid tiles are plain Buttons (a NavigationLink cell in a List draws a chevron); tapping one sets
     /// this, and the `onChange` on `content` turns it into a `bookPath` push (iOS 16 is the floor since
@@ -434,8 +438,11 @@ struct HadithView: View {
     /// The base number of `citationQuery` - what the section headers and staleness guards key on.
     private var numberQuery: Int? { citationQuery?.base }
 
+    /// The Quran tab's columns (`tabGridColumnCount`): four in landscape, one at the accessibility sizes.
     private var gridColumns: [GridItem] {
-        [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
+        let count = tabGridColumnCount(accessibilitySize: dynamicTypeSize.isAccessibilitySize,
+                                       compactHeight: verticalSizeClass == .compact)
+        return Array(repeating: GridItem(.flexible(), spacing: 10), count: count)
     }
 
     /// Heap-box a section subtree - QuranView's stack-overflow fix, applied here preemptively: the
@@ -695,7 +702,7 @@ struct HadithView: View {
                     // Every big subtree heap-boxed - the one-expression List otherwise materializes all
                     // of them on a single stack frame, which is exactly what overflowed the device main
                     // thread's 1MB stack in QuranView (the simulator's 8MB stack hid it). See `boxed`.
-                    if searchText.isEmpty {
+                    if !isSearching {
                         // Summary tiles are the only form now (the old full-row sections went with the
                         // removed Summary Mode setting). The doors (History, Topics, the Encyclopedia)
                         // are capsules at the foot of the section (Abu, 2026-11-24; items of the ⋯ menu
@@ -725,6 +732,10 @@ struct HadithView: View {
                         // Terms between commas, above everything they decided (`SearchTags`).
                         boxed(SearchTermsSection(searchText: $searchText))
 
+                        // Ask AI before every result, the Quran search's place for it (2026-12-13; it
+                        // sat under MATCHING BOOKS until then).
+                        boxed(askAISection)
+
                         // The Quran search's order: matching books first, then chapters, then hadiths.
                         let results = SearchRank.sorted(HadithCatalogBook.all.filter(matches), by: searchText) {
                             [$0.englishTitle, $0.arabicTitle]
@@ -748,13 +759,19 @@ struct HadithView: View {
 
                     boxed(globalNumberSection)
 
+                    // The Bookmarks button: the bookmarks themselves, matched by reference or note (the
+                    // text matches come below, from the lanes held to the same bookmarks).
+                    if searchFilters.bookmarked != nil {
+                        boxed(bookmarkSearchSection)
+                    }
+
                     boxed(globalSearchSection)
 
-                    if !store.bookmarks.isEmpty && searchText.isEmpty {
+                    if !store.bookmarks.isEmpty && !isSearching {
                         boxed(bookmarksSection)
                     }
 
-                    if searchText.isEmpty {
+                    if !isSearching {
                         let favorites = filteredFavorites
                         if !favorites.isEmpty {
                             boxed(bookSection(
@@ -909,10 +926,12 @@ struct HadithView: View {
             // The filter buttons ride above the results while a search is live: the field focused or
             // holding text. Not for a filter alone (Abu, 2026-10-31: the row "doesn't disappear when
             // search bar is empty and/or dismissed"); the session filters are KEPT, and the row brings
-            // them back the next time the field is focused. Applied after the help card, so the card
-            // sits under the row.
+            // them back the next time the field is focused. The one exception is the Quran search's
+            // rule, a narrowed list never hides the control that narrowed it: the Bookmarks button
+            // lists the bookmarks with nothing typed (2026-12-13), so its row stays while it is on.
+            // Applied after the help card, so the card sits under the row.
             .adaptiveSafeArea(edge: .top, spacing: 0) {
-                if isHadithSearchFocused || !searchText.isEmpty || searchFilterRowHeld {
+                if isHadithSearchFocused || !searchText.isEmpty || searchFilterRowHeld || searchFilters.bookmarked != nil {
                     HadithSearchFilterBar(filters: $searchFilters) { showSearchFilterSheet = true }
                         .holdsSearchFilterRow($searchFilterRowHeld)
                         .background {
@@ -933,11 +952,13 @@ struct HadithView: View {
                 // stack above it as chips; they live in the search-help card over the list now.)
                 VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
                     SearchBar(
-                        // Animated like the Quran tab's bar, same gate: Low Power Mode / Reduce Motion
-                        // keep typing free of animated whole-list diffs. The synchronous per-keystroke
-                        // part here is only the ~20-book catalog filter; the async sweep results animate
-                        // at their apply site.
-                        text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                        // A PLAIN binding, the Quran tab's since its type/delete/type crash: an animated
+                        // structural diff per keystroke (books and sections appearing and going) racing
+                        // the result lanes' own applies is UICollectionView's update assertion. Until
+                        // 2026-12-13 this bar animated outside Low Power Mode and Reduce Motion.
+                        text: $searchText,
+                        // The BOOKMARKS header's magnifier focuses the field (`startBookmarkSearch`).
+                        focusRequestID: searchFocusRequestID,
                         placeholder: String(localized: "Search every hadith"),
                         onFocusChanged: { focused in
                             withAnimation { isHadithSearchFocused = focused }
@@ -988,6 +1009,7 @@ struct HadithView: View {
                 // An order or a Show choice changed inside a book or a chapter (their filter rows
                 // share the preference) reaches this row when the tab comes back.
                 searchFilters.adoptStoredPreferences()
+                refreshBookmarkFilter()
                 #if DEBUG
                 // Headless visual verification (no tap access on the dev machine): land directly on a
                 // given hadith, e.g. `-launchHadithOpen muslim:6846`. DEBUG builds only.
@@ -1097,6 +1119,9 @@ struct HadithView: View {
                 filters.persistPreferences()
                 restartSearch(searchText)
             }
+            // The Bookmarks button holds a copy of the bookmarks (the scans carry it off the main
+            // actor): a bookmark made or removed while it is on reaches the search here.
+            .onChange(of: userData.bookmarks) { _ in refreshBookmarkFilter() }
             // A corpus finishing its build mid-query (from a book view) surfaces here immediately.
             .onChange(of: semanticEngine.readyCorpora) { _ in
                 runGlobalAISearch(query: searchText)
@@ -1635,18 +1660,81 @@ struct HadithView: View {
         }
     }
 
+    /// Ask AI, the first section of a search, results or none: the ask is an invitation, not a
+    /// result. It opens the chat with this query as its first question. One rule with the Quran
+    /// search (2026-12-13): from three letters, and never for a bare reference ("bukhari 1", "10"),
+    /// which names its hadith and asks nothing.
+    @ViewBuilder
+    private var askAISection: some View {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        if query.count >= 3, referenceResult == nil, numberQuery == nil, OnDeviceAsk.isAvailable, searchFilters.shows(.ai) {
+            Section(header: hadithAskAIHeader) {
+                hadithAskPromptRow
+            }
+        }
+    }
+
+    /// A search is on screen: words typed, or the Bookmarks button listing the bookmarks with nothing
+    /// typed (the Quran search's `isSearching`, which a narrowing filter turns on too).
+    private var isSearching: Bool {
+        !searchText.isEmpty || searchFilters.bookmarked != nil
+    }
+
+    /// The Bookmarks button's copy, made current (see `HadithSearchFilters.bookmarked`).
+    private func refreshBookmarkFilter() {
+        guard searchFilters.bookmarked != nil else { return }
+        let index = HadithSearchFilters.bookmarkIndex(userData.bookmarks)
+        if searchFilters.bookmarked != index { searchFilters.bookmarked = index }
+    }
+
+    /// The BOOKMARKS header's magnifier: the Bookmarks button on, the field focused (the Quran tab's
+    /// `startCollectionSearch`).
+    private func startBookmarkSearch() {
+        searchFilters.bookmarked = HadithSearchFilters.bookmarkIndex(userData.bookmarks)
+        searchFocusRequestID += 1
+    }
+
+    /// The bookmarks a search held to them lists: every one with nothing typed, else those whose
+    /// reference or note carries what was typed. In collection order, as the tab lists them.
+    private var bookmarkSearchMatches: [HadithBookmark] {
+        let all = userData.bookmarksInCollectionOrder
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return all }
+        return all.filter { bookmark in
+            if let note = bookmark.note, note.localizedStandardContains(query) { return true }
+            return bookmark.displayReference.localizedStandardContains(query)
+        }
+    }
+
+    /// The Quran search's BOOKMARKS section, for hadiths.
+    @ViewBuilder
+    private var bookmarkSearchSection: some View {
+        let matches = bookmarkSearchMatches
+        let typed = !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        // Typed with no reference or note match: the hadith lanes below carry the text matches alone.
+        if !matches.isEmpty || !typed {
+            Section(header: SectionPillHeader(
+                title: typed ? String(localized: "BOOKMARKS BY NAME OR NOTE") : String(localized: "BOOKMARKS"),
+                count: matches.count,
+                icon: "bookmark.fill",
+                accentTitle: true
+            )) {
+                if matches.isEmpty {
+                    EmptyStateView("No bookmarks yet. Hold a hadith and choose Bookmark to save it here.", symbol: "bookmark")
+                } else {
+                    ForEach(matches) { bookmark in
+                        HadithBookmarkRow(bookmark: bookmark)
+                            .equatable()
+                    }
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private var globalSearchSection: some View {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         if query.count >= 3, referenceResult == nil, numberQuery == nil {
-            // Ask AI first - ALWAYS present while searching, results or none: the ask is an
-            // invitation, not a result. It opens the chat with this query as its first question.
-            if OnDeviceAsk.isAvailable, searchFilters.shows(.ai) {
-                Section(header: hadithAskAIHeader) {
-                    hadithAskPromptRow
-                }
-            }
-
             // While the one-time all-books index builds, the standard progress row shows in its place.
             if SemanticSearchEngine.isSupported, searchFilters.shows(.ai), !query.containsArabicScript,
                !semanticEngine.isReady(allBooksCorpusID),
@@ -1854,12 +1942,32 @@ struct HadithView: View {
 
             if !isGlobalSearching, globalSearchRanFor == query,
                globalChapterResults.isEmpty, globalHadithResults.isEmpty, globalRankedHits.isEmpty {
+                // The words were searched side by side: finding them apart is one tap, the Quran
+                // search's button (2026-12-13), as is the Words button above.
+                let severalWordsAsPhrase = searchFilters.words == .phrase && SearchTags.terms(query) == nil
+                    && query.split(whereSeparator: { $0.isWhitespace }).filter { $0.count >= 2 }.count > 1
                 Section(footer: Text(searchFilters.hasSessionFilters
                                      ? "The filters above narrow this search. Reset them to search every collection."
                                      : "Searches every collection in the app.")) {
-                    EmptyStateView(searchFilters.hasSessionFilters ? "No chapter or hadith matches with these filters."
-                                                                   : "No chapter or hadith matches in any collection.",
-                                   symbol: "text.magnifyingglass", size: .page)
+                    if severalWordsAsPhrase {
+                        EmptyStateView("No hadith has these words side by side.", symbol: "text.magnifyingglass")
+                        Button {
+                            settings.hapticFeedback()
+                            searchFilters.words = .allWords
+                            // Land on what this button found: once both lists have hits the picker
+                            // appears, and it would otherwise open on the AI tab.
+                            showHadithKeywordResults = true
+                        } label: {
+                            Label("Search for All Words", systemImage: "text.word.spacing")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(settings.accentColor.color)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        EmptyStateView(searchFilters.hasSessionFilters ? "No chapter or hadith matches with these filters."
+                                                                       : "No chapter or hadith matches in any collection.",
+                                       symbol: "text.magnifyingglass", size: .page)
+                    }
                 }
             }
         }
@@ -2196,14 +2304,19 @@ struct HadithView: View {
             }
             let library = opened
 
-            // Chapters: the whole shelf, off-main, in one pass.
+            // Chapters: the whole shelf, off-main, in one pass. Under the Bookmarks button, only the
+            // chapters holding a bookmark (the Quran search's surah list keeps to the surahs holding one).
             var chapterHits = knownChapters
             if !loadMore, sweepChapters {
+                let heldTo = library.map { entry in entry.flatMap { filters.bookmarkedChapters(for: $0.book, data: $0.data) } }
                 let matched = await Task.detached(priority: .userInitiated) { () -> [(Int, [HadithBookData.Chapter])] in
                     var found: [(Int, [HadithBookData.Chapter])] = []
                     for (index, entry) in library.enumerated() {
                         guard let entry else { continue }
-                        let chapters = entry.data.chapters.filter { chapter in chapterNeedles.allSatisfy { entry.data.matches(chapter, $0) } }
+                        let chapters = entry.data.chapters.filter { chapter in
+                            (heldTo[index]?.contains(chapter.id) ?? true)
+                                && chapterNeedles.allSatisfy { entry.data.matches(chapter, $0) }
+                        }
                         if !chapters.isEmpty { found.append((index, chapters)) }
                     }
                     return found
@@ -2489,16 +2602,20 @@ struct HadithView: View {
                 if let random = store.bookmarks.randomElement() {
                     pushedReference = random
                 }
-            }
+            },
+            // The Quran tab's magnifier: a search held to the bookmarks.
+            onSearch: { startBookmarkSearch() }
         )) {
             if showHadithBookmarks {
                 // Every bookmark lives right here, Quran-bookmark style - no capped preview with a
                 // "View All" push, and no folders above them: bookmarks ARE the filing system
                 // (Abu, 2026-09-07). In grid mode they render as tiles, like the Quran's bookmark grid.
+                // In collection order, book by book in the shelf's order, the way the Quran tab lists
+                // its bookmarks in mushaf order (2026-12-13; newest first until then).
+                let bookmarks = userData.bookmarksInCollectionOrder
                 if showsGrid {
                     // Chunked non-lazy rows (`tileGridChunk`): a lazy grid in a List row can answer a
                     // different height on each self-sizing pass, which iOS 26 traps on.
-                    let bookmarks = store.bookmarks
                     let chunk = tileGridChunk(columns: gridColumns.count)
                     ForEach(Array(stride(from: 0, to: bookmarks.count, by: chunk)), id: \.self) { start in
                         SummaryTileGrid(columns: gridColumns.count) {
@@ -2512,7 +2629,7 @@ struct HadithView: View {
                         .tileGridChunkRow(start: start, count: bookmarks.count, chunk: chunk)
                     }
                 } else {
-                    ForEach(store.bookmarks) { bookmark in
+                    ForEach(bookmarks) { bookmark in
                         HadithBookmarkRow(bookmark: bookmark)
                             .equatable()
                     }

@@ -3,8 +3,8 @@ import SwiftUI
 // The Arabic Grammar course (Docs/Product/Grammar Course Design.md, 2026-12-12): 35 lessons in 8
 // chapters, in teaching order, then Grammar Terms. `ArabicGrammarTopic` stays the id every link, the
 // alphabet's shelf, reminders and favorites use; each old page id maps to its lesson (`named(_:)`).
-// A lesson's content is data in its chapter's file (GrammarCh1FirstSteps.swift to GrammarCh8Quran.swift);
-// a lesson without data yet opens its old page. Phone and watch.
+// A lesson's content is data in its chapter's file (GrammarCh1FirstSteps.swift to GrammarCh8Quran.swift).
+// Phone and watch.
 
 /// One lesson of the Arabic Grammar course, in teaching order (`lessons`), then Grammar Terms.
 enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
@@ -51,7 +51,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
     /// The lesson's place in the course, 1 to 35; nil for Grammar Terms.
     var number: Int? { Self.lessons.firstIndex(of: self).map { $0 + 1 } }
 
-    /// The lesson's content, from its chapter's file; nil until that chapter is written.
+    /// The lesson's content, from its chapter's file; nil only for Grammar Terms, which is not a lesson.
     var lesson: GrammarLesson? {
         chapter1Lesson ?? chapter2Lesson ?? chapter3Lesson ?? chapter4Lesson
             ?? chapter5Lesson ?? chapter6Lesson ?? chapter7Lesson ?? chapter8Lesson
@@ -68,20 +68,6 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         guard let index = Self.lessons.firstIndex(of: self) else { return (nil, nil) }
         let lessons = Self.lessons
         return (index > 0 ? lessons[index - 1] : nil, index + 1 < lessons.count ? lessons[index + 1] : nil)
-    }
-
-    /// What the course page's Ask AI reads (Abu, 2026-12-13: the gear out, "put ask ai like tajweed"):
-    /// the course's outline, each chapter with its lessons' titles and captions, then the text of every
-    /// lesson that is written. Built on the tap, never on a render.
-    static func courseAIArticle() -> IslamArticle {
-        var passages: [(heading: String, text: String)] = GrammarChapter.allCases.map { chapter in
-            let lessons = chapter.topics.map { "Lesson \($0.number ?? 0), \($0.title): \($0.caption)." }
-            return ("Chapter \(chapter.rawValue): \(chapter.title)", lessons.joined(separator: "\n"))
-        }
-        for lesson in lessons.compactMap(\.lesson) {
-            passages += lesson.aiArticle.sections.map { ("\(lesson.topic.title): \($0.heading)", $0.text) }
-        }
-        return IslamArticle.built(id: "Grammar-course", title: String(localized: "Arabic Grammar"), passages: passages)
     }
 
     /// The first lesson in course order not in `done` (the course page's Continue); nil when all are done.
@@ -151,9 +137,9 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .roots: return String(localized: "Three root letters, and the patterns built on them")
         case .pronouns: return String(localized: "The pronouns that stand alone: I, you, he, we")
         case .attachedPronouns: return String(localized: "The same pronouns as endings on nouns, verbs and harfs")
-        case .harf: return String(localized: "The little words that put the next noun in jarr")
+        case .harf: return String(localized: "The little words that put the next noun in the i-case")
         case .andThenNot: return String(localized: "And, then, so, not: the little words that join and deny")
-        case .noun: return String(localized: "The six endings and i\u{2019}raab")
+        case .noun: return String(localized: "The six endings and i\u{2018}raab")
         case .gender: return String(localized: "Every noun is one or the other, and how to tell")
         case .plurals: return String(localized: "The dual, and the sound plurals for men and for women")
         case .brokenPlurals: return String(localized: "Plurals that change the word inside, and their patterns")
@@ -161,17 +147,17 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .fiveNouns: return String(localized: "Father, brother and the rest: the case in a long vowel")
         case .diptotes: return String(localized: "Names and patterns with no tanween and no kasra")
         case .pointing: return String(localized: "Pointing words, and the words that join a clause")
-        case .derived: return String(localized: "The doer, the done-to, the doing, the place and more")
+        case .derived: return String(localized: "The doer noun, the done-to noun, the verbal noun, the place and more")
         case .verb: return String(localized: "The past tense: who did it, told by the ending")
         case .present: return String(localized: "The present tense, the command, and the passive")
         case .verbForms: return String(localized: "How added letters change what a verb means")
         case .weakVerbs: return String(localized: "Roots with a waaw, a yaa or a hamzah, and doubled roots")
-        case .moods: return String(localized: "Raf\u{2019}, naSb and jazm, and the words that cause them")
-        case .nominal: return String(localized: "Mubtada\u{2019} and khabar: a sentence with no verb")
+        case .moods: return String(localized: "The u-case, the a-case and the stop, and the words that cause them")
+        case .nominal: return String(localized: "Subject and predicate: a sentence with no verb")
         case .verbal: return String(localized: "The verb, its doer, and what it is done to")
-        case .kaana: return String(localized: "Was, became, remained: the khabar turns naSb")
-        case .inna: return String(localized: "Indeed, but, as if: the mubtada\u{2019} turns naSb")
-        case .idaafah: return String(localized: "The X of Y: two nouns joined, the second in jarr")
+        case .kaana: return String(localized: "Was, became, remained: the predicate turns to the a-case")
+        case .inna: return String(localized: "Indeed, but, as if: the subject turns to the a-case")
+        case .idaafah: return String(localized: "The X of Y: two nouns joined, the second in the i-case")
         case .adjectives: return String(localized: "A describing word follows its noun in four things")
         case .objects: return String(localized: "What, how, why, when and where, and with what")
         case .haalTamyeez: return String(localized: "In what state, and in what respect")
@@ -180,7 +166,7 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .conditional: return String(localized: "In, man, maa, idhaa and law: the if-sentence")
         case .faatiha: return String(localized: "Every word of the Opening, parsed")
         case .inNumbers: return String(localized: "Each ending, tense, mood and verb form, counted in the Quran")
-        case .terms: return String(localized: "Every term on these pages, in Arabic and English")
+        case .terms: return String(localized: "Every term the lessons teach, in English and Arabic")
         }
     }
 
@@ -233,37 +219,37 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         case .overview: return "an-naHwu waS-Sarf"
         case .wordKinds: return "aqsaamu l-kalimah"
         case .roots: return "al-jadhru wal-wazn"
-        case .endings: return "al-i\u{2019}raab"
+        case .endings: return "al-i\u{2018}raab"
         case .gender: return "al-mudhakkaru wal-mu\u{2019}annath"
-        case .plurals: return "al-muthannaa wal-jam\u{2019}u s-saalim"
-        case .brokenPlurals: return "jam\u{2019}u t-takseer"
-        case .definite: return "al-ma\u{2019}rifatu wan-nakirah"
-        case .noun: return "i\u{2019}raabu l-ism"
-        case .diptotes: return "al-mamnoo\u{2019}u mina S-Sarf"
+        case .plurals: return "al-muthannaa wal-jam\u{2018}u s-saalim"
+        case .brokenPlurals: return "jam\u{2018}u t-takseer"
+        case .definite: return "al-ma\u{2018}rifatu wan-nakirah"
+        case .noun: return "i\u{2018}raabu l-ism"
+        case .diptotes: return "al-mamnoo\u{2018}u mina S-Sarf"
         case .fiveNouns: return "al-asmaa\u{2019}u l-khamsah"
         case .pronouns: return "aD-Damaa\u{2019}iru l-munfaSilah"
         case .attachedPronouns: return "aD-Damaa\u{2019}iru l-muttaSilah"
         case .pointing: return "al-ishaaratu wal-mawSool"
         case .harf: return "Huroofu l-jarr"
         case .andThenNot: return "Huroofu l-\u{2019}aTfi wan-nafy"
-        case .verb: return "al-fi\u{2019}lu l-maaDee"
-        case .present: return "al-muDaari\u{2019}u wal-amr"
-        case .moods: return "i\u{2019}raabu l-muDaari\u{2019}"
-        case .verbForms: return "awzaanu l-fi\u{2019}l"
-        case .weakVerbs: return "al-fi\u{2019}lu l-mu\u{2019}tall"
+        case .verb: return "al-fi\u{2018}lu l-maaDee"
+        case .present: return "al-muDaari\u{2018}u wal-amr"
+        case .moods: return "i\u{2018}raabu l-muDaari\u{2018}"
+        case .verbForms: return "awzaanu l-fi\u{2018}l"
+        case .weakVerbs: return "al-fi\u{2018}lu l-mu\u{2018}tall"
         case .derived: return "al-mushtaqqaat"
         case .nominal: return "al-jumlatu l-ismiyyah"
-        case .verbal: return "al-jumlatu l-fi\u{2019}liyyah"
+        case .verbal: return "al-jumlatu l-fi\u{2018}liyyah"
         case .idaafah: return "al-iDaafah"
-        case .adjectives: return "an-na\u{2019}t"
+        case .adjectives: return "an-na\u{2018}t"
         case .kaana: return "kaana wa akhawaatuhaa"
         case .inna: return "inna wa akhawaatuhaa"
-        case .objects: return "al-mafaa\u{2019}eel"
+        case .objects: return "al-mafaa\u{2018}eel"
         case .haalTamyeez: return "al-Haalu wat-tamyeez"
         case .exception: return "al-istithnaa\u{2019}"
         case .negation: return "an-nafyu wal-istifhaam"
         case .conditional: return "ash-sharT"
-        case .faatiha: return "i\u{2019}raabu l-faatiHah"
+        case .faatiha: return "i\u{2018}raabu l-faatiHah"
         case .inNumbers: return "an-naHwu bil-arqaam"
         case .terms: return "al-muSTalaHaat"
         }
@@ -396,44 +382,6 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
         }
     }
 
-    @ViewBuilder
-    var destination: some View {
-        switch self {
-        case .overview: GrammarOverviewView()
-        case .endings: ArabicBasicsView()
-        case .wordKinds: GrammarWordKindsView()
-        case .roots: GrammarRootsView()
-        case .pronouns, .attachedPronouns: ArabicPronounsView()
-        case .harf, .andThenNot: ArabicHarfView()
-        case .noun: ArabicNounView()
-        case .gender: GrammarGenderView()
-        case .plurals, .brokenPlurals: ArabicPluralsView()
-        case .definite: GrammarDefiniteView()
-        case .fiveNouns: GrammarFiveNounsView()
-        case .diptotes: GrammarDiptotesView()
-        case .pointing: GrammarPointingView()
-        case .derived: GrammarDerivedNounsView()
-        case .verb, .present: ArabicVerbView()
-        case .verbForms: GrammarVerbFormsView()
-        case .weakVerbs: GrammarWeakVerbsView()
-        case .moods: GrammarMoodsView()
-        case .nominal: GrammarNominalSentenceView()
-        case .verbal: GrammarVerbalSentenceView()
-        case .kaana: GrammarKaanaView()
-        case .inna: GrammarInnaView()
-        case .idaafah: GrammarIdaafahView()
-        case .adjectives: GrammarAdjectivesView()
-        case .objects: GrammarObjectsView()
-        case .haalTamyeez: GrammarHaalTamyeezView()
-        case .exception: GrammarExceptionView()
-        case .negation: GrammarNegationView()
-        case .conditional: GrammarConditionalView()
-        case .faatiha: GrammarFaatihaView()
-        case .inNumbers: GrammarNumbersView()
-        case .terms: GrammarTermsView()
-        }
-    }
-
     /// What a shared link calls this page (`AppLink.grammar`, "?grammar=verb-forms"). Words are joined by
     /// hyphens, the way Tajweed Foundations' keys are. A key that has shipped is never renamed: links
     /// already sent carry it.
@@ -471,7 +419,6 @@ enum ArabicGrammarTopic: String, CaseIterable, Identifiable {
 
     /// What every door to a lesson opens (the course page, a SEE ALSO row, the alphabet's search, a
     /// link): the lesson page, whose bar turns through the course in place; Grammar Terms as itself.
-    /// A lesson not written yet opens its old page under the lesson's bar.
     @ViewBuilder
     var pagedDestination: some View {
         if self == .terms {

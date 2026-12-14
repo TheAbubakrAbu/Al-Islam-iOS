@@ -710,6 +710,9 @@ struct AboutAppView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    /// The ⓘ's sheet, or pushed from the Settings home's ABOUT card (2026-12-13), where it is a page
+    /// of the stack with no container or Done of its own.
+    var presentedAsSheet = true
 
     private static let website = "https://abubakrelmallah.com/"
     private static let email = "contact@abubakrelmallah.com"
@@ -718,112 +721,103 @@ struct AboutAppView: View {
     }
 
     var body: some View {
-        SheetNavigationContainer {
-            List {
-                Section {
-                    VStack(alignment: .center, spacing: 10) {
-                        AppIconHero()
-
-                        Text(String(localized: "Version \(Self.version)").localizedDigits)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(settings.accentColor.color)
-
-                        Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits)
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                            .padding(.bottom, 4)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .listRowSeparator(.hidden)
-                }
-
-                Section {
-                    ProseText(text: String(localized: "This app brings together the Quran with its recitations, translations and tafsir, prayer times and the adhan, the books of hadith, and a library on Islam: its pillars and beliefs, the proofs of Islam, duas, the 99 Names, Arabic and tajweed. Its texts live on the device and read offline. It is free, with no ads, no accounts and nothing collected about you."))
-                }
-
-                Section(header: Text("MORE")) {
-                    NavigationLink(destination: CreditsView(presentedAsSheet: false)) {
-                        aboutRow(String(localized: "View Credits"), systemImage: "scroll.fill")
-                    }
-                    Button {
-                        settings.hapticFeedback()
-                        if let url = URL(string: "itms-apps://itunes.apple.com/app/id\(AppIdentifiers.appStoreID)?action=write-review") {
-                            UIApplication.shared.open(url)
-                        }
-                    } label: {
-                        aboutRow(String(localized: "Leave a Review"), systemImage: "star.bubble.fill")
-                    }
-                    if #available(iOS 16.0, *) {
-                        ShareLink(item: AppIdentifiers.appStoreURL) {
-                            aboutRow(String(localized: "Share \(AppIdentifiers.displayName)"), systemImage: "square.and.arrow.up")
-                        }
-                    }
-                    if let url = URL(string: Self.website) {
-                        Link(destination: url) {
-                            aboutRow(String(localized: "Website"), systemImage: "globe", detail: "abubakrelmallah.com")
-                        }
-                        .contextMenu {
-                            Text("Website")
-                                .foregroundStyle(.secondary)
-
-                            Button {
-                                settings.hapticFeedback()
-                                UIPasteboard.general.string = Self.website
-                            } label: {
-                                Label("Copy Website", systemImage: "doc.on.doc")
-                            }
-                        }
-                    }
-                    if let url = URL(string: "mailto:\(Self.email)") {
-                        Link(destination: url) {
-                            aboutRow(String(localized: "Contact"), systemImage: "envelope.fill", detail: Self.email)
-                        }
-                        .contextMenu {
-                            Text("Email")
-                                .foregroundStyle(.secondary)
-
-                            Button {
-                                settings.hapticFeedback()
-                                UIPasteboard.general.string = Self.email
-                            } label: {
-                                Label("Copy Email", systemImage: "doc.on.doc")
-                            }
-                        }
-                    }
-                }
+        if presentedAsSheet {
+            SheetNavigationContainer {
+                aboutList
+                    .navigationBarTitleDisplayMode(.inline)
+                    .sheetDismissToolbar()
             }
-            .applyConditionalListStyle()
-            // `about.app`, not the catalog's "About %@" (the letter families' حول %@): in Arabic the app
-            // is "تطبيق %@", a bare الإسلام being the religion (the Localization Guide's rule).
-            .navigationTitle(String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"))
-            .navigationBarTitleDisplayMode(.inline)
-            .sheetDismissToolbar()
+        } else {
+            aboutList
         }
     }
 
-    /// One door: the symbol in the accent, the title, and an optional second line (the address a
-    /// Website or Contact row opens), left to right so the address reads as written in Arabic too.
-    private func aboutRow(_ title: String, systemImage: String, detail: String? = nil) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.body)
-                .foregroundColor(settings.accentColor.color)
-                .frame(width: 26)
+    private var aboutList: some View {
+        List {
+            Section {
+                VStack(alignment: .center, spacing: 10) {
+                    AppIconHero()
 
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title)
-                    .foregroundColor(.primary)
-                if let detail {
-                    Text(detail)
-                        .font(.caption)
+                    Text(String(localized: "Version \(Self.version)").localizedDigits)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(settings.accentColor.color)
+
+                    Text(String(localized: "Created by Abubakr Elmallah (أَبُوبَكر المَلَّاح), a 17-year-old high school student when the app launched on July 26, 2023.").localizedDigits)
+                        .font(.subheadline)
                         .foregroundColor(.secondary)
-                        .leftToRightContent()
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.bottom, 4)
+                }
+                .frame(maxWidth: .infinity)
+                .listRowSeparator(.hidden)
+            }
+
+            Section {
+                ProseText(text: String(localized: "This app brings together the Quran with its recitations, translations and tafsir, prayer times and the adhan, the books of hadith, and a library on Islam: its pillars and beliefs, the proofs of Islam, duas, the 99 Names, Arabic and tajweed. Its texts live on the device and read offline. It is free, with no ads, no accounts and nothing collected about you."))
+            }
+
+            // The one door, in a card of its own: a card holds a door or actions, never both
+            // (Design Grammar, section 8), and the chevron and the accent tell the two apart.
+            Section {
+                NavigationLink(destination: CreditsView(presentedAsSheet: false)) {
+                    SettingsRowLabel(title: String(localized: "View Credits"), systemImage: "scroll.fill",
+                                     tint: SettingsTint.credits)
+                }
+            }
+
+            Section(header: Text("MORE")) {
+                Button {
+                    settings.hapticFeedback()
+                    if let url = URL(string: "itms-apps://itunes.apple.com/app/id\(AppIdentifiers.appStoreID)?action=write-review") {
+                        UIApplication.shared.open(url)
+                    }
+                } label: {
+                    SettingsActionLabel(title: String(localized: "Leave a Review"), systemImage: "star.bubble")
+                }
+                if #available(iOS 16.0, *) {
+                    ShareLink(item: AppIdentifiers.appStoreURL) {
+                        SettingsActionLabel(title: String(localized: "Share \(AppIdentifiers.displayName)"), systemImage: "square.and.arrow.up")
+                    }
+                }
+                if let url = URL(string: Self.website) {
+                    Link(destination: url) {
+                        SettingsActionLabel(title: String(localized: "Website"), systemImage: "globe", caption: "abubakrelmallah.com")
+                    }
+                    .contextMenu {
+                        Text("Website")
+                            .foregroundStyle(.secondary)
+
+                        Button {
+                            settings.hapticFeedback()
+                            UIPasteboard.general.string = Self.website
+                        } label: {
+                            Label("Copy Website", systemImage: "doc.on.doc")
+                        }
+                    }
+                }
+                if let url = URL(string: "mailto:\(Self.email)") {
+                    Link(destination: url) {
+                        SettingsActionLabel(title: String(localized: "Contact"), systemImage: "envelope", caption: Self.email)
+                    }
+                    .contextMenu {
+                        Text("Email")
+                            .foregroundStyle(.secondary)
+
+                        Button {
+                            settings.hapticFeedback()
+                            UIPasteboard.general.string = Self.email
+                        } label: {
+                            Label("Copy Email", systemImage: "doc.on.doc")
+                        }
+                    }
                 }
             }
         }
-        .padding(.vertical, 2)
+        .applyConditionalListStyle()
+        // `about.app`, not the catalog's "About %@" (the letter families' حول %@): in Arabic the app
+        // is "تطبيق %@", a bare الإسلام being the religion (the Localization Guide's rule).
+        .navigationTitle(String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"))
     }
 }
 

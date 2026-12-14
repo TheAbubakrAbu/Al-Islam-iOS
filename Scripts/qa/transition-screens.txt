@@ -1,0 +1,31 @@
+# name|launch arguments|script   (transitions.sh adds -transitionProbe and the two launch constants)
+# One cold launch per line. A step written m:<name>:<step> is timed; the others only get the app there.
+# Steps: tab:<name>, back, dismiss, link:<key>=<value> (the app's own links), mode (list <-> pages),
+# type:<text>, tap:<label part> (switches accessibility on: compare tap lines with tap lines only),
+# wait:<seconds>. The app reads only the FIRST -seedBool and the FIRST -seedInt.
+
+# The app shell: every tab switch, there and back, then a second round (a tab's first open against a later one)
+tabs|-launchTabAdhan|m:adhan-quran:tab:quran;wait:1;m:quran-hadith:tab:hadith;wait:1;m:hadith-islam:tab:islam;wait:1;m:islam-settings:tab:settings;wait:1;m:settings-adhan:tab:adhan;wait:1;m:adhan-settings:tab:settings;wait:1;m:settings-islam:tab:islam;wait:1;m:islam-hadith:tab:hadith;wait:1;m:hadith-quran:tab:quran;wait:1;m:quran-settings:tab:settings;wait:1;m:settings-quran:tab:quran;wait:1;m:quran-adhan:tab:adhan
+tabs-reader-open|-launchTabQuran -quranListMode -lastRead 2:255|wait:1;m:quran-settings:tab:settings;wait:1;m:settings-quran:tab:quran;wait:1;m:quran-adhan:tab:adhan;wait:1;m:adhan-quran:tab:quran;wait:1;m:quran-islam:tab:islam;wait:1;m:islam-quran:tab:quran
+
+# Quran: a surah opening from the tab's own page, and back, in each reading mode
+quran-open-list|-launchTabQuran -quranRootList -noAutoOpenMushaf -quranSortMode surah -seedBool quranPageMode=0,quranGridMode=0|m:open-kahf:link:surah=18;wait:2;m:back:back;wait:2;m:open-baqarah:link:surah=2;wait:2;m:back-2:back;wait:2;m:open-kahf-again:link:surah=18;wait:2;m:open-ayah-2-255:link:ayah=2:255
+quran-open-page|-launchTabQuran -quranRootList -noAutoOpenMushaf -quranSortMode surah -mushafPageLanguage arabic -seedBool quranPageMode=1,quranGridMode=0|m:open-kahf:link:surah=18;wait:2;m:back:back;wait:2;m:open-baqarah:link:surah=2;wait:2;m:back-2:back;wait:2;m:open-kahf-again:link:surah=18;wait:2;m:open-ayah-2-255:link:ayah=2:255
+
+# Quran: switching between the list and the pages, on a short surah, a long one and the longest
+quran-switch-kahf|-launchTabQuran -quranListMode -lastRead 18:1|wait:1;m:list-to-pages:mode;wait:2;m:pages-to-list:mode;wait:2;m:list-to-pages-2:mode;wait:2;m:pages-to-list-2:mode
+quran-switch-baqarah|-launchTabQuran -quranListMode -lastRead 2:255|wait:1;m:list-to-pages:mode;wait:2;m:pages-to-list:mode;wait:2;m:list-to-pages-2:mode;wait:2;m:pages-to-list-2:mode
+quran-switch-nas|-launchTabQuran -quranListMode -lastRead 114:1|wait:1;m:list-to-pages:mode;wait:2;m:pages-to-list:mode;wait:2;m:list-to-pages-2:mode;wait:2;m:pages-to-list-2:mode
+
+# Quran: search from the tab's page
+quran-search|-launchTabQuran -quranRootList -noAutoOpenMushaf -quranSortMode surah -seedBool quranPageMode=0,quranGridMode=0|m:type-mercy:type:mercy;wait:3;m:type-arabic:type:الله
+
+# Hadith: a book, a chapter, a hadith deep in a chapter, and back
+hadith-open|-launchTabHadith -seedBool hadithGridMode=1,hadithChapterGridMode=0|m:book-bukhari:link:hadith=bukhari;wait:2;m:chapter-2:link:hadith=bukhari:ch-2;wait:2;m:back:back;wait:2;m:hadith-4273:link:hadith=bukhari:4273;wait:2;m:book-ahmed:link:hadith=ahmed;wait:2;m:hadith-ahmed-3479:link:hadith=ahmed:3479;wait:2;m:back-2:back
+
+# Islam: resource pages and articles from the tab's page
+islam-open|-launchTabIslam|m:names:link:islam=namesOfAllah;wait:2;m:back:back;wait:2;m:alphabet:link:islam=arabicAlphabet;wait:2;m:back-2:back;wait:2;m:duas:link:islam=commonDuas;wait:2;m:back-3:back;wait:2;m:grammar:link:islam=arabicGrammar;wait:2;m:back-4:back;wait:2;m:stories:link:islam=prophetStories;wait:2;m:back-5:back
+islam-articles|-launchTabIslam|m:article-wudu:link:article=guides.wudhu;wait:2;m:back:back;wait:2;m:article-aqeedah:link:article=pillars.aqeedah;wait:2;m:back-2:back;wait:2;m:name-1:link:name=1;wait:2;m:close:dismiss
+
+# Settings: its pages are pushes from the tab's page
+settings-open|-launchTabSettings|m:tab-away:tab:adhan;wait:1;m:tab-back:tab:settings

@@ -129,23 +129,6 @@ struct SettingsQuranView: View {
         #endif
     }
 
-    #if os(iOS)
-    /// The same list-vs-pages choice the Quran tab's toolbar book button makes, surfaced here so it can be
-    /// found without knowing that button exists. No confirmation dialog on this one: the toolbar asks first
-    /// because it's one tap away from a whole-screen change you might not have meant, whereas coming to
-    /// Settings and moving a segmented control IS the deliberate act the dialog was guarding.
-    private var readingModeSection: some View {
-        Section(header: Text("LAYOUT"), footer: Text("Text List shows a surah as a scrolling list of ayahs, with their translation. Mushaf Pages shows it as the mushaf, one page at a time.")) {
-            Picker("Reading View", selection: $quranDisplay.quranPageMode) {
-                Text("Text List").tag(false)
-                Text("Mushaf Pages").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .onChange(of: settings.quranPageMode) { _ in settings.hapticFeedback() }
-        }
-    }
-    #endif
-
     /// The reader layout a setting belongs to, for the four that only one layout reads (Abu, 2026-11-10:
     /// "hide/disable certain settings if on page compared to list"): Word by Word and the page and juz
     /// dividers are the List's, Fit Page to Screen and Two-Page Spread the Pages'. Under the other
@@ -205,11 +188,38 @@ struct SettingsQuranView: View {
         #endif
     }
 
-    /// Two cards (2026-09-16): how the Quran reads and sounds, then the extras; each row with its
-    /// caption, so the screen is a table of contents rather than a column of bare names. Sunnah
-    /// Reminders sit ABOVE Favorites and Bookmarks (Abu, 2026-09-12).
+    /// ESSENTIALS, then the doors in two cards, then Help & Tips (Docs/Product/Settings Redesign
+    /// Design.md, 2026-12-13): the four choices most people open this page for come first, each a
+    /// shortcut to the setting's own page, and the tutorial, tips and Need a Hand? wait one door down
+    /// (they took half the page). Sunnah Reminders sit ABOVE Favorites and Bookmarks (Abu, 2026-09-12).
     @ViewBuilder
     private var rootSections: some View {
+        #if os(iOS)
+        EssentialsSection {
+            NavigationLink(destination: LazyDestination { ReciterListView().environmentObject(settings) }) {
+                SettingsRowLabel(title: String(localized: "Reciter"), systemImage: "headphones",
+                                 tint: SettingsTint.quran, value: reciterValue)
+            }
+
+            // The same choice as the Quran tab's book button, without its confirmation: coming here
+            // and choosing IS the deliberate act that dialog guards.
+            SettingsMenuRow(String(localized: "Layout"), systemImage: "book.pages.fill", tint: SettingsTint.quran,
+                            selection: $quranDisplay.quranPageMode) {
+                Text("Text List").tag(false)
+                Text("Mushaf Pages").tag(true)
+            }
+
+            // The English Text page's own switch and rule: off Hafs there is no English to show.
+            SettingsToggle(String(localized: "Show English"), systemImage: "character.bubble.fill",
+                           chipTint: SettingsTint.quran, isOn: includeEnglish)
+                .disabled(!settings.isHafsDisplay)
+
+            SettingsToggle(String(localized: "Show Tajweed Colors"), systemImage: "paintbrush.pointed.fill",
+                           chipTint: SettingsTint.quran, isOn: tajweedColorsShown)
+                .disabled(!tajweedCanRenderNow)
+        }
+        #endif
+
         Section(header: Text("READING")) {
             quranPageLink(.recitation) { recitationDestination }
             quranPageLink(.readingView) { readingViewsDestination }
@@ -231,17 +241,37 @@ struct SettingsQuranView: View {
             quranPageLink(.favorites) { favoritesAndBookmarksDestination }
         }
 
-        readingModeSection
+        // The tab's foldable sections, a switch each (TabSections.swift): YOUR SUMMARY, here because
+        // a section put away from the tab comes back only here (Hadith Settings' place for its own).
+        TabSectionsSettingsSection(area: .quran)
 
-        // Last on the page (Abu, 2026-10-10): a page opens on its own settings, and the tips and the
-        // Need a Hand? switch wait at the foot.
-        // They led every page from 2026-09-20 until then, which put the first real setting most of a
-        // screen down.
-        TipsSection(area: .quran, resolve: resolveSearchDestination)
-        // The Quran tab's Need a Hand? questions, named here with their switch (HelpDoors.swift).
-        HelpDoorsSettingsSection(area: .quran)
+        HelpAndTipsRow(area: .quran, resolve: resolveSearchDestination)
         #endif
     }
+
+    #if os(iOS)
+    /// The Reciter row's value: the reciter's name without its style ("Muhammad Al-Minshawi" for
+    /// "... (Murattal)"), which the reciters page shows in full.
+    private var reciterValue: String {
+        if settings.reciter == Settings.randomReciterName { return Settings.randomReciterDisplayName }
+        let name = settings.resolvedSelectedReciterIgnoringRandom()?.name ?? settings.reciter
+        guard let open = name.firstIndex(of: "(") else { return name }
+        return name[..<open].trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Whether the text on screen can carry tajweed colors: Hafs paints them from its rule tree, any
+    /// other riwayah from its own printed mushaf's pack (the Arabic Text page's rule).
+    private var tajweedCanRenderNow: Bool {
+        settings.showArabicText && (settings.isHafsDisplay || settings.riwayahTajweedPackTag != nil)
+    }
+
+    private var tajweedColorsShown: Binding<Bool> {
+        Binding(
+            get: { settings.showTajweedColors && tajweedCanRenderNow },
+            set: { settings.showTajweedColors = $0 }
+        )
+    }
+    #endif
 
     private func quranPageLink<Destination: View>(
         _ page: SettingsQuranPage,
@@ -268,6 +298,8 @@ struct SettingsQuranView: View {
         case .highlightThemes: ThemeHighlightsView()
         case .sunnahReminders: SunnahRemindersView()
         case .favorites: favoritesAndBookmarksDestination
+        case .readingViewMore: readingViewMoreDestination
+        case .arabicTextMore: arabicTextMoreDestination
         }
     }
 
@@ -335,29 +367,38 @@ struct SettingsQuranView: View {
         }
     }
 
-    /// The merged Quran Tab + Surah Reading screen: both keep their own sections, one push.
-    @ViewBuilder
+    /// What the Quran tab and the reader show, then More Options for the daily cards' turnover and
+    /// the ayah actions sheet (Settings Redesign Design.md, Reading View option A: the page ran three
+    /// screens). The watch keeps one page.
     private var readingViewsDestination: some View {
-        #if DEBUG && os(iOS)
-        // THROWAWAY settings-redesign probe (2026-12-13), see `readingProbeList`.
-        if let probe = Self.readingProbe {
-            readingProbeList(probe)
-        } else {
-            readingViewsList
-        }
-        #else
-        readingViewsList
-        #endif
-    }
-
-    private var readingViewsList: some View {
         quranSettingsSubList(title: String(localized: "Reading View")) {
             #if os(iOS)
             quranTabViewSection
             #endif
-            surahReadingSections
+            surahReadingSection
+            #if os(iOS)
+            MoreOptionsSection(caption: SettingsQuranPage.readingViewMore.caption, tint: SettingsTint.quran) {
+                readingViewMoreDestination
+            }
+            #else
+            ayahActionsSection
+            #endif
         }
     }
+
+    #if os(iOS)
+    private var readingViewMoreDestination: some View {
+        quranSettingsSubList(title: String(localized: "More Options")) {
+            // Fajr comes from the prayer calculation, which only an app with prayer times has.
+            #if HAS_ADHAN
+            Section(header: Text("DAILY CARDS")) {
+                fajrTurnoverToggle
+            }
+            #endif
+            ayahActionsSection
+        }
+    }
+    #endif
 
     private var englishTextDestination: some View {
         quranSettingsSubList(title: String(localized: "English Text")) {
@@ -365,15 +406,17 @@ struct SettingsQuranView: View {
         }
     }
 
-    // Arabic Text keeps Qiraah nested inside it (and owns the qiraah-reset confirmation dialog).
+    /// What most readers set (the face, the size, tajweed, the learning aids), then More Options for
+    /// the font details, the Pages layout's switches, the letters and marks and the riwayat (Settings
+    /// Redesign Design.md: the page ran eight screens). The watch keeps one page.
     private var arabicTextDestination: some View {
         List {
             Group {
                 arabicTextSections
-                // Qiraah/Riwayah details + comparison mode affect on-screen Arabic and ayah playback the
-                // watch doesn't offer; hide them on watchOS.
                 #if os(iOS)
-                qiraahSection
+                MoreOptionsSection(caption: SettingsQuranPage.arabicTextMore.caption, tint: SettingsTint.quran) {
+                    arabicTextMoreDestination
+                }
                 #endif
             }
             .themedListRowBackground()
@@ -381,6 +424,44 @@ struct SettingsQuranView: View {
         .applyConditionalListStyle()
         .navigationTitle("Arabic Text")
     }
+
+    #if os(iOS)
+    /// Arabic Text's More Options. Qiraah/Riwayah details and comparison mode live here, with the
+    /// qiraah-reset confirmation dialog on their switch; the watch has neither.
+    private var arabicTextMoreDestination: some View {
+        quranSettingsSubList(title: String(localized: "More Options")) {
+            arabicTextMoreSections
+            qiraahSection
+        }
+    }
+
+    @ViewBuilder
+    private var arabicTextMoreSections: some View {
+        if settings.showArabicText {
+            // The refinements of the face chosen on Arabic Text, each drawn only under its own face.
+            if Settings.isUthmaniArabicFont(settings.fontArabic) || Settings.isHijaziFontName(settings.fontArabic)
+                || settings.usesUthmaniArabicFont {
+                Section(header: Text("FONT")) {
+                    lastYaaDotsToggle
+                    hijaziMarkStylePicker
+                    arabicScriptStylePicker
+                }
+            }
+
+            // The two switches the Pages layout alone reads, in a section named for it (2026-11-25).
+            Section(header: Text("PAGES")) {
+                fitPageControls
+            }
+
+            Section(header: Text("LETTERS AND MARKS")) {
+                waslSignPicker
+                // Last on purpose (user rule): Hide Tashkeel is the page's most drastic, least
+                // recommended option, so it sits at the bottom of the list rather than leading it.
+                cleanArabicTextGroup
+            }
+        }
+    }
+    #endif
 
     /// Two cards (2026-11-25): who recites, a door, with the note on streaming and downloads under
     /// it; then how a recitation plays. One card held the door, a picker and a switch.
@@ -397,7 +478,7 @@ struct SettingsQuranView: View {
         Section(header: Text("RECITATION")) {
             recitationEndingPicker
             SettingsToggle(String(localized: "Highlight Words While Playing"),
-                           caption: String(localized: "The word being recited lights up as the reciter reaches it, in the list, on the page and on an ayah's card. Uses the reciter's word timings from quran.com, fetched once per surah; a reciter without them keeps the ayah highlight alone."),
+                           caption: String(localized: "Each word lights up as it is recited"),
                            isOn: $quranDisplay.highlightPlayingWords)
         }
     }
@@ -441,16 +522,14 @@ struct SettingsQuranView: View {
             // NOT behind Advanced (Abu, 2026-10-05: "show full surah details should not be in
             // advanced settings"): it changes what every row of the main surah list shows, which is
             // the first screen of the tab, so it belongs with the ordinary options.
-            SettingsToggle(String(localized: "Show Full Surah Details"), caption: String(localized: "Adds extra details (revelation type, ayah count, page count, and more) beneath each surah in the main Quran list, the screen where all the surahs are shown."), isOn: $quranDisplay.showFullSurahRow)
+            SettingsToggle(String(localized: "Show Full Surah Details"), caption: String(localized: "Ayah and page counts and more in the surah list"), isOn: $quranDisplay.showFullSurahRow)
 
             dailyCardsGroup
         }
     }
 
-    // Options that affect the in-surah reading screen. The ayah actions sheet's switches are a
-    // section of their own (Abu, 2026-10-25: a long section splits; it was five rows with captions).
-    @ViewBuilder
-    private var surahReadingSections: some View {
+    // Options that affect the in-surah reading screen.
+    private var surahReadingSection: some View {
         Section(header: Text("READING")) {
             highlightAllahGroup
             pageAndJuzDividersGroup
@@ -458,7 +537,11 @@ struct SettingsQuranView: View {
             similarAyahCountsGroup
             #endif
         }
+    }
 
+    /// The ayah actions sheet's switches, a section of their own (Abu, 2026-10-25: a long section
+    /// splits), on Reading View's More Options page.
+    private var ayahActionsSection: some View {
         Section(header: Text("AYAH ACTIONS")) {
             keepAyahSheetOpenGroup
         }
@@ -471,34 +554,31 @@ struct SettingsQuranView: View {
     /// between them, while the switches of the section above each had their own.
     @ViewBuilder
     private var keepAyahSheetOpenGroup: some View {
-        SettingsToggle(String(localized: "Keep Sheet Open"), caption: String(localized: "Opening Tafsir or another action from an ayah keeps its actions underneath; closing the new sheet returns to them. Off, the actions close as the new sheet opens."), isOn: $quranDisplay.keepAyahSheetOpen)
+        SettingsToggle(String(localized: "Keep Sheet Open"), caption: String(localized: "Tafsir and other tools open over the actions"), isOn: $quranDisplay.keepAyahSheetOpen)
 
         #if os(iOS)
-        SettingsToggle(String(localized: "Keep Sheet Open While Playing"), caption: String(localized: "Play This Ayah and Repeat Ayah in an ayah's actions leave the sheet up so you can keep reading. Play From Ayah and Play Custom Range still close it."), isOn: $quranDisplay.keepAyahSheetOpenOnPlay)
+        SettingsToggle(String(localized: "Keep Sheet Open While Playing"), caption: String(localized: "Play This Ayah and Repeat Ayah leave it up"), isOn: $quranDisplay.keepAyahSheetOpenOnPlay)
 
-        SettingsToggle(String(localized: "Keep Screen On"), caption: String(localized: "The screen stays awake while an ayah's actions sheet is open. To keep it awake whenever a surah is open, use Keep Screen On in Appearance, Look and Feel."), isOn: $quranDisplay.ayahSheetKeepsScreenOn)
+        SettingsToggle(String(localized: "Keep Screen On"), caption: String(localized: "Awake while an ayah's actions are open"), isOn: $quranDisplay.ayahSheetKeepsScreenOn)
         #endif
     }
 
     /// The daily cards. The three Show Last Listened / Last Read switches that followed them are gone
     /// (Abu, 2026-10-25: "get rid of all of those settings, too many things"): the cards are always on,
-    /// and each card's own Remove clears it until the next listen or read.
-    /// A row each, like every switch on these pages (2026-11-25).
-    @ViewBuilder
+    /// and each card's own Remove clears it until the next listen or read. The Word of the Day's switch
+    /// lives in Islam Settings, Libraries: the word left this tab for the Islam tab's TODAY section
+    /// (Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam").
     private var dailyCardsGroup: some View {
-        SettingsToggle(String(localized: "Show Ayah of the Day"), caption: String(localized: "Shows a different ayah each day at the top of the Quran tab."), isOn: $quranDisplay.showAyahOfTheDay)
-
-        #if os(iOS)
-        // The Word of the Day's switch lives in Islam Settings, Libraries: the word left this tab for the
-        // Islam tab's TODAY section (Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam").
-
-        // Fajr comes from the prayer calculation, which only an app with prayer times has.
-        #if HAS_ADHAN
-        SettingsToggle(String(localized: "Daily Cards Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr from your prayer times instead of at midnight, so the night still belongs to the day before. Off, or without a location, midnight."), isOn: $systemSettings.dailyRolloverAtFajr)
-            .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
-        #endif
-        #endif
+        SettingsToggle(String(localized: "Show Ayah of the Day"), caption: String(localized: "A new ayah atop the Quran tab each day"), isOn: $quranDisplay.showAyahOfTheDay)
     }
+
+    #if os(iOS) && HAS_ADHAN
+    /// When the daily cards turn over, on Reading View's More Options page.
+    private var fajrTurnoverToggle: some View {
+        SettingsToggle(String(localized: "Daily Cards Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
+            .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
+    }
+    #endif
 
     #if os(iOS)
     /// The count under each ayah of the list (Abu, 2026-11-28: "in list view for Quran you should
@@ -508,7 +588,7 @@ struct SettingsQuranView: View {
         let inList = ReaderLayout.list.isOnScreen(settings)
         return SettingsToggle(String(localized: "Show Similar Ayah Counts"),
                               caption: inList
-                                  ? String(localized: "Beside each ayah's number: how many other ayahs are like it, and in how many surahs. Tap it to read them; holding an ayah names them all.")
+                                  ? String(localized: "Beside each ayah: how many ayahs are like it")
                                   : ReaderLayout.list.elsewhereCaption,
                               isOn: $quranDisplay.showSimilarAyahCounts)
             .disabled(!inList)
@@ -520,7 +600,7 @@ struct SettingsQuranView: View {
         let inList = ReaderLayout.list.isOnScreen(settings)
         return SettingsToggle(String(localized: "Show Page and Juz Dividers"),
                               caption: inList
-                                  ? String(localized: "Shows a divider inside a surah wherever a new mushaf page or juz begins, plus a small floating label with the current page and juz while you read.")
+                                  ? String(localized: "Marks where each mushaf page and juz begins")
                                   : ReaderLayout.list.elsewhereCaption,
                               isOn: pageJuzDividers)
             .disabled(!inList)
@@ -572,44 +652,44 @@ struct SettingsQuranView: View {
             }
         }
 
-        #if os(iOS)
-        Section(header: Text("WORDS")) {
-            tapWordGroup
-            wordByWordGroup
-        }
-        #endif
-
-        Section(header: Text("TAJWEED"), footer: tajweedFooter) {
-            tajweedSettingsGroup
-        }
-
         if settings.showArabicText {
-            Section(header: Text("FONT"), footer: arabicFontFooter) {
+            Section(header: Text("FONT")) {
                 arabicFontPicker
+                #if os(iOS)
+                // Where each face comes from: it was this section's footer, about fifteen lines long.
+                ArabicScriptsHistoryLink(tint: SettingsTint.quran)
+                #else
                 hijaziMarkStylePicker
                 arabicScriptStylePicker
+                #endif
             }
 
             Section(header: Text("SIZE")) {
                 arabicFontSizeControls
             }
+        }
 
-            // The two switches the Pages layout alone reads, in a section named for it (2026-11-25):
-            // they closed the SIZE card, under the slider and its device-size switch.
-            #if os(iOS)
-            Section(header: Text("PAGES")) {
-                fitPageControls
-            }
-            #endif
+        Section(header: Text("TAJWEED"), footer: tajweedFooter) {
+            tajweedSettingsGroup
+        }
 
+        #if os(iOS)
+        // The three aids for someone learning to read, together: Beginner Mode's letter spacing also
+        // turns the two word features off (`wordFeaturesAvailable`), which reads plainly side by side.
+        Section(header: Text("LEARNING")) {
+            tapWordGroup
+            wordByWordGroup
+            beginnerModeGroup
+        }
+        #else
+        if settings.showArabicText {
             Section(header: Text("LETTERS AND MARKS")) {
                 waslSignPicker
                 beginnerModeGroup
-                // Last on purpose (user rule): Hide Tashkeel is the page's most drastic, least
-                // recommended option, so it sits at the bottom of the list rather than leading it.
                 cleanArabicTextGroup
             }
         }
+        #endif
     }
 
     #if os(iOS)
@@ -635,8 +715,8 @@ struct SettingsQuranView: View {
 
             SettingsToggle(String(localized: "Tap a Word for Its Meaning"),
                            caption: canRenderNow || !settings.showArabicText
-                               ? String(localized: "Tap a word twice while reading to study it: its meaning and pronunciation, its grammar and root, and the ayah's themes. With tajweed colors on, the card explains each color too. Works offline.")
-                               : String(localized: "Available in Hafs an Asim, with beginner mode off: the meanings are counted word by word against that text."),
+                               ? String(localized: "Tap a word twice to study it. Works offline.")
+                               : String(localized: "Hafs an Asim only, with Beginner Mode off"),
                            isOn: binding)
                 .disabled(!canRenderNow)
                 .onChange(of: settings.wordByWordMeanings) { enabled in
@@ -668,8 +748,8 @@ struct SettingsQuranView: View {
                        caption: !inList
                            ? ReaderLayout.list.elsewhereCaption
                            : canRenderNow || !settings.showArabicText
-                               ? String(localized: "Lays the ayah out word by word, each word's meaning and pronunciation beneath it. List mode only: page mode keeps the mushaf layout.")
-                               : String(localized: "Available in Hafs an Asim, with beginner mode off: the meanings are counted word by word against that text."),
+                               ? String(localized: "Each word's meaning and sound beneath it")
+                               : String(localized: "Hafs an Asim only, with Beginner Mode off"),
                        isOn: inlineBinding)
             .disabled(!canRenderNow || !inList)
             .onChange(of: settings.wordByWordInline) { enabled in
@@ -678,11 +758,11 @@ struct SettingsQuranView: View {
             }
 
         if settings.wordByWordInline && canRenderNow {
-            SettingsToggle(String(localized: "Translation"), caption: String(localized: "What each word means on its own, from the Quranic Arabic Corpus via Quran.com. Literal and in place, so it reads differently from the flowing translation of the whole ayah."), isOn: $quranDisplay.wordByWordInlineTranslation)
+            SettingsToggle(String(localized: "Translation"), caption: String(localized: "Each word's meaning on its own"), isOn: $quranDisplay.wordByWordInlineTranslation)
                 .disabled(!settings.wordByWordInlineTransliteration || !inList)
                 .settingsDependent()
 
-            SettingsToggle(String(localized: "Transliteration"), caption: String(localized: "How each word is pronounced, written above its meaning. Independent of the ayah's own transliteration line."), isOn: $quranDisplay.wordByWordInlineTransliteration)
+            SettingsToggle(String(localized: "Transliteration"), caption: String(localized: "How each word is pronounced"), isOn: $quranDisplay.wordByWordInlineTransliteration)
                 .disabled(!settings.wordByWordInlineTranslation || !inList)
                 .settingsDependent()
         }
@@ -695,7 +775,7 @@ struct SettingsQuranView: View {
     }
 
     private var highlightAllahGroup: some View {
-        SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "Colors the majestic and glorious name الله (Allah) in red throughout the Quran."), isOn: $quranDisplay.highlightAllahNames)
+        SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "The name of Allah in red throughout the Quran"), isOn: $quranDisplay.highlightAllahNames)
             .disabled(!settings.showArabicText)
     }
 
@@ -765,18 +845,18 @@ struct SettingsQuranView: View {
     // "Hide Arabic Dots" until 2026-11-25.
     @ViewBuilder
     private var cleanArabicTextToggles: some View {
-        SettingsToggle(String(localized: "Hide Tashkeel and Signs"), caption: String(localized: "Removes the tashkeel (fatha, kasra, damma and the rest) and the small signs: madd marks, hamzat al-wasl, tiny vowel letters, stop signs and markers. The vowel letters stay. Not recommended."), isOn: $quranDisplay.cleanArabicText)
+        SettingsToggle(String(localized: "Hide Tashkeel and Signs"), caption: String(localized: "No vowels or signs. Not recommended."), isOn: $quranDisplay.cleanArabicText)
 
         // No `.settingsDependent()` rail any more: that indent marks a row as belonging to the
         // one above it, which is exactly the relationship this row no longer has.
-        SettingsToggle(String(localized: "Hide Dots"), caption: String(localized: "Removes the dots, turning ب into ٮ, the way the earliest manuscripts such as the Birmingham folios were written. Hard to read; not for beginners."), isOn: $quranDisplay.removeArabicDots)
+        SettingsToggle(String(localized: "Hide Dots"), caption: String(localized: "Letters without dots, as the first mushafs"), isOn: $quranDisplay.removeArabicDots)
 
         // How each ayah's Arabic ends (Abu, 2026-12-01: "a setting off by default where instead of at
         // the end of an ayah in arabic its arabic make it english"). Every reader, the ayah sheet and
         // Share Ayah follow it (`AyahNumberGlue.number`); the printed mushaf's numbers are its own.
         // The caption names no bracket or Arabic digit: in a left-to-right line the bidi algorithm
         // turned "﴿1﴾" inside out and "١, ٢, ٣" into "٣ ,٢ ,١".
-        SettingsToggle(String(localized: "English Ayah Numbers"), caption: String(localized: "Ends each ayah with its number in English digits, 1, 2, 3, instead of Arabic ones in a ring. The printed mushaf keeps its own."), isOn: $quranDisplay.westernAyahNumbers)
+        SettingsToggle(String(localized: "English Ayah Numbers"), caption: String(localized: "Instead of Arabic numbers in a ring"), isOn: $quranDisplay.westernAyahNumbers)
     }
 
     private var arabicFontPicker: some View {
@@ -817,36 +897,24 @@ struct SettingsQuranView: View {
             #endif
             .disabled(!settings.showArabicText)
             .onChange(of: settings.fontArabic) { _ in settings.hapticFeedback() }
-
-            #if os(iOS)
-            // The same Uthmani face with the dots under a word's last yaa (Abu, 2026-12-09: "Add Arabic
-            // font with yaa with two dots"). A refinement of Uthmani, so it shows only under it.
-            if Settings.isUthmaniArabicFont(settings.fontArabic) {
-                SettingsToggle(String(localized: "Dots Under the Last Yaa"),
-                               caption: String(localized: "The Madinah mushaf writes a word's last yaa without its two dots, so it looks like an alif maqSoorah. Turn this on to draw the dots, as everyday print does. Nothing else changes."),
-                               isOn: Binding(
-                                get: { settings.fontArabic == Settings.hafsUthmaniProseFontName },
-                                set: { settings.fontArabic = $0 ? Settings.hafsUthmaniProseFontName : Settings.hafsUthmaniFontName }
-                               ))
-                .disabled(!settings.showArabicText)
-            }
-            #endif
         }
     }
 
-    /// The FONT section's footer: where the chosen hand comes from, then the one thing every face
-    /// shares. A footer, as under the hadith and Islam font pickers; the watch has no room for it.
+    #if os(iOS)
+    /// The same Uthmani face with the dots under a word's last yaa (Abu, 2026-12-09: "Add Arabic font
+    /// with yaa with two dots"). A refinement of Uthmani, so it shows only under it, on More Options.
     @ViewBuilder
-    private var arabicFontFooter: some View {
-        #if os(iOS)
-        VStack(alignment: .leading, spacing: 6) {
-            if let face = Settings.arabicFace(forQuranFontName: settings.fontArabic) {
-                Text(face.historyCaption.localizedDigits)
-            }
-            Text(Settings.uthmaniRasmCaption.localizedDigits)
+    private var lastYaaDotsToggle: some View {
+        if Settings.isUthmaniArabicFont(settings.fontArabic) {
+            SettingsToggle(String(localized: "Dots Under the Last Yaa"),
+                           caption: String(localized: "Draws the dots the Madinah mushaf leaves off"),
+                           isOn: Binding(
+                            get: { settings.fontArabic == Settings.hafsUthmaniProseFontName },
+                            set: { settings.fontArabic = $0 ? Settings.hafsUthmaniProseFontName : Settings.hafsUthmaniFontName }
+                           ))
         }
-        #endif
     }
+    #endif
 
     /// The Hijazi face's three mark styles (`Settings.HijaziMarkStyle`): one typeface to the picker
     /// above, three builds of it here. Shown only while Hijazi is the Quran face.
@@ -865,7 +933,7 @@ struct SettingsQuranView: View {
                 .disabled(!settings.showArabicText)
 
                 #if os(iOS)
-                SettingsCaption(String(localized: "Same letters, different vowel marks. Light and Bold are the usual marks at two weights; Dot Vowels is the earliest vocalised mushafs' way: a dot above is fatha, below is kasra, in front is damma, doubled is tanween."))
+                SettingsCaption(String(localized: "Same letters, different vowel marks"))
                     .padding(.vertical, 2)
                 #endif
             }
@@ -944,7 +1012,7 @@ struct SettingsQuranView: View {
         let inPages = ReaderLayout.pages.isOnScreen(settings)
         SettingsToggle(String(localized: "Fit Page to Screen"),
                        caption: inPages
-                           ? String(localized: "Each page laid out as this riwayah's printed mushaf is, at the largest size that fits the screen. Off, the size above applies and the page scrolls.")
+                           ? String(localized: "Each page as printed, as large as fits")
                            : ReaderLayout.pages.elsewhereCaption,
                        isOn: $quranDisplay.mushafFitPage)
             .disabled(!inPages)
@@ -957,7 +1025,7 @@ struct SettingsQuranView: View {
             // row animates the sheet like its neighbours while the reader animates its own spread change.
         SettingsToggle(String(localized: "Two-Page Spread"),
                        caption: inPages
-                           ? String(localized: "Two facing pages, like an open mushaf, whenever the page area is wider than it is tall: landscape, an iPad, a wide Mac window. Portrait shows one.")
+                           ? String(localized: "Facing pages whenever the screen is wide")
                            : ReaderLayout.pages.elsewhereCaption,
                        isOn: $quranDisplay.mushafTwoPageSpread)
             .disabled(!inPages)
@@ -1023,7 +1091,7 @@ struct SettingsQuranView: View {
     }
 
     private var beginnerModeGroup: some View {
-        SettingsToggle(String(localized: "Enable Arabic Beginner Mode"), caption: String(localized: "Puts a space between each Arabic letter to make it easier for beginners to read the Quran."), isOn: $quranDisplay.beginnerMode)
+        SettingsToggle(String(localized: "Enable Arabic Beginner Mode"), caption: String(localized: "A space between letters, for new readers"), isOn: $quranDisplay.beginnerMode)
             .disabled(!settings.showArabicText)
     }
 
@@ -1206,7 +1274,7 @@ struct SettingsQuranView: View {
     @ViewBuilder
     private var betaQiraatGroup: some View {
         SettingsToggle(String(localized: "Beta Text (12 Riwayat, 6 Qiraat)"),
-                       caption: String(localized: "Selectable text for Ibn Amir, Hamzah, al-Kisai, Abu Jafar, Yaqub and Khalaf al-Ashir. Their printed mushafs are exact and always available in page mode; only this machine-extracted text is beta."),
+                       caption: String(localized: "Selectable text of six qiraat, made by machine"),
                        isOn: Binding(
                            get: { settings.betaQiraatEnabled },
                            set: { newValue in
@@ -1278,7 +1346,7 @@ struct SettingsQuranView: View {
     }
 
     private var comparisonModeGroup: some View {
-        SettingsToggle(String(localized: "Comparison Mode"), caption: String(localized: "Shows the riwayah picker above the search bar on Hafs too, so you can switch and compare there. Every other riwayah always shows it."), isOn: $quranDisplay.qiraatComparisonMode)
+        SettingsToggle(String(localized: "Comparison Mode"), caption: String(localized: "The riwayah picker above search, on Hafs too"), isOn: $quranDisplay.qiraatComparisonMode)
     }
 
 }
@@ -1472,29 +1540,30 @@ struct FavoritesView: View {
 // MARK: - Settings-search entries (kept in THIS file, next to the screens they describe)
 extension SettingsSearchEntry {
     static let quranEntries: [SettingsSearchEntry] = [
-        .init(title: "Keep Sheet Open", path: "Quran Settings → Reading View", keywords: "ayah actions sheet stay open stack tafsir custom range underneath second", destination: .quranPage(.readingView)),
-        .init(title: "Keep Sheet Open While Playing", path: "Quran Settings → Reading View", keywords: "ayah actions sheet stay open play this ayah repeat close dismiss read while playing", destination: .quranPage(.readingView)),
-        .init(title: "Keep Screen On With Ayah Actions", path: "Quran Settings → Reading View", keywords: "ayah actions sheet screen awake sleep dim lock idle display", destination: .quranPage(.readingView)),
+        .init(title: "Keep Sheet Open", path: "Quran Settings → Reading View → More Options", keywords: "ayah actions sheet stay open stack tafsir custom range underneath second", destination: .quranPage(.readingViewMore)),
+        .init(title: "Keep Sheet Open While Playing", path: "Quran Settings → Reading View → More Options", keywords: "ayah actions sheet stay open play this ayah repeat close dismiss read while playing", destination: .quranPage(.readingViewMore)),
+        .init(title: "Keep Screen On With Ayah Actions", path: "Quran Settings → Reading View → More Options", keywords: "ayah actions sheet screen awake sleep dim lock idle display", destination: .quranPage(.readingViewMore)),
         .init(title: "Ayah Card Size", path: "Ayah actions sheet", keywords: "preview card arabic bigger smaller plus minus percent remember size", destination: .quranSettings),
         .init(title: "Quran Settings", path: "Al-Quran", keywords: "mushaf reading", destination: .quranSettings),
-        .init(title: "Need a Hand? on the Quran Tab", path: "Quran Settings", keywords: "need a hand help shortcuts questions show hide quran tab need help reading beginner transliteration kahf friday", destination: .quranSettings, isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
+        .init(title: "Your Summary on the Quran Tab", path: "Quran Settings", keywords: "your summary show hide remove collapse fold put away ayah of the day last read last listened today quran tab", destination: .quranSettings),
+        .init(title: "Need a Hand? on the Quran Tab", path: "Quran Settings → Help & Tips", keywords: "need a hand help shortcuts questions show hide quran tab need help reading beginner transliteration kahf friday", destination: .helpAndTips(.quran), isAvailable: { !Settings.shared.hides(.pageHelpDoors) }),
         .init(title: "Reciter", path: "Quran Settings → Recitation", keywords: "reciters audio download favorite minshawi husary sudais qari listen", destination: .reciters),
         .init(title: "Recitation Type & Random Reciter", path: "Quran Settings → Recitation", keywords: "murattal mujawwad muallim random ayah recitation", destination: .quranPage(.recitation)),
         .init(title: "After Surah Recitation Ends", path: "Quran Settings → Recitation", keywords: "next surah previous end stop continue autoplay recitation end", destination: .quranPage(.recitation)),
         .init(title: "Reading View (Text List / Mushaf Pages)", path: "Quran Settings", keywords: "page mode mushaf pages text list mode grid last read layout read as", destination: .quranSettings),
         .init(title: "Show Full Surah Details", path: "Quran Settings → Reading View", keywords: "revelation type ayah count page count surah list details", destination: .quranPage(.readingView)),
         .init(title: "Show Ayah of the Day", path: "Quran Settings → Reading View", keywords: "daily ayah quran tab summary hide shuffle", destination: .quranPage(.readingView)),
-        .init(title: "Daily Cards Turn Over at Fajr", path: "Quran Settings → Reading View", keywords: "midnight fajr rollover day change hadith dua reminder name", destination: .quranPage(.readingView)),
+        .init(title: "Daily Cards Turn Over at Fajr", path: "Quran Settings → Reading View → More Options", keywords: "midnight fajr rollover day change hadith dua reminder name", destination: .quranPage(.readingViewMore)),
         .init(title: "Page and Juz Dividers", path: "Quran Settings → Reading View", keywords: "divider juz page label floating reading", destination: .quranPage(.readingView)),
         .init(title: "Show Similar Ayah Counts", path: "Quran Settings → Reading View", keywords: "similar ayahs count surahs mutashabihat alike verses repeated list", destination: .quranPage(.readingView)),
         .init(title: "Arabic Text (Quran)", path: "Quran Settings → Arabic Text", keywords: "font size uthmani indopak script clean dots beginner mode spacing", destination: .quranPage(.arabicText)),
         .init(title: "Arabic Font & Size", path: "Quran Settings → Arabic Text", keywords: "uthmani indopak kufi hijazi face font size slider system device", destination: .quranPage(.arabicText)),
-        .init(title: "Hijazi Marks & Uthmani Script Style", path: "Quran Settings → Arabic Text", keywords: "hijazi marks style uthmani script madani maghribi warsh typeface variant", destination: .quranPage(.arabicText)),
+        .init(title: "Hijazi Marks & Uthmani Script Style", path: "Quran Settings → Arabic Text → More Options", keywords: "hijazi marks style uthmani script madani maghribi warsh typeface variant", destination: .quranPage(.arabicTextMore)),
         .init(title: "Tajweed Colors", path: "Quran Settings → Arabic Text", keywords: "tajwid rules colors ghunnah qalqalah madd legend", destination: .quranPage(.arabicText)),
         .init(title: "Tap a Word & Word by Word", path: "Quran Settings → Arabic Text", keywords: "word by word gloss meaning pronunciation transliteration inline tap", destination: .quranPage(.arabicText)),
-        .init(title: "Hide Tashkeel & Dots", path: "Quran Settings → Arabic Text", keywords: "clean arabic tashkeel harakat diacritics dots beginner spacing", destination: .quranPage(.arabicText)),
+        .init(title: "Hide Tashkeel & Dots", path: "Quran Settings → Arabic Text → More Options", keywords: "clean arabic tashkeel harakat diacritics dots beginner spacing", destination: .quranPage(.arabicTextMore)),
         .init(title: "Highlight Allah (Quran)", path: "Quran Settings → Reading View", keywords: "highlight name of allah red color quran", destination: .quranPage(.readingView)),
-        .init(title: "Riwayah & Qiraat", path: "Quran Settings → Arabic Text", keywords: "hafs warsh qaloon riwayah qiraat ahruf readings", destination: .quranPage(.arabicText)),
+        .init(title: "Riwayah & Qiraat", path: "Quran Settings → Arabic Text → More Options", keywords: "hafs warsh qaloon riwayah qiraat ahruf readings", destination: .quranPage(.arabicTextMore)),
         .init(title: "Test Mode", path: "Quran Settings → Test Mode", keywords: "test memorize memorization hifz hide text recite from memory quiz check reveal tap ayah", destination: .quranPage(.testMode)),
         .init(title: "Transliteration & English Translations", path: "Quran Settings → English Text", keywords: "saheeh international mustafa khattab translation english transliteration", destination: .quranPage(.englishText)),
         .init(title: "English Font Size", path: "Quran Settings → English Text", keywords: "english font size translation slider system device", destination: .quranPage(.englishText)),
@@ -2767,14 +2836,11 @@ struct ReciterListView: View {
                                     splitMurattalRecitersByGroup.toggle()
                                 }
                             } label: {
-                                HStack {
-                                    Text(splitMurattalRecitersByGroup ? String(localized: "Show Murattal as One Section") : String(localized: "Group Murattal Reciters"))
-
-                                    Spacer()
-
-                                    Image(systemName: splitMurattalRecitersByGroup ? "rectangle.grid.1x2" : "square.grid.2x2")
-                                }
-                                .foregroundColor(settings.accentColor.color)
+                                // An action row: symbol and title in the accent (`SettingsActionLabel`'s look;
+                                // this file also builds into a target without it).
+                                Label(splitMurattalRecitersByGroup ? String(localized: "Show Murattal as One Section") : String(localized: "Group Murattal Reciters"),
+                                      systemImage: splitMurattalRecitersByGroup ? "rectangle.grid.1x2" : "square.grid.2x2")
+                                    .foregroundColor(settings.accentColor.color)
                             }
                         }
 
@@ -3563,144 +3629,5 @@ private struct WatchReciterRow: View {
         .buttonStyle(.plain)
     }
 
-}
-#endif
-
-#if DEBUG && os(iOS)
-// MARK: - THROWAWAY: settings redesign probe (2026-12-13)
-//
-// Three ways to put a page's secondary settings one level down, on Reading View, for Abu to compare:
-// `-settingsProbe readingA` (a More Options door; readingAMore opens what it holds),
-// `readingB` (More Options expands in place; readingBOpen starts open) and `readingC` (nothing
-// hidden, every caption one line). English only on purpose (nothing reaches the string catalog).
-// Delete this extension and its call site once he has chosen.
-private struct ReadingProbeExpandRow: View {
-    @Binding var expanded: Bool
-
-    var body: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.25)) { expanded.toggle() }
-        } label: {
-            SettingsRowLabel(title: "More Options", systemImage: "slider.horizontal.3",
-                             subtitle: "Daily cards, ayah actions", tint: SettingsTint.quran,
-                             accessory: AnyView(
-                                Image(systemName: "chevron.down")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
-                                    .rotationEffect(.degrees(expanded ? 180 : 0))
-                             ))
-        }
-        .foregroundStyle(.primary)
-    }
-}
-
-private struct ReadingProbeExpandingList<Everyday: View, More: View>: View {
-    @State private var expanded: Bool
-    let everyday: Everyday
-    let more: More
-
-    init(startsOpen: Bool, @ViewBuilder everyday: () -> Everyday, @ViewBuilder more: () -> More) {
-        _expanded = State(initialValue: startsOpen)
-        self.everyday = everyday()
-        self.more = more()
-    }
-
-    var body: some View {
-        List {
-            Group {
-                everyday
-                Section {
-                    ReadingProbeExpandRow(expanded: $expanded)
-                }
-                if expanded {
-                    more
-                }
-            }
-            .themedListRowBackground()
-        }
-        .applyConditionalListStyle()
-        .navigationTitle(Text(verbatim: "Reading View"))
-    }
-}
-
-extension SettingsQuranView {
-    static var readingProbe: String? {
-        let arguments = ProcessInfo.processInfo.arguments
-        guard let idx = arguments.firstIndex(of: "-settingsProbe"), arguments.indices.contains(idx + 1) else { return nil }
-        let value = arguments[idx + 1]
-        return value.hasPrefix("reading") ? value : nil
-    }
-
-    @ViewBuilder
-    func readingProbeList(_ probe: String) -> some View {
-        switch probe {
-        case "readingAMore":
-            readingProbeMorePage
-        case "readingB", "readingBOpen":
-            ReadingProbeExpandingList(startsOpen: probe == "readingBOpen") {
-                readingProbeEveryday
-            } more: {
-                readingProbeMore
-            }
-        case "readingC":
-            quranSettingsSubList(title: "Reading View") {
-                readingProbeEveryday
-                readingProbeMore
-            }
-        default:
-            quranSettingsSubList(title: "Reading View") {
-                readingProbeEveryday
-                Section {
-                    NavigationLink(destination: LazyDestination { readingProbeMorePage }) {
-                        SettingsRowLabel(title: "More Options", systemImage: "slider.horizontal.3",
-                                         subtitle: "Daily cards, ayah actions", tint: SettingsTint.quran)
-                    }
-                    .tint(settings.accentColor.color)
-                }
-            }
-        }
-    }
-
-    private var readingProbeMorePage: some View {
-        quranSettingsSubList(title: "More Options") {
-            readingProbeMore
-        }
-    }
-
-    @ViewBuilder
-    private var readingProbeEveryday: some View {
-        Section(header: Text(verbatim: "QURAN TAB")) {
-            SettingsToggle("Show Full Surah Details", caption: "Revelation, ayah count and pages on each surah.",
-                           isOn: $quranDisplay.showFullSurahRow)
-            SettingsToggle("Show Ayah of the Day", caption: "A new ayah at the top of the Quran tab each day.",
-                           isOn: $quranDisplay.showAyahOfTheDay)
-        }
-
-        Section(header: Text(verbatim: "READING")) {
-            SettingsToggle("Highlight Allah", caption: "The name of Allah in red throughout the Quran.",
-                           isOn: $quranDisplay.highlightAllahNames)
-            SettingsToggle("Show Page and Juz Dividers", caption: "A marker where each mushaf page and juz begins.",
-                           isOn: pageJuzDividers)
-            SettingsToggle("Show Similar Ayah Counts", caption: "How many ayahs are alike, beside each number.",
-                           isOn: $quranDisplay.showSimilarAyahCounts)
-        }
-    }
-
-    @ViewBuilder
-    private var readingProbeMore: some View {
-        Section(header: Text(verbatim: "DAILY CARDS")) {
-            SettingsToggle("Turn Over at Fajr", caption: "The daily cards change at Fajr, not midnight.",
-                           isOn: $systemSettings.dailyRolloverAtFajr)
-        }
-
-        Section(header: Text(verbatim: "AYAH ACTIONS")) {
-            SettingsToggle("Keep Sheet Open", caption: "Opening Tafsir keeps the ayah's actions underneath.",
-                           isOn: $quranDisplay.keepAyahSheetOpen)
-            SettingsToggle("Keep Sheet Open While Playing", caption: "Playing an ayah leaves its actions open.",
-                           isOn: $quranDisplay.keepAyahSheetOpenOnPlay)
-            SettingsToggle("Keep Screen On", caption: "The screen stays awake while the actions are open.",
-                           isOn: $quranDisplay.ayahSheetKeepsScreenOn)
-        }
-    }
 }
 #endif

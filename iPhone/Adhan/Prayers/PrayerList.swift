@@ -381,7 +381,11 @@ struct PrayerList: View {
                     optionalPrayerToggle(String(localized: "Last Third of the Night"), isOn: $adhanSettings.showLastThird)
                 }
 
-                Text("These extra prayer times appear in the app only, never in widgets.")
+                // The widgets count down to the ones switched on, unless Include Optional Prayers in
+                // Widgets is off (Settings.nextIncludesOptionalPrayers); they never list them.
+                Text(adhanSettings.nextIncludesOptionalPrayers
+                     ? String(localized: "Widgets and Apple Watch count down to the ones you turn on.")
+                     : String(localized: "Widgets and Apple Watch skip these while Include Optional Prayers in Widgets is off."))
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

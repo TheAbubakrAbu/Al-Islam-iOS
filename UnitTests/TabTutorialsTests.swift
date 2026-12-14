@@ -261,4 +261,69 @@ final class TabTutorialsTests: XCTestCase {
         XCTAssertEqual(settings.needAHandOpenedRaw, "adhan,islam", "stored in the tabs' own order")
         XCTAssertTrue(Settings.deviceOnlyStorageKeys.contains("needAHandOpened"), "a device's onboarding, never backed up")
     }
+
+    // MARK: Help & Tips (Docs/Product/Settings Redesign Design.md, 2026-12-13)
+
+    /// The four tabs' areas carry their Need a Hand? questions onto their Help & Tips page; the two
+    /// areas with no tab of their own (Notifications, the app) have none.
+    func testHelpDoorAreaMapping() {
+        XCTAssertEqual(TipArea.adhan.helpDoorArea, .adhan)
+        XCTAssertEqual(TipArea.quran.helpDoorArea, .quran)
+        XCTAssertEqual(TipArea.hadith.helpDoorArea, .hadith)
+        XCTAssertEqual(TipArea.islam.helpDoorArea, .islam)
+        XCTAssertNil(TipArea.notifications.helpDoorArea)
+        XCTAssertNil(TipArea.app.helpDoorArea)
+    }
+
+    /// The Need a Hand? switches moved off each settings page onto its Help & Tips page, so their
+    /// search entries land there and say so.
+    func testNeedAHandEntriesOpenHelpAndTips() {
+        let entries = SettingsSearchEntry.all.filter { $0.englishTitle.hasPrefix("Need a Hand? on the ") }
+        XCTAssertEqual(entries.count, HelpDoorArea.allCases.count)
+        for entry in entries {
+            guard case .helpAndTips(let area) = entry.destination else {
+                return XCTFail("\(entry.englishTitle) does not open Help & Tips")
+            }
+            XCTAssertNotNil(area.helpDoorArea, "\(entry.englishTitle) opens an area with no Need a Hand?")
+            XCTAssertTrue(entry.path.hasSuffix("\u{2192} Help & Tips"), "\(entry.englishTitle): \(entry.path)")
+        }
+    }
+
+    /// An Ask AI transcript saved before the Need a Hand? entries moved under Help & Tips cites them by
+    /// their old id (the area's page plus the title); it must still open the entry, not an empty page.
+    /// A title on its own, or an old path that is not the start of the new one, finds nothing.
+    func testOldNeedAHandIDsStillResolve() {
+        let entries = SettingsSearchEntry.all.filter { $0.englishTitle.hasPrefix("Need a Hand? on the ") }
+        XCTAssertFalse(entries.isEmpty)
+        for entry in entries {
+            let oldPath = entry.path.replacingOccurrences(of: " \u{2192} Help & Tips", with: "")
+            XCTAssertEqual(SettingsSearchEntry.entry(withID: oldPath + entry.englishTitle)?.id, entry.id,
+                           "the old id of \(entry.englishTitle) no longer resolves")
+            XCTAssertNil(SettingsSearchEntry.entry(withID: "Other Settings" + entry.englishTitle))
+        }
+        XCTAssertNil(SettingsSearchEntry.entry(withID: "Need a Hand? on the Quran Tab"))
+    }
+
+    /// Phase 2 of the Settings redesign (2026-12-13) moved the rarer switches of Reading View, Arabic
+    /// Text, Prayer Notifications and Look and Feel behind a More Options door. Each entry's path grew
+    /// by " → More Options" and nothing else, so an id saved before the move still opens it.
+    func testMoreOptionsEntriesResolveFromTheirOldIDs() {
+        let moved = SettingsSearchEntry.all.filter { $0.path.hasSuffix(" \u{2192} More Options") }
+        let titles = Set(moved.map(\.englishTitle))
+        for title in ["Keep Sheet Open", "Hide Tashkeel & Dots", "Show English Meanings", "Default List View", "Play the Launch Screen"] {
+            XCTAssertTrue(titles.contains(title), "\(title) is not behind a More Options door")
+        }
+        for entry in moved {
+            let oldPath = String(entry.path.dropLast(" \u{2192} More Options".count))
+            XCTAssertEqual(SettingsSearchEntry.entry(withID: oldPath + entry.englishTitle)?.id, entry.id,
+                           "the old id of \(entry.englishTitle) no longer resolves")
+            switch entry.destination {
+            case .quranPage(.readingViewMore), .quranPage(.arabicTextMore),
+                 .notificationsPage(.prayerRemindersMore), .appearancePage(.lookAndFeelMore):
+                break
+            default:
+                XCTFail("\(entry.englishTitle) is under More Options but opens \(entry.destination)")
+            }
+        }
+    }
 }

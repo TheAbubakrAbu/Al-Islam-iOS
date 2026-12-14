@@ -30,6 +30,7 @@ enum StressWalker {
     static func runIfRequested() async {
         let args = ProcessInfo.processInfo.arguments
         if await ScrollProbe.runIfRequested() { return }
+        if await TransitionProbe.runIfRequested() { return }
         if args.contains("-stressRestore") {
             // The recovery pass: put the container back the way the last walk found it (a crashed walk
             // never reached its own restore), then leave.
@@ -1428,7 +1429,7 @@ enum ScrollProbe {
     }
 
     /// CPU seconds the calling thread has used (call it on the main thread).
-    private static func mainThreadCPU() -> Double {
+    static func mainThreadCPU() -> Double {
         var info = thread_basic_info()
         var count = mach_msg_type_number_t(MemoryLayout<thread_basic_info>.size / MemoryLayout<integer_t>.size)
         let thread = mach_thread_self()
@@ -1444,11 +1445,255 @@ enum ScrollProbe {
     }
 
     /// CPU seconds the whole process has used, every thread.
-    private static func processCPU() -> Double {
+    static func processCPU() -> Double {
         var usage = rusage()
         guard getrusage(RUSAGE_SELF, &usage) == 0 else { return 0 }
         return Double(usage.ru_utime.tv_sec) + Double(usage.ru_utime.tv_usec) / 1_000_000
             + Double(usage.ru_stime.tv_sec) + Double(usage.ru_stime.tv_usec) / 1_000_000
+    }
+}
+
+/// The transition stopwatch (`-transitionProbe '<script>'`, DEBUG): walks a StressWalker script and, for
+/// every step written `m:<name>:<step>`, writes one `TRANSITION` line saying what that one action cost,
+/// to the log and to tmp/transitionprobe.txt in the app's container. The scroll stopwatch times a list
+/// in motion; this times getting somewhere: a tab switch, a push, a sheet, a reading-mode switch, a pop.
+/// `Scripts/qa/transitions.sh` runs it over `Scripts/qa/transition-screens.txt`.
+///
+/// What a line says (times in ms, counted from the moment the action is fired):
+/// - `first`: until the first frame after the action; `worst`: the longest gap between two frames, the
+///   freeze a person sees (the bar is 100); `over50` / `over100`: how many gaps were that long;
+///   `late`: the ms of late frames in all.
+/// - `busy`: until the main thread went quiet (three 100 ms windows in a row under 8% busy);
+///   `settled=0` when it never did inside six seconds (a clock, a player).
+/// - `main`: main-thread CPU spent in that time. The number to compare two builds by, and the one a
+///   loaded Mac moves least; `cpu` is every thread's.
+/// - `spinner=1`: an activity indicator was on screen in one of the first two windows after the action.
+/// - `screen`: where the action left the app, to check that it went where the line says.
+///
+/// Steps beyond StressWalker's: `link:<key>=<value>` opens one of the app's own links (`AppLink`:
+/// "surah=18", "hadith=bukhari:ch-2"), `mode` flips the Quran reader between list and pages. A measured
+/// `tap:` finds its element before the clock starts, so the search of the accessibility tree is not
+/// counted; but accessibility is switched on from the first `tap:` of a script, and SwiftUI then builds
+/// accessibility nodes with every update, so compare tap lines with tap lines only.
+/// `-transitionProbeAfter <s>` (default 5) is the least time after the reveal before the script starts
+/// (it then waits for quiet, as the scroll stopwatch does), `-transitionProbeLabel` prefixes every name
+/// and `-transitionProbeExit` leaves when the script ends.
+@MainActor
+enum TransitionProbe {
+    static func runIfRequested() async -> Bool {
+        let args = ProcessInfo.processInfo.arguments
+        func value(_ flag: String) -> String? {
+            guard let i = args.firstIndex(of: flag), args.indices.contains(i + 1) else { return nil }
+            return args[i + 1]
+        }
+        guard let script = value("-transitionProbe") else { return false }
+        let settle = value("-transitionProbeAfter").flatMap(Double.init) ?? 5
+        let label = value("-transitionProbeLabel") ?? ""
+        let url = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("transitionprobe.txt")
+
+        await AppReveal.waitUntilRevealed()
+        let revealed = CACurrentMediaTime()
+        try? await Task.sleep(nanoseconds: UInt64(settle * 1_000_000_000))
+        var quiet = 0
+        var last = ScrollProbe.mainThreadCPU()
+        while quiet < 2, CACurrentMediaTime() - revealed < 45 {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            let now = ScrollProbe.mainThreadCPU()
+            quiet = now - last < 0.04 ? quiet + 1 : 0
+            last = now
+        }
+
+        let walk = StressWalker.Walk(seed: 0, gap: 0.35, mix: .all, audio: false)
+        var lines: [String] = []
+        func write() { try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8) }
+        for raw in script.split(separator: ";") {
+            let step = raw.trimmingCharacters(in: .whitespaces)
+            guard step.hasPrefix("m:") else {
+                await perform(step, on: walk)
+                continue
+            }
+            let parts = step.split(separator: ":", maxSplits: 2).map(String.init)
+            guard parts.count == 3 else { continue }
+            let line = await measure(name: label + parts[1], step: parts[2], on: walk)
+            NSLog("%@", line)
+            lines.append(line)
+            write()
+        }
+        lines.append("TRANSITIONS DONE")
+        write()
+        if args.contains("-transitionProbeExit") { exit(0) }
+        return true
+    }
+
+    private static var bridgeEnabled = false
+    private static func enableBridge() {
+        guard !bridgeEnabled else { return }
+        bridgeEnabled = true
+        _ = StressWalker.AccessibilityBridge.enable()
+    }
+
+    private static func split(_ step: String) -> (verb: String, arg: String) {
+        let parts = step.split(separator: ":", maxSplits: 1).map(String.init)
+        return (parts.first ?? "", parts.count > 1 ? parts[1] : "")
+    }
+
+    private static func appLink(_ text: String) -> AppLink? {
+        let parts = text.split(separator: "=", maxSplits: 1).map(String.init)
+        guard parts.count == 2 else { return nil }
+        return AppLink(key: parts[0], value: parts[1])
+    }
+
+    /// A step outside the clock: the two this probe adds, or StressWalker's own.
+    private static func perform(_ step: String, on walk: StressWalker.Walk) async {
+        let (verb, arg) = split(step)
+        switch verb {
+        case "link":
+            if let link = appLink(arg) { AppLinkRouter.open(link) }
+            try? await Task.sleep(nanoseconds: 350_000_000)
+        case "mode":
+            Settings.shared.quranPageMode.toggle()
+            try? await Task.sleep(nanoseconds: 350_000_000)
+        default:
+            if verb == "tap" || verb == "double" { enableBridge() }
+            await StressWalker.performScript(step, on: walk, gap: 0.35, firstStep: 0)
+        }
+    }
+
+    private static func measure(name: String, step: String, on walk: StressWalker.Walk) async -> String {
+        let (verb, rawArg) = split(step)
+        let arg = rawArg.replacingOccurrences(of: "_", with: " ")
+        // What the step acts on is found before the clock starts.
+        var action: (() -> Bool)?
+        var viaScript = false
+        switch verb {
+        case "tap":
+            enableBridge()
+            if let element = walk.candidates().first(where: { $0.label.localizedCaseInsensitiveContains(arg) }) {
+                action = { walk.activate(element) }
+            }
+        case "tab":
+            action = {
+                NotificationCenter.default.post(name: Notification.Name("AlIslamDebugSwitchTab"), object: arg)
+                return true
+            }
+        case "back": action = { walk.pop().1 }
+        case "dismiss": action = { walk.dismissTop().1 }
+        case "link":
+            if let link = appLink(rawArg) { action = { AppLinkRouter.open(link); return true } }
+        case "mode":
+            action = { Settings.shared.quranPageMode.toggle(); return true }
+        default:
+            viaScript = true
+        }
+        var fields: [(String, String)] = [("name", name), ("step", step.replacingOccurrences(of: " ", with: "_"))]
+        func line() -> String { "TRANSITION " + fields.map { "\($0.0)=\($0.1)" }.joined(separator: " ") }
+        guard action != nil || viaScript else {
+            fields.append(("found", "0"))
+            fields.append(("screen", walk.screenName().replacingOccurrences(of: " ", with: "_")))
+            return line()
+        }
+
+        let recorder = Recorder()
+        recorder.start()
+        try? await Task.sleep(nanoseconds: 60_000_000)
+        let mainBefore = ScrollProbe.mainThreadCPU(), processBefore = ScrollProbe.processCPU()
+        let fired = CACurrentMediaTime()
+        var did = true
+        if let action {
+            did = action()
+        } else {
+            await StressWalker.performScript(step, on: walk, gap: 0.05, firstStep: 0)
+        }
+
+        // Quiet is three 100 ms windows in a row with the main thread under 8% busy; the transition
+        // ends where that run began.
+        var overhead = 0.0
+        var spinner = false
+        var windows = 0
+        var quietRun = 0
+        var endedAt = fired, mainAtEnd = mainBefore, processAtEnd = processBefore
+        var windowStart = CACurrentMediaTime(), windowCPU = ScrollProbe.mainThreadCPU()
+        var windowProcess = ScrollProbe.processCPU()
+        var settled = false
+        while CACurrentMediaTime() - fired < 6 {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+            let now = CACurrentMediaTime(), cpu = ScrollProbe.mainThreadCPU()
+            let busy = (cpu - windowCPU) / max(now - windowStart, 0.001)
+            if busy < 0.08 {
+                if quietRun == 0 {
+                    endedAt = windowStart
+                    mainAtEnd = windowCPU - overhead
+                    processAtEnd = windowProcess
+                }
+                quietRun += 1
+                if quietRun >= 3 { settled = true; break }
+            } else {
+                quietRun = 0
+            }
+            windows += 1
+            if windows <= 2 {
+                let before = ScrollProbe.mainThreadCPU()
+                if walk.allViews(of: UIActivityIndicatorView.self, in: walk.keyWindow())
+                    .contains(where: { $0.isAnimating && !$0.isHidden && $0.window != nil }) { spinner = true }
+                overhead += ScrollProbe.mainThreadCPU() - before
+            }
+            windowStart = CACurrentMediaTime()
+            windowCPU = ScrollProbe.mainThreadCPU()
+            windowProcess = ScrollProbe.processCPU()
+        }
+        if !settled {
+            endedAt = CACurrentMediaTime()
+            mainAtEnd = ScrollProbe.mainThreadCPU() - overhead
+            processAtEnd = ScrollProbe.processCPU()
+        }
+        recorder.stop()
+
+        let stamps = recorder.stamps
+        var gaps: [Double] = []
+        var first = 0.0, late = 0.0
+        for index in stamps.indices.dropFirst() where stamps[index].time > fired && stamps[index - 1].time < endedAt {
+            let gap = stamps[index].time - stamps[index - 1].time
+            if gaps.isEmpty { first = stamps[index].time - fired }
+            gaps.append(gap)
+            if gap > stamps[index].frame * 1.5 { late += gap - stamps[index].frame }
+        }
+        func ms(_ seconds: Double) -> String { String(format: "%.0f", seconds * 1000) }
+        fields.append(("found", "1"))
+        fields.append(("did", did ? "1" : "0"))
+        fields.append(("settled", settled ? "1" : "0"))
+        fields.append(("first", ms(first)))
+        fields.append(("worst", ms(gaps.max() ?? 0)))
+        fields.append(("over50", "\(gaps.filter { $0 > 0.05 }.count)"))
+        fields.append(("over100", "\(gaps.filter { $0 > 0.1 }.count)"))
+        fields.append(("late", ms(late)))
+        fields.append(("busy", ms(endedAt - fired)))
+        fields.append(("main", ms(max(0, mainAtEnd - mainBefore))))
+        fields.append(("cpu", ms(max(0, processAtEnd - processBefore))))
+        fields.append(("spinner", spinner ? "1" : "0"))
+        fields.append(("mem", String(format: "%.0f", MemoryFootprint.megabytes)))
+        fields.append(("screen", walk.screenName().replacingOccurrences(of: " ", with: "_")))
+        return line()
+    }
+
+    /// Every frame's stamp while a transition runs, from a display link.
+    @MainActor private final class Recorder: NSObject {
+        private(set) var stamps: [(time: Double, frame: Double)] = []
+        private var link: CADisplayLink?
+
+        func start() {
+            let link = CADisplayLink(target: self, selector: #selector(tick(_:)))
+            link.add(to: .main, forMode: .common)
+            self.link = link
+        }
+
+        func stop() {
+            link?.invalidate()
+            link = nil
+        }
+
+        @objc private func tick(_ link: CADisplayLink) {
+            stamps.append((link.timestamp, max(link.targetTimestamp - link.timestamp, 1.0 / 120)))
+        }
     }
 }
 #endif

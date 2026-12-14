@@ -225,6 +225,17 @@ struct FlightGlobeView {
 /// reason (a countdown beside it) does not project seventeen thousand points again.
 struct FlightGlobe: View, Equatable {
     let scene: FlightGlobeScene
+    /// How many times the frame's disc the Earth is drawn: past 1 it overflows the frame, which
+    /// clips it. The same coastlines at every zoom (Abu, 2026-12-13: "let me zoom in just don't
+    /// increase the detail"), so a close look shows the outline's corners.
+    var zoom: CGFloat = 1
+    /// Draws the route's start as a place you are (a tinted dot in a white ring, the Maps way)
+    /// rather than an airport: At a Glance's Earth (`EarthGlobe`).
+    var hereTint: Color? = nil
+    /// Where the Earth sits at zoom 1, in the view's own points; nil fills the frame. The full-screen
+    /// viewer draws over the whole screen and keeps the Earth in the space its panels leave, so a
+    /// zoomed-in Earth runs on under them instead of stopping at a hard edge.
+    var disc: CGRect? = nil
 
     private static let ocean = Gradient(colors: [
         Color(red: 0.20, green: 0.47, blue: 0.78),
@@ -254,8 +265,9 @@ struct FlightGlobe: View, Equatable {
     }
 
     private func draw(in context: inout GraphicsContext, size: CGSize) {
-        let middle = CGPoint(x: size.width / 2, y: size.height / 2)
-        let radius = max(min(size.width, size.height) / 2 - 7, 10)
+        let frame = disc ?? CGRect(origin: .zero, size: size)
+        let middle = CGPoint(x: frame.midX, y: frame.midY)
+        let radius = max(min(frame.width, frame.height) / 2 - 7, 10) * max(zoom, 0.1)
         let disc = Path(ellipseIn: CGRect(x: middle.x - radius, y: middle.y - radius, width: radius * 2, height: radius * 2))
         let view = FlightGlobeView(center: scene.center)
 
@@ -299,7 +311,8 @@ struct FlightGlobe: View, Equatable {
         // The night, soft at its edge as dusk is.
         if let night = view.night(sun: scene.sun, middle: middle, radius: radius) {
             globe.drawLayer { layer in
-                layer.addFilter(.blur(radius: radius * 0.07))
+                // Capped: a zoomed-in Earth would otherwise blur a layer far larger than the screen.
+                layer.addFilter(.blur(radius: min(radius * 0.07, 26)))
                 layer.fill(night, with: .color(Color(red: 0.01, green: 0.02, blue: 0.10).opacity(0.62)))
             }
         }
@@ -320,7 +333,12 @@ struct FlightGlobe: View, Equatable {
         for (end, label, isOrigin) in [(scene.origin, scene.originLabel, true), (scene.destination, scene.destinationLabel, false)] {
             guard let end, let at = view.place(end, middle: middle, radius: radius) else { continue }
             let dot = Path(ellipseIn: CGRect(x: at.x - 3.5, y: at.y - 3.5, width: 7, height: 7))
-            if isOrigin {
+            if isOrigin, let hereTint {
+                var ringed = context
+                ringed.addFilter(.shadow(color: .black.opacity(0.45), radius: 2))
+                ringed.fill(Path(ellipseIn: CGRect(x: at.x - 6, y: at.y - 6, width: 12, height: 12)), with: .color(.white))
+                context.fill(Path(ellipseIn: CGRect(x: at.x - 4.2, y: at.y - 4.2, width: 8.4, height: 8.4)), with: .color(hereTint))
+            } else if isOrigin {
                 context.fill(dot, with: .color(.white))
             } else {
                 context.fill(dot, with: .color(Color(red: 0.03, green: 0.10, blue: 0.28)))

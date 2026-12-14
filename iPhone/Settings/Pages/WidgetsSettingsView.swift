@@ -4,10 +4,10 @@ import WidgetKit
 #if os(iOS)
 // MARK: - Settings › Widgets
 
-/// Every widget the app ships on one page (Abu, 2026-12-06: "Create a widgets section in settings"):
-/// how to place one, the settings that change what they show, a way to make them all draw again, and
-/// the whole catalog with each widget's sizes. The catalog mirrors Widget/Widgets.swift; a widget
-/// added there is added here too.
+/// Settings › Widgets (Abu, 2026-12-06: "Create a widgets section in settings"): the settings that
+/// change what the widgets show, and a way to make them all draw again. How to place one and the whole
+/// catalog with each widget's sizes are one door down, under All Widgets (`AllWidgetsView`): the
+/// catalog was ten of the page's twelve screens (Settings Redesign Design.md, phase 3).
 struct WidgetsSettingsView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
@@ -20,87 +20,64 @@ struct WidgetsSettingsView: View {
 
     var body: some View {
         List {
-            howToSection
+            Section {
+                NavigationLink(destination: LazyDestination { AllWidgetsView() }) {
+                    SettingsRowLabel(title: String(localized: "All Widgets"), systemImage: "square.grid.2x2.fill",
+                                     subtitle: String(localized: "How to add one, and what each one shows"))
+                }
+                .tint(settings.accentColor.color)
+            }
             #if HAS_ADHAN
-            prayerSettingsSection
+            prayerSwitchesSection
+            prayerDoorsSection
             #endif
             refreshSection
-            ForEach(WidgetCatalog.groups) { group in
-                Section {
-                    ForEach(group.widgets) { widget in
-                        WidgetCatalogRow(widget: widget)
-                    }
-                } header: {
-                    SectionPillHeader(title: group.title, count: group.widgets.count, icon: group.systemImage)
-                } footer: {
-                    if let footer = group.footer { Text(footer) }
-                }
-            }
         }
         .applyConditionalListStyle()
         .navigationTitle("Widgets")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    // MARK: How to add one
-
-    private var howToSection: some View {
-        Section {
-            howToRow(String(localized: "Home Screen"), systemImage: "apps.iphone",
-                     steps: String(localized: "Touch and hold an empty spot until the apps jiggle, tap Edit at the top, then Add Widget. Search for Al-Islam, swipe to the size you want and tap Add Widget."))
-            howToRow(String(localized: "Lock Screen"), systemImage: "lock.iphone",
-                     steps: String(localized: "Touch and hold the Lock Screen, tap Customize, then Lock Screen. Tap the row under the clock, or the line above it, and choose Al-Islam."))
-            if #available(iOS 18.0, *) {
-                howToRow(String(localized: "Control Center"), systemImage: "switch.2",
-                         steps: String(localized: "Swipe down from the top right corner, touch and hold an empty spot, tap Add a Control, and search for Al-Islam. The same controls fit the Lock Screen's bottom corners and the Action button."))
-            }
-            howToRow(String(localized: "Change a Widget"), systemImage: "slider.horizontal.3",
-                     steps: String(localized: "Touch and hold a widget you placed and tap Edit Widget, where it has choices (the Chosen Ayah widget does). To move between widgets of the same size, add another to the same spot and stack them."))
-        } header: {
-            SectionIconHeader(String(localized: "ADD A WIDGET"), icon: "plus.app.fill")
-        }
-    }
-
-    private func howToRow(_ title: String, systemImage: String, steps: String) -> some View {
-        SettingsRowLabel(title: title, systemImage: systemImage, subtitle: steps, subtitleLineLimit: 6)
-            .accessibilityElement(children: .combine)
-    }
-
     // MARK: What the widgets show
 
     #if HAS_ADHAN
-    /// The settings the prayer widgets read: two switches here, and doors to the pages that own the
-    /// rest. Each is the same control as on its own page, so the two places can never disagree.
-    private var prayerSettingsSection: some View {
-        Section {
+    /// The two switches only the widgets read. Each is the same setting as on its own page (Optional
+    /// Prayers, Sky), so the two places can never disagree.
+    private var prayerSwitchesSection: some View {
+        Section(header: Text("WHAT THE WIDGETS SHOW")) {
             SettingsToggle(String(localized: "Include Optional Prayers in Widgets"),
-                           caption: String(localized: "Widgets and the Apple Watch complications count down to the optional prayers you turned on in Optional Prayers, without listing them."),
-                           systemImage: "timer",
+                           caption: String(localized: "The countdowns include your optional prayers"),
                            isOn: $adhanSettings.nextIncludesOptionalPrayers)
             SettingsToggle(String(localized: "Weather"),
-                           caption: String(localized: "Clouds, rain, snow and fog on the sky; temperature, UV, humidity and wind on the card and the widgets. Sends your location to Apple Weather about twice an hour while the tab is open; off, it never leaves your device."),
-                           systemImage: "cloud.sun.fill",
+                           caption: String(localized: "Weather on the widgets; uses your location"),
                            isOn: $adhanSettings.skyShowsWeather)
+        }
+    }
+
+    /// Doors to the pages whose settings the widgets also follow, in a card of their own: a card holds
+    /// doors or controls, never both (Design Grammar, section 8).
+    private var prayerDoorsSection: some View {
+        Section {
             settingDoor(String(localized: "Optional Prayers"), systemImage: SettingsAdhanPage.optionalPrayers.systemImage,
                         subtitle: String(localized: "Duha, Islamic midnight, last third"),
                         destination: .prayerPage(.optionalPrayers))
             settingDoor(String(localized: "Custom Prayer Names"), systemImage: SettingsAdhanPage.customPrayerNames.systemImage,
-                        subtitle: String(localized: "Your names for the prayers, on every prayer widget"),
+                        subtitle: String(localized: "Your names, on every prayer widget"),
                         destination: .prayerPage(.customPrayerNames))
             settingDoor(String(localized: "Sky and Skyline"), systemImage: SettingsAdhanPage.sky.systemImage,
-                        subtitle: String(localized: "The skyline on the Solar Arc and Day & Night widgets"),
+                        subtitle: String(localized: "On the Solar Arc and Day & Night widgets"),
                         destination: .prayerPage(.sky))
             settingDoor(String(localized: "Sky Colors"), systemImage: SettingsAdhanPage.skyColors.systemImage,
                         subtitle: String(localized: "Each prayer's two colors, on every Sky widget"),
                         destination: .prayerPage(.skyColors))
             settingDoor(String(localized: "Manual Offsets"), systemImage: SettingsAdhanPage.manualOffsets.systemImage,
-                        subtitle: String(localized: "Prayer times and the Hijri date, as the widgets show them"),
+                        subtitle: String(localized: "The times and Hijri date the widgets show"),
                         destination: .prayerPage(.manualOffsets))
             settingDoor(String(localized: "Accent Color"), systemImage: "paintpalette.fill",
                         subtitle: String(localized: "The color the widgets are drawn in"),
                         destination: .appearance)
         } header: {
-            SectionIconHeader(String(localized: "WHAT THE WIDGETS SHOW"), icon: "slider.horizontal.below.rectangle")
+            Text("MORE")
         } footer: {
             Text("The widgets follow your city, your prayer calculation and these settings. A change here reaches them within a few seconds.")
         }
@@ -129,12 +106,10 @@ struct WidgetsSettingsView: View {
                     withAnimation(.easeInOut(duration: 0.2)) { refreshed = false }
                 }
             } label: {
-                SettingsRowLabel(title: refreshed ? String(localized: "Widgets Refreshed") : String(localized: "Refresh Widgets"),
-                                 systemImage: refreshed ? "checkmark.circle.fill" : "arrow.clockwise",
-                                 subtitle: String(localized: "Every Al-Islam widget and control draws again now"))
-                    .contentShape(Rectangle())
+                SettingsActionLabel(title: refreshed ? String(localized: "Widgets Refreshed") : String(localized: "Refresh Widgets"),
+                                    systemImage: refreshed ? "checkmark.circle" : "arrow.clockwise",
+                                    caption: String(localized: "Every widget and control draws again now"))
             }
-            .buttonStyle(.plain)
             .disabled(refreshed)
         } footer: {
             Text("Widgets update on their own through the day. If one still shows an old city, old times or an old ayah, this asks all of them to draw again.")
@@ -147,10 +122,58 @@ struct WidgetsSettingsView: View {
         #if HAS_QURAN
         Settings.shared.refreshQuranWidgets()
         #endif
+        #if HAS_HADITH
+        HadithWidgetFeed.refresh(.all)
+        #endif
         Settings.shared.reloadWidgets(deferred: false, scope: .all)
         if #available(iOS 18.0, *) {
             ControlCenter.shared.reloadAllControls()
         }
+    }
+}
+
+// MARK: - All Widgets
+
+/// Every widget the app ships, behind the Widgets page's All Widgets door: how to place one (Home
+/// Screen, Lock Screen, Control Center, changing one), then the catalog by where each goes, with its
+/// sizes. The catalog mirrors Widget/Widgets.swift; a widget added there is added here too.
+struct AllWidgetsView: View {
+    var body: some View {
+        List {
+            Section(header: Text("ADD A WIDGET")) {
+                howToRow(String(localized: "Home Screen"), systemImage: "apps.iphone",
+                         steps: String(localized: "Touch and hold an empty spot until the apps jiggle, tap Edit at the top, then Add Widget. Search for Al-Islam, swipe to the size you want and tap Add Widget."))
+                howToRow(String(localized: "Lock Screen"), systemImage: "lock.iphone",
+                         steps: String(localized: "Touch and hold the Lock Screen, tap Customize, then Lock Screen. Tap the row under the clock, or the line above it, and choose Al-Islam."))
+                if #available(iOS 18.0, *) {
+                    howToRow(String(localized: "Control Center"), systemImage: "switch.2",
+                             steps: String(localized: "Swipe down from the top right corner, touch and hold an empty spot, tap Add a Control, and search for Al-Islam. The same controls fit the Lock Screen's bottom corners and the Action button."))
+                }
+                howToRow(String(localized: "Change a Widget"), systemImage: "slider.horizontal.3",
+                         steps: String(localized: "Touch and hold a widget you placed and tap Edit Widget, where it has choices (the Chosen Ayah widget does). To move between widgets of the same size, add another to the same spot and stack them."))
+            }
+
+            ForEach(WidgetCatalog.groups) { group in
+                Section {
+                    ForEach(group.widgets) { widget in
+                        WidgetCatalogRow(widget: widget)
+                    }
+                } header: {
+                    Text(group.title)
+                } footer: {
+                    if let footer = group.footer { Text(footer) }
+                }
+            }
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("All Widgets")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// A step, not a door: the steps are the row's content, so they may run to six lines.
+    private func howToRow(_ title: String, systemImage: String, steps: String) -> some View {
+        SettingsRowLabel(title: title, systemImage: systemImage, subtitle: steps, subtitleLineLimit: 6)
+            .accessibilityElement(children: .combine)
     }
 }
 
@@ -187,7 +210,6 @@ struct WidgetCatalogEntry: Identifiable {
 
 struct WidgetCatalogGroup: Identifiable {
     let title: String
-    let systemImage: String
     let widgets: [WidgetCatalogEntry]
     var footer: String? = nil
 
@@ -202,7 +224,6 @@ enum WidgetCatalog {
         #if HAS_ADHAN
         groups.append(WidgetCatalogGroup(
             title: String(localized: "PRAYER TIMES"),
-            systemImage: "clock.fill",
             widgets: [
                 .init(name: String(localized: "Prayer Glance"), detail: String(localized: "The current prayer and time remaining, on the standard widget background."), systemImage: "clock", sizes: [.small, .medium], hasSkyTwin: true),
                 .init(name: String(localized: "Prayer Countdown"), detail: String(localized: "The current prayer, its live countdown and progress, and today's Hijri date"), systemImage: "timer", sizes: [.small, .medium], hasSkyTwin: true),
@@ -221,7 +242,6 @@ enum WidgetCatalog {
         ))
         groups.append(WidgetCatalogGroup(
             title: String(localized: "SUN AND MOON"),
-            systemImage: "sun.horizon.fill",
             widgets: [
                 .init(name: String(localized: "Solar Arc"), detail: String(localized: "The sun's path across the day with a dot per prayer, and the current prayer's countdown"), systemImage: "sun.haze.fill", sizes: [.medium], hasSkyTwin: true),
                 .init(name: String(localized: "Moon Phase"), detail: String(localized: "Tonight's moon with its phase and illumination; the medium size adds the Hijri date and current prayer"), systemImage: "moonphase.waxing.gibbous", sizes: [.small, .medium], hasSkyTwin: true),
@@ -230,7 +250,6 @@ enum WidgetCatalog {
         ))
         groups.append(WidgetCatalogGroup(
             title: String(localized: "LOCK SCREEN"),
-            systemImage: "lock.fill",
             widgets: [
                 .init(name: String(localized: "Prayer Progress Ring"), detail: String(localized: "A ring that fills as the current prayer time passes"), systemImage: "circle.circle", sizes: [.circular]),
                 .init(name: String(localized: "Current Prayer Countdown"), detail: String(localized: "The current prayer and the time remaining in it"), systemImage: "timer", sizes: [.circular]),
@@ -254,7 +273,6 @@ enum WidgetCatalog {
         #if HAS_QURAN
         groups.append(WidgetCatalogGroup(
             title: String(localized: "QURAN AND REMINDERS"),
-            systemImage: "book.fill",
             widgets: [
                 .init(name: String(localized: "Ayah of the Day"), detail: String(localized: "Shows a different safe ayah from the Quran each day"), systemImage: "sun.max.fill", sizes: [.small, .medium, .rectangular]),
                 .init(name: String(localized: "Reminder of the Day"), detail: String(localized: "A verse, a hadith, a Sunnah, a dua, a dhikr or a Name of Allah, one each day"), systemImage: "sparkles", sizes: [.small, .medium, .rectangular]),
@@ -263,6 +281,17 @@ enum WidgetCatalog {
                 .init(name: String(localized: "Last Read Ayah"), detail: String(localized: "Shows the ayah you last read"), systemImage: "book.closed.fill", sizes: [.small, .medium, .rectangular]),
                 .init(name: String(localized: "Last Listened Surah"), detail: String(localized: "Shows the last surah you listened to, with a button that plays it on from where you stopped"), systemImage: "play.circle.fill", sizes: [.small, .rectangular]),
                 .init(name: String(localized: "Last Listened Ayah"), detail: String(localized: "Shows the last single ayah or custom range you listened to"), systemImage: "headphones", sizes: [.small, .medium, .rectangular]),
+            ]
+        ))
+        #endif
+        #if HAS_HADITH
+        // The ayah widgets' twins, in the same order (Round 4, 2026-12-13).
+        groups.append(WidgetCatalogGroup(
+            title: String(localized: "HADITH"),
+            widgets: [
+                .init(name: String(localized: "Hadith of the Day"), detail: String(localized: "Shows a different short hadith each day"), systemImage: "sun.max.fill", sizes: [.small, .medium, .rectangular]),
+                .init(name: String(localized: "Chosen Hadith"), detail: String(localized: "A hadith from your bookmarks, a list that takes turns, or a random bookmark. Hold the widget and choose Edit Widget."), systemImage: "bookmark.fill", sizes: [.small, .medium, .rectangular, .inline], needs: "iOS 17"),
+                .init(name: String(localized: "Last Read Hadith"), detail: String(localized: "Shows the hadith you last read"), systemImage: "book.closed.fill", sizes: [.small, .medium, .rectangular]),
             ]
         ))
         #endif
@@ -277,7 +306,6 @@ enum WidgetCatalog {
         if !controls.isEmpty {
             groups.append(WidgetCatalogGroup(
                 title: String(localized: "CONTROL CENTER"),
-                systemImage: "switch.2",
                 widgets: controls,
                 footer: String(localized: "Controls also fit the Lock Screen's two bottom corners and the Action button.")
             ))
@@ -287,7 +315,7 @@ enum WidgetCatalog {
 }
 
 /// One widget in the catalog: its symbol, name and what it shows, and its sizes as small capsules.
-/// Not a door: a widget is placed from the Home Screen, which the ADD A WIDGET section explains.
+/// Not a door: a widget is placed from the Home Screen, which ADD A WIDGET above the catalog explains.
 private struct WidgetCatalogRow: View {
     private let settings = Settings.shared
     let widget: WidgetCatalogEntry
@@ -340,30 +368,14 @@ private struct WidgetCatalogRow: View {
     }
 }
 
-// MARK: - The Settings root's section
+// MARK: - The Settings home's door
 
-/// The Settings root's WIDGETS section, under Simple Mode: one door to `WidgetsSettingsView`. The
-/// iPad/Mac split root passes its own row, a selection that fills the detail column.
-struct WidgetsSettingsSection: View {
-    private let settings = Settings.shared
-    var splitRow: AnyView? = nil
-
-    static let rowTitle = String(localized: "Widgets")
-    static let rowImage = "apps.iphone"
-    static var rowSubtitle: String { String(localized: "How to add them, every widget, and what they show") }
-
-    var body: some View {
-        Section(header: SectionIconHeader(String(localized: "WIDGETS"), icon: "square.grid.2x2.fill")) {
-            if let splitRow {
-                splitRow
-            } else {
-                NavigationLink(destination: LazyDestination { WidgetsSettingsView() }) {
-                    SettingsRowLabel(title: Self.rowTitle, systemImage: Self.rowImage, subtitle: Self.rowSubtitle)
-                }
-                .tint(settings.accentColor.color)
-            }
-        }
-    }
+/// The Widgets row on the Settings home's GENERAL card (and its icon in the iPad/Mac split), which
+/// `SettingsView.homeDoor` draws.
+enum WidgetsSettingsDoor {
+    static let title = String(localized: "Widgets")
+    static let systemImage = "apps.iphone"
+    static var subtitle: String { String(localized: "How to add them, and what they show") }
 }
 
 // MARK: - Settings-search entries (kept in THIS file, next to the screen they describe)
