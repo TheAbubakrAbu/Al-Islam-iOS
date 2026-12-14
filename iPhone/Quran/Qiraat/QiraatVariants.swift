@@ -344,14 +344,6 @@ struct AyahQiraatVariantsSection: View {
 
     private var currentTag: String { Settings.Riwayah.canonicalTag(settings.displayQiraah) }
 
-    /// The riwayah's name without the picker's "(default)" suffix: a pill, not a menu row.
-    private var currentLabel: String {
-        // The Arabic interface names it in Arabic (`displayLabel`).
-        if AppLanguage.isArabicScript { return Settings.Riwayah.option(for: currentTag).displayLabel(omitsDefaultSuffix: true) }
-        return Settings.Riwayah.option(for: currentTag).label
-            .replacingOccurrences(of: #"\s*\([^)]*\)"#, with: "", options: .regularExpression)
-    }
-
     /// Headed, carded and buttoned like the sheet's action groups above it (Abu, 2026-12-09, of this
     /// block under the new pills: "why isn't it [applied] there? Looks so ugly right now"): the word
     /// over the group, a card per word read differently, the full page behind a pill.
@@ -385,13 +377,16 @@ struct AyahQiraatVariantsSection: View {
         }
     }
 
-    /// One word read differently: what kind of difference it is, then each reading on its own line
-    /// (who reads it and what it means beside the Arabic), the reader's own marked with its riwayah.
-    /// The reference's spelling of the word itself is not repeated over the readings: it is one of
-    /// them, empty where the builder could not place the word (43:19's first word left a blank line),
-    /// and its final small round zero drew as a full stop in the app's face.
+    /// One word read differently, drawn as the word card's Qiraat tab draws a word (Abu, 2026-12-13: "Hold
+    /// down ayah qiraat looks chopped I thought we said all qiraat should look like qiraat
+    /// explorer/double tap word with the pills"): one card, a row per reading, who reads it as the
+    /// Explorer's qiraah pills with how many riwayat that is, the word across from them, and the row
+    /// holding the reader's own riwayah tinted. What a reading means runs the card's full width under
+    /// its row; beside the Arabic it had wrapped every two or three words. The kind of difference heads
+    /// the card, and a meaning the readings share closes it.
     private func junctureCard(_ juncture: QiraatVariantsStore.Juncture) -> some View {
         let mine = QiraatVariantsStore.shared.reading(in: juncture, followedBy: currentTag)
+        let hafs = QiraatVariantsStore.shared.reading(in: juncture, followedBy: "")
         let oneMeaning = juncture.oneMeaning
 
         return VStack(alignment: .leading, spacing: 0) {
@@ -400,77 +395,96 @@ struct AyahQiraatVariantsSection: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 14)
+                    .padding(.top, 12)
                     .padding(.bottom, 4)
             }
 
             ForEach(Array(juncture.readings.enumerated()), id: \.element.id) { index, reading in
-                if index > 0 { Divider() }
-                // The card's own padding closes the last reading, so it ends as near the edge as
-                // the first one starts.
-                let closesCard = index == juncture.readings.count - 1 && oneMeaning == nil
-                readingLine(reading, isMine: mine?.id == reading.id, saysMeaning: oneMeaning == nil)
-                    .padding(.top, 10)
-                    .padding(.bottom, closesCard ? 0 : 10)
+                if index > 0 {
+                    Divider()
+                        .padding(.leading, 14)
+                }
+                readingRow(reading, isMine: mine?.id == reading.id,
+                           differsFromHafs: hafs.map { $0.id != reading.id } ?? false,
+                           saysMeaning: oneMeaning == nil)
             }
 
             if let oneMeaning {
                 Divider()
+                    .padding(.leading, 14)
                 Text(QiraatVariantsStore.oneMeaningLine(oneMeaning))
                     .font(.footnote)
                     .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .leftToRightContent()
-                    .padding(.top, 10)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
             }
         }
-        .ayahSheetCard()
+        .clipShape(RoundedRectangle(cornerRadius: AyahActionsSheet.cardCornerRadius, style: .continuous))
+        .background(
+            RoundedRectangle(cornerRadius: AyahActionsSheet.cardCornerRadius, style: .continuous)
+                .fill(Color.primary.opacity(0.05))
+        )
     }
 
-    private func readingLine(_ reading: QiraatVariantsStore.Reading, isMine: Bool, saysMeaning: Bool) -> some View {
+    /// One reading, as `WordAcrossRiwayatSection.readingRow` lays one out: the qiraah pills and the count
+    /// of riwayat, the word across from them in the accent when it is not Hafs's, then what it means.
+    /// The pills leave off the BETA badge: these words are the Quran.com reference's, not the app's
+    /// machine-read text the badge speaks of.
+    private func readingRow(_ reading: QiraatVariantsStore.Reading, isMine: Bool, differsFromHafs: Bool,
+                            saysMeaning: Bool) -> some View {
         let accent = settings.accentColor.color
-        return HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                if isMine {
-                    Label(currentLabel, systemImage: "checkmark")
-                        .labelStyle(.titleAndIcon)
-                        .font(.caption2.weight(.bold))
-                        .foregroundColor(accent)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 3)
-                        .background(Capsule().fill(accent.opacity(0.15)))
+        let tags = QiraatVariantsStore.shared.transmitters(following: reading).map(\.tag)
+        let note: String = {
+            if saysMeaning { return reading.english }
+            return QiraatVariantsStore.cleanedExplanation(reading.explanation)
+        }()
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center, spacing: 14) {
+                VStack(alignment: .leading, spacing: 5) {
+                    if tags.isEmpty {
+                        Text(QiraatVariantsStore.shared.attribution(for: reading))
+                            .font(.subheadline.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        QiraatReadersFlow(tags: tags, accent: accent, showsBeta: false)
+                        Text(QiraatReaderNames.count(tags))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
                 }
-                Text(QiraatVariantsStore.shared.attribution(for: reading))
-                    .font(.footnote.weight(isMine ? .semibold : .regular))
-                    .foregroundStyle(isMine ? AnyShapeStyle(accent) : AnyShapeStyle(.secondary))
-                    .fixedSize(horizontal: false, vertical: true)
-                if saysMeaning, !reading.english.isEmpty {
-                    Text(reading.english)
-                        .font(.subheadline)
-                        .foregroundStyle(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // English content keeps its own direction in the Arabic interface.
-                        .leftToRightContent()
-                } else if !saysMeaning, !reading.explanation.isEmpty {
-                    Text(QiraatVariantsStore.cleanedExplanation(reading.explanation))
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .leftToRightContent()
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text(reading.text)
-                .font(.custom(settings.quranArabicFontName(for: nil), size: 22))
-                .arabicFontDesign(custom: true)
-                .foregroundColor(isMine ? accent : .primary)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
-                // Wrapped lines keep the right edge (`.trailing` is the left in Arabic).
-                .environment(\.layoutDirection, .leftToRight)
+                Text(reading.text)
+                    .font(.custom(settings.quranArabicFontName(for: nil), size: 24))
+                    .arabicFontDesign(custom: true)
+                    .foregroundColor(differsFromHafs ? accent : .primary)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 150, alignment: .trailing)
+                    // Wrapped lines keep the right edge (`.trailing` is the left in Arabic).
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+
+            if !note.isEmpty {
+                Text(note)
+                    .font(saysMeaning ? .subheadline : .footnote)
+                    .foregroundStyle(saysMeaning ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // English content keeps its own direction in the Arabic interface.
+                    .leftToRightContent()
+            }
         }
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(accent.opacity(isMine ? 0.10 : 0))
+        .accessibilityElement(children: .contain)
+        .accessibilityValue(isMine ? Text("Your riwayah") : Text(""))
     }
 }
 

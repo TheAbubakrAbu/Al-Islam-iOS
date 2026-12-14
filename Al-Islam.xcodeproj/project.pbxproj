@@ -909,6 +909,7 @@
 		CCA9ABCA69194183AC32E2A6 /* RecitationSpeed.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40F270439DBD478B83B439C0 /* RecitationSpeed.swift */; };
 		CCC256112F03453795F9BF5A /* SimpleModeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB8353CEB2E94005BDB64CFC /* SimpleModeUITests.swift */; };
 		CD1558EDFB0B40308ABAB4FB /* VowelLettersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 390162124BFC46DCB6C4AB25 /* VowelLettersView.swift */; };
+		7A11E2B3C4D5E6F708192A3B /* TanweenShapesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A11E2B3C4D5E6F708192A3C /* TanweenShapesView.swift */; };
 		537DB1BCE73D4A36AF8686E7 /* QuranLettersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21680D9D52B748BF99637097 /* QuranLettersView.swift */; };
 		CD7548A783EC4D6B99D5E61D /* AyahActionLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8620291B55E4C27A1435E36 /* AyahActionLayoutTests.swift */; };
 		CDA14B0B071C46729C5D2C8C /* DailyRollover.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEE820CF5C834D1184A67E35 /* DailyRollover.swift */; };
@@ -1195,6 +1196,7 @@
 		36B141BD14955EFB97632A08 /* ThemeHighlightsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeHighlightsView.swift; sourceTree = "<group>"; };
 		37D2750D8A8E45A386C4358A /* WordOfDay.json.xz */ = {isa = PBXFileReference; lastKnownFileType = file; path = WordOfDay.json.xz; sourceTree = "<group>"; };
 		390162124BFC46DCB6C4AB25 /* VowelLettersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VowelLettersView.swift; sourceTree = "<group>"; };
+		7A11E2B3C4D5E6F708192A3C /* TanweenShapesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TanweenShapesView.swift; sourceTree = "<group>"; };
 		21680D9D52B748BF99637097 /* QuranLettersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuranLettersView.swift; sourceTree = "<group>"; };
 		3917AEB80011418DBE4E2FAF /* SkyWeatherStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkyWeatherStore.swift; sourceTree = "<group>"; };
 		39C2673AC52B4AB0B46B6150 /* AskAIText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskAIText.swift; sourceTree = "<group>"; };
@@ -2777,6 +2779,7 @@
 				26D38725FD7A484A88620E63 /* ArabicReadingTest.swift */,
 				0D91A378E1464EE08764DAE6 /* QuranWords.swift */,
 				390162124BFC46DCB6C4AB25 /* VowelLettersView.swift */,
+				7A11E2B3C4D5E6F708192A3C /* TanweenShapesView.swift */,
 				21680D9D52B748BF99637097 /* QuranLettersView.swift */,
 				AC3B91B320CA4B0A8EF8B408 /* TongueTwistersView.swift */,
 				5A1D6D3885C4433389693874 /* LetterCombinationsView.swift */,
@@ -4104,6 +4107,7 @@
 				875C84F116514A69BE262CD6 /* ArabicReadingTest.swift in Sources */,
 				A0C998CDEB544A59BBD4CCCF /* QuranWords.swift in Sources */,
 				CD1558EDFB0B40308ABAB4FB /* VowelLettersView.swift in Sources */,
+				7A11E2B3C4D5E6F708192A3B /* TanweenShapesView.swift in Sources */,
 				537DB1BCE73D4A36AF8686E7 /* QuranLettersView.swift in Sources */,
 				AE0AA855961E44D9A55EF2F6 /* TongueTwistersView.swift in Sources */,
 				67D0DC37D1914124913EAA37 /* LetterCombinationsView.swift in Sources */,

@@ -871,6 +871,8 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
     /// the right voice without leaving the ayah (Abu, 2026-09-19).
     @State private var showReciterPickerSheet = false
     @State private var showTafsirSheet = false
+    /// About this Surah, after See Tafsir as in the ayah sheet and the reader's ⋯ (2026-12-13).
+    @State private var showSurahInfoSheet = false
     @State private var showSimilarAyahsSheet = false
     @State private var showMutashabihatSheet = false
     @State private var showQiraahComparisonSheet = false
@@ -1145,6 +1147,15 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
             }
         }
 
+        // About this Surah, where the ayah sheet and the reader's ⋯ have it (Abu, 2026-12-13: "Also
+        // have a button for Surah info").
+        Button {
+            settings.hapticFeedback()
+            showSurahInfoSheet = true
+        } label: {
+            Label("Surah Info", systemImage: "info.circle")
+        }
+
         studyMenu
 
         if settings.isHafsDisplay {
@@ -1318,6 +1329,13 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
                         ayahNumber: ayah
                     )
                     .smallMediumSheetPresentation()
+                }
+            }
+            .sheet(isPresented: $showSurahInfoSheet) {
+                if let surahObj = surahObj {
+                    SurahInfoSheet(surahName: surahObj.nameTransliteration, surahNumber: surahObj.id)
+                        .environmentObject(settings)
+                        .environmentObject(QuranData.shared)
                 }
             }
             .sheet(isPresented: $showSimilarAyahsSheet) {

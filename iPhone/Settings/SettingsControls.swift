@@ -181,6 +181,53 @@ struct SettingsToggle: View {
     }
 }
 
+/// A switch over its Off and On preview (`SettingsPreviewTiles`): the same words without and with the
+/// setting, so a reader sees what it does before flipping it (Abu, 2026-12-13). One row, so the
+/// switch and its picture move together. The watch, which has no room for the picture, draws the
+/// switch alone.
+struct SettingsPreviewToggle: View {
+    let title: String
+    let caption: String?
+    @Binding var isOn: Bool
+    let off: AttributedString
+    let on: AttributedString
+    let offFontName: String
+    let onFontName: String
+    let size: CGFloat
+
+    init(_ title: String, caption: String? = nil, isOn: Binding<Bool>, off: String, on: String,
+         fontName: String, onFontName: String? = nil, size: CGFloat) {
+        self.init(title, caption: caption, isOn: isOn, offAttributed: AttributedString(off),
+                  onAttributed: AttributedString(on), fontName: fontName, onFontName: onFontName, size: size)
+    }
+
+    init(_ title: String, caption: String? = nil, isOn: Binding<Bool>, offAttributed: AttributedString,
+         onAttributed: AttributedString, fontName: String, onFontName: String? = nil, size: CGFloat) {
+        self.title = title
+        self.caption = caption
+        self._isOn = isOn
+        self.off = offAttributed
+        self.on = onAttributed
+        self.offFontName = fontName
+        self.onFontName = onFontName ?? fontName
+        self.size = size
+    }
+
+    var body: some View {
+        #if os(iOS)
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsToggle(title, caption: caption, isOn: $isOn)
+            SettingsPreviewTiles([
+                SettingsPreviewSample(false, label: String(localized: "Off"), attributed: off, fontName: offFontName),
+                SettingsPreviewSample(true, label: String(localized: "On"), attributed: on, fontName: onFontName),
+            ], size: size)
+        }
+        #else
+        SettingsToggle(title, caption: caption, isOn: $isOn)
+        #endif
+    }
+}
+
 // MARK: - Essentials
 
 #if os(iOS)
@@ -297,6 +344,134 @@ struct MoreOptionsSection<Destination: View>: View {
             }
             .tint(appearance.accent)
         }
+    }
+}
+
+// MARK: - Previews
+
+/// One tile of a `SettingsPreviewTiles`: the words as one choice draws them, in the face that choice
+/// draws them in, and the choice's name under them.
+struct SettingsPreviewSample<Value: Hashable>: Identifiable {
+    let value: Value
+    let label: String
+    let text: AttributedString
+    let fontName: String
+
+    var id: Value { value }
+
+    init(_ value: Value, label: String, text: String, fontName: String) {
+        self.init(value, label: label, attributed: AttributedString(text), fontName: fontName)
+    }
+
+    init(_ value: Value, label: String, attributed: AttributedString, fontName: String) {
+        self.value = value
+        self.label = label
+        self.text = attributed
+        self.fontName = fontName
+    }
+}
+
+/// What a setting does to the text, shown instead of told (Abu, 2026-12-13: "I like me some previews
+/// like for dots under yaa ... add preview and explanations everywhere"). Two or three tiles side by
+/// side, each the same words as one choice draws them, in the face that choice uses, over the choice's
+/// name. Design Grammar section 8b.
+///
+/// Two uses, one look:
+/// - **The control itself** (`init(_:selected:size:choose:)`): a tap picks that tile, with the haptic
+///   and the page animation every settings control writes in. The chosen tile wears an accent ring and
+///   a checkmark. It replaces a segmented picker whose English words could not show the choice
+///   (Hamzat al-Wasl's Saad and Dot, the Hijazi marks, the Uthmani scripts).
+/// - **An illustration under a switch** (`init(_:size:)`): Off and On side by side, plain. Not a
+///   second control: no ring, no tap, and VoiceOver skips it; the switch above is the one way to
+///   change the setting and already says which state is on.
+///
+/// The tiles are equals, so they shrink as one and then stack (`ShrinkTogether`), never one smaller
+/// than its neighbour. The Arabic draws at the size the caller passes: the reader's own Arabic size on
+/// the Quran pages, as Hamzat al-Wasl's preview has since 2026-11-10.
+struct SettingsPreviewTiles<Value: Hashable>: View {
+    let samples: [SettingsPreviewSample<Value>]
+    let selected: Value?
+    let size: CGFloat
+    let choose: ((Value) -> Void)?
+
+    @Environment(\.appearance) private var appearance
+
+    init(_ samples: [SettingsPreviewSample<Value>], selected: Value, size: CGFloat = 28,
+         choose: @escaping (Value) -> Void) {
+        self.samples = samples
+        self.selected = selected
+        self.size = size
+        self.choose = choose
+    }
+
+    init(_ samples: [SettingsPreviewSample<Value>], size: CGFloat = 28) {
+        self.samples = samples
+        self.selected = nil
+        self.size = size
+        self.choose = nil
+    }
+
+    var body: some View {
+        ShrinkTogether {
+            SummaryTileGrid(columns: max(samples.count, 1), spacing: 10, alignment: .top) { tiles }
+        } fallback: {
+            VStack(spacing: 8) { tiles }
+        }
+        .padding(.vertical, 4)
+        .accessibilityHidden(choose == nil)
+    }
+
+    @ViewBuilder
+    private var tiles: some View {
+        ForEach(samples) { sample in
+            if let choose {
+                Button {
+                    guard sample.value != selected else { return }
+                    Settings.shared.hapticFeedback()
+                    withSettingsPageAnimation { choose(sample.value) }
+                } label: {
+                    tile(sample)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(sample.label)
+                .accessibilityAddTraits(sample.value == selected ? .isSelected : [])
+            } else {
+                tile(sample)
+            }
+        }
+    }
+
+    private func tile(_ sample: SettingsPreviewSample<Value>) -> some View {
+        let isChosen = choose != nil && sample.value == selected
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        return VStack(spacing: 6) {
+            Text(sample.text)
+                .font(Font.arabic(sample.fontName, size: size))
+                .multilineTextAlignment(.center)
+                .environment(\.layoutDirection, .rightToLeft)
+                .arabicFontDesign(custom: sample.fontName != Settings.systemArabicFontName)
+                .frame(maxWidth: .infinity)
+
+            HStack(spacing: 4) {
+                if isChosen {
+                    Image(systemName: "checkmark.circle.fill")
+                        .accessibilityHidden(true)
+                }
+                Text(sample.label.localizedDigits)
+                    .multilineTextAlignment(.center)
+            }
+            .font(.caption)
+            .foregroundColor(isChosen ? appearance.accent : .secondary)
+            // The name wraps rather than widening its tile: the Arabic decides whether the tiles fit
+            // side by side, so "Follow the Print" takes two lines instead of stacking all three.
+            .frame(idealWidth: 64)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(shape.fill(Color.primary.opacity(0.05)))
+        .overlay(shape.strokeBorder(isChosen ? appearance.accent : Color.clear, lineWidth: 2))
+        .contentShape(shape)
     }
 }
 

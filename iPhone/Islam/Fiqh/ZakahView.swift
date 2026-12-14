@@ -170,10 +170,6 @@ struct ZakahCalculatorView: View {
     }()
     #endif
 
-    #if os(iOS)
-    @State private var aboutDoor: SignsAboutDoor?
-    #endif
-
     var body: some View {
         List {
             Group {
@@ -208,22 +204,15 @@ struct ZakahCalculatorView: View {
                 if shows("notes") { notesSection }
 
                 // A calculator answers "how much". These answer "what is this, and why"
-                // (Abu, 2026-09-19: link the tools to what they are). The same card the libraries
-                // carry, pointed at the zakah articles that already exist.
+                // (Abu, 2026-09-19: link the tools to what they are), as the libraries' ALSO IN THE APP.
                 #if os(iOS)
                 if shows("about") {
-                    AboutSignsSection(heading: String(localized: "About Zakaah"),
-                                      systemImage: "percent",
-                                      doors: [.zakah, .howToZakah, .islam],
-                                      openDoor: $aboutDoor)
+                    AlsoInTheAppSection(doors: [.article("ZakahView"), .article("HowToZakahView"), .article("IslamPillarView")])
                 }
                 #endif
             }
             .themedListRowBackground()
         }
-        #if os(iOS)
-        .aboutSignsDestination($aboutDoor)
-        #endif
         .navigationTitle("Zakaah Calculator")
         .applyConditionalListStyle()
         .onAppear { migrateMetalPrice() }
@@ -261,7 +250,7 @@ struct ZakahCalculatorView: View {
     // MARK: What you own
 
     private var assetsSection: some View {
-        Section(header: Text("WHAT YOU OWN")) {
+        Section(header: ResourceSectionHeader(String(localized: "WHAT YOU OWN"), icon: "banknote")) {
             // The three most people need are always here; the other four are behind a disclosure
             // (Abu, 2026-09-19 - seven rows of "0" was most of the first screen). It opens by
             // itself when any of them already holds a figure, so a saved calculation is never hidden.
@@ -301,7 +290,7 @@ struct ZakahCalculatorView: View {
     }
 
     private var liabilitiesSection: some View {
-        Section(header: Text("WHAT YOU OWE")) {
+        Section(header: ResourceSectionHeader(String(localized: "WHAT YOU OWE"), icon: "creditcard")) {
             amountRow(String(localized: "Debts due now"), systemImage: "creditcard", text: $debts)
 
             ExplainerButton(
@@ -315,7 +304,7 @@ struct ZakahCalculatorView: View {
     // MARK: The threshold
 
     private var nisabSection: some View {
-        Section(header: Text("THE THRESHOLD (NISAAB)")) {
+        Section(header: ResourceSectionHeader(String(localized: "THE THRESHOLD (NISAAB)"), icon: "scalemass")) {
             Picker("NiSaab basis", selection: $nisabBasisRaw) {
                 ForEach(NisabBasis.allCases, id: \.rawValue) { basis in
                     Text(basis.label).tag(basis.rawValue)
@@ -367,7 +356,7 @@ struct ZakahCalculatorView: View {
     }
 
     private var yearSection: some View {
-        Section(header: Text("THE YEAR")) {
+        Section(header: ResourceSectionHeader(String(localized: "THE YEAR"), icon: "calendar")) {
             Picker("Year", selection: $yearBasisRaw) {
                 ForEach(YearBasis.allCases, id: \.rawValue) { basis in
                     Text(basis.label).tag(basis.rawValue)
@@ -600,7 +589,7 @@ struct ZakahCalculatorView: View {
     // MARK: The kinds this screen does not compute
 
     private var otherZakahSection: some View {
-        Section(header: Text("OTHER ZAKAAH, NOT COUNTED ABOVE")) {
+        Section(header: ResourceSectionHeader(String(localized: "OTHER ZAKAAH, NOT COUNTED ABOVE"), icon: "list.bullet")) {
             otherRow(String(localized: "Crops and fruit"),
                      detail: String(localized: "A tenth of what rain or a spring watered, a twentieth of what you paid to irrigate (al-Bukhari 1483). Due on harvest day, with no year to wait out: وَءَاتُوا حَقَّهُۥ يَومَ حَصَادِهِۦ, \"and give its due on the day of its harvest\" (6:141). The threshold is five awsuq, about 612kg of the dried crop."))
             otherRow(String(localized: "Grazing livestock"),
@@ -627,7 +616,7 @@ struct ZakahCalculatorView: View {
     /// takes as bullets, and the caution as a callout. The words are the old single string's, split at
     /// its paragraph breaks.
     private var notesSection: some View {
-        Section(header: Text("WHAT THIS ASSUMES")) {
+        Section(header: ResourceSectionHeader(String(localized: "WHAT THIS ASSUMES"), icon: "info.circle")) {
             ArticleLead(Self.notesLead, eyebrow: String(localized: "IN SHORT"))
 
             VStack(alignment: .leading, spacing: 6) {

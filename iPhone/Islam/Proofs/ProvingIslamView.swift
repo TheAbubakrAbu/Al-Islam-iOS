@@ -74,7 +74,7 @@ struct ProvingIslamView: View {
             .autoOpenArticle(openArticle, home: .proving)
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [.proving],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch("Proving Islam", searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch(.proving, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle("Proving Islam")
@@ -104,7 +104,7 @@ struct ProvingIslamView: View {
         let groups = IslamArticleCatalog.provingGroups
         let offsets = groups.indices.map { index in groups[..<index].reduce(0) { $0 + $1.entries.count } }
         ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-            Section(header: Text(group.title)) {
+            Section(header: ResourceSectionHeader(group.title, count: group.entries.count, icon: group.systemImage)) {
                 ForEach(Array(group.entries.enumerated()), id: \.element.id) { position, entry in
                     chapterRow(entry, number: offsets[index] + position + 1)
                 }
@@ -114,34 +114,11 @@ struct ProvingIslamView: View {
 
     private func chapterRow(_ entry: IslamArticleEntry, number: Int) -> some View {
         NavigationLink(destination: LazyDestination { IslamArticleCatalog.destination(entry) }) {
-            HStack(alignment: .center, spacing: 12) {
-                Text(String(format: "%02d", number))
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
-                    .monospacedDigit()
-                    .foregroundColor(.white)
-                    .frame(width: 32, height: 32)
-                    .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(LinearGradient(colors: [appearance.accent.opacity(0.95), appearance.accent.opacity(0.65)],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                    )
-                    .accessibilityLabel("Chapter \(number)")
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(entry.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    if let tagline = Self.taglines[entry.id] {
-                        Text(tagline)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .padding(.vertical, 3)
+            // Read in order, so numbered (Design Grammar section 9): one line under each, the question it
+            // answers.
+            ResourcePageRowLabel(leading: .number(number),
+                                 title: entry.title,
+                                 caption: Self.taglines[entry.id])
         }
         .id(entry.listID)
         .islamArticleRowActions(title: entry.title, copyText: nil, onScrollTo: nil)
@@ -188,28 +165,26 @@ struct ProvingIslamView: View {
         }
     }
 
-    // MARK: The signs libraries
+    // MARK: Also in the app
 
     /// The three libraries the chapters draw on (2026-10-02, Abu: "anything in proving islam not in
     /// the other places ... add it and vice versa"). Every prophecy and every sign of the prophets is
     /// also a door from the chapter it belongs to; Miracles of the Quran through its strongest readings,
     /// since the case keeps to what survives scrutiny.
     private var librariesSection: some View {
-        Section(
-            header: SectionPillHeader(title: "THE SIGNS LIBRARIES", count: 3, icon: "books.vertical"),
-            footer: Text("Every prophecy and every sign of the prophets in these libraries opens from the chapter it belongs to, and the strongest readings in Miracles of the Quran from \u{201C}The Errors It Did Not Make.\u{201D}")
-        ) {
-            ArticleDoorRow(door: .library(.propheciesOfProphet))
-            ArticleDoorRow(door: .library(.miraclesOfQuran))
-            ArticleDoorRow(door: .library(.miraclesOfProphets))
-        }
+        AlsoInTheAppSection(
+            doors: [.library(.propheciesOfProphet), .library(.miraclesOfQuran), .library(.miraclesOfProphets)],
+            footer: "Every prophecy and every sign of the prophets in these libraries opens from the chapter it belongs to, and the strongest readings in Miracles of the Quran from \u{201C}The Errors It Did Not Make.\u{201D}"
+        )
     }
 
-    // MARK: Further
+    // MARK: Further reading
 
+    /// FURTHER READING, the links that leave the app, last on the page with its credit (Design Grammar
+    /// section 9).
     private var goFurtherSection: some View {
         Section(
-            header: Text("GO FURTHER"),
+            header: ResourceSectionHeader("FURTHER READING", count: 4, icon: "safari"),
             footer: Text("Adapted with credit from Proving Islam: provingislam.net\u{2019}s \u{201C}The Complete Case\u{201D} and the proof articles of provingislam.com by Mohammad Baqer. The wording here is this app\u{2019}s own, and every ayah and hadith is quoted from the Quran and hadith collections bundled with it, Sahih or hasan only.")
         ) {
             ArticleDoorRow(door: .link("https://provingislam.net/", title: "The Complete Case",
@@ -285,7 +260,7 @@ struct ProvingIslamProofsSection: View {
 
     var body: some View {
         Section(
-            header: SectionPillHeader(title: "FROM PROVINGISLAM.COM", count: Self.proofs.count, icon: "globe"),
+            header: ResourceSectionHeader("FROM PROVINGISLAM.COM", count: Self.proofs.count, icon: "globe"),
             footer: Text("Each opens this app\u{2019}s own article on the same proof, with the narrations quoted from its collections. Press and hold a row to read Mohammad Baqer\u{2019}s original.")
         ) {
             ForEach(Self.proofs) { proof in

@@ -47,6 +47,7 @@ struct QuranWordsView: View {
             Group {
                 if let vocabulary {
                     heroSection(vocabulary)
+                    startSection(vocabulary)
                     tiersSection(vocabulary)
                     #if HAS_QURAN
                     tajweedSection
@@ -115,7 +116,6 @@ struct QuranWordsView: View {
         let hundred = vocabulary.milestones.first { $0.words == 100 }?.percent ?? vocabulary.share(of: vocabulary.words.prefix(100).map(\.key))
         let all = vocabulary.share(of: vocabulary.words.map(\.key))
         let passed = progress.passedCount(in: vocabulary.tiers)
-        let next = progress.nextTier(in: vocabulary.tiers)
         let lemmas = QuranWordsFormat.roundedLemmas(totals.lemmas)
         return ResourceHeroSection(ResourceHero(
             eyebrow: String(localized: "QURAN WORDS"),
@@ -135,15 +135,27 @@ struct QuranWordsView: View {
                         .tint(accent)
                         .accessibilityLabel(Text("You know \(QuranWordsFormat.percent(share)) of the Quran's words"))
                 }
-
-                if let next {
-                    StudyHeroButton(title: passed == 0 ? String(localized: "Start: \(next.title)") : String(localized: "Continue: \(next.title)"),
-                                    systemImage: "play.fill", filled: true) {
-                        session = .test(next)
-                    }
-                }
             }
         }.folding(.message))
+    }
+
+    /// Where to begin, under the hero: START HERE before the first tier is passed, CONTINUE after, one
+    /// row (Design Grammar section 9). It was a solid button inside the hero until 2026-12-13, which the
+    /// glass rule forbids (a call to action is never a solid accent fill).
+    @ViewBuilder
+    private func startSection(_ vocabulary: QuranVocabulary) -> some View {
+        if let next = progress.nextTier(in: vocabulary.tiers) {
+            let started = progress.passedCount(in: vocabulary.tiers) > 0
+            Section {
+                StudyActionRow(title: next.title, systemImage: "character.book.closed",
+                               caption: String(localized: "Tier \(next.number): learn its \(next.words.count) words, then test yourself")) {
+                    session = .test(next)
+                }
+            } header: {
+                ResourceSectionHeader(started ? String(localized: "CONTINUE") : String(localized: "START HERE"),
+                                      icon: started ? "arrow.forward.circle" : "flag", accentTitle: true)
+            }
+        }
     }
 
     private func tiersSection(_ vocabulary: QuranVocabulary) -> some View {

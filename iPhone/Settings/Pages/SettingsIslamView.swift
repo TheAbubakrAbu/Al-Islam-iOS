@@ -192,7 +192,17 @@ struct SettingsIslamView: View {
                 // Text pages (it was this footer, about ten lines). The footer keeps only the one thing
                 // a reader could get wrong: the Quran and the hadith books do not follow this face.
                 Section(header: Text("FONT"), footer: Text(IslamSettingsCopy.ownFonts)) {
-                    IslamArabicFontPicker()
+                    // The picker over a dhikr in the face it picks (Abu, 2026-12-13: previews everywhere).
+                    VStack(alignment: .leading, spacing: 8) {
+                        IslamArabicFontPicker()
+                        SettingsPreviewTiles([
+                            SettingsPreviewSample(0, label: String(localized: "Preview"),
+                                                  attributed: Text.islamHighlighted(Self.dhikrSample,
+                                                                                    highlightAllah: islamSettings.highlightAllahNamesIslam)
+                                                      ?? AttributedString(Self.dhikrSample),
+                                                  fontName: settings.nonQuranArabicFontName),
+                        ], size: 28)
+                    }
                     #if os(iOS)
                     ArabicScriptsHistoryLink(tint: SettingsTint.islam)
                     #endif
@@ -201,7 +211,13 @@ struct SettingsIslamView: View {
                 // The Islam tab's own switch (Abu, 2026-09-20), beside the Quran's and the hadith
                 // books': each area of the app decides for itself.
                 Section(header: Text("HIGHLIGHTS")) {
-                    SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "The name of Allah in red on the Al-Islam tab"), isOn: $islamSettings.highlightAllahNamesIslam)
+                    SettingsPreviewToggle(String(localized: "Highlight Allah"),
+                                          caption: String(localized: "Draws the name of Allah in red in the duas, names and articles of the Al-Islam tab."),
+                                          isOn: $islamSettings.highlightAllahNamesIslam,
+                                          offAttributed: AttributedString(Self.bismillahSample),
+                                          onAttributed: Text.islamHighlighted(Self.bismillahSample, highlightAllah: true)
+                                              ?? AttributedString(Self.bismillahSample),
+                                          fontName: settings.nonQuranArabicFontName, size: 28)
                 }
             }
             .themedListRowBackground()
@@ -209,6 +225,11 @@ struct SettingsIslamView: View {
         .applyConditionalListStyle()
         .navigationTitle("Arabic Text")
     }
+
+    /// بِسْمِ اللَّهِ: Highlight Allah's Off and On, short enough for two tiles side by side.
+    private static let bismillahSample = "\u{0628}\u{0650}\u{0633}\u{0652}\u{0645}\u{0650} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
+    /// سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: the font preview.
+    private static let dhikrSample = "\u{0633}\u{064F}\u{0628}\u{0652}\u{062D}\u{064E}\u{0627}\u{0646}\u{064E} \u{0627}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650} \u{0648}\u{064E}\u{0628}\u{0650}\u{062D}\u{064E}\u{0645}\u{0652}\u{062F}\u{0650}\u{0647}\u{0650}"
 
     // MARK: Arabic Alphabet
 
@@ -240,9 +261,14 @@ struct SettingsIslamView: View {
                 }
 
                 Section(header: Text("PRACTICE")) {
-                    SettingsToggle(String(localized: "Hide English Readings"), caption: String(localized: "No \u{201C}ba, bi, bu\u{201D} under the practice letters"), isOn: $islamSettings.hideEnglishInArabicLetters)
+                    SettingsToggle(String(localized: "Hide English Readings"), caption: String(localized: "Hides the \u{201C}ba, bi, bu\u{201D} under the practice letters, so you read them from the Arabic alone."), isOn: $islamSettings.hideEnglishInArabicLetters)
 
-                    SettingsToggle(String(localized: "Use Quranic Sukoon"), caption: String(localized: "The sukoon shaped as the mushaf prints it"), isOn: $islamSettings.quranicSukoonInLetterPractice)
+                    // مِنْ with the round sukoon, then with the mushaf's (U+06E1).
+                    SettingsPreviewToggle(String(localized: "Use Quranic Sukoon"),
+                                          caption: String(localized: "Draws the sukoon the way the mushaf prints it, a small curved mark, instead of a round circle."),
+                                          isOn: $islamSettings.quranicSukoonInLetterPractice,
+                                          off: "\u{0645}\u{0650}\u{0646}\u{0652}", on: "\u{0645}\u{0650}\u{0646}\u{06E1}",
+                                          fontName: settings.nonQuranArabicFontName, size: 34)
                 }
             }
             .themedListRowBackground()
@@ -341,7 +367,7 @@ struct SettingsIslamView: View {
 
     #if HAS_ADHAN
     private var fajrTurnoverToggle: some View {
-        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
+        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "Every daily card in the app, on every tab, changes at Fajr instead of at midnight."), isOn: $systemSettings.dailyRolloverAtFajr)
             .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
     }
     #endif

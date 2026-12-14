@@ -161,12 +161,16 @@ enum SettingsNotificationsPage: String, CaseIterable, Hashable {
 /// The hadith settings' sub-screens.
 enum SettingsHadithPage: String, CaseIterable, Hashable {
     case readingView, arabicText, englishText
+    /// The saved books, chapters and hadiths, to edit in bulk: Quran Settings' Favorites and
+    /// Bookmarks for the Hadith side (2026-12-13).
+    case favorites
 
     var title: String {
         switch self {
         case .readingView: return String(localized: "Reading View")
         case .arabicText: return String(localized: "Arabic Text")
         case .englishText: return String(localized: "English Text")
+        case .favorites: return String(localized: "Favorites and Bookmarks")
         }
     }
 
@@ -175,6 +179,7 @@ enum SettingsHadithPage: String, CaseIterable, Hashable {
         case .readingView: return "book"
         case .arabicText: return "textformat.ar"
         case .englishText: return "textformat"
+        case .favorites: return "star"
         }
     }
 
@@ -183,6 +188,7 @@ enum SettingsHadithPage: String, CaseIterable, Hashable {
         case .readingView: return String(localized: "The Hadith tab, the name of Allah in red, chain counts")
         case .arabicText: return String(localized: "Show Arabic, its face and size")
         case .englishText: return String(localized: "Show English, its size")
+        case .favorites: return String(localized: "Edit books, chapters, hadiths")
         }
     }
 }
@@ -381,10 +387,23 @@ struct SettingsRowLabel: View {
 
             if stacks, let value {
                 Text(value)
-                    .font(.caption)
+                    .font(valueFont)
                     .foregroundStyle(.secondary)
             }
         }
+    }
+
+    /// The value at the title's own size, in gray, the way iOS Settings draws a row's value and the
+    /// way a menu row (`SettingsMenuRow`) draws its choice: in a caption's size the Reciter door's name
+    /// read smaller than Layout's "Mushaf Pages" right under it (Abu, 2026-12-13: "the text is too
+    /// small, different from the others"). nil inherits the row's font. The watch keeps the caption
+    /// size: its row has no room beside the title.
+    private var valueFont: Font? {
+        #if os(watchOS)
+        return .caption
+        #else
+        return nil
+        #endif
     }
 
     var body: some View {
@@ -404,7 +423,7 @@ struct SettingsRowLabel: View {
                     textColumn
                 } value: {
                     Text(value)
-                        .font(.caption)
+                        .font(valueFont)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
                 }

@@ -20,11 +20,6 @@ struct ArabicView: View {
     #else
     @State private var searchText = ""
     #endif
-    #if os(iOS)
-    /// The "About" card's single open door (one @State + one destination on the List:
-    /// every chip lives in the SAME List row, and two links in one row both fire).
-    @State private var aboutDoor: SignsAboutDoor?
-    #endif
     /// The letter a result asked to scroll to ("Scroll To Letter"), consumed once the search clears.
     @State private var scrollTarget: String?
     /// Apple Music-style bar minimization: true while scrolling down.
@@ -37,12 +32,12 @@ struct ArabicView: View {
     /// header's info button. One state and one destination, because they share List rows.
     @State private var door: ArabicDoor?
 
-    /// The List carries three `navigationDestination(isPresented:)` (the grid's letter, `door`, the About
-    /// card), the hazard `SettingsView.anyDoorOpen` documents: a second door raised before the first push
-    /// settles leaves the stack blank, then crashes. One at a time; a second tap is dropped.
+    /// The List carries two `navigationDestination(isPresented:)` (the grid's letter, `door`), the hazard
+    /// `SettingsView.anyDoorOpen` documents: a second door raised before the first push settles leaves
+    /// the stack blank, then crashes. One at a time; a second tap is dropped.
     private var anyDoorOpen: Bool {
         #if os(iOS)
-        return gridSelection != nil || door != nil || aboutDoor != nil
+        return gridSelection != nil || door != nil
         #else
         return door != nil
         #endif
@@ -499,11 +494,7 @@ struct ArabicView: View {
                     searchResultsSection
                 }
                 #if os(iOS)
-                AboutSignsSection(heading: String(localized: "About Arabic & the Quran"),
-                                  systemImage: "textformat.size.ar",
-                                  doors: [.quran, .tajweed],
-                                  openDoor: Binding(get: { aboutDoor },
-                                                    set: { new in if new == nil || !anyDoorOpen { aboutDoor = new } }))
+                AlsoInTheAppSection(doors: [.article("QuranPillarView"), .article("TajweedView")])
                 #endif
             }
             .themedListRowBackground()
@@ -589,23 +580,11 @@ struct ArabicView: View {
                 // screens, all writing one `settings.islamArabicFace`, is a SETTING. It lives once now, in
                 // Settings -> Islam Settings -> Arabic Text. The watch keeps its own in-list section
                 // (`arabicFontPickerSection`, above) - it has no Settings page to move it to.
-                HStack(spacing: 8) {
-                    SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search letters"))
-
-                    Menu {
-                        groupingMenuItems
-                    } label: {
-                        adaptiveMenuButtonLabel {
-                            Image(systemName: grouping.icon)
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .foregroundColor(settings.accentColor.color)
-                                .transition(.opacity)
-                        }
-                    }
-                    .fixedMenuOrder()
-                    .accessibilityLabel("Group the alphabet")
-                }
+                // Share beside the search field, as on every resource (Design Grammar section 9); the
+                // grouping menu that sat here is in the toolbar, with the other ways to lay the page out.
+                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                                   placeholder: String(localized: "Search letters"),
+                                   share: PageShare(link: .resource("arabicAlphabet"), title: String(localized: "Arabic Alphabet")))
                 .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -616,7 +595,6 @@ struct ArabicView: View {
         #endif
         .arabicDoorDestination($door)
         #if os(iOS)
-        .aboutSignsDestination($aboutDoor)
         // The letters' Share Letter sheet, for their rows and tiles (ShareLetter.swift).
         .letterShareHost()
         #endif
@@ -648,37 +626,43 @@ struct ArabicView: View {
             guard ready.contains(Self.semanticCorpusID) else { return }
             runAISearch(query: searchText)
         }
-        // The grid toggle, then the Islam Settings gear at the far right, in ONE toolbar (see
-        // `IslamSettingsToolbar` for why this screen places the gear itself).
+        // The grouping menu and the grid toggle, then the Islam Settings gear at the far right, in ONE
+        // toolbar (see `IslamSettingsToolbar` for why this screen places the gear itself). The two
+        // share one item, in an HStack: a toolbar item draws only the first view it is given.
         .islamSettingsToolbar {
-            // The one app-wide grid toggle - flipping it here flips Quran, Names, and Islam too.
-            Button {
-                settings.hapticFeedback()
-                withAnimation { settings.arabicGridMode.toggle() }
-            } label: {
-                Image(systemName: isGridMode ? "list.bullet" : "square.grid.2x2")
+            HStack(spacing: 18) {
+                // How the letters are grouped: in order, by shape, or by a tajweed axis. The symbol of a
+                // toolbar menu of options (Design Grammar 9d), not the grouping's own: "in order" is a grid
+                // icon, which beside the grid toggle would read as two of the same button. The menu
+                // marks the current grouping.
+                Menu {
+                    groupingMenuItems
+                } label: {
+                    Image(systemName: "slider.horizontal.3")
+                }
+                .fixedMenuOrder()
+                .accessibilityLabel("Group the alphabet")
+
+                // The one app-wide grid toggle - flipping it here flips Quran, Names, and Islam too.
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation { settings.arabicGridMode.toggle() }
+                } label: {
+                    Image(systemName: isGridMode ? "list.bullet" : "square.grid.2x2")
+                }
+                .accessibilityLabel(isGridMode ? String(localized: "Show list") : String(localized: "Show grid"))
             }
-            .accessibilityLabel(isGridMode ? String(localized: "Show list") : String(localized: "Show grid"))
             .tint(settings.accentColor.accent2)
         }
         #endif
         }
     }
 
-    private func adaptiveMenuButtonLabel<Content: View>(
-        @ViewBuilder content: () -> Content
-    ) -> some View {
-        content()
-            .frame(width: 26, height: 26)
-            .frame(width: 50, height: 50)
-            .contentShape(Rectangle())
-            .conditionalGlassEffect()
-    }
-
     /// A letter section with the shared counted header. `shuffle` adds the random button (iOS only -
     /// it pushes through the grid's hidden navigation link, which the watch list doesn't have).
     @ViewBuilder
-    private func countedLetterSection(_ title: String, _ letters: [LetterData], shuffle: Bool = false, footer: String? = nil) -> some View {
+    private func countedLetterSection(_ title: String, _ letters: [LetterData], icon: String = "character",
+                                      shuffle: Bool = false, footer: String? = nil) -> some View {
         #if os(iOS)
         Section {
             letterCollection(letters)
@@ -686,6 +670,7 @@ struct ArabicView: View {
             SectionPillHeader(
                 title: title,
                 count: letters.count,
+                icon: icon,
                 onShuffle: shuffle ? { openDoor { if let letter = letters.randomElement() { gridSelection = letter } } } : nil
             )
         } footer: {
@@ -953,7 +938,7 @@ struct ArabicView: View {
         if searchText.isEmpty, pane == .letters {
             standardLetterSections
 
-            countedLetterSection(String(localized: "SPECIAL ARABIC LETTERS"), otherArabicLetters)
+            countedLetterSection(String(localized: "SPECIAL ARABIC LETTERS"), otherArabicLetters, icon: "sparkles")
 
             // The numbers and the Quran signs are back under the special letters, where they were until
             // 2026-11-30 (Abu, 2026-12-01: "After special Arabic letters return to what it was how there
@@ -965,16 +950,17 @@ struct ArabicView: View {
             Section {
                 ArabicNumberCollection(gridMode: isGridMode)
             } header: {
-                SectionPillHeader(title: String(localized: "ARABIC NUMBERS"), count: numbers.count)
+                ResourceSectionHeader(String(localized: "ARABIC NUMBERS"), count: numbers.count, icon: "number")
             }
 
             Section {
                 QuranSignsSectionContent(accentColor: settings.accentColor.color)
             } header: {
-                Text("QURAN SIGNS")
+                ResourceSectionHeader(String(localized: "QURAN SIGNS"), icon: "book.closed")
             }
 
-            countedLetterSection(String(localized: "NON-ARABIC LETTERS"), nonArabicArabicScriptLetters, footer: Self.nonArabicLettersFooter)
+            countedLetterSection(String(localized: "NON-ARABIC LETTERS"), nonArabicArabicScriptLetters, icon: "globe",
+                                 footer: Self.nonArabicLettersFooter)
         }
     }
 
@@ -1062,6 +1048,10 @@ struct ArabicView: View {
             letterCollection(family.letters.compactMap { letterData(for: $0) })
         } header: {
             HStack(alignment: .center, spacing: 8) {
+                // The family's symbol, as every header on a resource carries one (Design Grammar section 9).
+                Image(systemName: family.systemImage)
+                    .accessibilityHidden(true)
+
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(family.displayName.localizedUppercase) \u{00B7} \(family.displayMeaning.localizedUppercase)")
 
@@ -1385,14 +1375,15 @@ struct ArabicView: View {
             let topics = matchingTopics
             let families = matchingFamilies
             if !topics.isEmpty {
-                Section(header: SectionPillHeader(title: String(localized: "TOPICS"), count: topics.count)) {
+                Section(header: ResourceSectionHeader(String(localized: "TOPICS"), count: topics.count, icon: "magnifyingglass")) {
                     ForEach(topics) { topic in
                         topicRow(topic, inSearch: true)
                     }
                 }
             }
             if !families.isEmpty {
-                Section(header: SectionPillHeader(title: String(localized: "LETTER FAMILIES"), count: families.count)) {
+                Section(header: ResourceSectionHeader(String(localized: "LETTER FAMILIES"), count: families.count,
+                                                      icon: "magnifyingglass")) {
                     ForEach(families) { family in
                         LetterFamilyLink(family: family) {
                             LetterTraitRow(
@@ -1424,14 +1415,8 @@ struct ArabicView: View {
                         letterCollection(results)
                     }
                 } header: {
-                    HStack {
-                        Text("ARABIC SEARCH RESULTS")
-
-                        Spacer()
-
-                        CountPill(count: results.count)
-                            .opacity(searchText.isEmpty ? 0 : 1)
-                    }
+                    ResourceSectionHeader(String(localized: "ARABIC SEARCH RESULTS"), count: results.count,
+                                          icon: "magnifyingglass")
                 }
             }
         }

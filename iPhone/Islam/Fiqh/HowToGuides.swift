@@ -37,6 +37,10 @@ struct GuidesView: View {
                         }
 
                         IslamArticleIndexSections(groups: IslamArticleCatalog.guidesGroups)
+
+                        // What the acts these guides teach are, and the sunnahs around them (Design
+                        // Grammar section 9).
+                        AlsoInTheAppSection(doors: [.article("FivePillarsOverviewView"), .library(.sunnahsOfProphet)])
                     } else {
                         if searchFilters.shows(.askAI) {
                             SearchTermsSection(searchText: $searchText)
@@ -70,7 +74,7 @@ struct GuidesView: View {
             }
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [.guides],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch("How-To Guides", searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch(.guides, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle("How-To Guides")

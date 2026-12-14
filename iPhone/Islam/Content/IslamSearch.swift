@@ -68,6 +68,22 @@ enum IslamArticleHome: String, Hashable, CaseIterable {
         }
     }
 
+    /// The Islam tab resource that shows this home's index, by its `IslamDestination` raw value: the
+    /// link its Share button sends (`AppLink.resource`).
+    var resourceID: String {
+        switch self {
+        case .pillars: return "pillarsAndBasics"
+        case .guides: return "howToGuides"
+        case .proving: return "provingIslam"
+        case .stories: return "prophetStories"
+        case .companions: return "sahabahAndSalaf"
+        case .religions: return "refutingReligions"
+        case .preservation: return "quranPreservation"
+        case .hadithScience: return "hadithScience"
+        case .domino: return "dominoProcess"
+        }
+    }
+
     var systemImage: String {
         switch self {
         case .pillars: return "moon.stars"
@@ -1361,8 +1377,109 @@ private struct ArticlePagePair: View {
 
 // MARK: - Index rows
 
+/// What leads a row in a resource's list of pages (Design Grammar section 9, Abu's pick of 2026-12-13,
+/// "by meaning"): a number where the library is read in order (the six libraries, Proving Islam), the
+/// group's symbol where you look things up (Pillars, How-To, the Sunnahs, the signs libraries).
+enum ResourceRowLeading {
+    /// The page's place in a library read in order ("chapter 9" means one page wherever it is said).
+    case number(Int)
+    /// The page's group symbol, in a library you look things up in.
+    case symbol(String)
+}
+
+/// One page in a resource's list (Pillars & Beliefs, How-To Guides, the reading libraries, Proving Islam,
+/// the Sunnahs and the signs libraries): the same row on every one of them (Design Grammar section 9).
+/// A 32 pt tile in the chip's gradient carrying the page's number or its group's symbol, the title in
+/// subheadline semibold and the primary colour, the page's Arabic name at the trailing edge, one caption,
+/// then its tags.
+struct ResourcePageRowLabel: View {
+    @Environment(\.appearance) private var appearance
+
+    let leading: ResourceRowLeading
+    let title: String
+    var arabic: String? = nil
+    var caption: String? = nil
+    var tags: [ProphetFacts.Tag] = []
+    /// Where a borrowed page lives ("PILLARS & BELIEFS"), for a row that opens another resource's page.
+    var livesIn: String? = nil
+    /// How many pages the row opens onto (Miracles of the Quran's categories), as a trailing `CountPill`.
+    var count: Int? = nil
+
+    static let tileSize: CGFloat = 32
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            leadingTile
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let arabic {
+                        Spacer(minLength: 6)
+                        Text(verbatim: arabic)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundColor(appearance.accent)
+                    }
+                }
+
+                if let caption, !caption.isEmpty {
+                    Text(verbatim: caption)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if !tags.isEmpty {
+                    LibraryTagFlow(tags: tags)
+                        .padding(.top, 3)
+                }
+
+                if let livesIn {
+                    Text(verbatim: livesIn.uppercased())
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(appearance.accent)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(appearance.accent.opacity(0.14)))
+                        .padding(.top, 1)
+                }
+            }
+
+            if let count {
+                Spacer(minLength: 8)
+                CountPill(count: count)
+                    .hiddenInSimple(.sectionCounts)
+            }
+        }
+        .padding(.vertical, 3)
+    }
+
+    @ViewBuilder
+    private var leadingTile: some View {
+        switch leading {
+        case .number(let number):
+            Text(String(format: "%02d", number))
+                .font(.system(.subheadline, design: .rounded).weight(.bold))
+                .monospacedDigit()
+                .foregroundColor(.white)
+                .frame(width: Self.tileSize, height: Self.tileSize)
+                .background(
+                    RoundedRectangle(cornerRadius: Self.tileSize * 0.28, style: .continuous)
+                        .fill(LinearGradient(colors: [appearance.accent.opacity(0.95), appearance.accent.opacity(0.65)],
+                                             startPoint: .topLeading, endPoint: .bottomTrailing))
+                )
+                .accessibilityLabel("Chapter \(number)")
+        case .symbol(let symbol):
+            AccentIconChip(systemImage: symbol, size: Self.tileSize)
+        }
+    }
+}
+
 /// The index screens' sections, drawn from the catalog: one `Section` per group, one navigation row per
-/// article. THE BASICS rows keep their larger accent title; every other row is a subheadline.
+/// article, each a `ResourcePageRowLabel` under a `ResourceSectionHeader`.
 struct IslamArticleIndexSections: View {
     @Environment(\.appearance) private var appearance
 
@@ -1382,38 +1499,72 @@ struct IslamArticleIndexSections: View {
         let order = ArticleReadingOrder(groups)
         ForEach(groups) { group in
             let folded = group.foldedCount.map { $0 < group.entries.count && !unfolded.contains(group.id) } ?? false
-            Section(header: Text(group.title)) {
+            Section(header: ResourceSectionHeader(group.title, count: group.entries.count, icon: group.systemImage)) {
                 ForEach(folded ? Array(group.entries.prefix(group.foldedCount ?? 0)) : group.entries) { entry in
                     row(entry, icon: group.systemImage, order: order)
                 }
 
                 if group.foldedCount.map({ $0 < group.entries.count }) == true {
-                    foldButton(group, folded: folded)
+                    ShowMoreRow(expanded: Binding(
+                        get: { !folded },
+                        set: { open in
+                            if open { _ = unfolded.insert(group.id) } else { _ = unfolded.remove(group.id) }
+                        }
+                    ), total: group.entries.count, noun: group.rowNoun)
                 }
             }
         }
     }
 
-    /// "Show All 25 Prophets" under a folded group, "Show Fewer" once it is open: the Quran themes'
-    /// "Show All" row, so the two read alike.
-    private func foldButton(_ group: IslamArticleGroup, folded: Bool) -> some View {
+    /// One index row: the resource page row every library shares (`ResourcePageRowLabel`). These
+    /// indexes used to be bare text in two sizes (until 2026-09-19), then a chip with THE BASICS in the
+    /// accent; since 2026-12-13 every title is the primary colour, as on every other library, and the
+    /// accent stays for what can be tapped inside a row.
+    @ViewBuilder
+    private func row(_ entry: IslamArticleEntry, icon: String, order: ArticleReadingOrder) -> some View {
+        let link = NavigationLink(destination: LazyDestination { IslamArticleCatalog.destination(entry, order: order) }) {
+            // The pages of these indexes are looked up, not read in order (Design Grammar section 9).
+            // A prophet's row carries his Arabic name and his tags, an answer to another faith its
+            // own (`LibraryTags`, 2026-11-24): "so I can see each prophet together".
+            ResourcePageRowLabel(leading: .symbol(icon),
+                                 title: AppLanguage.article(entry.title),
+                                 arabic: LibraryTags.arabic(for: entry.id),
+                                 tags: LibraryTags.tags(for: entry.id))
+        }
+        .id(entry.listID)
+
+        #if os(iOS)
+        link.islamArticleRowActions(title: entry.title, copyText: nil, onScrollTo: nil)
+        #else
+        link
+        #endif
+    }
+}
+
+/// The one "show more" row of the Islam tab (Design Grammar section 9): "Show All 25 Prophets" under a
+/// folded list, "Show Fewer" once it is open, the arrow leading, in the accent. The Quran themes' "Show
+/// All" row, so every folded list on every screen reads alike. The screen is an article screen, so the
+/// words read English with its rows (`AppLanguage.article`).
+struct ShowMoreRow: View {
+    @Environment(\.appearance) private var appearance
+
+    @Binding var expanded: Bool
+    let total: Int
+    /// What the list holds, plural ("Prophets", "Prophecies").
+    let noun: String
+
+    var body: some View {
         Button {
             Settings.shared.hapticFeedback()
-            withAnimation(.easeInOut) {
-                if folded {
-                    _ = unfolded.insert(group.id)
-                } else {
-                    _ = unfolded.remove(group.id)
-                }
-            }
+            withAnimation(.easeInOut) { expanded.toggle() }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: folded ? "chevron.down.circle" : "chevron.up.circle")
+                Image(systemName: expanded ? "chevron.up.circle" : "chevron.down.circle")
                     .font(.subheadline)
+                    .accessibilityHidden(true)
 
-                // The index is an article screen: English, like the rows above it.
-                Text(verbatim: folded ? AppLanguage.article("Show All \(group.entries.count) \(group.rowNoun)")
-                                      : AppLanguage.article("Show Fewer"))
+                Text(verbatim: expanded ? AppLanguage.article("Show Fewer")
+                                        : AppLanguage.article("Show All \(total) \(noun)"))
                     .font(.subheadline.weight(.semibold))
 
                 Spacer()
@@ -1423,51 +1574,6 @@ struct IslamArticleIndexSections: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-
-    /// One index row: an accent chip, then the title. Every other list in the app leads with a chip
-    /// (the Islam root's `toolLabel`, the Hadith books, the resource rows), and these indexes used to
-    /// be bare text in two different sizes - a headline accent for THE BASICS and small grey
-    /// subheadline for everything else - which read as two different screens stitched together
-    /// (Abu, 2026-09-19: "list mode looks ugly in a lot of places"). Now every row is the same
-    /// shape; THE BASICS keeps its accent, as the entry point it is, but at the same size as its
-    /// neighbours.
-    @ViewBuilder
-    private func row(_ entry: IslamArticleEntry, icon: String, order: ArticleReadingOrder) -> some View {
-        let link = NavigationLink(destination: LazyDestination { IslamArticleCatalog.destination(entry, order: order) }) {
-            HStack(spacing: 12) {
-                AccentIconChip(systemImage: icon, size: 29)
-
-                // A prophet's row carries his Arabic name and his tags, an answer to another faith its
-                // own (`LibraryTags`, 2026-11-24): "so I can see each prophet together".
-                let tags = LibraryTags.tags(for: entry.id)
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(AppLanguage.article(entry.title))
-                            .font(.subheadline.weight(entry.emphasized ? .semibold : .regular))
-                            .foregroundColor(entry.emphasized ? appearance.accent : .primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        if let arabic = LibraryTags.arabic(for: entry.id) {
-                            Spacer(minLength: 6)
-                            Text(arabic)
-                                .font(.subheadline)
-                                .foregroundColor(appearance.accent)
-                        }
-                    }
-                    if !tags.isEmpty {
-                        LibraryTagFlow(tags: tags)
-                    }
-                }
-            }
-            .padding(.vertical, 3)
-        }
-        .id(entry.listID)
-
-        #if os(iOS)
-        link.islamArticleRowActions(title: entry.title, copyText: nil, onScrollTo: nil)
-        #else
-        link
-        #endif
     }
 }
 
@@ -2025,6 +2131,40 @@ extension ArticleDoor {
         }
     }
 }
+
+/// The header of ALSO IN THE APP: drawn by `AlsoInTheAppSection`, and by a resource whose doors are rows
+/// of its own (Tajweed Foundations, the Tajweed Course: a legend sheet, a lesson, an article).
+struct AlsoInTheAppHeader: View {
+    let count: Int
+
+    var body: some View {
+        ResourceSectionHeader(String(localized: "ALSO IN THE APP"), count: count, icon: "arrow.up.forward.app")
+    }
+}
+
+#if os(iOS)
+/// ALSO IN THE APP, the foot of a resource's own screen (Design Grammar section 9): every door to another
+/// screen of the app, closest first, as door rows under one header. It replaced the "About ..." cards,
+/// LEARN MORE, QUICK REFERENCE, FROM PROVING ISLAM and THE SIGNS LIBRARIES (Abu, 2026-12-13: "I want
+/// consistency and standardization"). Each row says where its page lives, so no pointer line follows.
+/// `footer` is the page's sources line when this is its last section.
+struct AlsoInTheAppSection: View {
+    let doors: [ArticleDoor]
+    var footer: String? = nil
+
+    var body: some View {
+        Section {
+            ForEach(doors.indices, id: \.self) { index in
+                ArticleDoorRow(door: doors[index])
+            }
+        } header: {
+            AlsoInTheAppHeader(count: doors.count)
+        } footer: {
+            if let footer { Text(verbatim: footer) }
+        }
+    }
+}
+#endif
 
 /// One `door` block: a row that opens another page. One link per row (the List rule every article
 /// keeps), with the destination built only when it is opened.
@@ -2817,6 +2957,8 @@ struct IslamArticleSearchSections: View {
     /// OTHER ARTICLES under a page's own matches. The root passes its own, translated.
     var articlesTitle: String = AppLanguage.article("ARTICLES")
     var passagesTitle: String = AppLanguage.article("IN THE ARTICLES")
+    /// Both headers' symbol: the magnifying glass every search result header on the Islam tab carries.
+    var icon: String? = "magnifyingglass"
     /// True when the screen has other matches of its own (the Islam tab's resources), so an empty
     /// article result is not "nothing matched".
     var hasOtherResults: Bool = false
@@ -2846,7 +2988,7 @@ struct IslamArticleSearchSections: View {
         }
 
         if !titleHits.isEmpty {
-            Section(header: SectionPillHeader(title: articlesTitle, count: titleHits.count, countText: showHome
+            Section(header: SectionPillHeader(title: articlesTitle, count: titleHits.count, icon: icon, countText: showHome
                 ? SearchResultCount.grouped(titleHits.count, .article, groups: Set(titleHits.map(\.home)).count, .resource)
                 : SearchResultCount.text(titleHits.count, .article))) {
                 ForEach(titleHits) { entry in
@@ -2861,7 +3003,7 @@ struct IslamArticleSearchSections: View {
             // The prose search caps both passages per article and the overall list. These are
             // displayed counts, not a claim that every matching passage was retrieved.
             let passageCount = SearchResultCount.grouped(passages.count, .passage, groups: Set(passages.map { $0.article.id }).count, .article)
-            Section(header: SectionPillHeader(title: passagesTitle, count: passages.count, countText: String(localized: "Shown: \(passageCount)"))) {
+            Section(header: SectionPillHeader(title: passagesTitle, count: passages.count, icon: icon, countText: String(localized: "Shown: \(passageCount)"))) {
                 ForEach(passages) { hit in
                     IslamArticleContentRow(hit: hit, query: query, showHome: showHome, openViaHome: openViaHome,
                                            scrollLabel: hit.entry.map(scrollLabel) ?? "Scroll To Article",
@@ -2951,9 +3093,10 @@ struct AskAISearchSection: View {
 /// the async content hits, and the "Scroll To Article" target. The screen owns the `List`; this
 /// hands it the sections and the bottom bar.
 struct IslamArticleIndexSearch: ViewModifier {
-    /// The screen's own title, in English like the screen: the bar says what it searches ("Search
-    /// How-To Guides"), where every index read a bare "Search" until 2026-11-29.
-    let title: String
+    /// The index the bar searches. Its title, in English like the screen, says what it searches ("Search
+    /// How-To Guides", where every index read a bare "Search" until 2026-11-29), and its resource is what
+    /// the Share button beside it sends (Design Grammar section 9).
+    let home: IslamArticleHome
     @Binding var searchText: String
     @Binding var barsCollapsed: Bool
     let scrollTarget: String?
@@ -2965,8 +3108,9 @@ struct IslamArticleIndexSearch: ViewModifier {
             .collapseBarsOnScroll($barsCollapsed)
             .adaptiveSafeArea(edge: .bottom) {
                 // The index screens are article screens: their bar reads English with them.
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)),
-                          placeholder: AppLanguage.article("Search \(title)"))
+                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                                   placeholder: AppLanguage.article("Search \(home.title)"),
+                                   share: PageShare(link: .resource(home.resourceID), title: AppLanguage.article(home.title)))
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)
@@ -2984,9 +3128,9 @@ struct IslamArticleIndexSearch: ViewModifier {
 }
 
 extension View {
-    func islamArticleIndexSearch(_ title: String, searchText: Binding<String>, barsCollapsed: Binding<Bool>,
+    func islamArticleIndexSearch(_ home: IslamArticleHome, searchText: Binding<String>, barsCollapsed: Binding<Bool>,
                                  scrollTarget: String?, proxy: ScrollViewProxy) -> some View {
-        modifier(IslamArticleIndexSearch(title: title, searchText: searchText, barsCollapsed: barsCollapsed,
+        modifier(IslamArticleIndexSearch(home: home, searchText: searchText, barsCollapsed: barsCollapsed,
                                          scrollTarget: scrollTarget, proxy: proxy))
     }
 }

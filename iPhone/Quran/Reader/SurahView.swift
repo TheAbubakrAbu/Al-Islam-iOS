@@ -673,6 +673,11 @@ struct SurahView: View {
     #endif
     @State private var surahAIHits: [(ayah: Int, score: Float)] = []
     @State private var surahAISearchTask: Task<Void, Never>?
+    #if os(iOS)
+    /// The ASK AI row's chat: a surah's search asks as the Quran tab's and a hadith book's do (Abu,
+    /// 2026-12-13: consistency between the Quran and the Hadith).
+    @State private var showAskAI = false
+    #endif
 
     /// English text queries only - references ("5:3"), page/juz lookups, Arabic, and the boolean
     /// grammar (`=`, `#`) all belong to the keyword pipeline.
@@ -880,6 +885,44 @@ struct SurahView: View {
     private func arabicToEnglishNumber(_ arabicNumber: String) -> Int? {
         SurahView.arFormatter.number(from: arabicNumber)?.intValue
     }
+
+    #if os(iOS)
+    /// The Quran tab's `askAISection` rule for a surah's search: Apple Intelligence on, the AI lane
+    /// not filtered out, three letters or more, and not a bare number or reference ("255", "2:255").
+    private var surahAskAIApplies: Bool {
+        let words = QuranSearchFilters.plainWords(searchText)
+        let bareReference = words.allSatisfy { $0.isNumber || $0.isWhitespace || ":.,-\u{060C}".contains($0) }
+        return OnDeviceAsk.isAvailable && searchFilters.shows(.ai) && words.count >= 3 && !bareReference
+    }
+
+    /// The Quran tab's `askPromptRow`, word for word.
+    private var surahAskPromptRow: some View {
+        Button {
+            settings.hapticFeedback()
+            showAskAI = true
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles")
+                    .font(.caption)
+
+                Text("Ask AI about \u{201C}\(QuranSearchFilters.plainWords(searchText))\u{201D}")
+                    .font(.caption.weight(.semibold))
+
+                Spacer()
+
+                Image(systemName: "chevron.forward")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .foregroundColor(settings.accentColor.color)
+            .padding(.vertical, 8)
+            .padding(.horizontal, 12)
+            .contentSurface(clear: true, rectangle: true)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+    #endif
 
     private var isSearchingAyahs: Bool {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -2435,6 +2478,14 @@ struct SurahView: View {
             settingsSheet
                 .smallMediumSheetPresentation()
         }
+        #if os(iOS)
+        .sheet(isPresented: $showAskAI) {
+            if #available(iOS 16.0, *) {
+                // The words alone, as the Quran tab sends them: the operator symbols mean nothing to the chat.
+                AskAIChatSheet(initialQuestion: QuranSearchFilters.plainWords(searchText))
+            }
+        }
+        #endif
         .sheet(isPresented: $showSurahInfoSheet) {
             SurahInfoSheet(surahName: displayedSurah.nameTransliteration, surahNumber: displayedSurah.id)
                 .environmentObject(settings)
@@ -2533,7 +2584,10 @@ struct SurahView: View {
                         }
                     }
             }
-            .smallMediumSheetPresentation()
+            // Full height, where the current reciter's name stands under the title and the list has the
+            // room to show it checked (Abu, 2026-12-13: "for choose reciter tell me who the current reciter
+            // is so maybe make it full screen").
+            .smallMediumSheetPresentation(startLarge: true)
         }
         .confirmationDialog(
             dividerInfo?.title ?? String(localized: "Boundary"),
@@ -2974,6 +3028,14 @@ struct SurahView: View {
                 .id(Self.headerRowAnchorID)
 
                 #if os(iOS)
+                // ASK AI first, the tabs' rule (2026-12-13): from three letters, never for a bare
+                // number or reference, which names a place and asks nothing.
+                if !searchText.isEmpty, !isDividerKeywordSearch, surahAskAIApplies {
+                    Section(header: SectionIconHeader(String(localized: "ASK AI"), icon: "sparkles")) {
+                        surahAskPromptRow
+                    }
+                }
+
                 if !searchText.isEmpty, !isDividerKeywordSearch, !surahAIHits.isEmpty {
                     Section {
                         // Each hit's ayah is found before the ForEach, so a row is never an

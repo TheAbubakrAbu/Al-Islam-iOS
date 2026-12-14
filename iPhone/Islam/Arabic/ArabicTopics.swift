@@ -286,7 +286,11 @@ enum ArabicTopicCatalog {
     /// this one for a day, then moved behind the one tile ("put speical rules all in one navigation
     /// detail"): three rows of them pushed the shapes and the numbers off the screen.
     private static let markTopics: [ArabicTopic] = {
-        var topics = [tashkeel, defaultTashkeel, wasl]
+        var topics = [tashkeel, defaultTashkeel]
+        #if os(iOS)
+        topics.append(tanweenShapes)
+        #endif
+        topics.append(wasl)
         #if os(iOS)
         topics.append(specialRules)
         #endif
@@ -335,6 +339,19 @@ enum ArabicTopicCatalog {
         specimen: VowelLettersView.specimen, face: .reader,
         aliases: ["Huroof al-Madd", "Huruf al-Madd", "Madd Letters", "حروف المد", "حروف العلة"],
         keywords: ["long vowels", "alif waaw yaa", "alif waw ya", "vowel or consonant", "consonant", "leen", "soft letters"])
+
+    /// Stacked and staggered tanween and the small meem (`TanweenShapesView`, Abu, 2026-12-13: "a section
+    /// in Arabic alphabet explaining the difference between staggered and unstaggered tanween"): a MARKS
+    /// tile after Default Tashkeel, the phone's.
+    static let tanweenShapes = ArabicTopic(
+        id: "tanweenShapes", section: .marks,
+        title: String(localized: "Two Kinds of Tanween"),
+        caption: String(localized: "Stacked or staggered, and what each means"),
+        specimen: TanweenShapesView.specimen, face: .uthmani,
+        aliases: ["Stacked Tanween", "Staggered Tanween", "Tanween Shapes", "Tanween Mutaraakib", "Tanween Mutataabi",
+                  "Open Tanween", "تنوين متراكب", "تنوين متتابع", "التنوين المتراكب", "التنوين المتتابع"],
+        keywords: ["tanween", "tanwin", "nunation", "stacked", "staggered", "unstaggered", "slanted", "offset",
+                   "idhaar", "idghaam", "ikhfaa", "iqlaab", "small meem", "noon sakin", "تنوين"])
 
     /// The page the nine special rules sit on (`SpecialRulesView`, 2026-12-08), the last tile of the
     /// MARKS shelf: the phone's, like the rule pages. Its specimen is the one imaalah of Hafs.
@@ -555,6 +572,7 @@ struct ArabicTopicDestination: View {
         case "tongueTwisters": TongueTwistersView()
         case "letterCombinations": LetterCombinationsView()
         case "specialRules": SpecialRulesView()
+        case "tanweenShapes": TanweenShapesView()
         case let special where SpecialRule(topicID: special) != nil:
             if let rule = SpecialRule(topicID: special) {
                 SpecialRuleView(rule: rule)

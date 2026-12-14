@@ -11,7 +11,7 @@ enum HadithChapterHeadingSamples {
         ("bukhari", "4730", 4523, "Surat Maryam (Mary) | The Statement of Allah the Exalted: \"And warn them (O Muḥammad ﷺ) of the Day of grief and regrets...\" (V.19:39)", "The Statement of Allah the Exalted: \"And warn them (O Muḥammad ﷺ) of the Day of grief and regrets...\" (V.19:39)", true),
         ("nasai", "677", 678, "What Is To Be Said When The Mu'adhdhin Says Hayya 'Alas-Salah, Hayya 'Alal-Falah (Come to Prayer; Come to Success)", "What Is To Be Said When The Mu'adhdhin Says Hayya 'Alas-Salah, Hayya 'Alal-Falah (Come to Prayer; Come to Success)", false),
         ("tirmidhi", "2134", 2201, "What Has Been Related About The Argument Between Adam And Musa, Peace Be Upon Them", "What Has Been Related About The Argument Between Adam And Musa, Peace Be Upon Them", false),
-        ("bukhari", "2", 1, "Chapter", "Chapter", false),
+        ("bukhari", "2", 1, "", "How the Divine Revelation started being revealed to Allah's Messenger", false),
         ("muslim", "520a", 1062, "", "", false),
         ("riyad_assalihin", "1", 1217, "Sincerity and Significance of Intentions and all Actions, Apparent and Hidden", "Sincerity and Significance of Intentions and all Actions, Apparent and Hidden", false),
         ("mishkat_almasabih", "5521", 4574, "The Blowing of the Trumpet - Section 1", "The Blowing of the Trumpet - Section 1", false),
@@ -19,14 +19,14 @@ enum HadithChapterHeadingSamples {
 
     /// Per book: (rows, headings, rows a heading stands above).
     static let counts: [String: (rows: Int, headings: Int, anchors: Int)] = [
-        "bukhari": (7277, 4083, 3877),
-        "muslim": (7459, 1352, 1348),
-        "nasai": (5768, 2537, 2529),
-        "abudawud": (5276, 1891, 1884),
-        "tirmidhi": (4053, 2245, 2245),
+        "bukhari": (7277, 4000, 3811),
+        "muslim": (7459, 1342, 1338),
+        "nasai": (5768, 2535, 2527),
+        "abudawud": (5276, 1889, 1882),
+        "tirmidhi": (4053, 2228, 2228),
         "ibnmajah": (4345, 1537, 1536),
         "riyad_assalihin": (1896, 368, 366),
         "mishkat_almasabih": (5015, 713, 710),
-        "aladab_almufrad": (1326, 576, 576),
+        "aladab_almufrad": (1326, 570, 570),
     ]
 }

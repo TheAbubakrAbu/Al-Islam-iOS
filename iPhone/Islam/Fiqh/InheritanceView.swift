@@ -591,10 +591,6 @@ enum Faraid {
 /// the estate, applying the blocking rules, ‘awl and radd. The estate figures are optional - without
 /// them the answer is fractions and percentages, which is what the law actually specifies.
 struct InheritanceCalculatorView: View {
-    #if os(iOS)
-    @State private var aboutDoor: SignsAboutDoor?
-    #endif
-
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
@@ -735,12 +731,12 @@ struct InheritanceCalculatorView: View {
                 if shows("shares") { resultSection }
                 if shows("estate") { estateSection }
                 if shows("heirs") {
-                heirSection(String(localized: "SPOUSE"), heirs: [.husband, .wives])
-                heirSection(String(localized: "PARENTS & GRANDPARENTS"), heirs: [.father, .mother, .grandfather, .maternalGrandmother, .paternalGrandmother],
+                heirSection(String(localized: "SPOUSE"), icon: "heart", heirs: [.husband, .wives])
+                heirSection(String(localized: "PARENTS & GRANDPARENTS"), icon: "person.2", heirs: [.father, .mother, .grandfather, .maternalGrandmother, .paternalGrandmother],
                             footer: String(localized: "The mother shuts out both grandmothers. The father shuts out his own mother only, never the mother's mother (the view of Malik, ash-Shafi‘i and Abu Hanifah; Ahmad, in one of his two reports, let her inherit beside her son)."))
-                heirSection(String(localized: "CHILDREN & GRANDCHILDREN"), heirs: [.sons, .daughters, .grandsons, .granddaughters],
+                heirSection(String(localized: "CHILDREN & GRANDCHILDREN"), icon: "figure.and.child.holdinghands", heirs: [.sons, .daughters, .grandsons, .granddaughters],
                             footer: String(localized: "Son's sons and son's daughters inherit only when there is no surviving son."))
-                heirSection(String(localized: "SIBLINGS"), heirs: [.fullBrothers, .fullSisters, .paternalBrothers, .paternalSisters, .maternalSiblings],
+                heirSection(String(localized: "SIBLINGS"), icon: "person.3", heirs: [.fullBrothers, .fullSisters, .paternalBrothers, .paternalSisters, .maternalSiblings],
                             footer: String(localized: "Maternal half-siblings are the children of the mother only. They inherit only when there is no child and no father."))
                 }
                 if shows("heirs") || shows("wider") { widerSection }
@@ -752,17 +748,11 @@ struct InheritanceCalculatorView: View {
                 // obligations Islam names. The calculator does the arithmetic; these say what it is
                 // arithmetic ABOUT (Abu, 2026-09-19).
                 #if os(iOS)
-                AboutSignsSection(heading: String(localized: "About Inheritance in Islam"),
-                                  systemImage: "divide.circle",
-                                  doors: [.quran, .islam, .muslim],
-                                  openDoor: $aboutDoor)
+                AlsoInTheAppSection(doors: [.article("QuranPillarView"), .article("IslamPillarView"), .article("MuslimPillarView")])
                 #endif
             }
             .themedListRowBackground()
         }
-        #if os(iOS)
-        .aboutSignsDestination($aboutDoor)
-        #endif
         .navigationTitle("Inheritance Calculator")
         .applyConditionalListStyle()
         #if DEBUG
@@ -822,7 +812,7 @@ struct InheritanceCalculatorView: View {
     // MARK: Sections
 
     private var estateSection: some View {
-        Section(header: Text("THE ESTATE (OPTIONAL)")) {
+        Section(header: ResourceSectionHeader(String(localized: "THE ESTATE (OPTIONAL)"), icon: "banknote")) {
             amountRow(String(localized: "Total estate"), systemImage: "banknote", text: $estate)
             amountRow(String(localized: "Funeral costs"), systemImage: "leaf", text: $funeral)
             amountRow(String(localized: "Debts owed"), systemImage: "creditcard", text: $debts)
@@ -859,8 +849,8 @@ struct InheritanceCalculatorView: View {
 
     /// A group of heirs. Any rule about who blocks whom rides as a short caption rather than a
     /// footer paragraph - the long form is in "Before you divide anything" at the foot of the screen.
-    private func heirSection(_ title: String, heirs: [FaraidHeir], footer: String? = nil) -> some View {
-        Section(header: Text(title)) {
+    private func heirSection(_ title: String, icon: String, heirs: [FaraidHeir], footer: String? = nil) -> some View {
+        Section(header: ResourceSectionHeader(title, icon: icon)) {
             ForEach(heirs, id: \.self) { heir in
                 heirRow(heir)
             }
@@ -878,7 +868,7 @@ struct InheritanceCalculatorView: View {
     /// The wider male line is folded away by default: it decides an estate only when nobody nearer
     /// survives, and six more steppers above the answer would cost every ordinary case.
     private var widerSection: some View {
-        Section(header: Text("WIDER RELATIVES")) {
+        Section(header: ResourceSectionHeader(String(localized: "WIDER RELATIVES"), icon: "person.3.sequence")) {
             Button {
                 settings.hapticFeedback()
                 withAnimation { showWider.toggle() }
@@ -1000,7 +990,7 @@ struct InheritanceCalculatorView: View {
     }
 
     private var resultSection: some View {
-        Section(header: Text("WHO INHERITS")) {
+        Section(header: ResourceSectionHeader(String(localized: "WHO INHERITS"), icon: "chart.pie")) {
             if result.isEmpty {
                 EmptyStateView(message: Text("Add the surviving heirs below and their shares appear here as you go."),
                                symbol: "divide", title: Text("Nothing to divide yet."))
@@ -1155,7 +1145,7 @@ struct InheritanceCalculatorView: View {
     }
 
     private var blockedSection: some View {
-        Section(header: Text("PRESENT BUT NOT INHERITING")) {
+        Section(header: ResourceSectionHeader(String(localized: "PRESENT BUT NOT INHERITING"), icon: "person.crop.circle.badge.xmark")) {
             ForEach(result.blocked, id: \.heir) { entry in
                 HStack {
                     Text(entry.heir.title)
@@ -1172,7 +1162,7 @@ struct InheritanceCalculatorView: View {
     }
 
     private var notesSection: some View {
-        Section(header: Text("NOTES ON THIS CASE")) {
+        Section(header: ResourceSectionHeader(String(localized: "NOTES ON THIS CASE"), icon: "note.text")) {
             ForEach(result.notes, id: \.self) { note in
                 Text(note)
                     .font(.caption)
@@ -1187,7 +1177,7 @@ struct InheritanceCalculatorView: View {
     /// a callout, and the advice to take a real estate to a scholar as the closing card. The words are
     /// the old single string's, split at its paragraph breaks.
     private var scopeSection: some View {
-        Section(header: Text("BEFORE YOU DIVIDE ANYTHING")) {
+        Section(header: ResourceSectionHeader(String(localized: "BEFORE YOU DIVIDE ANYTHING"), icon: "info.circle")) {
             ArticleLead(Self.scopeLead, eyebrow: String(localized: "IN SHORT"))
 
             Text(verbatim: Self.scopeBarriers.localizedDigits)

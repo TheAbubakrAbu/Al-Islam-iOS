@@ -1983,6 +1983,69 @@ final class TajweedStore {
         return out
     }
 
+    /// The kind of note a unit's tanween gets: stacked, staggered, or with a small meem. A small meem
+    /// with a vowel is the tanween's (عَلِيمُۢ, يَقِينَۢا); a noon with a small meem and no vowel is a noon
+    /// sakin's (مِنۢ), which is not a tanween.
+    private static func tanweenForm(of unit: NoteUnit) -> TajweedReadingNote.Kind? {
+        if unit.has(fathatayn, dammatayn, kasratayn) { return .tanweenStacked }
+        if unit.has(specialFathatayn, specialDammatayn, specialKasratayn) { return .tanweenStaggered }
+        if unit.has(noteSmallHighMeem, noteSmallLowMeem), unit.has(fatha, damma, kasra) { return .tanweenMeem }
+        return nil
+    }
+
+    /// The first letter of the ayah after `ayah`, which an ayah's last tanween is written for; nil after a
+    /// surah's last ayah, where what comes next (a basmala, or at-Tawbah's بَرَآءَةٞ) opens on a baa.
+    private func firstUnit(ofAyahAfter surah: Int, _ ayah: Int) -> NoteUnit? {
+        guard let next = QuranData.shared.ayah(surah: surah, ayah: ayah + 1) else { return nil }
+        return noteUnits(in: next.rawArabicText(surahId: surah, qiraahOverride: "")).first { $0.isLetter }
+    }
+
+    /// What a tanween is, what its written form says, and what the letter after it does to its noon.
+    /// `before` nil: the surah's last word, joined to the baa that opens the next surah.
+    private static func tanweenDetail(_ form: TajweedReadingNote.Kind, before next: NoteUnit?, endsAyah: Bool) -> String {
+        let what = String(localized: "A tanween is the noon sound that ends a word, written as a doubled vowel: -an, -in or -un.")
+        let shape: String
+        switch form {
+        case .tanweenStacked:
+            shape = String(localized: "Here its two marks are stacked, one over the other: the mushaf's sign that the noon is said clearly.")
+        case .tanweenMeem:
+            shape = String(localized: "Here a small meem takes the place of its second mark: the mushaf's sign that the noon is said as a meem.")
+        default:
+            shape = String(localized: "Here its two marks are staggered, the second set a little after the first: the mushaf's sign that the noon is not said clearly.")
+        }
+        guard let next else {
+            return [what, shape, String(localized: "This word ends the surah. Joined to the start of the next surah, which opens on a baa, the noon turns into a hidden meem, held with a hum of two counts (iqlaab).")].joined(separator: " ")
+        }
+        let name = TajweedRuleCause.name(of: next.base ?? "ء")
+        let outcome: String
+        if next.base == Character(hamzatWasl) {
+            outcome = endsAyah
+                ? String(localized: "This word ends the ayah. Joined to the next ayah, which starts with a connecting alif, the noon takes a kasra to join the two.")
+                : String(localized: "The next word starts with a connecting alif, so the noon takes a kasra to join the two words.")
+        } else if next.isHamzah || (next.base.map(noteThroatLetters.contains) ?? false) {
+            outcome = endsAyah
+                ? String(localized: "This word ends the ayah. Joined to the next ayah, which starts with a \(name), a throat letter, the noon is said plainly, with no hum (idhaar).")
+                : String(localized: "The next word starts with a \(name), a throat letter, so the noon is said plainly, with no hum (idhaar).")
+        } else if let base = next.base, "ينمو".contains(base) {
+            outcome = endsAyah
+                ? String(localized: "This word ends the ayah. Joined to the next ayah, which starts with a \(name), the noon merges into it with a hum of two counts (idghaam with ghunnah).")
+                : String(localized: "The next word starts with a \(name), one of the letters of يَنۡمُو, so the noon merges into it with a hum of two counts (idghaam with ghunnah).")
+        } else if let base = next.base, base == "ل" || base == "ر" {
+            outcome = endsAyah
+                ? String(localized: "This word ends the ayah. Joined to the next ayah, which starts with a \(name), the noon merges into it completely, with no hum (idghaam without ghunnah).")
+                : String(localized: "The next word starts with a \(name), so the noon merges into it completely, with no hum (idghaam without ghunnah).")
+        } else if next.base == "ب" {
+            outcome = endsAyah
+                ? String(localized: "This word ends the ayah. Joined to the next ayah, which starts with a baa, the noon turns into a hidden meem, held with a hum of two counts (iqlaab).")
+                : String(localized: "The next word starts with a baa, so the noon turns into a hidden meem, held with a hum of two counts (iqlaab).")
+        } else {
+            outcome = endsAyah
+                ? String(localized: "This word ends the ayah. Joined to the next ayah, which starts with a \(name), the noon is hidden: a hum of two counts while the tongue gets ready for the \(name) (ikhfaa).")
+                : String(localized: "The next word starts with a \(name), so the noon is hidden: a hum of two counts while the tongue gets ready for the \(name) (ikhfaa).")
+        }
+        return [what, shape, outcome].joined(separator: " ")
+    }
+
     /// A unit's text as a note shows it: the pause signs and ornaments left off.
     private static func noteLetter(_ text: String) -> String {
         String(String.UnicodeScalarView(text.unicodeScalars.filter {
@@ -2097,12 +2160,23 @@ final class TajweedStore {
                     add(.clearNoonOneWord, i, String(localized: "The noon comes before a waw or a yaa inside one word, so it is read clearly and never merged. Only four words in the Quran do this."))
                 }
             }
-            // The stacked tanween: read clearly before a throat letter, joined with a kasra before a hamzatul wasl.
-            if unit.has(Self.fathatayn, Self.dammatayn, Self.kasratayn), following != nil, !sameWord {
-                if beforeThroat {
-                    add(.clearNoon, i, String(localized: "A throat letter follows, so the noon sound of the tanween is read clearly, with no held nasal sound."))
-                } else if beforeWasl {
-                    add(.tanweenJoined, i, String(localized: "Reading on, the noon sound of the tanween takes a kasra to reach the next word, because that word begins with a connecting alif."))
+            // The tanween, as the mushaf writes it and what the next letter does to it (Abu, 2026-12-13:
+            // "explain tanween whether it's staggered ... or normal idhaar ... and for ending tanween explain
+            // what it is how it will be idghaam if merging to the next one"). The Madinah mushaf writes every
+            // tanween for the letter after it: stacked before a throat letter or a connecting alif, staggered
+            // before the letters that merge or hide it, a small meem before a baa. An ayah's last tanween is
+            // written for the next ayah's first letter, and a surah's last for the baa that opens the next
+            // surah. Checked over every tanween of the Hafs text (2026-12-13): no exception. This note took
+            // over the stacked tanween's clear-noon and joined-with-a-kasra notes.
+            if let form = Self.tanweenForm(of: unit) {
+                if let following, !sameWord {
+                    add(form, i, Self.tanweenDetail(form, before: following, endsAyah: false))
+                } else if following == nil {
+                    if let opening = firstUnit(ofAyahAfter: surah, ayah) {
+                        add(form, i, Self.tanweenDetail(form, before: opening, endsAyah: true))
+                    } else {
+                        add(form, i, Self.tanweenDetail(form, before: nil, endsAyah: true))
+                    }
                 }
             }
             // Meem sakin read clearly: before every letter but م and ب.

@@ -255,11 +255,12 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
 // MARK: - The headings in the reader
 
 /// One chapter heading as the reader shows it, above the first hadith it holds (the hadith's Section
-/// header): the Arabic in the hadith's Arabic face a step smaller, then the English, both secondary, so
-/// the heading reads as a heading and still below the narration it introduces. They follow Show Arabic
-/// and Show English and the reader's text sizes (and its Compact switch). Opening words, al-Bukhari's
-/// verse or saying under the heading, wait behind a Show More: 1,224 of his headings carry them, some
-/// a page long, and the hadiths are what the reader came for.
+/// header): the Arabic in the hadith's Arabic face a step smaller, then the English, both secondary and
+/// centred (Abu, 2026-12-13: "make them centered both"), so the heading reads as a heading and still
+/// below the narration it introduces. They follow Show Arabic and Show English and the reader's text
+/// sizes (and its Compact switch). Opening words, al-Bukhari's verse or saying under the heading, wait
+/// behind a Show More: 1,224 of his headings carry them, some a page long, and the hadiths are what the
+/// reader came for. Those and the closing notes are paragraphs, so they keep the text's own alignment.
 struct HadithChapterHeadingView: View {
     let heading: HadithChapterHeadingIndex.Heading
     /// The reader's Compact switch: the type drops with the rows'.
@@ -279,60 +280,81 @@ struct HadithChapterHeadingView: View {
     private var showsArabic: Bool { hadithSettings.showHadithArabic }
     /// English when it is on, and always when the Arabic is off: a heading never shows nothing.
     private var showsEnglish: Bool { hadithSettings.showHadithEnglish || !hadithSettings.showHadithArabic }
+    /// Three of al-Bukhari's chapters open on "باب" with no title, only his words (Ibn Ishaq on the raid
+    /// of Uyaynah; word glosses in his Tafsir): those words are the heading, shown as they are.
+    private var isUntitled: Bool { heading.arabic.isEmpty && heading.english.isEmpty }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if showsArabic, !heading.arabic.isEmpty {
-                HadithChapterHeadingArabic(text: heading.arabic, size: hadithSettings.hadithArabicFontSize * 0.8 * scale)
-            }
-            // English too where the heading has no Arabic (three do: one of al-Bukhari's, two of Abu Dawud's).
-            if showsEnglish || !showsArabic || heading.arabic.isEmpty, !heading.english.isEmpty {
-                Text(heading.english)
-                    .font(.system(size: hadithSettings.hadithEnglishFontSize * 0.9 * scale, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if heading.hasOpening {
-                if showsOpening {
-                    HadithChapterNote(arabic: showsArabic ? heading.openingArabic : "",
-                                      english: showsEnglish ? heading.openingEnglish : "", dense: dense)
-                        .padding(.top, 2)
-                        .transition(.opacity)
-                }
-                Button {
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut(duration: 0.2)) { showsOpening.toggle() }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text(showsOpening ? "Show Less" : "Show More")
-                        Image(systemName: showsOpening ? "chevron.up" : "chevron.down")
-                            .font(.caption2.weight(.bold))
-                            .imageScale(.small)
-                    }
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(appearance.accent)
-                    .frame(minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(Text("The words that open this chapter"))
-                // A 44 pt target that sits in about 32 pt of the heading: most of it stays inside the
-                // header's bounds, where UIKit delivers its touches.
-                .padding(.vertical, -6)
+        VStack(alignment: .center, spacing: 4) {
+            if isUntitled {
+                // In Arabic only, all three: shown whatever Show Arabic says, so the heading is never empty.
+                HadithChapterNote(arabic: showsArabic || heading.openingEnglish.isEmpty ? heading.openingArabic : "",
+                                  english: showsEnglish || heading.openingArabic.isEmpty ? heading.openingEnglish : "",
+                                  dense: dense)
+            } else {
+                title
             }
         }
         .textCase(nil)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
         .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder
+    private var title: some View {
+        if showsArabic, !heading.arabic.isEmpty {
+            HadithChapterHeadingArabic(text: heading.arabic, size: hadithSettings.hadithArabicFontSize * 0.8 * scale,
+                                       alignment: .center)
+        }
+        // English too where the heading has no Arabic: a few have none, and 238 whose Arabic is "باب"
+        // alone carry their title in the English only (the builder clears that Arabic).
+        if showsEnglish || !showsArabic || heading.arabic.isEmpty, !heading.english.isEmpty {
+            Text(heading.english)
+                .font(.system(size: hadithSettings.hadithEnglishFontSize * 0.9 * scale, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        if heading.hasOpening {
+            if showsOpening {
+                HadithChapterNote(arabic: showsArabic ? heading.openingArabic : "",
+                                  english: showsEnglish ? heading.openingEnglish : "", dense: dense)
+                    .padding(.top, 2)
+                    .transition(.opacity)
+            }
+            Button {
+                settings.hapticFeedback()
+                withAnimation(.easeInOut(duration: 0.2)) { showsOpening.toggle() }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(showsOpening ? "Show Less" : "Show More")
+                    Image(systemName: showsOpening ? "chevron.up" : "chevron.down")
+                        .font(.caption2.weight(.bold))
+                        .imageScale(.small)
+                }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(appearance.accent)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("The words that open this chapter"))
+            // A 44 pt target that sits in about 32 pt of the heading: most of it stays inside the
+            // header's bounds, where UIKit delivers its touches.
+            .padding(.vertical, -6)
+        }
     }
 }
 
-/// A heading's Arabic: right-aligned and right to left in every interface, as the hadith's Arabic is,
-/// in the hadith reader's face, with its marks shown or hidden as the hadiths' are.
+/// A heading's Arabic: right to left in every interface, as the hadith's Arabic is, right-aligned (a
+/// note) or centred (a heading's title), in the hadith reader's face, with its marks shown or hidden as
+/// the hadiths' are.
 struct HadithChapterHeadingArabic: View {
     let text: String
     let size: CGFloat
     var weight: Font.Weight = .regular
+    /// `.trailing` (the right edge) or `.center`.
+    var alignment: TextAlignment = .trailing
     private let settings = Settings.shared
 
     var body: some View {
@@ -341,10 +363,10 @@ struct HadithChapterHeadingArabic: View {
             .font(custom ? Font.arabic(settings.nonQuranArabicFontName, size: size) : .system(size: size, weight: weight))
             .arabicFontDesign(custom: custom)
             .foregroundStyle(.secondary)
-            .multilineTextAlignment(.trailing)
+            .multilineTextAlignment(alignment)
             .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .trailing)
             // `.trailing` is the right edge only left to right: the Arabic hugs the right edge in the
             // Arabic interface too.
             .environment(\.layoutDirection, .leftToRight)
@@ -385,13 +407,15 @@ struct HadithChapterHeadingStack: View {
     var dense: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: dense ? 8 : 12) {
+        VStack(alignment: .center, spacing: dense ? 8 : 12) {
             ForEach(headings) { heading in
                 HadithChapterHeadingView(heading: heading, dense: dense)
                     .accessibilityAddTraits(.isHeader)
             }
         }
-        .padding(.top, dense ? 4 : 8)
+        // Up into the header's own top margin, which with the gap between Sections left the heading
+        // floating (Abu, 2026-12-13: "there's too much top padding"); 8 pt below it until then.
+        .padding(.top, -4)
         .padding(.bottom, 2)
     }
 }

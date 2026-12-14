@@ -78,8 +78,8 @@ struct TajweedCourseView: View {
     private var accent: Color { appearance.accent }
 
     #if DEBUG
-    /// `-tajweedIndexOnly <parts>`: only those parts of the index (overview, reference, stages,
-    /// learnmore), so a screenshot reaches the chapter cards.
+    /// `-tajweedIndexOnly <parts>`: only those parts of the index (overview, test, stages, learnmore), so a
+    /// screenshot reaches the chapter cards.
     private static let debugOnly: Set<String>? = {
         let args = ProcessInfo.processInfo.arguments
         guard let idx = args.firstIndex(of: "-tajweedIndexOnly"), args.indices.contains(idx + 1) else { return nil }
@@ -109,8 +109,6 @@ struct TajweedCourseView: View {
 
                     if course == nil, TajweedLessonsStore.isBundled { loadingSection(.row) }
 
-                    if shows("reference") { referenceSection }
-
                     if let course, shows("stages") {
                         ForEach(Array(course.stages.enumerated()), id: \.element.id) { stageIndex, stage in
                             let chapters = course.chapters.filter { $0.stage == stage.id }
@@ -127,15 +125,7 @@ struct TajweedCourseView: View {
                         }
                     }
 
-                    #if HAS_QURAN
-                    if shows("words") { understandSection }
-                    #endif
-
-                    if shows("learnmore") { learnMoreSection }
-
-                    Section(footer:
-                        Text("Curriculum by Jamil Hammoudeh for Tilawa, used with permission, merged lesson by lesson with Al-Islam's Tajweed Foundations. Hafs an Aasim, by the way of ash-ShaaTibiyyah. Example ayahs play in your chosen reciter.")
-                    ) { EmptyView() }
+                    if shows("learnmore") { alsoInTheAppSection }
                 } else if course == nil, TajweedLessonsStore.isBundled {
                     // Typed before the pack landed: the spinner, not "no lessons match".
                     loadingSection(.page)
@@ -146,7 +136,7 @@ struct TajweedCourseView: View {
                             EmptyStateView("No lessons match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                         }
                     } else {
-                        Section(header: SectionPillHeader(title: String(localized: "LESSONS"), count: matches.count)) {
+                        Section(header: ResourceSectionHeader(String(localized: "LESSONS"), count: matches.count, icon: "magnifyingglass")) {
                             ForEach(matches) { lessonLink($0, number: numbers[$0.id]) }
                         }
                     }
@@ -231,8 +221,8 @@ struct TajweedCourseView: View {
     private func overviewSection(lessons: [TajweedLesson]) -> some View {
         let doneCount = lessons.filter { progress.isDone($0.id) }.count
         let minutes = lessons.reduce(0) { $0 + $1.minutes }
-        // Where to pick up: the first lesson in course order not yet marked done.
-        let next = doneCount > 0 ? lessons.first(where: { !progress.isDone($0.id) }) : nil
+        // Where to begin, then where to pick up: the first lesson in course order not yet marked done.
+        let next = lessons.first(where: { !progress.isDone($0.id) })
 
         ResourceHeroSection(ResourceHero(
             eyebrow: String(localized: "LEARN TAJWEED"),
@@ -260,10 +250,11 @@ struct TajweedCourseView: View {
         }.folding(.message))
 
         if let next {
-            // Where to pick up, as a door row under its own header (it was an eyebrow and a title
-            // beside a play glyph until 2026-10-26, the one row of the course in its own grammar).
+            // START HERE before the first lesson is done, CONTINUE after: one row under its own header,
+            // as on every resource you work through (Design Grammar section 9).
             let position = (lessons.firstIndex(where: { $0.id == next.id }) ?? 0) + 1
-            Section(header: Text("CONTINUE")) {
+            Section(header: ResourceSectionHeader(doneCount > 0 ? String(localized: "CONTINUE") : String(localized: "START HERE"),
+                                                  icon: doneCount > 0 ? "arrow.forward.circle" : "flag", accentTitle: true)) {
                 NavigationLink(destination: LazyDestination { TajweedLessonDetailView(lesson: next) }) {
                     SettingsRowLabel(
                         title: next.titleEn.localizedDisplay,
@@ -291,7 +282,7 @@ struct TajweedCourseView: View {
     private var testSection: some View {
         let tiers = course.map(TajweedTestLadder.tiers(in:)) ?? []
         let passed = testProgress.passedCount(in: tiers)
-        Section(header: Text("TEST YOURSELF")) {
+        Section(header: ResourceSectionHeader(String(localized: "TEST YOURSELF"), count: 2, icon: "checkmark.seal")) {
             NavigationLink(destination: LazyDestination { TajweedTestView() }) {
                 SettingsRowLabel(
                     title: String(localized: "Tajweed Test"),
@@ -315,13 +306,41 @@ struct TajweedCourseView: View {
         }
     }
 
-    // MARK: Quick reference
+    // MARK: Also in the app
+
+    /// Every door from the course to another screen of the app, closest first: the tools beside the
+    /// course, what to learn beside the rules, then the articles (Design Grammar section 9). Three
+    /// sections until 2026-12-13 (QUICK REFERENCE, UNDERSTAND WHAT YOU RECITE, LEARN MORE). The credit is
+    /// the page's last footer.
+    private var alsoInTheAppSection: some View {
+        Section {
+            referenceRows
+            #if HAS_QURAN
+            understandRows
+            #endif
+            learnMoreRows
+        } header: {
+            AlsoInTheAppHeader(count: Self.alsoInTheAppCount)
+        } footer: {
+            Text("Curriculum by Jamil Hammoudeh for Tilawa, used with permission, merged lesson by lesson with Al-Islam's Tajweed Foundations. Hafs an Aasim, by the way of ash-ShaaTibiyyah. Example ayahs play in your chosen reciter.")
+        }
+    }
+
+    /// The rows `alsoInTheAppSection` draws: four tools, the two Quran-reader pages, four articles.
+    private static var alsoInTheAppCount: Int {
+        #if HAS_QURAN
+        return 4 + 2 + 4
+        #else
+        return 4 + 4
+        #endif
+    }
 
     /// The tools that sit beside the course rather than inside a lesson: Tajweed Foundations (every
     /// rule on a page of its own, to look up), the reader's colour legend, and the alphabet's two
     /// indexes of the letters tajweed is about.
-    private var referenceSection: some View {
-        Section(header: Text("QUICK REFERENCE")) {
+    @ViewBuilder
+    private var referenceRows: some View {
+        Group {
             // Foundations links back here, so the row greys out when it is already on the stack.
             OpenScreenLink(screen: .tajweedFoundations) {
                 TajweedFoundationsView()
@@ -432,10 +451,16 @@ struct TajweedCourseView: View {
     private func stageHeader(_ stage: (stage: TajweedCourseStage, number: Int)?) -> some View {
         if let stage {
             VStack(alignment: .leading, spacing: 3) {
-                Text("STAGE \(stage.number)")
-                    .font(.caption2.weight(.heavy))
-                    .tracking(AppLanguage.letterSpacing(0.7))
-                    .foregroundColor(Color(.secondaryLabel))
+                // The stage's number as its symbol, as every header on a resource carries one.
+                Label {
+                    Text("STAGE \(stage.number)")
+                } icon: {
+                    Image(systemName: "\(stage.number).circle")
+                        .accessibilityHidden(true)
+                }
+                .font(.caption2.weight(.heavy))
+                .tracking(AppLanguage.letterSpacing(0.7))
+                .foregroundColor(Color(.secondaryLabel))
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(stage.stage.titleEn.localizedDisplay)
                         .font(.title3.weight(.heavy))
@@ -508,8 +533,9 @@ struct TajweedCourseView: View {
     /// After the chapters: what to learn beside the rules (Abu, 2026-11-16). Quran Words, the most
     /// common words of the Quran, and the rules counted the same way, both guarded against a
     /// corridor (each links to the other).
-    private var understandSection: some View {
-        Section(header: Text("UNDERSTAND WHAT YOU RECITE")) {
+    @ViewBuilder
+    private var understandRows: some View {
+        Group {
             OpenScreenLink(screen: .quranWords) {
                 QuranWordsView()
             } label: {
@@ -529,12 +555,9 @@ struct TajweedCourseView: View {
 
     // MARK: Learn more
 
-    private var learnMoreSection: some View {
-        Section(header: Text("LEARN MORE"),
-                footer: Text("Also in Al-Islam, under Pillars & Beliefs.")) {
-            ForEach([TajweedLessonDoor.tajweedArticle, .quranArticle, .ahrufArticle, .qiraatArticle]) { door in
-                TajweedDoorRow(door: door, showLegend: $showTajweedLegend)
-            }
+    private var learnMoreRows: some View {
+        ForEach([TajweedLessonDoor.tajweedArticle, .quranArticle, .ahrufArticle, .qiraatArticle]) { door in
+            TajweedDoorRow(door: door, showLegend: $showTajweedLegend)
         }
     }
 }

@@ -1564,7 +1564,7 @@ struct HadithRow: View, Equatable {
 
     /// The row's ellipsis button's menu (a hold opens `HadithActionsSheet` instead since 2026-12-13).
     ///
-    /// No title row, as the ayah ⋯ menu has none: the reference is on the pill beside the ⋯ (Abu,
+    /// No title row, and none on the ayah ⋯ either: the reference is on the pill beside the ⋯ (Abu,
     /// 2026-12-13, to make room for Highlight: with it and the title, Share Hadith was cut in half
     /// and the menu scrolled on the iPhone 17 Pro).
     @ViewBuilder

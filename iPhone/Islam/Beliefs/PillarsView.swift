@@ -43,6 +43,10 @@ struct PillarsView: View {
                         }
 
                         IslamArticleIndexSections(groups: IslamArticleCatalog.pillarsGroups, unfolded: $unfoldedGroups)
+
+                        // The libraries that carry these beliefs on: the case that they are true, the
+                        // prophets' own pages, and his daily practice (Design Grammar section 9).
+                        AlsoInTheAppSection(doors: [.provingIslam, .home(.stories), .library(.sunnahsOfProphet)])
                     } else {
                         if searchFilters.shows(.askAI) {
                             SearchTermsSection(searchText: $searchText)
@@ -81,7 +85,7 @@ struct PillarsView: View {
             }
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [.pillars],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch("Pillars & Beliefs", searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch(.pillars, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle("Pillars & Beliefs")

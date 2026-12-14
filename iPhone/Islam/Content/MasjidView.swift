@@ -1533,9 +1533,11 @@ struct PlaceLocatorView: View {
             results = shown
             isSearching = false
             lastSearchCenter = searchRegion.center
-            if selectedItem == nil || !shown.contains(where: { isSameItem($0, selectedItem) }) {
-                selectedItem = shown.first
-            }
+            // The place the reader had picked stays picked, as the object in the NEW list:
+            // `collapsedContent` finds the selection by identity, and a cached place matched by a fresh
+            // search is a different object, which left "No masaajid found in this area" under "25
+            // matches found" (2026-12-13).
+            selectedItem = shown.first(where: { isSameItem($0, selectedItem) }) ?? shown.first
         }
         // The encode + UserDefaults write has no business inside an animation transaction. Only the
         // plain search is the home cache: a kind or a distance is a narrowing of it.

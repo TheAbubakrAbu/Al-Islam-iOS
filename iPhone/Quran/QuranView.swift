@@ -72,6 +72,8 @@ private struct QuranTrailingToolbar: ViewModifier {
             } label: {
                 Image(systemName: "gear")
             }
+            // VoiceOver names the page, as the Hadith tab's gear says "Hadith settings" (2026-12-13).
+            .accessibilityLabel("Quran settings")
             .tint(settings.accentColor.accent2)
         }
     }
@@ -2221,7 +2223,10 @@ struct QuranView: View {
                         }
                     }
             }
-            .smallMediumSheetPresentation()
+            // Full height, where the current reciter's name stands under the title and the list has the
+            // room to show it checked (Abu, 2026-12-13: "for choose reciter tell me who the current reciter
+            // is so maybe make it full screen").
+            .smallMediumSheetPresentation(startLarge: true)
         }
         .onDisappear {
             withAnimation {
@@ -6302,10 +6307,13 @@ final class ListScrollHolder {
     /// header ("JUZ 30") shows under the bar instead of just above the visible area. `headers` above 1
     /// also brings down the headers of that many empty sections right above it (Khatm's juz grouping,
     /// where juz 2 and 5 hold no surah). A no-op when the list was not found, the row is not the first
-    /// of its section, or the header already shows. `reach`: the tallest header it brings down (a hadith
-    /// chapter heading with al-Bukhari's long titles runs far past a juz header).
+    /// of its section, the header already shows, or the reader is scrolling. `reach`: the tallest header
+    /// it brings down (a hadith chapter heading with al-Bukhari's long titles runs far past a juz header).
     func revealSectionHeader(headers: Int = 1, animated: Bool = true, reach: CGFloat = 120) {
-        guard let collectionView, headers > 0 else { return }
+        // Never while a finger is on the list or it is still coasting: the reader has moved on.
+        guard let collectionView, headers > 0,
+              !collectionView.isTracking, !collectionView.isDragging, !collectionView.isDecelerating
+        else { return }
         let top = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
         // The row AT the top edge below the bar: rows scrolled under the glass bar count as visible,
         // so the first visible index path can be the previous section's last row.

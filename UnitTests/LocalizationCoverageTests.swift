@@ -53,6 +53,21 @@ final class LocalizationCoverageTests: XCTestCase {
         }
     }
 
+    /// The Islam tab's resource pages share these words (2026-12-13): the ALSO IN THE APP header took the
+    /// place of headers that were translated ("About Dhikr", "LEARN MORE"), so leaving it English would
+    /// put an English header on every translated resource page.
+    func testIslamResourcePageWordsAreTranslated() throws {
+        let keys = ["ALSO IN THE APP", "Search Tajweed Foundations",
+                    "Tier %lld: learn its %lld words, then test yourself"]
+        for language in Self.languages {
+            let strings = try XCTUnwrap(bundle(language), "\(language).lproj is missing")
+            for key in keys {
+                XCTAssertNotEqual(strings.localizedString(forKey: key, value: nil, table: nil), key,
+                                  "\(language) does not translate \(key)")
+            }
+        }
+    }
+
     func testSiriPhrasesExistOnlyWhereSiriSpeaksTheLanguage() throws {
         func phrases(_ language: String) -> [String: String]? {
             guard let path = bundle(language)?.path(forResource: "AppShortcuts", ofType: "strings") else { return nil }

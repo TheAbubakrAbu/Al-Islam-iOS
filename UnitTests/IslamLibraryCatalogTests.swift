@@ -246,4 +246,20 @@ final class IslamLibraryCatalogTests: XCTestCase {
             XCTAssertFalse(ArticleSources.table[overview.id]?.isEmpty ?? true, "\(overview.id) has no sources")
         }
     }
+
+    /// Every door the old "About ..." cards offered opens a real catalog article (or Proving Islam) as an
+    /// ALSO IN THE APP row (Docs/Product/Islam Tab Consistency Design.md, round 1).
+    @MainActor
+    func testEveryAboutDoorOpensACatalogArticle() {
+        for door in SignsAboutDoor.allCases {
+            switch door.articleDoor {
+            case .provingIslam:
+                XCTAssertEqual(door, .provingIslam)
+            case .article(let id):
+                XCTAssertNotNil(IslamArticleCatalog.byID[id], "\(door) opens \(id), which the catalog does not have")
+            default:
+                XCTFail("\(door) is not an article door")
+            }
+        }
+    }
 }

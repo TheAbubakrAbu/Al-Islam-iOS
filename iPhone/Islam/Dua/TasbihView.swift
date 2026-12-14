@@ -389,10 +389,6 @@ struct TasbihStatsStrip: View {
 }
 
 struct TasbihView: View {
-    #if os(iOS)
-    @State private var aboutDoor: SignsAboutDoor?
-    #endif
-
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
 
@@ -443,17 +439,11 @@ struct TasbihView: View {
 
                 // A counter counts; this says what is being counted and why (Abu, 2026-09-19).
                 #if os(iOS)
-                AboutSignsSection(heading: String(localized: "About Dhikr"),
-                                  systemImage: "circles.hexagonpath",
-                                  doors: [.dhikrVirtue, .tawhid, .makeDua],
-                                  openDoor: $aboutDoor)
+                AlsoInTheAppSection(doors: [.article("AllahPillarView"), .article("TawhidView"), .article("MakeDuaView")])
                 #endif
             }
             .themedListRowBackground()
         }
-        #if os(iOS)
-        .aboutSignsDestination($aboutDoor)
-        #endif
         #if os(iOS)
         // A plain adaptive inset (safeAreaBar on iOS 26): just the card, no wrapping stack and no solid
         // backdrop, so it floats like every other bottom bar and never shrinks on scroll.
@@ -495,7 +485,7 @@ struct TasbihView: View {
     /// Today's count, the day streak, the best streak and the lifetime total. Every count on this screen
     /// feeds them; a reset or a minus corrects a tally without touching them.
     private var statsSection: some View {
-        Section(header: Text("YOUR DHIKR"), footer: Text("Count on any day to keep the streak. Resets and corrections never lower the lifetime total.")) {
+        Section(header: ResourceSectionHeader(String(localized: "YOUR DHIKR"), icon: "chart.bar", accentTitle: true), footer: Text("Count on any day to keep the streak. Resets and corrections never lower the lifetime total.")) {
             TasbihStatsStrip()
                 #if os(iOS)
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
@@ -505,7 +495,7 @@ struct TasbihView: View {
 
     /// A counter with no dhikr attached: name it whatever you're reciting, or nothing at all, and count.
     private var freeDhikrSection: some View {
-        Section(header: Text("OTHER DHIKR"), footer: Text("For any other authentic dhikr you are reciting. The count is kept between visits and has no limit.")) {
+        Section(header: ResourceSectionHeader(String(localized: "OTHER DHIKR"), icon: "plus.circle"), footer: Text("For any other authentic dhikr you are reciting. The count is kept between visits and has no limit.")) {
             ZStack {
                 #if os(watchOS)
                 RoundedRectangle(cornerRadius: 24)
@@ -585,7 +575,8 @@ struct TasbihView: View {
     }
 
     private var dhikrSelectionSection: some View {
-        Section(header: Text("DHIKR & REMEMBRANCES")) {
+        Section(header: ResourceSectionHeader(String(localized: "DHIKR & REMEMBRANCES"), count: tasbihData.count,
+                                              icon: "circles.hexagonpath")) {
             ForEach(tasbihData.indices, id: \.self) { index in
                 tasbihSelectionButton(for: index)
             }

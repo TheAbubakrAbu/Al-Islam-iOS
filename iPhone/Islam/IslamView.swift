@@ -1386,8 +1386,8 @@ struct IslamView: View {
         }
 
         ForEach(resourceSections(foldsSimple: true)) { section in
-            Section(header: SectionPillHeader(title: section.title, count: section.items.count, icon: section.systemImage,
-                                              englishOnly: section.englishOnly)) {
+            Section(header: resourceSectionHeader(title: section.title, items: section.items, icon: section.systemImage,
+                                                  englishOnly: section.englishOnly)) {
                 if settings.islamGridMode {
                     resourceItems(section.items, fullRows: section.fullRows)
                         // The section's one grid row, so a scroll can land on a section that the lazy
@@ -1442,6 +1442,17 @@ struct IslamView: View {
         }
     }
 
+    /// A section's header on the tab: its symbol, title and count, except ASK AI, whose one banner a count
+    /// of "1" says nothing about (Design Grammar section 9).
+    @ViewBuilder
+    private func resourceSectionHeader(title: String, items: [IslamDestination], icon: String, englishOnly: Bool) -> some View {
+        if items == [.askAI] {
+            SectionIconHeader(title, icon: icon)
+        } else {
+            SectionPillHeader(title: title, count: items.count, icon: icon, englishOnly: englishOnly)
+        }
+    }
+
     /// The folded groups, in the tab's own grid or list form, so a resource opened here pushes onto
     /// the same path as one opened from the tab.
     @available(iOS 16.0, *)
@@ -1450,8 +1461,8 @@ struct IslamView: View {
             ForEach(ResourceGroup.allCases.filter(\.foldsInSimpleMode), id: \.self) { group in
                 let items = group.resources
                 if !items.isEmpty {
-                    Section(header: SectionPillHeader(title: group.displayTitle, count: items.count, icon: group.systemImage,
-                                                      englishOnly: group.readsEnglishOnly)) {
+                    Section(header: resourceSectionHeader(title: group.displayTitle, items: items, icon: group.systemImage,
+                                                          englishOnly: group.readsEnglishOnly)) {
                         resourceItems(items)
                     }
                     // On the rows, not the List: `.listRowBackground` reaches the cells only from row

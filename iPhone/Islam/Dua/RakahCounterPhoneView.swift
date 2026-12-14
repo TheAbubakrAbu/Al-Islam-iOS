@@ -417,7 +417,7 @@ struct RakahCounterPhoneView: View {
                     : String(localized: "This iPhone has no Face ID camera to notice your sujood, so the screen is a large, dark counter: tap anywhere on it after each rakah.")
             ))
 
-            Section(header: Text("RAKAHS")) {
+            Section(header: ResourceSectionHeader(String(localized: "RAKAHS"), icon: "number")) {
                 HStack(spacing: 10) {
                     ForEach(Self.targets, id: \.self) { count in
                         targetButton(count)
@@ -444,13 +444,14 @@ struct RakahCounterPhoneView: View {
             }
 
             if let lastCount {
-                Section(header: Text("LAST PRAYER")) {
+                Section(header: ResourceSectionHeader(String(localized: "LAST PRAYER"), icon: "clock.arrow.circlepath",
+                                                      accentTitle: true)) {
                     (lastCount == 1 ? Text("1 rakah") : Text("\(lastCount) rakahs"))
                         .foregroundColor(.secondary)
                 }
             }
 
-            Section(header: Text("HOW IT COUNTS")) {
+            Section(header: ResourceSectionHeader(String(localized: "HOW IT COUNTS"), icon: "info.circle")) {
                 // The rows' size, not the header's: on the Section it shrank the header too.
                 Group {
                     if hasDepthCamera {
@@ -466,7 +467,7 @@ struct RakahCounterPhoneView: View {
                 .foregroundColor(.secondary)
             }
 
-            Section(header: Text("CREDIT")) {
+            Section(header: ResourceSectionHeader(String(localized: "CREDIT"), icon: "lightbulb")) {
                 Link(destination: Self.creditURL) {
                     HStack(spacing: 12) {
                         AccentIconChip(systemImage: "lightbulb.fill", tint: settings.accentColor.color, size: 30)

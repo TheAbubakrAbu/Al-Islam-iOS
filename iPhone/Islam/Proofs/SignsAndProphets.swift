@@ -7,11 +7,10 @@ import SwiftUI
 //
 // Two things live here (Abu, 2026-09-19):
 //
-//   1. `AboutSignsSection`, the orientation card at the foot of each library. The Hadith tab has
-//      carried one for a long time ("What is the Sunnah?", "What are Hadiths?") and it is the thing
-//      that turns a list of narrations into a subject you can start from. The three signs libraries
-//      argue for prophethood and had no such card, so a reader who did not already know what a
-//      miracle is FOR met two hundred science articles with no frame around them.
+//   1. `SignsAboutDoor`, the questions behind each library ("What is the Quran?"), drawn since
+//      2026-12-13 as rows of the library's ALSO IN THE APP section. The three signs libraries argue
+//      for prophethood, so a reader who did not already know what a miracle is FOR needs a door to
+//      the articles that frame it.
 //
 //   2. `ProphetSigns`, the map from a prophet to (a) his page in Pillars & Beliefs and (b) the
 //      article about his signs. It is read from BOTH ends: the miracles library shows "read his
@@ -21,10 +20,11 @@ import SwiftUI
 // Both follow the one-link-per-List-row rule: a single `@State` enum and a single `.pushDestination`
 // on the List, never two NavigationLinks in one row (they all activate on any tap).
 
-// MARK: - About card
+// MARK: - About doors
 
-/// A pillar article the "About" card can open. Each case names an existing screen; nothing here is
-/// new prose, it is a door to the article that already answers the question.
+/// A pillar article a resource's ALSO IN THE APP section opens (`articleDoor`; Duas and Dhikr still name
+/// them through `AboutSignsSection`). Each case names an existing screen; nothing here is new prose, it is
+/// a door to the article that already answers the question.
 enum SignsAboutDoor: String, Identifiable, Hashable, CaseIterable {
     case quran
     case prophet
@@ -121,77 +121,59 @@ enum SignsAboutDoor: String, Identifiable, Hashable, CaseIterable {
         case .provingIslam:         ProvingIslamView().openScreen(.provingIslamLibrary)
         }
     }
-}
 
-/// The orientation card at the foot of a signs library: the questions behind the library, as doors to
-/// the articles that answer them. The twin of the Hadith tab's "About Hadith & the Sunnah" card, down
-/// to the glass chips and the closing pointer, so the four libraries read as one family.
-///
-/// The doors are Buttons writing one `@State`, not NavigationLinks: every chip here sits in the SAME
-/// List row (this whole card is one row), and two links in one row both fire on any tap.
-struct AboutSignsSection: View {
-    private let settings = Settings.shared
-    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    /// The card's own heading, e.g. "About Miracles & Prophethood".
-    let heading: String
-    let systemImage: String
-    /// Which pillar articles to offer, in order.
-    let doors: [SignsAboutDoor]
-    /// Written by the parent, which owns the single `.pushDestination` on its List.
-    @Binding var openDoor: SignsAboutDoor?
-
-    var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 8) {
-                    Image(systemName: systemImage)
-                        .font(.subheadline)
-                        .foregroundColor(settings.accentColor.color)
-
-                    Text(heading)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(settings.accentColor.color)
-                }
-
-                ForEach(doors) { door in
-                    Button {
-                        settings.hapticFeedback()
-                        openDoor = door
-                    } label: {
-                        HStack {
-                            Text(door.title)
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.primary)
-                                .lineLimit(2)
-                                .minimumScaleFactor(0.8)
-
-                            Spacer(minLength: 8)
-                        }
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 12)
-                        .contentSurface(clear: true, rectangle: true)
-                        .contentShape(Rectangle())
-                        .padding(.horizontal, -2)
-                    }
-                    .buttonStyle(.plain)
-                }
-
-                Text(verbatim: AppLanguage.article("Learn more under Al-Islam \u{2192} Pillars and Beliefs."))
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-            }
-            .padding(.vertical, 6)
-            #if DEBUG
-            .id("aboutSigns")
-            #endif
+    /// The door as an ALSO IN THE APP row (`AlsoInTheAppSection`): the catalog article `destination`
+    /// builds, by its view-type id, so the row shows where the page lives and is guarded like every other
+    /// article door.
+    var articleDoor: ArticleDoor {
+        switch self {
+        case .quran:    return .article("QuranPillarView")
+        case .prophet:  return .article("ProphetPillarView")
+        case .prophets: return .article("ProphetsView")
+        case .sunnah:   return .article("SunnahPillarView")
+        case .hadith:   return .article("HadithPillarView")
+        case .god:      return .article("GodPillarView")
+        case .allah, .dhikrVirtue: return .article("AllahPillarView")
+        case .islam:    return .article("IslamPillarView")
+        case .muslim:   return .article("MuslimPillarView")
+        case .tawhid:   return .article("TawhidView")
+        case .makeDua:  return .article("MakeDuaView")
+        case .salah:    return .article("SalahView")
+        case .sawm:     return .article("SawmView")
+        case .zakah:    return .article("ZakahView")
+        case .hajj:     return .article("HajjView")
+        case .tajweed:  return .article("TajweedView")
+        case .howToZakah:           return .article("HowToZakahView")
+        case .hijriCalendarArticle: return .article("HijriCalendarView")
+        case .sacredMonths:         return .article("SacredMonthsView")
+        case .masjidHaram:          return .article("HaramView")
+        case .masjidNabawi:         return .article("NabawiView")
+        case .namesOfAllahArticle:  return .article("NamesOfAllahPillarView")
+        case .provingIslam:         return .provingIslam
         }
     }
 }
 
+/// The questions behind a resource, as ALSO IN THE APP rows. Until 2026-12-13 this was a titled card of
+/// buttons ("About Dhikr", "About Zakaah") on eleven resources, the twin of a Hadith tab card that had
+/// already become door rows; now it draws `AlsoInTheAppSection`, so it reads like every other foot.
+///
+/// Kept, with its old arguments, for the screens that still call it (Duas, Dhikr): `heading`,
+/// `systemImage` and `openDoor` are no longer drawn or written. A screen moving to `AlsoInTheAppSection`
+/// lists its doors there, closest first, and drops this and its `aboutSignsDestination`.
+struct AboutSignsSection: View {
+    let heading: String
+    let systemImage: String
+    let doors: [SignsAboutDoor]
+    @Binding var openDoor: SignsAboutDoor?
+
+    var body: some View {
+        AlsoInTheAppSection(doors: doors.map(\.articleDoor))
+    }
+}
+
 extension View {
-    /// The ONE destination a library's About card shares, attached to the List (a lazy row's own
-    /// destination never fires - `PushDestination`'s rule).
+    /// The destination the old About card's buttons wrote; kept for the screens that still pass one.
     func aboutSignsDestination(_ openDoor: Binding<SignsAboutDoor?>) -> some View {
         pushDestination(isPresented: Binding(
             get: { openDoor.wrappedValue != nil },
@@ -463,15 +445,15 @@ private struct SignNoteCard: View {
 
 // MARK: - Strongest
 
-/// The STRONGEST section each signs library leads with: the first three, then a "Show more" row for
-/// the rest (Abu, 2026-09-25: "show like 3 and have a show more button to see all"). The pick is the
-/// app's own in all three libraries, which the footer says. The Sunnahs library leads with the same
-/// section under its own heading ("MOST EMPHASISED", 2026-10-26): `title` and `icon`.
+/// The STRONGEST section each signs library leads with: the first three, then the tab's one "Show All"
+/// row (`ShowMoreRow`) for the rest (Abu, 2026-09-25: "show like 3 and have a show more button to see
+/// all"). The pick is the app's own in all three libraries, which the footer says. The Sunnahs library
+/// leads with the same section under its own heading ("MOST EMPHASISED", 2026-10-26): `title` and `icon`.
 struct StrongestSection<Item: Identifiable, Row: View>: View {
-    @Environment(\.appearance) private var appearance
-
     var title: String = "STRONGEST"
     var icon: String = "star.fill"
+    /// What the section lists, plural, for "Show All 12 Prophecies".
+    let noun: String
     let items: [Item]
     let footer: String
     @ViewBuilder let row: (Item) -> Row
@@ -484,7 +466,7 @@ struct StrongestSection<Item: Identifiable, Row: View>: View {
     var body: some View {
         if !items.isEmpty {
             Section(
-                header: SectionPillHeader(title: title, count: items.count, icon: icon),
+                header: ResourceSectionHeader(title, count: items.count, icon: icon),
                 footer: Text(footer)
             ) {
                 ForEach(showAll ? items : Array(items.prefix(Self.collapsedCount))) { item in
@@ -492,25 +474,7 @@ struct StrongestSection<Item: Identifiable, Row: View>: View {
                 }
 
                 if items.count > Self.collapsedCount {
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        withAnimation(.easeInOut) { showAll.toggle() }
-                    } label: {
-                        HStack {
-                            // Both halves English with the library around them: the bare literal was
-                            // looked up as "Show %lld more" and read Arabic beside an English "Show fewer".
-                            Text(verbatim: showAll ? AppLanguage.article("Show fewer")
-                                                   : AppLanguage.article("Show \(items.count - Self.collapsedCount) more"))
-                                .font(.subheadline.weight(.medium))
-                            Spacer()
-                            Image(systemName: showAll ? "chevron.up" : "chevron.down")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .foregroundColor(appearance.accent)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    ShowMoreRow(expanded: $showAll, total: items.count, noun: noun)
                 }
             }
         }

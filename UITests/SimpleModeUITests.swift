@@ -798,9 +798,10 @@ final class SimpleModeUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Stop playing"].exists, "tap also started playback")
     }
 
-    /// The actions sheet's Options menu in its toolbar (Keep Screen On, Keep Sheet Open While Playing),
-    /// the one control it has whatever the riwayah. The switches lived in a card in the sheet until the
-    /// pills replaced the tiles (2026-12-09).
+    /// The actions sheet's ⋯ menu in its toolbar, which ends with Keep Screen On and Keep Sheet Open While
+    /// Playing: the one control it has whatever the riwayah (the ▶ beside it is Hafs only). The switches
+    /// lived in a card in the sheet until the pills replaced the tiles (2026-12-09), then in a slider menu
+    /// of their own until the ⋯ took them (2026-12-13).
     private func actionsSheetSwitch(_ app: XCUIApplication) -> XCUIElement {
         app.buttons["ayahSheetOptions"].firstMatch
     }

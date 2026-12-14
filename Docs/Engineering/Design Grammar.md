@@ -15,13 +15,15 @@ so a part may not need UIKit outside `#if os(iOS)`.
 | --- | --- | --- |
 | A tab root (Adhan, Quran, Hadith, Islam, Settings) | Uppercase title with a leading SF Symbol | `SectionIconHeader(title, icon:)` |
 | A tab root section with a count, a shuffle, a search or a fold | The same, plus the trailing cluster | `SectionPillHeader(title:count:icon:...)` |
+| An Islam tab resource's own screen (section 9) | The tab root's header: a symbol, and a count where the section lists things you open | `ResourceSectionHeader(title, count:, icon:)` |
 | Any header that carries its own control (Clear All, Attach, Listen All, a count as text, a star) | Title at the leading edge, the controls trailing, stacking on two lines where they do not fit | `SectionHeaderLine(title, icon:) { controls }` |
 | Every other screen: sub-pages, sheets, settings pages, article sections | A plain uppercase `Text` header in the List's own gray | `Section(header: Text("TITLE"))` |
 | A learning stage (a lesson's part, a test's chapter) | Heavy headline with a symbol and a blurb | `StudyStageHeader` (`TajweedLessonHeader` is it in the lesson's colour) |
 
 Rules:
 
-- Icon headers belong to tab roots only. A settings page or a sub-page never puts a symbol on its header.
+- Icon headers belong to tab roots and to an Islam tab resource's own screen (Abu, 2026-12-13, section 9). A
+  settings page or a page opened FROM a resource (an article, a lesson, a letter) never puts a symbol on its header.
 - Accent title and icon only for a section that is YOURS (Your Summary, Favorites, Bookmarks, Saved Reflections,
   Last Read, Khatm Progress, the Prayer Tracker, Start Here, Need a Hand?). Catalogs, settings, search results and
   Ask AI stay gray. The icon follows its title.
@@ -55,7 +57,7 @@ Rules:
 
 | Row | Part |
 | --- | --- |
-| A door: a row that opens another screen and carries a caption, a value or an accessory | `SettingsRowLabel(title:systemImage:subtitle:value:)`: the accent chip, a body title, a one-line caption (two on a content row: `subtitleLineLimit: 2`), a trailing read-out. `chip:` takes a chip of the row's own (the theme legend), `accessory:` a count pill or an Arabic title. |
+| A door: a row that opens another screen and carries a caption, a value or an accessory | `SettingsRowLabel(title:systemImage:subtitle:value:)`: the accent chip, a body title, a one-line caption (two on a content row: `subtitleLineLimit: 2`), a trailing read-out in gray at the title's size (never the caption's: a menu row's value is body size, and a door's beside it read smaller, 2026-12-13). `chip:` takes a chip of the row's own (the theme legend), `accessory:` a count pill or an Arabic title. |
 | A switch | `SettingsToggle(title, caption:, systemImage:, isOn:)`: body title, caption inside the label, accent tint, haptic, the flagged page animation. Never a `Toggle` with `.font(.subheadline)` or `.font(.caption)`, never `.scaleEffect` on it (the share sheets' secondary options were 0.8 until 2026-10-26), never `.animation()` on its binding, never a second haptic in the binding's setter. The Adhan tab's optional-prayer switches keep the tab's second accent as their tint. The hadith and name share sheets' switches are plain accent `Toggle`s at full size in their scroll view, every one padded the same; Share Ayah's are chips (section 6). |
 | A text size | `FontSizeSlider` (one write on release). |
 | An action row (Set Home City, Refresh Widgets, Restore Default Colors) | `SettingsActionLabel(title, systemImage:, caption:)`: accent symbol and accent title, an optional one-line gray caption, no chip, no chevron. Destructive: `role: .destructive` and `tint: .red`. The Settings home, a tab root, keeps chips on its action rows (section 8b). |
@@ -240,11 +242,13 @@ A page leaves out what it does not have; it never reorders.
 
 | Row | Look | Part |
 | --- | --- | --- |
-| Essentials, a door | Chip, title, the current value in gray, chevron. No caption. | `SettingsRowLabel(value:)` |
+| Essentials, a door | Chip, title, the current value in gray at the title's size, chevron. No caption. | `SettingsRowLabel(value:)` |
 | Essentials, a short choice | Chip, title, a menu showing the value in the accent with ⌃⌄. No caption. | `SettingsMenuRow` |
 | Essentials, a switch | Chip, title, the switch. No caption. | `SettingsToggle(chipTint:)` |
 | A door below Essentials | Chip, title, a one-line caption saying what is behind it, chevron. | `SettingsRowLabel(subtitle:)` |
-| A switch or control on a sub-page | Title, at most one caption line. | `SettingsToggle(caption:)` |
+| A switch or control on a sub-page | Title, a caption of one or two lines. | `SettingsToggle(caption:)` |
+| A switch that changes how text looks | The switch, then the same words Off and On in two plain tiles, in the reader's own face and size. | `SettingsPreviewToggle` |
+| A choice that is clearer shown than named | Title and caption, then a tile per choice drawing the same words as that choice does; the chosen one ringed in the accent with a checkmark. Replaces a segmented picker (Hamzat al-Wasl, Hijazi Marks, Uthmani Script). | `SettingsPreviewTiles(selected:choose:)` |
 | An action on a pushed page | Accent symbol and accent title, an optional gray caption; no chip, no chevron. Red when destructive. | `SettingsActionLabel` |
 
 - **Three kinds of row, three looks.** A chip, a primary title and a chevron open a page. An accent symbol and
@@ -256,8 +260,10 @@ A page leaves out what it does not have; it never reorders.
 - **The Settings home keeps chips on its action rows** (Language, Open App Settings, Leave a Review, Reset All
   Settings): it is a tab root, where every row is a chip row.
 - **A file the Widget target also compiles cannot use `SettingsActionLabel`** (`SettingsControls.swift` is not in
-  that target): `CustomPrayerNames.swift` and `SettingsQuranView.swift` draw the same thing with a `Label` tinted
-  by `foregroundColor`.
+  that target): `CustomPrayerNames.swift` draws the same thing with a `Label` tinted by `foregroundColor`.
+  `SettingsQuranView.swift` is compiled by the watch, so it may use the iOS-only parts (`SettingsActionLabel`,
+  `SettingsPreviewTiles`) only inside `#if os(iOS)`; `SettingsPreviewToggle` is safe everywhere (the watch draws
+  the switch alone).
 - **Menu or door.** A menu when the choice is a short list that needs no explanation (Layout, Asr Time, Adhan
   Sound). A door when the choice needs its own page (the twenty calculation methods, the reciters with their
   downloads). A door's gray value and chevron say "opens a page"; a menu's accent value and ⌃⌄ say "choose here".
@@ -277,9 +283,16 @@ A page leaves out what it does not have; it never reorders.
 
 ### 8c. Words
 
-- **A caption is one line**, about 45 characters in English on an iPhone 17 Pro (about 38 beside a symbol). It
-  says what the row does or what is behind the door, never how it works. The longer explanation becomes the
+- **A caption is one or two lines** (Abu, 2026-12-13: "captions can be a little longer"), about 45 characters a
+  line in English on an iPhone 17 Pro (about 38 beside a symbol). A door's caption stays one line. It says, in
+  plain words, what the setting changes for the reader; never how the code does it. Anything longer becomes the
   section footer, moves to Help & Tips, or goes.
+- **Show it, don't only tell it** (Abu, 2026-12-13: "I like me some previews ... add preview and explanations
+  everywhere"). A setting that changes how text looks carries a preview of the same words both ways
+  (`SettingsPreviewToggle`), or tiles as its control (`SettingsPreviewTiles`), in the face and at the size the
+  reader will see. A page of several such settings may share one preview row at the top of its section (the
+  notification wording's banner, the SIZE section's reader row). Arabic in a preview is always set in an Arabic
+  face, never named in English.
 - **Explanations are footers.** No paragraphs inside a card: what a riwayah is reads under the RIWAYAH / QIRAAH
   card. A privacy note stays visible as a footer (the Apple Weather note under WEATHER).
 - **A segmented picker's footer reads the chosen value**, one line per choice (Article Length, Keep Screen On),
@@ -296,3 +309,54 @@ A page leaves out what it does not have; it never reorders.
 - **Short sections lead, a long list follows.** Prayer Calculation is AUTOMATIC, MADHAB, then the twenty METHODS.
 - **A catalog that is reference, not settings, gets a door.** The widget catalog (what each widget shows, and
   how to add one) is All Widgets; the Widgets page keeps the switches and doors.
+
+## 9. Resource pages (2026-12-13)
+
+Abu, 2026-12-13: "Consistency across Al Islam tab especially for each resource and section I want consistency and
+standardization." Every resource the Islam tab opens is built the same way, the way section 8 builds a settings
+page. The design and the screens it was measured on: `Docs/Product/Islam Tab Consistency Design.md`.
+
+### 9a. One order on every page
+
+A page leaves out what it does not have; it never reorders.
+
+1. **The hero** (`ResourceHero`). Not on the two maps (a card would cover them), Ask AI (its welcome card is its
+   hero) or the Qiraat Explorer (the comparison is the first screen).
+2. **The mode switch**, if the page has modes: the system segmented control under the hero (the Alphabet's
+   Letters / Learn, Stories of the Prophets' Stories / Prophets).
+3. **START HERE**, then **CONTINUE** once there is progress: one section, one row, accent, for a resource you
+   work through (Arabic Practice, Quran Words, the Tajweed Course). Never a solid button inside the hero.
+4. **The content**, under its headers.
+5. **ALSO IN THE APP**: every door to another screen of the app, closest first, in one section
+   (`AlsoInTheAppSection(doors:)`; `AlsoInTheAppHeader` over rows of a page's own, like Tajweed's legend). Each
+   row says where its page lives, so no "Learn more under ..." pointer follows. Never a card of buttons.
+6. **FURTHER READING**: links that leave the app (Proving Islam's).
+7. **Sources and credits**: the last section's plain footer.
+
+### 9b. Headers
+
+`ResourceSectionHeader(title, count:, icon:)` on every section of a resource's own screen: a symbol always, a count
+where the section lists things you open, none for controls or prose; `accentTitle` for a section that is yours
+(START HERE, CONTINUE, a last result). A header with a control (a shuffle, a fold) is a `SectionPillHeader` with
+the same title, symbol and count. Search results use `magnifyingglass`. A section of one (ASK AI's banner on the
+root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE never have one.
+
+### 9c. Rows
+
+- **A reading library's page** (Pillars & Beliefs, How-To Guides, the Sunnahs, the six libraries, Proving Islam
+  and the three signs libraries) is a `ResourcePageRowLabel`: a 32 pt tile in the chip's gradient, the title in
+  subheadline semibold and the primary colour, the Arabic name trailing, one caption, the tags.
+- **The tile by meaning**: a number where the library is read in order (the six libraries, Proving Islam), the
+  group's symbol where you look things up (Pillars, How-To, the Sunnahs, the signs libraries). A row that opens
+  a list of pages carries their count (`count:`, Miracles of the Quran's subjects).
+- Search results keep their highlighted rows.
+
+### 9d. Controls
+
+- **One "show more"**: `ShowMoreRow`, "Show All 12 Prophecies" and "Show Fewer", the arrow leading.
+- **Share beside the search field** (`SearchBarWithShare` with the resource's `PageShare`), never a grid toggle or
+  a menu there; ways to lay the page out (grid or list, the Alphabet's grouping) are toolbar items.
+- **A toolbar menu** of options is `slider.horizontal.3`; a menu of actions (the Journal's New Entry and Export)
+  is `ellipsis.circle`.
+- **The screen's title is the tile's** ("Islamic Wallpapers", "Hijri Date Converter"); the spellings of
+  2026-12-01 (TasbeeH Counter, Zakaah Calculator) stay.

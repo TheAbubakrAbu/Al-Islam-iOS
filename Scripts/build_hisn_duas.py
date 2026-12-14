@@ -68,7 +68,10 @@ def main():
     }
     # the Islam tab's one transliteration style (Scripts/transliteration.py)
     root = restyle_hisn(root)
-    raw = json.dumps(root, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    # The source writes the honorific twice in two chapter titles and their entries ("Prayers upon the
+    # Prophet (ﷺ) ﷺ after the tashahhud", "How the Prophet (ﷺ) ﷺ made tasbeeH"): once is the book's.
+    text = json.dumps(root, ensure_ascii=False, separators=(",", ":")).replace("(ﷺ) ﷺ", "(ﷺ)")
+    raw = text.encode("utf-8")
     with open(OUT, "wb") as f:
         f.write(lzma.compress(raw, preset=9))
     print(f"{len(cats)} categories, {len(cols)} collections, {len(ents)} entries -> {OUT} ({os.path.getsize(OUT)} bytes)")

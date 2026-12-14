@@ -196,6 +196,74 @@ extension Settings {
     }
 }
 
+/// What the top of a Hisn al-Muslim dua's card says, as a hadith card's top line does: the book's own
+/// number for the dua, where it stands on the page, and how many times it is said.
+struct DuaCardBadges: Equatable {
+    /// Hisn al-Muslim's number for the dua ("12"), its citation as the book numbers it.
+    let number: String
+    /// Its place on the page, from 1, and how many the page holds.
+    let position: Int
+    let count: Int
+    /// How many times the book says to recite it; the capsule shows only above one.
+    let repeatCount: Int
+}
+
+#if os(iOS)
+/// A Hisn dua card's capsules, in the hadith card's grammar (`HadithRow`'s citation pill and its
+/// "3 of 51" capsule): the citation in the accent, the place in grey, then the repeat count. They
+/// stand in one row, and stack when the reader's text size leaves no room for them side by side.
+struct DuaCardBadgeLine: View {
+    @Environment(\.appearance) private var appearance
+    let badges: DuaCardBadges
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { capsules }
+            VStack(alignment: .leading, spacing: 6) { capsules }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private var capsules: some View {
+        HStack(spacing: 5) {
+            Text(badges.number.localizedDigits)
+                .font(.subheadline.monospacedDigit().weight(.semibold))
+            Text("Hisn al-Muslim")
+                .font(.caption.weight(.semibold))
+        }
+        .foregroundColor(appearance.accent)
+        .lineLimit(1)
+        .padding(.horizontal, 8)
+        .frame(height: 28)
+        .contentSurface(interactive: false, inRow: true)
+        .fixedSize()
+        .accessibilityLabel(Text("Hisn al-Muslim \(badges.number.localizedDigits)"))
+
+        if badges.count > 1 {
+            capsule(String(localized: "\(badges.position) of \(badges.count)"))
+                .accessibilityLabel(Text("Dua \(badges.position) of \(badges.count)"))
+        }
+
+        if badges.repeatCount > 1 {
+            capsule(String(localized: "Recite \(badges.repeatCount)x"))
+        }
+    }
+
+    private func capsule(_ text: String) -> some View {
+        Text(text)
+            .font(.caption.monospacedDigit().weight(.semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .padding(.horizontal, 8)
+            .frame(height: 28)
+            .contentSurface(interactive: false, inRow: true)
+            .fixedSize()
+    }
+}
+#endif
+
 struct AdhkarRow: View, Equatable {
     @Environment(\.appearance) private var appearance
     /// The row's own direction, not the interface's: an article lays its rows out left to right.
@@ -216,6 +284,11 @@ struct AdhkarRow: View, Equatable {
     /// The citation ("Bukhari 6306", "Quran 3:8") shown on the bottom row, leading side - with the Listen
     /// button trailing on the same row.
     var source: String? = nil
+    /// The capsules on top of a Hisn al-Muslim dua's card (`DuaCardBadges`): nil on every other row.
+    var badges: DuaCardBadges? = nil
+    /// The dua's recitation (Hisn al-Muslim's, from hisnmuslim.com): set, it stands where the Listen
+    /// button would, so a card has one way to hear it, and the reciter's voice over the system's.
+    var recitation: URL? = nil
     /// What the citation opens (`DuaItem.sourceTarget`): set, the citation is a button to the whole
     /// narration or ayah the dua is taken from (Abu, 2026-12-01).
     var sourceTarget: DuaSourceTarget? = nil
@@ -254,6 +327,8 @@ struct AdhkarRow: View, Equatable {
         l.alwaysTrailing == r.alwaysTrailing &&
         l.speechEnabled == r.speechEnabled &&
         l.source == r.source &&
+        l.badges == r.badges &&
+        l.recitation == r.recitation &&
         l.sourceTarget == r.sourceTarget &&
         l.sameShare(as: r) &&
         l.renderSettingsSignature == r.renderSettingsSignature
@@ -309,6 +384,25 @@ struct AdhkarRow: View, Equatable {
         useQuranicFont && appearance.islamUsesCustomArabicFace
     }
 
+    /// Whether the row plays a recitation in the Listen button's place. Recitations stream on the
+    /// phone only; the watch keeps the Listen button.
+    private var hasRecitation: Bool {
+        #if os(iOS)
+        return recitation != nil
+        #else
+        return false
+        #endif
+    }
+
+    @ViewBuilder
+    private var recitationButton: some View {
+        #if os(iOS)
+        if let recitation {
+            HisnDuaAudioButton(url: recitation)
+        }
+        #endif
+    }
+
     var body: some View {
         Section {
             rowContent
@@ -341,6 +435,12 @@ struct AdhkarRow: View, Equatable {
         // sits wrapped or not; `.trailing` there would push it to the left.
         let trailing = (alwaysTrailing || arabicWraps) && layoutDirection == .leftToRight
         return VStack(alignment: .leading, spacing: 10) {
+            #if os(iOS)
+            if let badges {
+                DuaCardBadgeLine(badges: badges)
+            }
+            #endif
+
             HighlightedSnippet(
                 source: arabicText,
                 term: searchQuery,
@@ -438,9 +538,17 @@ struct AdhkarRow: View, Equatable {
 
                     Spacer(minLength: 8)
 
-                    if speechEnabled {
+                    if hasRecitation {
+                        recitationButton
+                    } else if speechEnabled {
                         ArabicVoiceGate { AdhkarListenButton(text: arabicText) }
                     }
+                }
+            } else if hasRecitation {
+                HStack(spacing: 8) {
+                    Spacer(minLength: 8)
+
+                    recitationButton
                 }
             } else if speechEnabled {
                 ArabicVoiceGate {

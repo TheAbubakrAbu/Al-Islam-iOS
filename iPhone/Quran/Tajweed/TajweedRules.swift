@@ -488,6 +488,15 @@ struct TajweedWordRule: Identifiable, Hashable {
 
     var id: String { alias.map { "\(category.rawValue).\($0.rawValue)" } ?? category.rawValue }
     var color: Color { category.color }
+    /// How long the rule holds its sound, in counts, as the legend gives it (Abu, 2026-12-13: "when u
+    /// double tap a word explain how many counts each one is"). Nil for a rule with no length: a
+    /// qalqalah, a heavy letter, a silent letter, a merge with no ghunnah.
+    var countLabel: String? {
+        switch alias {
+        case .idghamWithGhunnah, .ikhfaaShafawi: return String(localized: "2 counts")
+        case nil: return category.countLabel
+        }
+    }
     var englishTitle: String { alias?.englishTitle ?? category.englishTitle }
     var arabicTitle: String { alias?.arabicTitle ?? category.arabicTitle }
     var transliteration: String { alias?.transliteration ?? category.transliteration }
@@ -577,7 +586,10 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case lesserQalqalah, greaterQalqalah
         case softLetter, heavyAlif, maddBadal
         case mergedSame, mergedSameExit, mergedClose, mergedIncomplete
-        case tanweenJoined, longVowelDropped, alifAtStop
+        // A tanween as the mushaf writes it (2026-12-13), with what the next letter does to it. These took
+        // over the stacked tanween's clear-noon note and the tanweenJoined note.
+        case tanweenStacked, tanweenStaggered, tanweenMeem
+        case longVowelDropped, alifAtStop
         case startFatha, startKasra, startDamma
         case stopTaaMarbootah, stopIwad, stopMadd, stopLeen, stopQalqalah
         // The words Hafs reads in a way their letters do not show (2026-12-08).
@@ -624,7 +636,9 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .heavyAlif: return String(localized: "Heavy Alif")
         case .maddBadal: return String(localized: "Hamzah Before the Madd")
         case .mergedSame, .mergedSameExit, .mergedClose, .mergedIncomplete: return String(localized: "Two Letters Merged")
-        case .tanweenJoined: return String(localized: "Tanween Joined with a Kasra")
+        case .tanweenStacked: return String(localized: "Stacked Tanween")
+        case .tanweenStaggered: return String(localized: "Staggered Tanween")
+        case .tanweenMeem: return String(localized: "Tanween with a Small Meem")
         case .longVowelDropped: return String(localized: "Long Vowel Dropped")
         case .alifAtStop: return String(localized: "Alif Read Only at a Stop")
         case .startFatha: return String(localized: "Start with a Fatha")
@@ -668,7 +682,10 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .mergedSameExit: return "Idghaam Mutajaanisayn"
         case .mergedClose: return "Idghaam Mutaqaaribayn"
         case .mergedIncomplete: return "Idghaam NaaqiS"
-        case .tanweenJoined, .longVowelDropped: return "Iltiqaa as-Saakinayn"
+        case .tanweenStacked: return "Tanween Mutaraakib"
+        case .tanweenStaggered: return "Tanween Mutataabi'"
+        case .tanweenMeem: return "Iqlaab"
+        case .longVowelDropped: return "Iltiqaa as-Saakinayn"
         case .alifAtStop: return ""
         case .startFatha, .startKasra, .startDamma: return "Hamzatul WaSl"
         case .stopTaaMarbootah: return "Taa MarbuuTah"
@@ -699,7 +716,8 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .heavyAlif: return "heavy-light-letters"
         case .maddBadal: return "madd-badal"
         case .mergedSame, .mergedSameExit, .mergedClose, .mergedIncomplete: return "idgham-mutamathilayn"
-        case .tanweenJoined, .longVowelDropped, .startFatha, .startKasra, .startDamma: return "hamzat-al-wasl"
+        case .tanweenStacked, .tanweenStaggered, .tanweenMeem: return "tanween-shapes"
+        case .longVowelDropped, .startFatha, .startKasra, .startDamma: return "hamzat-al-wasl"
         case .alifAtStop, .saadAsSeen, .saadOrSeen, .ishmam, .softHamzah, .startEitherWay, .stopEitherWay:
             return "special-words-hafs"
         case .pauseOrMerge, .pauseKeepsClear: return "sakta-hafs"
@@ -727,7 +745,10 @@ struct TajweedReadingNote: Identifiable, Hashable {
         case .mergedSameExit: return "إِدغَام مُتَجَانِسَين"
         case .mergedClose: return "إِدغَام مُتَقَارِبَين"
         case .mergedIncomplete: return "إِدغَام نَاقِص"
-        case .tanweenJoined, .longVowelDropped: return "إِلتِقَاء السَّاكِنَين"
+        case .tanweenStacked: return "تَنوِين مُتَرَاكِب"
+        case .tanweenStaggered: return "تَنوِين مُتَتَابِع"
+        case .tanweenMeem: return "إِقلَاب"
+        case .longVowelDropped: return "إِلتِقَاء السَّاكِنَين"
         case .alifAtStop: return ""
         case .startFatha, .startKasra, .startDamma: return "هَمزَةُ الوَصل"
         case .stopTaaMarbootah: return "تَاء مَربُوطَة"

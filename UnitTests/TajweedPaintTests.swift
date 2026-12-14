@@ -1762,9 +1762,11 @@ final class ReadingNoteTests: XCTestCase {
         // ٱلدُّنۡيَا (2:85): one of the four words whose noon is clear before a yaa in the same word.
         let world = try await notes(2, 85, "ٱلدنيا")
         XCTAssertTrue(world.contains("clearNoonOneWord ن"), "\(world)")
-        // عَذَابٌ أَلِيمُۢ (2:10): the stacked tanween before a hamzah is read clearly.
+        // عَذَابٌ أَلِيمُۢ (2:10): the stacked tanween before a hamzah is read clearly. The tanween note says
+        // so; the clear-noon note is the written noon's alone since 2026-12-13.
         let torment = try await notes(2, 10, "عذاب")
-        XCTAssertTrue(torment.contains("clearNoon ب"), "\(torment)")
+        XCTAssertTrue(torment.contains("tanweenStacked ب"), "\(torment)")
+        XCTAssertFalse(torment.contains("clearNoon ب"), "\(torment)")
     }
 
     func testTheLaamOfAVerbIsNotAMoonLetterLaam() async throws {
@@ -1783,7 +1785,8 @@ final class ReadingNoteTests: XCTestCase {
         let begets = try await notes(112, 3, "يلد")
         XCTAssertTrue(begets.contains("lesserQalqalah د"), "\(begets)")
         let one = try await notes(112, 1, "أحد")
-        XCTAssertEqual(one, ["greaterQalqalah د", "stopTanweenDropped د"])
+        // Its tanween is stacked: read on, the noon joins ٱللَّهُ of 112:2 with a kasra.
+        XCTAssertEqual(one, ["tanweenStacked د", "greaterQalqalah د", "stopTanweenDropped د"])
         // قَد تَّبَيَّنَ (2:256): daal into taa, one place in the mouth.
         let surely = try await notes(2, 256, "قد")
         XCTAssertTrue(surely.contains("mergedSameExit د"), "\(surely)")
@@ -1834,9 +1837,62 @@ final class ReadingNoteTests: XCTestCase {
         XCTAssertTrue(aware.contains("stopIwad ر"), "\(aware)")
         // نُوحٌ ٱبۡنَهُۥ (11:42): the tanween takes a kasra to reach the wasl. أَنَا۠ (2:258): its alif is for the stop.
         let nooh = try await notes(11, 42, "نوح")
-        XCTAssertTrue(nooh.contains("tanweenJoined ح"), "\(nooh)")
+        XCTAssertTrue(nooh.contains("tanweenStacked ح"), "\(nooh)")
         let me = try await notes(2, 258, "أنا")
         XCTAssertTrue(me.contains("alifAtStop ا"), "\(me)")
+    }
+
+    /// The tanween note of the ayah's first word whose bare letters are `letters`.
+    private func tanweenNote(_ surah: Int, _ ayah: Int, _ letters: String) async throws -> TajweedReadingNote {
+        let data = QuranData.shared
+        await data.waitUntilLoaded()
+        let raw = try XCTUnwrap(data.ayah(surah: surah, ayah: ayah)).rawArabicText(surahId: surah, qiraahOverride: "")
+        let range = try XCTUnwrap(WordTokens.ranges(in: raw).first { bare((raw as NSString).substring(with: $0)) == letters },
+                                  "\(surah):\(ayah) has no word \(letters)")
+        let notes = TajweedStore.shared.readingNotes(surah: surah, ayah: ayah, text: raw, wordRange: range)
+        return try XCTUnwrap(notes.first { [.tanweenStacked, .tanweenStaggered, .tanweenMeem].contains($0.kind) },
+                             "\(surah):\(ayah) \(letters) has no tanween note: \(notes.map(\.kind))")
+    }
+
+    /// Abu, 2026-12-13: say whether a tanween is stacked or staggered, what that means, and what the next
+    /// letter does to it, at the end of an ayah too.
+    func testEveryTanweenSaysItsShapeAndWhatComesNext() async throws {
+        // غِشَٰوَةٞۖ وَلَهُمۡ (2:7): staggered, and a waaw merges it with a hum.
+        let veil = try await tanweenNote(2, 7, "غشوة")
+        XCTAssertEqual(veil.kind, .tanweenStaggered)
+        XCTAssertTrue(veil.detail.contains("waaw") && veil.detail.contains("idghaam with ghunnah"), veil.detail)
+        // هُدٗى لِّلۡمُتَّقِينَ (2:2): staggered, a laam takes it with no hum.
+        let guidance = try await tanweenNote(2, 2, "هدى")
+        XCTAssertTrue(guidance.detail.contains("idghaam without ghunnah"), guidance.detail)
+        // مَرَضٞ فَزَادَهُمُ (2:10): staggered, hidden before a faa.
+        let disease = try await tanweenNote(2, 10, "مرض")
+        XCTAssertTrue(disease.detail.contains("faa") && disease.detail.contains("ikhfaa"), disease.detail)
+        // أَلِيمُۢ بِمَا (2:10): the small meem, iqlaab before a baa.
+        let painful = try await tanweenNote(2, 10, "أليم")
+        XCTAssertEqual(painful.kind, .tanweenMeem)
+        XCTAssertTrue(painful.detail.contains("iqlaab"), painful.detail)
+        // خَيۡرًا ٱلۡوَصِيَّةُ (2:180): stacked, a kasra joins it to the connecting alif.
+        let good = try await tanweenNote(2, 180, "خيرا")
+        XCTAssertEqual(good.kind, .tanweenStacked)
+        XCTAssertTrue(good.detail.contains("kasra"), good.detail)
+        // عَظِيمٞ ends 2:7, and 2:8 opens on وَمِنَ: written staggered, for the waaw.
+        let great = try await tanweenNote(2, 7, "عظيم")
+        XCTAssertEqual(great.kind, .tanweenStaggered)
+        XCTAssertTrue(great.detail.contains("ends the ayah") && great.detail.contains("waaw"), great.detail)
+        // قَدِيرٌ ends 2:106, and 2:107 opens on أَلَمۡ: stacked, for the hamzah.
+        let able = try await tanweenNote(2, 106, "قدير")
+        XCTAssertEqual(able.kind, .tanweenStacked)
+        XCTAssertTrue(able.detail.contains("ends the ayah") && able.detail.contains("idhaar"), able.detail)
+        // عَلِيمُۢ ends an-Nisaa (4:176): the small meem, for the baa that opens the next surah.
+        let knowing = try await tanweenNote(4, 176, "عليم")
+        XCTAssertEqual(knowing.kind, .tanweenMeem)
+        XCTAssertTrue(knowing.detail.contains("ends the surah"), knowing.detail)
+        // A noon sakin with a small meem is no tanween: أَنۢبَتَتۡ (2:261).
+        let data = QuranData.shared
+        let raw = try XCTUnwrap(data.ayah(surah: 2, ayah: 261)).rawArabicText(surahId: 2, qiraahOverride: "")
+        let grew = try XCTUnwrap(WordTokens.ranges(in: raw).first { bare((raw as NSString).substring(with: $0)) == "أنبتت" })
+        let grewNotes = TajweedStore.shared.readingNotes(surah: 2, ayah: 261, text: raw, wordRange: grew)
+        XCTAssertFalse(grewNotes.contains { $0.kind == .tanweenMeem }, "\(grewNotes.map(\.kind))")
     }
 
     /// Every word of the ayah whose bare letters are `letters`, each with its notes.
@@ -2048,10 +2104,16 @@ final class ReadingNoteTests: XCTestCase {
     }
 
     private static let expectedCounts: [String] = [
-        "clearNoon 3009", "clearNoonOneWord 125", "clearMeem 6154", "moonLetter 5374",
+        // 3009 until 2026-12-13, when the stacked tanween's 1419 moved to the tanween note.
+        "clearNoon 1590", "clearNoonOneWord 125", "clearMeem 6154", "moonLetter 5374",
         "lesserQalqalah 3413", "greaterQalqalah 421", "softLetter 5708", "heavyAlif 2188", "maddBadal 1617",
         "mergedSame 124", "mergedSameExit 58", "mergedClose 13", "mergedIncomplete 4",
-        "tanweenJoined 46", "longVowelDropped 2670", "alifAtStop 66",
+        // Every tanween, by the form the mushaf writes it in (2026-12-13). An independent count over the
+        // engine's quran.json gave the same: stacked 1419 before a throat letter, 46 before a connecting
+        // alif and 446 at an ayah's end; staggered 2911 before ي ن م و, 697 before ل ر, 1520 before an
+        // ikhfaa letter and 1515 at an ayah's end; with a meem 276 before a baa and 47 at an ayah's end.
+        "tanweenStacked 1911", "tanweenStaggered 6643", "tanweenMeem 339",
+        "longVowelDropped 2670", "alifAtStop 66",
         // 9992 since 2026-12-08: ٱلِٱسۡمُ (49:11) has its own note, two ways to start.
         "startFatha 9992", "startKasra 642", "startDamma 137",
         "stopTaaMarbootah 2344", "stopIwad 3234", "stopMadd 10342", "stopLeen 2625", "stopQalqalah 3545",

@@ -3941,6 +3941,28 @@ extension Settings {
         return " (\(meaning))"
     }
 
+    /// The "Time for ..." notification today's Maghrib brings, worded by the current settings: the
+    /// preview on the notification wording page. Before the app has its prayer times, a sample Maghrib
+    /// at 6:00 PM in Makkah ending at 7:20 PM, so the switches still show what they do.
+    func prayerNotificationPreviewBody() -> String {
+        // Today's real Maghrib where the app knows the place: the stored list, or worked out now when
+        // that list is not loaded yet (the settings page can open before the Adhan tab has run).
+        if let here = currentLocation,
+           let maghrib = (prayers?.prayers ?? getPrayerTimes(for: Date()))?
+            .first(where: { $0.nameTransliteration == "Maghrib" }) {
+            return buildBody(prayer: maghrib, minutesBefore: nil, city: here.displayCity)
+        }
+        // No place yet: a sample Maghrib in Makkah, all of it made up together. Passing a time zone
+        // keeps `buildBody` from pairing the sample with a real Isha as its end.
+        let calendar = Calendar.current
+        let time = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: Date()) ?? Date()
+        let sample = Prayer(nameArabic: "\u{0627}\u{0644}\u{0645}\u{063A}\u{0631}\u{0628}", nameTransliteration: "Maghrib",
+                            nameEnglish: "Sunset", time: time, image: "sunset", rakah: "3", sunnahBefore: "0", sunnahAfter: "2")
+        let body = buildBody(prayer: sample, minutesBefore: nil, city: String(localized: "Makkah"), timeZone: .current)
+        guard prayerNotificationEndTimes else { return body }
+        return body + " [\(String(localized: "ends at \(formatDate(time.addingTimeInterval(80 * 60)))"))]"
+    }
+
     private func buildBody(prayer: Prayer, minutesBefore: Int?, city: String, timeZone: TimeZone? = nil) -> String {
         let englishPart: String = {
             // Shurooq and Jumuah have always carried their gloss, switch or no switch: "Shurooq" alone

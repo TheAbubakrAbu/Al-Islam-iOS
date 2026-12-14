@@ -946,8 +946,10 @@ struct HadithBookView: View {
                     // The Ask AI row - ALWAYS present while searching, results or none - under the
                     // same accent ASK AI header as the Quran search: it opens the chat with this query
                     // as its first question.
-                    // (Not for a number reading: "1:4" is a lookup, there is no question in it.)
+                    // (Not for a number reading: "1:4" is a lookup, there is no question in it. And from
+                    // three letters, the tabs' and a surah's rule since 2026-12-13.)
                     if OnDeviceAsk.isAvailable, !HadithBookData.isNumberQuery(localQuery),
+                       searchText.trimmingCharacters(in: .whitespacesAndNewlines).count >= 3,
                        searchFilters.shows(.ai, in: .oneBook) {
                         Section(header: askAIHeader) {
                             Button {
@@ -1706,6 +1708,15 @@ struct HadithBookView: View {
             : String(localized: "Hadiths \(Self.citation(range.lowerBound))-\(Self.citation(range.upperBound))")
     }
 
+    /// "8-58": the same span with no unit, where a count beside it carries the unit (Abu, 2026-12-13:
+    /// "say the range of Hadiths with no units then say how many Hadiths like 5-10 • 10 Hadiths").
+    private func chapterSpanNumbers(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> String? {
+        guard let range = chapterStats(data).ranges[chapter.id] else { return nil }
+        return range.lowerBound == range.upperBound
+            ? Self.citation(range.lowerBound)
+            : "\(Self.citation(range.lowerBound))-\(Self.citation(range.upperBound))"
+    }
+
     /// The SurahRow number pill, for a chapter: full row height, tinted when favorited, and the tap
     /// itself toggles the favorite.
     @ViewBuilder
@@ -1812,12 +1823,14 @@ struct HadithBookView: View {
 
                     Spacer(minLength: 8)
 
-                    if !settings.hides(.chapterStats), let rangeText = chapterRangeText(chapter, data: data) {
-                        Text(rangeText)
+                    // The numbers alone: the count pill above says how many hadiths.
+                    if !settings.hides(.chapterStats), let span = chapterSpanNumbers(chapter, data: data) {
+                        Text(verbatim: span)
                             .font(.caption2)
                             .foregroundColor(.secondaryOnGlass)
                             .monospacedDigit()
                             .layoutPriority(1)
+                            .accessibilityLabel(Text(verbatim: chapterRangeText(chapter, data: data) ?? span))
                     }
                 }
             }
@@ -1826,16 +1839,15 @@ struct HadithBookView: View {
         .contentShape(Rectangle())
     }
 
-    /// A grid tile's foot: the span, then "• count", as one text.
+    /// A grid tile's foot as one text: the span with no unit, then the count with it, "8-58 • 51 Hadiths"
+    /// ("Hadiths 8-58 • 51" until 2026-12-13). VoiceOver hears the span with its unit.
     private func chapterGridSpan(_ chapter: HadithBookData.Chapter, data: HadithBookData) -> Text? {
-        let range = chapterRangeText(chapter, data: data).map { Text($0) }
-        let count = chapterStats(data).counts[chapter.id].map { Text("• \($0)") }
-        switch (range, count) {
-        case let (range?, count?): return range + Text(" ") + count
-        case let (range?, nil): return range
-        case let (nil, count?): return count
-        case (nil, nil): return nil
-        }
+        let count = chapterStats(data).counts[chapter.id].map { String(localized: "\($0) Hadiths") }
+        let shown = [chapterSpanNumbers(chapter, data: data), count].compactMap { $0 }
+        guard !shown.isEmpty else { return nil }
+        let spoken = [chapterRangeText(chapter, data: data), count].compactMap { $0 }
+        return Text(verbatim: shown.joined(separator: " • "))
+            .accessibilityLabel(Text(verbatim: spoken.joined(separator: ", ")))
     }
 
     /// The chapter grid's columns: the tab grids' rule (`tabGridColumnCount`), four in landscape and
@@ -3243,16 +3255,27 @@ struct HadithChapterView: View {
             scrollProxy.scrollTo(anchorID, anchor: .top)
             guard remaining > 0 else {
                 // The row lands at the top with its heading just above it, out of sight: down by the
-                // heading's height, so the landing shows where the hadith stands in the book.
+                // heading's height, so the landing shows where the hadith stands in the book. Twice: on
+                // a cold start the List can still be measuring the heading at the first try, and the
+                // second is a no-op once the heading shows.
                 if anchorID != "chapter-top-nav", let row = allChapterHadiths.first(where: { $0.idInBook == target })?.row,
                    chapterHeadingPlacements[row]?.above.isEmpty == false {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        guard !isSearchActive else { return }
-                        headingListScroll.revealSectionHeader(animated: false, reach: 4_000)
+                    for delay in [0.1, 0.45] {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                            guard !isSearchActive else { return }
+                            headingListScroll.revealSectionHeader(animated: false, reach: 4_000)
+                        }
                     }
                 }
                 #if DEBUG
                 seedChapterSearch()
+                // `-hadithChapterEnd`: the chapter's foot (its narrators and the Previous/Next pair),
+                // for a screenshot (no tap tooling).
+                if ProcessInfo.processInfo.arguments.contains("-hadithChapterEnd"), showsChapterNav {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        scrollProxy.scrollTo("chapter-bottom-nav", anchor: .bottom)
+                    }
+                }
                 #endif
                 return
             }
@@ -3488,9 +3511,10 @@ struct HadithChapterView: View {
 
                     // The chapter's narrators, under its last hadith: everyone its chains name. (In
                     // a long chapter read a part at a time, the whole chapter's, at each part's foot.)
+                    // No header: the door names itself (Abu, 2026-12-13: "just keep the link without the header").
                     if textReady, !isSelectingHadiths,
                        let narratorScope, narratorScope.chapter?.id == chapter.id, !narratorScope.isEmpty {
-                        Section(header: Text("NARRATORS")) {
+                        Section {
                             HadithScopedNarratorsDoor(scope: narratorScope) { pushedNarrators = narratorScope }
                         }
                     }
@@ -3498,6 +3522,7 @@ struct HadithChapterView: View {
                     // With its rows: alone under the top pair it would show for a frame and jump away.
                     if showsChapterNav, textReady {
                         Section { chapterNavButtonPair() }
+                            .id("chapter-bottom-nav")
                     }
                 }
             }
@@ -3687,6 +3712,13 @@ struct HadithChapterView: View {
             .id("chapter-hadith-\(hadith.idInBook)")
             .onAppear { visibility.visibleIDs.insert(hadith.idInBook) }
             .onDisappear { visibility.visibleIDs.remove(hadith.idInBook) }
+            // The landing hadith hands the List to `headingListScroll` itself: landing deep in a chapter,
+            // no heading has been on screen yet to do it, and the heading stayed under the bar.
+            .background {
+                if hadith.idInBook == scrollToHadithId {
+                    ListScrollProbe(holder: headingListScroll)
+                }
+            }
     }
 
     /// The hadith's Section, with the chapter headings above it as its header and the closing notes

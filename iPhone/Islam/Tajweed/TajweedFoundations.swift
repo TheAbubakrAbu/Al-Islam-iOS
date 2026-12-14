@@ -48,6 +48,16 @@ enum TajweedTopic: String, CaseIterable, Identifiable {
         }
 
         var topics: [TajweedTopic] { TajweedTopic.allCases.filter { $0.group == self } }
+
+        /// The section header's symbol (Design Grammar section 9).
+        var systemImage: String {
+            switch self {
+            case .start: return "flag"
+            case .letters: return "character"
+            case .rules: return "text.badge.checkmark"
+            case .mushaf: return "book.closed"
+            }
+        }
     }
 
     var group: Group {
@@ -300,25 +310,16 @@ struct TajweedFoundationsView: View {
                     #endif
 
                     ForEach(TajweedTopic.Group.allCases, id: \.self) { group in
-                        // The titles stay English: the search index folds them.
-                        Section(header: Text(group.title.localizedDisplay)) {
+                        // The titles stay English: the search index folds them. START HERE carries no count,
+                        // like the START HERE of every other resource (Design Grammar 9a).
+                        Section(header: ResourceSectionHeader(group.title.localizedDisplay,
+                                                              count: group == .start ? nil : group.topics.count,
+                                                              icon: group.systemImage, accentTitle: group == .start)) {
                             ForEach(group.topics) { topicLink($0) }
                         }
                     }
 
-                    referenceSection
-
-                    #if HAS_QURAN
-                    if TajweedLessonsStore.isBundled {
-                        courseSection
-                    }
-                    #endif
-
-                    learnMoreSection
-
-                    Section(footer:
-                        Text("Every page is for Hafs an Aasim, the riwayah of most printed mushafs. Other riwayat apply some of these rules differently.")
-                    ) { EmptyView() }
+                    alsoInTheAppSection
                 } else {
                     // The pages only: the links beside them (the legend, the course, the articles)
                     // are not what a search of this reference is for.
@@ -328,7 +329,7 @@ struct TajweedFoundationsView: View {
                             EmptyStateView("No tajweed pages match \"\(query)\".", symbol: "magnifyingglass", size: .page)
                         }
                     } else {
-                        Section(header: SectionPillHeader(title: String(localized: "PAGES"), count: matches.count)) {
+                        Section(header: ResourceSectionHeader(String(localized: "PAGES"), count: matches.count, icon: "magnifyingglass")) {
                             ForEach(matches) { topicLink($0) }
                         }
                     }
@@ -337,7 +338,7 @@ struct TajweedFoundationsView: View {
             .themedListRowBackground()
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search tajweed"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search Tajweed Foundations"))
         // The watch has no floating bottom bar to order against, so it is styled here.
         .applyConditionalListStyle()
         #else
@@ -347,7 +348,7 @@ struct TajweedFoundationsView: View {
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
             SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                               placeholder: String(localized: "Search tajweed"),
+                               placeholder: String(localized: "Search Tajweed Foundations"),
                                share: PageShare(link: .resource("tajweedFoundations"), title: String(localized: "Tajweed Foundations")))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -397,12 +398,46 @@ struct TajweedFoundationsView: View {
         #endif
     }
 
-    // MARK: Quick reference
+    // MARK: Also in the app
+
+    /// Every door from this page to another screen of the app, closest first: the course that teaches
+    /// the same rules, the tools beside the pages, then the articles (Design Grammar section 9). It was
+    /// three sections until 2026-12-13 (QUICK REFERENCE, PRACTISE IT, LEARN MORE). The riwayah note is
+    /// the page's last footer.
+    private var alsoInTheAppSection: some View {
+        Section {
+            #if HAS_QURAN
+            if TajweedLessonsStore.isBundled {
+                courseRow
+            }
+            #endif
+            referenceRows
+            learnMoreRows
+        } header: {
+            AlsoInTheAppHeader(count: Self.alsoInTheAppCount)
+        } footer: {
+            Text("Every page is for Hafs an Aasim, the riwayah of most printed mushafs. Other riwayat apply some of these rules differently.")
+        }
+    }
+
+    /// The rows `alsoInTheAppSection` draws on this platform: the course, the legend and the rule counts
+    /// come with the Quran reader; the two letter indexes and the four articles are everywhere.
+    private static var alsoInTheAppCount: Int {
+        var count = 2 + 4
+        #if HAS_QURAN
+        if TajweedLessonsStore.isBundled { count += 1 }
+        #if os(iOS)
+        count += 2
+        #endif
+        #endif
+        return count
+    }
 
     /// The tools beside the pages rather than inside one: the reader's color legend, and the
     /// alphabet's two indexes of the letters tajweed is about.
-    private var referenceSection: some View {
-        Section(header: Text("QUICK REFERENCE")) {
+    @ViewBuilder
+    private var referenceRows: some View {
+        Group {
             // The legend is the Quran reader's colors, so it comes with the reader.
             #if os(iOS) && HAS_QURAN
             Button {
@@ -446,8 +481,9 @@ struct TajweedFoundationsView: View {
     #if HAS_QURAN
     /// The other tajweed resource: the same rules taught in order. The course links back here, so the
     /// row greys out when the course is already on the stack.
-    private var courseSection: some View {
-        Section(header: Text("PRACTISE IT")) {
+    @ViewBuilder
+    private var courseRow: some View {
+        Group {
             #if os(iOS)
             OpenScreenLink(screen: .tajweedCourse) {
                 TajweedCourseView()
@@ -470,8 +506,9 @@ struct TajweedFoundationsView: View {
 
     // MARK: Learn more
 
-    private var learnMoreSection: some View {
-        Section(header: Text("LEARN MORE"), footer: Text("Also in Al-Islam, under Pillars & Beliefs.")) {
+    @ViewBuilder
+    private var learnMoreRows: some View {
+        Group {
             NavigationLink(destination: LazyDestination { QuranPillarView() }) {
                 TajweedLinkLabel(systemImage: "book.closed", title: String(localized: "What is the Quran?"),
                                  caption: String(localized: "Its revelation, preservation and names"))

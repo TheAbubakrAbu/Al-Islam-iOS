@@ -21,7 +21,6 @@ import SwiftUI
 struct SunnahView: View {
     private let settings = Settings.shared
     @State private var searchText = ""
-    @State private var openDoor: SignsAboutDoor?
     @State private var barsCollapsed = false
     #if DEBUG
     @State private var debugOpenArticle = false
@@ -123,17 +122,10 @@ struct SunnahView: View {
     @ViewBuilder
     private func row(_ entry: Entry) -> some View {
         NavigationLink(destination: LazyDestination { SunnahArticleView(entry: entry) }) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.primary)
-
-                Text(entry.summary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 2)
+            // Looked up, not read in order: the group's symbol leads (Design Grammar section 9).
+            ResourcePageRowLabel(leading: .symbol(entry.group.systemImage),
+                                 title: entry.title,
+                                 caption: entry.summary)
         }
     }
 
@@ -159,25 +151,23 @@ struct SunnahView: View {
                     StrongestSection(
                         title: "MOST EMPHASISED",
                         icon: "star.fill",
+                        noun: "Sunnahs",
                         items: Self.emphasised,
                         footer: "The sunnahs he kept to most closely and urged most, as the scholars count them: the regular prayers around the obligatory ones, Witr, the siwaak, the words said on lying down and on waking. The app's own pick."
                     ) { row($0) }
 
                     ForEach(grouped, id: \.0.id) { group, rows in
-                        Section(header: SectionPillHeader(title: group.rawValue.uppercased(), count: rows.count,
-                                                          icon: group.systemImage)) {
+                        Section(header: ResourceSectionHeader(group.rawValue.uppercased(), count: rows.count,
+                                                              icon: group.systemImage)) {
                             ForEach(rows) { row($0) }
                         }
                     }
 
-                    AboutSignsSection(heading: "About the Sunnah",
-                                      systemImage: "sun.horizon",
-                                      doors: [.sunnah, .hadith, .prophet, .islam],
-                                      openDoor: $openDoor)
-
-                    Section(footer: Text("The list follows what the scholars of the Sunnah count as his daily practice: Khalid al-Husainaan\u{2019}s \u{201C}More than a Thousand Sunnahs in Every Day and Night\u{201D} and the rulings of IslamQA, Ibn Baz and Ibn \u{2018}Uthaymin. The wording is this app\u{2019}s own, and every narration is quoted from the hadith collections bundled in it, Sahih or hasan only.")) {
-                        EmptyView()
-                    }
+                    AlsoInTheAppSection(
+                        doors: [.article("SunnahPillarView"), .article("HadithPillarView"),
+                                .article("ProphetPillarView"), .article("IslamPillarView")],
+                        footer: "The list follows what the scholars of the Sunnah count as his daily practice: Khalid al-Husainaan\u{2019}s \u{201C}More than a Thousand Sunnahs in Every Day and Night\u{201D} and the rulings of IslamQA, Ibn Baz and Ibn \u{2018}Uthaymin. The wording is this app\u{2019}s own, and every narration is quoted from the hadith collections bundled in it, Sahih or hasan only."
+                    )
                 } else {
                     let matches = results
                     if matches.isEmpty {
@@ -186,7 +176,7 @@ struct SunnahView: View {
                                            symbol: "magnifyingglass", size: .page)
                         }
                     } else {
-                        Section(header: SectionPillHeader(title: "SUNNAHS", count: matches.count)) {
+                        Section(header: ResourceSectionHeader("SUNNAHS", count: matches.count, icon: "magnifyingglass")) {
                             ForEach(matches) { row($0) }
                         }
                     }
@@ -197,7 +187,6 @@ struct SunnahView: View {
         // NO `article:` here: that adds the per-page "Search this article" bar, and this screen
         // is an INDEX with its own library search below - two stacked search bars.
         .englishArticle().selectableArticleList()
-        .aboutSignsDestination($openDoor)
         #if DEBUG
         // `-sunnah <id>`: push that article on appear - a tap cannot be driven headlessly.
         .debugPushDestination(isPresented: $debugOpenArticle) {
@@ -212,8 +201,9 @@ struct SunnahView: View {
         .navigationBarTitleDisplayMode(.inline)
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                      placeholder: "Search sunnahs")
+            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                               placeholder: "Search sunnahs",
+                               share: PageShare(link: .resource("sunnahsOfProphet"), title: AppLanguage.article("Sunnahs of the Prophet")))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)

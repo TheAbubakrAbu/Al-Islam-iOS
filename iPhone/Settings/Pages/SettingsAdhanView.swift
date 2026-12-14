@@ -1890,16 +1890,22 @@ struct PrayerNotificationWordingSection: View {
 
     var body: some View {
         Section(header: Text("WORDING")) {
-            SettingsToggle(String(localized: "Show English Meanings"), caption: String(localized: "Adds \u{201C}(sunset)\u{201D} after Maghrib, and so on"), isOn: $adhanSettings.prayerNotificationEnglishNames)
+            // Today's Maghrib notification, worded by the switches under it (Abu, 2026-12-13:
+            // previews everywhere); a sample one before the app has a place and its prayer times.
+            #if os(iOS)
+            PrayerNotificationPreview(text: settings.prayerNotificationPreviewBody())
+            #endif
 
-            SettingsToggle(String(localized: "Say When Each Prayer Ends"), caption: String(localized: "\u{201C}Dhuhr ends at Asr\u{201D} in each notification"), isOn: $adhanSettings.prayerNotificationEndTimes)
+            SettingsToggle(String(localized: "Show English Meanings"), caption: String(localized: "Adds each prayer's meaning in English after its name, like \u{201C}Maghrib (sunset)\u{201D}."), isOn: $adhanSettings.prayerNotificationEnglishNames)
+
+            SettingsToggle(String(localized: "Say When Each Prayer Ends"), caption: String(localized: "Adds to each notification the time that prayer's window closes."), isOn: $adhanSettings.prayerNotificationEndTimes)
 
             // Scholars differ on where Isha's time ends; the notification follows the reader's view.
             // Two choices, so two segments under the title, the Hijazi Marks picker's shape: a
             // menu picker under a two-line caption dropped its value onto a line of its own.
             if settings.prayerNotificationEndTimes {
                 VStack(alignment: .leading, spacing: 10) {
-                    SettingsControlLabel(title: String(localized: "Isha Ends At"), caption: String(localized: "Islamic midnight, per Sahih Muslim, or Fajr"))
+                    SettingsControlLabel(title: String(localized: "Isha Ends At"), caption: String(localized: "Scholars differ on when Isha's time runs out: at Islamic midnight, per Sahih Muslim, or at Fajr."))
                     Picker(String(localized: "Isha Ends At"), selection: $adhanSettings.prayerNotificationIshaEndsAtFajr) {
                         Text("Islamic Midnight").tag(false)
                         Text("Fajr").tag(true)
@@ -1915,6 +1921,43 @@ struct PrayerNotificationWordingSection: View {
         }
     }
 }
+
+#if os(iOS)
+/// A prayer notification as the Lock Screen shows it: the app's icon and name, "now", and the text.
+/// The WORDING section's preview, so the switches there show what they change.
+private struct PrayerNotificationPreview: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(AppIdentifiers.appName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 38, height: 38)
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(AppIdentifiers.displayName)
+                        .font(.subheadline.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text("now")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Text(text.localizedDigits)
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.primary.opacity(0.06)))
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Notification preview: \(text)"))
+    }
+}
+#endif
 
 /// One prayer's page: its switch, its lead time, and (for the five prayers, with a recording chosen)
 /// whether its notification calls the adhan, in full or short. What used to be one of nine identical

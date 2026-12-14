@@ -171,10 +171,12 @@ enum QuranWords {
     }
 
     /// The index among ALL of `text`'s whitespace tokens (`WordTokens`, what the word renderers number)
-    /// of word `index`, when the text has exactly `count` words.
-    static func tokenIndex(ofWord index: Int, in text: String, expecting count: Int) -> Int? {
+    /// of word `index`, when the text has exactly `count` words. `beginnerSpaced`: the text is Beginner
+    /// Mode's letter-spaced copy, numbered by its words as the renderers number it then.
+    static func tokenIndex(ofWord index: Int, in text: String, expecting count: Int,
+                           beginnerSpaced: Bool = false) -> Int? {
         let ns = text as NSString
-        let all = WordTokens.ranges(in: text)
+        let all = WordTokens.ranges(in: text, beginnerSpaced: beginnerSpaced)
         var seen = 0
         var found: Int?
         for (position, range) in all.enumerated() {

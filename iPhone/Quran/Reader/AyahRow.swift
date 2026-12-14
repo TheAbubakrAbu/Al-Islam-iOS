@@ -423,8 +423,11 @@ struct AyahRow: View, Equatable {
         settings.removeBookmarkNote(surah: surah.id, ayah: ayah.id)
     }
 
-    private func arabicDisplayText() -> String {
-        let choices = displayChoices
+    /// The Arabic as this row shows it. `beginner` overrides the ayah's Beginner Mode choice: the word
+    /// features line their meanings up against the UNSPACED words and then draw the spaced ones.
+    private func arabicDisplayText(beginner beginnerOverride: Bool? = nil) -> String {
+        var choices = displayChoices
+        if let beginnerOverride { choices.beginner = beginnerOverride }
         let clean = choices.hideTashkeel
         let qiraah = comparisonQiraahOverride ?? settings.displayQiraahForArabic
         let qiraahKey = qiraah ?? "Hafs"
@@ -527,18 +530,20 @@ struct AyahRow: View, Equatable {
     /// The per-word glosses to render this ayah with, or nil when word-by-word is off / can't apply here.
     ///
     /// Every condition is a case where a word index would not mean what the pack says it means:
-    /// another riwayah words the ayah differently, beginner mode splits every letter into its own token,
-    /// a comparison column isn't the reader's own text. A search or a multi-select is NOT a reason:
+    /// another riwayah words the ayah differently, a comparison column isn't the reader's own text.
+    /// Beginner Mode is NOT one since 2026-12-13 (Abu: "Word by word and beginner mode are mutually
+    /// exclusive"): `words` is the unspaced copy of its spaced text, nil when the two part into
+    /// different numbers of words (see `beginnerWords`). A search or a multi-select is NOT a reason:
     /// the renderer used to give way to the one-Text snippet while a term was typed (or an arrival
     /// term showed, or select mode was on) and come back when it cleared, and every flip re-spaced
     /// the Arabic (Abu, 2026-09-05). Those states own the TAP instead - see `wordTapsAllowed`.
-    private func wordByWordGlosses(displayText: String, beginner: Bool) -> [String]? {
+    private func wordByWordGlosses(words: String?) -> [String]? {
         // Either word feature wants the glosses: the study layout draws them under the words, the
         // tap opens them in a card. The two are independent switches (Abu, 2026-09-04).
-        guard settings.wordByWordMeanings || displayChoices.wordByWord,
+        guard let words,
+              settings.wordByWordMeanings || displayChoices.wordByWord,
               settings.showArabicText,
               settings.isHafsDisplay,
-              !beginner,
               comparisonQiraahOverride == nil else { return nil }
 
         let raw = ayah.rawArabicText(surahId: surah.id, qiraahOverride: nil)
@@ -546,8 +551,18 @@ struct AyahRow: View, Equatable {
             surah: surah.id,
             ayah: ayah.id,
             rawText: raw,
-            displayText: displayText
+            displayText: words
         )
+    }
+
+    /// The words the word features count, for the text on screen: the text itself, or under Beginner
+    /// Mode its unspaced copy, whose word N is the spaced text's word N
+    /// (`WordTokens.ranges(in:beginnerSpaced:)`). Nil when the two count their words differently, so no
+    /// meaning, tap or recited word can land on the wrong one.
+    private func beginnerWords(shown: String, beginner: Bool) -> String? {
+        guard beginner else { return shown }
+        let plain = arabicDisplayText(beginner: false)
+        return WordTokens.ranges(in: shown, beginnerSpaced: true).count == WordTokens.count(in: plain) ? plain : nil
     }
 
     /// The per-word transliteration for the inline study layout, aligned with `wordByWordGlosses`.
@@ -751,10 +766,10 @@ struct AyahRow: View, Equatable {
     /// keeps this renderer too (same reasoning as `wordByWordGlosses`); they only take the tap.
     /// The card shows the riwayah's rules and the aligned Hafs counterpart instead of a gloss -
     /// there is no gloss pack for non-Hafs texts.
-    private func riwayahWordTapTag(beginner: Bool) -> String? {
+    private func riwayahWordTapTag(words: String?) -> String? {
         guard settings.wordByWordMeanings,
               settings.showArabicText,
-              !beginner else { return nil }
+              words != nil else { return nil }
         let raw = comparisonQiraahOverride ?? (settings.displayQiraahForArabic ?? "")
         let tag = Settings.Riwayah.canonicalTag(raw == "Hafs" ? "" : raw)
         guard !tag.isEmpty, QiraahTajweedStore.shared.isAvailable(tag: tag) else { return nil }
@@ -1338,9 +1353,10 @@ struct AyahRow: View, Equatable {
                                 requestSheet(.secondary(.share))
                             }
                         ) {
-                            // The ayah's reference, as the hadith menu names its hadith (2026-12-13).
-                            Text("\(surah.displayName) \(surah.id):\(ayah.id)")
-                                .foregroundStyle(.secondary)
+                            // No title row, as the hadith ⋯ has none: the reference is on the pill
+                            // beside the ⋯ (Abu, 2026-12-13, chose to drop the hadith menu's title to
+                            // fit Highlight; the two reader menus stay alike). The bookmark-row,
+                            // daily and list-row menus keep theirs, on both sides.
 
                             // The same list every other ayah menu shows (user rule 2026-09-05: the Quran
                             // tab's long press, this menu and the page's sheet offer the same actions),
@@ -1795,6 +1811,9 @@ struct AyahRow: View, Equatable {
                     ?? arabicDiffText(displayText: arabicSource, beginner: beginner)
 
                 #if os(iOS)
+                // The words the word features count: under Beginner Mode the unspaced copy (see
+                // `beginnerWords`), nil where it cannot be lined up with the spaced text.
+                let wordSource = beginnerWords(shown: arabicSource, beginner: beginner)
                 // The recited word (WordHighlight.swift) reaches the renderers through this host, which
                 // subscribes only while this is the playing row: a word tick re-renders this block of
                 // this row and nothing else.
@@ -1802,7 +1821,8 @@ struct AyahRow: View, Equatable {
                 // As this row's renderers number the tokens; nil when the row's tokens do not match the
                 // source's count (beginner spacing, a text numbered otherwise), so no wrong word lights.
                 let playingToken: Int? = playingWord.flatMap {
-                    QuranWords.tokenIndex(ofWord: $0.index, in: arabicSource, expecting: $0.count)
+                    QuranWords.tokenIndex(ofWord: $0.index, in: arabicSource, expecting: $0.count,
+                                          beginnerSpaced: beginner)
                 }
                 // The search look the word renderers share with the one-Text snippet: the term's
                 // words (from the snippet's own match ladder) plus the cross-language spans, in the
@@ -1827,14 +1847,14 @@ struct AyahRow: View, Equatable {
                 let wordTapsAllowed = !isSelecting && !hasTerm && !testHidesRecitation
                 // On a matched row the accent spans win over tajweed (the snippet's priority).
                 let wordPreStyled = searchActive ? nil : preStyled
-                if let glosses = wordByWordGlosses(displayText: arabicSource, beginner: beginner) {
+                if let glosses = wordByWordGlosses(words: wordSource), let wordSource {
                     // The card opens from a word only with "Tap a Word for Its Meaning" on; the
                     // study layout below still draws its glosses without it.
                     let selectWord: ((Int) -> Void)? = settings.wordByWordMeanings && wordTapsAllowed ? { index in
                         WordCardTrace.stamp("request")
                         requestSheet(.word(TappedWord(
                             index: index,
-                            word: WordTokens.tokens(in: arabicSource)[index],
+                            word: WordTokens.tokens(in: wordSource)[index],
                             meaning: glosses[index],
                             total: glosses.count
                         )))
@@ -1853,7 +1873,7 @@ struct AyahRow: View, Equatable {
                             glosses: glosses,
                             highlightAllahNames: choices.highlightAllah,
                             showsGlosses: settings.wordByWordInlineTranslation,
-                            transliterations: wordByWordTransliterations(displayText: arabicSource),
+                            transliterations: wordByWordTransliterations(displayText: wordSource),
                             selectedWord: openWordIndex,
                             onSelectWord: selectWord,
                             searchPaint: searchActive
@@ -1862,7 +1882,8 @@ struct AyahRow: View, Equatable {
                                     normalizedQuery: HighlightedSnippet.normalizeForSearchText(highlightQuery, trimWhitespace: true)
                                 )
                                 : nil,
-                            playingWord: playingToken
+                            playingWord: playingToken,
+                            beginnerSpacing: beginner
                         )
                         .id(tajweedAnimationKey)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -1882,6 +1903,7 @@ struct AyahRow: View, Equatable {
                             glosses: glosses,
                             highlightAllahNames: choices.highlightAllah,
                             highlightRanges: searchRanges,
+                            beginnerSpacing: beginner,
                             selectedWord: openWordIndex,
                             playingWord: playingToken,
                             onSelectWord: selectWord ?? { _ in }
@@ -1899,7 +1921,7 @@ struct AyahRow: View, Equatable {
                                   target.surah == surah.id, target.ayah == ayah.id,
                                   let idx = Self.debugWordCardIndex else { return }
                             Self.debugWordCardIndex = nil
-                            let tokens = WordTokens.tokens(in: arabicSource)
+                            let tokens = WordTokens.tokens(in: wordSource)
                             guard tokens.indices.contains(idx), glosses.indices.contains(idx) else { return }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                                 requestSheet(.word(TappedWord(
@@ -1909,7 +1931,7 @@ struct AyahRow: View, Equatable {
                         }
                     #endif
 
-                } else if let riwayahTag = riwayahWordTapTag(beginner: beginner) {
+                } else if let riwayahTag = riwayahWordTapTag(words: wordSource), let wordSource {
                     // Non-Hafs word tap: same tappable TextKit rendering, no glosses - the tap opens
                     // the riwayah word card (this riwayah's rules + the Hafs counterpart) instead.
                     WordByWordText(
@@ -1924,11 +1946,12 @@ struct AyahRow: View, Equatable {
                         alwaysTappable: true,
                         highlightAllahNames: choices.highlightAllah,
                         highlightRanges: searchRanges,
+                        beginnerSpacing: beginner,
                         selectedWord: openRiwayahWordIndex,
                         playingWord: playingToken,
                         onSelectWord: { index in
                             guard wordTapsAllowed else { return }
-                            let tokens = WordTokens.tokens(in: arabicSource)
+                            let tokens = WordTokens.tokens(in: wordSource)
                             guard tokens.indices.contains(index) else { return }
                             requestSheet(.riwayahWord(RiwayahTappedWord(
                                 index: index,
@@ -1948,7 +1971,7 @@ struct AyahRow: View, Equatable {
                               target.surah == surah.id, target.ayah == ayah.id else { return }
                         if let idx = Self.debugWordCardIndex {
                             Self.debugWordCardIndex = nil
-                            let tokens = WordTokens.tokens(in: arabicSource)
+                            let tokens = WordTokens.tokens(in: wordSource)
                             if tokens.indices.contains(idx) {
                                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                                     requestSheet(.riwayahWord(RiwayahTappedWord(
@@ -1977,7 +2000,10 @@ struct AyahRow: View, Equatable {
                                   beginner: beginner, suffixFont: suffixFont,
                                   highlightQuery: highlightQuery, matchedArabic: matchedArabic,
                                   extraRanges: crossArabic,
-                                  washRanges: playingToken.map { [WordTokens.ranges(in: arabicSource)[$0]] } ?? [])
+                                  washRanges: playingToken.flatMap { token in
+                                      let ranges = WordTokens.ranges(in: arabicSource, beginnerSpaced: beginner)
+                                      return ranges.indices.contains(token) ? [ranges[token]] : nil
+                                  } ?? [])
                 }
                 }
                 #else
@@ -2447,6 +2473,15 @@ struct AyahRow: View, Equatable {
                 } label: {
                     Label("See Tafsir", systemImage: "text.book.closed")
                 }
+            }
+
+            // About this Surah, where the ayah sheet has it (Abu, 2026-12-13: "Also have a button for
+            // Surah info"); the surah header's info button opens the same sheet.
+            Button {
+                settings.hapticFeedback()
+                requestSheet(.secondary(.surahInfo))
+            } label: {
+                Label("Surah Info", systemImage: "info.circle")
             }
 
             studyMenu(canShowTafsir: canShowTafsir)

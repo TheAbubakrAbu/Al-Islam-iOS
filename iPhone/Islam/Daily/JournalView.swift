@@ -590,7 +590,11 @@ struct JournalView: View {
 
                 let groups = shown.groups
                 ForEach(Array(groups.enumerated()), id: \.offset) { _, group in
-                    Section(header: Text(group.title)) {
+                    // Pinned entries, then a section per day (Design Grammar section 9: every header on a
+                    // resource carries a symbol, and a count where it lists things you open).
+                    let pinned = group.title == String(localized: "PINNED")
+                    Section(header: ResourceSectionHeader(group.title, count: group.entries.count,
+                                                          icon: pinned ? "pin" : "calendar", accentTitle: pinned)) {
                         ForEach(group.entries) { entry in
                             NavigationLink(destination: LazyDestination { JournalEntryView(entryID: entry.id) }) {
                                 entryRow(entry)
@@ -608,7 +612,8 @@ struct JournalView: View {
 
                 let notes = shown.notes
                 if !notes.isEmpty {
-                    Section(header: SectionPillHeader(title: String(localized: "NOTES ON AYAHS AND HADITHS"), count: notes.count)) {
+                    Section(header: ResourceSectionHeader(String(localized: "NOTES ON AYAHS AND HADITHS"), count: notes.count,
+                                                          icon: "text.quote")) {
                         ForEach(notes) { note in
                             marginNoteRow(note)
                         }

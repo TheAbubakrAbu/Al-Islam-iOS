@@ -19,7 +19,6 @@ import SwiftUI
 struct ProphetMiraclesView: View {
     private let settings = Settings.shared
     @State private var searchText = ""
-    @State private var openDoor: SignsAboutDoor?
     @State private var barsCollapsed = false
     #if DEBUG
     @State private var debugOpenArticle = false
@@ -111,17 +110,8 @@ struct ProphetMiraclesView: View {
     @ViewBuilder
     private func row(_ entry: Entry) -> some View {
         NavigationLink(destination: LazyDestination { ProphetMiracleArticleView(entry: entry) }) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.primary)
-
-                Text(entry.summary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 2)
+            // Looked up, not read in order: the group's symbol leads (Design Grammar section 9).
+            ResourcePageRowLabel(leading: .symbol(entry.group.systemImage), title: entry.title, caption: entry.summary)
         }
     }
 
@@ -145,36 +135,32 @@ struct ProphetMiraclesView: View {
                     }.folding(.message))
 
                     StrongestSection(
+                        noun: "Miracles",
                         items: Self.strongest,
                         footer: "The signs with the most witnesses and the plainest reports: seen by a crowd or an army, narrated by several Companions, and put in front of people who wanted them to be false. The app's own pick, not the sources'."
                     ) { row($0) }
 
                     ForEach(grouped, id: \.0.id) { group, rows in
-                        Section(header: SectionPillHeader(title: group.rawValue.uppercased(), count: rows.count,
-                                                          icon: group.systemImage)) {
+                        Section(header: ResourceSectionHeader(group.rawValue.uppercased(), count: rows.count,
+                                                              icon: group.systemImage)) {
                             ForEach(rows) { row($0) }
                         }
                     }
 
-                    // Proving Islam's chapters on the messengers (2026-10-02): the man himself, the line he
-                    // came at the end of, and the sign he was given that is still open to examination.
-                    Section(
-                        header: SectionPillHeader(title: "FROM PROVING ISLAM", count: 3, icon: "checkmark.shield"),
-                        footer: Text("Who he was before and under revelation, the one message every messenger brought, and the Quran\u{2019}s challenge that no one met.")
-                    ) {
-                        ArticleDoorRow(door: .article("ProvingProphetView"))
-                        ArticleDoorRow(door: .article("ProvingContinuationView"))
-                        ArticleDoorRow(door: .article("ProvingIjazView"))
-                    }
-
-                    AboutSignsSection(heading: "About Miracles & Prophethood",
-                                      systemImage: "staroflife",
-                                      doors: [.prophets, .prophet, .god, .provingIslam],
-                                      openDoor: $openDoor)
-
-                    Section(footer: Text("Suggested by Yaqeen Institute (\u{201C}The Physical Miracles of Prophet Muhammad\u{201D}), islammessage.org and mysalahmat.com, with their permission. The verses and narrations are quoted from the Quran and hadith collections bundled in this app.")) {
-                        EmptyView()
-                    }
+                    // Every door on to the rest of the app, closest first: Proving Islam's chapters on the same
+                    // subject, then the questions behind the library (Design Grammar section 9).
+                    AlsoInTheAppSection(
+                        doors: [
+                            .article("ProvingProphetView"),
+                            .article("ProvingContinuationView"),
+                            .article("ProvingIjazView"),
+                            .article("ProphetsView"),
+                            .article("ProphetPillarView"),
+                            .article("GodPillarView"),
+                            .provingIslam,
+                        ],
+                        footer: "Suggested by Yaqeen Institute (\u{201C}The Physical Miracles of Prophet Muhammad\u{201D}), islammessage.org and mysalahmat.com, with their permission. The verses and narrations are quoted from the Quran and hadith collections bundled in this app."
+                    )
                 } else {
                     let matches = results
                     if matches.isEmpty {
@@ -183,7 +169,7 @@ struct ProphetMiraclesView: View {
                                            symbol: "magnifyingglass", size: .page)
                         }
                     } else {
-                        Section(header: SectionPillHeader(title: "ARTICLES", count: matches.count)) {
+                        Section(header: ResourceSectionHeader("ARTICLES", count: matches.count, icon: "magnifyingglass")) {
                             ForEach(matches) { row($0) }
                         }
                     }
@@ -194,7 +180,6 @@ struct ProphetMiraclesView: View {
         // NO `article:` here: that adds the per-page "Search this article" bar, and this screen
         // is an INDEX with its own library search below - two stacked search bars.
         .englishArticle().selectableArticleList()
-        .aboutSignsDestination($openDoor)
         #if DEBUG
         // `-prophetMiracle <id>`: push that article on appear - a tap cannot be driven headlessly.
         .debugPushDestination(isPresented: $debugOpenArticle) {
@@ -209,8 +194,9 @@ struct ProphetMiraclesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                      placeholder: "Search miracles")
+            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                               placeholder: "Search miracles",
+                               share: PageShare(link: .resource("miraclesOfProphets"), title: AppLanguage.article("Miracles of the Prophets")))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)

@@ -89,7 +89,8 @@ struct DateView: View {
             }
             #endif
         }
-        .navigationTitle("Hijri Converter")
+        // The tile's name, so the screen a tile opens is titled as the tile is (Design Grammar section 9).
+        .navigationTitle("Hijri Date Converter")
         .applyConditionalListStyle()
         #if os(iOS)
         .openScreen(.hijriConverter)
@@ -113,7 +114,7 @@ struct DateView: View {
     /// list and the article. The definition is the article kit's lead card and the method note a
     /// callout, the way the Pillars & Beliefs pages open (Abu, 2026-10-03).
     private var aboutHijriSection: some View {
-        Section(header: Text("WHAT IS HIJRI?")) {
+        Section(header: ResourceSectionHeader(String(localized: "WHAT IS HIJRI?"), icon: "moon")) {
             ArticleLead(String(localized: "The Hijri calendar is the Islamic lunar calendar. It tracks months by moon cycles, so dates shift through the solar year and are primarily used for Islamic worship and sacred days."),
                         eyebrow: String(localized: "IN SHORT"))
 
@@ -163,7 +164,7 @@ struct DateView: View {
     #endif
 
     private var selectionSection: some View {
-        Section("SELECT DATE") {
+        Section(header: ResourceSectionHeader(String(localized: "SELECT DATE"), icon: "calendar")) {
             datePickerSection
             conversionPicker
         }
@@ -196,7 +197,7 @@ struct DateView: View {
     #endif
 
     private var convertedDateSection: some View {
-        Section("CONVERTED DATES") {
+        Section(header: ResourceSectionHeader(String(localized: "CONVERTED DATES"), icon: "arrow.left.arrow.right")) {
             let hijriDateText = formatted(convertedDate, using: hijriCalendar)
             let gregorianDateText = formatted(convertedDate, using: gregorianCalendar)
 

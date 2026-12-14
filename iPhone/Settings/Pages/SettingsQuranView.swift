@@ -522,7 +522,7 @@ struct SettingsQuranView: View {
             // NOT behind Advanced (Abu, 2026-10-05: "show full surah details should not be in
             // advanced settings"): it changes what every row of the main surah list shows, which is
             // the first screen of the tab, so it belongs with the ordinary options.
-            SettingsToggle(String(localized: "Show Full Surah Details"), caption: String(localized: "Ayah and page counts and more in the surah list"), isOn: $quranDisplay.showFullSurahRow)
+            SettingsToggle(String(localized: "Show Full Surah Details"), caption: String(localized: "Adds each surah's ayah count, pages and more to the surah list, not just its name."), isOn: $quranDisplay.showFullSurahRow)
 
             dailyCardsGroup
         }
@@ -554,12 +554,12 @@ struct SettingsQuranView: View {
     /// between them, while the switches of the section above each had their own.
     @ViewBuilder
     private var keepAyahSheetOpenGroup: some View {
-        SettingsToggle(String(localized: "Keep Sheet Open"), caption: String(localized: "Tafsir and other tools open over the actions"), isOn: $quranDisplay.keepAyahSheetOpen)
+        SettingsToggle(String(localized: "Keep Sheet Open"), caption: String(localized: "Tafsir and the other tools you open from an ayah's actions open on top of them, so you come back to the actions."), isOn: $quranDisplay.keepAyahSheetOpen)
 
         #if os(iOS)
-        SettingsToggle(String(localized: "Keep Sheet Open While Playing"), caption: String(localized: "Play This Ayah and Repeat Ayah leave it up"), isOn: $quranDisplay.keepAyahSheetOpenOnPlay)
+        SettingsToggle(String(localized: "Keep Sheet Open While Playing"), caption: String(localized: "Playing or repeating an ayah from its actions leaves them open instead of closing them."), isOn: $quranDisplay.keepAyahSheetOpenOnPlay)
 
-        SettingsToggle(String(localized: "Keep Screen On"), caption: String(localized: "Awake while an ayah's actions are open"), isOn: $quranDisplay.ayahSheetKeepsScreenOn)
+        SettingsToggle(String(localized: "Keep Screen On"), caption: String(localized: "Stops the screen dimming or locking while an ayah's actions are open."), isOn: $quranDisplay.ayahSheetKeepsScreenOn)
         #endif
     }
 
@@ -569,13 +569,13 @@ struct SettingsQuranView: View {
     /// lives in Islam Settings, Libraries: the word left this tab for the Islam tab's TODAY section
     /// (Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam").
     private var dailyCardsGroup: some View {
-        SettingsToggle(String(localized: "Show Ayah of the Day"), caption: String(localized: "A new ayah atop the Quran tab each day"), isOn: $quranDisplay.showAyahOfTheDay)
+        SettingsToggle(String(localized: "Show Ayah of the Day"), caption: String(localized: "A different ayah at the top of the Quran tab every day, to read and reflect on."), isOn: $quranDisplay.showAyahOfTheDay)
     }
 
     #if os(iOS) && HAS_ADHAN
     /// When the daily cards turn over, on Reading View's More Options page.
     private var fajrTurnoverToggle: some View {
-        SettingsToggle(String(localized: "Daily Cards Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
+        SettingsToggle(String(localized: "Daily Cards Turn Over at Fajr"), caption: String(localized: "Every daily card in the app, on every tab, changes at Fajr instead of at midnight."), isOn: $systemSettings.dailyRolloverAtFajr)
             .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
     }
     #endif
@@ -588,7 +588,7 @@ struct SettingsQuranView: View {
         let inList = ReaderLayout.list.isOnScreen(settings)
         return SettingsToggle(String(localized: "Show Similar Ayah Counts"),
                               caption: inList
-                                  ? String(localized: "Beside each ayah: how many ayahs are like it")
+                                  ? String(localized: "Shows beside each ayah how many ayahs are worded like it, and in how many surahs.")
                                   : ReaderLayout.list.elsewhereCaption,
                               isOn: $quranDisplay.showSimilarAyahCounts)
             .disabled(!inList)
@@ -600,7 +600,7 @@ struct SettingsQuranView: View {
         let inList = ReaderLayout.list.isOnScreen(settings)
         return SettingsToggle(String(localized: "Show Page and Juz Dividers"),
                               caption: inList
-                                  ? String(localized: "Marks where each mushaf page and juz begins")
+                                  ? String(localized: "Draws a line in the list where each page of the printed mushaf and each juz begins.")
                                   : ReaderLayout.list.elsewhereCaption,
                               isOn: pageJuzDividers)
             .disabled(!inList)
@@ -697,9 +697,11 @@ struct SettingsQuranView: View {
     /// are: the glosses are indexed against Hafs an Asim's wording, and beginner mode's
     /// letter-spacing breaks the word boundaries they are counted in - so the toggles go dead
     /// (rather than silently doing nothing) in those modes.
+    /// Beginner Mode no longer turns the two off (Abu, 2026-12-13: "Word by word and beginner mode are
+    /// mutually exclusive"): the spaced text still parts into its words (`WordTokens.ranges(in:
+    /// beginnerSpaced:)`), so each word keeps its meaning, its card and its light while recited.
     private var wordFeaturesAvailable: Bool {
-        settings.showArabicText && settings.isHafsDisplay
-            && !settings.beginnerMode && WordByWordStore.isBundled
+        settings.showArabicText && settings.isHafsDisplay && WordByWordStore.isBundled
     }
 
     /// Tap a word to open its card. Its own row: it shares the gloss pack with the study layout
@@ -715,8 +717,8 @@ struct SettingsQuranView: View {
 
             SettingsToggle(String(localized: "Tap a Word for Its Meaning"),
                            caption: canRenderNow || !settings.showArabicText
-                               ? String(localized: "Tap a word twice to study it. Works offline.")
-                               : String(localized: "Hafs an Asim only, with Beginner Mode off"),
+                               ? String(localized: "Tap a word to see what it means. Tap it twice for its study card. Works offline.")
+                               : String(localized: "Hafs an Asim only"),
                            isOn: binding)
                 .disabled(!canRenderNow)
                 .onChange(of: settings.wordByWordMeanings) { enabled in
@@ -748,8 +750,8 @@ struct SettingsQuranView: View {
                        caption: !inList
                            ? ReaderLayout.list.elsewhereCaption
                            : canRenderNow || !settings.showArabicText
-                               ? String(localized: "Each word's meaning and sound beneath it")
-                               : String(localized: "Hafs an Asim only, with Beginner Mode off"),
+                               ? String(localized: "Sets each ayah out word by word, with every word's meaning and pronunciation beneath it.")
+                               : String(localized: "Hafs an Asim only"),
                        isOn: inlineBinding)
             .disabled(!canRenderNow || !inList)
             .onChange(of: settings.wordByWordInline) { enabled in
@@ -774,9 +776,21 @@ struct SettingsQuranView: View {
             .disabled(!settings.showTransliteration && !settings.showEnglishSaheeh && !settings.showEnglishMustafa)
     }
 
+    @ViewBuilder
     private var highlightAllahGroup: some View {
-        SettingsToggle(String(localized: "Highlight Allah"), caption: String(localized: "The name of Allah in red throughout the Quran"), isOn: $quranDisplay.highlightAllahNames)
+        #if os(iOS)
+        SettingsPreviewToggle(String(localized: "Highlight Allah"),
+                              caption: String(localized: "Draws the name of Allah in red wherever it appears in the Quran."),
+                              isOn: $quranDisplay.highlightAllahNames,
+                              offAttributed: AttributedString(Self.tashkeelSample),
+                              onAttributed: Text.islamHighlighted(Self.tashkeelSample, highlightAllah: true)
+                                  ?? AttributedString(Self.tashkeelSample),
+                              fontName: previewQuranFace, size: previewArabicSize)
             .disabled(!settings.showArabicText)
+        #else
+        SettingsToggle(String(localized: "Highlight Allah"), isOn: $quranDisplay.highlightAllahNames)
+            .disabled(!settings.showArabicText)
+        #endif
     }
 
     /// The switch, then the door to its colors, a row each (2026-11-25: they shared one row, so the
@@ -792,8 +806,24 @@ struct SettingsQuranView: View {
             set: { settings.showTajweedColors = $0 }
         )
 
+        #if os(iOS)
+        if let painted = tajweedPreviewSample {
+            SettingsPreviewToggle(String(localized: "Show Tajweed Colors"),
+                                  caption: String(localized: "Colors the letters a tajweed rule applies to, so you see how to recite them."),
+                                  isOn: tajweedToggleBinding,
+                                  offAttributed: AttributedString(String(painted.characters)), onAttributed: painted,
+                                  fontName: previewQuranFace, size: previewArabicSize)
+                .disabled(!tajweedCanRenderNow)
+        } else {
+            SettingsToggle(String(localized: "Show Tajweed Colors"),
+                           caption: String(localized: "Colors the letters a tajweed rule applies to, so you see how to recite them."),
+                           isOn: tajweedToggleBinding)
+                .disabled(!tajweedCanRenderNow)
+        }
+        #else
         SettingsToggle(String(localized: "Show Tajweed Colors"), isOn: tajweedToggleBinding)
             .disabled(!tajweedCanRenderNow)
+        #endif
 
         #if os(iOS)
         NavigationLink(destination: LazyDestination { TajweedLegendView(showsDismissButton: false, opensFullLegend: true) }) {
@@ -845,18 +875,32 @@ struct SettingsQuranView: View {
     // "Hide Arabic Dots" until 2026-11-25.
     @ViewBuilder
     private var cleanArabicTextToggles: some View {
-        SettingsToggle(String(localized: "Hide Tashkeel and Signs"), caption: String(localized: "No vowels or signs. Not recommended."), isOn: $quranDisplay.cleanArabicText)
+        // Each over its Off and On preview in the reader's own face and size (Abu, 2026-12-13).
+        SettingsPreviewToggle(String(localized: "Hide Tashkeel and Signs"),
+                              caption: String(localized: "Takes off the vowel marks and the mushaf's signs, leaving bare letters. Not recommended for reciting."),
+                              isOn: $quranDisplay.cleanArabicText,
+                              off: Self.tashkeelSample, on: Self.tashkeelSample.removingArabicDiacriticsAndSigns,
+                              fontName: previewQuranFace, size: previewArabicSize)
 
         // No `.settingsDependent()` rail any more: that indent marks a row as belonging to the
         // one above it, which is exactly the relationship this row no longer has.
-        SettingsToggle(String(localized: "Hide Dots"), caption: String(localized: "Letters without dots, as the first mushafs"), isOn: $quranDisplay.removeArabicDots)
+        SettingsPreviewToggle(String(localized: "Hide Dots"),
+                              caption: String(localized: "Draws the letters without their dots, the way the first mushafs were written."),
+                              isOn: $quranDisplay.removeArabicDots,
+                              off: Self.dotsSample, on: Self.dotsSample.removingArabicDots,
+                              fontName: previewQuranFace, size: previewArabicSize)
 
         // How each ayah's Arabic ends (Abu, 2026-12-01: "a setting off by default where instead of at
         // the end of an ayah in arabic its arabic make it english"). Every reader, the ayah sheet and
         // Share Ayah follow it (`AyahNumberGlue.number`); the printed mushaf's numbers are its own.
         // The caption names no bracket or Arabic digit: in a left-to-right line the bidi algorithm
         // turned "﴿1﴾" inside out and "١, ٢, ٣" into "٣ ,٢ ,١".
-        SettingsToggle(String(localized: "English Ayah Numbers"), caption: String(localized: "Instead of Arabic numbers in a ring"), isOn: $quranDisplay.westernAyahNumbers)
+        SettingsPreviewToggle(String(localized: "English Ayah Numbers"),
+                              caption: String(localized: "Ends each ayah with its number in English digits instead of Arabic ones in a ring."),
+                              isOn: $quranDisplay.westernAyahNumbers,
+                              off: Self.ayahNumberSample + AyahNumberGlue.suffix(AyahNumberGlue.number(1, western: false)),
+                              on: Self.ayahNumberSample + AyahNumberGlue.suffix(AyahNumberGlue.number(1, western: true)),
+                              fontName: previewQuranFace, size: previewArabicSize)
     }
 
     private var arabicFontPicker: some View {
@@ -906,12 +950,17 @@ struct SettingsQuranView: View {
     @ViewBuilder
     private var lastYaaDotsToggle: some View {
         if Settings.isUthmaniArabicFont(settings.fontArabic) {
-            SettingsToggle(String(localized: "Dots Under the Last Yaa"),
-                           caption: String(localized: "Draws the dots the Madinah mushaf leaves off"),
-                           isOn: Binding(
-                            get: { settings.fontArabic == Settings.hafsUthmaniProseFontName },
-                            set: { settings.fontArabic = $0 ? Settings.hafsUthmaniProseFontName : Settings.hafsUthmaniFontName }
-                           ))
+            // فِي ٱلۡأَرۡضِ (2:11): the yaa of فِي, in both faces.
+            SettingsPreviewToggle(String(localized: "Dots Under the Last Yaa"),
+                                  caption: String(localized: "The Madinah mushaf writes a yaa at the end of a word without its two dots. This puts them back."),
+                                  isOn: Binding(
+                                    get: { settings.fontArabic == Settings.hafsUthmaniProseFontName },
+                                    set: { settings.fontArabic = $0 ? Settings.hafsUthmaniProseFontName : Settings.hafsUthmaniFontName }
+                                  ),
+                                  off: Self.lastYaaSample, on: Self.lastYaaSample,
+                                  fontName: Settings.hafsUthmaniFontName,
+                                  onFontName: Settings.drawableArabicFontName(Settings.hafsUthmaniProseFontName),
+                                  size: previewArabicSize)
         }
     }
     #endif
@@ -921,22 +970,25 @@ struct SettingsQuranView: View {
     @ViewBuilder
     private var hijaziMarkStylePicker: some View {
         if Settings.isHijaziFontName(settings.fontArabic) {
+            #if os(iOS)
+            // Tiles, each mark style drawing the same word (Abu, 2026-12-13: previews everywhere).
             VStack(alignment: .leading, spacing: 8) {
-                Picker("Hijazi Marks", selection: $quranDisplay.fontArabic) {
-                    ForEach(Settings.HijaziMarkStyle.allCases) { style in
-                        Text(style.label).tag(style.fontName)
-                    }
-                }
-                #if os(iOS)
-                .pickerStyle(SegmentedPickerStyle())
-                #endif
-                .disabled(!settings.showArabicText)
-
-                #if os(iOS)
-                SettingsCaption(String(localized: "Same letters, different vowel marks"))
-                    .padding(.vertical, 2)
-                #endif
+                SettingsControlLabel(title: String(localized: "Hijazi Marks"),
+                                     caption: String(localized: "The same Hijazi letters with three kinds of vowel marks. Dot Vowels writes them as dots, as the earliest mushafs did."))
+                SettingsPreviewTiles(Settings.HijaziMarkStyle.allCases.map { style in
+                    SettingsPreviewSample(style.fontName, label: style.label, text: Self.hijaziMarksSample,
+                                          fontName: style.fontName)
+                }, selected: settings.fontArabic, size: previewArabicSize) { settings.fontArabic = $0 }
             }
+            .disabled(!settings.showArabicText)
+            #else
+            Picker("Hijazi Marks", selection: $quranDisplay.fontArabic) {
+                ForEach(Settings.HijaziMarkStyle.allCases) { style in
+                    Text(style.label).tag(style.fontName)
+                }
+            }
+            .disabled(!settings.showArabicText)
+            #endif
         }
     }
 
@@ -951,6 +1003,18 @@ struct SettingsQuranView: View {
         if settings.usesUthmaniArabicFont {
             let showQiraah = settings.showQiraahDetails
             VStack(alignment: .leading, spacing: 8) {
+                #if os(iOS)
+                // Tiles, one word in each script: the faa and qaaf of يُنفِقُونَ are where they differ
+                // most (the Maghribi faa has its dot below, the qaaf one dot above).
+                SettingsControlLabel(title: String(localized: "Uthmani Script"),
+                                     caption: String(localized: "The shape of the letters. Maghribi, the North African script, puts the faa's dot below and gives the qaaf one dot."))
+                SettingsPreviewTiles(Settings.ArabicScriptStyle.options(showQiraah: showQiraah).map { style in
+                    SettingsPreviewSample(style, label: style.label, text: Self.scriptSample,
+                                          fontName: Settings.quranArabicFontName(selectedFontName: settings.fontArabic,
+                                                                                 qiraah: settings.displayQiraahForArabic,
+                                                                                 style: style))
+                }, selected: settings.arabicScriptStyle, size: previewArabicSize) { settings.arabicScriptStyle = $0 }
+                #else
                 Picker("Uthmani Script", selection: Binding(
                     get: { settings.arabicScriptStyle },
                     set: { newValue in
@@ -962,8 +1026,6 @@ struct SettingsQuranView: View {
                         Text(style.label).tag(style)
                     }
                 }
-                #if os(iOS)
-                .pickerStyle(SegmentedPickerStyle())
                 #endif
 
                 SettingsCaption(settings.arabicScriptStyle.detail(namingRiwayat: showQiraah))
@@ -1038,6 +1100,17 @@ struct SettingsQuranView: View {
     /// precomputed (WaslSigns.swift), so the picker only changes which splice the rows apply.
     private var waslSignPicker: some View {
         VStack(alignment: .leading, spacing: 8) {
+            #if os(iOS)
+            // Tiles in the Quran face (Abu, 2026-12-13: "dot versus saad for hamzatul wasl use Arabic
+            // font"): the divine name as each choice writes it. Follow the Print shows what the
+            // riwayah on screen prints, so on Hafs it is the saad.
+            SettingsControlLabel(title: String(localized: "Hamzat al-Wasl"),
+                                 caption: String(localized: "The sign on a connecting alef, the one you pass over when you join words."))
+            SettingsPreviewTiles(Settings.WaslSignStyle.allCases.map { style in
+                SettingsPreviewSample(style, label: style.label, text: waslSample(for: style),
+                                      fontName: waslSampleFontName(for: style))
+            }, selected: settings.waslSignStyle, size: previewArabicSize) { settings.waslSignStyle = $0 }
+            #else
             Picker("Hamzat al-Wasl", selection: Binding(
                 get: { settings.waslSignStyle },
                 set: { newValue in
@@ -1049,20 +1122,76 @@ struct SettingsQuranView: View {
                     Text(style.label).tag(style)
                 }
             }
-            #if os(iOS)
-            .pickerStyle(SegmentedPickerStyle())
             #endif
-
-            HStack(spacing: 28) {
-                waslSignPreview("\u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}", label: Settings.WaslSignStyle.saad.label)
-                waslSignPreview("\u{0627}\u{0650}\u{06EC}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}", label: Settings.WaslSignStyle.dot.label)
-            }
-            .frame(maxWidth: .infinity)
 
             SettingsCaption(settings.waslSignStyle.detail)
         }
         .disabled(!settings.showArabicText)
     }
+
+    /// ٱللَّهِ with the saad on its alef, and the Maghribi spelling: a bare alef carrying the kasra you
+    /// arrive on, with the dot that says to start it with a fatha.
+    private static let waslSaadSample = "\u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
+    private static let waslDotSample = "\u{0627}\u{0650}\u{06EC}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
+
+    /// The word as `style` writes it for the riwayah on screen.
+    private func waslSample(for style: Settings.WaslSignStyle) -> String {
+        switch style {
+        case .saad: return Self.waslSaadSample
+        case .dot: return Self.waslDotSample
+        case .print:
+            let printsDot = settings.quranArabicFontName(for: settings.displayQiraahForArabic) == Settings.warshUthmaniFontName
+                || Settings.dotWaslRiwayahTags.contains(
+                    Settings.normalizeLegacyRiwayahTag(settings.displayQiraahForArabic ?? Settings.Riwayah.hafsTag))
+            return printsDot ? Self.waslDotSample : Self.waslSaadSample
+        }
+    }
+
+    /// The reader's Quran face, except that the saad needs a face that has it (the Warsh face has no
+    /// glyph for U+0671, so the Saad tile borrows the Hafs one there).
+    private func waslSampleFontName(for style: Settings.WaslSignStyle) -> String {
+        let face = settings.quranArabicFontName(for: settings.displayQiraahForArabic)
+        if face == Settings.warshUthmaniFontName, waslSample(for: style) == Self.waslSaadSample {
+            return Settings.hafsUthmaniFontName
+        }
+        return face
+    }
+
+    /// The face every Off and On preview draws in: the reader's own.
+    private var previewQuranFace: String {
+        settings.quranArabicFontName(for: settings.displayQiraahForArabic)
+    }
+
+    /// بِسۡمِ ٱللَّهِ (1:1): Hide Tashkeel and Highlight Allah.
+    private static let tashkeelSample = "\u{0628}\u{0650}\u{0633}\u{06E1}\u{0645}\u{0650} \u{0671}\u{0644}\u{0644}\u{0651}\u{064E}\u{0647}\u{0650}"
+    /// بِٱلۡغَيۡبِ (2:3): Hide Dots, five dotted letters in one word.
+    private static let dotsSample = "\u{0628}\u{0650}\u{0671}\u{0644}\u{06E1}\u{063A}\u{064E}\u{064A}\u{06E1}\u{0628}\u{0650}"
+    /// ٱلرَّحۡمَٰنِ (1:3): Beginner Mode.
+    private static let beginnerSample = "\u{0671}\u{0644}\u{0631}\u{0651}\u{064E}\u{062D}\u{06E1}\u{0645}\u{064E}\u{0670}\u{0646}\u{0650}"
+    /// ٱلرَّحِيمِ, the last word of 1:1: English Ayah Numbers, with the number 1 after it.
+    private static let ayahNumberSample = "\u{0671}\u{0644}\u{0631}\u{0651}\u{064E}\u{062D}\u{0650}\u{064A}\u{0645}\u{0650}"
+
+    #if os(iOS)
+    /// وَلَا ٱلضَّآلِّينَ, the end of 1:7, painted as the reader paints it: the Show Tajweed Colors
+    /// preview. Nil when the ayah or its paint is missing (the switch then shows alone).
+    private var tajweedPreviewSample: AttributedString? {
+        guard let ayah = QuranData.shared.ayah(surah: 1, ayah: 7) else { return nil }
+        let text = ayah.rawArabicText(surahId: 1, qiraahOverride: "")
+        guard let painted = TajweedStore.shared.attributedText(surah: 1, ayah: 7, text: text) else { return nil }
+        let characters = Array(painted.characters)
+        let spaces = characters.indices.filter { characters[$0] == " " }
+        guard spaces.count >= 2 else { return nil }
+        let start = painted.index(painted.startIndex, offsetByCharacters: spaces[spaces.count - 2] + 1)
+        return AttributedString(painted[start...])
+    }
+    #endif
+
+    /// فِي ٱلۡأَرۡضِ (2:11), the preview of Dots Under the Last Yaa: فِي ends in a yaa.
+    private static let lastYaaSample = "\u{0641}\u{0650}\u{064A} \u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650}"
+    /// ٱلۡحَمۡدُ (1:2), the Hijazi marks' preview: a fatha, a damma and two sukuns.
+    private static let hijaziMarksSample = "\u{0671}\u{0644}\u{06E1}\u{062D}\u{064E}\u{0645}\u{06E1}\u{062F}\u{064F}"
+    /// يُنفِقُونَ (2:3), the scripts' preview: a faa and a qaaf.
+    private static let scriptSample = "\u{064A}\u{064F}\u{0646}\u{0641}\u{0650}\u{0642}\u{064F}\u{0648}\u{0646}\u{064E}"
 
     /// The Arabic size the previews outside the SIZE section draw at: the slider's while its thumb is
     /// down, the setting otherwise (the watch's slider previews in its own sample line).
@@ -1091,7 +1220,11 @@ struct SettingsQuranView: View {
     }
 
     private var beginnerModeGroup: some View {
-        SettingsToggle(String(localized: "Enable Arabic Beginner Mode"), caption: String(localized: "A space between letters, for new readers"), isOn: $quranDisplay.beginnerMode)
+        SettingsPreviewToggle(String(localized: "Enable Arabic Beginner Mode"),
+                              caption: String(localized: "Puts a space between the letters of every word, so a new reader can tell each one apart."),
+                              isOn: $quranDisplay.beginnerMode,
+                              off: Self.beginnerSample, on: Self.beginnerSample.beginnerSpaced,
+                              fontName: previewQuranFace, size: previewArabicSize)
             .disabled(!settings.showArabicText)
     }
 
@@ -1188,7 +1321,9 @@ struct SettingsQuranView: View {
     @ViewBuilder
     private var qiraahSection: some View {
         Section {
-            SettingsToggle(String(localized: "Show Riwayah / Qiraah"), isOn: showQiraahDetailsBinding)
+            SettingsToggle(String(localized: "Show Riwayah / Qiraah"),
+                           caption: String(localized: "Read the Quran in the other recognized readings besides Hafs an Asim, and compare them."),
+                           isOn: showQiraahDetailsBinding)
                 // On the switch that asks, so the dialog comes out of it (Abu, 2026-12-12).
                 .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmHideQiraahDetails, titleVisibility: .visible) {
                     Button("Yes") {
@@ -1444,7 +1579,7 @@ struct FavoritesView: View {
                 if !isListEmpty {
                     Button("Delete All") {
                         settings.hapticFeedback()
-                        withAnimation { deleteAll() }
+                        confirmDeleteAll()
                     }
                     .foregroundColor(.red)
                 }
@@ -1487,6 +1622,19 @@ struct FavoritesView: View {
         case .ayah: return settings.bookmarkedAyahs.isEmpty
         case .letter: return settings.favoriteLetters.isEmpty
         case .khatm: return settings.khatmCompletedAyahCount == 0
+        }
+    }
+
+    /// Asks first, as every removal of a saved mark does (`RemovalConfirmation`): one tap used to
+    /// empty the list, notes and highlights included (2026-12-13, with the Hadith editor's twin).
+    private func confirmDeleteAll() {
+        let noted = type == .ayah && settings.bookmarkedAyahs.contains { !($0.note ?? "").isEmpty || $0.highlight != nil }
+        RemovalConfirmation.present(
+            title: String(localized: "Delete everything on this list?"),
+            message: noted ? String(localized: "Their notes and highlights are deleted too.") : String(localized: "This cannot be undone."),
+            confirmTitle: String(localized: "Delete All")
+        ) {
+            deleteAll()
         }
     }
 
@@ -1723,6 +1871,35 @@ private struct MurattalSectionHeader: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 }
+
+#if os(iOS)
+private extension View {
+    /// Who recites now, as a grey line under the reciter list's title (Abu, 2026-12-13: "for choose
+    /// reciter tell me who the current reciter is"): the menus' Choose Reciter row carries the same line
+    /// (`ReciterCaptionedMenuLabel`), and the list's checkmark can be a long scroll away. iOS 26's
+    /// navigation subtitle; before it, the title and the line as the bar's principal item.
+    @ViewBuilder
+    func currentReciterSubtitle(_ name: String) -> some View {
+        if #available(iOS 26.0, *) {
+            navigationSubtitle(Text(verbatim: name))
+        } else {
+            toolbar {
+                ToolbarItem(placement: .principal) {
+                    VStack(spacing: 1) {
+                        Text("Select Reciter")
+                            .font(.headline)
+                        Text(verbatim: name)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+}
+#endif
 
 struct ReciterListView: View {
     /// When `true`, dismisses the sheet (or pops navigation) after the user picks a reciter or Random.
@@ -3006,6 +3183,7 @@ struct ReciterListView: View {
         }
             .navigationTitle("Select Reciter")
             #if os(iOS)
+            .currentReciterSubtitle(settings.currentReciterDisplayName)
             // Applied BEFORE the bottom bar below it: bottom safe-area insets stack outward, so the inset
             // added first sits nearest the content and later ones go underneath it. With the bar first, the
             // Now Playing player landed UNDER it (Abu, 2026-10-07). The Quran tab's order is the same.
@@ -3310,14 +3488,30 @@ private struct ReciterRow: View, Equatable {
             && lhs.searchQuery == rhs.searchQuery
     }
 
-    /// RECITER-LIST-ONLY display name (user rule: nowhere else - Now Playing, settings rows, and every
-    /// other surface keep the bare name). The standard Murattal is both the app's default reciter and
-    /// mp3quran's plain "minsh" mushaf - the complete 1381 AH Egyptian-radio murattal-project recording -
-    /// so the list marks it apart from the archival "(1387 AH)" sibling entry.
+    /// The id of Minshawi's 1387 AH recording: the one reciter whose name carries a year.
+    private static let minshawi1387Name = "Muhammad Al-Minshawi (1387 AH)"
+
+    /// RECITER-LIST-ONLY name and caption (user rule: nowhere else; Now Playing, settings rows and
+    /// every other surface keep the stored name). Minshawi has two Hafs recordings without a style
+    /// to tell them apart: the standard Murattal, mp3quran's plain "minsh" mushaf, recorded in 1381 AH
+    /// and the app's default reciter, and a later one recorded in 1387 AH. The list used to say so in
+    /// the title, "(Default - 1381 AH)" and "(1387 AH)"; the title is now the name alone and a caption
+    /// under it says what the year and the default are (Abu, 2026-12-13: "put it as a caption and say
+    /// what that is").
     private var listDisplayName: String {
-        reciter.name == Reciter.minshawiAyahFallbackName
-            ? String(localized: "\(reciter.name) (Default - 1381 AH)")
-            : reciter.name
+        reciter.name == Self.minshawi1387Name ? "Muhammad Al-Minshawi" : reciter.name
+    }
+
+    private var listCaption: String? {
+        guard reciter.qiraah == nil else { return nil }
+        switch reciter.name {
+        case Reciter.minshawiAyahFallbackName:
+            return String(localized: "The reciter the app starts with. Recorded in 1381 AH (1961 CE).")
+        case Self.minshawi1387Name:
+            return String(localized: "Another recording of his, made in 1387 AH (1967 CE).")
+        default:
+            return nil
+        }
     }
 
     var body: some View {
@@ -3367,14 +3561,30 @@ private struct ReciterRow: View, Equatable {
                                 }
                         }
 
-                        HighlightedSnippet(
-                            source: listDisplayName,
-                            term: searchQuery,
-                            font: .subheadline,
-                            accent: accentColor.color,
-                            fg: isSelected ? accentColor.color : .primary
-                        )
-                            .multilineTextAlignment(.leading)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HighlightedSnippet(
+                                source: listDisplayName,
+                                term: searchQuery,
+                                font: .subheadline,
+                                accent: accentColor.color,
+                                fg: isSelected ? accentColor.color : .primary
+                            )
+                                .multilineTextAlignment(.leading)
+
+                            // The Settings caption's style (`SettingsCaption`): gray, wrapping. A
+                            // snippet, so a search for the year lights it here too.
+                            if let listCaption {
+                                HighlightedSnippet(
+                                    source: listCaption.localizedDigits,
+                                    term: searchQuery,
+                                    font: .caption,
+                                    accent: accentColor.color,
+                                    fg: .secondary
+                                )
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
                     }
 
                     if isDownloading {

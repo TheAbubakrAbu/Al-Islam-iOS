@@ -424,11 +424,6 @@ struct NamesView: View {
     @ObservedObject var namesData = NamesViewModel.shared
 
     @State private var searchText = ""
-    #if os(iOS)
-    /// The "About" card's single open door (one @State + one destination on the List:
-    /// every chip lives in the SAME List row, and two links in one row both fire).
-    @State private var aboutDoor: SignsAboutDoor?
-    #endif
     /// Apple Music-style bar minimization: true while scrolling down.
     @State private var barsCollapsed = false
     @State private var expandedNameNumbers = Set<Int>()
@@ -712,7 +707,7 @@ struct NamesView: View {
                     favoriteNamesSection(favorites, hasActiveSearch: hasActiveSearch, proxy: proxy)
                     #if os(iOS)
                     if !hasActiveSearch, NamesDetailsStore.isBundled {
-                        Section(header: Text("BROWSE BY THEME")) {
+                        Section(header: ResourceSectionHeader(String(localized: "BROWSE BY THEME"), icon: "tag")) {
                             NameThemeChips(active: $activeTheme)
                         }
                     }
@@ -740,10 +735,8 @@ struct NamesView: View {
                     #if os(iOS)
                     // The article FIRST: this screen is the names themselves, and the article is the
                     // half that explains what they are and what the hadith about them actually says.
-                    AboutSignsSection(heading: String(localized: "About the Names of Allah"),
-                                      systemImage: "signature",
-                                      doors: [.namesOfAllahArticle, .allah, .tawhid, .god],
-                                      openDoor: $aboutDoor)
+                    AlsoInTheAppSection(doors: [.article("NamesOfAllahPillarView"), .article("AllahPillarView"),
+                                                .article("TawhidView"), .article("GodPillarView")])
                     #endif
                 }
                 .themedListRowBackground()
@@ -776,7 +769,9 @@ struct NamesView: View {
             // screens writing one `settings.islamArabicFace` is a SETTING, not a reading control: it
             // now lives once, in Settings -> Islam Settings -> Arabic Text (Abu, 2026-09-19).
             VStack(spacing: SafeAreaInsetVStackSpacing.standard) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search the 99 Names"))
+                SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                                   placeholder: String(localized: "Search the 99 Names"),
+                                   share: PageShare(link: .resource("namesOfAllah"), title: String(localized: "99 Names of Allah")))
                     .minimizedBarStyle(barsCollapsed)
             }
             .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
@@ -787,7 +782,6 @@ struct NamesView: View {
         #endif
         .compactListSectionSpacing()
         #if os(iOS)
-        .aboutSignsDestination($aboutDoor)
         // On the LIST, not on a row: a lazy row's own sheet does not exist until it scrolls on
         // screen, and the grid puts many tiles in one row (see `NameSharePresenter`).
         .nameShareHost()
@@ -884,7 +878,7 @@ struct NamesView: View {
     }
 
     private var descriptionSection: some View {
-        Section(header: Text("DESCRIPTION")) {
+        Section(header: ResourceSectionHeader(String(localized: "DESCRIPTION"), icon: "text.alignleft")) {
             // The closing sentence explains the "First Found" labels, which only exist in apps that
             // ship the Quran, so it goes with them. Set as the screen's opening card, the article kit's
             // lead (Abu, 2026-10-03); its Highlight Allah is the same `highlightAllahNamesIslam`, read
@@ -916,7 +910,7 @@ struct NamesView: View {
     @ViewBuilder
     private func allahSection(hasActiveSearch: Bool) -> some View {
         if !hasActiveSearch {
-            Section(header: Text("ALLAH")) {
+            Section(header: ResourceSectionHeader(String(localized: "ALLAH"), icon: "signature")) {
                 VStack(alignment: .leading, spacing: 8) {
                     // The name itself, set large and centred like calligraphy on a wall, with a soft
                     // accent wash behind it - the one name the ninety-nine describe deserves the room.
@@ -1002,6 +996,7 @@ struct NamesView: View {
         let header = SectionPillHeader(
             title: hasActiveSearch ? String(localized: "NAME SEARCH RESULTS") : String(localized: "NAMES OF ALLAH"),
             count: resultCount,
+            icon: hasActiveSearch ? "magnifyingglass" : "list.number",
             // Shuffle expands and scrolls to a random name - list rows only; grid tiles carry no ids.
             onShuffle: (hasActiveSearch || settings.namesGridMode) ? nil : { shuffleToRandomName(proxy: proxy) },
             compactToggle: isWatch || settings.namesGridMode ? nil : compactNamesBinding
@@ -1250,7 +1245,7 @@ struct NamesView: View {
     @ViewBuilder
     private var finalInvocationSection: some View {
         #if HAS_QURAN
-        Section(header: Text("MOST BEAUTIFUL NAMES")) {
+        Section(header: ResourceSectionHeader(String(localized: "MOST BEAUTIFUL NAMES"), icon: "quote.opening")) {
             VStack(alignment: .leading, spacing: 10) {
                 Text.islamText(String(localized: "Call upon Allah or call upon Ar-RaHmaan (The Entirely Merciful). Whichever Name you call, to Him belong the Most Beautiful Names."), highlightAllah: settings.highlightAllahNamesIslam)
                     .font(.headline)

@@ -52,14 +52,7 @@ struct IslamLibraryView: View {
                         ResourceHeroSection(hero.folding(.message))
 
                         if home == .stories {
-                            Section {
-                                StoriesListingSwitch(listing: storiesListing,
-                                                     stories: groups.reduce(0) { $0 + $1.entries.count },
-                                                     prophets: IslamArticleCatalog.prophetGroups.reduce(0) { $0 + $1.entries.count }
-                                                        + OtherProphet.all.count) { chosen in
-                                    withAnimation(.easeInOut(duration: 0.2)) { storiesListingRaw = chosen.rawValue }
-                                }
-                            }
+                            storiesSwitch
                         }
 
                         if home == .stories && storiesListing == .prophets {
@@ -101,7 +94,7 @@ struct IslamLibraryView: View {
             .autoOpenArticle(openArticle, home: home)
             .islamSearchFilterChrome($searchFilters, isSearching: !query.isEmpty, homes: [home],
                                      kinds: [.scripture, .articles, .passages, .askAI])
-            .islamArticleIndexSearch(home.title, searchText: $searchText, barsCollapsed: $barsCollapsed,
+            .islamArticleIndexSearch(home, searchText: $searchText, barsCollapsed: $barsCollapsed,
                                      scrollTarget: scrollTarget, proxy: proxy)
         }
         .navigationTitle(home.title)
@@ -134,7 +127,7 @@ struct IslamLibraryView: View {
         // from Pillars & Beliefs and Proving Islam included (`ArticlePager`).
         let order = ArticleReadingOrder(groups)
         ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-            Section(header: SectionPillHeader(title: group.title, count: group.entries.count, icon: group.systemImage)) {
+            Section(header: ResourceSectionHeader(group.title, count: group.entries.count, icon: group.systemImage)) {
                 ForEach(Array(group.entries.enumerated()), id: \.element.id) { position, entry in
                     chapterRow(entry, number: offsets[index] + position + 1, order: order)
                 }
@@ -152,7 +145,7 @@ struct IslamLibraryView: View {
     /// of the Quran and in qiraat explorer"): the Explorer and Compare Two, the ten imams and twenty
     /// narrators, the chains, and the statistics, which opened only from inside The 10 Qiraat.
     private var qiraatToolsSection: some View {
-        Section(header: SectionPillHeader(title: "EXPLORE THE QIRAAT", count: Self.qiraatToolCount, icon: "sparkle.magnifyingglass")) {
+        Section(header: ResourceSectionHeader("EXPLORE THE QIRAAT", count: Self.qiraatToolCount, icon: "sparkle.magnifyingglass")) {
             QiraatExplorerDoors()
             QiraatStudyDoors()
         }
@@ -168,63 +161,16 @@ struct IslamLibraryView: View {
 
     private func chapterRow(_ entry: IslamArticleEntry, number: Int, order: ArticleReadingOrder) -> some View {
         NavigationLink(destination: LazyDestination { IslamArticleCatalog.destination(entry, order: order) }) {
-            HStack(alignment: .center, spacing: 12) {
-                Text(String(format: "%02d", number))
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
-                    .monospacedDigit()
-                    .foregroundColor(.white)
-                    .frame(width: 32, height: 32)
-                    .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(LinearGradient(colors: [appearance.accent.opacity(0.95), appearance.accent.opacity(0.65)],
-                                                 startPoint: .topLeading, endPoint: .bottomTrailing))
-                    )
-                    .accessibilityLabel("Chapter \(number)")
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(entry.title)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        // A prophet's first chapter: his name in Arabic (Abu: "would be nice if each prophet
-                        // has the arabi name after").
-                        if let arabic = LibraryTags.arabic(for: entry.id) {
-                            Spacer(minLength: 6)
-                            Text(arabic)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundColor(appearance.accent)
-                        }
-                    }
-
-                    if let tagline = IslamLibraryTaglines.all[entry.id] {
-                        Text(tagline)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    // Its tags (2026-11-24): a prophet's rank, lineage, book, surah, how often the Quran
-                    // names him, who he was sent to and what he is known for; every other chapter's own.
-                    let tags = LibraryTags.tags(for: entry.id)
-                    if !tags.isEmpty {
-                        LibraryTagFlow(tags: tags)
-                            .padding(.top, 3)
-                    }
-
-                    // A page another resource owns says where it lives: it opens as it is there.
-                    if entry.home != home {
-                        Text(entry.home.title.uppercased())
-                            .font(.caption2.weight(.bold))
-                            .foregroundColor(appearance.accent)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 1)
-                            .background(Capsule().fill(appearance.accent.opacity(0.14)))
-                            .padding(.top, 1)
-                    }
-                }
-            }
-            .padding(.vertical, 3)
+            // Read in order, so numbered (Design Grammar section 9). A prophet's first chapter carries his
+            // name in Arabic (Abu: "would be nice if each prophet has the arabi name after"), every chapter
+            // its tags (2026-11-24), and a page another resource owns says where it lives: it opens as it
+            // is there.
+            ResourcePageRowLabel(leading: .number(number),
+                                 title: entry.title,
+                                 arabic: LibraryTags.arabic(for: entry.id),
+                                 caption: IslamLibraryTaglines.all[entry.id],
+                                 tags: LibraryTags.tags(for: entry.id),
+                                 livesIn: entry.home != home ? entry.home.title : nil)
         }
         .id(entry.listID)
         .islamArticleRowActions(title: entry.title, copyText: nil, onScrollTo: nil)
@@ -241,15 +187,16 @@ struct IslamLibraryView: View {
         ForEach(IslamArticleCatalog.prophetGroups) { group in
             // The group's own title ("THE 25 PROPHETS NAMED IN THE QURAN") wraps to two lines beside the
             // count pill, which says the 25 already.
-            Section(header: SectionPillHeader(title: "NAMED IN THE QURAN", count: group.entries.count, icon: group.systemImage)) {
+            Section(header: ResourceSectionHeader("NAMED IN THE QURAN", count: group.entries.count, icon: group.systemImage)) {
                 ForEach(Array(group.entries.enumerated()), id: \.element.id) { position, entry in
-                    chapterRow(entry, number: position + 1, order: ArticleReadingOrder(IslamArticleCatalog.prophetGroups))
+                    chapterRow(entry, number: position + 1,
+                               order: ArticleReadingOrder(IslamArticleCatalog.prophetGroups))
                 }
             }
         }
 
         Section(
-            header: SectionPillHeader(title: "BEYOND THE 25", count: OtherProphet.all.count, icon: "person.fill.questionmark"),
+            header: ResourceSectionHeader("BEYOND THE 25", count: OtherProphet.all.count, icon: "person.fill.questionmark"),
             // An English page, like every library: said as written, not looked up in the catalog.
             footer: Text(verbatim: "A Muslim believes in every prophet Allah sent, named or not, and calls a particular person a prophet only on evidence. Each name here says how it is known: from the Quran, from the sound Sunnah, or only from the People of the Book, whose reports are neither believed nor denied.")
         ) {
@@ -263,39 +210,12 @@ struct IslamLibraryView: View {
         NavigationLink(destination: LazyDestination {
             IslamArticleCatalog.destination(id: prophet.article, section: prophet.section)
         }) {
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: "person.fill")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(appearance.accent)
-                    .frame(width: 32, height: 32)
-                    .background(
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .fill(appearance.accent.opacity(0.16))
-                    )
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(prophet.name)
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 6)
-                        Text(prophet.arabic)
-                            .font(.subheadline.weight(.medium))
-                            .foregroundColor(appearance.accent)
-                    }
-
-                    Text(prophet.line)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-
-                    LibraryTagFlow(tags: [prophet.standing.tag])
-                        .padding(.top, 3)
-                }
-            }
-            .padding(.vertical, 3)
+            // Not numbered: these names are not read in an order (Design Grammar section 9).
+            ResourcePageRowLabel(leading: .symbol("person.fill"),
+                                 title: prophet.name,
+                                 arabic: prophet.arabic,
+                                 caption: prophet.line,
+                                 tags: [prophet.standing.tag])
         }
         .id("other_prophet_\(prophet.id)")
     }
@@ -304,13 +224,29 @@ struct IslamLibraryView: View {
 
     /// The libraries and pages that carry the subject on: one section, a door each.
     private var relatedSection: some View {
-        Section(
-            header: Text("ALSO IN THE APP"),
-            footer: Text(footer)
-        ) {
-            ForEach(Array(related.enumerated()), id: \.offset) { _, door in
-                ArticleDoorRow(door: door)
+        AlsoInTheAppSection(doors: related, footer: footer)
+    }
+
+    /// Stories of the Prophets' two listings, under the hero: the system segmented control, as on every
+    /// resource with modes (the Alphabet's Letters / Learn).
+    private var storiesSwitch: some View {
+        Section {
+            Picker(AppLanguage.article("Stories of the Prophets"), selection: Binding(
+                get: { storiesListing },
+                // A plain assignment: an animated selection makes the segmented indicator slide,
+                // snap back and slide again (the rule at `SettingsQuranView.arabicFontPicker`).
+                set: { chosen in
+                    Settings.shared.hapticFeedback()
+                    storiesListingRaw = chosen.rawValue
+                }
+            )) {
+                Text(verbatim: AppLanguage.article("Stories")).tag(StoriesListing.stories)
+                Text(verbatim: AppLanguage.article("Prophets")).tag(StoriesListing.prophets)
             }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
         }
     }
 
@@ -418,61 +354,6 @@ enum StoriesListing: String, CaseIterable {
     case stories, prophets
 
     static let storageKey = "storiesOfTheProphetsListing"
-}
-
-/// The two listings side by side across the page, the one on screen filled: the article pages' Short /
-/// Full Article switch (`ArticleLengthSection`), so the two read alike.
-private struct StoriesListingSwitch: View {
-    @Environment(\.appearance) private var appearance
-
-    let listing: StoriesListing
-    let stories: Int
-    let prophets: Int
-    let choose: (StoriesListing) -> Void
-
-    var body: some View {
-        let accent = appearance.accent
-        HStack(spacing: 3) {
-            ForEach(StoriesListing.allCases, id: \.self) { segment($0, accent: accent) }
-        }
-        .padding(3)
-        .background(Capsule(style: .continuous).fill(accent.opacity(0.08)))
-        .overlay(Capsule(style: .continuous).strokeBorder(accent.opacity(0.16), lineWidth: 0.5))
-        .padding(.vertical, 2)
-        .frame(maxWidth: .infinity)
-        .articleCardRow()
-    }
-
-    private func segment(_ option: StoriesListing, accent: Color) -> some View {
-        let selected = listing == option
-        return Button {
-            guard !selected else { return }
-            Settings.shared.hapticFeedback()
-            choose(option)
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: option == .stories ? "book.pages" : "person.2.fill")
-                    .font(.footnote.weight(.semibold))
-                Text(verbatim: AppLanguage.article(option == .stories ? "Stories" : "Prophets"))
-                    .font(.subheadline.weight(.semibold))
-                Text(verbatim: "\(option == .stories ? stories : prophets)")
-                    .font(.footnote.monospacedDigit())
-                    .foregroundColor(selected ? accent.opacity(0.85) : .secondary)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .foregroundColor(selected ? accent : .secondary)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(Capsule(style: .continuous).fill(selected ? accent.opacity(0.18) : Color.clear))
-            .contentShape(Capsule(style: .continuous))
-        }
-        .buttonStyle(.borderless)
-        .accessibilityLabel(Text(verbatim: AppLanguage.article(option == .stories ? "Stories" : "Prophets")))
-        .accessibilityValue(Text(verbatim: "\(option == .stories ? stories : prophets)"))
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
 }
 
 /// A name the Prophets view lists after the 25 the Quran names: who he is, how his prophethood is known,

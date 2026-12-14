@@ -558,11 +558,16 @@ struct HadithHistoryView: View {
 
                 if !daily.isEmpty {
                     Section(header: Text("HADITH OF THE DAY, EARLIER")) {
-                        ForEach(Self.inKnownBooks(Array(daily.reversed().prefix(30)), slug: \.slug), id: \.entry.dayKey) { row in
+                        // Newest first, today on top, as the Quran's list runs (2026-12-13): the store
+                        // saves the days newest first, and a `reversed()` here put today at the bottom.
+                        ForEach(Self.inKnownBooks(Array(daily.prefix(30)), slug: \.slug), id: \.entry.dayKey) { row in
                             let entry = row.entry
+                            // The day as a caption over the row, in the Quran history's date style
+                            // ("Dec 12, 2026"); it was the raw "· 2026-12-12" after the reference.
                             historyRow(book: row.book, idInBook: entry.idInBook,
-                                       reference: HadithCatalogBook.displayReference(stored: entry.reference, slug: entry.slug) + " · " + entry.dayKey.localizedDigits,
-                                       arabic: entry.arabicPreview, english: entry.englishPreview, chapterId: nil)
+                                       reference: HadithCatalogBook.displayReference(stored: entry.reference, slug: entry.slug),
+                                       arabic: entry.arabicPreview, english: entry.englishPreview, chapterId: nil,
+                                       caption: Self.dayCaption(entry.dayKey))
                         }
                     }
                 }
@@ -612,12 +617,37 @@ struct HadithHistoryView: View {
 
     /// `time`: the row sits under its day's header, so the clock time is the whole "when" (the Quran
     /// History rows' line over the reference).
+    /// "Dec 12, 2026" for a daily day key ("2026-12-12"): the Quran history's AYAH OF THE DAY,
+    /// EARLIER captions (`QuranHistoryView.dayFormatter`, medium date, no time).
+    private static let dayFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        formatter.timeStyle = .none
+        return formatter
+    }()
+
+    static func dayCaption(_ dayKey: String) -> String {
+        let parts = dayKey.split(separator: "-").compactMap { Int($0) }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .autoupdatingCurrent
+        guard parts.count == 3,
+              let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+        else { return dayKey.localizedDigits }
+        return dayFormatter.string(from: date)
+    }
+
     private func historyRow(book: HadithCatalogBook, idInBook: Int, reference: String, arabic: String, english: String,
-                            chapterId: Int?, time: Date? = nil) -> some View {
+                            chapterId: Int?, time: Date? = nil, caption: String? = nil) -> some View {
         NavigationLink(destination: LazyDestination {
             HadithHistoryDestination(book: book, idInBook: idInBook, chapterId: chapterId)
         }) {
             VStack(alignment: .leading, spacing: 4) {
+                if let caption {
+                    Text(verbatim: caption)
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
                 if let time {
                     Text(formatHistoryTime(time))
                         .font(.caption2)

@@ -160,6 +160,11 @@ struct SettingsHadithView: View {
                 hadithPageLink(.englishText) { englishTextDestination }
             }
 
+            // MORE, as on Quran Settings: the saved items to edit in bulk (2026-12-13).
+            Section(header: Text("MORE")) {
+                hadithPageLink(.favorites) { favoritesAndBookmarksDestination }
+            }
+
             // The tab's foldable sections, a switch each (TabSections.swift): YOUR SUMMARY and ABOUT
             // HADITH & THE SUNNAH, here because a section put away from the tab comes back only here.
             TabSectionsSettingsSection(area: .hadith)
@@ -187,7 +192,43 @@ struct SettingsHadithView: View {
         case .readingView: readingViewDestination
         case .arabicText: arabicTextDestination
         case .englishText: englishTextDestination
+        case .favorites: favoritesAndBookmarksDestination
         }
+    }
+
+    /// The saved books, chapters and hadiths behind one row, a list each to edit: Quran Settings'
+    /// Favorites and Bookmarks page for the Hadith side (Abu, 2026-12-13: consistency between the
+    /// Quran and the Hadith). Hadith saves survive a settings reset as the Quran's do
+    /// (`Settings.contentStorageKeys`), so the footer is the Quran page's.
+    private var favoritesAndBookmarksDestination: some View {
+        List {
+            Group {
+                Section {
+                    hadithFavoritesLink(title: String(localized: "Edit Favorite Books"), systemImage: "star.fill", type: .book)
+                    hadithFavoritesLink(title: String(localized: "Edit Favorite Chapters"), systemImage: "star.fill", type: .chapter)
+                    hadithFavoritesLink(title: String(localized: "Edit Bookmarked Hadiths"), systemImage: "bookmark.fill", type: .hadith)
+                } header: {
+                    Text("SAVED ITEMS")
+                } footer: {
+                    Text("These are kept when you reset your settings, unless you choose to erase everything.")
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(String(localized: "Favorites and Bookmarks"))
+    }
+
+    private func hadithFavoritesLink(title: String, systemImage: String, type: HadithFavoriteType) -> some View {
+        NavigationLink {
+            LazyDestination {
+                HadithFavoritesView(type: type)
+                    .accentColor(settings.accentColor.color)
+            }
+        } label: {
+            SettingsRowLabel(title: title, systemImage: systemImage, tint: SettingsTint.hadith)
+        }
+        .tint(settings.accentColor.color)
     }
 
     private func resolveSearchDestination(_ destination: SettingsSearchEntry.Destination) -> AnyView? {
@@ -207,7 +248,7 @@ struct SettingsHadithView: View {
                     // of the Day over, and a reader looking for that looks here. One stored value.
                     // Fajr comes from the prayer calculation, which only an app with prayer times has.
                     #if HAS_ADHAN
-                    SettingsToggle(String(localized: "Daily Cards Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
+                    SettingsToggle(String(localized: "Daily Cards Turn Over at Fajr"), caption: String(localized: "Every daily card in the app, on every tab, changes at Fajr instead of at midnight."), isOn: $systemSettings.dailyRolloverAtFajr)
                         .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
                     #endif
                 }
@@ -306,7 +347,14 @@ struct SettingsHadithView: View {
                     // consistency pass): its most drastic, least recommended switch, last, under the
                     // same header and in the same words.
                     Section(header: Text("LETTERS AND MARKS")) {
-                        SettingsToggle(String(localized: "Hide Tashkeel and Signs"), caption: String(localized: "No vowels or signs. Not recommended."), isOn: $hadithSettings.hideHadithTashkeel)
+                        // Over its Off and On preview, in the hadith face and size, as on the Quran's
+                        // page (2026-12-13). الأَعْمَالُ بِالنِّيَّاتِ: actions are by their intentions.
+                        SettingsPreviewToggle(String(localized: "Hide Tashkeel and Signs"),
+                                              caption: String(localized: "Takes off the vowel marks and signs, leaving bare letters. Not recommended for new readers."),
+                                              isOn: $hadithSettings.hideHadithTashkeel,
+                                              off: Self.tashkeelSample, on: Self.tashkeelSample.removingArabicDiacriticsAndSigns,
+                                              fontName: settings.hadithArabicWantsCustomFace ? settings.nonQuranArabicFontName : Settings.systemArabicFontName,
+                                              size: CGFloat(liveArabicSize ?? hadithSettings.hadithArabicFontSize))
                     }
                 }
             }
@@ -315,6 +363,8 @@ struct SettingsHadithView: View {
         .applyConditionalListStyle()
         .navigationTitle("Arabic Text")
     }
+
+    private static let tashkeelSample = "\u{0627}\u{0644}\u{0623}\u{064E}\u{0639}\u{0652}\u{0645}\u{064E}\u{0627}\u{0644}\u{064F} \u{0628}\u{0650}\u{0627}\u{0644}\u{0646}\u{0651}\u{0650}\u{064A}\u{0651}\u{064E}\u{0627}\u{062A}\u{0650}"
 
     private var englishTextDestination: some View {
         List {
@@ -360,6 +410,173 @@ struct SettingsHadithView: View {
 
 }
 
+// MARK: - Favorites and Bookmarks (Hadith)
+
+enum HadithFavoriteType: Identifiable {
+    case book, chapter, hadith
+    var id: Self { self }
+}
+
+/// Bulk editor for the saved hadith items, the Quran's `FavoritesView` for the Hadith side (Abu,
+/// 2026-12-13): favorite books, favorite chapters and bookmarked hadiths, with swipe to delete, the
+/// pencil, and a Delete All that asks first, as every removal of a saved mark does
+/// (`RemovalConfirmation`, `FavoritesView.confirmDeleteAll`).
+struct HadithFavoritesView: View {
+    private let settings = Settings.shared
+    @ObservedObject private var userData = HadithUserData.shared
+    @State private var editMode: EditMode = .inactive
+
+    let type: HadithFavoriteType
+
+    /// A favorite chapter, resolved before the ForEach so each row is one view by its type
+    /// (see `OneRow`); a chapter whose book did not open keeps its row, named by the book.
+    private struct ChapterLine: Identifiable {
+        let key: String
+        let book: HadithCatalogBook
+        let title: String
+        var id: String { key }
+    }
+
+    private var favoriteBooks: [HadithCatalogBook] {
+        HadithCatalogBook.all.filter { userData.favoriteSlugs.contains($0.slug) }
+    }
+
+    /// In the shelf's order, then each book's chapter order.
+    private var favoriteChapters: [ChapterLine] {
+        let order = Dictionary(uniqueKeysWithValues: HadithCatalogBook.all.enumerated().map { ($1.slug, $0) })
+        return userData.favoriteChapterKeys.compactMap { key -> (line: ChapterLine, rank: Int, chapter: Int)? in
+            let parts = key.split(separator: "|")
+            guard parts.count == 2, let chapterId = Int(parts[1]),
+                  let book = HadithCatalogBook.bySlug[String(parts[0])] else { return nil }
+            let chapter = HadithStore.shared.book(book)?.chapters.first { $0.id == chapterId }
+            let title = chapter.map { $0.displayTitle(in: book) } ?? book.displayTitle
+            return (ChapterLine(key: key, book: book, title: title), order[book.slug] ?? .max, chapterId)
+        }
+        .sorted { ($0.rank, $0.chapter) < ($1.rank, $1.chapter) }
+        .map(\.line)
+    }
+
+    var body: some View {
+        List {
+            Group {
+                switch type {
+                case .book:
+                    let books = favoriteBooks
+                    if books.isEmpty {
+                        EmptyStateView("No favorite books here, long tap a book to favorite it.", symbol: "star", size: .page)
+                    } else {
+                        ForEach(books, id: \.slug) { book in
+                            savedLine(title: book.displayTitle, detail: AppLanguage.isArabicScript ? nil : book.arabicTitle,
+                                      detailIsArabic: true)
+                        }
+                        .onDelete { offsets in userData.removeFavorites(Set(offsets.map { books[$0].slug })) }
+                    }
+                case .chapter:
+                    let chapters = favoriteChapters
+                    if chapters.isEmpty {
+                        EmptyStateView("No favorite chapters here, long tap a chapter to favorite it.", symbol: "star", size: .page)
+                    } else {
+                        ForEach(chapters) { line in
+                            savedLine(title: line.title, detail: line.book.displayTitle)
+                        }
+                        .onDelete { offsets in userData.removeChapterFavorites(Set(offsets.map { chapters[$0].key })) }
+                    }
+                case .hadith:
+                    let marks = userData.bookmarksInCollectionOrder
+                    if marks.isEmpty {
+                        EmptyStateView("No bookmarked hadiths here, long tap a hadith to bookmark it.", symbol: "bookmark", size: .page)
+                    } else {
+                        ForEach(marks) { mark in
+                            savedLine(title: mark.displayReference,
+                                      detail: mark.englishPreview.flatMap { $0.isEmpty ? nil : $0 } ?? mark.preview,
+                                      titleIsAccent: true)
+                        }
+                        .onDelete { offsets in
+                            userData.removeBookmarks(Set(offsets.map { "\(marks[$0].slug)|\(marks[$0].idInBook)" }))
+                        }
+                    }
+                }
+
+                Section {
+                    if !isListEmpty {
+                        Button("Delete All") {
+                            settings.hapticFeedback()
+                            confirmDeleteAll()
+                        }
+                        .foregroundColor(.red)
+                    }
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle(title)
+        .toolbar {
+            // The Quran editor's pencil and check, no words in the bar.
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation { editMode = editMode.isEditing ? .inactive : .active }
+                } label: {
+                    Image(systemName: editMode.isEditing ? "checkmark" : "square.and.pencil")
+                        .font(.body.weight(editMode.isEditing ? .semibold : .regular))
+                }
+                .tint(settings.accentColor.color)
+                .accessibilityLabel(editMode.isEditing ? "Done" : "Edit")
+            }
+        }
+        .environment(\.editMode, $editMode)
+    }
+
+    /// One saved item: its name, and under it the Arabic title, the book, or the start of the hadith.
+    private func savedLine(title: String, detail: String?, detailIsArabic: Bool = false, titleIsAccent: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(titleIsAccent ? settings.accentColor.color : .primary)
+            if let detail, !detail.isEmpty {
+                Text(verbatim: detail)
+                    .font(detailIsArabic ? .subheadline : .footnote)
+                    .foregroundStyle(detailIsArabic ? AnyShapeStyle(settings.accentColor.color) : AnyShapeStyle(.secondary))
+                    .lineLimit(2)
+            }
+        }
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var title: String {
+        switch type {
+        case .book: return String(localized: "Favorite Books")
+        case .chapter: return String(localized: "Favorite Chapters")
+        case .hadith: return String(localized: "Bookmarked Hadiths")
+        }
+    }
+
+    private var isListEmpty: Bool {
+        switch type {
+        case .book: return userData.favoriteSlugs.isEmpty
+        case .chapter: return userData.favoriteChapterKeys.isEmpty
+        case .hadith: return userData.bookmarks.isEmpty
+        }
+    }
+
+    private func confirmDeleteAll() {
+        let noted = type == .hadith && userData.bookmarks.contains { !($0.note ?? "").isEmpty || $0.highlight != nil }
+        RemovalConfirmation.present(
+            title: String(localized: "Delete everything on this list?"),
+            message: noted ? String(localized: "Their notes and highlights are deleted too.") : String(localized: "This cannot be undone."),
+            confirmTitle: String(localized: "Delete All")
+        ) {
+            switch type {
+            case .book: userData.removeFavorites()
+            case .chapter: userData.removeChapterFavorites()
+            case .hadith: userData.removeBookmarks()
+            }
+        }
+    }
+}
+
 // MARK: - Settings-search entries (kept in THIS file, next to the screens they describe)
 extension SettingsSearchEntry {
     static let hadithEntries: [SettingsSearchEntry] = [
@@ -377,6 +594,7 @@ extension SettingsSearchEntry {
         .init(title: "Show Hadith of the Day", path: "Hadith Settings → Reading View", keywords: "hadith of the day daily tile summary show hide", destination: .hadithPage(.readingView)),
         .init(title: "Daily Cards Turn Over at Fajr (Hadith)", path: "Hadith Settings → Reading View", keywords: "midnight fajr rollover day change hadith of the day daily", destination: .hadithPage(.readingView)),
         .init(title: "Show Chain Counts", path: "Hadith Settings → Reading View", keywords: "chains narrators books count ghareeb gharib azeez aziz mashhoor mashhur mutawaatir mutawatir ahad aahaad narrowest isnad", destination: .hadithPage(.readingView)),
+        .init(title: "Favorites and Bookmarks (Hadith)", path: "Hadith Settings → Favorites and Bookmarks", keywords: "manage edit delete remove favorites bookmarks notes highlights books chapters hadiths saved", destination: .hadithPage(.favorites)),
         .init(title: "Show Chapter Headings", path: "Hadith Settings → Reading View", keywords: "chapter headings titles abwab bab baab babs sections kitab opening words bukhari tarajim tarjamah", destination: .hadithPage(.readingView)),
     ]
 }

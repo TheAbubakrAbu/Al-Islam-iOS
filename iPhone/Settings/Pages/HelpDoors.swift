@@ -1174,7 +1174,7 @@ private struct DayBeginsAnswer: View {
     private let settings = Settings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     var body: some View {
-        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "The daily cards change at Fajr, not midnight"), isOn: $systemSettings.dailyRolloverAtFajr)
+        SettingsToggle(String(localized: "Turn Over at Fajr"), caption: String(localized: "Every daily card in the app, on every tab, changes at Fajr instead of at midnight."), isOn: $systemSettings.dailyRolloverAtFajr)
             .onChange(of: settings.dailyRolloverAtFajr) { _ in settings.dailyRolloverSwitchChanged() }
     }
 }

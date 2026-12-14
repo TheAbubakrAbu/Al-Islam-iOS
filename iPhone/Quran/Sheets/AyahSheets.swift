@@ -12,7 +12,21 @@ enum AyahSecondarySheet: String, Identifiable {
     /// Ayah Playback submenu). The actions sheet opens its own copy on top of itself instead, so picking a
     /// voice never closes the sheet you were about to play from.
     case reciter
+    /// About this Surah, the sheet the reader's surah header opens, from the ayah's own actions (Abu,
+    /// 2026-12-13: "Also have a button for Surah info").
+    case surahInfo
     var id: String { rawValue }
+
+    /// Whether the sheet rises at the large detent whatever the sheet beneath it did: the share editor
+    /// when it opens on its card, About this Surah, a long read the reader opens full height too, and
+    /// the reciter list, which names the current reciter under its title (Abu, 2026-12-13).
+    var opensLarge: Bool {
+        switch self {
+        case .share: return ShareAyahSheet.opensLarge()
+        case .surahInfo, .reciter: return true
+        default: return false
+        }
+    }
 }
 
 /// The channel the "Keep Sheet Open" setting uses (Abu, 2026-09-19).
@@ -156,9 +170,10 @@ struct AyahRowSheetContent: View {
                     // The range sheet carries its own detents (it opens at full height).
                     secondary(kind, surah: surah, ayah: ayah)
                 } else {
-                    // The share editor opens tall when it opens on its card (`ShareAyahSheet.opensLarge`).
+                    // The share editor opens tall when it opens on its card (`ShareAyahSheet.opensLarge`),
+                    // About this Surah always (`AyahSecondarySheet.opensLarge`).
                     secondary(kind, surah: surah, ayah: ayah)
-                        .smallMediumSheetPresentation(startLarge: kind == .share && ShareAyahSheet.opensLarge())
+                        .smallMediumSheetPresentation(startLarge: kind.opensLarge)
                 }
             }
         }
@@ -263,6 +278,11 @@ struct AyahSecondarySheetContent: View {
                     .environmentObject(settings)
                     .sheetDismissToolbar()
             }
+
+        case .surahInfo:
+            SurahInfoSheet(surahName: surah.nameTransliteration, surahNumber: surah.id)
+                .environmentObject(settings)
+                .environmentObject(quranData)
         }
     }
 }
@@ -428,6 +448,9 @@ struct AyahPreviewCard: View {
         let ayah: Ayah
         let segment: WordByWordSegment
         let glosses: [String]
+        /// The words a tapped word is read from: the segment's text, or under Beginner Mode its
+        /// unspaced copy (word N of one is word N of the other).
+        let words: String
         /// Non-Hafs: the riwayah whose word card a tapped word opens (its pack is bundled).
         let riwayahWordTag: String?
         /// Whether the reader's choices shape this ayah at all - the plain-text button appears when
@@ -483,16 +506,21 @@ struct AyahPreviewCard: View {
 
         // Hafs: glosses lined up with the run's tokens, so a tapped word opens the same meaning +
         // tajweed card the list rows offer. Empty (but still tappable) when the pack can't line up -
-        // the card then shows the word's rules without a gloss. Beginner spacing splits every letter
-        // into a token, so no word can be trusted there (the reader rows opt out the same way).
-        let glosses: [String] = showsHafs && !beginner
+        // the card then shows the word's rules without a gloss. Under Beginner Mode the words are the
+        // unspaced copy's, which the spaced run still parts into (`WordTokens.ranges(in:
+        // beginnerSpaced:)`); nil when the two count differently, and then no word is trusted (the
+        // reader rows do the same, `AyahRow.beginnerWords`).
+        let words: String? = beginner
+            ? (WordTokens.ranges(in: display, beginnerSpaced: true).count == WordTokens.count(in: base) ? base : nil)
+            : display
+        let glosses: [String] = showsHafs && words != nil
             ? (WordByWordStore.shared.glosses(
                 surah: surah.id, ayah: ayah.id,
                 rawText: ayah.rawArabicText(surahId: surah.id, qiraahOverride: ""),
-                displayText: display
+                displayText: words ?? display
               ) ?? [])
             : []
-        let wordTag = beginner ? nil : riwayahWordTag
+        let wordTag = words == nil ? nil : riwayahWordTag
 
         let tajweedCanPaint = settings.showArabicText
             && (showsHafs || settings.riwayahTajweedPackTag != nil)
@@ -506,10 +534,12 @@ struct AyahPreviewCard: View {
                 preStyled: preStyled,
                 ayahNumberArabic: AyahNumberGlue.number(ayah.id),
                 glosses: glosses,
-                alwaysTappable: (showsHafs && glosses.isEmpty && !beginner) || wordTag != nil,
-                highlightAllahNames: choices.highlightAllah && !plain
+                alwaysTappable: (showsHafs && glosses.isEmpty && words != nil) || wordTag != nil,
+                highlightAllahNames: choices.highlightAllah && !plain,
+                beginnerSpacing: beginner
             ),
             glosses: glosses,
+            words: words ?? display,
             riwayahWordTag: wordTag,
             modified: modified
         )
@@ -524,7 +554,7 @@ struct AyahPreviewCard: View {
     private func select(_ ref: WordByWordRef, pieces: [Piece]) {
         guard pieces.indices.contains(ref.segment) else { return }
         let piece = pieces[ref.segment]
-        let tokens = WordTokens.tokens(in: piece.segment.displayText)
+        let tokens = WordTokens.tokens(in: piece.words)
         guard tokens.indices.contains(ref.index) else { return }
         if let tag = piece.riwayahWordTag {
             tappedRiwayahWord = PreviewTappedRiwayahWord(
@@ -847,7 +877,9 @@ struct AyahPreviewCard: View {
                             guard let segment = pieces.firstIndex(where: { $0.ayah.id == word.ayah }),
                                   let token = QuranWords.tokenIndex(ofWord: word.index,
                                                                     in: pieces[segment].segment.displayText,
-                                                                    expecting: word.count) else { return nil }
+                                                                    expecting: word.count,
+                                                                    beginnerSpaced: pieces[segment].segment.beginnerSpacing)
+                                  else { return nil }
                             return WordByWordRef(segment: segment, index: token)
                         },
                         onSelectWord: { ref in select(ref, pieces: pieces) }
@@ -1104,6 +1136,10 @@ struct AyahActionsSheet: View {
         var accessibilityHint: String? = nil
         /// A number in the tile's corner: how many similar ayahs, on Similar Ayahs.
         var badge: Int? = nil
+        /// The grey line under the title where the action is a row of the toolbar's menus: how many
+        /// under Similar Ayahs, as the row's own menus write it. (Choose Reciter uses the shared
+        /// `ChooseReciterMenuLabel`, which names the reciter.)
+        var menuSubtitle: String? = nil
         var action: () -> Void = {}
     }
 
@@ -1172,6 +1208,14 @@ struct AyahActionsSheet: View {
             }))
         }
 
+        // About this Surah, the surah header's sheet, from the ayah (Abu, 2026-12-13: "Also have a button
+        // for Surah info"). Every riwayah: it is about the surah, not the Hafs text. The reader's ⋯ and
+        // the Quran tab's hold menu carry it in the same place.
+        list.append(AyahAction(id: "surahInfo", title: String(localized: "Surah Info"), systemImage: "info.circle", action: {
+            settings.hapticFeedback()
+            onRequestSheet?(.surahInfo)
+        }))
+
         // Similar Ayahs reads against the Hafs text like the tafsir, and shows whenever the pack is
         // bundled (the sheet handles the no-matches case). The Quran tab's rows offered it and the
         // readers didn't. The tile says how many (Abu, 2026-11-29: "I just mean it mentions how many
@@ -1183,6 +1227,7 @@ struct AyahActionsSheet: View {
                 id: "similar", title: title, systemImage: "doc.text.magnifyingglass",
                 accessibilityLabel: similarCount.ayahs > 0 ? title + ", " + SimilarAyahCountText.full(similarCount) : nil,
                 badge: similarCount.ayahs > 0 ? similarCount.ayahs : nil,
+                menuSubtitle: similarCount.ayahs > 0 ? SimilarAyahCountText.full(similarCount) : nil,
                 action: {
                     settings.hapticFeedback()
                     onRequestSheet?(.similarAyahs)
@@ -1486,7 +1531,8 @@ struct AyahActionsSheet: View {
                                    kind: note.kind, accessibilityLabel: note.title, action: note.action))
         }
         if let play = playActions.first(where: { $0.id == "play" }) {
-            list.append(AyahAction(id: play.id, title: String(localized: "Play"), systemImage: "play.fill",
+            // "Play This" (Abu, 2026-12-13: "Call play play this"): beside Play From, the one ayah.
+            list.append(AyahAction(id: play.id, title: String(localized: "Play This"), systemImage: "play.fill",
                                    accessibilityLabel: play.title, action: play.action))
         }
         // The menu of how far to carry on (page, surah, juz, on and on), as in the Listen group it left.
@@ -1593,7 +1639,14 @@ struct AyahActionsSheet: View {
         }
         .padding(.horizontal, 8)
         .frame(minHeight: 52)
-        .conditionalGlassEffect(useColor: Self.actionTileTint, customTint: current?.color ?? accent, inRow: true,
+        // Clear Liquid Glass until the ayah wears a colour, then a tenth of that colour (Abu, 2026-12-13:
+        // "make highlight background Liquid Glass clear if not highlighted"): the accent's tint said
+        // nothing the dots do not.
+        .conditionalGlassEffect(clear: current == nil,
+                                useColor: current == nil ? nil : Self.actionTileTint,
+                                customTint: current?.color,
+                                themeTint: current != nil,
+                                inRow: true,
                                 cornerRadius: Self.actionTileCornerRadius)
     }
 
@@ -1681,26 +1734,144 @@ struct AyahActionsSheet: View {
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
-    /// The sheet's two switches as a toolbar menu, where the app keeps a screen's options (the
-    /// comparison sheet's slider menu), instead of a card in the content.
-    private var optionsMenu: some View {
-        Menu {
-            if settings.isHafsDisplay {
-                Toggle(isOn: $quranDisplay.keepAyahSheetOpenOnPlay) {
-                    Label("Keep Sheet Open While Playing", systemImage: "rectangle.stack")
+    // MARK: The ▶ and ⋯ at the top right
+    //
+    // Abu, 2026-12-13: "Hold down ayah doesn't have the ellipses and play button I think we should add
+    // that top right". The reader's row carries the two beside its reference; here they sit in the
+    // toolbar, where a sheet keeps its controls. Each is the row's own menu, row for row, built from
+    // this sheet's actions, so a menu row and the pill below it are the same action and cannot drift.
+    // The sheet's two switches, which had the toolbar's slider menu to themselves, end the ⋯.
+
+    /// The face of a menu row that opens a submenu (Repeat Ayah, Highlight, Apply Settings, ...).
+    private func menuLabel(_ item: AyahAction) -> some View {
+        Label(item.title, systemImage: item.systemImage)
+    }
+
+    @ViewBuilder
+    private func menuRow(_ item: AyahAction?) -> some View {
+        if let item {
+            if case .button = item.kind {
+                // Each Button holds its label view directly, in the one form a menu reads a grey line
+                // from (`ReciterCaptionedMenuLabel`): a Label, or an if/else around the label, lost it,
+                // and so did the tiles' `.plain` style (2026-12-13). Choose Reciter is the shared row,
+                // which follows a new pick.
+                if item.id == "reciter" {
+                    Button(action: item.action) { ChooseReciterMenuLabel() }
+                } else if let subtitle = item.menuSubtitle {
+                    Button(action: item.action) {
+                        AyahMenuCaptionedLabel(title: item.title, subtitle: subtitle, systemImage: item.systemImage)
+                    }
+                } else {
+                    Button(role: item.destructive ? .destructive : nil, action: item.action) {
+                        Label(item.title, systemImage: item.systemImage)
+                    }
                 }
-                .toggleStyle(.automatic)
+            } else {
+                control(for: item) { menuLabel(item) }
             }
-            Toggle(isOn: $quranDisplay.ayahSheetKeepsScreenOn) {
-                Label("Keep Screen On", systemImage: "sun.max")
-            }
-            .toggleStyle(.automatic)
+        }
+    }
+
+    /// The row's ▶: Ayah Playback, Hafs only like every playback menu.
+    private var playMenu: some View {
+        let actions = playActions
+        func item(_ id: String) -> AyahAction? { actions.first { $0.id == id } }
+        return Menu {
+            Text("Ayah Playback")
+                .foregroundStyle(.secondary)
+            menuRow(item("play"))
+            menuRow(item("wordByWord"))
+            Divider()
+            menuRow(item("reciter"))
+            Divider()
+            menuRow(item("repeat"))
+            menuRow(item("customRange"))
+            menuRow(item("playFrom"))
         } label: {
-            Image(systemName: "slider.horizontal.3")
-                .accessibilityLabel(Text("Options"))
+            Image(systemName: "play.fill")
+                .accessibilityLabel(Text("Ayah Playback"))
+        }
+        .accessibilityIdentifier("ayahSheetPlayMenu")
+    }
+
+    /// The row's ⋯: mark, study, the text, Share; then this sheet's two switches.
+    private var moreMenu: some View {
+        let mark = markActions
+        let study = studyActions
+        let text = textActions
+        func item(_ id: String, in list: [AyahAction]) -> AyahAction? { list.first { $0.id == id } }
+        let similar = item("similar", in: study)
+        let mutashabihat = item("mutashabihat", in: study)
+        let compares = item("comparison", in: study) != nil
+        let summarize = item("summarize", in: study)
+        return Menu {
+            menuRow(item("bookmark", in: mark))
+            menuRow(item("highlight", in: mark))
+            menuRow(item("note", in: mark))
+            Divider()
+            menuRow(item("tafsir", in: study))
+            menuRow(item("surahInfo", in: study))
+            // The menus' Study Ayah submenu, the comparisons as its own two rows.
+            if similar != nil || mutashabihat != nil || compares || summarize != nil {
+                Menu {
+                    menuRow(similar)
+                    menuRow(mutashabihat)
+                    if (similar != nil || mutashabihat != nil) && compares {
+                        Divider()
+                    }
+                    if compares, settings.showQiraahDetails {
+                        Button {
+                            settings.hapticFeedback()
+                            onRequestSheet?(.qiraah)
+                        } label: {
+                            Label("Qiraah Comparison", systemImage: "character.book.closed.fill.ar")
+                        }
+                    }
+                    if compares, settings.isHafsDisplay {
+                        Button {
+                            settings.hapticFeedback()
+                            onRequestSheet?(.translations)
+                        } label: {
+                            Label("Translation Comparison", systemImage: "character.book.closed")
+                        }
+                    }
+                    if let summarize {
+                        Divider()
+                        menuRow(summarize)
+                    }
+                } label: {
+                    Label("Study Ayah", systemImage: "books.vertical")
+                }
+            }
+            menuRow(item("settings", in: study))
+            Divider()
+            menuRow(item("selectText", in: text))
+            menuRow(item("copy", in: text))
+            menuRow(item("selectAyahs", in: text))
+            menuRow(copyShareActions.first { $0.id == "share" })
+            Divider()
+            sheetSwitches
+        } label: {
+            Image(systemName: "ellipsis")
+                .accessibilityLabel(Text("Ayah Actions"))
         }
         // The UI tests' sign that this sheet is up: its one control on every riwayah.
         .accessibilityIdentifier("ayahSheetOptions")
+    }
+
+    /// Keep Sheet Open While Playing (Hafs, where the sheet plays) and Keep Screen On.
+    @ViewBuilder
+    private var sheetSwitches: some View {
+        if settings.isHafsDisplay {
+            Toggle(isOn: $quranDisplay.keepAyahSheetOpenOnPlay) {
+                Label("Keep Sheet Open While Playing", systemImage: "rectangle.stack")
+            }
+            .toggleStyle(.automatic)
+        }
+        Toggle(isOn: $quranDisplay.ayahSheetKeepsScreenOn) {
+            Label("Keep Screen On", systemImage: "sun.max")
+        }
+        .toggleStyle(.automatic)
     }
 
     var body: some View {
@@ -1743,7 +1914,12 @@ struct AyahActionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) { optionsMenu }
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    if settings.isHafsDisplay {
+                        playMenu
+                    }
+                    moreMenu
+                }
             }
             .accentWashedBackground()
             // Here, not on the Choose Reciter pill: picking a reciter of another riwayah can switch the
@@ -1944,8 +2120,9 @@ private struct StackedSecondaryPresentation: ViewModifier {
         if kind == .customRange {
             content
         } else {
-            // The share editor opens tall when it opens on its card, whatever the sheet beneath did.
-            content.smallMediumSheetPresentation(startLarge: startLarge || (kind == .share && ShareAyahSheet.opensLarge()))
+            // The share editor opens tall when it opens on its card, whatever the sheet beneath did, and
+            // About this Surah always (`AyahSecondarySheet.opensLarge`).
+            content.smallMediumSheetPresentation(startLarge: startLarge || kind.opensLarge)
         }
     }
 }
@@ -1995,5 +2172,20 @@ extension View {
     func ayahSheetFitProbe(_ label: String, estimate: ((CGFloat) -> CGFloat)? = nil) -> some View { self }
 }
 #endif
+
+
+/// A toolbar menu row with a grey line under its title (Similar Ayahs' count): the two Texts and the
+/// Image as bare siblings of their own view, the form `ReciterCaptionedMenuLabel` found a menu reads.
+private struct AyahMenuCaptionedLabel: View {
+    let title: String
+    let subtitle: String
+    let systemImage: String
+
+    var body: some View {
+        Text(title)
+        Text(verbatim: subtitle)
+        Image(systemName: systemImage)
+    }
+}
 
 #endif

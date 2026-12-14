@@ -230,6 +230,48 @@ enum WordTokens {
         ranges(in: text).count
     }
 
+    /// The WORDS of a text, where `beginnerSpaced` says it is Beginner Mode's letter-spaced copy
+    /// (`String.beginnerSpaced`): there one space parts two letters of a word, and a word gap comes out
+    /// as a run of three (the gap itself with a letter gap either side), so a word is the letters held
+    /// together by single spaces. A word index then means what it means in the unspaced text, which is
+    /// what lets Word by Word, a tapped word and the recited word work under Beginner Mode (Abu,
+    /// 2026-12-13: "Word by word and beginner mode are mutually exclusive"). Plain `ranges(in:)`
+    /// otherwise.
+    static func ranges(in text: String, beginnerSpaced: Bool) -> [NSRange] {
+        guard beginnerSpaced else { return ranges(in: text) }
+        let ns = text as NSString
+        var ranges: [NSRange] = []
+        var index = 0
+        while index < ns.length {
+            while index < ns.length, isWhitespace(ns.character(at: index)) { index += 1 }
+            guard index < ns.length else { break }
+            let start = index
+            var end = index
+            while index < ns.length {
+                if !isWhitespace(ns.character(at: index)) {
+                    index += 1
+                    end = index
+                    continue
+                }
+                // One space with a letter after it is inside the word; a longer run ends it.
+                let next = index + 1
+                if next < ns.length, !isWhitespace(ns.character(at: next)) {
+                    index = next
+                } else {
+                    break
+                }
+            }
+            ranges.append(NSRange(location: start, length: end - start))
+        }
+        return ranges
+    }
+
+    /// `tokens(in:)` cut from `ranges(in:beginnerSpaced:)`.
+    static func tokens(in text: String, beginnerSpaced: Bool) -> [String] {
+        let ns = text as NSString
+        return ranges(in: text, beginnerSpaced: beginnerSpaced).map { ns.substring(with: $0) }
+    }
+
     /// Which token contains `utf16Offset`, or nil when the offset is in whitespace / past the tokens.
     static func index(of utf16Offset: Int, in ranges: [NSRange]) -> Int? {
         ranges.firstIndex { NSLocationInRange(utf16Offset, $0) }
@@ -2528,6 +2570,9 @@ struct WordByWordSegment {
     /// standing down exactly as it does in `HighlightedSnippet` - so a searched row keeps THIS
     /// renderer (and its geometry) instead of swapping to the one-Text snippet and back.
     var highlightRanges: [NSRange] = []
+    /// `displayText` is Beginner Mode's letter-spaced copy: its words are found by
+    /// `WordTokens.ranges(in:beginnerSpaced:)`, so word N is still the gloss's word N.
+    var beginnerSpacing: Bool = false
 }
 
 /// A word of a `WordByWordText` run: which segment (ayah) and which token of it.
@@ -2559,12 +2604,13 @@ struct WordByWordText: View {
     /// The single-ayah form the reader rows use.
     init(displayText: String, preStyled: AttributedString?, fontName: String?, fontSize: CGFloat,
          ayahNumberArabic: String, glosses: [String], alwaysTappable: Bool = false,
-         highlightAllahNames: Bool, highlightRanges: [NSRange] = [], tapsRequired: Int = 2,
+         highlightAllahNames: Bool, highlightRanges: [NSRange] = [], beginnerSpacing: Bool = false,
+         tapsRequired: Int = 2,
          selectedWord: Int?, playingWord: Int? = nil, onSelectWord: @escaping (Int) -> Void) {
         self.segments = [WordByWordSegment(
             displayText: displayText, preStyled: preStyled, ayahNumberArabic: ayahNumberArabic,
             glosses: glosses, alwaysTappable: alwaysTappable, highlightAllahNames: highlightAllahNames,
-            highlightRanges: highlightRanges
+            highlightRanges: highlightRanges, beginnerSpacing: beginnerSpacing
         )]
         self.fontName = fontName
         self.fontSize = fontSize
@@ -2640,7 +2686,7 @@ struct WordByWordText: View {
         var offset = 0
         for (i, segment) in segments.enumerated() {
             layout.segmentStarts.append(layout.wordRanges.count)
-            for range in WordTokens.ranges(in: segment.displayText) {
+            for range in WordTokens.ranges(in: segment.displayText, beginnerSpaced: segment.beginnerSpacing) {
                 layout.wordRanges.append(NSRange(location: range.location + offset, length: range.length))
             }
             offset += (segment.displayText as NSString).length
@@ -2684,7 +2730,7 @@ struct WordByWordText: View {
                         // nothing to show - stay silent rather than open an empty card. In riwayah mode
                         // (no glosses exist at all) any token that carries letters opens the word card.
                         if segment.alwaysTappable {
-                            let tokens = WordTokens.tokens(in: segment.displayText)
+                            let tokens = WordTokens.tokens(in: segment.displayText, beginnerSpaced: segment.beginnerSpacing)
                             guard tokens.indices.contains(ref.index),
                                   !tokens[ref.index].removingArabicDiacriticsAndSigns
                                       .trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
@@ -2955,6 +3001,10 @@ struct WordByWordInlineText: View {
     var searchPaint: WordByWordSearchPaint? = nil
     /// The word being recited (WordHighlight.swift), washed a shade stronger than the selected one.
     var playingWord: Int? = nil
+    /// `displayText` is Beginner Mode's letter-spaced copy: each cell holds one word's spaced letters
+    /// (`WordTokens.ranges(in:beginnerSpaced:)`), and the words stand a wider gap apart, as the
+    /// spaced text parts them.
+    var beginnerSpacing: Bool = false
 
     @State private var width: CGFloat = 0
 
@@ -3051,7 +3101,7 @@ struct WordByWordInlineText: View {
         }
 
         var out: [WordCell] = []
-        let ranges = WordTokens.ranges(in: displayText)
+        let ranges = WordTokens.ranges(in: displayText, beginnerSpaced: beginnerSpacing)
         let accent = UIColor(settings.accentColor.color)
         out.reserveCapacity(ranges.count + 1)
         for (index, range) in ranges.enumerated() {
@@ -3104,7 +3154,9 @@ struct WordByWordInlineText: View {
     /// The gap between words is the face's own space glyph, the width a space takes in the plain
     /// rendering - so a run of words with short meanings under them reads exactly like flowing text.
     private var cellSpacing: CGFloat {
-        max(3, ceil((" " as NSString).size(withAttributes: [.font: arabicUIFont]).width))
+        let space = max(3, ceil((" " as NSString).size(withAttributes: [.font: arabicUIFont]).width))
+        // Beginner Mode parts its words with three spaces (`String.beginnerSpaced`).
+        return beginnerSpacing ? space * 3 : space
     }
     /// Rows of bare Arabic stack at the face's own line pitch, like the lines of a paragraph; rows
     /// carrying a transliteration or meaning line keep a small gap so one row's Latin never crowds
@@ -4424,8 +4476,11 @@ struct WordMeaningSheet: View {
         return latin[focus.location.token]
     }
 
+    /// The rules on the word, tajweed colors on or off (Abu, 2026-12-13: "For seeing tajweed rules on each
+    /// word you don't need to have tajweed colors on"): the card is where a reader asks, and the switch
+    /// only says whether the page is painted. Each rule still shows its color here, as a legend does.
     private func wordRules(_ focus: Focus) -> [TajweedWordRule] {
-        guard settings.showTajweedColors, settings.isHafsDisplay else { return [] }
+        guard settings.isHafsDisplay else { return [] }
         return TajweedStore.shared.wordRules(
             surah: focus.surah.id, ayah: focus.ayah.id, text: focus.rawText, wordRange: focus.range
         )
@@ -4951,32 +5006,20 @@ struct WordMeaningSheet: View {
     @ViewBuilder
     private func themesPage(_ focus: Focus) -> some View {
         VStack(alignment: .leading, spacing: 14) {
+            // The ayah sheet's Themes and Topics, drawn the same (Abu, 2026-12-13: "Themes looks ugly for
+            // double tap word and hold down ayah").
             AyahInsightsCard(surah: focus.surah, ayah: focus.ayah)
 
+            // A door on the pill the ayah sheet's doors wear (All Readings and Notes).
             NavigationLink {
                 LazyDestination {
                     ThemesBrowseView(onOpenAyah: { _, _ in })
                 }
             } label: {
-                HStack(spacing: 8) {
-                    Image(systemName: "square.grid.2x2")
-                    Text("Browse Every Theme of the Quran")
-                        .fontWeight(.medium)
-                    Spacer()
-                    Image(systemName: "chevron.forward")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .font(.subheadline)
-                .foregroundColor(settings.accentColor.color)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 12)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(settings.accentColor.color.opacity(0.10))
-                )
+                AyahSheetPillLabel(title: String(localized: "Browse Every Theme of the Quran"), systemImage: "square.grid.2x2")
             }
             .buttonStyle(.plain)
+            .ayahSheetPillGlass()
 
             Text("Themes belong to the ayah and its passage: every word of this ayah shares them.")
                 .font(.caption2)
@@ -4993,7 +5036,7 @@ struct WordMeaningSheet: View {
             : []
         // What sets each rule off, and the letter groups behind it (Abu, 2026-12-09: "mention what makes the
         // rule happen like if yarmaloon and whatnot and if I tap on it it explains it").
-        let causes = settings.showTajweedColors && settings.isHafsDisplay
+        let causes = settings.isHafsDisplay
             ? TajweedStore.shared.ruleCauses(surah: focus.surah.id, ayah: focus.ayah.id, text: focus.rawText, wordRange: focus.range)
             : [:]
         let weights = settings.isHafsDisplay
@@ -5006,7 +5049,7 @@ struct WordMeaningSheet: View {
         if settings.isHafsDisplay {
             WordLetterWalkthrough(
                 steps: TajweedStore.shared.wordSteps(surah: focus.surah.id, ayah: focus.ayah.id, text: focus.rawText,
-                                                     wordRange: focus.range, painted: settings.showTajweedColors),
+                                                     wordRange: focus.range, painted: true),
                 causes: causes,
                 notes: notes,
                 weights: weights,
@@ -5017,9 +5060,9 @@ struct WordMeaningSheet: View {
             .id(focus.location)
             .background(Color.clear.id(wordPageAnchorID))
         }
-        if !settings.showTajweedColors || !settings.isHafsDisplay {
+        if !settings.isHafsDisplay {
             StudyCard(title: String(localized: "TAJWEED IN THIS WORD")) {
-                Text("Turn on tajweed colors in Quran Settings to see the rules on each word.")
+                Text("The rules on each word are given for Hafs an Asim. Switch the Quran tab back to it to see them.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -5054,6 +5097,13 @@ struct WordMeaningSheet: View {
                                         Text(rule.transliteration)
                                             .font(.caption)
                                             .foregroundColor(.secondary)
+                                        // How long it is held (2026-12-13), the legend's own count.
+                                        if let count = rule.countLabel {
+                                            Label(count, systemImage: "timer")
+                                                .font(.caption.weight(.medium))
+                                                .foregroundColor(.primary)
+                                                .padding(.top, 3)
+                                        }
                                         if let on = letters[rule], !on.isEmpty {
                                             letterChips(on, color: rule.color)
                                                 .padding(.top, 5)
@@ -5071,6 +5121,13 @@ struct WordMeaningSheet: View {
                                     .padding(.leading, 22)
                             }
                         }
+                    }
+                    // What a count is, once, under the rules that have one.
+                    if rules.contains(where: { $0.countLabel != nil }) {
+                        Text("One count is about as long as a short vowel, or the time it takes to fold or unfold a finger at an even pace.")
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }

@@ -897,10 +897,10 @@ struct QuranWordLettersSheet: View {
 
     private func walkthrough(_ place: Place) -> some View {
         let tajweed = TajweedStore.shared
-        let painted = settings.showTajweedColors
+        // The rules letter by letter, tajweed colors on or off (2026-12-13), as on the word card.
         return WordLetterWalkthrough(
-            steps: tajweed.wordSteps(surah: surah, ayah: ayah, text: place.text, wordRange: place.range, painted: painted),
-            causes: painted ? tajweed.ruleCauses(surah: surah, ayah: ayah, text: place.text, wordRange: place.range) : [:],
+            steps: tajweed.wordSteps(surah: surah, ayah: ayah, text: place.text, wordRange: place.range, painted: true),
+            causes: tajweed.ruleCauses(surah: surah, ayah: ayah, text: place.text, wordRange: place.range),
             notes: tajweed.readingNotes(surah: surah, ayah: ayah, text: place.text, wordRange: place.range),
             weights: tajweed.letterWeights(text: place.text, wordRange: place.range),
             endsAyah: place.isLast,

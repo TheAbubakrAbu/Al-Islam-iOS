@@ -114,6 +114,31 @@ final class HadithUserData: ObservableObject {
         UserDefaults.standard.set(Array(favoriteChapterKeys), forKey: Self.chapterFavoritesKey)
     }
 
+    // MARK: Bulk removal (Hadith Settings > Favorites and Bookmarks, the Quran editors' twin)
+
+    /// Drops these favorite books, or every one with `nil`.
+    func removeFavorites(_ slugs: Set<String>? = nil) {
+        if let slugs { favoriteSlugs.subtract(slugs) } else { favoriteSlugs.removeAll() }
+        UserDefaults.standard.set(Array(favoriteSlugs), forKey: Self.favoritesKey)
+    }
+
+    /// Drops these favorite chapters ("slug|chapterId"), or every one with `nil`.
+    func removeChapterFavorites(_ keys: Set<String>? = nil) {
+        if let keys { favoriteChapterKeys.subtract(keys) } else { favoriteChapterKeys.removeAll() }
+        UserDefaults.standard.set(Array(favoriteChapterKeys), forKey: Self.chapterFavoritesKey)
+    }
+
+    /// Drops these bookmarks ("slug|idInBook"), their notes and highlights with them, or every one
+    /// with `nil`.
+    func removeBookmarks(_ keys: Set<String>? = nil) {
+        if let keys {
+            bookmarks.removeAll { keys.contains("\($0.slug)|\($0.idInBook)") }
+        } else {
+            bookmarks.removeAll()
+        }
+        persistBookmarks()
+    }
+
     // MARK: Bookmarks
 
     func isBookmarked(slug: String, idInBook: Int) -> Bool {

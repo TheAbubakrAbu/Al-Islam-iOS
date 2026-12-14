@@ -47,7 +47,8 @@ struct WallpaperView: View {
             .themedListRowBackground()
         }
         .applyConditionalListStyle()
-        .navigationTitle("Wallpapers")
+        // The tile's name, so the screen a tile opens is titled as the tile is (Design Grammar section 9).
+        .navigationTitle("Islamic Wallpapers")
         #if DEBUG
         .onAppear { MemoryFootprint.logLater("wallpapers") }
         #endif
@@ -65,9 +66,16 @@ private struct WallpaperCell: View {
     let wallpaper: Wallpaper
 
     var body: some View {
-        Section(header: Text(wallpaper.description.localizedDigits)) {
+        Section(header: ResourceSectionHeader(wallpaper.description.localizedDigits, icon: deviceSymbol)) {
             wallpaperImage
         }
+    }
+
+    /// The screen the wallpaper is made for, as its header's symbol.
+    private var deviceSymbol: String {
+        if wallpaper.imageName.hasPrefix("Laptop") { return "laptopcomputer" }
+        if wallpaper.imageName.hasPrefix("Desktop") { return "desktopcomputer" }
+        return "iphone"
     }
 
     private var wallpaperImage: some View {

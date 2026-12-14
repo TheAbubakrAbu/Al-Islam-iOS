@@ -1164,19 +1164,21 @@ struct ArabicPracticeView: View {
                 Section {
                     ArabicShelfRows(topics: [ArabicTopicCatalog.readingTest], columns: 2, caption: caption) { open($0) }
                 } header: {
-                    SectionIconHeader(String(localized: "START HERE"), icon: "flag")
+                    ResourceSectionHeader(String(localized: "START HERE"), icon: "flag", accentTitle: true)
                 }
 
                 Section {
                     ArabicShelfRows(topics: ArabicTopicCatalog.drills, columns: 2) { open($0) }
                 } header: {
-                    SectionIconHeader(String(localized: "DRILLS"), icon: "checklist")
+                    ResourceSectionHeader(String(localized: "DRILLS"), count: ArabicTopicCatalog.drills.count, icon: "checklist")
                 }
 
                 Section {
                     ArabicShelfRows(topics: ArabicTopicCatalog.tongueTwisterTopics, columns: 2) { open($0) }
                 } header: {
-                    SectionIconHeader(String(localized: "SAY IT FAST"), icon: "hare")
+                    // A section of one has no count (Design Grammar 9b).
+                    let count = ArabicTopicCatalog.tongueTwisterTopics.count
+                    ResourceSectionHeader(String(localized: "SAY IT FAST"), count: count > 1 ? count : nil, icon: "hare")
                 }
             }
             .themedListRowBackground()

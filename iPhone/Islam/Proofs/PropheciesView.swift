@@ -18,7 +18,6 @@ import SwiftUI
 struct PropheciesView: View {
     private let settings = Settings.shared
     @State private var searchText = ""
-    @State private var openDoor: SignsAboutDoor?
     @State private var barsCollapsed = false
     #if DEBUG
     @State private var debugOpenArticle = false
@@ -109,17 +108,8 @@ struct PropheciesView: View {
     @ViewBuilder
     private func row(_ entry: Entry) -> some View {
         NavigationLink(destination: LazyDestination { ProphecyArticleView(entry: entry) }) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.primary)
-
-                Text(entry.summary)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.vertical, 2)
+            // Looked up, not read in order: the group's symbol leads (Design Grammar section 9).
+            ResourcePageRowLabel(leading: .symbol(entry.group.systemImage), title: entry.title, caption: entry.summary)
         }
     }
 
@@ -144,35 +134,31 @@ struct PropheciesView: View {
                     }.folding(.message))
 
                     StrongestSection(
+                        noun: "Prophecies",
                         items: Self.strongest,
                         footer: "Where the words were most specific, could most easily have failed, and were checked by people who wanted them to fail. The app's own pick, not the sources'."
                     ) { row($0) }
 
                     ForEach(grouped, id: \.0.id) { group, rows in
-                        Section(header: SectionPillHeader(title: group.rawValue.uppercased(), count: rows.count,
-                                                          icon: group.systemImage)) {
+                        Section(header: ResourceSectionHeader(group.rawValue.uppercased(), count: rows.count,
+                                                              icon: group.systemImage)) {
                             ForEach(rows) { row($0) }
                         }
                     }
 
-                    // Proving Islam's two chapters on prophecy (2026-10-02): the case it makes from what he
-                    // foretold, and what was foretold OF him, which this library does not carry.
-                    Section(
-                        header: SectionPillHeader(title: "FROM PROVING ISLAM", count: 2, icon: "checkmark.shield"),
-                        footer: Text("The case from prophecy, weighed by what makes a prediction count, and the passages of the Bible that Muslim scholars read as foretelling him.")
-                    ) {
-                        ArticleDoorRow(door: .article("ProvingProphecyView"))
-                        ArticleDoorRow(door: .article("ProvingBibleView"))
-                    }
-
-                    AboutSignsSection(heading: "About Prophecy & Prophethood",
-                                      systemImage: "checkmark.seal",
-                                      doors: [.prophet, .sunnah, .hadith, .provingIslam],
-                                      openDoor: $openDoor)
-
-                    Section(footer: Text("Suggested by islamreligion.com, Yaqeen Institute (Sh. Mohammad Elshinawy, \u{201C}The Prophecies of Prophet Muhammad\u{201D}) and Proving Islam, with their permission. The narrations themselves are quoted from the collections bundled in this app.")) {
-                        EmptyView()
-                    }
+                    // Every door on to the rest of the app, closest first: Proving Islam's chapters on the same
+                    // subject, then the questions behind the library (Design Grammar section 9).
+                    AlsoInTheAppSection(
+                        doors: [
+                            .article("ProvingProphecyView"),
+                            .article("ProvingBibleView"),
+                            .article("ProphetPillarView"),
+                            .article("SunnahPillarView"),
+                            .article("HadithPillarView"),
+                            .provingIslam,
+                        ],
+                        footer: "Suggested by islamreligion.com, Yaqeen Institute (Sh. Mohammad Elshinawy, \u{201C}The Prophecies of Prophet Muhammad\u{201D}) and Proving Islam, with their permission. The narrations themselves are quoted from the collections bundled in this app."
+                    )
                 } else {
                     let matches = results
                     if matches.isEmpty {
@@ -181,7 +167,7 @@ struct PropheciesView: View {
                                            symbol: "magnifyingglass", size: .page)
                         }
                     } else {
-                        Section(header: SectionPillHeader(title: "PROPHECIES", count: matches.count)) {
+                        Section(header: ResourceSectionHeader("PROPHECIES", count: matches.count, icon: "magnifyingglass")) {
                             ForEach(matches) { row($0) }
                         }
                     }
@@ -192,7 +178,6 @@ struct PropheciesView: View {
         // NO `article:` here: that adds the per-page "Search this article" bar, and this screen
         // is an INDEX with its own library search below - two stacked search bars.
         .englishArticle().selectableArticleList()
-        .aboutSignsDestination($openDoor)
         #if DEBUG
         // `-prophecy <id>`: push that article on appear - a tap cannot be driven headlessly.
         .debugPushDestination(isPresented: $debugOpenArticle) {
@@ -207,22 +192,14 @@ struct PropheciesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                      placeholder: "Search prophecies")
+            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                               placeholder: "Search prophecies",
+                               share: PageShare(link: .resource("propheciesOfProphet"), title: AppLanguage.article("Prophecies of the Prophet")))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
                 .padding(.bottom, BottomBarCushion.standard)
         }
-        #if DEBUG
-        // `-scrollToAbout`: the About card sits under the whole index, unreachable headlessly.
-        .onAppear {
-            guard ProcessInfo.processInfo.arguments.contains("-scrollToAbout") else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-                withAnimation { proxy.scrollTo("aboutSigns", anchor: .center) }
-            }
-        }
-        #endif
         }
     }
 }

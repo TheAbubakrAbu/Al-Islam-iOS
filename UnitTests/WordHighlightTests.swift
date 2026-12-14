@@ -90,4 +90,33 @@ final class WordHighlightTests: XCTestCase {
         XCTAssertEqual(WordClipPlayer.clipURL(surah: 114, ayah: 6, position: 12)?.absoluteString,
                        "https://audio.qurancdn.com/wbw/114_006_012.mp3")
     }
+
+    /// Beginner Mode's letter-spaced text still parts into the words of the unspaced text (2026-12-13,
+    /// so Word by Word, a tapped word and the recited word work with it): word N is word N, letters
+    /// and all, the ۞ is still its own token, and the written-out madd seat stays inside its word.
+    func testBeginnerSpacedTextKeepsItsWords() {
+        let basmalah = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
+        let spaced = basmalah.beginnerSpaced
+        let words = WordTokens.tokens(in: spaced, beginnerSpaced: true)
+        XCTAssertEqual(words.count, WordTokens.count(in: basmalah))
+        XCTAssertEqual(words.map { $0.replacingOccurrences(of: " ", with: "") },
+                       WordTokens.tokens(in: basmalah))
+        // Plain splitting would make every letter a word.
+        XCTAssertGreaterThan(WordTokens.count(in: spaced), words.count)
+        // Without the flag the plain splitter answers.
+        XCTAssertEqual(WordTokens.ranges(in: basmalah, beginnerSpaced: false), WordTokens.ranges(in: basmalah))
+
+        let marked = ("۞ " + basmalah).beginnerSpaced
+        XCTAssertEqual(WordTokens.tokens(in: marked, beginnerSpaced: true).first, "۞")
+        XCTAssertEqual(WordTokens.count(in: marked) > 5, true)
+        XCTAssertEqual(WordTokens.ranges(in: marked, beginnerSpaced: true).count, 5)
+        // The recited word, numbered as the renderers number the spaced text.
+        XCTAssertEqual(QuranWords.tokenIndex(ofWord: 0, in: marked, expecting: 4, beginnerSpaced: true), 1)
+        XCTAssertEqual(QuranWords.tokenIndex(ofWord: 3, in: marked, expecting: 4, beginnerSpaced: true), 4)
+
+        // A laam alif's أٓ written out as ءَ ا keeps its one space inside the word.
+        let akhirah = "ٱلْ\u{0623}\u{0653}خِرَةِ هُمْ"
+        XCTAssertTrue(akhirah.beginnerSpaced.contains(String.beginnerMaddWrittenOut))
+        XCTAssertEqual(WordTokens.ranges(in: akhirah.beginnerSpaced, beginnerSpaced: true).count, 2)
+    }
 }

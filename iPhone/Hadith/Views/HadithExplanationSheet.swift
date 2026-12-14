@@ -14,6 +14,10 @@ struct HadithExplanationSheet: View {
     }
 
     private let target: Target
+    /// "Sahih al-Bukhari 1": the sheet is titled with the narration it explains, as the Tafsir sheet
+    /// is titled "Al-Baqarah 2:255" (Abu, 2026-12-13: consistency between the Quran and the Hadith).
+    /// An encyclopedia entry the shelf does not link keeps "Explanation".
+    private let title: String
 
     @Environment(\.dismiss) private var dismiss
     @State private var entry: HadeethEncEntry?
@@ -21,14 +25,23 @@ struct HadithExplanationSheet: View {
 
     init(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {
         target = .hadith(slug: book.slug, idInBook: hadith.idInBook)
+        title = book.displayReference(hadith.displayNumber)
     }
 
     init(slug: String, idInBook: Int) {
         target = .hadith(slug: slug, idInBook: idInBook)
+        // A shared link: the pack is mapped, not read, so naming the hadith here is cheap.
+        if let book = HadithCatalogBook.bySlug[slug],
+           let hadith = HadithStore.shared.book(book)?.hadith(numbered: idInBook) {
+            title = book.displayReference(hadith.displayNumber)
+        } else {
+            title = String(localized: "Explanation")
+        }
     }
 
     init(entryID: String) {
         target = .entry(entryID)
+        title = String(localized: "Explanation")
     }
 
     /// The narration this sheet explains, for its share link; nil for an encyclopedia entry.
@@ -41,7 +54,7 @@ struct HadithExplanationSheet: View {
         SheetNavigationContainer {
             Group {
                 if let entry {
-                    HadeethEncHadithView(entry: entry, titleOverride: String(localized: "Explanation"),
+                    HadeethEncHadithView(entry: entry, titleOverride: title,
                                          shelfHadith: shelfHadith)
                 } else if resolved {
                     List {
@@ -57,7 +70,7 @@ struct HadithExplanationSheet: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }
-            .navigationTitle(Text("Explanation"))
+            .navigationTitle(Text(verbatim: title))
             .navigationBarTitleDisplayMode(.inline)
             .sheetDismissToolbar()
         }

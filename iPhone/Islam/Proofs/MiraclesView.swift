@@ -52,6 +52,14 @@ enum MiracleLevel: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { rawValue.capitalized }
+    /// The level's symbol, for a header that draws one (`ResourceSectionHeader`): a circle filling up.
+    var systemImage: String {
+        switch self {
+        case .simple: return "circle"
+        case .intermediate: return "circle.lefthalf.filled"
+        case .advanced: return "circle.fill"
+        }
+    }
 
     /// The source site grades one physiology article "extreme"; it folds into Advanced rather than
     /// earning a tier of its own.
@@ -401,7 +409,6 @@ struct MiraclesView: View {
     @State private var results: [MiracleArticle] = []
     @State private var filterTask: Task<Void, Never>?
     @State private var barsCollapsed = false
-    @State private var openDoor: SignsAboutDoor?
     #if DEBUG
     @State private var debugArticle: MiracleArticle?
     @State private var debugOpen = false
@@ -448,57 +455,51 @@ struct MiraclesView: View {
                     }.folding(.message))
 
                     StrongestSection(
+                        noun: "Miracles",
                         items: library.strongest,
                         footer: "Where the Quran's wording is most specific and the fit with later findings closest: a ruler's title, the stages of the embryo, the darkness of the deep sea. The app's own pick, not the source's, and still a reading rather than tafsir."
                     ) { article in
                         NavigationLink(destination: LazyDestination {
                             MiracleArticleView(article: article)
                         }) {
-                            MiracleArticleRow(article: article, showCategory: true, query: "").equatable()
+                            // Looked up, not read in order: the subject's symbol leads (Design Grammar section 9).
+                            ResourcePageRowLabel(leading: .symbol(article.category.systemImage),
+                                                 title: article.title, caption: article.summary)
                         }
                     }
 
                     ForEach(MiracleLevel.allCases) { level in
-                        Section(header: Text(level.title.uppercased())) {
-                            // A subject the review left empty (Mathematics: every article was a counting code) is not listed.
-                            ForEach(MiracleCategory.allCases.filter { $0.level == level && library.count(in: $0) > 0 }) { category in
+                        // A subject the review left empty (Mathematics: every article was a counting code) is not listed.
+                        let categories = MiracleCategory.allCases.filter { $0.level == level && library.count(in: $0) > 0 }
+                        Section(header: ResourceSectionHeader(level.title.uppercased(), count: categories.count, icon: level.systemImage)) {
+                            ForEach(categories) { category in
                                 NavigationLink(destination: LazyDestination {
                                     MiracleCategoryView(category: category)
                                 }) {
-                                    HStack {
-                                        Label(category.title, systemImage: category.systemImage)
-                                        Spacer()
-                                        Text("\(library.count(in: category))")
-                                            .font(.caption.weight(.semibold).monospacedDigit())
-                                            .foregroundStyle(.secondary)
-                                            .hiddenInSimple(.sectionCounts)
-                                    }
+                                    ResourcePageRowLabel(leading: .symbol(category.systemImage), title: category.title,
+                                                         count: library.count(in: category))
                                 }
                             }
                         }
                     }
 
-                    // Proving Islam's chapters on the Quran (2026-10-02): the signs in it this library does
-                    // not carry, from its language and its preservation to what it knows of earlier scripture.
-                    Section(
-                        header: SectionPillHeader(title: "FROM PROVING ISLAM", count: 7, icon: "checkmark.shield"),
-                        footer: Text("The errors of its age it did not make, the challenge no one met, how it was kept, why it does not read like the speech of the man who recited it, and what it knows of earlier scripture.")
-                    ) {
-                        ArticleDoorRow(door: .article("ProvingScienceView"))
-                        ArticleDoorRow(door: .article("ProvingIjazView"))
-                        ArticleDoorRow(door: .article("ProvingPreservationView"))
-                        ArticleDoorRow(door: .article("ProvingFingerprintView"))
-                        ArticleDoorRow(door: .article("ProvingStylometryView"))
-                        ArticleDoorRow(door: .article("ProvingSourcesView"))
-                        ArticleDoorRow(door: .article("ProvingScriptureView"))
-                    }
-
-                    AboutSignsSection(heading: "About the Quran & Its Signs",
-                                      systemImage: "sparkles",
-                                      doors: [.quran, .prophet, .god, .provingIslam],
-                                      openDoor: $openDoor)
-
-                    Section(footer: MiracleCreditFooter()) { EmptyView() }
+                    // Every door on to the rest of the app, closest first: Proving Islam's chapters on the
+                    // Quran (the signs in it this library does not carry, from its language and its
+                    // preservation to what it knows of earlier scripture), then the questions behind the
+                    // library (Design Grammar section 9).
+                    AlsoInTheAppSection(doors: [
+                        .article("ProvingScienceView"),
+                        .article("ProvingIjazView"),
+                        .article("ProvingPreservationView"),
+                        .article("ProvingFingerprintView"),
+                        .article("ProvingStylometryView"),
+                        .article("ProvingSourcesView"),
+                        .article("ProvingScriptureView"),
+                        .article("QuranPillarView"),
+                        .article("ProphetPillarView"),
+                        .article("GodPillarView"),
+                        .provingIslam,
+                    ], footer: MiracleCreditFooter.text)
                 } else {
                     let matches = results
                     if matches.isEmpty {
@@ -507,7 +508,7 @@ struct MiraclesView: View {
                                            symbol: "magnifyingglass", size: .page)
                         }
                     } else {
-                        Section(header: SectionPillHeader(title: "ARTICLES", count: matches.count)) {
+                        Section(header: ResourceSectionHeader("ARTICLES", count: matches.count, icon: "magnifyingglass")) {
                             ForEach(matches) { article in
                                 NavigationLink(destination: LazyDestination {
                                     MiracleArticleView(article: article)
@@ -526,13 +527,13 @@ struct MiraclesView: View {
         }
         .englishArticle()
         .applyConditionalListStyle()
-        .aboutSignsDestination($openDoor)
         .navigationTitle("Miracles of the Quran")
         .onChange(of: searchText) { text in scheduleFilter(text) }
         .collapseBarsOnScroll($barsCollapsed)
         .adaptiveSafeArea(edge: .bottom) {
-            SearchBar(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
-                      placeholder: "Search miracles")
+            SearchBarWithShare(text: AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut),
+                               placeholder: "Search miracles",
+                               share: PageShare(link: .resource("miraclesOfQuran"), title: AppLanguage.article("Miracles of the Quran")))
                 .minimizedBarStyle(barsCollapsed)
                 .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                 .padding(.horizontal, 24)
@@ -715,9 +716,13 @@ struct MiracleArticleRow: View, Equatable {
     }
 }
 
+/// The library's credit: the footer of ALSO IN THE APP on the index (the sources line every signs library
+/// ends with), and its own footer under a category's articles.
 private struct MiracleCreditFooter: View {
+    static let text = "Articles from miracles-of-quran.com, whose authors waive copyright on their own writing; quoted passages from other publishers are shortened to short attributed excerpts that link to the original. Brought to the app from Tilawa, by Jamil Hammoudeh, with permission."
+
     var body: some View {
-        Text("Articles from miracles-of-quran.com, whose authors waive copyright on their own writing; quoted passages from other publishers are shortened to short attributed excerpts that link to the original. Brought to the app from Tilawa, by Jamil Hammoudeh, with permission.")
+        Text(verbatim: Self.text)
             .font(.caption2)
     }
 }

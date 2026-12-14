@@ -417,7 +417,10 @@ struct HadithView: View {
     }
 
     private func classSection(_ kind: HadithClass) -> some View {
-        Section(header: Text("HADITHS OF THIS KIND")) {
+        // The search's header grammar (Abu, 2026-12-13: Quran and Hadith alike): the magnifier GO TO
+        // PAGE wears, before the title, as ASK AI draws its sparkles. No count: how many hadiths a
+        // kind holds is counted on its own page, and the row below already wears the kind's glyph.
+        Section(header: SectionIconHeader(String(localized: "HADITHS OF THIS KIND"), icon: "magnifyingglass")) {
             NavigationLink {
                 LazyDestination { HadithClassView(kind: kind) }
             } label: {
@@ -1523,7 +1526,9 @@ struct HadithView: View {
         if reference.chapter == nil, reference.suffix == nil, !reference.introduction,
            let data = HadithStore.shared.book(reference.book),
            let chapter = data.chapter(atPosition: reference.hadith) {
-            Section(header: Text("CHAPTER \(reference.hadith)")) {
+            // The pill the "10" search's CHAPTER 10 section wears, for one chapter of one book.
+            Section(header: SectionPillHeader(title: String(localized: "CHAPTER \(reference.hadith)"), count: 1, icon: "book.closed",
+                                              countText: SearchResultCount.text(1, .chapter))) {
                 NavigationLink {
                     LazyDestination {
                         HadithChapterView(book: reference.book, bookData: data, chapter: chapter)
@@ -1536,7 +1541,18 @@ struct HadithView: View {
     }
 
     private func referenceHadithSection(_ reference: HadithReferenceParser.Reference) -> some View {
-        Section(header: Text("GO TO REFERENCE")) {
+        // The pill the Quran's GO TO PAGE and GO TO JUZ wear (2026-12-13), its "1 Hadith" only for a
+        // number that names one: an unresolvable number keeps the magnifier and no count, rather than
+        // a count over "No hadith numbered ...".
+        let resolves = HadithStore.shared.book(reference.book).flatMap { resolvedReferenceHadith(reference, data: $0) } != nil
+        return Section(header: Group {
+            if resolves {
+                SectionPillHeader(title: String(localized: "GO TO REFERENCE"), count: 1, icon: "magnifyingglass",
+                                  countText: SearchResultCount.text(1, .hadith))
+            } else {
+                SectionIconHeader(String(localized: "GO TO REFERENCE"), icon: "magnifyingglass")
+            }
+        }) {
             // The reference names ONE hadith - show that hadith in full, exactly like a keyword
             // match, instead of a bare "go to" stub. Resolution mirrors HadithReferenceView; the
             // pack is mapped, not read, so the body-path open is cheap. No `searchText` on the row:
@@ -1568,8 +1584,12 @@ struct HadithView: View {
                             .foregroundStyle(settings.accentColor.color)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(reference.chapter.map { "\(reference.book.displayTitle) - Chapter \($0), Hadith \(reference.hadith)" }
-                                 ?? "\(reference.book.displayTitle) - \(reference.introduction ? String(localized: "Introduction") + " " : String(localized: "Hadith") + " ")\(reference.hadith)\(reference.suffix ?? "")")
+                            // The title of the page it opens (`HadithReferenceView`), in the app's one
+                            // reference form: "Sahih al-Bukhari 3:12", "Sahih al-Bukhari 99999". It was
+                            // an English-only "Sahih al-Bukhari - Chapter 3, Hadith 12" (2026-12-13).
+                            Text(verbatim: reference.book.displayReference(
+                                reference.chapter.map { "\($0):\(reference.hadith)" }
+                                    ?? "\(reference.introduction ? "Introduction " : "")\(reference.hadith)\(reference.suffix ?? "")"))
                                 .font(.subheadline.weight(.semibold))
 
                             // The Arabic interface names the book once, in the line above.

@@ -2543,7 +2543,8 @@ struct ReciterPickerSheet: ViewModifier {
                     .environmentObject(settings)
                     .sheetDismissToolbar()
             }
-            .smallMediumSheetPresentation()
+            // Full height, the current reciter named under the title (Abu, 2026-12-13).
+            .smallMediumSheetPresentation(startLarge: true)
         }
     }
 }
@@ -4332,6 +4333,38 @@ struct SectionFoldControls: View {
             .accessibilityLabel(isExpanded.wrappedValue ? String(localized: "Collapse \(title.midSentence)") : String(localized: "Expand \(title.midSentence)"))
             .accessibilityRemoveTraits(.isImage)
             .accessibilityAddTraits(.isButton)
+    }
+}
+
+// MARK: - Resource section header
+
+/// A section header on a resource's own screen (an Islam tab resource): the tab root's header, a symbol
+/// and the title, with a count where the section lists things you open (Abu, 2026-12-13, Design Grammar
+/// sections 1 and 9). A section of controls or prose passes no count. Pages opened FROM a resource (an
+/// article, a lesson, a letter) keep `ArticleHeader`.
+///
+/// A header that needs more than this (a shuffle, a fold arrow, a menu) is a `SectionPillHeader` with the
+/// same title, symbol and count, plus its control.
+struct ResourceSectionHeader: View {
+    let title: String
+    var count: Int? = nil
+    let icon: String
+    /// A section that is yours (START HERE, CONTINUE, favorites): `SectionIconHeader.accentTitle`'s rule.
+    var accentTitle = false
+
+    init(_ title: String, count: Int? = nil, icon: String, accentTitle: Bool = false) {
+        self.title = title
+        self.count = count
+        self.icon = icon
+        self.accentTitle = accentTitle
+    }
+
+    var body: some View {
+        if let count {
+            SectionPillHeader(title: title, count: count, icon: icon, accentTitle: accentTitle)
+        } else {
+            SectionIconHeader(title, icon: icon, accentTitle: accentTitle)
+        }
     }
 }
 

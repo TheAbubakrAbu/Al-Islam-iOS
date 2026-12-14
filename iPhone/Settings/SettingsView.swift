@@ -1874,9 +1874,9 @@ struct AppearancePageView: View {
     @ViewBuilder
     private var lookAndFeelMoreSections: some View {
         Section {
-            SettingsToggle(String(localized: "Default List View"), caption: String(localized: "Apple's standard list look, as in Notes"), isOn: $appearanceSettings.defaultView)
+            SettingsToggle(String(localized: "Default List View"), caption: String(localized: "Shows lists as rows in rounded cards, Apple's standard look, instead of rows that run edge to edge."), isOn: $appearanceSettings.defaultView)
 
-            SettingsToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Jump along the edge of other long lists"), isOn: $systemSettings.showJumpRail)
+            SettingsToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Numbers down the right edge of long lists, like ayahs, hadiths and chapters, to jump through them."), isOn: $systemSettings.showJumpRail)
         } header: {
             Text("LISTS")
         }
@@ -1887,7 +1887,7 @@ struct AppearancePageView: View {
         if #available(iOS 26.0, *) {
             if settings.showLiquidGlass {
                 Section {
-                    SettingsToggle(String(localized: "Liquid Glass Everywhere"), caption: String(localized: "On the tiles, cards and small buttons too"), isOn: $appearanceSettings.liquidGlassEverywhere)
+                    SettingsToggle(String(localized: "Liquid Glass Everywhere"), caption: String(localized: "Puts the glass on the tiles, cards and small buttons too, not only on the bars that float."), isOn: $appearanceSettings.liquidGlassEverywhere)
                 } header: {
                     Text("LIQUID GLASS")
                 }

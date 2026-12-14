@@ -1409,6 +1409,10 @@ struct QiraatReadersFlow: View {
     /// it (Abu, 2026-12-12: "use the pills though like in qiraat explorer"), and the full-size chip
     /// with its BETA badge ran past a two-across tile.
     var compact = false
+    /// The BETA badge on a beta qiraah's chip. It is about the app's machine-read TEXT of that riwayah,
+    /// so a list whose words come from elsewhere (the hold sheet's Other Qiraat, from the Quran.com
+    /// reference) leaves it off.
+    var showsBeta = true
     /// The qiraah whose card is up, by its imam.
     @State private var explaining: String?
     /// The imam whose page the card opened.
@@ -1445,7 +1449,7 @@ struct QiraatReadersFlow: View {
                 Text(qiraah.name)
                     .font(compact ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
                     .lineLimit(1)
-                if qiraah.beta {
+                if qiraah.beta, showsBeta {
                     BetaBadge()
                 }
             }
@@ -1467,7 +1471,7 @@ struct QiraatReadersFlow: View {
             .qiraahCardPresentation()
         }
         .accessibilityLabel(Text(verbatim: (qiraah.whole ? qiraah.name + JoinSeparator.dot + qiraah.riwayat : qiraah.name)
-                                 + (qiraah.beta ? JoinSeparator.dot + String(localized: "Beta") : "")))
+                                 + (qiraah.beta && showsBeta ? JoinSeparator.dot + String(localized: "Beta") : "")))
         .accessibilityHint(Text("Shows who the imam was and his riwayat"))
     }
 }

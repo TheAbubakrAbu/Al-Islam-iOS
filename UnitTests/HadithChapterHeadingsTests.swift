@@ -59,8 +59,12 @@ final class HadithChapterHeadingsTests: XCTestCase {
                     XCTAssertEqual(index.heading(slug: slug, row: row), last, "\(slug) row \(row)")
                 }
                 for heading in placement.above + placement.trailing + placement.closing {
-                    // English always (three headings have no Arabic, and show their English alone).
-                    XCTAssertFalse(heading.english.isEmpty, "\(slug) heading \(heading.id)")
+                    // English always (some have no Arabic, and show their English alone), except al-Bukhari's
+                    // three untitled ones, which are his opening words alone. None says only "Chapter".
+                    XCTAssertTrue(!heading.english.isEmpty || (heading.arabic.isEmpty && heading.hasOpening),
+                                  "\(slug) heading \(heading.id)")
+                    XCTAssertNotEqual(heading.english, "Chapter", "\(slug) heading \(heading.id)")
+                    XCTAssertNotEqual(heading.arabic, "باب", "\(slug) heading \(heading.id)")
                     for text in [heading.english, heading.openingEnglish, heading.closingEnglish] {
                         XCTAssertFalse(text.contains("(pbuh)") || text.contains("[SAW]"), "\(slug) heading \(heading.id): \(text)")
                     }
