@@ -1122114,6 +1122114,48 @@
             "state" : "translated",
             "value" : "সংখ্যায় একটি দিন"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ДЕНЬ В ЦИФРАХ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आँकड़ों में दिन"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DER TAG IN ZAHLEN"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "EL DÍA EN CIFRAS"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അക്കങ്ങളിലൂടെ ഒരു ദിവസം"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எண்களில் ஒரு நாள்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DE DAG IN CIJFERS"
+          }
         }
       }
     },
@@ -1152566,6 +1152608,48 @@
             "state" : "translated",
             "value" : "আকাশ কার্ডের যেকোনো জায়গায় ট্যাপ করলে সেটি পুরো স্ক্রিনে খোলে। দিন ও রাতের মধ্যে এগোতে এর ওপর আঙুল টানুন, শুধু আকাশ দেখতে একবার ট্যাপ করুন, আর চার্টের জন্য “সংখ্যায়” খুলুন।"
           }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь карточки неба в любом месте, и она откроется на весь экран. Проведите по ней пальцем, чтобы двигаться по дню и ночи, коснитесь один раз, чтобы видеть только небо, и откройте «В цифрах», чтобы увидеть графики."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आसमान के कार्ड पर कहीं भी टैप करें और वह पूरी स्क्रीन पर खुल जाता है। दिन और रात में आगे-पीछे जाने के लिए उस पर उँगली खींचें, सिर्फ़ आसमान देखने के लिए एक बार टैप करें, और चार्ट के लिए “आँकड़ों में” खोलें।"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe irgendwo auf die Himmelskarte, und sie öffnet sich im Vollbild. Ziehe darüber, um durch Tag und Nacht zu gehen, tippe einmal, um nur den Himmel zu sehen, und öffne „In Zahlen“ für die Diagramme."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca cualquier parte de la tarjeta del cielo y se abre a pantalla completa. Arrastra el dedo por ella para recorrer el día y la noche, toca una vez para ver solo el cielo y abre “En cifras” para ver los gráficos."
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ആകാശ കാർഡിൽ എവിടെയെങ്കിലും ടാപ്പ് ചെയ്താൽ അത് പൂർണ്ണ സ്ക്രീനിൽ തുറക്കും. പകലിലൂടെയും രാത്രിയിലൂടെയും നീങ്ങാൻ അതിനു കുറുകെ വലിക്കൂ, ആകാശം മാത്രം കാണാൻ ഒരിക്കൽ ടാപ്പ് ചെയ്യൂ, ചാർട്ടുകൾക്ക് ‘അക്കങ്ങളിലൂടെ’ തുറക്കൂ."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "வான அட்டையில் எங்கு தட்டினாலும் அது முழுத்திரையில் திறக்கும். பகலிலும் இரவிலும் நகர அதன் குறுக்கே இழுக்கவும், வானத்தை மட்டும் காண ஒருமுறை தட்டவும், வரைபடங்களுக்கு “எண்களில்” திறக்கவும்."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik ergens op de luchtkaart en die opent op volledig scherm. Sleep eroverheen om door de dag en de nacht te gaan, tik één keer om alleen de lucht te zien, en open “In cijfers” voor de grafieken."
+          }
         }
       }
     },
@@ -1171602,6 +1171686,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "সংখ্যায় একটি দিন"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "День в цифрах"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आँकड़ों में दिन"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Tag in Zahlen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El día en cifras"
+          }
+        },
+        "ml" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "അക്കങ്ങളിലൂടെ ഒരു ദിവസം"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "எண்களில் ஒரு நாள்"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dag in cijfers"
           }
         }
       }
