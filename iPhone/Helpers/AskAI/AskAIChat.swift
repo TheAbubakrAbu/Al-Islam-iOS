@@ -115,7 +115,7 @@ struct AskAIChatView: View {
 
                     Button {
                         settings.hapticFeedback()
-                        UIPasteboard.general.string = transcriptText
+                        AppClipboard.copy(transcriptText)
                     } label: {
                         Label("Copy Conversation", systemImage: "doc.on.doc")
                     }
@@ -520,7 +520,7 @@ struct AskAIChatView: View {
         .contextMenu {
             Button(role: .destructive) {
                 settings.hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.2)) { chat.deleteRecent(recent.id) }
+                withAnimation(.easeInOut(duration: 0.2)) { chat.deleteRecentWithUndo(recent.id) }
             } label: {
                 Label("Delete", systemImage: "trash")
             }
@@ -737,7 +737,7 @@ struct AskAIChatView: View {
     }
 
     private var unavailable: some View {
-        EmptyStateView(message: Text(String(localized: "Ask AI runs with Apple Intelligence, which needs iOS 26 on a supported iPhone with Apple Intelligence turned on in Settings.").localizedDigits),
+        EmptyStateView(message: Text(String(localized: "Ask AI runs with Apple Intelligence, which needs iOS 26 on a supported iPhone with Apple Intelligence turned on in Settings.").namingThisDevice.localizedDigits),
                        symbol: "sparkles", title: Text("Ask AI needs Apple Intelligence"), size: .page)
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -976,7 +976,7 @@ private struct AskAIAnswerCard: View {
             if !message.isStreaming, !message.text.isEmpty {
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources)
+                    AppClipboard.copy(AskAIText.shareText(answer: message.text, cited: cited, allSources: message.sources))
                 } label: {
                     Label("Copy Answer", systemImage: "doc.on.doc")
                 }
@@ -1183,8 +1183,8 @@ private struct AskAISourceCard: View {
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = [displayTitle, source.arabic, source.text].compactMap { $0 }
-                    .filter { !$0.isEmpty }.joined(separator: "\n\n")
+                AppClipboard.copy([displayTitle, source.arabic, source.text].compactMap { $0 }
+                    .filter { !$0.isEmpty }.joined(separator: "\n\n"))
             } label: {
                 Label("Copy", systemImage: "doc.on.doc")
             }

@@ -105,6 +105,17 @@ struct TajweedCourseView: View {
                 if query.isEmpty {
                     if shows("overview") { overviewSection(lessons: lessons) }
 
+                    if course != nil, shows("pictures") {
+                        InPicturesSection {
+                            NavigationLink(destination: LazyDestination { TajweedCoursePicturesView() }) {
+                                PictureDoorLabel(title: String(localized: "Your Tajweed"),
+                                                 caption: String(localized: "Every lesson on one shelf, the test as a climb, and what each rule opens")) {
+                                    CourseShelfPlate()
+                                }
+                            }
+                        }
+                    }
+
                     if course != nil, shows("test") { testSection }
 
                     if course == nil, TajweedLessonsStore.isBundled { loadingSection(.row) }
@@ -502,25 +513,7 @@ struct TajweedCourseView: View {
             }
             .frame(width: 26)
 
-            // The English title is what the row is for: it takes the width first, and the Arabic name
-            // shrinks beside it rather than pushing it onto a second line.
-            Text(lesson.titleEn.localizedDisplay)
-                .font(.subheadline.weight(.semibold))
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-                .layoutPriority(1)
-
-            Spacer(minLength: 6)
-
-            if !lesson.titleAr.isEmpty {
-                Text(lesson.titleAr)
-                    .font(Font.arabic(appearance.quranDisplayFace, size: 16))
-                    .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.55)
-                    .frame(maxWidth: 110, alignment: .trailing)
-            }
+            LessonTitleLine(title: lesson.titleEn.localizedDisplay, arabic: lesson.titleAr, tint: .secondary)
         }
         .padding(.vertical, 3)
         .accessibilityElement(children: .combine)
@@ -564,36 +557,30 @@ struct TajweedCourseView: View {
 #endif
 
 #if os(watchOS)
-/// The course on the watch: the stages as sections, a row per lesson.
+/// The course on the watch: a row a chapter, its lessons opening under it.
 struct TajweedCourseView: View {
     @ObservedObject private var progress = TajweedLessonProgress.shared
+    @State private var openChapters = WatchOpenGroups()
     @State private var course: TajweedLessonsStore.Course? = TajweedLessonsStore.shared.courseIfLoaded
 
     var body: some View {
         List {
             if let course {
-                ForEach(course.stages) { stage in
-                    let chapters = course.chapters.filter { $0.stage == stage.id }
-                    if !chapters.isEmpty {
-                        Section(header: Text(stage.titleEn.localizedDisplay)) {
-                            ForEach(chapters) { chapter in
-                                ForEach(chapter.lessons) { lesson in
-                                    NavigationLink(destination: LazyDestination { TajweedLessonWatchView(lesson: lesson) }) {
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            HStack(spacing: 4) {
-                                                if progress.isDone(lesson.id) {
-                                                    Image(systemName: "checkmark.circle.fill")
-                                                        .font(.caption2)
-                                                        .foregroundColor(.accentColor)
-                                                }
-                                                Text(lesson.titleEn.localizedDisplay)
-                                                    .font(.footnote.weight(.semibold))
-                                            }
-                                            Text(chapter.title.localizedDisplay)
-                                                .font(.caption2)
-                                                .foregroundColor(.secondary)
-                                        }
-                                    }
+                // A group per chapter, in the course's order: under the stage's name, every row had to
+                // say its chapter again.
+                let chapters = course.stages.flatMap { stage in course.chapters.filter { $0.stage == stage.id } }
+                // Opens on the chapter the reader has reached.
+                let first = (chapters.first { chapter in chapter.lessons.contains { !progress.isDone($0.id) } } ?? chapters.first)?.id
+                ForEach(chapters) { chapter in
+                    WatchIndexGroup(title: chapter.title.localizedDisplay, count: chapter.lessons.count,
+                                    doneCount: chapter.lessons.filter { progress.isDone($0.id) }.count,
+                                    isOpen: openChapters.contains(chapter.id, first: first)) {
+                        openChapters.toggle(chapter.id, first: first)
+                    } rows: {
+                        ForEach(Array(chapter.lessons.enumerated()), id: \.element.id) { index, lesson in
+                            NavigationLink(destination: LazyDestination { TajweedLessonWatchView(lesson: lesson) }) {
+                                WatchIndexRow(lesson.titleEn.localizedDisplay) {
+                                    WatchLessonMark(number: index + 1, done: progress.isDone(lesson.id))
                                 }
                             }
                         }
@@ -605,6 +592,7 @@ struct TajweedCourseView: View {
                 EmptyStateView("The tajweed course is not available on this watch.", symbol: "graduationcap", size: .page)
             }
         }
+        .applyConditionalListStyle()
         .navigationTitle("Tajweed Course")
         .task {
             guard course == nil, TajweedLessonsStore.isBundled else { return }
@@ -613,130 +601,209 @@ struct TajweedCourseView: View {
     }
 }
 
-/// One lesson on the watch: the text of it, beat by beat. Examples and drills stay on the phone.
+/// One lesson on the watch, in the order of the phone's: what it teaches, the rule, its letters, the
+/// explanation, words to read and mistakes. The examples, drills, questions and diagrams stay on the
+/// phone: their text is left out of the watch app in every language (`WATCH_HIDDEN_COURSE_FIELDS`,
+/// Scripts/trim_strings.py). The next lesson opens in place, so Back goes to the course.
 struct TajweedLessonWatchView: View {
+    @Environment(\.appearance) private var appearance
     @ObservedObject private var quranData = QuranData.shared
     @ObservedObject private var progress = TajweedLessonProgress.shared
-    let lesson: TajweedLesson
+
+    @State private var lesson: TajweedLesson
+
+    init(lesson: TajweedLesson) {
+        _lesson = State(initialValue: lesson)
+    }
+
+    private static let topID = "lesson-top"
+
+    /// The rule's own colour where the reader paints it in one.
+    private var accent: Color { lesson.accent(fallback: appearance.accent) }
 
     var body: some View {
-        List {
-            Section {
+        ScrollViewReader { proxy in
+            List {
+                Section {
+                    ArticleLead(lesson.summary.isEmpty ? lesson.titleEn.localizedDisplay : lesson.summary.localizedDisplay,
+                                eyebrow: lesson.titleAr.isEmpty ? String(localized: "IN SHORT") : lesson.titleAr)
+                        .id(Self.topID)
+                }
+
+                definitionSection
+                ruleSection
+                letterSections
+                explanationSection
+                wordSections
+                mistakesSection
+
+                let next = TajweedLessonsStore.shared.neighbors(of: lesson.id).next
+                WatchLessonFoot(done: progress.isDone(lesson.id), toggle: { progress.toggle(lesson.id) },
+                                next: next?.titleEn.localizedDisplay) {
+                    guard let next else { return }
+                    lesson = next
+                    DispatchQueue.main.async { proxy.scrollTo(Self.topID, anchor: .top) }
+                }
+            }
+            .applyConditionalListStyle()
+        }
+        .navigationTitle(lesson.titleEn.localizedDisplay)
+    }
+
+    @ViewBuilder
+    private var definitionSection: some View {
+        if let definition = lesson.definition {
+            Section(header: WatchLessonHeader(title: String(localized: "The Word Itself"), systemImage: "character.book.closed")) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(lesson.titleEn.localizedDisplay)
-                        .font(.headline)
-                    if !lesson.titleAr.isEmpty {
-                        Text(lesson.titleAr)
-                            .font(.body)
-                            .foregroundColor(.secondary)
+                    WatchLessonArabic(text: coloured(definition.termAr), size: 22)
+                    if !definition.literal.isEmpty {
+                        QuotedArabicText(String(localized: "Literally: \(definition.literal.localizedDisplay)"), .caption2)
+                            .foregroundStyle(.secondary)
                     }
-                    if !lesson.summary.isEmpty {
-                        Text(lesson.summary.localizedDisplay)
-                            .font(.footnote)
-                            .foregroundColor(.secondary)
+                    if !definition.technical.isEmpty {
+                        QuotedArabicText(definition.technical.localizedDisplay, .caption2)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 2)
             }
+        }
+    }
 
-            if let definition = lesson.definition {
-                Section(header: Text("The Word Itself")) {
-                    Text(definition.termAr)
-                        .font(.title3)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        // On the right, as Arabic sits, in either interface.
-                        .environment(\.layoutDirection, .leftToRight)
-                    if !definition.literal.isEmpty { Text("Literally: \(definition.literal.localizedDisplay)").font(.footnote) }
-                    if !definition.technical.isEmpty { Text(definition.technical.localizedDisplay).font(.footnote) }
-                }
-            }
-
-            if let card = lesson.ruleCard {
-                Section(header: Text("The Rule")) {
-                    if !card.trigger.isEmpty { Text("When: \(card.trigger.localizedDisplay)").font(.footnote) }
-                    if !card.action.isEmpty { Text("Do: \(card.action.localizedDisplay)").font(.footnote) }
-                    if !card.hold.isEmpty { Text("Hold: \(card.hold.localizedDisplay)").font(.footnote) }
-                }
-            }
-
-            ForEach(lesson.letterSets) { set in
-                Section(header: Text(set.label.localizedDisplay)) {
-                    Text(set.letters.joined(separator: "  "))
-                        .font(.title3)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .environment(\.layoutDirection, .leftToRight)
-                    if !set.note.isEmpty {
-                        Text(set.note.localizedDisplay)
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                }
-            }
-
-            Section(header: Text("Explanation")) {
-                ForEach(Array(lesson.body.enumerated()), id: \.offset) { _, paragraph in
-                    Text(paragraph.localizedDisplay)
-                        .font(.footnote)
-                }
-            }
-
-            ForEach(lesson.words) { group in
-                Section(header: Text(group.label.localizedDisplay)) {
-                    ForEach(group.items) { word in
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(word.arabic(in: quranData))
-                                .font(.title3)
-                            Text(word.translit)
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .environment(\.layoutDirection, .leftToRight)
-                    }
-                }
-            }
-
-            if !lesson.keyPoints.isEmpty {
-                Section(header: Text("Worth Remembering")) {
-                    ForEach(Array(lesson.keyPoints.enumerated()), id: \.offset) { _, point in
-                        Text(point.localizedDisplay)
-                            .font(.footnote)
-                    }
-                }
-            }
-
-            if !lesson.mistakes.isEmpty {
-                Section(header: Text("Common Mistakes")) {
-                    ForEach(lesson.mistakes) { mistake in
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Image(systemName: "xmark.circle.fill")
-                                    .accessibilityHidden(true)
-                                Text(mistake.wrong.localizedDisplay)
+    @ViewBuilder
+    private var ruleSection: some View {
+        if let card = lesson.ruleCard {
+            let lines: [(String, String)] = [
+                (String(localized: "When"), card.trigger), (String(localized: "Do"), card.action), (String(localized: "Hold"), card.hold),
+            ].filter { !$0.1.isEmpty }
+            if !lines.isEmpty {
+                Section(header: WatchLessonHeader(title: String(localized: "The Rule"), systemImage: "checklist")) {
+                    VStack(alignment: .leading, spacing: 5) {
+                        ForEach(lines, id: \.0) { line in
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(line.0)
+                                    .font(.footnote.weight(.bold))
+                                    .foregroundColor(accent)
+                                QuotedArabicText(line.1.localizedDisplay, .caption2)
+                                    .fixedSize(horizontal: false, vertical: true)
                             }
-                            .font(.footnote)
-                            .foregroundColor(.red)
-                            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .accessibilityHidden(true)
-                                Text(mistake.right.localizedDisplay)
-                            }
-                            .font(.footnote.weight(.semibold))
-                            .foregroundColor(.green)
+                            .accessibilityElement(children: .combine)
                         }
                     }
-                }
-            }
-
-            Section {
-                Button {
-                    progress.toggle(lesson.id)
-                } label: {
-                    Label(progress.isDone(lesson.id) ? String(localized: "Marked as Done") : String(localized: "Mark as Done"),
-                          systemImage: progress.isDone(lesson.id) ? "checkmark.circle.fill" : "circle")
+                    .padding(.vertical, 4)
                 }
             }
         }
-        .navigationTitle(lesson.titleEn.localizedDisplay)
+    }
+
+    private var letterSections: some View {
+        ForEach(lesson.letterSets) { set in
+            Section(header: WatchLessonHeader(title: set.label.localizedDisplay, systemImage: HeaderSymbol.arabicLetters)) {
+                VStack(alignment: .leading, spacing: 3) {
+                    WatchLessonArabic(text: coloured(set.letters.joined(separator: "  ")), size: 22)
+                    if !set.note.isEmpty {
+                        QuotedArabicText(set.note.localizedDisplay, .footnote)
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+    }
+
+    /// The explanation and what is worth keeping from it, one card each.
+    @ViewBuilder
+    private var explanationSection: some View {
+        if !lesson.body.isEmpty {
+            Section(header: WatchLessonHeader(title: String(localized: "Explanation"), systemImage: "text.alignleft")) {
+                VStack(alignment: .leading, spacing: 7) {
+                    ForEach(Array(lesson.body.enumerated()), id: \.offset) { _, paragraph in
+                        QuotedArabicText(paragraph.localizedDisplay, .caption2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+
+        if !lesson.keyPoints.isEmpty {
+            Section(header: WatchLessonHeader(title: String(localized: "Worth Remembering"), systemImage: "checkmark.circle")) {
+                VStack(alignment: .leading, spacing: 5) {
+                    ForEach(Array(lesson.keyPoints.enumerated()), id: \.offset) { _, point in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Circle()
+                                .fill(accent)
+                                .frame(width: 4, height: 4)
+                                .padding(.bottom, 3)
+                                .accessibilityHidden(true)
+                            QuotedArabicText(point.localizedDisplay, .caption2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    private var wordSections: some View {
+        ForEach(lesson.words) { group in
+            Section(header: WatchLessonHeader(title: group.label.localizedDisplay, systemImage: "speaker.wave.2")) {
+                ForEach(group.items) { word in
+                    let arabic = word.arabic(in: quranData)
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        ArabicSpeech.shared.speak(arabic)
+                    } label: {
+                        BesideOrBelow(spacing: 6, lineSpacing: 0) {
+                            Text(word.translit)
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                                .leftToRightContent()
+                        } value: {
+                            Text(arabic)
+                                .font(Font.arabic(appearance.quranDisplayFace, size: 19, relativeTo: .caption))
+                                .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
+                                .foregroundColor(.primary)
+                        }
+                    }
+                    .accessibilityHint("Says it aloud")
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var mistakesSection: some View {
+        if !lesson.mistakes.isEmpty {
+            Section(header: WatchLessonHeader(title: String(localized: "Common Mistakes"), systemImage: "exclamationmark.circle")) {
+                ForEach(lesson.mistakes) { mistake in
+                    VStack(alignment: .leading, spacing: 3) {
+                        mark("xmark.circle.fill", mistake.wrong, .red)
+                        mark("checkmark.circle.fill", mistake.right, .green)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+        }
+    }
+
+    private func mark(_ systemImage: String, _ text: String, _ color: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Image(systemName: systemImage)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(color)
+                .accessibilityHidden(true)
+            QuotedArabicText(text.localizedDisplay, .caption2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func coloured(_ text: String) -> AttributedString {
+        var out = AttributedString(text)
+        out.foregroundColor = accent
+        return out
     }
 }
 #endif

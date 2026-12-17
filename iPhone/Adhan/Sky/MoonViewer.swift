@@ -6,8 +6,9 @@ import SceneKit
 // allow me to rotate it and view it and stuff would be nice"). Tapping the sky card's moon (the
 // footer's phase glyph, or the marker riding the night's arc) opens this over the whole screen: the
 // real moon as a globe, lit from where the sun actually is that night, that a finger can turn and
-// pinch, with the phase, the Hijri date and the next full and new moons under it, and a slider that
-// walks the month so the terminator can be watched sweeping across it.
+// pinch, with the phase, the Hijri date and the next full and new moons under it, and the month's
+// light as a curve to slide along, which walks the days so the terminator can be watched sweeping
+// across it.
 //
 // The globe is NASA's: the Scientific Visualization Studio's CGI Moon Kit (svs.gsfc.nasa.gov/4720),
 // public domain, credited in Credits. `MoonColor.jpg` is the kit's own 2048 x 1024 LROC colour map,
@@ -377,20 +378,20 @@ struct MoonViewer: View {
                 }
             }
 
-            // Plain, never animated (an animated binding makes a control's thumb bounce); the globe
-            // eases the light on its own.
-            Slider(value: Binding(
-                get: { Double(dayOffset) },
-                set: { value in
-                    let day = Int(value.rounded())
-                    guard day != dayOffset else { return }
-                    dayOffset = day
-                    settings.hapticFeedback()
-                }
-            ), in: -15...15, step: 1)
-            .tint(settings.accentColor.color)
-            .accessibilityLabel("Day")
-            .accessibilityValue(dayOffset == 0 ? String(localized: "Now") : shownDate.formatted(date: .complete, time: .omitted))
+            // The month's light is the slider now (Abu, 2026-12-14: "Add more diagrams and charts all
+            // over the app"). Plain, never animated (an animated binding makes a control's thumb
+            // bounce); the globe eases the light on its own.
+            MoonMonthCurve(base: date, isLive: isLive, accent: settings.accentColor.color,
+                           dayOffset: Binding(
+                               get: { dayOffset },
+                               set: { day in
+                                   guard day != dayOffset else { return }
+                                   dayOffset = day
+                                   settings.hapticFeedback()
+                               }
+                           ),
+                           spokenValue: dayOffset == 0 ? String(localized: "Now") : shownDate.formatted(date: .complete, time: .omitted))
+                .padding(.top, 4)
         }
     }
 
@@ -418,6 +419,134 @@ struct MoonViewer: View {
         formatter.dateStyle = .long
         return formatter
     }()
+}
+
+/// The moon's light through the month around the opening day, and the day picker in one: how much of
+/// the face is lit each day from fifteen days back to fifteen on, the day shown as a dot on the curve,
+/// and a finger anywhere along it (dragged or tapped) walking the moon to that day, as the slider it
+/// replaced did. Plain SwiftUI paths rather than Swift Charts, which Al-Adhan's iOS 15 cannot use.
+private struct MoonMonthCurve: View {
+    let base: Date
+    let isLive: Bool
+    let accent: Color
+    @Binding var dayOffset: Int
+    /// What VoiceOver says for the day: "Now", or the date.
+    let spokenValue: String
+
+    static let days = -15...15
+    /// The lit share of the face (0 to 1) on each day of `days`.
+    private let lit: [Double]
+
+    @Environment(\.layoutDirection) private var direction
+
+    init(base: Date, isLive: Bool, accent: Color, dayOffset: Binding<Int>, spokenValue: String) {
+        self.base = base
+        self.isLive = isLive
+        self.accent = accent
+        self._dayOffset = dayOffset
+        self.spokenValue = spokenValue
+        lit = Self.days.map { MoonPhase.on(base.addingTimeInterval(Double($0) * 86_400)).illumination }
+    }
+
+    /// Room at the two ends and above and below, so the dot is whole on the first and last day.
+    private let inset: CGFloat = 9
+
+    var body: some View {
+        VStack(spacing: 4) {
+            GeometryReader { geometry in
+                let size = geometry.size
+                let points = lit.indices.map { point(index: $0, lit: lit[$0], in: size) }
+                let shown = dayOffset - Self.days.lowerBound
+                let thumb = point(index: shown, lit: lit[min(max(shown, 0), lit.count - 1)], in: size)
+                ZStack(alignment: .topLeading) {
+                    Self.smooth(points, closingTo: size.height)
+                        .fill(LinearGradient(colors: [Color.white.opacity(0.22), Color.white.opacity(0.02)],
+                                             startPoint: .top, endPoint: .bottom))
+                    Self.smooth(points)
+                        .stroke(Color.white.opacity(0.75), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    Rectangle()
+                        .fill(accent.opacity(0.55))
+                        .frame(width: 1.5, height: size.height)
+                        .position(x: thumb.x, y: size.height / 2)
+                    Circle()
+                        .fill(accent)
+                        .frame(width: 16, height: 16)
+                        .overlay(Circle().stroke(Color.white, lineWidth: 2.5))
+                        .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+                        .position(thumb)
+                }
+                .environment(\.layoutDirection, .leftToRight)
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { value in
+                    select(x: value.location.x, width: size.width)
+                })
+            }
+            .frame(height: 56)
+
+            // The two ends and the middle, which is the opening day.
+            HStack {
+                Text(label(Self.days.lowerBound))
+                Spacer(minLength: 8)
+                Text(isLive ? String(localized: "Today") : label(0))
+                Spacer(minLength: 8)
+                Text(label(Self.days.upperBound))
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Day"))
+        .accessibilityValue(Text(spokenValue))
+        .accessibilityAdjustableAction { step in
+            switch step {
+            case .increment: dayOffset = min(dayOffset + 1, Self.days.upperBound)
+            case .decrement: dayOffset = max(dayOffset - 1, Self.days.lowerBound)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func label(_ offset: Int) -> String {
+        base.addingTimeInterval(Double(offset) * 86_400).formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    /// Day `index` of `days` across the width (mirrored in Arabic and Urdu, as the slider was), its
+    /// light up the height.
+    private func point(index: Int, lit: Double, in size: CGSize) -> CGPoint {
+        let fraction = CGFloat(index) / CGFloat(max(Self.days.count - 1, 1))
+        let along = inset + fraction * (size.width - 2 * inset)
+        let x = direction == .rightToLeft ? size.width - along : along
+        return CGPoint(x: x, y: inset + (1 - CGFloat(lit)) * (size.height - 2 * inset))
+    }
+
+    private func select(x: CGFloat, width: CGFloat) {
+        let along = direction == .rightToLeft ? width - x : x
+        let fraction = (along - inset) / max(width - 2 * inset, 1)
+        let index = Int((fraction * CGFloat(Self.days.count - 1)).rounded())
+        dayOffset = min(max(Self.days.lowerBound + index, Self.days.lowerBound), Self.days.upperBound)
+    }
+
+    /// A smooth line through `points` (Catmull-Rom as cubic curves), closed down to `bottom` when
+    /// given, for the fill under it.
+    static func smooth(_ points: [CGPoint], closingTo bottom: CGFloat? = nil) -> Path {
+        var path = Path()
+        guard let first = points.first, points.count > 1 else { return path }
+        path.move(to: first)
+        for index in 0..<(points.count - 1) {
+            let p0 = points[max(index - 1, 0)], p1 = points[index]
+            let p2 = points[index + 1], p3 = points[min(index + 2, points.count - 1)]
+            path.addCurve(to: p2,
+                          control1: CGPoint(x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6),
+                          control2: CGPoint(x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6))
+        }
+        if let bottom, let last = points.last {
+            path.addLine(to: CGPoint(x: last.x, y: bottom))
+            path.addLine(to: CGPoint(x: first.x, y: bottom))
+            path.closeSubpath()
+        }
+        return path
+    }
 }
 
 private extension View {

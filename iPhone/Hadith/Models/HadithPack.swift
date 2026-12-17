@@ -186,6 +186,14 @@ final class HadithBlockCache: @unchecked Sendable {
         return built
     }
 
+    /// The block if it is resident, without counting as a use: for a pass that reads scattered rows
+    /// once (`HadithPack.stringsReadOnce`) and must not reorder what a reader has open.
+    func residentText(pack: HadithPack, block: Int) -> TextBlock? {
+        lock.lock()
+        defer { lock.unlock() }
+        return textEntries[Key(slug: pack.slug, block: block)]
+    }
+
     /// Whether this block is already decoded and resident - the prefetch paths ask before spending a
     /// background thread on it.
     func hasText(pack: HadithPack, block: Int) -> Bool {
@@ -500,6 +508,27 @@ final class HadithPack: @unchecked Sendable {
         return (strings[slot], strings[slot + 1], strings[slot + 2])
     }
 
+    /// The display strings of rows scattered across the book, for a background pass that takes a few
+    /// words from each and never comes back: the rows are read block by block, and a block that had to
+    /// be unpacked goes when its rows are done. Through `strings(row:)` the same pass left the cache
+    /// full of blocks nobody was reading (the reminder corpus at launch: 33 blocks, 12 MB of narrations
+    /// held for the session, 2026-12-15).
+    func stringsReadOnce(rows wanted: [Int]) -> [Int: (arabic: String, narrator: String, text: String)] {
+        var result: [Int: (arabic: String, narrator: String, text: String)] = [:]
+        for (index, group) in Dictionary(grouping: wanted, by: { textBlockIndex(ofRow: $0) ?? -1 }) where index >= 0 {
+            autoreleasepool {
+                guard let strings = HadithBlockCache.shared.residentText(pack: self, block: index)
+                        ?? decodeTextBlock(index) else { return }
+                for row in group {
+                    let slot = (row - blocks[index].firstRow) * 4
+                    guard slot >= 0, slot + 2 < strings.count else { continue }
+                    result[row] = (strings[slot], strings[slot + 1], strings[slot + 2])
+                }
+            }
+        }
+        return result
+    }
+
     func string(row: Int, field: Int) -> String {
         guard row >= 0, row < rows.count else { return "" }
         let blockIndex = Int(rows[row].block)
@@ -598,21 +627,23 @@ final class HadithPack: @unchecked Sendable {
     }
 
     private func textBlock(_ index: Int) -> HadithBlockCache.TextBlock? {
-        HadithBlockCache.shared.text(pack: self, block: index) { [self] in
-            let block = blocks[index]
-            guard let raw = Self.decompress(data, offset: block.textOffset, length: block.textLength,
-                                            rawLength: block.textRawLength, codec: textCodec) else { return nil }
-            var reader = PackReader(bytes: raw)
-            var strings: [String] = []
-            strings.reserveCapacity(1024)
-            while reader.remaining >= 4 {
-                // Once per block (cached), never per row: the Hafs face has no precomposed آ,
-                // so it is swapped for its canonical parts here - see `decomposingAlefMadda`.
-                // (That pass, not the LZMA inflate, was most of a block's cost until 2026-10-04.)
-                strings.append(reader.string().decomposingAlefMadda)
-            }
-            return strings
+        HadithBlockCache.shared.text(pack: self, block: index) { [self] in decodeTextBlock(index) }
+    }
+
+    private func decodeTextBlock(_ index: Int) -> HadithBlockCache.TextBlock? {
+        let block = blocks[index]
+        guard let raw = Self.decompress(data, offset: block.textOffset, length: block.textLength,
+                                        rawLength: block.textRawLength, codec: textCodec) else { return nil }
+        var reader = PackReader(bytes: raw)
+        var strings: [String] = []
+        strings.reserveCapacity(1024)
+        while reader.remaining >= 4 {
+            // Once per block (cached), never per row: the Hafs face has no precomposed آ,
+            // so it is swapped for its canonical parts here - see `decomposingAlefMadda`.
+            // (That pass, not the LZMA inflate, was most of a block's cost until 2026-10-04.)
+            strings.append(reader.string().decomposingAlefMadda)
         }
+        return strings
     }
 
     #if DEBUG
@@ -637,21 +668,25 @@ final class HadithPack: @unchecked Sendable {
 
     /// Whether this hadith's prebuilt fold contains the folded query. No String is created and no
     /// normalization runs: the work that used to happen per keystroke happened once, at pack time.
-    func matches(row: Int, query: HadithFold.Query) -> Bool {
+    /// `part`: the chain or the text alone (`HadithSearchParts.narrow`), the whole hadith by default.
+    func matches(row: Int, query: HadithFold.Query, part: HadithTextPart = .whole) -> Bool {
         guard !query.bytes.isEmpty, row >= 0, row < rows.count else { return false }
         let blockIndex = Int(rows[row].block)
         guard blockIndex < blocks.count, let block = searchBlock(blockIndex) else { return false }
         let slot = row - blocks[blockIndex].firstRow
         let ranges = query.isArabic ? block.arabic : block.english
         guard slot >= 0, slot < ranges.count else { return false }
-        let range = ranges[slot]
+        let whole = ranges[slot]
         // The ranges are validated when the block is built, but this is the one place that walks raw
         // memory - it re-checks rather than trust an index into a pointer.
-        guard range.count >= query.bytes.count, range.lowerBound >= 0,
-              range.upperBound <= block.bytes.count else { return false }
+        guard whole.count >= query.bytes.count, whole.lowerBound >= 0,
+              whole.upperBound <= block.bytes.count else { return false }
+        let cuts = part == .whole ? nil : HadithSearchParts.shared.book(slug, rows: rows.count)
 
         return block.bytes.withUnsafeBufferPointer { haystack in
-            query.bytes.withUnsafeBufferPointer { needle in
+            let range = HadithSearchParts.narrow(whole, to: part, row: row, isArabic: query.isArabic, book: cuts, in: haystack)
+            guard range.count >= query.bytes.count else { return false }
+            return query.bytes.withUnsafeBufferPointer { needle in
                 memmem(haystack.baseAddress! + range.lowerBound, range.count,
                        needle.baseAddress!, needle.count) != nil
             }
@@ -662,7 +697,7 @@ final class HadithPack: @unchecked Sendable {
     /// them. One search-block fetch per BLOCK, not per row - `matches(row:)` took the cache lock and
     /// re-touched the LRU order for every one of Bukhari's 7,277 rows on a sweep. The scan is
     /// cancellation-aware (checked once per block) so an abandoned query stops at a block boundary.
-    func matchingRows(in range: Range<Int>, query: HadithFold.Query, limit: Int) -> [Int] {
+    func matchingRows(in range: Range<Int>, query: HadithFold.Query, limit: Int, part: HadithTextPart = .whole) -> [Int] {
         guard !query.bytes.isEmpty, limit > 0, !rows.isEmpty else { return [] }
         let lower = max(0, range.lowerBound)
         let upper = min(rows.count, range.upperBound)
@@ -670,6 +705,7 @@ final class HadithPack: @unchecked Sendable {
         var found: [Int] = []
         var row = lower
         let needle = query.bytes
+        let cuts = part == .whole ? nil : HadithSearchParts.shared.book(slug, rows: rows.count)
         while row < upper {
             if Task.isCancelled { break }
             let blockIndex = Int(rows[row].block)
@@ -688,10 +724,11 @@ final class HadithPack: @unchecked Sendable {
                     var current = row
                     while current < scanEnd {
                         let slot = current - block.firstRow
-                        if slot >= 0, slot < ranges.count {
-                            let range = ranges[slot]
-                            if range.count >= needle.count, range.lowerBound >= 0,
-                               range.upperBound <= haystack.count,
+                        if slot >= 0, slot < ranges.count, ranges[slot].lowerBound >= 0,
+                           ranges[slot].upperBound <= haystack.count {
+                            let range = HadithSearchParts.narrow(ranges[slot], to: part, row: current,
+                                                                 isArabic: query.isArabic, book: cuts, in: haystack)
+                            if range.count >= needle.count,
                                memmem(base + range.lowerBound, range.count, needleBase, needle.count) != nil {
                                 found.append(current)
                                 if found.count >= limit { return }
@@ -713,7 +750,8 @@ final class HadithPack: @unchecked Sendable {
     /// (and Exact's letter-for-letter check), which inflates the row's display block, so it is asked
     /// last and only of rows that already carry the words.
     func matchingRows(in range: Range<Int>, queries: [HadithFold.Query], requireAll: Bool, limit: Int,
-                      rule: HadithMatchRule = .contains, accept: ((Int) -> Bool)?) -> [Int] {
+                      rule: HadithMatchRule = .contains, accept: ((Int) -> Bool)?,
+                      part: HadithTextPart = .whole) -> [Int] {
         let needles = queries.map(\.bytes).filter { !$0.isEmpty }
         guard let first = queries.first, !needles.isEmpty, limit > 0, !rows.isEmpty else { return [] }
         let lower = max(0, range.lowerBound)
@@ -721,6 +759,7 @@ final class HadithPack: @unchecked Sendable {
         guard lower < upper else { return [] }
         var found: [Int] = []
         var row = lower
+        let cuts = part == .whole ? nil : HadithSearchParts.shared.book(slug, rows: rows.count)
         while row < upper {
             if Task.isCancelled { break }
             let blockIndex = Int(rows[row].block)
@@ -739,8 +778,9 @@ final class HadithPack: @unchecked Sendable {
                 while current < scanEnd {
                     let slot = current - block.firstRow
                     if slot >= 0, slot < ranges.count {
-                        let span = ranges[slot]
-                        if span.lowerBound >= 0, span.upperBound <= haystack.count {
+                        if ranges[slot].lowerBound >= 0, ranges[slot].upperBound <= haystack.count {
+                            let span = HadithSearchParts.narrow(ranges[slot], to: part, row: current,
+                                                                isArabic: first.isArabic, book: cuts, in: haystack)
                             let fold = UnsafeBufferPointer(start: base + span.lowerBound, count: span.count)
                             func carries(_ needle: [UInt8]) -> Bool {
                                 needle.withUnsafeBufferPointer { rule.occurs($0, in: fold) }
@@ -764,7 +804,8 @@ final class HadithPack: @unchecked Sendable {
     /// `matchingRows` for ONE row: whether this hadith's prebuilt fold carries the needles the way
     /// the Match rule asks. The ranked lane's hits are re-tested with it under a rule, because that
     /// lane ranks stems and corrected spellings, which a word-edge rule must not let through.
-    func matches(row: Int, queries: [HadithFold.Query], requireAll: Bool, rule: HadithMatchRule) -> Bool {
+    func matches(row: Int, queries: [HadithFold.Query], requireAll: Bool, rule: HadithMatchRule,
+                 part: HadithTextPart = .whole) -> Bool {
         let needles = queries.map(\.bytes).filter { !$0.isEmpty }
         guard let first = queries.first, !needles.isEmpty, row >= 0, row < rows.count else { return false }
         let blockIndex = Int(rows[row].block)
@@ -772,10 +813,12 @@ final class HadithPack: @unchecked Sendable {
         let slot = row - blocks[blockIndex].firstRow
         let ranges = first.isArabic ? block.arabic : block.english
         guard slot >= 0, slot < ranges.count else { return false }
-        let span = ranges[slot]
-        guard span.lowerBound >= 0, span.upperBound <= block.bytes.count else { return false }
+        let whole = ranges[slot]
+        guard whole.lowerBound >= 0, whole.upperBound <= block.bytes.count else { return false }
+        let cuts = part == .whole ? nil : HadithSearchParts.shared.book(slug, rows: rows.count)
         return block.bytes.withUnsafeBufferPointer { haystack -> Bool in
             guard let base = haystack.baseAddress else { return false }
+            let span = HadithSearchParts.narrow(whole, to: part, row: row, isArabic: first.isArabic, book: cuts, in: haystack)
             let fold = UnsafeBufferPointer(start: base + span.lowerBound, count: span.count)
             func carries(_ needle: [UInt8]) -> Bool {
                 needle.withUnsafeBufferPointer { rule.occurs($0, in: fold) }
@@ -793,7 +836,7 @@ final class HadithPack: @unchecked Sendable {
     /// fold of the language in that block before any row is visited; returning false skips the
     /// block. The ranked search pre-tests its query words against the span with one `memmem` each,
     /// so a rare word visits a handful of blocks instead of every row of the library.
-    func scanSearchFolds(in range: Range<Int>, isArabic: Bool,
+    func scanSearchFolds(in range: Range<Int>, isArabic: Bool, part: HadithTextPart = .whole,
                          blockFilter: ((_ rows: Range<Int>, _ span: UnsafeBufferPointer<UInt8>) -> Bool)? = nil,
                          _ body: (_ row: Int, _ fold: UnsafeBufferPointer<UInt8>) -> Void) {
         guard !rows.isEmpty else { return }
@@ -801,6 +844,8 @@ final class HadithPack: @unchecked Sendable {
         let upper = min(rows.count, range.upperBound)
         guard lower < upper else { return }
         var row = lower
+        // The block filter still sees whole folds: a block without the words in any part has none in one.
+        let cuts = part == .whole ? nil : HadithSearchParts.shared.book(slug, rows: rows.count)
         while row < upper {
             if Task.isCancelled { break }
             let blockIndex = Int(rows[row].block)
@@ -833,8 +878,9 @@ final class HadithPack: @unchecked Sendable {
                 while current < scanEnd {
                     let slot = current - block.firstRow
                     if slot >= 0, slot < ranges.count {
-                        let range = ranges[slot]
-                        if range.lowerBound >= 0, range.upperBound <= haystack.count {
+                        if ranges[slot].lowerBound >= 0, ranges[slot].upperBound <= haystack.count {
+                            let range = HadithSearchParts.narrow(ranges[slot], to: part, row: current,
+                                                                 isArabic: isArabic, book: cuts, in: haystack)
                             body(current, UnsafeBufferPointer(start: base + range.lowerBound, count: range.count))
                         }
                     }

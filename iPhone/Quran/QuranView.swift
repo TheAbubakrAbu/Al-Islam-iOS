@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 /// A search a reader asked the Quran tab to run on its behalf.
 ///
@@ -16,8 +17,7 @@ private struct QuranTrailingToolbar: ViewModifier {
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     /// The Choose Surah sheet (`QuranView.picker`): no grid/list toggle and no gear (Abu, 2026-09-21:
-    /// "keep it simple"). It is always rows since 2026-09-25 (`QuranView.usesGrid`), so a toggle there
-    /// would have nothing to switch.
+    /// "if grid then show grid if list show list. keep it simple"). It shows what the tab shows.
     var isPicker: Bool = false
     @Binding var khatmEditMode: Bool
     @Binding var showingSettingsSheet: Bool
@@ -193,21 +193,166 @@ final class QuranSearchHandoff: ObservableObject {
     func clear() { pendingQuery = nil }
 }
 
+#if os(iOS)
+/// The reader a surah row pushes on the stack, as a value SwiftUI can compare.
+///
+/// `SurahView` holds state whose first values are objects, so two of it built from the same surah
+/// never compare equal, and every pass of `QuranView.body` under an open reader re-ran the reader's
+/// whole body (and in page mode the pager and its three pages after it). The Quran tab runs its body
+/// for things the reader does not draw: the reading history and the surah's open count written as
+/// the reader appears, the last-read position saved at every page turn and scroll stop, the tab bar.
+/// Measured 2026-12-14: one surah open ran the reader's body three times (four in page mode).
+///
+/// Equal when the surah (its text included, so a riwayah switch still reaches the reader), the ayah
+/// and the link scope are; the reader observes everything else it draws by itself.
+private struct StackReader: View, Equatable {
+    let surah: Surah
+    let ayah: Int?
+    let linkScope: UUID?
+
+    var body: some View {
+        SurahView(surah: surah, ayah: ayah, linkScope: linkScope)
+    }
+}
+#endif
+
+/// What re-runs the Quran tab's body for the two things a READER changes while the tab's page is out
+/// of sight: the last-read position (`ReadingState`, saved each time a page turn or a scroll
+/// settles) and the history lists (`PlaybackHistory`). Observed directly, every one of those saves
+/// re-ran the whole body, its 114 surah rows with it, for a page nobody could see: 0.8 s after each
+/// page turn, at the moment the next swipe tends to start (measured 2026-12-14: a turn was 19%
+/// cheaper on the main thread with the publish switched off).
+///
+/// The body observes this instead. It passes the same publishes on, except while UIKit says the
+/// tab's page is not on screen (`QuranRootPageVisibility`: from the page's `viewDidDisappear` to its
+/// next `viewWillAppear`), and a change held meanwhile is published the moment the page is about to
+/// show again. That moment is the START of a pop, the first frame of a back swipe included, so the
+/// page is never seen stale. A rule keyed on the stack's path would be: the path still names the
+/// reader for the whole of a back swipe. Two columns, the Choose Surah sheet and the watch install
+/// no probe, so nothing is ever held there.
+final class QuranRootHistoryGate: ObservableObject {
+    private var subscriptions: [AnyCancellable] = []
+    private var pageHidden = false
+    private var missed = false
+    /// Whether this layout has a probe at all (the stack). The body says so on every pass; without
+    /// one nothing may be held, whatever a probe that is on its way out reports.
+    private var canBeHidden = false
+
+    init() {
+        let forward: () -> Void = { [weak self] in
+            guard let self else { return }
+            if self.pageHidden && self.canBeHidden { self.missed = true } else { self.objectWillChange.send() }
+        }
+        subscriptions = [
+            ReadingState.shared.objectWillChange.sink { _ in forward() },
+            QuranPlayer.shared.history.objectWillChange.sink { _ in forward() },
+        ]
+    }
+
+    /// The body ran, and drew from the current values: nothing is owed for what was held. In a
+    /// layout with no probe (`canBeHidden` false: two columns, the Choose Surah sheet) nothing is
+    /// held from here on either, whatever a probe that is gone last said (an iPad window widened
+    /// from one column to two, or iOS flipping a backgrounded iPad window compact and back).
+    func bodyRan(canBeHidden: Bool) {
+        missed = false
+        self.canBeHidden = canBeHidden
+        if !canBeHidden { pageHidden = false }
+    }
+
+    /// UIKit: the page has left the screen (a reader covers it, or another tab is in front).
+    /// Ignored in a layout with no probe: there it can only be the old stack's probe being taken
+    /// off the window, and nobody would be left to say the page is back.
+    func pageDidDisappear() {
+        if canBeHidden { pageHidden = true }
+    }
+
+    /// UIKit: the page is about to be on screen again. A change held meanwhile is published now.
+    func pageWillAppear() {
+        pageHidden = false
+        guard missed else { return }
+        missed = false
+        objectWillChange.send()
+    }
+
+    /// The probe was taken out of the hierarchy (the stack swapped for two columns, the tab torn
+    /// down): the page counts as on screen. This is called inside a SwiftUI update, so a held
+    /// change is published on the next turn of the run loop, not from within the update.
+    func probeRemoved() {
+        pageHidden = false
+        guard missed else { return }
+        missed = false
+        DispatchQueue.main.async { [weak self] in self?.objectWillChange.send() }
+    }
+}
+
+#if os(iOS)
+/// Tells `QuranRootHistoryGate` when UIKit takes the Quran tab's page off the screen and when it is
+/// about to bring it back. A view controller, because that is who is told: `viewWillAppear` arrives
+/// as a pop STARTS (a back swipe's first frame), where SwiftUI's own signals (the stack's path, the
+/// reader's `onDisappear`) arrive when it ends. Zero-size, in the page's background.
+private struct QuranRootPageVisibility: UIViewControllerRepresentable {
+    let gate: QuranRootHistoryGate
+
+    func makeUIViewController(context: Context) -> Controller {
+        let controller = Controller()
+        controller.gate = gate
+        return controller
+    }
+
+    func updateUIViewController(_ controller: Controller, context: Context) {
+        controller.gate = gate
+    }
+
+    /// The probe is leaving the hierarchy (the stack was swapped for two columns): no one is left
+    /// to say the page is back, so it counts as on screen, and this controller says nothing more
+    /// (UIKit may still send it `viewDidDisappear` as the old stack's views come off the window).
+    static func dismantleUIViewController(_ controller: Controller, coordinator: ()) {
+        controller.gate?.probeRemoved()
+        controller.gate = nil
+    }
+
+    final class Controller: UIViewController {
+        weak var gate: QuranRootHistoryGate?
+
+        override func loadView() {
+            let view = UIView()
+            view.isUserInteractionEnabled = false
+            view.isAccessibilityElement = false
+            self.view = view
+        }
+
+        override func viewWillAppear(_ animated: Bool) {
+            super.viewWillAppear(animated)
+            gate?.pageWillAppear()
+        }
+
+        override func viewDidDisappear(_ animated: Bool) {
+            super.viewDidDisappear(animated)
+            gate?.pageDidDisappear()
+        }
+    }
+}
+#endif
+
 struct QuranView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranContent = QuranContent.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
-    /// The last-read position publishes from `ReadingState`, not `Settings` (see its comment).
-    @ObservedObject private var reading = ReadingState.shared
+    /// The last-read position lives in `ReadingState`, not `Settings` (see its comment). Read here,
+    /// observed through `historyGate`.
+    private var reading: ReadingState { ReadingState.shared }
     @ObservedObject var quranData = QuranData.shared
     /// Actions only: not observed. The root used to re-evaluate on every ayah advance for the three
     /// slices it draws, which now publish on their own objects (see `NowPlayingState`).
     let quranPlayer = QuranPlayer.shared
     @ObservedObject private var playbackPhase = QuranPlayer.shared.phase
     @ObservedObject private var playbackAlerts = QuranPlayer.shared.alerts
-    @ObservedObject private var playbackHistory = QuranPlayer.shared.history
+    /// The history lists: read here, observed through `historyGate`.
+    private var playbackHistory: PlaybackHistory { QuranPlayer.shared.history }
+    /// What re-runs this body for `reading` and `playbackHistory` (see `QuranRootHistoryGate`).
+    @StateObject private var historyGate = QuranRootHistoryGate()
     @ObservedObject private var searchHandoff = QuranSearchHandoff.shared
     /// The sheet's `dismiss`, for Choose Surah's one use of it, held without reading the environment
     /// here (`DismissHandle`): the Quran tab's whole body is not the place to depend on it.
@@ -260,15 +405,16 @@ struct QuranView: View {
     var picker: PickerMode? = nil
     private var isPicker: Bool { picker != nil }
 
-    /// Tiles or rows. The Choose Surah sheet is ALWAYS rows, whatever the tab is set to (Abu, 2026-09-25:
-    /// "Don't support grid mode for choose surah only make it list so it scrolls down properly"): it
-    /// opens scrolled to the surah being read, and a lazy grid cannot scroll to a tile it has not built,
-    /// so in grid mode the sheet opened at Al-Fatihah. The stored preference is only ever read here, so the
-    /// sheet never writes it either.
-    private var usesGrid: Bool { settings.gridMode && !isPicker && !listForJump }
+    /// Tiles or rows, and the Choose Surah sheet follows the tab (Abu, 2026-12-16: "support grid mode for
+    /// that too and have it follow what we have"). The sheet was always rows from 2026-09-25 until then: it
+    /// opens scrolled to the surah being read, the grid was lazy, and a lazy grid cannot scroll to a tile it
+    /// has not built, so it opened at Al-Fatihah. Every grid here is List rows of a few tiles now, each with
+    /// an id, and the sheet lands on the row that holds the surah (`surahRowID`). It reads the stored choice
+    /// and never writes it.
+    private var usesGrid: Bool { settings.gridMode && !listForJump }
 
-    /// Scroll To Surah from the grid shows the LIST for that one visit: the grid is chunked into rows of
-    /// tiles with no tile to scroll to. Until 2026-10-10 the jump wrote the stored switch off instead,
+    /// Scroll To Surah from the tab's grid shows the LIST for that one visit (never in Choose Surah, which has
+    /// no button to bring the grid back and lands on the surah's row of tiles instead). Until 2026-10-10 the jump wrote the stored switch off instead,
     /// which turned the tab into a list for good and, through the old fallback, the Islam tab, the
     /// Alphabet, the 99 Names and Settings with it. The grid comes back the next time the tab appears,
     /// or with one tap on the grid button.
@@ -293,7 +439,8 @@ struct QuranView: View {
         /// `daily` is the Today screen, which Full Mode opens from the summary header's pill and Simple
         /// Mode from the More menu (a toolbar menu cannot hold a NavigationLink).
         /// `about` is the About the Quran page (TabAbout.swift), from the summary's About capsule.
-        case themes, history, qiraat, daily, about
+        /// `numbers` is The Quran in Numbers, from its In Numbers capsule.
+        case themes, history, qiraat, daily, about, numbers
         var id: String { rawValue }
     }
 
@@ -302,6 +449,8 @@ struct QuranView: View {
     #if os(iOS)
     /// The Islam-tab resource a capsule at the end of the summary's row opened (TabAbout.swift).
     @State private var openResource: TabResource?
+    /// The wide column on iPad and Mac, as the doors and the search rows of this sidebar open pages in it.
+    @State private var detailColumn = DetailColumn()
     #endif
 
     #if DEBUG
@@ -317,6 +466,9 @@ struct QuranView: View {
     /// "-openDailyHub" pushes the Today screen (the summary header's pill) the same way.
     private static let debugWantsDailyHub = ProcessInfo.processInfo.arguments.contains("-openDailyHub")
     @State private var debugOpenDailyHub = false
+    /// "-openQuranNumbers" pushes The Quran in Numbers (the In Numbers capsule) the same way.
+    private static let debugWantsNumbers = ProcessInfo.processInfo.arguments.contains("-openQuranNumbers")
+    @State private var debugOpenNumbers = false
     #endif
     @State private var showReciterPickerSheet = false
     @State private var showReadingHistory = false
@@ -400,6 +552,7 @@ struct QuranView: View {
     @State private var juzListScroll = ListScrollHolder()
     #endif
     @State private var khatmEditMode = false
+    @State private var confirmingKhatmReset = false
     @State private var showKhatmExtraDetails = false
     @State private var khatmExtraTotals: (words: Int, letters: Int, totalWords: Int, totalLetters: Int)? = nil
     @State private var khatmExtraLoading = false
@@ -719,8 +872,8 @@ struct QuranView: View {
         let canShowMoreAyahHits: Bool
         let ayahCountDisplayText: String
         /// What the iPad/Mac detail column is reading, so the sidebar's grid tiles can ring the one that
-        /// is open (`gridSelectionRing`); nil in the iPhone stack and the Choose Surah sheet, which have
-        /// no detail column. The SELECTION, not the page: a mushaf page can hold three surahs, and the
+        /// is open (`gridSelectionRing`). In the Choose Surah sheet it is the surah the reader behind it
+        /// is on, which its rows tint (`pickerWash`); nil in the iPhone stack. The SELECTION, not the page: a mushaf page can hold three surahs, and the
         /// page reader names only its top one (tapping An-Nas would ring Al-Ikhlas).
         let columnDetailRoute: QuranRoute?
         /// The juz that route lands in, for the juz grouping, where one surah is a tile in every juz it
@@ -853,6 +1006,11 @@ struct QuranView: View {
             dismiss()
             return
         }
+        #if os(iOS)
+        // The reader is what was asked for now, whatever page a door had opened over it, and no keyboard.
+        endEditing()
+        detailColumn.close()
+        #endif
         if selectedRoute == route {
             detailRefreshToken &+= 1
         } else {
@@ -930,6 +1088,9 @@ struct QuranView: View {
         if #available(iOS 16.0, *) {
             path.append(QuranRoute.ayahs(surahID: surahID, ayah: ayahID))
         }
+        #else
+        // Did nothing until 2026-12-15: the bookmark and favorite tiles were dead on the wrist.
+        path.append(QuranRoute.ayahs(surahID: surahID, ayah: ayahID))
         #endif
     }
 
@@ -951,21 +1112,49 @@ struct QuranView: View {
         #if os(iOS)
         guard #available(iOS 16.0, *) else { return }
         if toColumns {
+            // A door the stack had pushed opens in the wide column.
+            if let door = openSummaryDoor {
+                openSummaryDoor = nil
+                detailColumn.open { summaryDoorDestination(door) }
+            } else if let resource = openResource {
+                openResource = nil
+                detailColumn.open { TabResourceScreen(resource: resource) }
+            }
             if let top = path.last {
                 // Whatever was pushed in the stack becomes the detail selection.
-                selectedRoute = top
+                selectedRoute = whereReading(top)
                 path.removeAll()
-            } else if selectedRoute == nil, !quranData.quran.isEmpty {
-                // Nothing was ever selected: latch the default so the detail `.id` stays stable
-                // (same rule as the `.task` latch).
+            } else if selectedRoute == nil || reading.lastReadSurah > 0, !quranData.quran.isEmpty {
+                // Back on the list, or nothing ever selected: the last place read, so the detail `.id`
+                // stays stable (same rule as the `.task` latch). Never the selection from before the
+                // window was narrow: that surah opened again and became the last read.
                 selectedRoute = defaultDetailRoute
             }
+        } else if detailColumn.page != nil {
+            // Columns → stack with a page open over the reader (About, Today, a topic): the page stays,
+            // pushed by the stack's own `detailPages`, and the reader waits for the columns.
+            path.removeAll()
         } else if let route = selectedRoute {
             // Columns → stack: the detail column's surah stays on screen, pushed onto the stack.
-            path = [route]
+            path = [whereReading(route)]
         }
         #endif
     }
+
+    #if os(iOS)
+    /// An open reader's route with the place it has reached: the reader moves on inside itself (it
+    /// scrolls, and in the stack it turns to the next surah without touching the path).
+    private func whereReading(_ route: QuranRoute) -> QuranRoute {
+        if !settings.quranPageMode, let place = AyahVisibilityModel.tabReader?.readingPlace {
+            return .ayahs(surahID: place.surahID, ayah: place.ayahID)
+        }
+        // Page mode notes its place a moment after each turn.
+        settings.flushPendingLastRead()
+        guard settings.saveLastReadAyah, reading.lastReadSurah > 0, reading.lastReadAyah > 0,
+              quranData.surah(reading.lastReadSurah) != nil else { return route }
+        return .ayahs(surahID: reading.lastReadSurah, ayah: reading.lastReadAyah)
+    }
+    #endif
 
     /// Turning reading mode on opens the mushaf where you stopped: the reader resolves the page from the
     /// last-read ayah, so the page and the ayah can't drift apart. Nothing read yet means Al-Fatiha.
@@ -1318,9 +1507,9 @@ struct QuranView: View {
                 // the search bar, so the expanded part scrolls within the card instead of clipping.
                 ScrollView {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Arabic, English or transliteration, spelled any way: sabr, tawbah, رب")
+                        QuotedArabicText(String(localized: "Arabic, English or transliteration, spelled any way: sabr, tawbah, رب"), .caption2)
                         Text("A named ayah opens by its name: Ayatul Kursi")
-                        Text("\u{201C}Quotes\u{201D} keep a phrase together; a bare root (رحم) lists every word built on it")
+                        QuotedArabicText(String(localized: "\u{201C}Quotes\u{201D} keep a phrase together; a bare root (رحم) lists every word built on it"), .caption2)
                         Text("More, in the buttons above, adds Match (whole word and more), Words and Without")
                     }
                     .font(.caption2)
@@ -1351,8 +1540,11 @@ struct QuranView: View {
         let _ = LaunchClock.markOnce("quran root: first body")
         #endif
         RenderCounter.hit("QuranView")
+        ChangePrinter.hit(Self.self)
+        historyGate.bodyRan(canBeHidden: !columnLayoutActive && !isPicker)
         return navigationContainer
         .capturingDismiss(into: dismiss)
+        .quranLanguageQuestion(isActive: !isPicker)
         .confirmationDialog(
             playbackAlerts.playbackAlertTitle,
             isPresented: $playbackAlerts.showInternetAlert,
@@ -1417,7 +1609,7 @@ struct QuranView: View {
             shouldAutoOpen = shouldAutoOpen || ProcessInfo.processInfo.arguments.contains("-quranListMode")
             // "-openThemes" pushes its own screen the moment the tab appears; a second push from the
             // mushaf auto-open in the same instant was a reproducible crash (see `DebugPushDestination`).
-            if Self.debugWantsThemes || Self.debugWantsHistory || Self.debugWantsDailyHub { shouldAutoOpen = false }
+            if Self.debugWantsThemes || Self.debugWantsHistory || Self.debugWantsDailyHub || Self.debugWantsNumbers { shouldAutoOpen = false }
             // "-noAutoOpenMushaf": page mode ON but the reader NOT auto-opened, so the tab sits on the
             // surah list with an empty path. That is the state a user reaches by tapping Back out of the
             // mushaf, and the only way to reach it headlessly - it is what the tab-exit re-open below is
@@ -1582,6 +1774,7 @@ struct QuranView: View {
             } else if #available(iOS 16.0, *), usesColumnNavigation {
                 NavigationSplitView {
                     content
+                        .environment(\.detailColumn, detailColumn)
                         .splitSidebarColumn()
                 } detail: {
                     // The reader is built when the tab is first opened, not behind the launch cover
@@ -1592,6 +1785,7 @@ struct QuranView: View {
                         // surah changes.
                         NavigationStack {
                             quranSelectedDetail
+                                .detailPages(detailColumn)
                         }
                         // Keyed on the surah AND the re-tap token: a same-route re-tap must also pop
                         // whatever the detail stack has pushed and land back on the reader.
@@ -1601,6 +1795,7 @@ struct QuranView: View {
                         ))
                     }
                 }
+                .splitViewFillsWindow()
             } else if #available(iOS 16.0, *) {
                 pathNavigation
             } else {
@@ -1610,7 +1805,8 @@ struct QuranView: View {
                     .navigationViewStyle(.stack)
             }
             #else
-            NavigationView { content }
+            // `WatchTabNavigation` with a path, which `push` writes.
+            pathNavigation
             #endif
         }
     }
@@ -1633,6 +1829,19 @@ struct QuranView: View {
     private var pathNavigation: some View {
         NavigationStack(path: $path) {
             content
+                #if os(watchOS)
+                .watchTabRoot()
+                #endif
+                #if os(iOS)
+                // A window made narrow over an open page pushes that page here.
+                .detailPagesInStack(detailColumn)
+                // The stack is where a pushed reader hides this page (`QuranRootHistoryGate`).
+                .background(
+                    QuranRootPageVisibility(gate: historyGate)
+                        .frame(width: 0, height: 0)
+                        .accessibilityHidden(true)
+                )
+                #endif
                 .navigationDestination(for: QuranRoute.self) { route in
                     routeDestination(route)
                 }
@@ -1644,20 +1853,31 @@ struct QuranView: View {
                 .debugPushDestination(isPresented: $debugOpenThemes) { themesBrowseDestination }
                 .debugPushDestination(isPresented: $debugOpenHistory) { quranHistoryDestination }
                 .debugPushDestination(isPresented: $debugOpenDailyHub) { dailyHubDestination }
+                .debugPushDestination(isPresented: $debugOpenNumbers) { quranNumbersDestination }
                 #endif
         }
     }
 
     #if os(iOS)
     @ViewBuilder
-    var summaryDoorDestination: some View {
-        switch openSummaryDoor {
+    func summaryDoorDestination(_ door: SummaryDoor?) -> some View {
+        switch door {
         case .themes:  themesBrowseDestination
         case .history: quranHistoryDestination
         case .qiraat:  LazyDestination { QiraatExplorerView() }
         case .daily:   dailyHubDestination
         case .about:   TabAboutView(tab: .quran)
+        case .numbers: quranNumbersDestination
         case .none:    EmptyView()
+        }
+    }
+
+    /// The Quran in Numbers, where a tap on a surah or an ayah opens it in the reader.
+    private var quranNumbersDestination: some View {
+        LazyDestination {
+            QuranInNumbersView { surahID, ayahID in
+                push(surahID: surahID, ayahID: ayahID)
+            }
         }
     }
 
@@ -1834,25 +2054,28 @@ struct QuranView: View {
     @ViewBuilder
     private func ayahsDestination(surah: Surah, ayah: Int? = nil) -> some View {
         #if os(iOS)
-        // Column mode: the parent owns the detail, so in-reader surah moves (Previous/Next, the surah
-        // picker) re-point `selectedRoute` instead of swapping state privately inside SurahView. Without
-        // this the sidebar's selection drifts from what's on screen - and re-tapping the sidebar row for
-        // the surah the detail was ORIGINALLY opened with becomes a dead tap (`.id` never changes).
-        SurahView(
-            surah: surah,
-            ayah: ayah,
-            onSelectSurah: usesColumnNavigation
-                ? { surahID in selectQuranRoute(.ayahs(surahID: surahID, ayah: nil)) }
-                : nil,
-            // Same rule, carrying an ayah: "go to what's playing" can target an ayah of a surah the
-            // detail isn't showing, and in column mode that has to move the ROUTE, not SurahView's
-            // private state.
-            onSelectAyah: usesColumnNavigation
-                ? { surahID, ayahID in selectQuranRoute(.ayahs(surahID: surahID, ayah: ayahID)) }
-                : nil,
-            // The stack's reader turns to a linked ayah in place (`openFromOutside`); never the picker's.
-            linkScope: usesColumnNavigation || isPicker ? nil : linkScope
-        )
+        if usesColumnNavigation {
+            // Column mode: the parent owns the detail, so in-reader surah moves (Previous/Next, the surah
+            // picker) re-point `selectedRoute` instead of swapping state privately inside SurahView. Without
+            // this the sidebar's selection drifts from what's on screen, and re-tapping the sidebar row for
+            // the surah the detail was ORIGINALLY opened with becomes a dead tap (`.id` never changes).
+            SurahView(
+                surah: surah,
+                ayah: ayah,
+                onSelectSurah: { surahID in selectQuranRoute(.ayahs(surahID: surahID, ayah: nil)) },
+                // Same rule, carrying an ayah: "go to what's playing" can target an ayah of a surah the
+                // detail isn't showing, and in column mode that has to move the ROUTE, not SurahView's
+                // private state.
+                onSelectAyah: { surahID, ayahID in selectQuranRoute(.ayahs(surahID: surahID, ayah: ayahID)) }
+                // No link scope: in column mode a link re-points the route (`openFromOutside`).
+            )
+        } else {
+            // The stack: the reader is handed nothing but these three values, so it is built as a
+            // value SwiftUI can compare (`StackReader`) and this view's own passes stop at it. Only
+            // the stack's reader turns to a linked ayah in place (`openFromOutside`); never the picker's.
+            StackReader(surah: surah, ayah: ayah, linkScope: isPicker ? nil : linkScope)
+                .equatable()
+        }
         #else
         SurahView(
             surah: surah,
@@ -1940,7 +2163,7 @@ struct QuranView: View {
                 get: { openSummaryDoor != nil },
                 set: { if !$0 { openSummaryDoor = nil } }
             )) {
-                summaryDoorDestination
+                summaryDoorDestination(openSummaryDoor)
             }
             // The row's Quran Resources capsule (its page lists the related resources), on the same List
             // and through the same one-door-at-a-time guard.
@@ -1972,7 +2195,7 @@ struct QuranView: View {
             // (SurahView has none). The sort-change transition is already animated at the toggle sites via
             // `withAnimation` in `sortModeButton` / the sort-direction picker.
             #if os(watchOS)
-            .searchable(text: $searchText.animation(.easeInOut), prompt: Text("Search surahs"))
+            .searchable(text: $searchText.animation(.easeInOut), prompt: Text("Search"))
             #endif
             .onChange(of: searchText) { txt in
                 // A new query starts Best Match at its first page again.
@@ -2045,16 +2268,18 @@ struct QuranView: View {
             }
             #if os(iOS)
             // The picker's open-time landing on the current surah. Its own channel, not
-            // `scrollToSurahID`: that one is a user's "show me this surah" and flips grid mode off to
-            // get there, which opening a sheet must never do to a stored preference. Unanimated, and
-            // repeated, because the sheet's presentation swallows a scroll issued mid-transition.
+            // `scrollToSurahID`: that one is a user's "show me this surah", animated and to the top.
+            // Unanimated, and repeated, because the sheet's presentation swallows a scroll issued
+            // mid-transition.
             .onChange(of: scrollPickerToCurrent) { id in
-                guard id > 0, !usesGrid, searchText.isEmpty else { return }
-                for delay in [0.0, 0.15, 0.45] {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        scrollProxy.scrollTo("surah_\(id)", anchor: .center)
-                    }
-                }
+                landPicker(on: id, proxy: scrollProxy)
+            }
+            // Turned on its side the grid doubles its columns, so every row of tiles is another one and the
+            // list kept only how far down it was: Al-Mulk became Al-Qadr. The delivered count, because this
+            // closure belongs to the view from before the turn.
+            .onChange(of: quranGridColumns.count) { columns in
+                guard let picker, usesGrid else { return }
+                landPicker(on: picker.currentSurahID, columns: columns, proxy: scrollProxy)
             }
             #endif
             // A juz jump from outside the rail lands exactly as a tap on the rail does.
@@ -2071,14 +2296,18 @@ struct QuranView: View {
             }
             .onChange(of: scrollToSurahID) { id in
                 guard id > 0 else { return }
-                // The grid has no tile to scroll to, so the jump shows the list for this visit
-                // (`listForJump`) without touching the stored choice. Otherwise this is exactly the
-                // Version 4.4.4 scroll, which felt right: one delayed, animated scrollTo, no retry loop,
-                // no settle attempts.
-                if usesGrid { listForJump = true }
+                // From the tab's grid the jump shows the list for this visit (`listForJump`) without
+                // touching the stored choice. Otherwise this is exactly the Version 4.4.4 scroll, which
+                // felt right: one delayed, animated scrollTo, no retry loop, no settle attempts.
+                if usesGrid, !isPicker { listForJump = true }
+                #if os(iOS)
+                let row = isPicker ? surahRowID(id) ?? "surah_\(id)" : "surah_\(id)"
+                #else
+                let row = "surah_\(id)"
+                #endif
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                     withAnimation {
-                        scrollProxy.scrollTo("surah_\(id)", anchor: .top)
+                        scrollProxy.scrollTo(row, anchor: .top)
                     }
                 }
             }
@@ -2100,7 +2329,7 @@ struct QuranView: View {
             #endif
 
         }
-        .navigationTitle(isPicker ? "Choose Surah" : "Al-Quran")
+        .tabRootTitle(isPicker ? "Choose Surah" : "Al-Quran")
         #if os(iOS)
         // The leading ⋯ More menu (the sort, the reading mode, the grid), in both modes. Choose Surah
         // wears the sheet's X there instead: flipping the reading mode or opening the planner from a
@@ -2136,8 +2365,7 @@ struct QuranView: View {
             #if os(iOS)
             if let picker {
                 // Open ALREADY standing on the surah the reader is showing, the way the old picker
-                // did. Mushaf order only: in the other sorts the surah sits wherever its juz or its
-                // revelation rank puts it, and the grid's lazy tiles cannot be scrolled to at all.
+                // did, in tiles as in rows and wherever the sort puts it (`surahRowID`).
                 scrollPickerToCurrent = picker.currentSurahID
                 #if DEBUG
                 // "-pickerSearch <text>" types into this search field a beat after the sheet opens, so
@@ -2184,13 +2412,16 @@ struct QuranView: View {
                 }
             }
             if ProcessInfo.processInfo.arguments.contains("-openThemes") {
-                debugOpenThemes = true
+                if columnLayoutActive { raiseSummaryDoor(.themes) } else { debugOpenThemes = true }
             }
             if Self.debugWantsHistory {
-                debugOpenHistory = true
+                if columnLayoutActive { raiseSummaryDoor(.history) } else { debugOpenHistory = true }
             }
             if Self.debugWantsDailyHub {
-                debugOpenDailyHub = true
+                if columnLayoutActive { raiseSummaryDoor(.daily) } else { debugOpenDailyHub = true }
+            }
+            if Self.debugWantsNumbers {
+                if columnLayoutActive { raiseSummaryDoor(.numbers) } else { debugOpenNumbers = true }
             }
             #endif
         }
@@ -3190,10 +3421,16 @@ struct QuranView: View {
     /// Abu, 2026-11-27: "Remove word of the day from Quran keep it in Islam" (its capsule here is gone;
     /// the Islam tab's TODAY section and the Today screen carry it) and "Call qiraat explorer button just
     /// qiraat and be at the end" (the screen it opens keeps its title).
+    ///
+    /// In Numbers leads (Abu, 2026-12-14: "diagrams galore for Quran", after "make it easy to view the new
+    /// screen u made maybe also make it as a top button with about and whatnot" for the Adhan tab's Day
+    /// and Night): The Quran in Numbers, which until then sat at the foot of About the Quran.
     private func summaryDoorCapsules() -> [TabDoorCapsule] {
-        var doors: [TabDoorCapsule] = [
-            TabDoorCapsule(String(localized: "History"), systemImage: "clock.arrow.circlepath") { raiseSummaryDoor(.history) }
-        ]
+        var doors: [TabDoorCapsule] = []
+        #if os(iOS)
+        doors.append(TabDoorCapsule(String(localized: "In Numbers"), systemImage: "chart.bar.xaxis") { raiseSummaryDoor(.numbers) })
+        #endif
+        doors.append(TabDoorCapsule(String(localized: "History"), systemImage: "clock.arrow.circlepath") { raiseSummaryDoor(.history) })
         if ThematicTopicsStore.isBundled {
             // "Topics", the Hadith tab's word for its own door (Abu, 2026-11-24: "browse by theme can be
             // topics like for Hadith for consistency"); the screen it opens keeps its title.
@@ -3225,7 +3462,9 @@ struct QuranView: View {
             // Everything of the day on one screen (2026-09-16): the door every daily card carries.
             // Simple Mode moves it into the More menu (Today).
             if !settings.hides(.quranTodayPill) {
-                NavigationLink(destination: dailyHubDestination) {
+                ColumnLink(fillsRow: false) {
+                    dailyHubDestination
+                } label: {
                     DailyHubDoorLabel()
                 }
                 .buttonStyle(.plain)
@@ -3277,6 +3516,13 @@ struct QuranView: View {
 
     /// One of the summary doors, and only if no other is in flight (a capsule gives its own haptic).
     private func raiseSummaryDoor(_ door: SummaryDoor) {
+        #if os(iOS)
+        // Beside the sidebar, one page simply takes another's place.
+        if usesColumnNavigation {
+            detailColumn.open { summaryDoorDestination(door) }
+            return
+        }
+        #endif
         guard !anyDoorOpen, path.isEmpty else { return }
         openSummaryDoor = door
     }
@@ -3303,6 +3549,10 @@ struct QuranView: View {
     #if os(iOS)
     /// A related resource's capsule, through the same guard as the summary doors.
     private func raiseResource(_ resource: TabResource) {
+        if usesColumnNavigation {
+            detailColumn.open { TabResourceScreen(resource: resource) }
+            return
+        }
         guard !anyDoorOpen, path.isEmpty else { return }
         openResource = resource
     }
@@ -3448,30 +3698,8 @@ struct QuranView: View {
                 settings.hapticFeedback()
                 push(surahID: surah.id, ayahID: ayah.id)
             } label: {
-                ZStack(alignment: .topTrailing) {
-                    Text("\(surah.id):\(ayah.id)")
-                        .font(.headline.monospacedDigit())
-                        .foregroundColor(settings.accentColor.color)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity)
-                        .contentSurface(
-                            useColor: 0.3,
-                            customTint: settings.accentColor.color,
-                            interactive: false,
-                            inRow: true
-                        )
-
-                    Image(systemName: "bookmark.fill")
-                        .font(.caption2)
-                        .foregroundStyle(settings.accentColor.color)
-                        .padding(4)
-                        .offset(x: 6, y: -6)
-                }
-                .padding(.top, 4)
-                .padding(.trailing, 4)
-                .contentShape(Rectangle())
+                WatchTile(title: surah.displayName, detail: "\(surah.id):\(ayah.id)",
+                          tint: settings.bookmarkHighlight(surah: surah.id, ayah: ayah.id)?.color ?? settings.accentColor.color)
             }
             .buttonStyle(.plain)
             #endif
@@ -3591,30 +3819,8 @@ struct QuranView: View {
                 settings.hapticFeedback()
                 push(surahID: surah.id, ayahID: nil)
             } label: {
-                ZStack(alignment: .topTrailing) {
-                    Text("\(surah.id)")
-                        .font(.subheadline.monospacedDigit().weight(.semibold))
-                        .foregroundColor(settings.accentColor.color)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.vertical, 10)
-                        .frame(maxWidth: .infinity)
-                        .contentSurface(
-                            useColor: 0.3,
-                            customTint: settings.accentColor.color,
-                            interactive: false,
-                            inRow: true
-                        )
-
-                    Image(systemName: "star.fill")
-                        .font(.caption2)
-                        .foregroundStyle(settings.accentColor.color)
-                        .padding(4)
-                        .offset(x: 6, y: -6)
-                }
-                .padding(.top, 4)
-                .padding(.trailing, 4)
-                .contentShape(Rectangle())
+                WatchTile(title: surah.displayName, detail: "\(surah.id)", tint: settings.accentColor.color,
+                          trailing: AppLanguage.isArabicScript ? nil : settings.cleanedQuranArabic(surah.nameArabic))
             }
             .buttonStyle(.plain)
             #endif
@@ -3815,6 +4021,9 @@ struct QuranView: View {
 
             Spacer()
 
+            #if os(watchOS)
+            CountPill(count: count)
+            #else
             Text("\(count)")
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
@@ -3823,6 +4032,7 @@ struct QuranView: View {
                 .padding(.vertical, 6)
                 .contentSurface()
                 .padding(.vertical, -16)
+            #endif
         }
     }
 
@@ -3842,7 +4052,15 @@ struct QuranView: View {
 
             Spacer()
 
-            Text("\(count) ۩")
+            #if os(watchOS)
+            CountPill(count: count)
+            #else
+            HStack(spacing: 4) {
+                Text(verbatim: "\(count)".localizedDigits)
+                Text(verbatim: "۩").arabicName(.caption, face: .quran)
+            }
+                .lineLimit(1)
+                .fixedSize()
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(settings.accentColor.color)
@@ -3850,6 +4068,7 @@ struct QuranView: View {
                 .padding(.vertical, 6)
                 .contentSurface()
                 .padding(.vertical, -16)
+            #endif
         }
     }
 
@@ -3937,11 +4156,19 @@ struct QuranView: View {
 
     private func muqattaatHeader(count: Int) -> some View {
         HStack {
-            SectionIconHeader(String(localized: "MUQATTA'AT AYAHS"), icon: "textformat.abc")
+            SectionIconHeader(String(localized: "MUQATTA'AT AYAHS"), icon: "character.book.closed.fill.ar")
 
             Spacer()
 
-            Text("\(count) حروف")
+            #if os(watchOS)
+            CountPill(count: count)
+            #else
+            HStack(spacing: 4) {
+                Text(verbatim: "\(count)".localizedDigits)
+                Text(verbatim: "حروف").arabicName(.caption, face: .quran)
+            }
+                .lineLimit(1)
+                .fixedSize()
                 .font(.caption.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(settings.accentColor.color)
@@ -3949,6 +4176,7 @@ struct QuranView: View {
                 .padding(.vertical, 6)
                 .contentSurface()
                 .padding(.vertical, -16)
+            #endif
         }
     }
 
@@ -4050,14 +4278,28 @@ struct QuranView: View {
 
                     Button(role: .destructive) {
                         settings.hapticFeedback()
-                        withAnimation {
-                            settings.resetAllKhatmProgress()
-                        }
+                        confirmingKhatmReset = true
                     } label: {
                         Label("Reset Khatm Progress", systemImage: "arrow.counterclockwise")
                     }
+                    // One tap erased the whole khatm, with no question (until 2026-12-16).
+                    .holdToConfirm(String(localized: "Reset Khatm Progress?"), isPresented: $confirmingKhatmReset,
+                                   action: String(localized: "Reset Progress"), systemImage: "arrow.counterclockwise",
+                                   message: String(localized: "Every ayah you marked as read goes back to unread. This cannot be undone.")) {
+                        withAnimation {
+                            settings.resetAllKhatmProgress()
+                            // Extra counted the old progress once and kept it, so it has to go back to
+                            // nothing read along with everything else.
+                            if let totals = khatmExtraTotals {
+                                khatmExtraTotals = (0, 0, totals.totalWords, totals.totalLetters)
+                            }
+                        }
+                    }
                 }
             }
+            // Two buttons in one List row: with the default style a tap on either ran both, so Extra,
+            // tapped while editing, reset the khatm as well (until 2026-12-16).
+            .buttonStyle(.borderless)
         } header: {
             SectionIconHeader(String(localized: "KHATM PROGRESS"), icon: "flag.checkered", accentTitle: true)
         }
@@ -4409,21 +4651,23 @@ struct QuranView: View {
         }
     }
 
+    /// The Juz sort's sections. Descending must reverse both the juz order *and* the surah rows within each
+    /// juz, so the list reads as a true reverse of ascending (e.g. juz 30 first, and inside it An-Nas before
+    /// An-Naba').
+    private var orderedJuzSections: [QuranData.JuzSectionData] {
+        guard usesDescendingQuranSort else { return quranData.juzSections }
+        return quranData.juzSections.reversed().map { section in
+            QuranData.JuzSectionData(
+                juz: section.juz,
+                surahIDs: Array(section.surahIDs.reversed()),
+                rows: Array(section.rows.reversed())
+            )
+        }
+    }
+
     @ViewBuilder
     private func juzSections(context: SearchDisplayContext) -> some View {
-        // Descending must reverse both the juz order *and* the surah rows within each juz, so the list
-        // reads as a true reverse of ascending (e.g. juz 30 first, and inside it An-Nas before An-Naba').
-        let sections = usesDescendingQuranSort
-            ? quranData.juzSections.reversed().map { section in
-                QuranData.JuzSectionData(
-                    juz: section.juz,
-                    surahIDs: Array(section.surahIDs.reversed()),
-                    rows: Array(section.rows.reversed())
-                )
-            }
-            : quranData.juzSections
-
-        ForEach(sections) { sectionData in
+        ForEach(orderedJuzSections) { sectionData in
             let juz = sectionData.juz
             Section(header: juzSectionHeader(juz)) {
                 #if os(iOS)
@@ -4445,14 +4689,15 @@ struct QuranView: View {
                             }
                         }
                         .tileGridChunkRow(start: start, count: rows.count, chunk: chunk)
-                        .id(start == 0 ? Self.juzRowAnchor(juz.id) : "\(Self.juzRowAnchor(juz.id))_\(start)")
+                        .id(Self.juzGridChunkID(juz.id, start: start))
                     }
                 } else {
-                    let firstRowID = sectionData.rows.first?.id
+                    // No `.id` of their own: scrollTo finds a row through its ForEach's ids, and one put on
+                    // a row whose ForEach is already keyed by a String is passed over. The juz rail's
+                    // anchor sat here, and the rail did nothing in this list (2026-12-16).
                     ForEach(sectionData.rows.paired { quranData.surah($0.surahID) }, id: \.item.id) { pair in
                         preprocessedJuzRow(row: pair.item, surah: pair.found, context: context)
                             .floatingJuzMark(FloatingJuzMark(juz: juz.id, surahName: pair.found.displayName))
-                            .id(pair.item.id == firstRowID ? Self.juzRowAnchor(juz.id) : "juz\(juz.id)-\(pair.item.id)")
                     }
                 }
                 #else
@@ -4465,10 +4710,14 @@ struct QuranView: View {
         }
     }
 
-    /// The scroll id the juz rail lands on in juz sort: the juz's first row (its first grid row in
-    /// grid mode). A row, not the section header: a List reaches a far ROW reliably, while a header
+    /// The scroll id the juz rail lands on in juz sort as a grid: the juz's first row of tiles (as a list it
+    /// is the first row's own id). A row, not the section header: a List reaches a far ROW reliably, while a header
     /// id landed juz 28 to 30 under the toolbar or in the middle of the juz (measured on the 17 Pro).
     static func juzRowAnchor(_ juz: Int) -> String { "juzrow_\(juz)" }
+    /// Juz sort's rows of tiles: the anchor on a juz's first.
+    static func juzGridChunkID(_ juz: Int, start: Int) -> String {
+        start == 0 ? juzRowAnchor(juz) : "\(juzRowAnchor(juz))_\(start)"
+    }
 
     /// A "JUZ n" header, carrying on iOS the probe that hands the rail the List's collection view
     /// (`ListScrollHolder.revealSectionHeader`). Every header carries one, so whichever is on screen
@@ -4546,7 +4795,7 @@ struct QuranView: View {
             accent: settings.accentColor.color,
             accessibilityName: String(localized: "Juz index"),
             onSelect: { item in
-                settings.hapticFeedback()
+                settings.hapticSelection()
                 jumpToJuz(item.id, proxy: proxy)
             },
             onSettle: { item in settleJuzJump(item.id) }
@@ -4567,7 +4816,9 @@ struct QuranView: View {
         let chunk = tileGridChunk(columns: surahGridColumns.count)
         switch settings.quranSortMode {
         case .juz:
-            return JuzRailLanding(id: Self.juzRowAnchor(juz), headers: 1)
+            guard !usesGrid else { return JuzRailLanding(id: Self.juzRowAnchor(juz), headers: 1) }
+            guard let first = orderedJuzSections.first(where: { $0.juz.id == juz })?.rows.first else { return nil }
+            return JuzRailLanding(id: first.id, headers: 1)
         // Simple Juz always; Khatm only when it groups by juz (the `where` is the second pattern's alone).
         case .simpleJuz,
              .khatm where settings.khatmGroupByJuz:
@@ -4600,6 +4851,53 @@ struct QuranView: View {
                 ? Self.surahGridChunkID(prefix: Self.browseGridPrefix, start: index - index % chunk)
                 : "surah_\(surahs[index].id)"
             return JuzRailLanding(id: id, headers: 0)
+        }
+    }
+
+    /// The List row that holds surah `id` in the current sort: its own row in list mode, the row of tiles
+    /// it sits in as a grid. The juz it opens in and the page it opens on, where the list goes by those; nil
+    /// in the two sorts that list a few ayahs rather than the surahs.
+    private func surahRowID(_ id: Int, columns: Int? = nil) -> String? {
+        guard let surah = quranData.surah(id) else { return nil }
+        let chunk = tileGridChunk(columns: columns ?? surahGridColumns.count)
+        let listID = "surah_\(id)"
+        switch settings.quranSortMode {
+        case .sajdah, .muqattaat:
+            return nil
+        case .juz:
+            guard let juz = Self.openingJuz(of: surah),
+                  let rows = orderedJuzSections.first(where: { $0.juz.id == juz })?.rows,
+                  let index = rows.firstIndex(where: { $0.surahID == id }) else { return nil }
+            return usesGrid
+                ? Self.juzGridChunkID(juz, start: index - index % chunk)
+                : rows[index].id
+        case .simpleJuz,
+             .khatm where settings.khatmGroupByJuz:
+            guard usesGrid else { return listID }
+            guard let juz = Self.openingJuz(of: surah),
+                  let index = surahsOpening(juz).firstIndex(where: { $0.id == id }) else { return nil }
+            return Self.surahGridChunkID(prefix: Self.openingJuzGridPrefix(juz), start: index - index % chunk)
+        case .pages:
+            let rows = quranData.pageAyahResults()
+            guard let page = surah.ayahs.first?.page,
+                  let found = rows.firstIndex(where: { $0.page == page }) else { return nil }
+            let index = usesDescendingQuranSort ? rows.count - 1 - found : found
+            return "\(Self.pagesRowPrefix)\(usesGrid ? index - index % chunk : index)"
+        default:
+            guard usesGrid else { return listID }
+            let surahs = orderedQuranSurahs(showsRevelationOrder: settings.quranSortMode == .revelation)
+            guard let index = surahs.firstIndex(where: { $0.id == id }) else { return nil }
+            return Self.surahGridChunkID(prefix: Self.browseGridPrefix, start: index - index % chunk)
+        }
+    }
+
+    /// Choose Surah standing on surah `id`, in the middle of what shows of the sheet.
+    private func landPicker(on id: Int, columns: Int? = nil, proxy: ScrollViewProxy) {
+        guard id > 0, searchText.isEmpty, let row = surahRowID(id, columns: columns) else { return }
+        for delay in [0.0, 0.15, 0.45] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                proxy.scrollTo(row, anchor: .center)
+            }
         }
     }
 
@@ -4865,6 +5163,7 @@ struct QuranView: View {
 
     @ViewBuilder
     private func surahRow(surah: Surah, context: SearchDisplayContext, showsRevelationOrder: Bool = false) -> some View {
+        let _ = RenderCounter.hit("built.surahRow")
         let khatmCompleted = settings.quranSortMode == .khatm ? settings.khatmCompletedCount(for: surah) : nil
         let khatmTotal = settings.quranSortMode == .khatm ? surah.numberOfAyahs : nil
 
@@ -5087,11 +5386,9 @@ struct QuranView: View {
                     ? topics : Array(topics.prefix(Self.insightRowLimit))
                 Section(header: pageSearchHeader(title: String(localized: "TOPICS"), valueText: "\(topics.count)")) {
                     ForEach(shownTopics) { topic in
-                        NavigationLink {
-                            LazyDestination {
-                                ThemeTopicDetailView(topic: topic) { surahID, ayahID in
-                                    push(surahID: surahID, ayahID: ayahID)
-                                }
+                        ColumnLink {
+                            ThemeTopicDetailView(topic: topic) { surahID, ayahID in
+                                push(surahID: surahID, ayahID: ayahID)
                             }
                         } label: {
                             HStack(spacing: 10) {
@@ -5185,19 +5482,17 @@ struct QuranView: View {
 
     private func morphologyRow(arabic: String, kind: String, locations: [WordLocation], title: String) -> some View {
         let ayahs = Set(locations.map(\.ayahKey)).count
-        return NavigationLink {
-            LazyDestination {
-                RootOccurrencesView(title: title, locations: locations) { surahID, ayahID in
-                    // The morphology numbers ayahs by Hafs and the reader by the displayed riwayah: under
-                    // Warsh an al-Baqarah row opened one verse off (2026-10-04). Mapped like the
-                    // comparison sheet maps its anchor; an unmapped ayah keeps its number.
-                    let tag = Settings.Riwayah.canonicalTag(settings.displayQiraahForArabic ?? "")
-                    let readerAyah = tag.isEmpty
-                        ? ayahID
-                        : QiraahComparison.alignment(surahID: surahID, tag: tag, quranData: quranData)?
-                            .riwayahNumberForHafs[ayahID] ?? ayahID
-                    push(surahID: surahID, ayahID: readerAyah)
-                }
+        return ColumnLink {
+            RootOccurrencesView(title: title, locations: locations) { surahID, ayahID in
+                // The morphology numbers ayahs by Hafs and the reader by the displayed riwayah: under
+                // Warsh an al-Baqarah row opened one verse off (2026-10-04). Mapped like the
+                // comparison sheet maps its anchor; an unmapped ayah keeps its number.
+                let tag = Settings.Riwayah.canonicalTag(settings.displayQiraahForArabic ?? "")
+                let readerAyah = tag.isEmpty
+                    ? ayahID
+                    : QiraahComparison.alignment(surahID: surahID, tag: tag, quranData: quranData)?
+                        .riwayahNumberForHafs[ayahID] ?? ayahID
+                push(surahID: surahID, ayahID: readerAyah)
             }
         } label: {
             // The label leads and the Arabic ends the row, flush with the trailing edge the way the
@@ -5338,9 +5633,13 @@ struct QuranView: View {
                 ayahExactMatchRows(context: context)
             }
         } else if !quranData.isVerseSearchReady {
+            // Never on the watch: it searches surahs, references, pages and juz, and builds no ayah index
+            // (`QuranData.ensureVerseSearchIndex`), so this row spun there for as long as a query stood.
+            #if os(iOS)
             Section {
                 LoadingStateView("Preparing ayah search…", symbol: "text.magnifyingglass")
             }
+            #endif
         } else {
             #if os(iOS)
             // (The Ask AI row renders in `askAISection`, hoisted ABOVE the surah results in `content`;
@@ -5712,7 +6011,7 @@ struct QuranView: View {
                         .font(.caption)
 
                     Text(settings.cleanedQuranArabic(s.nameArabic))
-                        .font(.caption)
+                        .arabicName(.caption, face: .quran)
 
                     // How many of the ayah matches live in THIS surah - the total pill sits up top.
                     if let matchCount {
@@ -5996,7 +6295,8 @@ struct QuranView: View {
         }
         // The route the detail column is keyed on (`quranSelectedDetail`), so a ring can never point at
         // anything but what is on the right.
-        let columnDetailRoute = columnLayoutActive ? (selectedRoute ?? defaultDetailRoute) : nil
+        let columnDetailRoute = picker.map { QuranRoute.ayahs(surahID: $0.currentSurahID, ayah: nil) }
+            ?? (columnLayoutActive ? (selectedRoute ?? defaultDetailRoute) : nil)
         let columnDetailJuz = columnDetailRoute.flatMap { route -> Int? in
             switch route {
             case let .ayahs(surahID, ayah): return quranData.ayah(surah: surahID, ayah: ayah ?? 1)?.juz
@@ -6303,6 +6603,15 @@ extension QuranData {
 final class ListScrollHolder {
     weak var collectionView: UICollectionView?
 
+    /// The air the list keeps under its bar (`topContentMargin`, iOS 17 and up), which is part of its
+    /// top inset. A heading brings its own air, so one that is brought down stops at the bar's edge,
+    /// not at the air's.
+    private let topMargin: CGFloat
+
+    init(topMargin: CGFloat = 0) {
+        if #available(iOS 17.0, *) { self.topMargin = topMargin } else { self.topMargin = 0 }
+    }
+
     /// After a row was scrolled to the top: down by the height of that row's section header, so the
     /// header ("JUZ 30") shows under the bar instead of just above the visible area. `headers` above 1
     /// also brings down the headers of that many empty sections right above it (Khatm's juz grouping,
@@ -6331,28 +6640,143 @@ final class ListScrollHolder {
         // Only when the header sits just above the top edge (the jump's landing), never further.
         guard header.frame.maxY <= top + 2, top - header.frame.minY < reach * CGFloat(headers) else { return }
         let target = max(-collectionView.adjustedContentInset.top,
-                         header.frame.minY - collectionView.adjustedContentInset.top - 4)
+                         header.frame.minY + topMargin - collectionView.adjustedContentInset.top - 4)
         collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: target), animated: animated)
+    }
+
+    /// Set by a list whose headings are ROWS, not section headers (a hadith chapter's card rows,
+    /// `HadithChapterCards`): `revealHeadingAfterLanding` then looks for the heading in the row above.
+    var headingsAreRows = false
+
+    /// `revealSectionHeader` for a list whose headings are rows: after a row was scrolled to the top,
+    /// down until the heading in the row just above it shows under the bar. The heading is found by
+    /// the probe behind it (`ListScrollProbe(marksHeading:)`), so a row that only holds the gap
+    /// between two cards, or another card, is never brought down. `inset`: how far above the heading
+    /// its header's own top edge would be, so the landing matches a section header's. A no-op when the
+    /// row above holds no heading, the heading already shows, or the reader is scrolling.
+    ///
+    /// False when the list could not answer yet: it is in no window, or the row above has not built
+    /// its probe (a page that is still arriving; `revealHeadingAfterLanding` asks again). True once
+    /// there is nothing to wait for, whether or not anything moved.
+    @discardableResult
+    func revealHeadingRow(animated: Bool = true, reach: CGFloat = 120, inset: CGFloat = 0) -> Bool {
+        guard let collectionView, collectionView.window != nil else { return false }
+        // Never while a finger is on the list or it is still coasting: the reader has moved on.
+        guard !collectionView.isTracking, !collectionView.isDragging, !collectionView.isDecelerating
+        else { return true }
+        let top = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
+        guard let first = collectionView.indexPathForItem(at: CGPoint(x: collectionView.bounds.midX, y: top + 2))
+        else { return false }
+        guard first.item > 0 else { return true }
+        guard let cell = collectionView.cellForItem(at: IndexPath(item: first.item - 1, section: first.section)),
+              let probe = Self.headingProbe(in: cell)
+        else { return false }
+        let heading = probe.convert(probe.bounds, to: collectionView)
+        // Only when the heading sits just above the top edge (the jump's landing), never further.
+        guard cell.frame.maxY <= top + 2, top - heading.minY < reach else { return true }
+        let target = max(-collectionView.adjustedContentInset.top,
+                         heading.minY - inset + topMargin - collectionView.adjustedContentInset.top - 4)
+        collectionView.setContentOffset(CGPoint(x: collectionView.contentOffset.x, y: target), animated: animated)
+        return true
+    }
+
+    /// A landing's jump and its heading in the same frame. `scrollTo` on a List is applied in the
+    /// List's next update, not where it is called, and the heading used to come down a tenth of a
+    /// second after the last jump: the reader saw the row land at the top, then the whole list slide
+    /// down under the heading (Abu, 2026-12-14: a searched hadith "opens then scrolls down a little
+    /// after the chapter heading spawns in"). So, straight after a jump: lay the window out now,
+    /// which applies the jump and builds the rows it brings on screen, then bring the heading down,
+    /// all before anything is drawn. False when the list could not answer yet (in no window, or the
+    /// row above not built), which leaves it to `revealHeadingAfterLanding`.
+    @discardableResult
+    func landNow(reach: CGFloat, rowInset: CGFloat) -> Bool {
+        guard let collectionView, let window = collectionView.window else { return false }
+        // Measured 2026-12-14 (al-Bukhari 4581 from the tab's search): the offset moves from the top
+        // of the chapter to the hadith inside this call, and the heading comes down on the next line.
+        window.layoutIfNeeded()
+        guard headingsAreRows else {
+            revealSectionHeader(animated: false, reach: reach)
+            return true
+        }
+        return revealHeadingRow(animated: false, reach: reach, inset: rowInset)
+    }
+
+    /// A landing's reveal: a row was just jumped to the top, and its heading is brought down
+    /// (not animated). `stillWanted`: false once the landing is off (a search began).
+    ///
+    /// Section headers are asked twice, as they always were: on a cold start the List can still be
+    /// measuring the header at the first try, and the second is a no-op once the header shows.
+    ///
+    /// Headings that are rows are asked until the list can answer. `revealHeadingRow` finds the
+    /// heading by a view inside its row, and a list that is in no window has built none. That is
+    /// where a chapter opened by the launch itself lands: the tab walk behind the launch screen has
+    /// its tab out of the window for about a second (measured 2026-12-14: both timed tries ran in
+    /// that second, found nothing, and the landing came to rest with the heading under the bar, every
+    /// time; with the walk off, never). So: a tenth of a second apart, for ten seconds at most, and
+    /// for one second once the list is in a window, after which a row with no heading has none (the
+    /// landing itself missed). Then once more a beat later, the second try a section header gets.
+    func revealHeadingAfterLanding(reach: CGFloat, rowInset: CGFloat, stillWanted: @escaping () -> Bool) {
+        guard headingsAreRows else {
+            for delay in [0.1, 0.45] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                    guard stillWanted() else { return }
+                    self?.revealSectionHeader(animated: false, reach: reach)
+                }
+            }
+            return
+        }
+        askForHeadingRow(left: 100, shown: 0, reach: reach, inset: rowInset, stillWanted: stillWanted)
+    }
+
+    private func askForHeadingRow(left: Int, shown: Int, reach: CGFloat, inset: CGFloat,
+                                  stillWanted: @escaping () -> Bool) {
+        guard left > 0, shown < 10 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+            guard let self, stillWanted() else { return }
+            if self.revealHeadingRow(animated: false, reach: reach, inset: inset) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+                    guard stillWanted() else { return }
+                    self?.revealHeadingRow(animated: false, reach: reach, inset: inset)
+                }
+            } else {
+                let inWindow = self.collectionView?.window != nil
+                self.askForHeadingRow(left: left - 1, shown: shown + (inWindow ? 1 : 0), reach: reach,
+                                      inset: inset, stillWanted: stillWanted)
+            }
+        }
+    }
+
+    private static func headingProbe(in view: UIView) -> ListScrollProbe.ProbeView? {
+        if let probe = view as? ListScrollProbe.ProbeView, probe.marksHeading { return probe }
+        for subview in view.subviews {
+            if let found = headingProbe(in: subview) { return found }
+        }
+        return nil
     }
 }
 
 /// A zero-size view that hands its enclosing List's collection view to `holder` once it is in a window.
+/// `marksHeading`: it stands behind a heading that is a row of the list (`revealHeadingRow`).
 struct ListScrollProbe: UIViewRepresentable {
     let holder: ListScrollHolder
+    var marksHeading = false
 
     func makeUIView(context: Context) -> ProbeView {
         let view = ProbeView()
         view.holder = holder
+        view.marksHeading = marksHeading
         view.isUserInteractionEnabled = false
         return view
     }
 
     func updateUIView(_ uiView: ProbeView, context: Context) {
         uiView.holder = holder
+        uiView.marksHeading = marksHeading
     }
 
     final class ProbeView: UIView {
         weak var holder: ListScrollHolder?
+        var marksHeading = false
 
         override func didMoveToWindow() {
             super.didMoveToWindow()

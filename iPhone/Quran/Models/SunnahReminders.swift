@@ -39,6 +39,10 @@ enum QuranOpenTarget: Equatable {
 enum AdhanOpenTarget: Equatable {
     case tab
     case qibla
+    /// "Pause for Today" on a prayer notification: the tab asks which notifications to pause.
+    case pauseNotifications
+    /// "Notification Settings" on a prayer notification.
+    case notificationSettings
 }
 
 /// A narration to open in its book on the Hadith tab: a study sheet's "Open in Book".
@@ -583,7 +587,7 @@ struct SunnahRemindersView: View {
                 .padding(.vertical, 4)
 
                 if permissionDenied {
-                    Label("Notifications are off for \(AppIdentifiers.displayName) in iPhone Settings, so these reminders cannot arrive.", systemImage: "bell.slash")
+                    Label(String(localized: "Notifications are off for \(AppIdentifiers.displayName) in iPhone Settings, so these reminders cannot arrive.").namingThisDevice, systemImage: "bell.slash")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

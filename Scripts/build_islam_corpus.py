@@ -263,7 +263,7 @@ ROOT_RELATIVE_RE = re.compile(r"\.init\(\s*(" + STR + r")\s*,\s*(" + STR + r")\s
 # ArticleLength.swift keeps the same list). By block case, and by the card a view-based page draws for it.
 VISUAL_CASES = ["term", "root", "stats", "chain", "timeline", "table", "tree", "isnad", "checklist", "versus",
                 "gradeLadder", "countLadder", "readings", "facts", "scriptStages", "letterShapes",
-                "qiraatJourney", "sevenAndSeven", "qiraatWithinAhruf"]
+                "qiraatJourney", "sevenAndSeven", "ahrufStair", "qiraatWithinAhruf"]
 VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleStatGrid": "stats", "ArticleChainDiagram": "chain",
                 "ArticleTimelineCard": "timeline", "ArticleTableCard": "table", "ArticleTreeCard": "tree", "ArticleIsnadCard": "isnad",
                 "ArticleChecklist": "checklist", "ArticleVersus": "versus", "HadithGradeLadder": "gradeLadder",
@@ -272,6 +272,7 @@ VISUAL_VIEWS = {"ArticleTermCard": "term", "ArticleRootCard": "root", "ArticleSt
                 # How the ten readings came to us (2026-12-08, QiraatHistoryDiagrams.swift): drawings of what
                 # the paragraphs beside them say, so they add no words of their own to the corpus.
                 "QiraatJourneyCard": "qiraatJourney", "SevenAndSevenCard": "sevenAndSeven",
+                "AhrufStairCard": "ahrufStair",
                 "QiraatWithinAhrufCard": "qiraatWithinAhruf"}
 VISUAL_CASE_RE = re.compile(r"(?<!\w)\.(" + "|".join(VISUAL_CASES) + r")\b(?=\(|[\s,)\]])")
 VISUAL_VIEW_RE = re.compile(r"(?<![\w.])(" + "|".join(VISUAL_VIEWS) + r")\(")
@@ -1249,7 +1250,7 @@ def view_block(case: str, args: str):
     if any(w not in VISUAL_WORDS for w in re.findall(r"(?<![\w.])[A-Za-z_]\w*", masked)):
         return None
     if case in ("gradeLadder", "countLadder", "scriptStages", "letterShapes", "qiraatJourney", "sevenAndSeven",
-                "qiraatWithinAhruf"):
+                "ahrufStair", "qiraatWithinAhruf"):
         return f".{case}"
     if case == "facts":
         key = re.search(STR, args, re.S)
@@ -1279,7 +1280,7 @@ def view_block(case: str, args: str):
 # screens, links to the web, pictures. A data-backed page's are its `.door` blocks (`ArticleBlock.showsInDiagrams`);
 # a view-based page's are copied whole into its Diagrams version (`link_block`) when they name nothing of the
 # page's own. Not counted as cards.
-LINK_VIEW_RE = re.compile(r"(?<![\w.])(ArticleVideoLink|ArticleDoorRow|OpenScreenLink|NavigationLink|Link|Image)\(")
+LINK_VIEW_RE = re.compile(r"(?<![\w.])(ArticleVideoLink|ArticleDoorRow|OpenScreenLink|NavigationLink|WebLink|Link|Image)\(")
 DOOR_CASE_RE = re.compile(r"(?<![\w.])\.door\(")
 # Words a copied row may hold that are not the page's own: Swift's, and the one name `ArticleCopiedRow` hands it.
 LINK_SWIFT_WORDS = {"in", "if", "else", "true", "false", "nil", "let", "var", "some", "return", "appearance"}
@@ -1438,7 +1439,7 @@ def link_block(body: str, m):
     after = body[m.end():m.end() + 40]
     if name == "NavigationLink" and not after.lstrip().startswith("destination:"):
         return -1, None
-    if name == "Link" and not after.lstrip().startswith("destination:"):
+    if name in ("Link", "WebLink") and not after.lstrip().startswith("destination:"):
         return -1, None
     end = link_extent(body, m)
     if end < 0:

@@ -1,0 +1,941 @@
+//
+//  SettingsPictures.swift
+//  Al-Islam
+//
+//  What a setting does to the LOOK of a screen, shown as a small picture (Abu, 2026-12-14: "make sure
+//  we have previews for all relevant settings throughout the whole app"). The words of a setting have
+//  had their previews since 2026-12-13 (`SettingsPreviewToggle`, `SettingsPreviewTiles`): the same
+//  text as each choice draws it. These are for the settings that move, add or colour things instead:
+//  the glass, the lists, the sky, the layouts. Design Grammar section 8b.
+//
+//  Three rules keep them honest:
+//  - A setting whose effect is ONE ROW shows that row itself, live, never a picture of it
+//    (`QuranReadingPreview`, `HadithReadingPreview`, `SurahDetailsPreview`): a drawing of a row drifts
+//    from the row.
+//  - A picture uses the app's real parts where they scale (the sky is the real gradient, sun and
+//    skyline in the reader's own colours), the reader's accent everywhere, and no words that would
+//    need translating.
+//  - All of them sit in the tile `SettingsChoiceTiles` draws, so a picture, a word and a letter read
+//    as one family.
+//
+
+import SwiftUI
+
+/// A setting drawn as an Off picture and an On picture.
+enum SettingsPicture {
+    // Appearance
+    case liquidGlass, glassEverywhere, roundedLists, sideNumbers, juzNumbers, accentGlow, alIslamGlow
+    // Prayer
+    case sky, skyFills, weather, fullPrayers, hijriAtMaghrib
+    // Quran
+    case pageDividers, similarCounts, wordHighlight, wordByWord, fitPage, twoPages
+    // Hadith
+    case arabicGrading
+    // Islam
+    case grid, tasbihStats, letterReadings
+}
+
+/// A switch over its Off and On pictures: `SettingsPreviewToggle` for a setting that changes how
+/// something looks rather than how a word is written. One row, so the switch and its picture move
+/// together. The watch, which has no room for the picture, draws the switch alone.
+struct SettingsPictureToggle: View {
+    let title: String
+    let caption: String?
+    @Binding var isOn: Bool
+    let picture: SettingsPicture
+
+    init(_ title: String, caption: String? = nil, isOn: Binding<Bool>, picture: SettingsPicture) {
+        self.title = title
+        self.caption = caption
+        self._isOn = isOn
+        self.picture = picture
+    }
+
+    var body: some View {
+        #if os(iOS)
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsToggle(title, caption: caption, isOn: $isOn)
+            SettingsChoiceTiles([.init(false, String(localized: "Off")), .init(true, String(localized: "On"))]) { on in
+                SettingsPictureView(picture: picture, on: on)
+            }
+        }
+        #else
+        SettingsToggle(title, caption: caption, isOn: $isOn)
+        #endif
+    }
+}
+
+#if os(iOS)
+
+// MARK: - The pictures
+
+/// One state of one setting. Everything is drawn at one size, so two tiles side by side line up and
+/// the whole page keeps one rhythm.
+private struct SettingsPictureView: View {
+    let picture: SettingsPicture
+    let on: Bool
+
+    @Environment(\.appearance) private var appearance
+    private var accent: Color { appearance.accent }
+
+    var body: some View {
+        switch picture {
+        case .liquidGlass: liquidGlass
+        case .glassEverywhere: glassEverywhere
+        case .roundedLists: roundedLists
+        case .sideNumbers: railed(on ? ["1", "40", "80", "120", "160"] : [])
+        case .juzNumbers: railed(on ? ["1", "6", "11", "16", "21", "26", "30"] : [])
+        case .accentGlow: glow(on ? [accent] : [])
+        case .alIslamGlow: glow(on ? [.yellow, .green] : [accent])
+        #if HAS_ADHAN
+        case .sky: skyCard(shown: on, fills: false)
+        case .skyFills: skyCard(shown: true, fills: on)
+        case .weather: weather
+        case .fullPrayers: fullPrayers
+        case .hijriAtMaghrib: hijriAtMaghrib
+        #else
+        case .sky, .skyFills, .weather, .fullPrayers, .hijriAtMaghrib: EmptyView()
+        #endif
+        case .pageDividers: pageDividers
+        case .similarCounts: similarCounts
+        #if HAS_QURAN
+        case .wordHighlight: words(highlight: on ? 1 : nil)
+        case .wordByWord: wordByWord
+        #else
+        case .wordHighlight, .wordByWord: EmptyView()
+        #endif
+        case .fitPage: fitPage
+        case .twoPages: twoPages
+        case .arabicGrading: arabicGrading
+        case .grid: grid
+        case .tasbihStats: tasbihStats
+        case .letterReadings: letterReadings
+        }
+    }
+
+    // MARK: Appearance
+
+    /// The tab bar is where the glass shows most: floating over the page, or a solid strip under it.
+    private var liquidGlass: some View {
+        MiniScreen {
+            MiniText(lines: [90, 74, 96, 60, 84, 70]).frame(maxHeight: .infinity, alignment: .top).padding(9)
+            VStack {
+                Spacer(minLength: 0)
+                if on {
+                    tabDots.frame(width: 100, height: 19)
+                        .background(Capsule().fill(.ultraThinMaterial))
+                        .background(Capsule().fill(Color.primary.opacity(0.06)))
+                        .overlay(Capsule().strokeBorder(MiniGlass.rim, lineWidth: 1))
+                        .padding(.bottom, 6)
+                } else {
+                    tabDots.frame(maxWidth: .infinity).frame(height: 19)
+                        .background(Color(UIColor.secondarySystemGroupedBackground))
+                        .overlay(alignment: .top) { Rectangle().fill(Color.primary.opacity(0.22)).frame(height: 0.75) }
+                }
+            }
+        }
+    }
+
+    private var tabDots: some View {
+        HStack(spacing: 13) {
+            ForEach(0..<4, id: \.self) { index in
+                Circle().fill(index == 0 ? accent : Color.primary.opacity(0.45)).frame(width: 6, height: 6)
+            }
+        }
+    }
+
+    private var glassEverywhere: some View {
+        MiniScreen {
+            VStack(spacing: 6) {
+                ForEach(0..<2, id: \.self) { _ in
+                    HStack(spacing: 6) {
+                        ForEach(0..<2, id: \.self) { _ in
+                            let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            MiniRow(width: 24, tint: accent)
+                                .padding(.horizontal, 6)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(shape.fill(on ? AnyShapeStyle(MiniGlass.fill) : AnyShapeStyle(Color.primary.opacity(0.09))))
+                                .overlay(shape.strokeBorder(on ? MiniGlass.rim : LinearGradient(colors: [.clear], startPoint: .top, endPoint: .bottom), lineWidth: 1))
+                        }
+                    }
+                }
+            }
+            .padding(8)
+        }
+    }
+
+    private var roundedLists: some View {
+        MiniScreen {
+            let rows = VStack(spacing: 0) {
+                ForEach(0..<3, id: \.self) { index in
+                    MiniRow(width: [58, 44, 52][index], tint: accent)
+                        .padding(.horizontal, 8)
+                        .frame(maxHeight: .infinity)
+                    if index < 2 { Rectangle().fill(Color.primary.opacity(0.14)).frame(height: 0.75).padding(.leading, on ? 20 : 0) }
+                }
+            }
+            if on {
+                rows.background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.09)))
+                    .padding(9)
+            } else {
+                rows
+            }
+        }
+    }
+
+    /// A long list, with or without the numbers down its edge.
+    private func railed(_ numbers: [String]) -> some View {
+        MiniScreen {
+            HStack(spacing: 4) {
+                VStack(spacing: 0) {
+                    ForEach(0..<5, id: \.self) { index in
+                        MiniRow(width: [62, 50, 66, 46, 58][index], tint: accent.opacity(0.55)).frame(maxHeight: .infinity)
+                    }
+                }
+                if !numbers.isEmpty {
+                    VStack(spacing: 0) {
+                        ForEach(numbers, id: \.self) { number in
+                            Text(number.localizedDigits)
+                                .font(.system(size: 7, weight: .bold))
+                                .foregroundColor(accent)
+                                .frame(maxHeight: .infinity)
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 6)
+            .padding(.leading, 9)
+            .padding(.trailing, 6)
+        }
+    }
+
+    /// The wash at the top of every page: one colour from the middle, or the brand's two from the
+    /// corners (absolute ones, as on the page itself).
+    private func glow(_ colors: [Color]) -> some View {
+        MiniScreen {
+            if colors.count == 1 {
+                RadialGradient(colors: [colors[0].opacity(0.55), .clear], center: .top, startRadius: 2, endRadius: 78)
+            } else if colors.count == 2 {
+                RadialGradient(colors: [colors[0].opacity(0.50), .clear], center: UnitPoint(x: 0, y: 0), startRadius: 2, endRadius: 84)
+                RadialGradient(colors: [colors[1].opacity(0.55), .clear], center: UnitPoint(x: 1, y: 0), startRadius: 2, endRadius: 84)
+            }
+            VStack(spacing: 8) {
+                Capsule().fill(Color.primary.opacity(0.55)).frame(width: 34, height: 4)
+                MiniCard { MiniText(lines: [80, 62, 72]) }
+            }
+            .padding(9)
+        }
+    }
+
+    // MARK: Prayer
+
+    #if HAS_ADHAN
+    private func skyCard(shown: Bool, fills: Bool) -> some View {
+        MiniScreen {
+            if fills { SettingsSkyPicture(prayer: "Maghrib", style: nil, ground: 1) }
+            VStack(spacing: 5) {
+                if shown {
+                    SettingsSkyPicture(prayer: "Maghrib", style: .pyramidsMosque, ground: 0.74, bare: fills)
+                        .frame(height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                }
+                MiniPrayerTimes(layout: .tiles, rows: shown ? 1 : 2, light: fills)
+            }
+            .padding(7)
+        }
+    }
+
+    private var weather: some View {
+        ZStack(alignment: .top) {
+            SettingsSkyPicture(prayer: "Dhuhr", style: .pyramidsMosque,
+                               weather: on ? SkyWeatherLook(condition: "rain", cloudCover: 0.9) : nil)
+                .frame(width: MiniScreen<EmptyView>.size.width, height: MiniScreen<EmptyView>.size.height)
+            if on {
+                Image(systemName: "cloud.rain.fill")
+                    .font(.system(size: 9, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 7)
+                    .padding(.vertical, 3)
+                    .background(Capsule().fill(Color.black.opacity(0.28)))
+                    .padding(.top, 5)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    /// The traveler's day: two pairs sharing a time, or each prayer at its own.
+    private var fullPrayers: some View {
+        MiniScreen {
+            let names = on ? ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"] : ["Fajr", "Dhuhr/Asr", "Maghrib/Isha"]
+            VStack(spacing: 0) {
+                ForEach(names, id: \.self) { name in
+                    HStack(spacing: 4) {
+                        Text(name.localizedDisplay)
+                            .font(.system(size: 9, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Spacer(minLength: 2)
+                        Capsule().fill(accent.opacity(0.8)).frame(width: 20, height: 3.5)
+                    }
+                    .frame(maxHeight: .infinity)
+                }
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 5)
+        }
+    }
+
+    /// The same evening, after Maghrib: today's Hijri date still, or tomorrow's already.
+    private var hijriAtMaghrib: some View {
+        ZStack {
+            SettingsSkyPicture(prayer: "Maghrib", style: nil, ground: 0.80)
+                .frame(width: MiniScreen<EmptyView>.size.width, height: MiniScreen<EmptyView>.size.height)
+            Text(Self.hijriDay(after: on ? 1 : 0))
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .shadow(color: .black.opacity(0.5), radius: 2)
+                .padding(.horizontal, 6)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+
+    /// "Rajab 5", the day and month alone, with the reader's own adjustment.
+    private static func hijriDay(after days: Int) -> String {
+        let calendar = Settings.shared.hijriCalendar
+        let date = calendar.date(byAdding: .day, value: Settings.shared.hijriOffset + days, to: Date()) ?? Date()
+        return hijriFormatter.string(from: date)
+    }
+
+    private static let hijriFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.calendar = Calendar(identifier: .islamicUmmAlQura)
+        formatter.locale = AppLanguage.isEnglish ? Locale(identifier: "en") : .current
+        formatter.setLocalizedDateFormatFromTemplate("MMMMd")
+        return formatter
+    }()
+    #endif
+
+    // MARK: Quran
+
+    private var pageDividers: some View {
+        MiniScreen {
+            VStack(spacing: 7) {
+                MiniAyah(width: 92, tint: accent)
+                if on {
+                    HStack(spacing: 5) {
+                        Rectangle().fill(accent.opacity(0.5)).frame(height: 1)
+                        HStack(spacing: 3) {
+                            Image(systemName: "book.pages")
+                            Text(verbatim: "2".localizedDigits)
+                        }
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundColor(accent)
+                        .fixedSize()
+                        Rectangle().fill(accent.opacity(0.5)).frame(height: 1)
+                    }
+                }
+                MiniAyah(width: 76, tint: accent)
+                if !on { MiniAyah(width: 88, tint: accent) }
+            }
+            .padding(.horizontal, 9)
+        }
+    }
+
+    private var similarCounts: some View {
+        MiniScreen {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 5) {
+                    Text(verbatim: "1:2".localizedDigits)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2.5)
+                        .background(Capsule().fill(Color.primary.opacity(0.10)))
+                    if on {
+                        HStack(spacing: 2.5) {
+                            Image(systemName: "doc.on.doc")
+                            Text(verbatim: "18".localizedDigits)
+                        }
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2.5)
+                        .background(Capsule().fill(accent.opacity(0.18)))
+                    }
+                    Spacer(minLength: 0)
+                }
+                .font(.system(size: 8, weight: .bold))
+                .foregroundColor(accent)
+                MiniAyah(width: 94, tint: accent)
+                MiniText(lines: [80, 50], opacity: 0.22)
+            }
+            .padding(.horizontal, 9)
+        }
+    }
+
+    #if HAS_QURAN
+    /// The first words of Al-Fatihah's second ayah, from the app's own text and in the reader's own
+    /// face: the ayah every other Quran preview shows.
+    private var ayahWords: [String] {
+        let ayah = QuranData.shared.ayah(surah: 1, ayah: 2)?.textArabic ?? ""
+        return Array(ayah.split(separator: " ").prefix(3).map(String.init))
+    }
+
+    /// The word being recited, under the same wash the reader lays on it (`WordByWord`'s 0.34).
+    private func words(highlight: Int?) -> some View {
+        MiniScreen {
+            HStack(spacing: 3) {
+                ForEach(Array(ayahWords.enumerated()), id: \.offset) { index, word in
+                    Text(word)
+                        .font(Font.arabic(Settings.shared.quranDisplayFontName, size: 17))
+                        .padding(.horizontal, 2)
+                        .background(RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(index == highlight ? accent.opacity(0.34) : Color.clear))
+                }
+            }
+            .arabicFontDesign(custom: true)
+            .environment(\.layoutDirection, .rightToLeft)
+            .minimumScaleFactor(0.7)
+        }
+    }
+
+    private var wordByWord: some View {
+        MiniScreen {
+            HStack(alignment: .top, spacing: on ? 8 : 4) {
+                ForEach(Array(ayahWords.enumerated()), id: \.offset) { index, word in
+                    VStack(spacing: 3) {
+                        Text(word)
+                            .font(Font.arabic(Settings.shared.quranDisplayFontName, size: 16))
+                            .arabicFontDesign(custom: true)
+                        if on {
+                            Capsule().fill(Color.primary.opacity(0.45)).frame(width: [26, 18, 16][index], height: 3)
+                            Capsule().fill(accent.opacity(0.7)).frame(width: [20, 14, 12][index], height: 3)
+                        }
+                    }
+                }
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+    }
+
+    #endif
+
+    /// The whole printed page inside the screen, or the page at full width, running off the bottom.
+    private var fitPage: some View {
+        MiniPhone(width: 42, height: 66) {
+            MiniPage(lines: 11, accent: accent)
+                .frame(width: on ? 30 : 38, height: on ? 50 : 86)
+                .frame(width: 42, height: 66, alignment: on ? .center : .top)
+                .padding(.top, on ? 0 : 5)
+        }
+    }
+
+    private var twoPages: some View {
+        MiniPhone(width: 112, height: 62) {
+            HStack(spacing: 2) {
+                ForEach(0..<(on ? 2 : 1), id: \.self) { _ in
+                    MiniPage(lines: 8, accent: accent).frame(width: 40, height: 52)
+                }
+            }
+        }
+    }
+
+    // MARK: Hadith
+
+    private var arabicGrading: some View {
+        MiniScreen {
+            VStack(spacing: 8) {
+                MiniAyah(width: 94, tint: nil)
+                MiniText(lines: [92, 70], opacity: 0.22).frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 5) {
+                    Text("Sahih")
+                    if on { Text(verbatim: "\u{0635}\u{062D}\u{064A}\u{062D}") }
+                    Spacer(minLength: 0)
+                }
+                .font(.system(size: 9, weight: .bold))
+                .foregroundColor(.green)
+            }
+            .padding(.horizontal, 9)
+        }
+    }
+
+    // MARK: Islam
+
+    private var grid: some View {
+        MiniScreen {
+            if on {
+                VStack(spacing: 5) {
+                    ForEach(0..<2, id: \.self) { _ in
+                        HStack(spacing: 5) {
+                            ForEach(0..<3, id: \.self) { _ in
+                                VStack(spacing: 4) {
+                                    RoundedRectangle(cornerRadius: 2.5, style: .continuous).fill(accent).frame(width: 9, height: 9)
+                                    Capsule().fill(Color.primary.opacity(0.35)).frame(width: 18, height: 3)
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.primary.opacity(0.09)))
+                            }
+                        }
+                    }
+                }
+                .padding(7)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(0..<4, id: \.self) { index in
+                        MiniRow(width: [62, 50, 66, 46][index], tint: accent).frame(maxHeight: .infinity)
+                    }
+                }
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    private var tasbihStats: some View {
+        MiniScreen {
+            VStack(spacing: 7) {
+                if on {
+                    HStack(spacing: 5) {
+                        ForEach(["flame.fill", "sum"], id: \.self) { symbol in
+                            HStack(spacing: 3) {
+                                Image(systemName: symbol).font(.system(size: 7, weight: .bold)).foregroundColor(accent)
+                                Capsule().fill(Color.primary.opacity(0.4)).frame(width: 18, height: 3)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 16)
+                            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.primary.opacity(0.09)))
+                        }
+                    }
+                }
+                Text(verbatim: "33".localizedDigits)
+                    .font(.system(size: 13, weight: .bold).monospacedDigit())
+                    .foregroundColor(accent)
+                    .frame(width: 34, height: 34)
+                    .overlay(Circle().stroke(Color.primary.opacity(0.14), lineWidth: 3))
+                    .overlay(Circle().trim(from: 0, to: 0.33).stroke(accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                        .rotationEffect(.degrees(-90)))
+            }
+            .padding(.horizontal, 9)
+        }
+    }
+
+    /// بَ بِ بُ, with the readings under them or without. Off shows them: the switch HIDES them.
+    private var letterReadings: some View {
+        MiniScreen {
+            HStack(spacing: 12) {
+                ForEach([("\u{0628}\u{064E}", "ba"), ("\u{0628}\u{0650}", "bi"), ("\u{0628}\u{064F}", "bu")], id: \.1) { letter, reading in
+                    VStack(spacing: 2) {
+                        Text(letter)
+                            .font(Font.arabic(Settings.shared.nonQuranArabicFontName, size: 20))
+                            .arabicFontDesign(custom: Settings.shared.nonQuranArabicFontName != Settings.systemArabicFontName)
+                        if !on {
+                            Text(verbatim: reading).font(.system(size: 9)).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            .environment(\.layoutDirection, .rightToLeft)
+        }
+    }
+}
+
+// MARK: - Pictures with their own choices
+
+#if HAS_ADHAN
+/// The prayer layouts (`PrayerList.PrayerDisplayMode`), each as the six prayers it arranges. The
+/// fourth prayer is the current one, in the accent, as the tab marks it.
+struct PrayerLayoutPicture: View {
+    let layout: PrayerList.PrayerDisplayMode
+
+    var body: some View {
+        MiniPrayerTimes(layout: layout, rows: 2, light: false)
+            .padding(6)
+            .frame(width: 92, height: 62)
+    }
+}
+
+/// The skyline's choices, on the reader's own sunset.
+struct SkylinePicture: View {
+    /// Nil is Off.
+    let style: SkySceneStyle?
+
+    var body: some View {
+        SettingsSkyPicture(prayer: "Maghrib", style: style)
+            .frame(width: MiniScreen<EmptyView>.size.width, height: MiniScreen<EmptyView>.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+#endif
+
+#if HAS_QURAN
+/// The surah list's own row for Al-Fatihah, as the list draws it now: with its details, or its name
+/// alone. The row itself and not a drawing of it, so it cannot fall behind the row.
+struct SurahDetailsPreview: View {
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
+
+    var body: some View {
+        if let surah = QuranData.shared.surah(1) {
+            SurahRow(surah: surah, isFavorite: false, hideInfo: !quranDisplay.showFullSurahRow)
+                .equatable()
+                .padding(.vertical, 8)
+                .padding(.horizontal, 12)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.05)))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+#endif
+
+/// Where a hadith's chain of narrators stands.
+struct HadithChainPicture: View {
+    enum Place { case above, below, hidden }
+    let place: Place
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        VStack(spacing: 7) {
+            if place == .above { chain }
+            VStack(alignment: .trailing, spacing: 4) {
+                ForEach([68, 54, 62], id: \.self) { width in
+                    Capsule().fill(Color.primary.opacity(0.55)).frame(width: width, height: 4)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            if place == .below { chain }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .padding(.horizontal, 4)
+        // Three stand side by side inside a settings card, down to a 375-point phone.
+        .frame(width: 78, height: 62)
+    }
+
+    private var chain: some View {
+        HStack(spacing: 4) {
+            Image(systemName: "link").font(.system(size: 7, weight: .bold)).foregroundColor(appearance.accent)
+            VStack(alignment: .trailing, spacing: 3) {
+                Capsule().fill(Color.primary.opacity(0.26)).frame(height: 2.5)
+                Capsule().fill(Color.primary.opacity(0.26)).frame(width: 40, height: 2.5)
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+        .padding(5)
+        .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.primary.opacity(0.07)))
+    }
+}
+
+/// How much of an article opens: its core, all of it, or its diagrams alone.
+struct ArticleLengthPicture: View {
+    let length: ArticleLength
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        Group {
+            switch length {
+            case .short:
+                VStack(alignment: .leading, spacing: 5) { heading; MiniText(lines: [70, 62]); Spacer(minLength: 0) }
+            case .long:
+                VStack(alignment: .leading, spacing: 5) { heading; MiniText(lines: [70, 62, 68, 54, 66, 40]); Spacer(minLength: 0) }
+            case .diagrams:
+                VStack(spacing: 0) {
+                    node(26)
+                    Rectangle().fill(Color.primary.opacity(0.3)).frame(width: 1, height: 7)
+                    Rectangle().fill(Color.primary.opacity(0.3)).frame(width: 51, height: 1)
+                    HStack(spacing: 5) {
+                        ForEach(0..<3, id: \.self) { _ in
+                            VStack(spacing: 0) {
+                                Rectangle().fill(Color.primary.opacity(0.3)).frame(width: 1, height: 7)
+                                node(20)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+        .padding(.horizontal, 4)
+        .frame(width: 78, height: 62)
+    }
+
+    private var heading: some View {
+        Capsule().fill(appearance.accent).frame(width: 40, height: 4.5)
+    }
+
+    private func node(_ width: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: 4, style: .continuous)
+            .fill(appearance.accent.opacity(0.22))
+            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(appearance.accent.opacity(0.7), lineWidth: 1))
+            .frame(width: width, height: 15)
+    }
+}
+
+#if HAS_ADHAN
+/// The sky card in miniature: the real gradient for one prayer in the reader's own colours, the real
+/// light, and the real skyline, with the sun standing where it does not hide the buildings.
+struct SettingsSkyPicture: View {
+    let prayer: String
+    /// Nil draws no skyline.
+    var style: SkySceneStyle? = .pyramidsMosque
+    var weather: SkyWeatherLook? = nil
+    /// Where the ground runs, 0 top to 1 bottom; 1 is a sky with none.
+    var ground: CGFloat = 0.76
+    /// The card on a page that already wears the sky: the sun and the land, no sky of its own.
+    var bare: Bool = false
+
+    private let settings = Settings.shared
+    @ObservedObject private var adhanSettings = AdhanSettings.shared
+
+    var body: some View {
+        GeometryReader { geo in
+            let size = geo.size
+            let hexes = settings.skyGradientHexes(for: prayer)
+            let colors = weather.map { SkyWeatherTint.colors(hexes: hexes, look: $0) } ?? hexes.map { Color(hex: $0) ?? .black }
+            let groundY = size.height * ground
+            let low = prayer == "Maghrib" || prayer == "Fajr"
+            let sun = CGPoint(x: size.width * (low ? 0.56 : 0.5), y: groundY * (low ? 0.78 : 0.42))
+            let clarity = weather?.starFactor ?? 1
+            let light = SkyLight(marker: sun, sunriseX: 0, sunsetX: size.width, height: low ? 0.12 : 0.9, horizon: 0,
+                                 beforeNoon: false, day: 1, clarity: clarity)
+            let sky = SkyScene.skyComponents(of: colors, at: ground)
+            ZStack {
+                if !bare { SkyGradient.fill(colors, ground: ground) }
+                SkyAtmosphere(light: light, groundY: groundY, fadesAtSides: bare, haloDiameter: size.height * 1.1)
+                if ground < 1 {
+                    Circle().fill(light.color).frame(width: 9, height: 9).position(sun).opacity(clarity)
+                }
+                if let weather {
+                    SkyWeatherOverlay(look: weather, night: false)
+                }
+                if ground < 1 {
+                    Path { path in
+                        path.move(to: CGPoint(x: 0, y: groundY))
+                        path.addLine(to: CGPoint(x: size.width, y: groundY))
+                    }
+                    .stroke(Color.white.opacity(0.4), lineWidth: 0.75)
+                }
+                if let style {
+                    SkySceneView(horizonY: groundY, tint: SkyScene.tint(overSky: sky), style: style)
+                }
+            }
+        }
+        .environment(\.colorScheme, .dark)
+        .allowsHitTesting(false)
+    }
+}
+
+#endif
+
+// MARK: - The kit
+
+/// The small screen every picture is drawn on.
+private struct MiniScreen<Content: View>: View {
+    static var size: CGSize { CGSize(width: 124, height: 70) }
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        ZStack { content() }
+            .frame(width: Self.size.width, height: Self.size.height)
+            .background(Color(UIColor.systemBackground))
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.14), lineWidth: 1))
+    }
+}
+
+/// A phone's outline, for the two settings about how a page sits on the screen.
+private struct MiniPhone<Content: View>: View {
+    let width: CGFloat
+    let height: CGFloat
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        content()
+            .frame(width: width, height: height)
+            .background(Color(UIColor.systemBackground))
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.35), lineWidth: 1.5))
+            .frame(height: 70)
+    }
+}
+
+/// A printed mushaf page: its frame and its lines.
+private struct MiniPage: View {
+    let lines: Int
+    let accent: Color
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<lines, id: \.self) { _ in
+                Capsule().fill(Color.primary.opacity(0.45)).frame(height: 2).frame(maxHeight: .infinity)
+            }
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 3)
+        .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(accent.opacity(0.75), lineWidth: 1))
+    }
+}
+
+private struct MiniText: View {
+    let lines: [CGFloat]
+    var opacity: Double = 0.30
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            ForEach(lines.indices, id: \.self) { index in
+                Capsule().fill(Color.primary.opacity(opacity)).frame(width: lines[index], height: 3.5)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct MiniCard<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        content().padding(7)
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.09)))
+    }
+}
+
+private struct MiniRow: View {
+    let width: CGFloat
+    let tint: Color
+    var body: some View {
+        HStack(spacing: 5) {
+            RoundedRectangle(cornerRadius: 2, style: .continuous).fill(tint).frame(width: 7, height: 7)
+            Capsule().fill(Color.primary.opacity(0.32)).frame(width: width, height: 3.5)
+            Spacer(minLength: 0)
+        }
+    }
+}
+
+/// A line of Arabic: against the right edge, with its ayah mark where the Quran has one.
+private struct MiniAyah: View {
+    let width: CGFloat
+    let tint: Color?
+    var body: some View {
+        HStack(spacing: 4) {
+            if let tint { Circle().strokeBorder(tint, lineWidth: 1.5).frame(width: 8, height: 8) }
+            Capsule().fill(Color.primary.opacity(0.55)).frame(width: width - (tint == nil ? 0 : 12), height: 4.5)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+}
+
+private enum MiniGlass {
+    static var rim: LinearGradient {
+        LinearGradient(colors: [Color.primary.opacity(0.55), Color.primary.opacity(0.12), Color.primary.opacity(0.35)],
+                       startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+    static var fill: LinearGradient {
+        LinearGradient(colors: [Color.primary.opacity(0.20), Color.primary.opacity(0.06)], startPoint: .top, endPoint: .bottom)
+    }
+}
+
+#if HAS_ADHAN
+/// The prayers as one of the layouts arranges them, drawn small.
+private struct MiniPrayerTimes: View {
+    let layout: PrayerList.PrayerDisplayMode
+    let rows: Int
+    /// Over a sky: white on glass, whatever the phone's appearance.
+    let light: Bool
+    @Environment(\.appearance) private var appearance
+
+    private let current = 4
+    private var ink: Color { light ? .white : .primary }
+
+    var body: some View {
+        switch layout {
+        case .tiles, .centeredTiles:
+            VStack(spacing: 4) {
+                ForEach(0..<rows, id: \.self) { row in
+                    HStack(spacing: 4) { ForEach(0..<3, id: \.self) { tile(row * 3 + $0) } }
+                }
+            }
+        case .grid:
+            VStack(spacing: 0) {
+                ForEach(0..<rows, id: \.self) { row in
+                    HStack(spacing: 6) {
+                        ForEach(0..<3, id: \.self) { column in
+                            let index = row * 3 + column
+                            VStack(spacing: 4) {
+                                HStack(spacing: 2) { dot(index); bar(index, 13) }
+                                bar(index, 17, quiet: true)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+                    }
+                }
+            }
+        case .list:
+            VStack(spacing: 0) {
+                ForEach([1, 3, 4, 5], id: \.self) { index in
+                    HStack(spacing: 4) { dot(index); bar(index, 24); Spacer(minLength: 0); bar(index, 16, quiet: true); ring }
+                        .frame(maxHeight: .infinity)
+                    if index != 5 { Rectangle().fill(ink.opacity(0.14)).frame(height: 0.75) }
+                }
+            }
+        case .split:
+            HStack(spacing: 8) {
+                ForEach(0..<2, id: \.self) { column in
+                    VStack(spacing: 2) {
+                        ForEach(0..<3, id: \.self) { row in
+                            let index = column == 0 ? row : row + 3
+                            HStack(spacing: 2) { dot(index); bar(index, 10); Spacer(minLength: 0); bar(index, 10, quiet: true) }
+                                .padding(.horizontal, 3)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                .background(highlight(index, radius: 4))
+                        }
+                    }
+                }
+            }
+        case .row:
+            HStack(spacing: 2) {
+                ForEach(0..<6, id: \.self) { index in
+                    VStack(spacing: 4) { bar(index, 8); dot(index, size: 6); bar(index, 9, quiet: true) }
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 36)
+                        .background(highlight(index, radius: 4))
+                }
+            }
+        }
+    }
+
+    /// Glass Cards lead with the prayer's mark and wear the bell; Filled Cards centre it on a flat fill.
+    private func tile(_ index: Int) -> some View {
+        let glass = layout == .tiles
+        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
+        return VStack(alignment: glass ? .leading : .center, spacing: 3) {
+            dot(index)
+            bar(index, 13)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: glass ? .leading : .center)
+        .padding(.horizontal, 4)
+        .overlay(alignment: .topTrailing) { if glass { ring.padding(3) } }
+        .background(shape.fill(index == current ? AnyShapeStyle(appearance.accent.opacity(0.45))
+                                                : glass ? AnyShapeStyle(LinearGradient(colors: [ink.opacity(0.18), ink.opacity(0.06)], startPoint: .top, endPoint: .bottom))
+                                                        : AnyShapeStyle(ink.opacity(0.11))))
+        .overlay(shape.strokeBorder(glass ? ink.opacity(0.30) : .clear, lineWidth: 0.75))
+    }
+
+    private var ring: some View { Circle().strokeBorder(appearance.accent, lineWidth: 1).frame(width: 5, height: 5) }
+
+    private func dot(_ index: Int, size: CGFloat = 4.5) -> some View {
+        Circle().fill(index == current ? (light ? Color.white : appearance.accent) : ink.opacity(0.55)).frame(width: size, height: size)
+    }
+
+    private func bar(_ index: Int, _ width: CGFloat, quiet: Bool = false) -> some View {
+        Capsule()
+            .fill(index == current && !light ? appearance.accent.opacity(quiet ? 0.7 : 1) : ink.opacity(quiet ? 0.28 : 0.5))
+            .frame(width: width, height: 2.75)
+    }
+
+    private func highlight(_ index: Int, radius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(appearance.accent.opacity(index == current ? 0.26 : 0))
+    }
+}
+#endif
+#endif

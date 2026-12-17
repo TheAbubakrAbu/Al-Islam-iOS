@@ -213,20 +213,28 @@ struct LetterGlyphTile: View {
     var body: some View {
         let color = tint ?? appearance.accent
         VStack(spacing: 1) {
-            TraitArabicText(text: letter.letter, base: 26, style: .title2)
+            Group {
+                if letter.isNonArabicScriptLetter {
+                    // The Quran faces have no glyph for the letters Persian and Urdu added: they drew a dot.
+                    Text(letter.letter).font(WatchMetric.pick(Font.title2, watch: Font.caption))
+                } else {
+                    TraitArabicText(text: letter.letter, base: WatchMetric.pick(26, watch: 21), style: .title2)
+                }
+            }
                 .foregroundColor(color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.4)
 
             Text(letter.transliteration)
-                .font(.caption2.weight(.semibold))
+                .font(WatchMetric.pick(Font.caption2.weight(.semibold), watch: Font.footnote))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
-                .wrapOnPhone(watchScale: 0.5)
+                // Two words take two lines on the watch ("hamza on alif" was cut to "hamza on...").
+                .wrapOnPhone(watchLines: letter.transliteration.contains(" ") ? 2 : 1, watchScale: 0.7)
         }
         // A grid row's tiles one height, whichever name takes two lines.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.vertical, appearance.useFontArabic ? 4 : 8)
+        .padding(.vertical, WatchMetric.pick(appearance.useFontArabic ? 4 : 8, watch: 2))
         .padding(.horizontal, 4)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -256,7 +264,7 @@ struct LetterTileStrip: View {
     let onOpen: (LetterData) -> Void
 
     #if os(watchOS)
-    private static let tileMinimum: CGFloat = 44
+    private static let tileMinimum: CGFloat = 42
     #else
     private static let tileMinimum: CGFloat = 60
     #endif
@@ -269,7 +277,7 @@ struct LetterTileStrip: View {
         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on each
         // self-sizing pass, which iOS 26 traps on.
         // Right to left, as the alphabet's grids all run: the family's first letter on the right.
-        SummaryTileGrid(adaptiveMinimum: Self.tileMinimum, spacing: 8, rightToLeft: true) {
+        SummaryTileGrid(adaptiveMinimum: Self.tileMinimum, spacing: WatchMetric.pick(8, watch: 4), rightToLeft: true) {
             ForEach(letters, id: \.self) { glyph in
                 if let letter = LetterTraits.letterData(for: glyph) {
                     let open = isOpen(glyph)
@@ -290,7 +298,8 @@ struct LetterTileStrip: View {
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, WatchMetric.pick(4, watch: 0))
+        .watchBareRow()
     }
 }
 
@@ -389,6 +398,73 @@ struct LetterTraitRow: View {
         #endif
     }
 
+    #if os(watchOS)
+    /// The wrist's row: the term in both languages beside its chip, the question over it, the family's
+    /// letters opposite the Arabic term where they fit, and the sentence under them at the row's full
+    /// width, three lines of it: the family's page has the rest.
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let lead {
+                Text(lead)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack(alignment: .center, spacing: 6) {
+                AccentIconChip(systemImage: systemImage, tint: tint, size: 30)
+
+                if letters.isEmpty {
+                    BesideOrBelow(spacing: 4) {
+                        rowTitle
+                    } value: {
+                        rowArabic
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 0) {
+                        rowTitle
+                        BesideOrBelow(spacing: 6, lineSpacing: 0) {
+                            rowArabic
+                        } value: {
+                            rowLetters
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+
+            if !caption.isEmpty {
+                Text(caption)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .lineLimit(3)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var rowTitle: some View {
+        Text(title)
+            .font(.caption2.weight(.semibold))
+            .foregroundColor(.primary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var rowArabic: some View {
+        TraitArabicText(text: arabic, base: 14, style: .footnote)
+            .foregroundColor(tint ?? appearance.accent)
+    }
+
+    /// White, so the letters and the term's name do not read as one Arabic phrase.
+    private var rowLetters: some View {
+        TraitArabicText(text: letters.joined(separator: "\u{2002}"), base: 15, style: .footnote)
+            .foregroundColor(.primary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .environment(\.layoutDirection, .rightToLeft)
+    }
+    #else
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             AccentIconChip(systemImage: systemImage, tint: tint, size: 30)
@@ -424,6 +500,7 @@ struct LetterTraitRow: View {
         .padding(.vertical, 3)
         .accessibilityElement(children: .combine)
     }
+    #endif
 }
 
 /// A row that opens one of the alphabet's tajweed pages, or sits greyed out when that very page is
@@ -549,7 +626,9 @@ struct LetterFamiliesView: View {
         List {
             Group {
                 if query.isEmpty {
+                    #if os(iOS)
                     if axes == nil { introSection }
+                    #endif
 
                     ForEach(shownShelves) { shelf in
                         if axes == nil || shownShelves.count > 1 {
@@ -560,6 +639,11 @@ struct LetterFamiliesView: View {
                             axisSection(axis)
                         }
                     }
+
+                    // The families lead on the watch, and what a family is closes the page.
+                    #if os(watchOS)
+                    if axes == nil { introSection }
+                    #endif
                 } else {
                     let matches = results
                     if matches.isEmpty {
@@ -576,7 +660,7 @@ struct LetterFamiliesView: View {
             .themedListRowBackground()
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search families"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         // The watch has no floating bottom bar to order against, so it is styled here.
         .applyConditionalListStyle()
         #else
@@ -605,7 +689,9 @@ struct LetterFamiliesView: View {
         Section {
             ArticleLead(String(localized: "Every letter has a place it is made (its makhraj) and qualities it is said with (its sifaat). Letters that share one are a family, and the tajweed books give every family an Arabic name."), eyebrow: String(localized: "IN SHORT"))
         } footer: {
+            #if os(iOS)
             Text("Open a family to see its letters, how to hear what they share, and the phrase that gathers them.")
+            #endif
         }
     }
 
@@ -615,17 +701,17 @@ struct LetterFamiliesView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(shelf.title)
-                        .font(.headline)
+                        .font(WatchMetric.pick(Font.headline, watch: Font.caption2.weight(.semibold)))
                         .foregroundColor(appearance.accent)
 
                     Text(shelf.transliteration)
-                        .font(.caption)
+                        .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                         .foregroundColor(.secondary)
                 }
 
-                Spacer(minLength: 8)
+                Spacer(minLength: WatchMetric.pick(8, watch: 2))
 
-                TraitArabicText(text: shelf.arabic, base: 24, style: .title2)
+                TraitArabicText(text: shelf.arabic, base: WatchMetric.pick(24, watch: 17), style: .title2)
                     .foregroundColor(appearance.accent)
             }
             .padding(.vertical, 2)
@@ -642,7 +728,8 @@ struct LetterFamiliesView: View {
                 tint: family.legendColor,
                 title: family.title,
                 arabic: family.arabic,
-                caption: family.summary,
+                // Its letters say which family it is; what they share is on its page.
+                caption: WatchMetric.pick(family.summary, watch: family.letters.isEmpty ? family.summary : ""),
                 letters: family.letters
             )
         }
@@ -662,7 +749,9 @@ struct LetterFamiliesView: View {
                     .textCase(nil)
             }
         } footer: {
+            #if os(iOS)
             Text(axis.question)
+            #endif
         }
     }
 
@@ -721,27 +810,25 @@ struct LetterFamilyView: View {
         }
         #else
         Section {
-            VStack(spacing: 6) {
-                TraitArabicText(text: family.arabic, base: 40, style: .largeTitle)
+            VStack(spacing: 1) {
+                TraitArabicText(text: family.arabic, base: 26, style: .title2)
                     .foregroundColor(family.legendColor ?? appearance.accent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
 
                 Text(family.title)
-                    .font(.headline)
+                    .font(.caption2.weight(.semibold))
                     .multilineTextAlignment(.center)
 
                 Text(family.summary)
-                    .font(.subheadline)
+                    .font(.footnote)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
+            .padding(.vertical, 2)
             .accessibilityElement(children: .combine)
-        } footer: {
-            if let axis { Text(axis.question) }
         }
         #endif
     }
@@ -801,15 +888,15 @@ struct LetterFamilyView: View {
             LetterTileStrip(letters: family.letters, tint: family.legendColor) { door = .letter($0) }
 
             if let mnemonic = family.mnemonic {
-                VStack(spacing: 6) {
-                    TraitArabicText(text: mnemonic, base: 24, style: .title3)
+                VStack(spacing: WatchMetric.pick(6, watch: 1)) {
+                    TraitArabicText(text: mnemonic, base: WatchMetric.pick(24, watch: 19), style: .title3)
                         .foregroundColor(family.legendColor ?? appearance.accent)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
 
                     if let note = family.mnemonicNote {
                         Text(note)
-                            .font(.caption)
+                            .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
@@ -822,7 +909,9 @@ struct LetterFamilyView: View {
         } header: {
             LettersHeader(title: String(localized: "THE LETTERS"), letters: family.letters)
         } footer: {
+            #if os(iOS)
             Text("Tap a letter to open its page.")
+            #endif
         }
     }
 
@@ -832,7 +921,7 @@ struct LetterFamilyView: View {
             Section(header: Text("HOW TO HEAR IT")) {
                 ForEach(family.detail, id: \.self) { paragraph in
                     Text(paragraph)
-                        .font(.body)
+                        .font(.prose)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -899,7 +988,7 @@ struct LetterFamilyView: View {
             Section(header: Text("IN THE TAJWEED COURSE")) {
                 TajweedLessonLink(lessonID: lessonID) {
                     Label("Study the Full Lesson", systemImage: "graduationcap")
-                        .font(.body)
+                        .font(.prose)
                         .foregroundColor(appearance.accent)
                 }
             }
@@ -1047,14 +1136,18 @@ struct LetterTajweedProfile: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("TAJWEED PROFILE")
 
+                #if os(iOS)
                 Spacer(minLength: 8)
 
                 Text("المَخرَج وَالصِّفَات")
                     .islamArabicFace(base: 13, relativeTo: .footnote)
                     .textCase(nil)
+                #endif
             }
         } footer: {
+            #if os(iOS)
             Text("Where the letter is made, then the qualities it is said with. Tap a line to meet the rest of its family.")
+            #endif
         }
     }
 
@@ -1166,14 +1259,18 @@ struct LetterTajweedProfile: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("RULES THIS LETTER TRIGGERS")
 
+                    #if os(iOS)
                     Spacer(minLength: 8)
 
                     Text("الأَحكَام")
                         .islamArabicFace(base: 13, relativeTo: .footnote)
                         .textCase(nil)
+                    #endif
                 }
             } footer: {
+                #if os(iOS)
                 Text(rulesFooter)
+                #endif
             }
             #if DEBUG
             // "-scrollToRules" on the letter page brings this section to the top.
@@ -1221,11 +1318,11 @@ private struct SoundAlikeLink: View {
 
     private var label: some View {
         HStack(alignment: .center, spacing: 12) {
-            TraitArabicText(text: "\(from)  \(pair.partner(of: from))", base: 26, style: .title2)
+            TraitArabicText(text: "\(from)  \(pair.partner(of: from))", base: WatchMetric.pick(26, watch: 20), style: .title2)
                 .foregroundColor(appearance.accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .frame(minWidth: 58)
+                .frame(minWidth: WatchMetric.pick(58, watch: 40))
                 .padding(.vertical, appearance.useFontArabic ? 0 : 6)
                 .padding(.horizontal, 6)
                 .background(
@@ -1237,12 +1334,12 @@ private struct SoundAlikeLink: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let partner {
                     Text(partner.transliteration.prefix(1).localizedUppercase + partner.transliteration.dropFirst())
-                        .font(.subheadline.weight(.semibold))
+                        .font(WatchMetric.pick(Font.subheadline.weight(.semibold), watch: Font.caption2.weight(.semibold)))
                         .foregroundColor(.primary)
                 }
 
                 Text(pair.tip)
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1271,13 +1368,13 @@ private struct SoundAlikeIndexLink: View {
     var body: some View {
         if openScreens.contains(.soundAlikes) {
             Label("You came from Sound-Alike Letters", systemImage: "ear")
-                .font(.body)
+                .font(WatchMetric.pick(Font.body, watch: Font.caption2))
                 .foregroundColor(.secondary)
                 .opacity(0.55)
         } else {
             NavigationLink(destination: LazyDestination { SoundAlikeLettersView() }) {
                 Label("Compare All Sound-Alike Letters", systemImage: "ear")
-                    .font(.body)
+                    .font(WatchMetric.pick(Font.body, watch: Font.caption2))
                     .foregroundColor(appearance.accent)
             }
         }
@@ -1309,7 +1406,9 @@ struct SoundAlikeLettersView: View {
                 Section {
                     ArticleLead(String(localized: "Most mistakes in recitation are one letter said as its neighbour. Each pair below shares almost everything, which is why the ear confuses them, and differs in the one or two things listed."), eyebrow: String(localized: "IN SHORT"))
                 } footer: {
+                    #if os(iOS)
                     Text("Listen to a pair back to back, then say it yourself. Alternating the two is what trains the difference: drilling one letter alone only repeats what you already do.")
+                    #endif
                 }
 
                 ForEach(LetterTraits.soundAlikes) { pair in
@@ -1330,7 +1429,7 @@ struct SoundAlikeLettersView: View {
         let sameExit = LetterTraits.shareExit(pair.first, pair.second)
 
         return Section {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: WatchMetric.pick(10, watch: 4)) {
                 ForEach([pair.first, pair.second], id: \.self) { glyph in
                     letterColumn(glyph)
                         .environment(\.layoutDirection, interfaceDirection)
@@ -1343,11 +1442,12 @@ struct SoundAlikeLettersView: View {
             .rowSeparatorFromLeadingEdge()
 
             Text(pair.tip)
-                .font(.subheadline)
+                .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
                 .fixedSize(horizontal: false, vertical: true)
 
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(differences) { difference in
+            VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 3)) {
+                // What separates the two is the lesson: the watch leaves out the questions both answer alike.
+                ForEach(WatchMetric.pick(differences, watch: differences.filter { !($0.axis == .makhraj ? sameExit : $0.isShared) })) { difference in
                     differenceRow(difference, pair: pair, sameExit: sameExit)
                 }
             }
@@ -1417,7 +1517,7 @@ struct SoundAlikeLettersView: View {
 
         return VStack(alignment: .leading, spacing: 2) {
             Text(difference.axis.title.localizedUppercase)
-                .font(.caption2.weight(.semibold))
+                .font(WatchMetric.pick(Font.caption2.weight(.semibold), watch: Font.footnote))
                 .foregroundColor(.secondary)
 
             HStack(alignment: .top, spacing: 8) {
@@ -1436,7 +1536,7 @@ struct SoundAlikeLettersView: View {
                         Text("\(pair.first)  \(firstText)")
                         Text("\(pair.second)  \(secondText)")
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(WatchMetric.pick(Font.caption.weight(.semibold), watch: Font.footnote.weight(.semibold)))
                     .foregroundColor(appearance.accent)
                     .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1510,6 +1610,8 @@ struct LetterQuizView: View {
         let text: String
         var caption: String? = nil
         var isArabic = false
+        /// The letter this choice stands for, whichever way it is written: what the tally keeps.
+        var letter: String? = nil
     }
 
     struct Question {
@@ -1778,7 +1880,7 @@ struct LetterQuizView: View {
                 mode = nil
             } label: {
                 Label("Choose Another Quiz", systemImage: "list.bullet")
-                    .font(.body)
+                    .font(.prose)
                     .foregroundColor(appearance.accent)
             }
         } header: {
@@ -1800,6 +1902,9 @@ struct LetterQuizView: View {
 
     private func choose(_ id: Int, in question: Question) {
         chosen = id
+        if let asked = question.choices[question.answer].letter, let picked = question.choices.first(where: { $0.id == id })?.letter {
+            LetterTally.note(asked: asked, picked: picked)
+        }
         if id == question.answer {
             correct += 1
             streak += 1
@@ -1860,8 +1965,8 @@ struct LetterQuizView: View {
         let order = ([right] + wrong).shuffled()
         let choices = order.enumerated().map { offset, data in
             arabic
-                ? Choice(id: offset, text: data.letter, caption: data.transliteration, isArabic: true)
-                : Choice(id: offset, text: data.transliteration)
+                ? Choice(id: offset, text: data.letter, caption: data.transliteration, isArabic: true, letter: data.letter)
+                : Choice(id: offset, text: data.transliteration, letter: data.letter)
         }
         return (choices, order.firstIndex(of: right) ?? 0)
     }

@@ -352,19 +352,19 @@ struct NameShareSheet: View {
         AppReviewManager.shared.celebrate(.small)
         switch actionMode {
         case .link:
-            UIPasteboard.general.string = AppLink.name(name.number).url.absoluteString
+            AppClipboard.copy(AppLink.name(name.number).url.absoluteString)
             presentationMode.wrappedValue.dismiss()
         case .text:
-            UIPasteboard.general.string = composed
+            AppClipboard.copy(composed)
             presentationMode.wrappedValue.dismiss()
         case .image:
             // Not while a render is in flight: the image on screen then predates the last choice.
             if !isGeneratingImage, let img = generatedImage {
-                UIPasteboard.general.image = img
+                AppClipboard.copy(img)
                 presentationMode.wrappedValue.dismiss()
             } else {
                 generatePreviewImage { img in
-                    UIPasteboard.general.image = img
+                    AppClipboard.copy(img)
                     presentationMode.wrappedValue.dismiss()
                 }
             }

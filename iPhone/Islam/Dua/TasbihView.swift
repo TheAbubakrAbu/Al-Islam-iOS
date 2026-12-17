@@ -279,9 +279,10 @@ final class TasbihCounters: ObservableObject {
         return max(best, current)
     }
 
-    /// A count went UP by `amount`: remember it for life and for today.
-    private func record(increment amount: Int) {
+    /// A count of the phrase at `index` went UP by `amount`: remember it for life and for today.
+    private func record(increment amount: Int, of index: Int) {
         guard amount > 0 else { return }
+        UsageLog.count(.dhikr(phrase: index), by: amount)
         lifetimeCount += amount
         countsByDay[Self.dayKey(), default: 0] += amount
         ActivityLog.shared.record(.dhikr, count: amount)
@@ -295,7 +296,7 @@ final class TasbihCounters: ObservableObject {
                     let clamped = max(0, newValue)
                     guard clamped != self.freeCount else { return }
                     self.mutate {
-                        self.record(increment: clamped - self.freeCount)
+                        self.record(increment: clamped - self.freeCount, of: Self.freeIndex)
                         self.freeCount = clamped
                     }
                 }
@@ -307,7 +308,7 @@ final class TasbihCounters: ObservableObject {
                 let current = self.presetCounts[index, default: 0]
                 guard newValue != current else { return }
                 self.mutate {
-                    self.record(increment: newValue - current)
+                    self.record(increment: newValue - current, of: index)
                     self.presetCounts[index] = newValue
                 }
             }
@@ -334,8 +335,9 @@ struct TasbihStatsStrip: View {
         }
         .padding(.vertical, 2)
         #else
-        HStack(spacing: 8) { stats }
-            .padding(.vertical, 2)
+        // Two by two, each on one line: four across cut "Day streak" to "Day str...".
+        SummaryTileGrid(columns: 2, spacing: 4) { stats }
+            .watchBareRow()
         #endif
     }
 
@@ -348,20 +350,47 @@ struct TasbihStatsStrip: View {
         stat(value: counts.lifetimeCount, label: String(localized: "Lifetime"), systemImage: "infinity")
     }
 
+    #if os(watchOS)
+    private func stat(value: Int, label: String, systemImage: String, emphasized: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(emphasized ? Color.orange : settings.accentColor.color)
+                Text(value.formatted(.number.notation(.compactName)))
+                    .font(.caption.weight(.bold).monospacedDigit())
+                    .numericContentTransition()
+                    .animation(.easeOut(duration: 0.2), value: value)
+            }
+            Text(label)
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .padding(.vertical, 5)
+        .padding(.horizontal, 8)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(settings.accentColor.color.opacity(0.12)))
+        .accessibilityElement(children: .combine)
+    }
+    #else
     private func stat(value: Int, label: String, systemImage: String, emphasized: Bool = false) -> some View {
         VStack(spacing: 3) {
-            Image(systemName: systemImage)
-                .font(.caption)
-                .foregroundStyle(emphasized ? Color.orange : settings.accentColor.color)
+            // Each symbol in the height of the tallest, so the figures under them share one line: the
+            // infinity sign is half the others' height, and its tile sat higher than its neighbours.
+            ZStack {
+                Image(systemName: "flame.fill").hidden()
+                Image(systemName: systemImage)
+                    .foregroundStyle(emphasized ? Color.orange : settings.accentColor.color)
+            }
+            .font(.caption)
 
             Text(value.formatted(.number.notation(.compactName)))
                 .font(.headline.weight(.bold).monospacedDigit())
                 .foregroundColor(.primary)
+                // The strip shrinks as a group (`body`).
                 .lineLimit(1)
-                // The watch's strip is one fixed line; the phone's shrinks as a group (`body`).
-                #if os(watchOS)
-                .minimumScaleFactor(0.6)
-                #endif
                 .numericContentTransition()
                 .animation(.easeOut(duration: 0.2), value: value)
 
@@ -369,23 +398,15 @@ struct TasbihStatsStrip: View {
                 .font(.caption2)
                 // The system secondary read 4.2:1 on this glass (see `secondaryOnGlass`).
                 .foregroundColor(.secondaryOnGlass)
-                #if os(watchOS)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                #else
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-                #endif
         }
-        #if os(iOS)
         // Every tile of a grid row its row's height, the contents from the top.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        #else
-        .frame(maxWidth: .infinity)
-        #endif
         .padding(.vertical, 8)
         .contentSurface(rectangle: true, interactive: false)
     }
+    #endif
 }
 
 struct TasbihView: View {
@@ -413,10 +434,73 @@ struct TasbihView: View {
 
     private var isFreeDhikrSelected: Bool { selectedDhikrIndex == TasbihCounters.freeIndex }
 
+    #if os(watchOS)
+    private static let counterID = "tasbih-counter"
+
+    /// The watch's page opens ON the counter, a screen of its own: raise the wrist, tap, count. The
+    /// dhikr to count are under it, then the free counter's own name and ring, then the totals. Until
+    /// 2026-12-15 the counter was the last row, under all twenty-six of them.
+    var body: some View {
+        ScrollViewReader { proxy in
+            List {
+                Section {
+                    WatchTasbihCounter(
+                        selectedDhikr: tasbihData.indices.contains(selectedDhikrIndex) ? tasbihData[selectedDhikrIndex] : nil,
+                        counterIndex: selectedDhikrIndex,
+                        freeLabel: freeLabel,
+                        freeCycle: freeCycle
+                    )
+                    .watchBareRow()
+                    .id(Self.counterID)
+                }
+
+                Section(header: ResourceSectionHeader(String(localized: "DHIKR"), count: tasbihData.count,
+                                                      icon: "circles.hexagonpath")) {
+                    ForEach(tasbihData.indices, id: \.self) { index in
+                        WatchTasbihRow(arabic: tasbihData[index].arabicText, title: tasbihData[index].transliteration,
+                                       counterIndex: index, isSelected: selectedDhikrIndex == index) {
+                            select(index, proxy: proxy)
+                        }
+                    }
+                }
+
+                Section(header: ResourceSectionHeader(String(localized: "OTHER DHIKR"), icon: "plus.circle")) {
+                    WatchTasbihRow(arabic: nil, title: freeLabel.isEmpty ? String(localized: "Other Dhikr") : freeLabel,
+                                   counterIndex: TasbihCounters.freeIndex, isSelected: isFreeDhikrSelected) {
+                        select(TasbihCounters.freeIndex, proxy: proxy)
+                    }
+
+                    if isFreeDhikrSelected {
+                        TextField("Other dhikr", text: $freeLabel)
+                            .font(.caption2)
+                        cyclePicker
+                    }
+                }
+
+                if islamSettings.showTasbihStats {
+                    Section(header: ResourceSectionHeader(String(localized: "YOUR DHIKR"), icon: "chart.bar", accentTitle: true)) {
+                        TasbihStatsStrip()
+                    }
+                }
+            }
+            .applyConditionalListStyle()
+        }
+        .navigationTitle("TasbeeH Counter")
+    }
+
+    /// Takes the dhikr to the counter and brings the counter back on screen.
+    private func select(_ index: Int, proxy: ScrollViewProxy) {
+        settings.hapticFeedback()
+        selectedDhikrIndex = index
+        // The row's own update first: scrolling in the same pass as a row swap can land on the old rows.
+        DispatchQueue.main.async {
+            withAnimation { proxy.scrollTo(Self.counterID, anchor: .top) }
+        }
+    }
+    #else
     var body: some View {
         List {
             Group {
-                #if os(iOS)
                 ResourceHeroSection(ResourceHero(
                     eyebrow: String(localized: "COUNT YOUR DHIKR"),
                     systemImage: "circles.hexagonpath.fill",
@@ -426,25 +510,24 @@ struct TasbihView: View {
                 ) {
                     TasbihBeadsArt()
                 }.folding(.message))
-                #endif
                 // A reader can hide the numbers here and keep them in Your Progress.
                 if islamSettings.showTasbihStats {
                     statsSection
+                    InPicturesSection {
+                        NavigationLink(destination: LazyDestination { TasbihPicturesView() }) {
+                            PictureDoorLabel(title: String(localized: "Your Dhikr in Pictures"),
+                                             caption: String(localized: "Your string of beads, your year day by day, and what you say most")) { NecklacePlate() }
+                        }
+                    }
                 }
                 freeDhikrSection
                 dhikrSelectionSection
-                #if os(watchOS)
-                activeTasbihSection
-                #endif
 
                 // A counter counts; this says what is being counted and why (Abu, 2026-09-19).
-                #if os(iOS)
                 AlsoInTheAppSection(doors: [.article("AllahPillarView"), .article("TawhidView"), .article("MakeDuaView")])
-                #endif
             }
             .themedListRowBackground()
         }
-        #if os(iOS)
         // A plain adaptive inset (safeAreaBar on iOS 26): just the card, no wrapping stack and no solid
         // backdrop, so it floats like every other bottom bar and never shrinks on scroll.
         // Applied BEFORE the bottom bar below it: bottom safe-area insets stack outward, so the inset
@@ -456,15 +539,11 @@ struct TasbihView: View {
         // card keeps floating over the list, as the line above says.
         .adaptiveSafeArea(edge: .bottom, groundsBar: false) {
             activeTasbihCard
+                // A counter, not a bar: across a whole iPad column its ring stood in a field of glass.
+                .frame(maxWidth: 520)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
         }
-        #endif
-        #if os(watchOS)
-        // The watch has no floating bottom bar to order against, so it is styled here (the iOS branch
-        // styles before its bottom bar; the 2026-10-07 reorder had dropped the watch's call).
-        .applyConditionalListStyle()
-        #endif
         .compactListSectionSpacing()
         .navigationTitle("TasbeeH Counter")
         #if DEBUG
@@ -487,9 +566,7 @@ struct TasbihView: View {
     private var statsSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "YOUR DHIKR"), icon: "chart.bar", accentTitle: true), footer: Text("Count on any day to keep the streak. Resets and corrections never lower the lifetime total.")) {
             TasbihStatsStrip()
-                #if os(iOS)
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
-                #endif
         }
     }
 
@@ -497,21 +574,13 @@ struct TasbihView: View {
     private var freeDhikrSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "OTHER DHIKR"), icon: "plus.circle"), footer: Text("For any other authentic dhikr you are reciting. The count is kept between visits and has no limit.")) {
             ZStack {
-                #if os(watchOS)
-                RoundedRectangle(cornerRadius: 24)
-                    .fill(isFreeDhikrSelected ? settings.accentColor.color.opacity(0.15) : .clear)
-                    .padding(-7)
-                #endif
-
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
                         TextField("Other dhikr", text: $freeLabel)
                             .font(.headline)
                             .foregroundColor(settings.accentColor.color)
-                            #if os(iOS)
                             .textInputAutocapitalization(.words)
                             .submitLabel(.done)
-                            #endif
 
                         cyclePicker
                     }
@@ -534,6 +603,7 @@ struct TasbihView: View {
             .rowWash(isFreeDhikrSelected ? settings.accentColor.color.opacity(0.15) : nil)
         }
     }
+    #endif
 
     /// The ring is the only thing a cycle length changes - a full turn every N counts, as a visual marker.
     /// watchOS has no `Menu`, so there the label advances through the choices on tap.
@@ -570,10 +640,11 @@ struct TasbihView: View {
 
     private var cycleLabel: some View {
         Text("Ring every \(freeCycle)")
-            .font(.subheadline)
+            .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
             .foregroundColor(.secondary)
     }
 
+    #if os(iOS)
     private var dhikrSelectionSection: some View {
         Section(header: ResourceSectionHeader(String(localized: "DHIKR & REMEMBRANCES"), count: tasbihData.count,
                                               icon: "circles.hexagonpath")) {
@@ -585,12 +656,6 @@ struct TasbihView: View {
 
     private func tasbihSelectionButton(for index: Int) -> some View {
         ZStack {
-            #if os(watchOS)
-            RoundedRectangle(cornerRadius: 24)
-                .fill(selectedDhikrIndex == index ? settings.accentColor.color.opacity(0.15) : .clear)
-                .padding(-7)
-            #endif
-
             TasbihRow(tasbih: tasbihData[index], counterIndex: index)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -603,17 +668,8 @@ struct TasbihView: View {
                 }
             }
         }
-        #if os(watchOS)
-        .padding(.vertical, 12)
-        #endif
         // The dhikr being counted fills its whole row (see `rowWash`).
         .rowWash(selectedDhikrIndex == index ? settings.accentColor.color.opacity(0.15) : nil)
-    }
-
-    private var activeTasbihSection: some View {
-        return Section {
-            activeTasbihCard
-        }
     }
 
     /// Thin constructor only - the card itself is a standalone View (see `ActiveTasbihCard`) because its
@@ -627,7 +683,200 @@ struct TasbihView: View {
             freeCycle: freeCycle
         )
     }
+    #endif
 }
+
+#if os(watchOS)
+/// The counter on the wrist: the dhikr over a ring that fills as it is counted, the whole middle of the
+/// screen the button. Double Tap counts too (watchOS 11), so the other hand can stay where it is. Minus
+/// and reset sit in the corners under it, small, for correcting. A full turn gives a stronger tap, so a
+/// hundred can be said without looking. Its own view so it alone (with each row's figure) observes
+/// `TasbihCounters`.
+private struct WatchTasbihCounter: View {
+    private let settings = Settings.shared
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var counts = TasbihCounters.shared
+
+    let selectedDhikr: CommonDhikr?
+    let counterIndex: Int
+    let freeLabel: String
+    let freeCycle: Int
+
+    /// A little under half the face, so the dhikr, the ring and its corners are one screen on every size.
+    private static let ringSize = max(82, min(118, WKInterfaceDevice.current().screenBounds.height * 0.46))
+
+    var body: some View {
+        let counter = counts.binding(for: counterIndex)
+        let count = counter.wrappedValue
+        let cycle = max(selectedDhikr == nil ? freeCycle : 33, 1)
+        let laps = count / cycle
+
+        VStack(spacing: 3) {
+            Text.islamArabic(selectedDhikr?.arabicText ?? (freeLabel.isEmpty ? String(localized: "Other Dhikr") : freeLabel),
+                             highlightAllah: settings.highlightAllahNamesIslam)
+                .font(selectedDhikr != nil && settings.islamUsesCustomArabicFace
+                      ? Font.arabic(settings.nonQuranArabicFontName, size: 18, relativeTo: .caption)
+                      : .caption.weight(.semibold))
+                .arabicFontDesign(custom: selectedDhikr != nil && settings.islamUsesCustomArabicFace)
+                .foregroundColor(selectedDhikr != nil ? .primary : settings.accentColor.color)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.6)
+
+            Button {
+                counter.wrappedValue = count + 1
+                if (count + 1) % cycle == 0, settings.hapticOn {
+                    WKInterfaceDevice.current().play(.success)
+                } else {
+                    settings.hapticFeedback()
+                }
+            } label: {
+                ZStack {
+                    ProgressCircleView(progress: count, cycle: cycle, lineWidth: 8)
+                        .padding(4)
+
+                    VStack(spacing: -2) {
+                        Text("\(count)")
+                            .font(.system(size: 32, weight: .semibold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .numericContentTransition()
+                            .animation(.easeOut(duration: 0.18), value: count)
+
+                        Text("\(count % cycle) / \(cycle)")
+                            .font(.footnote.monospacedDigit())
+                            .foregroundStyle(.secondary)
+
+                        if laps > 0 {
+                            Text(laps == 1 ? String(localized: "1 round") : String(localized: "\(laps) rounds"))
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(settings.accentColor.color)
+                                .padding(.top, 2)
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                }
+                .frame(width: Self.ringSize, height: Self.ringSize)
+                // The corners' two buttons keep the ring's sides; the rest of the width counts.
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(WatchCounterPressStyle())
+            .modifier(CountsOnDoubleTap())
+            .accessibilityLabel(selectedDhikr?.transliteration ?? (freeLabel.isEmpty ? String(localized: "Other Dhikr") : freeLabel))
+            .accessibilityValue("\(count)")
+            .accessibilityHint("Tap anywhere to count")
+            .overlay(alignment: .bottomLeading) {
+                corner("minus", disabled: count == 0) { counter.wrappedValue = max(0, count - 1) }
+            }
+            .overlay(alignment: .bottomTrailing) {
+                corner("arrow.counterclockwise", disabled: count == 0) { counter.wrappedValue = 0 }
+                    .accessibilityLabel("Reset count")
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func corner(_ systemImage: String, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            settings.hapticFeedback()
+            withAnimation(.easeOut(duration: 0.15)) { action() }
+        } label: {
+            Image(systemName: systemImage)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(settings.accentColor.color)
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(settings.accentColor.color.opacity(0.18)))
+                .opacity(disabled ? 0.4 : 1)
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+    }
+}
+
+/// The ring gives a little under the finger. The plain style dims the whole counter on every tap.
+private struct WatchCounterPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+/// Double Tap presses the counter (Series 9 and later on watchOS 11; nothing anywhere else).
+private struct CountsOnDoubleTap: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if #available(watchOS 11.0, *) {
+            content.handGestureShortcut(.primaryAction)
+        } else {
+            content
+        }
+    }
+}
+
+/// One dhikr to count: its Arabic over its reading, and its tally once it has one. A tap takes it to the
+/// counter. The plus and minus of the phone's row are the counter's here.
+private struct WatchTasbihRow: View {
+    private let settings = Settings.shared
+    @ObservedObject private var islamSettings = IslamSettings.shared
+    @ObservedObject private var counts = TasbihCounters.shared
+
+    /// Nil for the free counter, whose name is the reader's own.
+    let arabic: String?
+    let title: String
+    let counterIndex: Int
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        let count = counts.binding(for: counterIndex).wrappedValue
+        Button(action: action) {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let arabic {
+                        Text.islamArabic(arabic, highlightAllah: settings.highlightAllahNamesIslam)
+                            .font(settings.islamUsesCustomArabicFace
+                                  ? Font.arabic(settings.nonQuranArabicFontName, size: 17, relativeTo: .caption)
+                                  : .caption)
+                            .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
+                            .foregroundColor(.primary)
+                            // The whole of it, on the right edge, as the Dhikr page writes it.
+                            .multilineTextAlignment(.trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .environment(\.layoutDirection, .leftToRight)
+                    }
+                    Text(title)
+                        .font(arabic == nil ? .caption2 : .footnote)
+                        .foregroundColor(arabic == nil ? .primary : .secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .leftToRightContent()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                if count > 0 {
+                    Text("\(count)")
+                        .font(.footnote.weight(.bold))
+                        .monospacedDigit()
+                        .foregroundColor(settings.accentColor.color)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .listRowBackground(
+            isSelected
+                ? RoundedRectangle(cornerRadius: 18, style: .continuous).fill(settings.accentColor.color.opacity(0.28))
+                : nil
+        )
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+#endif
 
 /// The active-counter card, extracted into its own View as a real invalidation boundary: it is (with
 /// the row controls) the only view observing `TasbihCounters`, so each count tap re-renders just this
@@ -674,7 +923,8 @@ struct ActiveTasbihCard: View {
                             : .title3.weight(.bold)
                     )
                     .arabicFontDesign(custom: selectedDhikr != nil && usesCustomArabicFace)
-                    .foregroundColor(settings.accentColor.color)
+                    // A dhikr in ink, as on its row; the accent is for the free counter's own name.
+                    .foregroundColor(selectedDhikr != nil ? .primary : settings.accentColor.color)
                     // Trailing, not centered: a wrapped Arabic line must rag on the left like Arabic
                     // prose (a single line still sits visually centered - the text hugs its own width).
                     // Right to left, that edge is the leading one.
@@ -693,9 +943,22 @@ struct ActiveTasbihCard: View {
             }
 
             ZStack {
-                ProgressCircleView(progress: count, cycle: cycle, lineWidth: 10)
-                    .scaledToFit()
-                    .frame(maxWidth: 116, maxHeight: 116)
+                Group {
+                    #if os(iOS)
+                    if BeadRing.suits(cycle) {
+                        BeadRing(count: count, cycle: cycle, color: settings.accentColor.color)
+                            .frame(width: 128, height: 128)
+                    } else {
+                        ProgressCircleView(progress: count, cycle: cycle, lineWidth: 10)
+                            .scaledToFit()
+                            .frame(maxWidth: 116, maxHeight: 116)
+                    }
+                    #else
+                    ProgressCircleView(progress: count, cycle: cycle, lineWidth: 10)
+                        .scaledToFit()
+                        .frame(maxWidth: 116, maxHeight: 116)
+                    #endif
+                }
 
                 VStack(spacing: 0) {
                     Text("\(count)")
@@ -882,21 +1145,21 @@ struct TasbihRow: View {
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = tasbih.arabicText
+                AppClipboard.copy(tasbih.arabicText)
             } label: {
                 Label("Copy Arabic", systemImage: "doc.on.doc")
             }
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = tasbih.transliteration
+                AppClipboard.copy(tasbih.transliteration)
             } label: {
                 Label("Copy Transliteration", systemImage: "doc.on.doc")
             }
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = tasbih.translation
+                AppClipboard.copy(tasbih.translation)
             } label: {
                 Label("Copy Translation", systemImage: "doc.on.doc")
             }
@@ -909,32 +1172,36 @@ struct TasbihRow: View {
     }
 
     private var textColumn: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 4) {
             Text.islamArabic(tasbih.arabicText, highlightAllah: settings.highlightAllahNamesIslam)
                 // The ISLAM-tab Arabic face, not the Quran glyph font: the Quran faces carry a huge
                 // line box (phantom padding above and below) and shape into runs that truncate
                 // instead of wrapping in a narrow column.
                 .font(
                     settings.islamUsesCustomArabicFace
-                        ? Font.arabic(settings.nonQuranArabicFontName, size: 20, relativeTo: .headline)
+                        ? Font.arabic(settings.nonQuranArabicFontName, size: 22, relativeTo: .headline)
                         : .headline
                 )
                 .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
-                .foregroundColor(settings.accentColor.color)
+                // Ink, as on a dua's card (`AdhkarRow`): the accent beside the red Name read as two
+                // colours fighting over one phrase.
+                .foregroundColor(.primary)
                 // Wrapped Arabic rags on the left like Arabic prose should - never one clipped line.
                 // Right to left, that edge is the leading one.
                 .multilineTextAlignment(layoutDirection == .rightToLeft ? .leading : .trailing)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text(tasbih.transliteration)
-                .font(.subheadline)
-                .foregroundColor(.primary)
-                .leftToRightContent()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tasbih.transliteration)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+                    .leftToRightContent()
 
-            Text(tasbih.translation)
-                .font(.subheadline)
-                .foregroundColor(.secondary)
-                .leftToRightContent()
+                Text(tasbih.translation)
+                    .font(.subheadline)
+                    .foregroundColor(.primary)
+                    .leftToRightContent()
+            }
         }
     }
 

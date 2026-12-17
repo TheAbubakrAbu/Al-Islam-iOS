@@ -147,16 +147,16 @@ struct HamzatulWaslView: View {
             ArticleLead(String(localized: "Hamzatul waSl is a hamza you say only when you START on its word. Read on from the word before and it is silent: the sound before it runs straight into the letter after it."), eyebrow: String(localized: "IN SHORT"))
 
             Text("The mushaf marks it with a small saad over the alif, ٱ, from صِلَة (\u{201C}joining\u{201D}). It only ever begins a word: the article ٱلۡ, a handful of nouns, and many verbs.")
-                .font(.body)
+                .font(.prose)
 
             // Abu, 2026-11-23: "outside of the Quran hamzatul wasl is generally written with an alif but
             // an alif can never really start at the beginning of the word". The two words are the hadith
             // of intentions' own (Sahih al-Bukhari 1 on the shelf). The same text is on the ٱ letter page.
             Text("Outside the Quran it is generally written as a plain alif, ا, with no mark: the hadith in this app write امْرِئٍ (a man) and الْأَعْمَالُ (the deeds) this way. It is still easy to spot. An alif is a long vowel, and no word can begin on a vowel, so a plain alif can never really start a word: when one does, it is hamzatul waSl. A hamza that is always said is written أ or إ.")
-                .font(.body)
+                .font(.prose)
 
             Text("Some mushafs, in the Maghribi tradition of Warsh and Qaaloon, mark it with a dot instead of the saad. You can switch the app's Quran to either: Quran Settings → Arabic Text → More Options → Hamzat al-WaSl.")
-                .font(.body)
+                .font(.prose)
         }
     }
 
@@ -363,10 +363,10 @@ struct HamzatulWaslView: View {
                 ArticleBullet(String(localized: "- **Hafs says the kasra even before a verb you would start on a damma:** خَبِيثَةٍ ٱجۡتُثَّتۡ is خَبِيثَتِنِجۡتُثَّتۡ, khabeethatinij-tuththat (14:26)."))
                 ArticleBullet(String(localized: "- **Stopping instead:** stop on the tanween word the way any stop goes (خَيۡرًا, khayraa), then start the next on its hamza (أَلۡوَصِيَّةُ, al-waSiyyatu)."))
             }
-            .font(.body)
+            .font(.prose)
 
             Text("It happens 46 times inside an ayah in the Hafs text. Tap a row to hear it as it is said, and to see it taken apart step by step.")
-                .font(.body)
+                .font(.prose)
         }
     }
 
@@ -403,13 +403,13 @@ struct HamzatulWaslView: View {
         Section {
             NavigationLink(destination: LazyDestination { TajweedHamzatulWaslView() }) {
                 Label("Hamzatul WaSl in Tajweed Foundations", systemImage: "book")
-                    .font(.body)
+                    .font(.prose)
                     .foregroundColor(settings.accentColor.color)
             }
 
             TajweedLessonLink(lessonID: "hamzat-al-wasl") {
                 Label("The Tajweed Course Lesson", systemImage: "graduationcap")
-                    .font(.body)
+                    .font(.prose)
                     .foregroundColor(settings.accentColor.color)
             }
         } header: {
@@ -647,7 +647,7 @@ struct HamzatulWaslLink: View {
     var body: some View {
         NavigationLink(destination: LazyDestination { HamzatulWaslView() }) {
             Label("Hamzatul WaSl, With Practice", systemImage: "book")
-                .font(.body)
+                .font(.prose)
                 .foregroundColor(settings.accentColor.color)
         }
     }
@@ -1310,7 +1310,7 @@ struct HamzatulWaslPracticeView: View {
                     start(other)
                 } label: {
                     Label(other.title, systemImage: "arrow.forward.circle")
-                        .font(.body)
+                        .font(.prose)
                         .foregroundColor(appearance.accent)
                 }
             }

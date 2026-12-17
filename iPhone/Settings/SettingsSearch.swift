@@ -11,10 +11,12 @@ import SwiftUI
 #if HAS_QURAN
 /// The Quran settings' sub-screens, each a row on the Quran Settings root.
 enum SettingsQuranPage: String, CaseIterable, Hashable {
-    case recitation, readingView, arabicText, englishText, testMode, highlightThemes, sunnahReminders, favorites
+    case recitation, readingView, arabicText, englishText, otherLanguages, testMode, highlightThemes, sunnahReminders, favorites
     /// The More Options pages behind Reading View and Arabic Text (Settings Redesign Design.md,
     /// section 3), named so a search result or a tip opens them on their own.
     case readingViewMore, arabicTextMore
+    /// The translations to fetch behind English Text (2026-12-16).
+    case englishTranslations
 
     var title: String {
         switch self {
@@ -23,6 +25,9 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
         case .readingView: return String(localized: "Reading View")
         case .arabicText: return String(localized: "Arabic Text")
         case .englishText: return String(localized: "English Text")
+        case .englishTranslations: return String(localized: "More English Translations")
+        // Their own language is not an "other" one to a reader who has it.
+        case .otherLanguages: return QuranTranslation.own == nil ? String(localized: "Other Languages") : String(localized: "Translation")
         case .testMode: return String(localized: "Test Mode")
         case .highlightThemes: return String(localized: "Highlight Themes")
         case .sunnahReminders: return String(localized: "Sunnah Reminders")
@@ -37,6 +42,8 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
         case .readingView: return "book"
         case .arabicText: return "textformat.ar"
         case .englishText: return "textformat"
+        case .englishTranslations: return "character.book.closed.fill"
+        case .otherLanguages: return "globe"
         case .testMode: return "eye.slash"
         case .highlightThemes: return "paintbrush.pointed.fill"
         case .sunnahReminders: return "bell.badge"
@@ -59,6 +66,8 @@ enum SettingsQuranPage: String, CaseIterable, Hashable {
         case .readingView: return String(localized: "The Quran tab, dividers, ayah actions")
         case .arabicText: return String(localized: "Fonts, tajweed, riwayat, word by word")
         case .englishText: return String(localized: "Translations and transliteration")
+        case .englishTranslations: return QuranTranslation.englishSummary(chosen: nil)
+        case .otherLanguages: return String(localized: "The meaning in 63 languages")
         case .testMode: return String(localized: "Hide the text and recite from memory")
         case .highlightThemes: return String(localized: "Color-coded passages and lit themes")
         case .sunnahReminders: return String(localized: "Al-Kahf on Friday, al-Mulk before sleep")
@@ -347,6 +356,12 @@ struct SettingsRowLabel: View {
     /// the row read as an action, not a door.
     var showsChevron: Bool = false
 
+    #if os(watchOS)
+    private static let chipGap = WatchScreen.chipGap
+    #else
+    private static let chipGap: CGFloat = 12
+    #endif
+
     #if os(iOS)
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     #endif
@@ -373,7 +388,8 @@ struct SettingsRowLabel: View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title)
                 .foregroundColor(.primary)
-                .lineLimit(stacks ? nil : titleLineLimit)
+                // A cut name on the wrist names nothing: it wraps there instead.
+                .lineLimit(stacks ? nil : WatchMetric.pick(titleLineLimit, watch: max(titleLineLimit, 2)))
 
             // The caption column is an iPhone luxury - the 40mm screen has no room for it.
             #if os(iOS)
@@ -400,14 +416,14 @@ struct SettingsRowLabel: View {
     /// size: its row has no room beside the title.
     private var valueFont: Font? {
         #if os(watchOS)
-        return .caption
+        return .footnote
         #else
         return nil
         #endif
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: Self.chipGap) {
             if let chip {
                 chip
             } else {
@@ -435,7 +451,7 @@ struct SettingsRowLabel: View {
 
             if let accessory {
                 if value == nil || stacks || isSidebarColumn {
-                    Spacer(minLength: 8)
+                    Spacer(minLength: WatchMetric.pick(8, watch: 2))
                 }
 
                 accessory
@@ -572,7 +588,7 @@ extension SettingsSearchEntry.Destination {
         #endif
         case .islamSettings, .islamPage: return .islam
         case .appearance, .appearancePage: return .appearance
-        case .aboutYou, .simpleMode: return .general
+        case .aboutYou, .simpleMode, .youInNumbers, .usageRecording: return .general
         #if HAS_ICLOUD_BACKUP
         case .cloudBackup: return .general
         #endif
@@ -639,7 +655,7 @@ extension SettingsSearchEntry {
         #if HAS_HADITH
         entries += hadithEntries
         #endif
-        return entries + islamEntries + appearanceEntries + aboutYouEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + creditEntries + whatsNewEntries
+        return entries + islamEntries + appearanceEntries + aboutYouEntries + youInNumbersEntries + backupEntries + tipsEntries + featureListEntries + tutorialEntries + widgetEntries + creditEntries + whatsNewEntries
     }()
 
     /// iCloud Backup's entries, which only Al-Islam has (`HAS_ICLOUD_BACKUP`): the companion apps never
@@ -769,6 +785,8 @@ enum SettingsSearchDestinationView {
         case .appearance: AppearanceSettingsScreen()
         case .appearancePage(let page): AppearancePageView(page: page)
         case .aboutYou: AboutYouSettingsView()
+        case .youInNumbers: YouInNumbersView()
+        case .usageRecording: UsageRecordingView()
         case .simpleMode: SimpleModeSettingsView()
         #if HAS_ICLOUD_BACKUP
         case .cloudBackup: CloudBackupSettingsView()

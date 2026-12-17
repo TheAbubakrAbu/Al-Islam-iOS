@@ -322,20 +322,20 @@ struct QuranWidgetEntryView: View {
                 .lineLimit(lineLimit)
                 .minimumScaleFactor(0.5)
         } else {
-            // With no Arabic to show, the Chosen Ayah widget falls back to the English translation,
-            // which keeps the left edge in the Arabic interface; its "open the app" notice and a
-            // surah's name follow the interface.
+            // With no Arabic to show, the Chosen Ayah widget falls back to the translation, which keeps
+            // its own direction; its "open the app" notice is in the interface's language, so reading
+            // the direction from the text gives it the interface's. A surah's name follows the interface.
             Text(entry.primaryText)
                 .font(.headline)
                 .foregroundColor(.primary)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .leftToRightContent(entry.kind == .chosenAyah && !entry.primaryText.isMostlyArabicScript)
+                .contentDirection(of: entry.primaryText, applies: entry.kind == .chosenAyah)
         }
     }
 
-    /// The tertiary line is the ayah's English translation on every kind but Last Listened Surah,
+    /// The tertiary line is the ayah's translation on every kind but Last Listened Surah,
     /// whose line is the playback time.
     private var tertiaryIsTranslation: Bool { entry.kind != .lastListenedSurah }
 
@@ -365,10 +365,9 @@ struct QuranWidgetEntryView: View {
                     .font(.caption2)
                     .foregroundColor(.secondary)
                     .lineLimit(1)
-                    // The translation (no note, no reference above it) reads left to right in the
-                    // Arabic interface.
+                    // The translation (no note, no reference above it) reads in its own direction.
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent(entry.secondaryText == nil && tertiaryIsTranslation)
+                    .contentDirection(of: secondary, applies: entry.secondaryText == nil && tertiaryIsTranslation)
             }
         }
     }
@@ -385,13 +384,13 @@ struct QuranWidgetEntryView: View {
                     .minimumScaleFactor(0.7)
             }
 
-            if let tertiary = entry.tertiaryText {
+            if let tertiary = entry.tertiaryText, !tertiary.isEmpty {
                 Text(tertiary)
                     .font(.caption2)
                     .foregroundColor(Color(.tertiaryLabel))
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent(tertiaryIsTranslation)
+                    .contentDirection(of: tertiary, applies: tertiaryIsTranslation)
             }
         }
     }

@@ -213,7 +213,7 @@ struct ProphetFactsCard: View {
                 }
                 Spacer(minLength: 8)
                 Text(facts.arabic)
-                    .font(.title2)
+                    .arabicName(WatchMetric.pick(.title2, watch: .headline))
                     .foregroundColor(appearance.accent)
                     .environment(\.layoutDirection, .rightToLeft)
             }

@@ -63,8 +63,14 @@ struct LetterFamily: Identifiable, Hashable {
     }
 
     /// `name` for display only: the few English names ("Depends on Context") through the catalog, the
-    /// romanized terms as they are, and an exit's number in the interface's digits.
-    var displayName: String { name.localizedDisplay.localizedDigits }
+    /// romanized terms as they are, and an exit's number in the interface's digits. An Arabic or Urdu
+    /// interface reads a term the catalog does not carry in its own script, without its vowel marks
+    /// ("الصفير", not "Safeer").
+    var displayName: String {
+        let shown = name.localizedDisplay
+        guard AppLanguage.isArabicScript, shown == name else { return shown.localizedDigits }
+        return String(String.UnicodeScalarView(arabic.unicodeScalars.filter { !(0x64B...0x652).contains($0.value) }))
+    }
 
     /// "Hams (Breath)": the way a family is named in running text and on chips.
     var title: String { "\(displayName) (\(displayMeaning))" }

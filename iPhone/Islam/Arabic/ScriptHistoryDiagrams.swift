@@ -514,6 +514,7 @@ struct LetterShapesCard: View {
                         tile(shape, accent: accent)
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .environment(\.layoutDirection, .rightToLeft)
             }
 
@@ -543,7 +544,8 @@ struct LetterShapesCard: View {
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity)
+        // Every tile of a row as tall as the tallest.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(accent.opacity(0.06)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "One shape for \(shape.names)"))

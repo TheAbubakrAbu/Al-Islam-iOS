@@ -291,7 +291,7 @@ enum ReadingStage: Int, CaseIterable, Identifiable {
     /// The symbol beside the stage's header on the ladder.
     var systemImage: String {
         switch self {
-        case .letters: return "textformat.size.ar"
+        case .letters: return HeaderSymbol.arabicLetters
         case .marks: return "character.textbox.ar"
         case .longSounds: return "waveform"
         case .stops: return "hand.raised"

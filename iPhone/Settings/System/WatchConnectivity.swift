@@ -520,8 +520,13 @@ extension Settings {
         "skyGradients",
         // [Al-Quran] Quran display
         "showArabicText", "showTransliteration", "showEnglishSaheeh", "showEnglishMustafa",
+        // The translation in another language and the voice that reads one: the choices alone. Each device
+        // fetches the chosen text for itself (`QuranTranslationStore.prepare`).
+        "quranTranslationID", "translationVoiceID", "translationVoiceArabicFirst",
         "cleanArabicText", "removeArabicDots", "beginnerMode", "highlightAllahNames",
         "useFontArabic", "THEfontArabic", "fontArabicSize", "englishFontSize",
+        // The face of the hadith, the duas and the dhikr, phone to watch alone (2026-12-15).
+        "islamArabicFontFace",
         "showTajweedColors", "reciter", "reciterId", "reciteType", "displayQiraah",
         "showOtherQiraatReciters", "qiraatComparisonMode",
         // (Not "quranPageMode" or "mushafPageLanguage": the watch has no page reader, and a synced
@@ -547,8 +552,9 @@ extension Settings {
     /// Settings the **iPhone alone** may assert: they still travel phone -> watch, but a watch's copy is
     /// never transmitted and is dropped at the phone's merge layer if an older build sends it anyway.
     ///
-    /// All three are values a device DERIVES from where it is, rather than values the user typed in - which
-    /// is what makes them different from every other synced key. Two devices deriving the same thing from
+    /// The face of the Islam tab's Arabic (`islamArabicFontFace`) is here because the watch has no picker of
+    /// faces to choose one with. The other three are values a device DERIVES from where it is, rather than
+    /// values the user typed in - which is what makes them different from every other synced key. Two devices deriving the same thing from
     /// two slightly different fixes disagree, and the disagreement round-trips forever:
     /// - `travelingMode`: the watch seeds its own home location, so its verdict differs from the phone's and
     ///   flips the just-synced value straight back (the original bug this rule was written for).
@@ -561,7 +567,7 @@ extension Settings {
     /// (`ownsTravelingModeAutoCheck` / `ownsAutomaticCalculationCheck`). A standalone watch has no peer to
     /// receive from, keeps both checks, and is unaffected by this list.
     static let phoneAuthoritativeSyncKeys: Set<String> = Set(
-        appGroupPreferences.filter { $0.watch == .phoneToWatch }.map(\.key) + ["calculationAutomatic"]
+        appGroupPreferences.filter { $0.watch == .phoneToWatch }.map(\.key) + ["calculationAutomatic", "islamArabicFontFace"]
     )
 
     /// The watch's activity days (`ActivityLog.mirrorPayload`): sent by the watch alone, merged by

@@ -156,7 +156,7 @@ struct AppearanceEnvironment: Equatable {
             islamArabicFontName: settings.nonQuranArabicFontName,
             islamUsesCustomArabicFace: settings.islamUsesCustomArabicFace,
             highlightAllahIslam: settings.highlightAllahNamesIslam,
-            quranArabicFontName: settings.fontArabic,
+            quranArabicFontName: settings.quranDisplayFontName,
             quranUsesCustomArabicFace: settings.quranUsesCustomArabicFace,
             quranDisplayFace: settings.quranArabicFontName(for: nil),
             useFontArabic: settings.useFontArabic,
@@ -166,6 +166,420 @@ struct AppearanceEnvironment: Equatable {
             hadithArabicWantsCustomFace: settings.hadithArabicWantsCustomFace,
             cleanArabicText: settings.cleanArabicText
         )
+    }
+}
+
+// MARK: - Arabic names in the reader's Arabic face
+
+/// Whose Arabic a short name is, so which of the reader's two faces it is written in: the Quran's (a
+/// surah, a juz), or that of everything else (a riwayah, a rule, a narrator, a book, a grade).
+enum ArabicNameFace { case quran, islam }
+
+/// The one size for an Arabic name standing with English set in `style`. The bundled faces draw their
+/// letters at their own share of the point size (`scale(for:)`), so the name is set to come out level
+/// with the English, a little over it; and they declare a line box of 1.76 em for letters that rarely fill it, so a
+/// name beside its English gives a share of that box back and the row keeps its height.
+enum ArabicNameMetrics {
+    static let trim: CGFloat = 0.2
+
+    /// How much larger than its English a name is set in the face `name` (`ArabicFaceScale`).
+    static func scale(for name: String) -> CGFloat { ArabicFaceScale.of(name) }
+
+    /// `style` at the system's standard text size, the size `relativeTo:` scales from.
+    static func base(_ style: Font.TextStyle) -> CGFloat {
+        #if os(watchOS)
+        switch style {
+        case .largeTitle: return 36
+        case .title: return 34
+        case .title2: return 27
+        case .title3: return 19
+        case .headline, .body: return 16
+        case .callout, .caption: return 15
+        case .subheadline, .caption2: return 14
+        case .footnote: return 12
+        default: return 16
+        }
+        #else
+        switch style {
+        case .largeTitle: return 34
+        case .title: return 28
+        case .title2: return 22
+        case .title3: return 20
+        case .headline, .body: return 17
+        case .callout: return 16
+        case .subheadline: return 15
+        case .footnote: return 13
+        case .caption: return 12
+        case .caption2: return 11
+        default: return 17
+        }
+        #endif
+    }
+
+    static func size(_ style: Font.TextStyle, in name: String) -> CGFloat { (base(style) * scale(for: name)).rounded() }
+
+    /// The face a name is written in, or nil where the reader chose Basic (the system's own Arabic).
+    static func fontName(_ face: ArabicNameFace, in appearance: AppearanceEnvironment) -> String? {
+        switch face {
+        case .quran: return appearance.quranUsesCustomArabicFace ? appearance.quranArabicFontName : nil
+        case .islam: return appearance.useFontArabic && appearance.islamUsesCustomArabicFace ? appearance.islamArabicFontName : nil
+        }
+    }
+}
+
+/// See `View.arabicName(_:face:weight:)`.
+struct ArabicNameModifier: ViewModifier {
+    @Environment(\.appearance) private var appearance
+
+    let style: Font.TextStyle
+    let face: ArabicNameFace
+    let weight: Font.Weight?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let name = ArabicNameMetrics.fontName(face, in: appearance) {
+            let size = ArabicNameMetrics.size(style, in: name)
+            content
+                .font(Font.arabic(name, size: size, relativeTo: style))
+                .arabicFontDesign(custom: true)
+                .padding(.vertical, -(size * ArabicNameMetrics.trim).rounded())
+        } else {
+            content
+                .font(.system(style, design: .rounded).weight(weight ?? (style == .headline ? .semibold : .regular)))
+        }
+    }
+}
+
+extension View {
+    /// An Arabic name or term beside, under or over the English that names the same thing, in the face
+    /// the reader chose for Arabic and never the system's (Abu, 2026-12-15: "for all Arabic in Quran and
+    /// Hadith make sure to stick to Arabic font"). `style` is the text style of the English it stands
+    /// with, and `weight` is what Basic draws it in: the bundled faces have one weight.
+    func arabicName(_ style: Font.TextStyle, face: ArabicNameFace = .islam, weight: Font.Weight? = nil) -> some View {
+        modifier(ArabicNameModifier(style: style, face: face, weight: weight))
+    }
+}
+
+/// "HAFS \u{00B7} حَفْصٌ" on one line: the English in the app's rounded face and the Arabic in the reader's, one
+/// `Text`, so the pair wraps and shrinks together. For a header, whose English and Arabic are one title.
+struct PairedName: View {
+    @Environment(\.appearance) private var appearance
+
+    let english: String
+    let arabic: String
+    var style: Font.TextStyle = .footnote
+    var weight: Font.Weight = .regular
+    var face: ArabicNameFace = .islam
+
+    var body: some View {
+        let latin = Text(verbatim: english + " \u{00B7} ").font(.system(style, design: .rounded).weight(weight))
+        if let name = ArabicNameMetrics.fontName(face, in: appearance) {
+            let size = ArabicNameMetrics.size(style, in: name)
+            (latin + Text(verbatim: arabic).font(Font.arabic(name, size: size, relativeTo: style)))
+                .arabicFontDesign(custom: true)
+                .padding(.vertical, -(size * ArabicNameMetrics.trim).rounded())
+        } else {
+            latin + Text(verbatim: arabic).font(.system(style, design: .rounded).weight(weight))
+        }
+    }
+}
+
+/// A title that is in English or in Arabic by what it names (a tafsir's edition, a source), each in its
+/// own face and both on a line of the same height, so a row of chips stays one height.
+struct EitherScriptTitle: View {
+    let text: String
+    let style: Font.TextStyle
+    let weight: Font.Weight
+
+    init(_ text: String, _ style: Font.TextStyle, weight: Font.Weight = .semibold) {
+        self.text = text
+        self.style = style
+        self.weight = weight
+    }
+
+    var body: some View {
+        if !AppLanguage.isArabicScript, QuranicInline.isMostlyArabic(text) {
+            Text(text)
+                .arabicName(style, weight: weight)
+                // What `arabicName` leaves of the face's tall line box over an English line's.
+                .padding(.vertical, -(ArabicNameMetrics.base(style) * 0.27).rounded())
+        } else {
+            Text(text).font(.system(style, design: .rounded).weight(weight))
+        }
+    }
+}
+
+#if os(iOS)
+/// An Arabic word as a segment of a segmented control, in the reader's Arabic face. The control sets every
+/// text label in the system's font whatever the text asks for, and draws a picture as it comes, so the word
+/// is drawn once as a template picture (the control still gives it its colour).
+struct ArabicSegmentLabel: View {
+    @Environment(\.appearance) private var appearance
+    let word: String
+
+    init(_ word: String) { self.word = word }
+
+    var body: some View {
+        if !AppLanguage.isArabicScript, let name = ArabicNameMetrics.fontName(.islam, in: appearance),
+           let image = Self.image(of: word, face: name) {
+            Image(uiImage: image).accessibilityLabel(Text(verbatim: word))
+        } else {
+            Text(word)
+        }
+    }
+
+    private static let pictures = NSCache<NSString, UIImage>()
+
+    private static func image(of word: String, face: String) -> UIImage? {
+        let key = "\(face)|\(word)" as NSString
+        if let made = pictures.object(forKey: key) { return made }
+        // The control's own text is 13 points at every text size.
+        guard let font = UIFont(name: face, size: ArabicNameMetrics.size(.footnote, in: face)) else { return nil }
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: word, attributes: [.font: font]))
+        // The ink, not the line box: the faces declare a box of 1.76 em, which would sit the word low.
+        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        guard ink.width > 0, ink.height > 0, ink.height.isFinite else { return nil }
+        let size = CGSize(width: ceil(ink.width) + 2, height: ceil(ink.height) + 2)
+        let image = UIGraphicsImageRenderer(size: size).image { context in
+            let canvas = context.cgContext
+            canvas.translateBy(x: 0, y: size.height)
+            canvas.scaleBy(x: 1, y: -1)
+            canvas.textPosition = CGPoint(x: 1 - ink.minX, y: 1 - ink.minY)
+            CTLineDraw(line, canvas)
+        }.withRenderingMode(.alwaysTemplate)
+        image.accessibilityLabel = word
+        pictures.setObject(image, forKey: key)
+        return image
+    }
+}
+#endif
+
+/// An English sentence or title that quotes Arabic ("When a noon sound (ن) comes before: ل، ر"): the
+/// Arabic in the reader's own Arabic face, a quarter larger as `arabicName` sets it, and the lines as
+/// even as plain English ones. For the short texts of a list, a card or a header, on the watch too; an
+/// article's prose does the same in TextKit (`ArabicInline`), where it can also be selected.
+///
+/// **Even lines.** The bundled faces declare a line box of 1.76 em, so a line holding one quoted letter
+/// stood taller than its neighbours (Abu, 2026-12-07: "it messes up the size of the lines"). Two things
+/// level them: the spaces between the English words are set in the Arabic face as well (their width
+/// brought back by kerning), so every line measures the same above and below its baseline, and from
+/// iOS 26 the pitch is fixed at one and a half times the text. Before 26 there is no way to fix it: the
+/// lines are just as even, only further apart, with the Arabic at the text's own size to keep that small.
+///
+/// A text with no Arabic in it but ﷺ, and any text in an Arabic-script interface, is a plain `Text`.
+struct QuotedArabicText: View {
+    @Environment(\.appearance) private var appearance
+    /// How far the reader's text size is from the standard one, for `style`.
+    @ScaledMetric private var hundred: CGFloat
+
+    private let text: String
+    /// The same text with its own colours and bold words, when it has any.
+    private let marked: AttributedString?
+    private let style: Font.TextStyle
+    private let weight: Font.Weight?
+
+    init(_ text: String, _ style: Font.TextStyle, weight: Font.Weight? = nil) {
+        self.init(text, marked: nil, style, weight: weight)
+    }
+
+    /// Prose with bold terms or the name of Allah painted: `marked` holds the very characters of `text`.
+    init(_ text: String, marked: AttributedString?, _ style: Font.TextStyle, weight: Font.Weight? = nil) {
+        self.text = text
+        self.marked = marked
+        self.style = style
+        self.weight = weight
+        _hundred = ScaledMetric(wrappedValue: 100, relativeTo: style)
+    }
+
+    init(_ marked: AttributedString, _ style: Font.TextStyle, weight: Font.Weight? = nil) {
+        self.init(String(marked.characters), marked: marked, style, weight: weight)
+    }
+
+    /// One line to the next, over the text's size: the phone's prose pitch and a little, and tighter on
+    /// the wrist, where the same air costs a line of every screen.
+    private static let pitch: CGFloat = WatchMetric.pick(1.5, watch: 1.4)
+
+    var body: some View {
+        let system = Font.system(style, design: .rounded)
+        let font = weight.map { system.weight($0) } ?? system
+        let runs = AppLanguage.isArabicScript ? [] : QuotedArabic.runs(in: text)
+        if runs.isEmpty {
+            (marked.map { Text($0) } ?? Text(verbatim: text)).font(font)
+        } else {
+            let size = ArabicNameMetrics.base(style) * hundred / 100
+            let name = ArabicNameMetrics.fontName(.islam, in: appearance)
+            if #available(iOS 26.0, watchOS 26.0, *) {
+                Text(QuotedArabic.string(text, marked: marked, runs: runs, face: name, size: size, scale: 1))
+                    .font(font)
+                    .arabicFontDesign(custom: true)
+                    .lineHeight(.exact(points: (size * Self.pitch).rounded()))
+            } else {
+                QuotedArabic.joined(text, marked: marked, runs: runs, face: name, size: size, scale: 0.81)
+                    .font(font)
+                    .arabicFontDesign(custom: true)
+                    .padding(.vertical, -(size * ArabicNameMetrics.trim).rounded())
+            }
+        }
+    }
+}
+
+/// The pieces of a `QuotedArabicText`.
+enum QuotedArabic {
+    /// One stretch set in one font; `font` nil is the text's own. `kern` closes a space of the Arabic face
+    /// to the width of an English one. `start` is where the stretch stands in the text, nil for one that
+    /// was added to it.
+    private struct Piece {
+        var text: String
+        var start: Int?
+        var font: Font?
+        var kern: CGFloat = 0
+    }
+
+    /// The Arabic runs, the honorifics left to the system face: ﷺ is one drawn sign, not a word.
+    static func runs(in text: String) -> [(range: NSRange, quranic: Bool)] {
+        guard text.utf16.contains(where: { (0x0600...0x08FF).contains($0) || (0xFB50...0xFDEF).contains($0) || (0xFE70...0xFEFC).contains($0) }),
+              !QuranicInline.isMostlyArabic(text) else { return [] }
+        let string = text as NSString
+        return QuranicInline.arabicRuns(in: text).filter { run in
+            string.substring(with: run.range).unicodeScalars.contains { CharacterSet.letters.contains($0) && !(0xFDF0...0xFDFF).contains($0.value) }
+        }
+    }
+
+    /// `face` nil is Basic, the system's own Arabic, which still cannot draw the mushaf's marks. `scale` is
+    /// over the size each face is set at for a name (`ArabicNameMetrics.scale`).
+    private static func pieces(_ text: String, runs: [(range: NSRange, quranic: Bool)], face: String?, size: CGFloat, scale: CGFloat) -> [Piece] {
+        let uthmani = Settings.hafsUthmaniFontName
+        func points(_ name: String) -> CGFloat { size * scale * ArabicNameMetrics.scale(for: name) }
+        let plain = face.map { Font.custom($0, fixedSize: points($0)) }
+        let quranic = Font.custom(uthmani, fixedSize: points(uthmani))
+        // The face the spaces carry: the one the Arabic is in, and none where all of it is the system's.
+        let spaceFace = runs.allSatisfy(\.quranic) ? uthmani : (face ?? (runs.contains(where: \.quranic) ? uthmani : nil))
+        let advance = spaceFace.map { spaceAdvance($0) * points($0) } ?? 0
+        let spaceFont = spaceFace.map { Font.custom($0, fixedSize: points($0)) }
+
+        var result: [Piece] = []
+        func english(_ stretch: String, at start: Int) {
+            guard spaceFace != nil else { return result.append(Piece(text: stretch, start: start, font: nil)) }
+            var place = start
+            for (index, word) in stretch.components(separatedBy: " ").enumerated() {
+                if index > 0 {
+                    result.append(Piece(text: " ", start: place, font: spaceFont, kern: size * 0.241 - advance))
+                    place += 1
+                }
+                if !word.isEmpty { result.append(Piece(text: word, start: place, font: nil)) }
+                place += word.utf16.count
+            }
+        }
+        let string = text as NSString
+        var cursor = 0
+        for run in runs {
+            if run.range.location > cursor {
+                let between = string.substring(with: NSRange(location: cursor, length: run.range.location - cursor))
+                // Two Arabic words with only a comma between them are one right-to-left stretch to the
+                // system, which printed the English list backwards: a left-to-right mark ends it there.
+                if cursor > 0, [",", ";"].contains(between.trimmingCharacters(in: .whitespaces)) {
+                    result.append(Piece(text: "\u{200E}", font: nil))
+                }
+                english(between, at: cursor)
+            }
+            // A phrase of two or three words (a root's و ق ي) stays on one line.
+            var words = string.substring(with: run.range)
+            if (1...2).contains(words.filter { $0 == " " }.count) { words = words.replacingOccurrences(of: " ", with: "\u{00A0}") }
+            result.append(Piece(text: words, start: run.range.location, font: run.quranic ? quranic : plain))
+            cursor = run.range.location + run.range.length
+        }
+        if cursor < string.length { english(string.substring(from: cursor), at: cursor) }
+        // The last line can be one word with no space of its own: a space of no width measures it too.
+        if spaceFace != nil { result.append(Piece(text: " ", font: spaceFont, kern: -advance)) }
+        return result
+    }
+
+    /// The stretches of a text that is bold or coloured in places, by where they stand in it.
+    private static func stretches(of marked: AttributedString) -> [(range: Range<Int>, attributes: AttributeContainer)] {
+        var place = 0
+        return marked.runs.map { run in
+            let length = String(marked[run.range].characters).utf16.count
+            defer { place += length }
+            return (place..<place + length, run.attributes)
+        }
+    }
+
+    /// `piece` in its parts, cut where the text's own bold or colour changes.
+    private static func parts(_ piece: Piece, in stretches: [(range: Range<Int>, attributes: AttributeContainer)]) -> [(text: String, attributes: AttributeContainer?)] {
+        guard let start = piece.start, !stretches.isEmpty else { return [(piece.text, nil)] }
+        let string = piece.text as NSString
+        let whole = start..<start + string.length
+        return stretches.compactMap { stretch in
+            let both = stretch.range.clamped(to: whole)
+            guard !both.isEmpty else { return nil }
+            return (string.substring(with: NSRange(location: both.lowerBound - start, length: both.count)), stretch.attributes)
+        }
+    }
+
+    private final class Made { let value: AttributedString; init(_ value: AttributedString) { self.value = value } }
+    /// A page of prose is redrawn far more often than it is read: each paragraph is put together once.
+    private static let made: NSCache<NSString, Made> = {
+        let cache = NSCache<NSString, Made>()
+        cache.countLimit = 160
+        return cache
+    }()
+
+    static func string(_ text: String, marked: AttributedString? = nil, runs: [(range: NSRange, quranic: Bool)], face: String?, size: CGFloat, scale: CGFloat) -> AttributedString {
+        let key = "\(face ?? "")|\(size)|\(scale)|\(marked?.hashValue ?? 0)|\(text)" as NSString
+        if let hit = made.object(forKey: key) { return hit.value }
+        let own = marked.map(stretches) ?? []
+        let whole = pieces(text, runs: runs, face: face, size: size, scale: scale).reduce(into: AttributedString()) { whole, piece in
+            for cut in parts(piece, in: own) {
+                var part = AttributedString(cut.text, attributes: cut.attributes ?? AttributeContainer())
+                if let font = piece.font {
+                    part.swiftUI.font = font
+                    // The Arabic faces have one weight.
+                    part.inlinePresentationIntent = nil
+                }
+                if piece.kern != 0 { part.swiftUI.kern = piece.kern }
+                whole += part
+            }
+        }
+        made.setObject(Made(whole), forKey: key)
+        return whole
+    }
+
+    /// The same as joined `Text`s: before iOS 26 the fonts inside an `AttributedString` were not drawn
+    /// (2026-10-27, `Text(quranicInline:)`).
+    static func joined(_ text: String, marked: AttributedString? = nil, runs: [(range: NSRange, quranic: Bool)], face: String?, size: CGFloat, scale: CGFloat) -> Text {
+        let own = marked.map(stretches) ?? []
+        return pieces(text, runs: runs, face: face, size: size, scale: scale).reduce(Text(verbatim: "")) { whole, piece in
+            parts(piece, in: own).reduce(whole) { whole, cut in
+                var part = Text(verbatim: cut.text)
+                if let font = piece.font {
+                    part = part.font(font)
+                } else if cut.attributes?.inlinePresentationIntent?.contains(.stronglyEmphasized) == true {
+                    part = part.bold()
+                }
+                if let color = cut.attributes?.swiftUI.foregroundColor { part = part.foregroundColor(color) }
+                if piece.kern != 0 { part = part.kerning(piece.kern) }
+                return whole + part
+            }
+        }
+    }
+
+    private static var advances: [String: CGFloat] = [:]
+    private static let lock = NSLock()
+
+    /// The width of a face's space at one point.
+    private static func spaceAdvance(_ name: String) -> CGFloat {
+        lock.lock()
+        defer { lock.unlock() }
+        if let known = advances[name] { return known }
+        let font = CTFontCreateWithName(name as CFString, 100, nil)
+        var character = UniChar(0x20)
+        var glyph = CGGlyph(0)
+        var advance = CGSize.zero
+        if CTFontGetGlyphsForCharacters(font, &character, &glyph, 1) {
+            CTFontGetAdvancesForGlyphs(font, .horizontal, &glyph, &advance, 1)
+        }
+        advances[name] = advance.width / 100
+        return advance.width / 100
     }
 }
 
@@ -573,8 +987,8 @@ private struct SettingsDependentRail: ViewModifier {
     func body(content: Content) -> some View {
         content
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, 14)
-            .padding(.vertical, 4)
+            .padding(.leading, WatchMetric.pick(14, watch: 9))
+            .padding(.vertical, WatchMetric.pick(4, watch: 2))
             .overlay(alignment: .leading) {
                 Capsule()
                     .fill(appearance.accent.opacity(0.55))
@@ -635,7 +1049,7 @@ struct ProseText: View {
         SelectableProse(text: text, secondary: secondary)
         #else
         Text(text)
-            .font(.body)
+            .font(.prose)
             .foregroundColor(secondary ? .secondary : .primary)
             .fixedSize(horizontal: false, vertical: true)
         #endif
@@ -1045,7 +1459,7 @@ struct AdaptiveSafeArea<InsetContent: View>: ViewModifier {
         #if os(iOS)
         if edge == .bottom {
             let base = content.onPreferenceChange(SheetBottomBarHostsPlayerKey.self) { innerBarHostsPlayer = $0 }
-            let bar = SheetBottomBarPlayer(standsDown: innerBarHostsPlayer, bar: inset)
+            let bar = SheetBottomBarPlayer(standsDown: innerBarHostsPlayer, bar: inset).heldToReadingColumn()
             Group {
                 if !groundsBar, sheetClaims == nil {
                     // A bar that floats over the page (the Masjid Locator's button and card, the
@@ -1073,7 +1487,7 @@ struct AdaptiveSafeArea<InsetContent: View>: ViewModifier {
             }
             .preference(key: SheetBottomBarHostsPlayerKey.self, value: true)
         } else {
-            placed(content, inset)
+            placed(content, inset.heldToReadingColumn())
         }
         #else
         content.safeAreaInset(edge: edge, spacing: spacing) { inset }
@@ -1143,6 +1557,7 @@ struct NowPlayingBarStack: View {
             bar()
         }
         .padding(.horizontal, 24)
+        .heldToReadingColumn()
         .padding(.bottom, BottomBarCushion.standard)
         .background(Color.white.opacity(0.00001))
         .animation(.easeInOut, value: shown)
@@ -1150,7 +1565,131 @@ struct NowPlayingBarStack: View {
 }
 #endif
 
+#if os(watchOS)
+/// `tabRootTitle`'s words on the clock's line: 27.5 pt over the page's top, which is where the system
+/// centers the clock. A search field pulled down pushes the page's top down under it, so the title
+/// measures from where that top rests rather than from where it is. A page still being laid out
+/// reports 0 (the Adhan tab did under the launch cover, and its title then stood off the screen for
+/// good), so a top above the clock's own line is never taken for the resting one.
+private struct WatchClockLineTitle: View {
+    let title: LocalizedStringKey
+    @State private var restingTop: CGFloat?
+    @Environment(\.layoutDirection) private var layoutDirection
+
+    /// Whether the watch's own language runs right to left. The clock follows that one, the page the
+    /// app's, and the two differ when only the app was set to Arabic or Urdu.
+    static let watchRunsRightToLeft: Bool = {
+        let languages = CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication,
+                                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String]
+        guard let code = languages?.first?.split(whereSeparator: { $0 == "-" || $0 == "_" }).first else { return false }
+        // A list, not `Locale.Language.characterDirection`: that loads the system's language library,
+        // 50 ms of the launch for a question with ten answers.
+        return ["ar", "he", "iw", "fa", "ur", "ps", "sd", "ug", "yi", "dv", "ckb"].contains(String(code))
+    }()
+
+    /// The side the clock is not on.
+    private var side: Alignment {
+        (layoutDirection == .rightToLeft) == Self.watchRunsRightToLeft ? .leading : .trailing
+    }
+
+    /// The smallest watch's page rests at 32.5.
+    private static let highestRest: CGFloat = 25
+
+    private func rest(_ top: CGFloat) {
+        guard top >= Self.highestRest else { return }
+        restingTop = min(restingTop ?? top, top)
+    }
+
+    var body: some View {
+        GeometryReader { page in
+            let top = page.frame(in: .global).minY
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(height: 20)
+                .padding(.horizontal, 14)
+                .frame(width: page.size.width, alignment: side)
+                .offset(y: min(restingTop ?? top, top) - top - 27.5)
+                .onAppear { rest(top) }
+                .onChange(of: top) { rest($0) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+#endif
+
 extension View {
+    /// A tab root's title. On the phone it is the navigation title it always was. On the watch it
+    /// stands small at the leading end of the clock's own line, so the tab's content starts where the
+    /// large title used to: that title and its line were a fifth of the first screen (2026-12-15).
+    @ViewBuilder
+    func tabRootTitle(_ title: LocalizedStringKey) -> some View {
+        #if os(watchOS)
+        if #available(watchOS 26.0, *) {
+            self
+                .navigationTitle("")
+                .navigationBarTitleDisplayMode(.inline)
+                .overlay(alignment: .topLeading) { WatchClockLineTitle(title: title) }
+        } else if #available(watchOS 10.0, *) {
+            // The bar's own leading slot: before watchOS 26 the bar blurs what lies under it, and a
+            // page with a search field counts as scrolled from the start, so the Quran tab's drawn
+            // title was a smudge. Its other slot when the app and the watch run opposite ways, because
+            // the clock then stands in the leading one.
+            toolbar {
+                ToolbarItem(placement: AppLanguage.isArabicScript == WatchClockLineTitle.watchRunsRightToLeft
+                            ? .topBarLeading : .topBarTrailing) {
+                    Text(title)
+                        .font(.headline)
+                        .foregroundColor(.secondary)
+                        .fixedSize()
+                        .accessibilityAddTraits(.isHeader)
+                }
+            }
+        } else {
+            navigationTitle(title)
+        }
+        #else
+        navigationTitle(title)
+        #endif
+    }
+
+    /// A List row that stands on the page itself on the watch: no card, and no more room than its words
+    /// (the reader's opening line, its page marks). Its List sets `.watchShortRows()`, or the row is
+    /// still `WatchScreen.minRowHeight` tall. Nothing on the phone.
+    @ViewBuilder
+    func watchBareRow(vertical: CGFloat = 0) -> some View {
+        #if os(watchOS)
+        listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: vertical, leading: 4, bottom: vertical, trailing: 4))
+        #else
+        self
+        #endif
+    }
+
+    /// On a watch List: its rows may be as short as their words (`watchBareRow`). Innermost wins, so it
+    /// goes before `applyConditionalListStyle`.
+    @ViewBuilder
+    func watchShortRows() -> some View {
+        #if os(watchOS)
+        environment(\.defaultMinListRowHeight, 1)
+        #else
+        self
+        #endif
+    }
+
+    /// A List row's insets on the watch alone, where the system's are as deep as a line of text.
+    @ViewBuilder
+    func watchRowInsets(_ insets: EdgeInsets) -> some View {
+        #if os(watchOS)
+        listRowInsets(insets)
+        #else
+        self
+        #endif
+    }
+
     func adaptiveSafeArea<InsetContent: View>(
         edge: VerticalEdge,
         spacing: CGFloat? = nil,
@@ -1160,13 +1699,15 @@ extension View {
         modifier(AdaptiveSafeArea(edge: edge, spacing: spacing, groundsBar: groundsBar, inset: content()))
     }
 
-    /// `readingWidth`: a reading list (the ayah list, a hadith chapter, an article) keeps its rows
-    /// inside a ~840 pt column on wide layouts, see `ReadingColumnMargins`.
+    /// `readingWidth`: the rows keep to a centered 840 pt column on wide layouts (`ReadingColumnMargins`).
+    /// Every list since 2026-12-15; only the reading lists asked for it before, and a settings row on a
+    /// 13-inch iPad ran 1,000 pt from its name to its value. False is for a screen that lays out the
+    /// width itself (the Adhan tab's two columns).
     /// `followsListViewLive`: restyle at once when "Default List View" flips. Only the screen that
     /// holds that switch wants it; every other List keeps the style it opened with (see
     /// `ConditionalListStyle.latchedDefaultView`).
     func applyConditionalListStyle(disableNowPlayingInset: Bool = false, topContentMargin: CGFloat = 0,
-                                   readingWidth: Bool = false, followsListViewLive: Bool = false) -> some View {
+                                   readingWidth: Bool = true, followsListViewLive: Bool = false) -> some View {
         modifier(ConditionalListStyle(disableNowPlayingInset: disableNowPlayingInset, topContentMargin: topContentMargin,
                                       readingWidth: readingWidth, followsListViewLive: followsListViewLive))
     }
@@ -1318,6 +1859,19 @@ extension View {
         #endif
     }
 
+    #if os(watchOS)
+    /// Sections as close together as the rows inside them, for a watch screen made of one-row sections
+    /// (the Adhan tab). On the rows' side of `ConditionalListStyle`, which asks for `.compact`.
+    @ViewBuilder
+    func watchTightSections(_ spacing: CGFloat = 4) -> some View {
+        if #available(watchOS 10.0, *) {
+            listSectionSpacing(.custom(spacing))
+        } else {
+            self
+        }
+    }
+    #endif
+
     func endEditing() {
         #if os(iOS)
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
@@ -1355,10 +1909,19 @@ extension View {
         block(self)
     }
     
+    /// Air between the bar above a list and its first row. It is part of the list's safe area, not a
+    /// margin of its content: `scrollTo(_:anchor: .top)` lines a row up with the safe area and knows
+    /// nothing of a content margin, so every jump (Next, a searched ayah, a rail stop, the ayah being
+    /// recited) parked its card flush against the bar, and the air showed only for a reader who
+    /// scrolled to the top by hand (Abu, 2026-12-15: "no padding or spacing ... so ugly").
     @ViewBuilder
     func topContentMargin(_ length: CGFloat? = 0) -> some View {
         if #available(iOS 17.0, watchOS 10.0, *) {
-            self.contentMargins(.top, length)
+            if let length, length > 0 {
+                self.contentMargins(.top, 0).safeAreaPadding(.top, length)
+            } else {
+                self.contentMargins(.top, length)
+            }
         } else {
             self
         }
@@ -1786,10 +2349,16 @@ struct ReservedLineLimit: ViewModifier {
 }
 
 #if os(iOS)
-/// Reading lists on wide layouts: an iPad landscape detail column is ~800 pt, the 13-inch and a Mac
+/// The one column width of every list and the bars over it on iPad and Mac.
+enum ReadingColumn {
+    static let width: CGFloat = 840
+}
+
+/// Lists on wide layouts: an iPad landscape detail column is ~800 pt, the 13-inch and a Mac
 /// window over 1,000, and a 20 pt translation ran 110+ characters per line there (2026-09-06 iPad
 /// pass). The list's content is held to `readingWidth` and centered, so the ayah / hadith /
-/// article cards and their text narrow together; margins are 0 until the column is wider than that,
+/// article cards and their text narrow together, and since 2026-12-15 every other list's rows with
+/// them, under bars held to the same column (`heldToReadingColumn()`). Margins are 0 until the column is wider than that,
 /// and iPhones never get the modifier (constant per device, so the List is never rebuilt). Measured
 /// from the list's own frame, so it follows split-view resizes and rotation. iOS 17+; earlier
 /// systems keep the full width.
@@ -1802,12 +2371,14 @@ struct ReservedLineLimit: ViewModifier {
 private struct ReadingColumnMargins: ViewModifier {
     let enabled: Bool
     @State private var width: CGFloat = 0
+    /// A sidebar is never wider than the column, so its list is not measured for nothing.
+    @Environment(\.isSidebarColumn) private var isSidebarColumn
 
-    static let readingWidth: CGFloat = 840
-    private static let wideIdiom: Bool = UIDevice.current.userInterfaceIdiom != .phone
+    static let readingWidth: CGFloat = ReadingColumn.width
+    fileprivate static let wideIdiom: Bool = UIDevice.current.userInterfaceIdiom != .phone
 
     func body(content: Content) -> some View {
-        if enabled, Self.wideIdiom, #available(iOS 17.0, *) {
+        if enabled, Self.wideIdiom, !isSidebarColumn, #available(iOS 17.0, *) {
             content
                 .safeAreaPadding(.horizontal, max(0, (width - Self.readingWidth) / 2))
                 .background(
@@ -1837,6 +2408,27 @@ private struct ReadingColumnMargins: ViewModifier {
 }
 #endif
 
+extension View {
+    /// iPad and Mac: a bar pinned over a list (the search field, the surah and chapter headers, the
+    /// player) is as wide as the list's own column and centered over it. Full width, the field ran
+    /// 100 pt past the cards on both sides on a 13-inch iPad, and further on a Mac (2026-12-15).
+    /// Nothing on an iPhone or a watch.
+    @ViewBuilder
+    func heldToReadingColumn() -> some View {
+        #if os(iOS)
+        if ReadingColumnMargins.wideIdiom, #available(iOS 17.0, *) {
+            self
+                .frame(maxWidth: ReadingColumnMargins.readingWidth)
+                .frame(maxWidth: .infinity)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}
+
 struct ConditionalListStyle: ViewModifier {
     @Environment(\.appearance) private var appearance
     #if os(iOS)
@@ -1848,7 +2440,7 @@ struct ConditionalListStyle: ViewModifier {
 
     let disableNowPlayingInset: Bool
     var topContentMargin: CGFloat = 0
-    var readingWidth: Bool = false
+    var readingWidth: Bool = true
     var followsListViewLive: Bool = false
 
     /// "Default List View" as this List first appeared with it. The style is an `AnyView` swap (the two
@@ -1935,14 +2527,22 @@ struct ConditionalListStyle: ViewModifier {
     /// leaving the tree), preserving List identity across theme and accent flips.
     @ViewBuilder
     private func watchStyledContent(_ content: Content) -> some View {
-        if #available(watchOS 10.0, *) {
-            content
-                .listSectionSpacing(.compact)
-                .modifier(AccentWashedBackground())
-        } else {
-            content
-                .modifier(AccentWashedBackground())
+        Group {
+            if #available(watchOS 10.0, *) {
+                // Half the system's `.compact` (12 pt): a section here is often one row.
+                content
+                    .listSectionSpacing(.custom(6))
+            } else {
+                content
+            }
         }
+        // A row is as tall as its words, from a 36 pt floor (the system's is 44): a one-line row with
+        // its insets stood 62 pt, three rows to a screen (2026-12-15).
+        .environment(\.defaultMinListRowHeight, WatchScreen.minRowHeight)
+        // What a row's plain `Text` is set in: the system's 17 pt body leaves about 20 letters to a
+        // line. A `Text` that names its own font is not touched.
+        .font(.caption2)
+        .modifier(AccentWashedBackground())
     }
     #endif
 }
@@ -2295,8 +2895,12 @@ extension View {
     /// The watch keeps each row's own wash: there a cell background replaces the rounded section cards.
     ///
     /// `fade` is how long the wash takes to come and go.
-    func rowWash(_ wash: Color?, fade: Double = 0.15) -> some View {
-        modifier(RowWash(wash: wash, fade: fade))
+    ///
+    /// `cardRadius`: the row is a card of its own inside a Section of many (a hadith chapter's card
+    /// rows, `HadithChapterCards`), so its cell rounds all four corners itself. Still the cell's
+    /// background, so it still fills the cell exactly; only the corner is the caller's to know.
+    func rowWash(_ wash: Color?, fade: Double = 0.15, cardRadius: CGFloat? = nil) -> some View {
+        modifier(RowWash(wash: wash, fade: fade, cardRadius: cardRadius))
     }
 }
 
@@ -2304,10 +2908,11 @@ extension View {
 struct RowWash: ViewModifier {
     let wash: Color?
     let fade: Double
+    var cardRadius: CGFloat? = nil
 
     func body(content: Content) -> some View {
         #if os(iOS)
-        content.listRowBackground(RowWashBackground(wash: wash, fade: fade))
+        content.listRowBackground(RowWashBackground(wash: wash, fade: fade, cardRadius: cardRadius))
         #else
         content
         #endif
@@ -2328,8 +2933,19 @@ struct RowWashBackground: View {
 
     let wash: Color?
     var fade: Double = 0.15
+    /// See `rowWash`: the corner of a row that is a card of its own. Nil everywhere else, where the
+    /// List rounds the cell (the first and last rows of a Section) or leaves it square.
+    var cardRadius: CGFloat? = nil
 
     var body: some View {
+        if let cardRadius {
+            ground.clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
+        } else {
+            ground
+        }
+    }
+
+    private var ground: some View {
         ZStack {
             if skyPageFill {
                 SkyPageFill.rowColor
@@ -2646,6 +3262,7 @@ struct GridTileMenu<Label: View, Menu: View>: View {
                 .overlay(
                     GridTileHoldLayer(isEnabled: isEnabled, isPressed: $isPressed, onTap: primaryAction)
                 )
+                .pointerHighlight()
                 // Switch Control and Voice Control see a button, as they do on the system path.
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
@@ -2661,6 +3278,7 @@ struct GridTileMenu<Label: View, Menu: View>: View {
             // The tile IS the control - a menu chevron drawn into a 4-across grid cell is noise.
             .menuIndicator(.hidden)
             .buttonStyle(.plain)
+            .pointerHighlight()
         }
     }
 }
@@ -2743,6 +3361,7 @@ struct ShortcutMenu<Content: View, Label: View>: View {
                                       onHold: hold?.action, menuRequest: menuRequest,
                                       onUnavailable: { availability.markUnavailable() })
                 )
+                .pointerHighlight(Circle())
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityAction { menuRequest += 1 }
@@ -2987,7 +3606,8 @@ private struct GridTileHoldLayer: UIViewRepresentable {
 }
 
 /// A section header's title with its controls (the Today pill, a count, a fold button) trailing it on
-/// one line when both fit, and under it when they don't. Squeezed onto one line in an iPad sidebar the
+/// one line when both fit, and under it when they don't, at the trailing edge either way (Abu,
+/// 2026-12-15: "make sure it's on the right side not leading side"). Squeezed onto one line in an iPad sidebar the
 /// title wrapped mid-word ("YOUR SUM- / MARY") beside a pill reading "To- / da / y" (2026-09-29).
 /// Between the two, a title a little too long for the line shrinks up to a fifth first
 /// (`HeaderLineLayout`): "NEED A HAND?" missed a sidebar's line by a few points and would otherwise
@@ -3002,6 +3622,7 @@ struct AdaptiveSectionHeader<Title: View, Controls: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             title()
             HStack(spacing: 8) { controls() }
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
@@ -3191,7 +3812,10 @@ struct BesideOrBelowLayout: Layout {
         if fitsBeside(subviews, width: bounds.width) {
             let value = subviews[1].sizeThatFits(.unspecified)
             subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
-                              proposal: ProposedViewSize(width: max(bounds.width - spacing - value.width, 0), height: nil))
+                              // Never under its own full width: `fitsBeside` forgives half a point, and
+                              // a name offered that half point less than it needs wraps.
+                              proposal: ProposedViewSize(width: max(bounds.width - spacing - value.width,
+                                                                    subviews[0].sizeThatFits(.unspecified).width), height: nil))
             subviews[1].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .unspecified)
         } else {
             let column = ProposedViewSize(width: bounds.width, height: nil)
@@ -3245,6 +3869,17 @@ let tileGridRowsPerChunk = 1
 /// Tiles per List row of a chunked grid with `columns` columns (see `tileGridRowsPerChunk`).
 func tileGridChunk(columns: Int) -> Int { max(1, columns) * tileGridRowsPerChunk }
 
+/// The same for a grid that takes more columns on a wide page (`SummaryTileGrid.wide`): enough tiles
+/// that the row is full whichever of the two counts the width allows.
+func tileGridChunk(columns: Int, wide: Int) -> Int {
+    #if os(iOS)
+    if UIDevice.current.userInterfaceIdiom == .pad, wide > columns {
+        return (wide.isMultiple(of: columns) ? wide : wide * columns) * tileGridRowsPerChunk
+    }
+    #endif
+    return tileGridChunk(columns: columns)
+}
+
 /// The columns of a tab's tile grids (the Quran tab's bookmarks, favorites and surahs; the Hadith
 /// tab's bookmarks, books and a book's chapters): two across. A phone held in landscape doubles the
 /// columns rather than each tile's width, which left a name adrift in a field of empty glass; the
@@ -3291,14 +3926,18 @@ extension View {
         let first = start == 0
         let last = start + chunk >= count
         let padded = self
-            .padding(.top, first ? outerInset : 0)
-            .padding(.bottom, last ? outerInset : spacing)
+            .padding(.top, first ? WatchMetric.pick(outerInset, watch: 0) : 0)
+            // The watch's List keeps its own few points between two rows.
+            .padding(.bottom, WatchMetric.pick(last ? outerInset : spacing, watch: 0))
         #if os(iOS)
         padded
             .listRowInsets(EdgeInsets(top: 0, leading: horizontalInset, bottom: 0, trailing: horizontalInset))
             .listRowSeparator(.hidden)
         #else
+        // On the wrist the tiles are the cards: no card around them, and the width of the face.
         padded
+            .listRowInsets(EdgeInsets())
+            .listRowBackground(Color.clear)
         #endif
     }
 }
@@ -3389,12 +4028,245 @@ struct ShrinkTogether<Content: View, Fallback: View>: View {
     }
 }
 
+#if os(watchOS)
+/// A tile on the wrist: a name over its number, on the prayer tiles' own surface. For a `SummaryTileGrid`,
+/// whose rows stretch every tile to the tallest.
+struct WatchTile: View {
+    let title: String
+    let detail: String
+    let tint: Color
+    /// The Arabic name across from the number.
+    var trailing: String? = nil
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(verbatim: title)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.primary)
+
+            HStack(spacing: 4) {
+                Text(verbatim: detail.localizedDigits)
+                    .foregroundStyle(tint)
+                    .monospacedDigit()
+                if let trailing {
+                    Text(verbatim: trailing)
+                        .arabicName(.footnote, face: .quran)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .font(.footnote.weight(.medium))
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .padding(.horizontal, 4)
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentSurface(clear: true, rectangle: true, flat: true)
+        .contentShape(Rectangle())
+    }
+}
+#endif
+
+// MARK: - A split view's wide column
+
+/// One page for a split view's wide column (`DetailColumn`).
+struct DetailPage: Identifiable {
+    let id = UUID()
+    let build: () -> AnyView
+}
+
+/// The wide column of a split view (iPad and Mac), as its sidebar opens pages in it. A tab with a
+/// sidebar holds one, hands it down the sidebar (`\.detailColumn`) and puts `detailPages(_:)` on what
+/// the column shows.
+///
+/// Why the sidebar never pushes by itself: a push from there (`navigationDestination(isPresented:)`, or
+/// a `NavigationLink(destination:)` in a List without a selection) does open in the wide column, but it
+/// REPLACES what the column declares and nothing brings that back. After About, Today, In Numbers or
+/// one search result, every surah, chapter and resource lit up when tapped and never opened, until the
+/// app was started again (the Quran, Hadith and Islam tabs alike, iPadOS 27, 2026-12-16). Here the page
+/// goes on the column's OWN stack, over the reader, with a Back button; the next page takes its place,
+/// and choosing anything in the sidebar closes it.
+///
+/// The tab holds it in a plain `@State`: only `detailPages` observes it, so a page opening never runs
+/// the tab's body again.
+@MainActor
+final class DetailColumn: ObservableObject {
+    @Published private(set) var page: DetailPage?
+
+    func open<Page: View>(@ViewBuilder _ page: @escaping () -> Page) {
+        self.page = DetailPage { AnyView(page()) }
+    }
+
+    func close() {
+        if page != nil { page = nil }
+    }
+
+    fileprivate func wentBack(from id: UUID) {
+        if page?.id == id { page = nil }
+    }
+}
+
+private struct DetailColumnKey: EnvironmentKey {
+    static let defaultValue: DetailColumn? = nil
+}
+
+extension EnvironmentValues {
+    /// Set inside a split view's sidebar, nil everywhere else.
+    var detailColumn: DetailColumn? {
+        get { self[DetailColumnKey.self] }
+        set { self[DetailColumnKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// The pages `column` opens, pushed over this view: the root of the wide column's own stack.
+    func detailPages(_ column: DetailColumn) -> some View {
+        modifier(DetailPages(column: column))
+    }
+
+    #if os(iOS)
+    /// The same pages on the stack a narrow iPad or Mac window turns the split view into: a page open
+    /// beside the list stays open when the window is made small, and goes back beside it when it grows.
+    /// Nothing on an iPhone, which has no wide column to bring one from.
+    @ViewBuilder
+    func detailPagesInStack(_ column: DetailColumn) -> some View {
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            self
+        } else {
+            detailPages(column)
+        }
+    }
+    #endif
+}
+
+private struct DetailPages: ViewModifier {
+    @ObservedObject var column: DetailColumn
+    /// What the stack is showing. It follows `column.page`.
+    @State private var shown: DetailPage?
+    /// The page with something pushed over it, nil while the page itself is on top.
+    @State private var covered: UUID?
+
+    private static let still: Transaction = {
+        var still = Transaction()
+        still.disablesAnimations = true
+        return still
+    }()
+
+    func body(content: Content) -> some View {
+        content
+            .pushDestination(item: Binding(
+                get: { shown },
+                set: { new in
+                    guard new == nil, let left = shown else { return }
+                    shown = nil
+                    column.wentBack(from: left.id)
+                }
+            )) { page in
+                page.build()
+                    .id(page.id)
+                    .onAppear { if covered == page.id { covered = nil } }
+                    .onDisappear { covered = page.id }
+            }
+            .onChange(of: column.page?.id) { _ in follow() }
+            // A page asked for before this stack was there (a launch argument, a window made wider), and
+            // the second half of `follow`'s swap: the root is back, so the next page can go up.
+            .onAppear { DispatchQueue.main.async(execute: raise) }
+    }
+
+    private func follow() {
+        guard column.page != nil, let standing = shown else {
+            shown = column.page
+            return
+        }
+        // One page for another: in place. Never a pop and a push a moment apart: the stack reports the pop
+        // after the push is up, takes it for a Back, and is left showing an empty page (2026-12-16).
+        if covered != standing.id {
+            withTransaction(Self.still) { shown = column.page }
+            return
+        }
+        // Something is pushed over it, and would stay on top of the page that took its place: back to the
+        // root, and up again once the root is there (`onAppear`; the delay only covers it never saying so).
+        withTransaction(Self.still) { shown = nil }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: raise)
+    }
+
+    private func raise() {
+        guard shown == nil, column.page != nil else { return }
+        withTransaction(Self.still) { shown = column.page }
+    }
+}
+
+/// A row that opens a page, wherever the row stands: a `NavigationLink` in a stack, and in a split
+/// view's sidebar a button that opens the page in the wide column (`DetailColumn`).
+///
+/// A bare branch, not a `OneRow`: a label may bring the cell its own modifiers (`HadithRow`'s swipes), and
+/// they would not reach the cell from inside a container. The List builds this body to count its rows,
+/// which is cheap here: a branch between two single views, the label's own body left alone.
+struct ColumnLink<Destination: View, Label: View>: View {
+    @Environment(\.detailColumn) private var detailColumn
+
+    /// False for a link that is not a whole row (a header's pill).
+    var fillsRow = true
+    /// What the tap does beside a wide column instead of opening `destination` over it: a hit that IS a
+    /// place in the column's reader (a chapter, a hadith) goes there, with no page to come back from.
+    /// False when it has no place there after all, and `destination` opens as usual.
+    var select: (() -> Bool)? = nil
+    @ViewBuilder let destination: () -> Destination
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        #if os(iOS)
+        if let detailColumn {
+            Button {
+                Settings.shared.hapticFeedback()
+                // A push puts the keyboard away; this one opens beside it, under half a screen of keys.
+                endEditing()
+                if select?() != true { detailColumn.open(destination) }
+            } label: {
+                label()
+                    .frame(maxWidth: fillsRow ? .infinity : nil, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else {
+            NavigationLink(destination: LazyDestination(build: destination)) { label() }
+        }
+        #else
+        NavigationLink(destination: LazyDestination(build: destination)) { label() }
+        #endif
+    }
+}
+
+/// More columns for a `SummaryTileGrid` where there is the width for them.
+struct WideColumns {
+    let count: Int
+    /// The narrowest a tile may come out: about its width on an iPhone.
+    let tile: CGFloat
+
+    init(_ count: Int, tile: CGFloat) {
+        self.count = count
+        self.tile = tile
+    }
+
+    /// A board of letters, seven, six or five across, whichever leaves the fewest gaps in its last row:
+    /// the 28 letters in four rows of seven, the twelve special ones in two of six.
+    static func letters(_ items: Int) -> WideColumns {
+        func gaps(_ columns: Int) -> Int { (columns - items % columns) % columns }
+        return WideColumns([7, 6, 5].min { gaps($0) < gaps($1) } ?? 7, tile: 84)
+    }
+}
+
 /// `spacing` is the replaced grid's row spacing, and its column spacing too unless `columnSpacing`
 /// says otherwise; `alignment: .top` stands for its `GridItem(alignment: .top)`, and anything else
 /// centres a cell in its row. `adaptiveMinimum` stands for `GridItem(.adaptive(minimum:))`: as many
 /// columns as fit at that width, the spare width shared out equally.
+///
+/// `wide` is the count for a wide page, an iPad's or a Mac's, where the phone's columns are tiles
+/// twice the width of what is in them (2026-12-16). It is taken when each tile would still be
+/// `WideColumns.tile` across, so the same grid in a sidebar or a narrow window keeps the phone's.
 struct SummaryTileGrid<Content: View>: View {
     let columns: Int
+    var wide: WideColumns? = nil
     let adaptiveMinimum: CGFloat?
     let spacing: CGFloat
     let columnSpacing: CGFloat
@@ -3408,9 +4280,10 @@ struct SummaryTileGrid<Content: View>: View {
 
     @Environment(\.layoutDirection) private var interfaceDirection
 
-    init(columns: Int, spacing: CGFloat = 10, columnSpacing: CGFloat? = nil, alignment: VerticalAlignment = .center,
-         rightToLeft: Bool = false, @ViewBuilder content: () -> Content) {
+    init(columns: Int, wide: WideColumns? = nil, spacing: CGFloat = WatchMetric.pick(10, watch: 4), columnSpacing: CGFloat? = nil,
+         alignment: VerticalAlignment = .center, rightToLeft: Bool = false, @ViewBuilder content: () -> Content) {
         self.columns = columns
+        self.wide = wide
         self.adaptiveMinimum = nil
         self.spacing = spacing
         self.columnSpacing = columnSpacing ?? spacing
@@ -3419,7 +4292,7 @@ struct SummaryTileGrid<Content: View>: View {
         self.content = content()
     }
 
-    init(adaptiveMinimum: CGFloat, spacing: CGFloat = 10, columnSpacing: CGFloat? = nil,
+    init(adaptiveMinimum: CGFloat, spacing: CGFloat = WatchMetric.pick(10, watch: 4), columnSpacing: CGFloat? = nil,
          alignment: VerticalAlignment = .center, rightToLeft: Bool = false, @ViewBuilder content: () -> Content) {
         self.columns = 1
         self.adaptiveMinimum = adaptiveMinimum
@@ -3436,7 +4309,8 @@ struct SummaryTileGrid<Content: View>: View {
         // branch stays for the sibling apps' iOS 15.
         OneRow {
             if #available(iOS 16.0, watchOS 9.0, *) {
-                EqualColumnsLayout(columns: columns, adaptiveMinimum: adaptiveMinimum, spacing: spacing,
+                EqualColumnsLayout(columns: columns, wideColumns: wide?.count, wideTile: wide?.tile ?? 0,
+                                   adaptiveMinimum: adaptiveMinimum, spacing: spacing,
                                    columnSpacing: columnSpacing, alignment: alignment) { cells }
             } else {
                 let cellAlignment: Alignment? = alignment == .top ? .top : nil
@@ -3462,6 +4336,9 @@ struct SummaryTileGrid<Content: View>: View {
 @available(iOS 16.0, watchOS 9.0, *)
 struct EqualColumnsLayout: Layout {
     let columns: Int
+    /// The count for a wide page, when each tile would still be `wideTile` across.
+    var wideColumns: Int? = nil
+    var wideTile: CGFloat = 0
     var adaptiveMinimum: CGFloat? = nil
     let spacing: CGFloat
     var columnSpacing: CGFloat? = nil
@@ -3471,7 +4348,13 @@ struct EqualColumnsLayout: Layout {
     private var gap: CGFloat { columnSpacing ?? spacing }
 
     private func columnCount(_ width: CGFloat?) -> Int {
-        guard let minimum = adaptiveMinimum else { return max(columns, 1) }
+        guard let minimum = adaptiveMinimum else {
+            if let wideColumns, wideColumns > columns, let width, width.isFinite,
+               width - gap * CGFloat(wideColumns - 1) >= wideTile * CGFloat(wideColumns) {
+                return wideColumns
+            }
+            return max(columns, 1)
+        }
         guard let width, width.isFinite, minimum + gap > 0 else { return 1 }
         return max(1, Int(((width + gap) / (minimum + gap)).rounded(.down)))
     }
@@ -3862,8 +4745,10 @@ enum SearchResultCount {
     }
 
     static func text(_ count: Int, _ unit: Unit, overflow: Bool = false, total: Int? = nil) -> String {
-        let number = total.map { count < $0 ? String(localized: "\(count) of \($0)") : "\(count)" }
-            ?? "\(count)\(overflow ? "+" : "")"
+        // "1,062 Hadiths", the way every other count in the app writes a thousand.
+        let shown = count < 1000 ? "\(count)" : count.formatted()
+        let number = total.map { count < $0 ? String(localized: "\(count) of \($0)") : shown }
+            ?? "\(shown)\(overflow ? "+" : "")"
         let singular = (total ?? count) == 1 && !overflow
         switch unit {
         case .ayah: return singular ? String(localized: "\(number) Ayah") : String(localized: "\(number) Ayahs")
@@ -3899,56 +4784,226 @@ struct CountPill: View {
     var overflow: Bool = false
     /// A read-out in place of the number ("12 of 40", "Page 2 • 7 Ayahs"), in the same pill.
     var countText: String? = nil
+    /// A row's own count, at its trailing edge. The wrist draws the bare figure there: the capsule took
+    /// the width a name like "Morning & Evening" needs, and the header above already wears one.
+    var inRow: Bool = false
 
     var body: some View {
-        Text(countText?.localizedDigits ?? "\(count)\(overflow ? "+" : "")")
-            .font(.caption.weight(.semibold))
+        // The number alone on the wrist: "1 Surah" beside MATCHING SURAHS broke over three lines. A header
+        // that only has words to say (a page's place) has no number, and so no pill.
+        #if os(watchOS)
+        if count > 0 {
+            if inRow {
+                Text("\(count)")
+                    .font(.footnote.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(appearance.accent)
+                    .fixedSize()
+                    .hiddenInSimple(.sectionCounts)
+            } else {
+                pill(Text("\(count)\(overflow ? "+" : "")").font(.footnote.weight(.semibold)))
+                    .lineLimit(1)
+                    .fixedSize()
+            }
+        }
+        #else
+        pill(Text(countText?.localizedDigits ?? "\(count.formatted())\(overflow ? "+" : "")").font(.caption.weight(.semibold)))
+        #endif
+    }
+
+    private func pill(_ text: Text) -> some View {
+        text
             .monospacedDigit()
             .foregroundStyle(appearance.accent)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            .padding(.horizontal, WatchMetric.pick(8, watch: 6))
+            .padding(.vertical, WatchMetric.pick(4, watch: 2))
             .contentSurface()
             .hiddenInSimple(.sectionCounts)
     }
 }
 
-/// "Compact", the switch beside a reader search's count pill (Abu, 2026-11-27: "When searching quran or
-/// hadith within a chapter or surah where it says the count pill at the top right have a button on the
-/// left saying compact mode so i can see all the ayahs/hadiths easily"). On, the matches draw as the
-/// tab-wide search draws them: an ayah with one translation and only the lines that match, a hadith as
-/// the stretch around its match. It sits LEFT of the count, where he asked for it, which is the one
-/// place the trailing cluster's order (count first, then the buttons) gives way. Each reader keeps its
-/// own choice (`quranSurahSearchCompact`, `hadithChapterSearchCompact`).
+/// "Compact", the switch at the head of a list of ayahs or hadiths (Abu, 2026-11-27: "When searching quran
+/// or hadith within a chapter or surah where it says the count pill at the top right have a button on the
+/// left saying compact mode so i can see all the ayahs/hadiths easily"). It sits LEFT of the count, where
+/// he asked for it, which is the one place the trailing cluster's order (count first, then the buttons)
+/// gives way.
+///
+/// What Compact means, the same in both readers (Abu, 2026-12-14: "Compact is a mess. especially for
+/// hadith ... it would be like im searching in quran view"):
+/// - SEARCHING, the matches are the tab-wide search's own rows, all in one card: an ayah with the lines
+///   that match (`AyahSearchRow`), a hadith as the stretch around its match (`HadithRow.compact`).
+/// - READING, the ayah or the hadith and nothing beside it, smaller and tighter (`AyahRow.compact`,
+///   `HadithRow.dense`).
+/// Each kind of row has one switch, app-wide (`quranSurahSearchCompact`, `hadithChapterSearchCompact`).
+///
+/// It is drawn as the search filters beside it are: the accent fill when on, a quiet surface when off.
+/// The glyph never changes, so the capsule keeps its width and nothing beside it moves.
 struct CompactResultsToggle: View {
     @Environment(\.appearance) private var appearance
     @Binding var isOn: Bool
-    /// The count pill's own vertical padding beside it, so the two stand the same height (the reader's
-    /// hand-drawn pill pads 6, `CountPill` 4).
-    var verticalPadding: CGFloat = 4
 
     var body: some View {
         Button {
-            Settings.shared.hapticFeedback()
-            withAnimation(.easeInOut(duration: 0.2)) { isOn.toggle() }
+            CompactSwitch.set($isOn, to: !isOn)
         } label: {
             HStack(spacing: 4) {
-                Image(systemName: isOn ? "checkmark" : "rectangle.compress.vertical")
+                Image(systemName: "rectangle.compress.vertical")
                     .font(.caption2.weight(.bold))
                 Text("Compact")
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
             }
-            .foregroundStyle(appearance.accent)
+            .foregroundStyle(isOn ? Color.white : appearance.accent)
             .padding(.horizontal, 9)
-            .padding(.vertical, verticalPadding)
-            .contentSurface(useColor: isOn ? 0.3 : nil)
+            .padding(.vertical, 4)
+            .background(isOn ? Capsule().fill(appearance.accent) : nil)
+            .contentSurface()
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Compact")
-        .accessibilityValue(isOn ? Text("On") : Text("Off"))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
         .accessibilityHint("Shows every match in a short row")
     }
+}
+
+#if DEBUG
+extension View {
+    /// `post:Compact` in a transition script presses a reader's Compact: while reading it sits in the title
+    /// menu, which no script can open.
+    func debugCompactPress(_ isOn: Binding<Bool>) -> some View {
+        onReceive(NotificationCenter.default.publisher(for: Notification.Name("AlIslamDebugCompact"))) { _ in
+            CompactSwitch.set(isOn, to: !isOn.wrappedValue)
+        }
+    }
+}
+#endif
+
+/// Turns Compact on or off, from any of its switches (`CompactResultsToggle`, the readers' title menus).
+///
+/// The rows of a List cannot morph from one look to the other: animated, every card slid to its new
+/// height while its text jumped to its new size, and the rows above the reader's place shrank, so the
+/// hadith being read slid off the screen. So the list changes at once under a picture of itself, the
+/// row at the top of the screen is put back where it was, and the picture dissolves into the new list.
+@MainActor
+enum CompactSwitch {
+    static func set(_ isOn: Binding<Bool>, to newValue: Bool) {
+        Settings.shared.hapticFeedback()
+        #if os(iOS)
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }
+            .first
+        // The switch does not know its list (a title menu stands outside it): every vertical list in the
+        // window takes part, and one that does not change dissolves into itself.
+        let lists = window.map(Self.lists) ?? []
+        let covers = lists.map(Cover.init)
+        isOn.wrappedValue = newValue
+        // Not in this turn: the List takes its new rows in SwiftUI's next update.
+        DispatchQueue.main.async {
+            covers.forEach { $0.keepPlace() }
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.curveEaseInOut, .allowUserInteraction]) {
+                covers.forEach { $0.dissolve() }
+            } completion: { _ in
+                covers.forEach { $0.remove() }
+            }
+        }
+        #else
+        isOn.wrappedValue = newValue
+        #endif
+    }
+
+    #if os(iOS)
+    private static func lists(in view: UIView) -> [UICollectionView] {
+        guard !view.isHidden else { return [] }
+        if let list = view as? UICollectionView {
+            let isVertical = list.contentSize.width <= list.bounds.width + 1
+            return isVertical && list.bounds.height > 200 ? [list] : []
+        }
+        return view.subviews.flatMap(lists)
+    }
+
+    /// A list's picture over it while its rows change, and the row to put back at the top.
+    @MainActor
+    private final class Cover {
+        private let list: UICollectionView
+        private let picture: UIView?
+        private let rowCount: Int
+        /// The row at the top of the screen, counted through every section: a search's matches are a
+        /// Section each, and with Compact on they are the rows of one, in the same order.
+        private let topRow: Int?
+        /// How far the top of that row is from the top of the visible area, and its height.
+        private let topRowOffset: CGFloat
+        private let topRowHeight: CGFloat
+
+        init(_ list: UICollectionView) {
+            self.list = list
+            rowCount = Self.rowCount(of: list)
+            let top = list.contentOffset.y + list.adjustedContentInset.top
+            let first = list.indexPathsForVisibleItems.sorted()
+                .compactMap { list.layoutAttributesForItem(at: $0) }
+                .first { $0.frame.maxY > top + 1 }
+            topRow = first.map { Self.row(of: $0.indexPath, in: list) }
+            topRowOffset = (first?.frame.minY ?? top) - top
+            topRowHeight = first?.frame.height ?? 0
+            picture = list.snapshotView(afterScreenUpdates: false)
+            if let picture, let parent = list.superview {
+                picture.frame = list.frame
+                picture.isUserInteractionEnabled = false
+                parent.insertSubview(picture, aboveSubview: list)
+                list.alpha = 0
+            }
+        }
+
+        /// Scrolls the new rows so the one that was at the top still is. Part way through a row, the
+        /// reader stays as far through it as they were.
+        func keepPlace() {
+            list.window?.layoutIfNeeded()
+            guard let topRow, Self.rowCount(of: list) == rowCount,
+                  let path = Self.indexPath(ofRow: topRow, in: list) else { return }
+            // Rows above are measured as they are reached: the first pass brings the row on screen, the
+            // later ones place it from its real height.
+            for _ in 0..<3 {
+                list.layoutIfNeeded()
+                guard let row = list.layoutAttributesForItem(at: path) else { return }
+                let offset = topRowOffset < 0 && topRowHeight > 0
+                    ? topRowOffset * min(1, row.frame.height / topRowHeight) : topRowOffset
+                let inset = list.adjustedContentInset
+                let lowest = max(-inset.top, list.contentSize.height + inset.bottom - list.bounds.height)
+                let target = min(max(row.frame.minY - offset - inset.top, -inset.top), lowest)
+                guard abs(target - list.contentOffset.y) > 0.5 else { return }
+                list.setContentOffset(CGPoint(x: list.contentOffset.x, y: target), animated: false)
+            }
+        }
+
+        func dissolve() {
+            list.alpha = 1
+            picture?.alpha = 0
+        }
+
+        func remove() {
+            list.alpha = 1
+            picture?.removeFromSuperview()
+        }
+
+        private static func rowCount(of list: UICollectionView) -> Int {
+            (0..<list.numberOfSections).reduce(0) { $0 + list.numberOfItems(inSection: $1) }
+        }
+
+        private static func row(of path: IndexPath, in list: UICollectionView) -> Int {
+            (0..<path.section).reduce(path.item) { $0 + list.numberOfItems(inSection: $1) }
+        }
+
+        private static func indexPath(ofRow row: Int, in list: UICollectionView) -> IndexPath? {
+            var left = row
+            for section in 0..<list.numberOfSections {
+                let count = list.numberOfItems(inSection: section)
+                if left < count { return IndexPath(item: left, section: section) }
+                left -= count
+            }
+            return nil
+        }
+    }
+    #endif
 }
 
 /// A search's order, chosen beside its count (Abu, 2026-11-29: "let's have a filter where the hit count
@@ -3964,7 +5019,7 @@ struct ResultsSortMenu: View {
     /// Abu 2026-11-30): true runs it from the end. Best Match keeps its ranking and breaks only ties
     /// this way. Nil leaves the menu with the order alone.
     var descending: Binding<Bool>? = nil
-    /// The count pill's own vertical padding beside it (`CompactResultsToggle.verticalPadding`).
+    /// The count pill's own vertical padding beside it.
     var verticalPadding: CGFloat = 4
 
     var body: some View {
@@ -4051,7 +5106,32 @@ extension String {
     var interfaceParagraph: String {
         AppLanguage.isRightToLeft && !isEmpty ? "\u{200F}" + self : self
     }
+
+    /// A line that says "iPhone" or "your phone", naming the iPad or Mac it is read on. The key keeps the
+    /// iPhone's words, so every translation carries over: "iPhone" is written in Latin letters in all of
+    /// them. The plain word "phone" changes in English only; elsewhere it stays the reader's own word.
+    var namingThisDevice: String {
+        #if os(iOS)
+        guard let name = ThisDevice.otherName else { return self }
+        let named = replacingOccurrences(of: "iPhone", with: name)
+        guard AppLanguage.isEnglish else { return named }
+        return named.replacingOccurrences(of: #"\b(your|the|this) phone\b"#, with: "$1 " + name,
+                                          options: [.regularExpression, .caseInsensitive])
+        #else
+        return self
+        #endif
+    }
 }
+
+#if os(iOS)
+/// What this device is called in a sentence, when it is not an iPhone.
+enum ThisDevice {
+    static let otherName: String? = {
+        if ProcessInfo.processInfo.isiOSAppOnMac { return "Mac" }
+        return UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : nil
+    }()
+}
+#endif
 
 /// A small accent-gradient icon chip - the iOS Settings app's row-icon grammar, tinted the app's
 /// way. Shared by the Settings hub, settings search results, and the Islam tab's resource rows.
@@ -4075,7 +5155,18 @@ struct AccentIconChip: View {
     var secondaryTint: Color? = nil
     var size: CGFloat = 29
 
+    /// On the watch a row's chip is one size wherever it is drawn, whatever the phone's row asks for;
+    /// only a chip that is the picture of its page (40 pt and up) keeps its own.
+    private var drawnSize: CGFloat {
+        #if os(watchOS)
+        return size > 22 && size < 40 ? WatchScreen.chipSize : size
+        #else
+        return size
+        #endif
+    }
+
     var body: some View {
+        let size = drawnSize
         let tint = tint ?? appearance.accent
         // One colour ramps light-to-dark as it always has; two run corner to corner at full strength,
         // since dimming the second half would read as a smudge rather than as a second colour.
@@ -4120,10 +5211,30 @@ extension EnvironmentValues {
     }
 }
 
+/// The symbols a header about letters or numbers wears: the glyph inside a frame, so it reads as a picture
+/// beside the title and not as its first word (`SectionIconHeader`).
+enum HeaderSymbol {
+    /// ع on a letter tile, as the tiles under the header draw it. The tile is iOS 18's; before it, the
+    /// framed letter.
+    static let arabicLetters: String = {
+        if #available(iOS 18.0, watchOS 11.0, *) { return "character.square.ar" }
+        return "character.textbox.ar"
+    }()
+    /// The Arabic digits in a frame.
+    static let arabicNumbers = "123.rectangle.ar"
+    /// The marks: what the pen adds to the letters.
+    static let marks = "pencil.line"
+}
+
 /// A section header's title with an accent SF Symbol leading it: the one look for every major
 /// section of a tab root (SURAHS, PRAYER TIMES, THE SIX BOOKS, SETTINGS...), with or without a count
 /// pill beside it (Abu, 2026-10-11: "for each major section with a header ... put an sf symbol next to
 /// it"). `SectionPillHeader` draws its title through this, so the two line up to the point.
+///
+/// The icon must be a PICTURE, never a bare letter or digit: at the title's own size and weight the symbol
+/// "character" beside STANDARD ARABIC LETTERS read as a stray word, "A STANDARD ARABIC LETTERS" (Abu,
+/// 2026-12-14). A section about letters or numbers takes one of `HeaderSymbol`'s framed ones;
+/// `ArabicTopicSearchTests.testNoHeaderDrawsABareGlyph` holds every header and hero to it.
 struct SectionIconHeader: View {
     @Environment(\.appearance) private var appearance
 
@@ -4137,6 +5248,12 @@ struct SectionIconHeader: View {
     /// icon follows its title ("it looks weird with colored sf symbols and non colored text").
     var accentTitle = false
 
+    #if os(watchOS)
+    private static let iconGap: CGFloat = 5
+    #else
+    private static let iconGap: CGFloat = 8
+    #endif
+
     init(_ title: String, icon: String?, accentTitle: Bool = false) {
         self.title = title
         self.icon = icon
@@ -4144,7 +5261,30 @@ struct SectionIconHeader: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
+        #if os(watchOS)
+        // One small line on the wrist, where the system's header is as large as the rows under it. A long
+        // title goes a size down, then takes a second line: it is never cut.
+        ViewThatFits(in: .horizontal) {
+            label
+                .font(.footnote.weight(.semibold))
+                .lineLimit(1)
+
+            label
+                .font(.system(size: 11, weight: .semibold))
+                .lineLimit(1)
+
+            label
+                .font(.system(size: 11, weight: .semibold))
+                .lineLimit(title.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.8)
+        }
+        #else
+        label
+        #endif
+    }
+
+    private var label: some View {
+        HStack(spacing: Self.iconGap) {
             if let icon {
                 // Unstyled when the title is: it then takes whatever the header gives its title
                 // (`.foreground` resolved to black, not the header's gray).
@@ -4201,27 +5341,37 @@ struct SectionPillHeader: View {
     /// The section's pages read English in every interface language (FAITH & PROOFS): an "English
     /// only" tag leads the trailing cluster, outside English (`EnglishOnly`).
     var englishOnly: Bool = false
-    /// A reader search's Compact switch, drawn just left of the count (`CompactResultsToggle`).
+    /// A reader search's Compact switch, just left of the count, or under it where the line is full
+    /// (`listHeader`).
     var compactToggle: Binding<Bool>? = nil
-    /// A search's order, drawn just left of the count (`ResultsSortMenu`).
+    /// A search's order, just left of the count, or under it where the line is full (`listHeader`).
     var sortMenu: ResultsSortMenu? = nil
 
     /// The count pill's rendered height (caption line height + 2 x 4pt padding) - the shuffle circle
     /// matches it so the two controls read as one family.
     static var pillHeight: CGFloat {
-        UIFont.preferredFont(forTextStyle: .caption1).lineHeight + 8
+        #if os(watchOS)
+        return UIFont.preferredFont(forTextStyle: .footnote).lineHeight + 4
+        #else
+        return UIFont.preferredFont(forTextStyle: .caption1).lineHeight + 8
+        #endif
     }
 
     var body: some View {
         #if os(iOS)
         // The count and buttons drop under the title where the two do not fit on one line: squeezed
         // beside them in an iPad sidebar, "NEED A HAND?" wrapped to two lines (2026-09-29).
-        AdaptiveSectionHeader { titleLabel } controls: { controls }
+        if hasListControls, #available(iOS 16.0, *) {
+            listHeader
+        } else {
+            AdaptiveSectionHeader { titleLabel } controls: { controls }
+        }
         #else
-        HStack(spacing: 8) {
+        HStack(spacing: 5) {
             titleLabel
+                .layoutPriority(1)
 
-            Spacer()
+            Spacer(minLength: 0)
 
             controls
         }
@@ -4232,8 +5382,70 @@ struct SectionPillHeader: View {
         SectionIconHeader(title, icon: icon, accentTitle: accentTitle)
     }
 
+    private var hasListControls: Bool { sortMenu != nil || compactToggle != nil }
+
+    #if os(iOS)
+    /// A list's header with its order or Compact: one line while it all fits. Where it does not, the
+    /// count keeps its place at the trailing edge beside the title, as on every other header, and the
+    /// order and Compact take the line under it. The whole cluster used to drop together, which put
+    /// "3 Hadiths • 2 Books" at the leading edge under MATCHING HADITHS (Abu, 2026-12-15: "where is Y
+    /// Books? Also make sure it's on the right side").
+    @available(iOS 16.0, *)
+    private var listHeader: some View {
+        ViewThatFits(in: .horizontal) {
+            HeaderLineLayout {
+                titleLabel
+                    .lineLimit(1)
+                    .minimumScaleFactor(HeaderLineLayout.minimumScale)
+                HStack(spacing: 8) { controls }
+                    .fixedSize()
+            }
+
+            VStack(alignment: .trailing, spacing: 8) {
+                HeaderLineLayout {
+                    titleLabel
+                        .lineLimit(1)
+                        .minimumScaleFactor(HeaderLineLayout.minimumScale)
+                    HStack(spacing: 8) { countControls }
+                        .fixedSize()
+                }
+                HStack(spacing: 8) { listControls }
+            }
+
+            // The largest text sizes: the title, the count and the controls each take a line.
+            VStack(alignment: .trailing, spacing: 8) {
+                titleLabel
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 8) { countControls }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { listControls }
+                        .fixedSize()
+                    VStack(alignment: .trailing, spacing: 8) { listControls }
+                }
+            }
+        }
+    }
+    #endif
+
     @ViewBuilder
     private var controls: some View {
+        listControls
+        countControls
+    }
+
+    /// What the list's reader sets: its order and Compact.
+    @ViewBuilder
+    private var listControls: some View {
+        if let sortMenu {
+            sortMenu
+        }
+        if let compactToggle {
+            CompactResultsToggle(isOn: compactToggle)
+        }
+    }
+
+    @ViewBuilder
+    private var countControls: some View {
         // The trailing cluster's ONE ordering rule, app-wide: the count pill sits at the far LEFT
         // of the cluster (it is information, not a control), then the buttons: search, shuffle, trash,
         // then the expand chevron. SurahsHeader lays out the same way; a header that hand-rolls its
@@ -4243,14 +5455,11 @@ struct SectionPillHeader: View {
         if englishOnly && EnglishOnly.isShown {
             EnglishOnlyTag()
         }
-        if let sortMenu {
-            sortMenu
-        }
-        if let compactToggle {
-            CompactResultsToggle(isOn: compactToggle)
-        }
         CountPill(count: count, overflow: overflow, countText: countText)
 
+        // The wrist keeps the count and the fold: with the search and the shuffle beside them the title
+        // was cut to three letters, and on the 40 mm face to its icon.
+        #if os(iOS)
         if let onSearch {
             Image(systemName: "magnifyingglass")
                 .font(.caption2.weight(.semibold))
@@ -4285,6 +5494,7 @@ struct SectionPillHeader: View {
                 .accessibilityAddTraits(.isButton)
                 .hiddenInSimple(.sectionShuffles)
         }
+        #endif
 
         if let isExpanded {
             SectionFoldControls(title: title, isExpanded: isExpanded, onRemove: onRemove)
@@ -4324,12 +5534,21 @@ struct SectionFoldControls: View {
 
         Image(systemName: isExpanded.wrappedValue ? "chevron.down.circle" : "chevron.up.circle")
             .foregroundColor(appearance.accent)
+            #if os(watchOS)
+            // As tall as the count beside it, with a finger's target around it.
+            .font(.system(size: SectionPillHeader.pillHeight - 2, weight: .regular))
+            .frame(width: SectionPillHeader.pillHeight, height: SectionPillHeader.pillHeight)
+            .padding(8)
+            .contentShape(Rectangle())
+            #else
             .padding(4)
             .contentSurface()
+            #endif
             .onTapGesture {
                 Settings.shared.hapticFeedback()
                 withAnimation { isExpanded.wrappedValue.toggle() }
             }
+            .padding(WatchMetric.pick(0, watch: -8))
             .accessibilityLabel(isExpanded.wrappedValue ? String(localized: "Collapse \(title.midSentence)") : String(localized: "Expand \(title.midSentence)"))
             .accessibilityRemoveTraits(.isImage)
             .accessibilityAddTraits(.isButton)
@@ -4414,6 +5633,268 @@ struct SectionHeaderLine<Controls: View>: View {
         #endif
     }
 }
+
+/// A link to a page on the web, and on the watch its words alone: no web page opens there. A tap drew
+/// "URL failed to load. This URL can be viewed on your iPhone" over the whole face (2026-12-15).
+struct WebLink<Label: View>: View {
+    let destination: URL
+    @ViewBuilder let label: () -> Label
+
+    var body: some View {
+        #if os(iOS)
+        Link(destination: destination, label: label)
+        #else
+        label()
+        #endif
+    }
+}
+
+#if os(watchOS)
+/// A watch tab's navigation. A stack, because `navigationDestination` (`pushDestination`, the letters'
+/// `arabicDoorDestination`) does nothing inside a `NavigationView`: every tile that opened a page by
+/// writing a door was dead on the wrist, with no warning anywhere (2026-12-15).
+struct WatchTabNavigation<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if #available(watchOS 9.0, *) {
+            NavigationStack { content().watchTabRoot() }
+        } else {
+            NavigationView { content().watchTabRoot() }
+        }
+    }
+}
+
+/// The four tab dots at the bottom of the screen, shown on a tab's own first page only. They stay up over
+/// whatever a tab has pushed, and never fade, so a surah was read with its last line under them
+/// (2026-12-15); a page deeper they point at nothing the reader is choosing between.
+final class WatchTabDots: ObservableObject {
+    static let shared = WatchTabDots()
+    /// The tabs whose first page has a page over it.
+    @Published private(set) var covered: Set<Int> = []
+
+    func set(_ tab: Int, covered isCovered: Bool) {
+        guard covered.contains(tab) != isCovered else { return }
+        if isCovered { covered.insert(tab) } else { covered.remove(tab) }
+    }
+}
+
+private struct WatchTabIndexKey: EnvironmentKey { static let defaultValue: Int? = nil }
+
+extension EnvironmentValues {
+    /// Which tab a watch page belongs to (the app's root sets it).
+    var watchTabIndex: Int? {
+        get { self[WatchTabIndexKey.self] }
+        set { self[WatchTabIndexKey.self] = newValue }
+    }
+}
+
+private struct WatchTabRoot: ViewModifier {
+    @Environment(\.watchTabIndex) private var tab
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if let tab { WatchTabDots.shared.set(tab, covered: false) } }
+            .onDisappear { if let tab { WatchTabDots.shared.set(tab, covered: true) } }
+    }
+}
+
+extension View {
+    /// This is a tab's first page: the tab dots show over it, and not over what it pushes.
+    func watchTabRoot() -> some View { modifier(WatchTabRoot()) }
+
+    /// The tab dots of a paging `TabView`, hidden while `tab` is a page deep.
+    func watchTabDots(for tab: Int) -> some View { modifier(WatchTabDotsStyle(tab: tab)) }
+}
+
+/// Its own modifier, so a push re-evaluates this and not the app's whole root.
+private struct WatchTabDotsStyle: ViewModifier {
+    @ObservedObject private var dots = WatchTabDots.shared
+    let tab: Int
+
+    func body(content: Content) -> some View {
+        content.tabViewStyle(.page(indexDisplayMode: dots.covered.contains(tab) ? .never : .automatic))
+    }
+}
+
+/// Which groups of a long index are open (`WatchIndexGroup`). Until the reader taps one, the index's
+/// own first choice is: the first group, or the chapter a course has reached.
+struct WatchOpenGroups {
+    private var chosen: Set<String>?
+
+    func contains(_ id: String, first: String?) -> Bool {
+        chosen?.contains(id) ?? (id == first)
+    }
+
+    mutating func toggle(_ id: String, first: String?) {
+        var open = chosen ?? Set([first].compactMap { $0 })
+        if open.remove(id) == nil { open.insert(id) }
+        chosen = open
+    }
+}
+
+/// One group of a long index, on the watch: a row that opens its pages in place. Pillars & Beliefs is
+/// sixty pages, thirteen screens of them in one run with no search; as groups it is two.
+struct WatchIndexGroup<Rows: View>: View {
+    let title: String
+    var systemImage: String? = nil
+    let count: Int
+    /// How many of a course's lessons are done, said under the name once there is one.
+    var doneCount = 0
+    let isOpen: Bool
+    let toggle: () -> Void
+    @ViewBuilder let rows: () -> Rows
+
+    var body: some View {
+        Section {
+            Button {
+                Settings.shared.hapticFeedback()
+                withAnimation(.easeInOut(duration: 0.22)) { toggle() }
+            } label: {
+                HStack(spacing: WatchScreen.chipGap) {
+                    if let systemImage { AccentIconChip(systemImage: systemImage) }
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(.primary)
+                            .multilineTextAlignment(.leading)
+                        if doneCount > 0 {
+                            Text("\(doneCount) of \(count) done")
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if doneCount == 0 {
+                        Text(verbatim: count.formatted())
+                            .font(.footnote)
+                            .monospacedDigit()
+                            .foregroundColor(.secondary)
+                    }
+
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundColor(.secondary)
+                        .rotationEffect(.degrees(isOpen ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityValue(isOpen ? Text("Expanded") : Text("Collapsed"))
+
+            if isOpen { rows() }
+        }
+    }
+}
+
+/// One page in an index, on the watch: its mark (a symbol chip, a lesson's number), its name, and its
+/// Arabic name at the far edge while the two fit on one line, under it when not. Every index draws
+/// this row (the Islam tab, the tajweed pages, the grammar lessons, the guides), so a list of pages
+/// looks the same wherever it opens. The phone's caption under the title stays on the phone: the page
+/// it describes is one tap away, and it made each row a third of the screen.
+struct WatchIndexRow<Mark: View>: View {
+    @Environment(\.appearance) private var appearance
+
+    let title: String
+    let arabic: String?
+    /// A short read-out under the name ("9 min").
+    let detail: String?
+    let mark: Mark
+
+    init(_ title: String, arabic: String? = nil, detail: String? = nil, @ViewBuilder mark: () -> Mark) {
+        self.title = title
+        self.arabic = arabic
+        self.detail = detail
+        self.mark = mark()
+    }
+
+    var body: some View {
+        HStack(spacing: WatchScreen.chipGap) {
+            mark
+
+            VStack(alignment: .leading, spacing: 0) {
+                if let arabic, !arabic.isEmpty {
+                    BesideOrBelow(spacing: 6, lineSpacing: 0) {
+                        name
+                    } value: {
+                        Text(arabic)
+                            .font(appearance.islamArabicFont(base: 13, relativeTo: .footnote))
+                            .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                            .foregroundColor(appearance.accent)
+                            .lineLimit(1)
+                            .accessibilityHidden(true)
+                    }
+                } else {
+                    name
+                }
+
+                if let detail {
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        Text(title)
+            .font(.caption2)
+            .foregroundColor(.primary)
+            .multilineTextAlignment(.leading)
+    }
+}
+
+extension WatchIndexRow where Mark == EmptyView {
+    /// A page inside an open group, whose row carries the symbol.
+    init(_ title: String, arabic: String? = nil) {
+        self.init(title, arabic: arabic, detail: nil) { EmptyView() }
+    }
+}
+
+extension WatchIndexRow where Mark == AccentIconChip {
+    init(_ title: String, systemImage: String, arabic: String? = nil, detail: String? = nil) {
+        self.init(title, arabic: arabic, detail: detail) { AccentIconChip(systemImage: systemImage) }
+    }
+}
+
+/// A lesson's number in an index row, a check once it is done: the size of the symbol chip, quieter.
+struct WatchLessonMark: View {
+    @Environment(\.appearance) private var appearance
+
+    let number: Int?
+    let done: Bool
+
+    var body: some View {
+        Group {
+            if done {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundColor(.white)
+            } else {
+                Text(number.map { String($0).localizedDigits } ?? "")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(appearance.accent)
+            }
+        }
+        .frame(width: WatchScreen.chipSize, height: WatchScreen.chipSize)
+        .background(
+            RoundedRectangle(cornerRadius: WatchScreen.chipSize * 0.28, style: .continuous)
+                .fill(appearance.accent.opacity(done ? 0.85 : 0.18))
+        )
+        .accessibilityHidden(!done)
+        .accessibilityLabel(done ? String(localized: "Done") : "")
+    }
+}
+#endif
 
 /// A header's trailing text action ("Clear All", "Attach", "Put Out All"): caption-semibold accent
 /// text with an optional symbol, in title case (the Health app's "Edit" beside a header), with the
@@ -4532,6 +6013,7 @@ struct AccentChipButtonStyle: ButtonStyle {
             .padding(.vertical, 5)
             .background(Capsule().fill(filled ? tint : tint.opacity(0.12)))
             .contentShape(Capsule())
+            .pointerHighlight(Capsule())
             .opacity(configuration.isPressed ? 0.6 : (isEnabled ? 1 : 0.5))
     }
 }
@@ -4567,19 +6049,29 @@ struct GlassActionButtonStyle: ButtonStyle {
     /// How much of the accent the primary's glass carries.
     static let tint: Double = 0.16
 
+    /// The capsule's least height: 50 pt on the phone, 36 on the watch, where 50 is a quarter of the face.
+    #if os(watchOS)
+    static let standardHeight: CGFloat = 36
+    private static let sidePadding: CGFloat = 10
+    #else
+    static let standardHeight: CGFloat = 50
+    private static let sidePadding: CGFloat = 16
+    #endif
+
     var tinted = true
-    var minHeight: CGFloat = 50
+    var minHeight: CGFloat = GlassActionButtonStyle.standardHeight
     var cornerRadius: CGFloat? = nil
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundColor(appearance.accent)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Self.sidePadding)
             .frame(maxWidth: .infinity)
             .frame(minHeight: minHeight)
             .contentShape(Rectangle())
             .conditionalGlassEffect(useColor: tinted ? Self.tint : nil, cornerRadius: cornerRadius)
+            .pointerHighlight(RoundedRectangle(cornerRadius: cornerRadius ?? minHeight / 2, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.5)
     }
 }
@@ -4590,7 +6082,7 @@ extension ButtonStyle where Self == GlassActionButtonStyle {
 
     /// The call to action at a height of its own, squared off to sit with a block of tiles, or
     /// untinted as the second choice under a primary.
-    static func glassAction(tinted: Bool = true, minHeight: CGFloat = 50,
+    static func glassAction(tinted: Bool = true, minHeight: CGFloat = GlassActionButtonStyle.standardHeight,
                             cornerRadius: CGFloat? = nil) -> GlassActionButtonStyle {
         GlassActionButtonStyle(tinted: tinted, minHeight: minHeight, cornerRadius: cornerRadius)
     }
@@ -4635,22 +6127,40 @@ struct ColumnLayoutMigration: ViewModifier {
     /// only records (there is nothing to carry across on the way in).
     @State private var reconciled: Bool?
 
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: columns) { _ in reconcile() }
-            .onChange(of: scenePhase) { _ in reconcile() }
-            .onAppear { reconcile() }
+    /// The layout and the phase together, handed to `reconcile` as they are NOW. An `onChange` closure
+    /// is the view's from before the change: reading `columns` there answered the old layout, so on the
+    /// tab on screen nothing was carried until the NEXT resize, which then carried the wrong way. A
+    /// window widened over Al-Baqarah came back on Al-Fatihah and saved that as the last read
+    /// (2026-12-16; the other tabs appear again after a resize, and `onAppear` covered them).
+    private struct Now: Equatable {
+        let columns: Bool
+        let phase: ScenePhase
     }
 
-    private func reconcile() {
-        guard scenePhase != .background else { return }
+    /// The newest pass's `migrate`, for the same reason: the old one belongs to a tab that still reads
+    /// its old width (the Hadith tab asks for it again before it reopens the book).
+    private final class Latest {
+        var migrate: (Bool) -> Void = { _ in }
+    }
+    @State private var latest = Latest()
+
+    func body(content: Content) -> some View {
+        let now = Now(columns: columns, phase: scenePhase)
+        latest.migrate = migrate
+        return content
+            .onChange(of: now) { reconcile($0) }
+            .onAppear { reconcile(now) }
+    }
+
+    private func reconcile(_ now: Now) {
+        guard now.phase != .background else { return }
         guard let previous = reconciled else {
-            reconciled = columns
+            reconciled = now.columns
             return
         }
-        guard previous != columns else { return }
-        reconciled = columns
-        migrate(columns)
+        guard previous != now.columns else { return }
+        reconciled = now.columns
+        latest.migrate(now.columns)
     }
 }
 

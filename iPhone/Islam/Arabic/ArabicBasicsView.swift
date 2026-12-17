@@ -32,12 +32,31 @@ struct ArabicTopicLinkLabel: View {
     /// A symbol at the trailing edge in place of a link's chevron, for a row that is a Button (the
     /// search's scroll-to rows draw the "to the section" arrow).
     var trailingSymbol: String? = nil
+    /// A plate wide enough for a whole WORD or two at one size, where the square badge shrinks each to
+    /// fit and no two rows agree. For a page whose every row is a word to read (Arabic Practice).
+    var wideSpecimen = false
+    /// What the reader does next on that page ("Continue: Long Alif"), under the caption in the accent.
+    var nextStep: String? = nil
 
     #if os(watchOS)
-    private static let tileSide: CGFloat = 34
+    private static let tileSide: CGFloat = 26
     #else
     private static let tileSide: CGFloat = 46
     #endif
+
+    /// The wide plate grows with the words beside it, as far as a phone's row has room for.
+    @ScaledMetric(relativeTo: .body) private var plateScale: CGFloat = 1
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private var plateSize: CGSize {
+        guard wideSpecimen else { return CGSize(width: Self.tileSide, height: Self.tileSide) }
+        let scale = min(max(plateScale, 1), 1.25)
+        return CGSize(width: WatchMetric.pick(88, watch: 48) * scale, height: WatchMetric.pick(56, watch: 30) * scale)
+    }
+    /// On the wide plate a letter by itself is drawn larger than a word, so the two fill it alike.
+    private var specimenSize: CGFloat {
+        guard wideSpecimen else { return WatchMetric.pick(24, watch: 17) }
+        return specimen.unicodeScalars.count <= 2 ? WatchMetric.pick(36, watch: 22) : WatchMetric.pick(27, watch: 17)
+    }
 
     /// `.dotted` in the reader's face: only when that face keeps a final yaa's dots.
     private var dottedUsesReaderFace: Bool {
@@ -72,46 +91,76 @@ struct ArabicTopicLinkLabel: View {
         }
     }
 
-    var body: some View {
-        HStack(alignment: .center, spacing: 12) {
-            Text(specimen)
-                .font(arabicFont(base: 24, relativeTo: .title2))
-                .arabicFontDesign(custom: usesCustomFace)
-                .foregroundColor(settings.accentColor.color)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .frame(width: Self.tileSide, height: Self.tileSide)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(settings.accentColor.color.opacity(0.12))
-                )
+    private var stacksPlate: Bool { wideSpecimen && dynamicTypeSize.isAccessibilitySize }
 
-            VStack(alignment: .leading, spacing: 2) {
-                if let eyebrow {
-                    Text(eyebrow.localizedUppercase)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(settings.accentColor.color)
-                        .lineLimit(1)
-                }
+    private var plate: some View {
+        Text(specimen)
+            .font(arabicFont(base: specimenSize, relativeTo: .title2))
+            .arabicFontDesign(custom: usesCustomFace)
+            .foregroundColor(settings.accentColor.color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .padding(.horizontal, wideSpecimen ? WatchMetric.pick(8, watch: 3) : 0)
+            .frame(width: plateSize.width, height: plateSize.height)
+            .background(
+                RoundedRectangle(cornerRadius: WatchMetric.pick(12, watch: 7), style: .continuous)
+                    .fill(settings.accentColor.color.opacity(0.12))
+            )
+    }
 
-                Text(title)
-                    .font(.body.weight(.semibold))
-                    .foregroundColor(.primary)
+    private var words: some View {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(2, watch: 0)) {
+            if let eyebrow {
+                Text(eyebrow.localizedUppercase)
+                    .font(WatchMetric.pick(Font.caption2, watch: Font.footnote).weight(.semibold))
+                    .foregroundColor(settings.accentColor.color)
+                    .lineLimit(1)
+            }
 
-                Text(caption)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+            Text(title)
+                .font(WatchMetric.pick(Font.body.weight(.semibold), watch: Font.caption2))
+                .foregroundColor(.primary)
+
+            // The caption stays on the phone, as on every index row of the watch.
+            #if os(iOS)
+            Text(caption)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            #endif
+
+            if let preview {
+                Text(preview)
+                    .font(arabicFont(base: 17, relativeTo: face == .plain || (face == .dotted && !dottedUsesReaderFace) ? .callout : .body))
+                    .arabicFontDesign(custom: usesCustomFace)
+                    .foregroundColor(settings.accentColor.color.opacity(0.85))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .padding(.top, usesArabicFace ? 0 : 2)
+            }
+
+            if let nextStep {
+                Text(nextStep)
+                    .font(.caption.weight(.semibold))
+                    .foregroundColor(settings.accentColor.color)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+            }
+        }
+    }
 
-                if let preview {
-                    Text(preview)
-                        .font(arabicFont(base: 17, relativeTo: face == .plain || (face == .dotted && !dottedUsesReaderFace) ? .callout : .body))
-                        .arabicFontDesign(custom: usesCustomFace)
-                        .foregroundColor(settings.accentColor.color.opacity(0.85))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .padding(.top, usesArabicFace ? 0 : 2)
+    var body: some View {
+        HStack(alignment: .center, spacing: WatchMetric.pick(12, watch: 8)) {
+            // At the accessibility sizes the wide plate stands over the words: beside them it left a
+            // column a word wide.
+            if stacksPlate {
+                VStack(alignment: .leading, spacing: 10) {
+                    plate
+                    words
                 }
+            } else {
+                plate
+                words
             }
 
             if let trailingSymbol {
@@ -122,9 +171,14 @@ struct ArabicTopicLinkLabel: View {
                     .foregroundColor(Color.secondary.opacity(0.6))
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, WatchMetric.pick(4, watch: 0))
+        #if os(iOS)
+        // The line under a row starts at its title, as in Settings. Left to the List it starts at the first
+        // text of the row, the Arabic, which is a different width on every plate.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] + (stacksPlate ? 0 : plateSize.width + 12) }
+        #endif
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(eyebrow.map { "\($0). \(title). \(caption)" } ?? "\(title). \(caption)")
+        .accessibilityLabel([eyebrow, title, caption, nextStep].compactMap { $0 }.joined(separator: ". "))
     }
 }
 
@@ -213,19 +267,19 @@ struct DefaultTashkeelView: View {
 
     private var heroSection: some View {
         Section {
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .top, spacing: WatchMetric.pick(8, watch: 4)) {
                 ForEach(Self.heroPairs, id: \.bare) { pair in
-                    VStack(spacing: 4) {
+                    VStack(spacing: WatchMetric.pick(4, watch: 1)) {
                         // In the reader's face when it dots a final yaa (Abu, 2026-12-09: "Let's not use
                         // basic font if using uthmani/indopak/others"); plain print under the mushaf
                         // face and Hijazi, which drop those dots, and a bare, undotted بى is the
                         // spelling of alif maqSoorah ("baa", not "bee").
                         if bareUsesReaderFace {
-                            heroArabic(pair.bare, base: 28, relativeTo: .title)
+                            heroArabic(pair.bare, base: WatchMetric.pick(28, watch: 20), relativeTo: .title)
                                 .foregroundColor(.secondary)
                         } else {
                             Text(pair.bare)
-                                .font(.title)
+                                .font(WatchMetric.pick(Font.title, watch: .title3))
                                 .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
                                 .foregroundColor(.secondary)
                                 .lineLimit(1)
@@ -233,22 +287,22 @@ struct DefaultTashkeelView: View {
                         }
 
                         Image(systemName: "arrow.down")
-                            .font(.caption.weight(.semibold))
+                            .font(WatchMetric.pick(Font.caption, watch: .system(size: 10)).weight(.semibold))
                             .foregroundStyle(.tertiary)
 
-                        heroArabic(pair.marked, base: 34, relativeTo: .largeTitle)
+                        heroArabic(pair.marked, base: WatchMetric.pick(34, watch: 24), relativeTo: .largeTitle)
                             .foregroundColor(settings.accentColor.color)
 
                         // The three tiles' words are equals: they wrap, never shrink one by one
                         // (Abu, 2026-12-10: "it's chopped").
                         if !settings.hideEnglishInArabicLetters {
                             Text(pair.reading)
-                                .font(.caption.weight(.semibold))
+                                .font(WatchMetric.pick(Font.caption, watch: .caption2).weight(.semibold))
                                 .multilineTextAlignment(.center)
                                 .wrapOnPhone(watchScale: 0.4)
 
                             Text(pair.mark)
-                                .font(.caption2)
+                                .font(WatchMetric.pick(Font.caption2, watch: .footnote))
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
                                 .wrapOnPhone(watchScale: 0.4)
@@ -256,7 +310,7 @@ struct DefaultTashkeelView: View {
                     }
                     // The three tiles one height, top-aligned, whichever word wraps.
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.vertical, 10)
+                    .padding(.vertical, WatchMetric.pick(10, watch: 4))
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(settings.accentColor.color.opacity(0.08))
@@ -267,7 +321,8 @@ struct DefaultTashkeelView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .environment(\.layoutDirection, .rightToLeft)
-            .padding(.vertical, 4)
+            .padding(.vertical, WatchMetric.pick(4, watch: 0))
+            .watchBareRow()
         } footer: {
             Text("Printed bare on top, read as beneath: the vowel letter tells you the mark before it.")
         }
@@ -281,7 +336,7 @@ struct DefaultTashkeelView: View {
             ArticleLead(String(localized: "Tashkeel is optional in written Arabic. The Quran, children's books and learner texts print every mark; almost everything else (books, news, signs, messages) prints none, and the reader supplies them from knowing the word."), eyebrow: String(localized: "IN SHORT"))
 
             Text("Default tashkeel is the small set of marks you can supply WITHOUT knowing the word, because the letters themselves force them. It is the first thing a reader leans on in unmarked text.")
-                .font(.body)
+                .font(.prose)
 
             ArabicExampleRow(
                 arabic: "كتب \u{2190} كَتَبَ",
@@ -477,7 +532,7 @@ struct BaaHaaShapesView: View {
         Section {
             VStack(spacing: 4) {
                 Text(Self.skeleton)
-                    .font(uthmani(64, relativeTo: .largeTitle))
+                    .font(uthmani(WatchMetric.pick(64, watch: 36), relativeTo: .largeTitle))
                     .arabicFontDesign(custom: true)
                     .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
                     .foregroundColor(settings.accentColor.color)
@@ -485,7 +540,7 @@ struct BaaHaaShapesView: View {
                     .minimumScaleFactor(0.4)
 
                 Text("a baa shape joined onto a haa shape, with the dots removed")
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -500,7 +555,7 @@ struct BaaHaaShapesView: View {
             ArticleLead(String(localized: "Five letters share the baa shape at the start of a word (ب ت ث ن ي), and three share the haa shape (ج ح خ). Join any of the first onto any of the second and you get this one outline, fifteen ways."), eyebrow: String(localized: "IN SHORT"))
 
             Text("In the mushaf's hand the first letter does not sit beside the haa on the line. It rides above it as a small hook, which is why the pair is hard to recognize from the two letters you learned separately. Only the dots tell the fifteen apart: the dots on the hook belong to the first letter, and the dot in or over the bowl belongs to the second.")
-                .font(.body)
+                .font(.prose)
         }
     }
 
@@ -526,13 +581,13 @@ struct BaaHaaShapesView: View {
 
                         ForEach(Self.haaShaped, id: \.letter) { haa in
                             Text(baa.letter + haa.letter + Self.tatweel)
-                                .font(uthmani(34, relativeTo: .largeTitle))
+                                .font(uthmani(WatchMetric.pick(34, watch: 22), relativeTo: .largeTitle))
                                 .arabicFontDesign(custom: true)
                                 .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.4)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 6)
+                                .padding(.vertical, WatchMetric.pick(6, watch: 2))
                                 .accessibilityLabel("\(baa.name) joined to \(haa.name)")
                         }
                     }
@@ -774,7 +829,7 @@ struct LaamAlifShapesView: View {
                                 header: String(localized: "WHEN THE ALIF IS NOT READ AS AA"), icon: "speaker.slash",
                                 footer: String(localized: "The shape is the same in each. The marks on the laam and the alif say what the alif does."))
                     caseSection(Self.noShape,
-                                header: String(localized: "SOUNDS LIKE LAA, BUT NO LAAM ALIF"), icon: "character",
+                                header: String(localized: "SOUNDS LIKE LAA, BUT NO LAAM ALIF"), icon: "ear",
                                 footer: String(localized: "The shape needs a full alif written after the laam. A small alif, a dotless yaa or no alif at all leaves the laam in its usual shape."))
                     quranSection
                     alphabetSection
@@ -847,7 +902,7 @@ struct LaamAlifShapesView: View {
                 .environment(\.layoutDirection, .rightToLeft)
 
                 Text("laam joined onto alif, as one shape")
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -863,7 +918,7 @@ struct LaamAlifShapesView: View {
             ArticleLead(String(localized: "When laam (ل) is followed by alif (ا), the two must be written as one joined shape: لا. It is the only compulsory ligature in Arabic script (writing them side by side unjoined is considered incorrect), which is why it is taught alongside the alphabet."), eyebrow: String(localized: "IN SHORT"))
 
             Text("The sound does not change: read it as laam, then the long alif. Order matters, though: the definite article ٱل is alif then laam, so no ligature forms there. Only when the alif comes second does the laam fold over it.")
-                .font(.body)
+                .font(.prose)
         }
     }
 
@@ -887,8 +942,8 @@ struct LaamAlifShapesView: View {
         }
         // The sum's tiles one height, whichever name wraps.
         .frame(maxHeight: .infinity)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, WatchMetric.pick(10, watch: 2))
+        .padding(.vertical, WatchMetric.pick(6, watch: 3))
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(lit ? 0.16 : 0.06)))
         .environment(\.layoutDirection, .leftToRight)
     }
@@ -955,6 +1010,8 @@ struct LaamAlifShapesView: View {
                 positionTile("\u{0640}\u{0644}\u{0627}", title: String(localized: "Joined From Before"),
                              note: String(localized: "After a letter that joins on to it"))
             }
+            // Both tiles as tall as the taller, whichever note runs longer.
+            .fixedSize(horizontal: false, vertical: true)
             .environment(\.layoutDirection, .rightToLeft)
             .padding(.vertical, 4)
             .id("position")
@@ -987,7 +1044,7 @@ struct LaamAlifShapesView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(accent.opacity(0.08)))
         .environment(\.layoutDirection, .leftToRight)
@@ -1134,7 +1191,7 @@ struct LaamAlifShapesView: View {
             ArticleCallout(
                 String(localized: "Some traditional alphabet lists put لا just before the last letter, as if it were a letter of its own. It is two letters, laam and alif. A long alif has no vowel of its own, so it cannot be said by itself: riding on a laam, it can be named and read."),
                 title: String(localized: "Why Some Alphabet Lists Show It"),
-                systemImage: "textformat.abc")
+                systemImage: "list.bullet.rectangle")
             .id("alphabet")
         }
     }
@@ -1147,34 +1204,51 @@ struct LaamAlifShapesView: View {
 #if os(iOS)
 /// The Arabic Practice resource (Islam tab, 2026-12-01; Abu: "Arabic alphabet practice should be its own
 /// Islamic resource"): the alphabet's PRACTICE shelf, moved out the way Arabic Grammar was the day before.
-/// The Reading Test to start, then the drills, then the tongue twisters, in the alphabet's shelf tiles
-/// (`ArabicShelfRows`), two across as in Arabic Grammar so every title fits whole. A phone screen, like
-/// every page on it.
+/// The Reading Test to start, then the drills, then the tongue twisters. A phone screen, like every page
+/// on it.
+///
+/// Full-width rows, not the alphabet's shelf tiles (Abu, 2026-12-14: "arabic practice looks so chopped").
+/// Two across, each tile was a box inside the section's box, its caption broke mid-phrase, and the Arabic
+/// came out at a different size in every one. A drill here is a word to read, so each row gives its word
+/// a plate wide enough to hold it whole, and the caption a line of its own. The ladder the Reading Test
+/// climbs is the card's drawing (`ReadingLadderArt`).
 struct ArabicPracticeView: View {
-    /// One push for every tile: the tiles of a row share a List row (see `ArabicDoor`).
-    @State private var door: ArabicDoor?
-    /// The Reading Test tile's caption shows the ladder's progress once there is some.
+    /// The ladder and the Reading Test's row show how far the reader has climbed.
     @ObservedObject private var readingProgress = ReadingTestProgress.shared
 
     var body: some View {
         List {
             Group {
-                ResourceHeroSection(Self.hero.folding(.message))
+                ResourceHeroSection(hero.folding(.message).withoutWatermark())
 
                 Section {
-                    ArabicShelfRows(topics: [ArabicTopicCatalog.readingTest], columns: 2, caption: caption) { open($0) }
+                    row(ArabicTopicCatalog.readingTest, caption: readingCaption, nextStep: readingNextStep)
                 } header: {
                     ResourceSectionHeader(String(localized: "START HERE"), icon: "flag", accentTitle: true)
                 }
 
+                InPicturesSection {
+                    NavigationLink(destination: LazyDestination { PracticePicturesView() }) {
+                        PictureDoorLabel(title: String(localized: "Your Practice"),
+                                         caption: String(localized: "The climb, your letters, and the pairs you mix up")) {
+                            ClimbPlate(accent: Settings.shared.accentColor.color,
+                                       progress: Double(readingProgress.passedCount) / Double(max(ReadingTier.all.count, 1)))
+                        }
+                    }
+                }
+
                 Section {
-                    ArabicShelfRows(topics: ArabicTopicCatalog.drills, columns: 2) { open($0) }
+                    ForEach(ArabicTopicCatalog.drills) { topic in
+                        // The vowel drill's own badge is a lone waaw; here it is a word, like its neighbours:
+                        // "noor", whose waaw is a vowel.
+                        row(topic, specimen: topic.id == ArabicTopicCatalog.vowelPractice.id ? "نُور" : nil)
+                    }
                 } header: {
                     ResourceSectionHeader(String(localized: "DRILLS"), count: ArabicTopicCatalog.drills.count, icon: "checklist")
                 }
 
                 Section {
-                    ArabicShelfRows(topics: ArabicTopicCatalog.tongueTwisterTopics, columns: 2) { open($0) }
+                    ForEach(ArabicTopicCatalog.tongueTwisterTopics) { row($0) }
                 } header: {
                     // A section of one has no count (Design Grammar 9b).
                     let count = ArabicTopicCatalog.tongueTwisterTopics.count
@@ -1185,24 +1259,30 @@ struct ArabicPracticeView: View {
         }
         .applyConditionalListStyle()
         .navigationTitle("Arabic Practice")
-        .arabicDoorDestination($door)
     }
 
-    /// A second tap before the first push settles is dropped (the hazard `ArabicView.anyDoorOpen` names).
-    private func open(_ topic: ArabicTopic) {
-        guard door == nil else { return }
-        door = .topic(topic.id)
+    private func row(_ topic: ArabicTopic, specimen: String? = nil, caption: String? = nil, nextStep: String? = nil) -> some View {
+        NavigationLink(destination: LazyDestination { ArabicTopicDestination(id: topic.id) }) {
+            ArabicTopicLinkLabel(specimen: specimen ?? topic.specimen, title: topic.title, caption: caption ?? topic.caption,
+                                 face: topic.face, wideSpecimen: true, nextStep: nextStep)
+        }
     }
 
-    /// The catalogue's caption, but the Reading Test's counts the tiers passed.
-    private func caption(_ topic: ArabicTopic) -> String {
-        guard topic.id == ArabicTopicCatalog.readingTest.id else { return topic.caption }
+    /// The tiers passed once there are some, the catalogue's own line until then.
+    private var readingCaption: String {
         let total = ReadingTier.all.count
         let passed = readingProgress.passedCount
         return passed > 0 ? String(localized: "\(passed) of \(total) tiers passed") : String(localized: "\(total) tiers \u{00B7} letter quiz")
     }
 
-    private static var hero: ResourceHero<EmptyView> {
+    /// The tier the test opens on, in the words of its own button. Nothing once the ladder is climbed.
+    private var readingNextStep: String? {
+        guard let next = readingProgress.nextTier else { return nil }
+        return readingProgress.passedCount == 0 && readingProgress.placement == nil
+            ? String(localized: "Start: \(next.title)") : String(localized: "Continue: \(next.title)")
+    }
+
+    private var hero: ResourceHero<ReadingLadderArt> {
         ResourceHero(
             eyebrow: String(localized: "ARABIC PRACTICE"),
             systemImage: "checklist",
@@ -1214,8 +1294,61 @@ struct ArabicPracticeView: View {
                 ResourceHeroStat("\(ArabicTopicCatalog.drills.count)".localizedDigits, String(localized: "drills")),
             ]
         ) {
-            EmptyView()
+            ReadingLadderArt(steps: ReadingStage.allCases.map { stage in
+                ReadingTier.tiers(in: stage).map { tier in
+                    if readingProgress.record(for: tier).passed { return .passed }
+                    return readingProgress.nextTier == tier ? .next : .ahead
+                }
+            })
         }
+    }
+}
+
+/// The Reading Test's ladder as the card's drawing: one bar a tier, rising from a single letter to a page
+/// with no tashkeel, in the six groups the test teaches them in. The tiers passed are lit, the one to take
+/// next is outlined, the rest wait. Drawing only: the Reading Test's row says the same in words, so
+/// VoiceOver skips it.
+struct ReadingLadderArt: View {
+    enum Step { case passed, next, ahead }
+
+    @Environment(\.appearance) private var appearance
+    /// The stages in order, each with its tiers in order.
+    let steps: [[Step]]
+
+    private static let shortest: CGFloat = 12
+    private static let tallest: CGFloat = 40
+
+    var body: some View {
+        let accent = appearance.accent
+        let bars = steps.enumerated().flatMap { stage, tiers in
+            tiers.indices.map { (step: tiers[$0], endsStage: $0 == tiers.count - 1 && stage < steps.count - 1) }
+        }
+        return HStack(alignment: .bottom, spacing: 3) {
+            ForEach(bars.indices, id: \.self) { index in
+                bar(bars[index].step, height: height(index, of: bars.count), accent: accent)
+                if bars[index].endsStage {
+                    Color.clear.frame(width: 5, height: 1)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(height: Self.tallest, alignment: .bottom)
+        .accessibilityHidden(true)
+    }
+
+    private func height(_ index: Int, of total: Int) -> CGFloat {
+        guard total > 1 else { return Self.tallest }
+        return Self.shortest + (Self.tallest - Self.shortest) * CGFloat(index) / CGFloat(total - 1)
+    }
+
+    private func bar(_ step: Step, height: CGFloat, accent: Color) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 3, style: .continuous)
+        return shape
+            .fill(accent.opacity(step == .passed ? 0.95 : step == .next ? 0.4 : 0.2))
+            .overlay(shape.strokeBorder(accent.opacity(step == .next ? 1 : 0), lineWidth: 1.5))
+            // The ladder runs the card's width on a phone; on a wide card it stops at a bar's good size.
+            .frame(maxWidth: 16)
+            .frame(height: height)
     }
 }
 #endif

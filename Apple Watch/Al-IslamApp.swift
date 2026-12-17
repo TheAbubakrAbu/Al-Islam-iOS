@@ -31,7 +31,7 @@ struct AlIslamApp: App {
         LaunchClock.mark("app init: watch connectivity up")
     }
 
-    private enum WatchTab: Hashable { case adhan, quran, islam, settings }
+    private enum WatchTab: Int { case adhan, quran, islam, settings }
 
     @State private var selectedTab: WatchTab = .adhan
     @State private var didWarm = false
@@ -58,14 +58,15 @@ struct AlIslamApp: App {
             // all four mount under it and the walk below realizes them one by one.
             ZStack {
                 TabView(selection: $selectedTab) {
-                    tabContent { AdhanView() }.tag(WatchTab.adhan)
+                    tabContent(.adhan) { AdhanView() }
 
-                    tabContent { QuranView() }.tag(WatchTab.quran)
+                    tabContent(.quran) { QuranView() }
 
-                    tabContent { IslamView() }.tag(WatchTab.islam)
+                    tabContent(.islam) { IslamView() }
 
-                    tabContent { SettingsView() }.tag(WatchTab.settings)
+                    tabContent(.settings) { SettingsView() }
                 }
+                .watchTabDots(for: selectedTab.rawValue)
                 .task { await mountTabsThenWarm() }
                 #if DEBUG
                 .fullScreenCover(isPresented: Binding(get: { debugRakahCounter && !isLaunching },
@@ -120,13 +121,16 @@ struct AlIslamApp: App {
     }
 
     /// A tab's content, or a clear placeholder while the launch cover's first frame is still pending.
-    @ViewBuilder
-    private func tabContent<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        if tabsMounted {
-            content()
-        } else {
-            Color.clear
+    private func tabContent<Content: View>(_ tab: WatchTab, @ViewBuilder _ content: () -> Content) -> some View {
+        Group {
+            if tabsMounted {
+                content()
+            } else {
+                Color.clear
+            }
         }
+        .environment(\.watchTabIndex, tab.rawValue)
+        .tag(tab)
     }
 
     /// Mount the four tabs once the cover's first frame has committed (at once when there is no cover),
@@ -165,6 +169,7 @@ struct AlIslamApp: App {
             Task { @MainActor in
                 await AppReveal.waitUntilRevealed()
                 quranData.ensureLoading()
+                QuranTranslationStore.shared.start()
             }
         }
 

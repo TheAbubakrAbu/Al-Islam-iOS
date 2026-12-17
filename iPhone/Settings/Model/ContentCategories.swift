@@ -109,14 +109,15 @@ struct ContentCategory: Identifiable {
             measure: { $0.countedFiles("reflections.json").measure(String(localized: "saved reflection"), String(localized: "saved reflections")) { $0 == 1 ? String(localized: "1 saved reflection") : String(localized: "\($0) saved reflections") } }),
         ContentCategory(
             id: "activity", title: String(localized: "Activity and Streaks"), systemImage: "flame.fill",
-            keys: [], files: ["activity-log.json", "activity-log-watch.json"], summaryRank: nil,
+            keys: [], files: ["activity-log.json", "activity-log-watch.json", "usage-log.json"], summaryRank: nil,
             measure: { $0.countedFiles("activity-log.json", "activity-log-watch.json").measure(String(localized: "active day"), String(localized: "active days")) { $0 == 1 ? String(localized: "1 active day") : String(localized: "\($0) active days") } }),
         ContentCategory(
             id: "learning", title: String(localized: "Learning Progress"), systemImage: "graduationcap.fill",
             keys: ["readingTestProgress", "readingTestPlacement", "readingTestMissed", "readingTestSpeedBest",
                    "tajweedTestProgress", "tajweedTestPlacement", "tajweedTestMissed", "tajweedTestSpeedBest",
                    "quranWordsProgress", "quranWordsPlacement", "quranWordsMissed", "quranWordsSpeedBest", "quranWordsKnown",
-                   "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak", "duaSessionProgressData"],
+                   "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak", "letterQuizTallyData",
+                   "duaSessionProgressData"],
             files: [], summaryRank: 8,
             measure: { snapshot in
                 let lessons = snapshot.counted("tajweedLessonsDone") + snapshot.counted("grammarLessonsDone")

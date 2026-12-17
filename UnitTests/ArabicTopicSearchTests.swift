@@ -130,4 +130,98 @@ final class ArabicTopicSearchTests: XCTestCase {
         XCTAssertEqual(ids("drill"), ["vowelPractice", "waslStart", "waslTanween", "waslReadOn", "tongueTwisters",
                                       "letterCombinations"])
     }
+
+    // MARK: - Header icons
+
+    /// Symbols that ARE a letter, a digit or a sign of type with nothing round them. Fine in a chip or a
+    /// menu, where the chip or the column says it is an icon; never beside a header's title.
+    private static let bareGlyphs: Set<String> = [
+        "character", "character.ar", "character.cursor.ibeam", "character.phonetic", "characters.uppercase",
+        "characters.lowercase", "abc", "number", "percent", "textformat", "textformat.ar", "textformat.abc",
+        "textformat.alt", "textformat.123", "textformat.12", "textformat.size", "textformat.size.ar",
+        "textformat.size.larger", "textformat.size.smaller", "textformat.superscript", "textformat.subscript",
+        "textformat.abc.dottedunderline", "textformat.characters", "textformat.numbers", "pencil.tip",
+    ]
+
+    /// "A STANDARD ARABIC LETTERS" (Abu, 2026-12-14: "the A just looks like its a text instead of sf
+    /// symbol"): no section header, hero card or callout in the app may lead with a bare letter or digit.
+    /// Reads the app's own source, so a header added anywhere is held to it.
+    func testNoHeaderDrawsABareGlyph() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("iPhone")
+        let files = try XCTUnwrap(FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil))
+        var read = 0
+        for case let file as URL in files where file.pathExtension == "swift" {
+            for symbol in try Self.headerSymbols(in: String(contentsOf: file, encoding: .utf8)) {
+                read += 1
+                XCTAssertFalse(Self.bareGlyphs.contains(symbol),
+                               "\(file.lastPathComponent): a header leads with \"\(symbol)\", which reads as text. Use one of HeaderSymbol's.")
+            }
+        }
+        // Guards the scan itself: a renamed header type would pass by matching nothing.
+        XCTAssertGreaterThan(read, 500)
+    }
+
+    /// The scan finds a header's symbol in each of the ways the app writes one, the first being the line
+    /// that drew the stray A: a helper's default, which no header call spells out.
+    func testTheHeaderScanReadsEveryWayASymbolIsWritten() throws {
+        for source in [#"func countedLetterSection(_ title: String, icon: String = "character","#,
+                       #"ResourceSectionHeader(String(localized: "RAKAHS"), icon: "character")"#,
+                       #"SectionPillHeader(title: "HADITH (\(label))", count: 2, icon: "character")"#,
+                       #"ResourceHero(eyebrow: "A, B", systemImage: "character", headline: "")"#,
+                       #"ResourceSectionHeader("X", icon: isOn ? "flag" : "character")"#] {
+            XCTAssertTrue(try Self.headerSymbols(in: source).contains("character"), source)
+        }
+        // A chip or a menu row may wear one: its label is not a header's.
+        XCTAssertEqual(try Self.headerSymbols(in: #"Label("Sort", systemImage: "textformat")"#), [])
+    }
+
+    /// Every symbol a source file gives a header: `icon:`, which only the app's headers and the helpers that
+    /// build them are labelled with, anywhere; and `systemImage:` inside a header's, a hero card's or a
+    /// callout's own call.
+    private static func headerSymbols(in source: String) throws -> [String] {
+        let text = source as NSString
+        let whole = NSRange(location: 0, length: text.length)
+        let call = try NSRegularExpression(pattern: #"\b\w*(?:Header|Hero|HeroSection|ArticleCallout)\("#)
+        let icon = try NSRegularExpression(pattern: #"\bicon:[^,)\n]*"#)
+        let image = try NSRegularExpression(pattern: #"\bsystemImage:[^,)\n]*"#)
+        let literal = try NSRegularExpression(pattern: #""([a-z0-9.]+)""#)
+
+        var values = icon.matches(in: source, range: whole).map(\.range)
+        for match in call.matches(in: source, range: whole) {
+            values += image.matches(in: source, range: arguments(of: text, from: NSMaxRange(match.range))).map(\.range)
+        }
+        return values.flatMap { value in
+            literal.matches(in: source, range: value).map { text.substring(with: $0.range(at: 1)) }
+        }
+    }
+
+    /// The headers whose symbol comes from data rather than from the call, and that each one exists.
+    func testTheCataloguesHeaderIconsArePictures() {
+        var icons = ArabicTopicCatalog.shelves.map(\.systemImage)
+        icons += ReadingStage.allCases.map(\.systemImage)
+        icons += TajweedTopic.Group.allCases.map(\.systemImage)
+        icons += [HeaderSymbol.arabicLetters, HeaderSymbol.arabicNumbers, HeaderSymbol.marks]
+        for icon in icons {
+            XCTAssertFalse(Self.bareGlyphs.contains(icon), icon)
+            XCTAssertNotNil(UIImage(systemName: icon), "\(icon) is not a symbol on this system")
+        }
+    }
+
+    /// The range of a call's arguments: from just past its opening parenthesis to the one that closes it,
+    /// stepping over strings.
+    private static func arguments(of text: NSString, from start: Int) -> NSRange {
+        var depth = 1, index = start, inString = false
+        while index < text.length, depth > 0 {
+            switch text.character(at: index) {
+            case 0x5C: index += 1
+            case 0x22: inString.toggle()
+            case 0x28 where !inString: depth += 1
+            case 0x29 where !inString: depth -= 1
+            default: break
+            }
+            index += 1
+        }
+        return NSRange(location: start, length: min(index, text.length) - start)
+    }
 }

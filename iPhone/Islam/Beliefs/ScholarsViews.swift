@@ -220,7 +220,7 @@ struct ScholarEntry: View {
             }
 
             Text(verbatim: description)
-                .font(.body)
+                .font(.prose)
                 .fixedSize(horizontal: false, vertical: true)
 
             if !books.isEmpty {

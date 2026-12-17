@@ -193,6 +193,15 @@ final class HadithUserData: ObservableObject {
         persistBookmarks()
     }
 
+    /// A deleted note put back (its Undo). Not over a note written since, and not onto a hadith whose
+    /// bookmark has gone since.
+    func restoreNote(_ note: String, slug: String, idInBook: Int) {
+        guard let index = bookmarks.firstIndex(where: { $0.slug == slug && $0.idInBook == idInBook }),
+              (bookmarks[index].note ?? "").isEmpty else { return }
+        bookmarks[index].note = note
+        persistBookmarks()
+    }
+
     // MARK: Highlights (the bookmarked-ayah rule: a highlight is a color ON a bookmark)
 
     func highlight(slug: String, idInBook: Int) -> AyahHighlightColor? {
@@ -612,6 +621,7 @@ final class HadithStore: ObservableObject {
                                      englishPreview: String(hadith.english.text.prefix(140)),
                                      viewedAt: Date(), chapterId: hadith.chapterId))
         ActivityLog.shared.record(.hadith)
+        UsageLog.count(.hadithBook(book.slug))
     }
 
     func recordLastRead(book: HadithCatalogBook, hadith: HadithBookData.Hadith) {

@@ -146,6 +146,11 @@ final class NowPlayingState: ObservableObject {
                 surahQueue: player.surahQueue
             )
             if next != self.snapshot { self.snapshot = next }
+            if next.isPlaying, let surah = next.currentSurahNumber {
+                UsageLog.begin(.listening(surah: surah, reciter: next.nowPlayingReciter ?? ""))
+            } else {
+                UsageLog.end(.listening)
+            }
         }
     }
 
@@ -1292,7 +1297,8 @@ final class QuranPlayer: ObservableObject {
                 ayahNumber: a - 1,
                 continueRecitation: continueRecitationFromAyah,
                 continueScope: scope,
-                repeatCount: repeatCountToKeep
+                repeatCount: repeatCountToKeep,
+                surahPasses: surahPassesLeft
             )
             if continueRecitationFromAyah { continueBound = bound }
         }
@@ -1491,6 +1497,7 @@ final class QuranPlayer: ObservableObject {
         // from a finished recitation would otherwise decide how the next Play From Ayah ends.
         continueScope = .surah
         continueBound = nil
+        surahPassesLeft = 0
         // A next-ayah download still in flight belongs to the recitation being stopped.
         continueToken = UUID()
         continueAwaitedPosition = nil
@@ -1664,7 +1671,15 @@ final class QuranPlayer: ObservableObject {
         return total == Self.infiniteRepeat ? " (x\(index)/\u{221E})" : " (x\(index)/\(total))"
     }
 
+    /// Who is heard: the reciter, the voice reading the meaning ("Urdu: Shamshad Ali Khan"), or both.
     private func ayahNowPlayingReciterName(for reciter: Reciter) -> String {
+        guard !isPlayingBismillah, let voice = meaningVoice else { return recitationReciterName(for: reciter) }
+        return settings.translationVoiceArabicFirst
+            ? recitationReciterName(for: reciter) + " + " + voice.languageName
+            : "\(voice.languageName): \(voice.reader ?? voice.translation)"
+    }
+
+    private func recitationReciterName(for reciter: Reciter) -> String {
         if reciter.defaultToMinshawi {
             return Reciter.minshawiAyahFallbackName
         }
@@ -1706,6 +1721,10 @@ final class QuranPlayer: ObservableObject {
             presentPlaybackFailure(String(localized: "This surah could not be found. Please select a valid surah and try again."))
             return false
         }
+
+        // With a voice reading the meaning, the surah plays ayah by ayah. Not a resumed surah: its place is a
+        // time in the reciter's own file of it.
+        if !certainReciter, playSurahWithMeaning(surahNumber: surahNumber, repeatCount: repeatCount) { return true }
 
         // Every guard BEFORE any state changes: the state used to be switched to the new surah first,
         // so a failed Play (a reciter who never recorded it, offline with nothing on disk) left the
@@ -1757,6 +1776,7 @@ final class QuranPlayer: ObservableObject {
         // (it would animate the whole observing List, not just the now-playing inset).
         currentSurahNumber = surahNumber
         currentAyahNumber = nil
+        surahPassesLeft = 0
         isPlayingSurah = true
         isPlayingBismillah = false
         // A range this surah replaces is over (see `resetCustomRangeState`).
@@ -1894,7 +1914,7 @@ final class QuranPlayer: ObservableObject {
                     self.onSurahItemReady(surahNumber: surahNumber, surahName: surahName, reciter: reciter, certainReciter: certainReciter, skipSurah: skipSurah)
                 case .failed:
                     // A cached copy that cannot play goes, so the next play fetches afresh.
-                    PlaybackAudioCache.shared.discardCopy(at: (itm.asset as? AVURLAsset)?.url)
+                    PlaybackAudioCache.shared.discardCopies(of: itm)
                     // Only a CONNECTIVITY-shaped failure is the reactive offline signal (the reachability
                     // flag can miss captive/portal states, so those still offer downloaded reciters). A
                     // missing file (404) on a healthy connection must say so instead - the old blanket
@@ -1951,30 +1971,7 @@ final class QuranPlayer: ObservableObject {
                 return
             }
 
-            if self.playNextQueuedSurahIfAvailable(certainReciter: certainReciter) {
-                return
-            }
-
-            // At the ends of the mushaf (surah 114 going forward, surah 1 going backward) there is nothing
-            // to continue to. playNext/PreviousSurah just return there, which left the player sitting at
-            // the end of the item with `isPlaying` still true - a stuck now-playing bar and a disabled idle
-            // timer. Recitation is over: stop properly.
-            switch self.settings.reciteType {
-            case "Continue to Previous":
-                if let n = self.currentSurahNumber, n > 1 {
-                    self.playPreviousSurah(certainReciter: certainReciter)
-                } else {
-                    self.stop()
-                }
-            case "End Recitation":
-                self.stop()
-            default:
-                if let n = self.currentSurahNumber, n < 114 {
-                    self.playNextSurah(certainReciter: certainReciter)
-                } else {
-                    self.stop()
-                }
-            }
+            self.moveOn(fromSurah: self.currentSurahNumber, certainReciter: certainReciter)
         }
         notificationObservers.append(obs)
 
@@ -1983,6 +1980,32 @@ final class QuranPlayer: ObservableObject {
             let interval = CMTime(seconds: 1, preferredTimescale: 1)
             surahTimeObserver = p.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] _ in
                 self?.maybePrewarmNextSurah(certainReciter: certainReciter)
+            }
+        }
+    }
+
+    /// What follows a surah that has played its last pass: the queue, then `reciteType`.
+    private func moveOn(fromSurah number: Int?, certainReciter: Bool) {
+        if playNextQueuedSurahIfAvailable(certainReciter: certainReciter) { return }
+
+        // At the ends of the mushaf (surah 114 going forward, surah 1 going backward) there is nothing
+        // to continue to. playNext/PreviousSurah just return there, which left the player sitting at
+        // the end of the item with `isPlaying` still true - a stuck now-playing bar and a disabled idle
+        // timer. Recitation is over: stop properly.
+        switch settings.reciteType {
+        case "Continue to Previous":
+            if let number, number > 1 {
+                playPreviousSurah(certainReciter: certainReciter)
+            } else {
+                stop()
+            }
+        case "End Recitation":
+            stop()
+        default:
+            if let number, number < 114 {
+                playNextSurah(certainReciter: certainReciter)
+            } else {
+                stop()
             }
         }
     }
@@ -2177,7 +2200,8 @@ final class QuranPlayer: ObservableObject {
         isBismillah: Bool = false,
         continueRecitation: Bool = false,
         continueScope: ContinueScope = .surah,
-        repeatCount: Int = 1
+        repeatCount: Int = 1,
+        surahPasses: Int = 0
     ) -> Bool {
         installAudioInfrastructureIfNeeded()
         pendingRepeatFetch = nil
@@ -2197,6 +2221,9 @@ final class QuranPlayer: ObservableObject {
             presentPlaybackFailure(String(localized: "The selected reciter could not be found. Please choose another reciter in settings."))
             return false
         }
+
+        // A whole surah only where the caller says so: an ayah played after one is an ayah.
+        surahPassesLeft = surahPasses
 
         // Playback is unconditional: the Minshawi-substitution heads-up is a SELECTION-time notice
         // (`needsMinshawiFallbackNotice(for:)`), so pressing play never opens a dialog.
@@ -2335,6 +2362,7 @@ final class QuranPlayer: ObservableObject {
             return
         }
         playbackReciter = reciter
+        surahPassesLeft = 0
 
         let perAyah = max(1, repeatPerAyah)
         // "Forever" builds ONE pass and wraps round it (never a sequence of Int.max passes).
@@ -2375,8 +2403,9 @@ final class QuranPlayer: ObservableObject {
         // first ayah is fetched before playback starts, the rest in order behind it, and each item of
         // the queue is built from the local copy. The old queue made a fresh streamed item for every
         // repetition, which downloaded the same ayah again each time.
-        if repeats, !streamIfUncached,
-           let remote = ayahFileToFetch(forSurah: firstSurah, reciter: reciter, ayahNumber: first.ayahNumber, isBismillah: first.isBismillah) {
+        // So does an ayah joined to its meaning (`ayahParts`): both files have to be on disk to join them.
+        let firstFiles = ayahFilesToFetch(forSurah: firstSurah, reciter: reciter, ayahNumber: first.ayahNumber, isBismillah: first.isBismillah)
+        if repeats || joinsMeaning, !streamIfUncached, !firstFiles.isEmpty {
             setupAudioSession()
             isLoading = true
             // A DIFFERENT range that was playing is over now, not once this download lands: its state
@@ -2396,7 +2425,7 @@ final class QuranPlayer: ObservableObject {
             retirePlayersForPendingFetch()
             let token = UUID()
             pendingRepeatFetch = token
-            PlaybackAudioCache.shared.fetch(remote) { [weak self] local in
+            fetchAyahFiles(firstFiles) { [weak self] arrived in
                 guard let self, self.pendingRepeatFetch == token else { return }
                 self.pendingRepeatFetch = nil
                 // The call below starts like any new play and clears a Pause asked for during the
@@ -2405,7 +2434,7 @@ final class QuranPlayer: ObservableObject {
                 self.playCustomRange(surahNumber: surahNumber, surahName: surahName, startAyah: startAyah,
                                      endAyah: endAyah, endSurahNumber: endSurah, repeatPerAyah: perAyah, repeatSection: repeatSection,
                                      initialSequenceIndex: initialIndex, initialPass: initialPass,
-                                     streamIfUncached: local == nil)
+                                     streamIfUncached: !arrived)
                 self.pausedDuringRepeatFetch = pauseRequested
             }
             return
@@ -2486,9 +2515,9 @@ final class QuranPlayer: ObservableObject {
         }
         // Every other ayah of the range, fetched in order while the first plays.
         if customRangeFetchesFirst {
-            let rest = passAyahs.compactMap { ayah -> URL? in
-                guard let ayahSurah = quranData.surah(ayah.surahNumber) else { return nil }
-                return ayahFileToFetch(forSurah: ayahSurah, reciter: reciter, ayahNumber: ayah.ayahNumber, isBismillah: false)
+            let rest = passAyahs.flatMap { ayah -> [URL] in
+                guard let ayahSurah = quranData.surah(ayah.surahNumber) else { return [] }
+                return ayahFilesToFetch(forSurah: ayahSurah, reciter: reciter, ayahNumber: ayah.ayahNumber, isBismillah: false)
             }
             PlaybackAudioCache.shared.prefetch(rest)
         }
@@ -2514,11 +2543,9 @@ final class QuranPlayer: ObservableObject {
                     self.nowPlayingTitle = self.customRangeTitle(at: initialIndex, pass: initialPass)
                     self.nowPlayingReciter = self.ayahNowPlayingReciterName(for: reciter)
                     self.updateNowPlayingInfo()
-                    self.withWordTracker {
-                        $0.trackAyah(player: q, item: itm, surah: first.surahNumber, ayah: first.ayahNumber, reciter: reciter)
-                    }
+                    self.trackWords(player: q, item: itm, surah: first.surahNumber, ayah: first.ayahNumber, reciter: reciter)
                 } else if itm.status == .failed {
-                    PlaybackAudioCache.shared.discardCopy(at: (itm.asset as? AVURLAsset)?.url)
+                    PlaybackAudioCache.shared.discardCopies(of: itm)
                     let details = self.playbackFailureDetails(for: itm.error, reciter: reciter, what: String(localized: "custom range"))
                     self.presentPlaybackFailure(details.message, title: details.title)
                 }
@@ -2573,9 +2600,7 @@ final class QuranPlayer: ObservableObject {
                 self.nowPlayingReciter = self.ayahNowPlayingReciterName(for: reciter)
                 self.updateNowPlayingInfo()
                 self.saveLastListenedAyah()
-                self.withWordTracker {
-                    $0.trackAyah(player: qPlayer, item: currentItem, surah: entry.surahNumber, ayah: entry.ayahNumber, reciter: reciter)
-                }
+                self.trackWords(player: qPlayer, item: currentItem, surah: entry.surahNumber, ayah: entry.ayahNumber, reciter: reciter)
 
                 // Forget the items that have left the queue (an endless loop would otherwise grow this).
                 let queued = Set(qPlayer.items().map(ObjectIdentifier.init))
@@ -2670,22 +2695,18 @@ final class QuranPlayer: ObservableObject {
             if let after = self.nextCustomRangePosition(after: position),
                after.index < self.customRangeSequence.count {
                 let upcoming = self.customRangeSequence[after.index]
-                if let upcomingSurah = self.quranData.surah(upcoming.surahNumber),
-                   let remote = self.ayahFileToFetch(forSurah: upcomingSurah, reciter: reciter, ayahNumber: upcoming.ayahNumber,
-                                                     isBismillah: upcoming.isBismillah) {
-                    PlaybackAudioCache.shared.fetch(remote) { _ in }
+                if let upcomingSurah = self.quranData.surah(upcoming.surahNumber) {
+                    self.fetchAyahFiles(
+                        self.ayahFilesToFetch(forSurah: upcomingSurah, reciter: reciter, ayahNumber: upcoming.ayahNumber,
+                                              isBismillah: upcoming.isBismillah)) { _ in }
                 }
             }
         }
-        if let remote = ayahFileToFetch(forSurah: surah, reciter: reciter, ayahNumber: entry.ayahNumber, isBismillah: entry.isBismillah) {
-            customRangeAwaitedPosition = position
-            PlaybackAudioCache.shared.fetch(remote) { [weak self] _ in
-                guard let self, self.customRangeToken == token else { return }
-                self.customRangeAwaitedPosition = nil
-                // A failed fetch streams this one item: `makeItem` falls back to the remote URL.
-                insert()
-            }
-        } else {
+        customRangeAwaitedPosition = position
+        fetchAyah(forSurah: surah, reciter: reciter, ayahNumber: entry.ayahNumber, isBismillah: entry.isBismillah) { [weak self] in
+            guard let self, self.customRangeToken == token else { return }
+            self.customRangeAwaitedPosition = nil
+            // A failed fetch streams this one item: `makeItem` falls back to the remote URL.
             insert()
         }
     }
@@ -2712,8 +2733,8 @@ final class QuranPlayer: ObservableObject {
         let key = "\(position.index)-\(position.pass)"
         let attempts = (customRangeRecoveries[key] ?? 0) + 1
         customRangeRecoveries[key] = attempts
-        if let remote = ayahRemoteURL(forSurah: surah, reciter: reciter, ayahNumber: entry.ayahNumber),
-           let copy = PlaybackAudioCache.shared.localURL(for: remote) {
+        for part in ayahParts(forSurah: surah, reciter: reciter, ayahNumber: entry.ayahNumber, isBismillah: entry.isBismillah) {
+            guard case .remote(let remote) = part, let copy = PlaybackAudioCache.shared.localURL(for: remote) else { continue }
             PlaybackAudioCache.shared.discardCopy(at: copy)
         }
         #if DEBUG
@@ -2975,16 +2996,18 @@ final class QuranPlayer: ObservableObject {
 
         // A REPEATED ayah is downloaded once, before it plays, and every pass then replays the file:
         // a streamed item re-fetches on each seek back to the start (Abu, 2026-09-26).
-        if ayahRepeatCount > 1, !streamIfUncached,
-           let remote = ayahFileToFetch(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber, isBismillah: isBismillah) {
+        // So is an ayah joined to its meaning (`ayahParts`): both files have to be on disk to join them.
+        let files = ayahFilesToFetch(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber, isBismillah: isBismillah)
+        let joins = joinsMeaning || (meaningVoice != nil && opensWithBasmalah(surah: surahNumber, ayah: ayahNumber))
+        if ayahRepeatCount > 1 || (joins && !isBismillah), !streamIfUncached, !files.isEmpty {
             // What was playing goes quiet for the download (see `retirePlayersForPendingFetch`).
             retirePlayersForPendingFetch()
             let token = UUID()
             pendingRepeatFetch = token
-            PlaybackAudioCache.shared.fetch(remote) { [weak self] local in
+            fetchAyahFiles(files) { [weak self] arrived in
                 guard let self, self.pendingRepeatFetch == token else { return }
                 self.pendingRepeatFetch = nil
-                if local == nil {
+                if !arrived {
                     // The download failed: stream as before rather than play nothing.
                     self.startAyahPlayback(surahNumber: surahNumber, ayahNumber: ayahNumber,
                                            isBismillah: isBismillah, continueRecitation: continueRecitation,
@@ -3051,13 +3074,11 @@ final class QuranPlayer: ObservableObject {
                         self.nowPlayingTitle = base + self.repeatSuffix(total: self.ayahRepeatCount, remaining: self.ayahRepeatRemaining)
                         self.nowPlayingReciter = self.ayahNowPlayingReciterName(for: reciter)
                         self.updateNowPlayingInfo()
-                        self.withWordTracker {
-                            $0.trackAyah(player: single, item: itm, surah: surahNumber, ayah: ayahNumber,
-                                         reciter: reciter, isBismillah: isBismillah)
-                        }
+                        self.trackWords(player: single, item: itm, surah: surahNumber, ayah: ayahNumber,
+                                        reciter: reciter, isBismillah: isBismillah)
                     } else if itm.status == .failed {
                         self.isLoading = false
-                        PlaybackAudioCache.shared.discardCopy(at: (itm.asset as? AVURLAsset)?.url)
+                        PlaybackAudioCache.shared.discardCopies(of: itm)
                         let details = self.playbackFailureDetails(for: itm.error, reciter: reciter, what: String(localized: "ayah"))
                         self.presentPlaybackFailure(details.message, title: details.title)
                     }
@@ -3141,24 +3162,26 @@ final class QuranPlayer: ObservableObject {
                 guard self.queuePlayer?.items().contains(where: { $0 === itm }) ?? false else { return }   // R5
                 self.idleTimerSet(true)
                 if itm.status == .readyToPlay {
-                    self.whenAudioSessionReady {
-                        self.queuePlayer?.playImmediately(atRate: self.recitationRate)
+                    // Paused while the ayah and its meaning downloaded: loaded, and waiting for Play.
+                    let held = self.takePauseRequestedWhileFetching()
+                    if !held {
+                        self.whenAudioSessionReady {
+                            self.queuePlayer?.playImmediately(atRate: self.recitationRate)
+                        }
                     }
                     let base = "\(surah.displayName) \(surahNumber):\(ayahNumber)"
                     // Clear isLoading together with isPlaying so the control never flashes the play
                     // icon during the loading -> playing transition (synchronous writes coalesce).
                     self.isLoading = false
-                    self.isPlaying = true
-                    self.isPaused  = false
+                    self.isPlaying = !held
+                    self.isPaused  = held
                     self.nowPlayingTitle = base
                     self.nowPlayingReciter = self.ayahNowPlayingReciterName(for: reciter)
                     self.updateNowPlayingInfo()
-                    self.withWordTracker {
-                        $0.trackAyah(player: q, item: itm, surah: surahNumber, ayah: ayahNumber, reciter: reciter)
-                    }
+                    self.trackWords(player: q, item: itm, surah: surahNumber, ayah: ayahNumber, reciter: reciter)
                 } else if itm.status == .failed {
                     self.isLoading = false
-                    PlaybackAudioCache.shared.discardCopy(at: (itm.asset as? AVURLAsset)?.url)
+                    PlaybackAudioCache.shared.discardCopies(of: itm)
                     let details = self.playbackFailureDetails(for: itm.error, reciter: reciter, what: String(localized: "ayah"))
                     self.presentPlaybackFailure(details.message, title: details.title)
                 }
@@ -3201,6 +3224,11 @@ final class QuranPlayer: ObservableObject {
                         return
                     }
 
+                    // The last ayah of a surah read with its meaning: on to whatever a surah goes on to.
+                    if self.surahPassesLeft > 0 {
+                        self.moveOnFromSurahWithMeaning()
+                        return
+                    }
                     self.stop()
                 }
                 return
@@ -3248,9 +3276,7 @@ final class QuranPlayer: ObservableObject {
                 if let recNow = self.playbackReciter ?? self.resolvedSelectedReciter() {
                     self.nowPlayingTitle = "\(posSurah.displayName) \(pos.surahNumber):\(pos.ayahNumber)"
                     self.nowPlayingReciter = self.ayahNowPlayingReciterName(for: recNow)
-                    self.withWordTracker {
-                        $0.trackAyah(player: qPlayer, item: newItem, surah: pos.surahNumber, ayah: pos.ayahNumber, reciter: recNow)
-                    }
+                    self.trackWords(player: qPlayer, item: newItem, surah: pos.surahNumber, ayah: pos.ayahNumber, reciter: recNow)
                     // The item that just became current starts at zero; `lastKnownSeconds` may still
                     // hold the previous item's last tick (the queue's rate never changes across an
                     // advance, so the `.playing` refresh in `bufferingStateChanged` does not fire here).
@@ -3310,7 +3336,7 @@ final class QuranPlayer: ObservableObject {
                 DispatchQueue.main.async { [weak self] in
                     guard let self, let q, self.queuePlayer === q, self.continueRecitationFromAyah,
                           self.continueToken == token else { return }
-                    PlaybackAudioCache.shared.discardCopy(at: (itm.asset as? AVURLAsset)?.url)
+                    PlaybackAudioCache.shared.discardCopies(of: itm)
                     let isCurrent = self.currentSurahNumber == position.surahNumber
                         && self.currentAyahNumber == position.ayahNumber
                     if !isCurrent, self.continueFailedOnce.insert(failureKey).inserted {
@@ -3331,16 +3357,11 @@ final class QuranPlayer: ObservableObject {
             }
             self.warmContinueFile(after: position, reciter: reciter)
         }
-        if let remote = ayahFileToFetch(forSurah: surah, reciter: reciter, ayahNumber: position.ayahNumber,
-                                        isBismillah: false) {
-            continueAwaitedPosition = position
-            PlaybackAudioCache.shared.fetch(remote) { [weak self] _ in
-                guard let self, self.continueToken == token else { return }
-                self.continueAwaitedPosition = nil
-                // A failed fetch streams this one ayah: `makeItem` falls back to the remote URL.
-                insert()
-            }
-        } else {
+        continueAwaitedPosition = position
+        fetchAyah(forSurah: surah, reciter: reciter, ayahNumber: position.ayahNumber, isBismillah: false) { [weak self] in
+            guard let self, self.continueToken == token else { return }
+            self.continueAwaitedPosition = nil
+            // A failed fetch streams this one ayah: `makeItem` falls back to the remote URL.
             insert()
         }
     }
@@ -3349,19 +3370,143 @@ final class QuranPlayer: ObservableObject {
     /// `enqueueContinueItem` asks for it. `PlaybackAudioCache` joins the two requests if it is not.
     private func warmContinueFile(after position: (surahNumber: Int, ayahNumber: Int), reciter: Reciter) {
         guard let next = nextContinuePosition(afterSurah: position.surahNumber, ayah: position.ayahNumber),
-              let surah = quranData.quran.first(where: { $0.id == next.surahNumber }),
-              let remote = ayahFileToFetch(forSurah: surah, reciter: reciter, ayahNumber: next.ayahNumber,
-                                           isBismillah: false)
+              let surah = quranData.quran.first(where: { $0.id == next.surahNumber })
         else { return }
-        PlaybackAudioCache.shared.fetch(remote) { _ in }
+        fetchAyahFiles(ayahFilesToFetch(forSurah: surah, reciter: reciter, ayahNumber: next.ayahNumber,
+                                        isBismillah: false)) { _ in }
     }
     
+    // MARK: - The meaning read aloud (TranslationVoice.swift)
+
+    /// The voice that reads the meaning, while one is chosen. Read afresh for every ayah, so a change of voice
+    /// is heard from the next ayah on.
+    private var meaningVoice: TranslationVoice? { TranslationVoice.find(settings.translationVoiceID) }
+
+    /// Each ayah is its recitation AND its meaning, one item made of two files.
+    private var joinsMeaning: Bool { meaningVoice != nil && settings.translationVoiceArabicFirst }
+
+    /// The passes left of a surah played ayah by ayah because its meaning is read with it (`playSurah`): 0 when
+    /// what is playing is not a whole surah. There is no file of a surah with its meaning, so the ayah queue
+    /// recites it, and this is what it remembers to do what a surah does at its end.
+    private var surahPassesLeft = 0
+
+    /// One stretch of audio of an ayah.
+    private enum AyahPart {
+        /// A slice of a surah on this device.
+        case slice(file: URL, fromMs: Int, toMs: Int)
+        /// A file of its own, streamed or from `PlaybackAudioCache`.
+        case remote(URL)
+    }
+
+    /// What is heard for an ayah, in order: the recitation, then the meaning, or either alone. A surah played
+    /// whole opens with the basmalah, as a reciter's own file of it does (At-Tawbah has none, and Al-Fatihah's
+    /// is its first ayah).
+    private func ayahParts(forSurah surah: Surah, reciter: Reciter, ayahNumber: Int, isBismillah: Bool) -> [AyahPart] {
+        func recitation(_ surah: Surah, _ ayah: Int) -> AyahPart? {
+            if !isBismillah,
+               let file = reciterDownloadManager.localSurahURL(reciter: reciter, surahNumber: surah.id),
+               let window = AyahTimingStore.shared.validatedWindow(reciter: reciter, surahNumber: surah.id, ayahNumber: ayah) {
+                return .slice(file: file, fromMs: window.fromMs, toMs: window.toMs)
+            }
+            return ayahRemoteURL(forSurah: surah, reciter: reciter, ayahNumber: ayah).map(AyahPart.remote)
+        }
+        guard !isBismillah, let voice = meaningVoice else { return [recitation(surah, ayahNumber)].compactMap { $0 } }
+        let arabic = settings.translationVoiceArabicFirst
+        var parts: [AyahPart?] = []
+        if opensWithBasmalah(surah: surah.id, ayah: ayahNumber) {
+            parts.append(arabic ? quranData.surah(1).flatMap { recitation($0, 1) } : voice.url(surah: 1, ayah: 1).map(AyahPart.remote))
+        }
+        if arabic { parts.append(recitation(surah, ayahNumber)) }
+        parts.append(voice.url(surah: surah.id, ayah: ayahNumber).map(AyahPart.remote))
+        return parts.compactMap { $0 }
+    }
+
+    private func opensWithBasmalah(surah: Int, ayah: Int) -> Bool {
+        surahPassesLeft > 0 && ayah == 1 && surah != 1 && surah != 9
+    }
+
+    /// The item of an ayah with its meaning, from files on disk; nil when it is recitation alone, or when a file
+    /// is not there (the meaning could not be fetched: the ayah then plays without it).
+    private func makeMeaningItem(forSurah surah: Surah, reciter: Reciter, ayahNumber: Int) -> AVPlayerItem? {
+        guard let voice = meaningVoice else { return nil }
+        /// The ayah's meaning by itself, streamed where it is not on disk; nil where the recitation comes first.
+        func meaningAlone() -> AVPlayerItem? {
+            guard !settings.translationVoiceArabicFirst, let url = voice.url(surah: surah.id, ayah: ayahNumber) else { return nil }
+            return makeFastStartItem(url: PlaybackAudioCache.shared.localURL(for: url) ?? url, bufferDuration: ayahStartupBuffer)
+        }
+        let parts = ayahParts(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber, isBismillah: false)
+        if parts.count == 1 { return meaningAlone() }
+        var files: [JoinedAudio.Part] = []
+        for part in parts {
+            switch part {
+            case .slice(let file, let fromMs, let toMs): files.append(.init(file: file, window: (fromMs, toMs)))
+            case .remote(let url):
+                // The basmalah that opens a surah could not be fetched: the ayah's meaning still plays.
+                guard let file = PlaybackAudioCache.shared.localURL(for: url) else { return meaningAlone() }
+                files.append(.init(file: file))
+            }
+        }
+        var broken: URL?
+        guard let joined = JoinedAudio.compose(files, broken: &broken) else {
+            PlaybackAudioCache.shared.discardCopy(at: broken)
+            return meaningAlone()
+        }
+        let item = AVPlayerItem(asset: joined.asset)
+        item.preferredForwardBufferDuration = ayahStartupBuffer
+        RecitationSpeed.keepPitch(of: item)
+        return item
+    }
+
+    /// Plays a whole surah with its meaning, ayah by ayah. False where that cannot be, and the surah then plays
+    /// as it always did: no voice is chosen; the reciter recites another riwayah and only whole surahs (the ayahs
+    /// would be Al-Minshawi's, in Hafs); or the phone is offline without every file of it, which leaves the reciter's
+    /// own copy, or the offer of a downloaded one, to `playSurah`.
+    private func playSurahWithMeaning(surahNumber: Int, repeatCount: Int) -> Bool {
+        guard meaningVoice != nil, let reciter = resolvedSelectedReciter(forSurah: surahNumber) else { return false }
+        if joinsMeaning, reciter.defaultToMinshawi, !(reciter.qiraah ?? "").isEmpty { return false }
+        if !Self.isNetworkReachable {
+            guard let surah = quranData.surah(surahNumber), (1...max(1, surah.numberOfAyahs)).allSatisfy({
+                ayahFilesToFetch(forSurah: surah, reciter: reciter, ayahNumber: $0, isBismillah: false).isEmpty
+            }) else { return false }
+        }
+        settings.recordSurahPlayed(surahNumber)
+        return playAyah(surahNumber: surahNumber, ayahNumber: 1, continueRecitation: true, continueScope: .surah,
+                        surahPasses: max(1, repeatCount))
+    }
+
+    /// The end of a surah read with its meaning: its next pass, else what follows any surah.
+    private func moveOnFromSurahWithMeaning() {
+        guard let number = currentSurahNumber else { return stop() }
+        if surahPassesLeft > 1 {
+            playAyah(surahNumber: number, ayahNumber: 1, continueRecitation: true, continueScope: .surah,
+                     surahPasses: surahPassesLeft - 1)
+        } else {
+            moveOn(fromSurah: number, certainReciter: false)
+        }
+    }
+
+    /// The recited words light up while they are heard (WordHighlight.swift): not over a meaning read by itself,
+    /// nor over an ayah that opens with the basmalah, whose words start later than the timings say.
+    private func trackWords(player: AVPlayer, item: AVPlayerItem, surah: Int, ayah: Int, reciter: Reciter, isBismillah: Bool = false) {
+        withWordTracker {
+            if !isBismillah, self.meaningVoice != nil, !self.joinsMeaning || self.opensWithBasmalah(surah: surah, ayah: ayah) {
+                $0.stop()
+            } else {
+                // Joined to its meaning, the recitation is the item's first track.
+                let recitation = (item.asset as? AVComposition).flatMap { $0.tracks.count > 1 ? $0.tracks.first : nil }
+                $0.trackAyah(player: player, item: item, surah: surah, ayah: ayah, reciter: reciter, isBismillah: isBismillah,
+                             recitedMs: recitation.map { $0.timeRange.duration.seconds * 1000 })
+            }
+        }
+    }
+
     private func makeItem(
         forSurah surah: Surah,
         reciter: Reciter,
         ayahNumber: Int,
         isBismillah: Bool = false
     ) -> AVPlayerItem? {
+        if !isBismillah, let item = makeMeaningItem(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber) { return item }
         // Offline-first: a downloaded surah with a VALIDATED timing table plays this ayah as a slice of the
         // local file - the reciter's own voice, no network. Everything about the item (duration, end
         // notification, repeats) matches a standalone ayah file, so the paths below stay authoritative for
@@ -3396,15 +3541,23 @@ final class QuranPlayer: ObservableObject {
         return args[idx + 1]
     }()
 
-    /// One `-playbackProbe` line: where the recitation is and what the player says it is doing.
+    /// One `-playbackProbe` line: where the recitation is, what the player says it is doing, and how long the
+    /// item is and of how many files (an ayah joined to its meaning is two, `ayahParts`).
+    ///
+    /// `-playbackSkipSound` with it turns each item's sound off as it starts, so it runs to its end at once: the
+    /// order of a whole surah, its repeats and what follows it in seconds, and on a Mac whose sound is stuck.
     func logPlaybackProbe() {
         guard let p = player else { return }
+        if ProcessInfo.processInfo.arguments.contains("-playbackSkipSound") {
+            p.currentItem?.tracks.forEach { $0.isEnabled = false }
+        }
+        let length = p.currentItem?.duration.seconds ?? -1
         let seconds = lastKnownSeconds
         let reason = p.reasonForWaitingToPlay?.rawValue ?? "-"
-        NSLog("PLAYBACKPROBE %ld:%ld t=%.2f rate=%.1f tcs=%ld reason=%@ playing=%d loading=%d queued=%ld",
+        NSLog("PLAYBACKPROBE %ld:%ld t=%.2f rate=%.1f tcs=%ld reason=%@ playing=%d loading=%d queued=%ld length=%.2f files=%ld",
               currentSurahNumber ?? 0, currentAyahNumber ?? 0, seconds.isFinite ? seconds : -1,
               p.rate, p.timeControlStatus.rawValue, reason, isPlaying ? 1 : 0, isLoading ? 1 : 0,
-              queuePlayer?.items().count ?? -1)
+              queuePlayer?.items().count ?? -1, length.isFinite ? length : -1, p.currentItem?.tracks.count ?? 0)
     }
     #endif
 
@@ -3428,16 +3581,47 @@ final class QuranPlayer: ObservableObject {
         return URL(string: urlStr)
     }
 
-    /// The remote file an ayah would STREAM from right now, or nil when it already plays from disk
-    /// (a downloaded surah's validated slice, or a cached copy): the one download a repeat must wait for.
-    private func ayahFileToFetch(forSurah surah: Surah, reciter: Reciter, ayahNumber: Int, isBismillah: Bool) -> URL? {
-        if !isBismillah,
-           reciterDownloadManager.localSurahURL(reciter: reciter, surahNumber: surah.id) != nil,
-           AyahTimingStore.shared.validatedWindow(reciter: reciter, surahNumber: surah.id, ayahNumber: ayahNumber) != nil {
-            return nil
+    /// The remote files an ayah would STREAM from right now: none when it already plays from disk (a
+    /// downloaded surah's validated slice, or a cached copy), one for a recitation, two with its meaning
+    /// (`ayahParts`). The downloads a repeat must wait for.
+    private func ayahFilesToFetch(forSurah surah: Surah, reciter: Reciter, ayahNumber: Int, isBismillah: Bool) -> [URL] {
+        let goesOnAlone = joinsMeaning && Date() < meaningUnansweredUntil
+        return ayahParts(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber, isBismillah: isBismillah).compactMap { part in
+            guard case .remote(let url) = part, PlaybackAudioCache.shared.localURL(for: url) == nil,
+                  !(goesOnAlone && TranslationVoice.reads(url)) else { return nil }
+            return url
         }
-        guard let url = ayahRemoteURL(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber) else { return nil }
-        return PlaybackAudioCache.shared.localURL(for: url) == nil ? url : nil
+    }
+
+    /// Until when an ayah is recited without waiting for its meaning: the voice's server let one time out, and
+    /// every ayah after it would have had the same silence before it.
+    private var meaningUnansweredUntil = Date.distantPast
+
+    /// `PlaybackAudioCache.fetch` for an ayah's files, remembering a voice whose server does not answer.
+    private func fetchAyahFiles(_ files: [URL], completion: @escaping (Bool) -> Void) {
+        let asked = Date()
+        PlaybackAudioCache.shared.fetch(files) { [weak self] arrived in
+            // A file that is not there is refused at once; only a silent server is worth going around.
+            if !arrived, Date().timeIntervalSince(asked) > 8,
+               files.contains(where: { TranslationVoice.reads($0) && PlaybackAudioCache.shared.localURL(for: $0) == nil }) {
+                self?.meaningUnansweredUntil = Date().addingTimeInterval(60)
+            }
+            completion(arrived)
+        }
+    }
+
+    /// Calls `ready` once the ayah's files are on disk or will not come: at once when nothing is missing. Asked
+    /// again after each download, because the voice or its order may have been changed while it ran, and the
+    /// ayah then needs another file (it was heard without its meaning).
+    private func fetchAyah(forSurah surah: Surah, reciter: Reciter, ayahNumber: Int, isBismillah: Bool,
+                           tried: Set<URL> = [], ready: @escaping () -> Void) {
+        let files = ayahFilesToFetch(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber, isBismillah: isBismillah)
+            .filter { !tried.contains($0) }
+        guard !files.isEmpty else { return ready() }
+        fetchAyahFiles(files) { [weak self] _ in
+            self?.fetchAyah(forSurah: surah, reciter: reciter, ayahNumber: ayahNumber, isBismillah: isBismillah,
+                            tried: tried.union(files), ready: ready)
+        }
     }
     
     private func incrementAyahIfNeeded() {
@@ -3617,7 +3801,8 @@ final class QuranPlayer: ObservableObject {
                 ayahNumber: next.ayahNumber,
                 continueRecitation: true,
                 continueScope: scope,
-                repeatCount: repeatCountToKeep
+                repeatCount: repeatCountToKeep,
+                surahPasses: surahPassesLeft
             )
             // A `.page` / `.juz` bound belongs to where the recitation STARTED, so keep the original
             // rather than the one just re-derived from the ayah we skipped to.
@@ -5124,21 +5309,22 @@ final class AyahTimingStore {
         return cache
     }()
 
+    /// One asset per surah file, reused: `insertTimeRange` parses the file synchronously, and every
+    /// ayah cut from a downloaded surah paid that parse again on the main thread (R6). Now only the
+    /// first cut from a file does.
+    nonisolated static func segmentAsset(_ localURL: URL) -> AVURLAsset {
+        if let cached = segmentAssetCache.object(forKey: localURL as NSURL) { return cached }
+        let asset = AVURLAsset(url: localURL)
+        segmentAssetCache.setObject(asset, forKey: localURL as NSURL)
+        return asset
+    }
+
     /// An `AVPlayerItem` holding just this ayah's slice of the local surah file. A composition rather than a
     /// seek + forward-end: the item then IS the ayah - its duration, its end-of-item notification, its repeat
     /// behavior all match a standalone per-ayah file, so the existing playback engine needs no special cases.
     nonisolated static func makeSegmentItem(localURL: URL, fromMs: Int, toMs: Int) -> AVPlayerItem? {
         guard toMs > fromMs else { return nil }
-        // One asset per surah file, reused: `insertTimeRange` parses the file synchronously, and every
-        // ayah cut from a downloaded surah paid that parse again on the main thread (R6). Now only the
-        // first cut from a file does.
-        let asset: AVURLAsset
-        if let cached = segmentAssetCache.object(forKey: localURL as NSURL) {
-            asset = cached
-        } else {
-            asset = AVURLAsset(url: localURL)
-            segmentAssetCache.setObject(asset, forKey: localURL as NSURL)
-        }
+        let asset = segmentAsset(localURL)
         let composition = AVMutableComposition()
         let range = CMTimeRange(
             start: CMTime(value: CMTimeValue(fromMs), timescale: 1000),
@@ -5248,7 +5434,11 @@ final class PlaybackAudioCache: @unchecked Sendable {
         // so did every later play of the surah by that reciter, because a cached file is served
         // first and `localURL` keeps its date fresh. `isAudio` is the second guard: a body that
         // says it is a page is never stored, whatever its status.
-        let task = session.downloadTask(with: ReciterAudioHosting.request(for: remote)) { [weak self] temporary, response, error in
+        var request = ReciterAudioHosting.request(for: remote)
+        // The recitation on disk beside it waits for this one, so a voice's server has ten seconds without a
+        // byte before the ayah goes on alone, not a minute (`QuranPlayer.fetchAyah`).
+        if TranslationVoice.reads(remote) { request.timeoutInterval = 10 }
+        let task = session.downloadTask(with: request) { [weak self] temporary, response, error in
             var stored: URL?
             let status = (response as? HTTPURLResponse)?.statusCode ?? 200
             if let temporary, error == nil, (200..<300).contains(status), Self.isAudio(response) {
@@ -5268,6 +5458,22 @@ final class PlaybackAudioCache: @unchecked Sendable {
         }
         tasks[remote] = task
         task.resume()
+    }
+
+    /// Fetches all of `remotes` side by side: an ayah and its meaning, which play as one. `completion` runs on
+    /// the main queue once the last is answered, with whether every one of them is on disk.
+    func fetch(_ remotes: [URL], completion: @escaping (Bool) -> Void) {
+        dispatchPrecondition(condition: .onQueue(.main))
+        guard !remotes.isEmpty else { return completion(true) }
+        var waiting = remotes.count
+        var arrived = true
+        for remote in remotes {
+            fetch(remote) { (local: URL?) in
+                waiting -= 1
+                if local == nil { arrived = false }
+                if waiting == 0 { completion(arrived) }
+            }
+        }
     }
 
     /// Whether a response's body can be the audio that was asked for. Only a body that declares
@@ -5291,6 +5497,12 @@ final class PlaybackAudioCache: @unchecked Sendable {
               file.deletingLastPathComponent().standardizedFileURL.path == directory.standardizedFileURL.path
         else { return false }
         return (try? FileManager.default.removeItem(at: file)) != nil
+    }
+
+    /// The same for every file `item` is made of: an ayah joined to its meaning is two (`JoinedAudio`).
+    func discardCopies(of item: AVPlayerItem) {
+        discardCopy(at: (item.asset as? AVURLAsset)?.url)
+        JoinedAudio.files(of: item.asset).forEach { discardCopy(at: $0) }
     }
 
     /// Stops a download nobody needs any more (a surah left before its copy finished). Whoever was
@@ -5364,7 +5576,7 @@ final class PlaybackAudioCache: @unchecked Sendable {
 final class WordHighlightTracker {
     nonisolated init() {}
     func stop() {}
-    func trackAyah(player: AVPlayer, item: AVPlayerItem, surah: Int, ayah: Int, reciter: Reciter, isBismillah: Bool = false) {}
+    func trackAyah(player: AVPlayer, item: AVPlayerItem, surah: Int, ayah: Int, reciter: Reciter, isBismillah: Bool = false, recitedMs: Double? = nil) {}
     func trackSurah(player: AVPlayer, item: AVPlayerItem, surah: Int, reciter: Reciter) {}
 }
 

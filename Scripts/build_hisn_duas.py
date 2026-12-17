@@ -39,6 +39,13 @@ def strip(s):
     return re.sub(r"\s+", " ", (s or "")).strip()
 
 
+def drop_footnotes(text):
+    """The book's footnote markers, which the import kept as bare numbers inside the English ("We have
+    entered a new day 1 upon the natural religion"): a lone 1 to 4 after a word or a mark, before a space
+    or the end. Counts are never bare in this data ("Recite 3x", "three times", "Surah 32")."""
+    return re.sub(r"(?<=[A-Za-z,.!?)\]]) ?\b[1-4]\b(?=\s|$)", "", text)
+
+
 def main():
     src = open(os.path.join(TILAWA, "src/data/generated/duaDatabase.ts"), encoding="utf-8").read()
     cats = block(src, "DUA_DATABASE_CATEGORIES")
@@ -62,7 +69,7 @@ def main():
                          "categoryNumbers": c["categoryNumbers"]} for c in cols],
         "entries": [{"id": e["id"], "number": e["entryNumber"], "category": e["categoryId"], "title": e["title"],
                      "arabic": strip(e["arabic"]), "transliteration": strip(e["transliteration"].replace("\n", " ")),
-                     "translation": strip(e["translation"]), "notes": strip(e["notes"]),
+                     "translation": drop_footnotes(strip(e["translation"])), "notes": strip(e["notes"]),
                      "benefits": strip(e["benefits"]), "repeat": e["repeat"], "reference": strip(e["reference"]),
                      "audio": audio.get(e["id"], "")} for e in ents],
     }
@@ -70,7 +77,8 @@ def main():
     root = restyle_hisn(root)
     # The source writes the honorific twice in two chapter titles and their entries ("Prayers upon the
     # Prophet (ﷺ) ﷺ after the tashahhud", "How the Prophet (ﷺ) ﷺ made tasbeeH"): once is the book's.
-    text = json.dumps(root, ensure_ascii=False, separators=(",", ":")).replace("(ﷺ) ﷺ", "(ﷺ)")
+    # U+0092 is a Windows apostrophe that came through as a control character.
+    text = json.dumps(root, ensure_ascii=False, separators=(",", ":")).replace("(ﷺ) ﷺ", "(ﷺ)").replace("\x92", "’")
     raw = text.encode("utf-8")
     with open(OUT, "wb") as f:
         f.write(lzma.compress(raw, preset=9))

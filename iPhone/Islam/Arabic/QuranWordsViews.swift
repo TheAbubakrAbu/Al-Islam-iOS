@@ -48,6 +48,16 @@ struct QuranWordsView: View {
                 if let vocabulary {
                     heroSection(vocabulary)
                     startSection(vocabulary)
+                    #if HAS_QURAN
+                    InPicturesSection {
+                        NavigationLink(destination: LazyDestination { QuranWordsPicturesView(vocabulary: vocabulary) }) {
+                            PictureDoorLabel(title: String(localized: "Words in Pictures"),
+                                             caption: String(localized: "The word sky, what you can read, and roots grown into trees")) {
+                                WordSkyPlate()
+                            }
+                        }
+                    }
+                    #endif
                     tiersSection(vocabulary)
                     #if HAS_QURAN
                     tajweedSection
@@ -262,16 +272,13 @@ struct QuranWordsView: View {
                     confirmReset = true
                 }
                 // On the row that asks, so the dialog comes out of it (Abu, 2026-12-12).
-                .confirmationDialog("Reset your Quran Words progress?", isPresented: $confirmReset, titleVisibility: .visible) {
-                    Button("Reset Progress", role: .destructive) {
-                        Settings.shared.hapticFeedback()
-                        withAnimation(.easeInOut) {
-                            progress.reset()
-                            if let vocabulary { known.unmark(vocabulary.words) }
-                        }
+                .holdToConfirm(String(localized: "Reset your Quran Words progress?"), isPresented: $confirmReset,
+                               action: String(localized: "Reset Progress"),
+                               message: String(localized: "Every tier goes back to not passed, every word loses its known mark, and the words kept for review are forgotten. This cannot be undone.")) {
+                    withAnimation(.easeInOut) {
+                        progress.reset()
+                        if let vocabulary { known.unmark(vocabulary.words) }
                     }
-                } message: {
-                    Text("Every tier goes back to not passed, every word loses its known mark, and the words kept for review are forgotten. This cannot be undone.")
                 }
             } header: {
                 StudySectionHeader(String(localized: "MORE"), systemImage: "ellipsis.circle")
@@ -541,7 +548,7 @@ struct QuranWordRow: View {
 
             Button {
                 Settings.shared.hapticFeedback()
-                UIPasteboard.general.string = word.arabic
+                AppClipboard.copy(word.arabic)
             } label: {
                 Label("Copy Arabic", systemImage: "doc.on.doc")
             }
@@ -729,8 +736,7 @@ struct QuranWordsSessionView: View {
         VStack(alignment: .leading, spacing: 8) {
             StudyVerdictLine(wasRight: chosen == question.answer)
 
-            Text("\(question.word.arabic) means \u{201C}\(question.word.meaning)\u{201D}. It is in \(question.word.uses) words of the Quran.")
-                .font(.subheadline)
+            QuotedArabicText(String(localized: "\(question.word.arabic) means \u{201C}\(question.word.meaning)\u{201D}. It is in \(question.word.uses) words of the Quran."), .subheadline)
                 .fixedSize(horizontal: false, vertical: true)
 
             Button {

@@ -125,7 +125,7 @@ struct DailyReminderWidgetView: View {
                     .font(.caption)
                     .lineLimit(3)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: entry.short)
             } else {
                 if !entry.arabic.isEmpty {
                     arabicText
@@ -137,7 +137,7 @@ struct DailyReminderWidgetView: View {
                     .foregroundColor(.primary)
                     .lineLimit(family == .systemSmall ? 3 : 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: family == .systemSmall ? entry.short : entry.english)
                 Text(entry.source.isMostlyArabicScript ? entry.source.localizedDigits : entry.source)
                     .font(.caption2)
                     .foregroundColor(Color(.tertiaryLabel))

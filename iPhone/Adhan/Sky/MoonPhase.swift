@@ -208,6 +208,8 @@ struct MoonPhaseView: View {
     /// crescent reads at a glance as a sliver of a thing rather than as the marker's position (Abu,
     /// 2026-09-16). The footer's glyph, which exists to show the phase and names it, leaves this off.
     var alwaysFull: Bool = false
+    /// Whether a new phase eases in.
+    var fades: Bool = true
 
     private var phase: MoonPhase { .on(date) }
 
@@ -234,7 +236,7 @@ struct MoonPhaseView: View {
                 .shadow(color: .white.opacity(0.35 * illumination), radius: 6)
         }
         .frame(width: diameter, height: diameter)
-        .animation(.easeInOut(duration: 0.35), value: illumination)
+        .animation(fades ? .easeInOut(duration: 0.35) : nil, value: illumination)
         .accessibilityElement()
         .accessibilityLabel(alwaysFull ? "Moon" : "\(phase.name), \(phase.illuminationPercent) percent illuminated")
     }

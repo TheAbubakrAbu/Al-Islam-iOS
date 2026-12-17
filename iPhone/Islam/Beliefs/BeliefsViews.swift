@@ -82,7 +82,7 @@ struct HaramView: View {
 
                                 Button {
                                     Settings.shared.hapticFeedback()
-                                    UIPasteboard.general.image = UIImage(named: "Al Haram")
+                                    AppClipboard.copy(UIImage(named: "Al Haram"))
                                 } label: {
                                     Text(verbatim: "Copy Image")
                                     Image(systemName: "photo")
@@ -200,7 +200,7 @@ struct NabawiView: View {
 
                             Button {
                                 Settings.shared.hapticFeedback()
-                                UIPasteboard.general.image = UIImage(named: "An Nabawi")
+                                AppClipboard.copy(UIImage(named: "An Nabawi"))
                             } label: {
                                 Text(verbatim: "Copy Image")
                                 Image(systemName: "photo")
@@ -314,7 +314,7 @@ struct AqsaView: View {
 
                             Button {
                                 Settings.shared.hapticFeedback()
-                                UIPasteboard.general.image = UIImage(named: "Al Aqsa")
+                                AppClipboard.copy(UIImage(named: "Al Aqsa"))
                             } label: {
                                 Text(verbatim: "Copy Image")
                                 Image(systemName: "photo")
@@ -461,7 +461,7 @@ struct WudhuView: View {
 
                     NavigationLink(destination: LazyDestination { GhuslView() }) {
                         Label("Next: How to Make Ghusl", systemImage: "drop.fill")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
                 }
@@ -799,7 +799,7 @@ struct JumuahView: View {
 
                     NavigationLink(destination: LazyDestination { KhutbahView() }) {
                         Label("Next: How to Give the KhuTbah", systemImage: "building.columns")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
                 }
@@ -895,7 +895,7 @@ struct AdhanOtherView: View {
                     Allahu Akbar, Allahu Akbar
                     La ilaaha illallah
                     """)
-                    .font(.body)
+                    .font(.prose)
 
                     Text(verbatim: """
                     Allah is the greatest, Allah is the greatest
@@ -913,7 +913,7 @@ struct AdhanOtherView: View {
                     Allah is the greatest, Allah is the greatest
                     There is no deity but Allah
                     """)
-                    .font(.body)
+                    .font(.prose)
 
                     ArticleCallout("The noon of “an” melts into the laam after it (idghaam), so “an la ilaaha” is said “allaa ilaaha”, and “illa Allah” runs together as “illallah”: Ashhadu allaa ilaaha illallah. “Rasool Allah” joins the same way, rasoolullah, and so does the closing line, La ilaaha illallah.", title: "How it is said", systemImage: "waveform")
                     ArticleTableCard("The Adhan, phrase by phrase", columns: ["Phrase", "Meaning", "Times"], rows: [
@@ -932,7 +932,7 @@ struct AdhanOtherView: View {
                         ArticleParagraph(articleMarkdown: "**ONLY FOR FAJR:** the following line is added, and it is said in no other Adhan. It comes after “Hayya ala al-falaaH” and before the closing takbeer.")
 
                         Text(articleMarkdown: "**ONLY FOR FAJR:**")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
                         ArticleArabic(verbatim: "الصَّلَاةُ خَيرٌ مِنَ النَّومِ")
@@ -979,7 +979,7 @@ struct AdhanOtherView: View {
                         ArticleParagraph(articleMarkdown: "**ONLY FOR FAJR:** the following line is added, and it is said in no other Adhan. It comes after “Hayya ala al-falaaH” and before the closing takbeer.")
 
                         Text(articleMarkdown: "**ONLY FOR FAJR:**")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
                         ArticleArabic(verbatim: "الصَّلَاةُ خَيرٌ مِنَ النَّومِ")
@@ -1132,7 +1132,7 @@ struct IqamahView: View {
 
                     La ilaaha illallah
                     """)
-                    .font(.body)
+                    .font(.prose)
 
                     Text(verbatim: """
                     Allah is the greatest, Allah is the greatest
@@ -1150,7 +1150,7 @@ struct IqamahView: View {
 
                     There is no deity but Allah
                     """)
-                    .font(.body)
+                    .font(.prose)
 
                     ArticleCallout("The noon of “an” melts into the laam after it (idghaam), so “an la ilaaha” is said “allaa ilaaha”, and “illa Allah” runs together as “illallah”: Ashhadu allaa ilaaha illallah. “Rasool Allah” joins the same way, rasoolullah, and so does the closing line, La ilaaha illallah.", title: "How it is said", systemImage: "waveform")
                 }
@@ -1454,7 +1454,7 @@ struct HijriCalendarView: View {
                          11. **Dhul-Qadah (ذُو ٱلقَعدَة)**: A sacred month
                          12. **Dhul-Hijjah (ذُو ٱلحِجَّة)**: A sacred month, the month of Hajj and Eid al-ADHa
                          """)
-                    .font(.body)
+                    .font(.prose)
 
                     ArticleParagraph(verbatim: "A Hijri year is approximately 11 days shorter than a Gregorian year, causing Islamic events to shift earlier each Gregorian year. Muslims worldwide use this calendar for religious observances, including fasting in Ramadan, undertaking Hajj, and celebrating Eid al-FiTr and Eid al-ADHa.")
                 }
@@ -1565,7 +1565,7 @@ struct SacredMonthsView: View {
                              3. **Dhul-Qadah (ذُو ٱلقَعدَة)**: the eleventh, named for the “sitting” that came with laying down weapons
                              4. **Dhul-Hijjah (ذُو ٱلحِجَّة)**: the twelfth, the month of Hajj
                              """)
-                        .font(.body)
+                        .font(.prose)
 
                         ArticleParagraph(verbatim: "“Rajab of Mudar” settles which Rajab is meant. The tribe of Mudar kept it in its true place while other tribes shifted it, so the Prophet (peace and blessings be upon him) fixed it to the month Mudar honoured: the one between Jumada ath-Thaaniyah and Sha‘ban.")
                     }
@@ -1640,7 +1640,7 @@ struct SacredMonthsView: View {
                              - Celebrating the twenty-seventh night as the night of al-Isra wal-Mi‘raaj; the date itself is not established, and no worship was legislated for it
                              - The **Ateerah**, a sacrifice offered in Rajab in the days of ignorance, which Islam abolished
                              """)
-                        .font(.body)
+                        .font(.prose)
 
                         ArticleParagraph(verbatim: "None of this diminishes the month. It means the honour Allah gave it is the honour it has, and adding to it is not devotion but innovation. Whoever fasts Mondays and Thursdays, or the three white days, and those days fall in Rajab, is doing what the Sunnah already asks, and there is nothing wrong with that.")
                         ArticleTableCard("In Rajab, with no authentic basis", columns: ["Practice", "About it"], rows: [
@@ -1728,7 +1728,7 @@ struct MoonSightingView: View {
                              - **Each region follows its own sighting** (ikhtilaaf al-maTaali): the practice of Ibn Uthaymin (may Allah have mercy on him)
                              - **One sighting binds all Muslims**: the view that “fast when you see it” addresses the whole ummah, held by Ibn Baz and by the Permanent Committee
                              """)
-                        .font(.body)
+                        .font(.prose)
 
                         ArticleParagraph(verbatim: "Both are the ijtihaad of scholars on a question the texts leave open, and neither side declares the other astray. The practical guidance the scholars of both views give is the same: a Muslim fasts, breaks the fast and prays Eid with the Muslims of the land he is in.")
                         ArticleTableCard("Two positions of the scholars", columns: ["Position", "Held by"], rows: [
@@ -1786,7 +1786,7 @@ struct MoonSightingView: View {
                              - **Each region follows its own sighting** (ikhtilaaf al-maTaali): the view many scholars take from Ibn Abbas's report, and the practice of Ibn Uthaymin (may Allah have mercy on him)
                              - **One sighting binds all Muslims**: the view that “fast when you see it” addresses the whole ummah, held by Ibn Baz and by the Permanent Committee
                              """)
-                        .font(.body)
+                        .font(.prose)
 
                         ArticleParagraph(verbatim: "Both are the ijtihaad of scholars on a question the texts leave open, and neither side declares the other astray. The practical guidance the scholars of both views give is the same: a Muslim fasts, breaks the fast and prays Eid with the Muslims of the land he is in. Unity in the matter is itself part of the worship, and the Prophet (peace and blessings be upon him) said: “The fast is the day the people fast, the breaking of the fast is the day the people break their fast, and the sacrifice is the day the people sacrifice” (Jami‘ at-Tirmidhi 697; graded Sahih by al-Albani).")
                         ScriptureQuote(hadith: "tirmidhi:697", cite: "Jami‘ at-Tirmidhi 697; graded Sahih by al-Albani", arabic: 39...47, english: 3...32)
@@ -1841,9 +1841,11 @@ struct CompileView: View {
                     ArticleRootCard("jam")
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("WATCH")) {
                     ArticleVideoLink(title: "How to prove the Quran has been preserved accurately", url: "https://www.youtube.com/watch?v=n281Zyywyn4&t=343s", channel: "OnePath Network")
                 }
+                #endif
 
                 Section(header: ArticleHeader("OVERVIEW")) {
                     ArticleParagraph(verbatim: "From the first revelation, the Quran was preserved by the Companions through precise memorization (Hifdh) and careful writing on parchments, leather, bones, and leaves. Prophet Muhammad (peace and blessings be upon him) had official scribes (including Zayd ibn Thaabit) who wrote verses as they were revealed.")
@@ -2021,9 +2023,11 @@ struct TajweedView: View {
                     ArticleRootCard("tajweed")
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("WATCH")) {
                     ArticleVideoLink(title: "Tajweed lessons, letter by letter: the Learn Arabic 101 channel", url: "https://www.youtube.com/@Arabic101")
                 }
+                #endif
 
                 // The legend is the Quran reader's (TajweedLegendView.swift), so the door ships with it.
                 #if HAS_QURAN
@@ -2286,9 +2290,11 @@ struct AhrufView: View {
                     ArticleRootCard("ahruf")
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("WATCH")) {
                     ArticleVideoLink(title: "The seven aHruf and the ten qiraat, explained", url: "https://www.youtube.com/watch?v=8hj7u0F3yEg&t=34s")
                 }
+                #endif
 
                 Section(header: ArticleHeader("OVERVIEW")) {
                     ArticleParagraph(verbatim: "The Quran was revealed by Allah (Glorified and Exalted be He) in seven AHruf (أَحرُف), the plural of Harf (حَرف). The word Harf comes from the Arabic root H–r–f (ح ر ف), meaning “edge, border, side, or angle,” referring to a particular “way” or “mode.” Islamically and Quranically, AHruf refers to the divinely revealed modes of recitation.")
@@ -2313,6 +2319,11 @@ struct AhrufView: View {
                         ArticleParagraph(verbatim: "Another narration explains how the Prophet (peace and blessings be upon him) kept asking Jibril for more ease for the Ummah:")
 
                         ScriptureQuote(hadith: "bukhari:4991", cite: "Sahih al-Bukhari 4991, Sahih Muslim 819", arabic: 39...52, english: 4...48)
+
+                        // The steps up to seven, drawn (2026-12-15).
+                        #if os(iOS)
+                        AhrufStairCard()
+                        #endif
                     }
                 }
 
@@ -2333,6 +2344,11 @@ struct AhrufView: View {
                         ArticleParagraph(verbatim: "Another narration explains how the Prophet (peace and blessings be upon him) kept asking Jibril for more ease for the Ummah:")
 
                         ScriptureQuote(hadith: "bukhari:4991", cite: "Sahih al-Bukhari 4991, Sahih Muslim 819", arabic: 39...52, english: 4...48)
+
+                        // The steps up to seven, drawn (2026-12-15).
+                        #if os(iOS)
+                        AhrufStairCard()
+                        #endif
 
                         Text(verbatim: "In the famous incident of Umar and Hishaam ibn Hakeem: both of them recited differently, and Prophet Muhammad (peace and blessings be upon him) said that both were revealed, proving that the variations are not mistakes but revelation (Sahih al-Bukhari 4992; Sahih Muslim 818).")
                             .font(.title3)
@@ -2379,7 +2395,7 @@ struct AhrufView: View {
                         ArticleParagraph(verbatim: "The 10 Qiraat are the mass-transmitted (mutawaatir) readings of the Uthmanic muSHaf, each within its written skeleton, preserved through the teaching tradition.")
 
                         Text(verbatim: "Learn more in the next section: 10 Qiraat (Canonical Recitations).")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
                 }
@@ -2445,7 +2461,7 @@ struct AhrufView: View {
                         ArticleParagraph(verbatim: "Seven numbers could form far more than ten passwords, and likewise more readings than ten were transmitted historically. The 10 Qiraat are the combinations preserved with mass transmission (mutawaatir): rigorously verified, widely taught, and famous across the Ummah. The picture follows Ibn al-Jazari's wording; the scholars who say the muSHaf is upon one Harf place every Qiraah within that Harf, and both agree that each canonical Qiraah lies within the Uthmanic rasm and is fully Quran.")
 
                         Text(verbatim: "Since every Harf is revealed by Allah (Glorified and Exalted be He), every canonical combination of them is fully Quran, and no combination was ever invented: each Qiraah was received from Prophet Muhammad (peace and blessings be upon him) through an unbroken chain and applies its rules with complete consistency, exactly as taught.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
 
@@ -2457,7 +2473,7 @@ struct AhrufView: View {
                         ArticleIsnadCard("The reading of Aasim: from the Prophet ﷺ through Uthman, Ali, Ibn Mas‘ud, Ubayy and Zayd ibn Thaabit, and Aasim’s teachers Abu Abd ar-RaHmaan as-Sulami, Zirr ibn Hubaysh and Abu Amr ash-Shaybaani, to Aasim (d. 127 AH / 745 CE), where it divides into Hafs (d. 180 AH / 796–97 CE) and Shu‘bah (d. 193 AH / 808–09 CE).", isnad: .hafsReading)
 
                         Text(verbatim: "Learn more in the next section: 10 Qiraat (Canonical Recitations).")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
                 }
@@ -2541,6 +2557,10 @@ struct QiraatExplorerDoors: View {
 /// differs from Hafs.
 struct QiraatStudyDoors: View {
     var body: some View {
+        #if HAS_QURAN
+        QiraatNumbersDoorRow()
+        QiraatMaddsDoorRow()
+        #endif
         Self.readers
         Self.chains
         // The twenty riwayat in one tree (Abu, 2026-12-01: "Also show the huge tree of qiraah in
@@ -2683,6 +2703,16 @@ struct QiraatView: View {
     }
     /// "-openQiraatTree [tag]": push the tree of the ten as the article appears, that riwayah down the middle.
     @State private var debugOpenTree = false
+    /// "-openQiraatNumbers [part]": push Qiraat in Numbers as the article appears, at that part.
+    /// "-openQiraatStatistics" and "-openQiraatMadds" push Riwaayah Statistics and The Madds of the Ten the same way.
+    @State private var debugOpenNumbers = false
+    /// "-openQiraatImam <imam>": push that imam's page as the article appears.
+    @State private var debugOpenImam = false
+    private static var debugImamID: String? {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let idx = arguments.firstIndex(of: "-openQiraatImam"), arguments.indices.contains(idx + 1) else { return nil }
+        return arguments[idx + 1]
+    }
     /// "-openQiraatNarrator <tag>": push that narrator's page as the article appears.
     @State private var debugOpenNarrator = false
     private static var debugNarratorTag: String? {
@@ -2702,10 +2732,12 @@ struct QiraatView: View {
                     ArticleRootCard("qiraat")
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("WATCH")) {
                     ArticleVideoLink(title: "The seven aHruf and the ten qiraat, explained", url: "https://www.youtube.com/watch?v=8hj7u0F3yEg&t=34s")
                     ArticleVideoLink(title: "The anomalous (shaadhdh) qiraat", url: "https://www.youtube.com/watch?v=CeV6w0rCilQ&t=80s")
                 }
+                #endif
 
                 // The reading is one thing, seeing it another: the explorer walks the places where
                 // the riwayat actually differ, ayah by ayah, with every reading side by side.
@@ -2786,7 +2818,7 @@ struct QiraatView: View {
                         ], title: "Three criteria of a canonical Qiraah")
 
                         Text(verbatim: "All 10 Qiraat return to Prophet Muhammad (peace and blessings be upon him). Every reciter has an unbroken chain of students → teachers → Companions → Prophet Muhammad (peace and blessings be upon him).")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
                         ArticleParagraph(verbatim: "Most differences are within established rules of tajweed (تَجوِيد), allowable word-forms and vowels, elongation (madd مَدّ), assimilation (idghaam إِدغَام), imaalah (إِمَالَة), and stopping/continuation, while preserving the same meanings and guidance.")
@@ -2805,7 +2837,7 @@ struct QiraatView: View {
                         ])
 
                         Text(verbatim: "There is no fourth category of contradiction. Across all the canonical readings, not a single ayah makes lawful what another forbids or affirms what another denies; the differences enrich the meaning, never oppose it.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
                         ArticleParagraph(verbatim: "The muSHafs differ on the page too: which readings pronounce the hamzah and which ease or drop it, the Madani dot for hamzat al-waSl, and the dots of imaalah and taqleel under the letters.")
@@ -2822,7 +2854,7 @@ struct QiraatView: View {
                         ArticleParagraph(verbatim: "Just as seven numbers can form far more than ten passwords, the revealed modes could combine into more readings than ten, and other readings were indeed transmitted historically. The 10 Qiraat are the combinations that reached us mutawaatir (mass-transmitted): rigorously verified, taught continuously from teacher to student, and famous across the Ummah. Together they carry what the Uthmanic rasm, a skeletal script with no dots or tashkeel, holds of the seven AHruf. The picture follows Ibn al-Jazari's wording; the scholars who say the muSHaf is upon one Harf place every Qiraah within that Harf, and both agree that each canonical Qiraah lies within the Uthmanic rasm and is fully Quran.")
 
                         Text(verbatim: "But no one sat down and invented these combinations. Each Qiraah was received, not designed: it descends through an unbroken chain (isnaad) from its reciters → their teachers → a Companion → Prophet Muhammad (peace and blessings be upon him), who taught it exactly this way.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
                         ArticleParagraph(verbatim: "Because each Qiraah is Quran, reciting one ayah in one Qiraah and the next ayah in another is still reciting nothing but the Book of Allah (Glorified and Exalted be He); the Companions themselves recited in different revealed ways, and Prophet Muhammad (peace and blessings be upon him) approved them all.")
@@ -2839,7 +2871,7 @@ struct QiraatView: View {
                         ], title: "Three criteria of a canonical Qiraah")
 
                         Text(verbatim: "All 10 Qiraat return to Prophet Muhammad (peace and blessings be upon him). Every reciter has an unbroken chain of students → teachers → Companions → Prophet Muhammad (peace and blessings be upon him).")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
                         ArticleParagraph(verbatim: "Most differences are within established rules of tajweed (تَجوِيد), allowable word-forms and vowels, elongation (madd مَدّ), assimilation (idghaam إِدغَام), imaalah (إِمَالَة), and stopping/continuation, while preserving the same meanings and guidance.")
@@ -2860,7 +2892,7 @@ struct QiraatView: View {
                         ])
 
                         Text(verbatim: "There is no fourth category of contradiction. Across all the canonical readings, not a single ayah makes lawful what another forbids or affirms what another denies; the differences enrich the meaning, never oppose it.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
                         // What a reader SEES when they switch riwayah (Abu, 2026-09-29: "mention which
@@ -2881,7 +2913,7 @@ struct QiraatView: View {
                     ArticleParagraph(verbatim: "Example: “Hafs an Aasim” means the riwaayah (narration) of Hafs (حَفص) from the Qiraah (recitation) of Aasim (عَاصِم). “Warsh an Naafi” means the riwaayah of Warsh (وَرش) from the Qiraah of Naafi (نَافِع).")
 
                     Text(verbatim: "Hafs an Aasim is the most widespread globally today; that does not mean it is the only right one. All 10 Qiraat (and their 20 Riwayaat) are valid, mutawaatir, and from Prophet Muhammad (peace and blessings be upon him).")
-                        .font(.body)
+                        .font(.prose)
                         .foregroundColor(appearance.accent)
                 }
 
@@ -2904,7 +2936,7 @@ struct QiraatView: View {
                         ArticleParagraph(verbatim: "Hafs is a riwaayah from Aasim, and Warsh is a riwaayah from Naafi. So when people say Hafs or Warsh, they are naming a narration path within the canonical recitation tradition.")
 
                         Text(verbatim: "Today, Hafs an Aasim is the most widely recited globally (often estimated around 90%+), while other canonical recitations such as Warsh an Naafi remain authentic and practiced.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
                 }
@@ -2917,7 +2949,7 @@ struct QiraatView: View {
                     ArticleParagraph(verbatim: "They do not affect preservation; rather, they manifest it: letter for letter, word for word, in all the ways Prophet Muhammad (peace and blessings be upon him) taught.")
 
                     Text(verbatim: "Every canonical reading is equally Quran. As classical scholars explain, each one is revelation received by Prophet Muhammad (peace and blessings be upon him) and taught by him; none is a scholar's preference or a later refinement. Whoever recites by any canonical riwaayah is reciting the Book of Allah (Glorified and Exalted be He) itself.")
-                        .font(.body)
+                        .font(.prose)
                         .foregroundColor(appearance.accent)
                 }
 
@@ -3044,10 +3076,10 @@ struct QiraatView: View {
                         ArticleParagraph(verbatim: "Every one of these narrators of the noble Quran received it, through the chains above, from the Messenger of Allah (peace and blessings be upon him) by way of his Companions (may Allah be pleased with them), the first to learn, gather, preserve, and transmit it.")
 
                         Text(verbatim: "The ten imams and their twenty narrators are all of Ahl as-Sunnah, and no reading rests on anyone who reviled the Companions. Each imam read on several teachers, so a reading never hangs on one man: Hamzah also read on Humraan ibn A‘yan, whom Abu Dawud called a RaafiDi (adh-Dhahabi, Meezaan al-I‘tidaal 1/604, no. 2292), but he read as well on al-A‘mash and Ibn Abi Layla, and his reading reaches the Companions through them. The article linked below words it as: not a single Twelver (Ithna Ashari) Shia is among these transmitters. Humraan died before that sect took its final form, so the claim holds in that narrow sense; it is worded more carefully here because the Sunni critics already counted him among the RaafiDah. This is part of the Quran’s preservation: Allah (Glorified and Exalted be He) kept the transmission of His Book in the hands of those who honoured the Companions of His Prophet (peace and blessings be upon him).")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
 
-                        Link(destination: URL(string: "https://mahajjah.com/the-manner-in-which-the-ahlus-sunnah-and-shia-act-upon-this-hadith/")!) {
+                        WebLink(destination: URL(string: "https://mahajjah.com/the-manner-in-which-the-ahlus-sunnah-and-shia-act-upon-this-hadith/")!) {
                             Label("Source: MaHajjah, on how Ahlus Sunnah and the Shia act upon this hadith", systemImage: "link")
                         }
                         .font(.caption)
@@ -3088,7 +3120,7 @@ struct QiraatView: View {
 
                 Section(header: ArticleHeader("RECAP")) {
                     Text(verbatim: "“The 10 Qiraat are the preserved, mass-transmitted (mutawaatir) recitations taught by Prophet Muhammad (peace and blessings be upon him), passed down through authentic chains. Each Qiraah is a specific, verified method of reciting the Quran, not a different text. They reflect how the AHruf were preserved in writing and oral transmission. All 10 Qiraat (and their 20 Riwayaat) return to Prophet Muhammad (peace and blessings be upon him).”")
-                        .font(.body)
+                        .font(.prose)
                         .foregroundColor(appearance.accent)
                 }
 
@@ -3110,10 +3142,12 @@ struct QiraatView: View {
                     }
                     .padding(.vertical, 4)
 
+                    #if os(iOS)
                     Link(destination: URL(string: "https://www.instagram.com/p/DZhwEM4Es0b/")!) {
                         Label("View the original post on Instagram", systemImage: "link")
                     }
                     .font(.caption)
+                    #endif
                 }
 
                 Section(header: ArticleHeader("IMAGE CREDITS")) {
@@ -3178,7 +3212,17 @@ struct QiraatView: View {
                 QiraatTreeView()
             }
         }
+        .debugPushDestination(isPresented: $debugOpenNumbers) {
+            if ProcessInfo.processInfo.arguments.contains("-openQiraatStatistics") { QiraatTextAnalysisView() }
+            else if ProcessInfo.processInfo.arguments.contains("-openQiraatMadds") { QiraatMaddsView() }
+            else { QiraatInNumbersView() }
+        }
         #endif
+        .debugPushDestination(isPresented: $debugOpenImam) {
+            if let id = Self.debugImamID, let profile = QiraatProfiles.master(id: id) {
+                QiraahMasterDetailView(profile: profile)
+            }
+        }
         .debugPushDestination(isPresented: $debugOpenNarrator) {
             if let tag = Self.debugNarratorTag, let profile = QiraatProfiles.narrator(tag: tag) {
                 RiwayahNarratorDetailView(profile: profile)
@@ -3189,6 +3233,10 @@ struct QiraatView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenExplorer = true }
             } else if ProcessInfo.processInfo.arguments.contains("-openQiraatTree") {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenTree = true }
+            } else if !Set(["-openQiraatNumbers", "-openQiraatStatistics", "-openQiraatMadds"]).isDisjoint(with: ProcessInfo.processInfo.arguments) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenNumbers = true }
+            } else if Self.debugImamID != nil {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenImam = true }
             } else if Self.debugNarratorTag != nil {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenNarrator = true }
             }
@@ -3208,7 +3256,7 @@ struct QiraatView: View {
 
     /// A tappable Instagram handle that opens the creator's profile, used for the infographic credits.
     private func qiraatCreditLink(handle: String) -> some View {
-        Link(destination: URL(string: "https://www.instagram.com/\(handle)/")!) {
+        WebLink(destination: URL(string: "https://www.instagram.com/\(handle)/")!) {
             Label("@\(handle)", systemImage: "at")
         }
     }
@@ -3421,7 +3469,7 @@ struct FarewellView: View {
                         Text(verbatim: """
                              The Farewell Sermon (خُطبَةُ ٱلوَدَاعِ), delivered by Prophet Muhammad (peace be upon him), took place on the 9th of Dhu al-Hijjah in the 10th year of Hijrah (632 CE) in the Uranah Valley near Mount Arafaat. This sermon is one of the most significant moments in Islamic history, as it encapsulates key teachings and guidance for Muslims.
                              """)
-                        .font(.body)
+                        .font(.prose)
 
                         ArticleParagraph(verbatim: "During this momentous occasion, Allah (Glorified and Exalted be He) revealed:")
                         ScriptureQuote(quran: "5:3", words: 39...49)
@@ -3464,7 +3512,7 @@ struct FarewellView: View {
                              - Unity and equality of all humans.
                              - Adherence to the Quran and Sunnah as guidance.
                              """)
-                        .font(.body)
+                        .font(.prose)
                         ArticleTableCard("Key messages of the sermon", columns: ["Theme", "The message"], rows: [
                             ["Sanctity", "Of life, property, and trust"],
                             ["Riba", "Interest abolished, along with unfair practices"],
@@ -3663,7 +3711,7 @@ struct WivesView: View {
                         ArticleParagraph(verbatim: "A’ishah bint Abi Bakr (may Allah be pleased with her) was the daughter of Abu Bakr aS-Siddeeq (may Allah be pleased with him), the closest companion of the Prophet (peace be upon him). She was among the most knowledgeable of the Companions, especially in Hadith and Islamic jurisprudence, and the Companions would turn to her when a matter was difficult for them.")
 
                         Text(articleMarkdown: "She was falsely accused in the incident of al-Ifk, but Allah (Glorified and Exalted be He) revealed her innocence in **Surah An-Noor (24:11–26)**, establishing her purity and honor for all time.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                         ScriptureQuote(quran: "24:26", words: 8...15)
                     }
@@ -3704,7 +3752,7 @@ struct WivesView: View {
                         ScriptureQuote(hadith: "bukhari:3", cite: "Sahih al-Bukhari 3", arabic: 186...204, english: 314...346)
 
                         Text(articleMarkdown: "Allah (Glorified and Exalted be He) affirmed the beginning of the Prophet’s (peace be upon him) mission in **Surah Al-Muzzammil (73:1)** and **Surah Al-Muddaththir (74:1)**, moments when Khadijah (may Allah be pleased with her) lovingly wrapped and comforted him.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                         ScriptureQuote(quran: "73:1")
                         ScriptureQuote(quran: "74:1")
@@ -3719,7 +3767,7 @@ struct WivesView: View {
                         ArticleParagraph(verbatim: "A’ishah bint Abi Bakr (may Allah be pleased with her) was the daughter of Abu Bakr aS-Siddeeq (may Allah be pleased with him), the closest companion of the Prophet (peace be upon him). She was among the most knowledgeable of the Companions, especially in Hadith and Islamic jurisprudence, and the Companions would turn to her when a matter was difficult for them.")
 
                         Text(articleMarkdown: "She was falsely accused in the incident of al-Ifk, but Allah (Glorified and Exalted be He) revealed her innocence in **Surah An-Noor (24:11–26)**, establishing her purity and honor for all time.")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                         ScriptureQuote(quran: "24:26", words: 8...15)
 
@@ -3767,7 +3815,7 @@ struct WivesView: View {
                             ArticleBullet(verbatim: "• Safiyyah bint Huyayy (may Allah be pleased with her)")
                             ArticleBullet(verbatim: "• Maymoonah bint al-Haarith (may Allah be pleased with her)")
                         }
-                        .font(.body)
+                        .font(.prose)
                     }
                 }
 
@@ -4078,14 +4126,14 @@ struct MadhabView: View {
     private func imamEntry(number: Int, name: String, arabic: String, meta: String, description: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("**\(number). \(name)**, \(arabic)")
-                .font(.body)
+                .font(.prose)
 
             Text(meta)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 
             Text(description)
-                .font(.body)
+                .font(.prose)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

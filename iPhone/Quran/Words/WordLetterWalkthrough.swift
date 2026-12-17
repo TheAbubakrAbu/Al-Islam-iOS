@@ -434,8 +434,7 @@ struct WordLetterWalkthrough: View {
                     Text(Self.title(WordLetterBreakdown.name(of: letter.base)))
                         .font(.headline)
                     if let pair {
-                        Text(pair.caption)
-                            .font(.caption)
+                        QuotedArabicText(pair.caption, .caption)
                             .foregroundStyle(.secondary)
                     } else if let shape {
                         Text(String(localized: "Its \(shape.position.label.lowercased()) shape"))
@@ -580,14 +579,13 @@ struct WordLetterWalkthrough: View {
                     }
                     Spacer(minLength: 0)
                     Text(rule.arabicTitle)
-                        .font(.subheadline)
+                        .arabicName(.subheadline)
                         .foregroundStyle(rule.color)
                 }
             }
             if let cause = causes[rule] {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(cause.reason)
-                        .font(.caption)
+                    QuotedArabicText(cause.reason, .caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     LetterFamilyPills(ids: cause.familyIDs, tint: rule.color)
@@ -607,8 +605,7 @@ struct WordLetterWalkthrough: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(entry.title)
                     .font(.subheadline.weight(.medium))
-                Text(entry.detail)
-                    .font(.caption)
+                QuotedArabicText(entry.detail, .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -632,8 +629,7 @@ struct WordLetterWalkthrough: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
                     .font(.subheadline.weight(.medium))
-                Text(detail)
-                    .font(.caption)
+                QuotedArabicText(detail, .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

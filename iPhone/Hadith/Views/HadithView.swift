@@ -12,6 +12,7 @@ struct HadithTrailingToolbar: ViewModifier {
     @ObservedObject private var systemSettings = SystemSettings.shared
     @Binding var hadithGridMode: Bool
     @Binding var showHadithSettings: Bool
+    @Environment(\.isSidebarColumn) private var isSidebarColumn
     /// A jump's one-visit list (`HadithView.listForJump`, `HadithBookView.listForJump`).
     var listForJump: Binding<Bool> = .constant(false)
     /// The tab root's ⋯ More menu items (`HadithView.moreMenuItems`), in both modes since 2026-10-11
@@ -63,19 +64,44 @@ struct HadithTrailingToolbar: ViewModifier {
         .tint(settings.accentColor.accent2)
     }
 
+    @ViewBuilder
     private var gearButton: some View {
-        Button {
-            settings.hapticFeedback()
-            showHadithSettings = true
-        } label: {
-            Image(systemName: "gear")
+        // iPad and Mac: the chapter beside this column carries the gear, so the sidebar's own was the
+        // same button twice in one row (the Quran tab's rule, `QuranTrailingToolbar`).
+        if !isSidebarColumn {
+            Button {
+                settings.hapticFeedback()
+                showHadithSettings = true
+            } label: {
+                Image(systemName: "gear")
+            }
+            .accessibilityLabel("Hadith settings")
+            .tint(settings.accentColor.accent2)
         }
-        .accessibilityLabel("Hadith settings")
-        .tint(settings.accentColor.accent2)
     }
 }
 
 // MARK: - The tab root: collections
+
+/// A book screen as the Hadith tab's stack pushes it, made of values SwiftUI can compare. The tab's
+/// own page redraws while a book or a chapter is open (the store publishing a last-read position),
+/// and the push closure is a new closure on every pass, so the book screen was never equal to the
+/// last one: each pass re-ran its whole body, which builds every chapter row of the book. The
+/// closure is left out of the comparison: it only appends to the tab's path, which is the same
+/// state whichever pass made it.
+private struct StackBook: View, Equatable {
+    let book: HadithCatalogBook
+    let autoOpenHadithID: Int?
+    let onPushChapter: (HadithBookData.Chapter, Int?) -> Void
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.book == rhs.book && lhs.autoOpenHadithID == rhs.autoOpenHadithID
+    }
+
+    var body: some View {
+        HadithBookView(book: book, autoOpenHadithID: autoOpenHadithID, onPushChapter: onPushChapter)
+    }
+}
 
 struct HadithView: View {
     #if DEBUG
@@ -112,6 +138,8 @@ struct HadithView: View {
     /// The Islam-tab resource a capsule at the end of the summary's row opened (TabAbout.swift).
     @State private var openResource: TabResource?
     #endif
+    /// The wide column on iPad and Mac, as the doors and the search rows of this sidebar open pages in it.
+    @State private var detailColumn = DetailColumn()
     #if DEBUG
     /// `-launchHadithEncyclopedia`: the Hadith Encyclopedia pushed on launch, the headless way in.
     @State private var debugOpenEncyclopedia = false
@@ -421,8 +449,8 @@ struct HadithView: View {
         // PAGE wears, before the title, as ASK AI draws its sparkles. No count: how many hadiths a
         // kind holds is counted on its own page, and the row below already wears the kind's glyph.
         Section(header: SectionIconHeader(String(localized: "HADITHS OF THIS KIND"), icon: "magnifyingglass")) {
-            NavigationLink {
-                LazyDestination { HadithClassView(kind: kind) }
+            ColumnLink {
+                HadithClassView(kind: kind)
             } label: {
                 SettingsRowLabel(title: kind.everyTitle,
                                  systemImage: kind.systemImage,
@@ -529,6 +557,8 @@ struct HadithView: View {
         #if DEBUG
         let _ = LaunchClock.markOnce("hadith root: first body")
         #endif
+        let _ = RenderCounter.hit("HadithView")
+        let _ = ChangePrinter.hit(Self.self)
         navigationContainer
             // The window crossed the compact/regular boundary (iPad Split View drag, Slide Over, Stage
             // Manager) and the container swapped between the split view and the stack. Carry the open
@@ -540,6 +570,14 @@ struct HadithView: View {
             .columnLayoutMigration(columns: usesColumnNavigation) { columns in
                 guard #available(iOS 16.0, *) else { return }
                 if columns {
+                    // A door the stack had pushed opens in the wide column.
+                    if let door = openDoor {
+                        openDoor = nil
+                        detailColumn.open { summaryDoorDestination(door) }
+                    } else if let resource = openResource {
+                        openResource = nil
+                        detailColumn.open { TabResourceScreen(resource: resource) }
+                    }
                     // Stack → columns: a book still pending in the request state becomes the content
                     // column's path. (The interceptors on `content` only fire on assignment, and these
                     // were set BEFORE the flip, so they must be converted here.)
@@ -549,8 +587,21 @@ struct HadithView: View {
                     } else if let reference = pushedReference {
                         pushedReference = nil
                         bookPath = [.book(slug: reference.slug, autoOpenHadithID: reference.idInBook)]
+                    } else if case .chapter(let slug, _, _) = bookPath.last {
+                        // The chapter open in the stack is the reading column's now, and its book the
+                        // sidebar's: a chapter left on this path was read in the sidebar.
+                        bookPath = [.book(slug: slug, autoOpenHadithID: nil)]
+                        if let place = ChapterVisibilityModel.openPlace, place.slug == slug {
+                            HadithColumnSelection.shared.open(slug: slug, chapterID: place.chapterID, hadithID: place.hadithID)
+                            return
+                        }
                     }
-                } else if let route = bookPath.last {
+                    // The last place read, not the chapter the column held before the window was narrow.
+                    HadithColumnSelection.shared.openLastRead()
+                } else if detailColumn.page != nil {
+                    // A page open over the reader stays, pushed by the stack's own `detailPages`.
+                    bookPath.removeAll()
+                } else if let slug = bookPath.last?.slug ?? HadithColumnSelection.shared.readingSlug {
                     // Columns → stack: reopen the book through the request state, which the
                     // interceptors below turn into the stack's path. It opens at the spot the reading
                     // column was on when the store has one (the reader keeps last-read fresh), else at
@@ -558,13 +609,13 @@ struct HadithView: View {
                     // Delayed like every other programmatic push here: a push issued during the
                     // container swap lands on the container that is going away.
                     bookPath.removeAll()
-                    let slug = route.slug
+                    let place = ChapterVisibilityModel.openPlace.flatMap { $0.slug == slug ? $0.hadithID : nil }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                         guard !usesColumnNavigation else { return }
-                        if let lastRead = store.lastRead(for: slug) {
+                        if let hadithID = place ?? store.lastRead(for: slug)?.idInBook {
                             pushedReference = HadithBookmark(
                                 slug: slug,
-                                idInBook: lastRead.idInBook,
+                                idInBook: hadithID,
                                 reference: "",
                                 preview: ""
                             )
@@ -619,20 +670,28 @@ struct HadithView: View {
                 // Set ON the destination: a `navigationDestination` builds its content in its own
                 // environment, so a value applied to the stack above never reaches it - the book
                 // screen would silently fall back to pushing.
-                HadithBookView(
-                    book: book,
-                    autoOpenHadithID: autoOpenHadithID,
-                    onPushChapter: columns ? nil : { chapter, scrollTo in
+                if columns {
+                    // Two columns: the book swaps the detail column itself, so it pushes nothing here.
+                    HadithBookView(book: book, autoOpenHadithID: autoOpenHadithID)
+                        .environment(\.hadithUsesColumnNavigation, true)
+                        .environment(\.detailColumn, detailColumn)
+                        .sidebarColumnContent()
+                } else {
+                    // The stack: this tab's own passes (the store publishing a last-read position,
+                    // a search stage landing) stop at a value SwiftUI can compare (`StackBook`).
+                    StackBook(book: book, autoOpenHadithID: autoOpenHadithID) { chapter, scrollTo in
                         bookPath.append(.chapter(slug: slug, chapterId: chapter.id, scrollToHadithId: scrollTo))
                     }
-                )
-                .environment(\.hadithUsesColumnNavigation, columns)
+                    .equatable()
+                    .environment(\.hadithUsesColumnNavigation, false)
+                }
             }
         case .chapter(let slug, let chapterId, let scrollToHadithId):
             if let book = HadithCatalogBook.bySlug[slug],
                let data = store.book(book),
                let chapter = data.chapters.first(where: { $0.id == chapterId }) {
-                HadithChapterView(book: book, bookData: data, chapter: chapter, scrollToHadithId: scrollToHadithId)
+                HadithChapterDestination(book: book, bookData: data, chapter: chapter, scrollToHadithId: scrollToHadithId)
+                    .equatable()
             }
         }
     }
@@ -645,6 +704,7 @@ struct HadithView: View {
                 // replacing the catalog, while the reader stays put on the right.
                 NavigationStack(path: $bookPath) {
                     content
+                        .environment(\.detailColumn, detailColumn)
                         .navigationDestination(for: BookRoute.self) { route in
                             routeDestination(route, columns: true)
                         }
@@ -653,9 +713,10 @@ struct HadithView: View {
             } detail: {
                 // Built when the tab is first opened, not behind the launch cover (`DetailColumnGate`).
                 DeferredDetailColumn(gate: .hadith) {
-                    HadithDetailColumn()
+                    HadithDetailColumn(column: detailColumn)
                 }
             }
+            .splitViewFillsWindow()
         } else if #available(iOS 16.0, *) {
             // iPhone: a real NavigationStack, not NavigationView - programmatic pushes live in
             // `bookPath`, which a mid-push re-render cannot spuriously unwind.
@@ -664,6 +725,8 @@ struct HadithView: View {
                     .navigationDestination(for: BookRoute.self) { route in
                         routeDestination(route, columns: false)
                     }
+                    // A window made narrow over an open page pushes that page here.
+                    .detailPagesInStack(detailColumn)
             }
         } else {
             NavigationView {
@@ -812,7 +875,7 @@ struct HadithView: View {
                 get: { openDoor != nil },
                 set: { if !$0 { openDoor = nil } }
             )) {
-                summaryDoorDestination
+                summaryDoorDestination(openDoor)
             }
             #if os(iOS)
             // The row's Hadith Resources capsule (its page lists the related resources), on the same List.
@@ -849,7 +912,7 @@ struct HadithView: View {
             // so it never replays.
             .onReceive(AppNavigation.shared.$pendingHadith) { target in
                 guard let target else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + LinkLanding.settle) {
                     AppNavigation.shared.pendingHadith = nil
                     let reference = HadithBookmark(slug: target.slug, idInBook: target.idInBook, reference: "", preview: "")
                     if #available(iOS 16.0, *), !usesColumnNavigation, !bookPath.isEmpty {
@@ -868,7 +931,7 @@ struct HadithView: View {
             // the tab had open, after the same settle as the narration door above.
             .onReceive(AppNavigation.shared.$pendingHadithBook) { slug in
                 guard let slug else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + LinkLanding.settle) {
                     AppNavigation.shared.pendingHadithBook = nil
                     guard #available(iOS 16.0, *) else { return }
                     bookPath = [.book(slug: slug, autoOpenHadithID: nil)]
@@ -950,6 +1013,7 @@ struct HadithView: View {
             }
             // The result rows paint by the Match button's rule, not only filter by it (the Quran tab's rule).
             .environment(\.searchWordRule, searchFilters.highlightWordRule)
+            .environment(\.hadithSearchPart, searchFilters.part)
             .adaptiveSafeArea(edge: .bottom) {
                 // The Quran tab's exact bottom-bar grammar: just the field. (Recent searches used to
                 // stack above it as chips; they live in the search-help card over the list now.)
@@ -1027,14 +1091,20 @@ struct HadithView: View {
                 // `-launchHadithEncyclopedia`: the Hadith Encyclopedia's door (pair with
                 // `-hadeethEncOpen <id>` or `-hadeethEncSearch <term>` for what lies behind it).
                 if ProcessInfo.processInfo.arguments.contains("-launchHadithEncyclopedia") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenEncyclopedia = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                        if usesColumnNavigation {
+                            detailColumn.open { HadithTopicsHubView(family: .encyclopedia) }
+                        } else {
+                            debugOpenEncyclopedia = true
+                        }
+                    }
                 }
                 // `-launchHadithTopics` / `-launchHadithHistory`: the topic library and the history page.
                 if ProcessInfo.processInfo.arguments.contains("-launchHadithTopics") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenTopics = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { if usesColumnNavigation { raiseDoor(.topics) } else { debugOpenTopics = true } }
                 }
                 if ProcessInfo.processInfo.arguments.contains("-launchHadithHistory") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { debugOpenHistory = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { if usesColumnNavigation { raiseDoor(.history) } else { debugOpenHistory = true } }
                 }
                 // `-launchHadithNarrators`, `-launchHadithMostChains`, `-launchHadithKinds`: the Narrators
                 // & Chains page, which pushes the named door itself (`HadithNarratorsHubView`);
@@ -1042,10 +1112,14 @@ struct HadithView: View {
                 let args = ProcessInfo.processInfo.arguments
                 if args.contains("-launchHadithNarrators") || args.contains("-launchHadithMostChains")
                     || args.contains("-launchHadithKinds") || args.contains("-launchHadithNarratorsHub") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .narrators }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { raiseDoor(.narrators) }
                 }
                 if args.contains("-launchHadithAbout") {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { openDoor = .about }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { raiseDoor(.about) }
+                }
+                // `-openHadithNumbers`: Hadith in Numbers through the In Numbers capsule.
+                if args.contains("-openHadithNumbers") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { raiseDoor(.numbers) }
                 }
                 // `-launchHadithBook bukhari`: the book's chapter list itself, no chapter pushed.
                 if #available(iOS 16.0, *), bookPath.isEmpty,
@@ -1236,7 +1310,9 @@ struct HadithView: View {
             TabSectionHeader(.hadithSummary, forceStacked: dynamicTypeSize.isAccessibilitySize) {
                 // Everything of the day on one screen (2026-09-16): the door every daily card carries.
                 if !settings.hides(.hadithTodayPill) {
-                    NavigationLink(destination: LazyDestination { DailyHubView() }) {
+                    ColumnLink(fillsRow: false) {
+                        DailyHubView()
+                    } label: {
                         DailyHubDoorLabel()
                     }
                     .buttonStyle(.plain)
@@ -1364,9 +1440,10 @@ struct HadithView: View {
         showSummaryTiles && settings.showsTabSection(.hadithSummary)
     }
 
-    /// The summary's doors in their order: History first, as on the Quran tab (Abu, 2026-11-27: "Make
-    /// history come first for Hadith"), then Topics, then Narrators. Each raises its door through the
-    /// one guard.
+    /// The summary's doors in their order: In Numbers first, as on the Quran tab (Abu, 2026-12-14:
+    /// "HADITH TIMEEEEEEE", the Quran tab's In Numbers capsule for the hadith), then History (Abu,
+    /// 2026-11-27: "Make history come first for Hadith"), then Topics, then Narrators. Each raises its
+    /// door through the one guard.
     ///
     /// Topics is one screen since 2026-12-01: Browse by Topic and the Hadith Encyclopedia behind one
     /// segmented switch, as the Quran tab's Topics holds its four corpora (Abu: "Merge topics and
@@ -1374,6 +1451,7 @@ struct HadithView: View {
     /// on a page of their own; Simple Mode leaves it out, as it left the section out.
     private var summaryDoorCapsules: [TabDoorCapsule] {
         var doors: [TabDoorCapsule] = [
+            capsuleDoor(.numbers, title: String(localized: "In Numbers"), systemImage: "chart.bar.xaxis"),
             capsuleDoor(.history, title: String(localized: "History"), systemImage: "clock.arrow.circlepath")
         ]
         if HadithTopicsStore.isBundled || HadeethEncStore.isBundled {
@@ -1388,22 +1466,32 @@ struct HadithView: View {
     #if os(iOS)
     /// A related resource's capsule, through the same guard as the summary doors.
     private func raiseResource(_ resource: TabResource) {
-        guard !bookPushInFlight, openDoor == nil, openResource == nil else { return }
+        guard !bookPushInFlight else { return }
+        if usesColumnNavigation {
+            detailColumn.open { TabResourceScreen(resource: resource) }
+            return
+        }
+        guard openDoor == nil, openResource == nil else { return }
         openResource = resource
     }
     #endif
 
     /// The About capsule's door, through the one guard (`TabCapsuleRow`, TabAbout.swift).
-    private func openAbout() {
+    private func openAbout() { raiseDoor(.about) }
+
+    /// One of the summary doors: pushed on the phone's stack, opened in the wide column beside a sidebar
+    /// (`DetailColumn`), where one page simply takes another's place.
+    private func raiseDoor(_ door: SummaryDoor) {
         guard !bookPushInFlight else { return }
-        openDoor = .about
+        if usesColumnNavigation {
+            detailColumn.open { summaryDoorDestination(door) }
+        } else {
+            openDoor = door
+        }
     }
 
     private func capsuleDoor(_ door: SummaryDoor, title: String, systemImage: String) -> TabDoorCapsule {
-        TabDoorCapsule(title, systemImage: systemImage) {
-            guard !bookPushInFlight else { return }
-            openDoor = door
-        }
+        TabDoorCapsule(title, systemImage: systemImage) { raiseDoor(door) }
     }
 
     /// The Ayah of the Day card's own items, for the hadith: Hide for Today and Delete Forever lead
@@ -1461,6 +1549,8 @@ struct HadithView: View {
         /// with the most chains and the kinds of hadith, the NARRATORS section's three doors until
         /// 2026-12-01.
         case narrators
+        /// Hadith in Numbers (HadithInNumbersView.swift): the shelf drawn and counted.
+        case numbers
         var id: String { rawValue }
     }
 
@@ -1497,25 +1587,58 @@ struct HadithView: View {
         TabMoreMenuItem(title, systemImage: systemImage) {
             guard !bookPushInFlight else { return }
             settings.hapticFeedback()
-            openDoor = door
+            raiseDoor(door)
         }
     }
 
     /// The destination for `openDoor`, attached to the LIST (a lazy row's own destination never
     /// fires - the same rule `PushDestination` documents).
     @ViewBuilder
-    var summaryDoorDestination: some View {
-        switch openDoor {
+    func summaryDoorDestination(_ door: SummaryDoor?) -> some View {
+        switch door {
         case .topics:       HadithTopicsHubView()
         case .history:      HadithHistoryView()
         case .daily:        LazyDestination { DailyHubView() }
         case .about:        TabAboutView(tab: .hadith)
         case .narrators:    HadithNarratorsHubView()
+        case .numbers:      LazyDestination { HadithInNumbersView() }
         case .none:         EmptyView()
         }
     }
 
     // MARK: Reference lookup
+
+    /// A search hit's row: its chapter, at its hadith. Pushed on the phone; beside a wide column the
+    /// column itself goes there and the results stay in the sidebar, as the Quran's hits do.
+    private func hitLink<Label: View>(_ book: HadithCatalogBook, _ data: HadithBookData,
+                                      chapter: HadithBookData.Chapter,
+                                      @ViewBuilder label: @escaping () -> Label) -> some View {
+        ColumnLink(select: {
+            HadithColumnSelection.shared.select(book: book, bookData: data, chapter: chapter, userInitiated: true)
+            return true
+        }, destination: {
+            HadithChapterView(book: book, bookData: data, chapter: chapter)
+        }, label: label)
+    }
+
+    /// The same for a hadith. One that no chapter holds opens on a page of its own.
+    private func hitLink<Label: View>(_ book: HadithCatalogBook, _ data: HadithBookData,
+                                      hadith: HadithBookData.Hadith,
+                                      @ViewBuilder label: @escaping () -> Label) -> some View {
+        func chapter() -> HadithBookData.Chapter? { data.chapters.first { $0.id == hadith.chapterId } }
+        return ColumnLink(select: {
+            guard let chapter = chapter() else { return false }
+            HadithColumnSelection.shared.select(book: book, bookData: data, chapter: chapter,
+                                                scrollToHadithId: hadith.idInBook, userInitiated: true)
+            return true
+        }, destination: {
+            if let chapter = chapter() {
+                HadithChapterView(book: book, bookData: data, chapter: chapter, scrollToHadithId: hadith.idInBook)
+            } else {
+                HadithReferenceView(book: book, resolved: hadith)
+            }
+        }, label: label)
+    }
 
     @ViewBuilder
     private func referenceSection(_ reference: HadithReferenceParser.Reference) -> some View {
@@ -1529,11 +1652,7 @@ struct HadithView: View {
             // The pill the "10" search's CHAPTER 10 section wears, for one chapter of one book.
             Section(header: SectionPillHeader(title: String(localized: "CHAPTER \(reference.hadith)"), count: 1, icon: "book.closed",
                                               countText: SearchResultCount.text(1, .chapter))) {
-                NavigationLink {
-                    LazyDestination {
-                        HadithChapterView(book: reference.book, bookData: data, chapter: chapter)
-                    }
-                } label: {
+                hitLink(reference.book, data, chapter: chapter) {
                     globalChapterRow(GlobalChapterHit(book: reference.book, data: data, chapter: chapter))
                 }
             }
@@ -1559,24 +1678,14 @@ struct HadithView: View {
             // the number is the row's identity, not a text match (the BY NUMBER sections' rule).
             if let data = HadithStore.shared.book(reference.book),
                let resolved = resolvedReferenceHadith(reference, data: data) {
-                NavigationLink {
-                    LazyDestination {
-                        // Land in the chapter, scrolled to the hadith - the keyword matches' arrival.
-                        if let chapter = data.chapters.first(where: { $0.id == resolved.chapterId }) {
-                            HadithChapterView(book: reference.book, bookData: data, chapter: chapter, scrollToHadithId: resolved.idInBook)
-                        } else {
-                            HadithReferenceView(book: reference.book, chapter: reference.chapter, hadith: reference.hadith, suffix: reference.suffix, introduction: reference.introduction)
-                        }
-                    }
-                } label: {
+                // Lands in the chapter, scrolled to the hadith: the keyword matches' arrival.
+                hitLink(reference.book, data, hadith: resolved) {
                     HadithRow(book: reference.book, hadith: resolved, compact: true).equatable()
                 }
             } else {
                 // Unresolvable number: keep the plain jump row - HadithReferenceView explains.
-                NavigationLink {
-                    LazyDestination {
-                        HadithReferenceView(book: reference.book, chapter: reference.chapter, hadith: reference.hadith, suffix: reference.suffix, introduction: reference.introduction)
-                    }
+                ColumnLink {
+                    HadithReferenceView(book: reference.book, chapter: reference.chapter, hadith: reference.hadith, suffix: reference.suffix, introduction: reference.introduction)
                 } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "number")
@@ -1595,7 +1704,7 @@ struct HadithView: View {
                             // The Arabic interface names the book once, in the line above.
                             if !AppLanguage.isArabicScript {
                                 Text(reference.book.arabicTitle)
-                                    .font(.caption)
+                                    .arabicName(.caption)
                                     .foregroundColor(settings.accentColor.color)
                             }
                         }
@@ -1632,11 +1741,7 @@ struct HadithView: View {
                 Section(header: SectionPillHeader(title: String(localized: "CHAPTER \(number)"), count: globalNumberChapters.count, icon: "book.closed",
                                                   countText: SearchResultCount.grouped(globalNumberChapters.count, .chapter, groups: Set(globalNumberChapters.map { $0.book.slug }).count, .book))) {
                     ForEach(globalNumberChapters) { hit in
-                        NavigationLink {
-                            LazyDestination {
-                                HadithChapterView(book: hit.book, bookData: hit.data, chapter: hit.chapter)
-                            }
-                        } label: {
+                        hitLink(hit.book, hit.data, chapter: hit.chapter) {
                             globalChapterRow(hit)
                         }
                     }
@@ -1646,18 +1751,10 @@ struct HadithView: View {
             // Hadiths cited N - one flat section; each compact `HadithRow` shows its own "10 <book>"
             // citation, so no per-book grouping is needed.
             if !globalNumberHadiths.isEmpty {
-                Section(header: SectionPillHeader(title: String(localized: "HADITH \(HadithDigits.display(citedLabel))"), count: globalNumberHadiths.count, icon: "number",
+                Section(header: SectionPillHeader(title: String(localized: "HADITH \(HadithDigits.display(citedLabel))"), count: globalNumberHadiths.count, icon: "magnifyingglass",
                                                   countText: SearchResultCount.grouped(globalNumberHadiths.count, .hadith, groups: Set(globalNumberHadiths.map { $0.book.slug }).count, .book))) {
                     ForEach(globalNumberHadiths) { hit in
-                        NavigationLink {
-                            LazyDestination {
-                                if let chapter = hit.data.chapters.first(where: { $0.id == hit.hadith.chapterId }) {
-                                    HadithChapterView(book: hit.book, bookData: hit.data, chapter: chapter, scrollToHadithId: hit.hadith.idInBook)
-                                } else {
-                                    HadithReferenceView(book: hit.book, resolved: hit.hadith)
-                                }
-                            }
-                        } label: {
+                        hitLink(hit.book, hit.data, hadith: hit.hadith) {
                             HadithRow(book: hit.book, hadith: hit.hadith, searchText: searchText, compact: true).equatable()
                         }
                     }
@@ -1768,11 +1865,7 @@ struct HadithView: View {
                 Section(header: SectionPillHeader(title: String(localized: "MATCHING CHAPTERS"), count: globalChapterResults.count, icon: "magnifyingglass", overflow: globalHasMoreChapters,
                                                   countText: SearchResultCount.grouped(globalChapterResults.count, .chapter, groups: Set(globalChapterResults.map { $0.book.slug }).count, .book, overflow: globalHasMoreChapters))) {
                     ForEach(globalChapterResults) { hit in
-                        NavigationLink {
-                            LazyDestination {
-                                HadithChapterView(book: hit.book, bookData: hit.data, chapter: hit.chapter)
-                            }
-                        } label: {
+                        hitLink(hit.book, hit.data, chapter: hit.chapter) {
                             globalChapterRow(hit)
                         }
                     }
@@ -1817,15 +1910,7 @@ struct HadithView: View {
                 ForEach(globalAIResultsGroupedByBook, id: \.book.slug) { group in
                     Section(header: bookSearchSectionHeader(book: group.book, matchCount: group.hits.count)) {
                         ForEach(group.hits) { hit in
-                            NavigationLink {
-                                LazyDestination {
-                                    if let chapter = hit.data.chapters.first(where: { $0.id == hit.hadith.chapterId }) {
-                                        HadithChapterView(book: hit.book, bookData: hit.data, chapter: chapter, scrollToHadithId: hit.hadith.idInBook)
-                                    } else {
-                                        HadithReferenceView(book: hit.book, resolved: hit.hadith)
-                                    }
-                                }
-                            } label: {
+                            hitLink(hit.book, hit.data, hadith: hit.hadith) {
                                 HadithRow(book: hit.book, hadith: hit.hadith, searchText: searchText, compact: true).equatable()
                             }
                         }
@@ -1881,15 +1966,7 @@ struct HadithView: View {
                     }
                     ForEach(rankedRows.prefix(rankedShown)) { row in
                         let hit = row.hit
-                        NavigationLink {
-                            LazyDestination {
-                                if let chapter = hit.data.chapters.first(where: { $0.id == hit.hadith.chapterId }) {
-                                    HadithChapterView(book: hit.book, bookData: hit.data, chapter: chapter, scrollToHadithId: hit.hadith.idInBook)
-                                } else {
-                                    HadithReferenceView(book: hit.book, resolved: hit.hadith)
-                                }
-                            }
-                        } label: {
+                        hitLink(hit.book, hit.data, hadith: hit.hadith) {
                             // The ranked rows paint the words the engine matched (a corrected spelling,
                             // say), or a corrected hit would show no highlight at all.
                             HadithRow(book: hit.book, hadith: hit.hadith,
@@ -1933,16 +2010,7 @@ struct HadithView: View {
                 ForEach(globalHadithResultsGroupedByBook, id: \.book.slug) { group in
                     Section(header: bookSearchSectionHeader(book: group.book, matchCount: group.hits.count)) {
                         ForEach(group.hits) { hit in
-                            NavigationLink {
-                                LazyDestination {
-                                    // Land in the chapter, scrolled to the hadith - the Quran search's arrival.
-                                    if let chapter = hit.data.chapters.first(where: { $0.id == hit.hadith.chapterId }) {
-                                        HadithChapterView(book: hit.book, bookData: hit.data, chapter: chapter, scrollToHadithId: hit.hadith.idInBook)
-                                    } else {
-                                        HadithReferenceView(book: hit.book, resolved: hit.hadith)
-                                    }
-                                }
-                            } label: {
+                            hitLink(hit.book, hit.data, hadith: hit.hadith) {
                                 HadithRow(book: hit.book, hadith: hit.hadith, searchText: searchText, compact: true).equatable()
                             }
                         }
@@ -2108,7 +2176,7 @@ struct HadithView: View {
                 Text(book.englishTitle.uppercased())
 
                 Text(book.arabicTitle)
-                    .font(.caption)
+                    .arabicName(.caption)
             }
 
             Spacer()
@@ -2376,7 +2444,7 @@ struct HadithView: View {
                         group.addTask {
                             let rows = data.matchingRows(in: from..<data.hadiths.count, queries: needles.queries,
                                                          requireAll: needles.requireAll, limit: needed,
-                                                         rule: needles.rule, accept: accept)
+                                                         rule: needles.rule, accept: accept, part: filters.part)
                             return BookScan(index: index, rows: rows, complete: rows.count < needed)
                         }
                         return
@@ -2516,7 +2584,7 @@ struct HadithView: View {
                 // One pass over the library (see `HadithRankedSearch.rankShelf`): the rows carrying
                 // every word, or, when none does, the ones carrying the most of them, the best `cap`.
                 let shelf = HadithRankedSearch.rankShelf(books: books, query: parsed, cap: cap,
-                                                         marked: TashkeelRank.Query(query))
+                                                         marked: TashkeelRank.Query(query), part: filters.part)
                 let relaxed = shelf.relaxed
                 #if DEBUG
                 if RenderCounter.enabled {

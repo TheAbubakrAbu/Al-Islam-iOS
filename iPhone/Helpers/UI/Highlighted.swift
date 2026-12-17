@@ -959,6 +959,9 @@ struct HighlightedSnippet: View {
         }
 
         highlightArabicAllah(source: source, attributed: &attributed)
+        // English with a phrase of Arabic in it ("(O Muhammad صلى الله عليه وسلم): He is Allah"), as the
+        // Hilali & Khan translation writes it. An ayah or a line of Arabic has no name in Latin letters.
+        if !source.readsRightToLeft { highlightEnglishAllah(source: source, attributed: &attributed) }
 
         return attributed
     }

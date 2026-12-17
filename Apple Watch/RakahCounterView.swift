@@ -154,60 +154,78 @@ struct RakahCounterView: View {
         #endif
     }
 
+    /// The setup is one screen: how many, then Start. The option and what is good to know are under it.
     private var setupList: some View {
         List {
-            Section(header: Text("RAKAHS")) {
-                HStack(spacing: 6) {
-                    ForEach(Self.targets, id: \.self) { count in
-                        targetButton(count)
+            Section {
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) {
+                        ForEach(Self.targets, id: \.self) { count in
+                            targetButton(count)
+                        }
                     }
+
+                    startButton
                 }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
+                .watchBareRow()
+            } header: {
+                SectionIconHeader(String(localized: "RAKAHS"), icon: nil)
             }
 
             Section {
                 Toggle("Tap each rakah", isOn: $tapsEachRakah)
-            } footer: {
-                Text("A tap on your wrist at each sujood, and a different one at the last rakah.")
+                    .font(.caption2)
+
+                if let last = session.lastCount {
+                    HStack {
+                        Text("LAST PRAYER")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(.secondary)
+                        Spacer(minLength: 4)
+                        (last == 1 ? Text("1 rakah") : Text("\(last) rakahs"))
+                            .font(.caption2)
+                    }
+                }
             }
 
+            // One card of short notes, not a card for each.
             Section {
-                Button {
-                    settings.hapticFeedback()
-                    session.start(target: target, tapsEachRakah: tapsEachRakah)
-                } label: {
-                    // The verb: plain "Start" is the noun ("a page's start") in the catalog.
-                    Label(String(localized: "counter.start", defaultValue: "Start"), systemImage: "play.fill")
-                        .font(.headline)
-                        .foregroundColor(settings.accentColor.color)
-                        .frame(maxWidth: .infinity)
+                VStack(alignment: .leading, spacing: 6) {
+                    if session.motionAvailable {
+                        Text("Press Start before the takbir and pray as usual. A rakah is counted when you go down into sujood after ruku.")
+                        Text("A tap on your wrist at each sujood, and a different one at the last rakah.")
+                    } else {
+                        Text("This watch cannot read its motion, so count with the minus and plus buttons.")
+                    }
+                    Text("Wear the watch snugly, on either wrist.")
+                    Text("Looking at the watch while standing does not count as a rakah, and neither does a sajdah of recitation.")
+                    Text("If you pray with your arms at your sides, look at the watch only while sitting. Use minus and plus to correct the count.")
                 }
-            } footer: {
-                if session.motionAvailable {
-                    Text("Press Start before the takbir and pray as usual. A rakah is counted when you go down into sujood after ruku.")
-                } else {
-                    Text("This watch cannot read its motion, so count with the minus and plus buttons.")
-                }
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .padding(.vertical, 4)
+            } header: {
+                SectionIconHeader(String(localized: "GOOD TO KNOW"), icon: nil)
             }
-
-            if let last = session.lastCount {
-                Section(header: Text("LAST PRAYER")) {
-                    (last == 1 ? Text("1 rakah") : Text("\(last) rakahs"))
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            Section(header: Text("GOOD TO KNOW")) {
-                Text("Wear the watch snugly, on either wrist.")
-                Text("Looking at the watch while standing does not count as a rakah, and neither does a sajdah of recitation.")
-                Text("If you pray with your arms at your sides, look at the watch only while sitting. Use minus and plus to correct the count.")
-            }
-            .font(.footnote)
-            .foregroundColor(.secondary)
         }
         .applyConditionalListStyle()
         .compactListSectionSpacing()
+    }
+
+    private var startButton: some View {
+        Button {
+            settings.hapticFeedback()
+            session.start(target: target, tapsEachRakah: tapsEachRakah)
+        } label: {
+            // The verb: plain "Start" is the noun ("a page's start") in the catalog.
+            Label(String(localized: "counter.start", defaultValue: "Start"), systemImage: "play.fill")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.white)
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .background(Capsule().fill(settings.accentColor.color))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     private func targetButton(_ count: Int) -> some View {
@@ -219,12 +237,18 @@ struct RakahCounterView: View {
             Text("\(count)")
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
-                .frame(maxWidth: .infinity, minHeight: 40)
-                .foregroundColor(selected ? .white : .primary)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundColor(selected ? settings.accentColor.color : .primary)
+                // Chosen is a tint and a ring: the one solid button on the screen is Start.
                 .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(selected ? settings.accentColor.color : Color.secondary.opacity(0.2))
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(selected ? settings.accentColor.color.opacity(0.22) : Color.secondary.opacity(0.2))
                 )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(settings.accentColor.color, lineWidth: selected ? 1.5 : 0)
+                )
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(count) rakahs"))
@@ -289,37 +313,50 @@ private struct RakahCounterLiveView: View {
             if !isLuminanceReduced {
                 Spacer(minLength: 6)
 
-                HStack(spacing: 8) {
-                    Button {
-                        settings.hapticFeedback()
-                        session.adjust(by: -1)
-                    } label: {
-                        Image(systemName: "minus")
-                    }
-                    .accessibilityLabel(Text("One rakah fewer"))
+                // Two round corrections and Done between them with the rest of the width: three equal
+                // buttons cut it to "Do..." on the smallest face.
+                HStack(spacing: 6) {
+                    correction("minus", by: -1)
+                        .accessibilityLabel(Text("One rakah fewer"))
 
                     Button {
                         settings.hapticFeedback()
                         session.stop()
                     } label: {
                         Text("Done")
+                            .font(.caption.weight(.semibold))
+                            .foregroundColor(.white)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .padding(.horizontal, 6)
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(Capsule().fill(settings.accentColor.color))
+                            .contentShape(Capsule())
                     }
-                    .tint(settings.accentColor.color)
+                    .buttonStyle(.plain)
 
-                    Button {
-                        settings.hapticFeedback()
-                        session.adjust(by: 1)
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                    .accessibilityLabel(Text("One rakah more"))
+                    correction("plus", by: 1)
+                        .accessibilityLabel(Text("One rakah more"))
                 }
-                .font(.headline)
-                .controlSize(.small)
             }
         }
         .padding(.horizontal, 4)
         .accessibilityElement(children: .contain)
+    }
+
+    private func correction(_ systemImage: String, by delta: Int) -> some View {
+        Button {
+            settings.hapticFeedback()
+            session.adjust(by: delta)
+        } label: {
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(settings.accentColor.color)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(settings.accentColor.color.opacity(0.2)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
     }
 }
 #endif

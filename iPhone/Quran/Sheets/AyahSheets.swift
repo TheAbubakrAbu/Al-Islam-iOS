@@ -589,15 +589,23 @@ struct AyahPreviewCard: View {
         var id: String { name }
     }
 
-    /// BOTH bundled translations of the card's ayahs, each joined into one paragraph (numbered inline
-    /// when the group spans several), the reader's current one first (the precedence of
-    /// `currentTranslationText(for:)`). Empty on a non-Hafs display, whose numbering they do not follow.
+    /// The translation in another language the reader chose, then BOTH bundled ones, each joined into one
+    /// paragraph (numbered inline when the group spans several), the reader's current one first
+    /// (`Settings.oneMeaning`). Empty on a non-Hafs display, whose numbering they do not follow.
     private var translationBlocks: [TranslationBlock] {
         guard showsHafs else { return [] }
         let saheeh = TranslationBlock(name: "Saheeh International", text: joinedTranslation(\.textEnglishSaheeh))
         let mustafa = TranslationBlock(name: "Clear Quran (Mustafa Khattab)", text: joinedTranslation(\.textEnglishMustafa))
         let currentIsSaheeh = settings.showEnglishSaheeh || !settings.showEnglishMustafa
-        return (currentIsSaheeh ? [saheeh, mustafa] : [mustafa, saheeh]).filter { !$0.text.isEmpty }
+        return ([otherBlock].compactMap { $0 } + (currentIsSaheeh ? [saheeh, mustafa] : [mustafa, saheeh])).filter { !$0.text.isEmpty }
+    }
+
+    private var otherBlock: TranslationBlock? {
+        let meanings = ayahs.compactMap { ayah in settings.otherMeaning(surah: surah.id, ayah: ayah.id).map { (ayah.id, $0) } }
+        guard let name = meanings.first?.1.name else { return nil }
+        return TranslationBlock(name: name, text: meanings.map { number, meaning in
+            meanings.count > 1 && !meaning.carriesNumber ? "\(meaning.text) (\(number))" : meaning.text
+        }.joined(separator: " "))
     }
 
     private func joinedTranslation(_ keyPath: KeyPath<Ayah, String>) -> String {
@@ -650,8 +658,8 @@ struct AyahPreviewCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // An English translation under its English name: left to right in the Arabic interface.
-                .leftToRightContent()
+                // Each translation in its own direction, whatever the interface's.
+                .contentDirection(of: block.text)
                 .padding(.top, Self.translationTopPadding)
             }
         }
@@ -1471,7 +1479,7 @@ struct AyahActionsSheet: View {
                 Button(role: .destructive) {
                     settings.hapticFeedback()
                     withAnimation(.easeInOut) {
-                        settings.removeBookmarkNote(surah: surah.id, ayah: ayah.id)
+                        settings.removeBookmarkNoteWithUndo(surah: surah.id, ayah: ayah.id)
                     }
                 } label: {
                     Label("Remove Note", systemImage: "minus.circle")
@@ -1959,6 +1967,9 @@ struct AyahActionsSheet: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { dismiss() }
             }
         }
+        // By its Hafs number, whatever the riwayah on the page: the page that lists them draws Hafs.
+        .countsOpening(.ayah(surah: surah.id, ayah: QiraahComparison.hafsAnchor(
+            surahID: surah.id, ayahNumber: ayah.id, tag: settings.displayQiraahForArabic, quranData: .shared)))
     }
 }
 

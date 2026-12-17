@@ -392,7 +392,7 @@ enum IslamArticleCatalog {
         // The Qiraat tools have their doors under this part (`QiraatToolDoors`).
         group("THE AHRUF AND THE QIRAAT", .preservation, [
             ("AhrufView", "The 7 AHruf (Modes)", "ahruf", ["harf", "modes", "seven ahruf"]),
-            ("QiraatView", "The 10 Qiraat (Recitations)", "qiraat", ["qiraah", "riwayah", "hafs", "warsh", "readings"]),
+            ("QiraatView", "The 10 Qiraat (Recitations)", "qiraat", ["qiraah", "riwayah", "hafs", "warsh", "readings", "mudud", "mudood", "muttasil", "munfasil", "lazim", "laazim", "madd"]),
             // Abu, 2026-11-24: "do the qiraat contradict?"
             ("QiraatContradictView", "Do the Qiraat Contradict?", "qiraat-contradict",
              ["contradiction", "contradict", "contradictions", "different readings", "different qurans", "variants",
@@ -1227,6 +1227,7 @@ struct ArticlePager: View {
     @State private var current: String
     /// Set at the first turn: the landing belonged to the page that was opened, not to the ones after it.
     @State private var turned = false
+    @State private var counted: String?
 
     init(id: String, order: ArticleReadingOrder, section: String?, long: Bool) {
         self.order = order
@@ -1248,6 +1249,12 @@ struct ArticlePager: View {
                               next: neighbours.next.map { .init(id: $0.id, title: $0.title) },
                               turn: turn)
             : nil)
+        // Each page read is counted once, the ones turned to included (`UsageLog`).
+        .onAppear {
+            guard counted != current else { return }
+            counted = current
+            UsageLog.count(.article(current))
+        }
         .id(current)
     }
 
@@ -1407,6 +1414,17 @@ struct ResourcePageRowLabel: View {
 
     static let tileSize: CGFloat = 32
 
+    #if os(watchOS)
+    /// The watch's one index row. The caption, the tags and where a page lives stay on the phone.
+    var body: some View {
+        WatchIndexRow(title, arabic: arabic) {
+            switch leading {
+            case .number(let number): WatchLessonMark(number: number, done: false)
+            case .symbol(let symbol): AccentIconChip(systemImage: symbol)
+            }
+        }
+    }
+    #else
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             leadingTile
@@ -1420,7 +1438,7 @@ struct ResourcePageRowLabel: View {
                     if let arabic {
                         Spacer(minLength: 6)
                         Text(verbatim: arabic)
-                            .font(.subheadline.weight(.medium))
+                            .arabicName(.subheadline, weight: .medium)
                             .foregroundColor(appearance.accent)
                     }
                 }
@@ -1476,6 +1494,7 @@ struct ResourcePageRowLabel: View {
             AccentIconChip(systemImage: symbol, size: Self.tileSize)
         }
     }
+    #endif
 }
 
 /// The index screens' sections, drawn from the catalog: one `Section` per group, one navigation row per
@@ -1494,6 +1513,28 @@ struct IslamArticleIndexSections: View {
         self._unfolded = unfolded
     }
 
+    #if os(watchOS)
+    @State private var openGroups = WatchOpenGroups()
+
+    /// A row a group, its pages opening under it. The group's row carries the symbol, so the pages are
+    /// names alone.
+    var body: some View {
+        let order = ArticleReadingOrder(groups)
+        let first = groups.first?.id
+        ForEach(groups) { group in
+            WatchIndexGroup(title: ArticleContents.title(group.title), systemImage: group.systemImage, count: group.entries.count,
+                            isOpen: openGroups.contains(group.id, first: first)) {
+                openGroups.toggle(group.id, first: first)
+            } rows: {
+                ForEach(group.entries) { entry in
+                    NavigationLink(destination: LazyDestination { IslamArticleCatalog.destination(entry, order: order) }) {
+                        WatchIndexRow(AppLanguage.article(entry.title), arabic: LibraryTags.arabic(for: entry.id))
+                    }
+                }
+            }
+        }
+    }
+    #else
     var body: some View {
         // The pages an article opened here turns through: this index, in its order.
         let order = ArticleReadingOrder(groups)
@@ -1533,12 +1574,9 @@ struct IslamArticleIndexSections: View {
         }
         .id(entry.listID)
 
-        #if os(iOS)
         link.islamArticleRowActions(title: entry.title, copyText: nil, onScrollTo: nil)
-        #else
-        link
-        #endif
     }
+    #endif
 }
 
 /// The one "show more" row of the Islam tab (Design Grammar section 9): "Show All 25 Prophets" under a
@@ -1560,12 +1598,12 @@ struct ShowMoreRow: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: expanded ? "chevron.up.circle" : "chevron.down.circle")
-                    .font(.subheadline)
+                    .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
                     .accessibilityHidden(true)
 
                 Text(verbatim: expanded ? AppLanguage.article("Show Fewer")
                                         : AppLanguage.article("Show All \(total) \(noun)"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2).weight(.semibold))
 
                 Spacer()
             }
@@ -1847,6 +1885,8 @@ enum ArticleBlock {
     /// (`QiraatWithinAhrufCard`). iPhone only; the paragraphs beside them carry their words.
     case qiraatJourney
     case sevenAndSeven
+    /// One, two, three, then seven: the steps of Sahih Muslim 821 (`AhrufStairCard`).
+    case ahrufStair
     case qiraatWithinAhruf
 
     // The diagrams of 2026-11-29 (ArticleDiagrams.swift; Abu: "I want more diagrams and explanations
@@ -2042,10 +2082,12 @@ struct ArticleBlockView: View {
                 QiraatJourneyCard()
             case .sevenAndSeven:
                 SevenAndSevenCard()
+            case .ahrufStair:
+                AhrufStairCard()
             case .qiraatWithinAhruf:
                 QiraatWithinAhrufCard()
             #else
-            case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .qiraatWithinAhruf:
+            case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf:
                 EmptyView()
             #endif
             case .root(let key):
@@ -2085,7 +2127,7 @@ extension ArticleBlock {
         case .door(let door): return door.opens
         case .facts(let key), .mentions(let key): return ProphetFacts.named(key) != nil
         case .root(let key): return ArticleWordRoots.named(key) != nil
-        case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .qiraatWithinAhruf:
+        case .scriptStages, .letterShapes, .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf:
             #if os(iOS)
             return true
             #else
@@ -2311,7 +2353,11 @@ struct ArticleDoorRow: View {
         }.joined(separator: " ")
     }
 
+    @ViewBuilder
     private func label(title: String, subtitle: String, systemImage: String, external: Bool = false) -> some View {
+        #if os(watchOS)
+        WatchIndexRow(title, systemImage: systemImage)
+        #else
         HStack(spacing: 12) {
             AccentIconChip(systemImage: systemImage, size: 29)
 
@@ -2337,6 +2383,7 @@ struct ArticleDoorRow: View {
             }
         }
         .padding(.vertical, 3)
+        #endif
     }
 }
 
@@ -2762,27 +2809,29 @@ struct IslamArticleTitleRow: View {
     }
 
     var body: some View {
-        NavigationLink(destination: LazyDestination { destination }) {
-            VStack(alignment: .leading, spacing: 3) {
+        ColumnLink {
+            destination
+        } label: {
+            VStack(alignment: .leading, spacing: WatchMetric.pick(3, watch: 0)) {
                 // Shown through `AppLanguage.article`: many titles are keys a translated screen shares
                 // (the search itself matches the English `title`).
                 HighlightedSnippet(
                     source: AppLanguage.article(entry.title),
                     term: query,
-                    font: entry.emphasized ? .headline : .subheadline,
+                    font: WatchMetric.pick(entry.emphasized ? .headline : .subheadline, watch: .caption2),
                     accent: appearance.accent,
                     fg: entry.emphasized ? appearance.accent : .primary
                 )
 
                 Text(caption)
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
             }
             // The article's English keeps the left edge in the Arabic interface.
             .frame(maxWidth: .infinity, alignment: .leading)
             .leftToRightContent()
-            .padding(.vertical, 4)
+            .padding(.vertical, WatchMetric.pick(4, watch: 0))
         }
         .id(entry.listID)
         .islamArticleRowActions(title: entry.title, copyText: nil, scrollLabel: scrollLabel, onScrollTo: onScrollTo,
@@ -2825,10 +2874,12 @@ struct IslamArticleContentRow: View {
     }
 
     var body: some View {
-        NavigationLink(destination: LazyDestination { destination }) {
-            VStack(alignment: .leading, spacing: 4) {
+        ColumnLink {
+            destination
+        } label: {
+            VStack(alignment: .leading, spacing: WatchMetric.pick(4, watch: 1)) {
                 Text(caption)
-                    .font(.caption.weight(.semibold))
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote).weight(.semibold))
                     .foregroundColor(appearance.accent)
                     .lineLimit(2)
 
@@ -2852,7 +2903,7 @@ struct IslamArticleContentRow: View {
                     HighlightedSnippet(
                         source: hit.snippet,
                         term: query,
-                        font: .subheadline,
+                        font: WatchMetric.pick(.subheadline, watch: .footnote),
                         accent: appearance.accent,
                         fg: .primary,
                         lineLimit: 4,
@@ -2863,7 +2914,7 @@ struct IslamArticleContentRow: View {
             // The article's English keeps the left edge in the Arabic interface.
             .frame(maxWidth: .infinity, alignment: .leading)
             .leftToRightContent()
-            .padding(.vertical, 4)
+            .padding(.vertical, WatchMetric.pick(4, watch: 0))
         }
         .islamArticleRowActions(title: hit.article.title, copyText: hit.snippet, scrollLabel: scrollLabel, onScrollTo: onScrollTo,
                                 translated: openViaHome)
@@ -2900,7 +2951,7 @@ private struct IslamArticleRowActions: ViewModifier {
 
                 Button {
                     Settings.shared.hapticFeedback()
-                    UIPasteboard.general.string = title
+                    AppClipboard.copy(title)
                 } label: {
                     Label(translated ? String(localized: "Copy Title") : AppLanguage.article("Copy Title"), systemImage: "doc.on.doc")
                 }
@@ -2908,7 +2959,7 @@ private struct IslamArticleRowActions: ViewModifier {
                 if let copyText, !copyText.isEmpty {
                     Button {
                         Settings.shared.hapticFeedback()
-                        UIPasteboard.general.string = copyText.replacingOccurrences(of: "\u{2026}", with: "")
+                        AppClipboard.copy(copyText.replacingOccurrences(of: "\u{2026}", with: ""))
                     } label: {
                         Label(translated ? String(localized: "Copy Passage") : AppLanguage.article("Copy Passage"),
                               systemImage: "doc.on.doc")

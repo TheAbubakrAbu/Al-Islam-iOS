@@ -281,6 +281,13 @@ final class SurahSectionsStore: @unchecked Sendable {
         return colorsBySurah[section.surahID]?[section.id] ?? .signs
     }
 
+    /// Classifies every surah's passages now, on the caller's thread (`ThemeHighlights.prewarmPassageColorsIfLit`).
+    func prewarmColors() {
+        for surah in 1...114 {
+            if let first = sections(surah: surah).first { _ = color(for: first) }
+        }
+    }
+
     /// The outline for one surah as ready-to-render markdown, or nil when the surah has none.
     /// Markdown because the consumer is the About this Surah sheet's existing markdown view -
     /// the outline behaves exactly like the bundled prose sources there. `localized`: the ayah
@@ -648,6 +655,7 @@ struct ThemesBrowseView: View {
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 8)
+                .heldToReadingColumn()
                 .background(.ultraThinMaterial)
                 .overlay(Divider(), alignment: .bottom)
             }

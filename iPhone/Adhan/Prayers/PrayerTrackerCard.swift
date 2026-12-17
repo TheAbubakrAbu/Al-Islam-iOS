@@ -51,6 +51,10 @@ extension Settings {
     /// like the review manager it calls; every caller is a view action.
     @MainActor
     func recordTrackerMark(_ mark: PrayerMark?, for prayerName: String, on date: Date) {
+        if mark?.isPrayed == true {
+            UsageLog.prayerMarked(prayerName, on: date)
+            SaveMoment.note(.prayerSlot(prayerName, on: date))
+        }
         setPrayerMark(prayerName, on: date, mark: mark)
         if let mark { noteReviewMoment(for: mark, on: date) }
         // A miss the Qada count took in, now answered here, is settled there too (QadaLedger.swift).
@@ -98,6 +102,8 @@ extension View {
 /// 2026-12-10: "it's chopped"). At the accessibility sizes three no longer fit across, so they stack.
 struct TrackerMarkChipRow: View {
     let selected: PrayerMark?
+    /// The slot these answer for, so the answer that takes pulses (ConfirmFeedback.swift).
+    let slot: SavedMark
     let choose: (PrayerMark) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -116,7 +122,7 @@ struct TrackerMarkChipRow: View {
 
     private var chips: some View {
         ForEach(PrayerMark.allCases, id: \.self) { option in
-            TrackerMarkChip(mark: option, selected: selected == option) { choose(option) }
+            TrackerMarkChip(mark: option, selected: selected == option, slot: slot) { choose(option) }
         }
     }
 }
@@ -127,6 +133,7 @@ struct TrackerMarkChipRow: View {
 struct TrackerMarkChip: View {
     let mark: PrayerMark
     let selected: Bool
+    let slot: SavedMark
     let action: () -> Void
 
     var body: some View {
@@ -136,6 +143,7 @@ struct TrackerMarkChip: View {
             HStack(spacing: 4) {
                 Image(systemName: mark.symbol)
                     .font(.system(size: 10, weight: .bold))
+                    .confirmPulse(slot, isOn: selected && mark.isPrayed, color: .white)
 
                 Text(mark.shortTitle)
                     .font(.caption2.weight(.semibold))
@@ -229,7 +237,7 @@ struct PrayerMarkChooser: View {
                     .font(.caption)
                     .foregroundColor(.secondary)
             } else if settings.canMarkPrayer(startingAt: prayer.time, on: day) {
-                TrackerMarkChipRow(selected: mark) { option in
+                TrackerMarkChipRow(selected: mark, slot: .prayerSlot(name, on: day)) { option in
                     settings.hapticFeedback()
                     withAnimation(.easeInOut(duration: 0.15)) {
                         settings.recordTrackerMark(mark == option ? nil : option, for: name, on: day)
@@ -379,6 +387,7 @@ private struct TrackerPrayerToggle: View {
                     }
                 }
                 .frame(width: 40, height: 40)
+                .confirmPulse(.prayerSlot(name, on: date), isOn: mark?.isPrayed == true, color: tint)
                 // Always laid out, so a prayer marked in congregation is the same size as one that is not.
                 .overlay(alignment: .bottomTrailing) {
                     Image(systemName: "person.2.fill")

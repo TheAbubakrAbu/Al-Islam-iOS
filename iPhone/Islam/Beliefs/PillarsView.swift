@@ -246,6 +246,17 @@ struct ScriptureQuote: View {
     // accent and the Arabic faces come from `AppearanceEnvironment`, not from observing `Settings`, so
     // a location tick or a countdown never reaches a quote at all.
     var body: some View {
+        quote
+            // On the watch the quote's card is its List row, not a card inside the native one. Here and
+            // not on the card: a row modifier does not reach the List through `.equatable()`.
+            #if os(watchOS)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            #endif
+    }
+
+    @ViewBuilder
+    private var quote: some View {
         if let reference {
             QuranQuoteView(reference: reference, words: words)
         } else if let hadith {
@@ -409,8 +420,8 @@ private struct ScriptureQuoteBody: View, Equatable {
     /// everything else follows the Islam tab's Arabic face, the same one the duas and adhkar use.
     private var arabicFont: Font {
         dimmed
-            ? appearance.islamArabicFont(base: 22, relativeTo: .title2)
-            : appearance.quranArabicFont(size: 24, relativeTo: .title2)
+            ? appearance.islamArabicFont(base: WatchMetric.pick(22, watch: 18), relativeTo: .title2)
+            : appearance.quranArabicFont(size: WatchMetric.pick(24, watch: 20), relativeTo: .title2)
     }
 
     private var arabicUsesCustomFace: Bool {
@@ -473,7 +484,7 @@ private struct ScriptureQuoteBody: View, Equatable {
             )
             .overlay(
                 Image(systemName: dimmed ? "quote.closing" : "book.closed.fill")
-                    .font(.system(size: 64, weight: .bold))
+                    .font(.system(size: WatchMetric.pick(64, watch: 38), weight: .bold))
                     .foregroundColor(accent.opacity(glyph ? 0.07 : 0))
                     .rotationEffect(.degrees(dimmed ? 0 : -12))
                     .offset(x: 10, y: 14),
@@ -492,12 +503,12 @@ private struct ScriptureQuoteBody: View, Equatable {
     var body: some View {
         let _ = RenderCounter.hit("ScriptureQuote")
         let parts = quoteAndCitation
-        let quote = VStack(alignment: .leading, spacing: 10) {
+        let quote = VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
             if let arabic, !arabic.isEmpty {
                 arabicText(arabic)
                     .font(arabicFont)
                     .arabicFontDesign(custom: arabicUsesCustomFace)
-                    .lineSpacing(6)
+                    .lineSpacing(WatchMetric.pick(6, watch: 2))
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .foregroundColor(accent)
@@ -512,7 +523,7 @@ private struct ScriptureQuoteBody: View, Equatable {
             // the card now does the setting-apart, so the words can read like the rest of the page.
             if !parts.quote.isEmpty {
                 Text.islamText(parts.quote, highlightAllah: appearance.highlightAllahIslam)
-                    .font(.body)
+                    .font(WatchMetric.pick(Font.body, watch: Font.caption2))
                     .foregroundColor(.primary)
                     .lineLimit(nil)
                     .fixedSize(horizontal: false, vertical: true)
@@ -522,12 +533,12 @@ private struct ScriptureQuoteBody: View, Equatable {
                 citationLine(citation)
             }
         }
-        .padding(.vertical, 12)
-        .padding(.leading, 15)
-        .padding(.trailing, 12)
+        .padding(.vertical, WatchMetric.pick(12, watch: 7))
+        .padding(.leading, WatchMetric.pick(15, watch: 11))
+        .padding(.trailing, WatchMetric.pick(12, watch: 8))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(cardBackground(glyph: dimmed || parts.citation.flatMap(QuranSurahNames.cited) == nil))
-        .padding(.vertical, 3)
+        .padding(.vertical, WatchMetric.pick(3, watch: 0))
         // An English rendering (scripture stays English) reads left to right on a translated page too,
         // card and all, the Arabic original still on the right; inside an article it already does.
         .leftToRightContent(!parts.quote.isEmpty && !parts.quote.isMostlyArabicScript)
@@ -564,11 +575,21 @@ private struct ScriptureQuoteBody: View, Equatable {
     /// it can be read in full, played, bookmarked and shared.
     @ViewBuilder
     private func citationLine(_ citation: String) -> some View {
+        #if os(watchOS)
+        // One line on the watch: the surah's name with the reference. Its meaning and its Arabic name
+        // took a third of the card.
+        if !dimmed, let cited = QuranSurahNames.cited(citation) {
+            plainCitationLine("\(cited.names.transliteration) \(cited.reference.text)")
+        } else {
+            plainCitationLine(citation)
+        }
+        #else
         if !dimmed, let cited = QuranSurahNames.cited(citation) {
             surahFooter(cited.reference, cited.names, citation: citation)
         } else {
             plainCitationLine(citation)
         }
+        #endif
     }
 
     /// A Quran quote's citation with its surah named (Abu, 2026-11-24: "I want to hear the surha name
@@ -656,9 +677,9 @@ private struct ScriptureQuoteBody: View, Equatable {
     private func plainCitationLine(_ citation: String) -> some View {
         let line = HStack(alignment: .firstTextBaseline, spacing: 5) {
             Image(systemName: dimmed ? "text.book.closed.fill" : "book.closed.fill")
-                .font(.caption2)
+                .font(WatchMetric.pick(Font.caption2, watch: Font.system(size: 10)))
             Text(citation)
-                .font(.caption.weight(.semibold))
+                .font(WatchMetric.pick(Font.caption, watch: Font.footnote).weight(.semibold))
                 .lineLimit(nil)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -770,7 +791,7 @@ private struct ScriptureQuoteBody: View, Equatable {
 
         Button {
             Settings.shared.hapticFeedback()
-            UIPasteboard.general.string = copyText
+            AppClipboard.copy(copyText)
         } label: {
             Label("Copy Quote", systemImage: "doc.on.doc")
         }
@@ -990,6 +1011,7 @@ struct IslamPillarsHero: View {
                     .accessibilityLabel("\(pillar.name), a pillar of Islam")
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
 
             // The foundation: the six of iman, one course of stones.
             VStack(spacing: 4) {
@@ -1011,7 +1033,8 @@ struct IslamPillarsHero: View {
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                                .frame(maxWidth: .infinity)
+                                // One height for the six, though "Messengers" shrinks to fit.
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .padding(.vertical, 7)
                                 .background(Capsule().fill(accent.opacity(0.12)))
                                 .contentShape(Capsule())
@@ -1020,6 +1043,7 @@ struct IslamPillarsHero: View {
                         .accessibilityLabel("Belief in \(pillar.name)")
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
             .padding(6)
             .background(

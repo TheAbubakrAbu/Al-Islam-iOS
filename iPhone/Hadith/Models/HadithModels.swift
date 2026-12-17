@@ -760,6 +760,13 @@ struct HadithBookData: @unchecked Sendable {
             return pack.slug == "muslim"
         }
 
+        /// How many rows this hadith's pack holds: what `HadithSearchParts` checks a book's cuts against.
+        /// 0 for placeholders.
+        var packRows: Int {
+            if case let .packed(pack, _) = storage { return pack.rows.count }
+            return 0
+        }
+
         /// This hadith's position in its book, which is also its row in the pack. -1 for placeholders.
         var row: Int {
             if case let .packed(_, row) = storage { return row }
@@ -809,6 +816,13 @@ struct HadithBookData: @unchecked Sendable {
             case let .packed(pack, row): return pack.strings(row: row)
             case let .literal(arabic, english): return (arabic, english.narrator, english.text)
             }
+        }
+
+        /// `allText` for many narrations at once, by `row`, leaving nothing in the block cache: for a
+        /// background pass over scattered rows of one book (`HadithPack.stringsReadOnce`).
+        static func textsReadOnce(_ hadiths: [Hadith]) -> [Int: (arabic: String, narrator: String, text: String)] {
+            guard case let .packed(pack, _)? = hadiths.first?.storage else { return [:] }
+            return pack.stringsReadOnce(rows: hadiths.map(\.row))
         }
 
         /// The scholar verdicts (sahih / hasan / da'if and their many nuanced forms), every one the
@@ -933,20 +947,24 @@ struct HadithBookData: @unchecked Sendable {
     }
 
     /// The rows in `range` matching the query, at most `limit`, scanned one search block at a
-    /// time - the sweep primitive every hadith search uses (`HadithPack.matchingRows`).
-    func matchingRows(in range: Range<Int>, query: HadithFold.Query, limit: Int) -> [Int] {
-        pack.matchingRows(in: range, query: query, limit: limit)
+    /// time - the sweep primitive every hadith search uses (`HadithPack.matchingRows`). `part`: the
+    /// search filters' Search In, the chain or the text alone.
+    func matchingRows(in range: Range<Int>, query: HadithFold.Query, limit: Int, part: HadithTextPart = .whole) -> [Int] {
+        pack.matchingRows(in: range, query: query, limit: limit, part: part)
     }
 
     /// The filtered sweep: several needles, the Match rule and a row test (`HadithSearchFilters`).
     func matchingRows(in range: Range<Int>, queries: [HadithFold.Query], requireAll: Bool, limit: Int,
-                      rule: HadithMatchRule = .contains, accept: ((Int) -> Bool)?) -> [Int] {
-        pack.matchingRows(in: range, queries: queries, requireAll: requireAll, limit: limit, rule: rule, accept: accept)
+                      rule: HadithMatchRule = .contains, accept: ((Int) -> Bool)?,
+                      part: HadithTextPart = .whole) -> [Int] {
+        pack.matchingRows(in: range, queries: queries, requireAll: requireAll, limit: limit, rule: rule,
+                          accept: accept, part: part)
     }
 
     /// The filtered sweep's test for ONE row (the ranked lane re-checks its hits under a Match rule).
-    func matches(row: Int, queries: [HadithFold.Query], requireAll: Bool, rule: HadithMatchRule) -> Bool {
-        pack.matches(row: row, queries: queries, requireAll: requireAll, rule: rule)
+    func matches(row: Int, queries: [HadithFold.Query], requireAll: Bool, rule: HadithMatchRule,
+                 part: HadithTextPart = .whole) -> Bool {
+        pack.matches(row: row, queries: queries, requireAll: requireAll, rule: rule, part: part)
     }
 
     // MARK: Chapters

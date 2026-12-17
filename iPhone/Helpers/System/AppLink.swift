@@ -1168,7 +1168,7 @@ enum AppLinkShare {
     /// The link on the pasteboard as text, which pastes into anything and is linked wherever it lands.
     static func copy(_ link: AppLink) {
         Settings.shared.hapticFeedback()
-        UIPasteboard.general.string = link.url.absoluteString
+        AppClipboard.copy(link.url.absoluteString)
     }
 }
 
@@ -1227,8 +1227,7 @@ struct ShareCircleButton: View {
                         Button {
                             guard let copied = text() else { return }
                             Settings.shared.hapticFeedback()
-                            UIPasteboard.general.string = copied
-                            CopyConfirmation.shared.show()
+                            AppClipboard.copy(copied, countsForReview: true)
                         } label: {
                             Label(copyLabel, systemImage: "doc.on.clipboard")
                         }

@@ -405,7 +405,7 @@ extension View {
     /// top at once, unanimated so a drag along the rail keeps up; when the finger lifts, the same row
     /// once more, after the rows a far jump passed over have measured themselves (a lazy List lands
     /// the first time on estimated heights). No `items` draws nothing, and neither does a rail
-    /// switched off (`Settings.showJumpRail`, off by default). The List takes the same `items` in
+    /// switched off (`Settings.showJumpRail`, on by default). The List takes the same `items` in
     /// `jumpIndexRailRoom`, so its rows clear the labels.
     ///
     /// With the rail comes the bar under the navigation bar that says how far down the list is
@@ -437,7 +437,7 @@ extension View {
 /// Which switch a rail, and the progress bar that comes with it, answers to (Abu, 2026-11-30: "for
 /// right hand rail maybe lets turn it off by default for everything except juz"). The Quran tab's
 /// 1 to 30 has its own, on by default (`Settings.showJuzRail`); every other rail shares
-/// `Settings.showJumpRail`, off by default. Read inside the modifiers, which observe
+/// `Settings.showJumpRail`, on by default too since 2026-12-14. Read inside the modifiers, which observe
 /// `SystemSettings`, so a flip in Settings reaches a list that is already open.
 enum JumpRailSwitch {
     case juz
@@ -682,7 +682,7 @@ private struct JumpIndexRailOverlay<ID: Hashable>: ViewModifier {
                     accent: appearanceSettings.accentColor.color,
                     accessibilityName: accessibilityName,
                     onSelect: { item in
-                        Settings.shared.hapticFeedback()
+                        Settings.shared.hapticSelection()
                         if let id = rowID(item) { proxy.scrollTo(id, anchor: .top) }
                     },
                     onSettle: { item in

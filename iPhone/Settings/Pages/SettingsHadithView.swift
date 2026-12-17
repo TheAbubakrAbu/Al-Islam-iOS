@@ -265,6 +265,13 @@ struct SettingsHadithView: View {
                     // Abu, 2026-12-13: "Should we include chapter headings?", then "I'm sure go ahead".
                     SettingsToggle(String(localized: "Show Chapter Headings"), caption: String(localized: "The compilers' chapter titles, in nine books"), isOn: $hadithSettings.showHadithChapterHeadings)
                 }
+
+                // The three switches above, on a hadith and the heading over it: the chapter reader's
+                // own rows, so what it shows is what they do (Abu, 2026-12-14).
+                Section(header: Text("PREVIEW")) {
+                    HadithReadingPreview(showsHeading: true)
+                        .padding(.vertical, 4)
+                }
             }
             .themedListRowBackground()
         }
@@ -291,9 +298,9 @@ struct SettingsHadithView: View {
                     // turn it on". Under Show Arabic and gone with it, as the font and size are: the
                     // line stands with the Arabic it grades.
                     if settings.showHadithArabic {
-                        SettingsToggle(String(localized: "Show Grading in Arabic"),
-                                       caption: String(localized: "Each grading in Arabic too, above the English"),
-                                       isOn: $hadithSettings.showHadithArabicGrade)
+                        SettingsPictureToggle(String(localized: "Show Grading in Arabic"),
+                                              caption: String(localized: "Each grading in Arabic too, above the English"),
+                                              isOn: $hadithSettings.showHadithArabicGrade, picture: .arabicGrading)
                     }
                 }
 
@@ -305,14 +312,16 @@ struct SettingsHadithView: View {
                 // switches behind it (`hadithChainFirst`, `hadithChainHidden`). Outside the Arabic-only
                 // block (2026-12-13): it moves the English chain too, so it stays with Arabic off.
                 Section(header: Text("CHAIN OF NARRATORS"), footer: Text(chainPlacementCaption)) {
-                    Picker("Chain of Narrators", selection: chainPlacement) {
-                        Text("Above").tag(ChainPlacement.above)
-                        Text("Below").tag(ChainPlacement.below)
-                        Text("Hidden").tag(ChainPlacement.hidden)
+                    SettingsChoiceTiles([.init(ChainPlacement.above, String(localized: "Above")),
+                                         .init(.below, String(localized: "Below")),
+                                         .init(.hidden, String(localized: "Hidden"))],
+                                        selected: chainPlacement.wrappedValue, choose: applyChainPlacement) { placement in
+                        switch placement {
+                        case .above: HadithChainPicture(place: .above)
+                        case .below: HadithChainPicture(place: .below)
+                        case .hidden: HadithChainPicture(place: .hidden)
+                        }
                     }
-                    #if os(iOS)
-                    .pickerStyle(.segmented)
-                    #endif
                 }
 
                 if settings.showHadithArabic {
@@ -420,11 +429,12 @@ enum HadithFavoriteType: Identifiable {
 /// Bulk editor for the saved hadith items, the Quran's `FavoritesView` for the Hadith side (Abu,
 /// 2026-12-13): favorite books, favorite chapters and bookmarked hadiths, with swipe to delete, the
 /// pencil, and a Delete All that asks first, as every removal of a saved mark does
-/// (`RemovalConfirmation`, `FavoritesView.confirmDeleteAll`).
+/// (`RemovalConfirmation`, `holdToConfirm`).
 struct HadithFavoritesView: View {
     private let settings = Settings.shared
     @ObservedObject private var userData = HadithUserData.shared
     @State private var editMode: EditMode = .inactive
+    @State private var confirmingDeleteAll = false
 
     let type: HadithFavoriteType
 
@@ -501,9 +511,13 @@ struct HadithFavoritesView: View {
                     if !isListEmpty {
                         Button("Delete All") {
                             settings.hapticFeedback()
-                            confirmDeleteAll()
+                            confirmingDeleteAll = true
                         }
                         .foregroundColor(.red)
+                        // Held, like every erase nothing brings back (`holdToConfirm`): one tap used to empty the
+                        // list, notes and highlights included (2026-12-13).
+                        .holdToConfirm(String(localized: "Delete everything on this list?"), isPresented: $confirmingDeleteAll,
+                                       action: String(localized: "Delete All"), message: deleteAllMessage, perform: deleteAll)
                     }
                 }
             }
@@ -561,18 +575,16 @@ struct HadithFavoritesView: View {
         }
     }
 
-    private func confirmDeleteAll() {
+    private var deleteAllMessage: String {
         let noted = type == .hadith && userData.bookmarks.contains { !($0.note ?? "").isEmpty || $0.highlight != nil }
-        RemovalConfirmation.present(
-            title: String(localized: "Delete everything on this list?"),
-            message: noted ? String(localized: "Their notes and highlights are deleted too.") : String(localized: "This cannot be undone."),
-            confirmTitle: String(localized: "Delete All")
-        ) {
-            switch type {
-            case .book: userData.removeFavorites()
-            case .chapter: userData.removeChapterFavorites()
-            case .hadith: userData.removeBookmarks()
-            }
+        return noted ? String(localized: "Their notes and highlights are deleted too.") : String(localized: "This cannot be undone.")
+    }
+
+    private func deleteAll() {
+        switch type {
+        case .book: userData.removeFavorites()
+        case .chapter: userData.removeChapterFavorites()
+        case .hadith: userData.removeBookmarks()
         }
     }
 }

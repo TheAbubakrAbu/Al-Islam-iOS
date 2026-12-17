@@ -12,7 +12,11 @@ final class QuranRankedSearchTests: XCTestCase {
         await data.waitUntilLoaded()
         data.ensureVerseSearchIndex()
         for await ready in data.$isVerseSearchReady.values where ready { break }
-        return try XCTUnwrap(data.verseSearchSnapshot())
+        var snapshot = try XCTUnwrap(data.verseSearchSnapshot())
+        // English and Arabic are what these pin, whatever translation the simulator was left on
+        // (`QuranTranslationTests` has the reader's own language).
+        snapshot.translation = nil
+        return snapshot
     }
 
     private func refs(_ outcome: QuranRankedSearch.Outcome) -> [String] {

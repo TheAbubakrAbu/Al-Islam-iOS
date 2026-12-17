@@ -269,9 +269,9 @@ enum TutorialCatalog {
     /// Weather is Al-Islam's alone, and opt-in.
     private static var skyDetail: InterfaceText {
         #if HAS_WEATHER
-        return InterfaceText("Drag the sun across the sky to see any moment of the day; let go to come back to now. Tap the moon to see it up close. Sky settings hold “Skyline”, “Sky Colors” and “Weather”, which is off until you turn it on.")
+        return InterfaceText("Drag the sun across the sky to see any moment of the day; let go to come back to now. Tap the sky to fill the screen with it, and the moon to see it up close. Sky settings hold “Skyline”, “Sky Colors” and “Weather”, which is off until you turn it on.")
         #else
-        return InterfaceText("Drag the sun across the sky to see any moment of the day; let go to come back to now. Tap the moon to see it up close. Sky settings hold “Show Sky”, “Skyline” and “Sky Colors”.")
+        return InterfaceText("Drag the sun across the sky to see any moment of the day; let go to come back to now. Tap the sky to fill the screen with it, and the moon to see it up close. Sky settings hold “Show Sky”, “Skyline” and “Sky Colors”.")
         #endif
     }
     #endif
@@ -386,7 +386,7 @@ enum TutorialCatalog {
                      isAvailable: { Settings.shared.userBackground?.wantsStartHere != false }),
         TutorialStep(id: "islam.library", tab: .islam, systemImage: "books.vertical.fill",
                      title: InterfaceText("The library"),
-                     detail: InterfaceText("The ⋯ menu shows the resources as a grid or a list, grouped by subject (Quran & Arabic, Worship & Remembrance, Faith & Knowledge and more) or in one section. In Simple Mode, the Tools wait under “More Resources”."),
+                     detail: InterfaceText("The ⋯ menu shows the resources as a grid or a list, grouped by subject (Arabic & Tajweed, Worship & Remembrance, Faith & Knowledge and more) or in one section. In Simple Mode, the Tools wait under “More Resources”."),
                      place: InterfaceText("Islam tab")),
         TutorialStep(id: "islam.favorites", tab: .islam, systemImage: "star.fill",
                      title: InterfaceText("Favorites"),
@@ -650,7 +650,7 @@ private struct TabTutorialPresenterModifier: ViewModifier {
             .onAppear { presenter.mountedPresenters += 1 }
             .onDisappear {
                 presenter.mountedPresenters -= 1
-                if presenter.mountedPresenters <= 0 { presenter.showing = nil }
+                if presenter.mountedPresenters <= 0, presenter.showing != nil { presenter.showing = nil }
             }
             #if DEBUG
             // "-tutorial adhan|quran|hadith|islam" opens that tutorial after the reveal;

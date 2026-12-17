@@ -266,6 +266,14 @@ enum AppLanguage {
     private static var zeroCache: (locale: String, zero: UInt32?)?
 }
 
+extension String {
+    /// Whether its first letter belongs to a script written from right to left (Arabic, Thaana, N'Ko).
+    var readsRightToLeft: Bool {
+        guard let first = unicodeScalars.first(where: \.properties.isAlphabetic)?.value else { return false }
+        return (0x0590...0x08FF).contains(first) || (0xFB1D...0xFDFF).contains(first) || (0xFE70...0xFEFF).contains(first)
+    }
+}
+
 extension View {
     /// English CONTENT (a translation of the Quran, a transliteration, a hadith's English) keeps its own
     /// left-to-right direction inside the Arabic interface, the way a browser resolves dir="auto": pushed to
@@ -273,6 +281,15 @@ extension View {
     /// stack of text only), never on a row whose chrome should follow the interface.
     func leftToRightContent() -> some View {
         environment(\.layoutDirection, .leftToRight)
+    }
+
+    /// The same for content that may be in any language (an ayah in the translation its reader chose): its own
+    /// direction, read from its first letter, whatever the interface's. `applies: false` leaves the
+    /// interface's alone.
+    func contentDirection(of text: String, applies: Bool = true) -> some View {
+        transformEnvironment(\.layoutDirection) { direction in
+            if applies { direction = text.readsRightToLeft ? .rightToLeft : .leftToRight }
+        }
     }
 
     /// An Islam-tab ARTICLE screen while the articles are still English (`AppLanguage.pinsArticlesEnglish`): in

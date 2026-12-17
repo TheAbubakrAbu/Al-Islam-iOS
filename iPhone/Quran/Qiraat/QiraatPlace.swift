@@ -53,12 +53,26 @@ enum QiraatAlignment {
             gap(to: hafsIndex, riwayahIndex)
             units.append(Unit(hafs: hafsIndex..<(hafsIndex + 1), riwayah: riwayahIndex..<(riwayahIndex + 1),
                               isChange: hafsCounted.contains(hafsIndex) || riwayahCounted.contains(riwayahIndex),
-                              differs: hafsAny.contains(hafsIndex) || riwayahAny.contains(riwayahIndex)))
+                              differs: hafsAny.contains(hafsIndex) || riwayahAny.contains(riwayahIndex)
+                                || leans(change.diff.riwayah[riwayahIndex].text, unlike: change.diff.hafs[hafsIndex].text)))
             h = hafsIndex + 1
             r = riwayahIndex + 1
         }
         gap(to: change.diff.hafs.count, change.diff.riwayah.count)
         return units
+    }
+
+    /// Whether the riwayah inclines a vowel of the word toward "eh" (imalah, taqlil) where Hafs does not. The
+    /// prints colour that apart from a word read differently, since it runs through a whole reading: it earns
+    /// a word no card, but on a word that has one, Hamzah's مُوسٜىٰ is not Hafs's مُوسَىٰ, and 993 cards had
+    /// listed him and others as reading with Hafs (2026-12-15).
+    static func leans(_ word: String, unlike hafs: String) -> Bool { lean(word) != nil && lean(hafs) == nil }
+
+    /// How far the word's vowel leans, as `QiraatLetters.Sign` has it, or nil for one that does not.
+    static func lean(_ word: String) -> UInt32? {
+        // The two dots a lean is written with, before the word is taken apart to see what the dot says.
+        guard word.utf16.contains(where: { $0 == 0x065C || $0 == 0x06EA }) else { return nil }
+        return QiraatLetters.letters(of: word).lazy.compactMap(\.dot).first { $0 == QiraatLetters.Sign.lean || $0 == QiraatLetters.Sign.slightLean }
     }
 }
 
@@ -98,6 +112,9 @@ struct QiraatSiteReading: Identifiable, Equatable {
     /// an imalah), word by word: what the reference, which notes one juncture, leaves unsaid (Abu,
     /// 2026-12-09: "not each change in qiraah is mentioned for each word").
     var notes: [QiraatSiteNote] = []
+    /// The reading's letters as they sound (`QiraatLetters.sound`), with what its print colours and does
+    /// not write (Hisham's قِيلَ): what tells one reading from another.
+    var sound: [QiraatLetters.Key] = []
 
     var isHafs: Bool { tags.contains(Settings.Riwayah.hafsTag) }
     /// The site's first reading: Hafs's words, read so by Hafs and by every riwayah grouped with him
@@ -116,7 +133,7 @@ struct QiraatSiteNote: Identifiable, Equatable {
 
     /// What the rule does, without the legend line's closing full stop.
     var text: String {
-        let line = QiraahTajweedStore.shortDescriptions[key] ?? ""
+        let line = QiraahTajweedStore.shortDescriptions[key] ?? QiraatLetters.Unwritten(rawValue: key)?.text ?? ""
         return line.hasSuffix(".") ? String(line.dropLast()) : line
     }
 }
@@ -186,6 +203,8 @@ struct QiraatPlace {
     var hafsTint: QiraatTint.Spec = .none
     /// Per riwayah, what its whole-ayah card tints: its changed words, as its print's letters or whole.
     var riwayahTints: [String: QiraatTint.Spec] = [:]
+    /// Every madd of the ayah, reader by reader (Hafs is ""), each found in his own text.
+    var madds: [String: [QiraatMaddSpot]] = [:]
 
     var key: String { "\(surah):\(hafsAyah)" }
 
@@ -276,7 +295,8 @@ enum QiraatPlaceBuilder {
         return QiraatPlace(surah: surah, hafsAyah: hafsAyah, everyDifference: everyDifference,
                            hafsText: hafsText, hafsTokens: hafsTokens, english: ayah?.textEnglishSaheeh ?? "",
                            sides: sides, sites: sites, audioTags: audioTags, hasReference: hasReference,
-                           hafsTint: tints.hafs, riwayahTints: tints.riwayah)
+                           hafsTint: tints.hafs, riwayahTints: tints.riwayah,
+                           madds: annotate ? QiraatMaddSpot.spots(hafsTokens: hafsTokens, sides: sides) : [:])
     }
 
     /// Each riwayah resolved and diffed against Hafs, side by side on every core: the first place in
@@ -409,10 +429,12 @@ enum QiraatPlaceBuilder {
         var sites: [QiraatSite] = []
         for range in ranges {
             let hafsWords = range.map { shown(hafsTokens[$0].text) }.filter { !$0.isEmpty }.joined(separator: " ")
+            // By the sound, not the spelling: Qalun's print writes a long alef on a dotted ya, and stood apart
+            // from those who read exactly as he does.
+            let hafsKey = QiraatLetters.sound(hafsWords)
             var readings = [QiraatSiteReading(id: 0, text: hafsWords, fontTag: Settings.Riwayah.hafsTag,
-                                              tags: [Settings.Riwayah.hafsTag])]
-            let hafsKey = QiraahSpelling.key(hafsWords)
-            var groupOfKey: [String: Int] = [hafsKey: 0]
+                                              tags: [Settings.Riwayah.hafsTag], sound: hafsKey)]
+            var groupOfKey: [[QiraatLetters.Key]: Int] = [hafsKey: 0]
             var changedHafs: [String: [Int]] = [:]
             var changedRiwayah: [String: [Int]] = [:]
             var aligned: [String: [Int: Int]] = [:]
@@ -442,10 +464,21 @@ enum QiraatPlaceBuilder {
                 // so the pack's cluster extents hold on the shown word.
                 var text = ""
                 var letters: [NSRange] = []
+                var key: [QiraatLetters.Key] = []
+                var unwritten: [QiraatSiteNote] = []
+                let hafsOf = Dictionary(uniqueKeysWithValues: changes.compactMap { unit in
+                    unit.hafs.flatMap { hafs in hafs.count == 1 && unit.riwayah.count == 1 ? (unit.riwayah.lowerBound, hafs.lowerBound) : nil }
+                })
                 for token in ownTokens where change.diff.riwayah.indices.contains(token) {
                     let word = shown(change.diff.riwayah[token].text)
                     guard !word.isEmpty else { continue }
                     if !text.isEmpty { text += " " }
+                    if let hafs = hafsOf[token], let colour = change.unwritten(word, at: hafs + side.hafsBase) {
+                        key += colour.sound(word)
+                        unwritten.append(QiraatSiteNote(word: word, key: colour.rawValue))
+                    } else {
+                        key += QiraatLetters.sound(word)
+                    }
                     let at = text.utf16.count
                     if change.hasPrintLetters, changedTokens.contains(token) {
                         if let own = ownWordLetters(change, token: token, word: word) {
@@ -456,7 +489,6 @@ enum QiraatPlaceBuilder {
                     }
                     text += word
                 }
-                let key = QiraahSpelling.key(text)
                 if key == hafsKey {
                     // The print flags it, but the words come out as Hafs's: nothing to show apart.
                     readings[0].tags.append(side.tag)
@@ -468,7 +500,7 @@ enum QiraatPlaceBuilder {
                     readings[at].tags.append(side.tag)
                 } else {
                     groupOfKey[key] = readings.count
-                    var notes: [QiraatSiteNote] = []
+                    var notes = unwritten
                     for token in changedTokens.sorted() where change.diff.riwayah.indices.contains(token) {
                         let word = shown(change.diff.riwayah[token].text)
                         for ruleKey in QiraahTajweedStore.sortedByRule(change.riwayahRuleKeys[token] ?? [], key: { $0 })
@@ -478,7 +510,7 @@ enum QiraatPlaceBuilder {
                     }
                     readings.append(QiraatSiteReading(id: readings.count, text: text, fontTag: side.tag, tags: [side.tag],
                                                       letters: change.hasPrintLetters && !letters.isEmpty ? letters : nil,
-                                                      notes: notes))
+                                                      notes: notes, sound: key))
                 }
             }
 

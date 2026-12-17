@@ -93,18 +93,6 @@ let commonDhikrItems: [CommonDhikr] = [
                 source: "Muslim 2708"),
 ]
 
-/// Measured height of the Arabic block, so a dhikr can decide for itself how to sit on the row.
-private struct ArabicBlockHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
-/// Height of ONE line in the same font, for comparison.
-private struct ArabicLineHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
-}
-
 /// The soft accent wash behind the row being read aloud. Its OWN view because it is the only per-row
 /// piece that tracks the speech queue: when AdhkarRow itself observed `ArabicSpeech`, every queue
 /// advance during Listen All re-ran every row's body (re-folding all its highlight fields). Now a
@@ -155,8 +143,32 @@ private struct SpokenRowWashModifier: ViewModifier {
     }
 }
 
-/// The Listen/Stop control - the other speech-reactive piece, split out for the same reason. Drawn
-/// as a `ListenChipLabel`, the section header's Listen All pill's twin.
+#if os(iOS)
+/// A dua or dhikr row's play control: the ayah row's round play button to the point, a 25 pt glyph on a 28 pt
+/// surface, the height of the capsules beside it, with the finger's room reaching past it. A
+/// "Listen" pill under every row until 2026-12-14: twenty-six of them down the dhikr page outshouted the
+/// words they read.
+struct RowPlayGlyph: View {
+    @Environment(\.appearance) private var appearance
+    let playing: Bool
+
+    var body: some View {
+        Image(systemName: playing ? "stop.circle.fill" : "play.circle")
+            .resizable()
+            .aspectRatio(contentMode: .fit)
+            .frame(width: 25, height: 25)
+            .foregroundColor(appearance.accent)
+            .frame(width: 28, height: 28)
+            .contentSurface(circle: true, inRow: true)
+            .padding(8)
+            .contentShape(Rectangle())
+            .padding(-8)
+    }
+}
+#endif
+
+/// The Listen/Stop control - the other speech-reactive piece, split out for the same reason. The ayah
+/// row's round play button on the phone (`RowPlayGlyph`), and the watch's ayah row's on the watch.
 private struct AdhkarListenButton: View {
     private let settings = Settings.shared
     @ObservedObject private var speech = ArabicSpeech.shared
@@ -173,9 +185,19 @@ private struct AdhkarListenButton: View {
                 speech.speak(text, rate: 0.4)
             }
         } label: {
-            ListenChipLabel(title: isBeingSpoken ? String(localized: "Stop") : String(localized: "Listen"),
-                            systemImage: isBeingSpoken ? "stop.fill" : "speaker.wave.2.fill",
-                            active: isBeingSpoken)
+            #if os(iOS)
+            RowPlayGlyph(playing: isBeingSpoken)
+            #else
+            Image(systemName: isBeingSpoken ? "stop.fill" : "play.fill")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundColor(settings.accentColor.color)
+                .frame(width: 24, height: 24)
+                .background(Circle().fill(settings.accentColor.color.opacity(isBeingSpoken ? 0.34 : 0.18)))
+                // The finger's room reaches past the disc.
+                .padding(8)
+                .contentShape(Rectangle())
+                .padding(-8)
+            #endif
         }
         .buttonStyle(.plain)
         .accessibilityLabel(isBeingSpoken ? String(localized: "Stop the recitation") : String(localized: "Hear the Arabic read aloud"))
@@ -211,22 +233,37 @@ struct DuaCardBadges: Equatable {
 #if os(iOS)
 /// A Hisn dua card's capsules, in the hadith card's grammar (`HadithRow`'s citation pill and its
 /// "3 of 51" capsule): the citation in the accent, the place in grey, then the repeat count. They
-/// stand in one row, and stack when the reader's text size leaves no room for them side by side.
+/// stand in one row; where the play button beside them leaves no room the repeat count drops to a second,
+/// and at the largest text sizes they stack.
 struct DuaCardBadgeLine: View {
     @Environment(\.appearance) private var appearance
     let badges: DuaCardBadges
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { capsules }
-            VStack(alignment: .leading, spacing: 6) { capsules }
+            HStack(spacing: 8) {
+                citation
+                place
+                repeats
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 8) {
+                    citation
+                    place
+                }
+                repeats
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                citation
+                place
+                repeats
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private var capsules: some View {
+    private var citation: some View {
         HStack(spacing: 5) {
             Text(badges.number.localizedDigits)
                 .font(.subheadline.monospacedDigit().weight(.semibold))
@@ -240,12 +277,18 @@ struct DuaCardBadgeLine: View {
         .contentSurface(interactive: false, inRow: true)
         .fixedSize()
         .accessibilityLabel(Text("Hisn al-Muslim \(badges.number.localizedDigits)"))
+    }
 
+    @ViewBuilder
+    private var place: some View {
         if badges.count > 1 {
             capsule(String(localized: "\(badges.position) of \(badges.count)"))
                 .accessibilityLabel(Text("Dua \(badges.position) of \(badges.count)"))
         }
+    }
 
+    @ViewBuilder
+    private var repeats: some View {
         if badges.repeatCount > 1 {
             capsule(String(localized: "Recite \(badges.repeatCount)x"))
         }
@@ -264,25 +307,25 @@ struct DuaCardBadgeLine: View {
 }
 #endif
 
+/// A dua or a dhikr, wherever the app lists one, laid out as the ayah and hadith rows are (Abu, 2026-12-14:
+/// "a lot of dua rows and dhikr rows look hideous lets make them look pretty"): the citation's capsule and
+/// the round play button on top, the Arabic in the text's own colour at the right edge, the
+/// transliteration in grey, then the meaning. Until then the Arabic was painted in the accent (beside
+/// Allah's name in red, two loud colours on every line), a one-line dhikr sat flush left under an Arabic
+/// page's worth of duas sitting right, and the citation and a worded pill made a strip under each row.
 struct AdhkarRow: View, Equatable {
     @Environment(\.appearance) private var appearance
-    /// The row's own direction, not the interface's: an article lays its rows out left to right.
-    @Environment(\.layoutDirection) private var layoutDirection
     let arabicText: String
     let transliteration: String
     let translation: String
     var useQuranicFont: Bool = false
     var searchQuery: String = ""
-    /// Duas are always trailing-aligned, even a one-liner: a dua is a quoted passage of Quran, and a Quranic
-    /// line reads as Arabic prose, not as a UI label. A dhikr is a short phrase in a list of short phrases, so
-    /// it stays leading until it actually wraps (which is what `arabicWraps` decides).
-    var alwaysTrailing: Bool = false
     /// Shows a small "hear it" button that reads the Arabic aloud with the system's Arabic voice. There are
     /// no recordings for adhkar and duas, so this is synthesized - the same best-effort TTS the alphabet
     /// screens use; the button only appears when the device actually has an Arabic voice.
     var speechEnabled: Bool = false
-    /// The citation ("Bukhari 6306", "Quran 3:8") shown on the bottom row, leading side - with the Listen
-    /// button trailing on the same row.
+    /// The citation ("Bukhari 6306", "Quran 3:8"): the capsule on top of the row, or the line that closes a
+    /// Hisn al-Muslim dua's card, whose capsule is the book's own number.
     var source: String? = nil
     /// The capsules on top of a Hisn al-Muslim dua's card (`DuaCardBadges`): nil on every other row.
     var badges: DuaCardBadges? = nil
@@ -306,25 +349,23 @@ struct AdhkarRow: View, Equatable {
     /// The link Share Dua / Share Dhikr offers (`DuaShareSheet`): the `dua=` or `dhikr=` link that opens
     /// this row in the app. Nil shares the words and the card only.
     var shareLink: AppLink? = nil
-    /// Which word the menu says, Dua or Dhikr. Nil reads it off the row: a dua row is always trailing.
-    var shareKind: DuaShareContent.Kind? = nil
+    /// Which word the menu says, Dua or Dhikr.
+    var shareKind: DuaShareContent.Kind = .dua
     /// The Share sheet, raised by the row's own menu: on the row's content, a single view, never on
     /// the Section the body wraps it in (see `sheet-on-section-double-bridge`).
     @State private var sharing: DuaShareContent? = nil
     #endif
 
-    /// The body lays out a full dhikr/dua (Arabic + transliteration + translation) and re-measures the
-    /// Arabic's wrap - the expensive rows of the Adhkar and Dua screens, whose parents re-render on every
-    /// Settings publish. The spoken-row wash and Listen button are child structs with their OWN speech
-    /// subscriptions, so they keep updating during playback even while this body is skipped; the measured
-    /// wrap heights are `@State`, which also bypasses `==`.
+    /// The body lays out a full dhikr/dua (Arabic + transliteration + translation) - the expensive rows of
+    /// the Adhkar and Dua screens, whose parents re-render on every Settings publish. The spoken-row wash
+    /// and Listen button are child structs with their OWN speech subscriptions, so they keep updating
+    /// during playback even while this body is skipped.
     static func == (l: Self, r: Self) -> Bool {
         l.arabicText == r.arabicText &&
         l.transliteration == r.transliteration &&
         l.translation == r.translation &&
         l.useQuranicFont == r.useQuranicFont &&
         l.searchQuery == r.searchQuery &&
-        l.alwaysTrailing == r.alwaysTrailing &&
         l.speechEnabled == r.speechEnabled &&
         l.source == r.source &&
         l.badges == r.badges &&
@@ -354,29 +395,15 @@ struct AdhkarRow: View, Equatable {
 
     /// What the row's Share sends: its own words and the citation as it shows it.
     private var shareContent: DuaShareContent {
-        DuaShareContent(kind: shareKind ?? (alwaysTrailing ? .dua : .dhikr),
+        DuaShareContent(kind: shareKind,
                         arabic: arabicText, transliteration: transliteration, translation: translation,
                         source: source.map(QuranSurahNames.naming), link: shareLink)
     }
     #endif
 
-    /// The rendered height of the Arabic, and the height of a single line of it. A short dhikr ("سُبحَانَ اللَّهِ")
-    /// is one line and reads best leading, like every other row on the screen; a long one wraps, and a wrapped
-    /// Arabic paragraph has to be trailing-aligned or its ragged edge lands on the wrong side. So this is
-    /// measured rather than declared per-screen - the same dhikr wraps or doesn't depending on the font size,
-    /// the device, and Dynamic Type, and no hardcoded flag can know that.
-    @State private var arabicHeight: CGFloat = 0
-    @State private var arabicLineHeight: CGFloat = 0
-
-    /// True once the Arabic has wrapped at all, i.e. it occupies more than one line.
-    private var arabicWraps: Bool {
-        guard arabicLineHeight > 0 else { return false }
-        // A hair over one line's worth, so a single line doesn't flip on a rounding error.
-        return arabicHeight > arabicLineHeight * 1.4
-    }
-
     private var arabicFont: Font {
-        useQuranicFont ? Font.arabic(appearance.islamArabicFontName, size: 30) : .title2
+        useQuranicFont ? Font.arabic(appearance.islamArabicFontName, size: WatchMetric.pick(30, watch: 20))
+                       : WatchMetric.pick(.title2, watch: .body)
     }
 
     /// Whether `arabicFont` resolves to a bundled face, and so must opt out of the app-wide rounded design.
@@ -384,23 +411,106 @@ struct AdhkarRow: View, Equatable {
         useQuranicFont && appearance.islamUsesCustomArabicFace
     }
 
-    /// Whether the row plays a recitation in the Listen button's place. Recitations stream on the
-    /// phone only; the watch keeps the Listen button.
-    private var hasRecitation: Bool {
+    /// The row's one way to be heard: the recitation where there is one, the system's Arabic voice
+    /// otherwise. The voice waits on `ArabicVoiceGate`: this row does not observe the speech engine, and
+    /// the voice resolves after the first rows draw, so a plain check here left those rows with no button.
+    @ViewBuilder
+    private var listenControl: some View {
         #if os(iOS)
-        return recitation != nil
+        if let recitation {
+            HisnDuaAudioButton(url: recitation, round: true)
+        } else if speechEnabled {
+            ArabicVoiceGate { AdhkarListenButton(text: arabicText) }
+        }
         #else
-        return false
+        if speechEnabled {
+            ArabicVoiceGate { AdhkarListenButton(text: arabicText) }
+        }
         #endif
     }
 
+    /// The citation's words as the row shows them: a verse names its surah, "Quran Al-Anbya 21:87"
+    /// (`QuranSurahNames.naming`).
+    private var citation: String? { source.map(QuranSurahNames.naming) }
+
+    #if os(iOS)
+    /// What stands over the words: a Hisn dua's capsules or the citation's own, then the play button.
     @ViewBuilder
-    private var recitationButton: some View {
-        #if os(iOS)
-        if let recitation {
-            HisnDuaAudioButton(url: recitation)
+    private var topLine: some View {
+        if badges == nil, citation == nil, recitation == nil {
+            // Nothing but the voice: the gate holds the whole line, so a device with no Arabic voice spends
+            // no space on it.
+            if speechEnabled {
+                ArabicVoiceGate {
+                    AdhkarListenButton(text: arabicText)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+            }
+        } else {
+            HStack(alignment: .top, spacing: 8) {
+                if let badges {
+                    DuaCardBadgeLine(badges: badges)
+                } else if let citation {
+                    citationCapsule(citation)
+                }
+
+                Spacer(minLength: 0)
+
+                listenControl
+            }
         }
-        #endif
+    }
+
+    /// The citation in the hadith row's capsule. In the accent, with a chevron, when a tap opens the whole
+    /// narration or ayah; in grey when it only says where the words are from. One too long for a capsule
+    /// is a plain line of text.
+    @ViewBuilder
+    private func citationCapsule(_ citation: String) -> some View {
+        if let sourceTarget {
+            DuaSourceButton(target: sourceTarget, showsMark: false) {
+                citationLabel(citation, opens: true)
+            }
+        } else {
+            citationLabel(citation, opens: false)
+        }
+    }
+
+    private func citationLabel(_ citation: String, opens: Bool) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 5) {
+                citationText(citation, color: opens ? appearance.accent : .secondary)
+                    .lineLimit(1)
+                if opens {
+                    Image(systemName: "chevron.forward")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(appearance.accent)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 28)
+            .contentSurface(interactive: false, inRow: true)
+            .fixedSize()
+
+            citationText(citation, color: opens ? appearance.accent : .secondary)
+                .frame(minHeight: 28)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    #endif
+
+    private func citationText(_ citation: String, color: Color) -> some View {
+        HighlightedSnippet(
+            source: citation,
+            term: searchQuery,
+            font: WatchMetric.pick(Font.caption, watch: Font.footnote).weight(.semibold),
+            accent: appearance.accent,
+            fg: color,
+            guaranteeMatch: matches(citation)
+        )
+        // An English citation keeps its own direction; one shown in Arabic (`DuaItem.displayReference`)
+        // takes the interface's.
+        .leftToRightContent(!citation.isMostlyArabicScript)
     }
 
     var body: some View {
@@ -421,24 +531,18 @@ struct AdhkarRow: View, Equatable {
         return folded
     }
 
+    /// Guarantees a highlight only on the field(s) that actually contain the query (folded the same way the
+    /// dhikr search itself matches), so a match in one field doesn't force-color the other two.
+    private func matches(_ field: String) -> Bool {
+        let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !query.isEmpty else { return false }
+        return Self.folded(field).contains(query.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current))
+    }
+
     private var rowContent: some View {
-        // Guarantee a highlight only on the field(s) that actually contain the query (folded the same way the
-        // dhikr search itself matches), so a match in one field doesn't force-color the other two.
-        let normalizedQuery = searchQuery
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
-        func matches(_ field: String) -> Bool {
-            guard !normalizedQuery.isEmpty else { return false }
-            return Self.folded(field).contains(normalizedQuery)
-        }
-        // In a right-to-left interface the leading edge is already the right, where Arabic prose
-        // sits wrapped or not; `.trailing` there would push it to the left.
-        let trailing = (alwaysTrailing || arabicWraps) && layoutDirection == .leftToRight
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(12, watch: 3)) {
             #if os(iOS)
-            if let badges {
-                DuaCardBadgeLine(badges: badges)
-            }
+            topLine
             #endif
 
             HighlightedSnippet(
@@ -446,124 +550,77 @@ struct AdhkarRow: View, Equatable {
                 term: searchQuery,
                 font: arabicFont,
                 accent: appearance.accent,
-                fg: appearance.accent,
+                fg: .primary,
                 highlightAllahNames: appearance.highlightAllahIslam,
                 guaranteeMatch: matches(arabicText)
             )
-                .arabicFontDesign(custom: usesCustomArabicFace)
-                // Only a block that actually wraps gets the trailing treatment; a one-liner stays leading, with
-                // no multiline alignment at all (there's nothing to align).
-                .multilineTextAlignment(trailing ? .trailing : .leading)
-                .frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
-                .padding(.vertical, useQuranicFont ? -8 : 0)
-                // The two measurements exist to decide `arabicWraps`; a row that is trailing regardless
-                // (every dua screen) never reads it, so it skips the two GeometryReaders, the yardstick and
-                // the extra body pass their preferences cost (Phase 10.8).
-                .background {
-                    if !alwaysTrailing {
-                        GeometryReader { geo in
-                            Color.clear.preference(key: ArabicBlockHeightKey.self, value: geo.size.height)
-                        }
-                    }
+            .arabicFontDesign(custom: usesCustomArabicFace)
+            .multilineTextAlignment(.trailing)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            // `.trailing` is the RIGHT edge only left to right: Arabic keeps the right edge in the Arabic
+            // interface too, as in the hadith rows.
+            .environment(\.layoutDirection, .leftToRight)
+            // The classical faces carry a tall line box of their own, most of it under the line.
+            .padding(.top, useQuranicFont ? WatchMetric.pick(-4, watch: -3) : 0)
+            .padding(.bottom, useQuranicFont ? WatchMetric.pick(-12, watch: -4) : 0)
+
+            VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 2)) {
+                HighlightedSnippet(
+                    source: transliteration,
+                    term: searchQuery,
+                    font: WatchMetric.pick(.subheadline, watch: .footnote),
+                    accent: appearance.accent,
+                    fg: .secondary,
+                    guaranteeMatch: matches(transliteration)
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                .leftToRightContent()
+
+                HighlightedSnippet(
+                    source: translation,
+                    term: searchQuery,
+                    font: WatchMetric.pick(.subheadline, watch: .caption2),
+                    accent: appearance.accent,
+                    fg: .primary,
+                    highlightAllahNames: appearance.highlightAllahIslam,
+                    guaranteeMatch: matches(translation)
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                .leftToRightContent()
+            }
+
+            #if os(iOS)
+            // A Hisn dua's capsule is the book's own number, so the narration it is taken from closes the card.
+            if badges != nil, let citation {
+                if let sourceTarget {
+                    DuaSourceButton(target: sourceTarget) { citationText(citation, color: .secondary) }
+                } else {
+                    citationText(citation, color: .secondary)
                 }
-                // An invisible single line in the same face - the yardstick the block is measured against.
-                .background {
-                    if !alwaysTrailing {
-                        Text("ب")
-                            .font(arabicFont)
-                            .arabicFontDesign(custom: usesCustomArabicFace)
-                            .hidden()
-                            .fixedSize()
-                            .background(
-                                GeometryReader { geo in
-                                    Color.clear.preference(key: ArabicLineHeightKey.self, value: geo.size.height)
-                                }
-                            )
-                    }
-                }
-                .onPreferenceChange(ArabicBlockHeightKey.self) { arabicHeight = $0 }
-                .onPreferenceChange(ArabicLineHeightKey.self) { arabicLineHeight = $0 }
-
-            HighlightedSnippet(
-                source: transliteration,
-                term: searchQuery,
-                font: .subheadline,
-                accent: appearance.accent,
-                fg: .primary,
-                guaranteeMatch: matches(transliteration)
-            )
-            .fixedSize(horizontal: false, vertical: true)
-            .leftToRightContent()
-
-            HighlightedSnippet(
-                source: translation,
-                term: searchQuery,
-                font: .subheadline,
-                accent: appearance.accent,
-                fg: .secondary,
-                highlightAllahNames: appearance.highlightAllahIslam,
-                guaranteeMatch: matches(translation)
-            )
-            .fixedSize(horizontal: false, vertical: true)
-            .leftToRightContent()
-
-            // The bottom row: the citation sits leading, the Listen button trailing - one row, not two.
-            // The button waits on the voice through `ArabicVoiceGate`: this row does not observe the
-            // speech engine, and the voice resolves after the first rows draw, so a plain check here
-            // left those rows with no Listen button. Without a citation, the gate holds the whole row,
-            // so a device with no Arabic voice still spends no space on it.
-            if let source = source.map(QuranSurahNames.naming) {
-                HStack(spacing: 8) {
-                    // A verse names its surah: "Quran Al-Anbya 21:87" (`QuranSurahNames.naming`).
-                    let citation = HighlightedSnippet(
-                        source: source,
-                        term: searchQuery,
-                        font: .caption.weight(.semibold),
-                        accent: appearance.accent,
-                        fg: .secondary,
-                        guaranteeMatch: matches(source)
-                    )
-                    // An English citation keeps its own direction; one shown in Arabic
-                    // (`DuaItem.displayReference`) takes the interface's.
-                    .leftToRightContent(!source.isMostlyArabicScript)
-                    #if os(iOS)
-                    if let sourceTarget {
-                        DuaSourceButton(target: sourceTarget) { citation }
-                    } else {
-                        citation
-                    }
-                    #else
-                    citation
-                    #endif
-
-                    Spacer(minLength: 8)
-
-                    if hasRecitation {
-                        recitationButton
-                    } else if speechEnabled {
-                        ArabicVoiceGate { AdhkarListenButton(text: arabicText) }
-                    }
-                }
-            } else if hasRecitation {
-                HStack(spacing: 8) {
-                    Spacer(minLength: 8)
-
-                    recitationButton
+            }
+            #else
+            // The watch's closing line: the citation, then the worded Listen pill. Without a citation the
+            // gate holds the whole line, so a watch with no Arabic voice spends no space on it.
+            if let citation {
+                HStack(spacing: 4) {
+                    citationText(citation, color: .secondary)
+                    Spacer(minLength: 4)
+                    listenControl
                 }
             } else if speechEnabled {
                 ArabicVoiceGate {
                     HStack(spacing: 8) {
                         Spacer(minLength: 8)
-
                         AdhkarListenButton(text: arabicText)
                     }
                 }
             }
+            #endif
         }
         // Without this the List is free to hand these rows a height that truncates the long duas to a single
         // ellipsized line; it lets each block claim the height its text actually needs.
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 4)
+        .padding(.vertical, WatchMetric.pick(4, watch: 0))
         #if os(iOS)
         // The line between two rows spans the row. Left to the List, it started at the row's first
         // plain `Text`, the Listen button's word, and drew a short dash under each button.
@@ -591,21 +648,21 @@ struct AdhkarRow: View, Equatable {
 
             Button {
                 Settings.shared.hapticFeedback()
-                UIPasteboard.general.string = arabicText
+                AppClipboard.copy(arabicText)
             } label: {
                 Label("Copy Arabic", systemImage: "doc.on.doc")
             }
 
             Button {
                 Settings.shared.hapticFeedback()
-                UIPasteboard.general.string = transliteration
+                AppClipboard.copy(transliteration)
             } label: {
                 Label("Copy Transliteration", systemImage: "doc.on.doc")
             }
 
             Button {
                 Settings.shared.hapticFeedback()
-                UIPasteboard.general.string = translation
+                AppClipboard.copy(translation)
             } label: {
                 Label("Copy Translation", systemImage: "doc.on.doc")
             }
@@ -861,9 +918,17 @@ struct AdhkarView: View {
                     ) {
                         DhikrFourWordsArt()
                     }.folding(.message))
+
+                    InPicturesSection {
+                        NavigationLink(destination: LazyDestination { DhikrPicturesView() }) {
+                            PictureDoorLabel(title: String(localized: "Dhikr in Pictures"),
+                                             caption: String(localized: "The hundred after a prayer, what it is worth, and your day of remembrance")) {
+                                HundredPlate()
+                            }
+                        }
+                    }
                 }
                 #endif
-                introductionSection
                 #if os(iOS)
                 if searchActive {
                     askAISection(hasResults: !aiHits.isEmpty || keywordMatchesExist)
@@ -912,7 +977,7 @@ struct AdhkarView: View {
             .background(Color.white.opacity(0.00001))
         }
         #elseif os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search dhikr"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.
@@ -922,7 +987,11 @@ struct AdhkarView: View {
         #if os(iOS)
         .aboutSignsDestination($aboutDoor)
         #endif
+        #if os(watchOS)
+        .navigationTitle("Dhikr")
+        #else
         .navigationTitle("Dhikr & Remembrances")
+        #endif
         #if os(iOS)
         .onChange(of: searchText) { text in
             // A new query starts back on the AI list.
@@ -989,27 +1058,14 @@ struct AdhkarView: View {
         .spokenRowWash(dhikr.arabicText)
     }
 
-    private var introductionSection: some View {
-        Section(header: SectionHeaderLine(String(localized: "REMEMBRANCES OF ALLAH")) {
+    /// "REMEMBRANCES OF ALLAH" over the list, with how many are shown and Listen All.
+    private func remembrancesHeader(_ shown: [CommonDhikr]) -> some View {
+        // One word on the watch: the long title broke mid-word beside the count and the button.
+        SectionHeaderLine(WatchMetric.pick(String(localized: "REMEMBRANCES OF ALLAH"), watch: String(localized: "DHIKR"))) {
             // Count pill first (the SectionPillHeader rule); the pill plays every dhikr below, in order.
-            CountPill(count: commonDhikrItems.count)
+            CountPill(count: shown.count)
 
-            ListenAllPill(texts: commonDhikrItems.map(\.arabicText))
-        }) {
-             // The watch's only opening; the phone's card says it already, so there the first dhikr leads
-             // the section (Abu, 2026-12-05: "a lot of yap ... at the top before getting to the meat"), as
-             // Duas does.
-             #if os(watchOS)
-             ArticleLead(String(localized: "Short remembrances to keep your heart connected to Allah throughout the day."),
-                         eyebrow: String(localized: "IN SHORT"))
-             #endif
-
-             // The phone's hero quotes this ayah above the section (`ResourceHero`); the watch has no hero.
-             #if os(watchOS)
-             Text(String(localized: "\"Unquestionably, by the remembrance of Allah hearts are assured.\" (Quran 13:28)").localizedDigits)
-                 .font(.caption)
-                 .foregroundColor(.secondary)
-             #endif
+            ListenAllPill(texts: shown.map(\.arabicText))
         }
     }
 
@@ -1024,14 +1080,35 @@ struct AdhkarView: View {
 
     @ViewBuilder
     private var adhkarRows: some View {
-        ForEach(commonDhikrItems.filter { matchesSearch($0) }) { dhikr in
-            adhkarRow(dhikr)
+        let shown = commonDhikrItems.filter { matchesSearch($0) }
+        #if os(iOS)
+        // Every dhikr in a card of its own, as every dua of a collection is (`DuaCollectionView.duaCards`):
+        // twenty-six of them behind hairlines in one card ran together (Abu, 2026-12-14). The header rides
+        // on the first card's Section, since an empty Section of its own opens a gap under it. The branch
+        // is round the Section, never round the row.
+        let first = shown.first?.id
+        ForEach(shown) { dhikr in
+            if dhikr.id == first {
+                Section(header: remembrancesHeader(shown)) { adhkarRow(dhikr) }
+                    .readerSectionSpacing(compact: false)
+            } else {
+                Section { adhkarRow(dhikr) }
+                    .readerSectionSpacing(compact: false)
+            }
         }
+        #else
+        // The first dhikr leads the page (Abu, 2026-12-05, of the phone: "a lot of yap ... at the top
+        // before getting to the meat"): the ayah and the opening words are with the virtues below.
+        Section(header: remembrancesHeader(shown)) {
+            ForEach(shown) { dhikr in
+                adhkarRow(dhikr)
+            }
+        }
+        #endif
 
         // The rows above vanish one by one as the query narrows; when they've ALL gone, say so
         // instead of leaving a silent gap.
-        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-           !commonDhikrItems.contains(where: { matchesSearch($0) }) {
+        if !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, shown.isEmpty {
             #if os(iOS)
             EmptyStateView(aiHits.isEmpty
                            ? String(localized: "No remembrances match your search.")

@@ -90,7 +90,7 @@ struct MaqsurahOrYaaView: View {
     private var shapeSection: some View {
         Section {
             VStack(spacing: 0) {
-                HStack(spacing: 0) {
+                HStack(alignment: WatchMetric.pick(.center, watch: .top), spacing: 0) {
                     Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                     columnHead(arabic: "\u{064A}\u{064E}\u{0627}\u{0621}", english: "Yaa")
                     columnHead(arabic: "\u{0623}\u{064E}\u{0644}\u{0650}\u{0641} \u{0645}\u{064E}\u{0642}\u{0635}\u{064F}\u{0648}\u{0631}\u{064E}\u{0629}", english: "Alif MaqSoorah")
@@ -101,10 +101,10 @@ struct MaqsurahOrYaaView: View {
                 HStack(spacing: 0) {
                     rowHead(String(localized: "Modern print"))
                     Text("\u{0641}\u{064A}")
-                        .font(.system(size: 34))
+                        .font(.system(size: Self.glyphSize))
                         .shapeCell(steps: settings.arabicLetterSizeIndex)
                     Text("\u{0639}\u{0644}\u{0649}")
-                        .font(.system(size: 34))
+                        .font(.system(size: Self.glyphSize))
                         .shapeCell(steps: settings.arabicLetterSizeIndex)
                 }
 
@@ -113,11 +113,11 @@ struct MaqsurahOrYaaView: View {
                 HStack(spacing: 0) {
                     rowHead(String(localized: "The mushaf"))
                     Text("\u{0641}\u{0650}\u{064A}")
-                        .font(uthmani(34, relativeTo: .largeTitle))
+                        .font(uthmani(Self.glyphSize, relativeTo: .largeTitle))
                         .arabicFontDesign(custom: true)
                         .shapeCell(steps: settings.arabicLetterSizeIndex)
                     Text("\u{0639}\u{064E}\u{0644}\u{064E}\u{0649}\u{0670}")
-                        .font(uthmani(34, relativeTo: .largeTitle))
+                        .font(uthmani(Self.glyphSize, relativeTo: .largeTitle))
                         .arabicFontDesign(custom: true)
                         .shapeCell(steps: settings.arabicLetterSizeIndex)
                 }
@@ -136,14 +136,17 @@ struct MaqsurahOrYaaView: View {
             ArticleLead(String(localized: "Alif maqSoorah (ى) is an alif written in the shape of a yaa with no dots. It only ever ends a word, and it is read as a long \u{201C}aa\u{201D}. A yaa at the end of a word is read \u{201C}ee\u{201D}, or as a consonant \u{201C}y\u{201D} when it carries a vowel of its own."), eyebrow: String(localized: "IN SHORT"))
 
             Text("Modern print keeps them apart with the two dots under the yaa. The mushaf writes a final yaa without its dots as well, so the shape alone cannot tell you which letter it is. The marks around it can, every time.")
-                .font(.body)
+                .font(.prose)
         }
     }
+
+    /// THE SHAPE's letters.
+    private static let glyphSize: CGFloat = WatchMetric.pick(34, watch: 26)
 
     private func columnHead(arabic: String, english: String) -> some View {
         VStack(spacing: 0) {
             Text(arabic)
-                .font(uthmani(20, relativeTo: .title3))
+                .font(uthmani(WatchMetric.pick(20, watch: 16), relativeTo: .title3))
                 .arabicFontDesign(custom: true)
                 .foregroundColor(settings.accentColor.color)
                 .lineLimit(1)
@@ -153,21 +156,21 @@ struct MaqsurahOrYaaView: View {
             // "Yaa" (Abu, 2026-12-10: "it's chopped").
             if !settings.hideEnglishInArabicLetters {
                 Text(english)
-                    .font(.caption2)
+                    .font(WatchMetric.pick(Font.caption2, watch: .footnote))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
-                    .wrapOnPhone(watchScale: 0.5)
+                    .wrapOnPhone(watchLines: 2, watchScale: 0.65)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 4)
+        .padding(.vertical, WatchMetric.pick(4, watch: 2))
         .accessibilityElement(children: .combine)
     }
 
     private func rowHead(_ text: String) -> some View {
         // The two row heads are equals: a third line rather than a smaller head (Abu, 2026-12-10).
         Text(text)
-            .font(.caption.weight(.semibold))
+            .font(WatchMetric.pick(Font.caption, watch: .footnote).weight(.semibold))
             .foregroundColor(.secondary)
             .wrapOnPhone(lines: 3, watchLines: 2, watchScale: 0.7)
             .multilineTextAlignment(.leading)
@@ -178,6 +181,31 @@ struct MaqsurahOrYaaView: View {
 
     private var spellingsSection: some View {
         Section {
+            #if os(watchOS)
+            // A row each: in three columns "with alif sagheerah and madd" was cut short.
+            ForEach(Self.spellings, id: \.word) { spelling in
+                HStack(spacing: 6) {
+                    if !settings.hideEnglishInArabicLetters {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(spelling.name)
+                                .font(.caption2)
+                            Text(spelling.length)
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Text(spelling.word)
+                        .font(uthmani(24, relativeTo: .largeTitle))
+                        .arabicFontDesign(custom: true)
+                        .foregroundColor(settings.accentColor.color)
+                        .fixedSize()
+                        .frame(maxWidth: settings.hideEnglishInArabicLetters ? .infinity : nil)
+                }
+                .accessibilityElement(children: .combine)
+            }
+            #else
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Self.spellings, id: \.word) { spelling in
                     VStack(spacing: 2) {
@@ -213,6 +241,7 @@ struct MaqsurahOrYaaView: View {
             // Right to left, like the script: the bare spelling first, on the right.
             .environment(\.layoutDirection, .rightToLeft)
             .padding(.vertical, 4)
+            #endif
         } header: {
             Text("THREE WAYS TO WRITE ALIF MAQSOORAH")
         } footer: {
@@ -271,7 +300,7 @@ struct MaqsurahOrYaaView: View {
 
             TajweedLessonLink(lessonID: "mudood-chart") {
                 Label("Learn the Madd Rules", systemImage: "book")
-                    .font(.body)
+                    .font(.prose)
                     .foregroundColor(settings.accentColor.color)
             }
         } header: {
@@ -295,7 +324,7 @@ struct MaqsurahOrYaaView: View {
                      note: String(localized: "Musa the Scripture \u{00B7} Musa to his people (2:53, 2:54): one name, one ayah apart, spelled two ways"))
 
             Text("The letter after hamzatul waSl always has a sukoon or a shaddah, and Arabic never says a long vowel straight into one. So when you read on, the \u{201C}aa\u{201D} of alif maqSoorah is not said, and the small alif, the mark that shows that \u{201C}aa\u{201D}, is left off with it. A full letter stays written either way: \u{0641}\u{0650}\u{064A} \u{0671}\u{0644}\u{06E1}\u{0623}\u{064E}\u{0631}\u{06E1}\u{0636}\u{0650} still prints the yaa of \u{0641}\u{0650}\u{064A}, though you say \u{201C}fil-arDi\u{201D} (2:11).")
-                .font(.body)
+                .font(.prose)
         } header: {
             Text("WHY THE SMALL ALIF GOES")
         } footer: {
@@ -334,10 +363,10 @@ struct MaqsurahOrYaaView: View {
                 ArticleBullet(String(localized: "- **A kasra on the letter before it**, and nothing on the letter: yaa, read \u{201C}ee\u{201D}."))
                 ArticleBullet(String(localized: "- **A vowel or a shaddah on the letter itself**: yaa, the consonant \u{201C}y\u{201D}."))
             }
-            .font(.body)
+            .font(.prose)
 
             Text("Outside the Quran, modern print settles it with the dots: ي is yaa and ى is alif maqSoorah. Some print, and Egyptian print especially, leaves the yaa undotted too, and then the same marks decide.")
-                .font(.body)
+                .font(.prose)
         } header: {
             Text("HOW TO TELL THEM APART")
         }
@@ -415,7 +444,7 @@ struct MaqsurahOrYaaLink: View {
     var body: some View {
         NavigationLink(destination: LazyDestination { MaqsurahOrYaaView() }) {
             Label("Alif MaqSoorah or Yaa?", systemImage: "book")
-                .font(.body)
+                .font(.prose)
                 .foregroundColor(settings.accentColor.color)
         }
     }
@@ -760,7 +789,7 @@ struct MaqsurahPracticeView: View {
                 start(current.other)
             } label: {
                 Label(current.other.title, systemImage: "arrow.forward.circle")
-                    .font(.body)
+                    .font(.prose)
                     .foregroundColor(appearance.accent)
             }
         } header: {

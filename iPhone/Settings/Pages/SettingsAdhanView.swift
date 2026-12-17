@@ -12,7 +12,7 @@ struct SettingsAdhanView: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     /// The Adhan tab's prayer layout (TILES / GRID / LIST / SPLIT), the same key the PRAYER TIMES
     /// header's picker writes. That header picker was its only home until Simple Mode hid it there.
-    @AppStorage("prayerDisplayModeV2") private var prayerDisplayModeRawValue: String = PrayerList.PrayerDisplayMode.tiles.rawValue
+    @AppStorage("prayerDisplayModeV2") private var prayerDisplayModeRawValue: String = PrayerList.PrayerDisplayMode.standard.rawValue
     @Environment(\.dismiss) private var dismiss
 
     @State private var showingMap = false
@@ -337,17 +337,17 @@ struct SettingsAdhanView: View {
                 AdhanSoundOptions()
             }
 
-            // The watch always draws tiles, so the choice is the phone's alone.
-            SettingsMenuRow(String(localized: "Layout"), systemImage: "square.grid.2x2.fill", tint: SettingsTint.prayer,
-                            selection: $prayerDisplayModeRawValue) {
-                ForEach(PrayerList.PrayerDisplayMode.allCases) { mode in
-                    Text(mode.displayName).tag(mode.rawValue)
-                }
+            // The watch always draws tiles, so the choice is the phone's alone. A door onto the six
+            // layouts drawn small, not a menu of their names: "Simple Grid" beside "Two Columns" says
+            // little until you see them (Abu, 2026-12-14).
+            NavigationLink(destination: LazyDestination { prayerLayoutDestination }) {
+                SettingsRowLabel(title: String(localized: "Layout"), systemImage: "square.grid.2x2.fill",
+                                 tint: SettingsTint.prayer, value: prayerLayout.displayName)
             }
         }
         #endif
 
-        Section(header: Text("PRAYER TIMES")) {
+        Section(header: Text("PRAYER TIMES").phoneHeader()) {
             #if !os(iOS)
             adhanPageLink(.prayerCalculation) { prayerCalculationDestination }
             #endif
@@ -389,13 +389,11 @@ struct SettingsAdhanView: View {
     }
 
     #if os(iOS)
-    /// The Calculation Method row's value: the short name a method carries in its parentheses
-    /// ("ISNA"), else its whole name ("Muslim World League").
+    /// The Calculation Method row's value: the short name where a method has one ("ISNA"), else its
+    /// whole name ("Muslim World League").
     private var calculationMethodValue: String {
-        let name = PrayerCalculationCatalog.methods.first { $0.id == settings.prayerCalculation }?.name
-            ?? settings.prayerCalculation
-        guard let open = name.lastIndex(of: "("), let close = name.lastIndex(of: ")"), open < close else { return name }
-        return String(name[name.index(after: open)..<close])
+        PrayerCalculationCatalog.shortName(of: PrayerCalculationCatalog.methods
+            .first { $0.id == settings.prayerCalculation }?.name ?? settings.prayerCalculation)
     }
     #endif
 
@@ -429,6 +427,26 @@ struct SettingsAdhanView: View {
     }
 
     #if os(iOS)
+    private var prayerLayout: PrayerList.PrayerDisplayMode {
+        PrayerList.PrayerDisplayMode(rawValue: prayerDisplayModeRawValue) ?? .standard
+    }
+
+    /// How the Adhan tab arranges the prayer times, each layout as a picture of itself.
+    private var prayerLayoutDestination: some View {
+        List {
+            Section(header: Text("PRAYER TIMES")) {
+                SettingsChoiceTiles(PrayerList.PrayerDisplayMode.allCases.map { .init($0, $0.displayName) },
+                                    selected: prayerLayout, columns: 2,
+                                    choose: { prayerDisplayModeRawValue = $0.rawValue }) { mode in
+                    PrayerLayoutPicture(layout: mode)
+                }
+            }
+            .themedListRowBackground()
+        }
+        .applyConditionalListStyle()
+        .navigationTitle("Layout")
+    }
+
     /// The Sky Fills the Screen caption, one line in every app (the weather is Al-Islam's alone).
     private static var skyFillsCaption: String {
         String(localized: "The whole Adhan tab wears the sky")
@@ -439,10 +457,10 @@ struct SettingsAdhanView: View {
         List {
             Group {
                 Section(header: Text("SKY")) {
-                    SettingsToggle(String(localized: "Show Sky"), caption: String(localized: "Today's sun, moon and stars above the times"), isOn: $adhanSettings.showSkyView)
+                    SettingsPictureToggle(String(localized: "Show Sky"), caption: String(localized: "Today's sun, moon and stars above the times"), isOn: $adhanSettings.showSkyView, picture: .sky)
 
                     if settings.showSkyView {
-                        SettingsToggle(String(localized: "Sky Fills the Screen"), caption: Self.skyFillsCaption, isOn: $adhanSettings.skyFillsAdhanTab)
+                        SettingsPictureToggle(String(localized: "Sky Fills the Screen"), caption: Self.skyFillsCaption, isOn: $adhanSettings.skyFillsAdhanTab, picture: .skyFills)
                     }
                 }
 
@@ -451,7 +469,7 @@ struct SettingsAdhanView: View {
                     #if HAS_WEATHER
                     // What the switch sends, and where, stays whole: the section's footer, not a caption.
                     Section {
-                        SettingsToggle(String(localized: "Weather"), isOn: $adhanSettings.skyShowsWeather)
+                        SettingsPictureToggle(String(localized: "Weather"), isOn: $adhanSettings.skyShowsWeather, picture: .weather)
 
                         if settings.skyShowsWeather {
                             weatherAttributionRow
@@ -465,18 +483,17 @@ struct SettingsAdhanView: View {
                     Section(header: Text("HORIZON"),
                             footer: Text("Pyramids to the west, a mosque to the east, the sun by day and the moon by night. Choose the pair, only pyramids, or only mosques. Also on the sky widgets.")) {
                         // One row for off / which structures: "off" is the old Skyline switch,
-                        // the three styles set it on and pick the shapes (Abu, 2026-09-21).
-                        // Plain binding, never animated: see the picker rule.
-                        Picker("Skyline", selection: skylineChoice) {
-                            Text("Off").tag("off")
-                            ForEach(SkySceneStyle.allCases) { style in
-                                Text(style.title).tag(style.rawValue)
+                        // the three styles set it on and pick the shapes (Abu, 2026-09-21). Each
+                        // drawn as itself, on the reader's own sunset (2026-12-14); a menu until then.
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Skyline")
+                            SettingsChoiceTiles([.init("off", String(localized: "Off"))]
+                                                    + SkySceneStyle.allCases.map { .init($0.rawValue, $0.title) },
+                                                selected: skylineChoice.wrappedValue, columns: 2,
+                                                choose: { skylineChoice.wrappedValue = $0 }) { choice in
+                                SkylinePicture(style: SkySceneStyle(rawValue: choice))
                             }
                         }
-                        .pickerStyle(.menu)
-                        .tint(settings.accentColor.color)
-                        .onChange(of: settings.showSkyScene) { _ in settings.hapticFeedback() }
-                        .onChange(of: settings.skySceneStyle) { _ in settings.hapticFeedback() }
                     }
 
                     Section(header: Text("COLORS")) {
@@ -556,7 +573,7 @@ struct SettingsAdhanView: View {
 
     @ViewBuilder
     private var optionalTimesSection: some View {
-        Section(header: Text("OPTIONAL PRAYERS")) {
+        Section(header: Text("OPTIONAL PRAYERS").phoneHeader()) {
             optionalPrayerToggle(
                 title: String(localized: "Duhaa"),
                 subtitle: String(localized: "Voluntary, between sunrise and Dhuhr"),
@@ -621,7 +638,7 @@ struct SettingsAdhanView: View {
 
         TravelingGuideDoors(explainer: .traveling, footer: Self.travelingFooter)
         #else
-        Section(header: Text("TRAVELING MODE"), footer: Text(Self.travelingFooter.localizedDigits)) {
+        Section(footer: Text(Self.travelingFooter.localizedDigits)) {
             travelingModeGroup
         }
         #endif
@@ -701,7 +718,7 @@ struct SettingsAdhanView: View {
         // footer, which held the View Full / View Qasr button. Same key the footer writes.
         #if os(iOS)
         if settings.travelingMode {
-            SettingsToggle(String(localized: "Show Full Prayers"), caption: String(localized: "Each prayer at its own time, not combined"), isOn: $adhanSettings.travelingShowFullPrayers)
+            SettingsPictureToggle(String(localized: "Show Full Prayers"), caption: String(localized: "Each prayer at its own time, not combined"), isOn: $adhanSettings.travelingShowFullPrayers, picture: .fullPrayers)
                 .settingsDependent()
         }
         #endif
@@ -806,7 +823,7 @@ struct SettingsAdhanView: View {
             }
             #endif
 
-            SettingsToggle(String(localized: "Switch Hijri Date at Maghrib"), caption: String(localized: "The Hijri date turns over at Maghrib"), isOn: $adhanSettings.switchHijriDateAtMaghrib)
+            SettingsPictureToggle(String(localized: "Switch Hijri Date at Maghrib"), caption: String(localized: "The Hijri date turns over at Maghrib"), isOn: $adhanSettings.switchHijriDateAtMaghrib, picture: .hijriAtMaghrib)
         }
         .onAppear {
             settings.fetchPrayerTimes()
@@ -857,22 +874,10 @@ struct PrayerOffsetsView: View {
     private func offsetStepper(title: String, icon: String, value: Binding<Int>) -> some View {
         // Wide enough to follow a local mosque that runs well off the calculated time, not just to nudge it.
         #if os(watchOS)
-        // Watch: prayer name over the minutes, small type - the phone's single wide row truncated badly.
+        // Without its symbol, which left "Maghrib" two thirds of the room between the buttons and cut it.
         Stepper(value: value, in: -190...190) {
-            VStack(alignment: .leading, spacing: 1) {
-                Label(title, systemImage: icon)
-                    .font(.caption2)
-                    .foregroundColor(.primary)
-                    .padding(.vertical, 2)
-
-                Text("\(value.wrappedValue) min")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundColor(settings.accentColor.color)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            SettingsStepperLabel(title: title, value: String(localized: "\(value.wrappedValue) min"))
         }
-        .font(.footnote)
         #else
         Stepper(value: value, in: -190...190) {
             HStack {
@@ -906,7 +911,7 @@ struct PrayerOffsetsView: View {
     }
 
     var body: some View {
-        Section(header: Text("PRAYER OFFSETS"), footer: offsetsFooter) {
+        Section(header: Text("PRAYER OFFSETS").phoneHeader(), footer: offsetsFooter) {
             offsetStepper(title: String(localized: "Fajr"), icon: "sunrise", value: $adhanSettings.offsetFajr)
             offsetStepper(title: String(localized: "Sunrise"), icon: "sunrise.fill", value: $adhanSettings.offsetSunrise)
             offsetStepper(title: String(localized: "Dhuhr"), icon: "sun.max", value: $adhanSettings.offsetDhuhr)
@@ -916,12 +921,17 @@ struct PrayerOffsetsView: View {
         }
     }
 
-    /// The two notes under the steppers, as the section's footer (one grammar, 2026-10-25).
+    /// The two notes under the steppers, as the section's footer (one grammar, 2026-10-25). Not on the
+    /// watch, where they put a screen of reading between the prayers and the Hijri date: a name, its
+    /// minutes and the two buttons say it there.
+    @ViewBuilder
     private var offsetsFooter: some View {
+        #if os(iOS)
         VStack(alignment: .leading, spacing: 6) {
             Text("Use these offsets to shift the calculated prayer times earlier or later. Negative values move the time earlier, positive values move it later.")
             Text("In traveling mode, Dhuhr offset also affects the combined Dhuhr/Asr prayer, and Maghrib offset also affects the combined Maghrib/Isha prayer.")
         }
+        #endif
     }
 }
 
@@ -970,10 +980,13 @@ struct NotificationView: View {
             requestAuthorizationAndFetchPrayerTimes()
         }
         .confirmationDialog("Notifications Off", isPresented: $showAlert, titleVisibility: .visible) {
+            // The phone's alone: no app can open the watch's Settings, so the button did nothing there.
+            #if os(iOS)
             Button("Open Settings") {
                 settings.hapticFeedback()
                 openSystemSettings()
             }
+            #endif
             Button("Ignore") { }
         } message: {
             Text("Please go to Settings and enable notifications to be notified of prayer times.")
@@ -992,11 +1005,13 @@ struct NotificationView: View {
             set: { if !$0 { requestAccessAlertMessage = nil } }
         ), titleVisibility: .visible) {
             Button("OK") { requestAccessAlertMessage = nil }
+            #if os(iOS)
             Button("Open Settings") {
                 settings.hapticFeedback()
                 requestAccessAlertMessage = nil
                 openSystemSettings()
             }
+            #endif
         } message: {
             if let msg = requestAccessAlertMessage {
                 Text(msg)
@@ -1021,11 +1036,20 @@ struct NotificationView: View {
     /// alone (the iOS Settings app's own Allow Notifications grammar) and every choice under it is kept.
     @ViewBuilder
     private var notificationSections: some View {
-        Section(header: Text("ALL NOTIFICATIONS"), footer: Text(allNotificationsFooter)) {
+        Section(header: Text("ALL NOTIFICATIONS").phoneHeader(), footer: allNotificationsNote) {
             SettingsToggle(String(localized: "Allow Notifications"), isOn: $adhanSettings.notificationsEnabled)
         }
         if adhanSettings.notificationsEnabled {
             enabledNotificationSections
+        }
+    }
+
+    /// On the watch only once the switch is off, when it says what that did: on, its eight lines stood
+    /// between the switch and everything the page is for.
+    @ViewBuilder
+    private var allNotificationsNote: some View {
+        if WatchMetric.pick(true, watch: !adhanSettings.notificationsEnabled) {
+            Text(allNotificationsFooter)
         }
     }
 
@@ -1049,16 +1073,19 @@ struct NotificationView: View {
                     permissionCard
                 }
                 #else
-                // watchOS has no detailed permission card UI; offer a simple request-access row instead.
-                Section(header: Text("PERMISSION")) {
-                    requestAccessDialog(on: Label("Request Access", systemImage: "checkmark.seal")
-                        .font(.subheadline)
-                        .foregroundColor(settings.accentColor.color)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            settings.hapticFeedback()
-                            Task { @MainActor in await onRequestAccessTapped() }
-                        })
+                // watchOS has no detailed permission card UI; offer a simple request-access row instead,
+                // and only while the watch has not allowed them.
+                if let status = notifSettings?.authorizationStatus, status != .authorized, status != .provisional {
+                    Section {
+                        requestAccessDialog(on: Label("Request Access", systemImage: "checkmark.seal")
+                            .foregroundColor(settings.accentColor.color)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                settings.hapticFeedback()
+                                Task { @MainActor in await onRequestAccessTapped() }
+                            })
+                    }
                 }
                 #endif
 
@@ -1084,7 +1111,7 @@ struct NotificationView: View {
                 // for. Each row says where it stands, so the common check needs no push. Sunnah
                 // Reminders is the third (2026-11-25): it sat under the calendar's two switches, a
                 // door closing a card of controls.
-                Section(header: Text(Self.doorsHeader)) {
+                Section {
                     NavigationLink(destination: LazyDestination { MoreNotificationView() }) {
                         SettingsRowLabel(title: String(localized: "Prayer Notifications"), systemImage: "bell.fill",
                                          subtitle: prayerNotificationsSummary.localizedDigits, tint: SettingsTint.notifications)
@@ -1119,7 +1146,7 @@ struct NotificationView: View {
                             footer: Text("A notification can play 30 seconds of the adhan; the app plays it in full.")) {
                         if notificationSoundsDisabled {
                             Label {
-                                SettingsCaption(String(localized: "Notification sounds are off in iPhone Settings, so the adhan will be silent."))
+                                SettingsCaption(String(localized: "Notification sounds are off in iPhone Settings, so the adhan will be silent.").namingThisDevice)
                             } icon: {
                                 Image(systemName: "speaker.slash.fill")
                                     .font(.caption)
@@ -1148,7 +1175,7 @@ struct NotificationView: View {
                             SettingsToggle(String(localized: "Play Automatically"), caption: String(localized: "The full adhan when the app is open at the time"), isOn: $adhanSettings.adhanAutoPlayInApp)
 
                             if settings.adhanAutoPlayInApp {
-                                SettingsToggle(String(localized: "Play in Silent Mode"), caption: String(localized: "Plays even when the phone is silenced"), isOn: $adhanSettings.adhanOverridesSilentMode)
+                                SettingsToggle(String(localized: "Play in Silent Mode"), caption: String(localized: "Plays even when the phone is silenced").namingThisDevice, isOn: $adhanSettings.adhanOverridesSilentMode)
                                 .settingsDependent()
                             }
                         }
@@ -1212,7 +1239,7 @@ struct NotificationView: View {
                 }
                 #endif
 
-                Section(header: Text("THE ISLAMIC CALENDAR")) {
+                Section(header: Text("THE ISLAMIC CALENDAR").phoneHeader()) {
                     SettingsToggle(String(localized: "Islamic Calendar Notifications"), isOn: $adhanSettings.dateNotifications)
 
                     if settings.dateNotifications {
@@ -1226,16 +1253,6 @@ struct NotificationView: View {
                 // ADVANCED switch since 2026-10-25: it hid the alert tone and the day-before reminder.
                 HelpAndTipsRow(area: .notifications, resolve: resolveSearchDestination)
                 #endif
-    }
-
-    /// The header over the page's doors: REMINDERS where Sunnah Reminders is one of them, PRAYERS
-    /// where the two prayer doors stand alone (the watch, and Al-Adhan, which has no Quran reader).
-    private static var doorsHeader: String {
-        #if os(iOS) && HAS_QURAN
-        return String(localized: "REMINDERS")
-        #else
-        return String(localized: "PRAYERS")
-        #endif
     }
 
     /// What the Prayer Notifications door leads to, at a glance: "All 5 prayers \u{00B7} 10 min before",
@@ -1780,17 +1797,12 @@ struct MoreNotificationView: View {
     private var notificationBody: some View {
         List {
             Group {
-            Section(header: Text("ALL PRAYERS"), footer: Text("Sets the five prayers at once. Each one can differ below.")) {
+            Section(header: Text("ALL PRAYERS").phoneHeader(), footer: Text("Sets the five prayers at once. Each one can differ below.")) {
                 SettingsToggle(String(localized: "All Prayers"), isOn: allPrayersBinding)
 
                 Stepper(value: allLeadsBinding, in: 0...120, step: 1) {
-                    HStack {
-                        Text("Remind Before")
-                        Spacer()
-                        Text(Self.leadText(settings.preNotificationFajr))
-                            .foregroundColor(settings.accentColor.color)
-                            .monospacedDigit()
-                    }
+                    SettingsStepperLabel(title: String(localized: "Remind Before"),
+                                         value: Self.leadText(settings.preNotificationFajr))
                 }
             }
 
@@ -1852,14 +1864,14 @@ struct MoreNotificationView: View {
             settings.fetchPrayerTimes(notification: true)
         }
         .confirmationDialog("Notifications Off", isPresented: $showAlert, titleVisibility: .visible) {
+            #if os(iOS)
             Button("Open Settings") {
                 settings.hapticFeedback()
-                #if os(iOS)
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
                 }
-                #endif
             }
+            #endif
             Button("Ignore") { }
         } message: {
             Text("Please go to Settings and enable notifications to be notified of prayer times.")
@@ -1905,7 +1917,10 @@ struct PrayerNotificationWordingSection: View {
             // menu picker under a two-line caption dropped its value onto a line of its own.
             if settings.prayerNotificationEndTimes {
                 VStack(alignment: .leading, spacing: 10) {
+                    // The watch's picker row draws its own title (and `labelsHidden` does not hide it).
+                    #if os(iOS)
                     SettingsControlLabel(title: String(localized: "Isha Ends At"), caption: String(localized: "Scholars differ on when Isha's time runs out: at Islamic midnight, per Sahih Muslim, or at Fajr."))
+                    #endif
                     Picker(String(localized: "Isha Ends At"), selection: $adhanSettings.prayerNotificationIshaEndsAtFajr) {
                         Text("Islamic Midnight").tag(false)
                         Text("Fajr").tag(true)
@@ -1915,7 +1930,7 @@ struct PrayerNotificationWordingSection: View {
                     #endif
                     .labelsHidden()
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, WatchMetric.pick(4, watch: 0))
                 .onChange(of: settings.prayerNotificationIshaEndsAtFajr) { _ in settings.hapticFeedback() }
             }
         }
@@ -2028,17 +2043,12 @@ struct PrayerNotificationDetailView: View {
 
                     if isNotificationOn {
                         Stepper(value: $preNotificationTime, in: 0...120, step: 1) {
-                            HStack {
-                                Text("Remind Before")
-                                Spacer()
-                                Text(MoreNotificationView.leadText(preNotificationTime))
-                                    .foregroundColor(settings.accentColor.color)
-                                    .monospacedDigit()
-                            }
+                            SettingsStepperLabel(title: String(localized: "Remind Before"),
+                                                 value: MoreNotificationView.leadText(preNotificationTime))
                         }
                     }
                 } header: {
-                    Text("NOTIFICATION")
+                    Text("NOTIFICATION").phoneHeader()
                 } footer: {
                     if let travelNotificationCaption {
                         Text(travelNotificationCaption)
@@ -2250,7 +2260,7 @@ struct PrayerCalculationListView: View {
                 .background(Color.white.opacity(0.00001))
         }
         #elseif os(watchOS)
-        .searchable(text: $searchText.animation(.easeInOut), prompt: Text("Search methods"))
+        .searchable(text: $searchText.animation(.easeInOut), prompt: Text("Search"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.
@@ -2259,7 +2269,7 @@ struct PrayerCalculationListView: View {
     }
 
     private var automaticSection: some View {
-        Section(header: Text("AUTOMATIC")) {
+        Section(header: Text("AUTOMATIC").phoneHeader()) {
             SettingsToggle(String(localized: "Choose Automatically"), caption: String(localized: "The method customary where you are"), isOn: $adhanSettings.calculationAutomatic)
         }
     }
@@ -2284,7 +2294,8 @@ struct PrayerCalculationListView: View {
     private func methodRow(_ method: PrayerCalculationMethod) -> some View {
         let isSelected = selectedID == method.id
 
-        return VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: WatchMetric.pick(4, watch: 0)) {
+            #if os(iOS)
             // The angles lead: they are the thing that actually differs between two methods, and the reason
             // someone is on this screen at all.
             Text(method.angleSummary)
@@ -2297,12 +2308,13 @@ struct PrayerCalculationListView: View {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .fill(Color.secondary.opacity(0.12))
                 )
+            #endif
 
             HStack {
                 HighlightedSnippet(
                     source: method.name,
                     term: searchText,
-                    font: .subheadline.weight(.semibold),
+                    font: WatchMetric.pick(Font.subheadline, watch: Font.caption2).weight(.semibold),
                     accent: settings.accentColor.color,
                     fg: isSelected ? settings.accentColor.color : .primary
                 )
@@ -2317,8 +2329,14 @@ struct PrayerCalculationListView: View {
 
             if let region = method.region {
                 SettingsCaption(region)
-                    .padding(.vertical, 2)
+                    .padding(.vertical, WatchMetric.pick(2, watch: 0))
             }
+
+            // Last on the wrist: who uses a method is what tells twenty names apart at a glance, and the
+            // angles in their own pill over each name made a row of three parts.
+            #if os(watchOS)
+            SettingsCaption(method.angleSummary)
+            #endif
         }
         .padding(.vertical, 2)
         .contentShape(Rectangle())
@@ -2339,23 +2357,13 @@ struct PrayerCalculationListView: View {
             // silently adjusting angles that nothing is computing with.
             if selectedID == PrayerCalculationCatalog.customID {
                 Stepper(value: $adhanSettings.customFajrAngle, in: 8...25, step: 0.5) {
-                    HStack {
-                        Text("Fajr Angle")
-                        Spacer()
-                        Text(verbatim: IshaRule.degrees(settings.customFajrAngle))
-                            .monospacedDigit()
-                            .foregroundColor(settings.accentColor.color)
-                    }
+                    SettingsStepperLabel(title: String(localized: "Fajr Angle"),
+                                         value: IshaRule.degrees(settings.customFajrAngle))
                 }
 
                 Stepper(value: $adhanSettings.customIshaAngle, in: 8...25, step: 0.5) {
-                    HStack {
-                        Text("Isha Angle")
-                        Spacer()
-                        Text(verbatim: IshaRule.degrees(settings.customIshaAngle))
-                            .monospacedDigit()
-                            .foregroundColor(settings.accentColor.color)
-                    }
+                    SettingsStepperLabel(title: String(localized: "Isha Angle"),
+                                         value: IshaRule.degrees(settings.customIshaAngle))
                 }
             }
         } header: {
@@ -2389,6 +2397,7 @@ struct PrayerCalculationListView: View {
             }
         } header: {
             Text(settings.advanced(.prayerCalculation) ? String(localized: "MADHAB & HIGH LATITUDE") : String(localized: "MADHAB"))
+                .phoneHeader()
         } footer: {
             if settings.advanced(.prayerCalculation) {
                 Text(highLatitudeRuleCaption)

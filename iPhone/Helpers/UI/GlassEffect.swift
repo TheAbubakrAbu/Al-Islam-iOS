@@ -540,6 +540,33 @@ extension View {
         modifier(ConditionalGlassEffect(clear: clear, rectangle: rectangle, circle: circle, useColor: useColor, customTint: customTint, interactive: interactive, themeTint: themeTint, flat: flat, inRow: inRow, cornerRadius: cornerRadius, surface: true))
     }
 
+    /// What a mouse or a trackpad's pointer does over a control the app draws for itself: the system's
+    /// highlight, in the control's own shape (pointing-devices.md: "Prefer system-provided pointer
+    /// effects for custom elements that behave like standard elements"). The system gives it to bar
+    /// buttons, tabs and menus unasked; a `.plain` button says nothing under a pointer.
+    ///
+    /// On the tiles, the capsules and the button styles the whole app shares, never on a card that only
+    /// shows something. iPad and Mac; an iPhone has no pointer, and its rows carry nothing extra.
+    @ViewBuilder
+    func pointerHighlight<S: Shape>(_ shape: S) -> some View {
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            self
+                .contentShape(.hoverEffect, shape)
+                .hoverEffect(.highlight)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
+    /// The same for a tile in the app's standard rounded rectangle (`GlassCorner.rectangle`).
+    func pointerHighlight() -> some View {
+        pointerHighlight(RoundedRectangle(cornerRadius: GlassCorner.rectangle, style: .continuous))
+    }
+
     /// Presents a `Menu`'s items in DECLARED order, top to bottom, wherever the menu pops up from.
     /// iOS's automatic ordering reverses a menu that opens UPWARD (e.g. from a play button at the bottom
     /// of the screen) so the first-declared item lands nearest the finger - which visually dumped

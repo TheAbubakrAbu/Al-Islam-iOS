@@ -69,6 +69,15 @@ struct DateView: View {
                     }.folding(.message))
                     selectionSection
                     convertedDateSection
+                    // After the answer, as on a calculator.
+                    InPicturesSection {
+                        NavigationLink(destination: LazyDestination { HijriPicturesView(date: convertedDate) }) {
+                            PictureDoorLabel(title: String(localized: "The Calendar in Pictures"),
+                                             caption: String(localized: "This month's moons, the year as a wheel, Ramadan through the seasons, and your age by the moon")) {
+                                MoonRingPlate()
+                            }
+                        }
+                    }
                     aboutHijriSection
                         #if DEBUG
                         .id("aboutHijri")
@@ -118,7 +127,7 @@ struct DateView: View {
             ArticleLead(String(localized: "The Hijri calendar is the Islamic lunar calendar. It tracks months by moon cycles, so dates shift through the solar year and are primarily used for Islamic worship and sacred days."),
                         eyebrow: String(localized: "IN SHORT"))
 
-            ArticleCallout(paragraphs: [String(localized: "Conversions use the Umm al-Qura Hijri method, with the Hijri offset set in app settings.")],
+            ArticleCallout(paragraphs: [String(localized: "Conversions use the Umm al-Qura calendar, which is worked out ahead of time. Where a month began by sighting the moon, its dates can be a day away from these.")],
                            title: String(localized: "Umm al-Qura"), systemImage: "moon.stars.fill")
 
             #if HAS_ADHAN
@@ -229,7 +238,7 @@ struct DateView: View {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = hijriDateText
+                    AppClipboard.copy(hijriDateText)
                 } label: {
                     Label("Copy Hijri Date", systemImage: "doc.on.doc")
                 }
@@ -237,7 +246,7 @@ struct DateView: View {
                 if !AppLanguage.isArabicScript {
                     Button {
                         settings.hapticFeedback()
-                        UIPasteboard.general.string = hijriArabicText
+                        AppClipboard.copy(hijriArabicText)
                     } label: {
                         Label("Copy Arabic Date", systemImage: "doc.on.doc")
                     }
@@ -262,7 +271,7 @@ struct DateView: View {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = gregorianDateText
+                    AppClipboard.copy(gregorianDateText)
                 } label: {
                     Label("Copy Gregorian Date", systemImage: "doc.on.doc")
                 }

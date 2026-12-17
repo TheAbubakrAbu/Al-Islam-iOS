@@ -69,10 +69,17 @@ struct QiraatExplorerView: View {
     @State private var indexReady = QiraatPlacesStore.shared.isIndexLoaded
     @State private var showBusy = false
     @State private var showTexts = false
+    /// The ayah's madds, folded open or shut: kept, so a reader who wants them has them at every place.
+    @AppStorage("qiraatExplorerMadds") private var showMadds = true
+    /// Each word card's letters, set out reading by reading: folded open or shut on every card at once.
+    @AppStorage("qiraatExplorerLetters") private var showLetters = true
     @State private var showPicker = false
     @State private var showUnlock = false
     @State private var warmTask: Task<Void, Never>?
     @State private var bandMemo = BandMemo()
+    @State private var pictures = PictureMemo()
+    /// A word tapped in the threads: the list moves to its card.
+    @State private var soughtCard: String?
 
     private static let topRow = "explorer-top"
     private static let introRow = "explorer-intro"
@@ -232,6 +239,11 @@ struct QiraatExplorerView: View {
             .onChange(of: shownKey) { _ in
                 proxy.scrollTo(introSeen ? Self.topRow : Self.introRow, anchor: .top)
             }
+            .onChange(of: soughtCard) { card in
+                guard let card else { return }
+                withAnimation(.easeInOut) { proxy.scrollTo(card, anchor: .top) }
+                soughtCard = nil
+            }
         }
         .navigationTitle("Qiraat Explorer")
         .navigationBarTitleDisplayMode(.inline)
@@ -253,8 +265,10 @@ struct QiraatExplorerView: View {
 
     private var modePicker: some View {
         Picker("Mode", selection: $mode) {
-            Text("All Riwayat").tag(Mode.ayah)
-            Text("Compare Two").tag(Mode.duel)
+            // Keys of their own: the bar has room for some 100 points a side, less than the names of the two
+            // modes take in half the languages, which say only "All" and "Compare" here.
+            Text(String(localized: "qiraat.mode.all", defaultValue: "All Riwayat")).tag(Mode.ayah)
+            Text(String(localized: "qiraat.mode.two", defaultValue: "Compare Two")).tag(Mode.duel)
         }
         .pickerStyle(.segmented)
         .fixedSize()
@@ -311,6 +325,24 @@ struct QiraatExplorerView: View {
         var band: Band?
     }
 
+    /// What the place's pictures are drawn from, made once for the place on the screen: every word's
+    /// letters lined up, and the threads.
+    private final class PictureMemo {
+        var key = ""
+        var threads: QiraatThreadsModel?
+        var letters: [Int: QiraatLetterTable] = [:]
+    }
+
+    private func memo(_ place: QiraatPlace, side: String) -> PictureMemo {
+        let key = "\(side)|\(place.key)|\(place.everyDifference)|\(place.sides.map(\.tag).joined(separator: ","))|\(face(""))"
+        if pictures.key != key {
+            pictures.key = key
+            pictures.threads = nil
+            pictures.letters = [:]
+        }
+        return pictures
+    }
+
     private var duelBandKey: String {
         "\(surahID):\(hafsAyah)|\(duelA)>\(duelB)|\(everyDifference ? 1 : 0)|\(betaQiraatEnabled ? 1 : 0)"
     }
@@ -325,6 +357,7 @@ struct QiraatExplorerView: View {
                 .padding(.horizontal)
                 .padding(.top, 6)
                 .padding(.bottom, 8)
+                .heldToReadingColumn()
                 .background(.ultraThinMaterial)
                 .overlay(Divider(), alignment: .bottom)
         }
@@ -379,8 +412,10 @@ struct QiraatExplorerView: View {
         }
         switch places.count {
         case 0: return alike
-        case 1: return String(localized: "Read alike here · 1 place in this surah")
-        default: return String(localized: "Read alike here · \(places.count) places in this surah")
+        // Under Real Differences a word may still be said with another letter or sound, so only the words
+        // are said to be the same.
+        case 1: return String(localized: "Same words here · 1 place in this surah")
+        default: return String(localized: "Same words here · \(places.count) places in this surah")
         }
     }
 
@@ -495,34 +530,37 @@ struct QiraatExplorerView: View {
     private var introSection: some View {
         if !introSeen {
             Section {
-                HStack(alignment: .top, spacing: 12) {
-                    AccentIconChip(systemImage: "arrow.left.and.right.text.vertical", size: 34)
+                VStack(spacing: 10) {
+                    QiraatThreadsEmblem()
+                        .frame(height: 58)
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("New to the Explorer?")
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.primary)
-                            .fixedSize(horizontal: false, vertical: true)
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("New to the Explorer?")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundColor(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
 
-                        Text("Every place where a riwayah reads a word differently, one ayah at a time. The tint marks what changes, down to the letter; each card under the ayah shows one such word, who reads it each way, and what it means. The bar at the bottom steps between places, and its title lists them.")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                            Text("Every place where a riwayah reads a word differently, one ayah at a time. The tint marks what changes, down to the letter; the threads show who reads it which way; each card shows one such word and what it means. The bar at the bottom steps between places, and its title lists them.")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        Button {
+                            Settings.shared.hapticFeedback()
+                            withAnimation(.easeInOut) { introSeen = true }
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(Text("Close"))
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
-                    Button {
-                        Settings.shared.hapticFeedback()
-                        withAnimation(.easeInOut) { introSeen = true }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                            .frame(width: 28, height: 28)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(Text("Close"))
                 }
                 .padding(.vertical, 4)
                 .id(Self.introRow)
@@ -578,19 +616,21 @@ struct QiraatExplorerView: View {
                 }
             }
 
+            threadsSection(place, sites: place.sites, side: "all",
+                           tags: [Settings.Riwayah.hafsTag] + place.sides.filter { $0.change != nil }.map(\.tag))
+
             if place.sites.isEmpty {
                 Section {
-                    readAlikeRow(String(localized: "No riwayah reads a word of this ayah differently"),
-                                 detail: everyDifference
-                                    ? String(localized: "Use the arrows to step to the nearest place where one does.")
-                                    : String(localized: "Use the arrows to step to the nearest place where one does. Every Difference, above, counts single dots and vowels too."))
+                    alikeRow(place)
                 }
             } else {
-                siteSections(place.sites, label: nil)
+                siteSections(place.sites, in: place, side: "all", label: nil)
             }
 
             listenSection(place.audioTags, surah: place.surah, ayah: place.hafsAyah)
+            maddsSection(place, tags: [Settings.Riwayah.hafsTag] + place.sides.map(\.tag))
             textsSection(place)
+            findSection
             moreSection(hasReference: place.hasReference)
             qiraatSection
         } else {
@@ -613,7 +653,7 @@ struct QiraatExplorerView: View {
         let differing = place.differingTags.count
         let available = place.sides.count - place.unavailableTags.count
         return ayahCard(text: place.hafsText, tokens: place.hafsTokens, tinted: place.hafsTint, english: place.english,
-                        summary: differing == 0 ? String(localized: "No riwayah differs") : String(localized: "\(differing) of \(available) riwayat differ"),
+                        summary: differing == 0 ? String(localized: "Same words in all") : String(localized: "\(differing) of \(available) riwayat differ"),
                         summaryTinted: differing > 0)
     }
 
@@ -659,15 +699,25 @@ struct QiraatExplorerView: View {
     /// One card per word read differently. `label` names each reading by its side (Compare Two) instead
     /// of by everyone who reads it.
     @ViewBuilder
-    private func siteSections(_ sites: [QiraatSite], label: ((QiraatSiteReading) -> String)?) -> some View {
+    private func siteSections(_ sites: [QiraatSite], in place: QiraatPlace, side: String, label: ((QiraatSiteReading) -> String)?) -> some View {
         ForEach(Array(sites.enumerated()), id: \.element.id) { index, site in
             let stacked = QiraatSiteCopy.isStacked(site, at: dynamicTypeSize)
+            let letters = letterTable(site, in: place, side: side, label: label)
             Section {
-                ForEach(site.readings) { reading in
+                ForEach(site.readings.map { SiteRow(id: Self.cardRow(site.id, reading: $0.id), reading: $0) }) { row in
+                    let reading = row.reading
                     QiraatSiteReadingRow(reading: reading, site: site, label: label?(reading),
                                          emphasized: QiraatSiteCopy.isEmphasized(reading, in: site, labeled: label != nil),
                                          stacked: stacked, compared: comparedSet, accent: accent,
                                          fontName: face(reading.fontTag), fontSize: fontSize, customFace: customFace)
+                }
+                if let letters {
+                    foldRow(String(localized: "Letter by Letter"), systemImage: "squareshape.split.2x2", count: nil, isOpen: $showLetters)
+                    if showLetters {
+                        QiraatLetterGrid(table: letters, accent: accent)
+                            .equatable()
+                            .padding(.vertical, 6)
+                    }
                 }
             } header: {
                 QiraatSiteHeader(site: site, index: index, count: sites.count, accent: accent)
@@ -678,6 +728,192 @@ struct QiraatExplorerView: View {
                 }
             }
         }
+    }
+
+    /// A reading's row under an id of its own, so the threads can send the list to a word's card: the
+    /// readings count from 0 on every card.
+    private struct SiteRow: Identifiable {
+        let id: String
+        let reading: QiraatSiteReading
+    }
+
+    private static func cardRow(_ site: Int, reading: Int = 0) -> String { "site-\(site).\(reading)" }
+
+    private func letterTable(_ site: QiraatSite, in place: QiraatPlace, side: String, label: ((QiraatSiteReading) -> String)?) -> QiraatLetterTable? {
+        let memo = memo(place, side: side)
+        if let table = memo.letters[site.id] { return table }
+        let table = QiraatLetterTable(site.readings, names: { label?($0) ?? QiraatRoster.readers($0.tags) }, face: { face($0.fontTag) })
+        memo.letters[site.id] = table
+        return table
+    }
+
+    /// The ayah as threads, one for each riwayah on the screen: together where the words are the same, a
+    /// lane for each reading where they are not.
+    private func threadsSection(_ place: QiraatPlace, sites: [QiraatSite], side: String, tags: [String]) -> some View {
+        let memo = memo(place, side: side)
+        let model = memo.threads ?? QiraatThreadsModel(sites: sites, words: place.hafsTokens, tags: tags, face: face)
+        memo.threads = model
+        return Section {
+            DataChartBlock(title: model.knots.isEmpty ? String(localized: "All Together") : String(localized: "Where They Part and Meet"),
+                           note: threadsNote(model)) {
+                VStack(alignment: .leading, spacing: 10) {
+                    QiraatThreads(model: model) { site in soughtCard = Self.cardRow(site) }
+                    QiraatCityLegend(voices: model.voices)
+                }
+            }
+        }
+    }
+
+    private func threadsNote(_ model: QiraatThreadsModel) -> String {
+        guard !model.knots.isEmpty else {
+            return String(localized: "Each thread is a riwayah, in the color of its city. Here they run together from the first word to the last.")
+        }
+        var note = String(localized: "Each thread is a riwayah, in the color of its city. They run together where the words are the same and part where a word is read another way.")
+        if model.knots.contains(where: { $0.skeleton != nil }) {
+            note += " " + String(localized: "They part from the word as the first copies wrote it, with no dots or vowels.")
+        }
+        return note
+    }
+
+    /// Nothing to show under the chosen tier, and what the other one would: an ayah whose words are all the
+    /// same may still be said with another vowel or a hamzah dropped.
+    private func alikeRow(_ place: QiraatPlace) -> some View {
+        let sounds = soundsOnly(place)
+        guard sounds > 0 else {
+            let leaning = place.sides.filter { !Self.leaned(place, $0).isEmpty }.count
+            guard leaning == 0 else {
+                return readAlikeRow(String(localized: "No riwayah reads another word here"),
+                                    detail: String(localized: "\(leaning) of \(place.sides.count) incline a vowel in it toward “eh” (imalah)."))
+            }
+            return readAlikeRow(String(localized: "No riwayah reads a word of this ayah differently"),
+                                detail: String(localized: "Use the arrows to step to the nearest place where one does."))
+        }
+        return readAlikeRow(String(localized: "No riwayah reads another word here"),
+                            detail: String(localized: "\(sounds) of \(place.sides.count) say a word of it with another letter or sound. Every Difference, above, shows where."))
+    }
+
+    /// How many riwayat say a word of this ayah with another letter or sound, where Real Differences shows
+    /// the words alone.
+    private func soundsOnly(_ place: QiraatPlace) -> Int {
+        guard !everyDifference else { return 0 }
+        return place.sides.filter { side in side.change.map { !$0.hafsWords.isEmpty || !$0.riwayahWords.isEmpty } ?? false }.count
+    }
+
+    /// The words of this ayah a riwayah leans a vowel of where Hafs does not. A lean earns a word no card
+    /// (it runs through a whole reading), so an ayah with nothing else on it says it here.
+    private static func leaned(_ place: QiraatPlace, _ side: QiraatPlaceSide) -> [Int: UInt32] {
+        guard let change = side.change else { return [:] }
+        let words = side.hafsBase..<(side.hafsBase + place.hafsTokens.count)
+        return change.diff.pairs.reduce(into: [:]) { leaned, pair in
+            let own = change.diff.riwayah[pair.value].text
+            guard words.contains(pair.key), QiraatAlignment.leans(own, unlike: change.diff.hafs[pair.key].text) else { return }
+            leaned[pair.key - side.hafsBase] = QiraatAlignment.lean(own)
+        }
+    }
+
+    /// As `alikeRow`, for two.
+    private func alikeRow(_ duel: QiraatDuelPlace) -> some View {
+        let same = [duel.a, duel.b].allSatisfy { tag in
+            duel.place.side(tag)?.change.map { $0.hafsWords.isEmpty && $0.riwayahWords.isEmpty } ?? true
+        }
+        guard !everyDifference, !same else {
+            let leaned = [duel.a, duel.b].map { tag in duel.place.side(tag).map { Self.leaned(duel.place, $0) } ?? [:] }
+            guard leaned[0] == leaned[1] else {
+                return readAlikeRow(String(localized: "\(shortName(duel.a)) and \(shortName(duel.b)) read the same words here"),
+                                    detail: leaned.contains(where: \.isEmpty)
+                                        ? String(localized: "One of the two inclines a vowel in it toward “eh” (imalah).")
+                                        : String(localized: "Both incline its vowels toward “eh” (imalah), each in his own way."))
+            }
+            return readAlikeRow(String(localized: "\(shortName(duel.a)) and \(shortName(duel.b)) read this ayah alike"),
+                                detail: String(localized: "Use the arrows to step to the nearest place where the two part ways."))
+        }
+        return readAlikeRow(String(localized: "\(shortName(duel.a)) and \(shortName(duel.b)) read the same words here"),
+                            detail: String(localized: "Where one says a word with another letter or sound, Every Difference, above, shows it."))
+    }
+
+    // MARK: Find another place
+
+    /// Moves to an ayah, or (nil) to a surah's first place.
+    private func go(to surah: Int, ayah: Int?) {
+        if let ayah {
+            surahID = surah
+            hafsAyah = ayah
+        } else if mode == .ayah {
+            surahID = surah
+            hafsAyah = store.variantAyahs(surah: surah, tags: buildTags, everyDifference: everyDifference).first ?? 1
+        } else {
+            // Seek the surah's first place only when that is a NEW build: the same surah picked
+            // again leaves `buildKey` unchanged, and a flag left armed (or set outside Compare
+            // Two, which alone consumes it) hijacked a later, unrelated rebuild.
+            let changes = surahID != surah || hafsAyah != 1
+            surahID = surah
+            hafsAyah = 1
+            seekInSurah = changes
+        }
+    }
+
+    /// The surah as a square an ayah, the 114 surahs, and the places by what changes: each a picture of
+    /// where the readings part and the way there.
+    private var findSection: some View {
+        let tags = buildTags, every = everyDifference
+        // Two riwayat neither of which is Hafs have no count of their own before their texts are compared.
+        let counted = mode == .ayah || duelA.isEmpty || duelB.isEmpty
+        let key = "\(tags.joined(separator: ","))|\(every)"
+        return Section {
+            DataChartBlock(title: String(localized: "\(QiraatPrintNumbers.surahName(surahID)), Ayah by Ayah"),
+                           note: mode == .ayah ? String(localized: "A square for each ayah, stronger where more riwayat read a word differently. Tap one to go there.")
+                            : String(localized: "A square for each ayah, filled where the two read a word differently. Tap one to go there.")) {
+                QiraatSurahMosaic(surah: surahID, differing: differingInSurah, compared: mode == .ayah ? tags.count : 1,
+                                  alike: !every ? String(localized: "Same words")
+                                    : mode == .ayah ? String(localized: "qiraat.sameForAll", defaultValue: "Read the same by all") : String(localized: "Read alike"),
+                                  current: hafsAyah, accent: accent) {
+                    go(to: surahID, ayah: $0)
+                }
+            }
+
+            if counted {
+                DataChartBlock(title: String(localized: "The 114 Surahs"),
+                               note: String(localized: "How much of each surah is read more than one way, as a share of its ayahs. Tap one to go to its first place.")) {
+                    QiraatCounted(key: key, make: { QiraatSurahCounts.make(tags: tags, everyDifference: every) }) { counts in
+                        QiraatSurahSkyline(counts: counts ?? Array(repeating: 0, count: 114), current: surahID, accent: accent) { go(to: $0, ayah: nil) }
+                    }
+                }
+            }
+
+            DataChartBlock(title: String(localized: "By What Changes"),
+                           note: String(localized: "The ayahs where a word is read more than one way, by what changes in it. Tap one for the next of its kind.")) {
+                let pair = mode == .duel, shown = pair ? [duelA, duelB] : [Settings.Riwayah.hafsTag] + tags
+                QiraatCounted(key: "\(pair)|\(shown.joined(separator: ","))|\(every)", make: {
+                    QiraatKindPlaces.make(tags: shown, pair: pair, everyDifference: every)
+                }) { places in
+                    QiraatKindDoors(places: places, current: QiraatPrintNumbers.surahStarts[surahID - 1] + hafsAyah - 1, accent: accent) { ayah in
+                        let place = QiraatPrintNumbers.place(ayah)
+                        go(to: place.surah, ayah: place.ayah)
+                    }
+                }
+            }
+        } header: {
+            Text("FIND ANOTHER PLACE")
+        }
+    }
+
+    /// For each ayah of the surah, how many riwayat read a word of it differently (Compare Two: one where
+    /// the two part).
+    private var differingInSurah: [Int] {
+        var counts = [Int](repeating: 0, count: ScriptureCitations.ayahCounts[surahID - 1])
+        switch mode {
+        case .ayah:
+            // Before the index is in, a lookup would parse it here, on the main thread.
+            guard indexReady else { return counts }
+            for tag in enabledTags {
+                for (ayah, words) in store.places(surah: surahID, tag: tag)
+                where counts.indices.contains(ayah - 1) && QiraatPlacesStore.counts(words, everyDifference: everyDifference) { counts[ayah - 1] += 1 }
+            }
+        case .duel:
+            guard duelNavigation?.key == duelBandKey else { return counts }
+            for ayah in duelNavigation?.placesInSurah ?? [] where counts.indices.contains(ayah - 1) { counts[ayah - 1] = 1 }
+        }
+        return counts
     }
 
     @ViewBuilder
@@ -694,32 +930,63 @@ struct QiraatExplorerView: View {
         }
     }
 
+    /// The madds of the ayah, kind by kind, and how long each reader holds them (Abu, 2026-12-15: "And
+    /// qiraat explorer??"). Found in each riwayah's own text, so a madd only some read is marked as theirs.
+    @ViewBuilder
+    private func maddsSection(_ place: QiraatPlace, tags: [String]) -> some View {
+        let compared = tags.filter { place.madds[$0] != nil }
+        let entries = QiraatMaddEntry.entries(place.madds, tags: compared)
+        Section {
+            foldRow(String(localized: "Madds in This Ayah"), systemImage: "waveform.path",
+                    count: entries.reduce(0) { $0 + $1.count }, isOpen: $showMadds)
+            if showMadds {
+                ForEach(entries) { entry in
+                    QiraatMaddsInAyah(entry: entry, compared: compared, accent: accent, face: face, customFace: customFace, fontSize: fontSize)
+                }
+                if entries.isEmpty {
+                    Text("No long vowel here meets a hamzah or a resting letter, so each is held for 2 counts.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                QiraatMaddsDoorRow()
+            }
+        }
+    }
+
+    /// A row that folds what is under it open and shut, with how many there are.
+    private func foldRow(_ title: String, systemImage: String, count: Int?, isOpen: Binding<Bool>) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            isOpen.wrappedValue.toggle()
+        } label: {
+            HStack(spacing: 10) {
+                Image(systemName: systemImage)
+                    .foregroundColor(accent)
+                    .frame(width: 24)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .foregroundColor(.primary)
+                Spacer(minLength: 8)
+                if let count {
+                    Text("\(count)")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                Image(systemName: isOpen.wrappedValue ? "chevron.up" : "chevron.down")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     @ViewBuilder
     private func textsSection(_ place: QiraatPlace) -> some View {
         let differing = place.differingTags
         Section {
-            Button {
-                Settings.shared.hapticFeedback()
-                showTexts.toggle()
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "text.alignright")
-                        .foregroundColor(accent)
-                        .frame(width: 24)
-                        .accessibilityHidden(true)
-                    Text("Each Riwayah's Whole Ayah")
-                        .foregroundColor(.primary)
-                    Spacer(minLength: 8)
-                    Text("\(place.sides.count)")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Image(systemName: showTexts ? "chevron.up" : "chevron.down")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.tertiary)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            foldRow(String(localized: "Each Riwayah's Whole Ayah"), systemImage: "text.alignright", count: place.sides.count, isOpen: $showTexts)
 
             if showTexts {
                 ForEach(differing, id: \.self) { tag in
@@ -749,7 +1016,7 @@ struct QiraatExplorerView: View {
                 Text(fullName(tag))
                     .font(.subheadline.weight(.semibold))
                 Text(option.arabic)
-                    .font(.caption)
+                    .arabicName(.caption)
                     .foregroundColor(accent)
                 if option.beta { BetaBadge() }
             }
@@ -893,6 +1160,10 @@ struct QiraatExplorerView: View {
                 }
             }
 
+            if duel.isAvailable(duel.a), duel.isAvailable(duel.b) {
+                threadsSection(duel.place, sites: duel.sites, side: "\(duel.a)>\(duel.b)", tags: [duel.a, duel.b])
+            }
+
             if QiraatProfiles.shareOneText(duel.a, duel.b) {
                 Section {
                     Text(QiraatProfiles.sharedTextExplanation)
@@ -902,11 +1173,10 @@ struct QiraatExplorerView: View {
                 }
             } else if duel.sites.isEmpty {
                 Section {
-                    readAlikeRow(String(localized: "\(shortName(duel.a)) and \(shortName(duel.b)) read this ayah alike"),
-                                 detail: String(localized: "Use the arrows to step to the nearest place where the two part ways."))
+                    alikeRow(duel)
                 }
             } else {
-                siteSections(duel.sites) { reading in
+                siteSections(duel.sites, in: duel.place, side: "\(duel.a)>\(duel.b)") { reading in
                     // A beta side's name says so on its card, as its text row's badge does above.
                     let tag = reading.tags.first ?? ""
                     return Settings.Riwayah.isBeta(tag) ? String(localized: "\(shortName(tag)) (Beta)") : shortName(tag)
@@ -914,6 +1184,9 @@ struct QiraatExplorerView: View {
             }
 
             listenSection(duel.place.audioTags, surah: duel.place.surah, ayah: duel.place.hafsAyah)
+            maddsSection(duel.place, tags: [duel.a, duel.b])
+            pairSection(duel)
+            findSection
             moreSection(hasReference: duel.place.hasReference)
             qiraatSection
         } else {
@@ -928,6 +1201,50 @@ struct QiraatExplorerView: View {
         }
     }
 
+    /// The pair among all 190 of the twenty, and the Companions behind their two imams.
+    @ViewBuilder
+    private func pairSection(_ duel: QiraatDuelPlace) -> some View {
+        if let a = QiraatRoster.voice(duel.a), let b = QiraatRoster.voice(duel.b) {
+            Section {
+                QiraatCounted(key: "pairs", make: { QiraatWordNumbers.make() }) { numbers in
+                    DataChartBlock(title: String(localized: "How Often They Agree"), note: numbers.map { agreementNote($0, a, b) }) {
+                        if let numbers {
+                            QiraatPairDots(numbers: numbers, a: a.index, b: b.index, accent: accent) { first, second in
+                                compare(QiraatRoster.voices[first].tag, QiraatRoster.voices[second].tag)
+                            }
+                        } else {
+                            Color.clear.frame(height: 150)
+                        }
+                    }
+                }
+                if a.imam != b.imam {
+                    DataChartBlock(title: String(localized: "Where Their Chains Meet"),
+                                   note: String(localized: "The Companions whose recitation reached each imam through his teachers. The names in bold stand behind both, and all of it goes back to the Prophet ﷺ.")) {
+                        QiraatPairChains(first: QiraatRoster.imams[a.imam], second: QiraatRoster.imams[b.imam])
+                    }
+                }
+            } header: {
+                Text("THESE TWO")
+            }
+        }
+    }
+
+    private func agreementNote(_ numbers: QiraatWordNumbers, _ a: QiraatRoster.Voice, _ b: QiraatRoster.Voice) -> String {
+        String(localized: "Of \(numbers.named[a.index][b.index].formatted()) places in the readings table, \(shortName(a.tag)) and \(shortName(b.tag)) read \(numbers.alike[a.index][b.index].formatted()) the same way.")
+            + " " + String(localized: "Each dot is a pair of the twenty, further along the more they agree; two narrators of one imam wear his city's color. Tap a dot to compare that pair.")
+    }
+
+    /// Puts two riwayat against each other, or offers the beta texts where one of them is still locked.
+    private func compare(_ a: String, _ b: String) {
+        let shown = Set(enabledTags + [Settings.Riwayah.hafsTag])
+        guard shown.contains(a), shown.contains(b) else {
+            showUnlock = true
+            return
+        }
+        duelARaw = a
+        duelBRaw = b
+    }
+
     private func duelTextRow(_ duel: QiraatDuelPlace, tag: String, tinted: QiraatTint.Spec) -> some View {
         let option = Settings.Riwayah.option(for: tag)
         return VStack(alignment: .leading, spacing: 8) {
@@ -935,7 +1252,7 @@ struct QiraatExplorerView: View {
                 Text(fullName(tag))
                     .font(.subheadline.weight(.semibold))
                 Text(option.arabic)
-                    .font(.caption)
+                    .arabicName(.caption)
                     .foregroundColor(accent)
                 if option.beta { BetaBadge() }
             }
@@ -979,23 +1296,7 @@ struct QiraatExplorerView: View {
                 ? { store.count(surah: $0, tags: tags, everyDifference: every) } : nil
         }
         return QiraatPlacePickerSheet(surahID: surahID, hafsAyah: hafsAyah, places: places, tags: tags,
-                                      everyDifference: every, count: count) { surah, ayah in
-            if let ayah {
-                surahID = surah
-                hafsAyah = ayah
-            } else if mode == .ayah {
-                surahID = surah
-                hafsAyah = store.variantAyahs(surah: surah, tags: tags, everyDifference: every).first ?? 1
-            } else {
-                // Seek the surah's first place only when that is a NEW build: the same surah picked
-                // again leaves `buildKey` unchanged, and a flag left armed (or set outside Compare
-                // Two, which alone consumes it) hijacked a later, unrelated rebuild.
-                let changes = surahID != surah || hafsAyah != 1
-                surahID = surah
-                hafsAyah = 1
-                seekInSurah = mode == .duel && changes
-            }
-        }
+                                      everyDifference: every, count: count) { surah, ayah in go(to: surah, ayah: ayah) }
     }
 
     // MARK: Opening on a built place
@@ -1292,8 +1593,7 @@ struct QiraatSiteReadingRow: View {
             // The reference's word on the form ("This is a passive form IV verb."): why two readings
             // of one sense are put in different English, and what a reading of another sense does.
             if !reading.explanation.isEmpty {
-                Text(reading.explanation)
-                    .font(.caption)
+                QuotedArabicText(reading.explanation, .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .leftToRightContent()
@@ -1362,9 +1662,13 @@ struct QiraatSiteReadingRow: View {
             // Hafs's reading is named like every other (it was "Hafs" with an "also" line): by qiraah,
             // each a chip that opens to its riwayat, and how many riwayat that is.
             QiraatReadersFlow(tags: reading.tags, accent: accent)
-            Text(QiraatReaderNames.count(reading.tags))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            FlowLayout(spacing: 8) {
+                Text(QiraatReaderNames.count(reading.tags))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                // The same readers as twenty beads, so the cards of a place are told apart at a glance.
+                QiraatReaderBeads(tags: reading.tags).equatable()
+            }
         }
     }
 }
@@ -1598,7 +1902,7 @@ struct QiraahCard: View {
             // The Arabic beside the transliteration; an Arabic-script interface already writes it.
             if !AppLanguage.isArabicScript {
                 Text(verbatim: master.arabic)
-                    .font(.headline)
+                    .arabicName(.headline)
                     .foregroundColor(accent)
                     .environment(\.layoutDirection, .rightToLeft)
             }
@@ -1695,7 +1999,7 @@ struct QiraahCard: View {
         return VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: narrator.arabic)
-                    .font(.headline)
+                    .arabicName(.headline)
                     .foregroundColor(filled ? .white : accent)
                     .lineLimit(2)
                 Spacer(minLength: 2)
@@ -2015,7 +2319,7 @@ struct QiraatSiteTermCard: View {
                 // The Arabic beside the English; an Arabic-script interface already writes it.
                 if !AppLanguage.isArabicScript {
                     Text(verbatim: term.arabic)
-                        .font(.headline)
+                        .arabicName(.headline)
                         .foregroundColor(accent)
                         .environment(\.layoutDirection, .rightToLeft)
                 }

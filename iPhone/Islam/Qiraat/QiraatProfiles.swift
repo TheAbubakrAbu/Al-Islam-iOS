@@ -802,13 +802,20 @@ struct QiraahMasterDetailView: View {
                 // word as this app's own text of the riwayah writes it (Abu, 2026-10-26).
                 Section {
                     ForEach(profile.hallmarks, id: \.self) { item in
-                        Text("• \(item)").font(.body)
+                        Text("• \(item)").font(.prose)
                     }
                 } header: {
                     Text("WHAT STANDS OUT IN THIS READING")
                 } footer: {
                     Text(QiraatProfiles.pageShowsOnlyPart)
                 }
+
+                #if os(iOS) && HAS_QURAN
+                // How long he holds each madd, both his narrators' where they differ (The Madds of the Ten).
+                QiraatMaddSection(tags: QiraatProfiles.narrators(ofMaster: profile.id).map(\.id))
+                // The other nine round him, from the readings table (Qiraat in Numbers draws all twenty).
+                QiraatClosenessSection(subject: .imam(profile.id))
+                #endif
 
                 Section(header: Text("RECITED TODAY")) {
                     ProseText(text: QiraatProfiles.recitedToday(master: profile.id).localizedDisplay)
@@ -922,7 +929,7 @@ struct RiwayahNarratorDetailView: View {
 
                 Section {
                     ForEach(profile.hallmarks, id: \.self) { item in
-                        Text("• \(item)").font(.body)
+                        Text("• \(item)").font(.prose)
                     }
                 } header: {
                     Text("WHAT STANDS OUT IN THIS RIWAYAH")
@@ -932,6 +939,9 @@ struct RiwayahNarratorDetailView: View {
 
                 #if os(iOS)
                 #if HAS_QURAN
+                QiraatMaddSection(tags: [profile.id])
+                // The other nineteen round him, from the readings table.
+                QiraatClosenessSection(subject: .narrator(profile.id))
                 // Counted from the app's own 20 texts (iPhone/Quran/Qiraat): not in Al-Adhan.
                 if !profile.id.isEmpty {
                     RiwayahDifferencesSection(tag: profile.id, name: profile.name.localizedDisplay)

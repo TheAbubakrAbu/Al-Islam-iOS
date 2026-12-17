@@ -412,7 +412,8 @@ struct StudyChoiceButton<Label: View>: View {
                 .multilineTextAlignment(.center)
                 .lineLimit(long ? 4 : 1)
                 .minimumScaleFactor(0.45)
-                .frame(maxWidth: .infinity, minHeight: long ? 52 : 64)
+                // As tall as its row: an answer that shrinks to fit is shorter than the one beside it.
+                .frame(maxWidth: .infinity, minHeight: long ? 52 : 64, maxHeight: .infinity)
                 .padding(.horizontal, 8)
                 .padding(.vertical, long ? 8 : 0)
                 .background(
@@ -659,7 +660,8 @@ struct StudyControlButton: View {
             StudyIconText(title, systemImage: systemImage)
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(filled ? .white : accent)
-                .frame(maxWidth: .infinity)
+                // As tall as its row, which the caller fixes (`.fixedSize(horizontal: false, vertical: true)`).
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.vertical, 9)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -721,7 +723,8 @@ struct StudyHeroButton: View {
                     .minimumScaleFactor(0.6)
             }
             .foregroundColor(filled ? .white : accent)
-            .frame(maxWidth: .infinity)
+            // As tall as its row, which the caller fixes (`.fixedSize(horizontal: false, vertical: true)`).
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 9)
             .padding(.horizontal, 8)
             .background(
@@ -868,7 +871,7 @@ struct StudyTierRow: View {
 
                 if let arabic, !arabic.isEmpty {
                     Text(arabic)
-                        .font(.caption)
+                        .arabicName(.caption)
                         .foregroundColor(accent.opacity(0.9))
                         .lineLimit(1)
                 }

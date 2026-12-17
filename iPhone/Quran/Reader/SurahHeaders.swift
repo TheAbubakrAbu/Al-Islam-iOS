@@ -104,12 +104,22 @@ struct JuzHeader: View {
             // The Arabic interface names the juz once, in Arabic.
             Group {
                 if AppLanguage.isArabicScript {
-                    Text(verbatim: "- \(juz.displayName)")
+                    Text(verbatim: juz.displayName)
+                        .arabicName(.footnote, face: .quran)
                 } else {
-                    Text("- \(juz.nameTransliteration.localizedUppercase) - \(Settings.shared.cleanedQuranArabic(juz.nameArabic))")
+                    #if os(watchOS)
+                    // The number, and the name in Arabic at the far edge, as the surah rows under it: the
+                    // two scripts beside "JUZ 3" shrank to 8 pt (2026-12-15).
+                    Text(verbatim: Settings.shared.cleanedQuranArabic(juz.nameArabic))
+                        .arabicName(.caption, face: .quran)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .accessibilityLabel(Text(verbatim: juz.nameTransliteration))
+                    #else
+                    PairedName(english: juz.nameTransliteration.localizedUppercase,
+                               arabic: Settings.shared.cleanedQuranArabic(juz.nameArabic), face: .quran)
+                    #endif
                 }
             }
-            .font(.footnote)
             #if os(iOS)
             // A long name takes a second line rather than shrinking to half beside a short one in the
             // next header (Abu, 2026-12-10: "it's chopped").
@@ -198,9 +208,9 @@ struct JuzHeader: View {
         ) {
             Button("Copy Info") {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = AppLanguage.isArabicScript
+                AppClipboard.copy(AppLanguage.isArabicScript
                     ? String(localized: "Juz \(juz.id)") + "\n" + infoMessage
-                    : String(localized: "Juz \(juz.id) - \(juz.nameTransliteration)\n\(infoMessage)")
+                    : String(localized: "Juz \(juz.id) - \(juz.nameTransliteration)\n\(infoMessage)"))
             }
             Button("OK") {}
         } message: {
@@ -280,22 +290,25 @@ struct SurahSectionHeader: View {
 
     var body: some View {
         #if os(watchOS)
-        // watchOS has too little width to fit the emoji, ayah/page summary, play, and star on one line,
-        // so the controls get their own row beneath the summary. The emoji + summary sit together as one
-        // centered group (no stretched gap between them), and the play/star row sits tight just below.
-        VStack(spacing: 3) {
-            HStack(spacing: 5) {
-                revelationSymbol
-                ayahSummary
-            }
-            .frame(maxWidth: .infinity, alignment: .center)
+        // One line: the surah's length, then its star and its play button. The two controls had a line
+        // of their own under it until 2026-12-15, a quarter of the first screen with the line.
+        HStack(spacing: 4) {
+            Text(verbatim: "\(surah.type == "makkan" ? "🕋" : "🕌") " + surah.ayahCountLabel(for: settings.displayQiraahForArabic)
+                 + (WatchScreen.isNarrow ? "" : JoinSeparator.dot + surah.pageCountLabel))
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.secondary)
+                .textCase(nil)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 22) {
+            HStack(spacing: 16) {
+                favoriteToggle(hitOutset: 7)
+                    .accessibilityLabel(settings.isSurahFavorite(surah: surah.id) ? "Unfavorite" : "Favorite")
                 watchPlaybackButton
-                favoriteToggle()
             }
         }
-        .padding(.bottom, 2)
+        .frame(height: 22)
         #else
         if let trailingControls {
             // The folded page's strip: everything pushed to the leading edge, the controls on the right
@@ -368,17 +381,17 @@ struct SurahSectionHeader: View {
         // smaller to fit comfortably inside").
         micro ? .system(size: 9) : (compact ? .caption : .subheadline)
         #else
-        .title3
+        .footnote
         #endif
     }
 
-    /// On iOS the favorite star is a touch larger than the revelation emoji; on watchOS the two side icons
-    /// match exactly (same size as `symbolFont`) so they look balanced.
+    /// The favorite star is a touch larger than the revelation emoji; on the watch it is the size of the
+    /// play button beside it.
     private var starFont: Font {
         #if os(iOS)
         micro ? .system(size: 11) : (compact ? .subheadline : .body)
         #else
-        .title3
+        .system(size: 16, weight: .medium)
         #endif
     }
 
@@ -414,15 +427,22 @@ struct SurahSectionHeader: View {
             } else if quranPlayer.isPlaying {
                 Image(systemName: "pause.fill")
                     .foregroundColor(settings.accentColor.color)
-                    .font(.title3)
+                    .font(starFont)
                     .transition(.opacity)
             } else {
                 Image(systemName: "play.fill")
                     .foregroundColor(settings.accentColor.color)
-                    .font(.title3)
+                    .font(starFont)
                     .transition(.opacity)
             }
         }
+        .frame(width: 20, height: 20)
+        // A finger's target without the line growing for it (`favoriteToggle(hitOutset:)`).
+        .padding(7)
+        .contentShape(Rectangle())
+        .accessibilityElement()
+        .accessibilityLabel("Play Surah")
+        .accessibilityAddTraits(.isButton)
         .onTapGesture {
             settings.hapticFeedback()
 
@@ -438,6 +458,7 @@ struct SurahSectionHeader: View {
                 quranPlayer.playSurah(surahNumber: surah.id, surahName: surah.nameTransliteration)
             }
         }
+        .padding(-7)
     }
     #endif
 
@@ -448,6 +469,7 @@ struct SurahSectionHeader: View {
         Image(systemName: settings.isSurahFavorite(surah: surah.id) ? "star.fill" : "star")
             .foregroundColor(settings.accentColor.color)
             .font(starFont)
+            .confirmPulse(.surah(surah.id), isOn: settings.isSurahFavorite(surah: surah.id), color: settings.accentColor.color)
             .padding(hitOutset)
             .contentShape(Rectangle())
             .onTapGesture {
@@ -470,10 +492,58 @@ struct HeaderRow: View {
     let arabicText: String
     let englishTransliteration: String
     let englishTranslation: String
+    /// The line in the language the reader chose; nil for the isti'adhah, which is not an ayah.
+    var other: AyahMeaning? = nil
 
     @State private var ayahBeginnerMode = false
 
     var body: some View {
+        #if os(watchOS)
+        watchBody
+        #else
+        phoneBody
+        #endif
+    }
+
+    #if os(watchOS)
+    /// The opening line on a wrist: the Arabic on one line, its meaning small under it, on the page
+    /// itself. At the ayahs' own size in a card of its own it filled the screen before ayah 1 (2026-12-15).
+    private var watchBody: some View {
+        VStack(spacing: 0) {
+            HighlightedSnippet(
+                source: displayArabicText,
+                term: "",
+                font: arabicFont,
+                accent: settings.accentColor.color,
+                fg: settings.accentColor.color,
+                beginnerMode: settings.beginnerMode,
+                lineLimit: 1,
+                highlightAllahNames: settings.highlightAllahNames
+            )
+            .arabicFontDesign(custom: usesCustomArabicFace)
+            .minimumScaleFactor(0.5)
+
+            if settings.isHafsDisplay, let meaning = watchMeaning {
+                Text(verbatim: meaning)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.85)
+                    .contentDirection(of: meaning)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// One line of it: the translation, or the transliteration for a reader who shows that alone.
+    private var watchMeaning: String? {
+        if let other { return other.text }
+        if settings.showEnglishSaheeh || settings.showEnglishMustafa { return englishTranslation }
+        return settings.showTransliteration ? englishTransliteration : nil
+    }
+    #else
+    private var phoneBody: some View {
         VStack(alignment: .center, spacing: 2) {
             HighlightedSnippet(
                 source: displayArabicText,
@@ -518,11 +588,20 @@ struct HeaderRow: View {
                 .leftToRightContent()
                 .padding(.vertical, 4)
             }
+
+            if let other, settings.isHafsDisplay {
+                Text(other.text)
+                    .font(.system(size: settings.englishFontSize))
+                    .foregroundColor(settings.accentColor.color)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .contentDirection(of: other.text)
+                    .padding(.vertical, 4)
+            }
         }
         // Was -8, which pressed the Arabic's tall marks against the card's top edge - the Quran line
         // read as chopped (user report). -2 keeps the row snug without starving the ink of air.
         .padding(.top, -2)
-        #if os(iOS)
         .contextMenu {
             Text("Ayah Actions")
                 .foregroundStyle(.secondary)
@@ -547,8 +626,8 @@ struct HeaderRow: View {
                 }
             }
         }
-        #endif
     }
+    #endif
 
     private var displayArabicText: String {
         var cleanedText = settings.cleanArabicText ? arabicText.removingArabicDiacriticsAndSigns : arabicText
@@ -570,8 +649,8 @@ struct HeaderRow: View {
 
     private var arabicFont: Font {
         usesCustomArabicFace
-            ? Font.arabic(settings.fontArabic, size: settings.fontArabicSize)
-            : .system(size: settings.fontArabicSize)
+            ? Font.arabic(settings.fontArabic, size: settings.readerArabicSize)
+            : .system(size: settings.readerArabicSize)
     }
 }
 
@@ -650,7 +729,7 @@ struct SurahFactsCard: View {
             // The Arabic beside the transliteration; an Arabic-script interface already writes it.
             if !AppLanguage.isArabicScript {
                 Text(verbatim: Surah.arabicLabel(surah.nameArabic))
-                    .font(.headline)
+                    .arabicName(.headline, face: .quran)
                     .foregroundColor(accent)
                     .environment(\.layoutDirection, .rightToLeft)
             }

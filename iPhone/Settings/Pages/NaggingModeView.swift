@@ -63,6 +63,9 @@ struct NaggingModeView: View {
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
+    #if os(watchOS)
+    @State private var choosingPause = false
+    #endif
     /// The row's trailing read-out wherever this screen is linked from: "Off", "On", or "Paused".
     static func statusValue(_ settings: Settings) -> String {
         guard settings.naggingMode else { return String(localized: "Off") }
@@ -171,7 +174,7 @@ struct NaggingModeView: View {
     // MARK: On / off
 
     private var masterSection: some View {
-        Section(header: Text("NAGGING MODE")) {
+        Section(header: Text("NAGGING MODE").phoneHeader()) {
             SettingsToggle(String(localized: "Nagging Mode"),
                            caption: String(localized: "Asks \u{201C}Did you pray?\u{201D} until you answer"),
                            isOn: Binding(
@@ -216,7 +219,8 @@ struct NaggingModeView: View {
 
     /// One row under the switch, not a section of its own: the control someone reaches for on a sick
     /// day or a long flight should be near the top, and it should not push the schedule off the
-    /// screen to be there. The watch has no `Menu`, so it lists the choices as plain rows.
+    /// screen to be there. The watch has no `Menu`, so its row asks in a dialog (three rows of their own
+    /// stood between the switch and the schedule there until 2026-12-15).
     @ViewBuilder
     private var pauseControl: some View {
         #if os(iOS)
@@ -245,12 +249,24 @@ struct NaggingModeView: View {
                 .padding(.vertical, 2)
         }
         #else
-        ForEach(Self.pauseChoices, id: \.hours) { choice in
-            Button(String(localized: "Pause \(choice.title)").localizedDigits) {
-                settings.hapticFeedback()
-                withAnimation { settings.pauseNagging(forHours: choice.hours) }
+        Button {
+            settings.hapticFeedback()
+            choosingPause = true
+        } label: {
+            HStack {
+                Text("Pause the Reminders")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "pause.circle")
+                    .foregroundColor(settings.accentColor.color)
             }
-            .font(.subheadline)
+        }
+        .confirmationDialog("Pause the Reminders", isPresented: $choosingPause, titleVisibility: .visible) {
+            ForEach(Self.pauseChoices, id: \.hours) { choice in
+                Button(choice.title.localizedDigits) {
+                    settings.hapticFeedback()
+                    withAnimation { settings.pauseNagging(forHours: choice.hours) }
+                }
+            }
         }
         #endif
     }
@@ -342,8 +358,7 @@ struct NaggingModeView: View {
     // MARK: Which prayers
 
     private var deadlinesSection: some View {
-        Section(header: Text("WHICH PRAYERS"),
-                footer: Text("Isha has two rows because its end is read two ways, the middle of the night or Fajr. Keep either or both.")) {
+        Section(header: Text("WHICH PRAYERS"), footer: deadlinesNote) {
             // One row per DEADLINE, each saying which prayer it asks about (Abu, 2026-09-19).
             // The cascade before a time is about the obligatory prayer whose window that time
             // CLOSES. The scheduler (`Settings.prayerQuestion(for:)`) has always worked this way;
@@ -356,14 +371,7 @@ struct NaggingModeView: View {
                 let deadline = row.deadline
                 OneRow {
                     if !row.isStart {
-                        SettingsToggle(String(localized: "Did you pray \(deadline.asks.localizedDisplay)?"), caption: deadline.caption, isOn: Binding(
-                            get: { settings[keyPath: deadline.key] },
-                            set: { newValue in
-                                settings[keyPath: deadline.key] = newValue
-                                turnOffNaggingModeIfAllOff()
-                                fitIntervalToLeads()
-                            }
-                        ))
+                        deadlineToggle(deadline)
                     } else if settings.advanced(.naggingMode) {
                         Picker("Start", selection: Binding(
                             get: { settings.naggingStart(forDeadline: deadline.id) },
@@ -388,6 +396,40 @@ struct NaggingModeView: View {
                 }
             }
         }
+    }
+
+    /// Why Isha is there twice. The watch's rows say when each one runs out in their own second line, so
+    /// the sentence is the phone's.
+    @ViewBuilder
+    private var deadlinesNote: some View {
+        #if os(iOS)
+        Text("Isha has two rows because its end is read two ways, the middle of the night or Fajr. Keep either or both.")
+        #endif
+    }
+
+    @ViewBuilder
+    private func deadlineToggle(_ deadline: NaggingDeadline) -> some View {
+        let isOn = Binding<Bool>(
+            get: { settings[keyPath: deadline.key] },
+            set: { newValue in
+                settings[keyPath: deadline.key] = newValue
+                turnOffNaggingModeIfAllOff()
+                fitIntervalToLeads()
+            }
+        )
+        #if os(watchOS)
+        // The prayer over its deadline. A settings row draws no caption on the watch, which left two
+        // switches reading "Did you pray Isha?" with nothing between them to choose by.
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(deadline.asks.localizedDisplay)
+                SettingsCaption(deadline.caption)
+            }
+        }
+        .tint(settings.accentColor.color)
+        #else
+        SettingsToggle(String(localized: "Did you pray \(deadline.asks.localizedDisplay)?"), caption: deadline.caption, isOn: isOn)
+        #endif
     }
 
     /// One row of WHICH PRAYERS: a deadline's switch, or the start line that sits under it.
@@ -450,7 +492,7 @@ struct NaggingModeView: View {
 
     /// The parts of nagging mode that are not switches, behind one door so the screen stays short.
     private var howItWorksSection: some View {
-        Section(header: Text("ABOUT")) {
+        Section(header: Text("ABOUT").phoneHeader()) {
             NavigationLink(destination: LazyDestination { NaggingHowItWorksView() }) {
                 SettingsRowLabel(title: String(localized: "How Nagging Works"), systemImage: "questionmark.circle.fill",
                                  subtitle: String(localized: "Lock Screen answers, the tracker, a Focus"),
@@ -468,7 +510,7 @@ struct NaggingHowItWorksView: View {
     var body: some View {
         List {
             Group {
-                Section(header: Text("GOOD TO KNOW")) {
+                Section(header: Text("GOOD TO KNOW").phoneHeader()) {
                     knowRow("hand.tap.fill", String(localized: "Answer without opening the app"),
                             String(localized: "Touch and hold a reminder on the Lock Screen for \u{201C}Yes, on time\u{201D} and \u{201C}Yes, but late\u{201D}. Either one marks the prayer tracker and cancels the rest of that prayer's reminders."))
                     knowRow("checklist", String(localized: "Marking the tracker counts as your answer"),
@@ -486,6 +528,21 @@ struct NaggingHowItWorksView: View {
     }
 
     private func knowRow(_ systemImage: String, _ title: String, _ detail: String) -> some View {
+        #if os(watchOS)
+        // The sentence under the chip and its title, at the row's full width.
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: WatchScreen.chipGap) {
+                AccentIconChip(systemImage: systemImage, tint: SettingsTint.notifications)
+                Text(title)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            SettingsCaption(detail)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+        #else
         HStack(alignment: .top, spacing: 12) {
             AccentIconChip(systemImage: systemImage, tint: SettingsTint.notifications)
 
@@ -502,6 +559,7 @@ struct NaggingHowItWorksView: View {
             }
         }
         .padding(.vertical, 3)
+        #endif
     }
 }
 

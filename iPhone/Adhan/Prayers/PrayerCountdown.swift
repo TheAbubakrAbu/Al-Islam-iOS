@@ -84,8 +84,9 @@ struct PrayerCountdown: View {
         switch presentation {
         case .section:
             #if os(watchOS)
-            Section(header: Text("UP NEXT")) {
-                watchBody(current: current, next: next)
+            // No header: it leads the tab, and the next prayer's name is its first line.
+            Section {
+                watchBody(next: next)
             }
             #else
             Section(header: sectionHeader) {
@@ -98,6 +99,10 @@ struct PrayerCountdown: View {
             VStack(spacing: Self.digitsToBarSpacing) {
                 bigTimeLeft(next: next)
                     .skyLegibility()
+                    #if os(iOS)
+                    // Drawn with its shadows once a second, when the digits change, and only shown in between.
+                    .flattened()
+                    #endif
                 countdownProgress(next: next)
             }
             .lineLimit(1)
@@ -150,64 +155,10 @@ struct PrayerCountdown: View {
     }
 
     #if os(watchOS)
-    /// The watch gets its own shape. The phone's two-column "CURRENT | UPCOMING" card, with a full time under
-    /// each side, is far too much text for a 40mm screen - you end up reading it rather than glancing at it.
-    /// Here the time remaining is the biggest thing on the card, the next prayer names itself right above, and
-    /// the prayer you're currently in is demoted to one quiet line underneath.
-    ///
-    /// Only the timer shrinks to fit. A name wraps beside its time, which keeps its whole width: shrunk
-    /// one by one, the name and the time came out at different sizes (Abu, 2026-12-10: "it's chopped").
-    private func watchBody(current: Prayer, next: Prayer) -> some View {
-        VStack(spacing: 3) {
-            HStack(spacing: 4) {
-                Image(systemName: next.image)
-                    .font(.caption2)
-
-                Text(countdownDisplayName(for: next))
-                    .font(.caption.weight(.semibold))
-                    .lineLimit(2)
-
-                Spacer(minLength: 2)
-
-                Text(next.time, style: .time)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            .foregroundColor(next.nameTransliteration == "Shurooq" ? .primary : settings.accentColor.accent2)
-
-            Text(next.time, style: .timer)
-                .font(.title2.monospacedDigit().weight(.bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity, alignment: .center)
-
-            countdownProgress(next: next)
-
-            HStack(spacing: 4) {
-                Text("Now")
-                    .foregroundStyle(.tertiary)
-                    .lineLimit(1)
-                    .fixedSize()
-
-                Text(countdownDisplayName(for: current))
-                    .foregroundColor(current.nameTransliteration == "Shurooq" ? .primary : settings.accentColor.accent1)
-                    .lineLimit(2)
-
-                Spacer(minLength: 2)
-
-                Text(current.time, style: .time)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            .font(.caption2)
-
-            // A one-line sky: where the sun is between sunrise and sunset, and tonight's moon. The iPhone's
-            // full SkyView has no business on a wrist, but these two facts survive the shrink.
-            WatchSkyStrip()
-        }
+    /// The watch's countdown is its sky card (`WatchSkyCard`): the time left inside the day's arc. The phone's
+    /// two-column "CURRENT | UPCOMING" card is far too much text for a 40 mm face.
+    private func watchBody(next: Prayer) -> some View {
+        WatchSkyCard(next: next, nextName: countdownDisplayName(for: next), progress: progress)
     }
     #endif
 
@@ -269,9 +220,6 @@ struct PrayerCountdown: View {
         // below - that extra top padding was the whole reason the bar sat nearer the row above it
         // than the caption beneath it.
         .padding(.vertical, 1)
-        #if os(watchOS)
-        .padding(.top, 4)
-        #endif
     }
 
     /// The countdown as the card's centrepiece: a small "TIME LEFT" caption over big rounded digits,
@@ -773,16 +721,22 @@ private struct CountdownDigits: View {
     private var digitsSize: CGFloat { max(26, scaledDigits) }
     @State private var isOnScreen = true
     /// Re-anchored on every appearance so the first tick after a return never shows a stale second.
-    @State private var clockAnchor = Date()
+    @State private var clockAnchor = Self.thisSecond()
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         digits
-            .onAppear { isOnScreen = true; clockAnchor = Date() }
+            .onAppear { isOnScreen = true; clockAnchor = Self.thisSecond() }
             .onDisappear { isOnScreen = false }
             .onChange(of: scenePhase) { phase in
-                if phase == .active { clockAnchor = Date() }
+                if phase == .active { clockAnchor = Self.thisSecond() }
             }
+    }
+
+    /// The digits turn on the clock's whole seconds, as the clock in the status bar does, and the sky's
+    /// own small movements are timed to land with them (`SkyBeat`).
+    private static func thisSecond() -> Date {
+        Date(timeIntervalSinceReferenceDate: Date().timeIntervalSinceReferenceDate.rounded(.down))
     }
 
     @ViewBuilder

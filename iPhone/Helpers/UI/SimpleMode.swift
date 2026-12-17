@@ -248,6 +248,7 @@ private struct TabDoorCapsuleButton: View {
             .accessibilityLabel(Text(door.title))
         }
         .buttonStyle(.plain)
+        .pointerHighlight(Capsule())
     }
 }
 

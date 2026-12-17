@@ -518,6 +518,23 @@ struct Ayah: Codable, Identifiable, Equatable {
         return stripped.hasPrefix("أعوذ") || stripped.hasPrefix("اعوذ")
     }
 
+    /// The basmalah a surah opens with, in the riwayah on screen, from the Quran the app ships.
+    static var openingBasmalah: String {
+        QuranData.shared.ayah(surah: 1, ayah: 1)?
+            .openingBasmalah(qiraah: Settings.shared.displayQiraahForArabic ?? "") ?? ""
+    }
+
+    /// Asked of al-Fatihah 1:1: that ayah, vocalized, where the riwayah numbers the basmalah as 1:1,
+    /// and the Hafs text where it does not. The Madani, Basri and Shami counts open with al-hamd, and
+    /// reading 1:1 blindly put "الحمد لله رب العالمين" above every surah in Warsh, Qalun and the rest
+    /// (2026-12-15).
+    /// - Parameter qiraah: The riwayah's tag; "" for Hafs.
+    func openingBasmalah(qiraah: String) -> String {
+        let own = textArabic(for: qiraah.isEmpty ? nil : qiraah, surahID: 1)
+            .removingArabicDiacriticsAndSigns.trimmingCharacters(in: .whitespacesAndNewlines)
+        return displayArabicText(surahId: 1, clean: false, qiraahOverride: own.hasPrefix("بسم") ? qiraah : "")
+    }
+
     /// Arabic to show in UI. For Fatiha ayah 1 with clean mode, if the ayah doesn’t start with بسم (e.g. ta'awwudh), shows Bismillah instead.
     /// - Parameter qiraahOverride: When non-nil, use this qiraah instead of Settings (e.g. comparison mode). Use "" for Hafs.
     /// - Parameter removeDots: Whether the dots go, with or without `clean`. Nil follows the app setting.
@@ -5225,6 +5242,9 @@ final class QuranData: ObservableObject {
         /// The texts the entries were built from (a main-thread COW copy), for the on-demand lanes.
         let surahs: [Surah]
         let displayQiraah: String?
+        /// The translation in another language the reader chose, searched beside the two in the index. Nil
+        /// under another riwayah, where no translation is shown.
+        var translation: QuranTranslationText? = nil
 
         private func ayah(of entry: VerseIndexEntry) -> (surahID: Int, ayah: Ayah)? {
             let si = Int(entry.surahOffset), ai = Int(entry.ayahOffset)
@@ -5267,7 +5287,14 @@ final class QuranData: ObservableObject {
         private func exactEnglishBlob(of entry: VerseIndexEntry) -> String {
             let latin = latinAyahs(of: entry)
             guard !latin.isEmpty else { return "" }
-            return QuranBooleanQuery.exactPhraseBlob(Self.latinText(latin))
+            let own = translation?.text(surah: entry.surah, ayah: entry.ayah).map { " " + $0 } ?? ""
+            return QuranBooleanQuery.exactPhraseBlob(Self.latinText(latin) + own)
+        }
+
+        /// The entry in the reader's own translation, folded; "" while there is none.
+        private func translated(_ entry: VerseIndexEntry) -> String {
+            guard let translation, let index = QuranAyahIndex.index(surah: entry.surah, ayah: entry.ayah) else { return "" }
+            return translation.foldedForSearch().text(at: index)
         }
 
         /// The cleaned text of ONE lane of an entry (the translations, or the transliteration), built
@@ -5284,6 +5311,7 @@ final class QuranData: ObservableObject {
             case .translation:
                 return settings.cleanSearch(latin.map(\.textEnglishSaheeh).joined(separator: " ")) + " "
                     + settings.cleanSearch(latin.map(\.textEnglishMustafa).joined(separator: " "))
+                    + (translation == nil ? "" : " " + translated(entry))
             case .transliteration:
                 let transliteration = latin.map(\.textTransliteration).joined(separator: " ")
                 return settings.cleanSearch(transliteration) + " " + settings.foldedTransliterationForSearch(transliteration)
@@ -5401,6 +5429,14 @@ final class QuranData: ObservableObject {
             // the plain one. Filtering here (not at the call site) keeps limit/offset paging honest.
             let hamzaFilter = useArabic ? Settings.HamzaPrecisionFilter(query: rawQuery) : nil
 
+            let ownText = translation?.foldedForSearch()
+            let ownQuery = translation?.folded(rawQuery) ?? ""
+            let ownBytes = Array(ownQuery.utf8)
+            func ownTextHolds(_ entry: VerseIndexEntry) -> Bool {
+                guard let ownText, let index = QuranAyahIndex.index(surah: entry.surah, ayah: entry.ayah) else { return false }
+                return ownText.contains(ownBytes, at: index)
+            }
+
             var skipped = 0
             var scanned = 0
             for index in descending ? allVerseIndices.reversed() : allVerseIndices {
@@ -5420,12 +5456,12 @@ final class QuranData: ObservableObject {
                     joinedSilentQuery: joinedSilentQuery,
                     hamzaFilter: hamzaFilter,
                     useArabic: useArabic
-                ) else { continue }
+                ) || ownTextHolds(entry) else { continue }
                 // One Latin lane only: the blob matched somewhere in translation + transliteration, so
                 // ask the chosen lane alone. Only blob matches pay for the on-demand fold.
                 if !useArabic, let scope, scope.lane != .all,
                    let haystack = laneHaystack(of: entry, lane: scope.lane),
-                   !haystack.contains(cleanedQuery) { continue }
+                   !haystack.contains(cleanedQuery), ownQuery.isEmpty || !haystack.contains(ownQuery) { continue }
                 if skipped < offset {
                     skipped += 1
                     continue
@@ -5467,9 +5503,11 @@ final class QuranData: ObservableObject {
                                               lane: QuranSearchFilters.Lane = .all) -> Bool {
             // A Search In lane swaps the Latin haystack for that lane's own text (built once per entry).
             let laneText = useArabic ? nil : laneHaystack(of: entry, lane: lane)
+            let own = laneText == nil ? translated(entry) : ""
             return query.matches(
-                haystack: useArabic ? entry.arabicBlob : (laneText ?? entry.englishBlob),
-                tokens: useArabic ? entry.arabicTokens : (laneText.map(searchTokens(from:)) ?? entry.englishTokens),
+                haystack: (useArabic ? entry.arabicBlob : (laneText ?? entry.englishBlob)) + (own.isEmpty ? "" : " " + own),
+                tokens: (useArabic ? entry.arabicTokens : (laneText.map(searchTokens(from:)) ?? entry.englishTokens))
+                    + (own.isEmpty ? [] : searchTokens(from: own)),
                 tashkeel: { tashkeelBlob(of: entry) },
                 exactEnglish: { exactEnglishBlob(of: entry) }
             )
@@ -6929,7 +6967,8 @@ final class QuranData: ObservableObject {
 
         // Reuse the immutable snapshot across keystrokes; it's nil'd whenever the index is (re)built, so a
         // stale one can't be returned. The qiraah guard is belt-and-suspenders against any missed invalidation.
-        if let cached = cachedVerseSearchSnapshot, cached.qiraahKey == currentKey {
+        let translation = settings.isHafsDisplay ? settings.otherTranslation?.text : nil
+        if let cached = cachedVerseSearchSnapshot, cached.qiraahKey == currentKey, cached.translation === translation {
             return cached
         }
 
@@ -6938,7 +6977,8 @@ final class QuranData: ObservableObject {
             verseIndex: verseIndex,
             allVerseIndices: allVerseIndices,
             surahs: quran,
-            displayQiraah: settings.displayQiraahForArabic
+            displayQiraah: settings.displayQiraahForArabic,
+            translation: translation
         )
         cachedVerseSearchSnapshot = snapshot
         return snapshot
@@ -7819,21 +7859,15 @@ enum QiraahComparison {
         for range in differingRanges(in: text, vs: reference) {
             // A differing word can carry a stop-sign ornament on its last letter - tint around it
             // (user rule: stop signs are never highlighted), splitting the word into the runs between.
-            for run in stopSignFreeSubranges(of: range, in: text) {
-                if let start = AttributedString.Index(run.lowerBound, within: attributed),
-                   let end = AttributedString.Index(run.upperBound, within: attributed) {
-                    attributed[start..<end].foregroundColor = diffColor
-                }
-            }
+            for run in stopSignFreeSubranges(of: range, in: text) { attributed.paint(run, of: text, diffColor) }
         }
         return attributed
     }
 
     /// `range` minus the waqf stop-sign scalars inside it, as the contiguous runs between them. Walked at
     /// SCALAR granularity: the stop signs are combining marks riding a word's last letter, so they live
-    /// INSIDE that letter's grapheme cluster - a character-level walk could never separate them. Scalar
-    /// boundaries are valid String (and AttributedString) indices, the same mechanics the Allah-name
-    /// highlighter already banks on to stop its red before a trailing waqf mark.
+    /// INSIDE that letter's grapheme cluster - a character-level walk could never separate them.
+    /// `AttributedString.paint` is what can colour a run that ends inside a cluster.
     private static func stopSignFreeSubranges(of range: Range<String.Index>, in text: String) -> [Range<String.Index>] {
         let scalars = text.unicodeScalars
         var runs: [Range<String.Index>] = []
@@ -7849,5 +7883,19 @@ enum QiraahComparison {
         }
         if runStart < range.upperBound { runs.append(runStart..<range.upperBound) }
         return runs
+    }
+}
+
+extension AttributedString {
+    /// Colours `range` of `text`, the string this one was made from. Through the scalars, because
+    /// `AttributedString.Index(_:within:)` hands back nil for a place inside a character, and a stop sign is
+    /// one character with the letter under it: a differing word at a pause (48:6's ٱلسَّوۡءِۖ) was asked to be
+    /// coloured up to its sign and stayed plain (2026-12-15).
+    mutating func paint(_ range: Range<String.Index>, of text: String, _ color: Color) {
+        guard !range.isEmpty else { return }
+        let all = text.unicodeScalars
+        let low = unicodeScalars.index(startIndex, offsetBy: all.distance(from: all.startIndex, to: range.lowerBound))
+        let high = unicodeScalars.index(low, offsetBy: all.distance(from: range.lowerBound, to: range.upperBound))
+        self[low..<high].foregroundColor = color
     }
 }

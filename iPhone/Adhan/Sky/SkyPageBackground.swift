@@ -1,7 +1,7 @@
 // The sky behind the whole Adhan tab (Abu, 2026-10-11: "a setting (off by default) to make the whole
 // background of adhan tab sky color"). The same period gradient, stars and weather the sky card
-// paints, stretched under every row of the tab, with a page scrim so the rows' white text reads
-// over a midday blue. `Settings.skyFillsAdhanTab` turns it on; AdhanView applies it through
+// paints, stretched under every row of the tab, deepened so the rows' white text reads over a
+// midday blue. `Settings.skyFillsAdhanTab` turns it on; AdhanView applies it through
 // `skyPageFill(active:paused:)`, which also turns the rows to glass (`SkyPageFill.rowColor`) and
 // the list's content to the dark scheme.
 #if os(iOS)
@@ -12,6 +12,7 @@ struct SkyPageBackground: View {
     @ObservedObject private var adhanSettings = AdhanSettings.shared
     @ObservedObject private var scrubber = DayScrubber.shared
     @Environment(\.appearance) private var appearance
+    @Environment(\.scenePhase) private var scenePhase
     #if HAS_WEATHER
     @ObservedObject private var weatherStore = SkyWeatherStore.shared
     #endif
@@ -43,34 +44,22 @@ struct SkyPageBackground: View {
         #endif
         let colors = settings.skyGradientColors(forPrayer: period, weather: weather)
         let starOpacity = SkyStars.opacity(forPeriod: period) * (weather?.look.starFactor ?? 1)
+        let paused = paused || scenePhase != .active
         let tintKey = "\(period ?? "")|\(weather?.look.signature ?? "")"
 
         return ZStack {
-            LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom)
+            // The shade the rows' white text needs is in the gradient itself (`SkyGradient.page`).
+            SkyGradient.page(colors)
                 .animation(.easeInOut(duration: scrubber.isScrubbing ? 0.2 : 1.0), value: tintKey)
                 .animation(.easeInOut(duration: 0.25), value: settings.skyGradientsJSON)
 
-            StarFieldView(opacity: starOpacity, paused: paused)
-                .animation(.easeInOut(duration: 0.6), value: starOpacity)
+            StarFieldView(opacity: starOpacity, moment: moment, paused: paused)
 
             if let weather, !weather.look.isClear {
-                SkyWeatherOverlay(look: weather.look, night: starOpacity > 0.4 || !weather.isDaylight,
-                                  paused: paused || appearance.reduceAnimations)
+                SkyWeatherLayers(look: weather.look, night: starOpacity > 0.4 || !weather.isDaylight,
+                                  moves: !paused && !appearance.reduceAnimations)
                     .transition(.opacity)
             }
-
-            // The page scrim: the card's own scrim is weighted to its two text bands; the page is
-            // text from top to bottom, so this one simply deepens toward the foot, where the glance
-            // wall's small captions sit.
-            LinearGradient(
-                stops: [
-                    .init(color: .black.opacity(0.18), location: 0.0),
-                    .init(color: .black.opacity(0.30), location: 0.55),
-                    .init(color: .black.opacity(0.42), location: 1.0),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
         }
     }
 }

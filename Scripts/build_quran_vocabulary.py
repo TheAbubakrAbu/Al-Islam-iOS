@@ -24,6 +24,7 @@ HEADWORDS
 Each Quran word belongs to ONE headword, so headword counts add up and the coverage meter is a
 plain sum: its first stem's lemma; or, when its only stem is a pronoun (هُوَ, لَهُمۡ, بِهِۦ), the
 pronoun entry for that person (PRON:3MS ...). The disjointed letters (الٓمٓ) belong to none.
+The pack's "surahs" and "once" rows feed the Quran Words pictures (QuranWordsPictures.swift).
 `count` = words a headword heads (the coverage share); `uses` = every word with the lemma in any
 stem (مِمَّا is a use of مَا too), which is the number the page shows.
 
@@ -277,6 +278,10 @@ def build() -> tuple[bytes, list[dict]]:
     qul_spelling: dict[str, Counter] = defaultdict(Counter)
     gloss_votes: dict[str, Counter] = defaultdict(Counter)
     lemma_uses = Counter()
+    # For the pictures (2026-12-16): the headwords of each surah, and where each lemma was last met.
+    by_surah: dict[int, Counter] = defaultdict(Counter)
+    words_of_surah = Counter()
+    lemma_at: dict[str, tuple[int, int, int]] = {}
     for location in sorted(corpus):
         segments = corpus[location]
         qul_lemma = qul_at.get(location)
@@ -284,12 +289,15 @@ def build() -> tuple[bytes, list[dict]]:
         lemmas_here = {s.lemma for s in segments if not s.affix and s.lemma}
         for lemma in lemmas_here:
             lemma_uses[lemma] += 1
+            lemma_at[lemma] = location
             # A second stem's lemma (مَا in مِمَّا) is a use of that word too. Split and mixed
             # lemmas count only where they head the word: their other headwords are other words.
             if lemma not in SPLIT_BY_QUL and lemma not in mixed and lemma != (key or ""):
                 uses[lemma] += 1
+        words_of_surah[location[0]] += 1
         if key is None:
             continue
+        by_surah[location[0]][key] += 1
         count[key] += 1
         uses[key] += 1
         if root and key not in root_of:
@@ -345,12 +353,18 @@ def build() -> tuple[bytes, list[dict]]:
         return round(100 * sum(count[k] for k in ranked[:n]) / total, 1)
 
     tajweed = Counter()
+    tajweed_of_surah: dict[int, Counter] = defaultdict(Counter)
     for path in sorted(TAJWEED_DIR.glob("*.json")):
         for ayah in json.loads(path.read_text(encoding="utf-8")):
             for mark in ayah["annotations"]:
                 tajweed[mark["rule"]] += 1
+                tajweed_of_surah[ayah["surah"]][mark["rule"]] += 1
 
     lemma_count = len(lemma_uses)
+    rank_of = {key: rank for rank, key in enumerate(ranked, 1)}
+    # A lemma met once, as a token of this app's text; a handful fall in an unaligned ayah and are left out.
+    once = sorted((*lemma_at[lemma][:2], token_of[lemma_at[lemma]]) for lemma, n in lemma_uses.items()
+                  if n == 1 and lemma_at[lemma] in token_of)
     pack = {
         "v": 1,
         "source": f"Quranic Arabic Corpus morphology (mustafa0x/quran-morphology {QAC_COMMIT[:7]}); "
@@ -372,6 +386,15 @@ def build() -> tuple[bytes, list[dict]]:
         # that reorders or respells the list.
         "words": [[e["key"], e["arabic"], e["meaning"], e["root"], e["count"], e["uses"], *e["first"]] for e in entries],
         "tajweed": [[rule, n] for rule, n in sorted(tajweed.items(), key=lambda item: (-item[1], item[0]))],
+        # surah order: [words in it, rank, times, rank, times ...], the listed words it uses: how much of
+        # a surah the known words cover is a sum over this row.
+        "surahs": [[words_of_surah[s]] + [n for pair in sorted((rank_of[k], c) for k, c in by_surah[s].items() if k in rank_of) for n in pair]
+                   for s in range(1, 115)],
+        # surah order: each rule's marks in it, in the order of "tajweed" above.
+        "tajweedSurahs": [[tajweed_of_surah[s][rule] for rule, _ in sorted(tajweed.items(), key=lambda item: (-item[1], item[0]))]
+                          for s in range(1, 115)],
+        # [surah, ayah, token] of every word whose dictionary form comes once in the whole Quran.
+        "once": [list(place) for place in once],
     }
     data = lzma.compress(json.dumps(pack, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
                          preset=9 | lzma.PRESET_EXTREME)

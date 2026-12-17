@@ -78,7 +78,7 @@ enum TajweedTestLadder {
     /// The symbol a stage's header wears: the course's own order, read, shape, rules, mushaf.
     static func systemImage(for stage: TajweedCourseStage?) -> String {
         switch stage?.id {
-        case "read": return "textformat.size.ar"
+        case "read": return HeaderSymbol.arabicLetters
         case "shape": return "mouth"
         case "rules": return "arrow.triangle.branch"
         case "mushaf": return "book.closed"

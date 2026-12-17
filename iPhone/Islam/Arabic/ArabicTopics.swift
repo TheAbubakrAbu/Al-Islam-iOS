@@ -262,10 +262,10 @@ enum ArabicTopicCatalog {
     /// Letters | Learn switch on 2026-12-08 (`ArabicView.learnSections`): four shelves of small tiles
     /// above the letters were "messy and chopped and ugly and overwhelming".
     static let shelves: [Shelf] = [
-        Shelf(section: .letters, systemImage: "character.ar", topics: letterTopics),
-        Shelf(section: .marks, systemImage: "textformat.superscript", topics: markTopics),
+        Shelf(section: .letters, systemImage: HeaderSymbol.arabicLetters, topics: letterTopics),
+        Shelf(section: .marks, systemImage: HeaderSymbol.marks, topics: markTopics),
         Shelf(section: .shapes, systemImage: "square.on.circle", topics: shapes),
-        Shelf(section: .numbers, systemImage: "number", topics: [numbers, signs, nonArabicLetters]),
+        Shelf(section: .numbers, systemImage: HeaderSymbol.arabicNumbers, topics: [numbers, signs, nonArabicLetters]),
     ].filter { !$0.topics.isEmpty }
 
     /// The letters' own families and look-alikes, then the three that are vowels as well.
@@ -273,7 +273,6 @@ enum ArabicTopicCatalog {
         var topics = [families, soundAlikes]
         #if os(iOS)
         topics.append(vowelLetters)
-        topics.append(quranLetters)
         #endif
         return topics
     }()
@@ -363,15 +362,18 @@ enum ArabicTopicCatalog {
         aliases: ["Special Words", "Against the Norm", "Hafs Exceptions", "Exceptions"],
         keywords: ["hafs", "exception", "special", "irregular", "rules"])
 
-    /// How often each letter is written in the Quran (2026-12-07), as a chart: the phone's.
+    static let quranLettersID = "quranLetters"
+
+    /// The letters of the Quran in pictures (a chart on 2026-12-07, the pictures on 2026-12-16): the
+    /// phone's. The door at the top of the Learn side, so no pill of its own; a search still finds it.
     static let quranLetters = ArabicTopic(
-        id: "quranLetters", section: .letters,
+        id: quranLettersID, section: .letters,
         title: String(localized: "Letters in the Quran"),
         caption: String(localized: "How often each of the 28 is written"),
         specimen: "ا ل ن",
         aliases: ["Letter Frequency", "Letter Counts", "Quran Letters", "عدد الحروف"],
         keywords: ["frequency", "count", "how many", "most common letter", "statistics", "numbers", "chart",
-                   "heavy letters", "tafkheem"])
+                   "heavy letters", "tafkheem", "mouth", "ayah endings", "rhyme", "root pairs", "pictures", "treemap"])
 
     /// Rows of look-alike letters joined, a mark on each (2026-12-12, from a primer's HURUF KOMBINASI
     /// page): `LetterCombinationsView`. A door inside Tongue Twisters, its warm-up (Abu, 2026-12-13:
@@ -477,6 +479,9 @@ enum ArabicTopicCatalog {
         topics += specialRuleTopics
         topics += practiceTopics
         topics += insideTongueTwisters
+        #if os(iOS)
+        topics.append(quranLetters)
+        #endif
         topics += grammarShelf
         topics += quranWordsTopics
         #if os(iOS)

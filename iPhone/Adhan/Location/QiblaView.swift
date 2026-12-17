@@ -176,7 +176,7 @@ struct QiblaView: View {
         // No calibration helps at the Kaaba, and the needle is not the instruction there.
         if isAtKaaba { return String(localized: "Face the Kaaba in front of you") }
         guard compass.hasHeading, !isTrustworthy else { return nil }
-        return String(localized: "Move away from metal or magnets, or wave your phone in a figure 8")
+        return String(localized: "Move away from metal or magnets, or wave your phone in a figure 8").namingThisDevice
     }
 
     /// The reported error, always visible on the expanded compass once a sample has landed, so the

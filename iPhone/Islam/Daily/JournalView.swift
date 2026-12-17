@@ -424,6 +424,7 @@ struct JournalView: View {
     @ObservedObject private var store = JournalStore.shared
     #if HAS_QURAN
     @ObservedObject private var quranData = QuranData.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     #endif
 
     enum Filter: Hashable {
@@ -438,6 +439,18 @@ struct JournalView: View {
     @State private var confirmDelete: JournalEntry?
 
     private var accent: Color { settings.accentColor.color }
+
+    /// Nothing to picture before the first entry.
+    private var showsPictures: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-journalYear") { return true }
+        #endif
+        return !store.entries.isEmpty
+    }
+
+    private var notedSurahs: [Int] {
+        shown.notes.compactMap { if case .ayah(let surah, _) = $0.source { return surah } else { return nil } }
+    }
 
     /// What the timeline shows for the settled query, filter, entries and margin notes. Derived by
     /// `refreshShown()` (at once for a filter or store change, 150 ms after a keystroke) into state,
@@ -475,7 +488,8 @@ struct JournalView: View {
         for bookmark in settings.bookmarkedAyahs {
             guard let note = bookmark.note?.trimmingCharacters(in: .whitespacesAndNewlines), !note.isEmpty else { continue }
             let name = quranData.surah(bookmark.surah)?.nameTransliteration ?? String(localized: "Surah \(bookmark.surah)")
-            let preview = quranData.ayah(surah: bookmark.surah, ayah: bookmark.ayah)?.textEnglishSaheeh ?? ""
+            let preview = quranData.ayah(surah: bookmark.surah, ayah: bookmark.ayah)
+                .map { settings.oneMeaning(of: $0, surah: bookmark.surah).text } ?? ""
             notes.append(JournalMarginNote(id: "ayah-\(bookmark.surah)-\(bookmark.ayah)",
                                            source: .ayah(surah: bookmark.surah, ayah: bookmark.ayah),
                                            title: "\(name) \(bookmark.surah):\(bookmark.ayah)", text: note, preview: preview))
@@ -584,6 +598,16 @@ struct JournalView: View {
                         JournalDaysArt(dates: store.entries.map(\.createdAt))
                     }.folding(.message))
                     writeSection
+                    if showsPictures {
+                        InPicturesSection {
+                            NavigationLink(destination: LazyDestination { JournalPicturesView(notedSurahs: notedSurahs) }) {
+                                PictureDoorLabel(title: String(localized: "Your Journal in Pictures"),
+                                                 caption: String(localized: "Your entries on a shelf, your year of writing, and what you write about")) {
+                                    JournalShelfPlate()
+                                }
+                            }
+                        }
+                    }
                 }
 
                 filterSection
@@ -916,7 +940,7 @@ struct JournalView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: note.preview)
             }
         }
         .padding(.vertical, 3)
@@ -1020,7 +1044,7 @@ struct JournalEntryView: View {
                         Divider()
                         Button {
                             Settings.shared.hapticFeedback()
-                            UIPasteboard.general.string = Self.shareText(entry)
+                            AppClipboard.copy(Self.shareText(entry))
                         } label: { Label("Copy", systemImage: "doc.on.doc") }
                         Button {
                             Settings.shared.hapticFeedback()
@@ -1143,7 +1167,7 @@ struct JournalAttachmentCard: View {
                     .font(.footnote)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: english)
             }
             if !attachment.source.isEmpty {
                 Text(attachment.source)
@@ -1367,6 +1391,7 @@ struct JournalAttachSheet: View {
     @Environment(\.appearance) private var appearance
     #if HAS_QURAN
     @ObservedObject private var quranData = QuranData.shared
+    @ObservedObject private var quranDisplay = QuranDisplay.shared
     #endif
     @Environment(\.dismiss) private var dismiss
 
@@ -1414,13 +1439,14 @@ struct JournalAttachSheet: View {
                         TextField("2:255", text: $reference)
                             .keyboardType(.numbersAndPunctuation)
                         if let resolved = resolvedAyah {
+                            let meaning = Settings.shared.oneMeaning(of: resolved.ayah, surah: resolved.surah.id)
                             Button {
                                 Settings.shared.hapticFeedback()
                                 onPick(JournalAttachment(
                                     kind: .ayah, refID: "\(resolved.surah.id):\(resolved.ayah.id)",
                                     title: "\(resolved.surah.nameTransliteration) \(resolved.surah.id):\(resolved.ayah.id)",
                                     arabic: resolved.ayah.rawArabicText(surahId: resolved.surah.id, qiraahOverride: ""),
-                                    body: resolved.ayah.textEnglishSaheeh, source: "Saheeh International"))
+                                    body: meaning.text, source: meaning.name))
                                 dismiss()
                             } label: {
                                 VStack(alignment: .trailing, spacing: 6) {
@@ -1431,11 +1457,11 @@ struct JournalAttachSheet: View {
                                         .frame(maxWidth: .infinity, alignment: .trailing)
                                         // Arabic keeps the right edge: in the Arabic interface `.trailing` is the left.
                                         .environment(\.layoutDirection, .leftToRight)
-                                    Text(resolved.ayah.textEnglishSaheeh)
+                                    Text(meaning.text)
                                         .font(.footnote)
                                         .foregroundStyle(.secondary)
                                         .frame(maxWidth: .infinity, alignment: .leading)
-                                        .leftToRightContent()
+                                        .contentDirection(of: meaning.text)
                                     Label("Attach this ayah", systemImage: "paperclip")
                                         .font(.caption.weight(.semibold))
                                         .foregroundColor(accent)

@@ -97,21 +97,21 @@ struct SolarWindow {
     }
 }
 
-/// Where the skyline's ground runs (see `SolarArcShape.ground`): the horizon's y, and how far under
+/// Where the skyline's ground runs (see `SolarArc.ground`): the horizon's y, and how far under
 /// it the night's path dips.
 struct SkyGround {
     let y: CGFloat
     let depth: CGFloat
 }
 
-/// The dashed sun path. Drawn as a polyline of the normalized curve, mapped into the band between
+/// The sun's path across the card. Drawn as a polyline of the normalized curve, mapped into the band between
 /// `topInset` and `bottomInset` so the peak and trough land where the card wants them (see
 /// `SkyCard.arcTopInset` for how that band is chosen). With a `ground` the mapping is pinned instead:
 /// the horizon crossing sits on the ground's y whatever the season, the day's arc rises from there to
 /// the peak at `topInset`, and the night's path dips `depth` under the ground (as far as the day rises,
 /// so the line is a full wave: "a real solar graph going all the way down and up"). The seasons then
 /// show in how wide the day's arc is (where sunrise and sunset fall), not in how the line rides the band.
-private struct SolarArcShape: Shape {
+private struct SolarArc {
     let curve: SolarCurve
     let topInset: CGFloat
     let bottomInset: CGFloat
@@ -133,18 +133,13 @@ private struct SolarArcShape: Shape {
         return rect.maxY - bottomInset - CGFloat((height + 1) / 2) * usable
     }
 
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
+    /// The line, as points to join: all of the day, or a part of it.
+    func points(in rect: CGRect, over span: ClosedRange<Double> = 0...1) -> [CGPoint] {
         let steps = 96
-        for i in 0...steps {
-            let fraction = Double(i) / Double(steps)
-            let point = CGPoint(
-                x: rect.minX + CGFloat(fraction) * rect.width,
-                y: yPosition(of: curve.height(at: fraction), in: rect)
-            )
-            i == 0 ? path.move(to: point) : path.addLine(to: point)
+        return (0...steps).map { i in
+            let fraction = span.lowerBound + (span.upperBound - span.lowerBound) * Double(i) / Double(steps)
+            return CGPoint(x: rect.minX + CGFloat(fraction) * rect.width, y: yPosition(of: curve.height(at: fraction), in: rect))
         }
-        return path
     }
 }
 
@@ -154,42 +149,6 @@ struct SkyTimeLineFramesKey: PreferenceKey {
     static let defaultValue: [CGRect] = []
     static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) {
         value.append(contentsOf: nextValue())
-    }
-}
-
-// MARK: - Stars
-
-/// A field of faint, slowly twinkling stars, faded in over the night prayers.
-///
-/// Positions are derived from a fixed seed rather than `Math.random`, so the sky doesn't reshuffle itself on
-/// every re-render - and the same star keeps the same twinkle phase across state changes. Internal: the
-/// whole-tab sky (`SkyPageBackground`) draws the same field under the rows.
-struct StarFieldView: View {
-    @Environment(\.appearance) private var appearance
-
-    let opacity: Double
-    /// True while the card is off screen (another tab is selected): TabView keeps the card alive,
-    /// and the 6 fps twinkle used to keep drawing invisibly all night.
-    let paused: Bool
-
-    // The field itself (positions, twinkle, the night fade) lives in `SkyStars`, which the widgets draw
-    // from too - the home screen's sky and this one are the same sky, down to where each star sits.
-
-    var body: some View {
-        GeometryReader { geo in
-            // Paused when invisible - and in Low Power Mode, where a 6fps twinkle is pure battery.
-            TimelineView(.animation(minimumInterval: 1.0 / 6.0,
-                                    paused: opacity <= 0.01 || paused || appearance.reduceAnimations)) { timeline in
-                Canvas { context, size in
-                    SkyStars.draw(in: &context,
-                                  size: size,
-                                  time: timeline.date.timeIntervalSinceReferenceDate,
-                                  opacity: opacity)
-                }
-            }
-            .frame(width: geo.size.width, height: geo.size.height)
-        }
-        .allowsHitTesting(false)
     }
 }
 
@@ -213,6 +172,10 @@ struct SkyView: View {
     /// gradient, stars or frame of its own, since `SkyPageBackground` paints them under every row,
     /// and its arc, columns and countdown float on the page's sky.
     var pageSky: Bool = false
+    /// The card's height (`AdhanColumnPlan`, `SkyCard.height`).
+    var height: CGFloat = SkyCard.standardHeight
+    /// The charts (`DayAndNightView`), a button on the full-screen sky that a tap on the card opens.
+    var onOpenDay: (() -> Void)? = nil
 
     @State private var isOnScreen = false
     /// Restarting the schedule from now on appear and on activation snaps the clock forward after
@@ -235,7 +198,10 @@ struct SkyView: View {
         let _ = ChangePrinter.hit(Self.self)
         let interval: TimeInterval = appearance.isReducedTier ? 300 : 60
         TimelineView(.periodic(from: clockAnchor, by: interval)) { context in
-            SkyCard(now: Self.effectiveNow(context.date), isOnScreen: isOnScreen, pageSky: pageSky)
+            // Still while the app is not in front, and started again with it, which is also what puts the
+            // sky's steps back on the clock's seconds after the phone has slept (`SkyBeat`).
+            SkyCard(now: Self.effectiveNow(context.date), isOnScreen: isOnScreen && scenePhase == .active, pageSky: pageSky,
+                    onOpenDay: onOpenDay, height: height)
         }
         // The two list themes give a row different built-in margins, so the card has to make up the
         // difference itself. Grouped rows already carry the list's 20pt margin - adding any more is what
@@ -358,14 +324,15 @@ struct SkyCard: View {
     #if HAS_WEATHER
     @ObservedObject private var weatherStore = SkyWeatherStore.shared
     #endif
-    @Environment(\.layoutDirection) private var layoutDirection
 
     /// The live moment, quantized to the minute by `SkyView`.
     let now: Date
-    /// False while another tab is selected; pauses the starfield.
+    /// False while another tab is selected or the app is not in front; the sky then stands still.
     let isOnScreen: Bool
     /// See `SkyView.pageSky`.
     var pageSky: Bool = false
+    /// See `SkyView.onOpenDay`.
+    var onOpenDay: (() -> Void)? = nil
 
     /// The weather sheet (`WeatherDetailSheet`), opened from the chip at the top of the card.
     @State private var weatherSheet = false
@@ -376,7 +343,13 @@ struct SkyCard: View {
     /// so that band can go. Trimmed twice on 2026-09-07: first the digits went 30 -> 26 pt (236 -> 224),
     /// then Abu measured the air still left above "TIME LEFT" and it went 224 -> 200. See `arcTopInset`
     /// for why the card's height is the lever that closes that gap.
-    private let height: CGFloat = 200
+    ///
+    /// The bands under it are measured from this height. A wide window's card is taller (`AdhanColumnPlan`):
+    /// the countdown keeps to the bottom edge, so all of the difference goes to the sky over it.
+    static let standardHeight: CGFloat = 200
+    var height: CGFloat = SkyCard.standardHeight
+    /// What a taller card adds above everything pinned to its bottom edge.
+    private var extraHeight: CGFloat { height - Self.standardHeight }
 
     /// The coordinate space `PrayerCountdown` measures its digits in (see `SkyDigitsTopKey`).
     static let groundSpace = "SkyCard.ground"
@@ -446,9 +419,21 @@ struct SkyCard: View {
     /// matched in, so on iOS 18 the viewer grows out of that moon and shrinks back into it.
     @State private var moonViewer: MoonViewerRequest?
     @Namespace private var moonZoom
+    /// The sky full screen (`SkyViewer`), which grows out of the card; and whether its Day and Night
+    /// button closed it, since the page can only be pushed once it has gone.
+    @State private var showsFullSky = false
+    @State private var wantsDay = false
+    /// Nothing on the card moves while something covers it.
+    private var moves: Bool { isOnScreen && !showsFullSky && moonViewer == nil && !appearance.reduceAnimations }
     // (VoiceOver's focus on the arc is `DayPreviewFocus`'s, not the card's: see it for why.)
     /// The night's trough never dips closer than this to the card's bottom edge.
     private static let troughInset: CGFloat = 8
+
+    /// The strip of sky no words stand in: under the columns' time lines and over "TIME LEFT". The day's
+    /// clouds lie along the foot of it and its planes cross the top, so neither is ever behind a word.
+    private func openSky(aboveGround ground: CGFloat) -> (clouds: ClosedRange<CGFloat>, planes: ClosedRange<CGFloat>) {
+        ((ground - 30)...(ground - 17), (ground - 49)...(ground - 36))
+    }
 
     // MARK: Derived state
 
@@ -528,11 +513,7 @@ struct SkyCard: View {
 
         ZStack {
             if !pageSky {
-                LinearGradient(
-                    colors: skyColors,
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                SkyGradient.fill(skyColors, ground: (groundLineTop ?? Self.estimatedGroundLineTop + extraHeight) / height)
                 // Re-tint both when the period changes and when the user edits that prayer's colors. The
                 // period's change takes a leisurely second so the first paint, and the turn at each prayer,
                 // ease between the two gradients instead of snapping (Abu, 2026-09-16: "smoother").
@@ -544,35 +525,25 @@ struct SkyCard: View {
                 .animation(.easeInOut(duration: scrubber.isScrubbing ? 0.2 : 1.0), value: tintKey)
                 .animation(.easeInOut(duration: 0.25), value: settings.skyGradientsJSON)
 
-                StarFieldView(opacity: starOpacity, paused: !isOnScreen)
-                    .animation(.easeInOut(duration: 0.6), value: starOpacity)
+                StarFieldView(opacity: starOpacity, moment: displayedDate, paused: !moves)
 
                 if let weather, !weather.look.isClear {
-                    SkyWeatherOverlay(look: weather.look, night: starOpacity > 0.4 || !weather.isDaylight,
-                                      paused: !isOnScreen || appearance.reduceAnimations)
+                    SkyWeatherLayers(look: weather.look, night: starOpacity > 0.4 || !weather.isDaylight,
+                                     moves: moves)
                         .transition(.opacity)
                 }
             }
 
-            arc(curve: curve, window: window, skyColors: skyColors)
+            arc(curve: curve, window: window, skyColors: skyColors, clarity: weather?.look.starFactor ?? 1,
+                showsWeather: weather != nil)
 
             // Legibility scrim, weighted to the two text bands. A soft gradient rather than a hard seam: it
             // reads as dusk gathering at the horizon, and it keeps white text readable over whichever two
             // colors the user picked - a pale midday cyan included. The top band now fades out at 40%
             // rather than 26%: the columns' "Started at" lines sit at about 30%, just past where it used
             // to end (2.4:1 on a midday blue). The sun's peak, at 34%, is dimmed by about 7%.
-            LinearGradient(
-                stops: [
-                    .init(color: .black.opacity(0.32), location: 0.00),
-                    .init(color: .black.opacity(0.16), location: 0.26),
-                    .init(color: .black.opacity(0.00), location: 0.40),
-                    .init(color: .black.opacity(0.00), location: 0.48),
-                    .init(color: .black.opacity(0.66), location: 1.00),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .allowsHitTesting(false)
+            Self.scrim
+                .allowsHitTesting(false)
 
             content
         }
@@ -605,6 +576,7 @@ struct SkyCard: View {
         // Everything inside draws light-on-dark, whatever the phone's appearance.
         .environment(\.colorScheme, .dark)
         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .moonZoomSource("sky", in: moonZoom)
         .overlay(
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 // On the page sky the card has no edge of its own: its scrim is the only thing that
@@ -622,7 +594,27 @@ struct SkyCard: View {
             MoonViewer(date: request.date, isLive: request.isLive)
                 .moonZoomTransition(request.source, in: moonZoom)
         }
+        .fullScreenCover(isPresented: $showsFullSky, onDismiss: {
+            if wantsDay {
+                wantsDay = false
+                onOpenDay?()
+            } else {
+                AppReviewManager.shared.notePause()
+            }
+        }) {
+            SkyViewer(onOpenDay: onOpenDay == nil ? nil : {
+                wantsDay = true
+                showsFullSky = false
+            })
+            .moonZoomTransition("sky", in: moonZoom)
+        }
         #if DEBUG
+        // `-openSkyViewer`: the full-screen sky, 1.5 s after the card first shows, for screenshot runs.
+        .onAppear {
+            guard !Self.debugSkyViewerOpened, ProcessInfo.processInfo.arguments.contains("-openSkyViewer") else { return }
+            Self.debugSkyViewerOpened = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { showsFullSky = true }
+        }
         // `-openMoonViewer [footer|arc]`: opens the viewer once, 1.5 s after the card first shows, for
         // screenshot runs (a tap cannot be scripted into a launch).
         .onAppear {
@@ -648,6 +640,7 @@ struct SkyCard: View {
 
     #if DEBUG
     private static var debugMoonViewerOpened = false
+    private static var debugSkyViewerOpened = false
     private static var debugDayPreviewStepped = false
     #endif
 
@@ -660,34 +653,49 @@ struct SkyCard: View {
     /// which traps ("Cannot morph from a view that is not in the hierarchy", stress walk seed 35,
     /// 2026-10-13; reproduced by `-stressScript 'tab:adhan;wait:4;double:percent_illuminated'`).
     private func openMoonViewer(from source: String) {
-        guard moonViewer == nil else { return }
+        guard moonViewer == nil, !showsFullSky else { return }
         settings.hapticFeedback()
         moonViewer = MoonViewerRequest(date: selectedDay.date ?? now, isLive: selectedDay.date == nil, source: source)
+    }
+
+    private static let scrim = LinearGradient(
+        stops: [
+            .init(color: .black.opacity(0.32), location: 0.00),
+            .init(color: .black.opacity(0.16), location: 0.26),
+            .init(color: .black.opacity(0.00), location: 0.40),
+            .init(color: .black.opacity(0.00), location: 0.48),
+            .init(color: .black.opacity(0.66), location: 1.00),
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
+    private func openFullSky() {
+        guard !showsFullSky, moonViewer == nil, !scrubber.isScrubbing else { return }
+        settings.hapticFeedback()
+        showsFullSky = true
     }
 
     /// Everything drawn over the sky: the two prayer columns, the moon and clock, and the countdown.
     private var content: some View {
         VStack(spacing: 0) {
-            HStack(alignment: .top, spacing: 8) {
-                SkyPrayerColumn(
+            SkyPrayerColumns(
+                current: SkyPrayerColumn(
                     title: String(localized: "CURRENT"),
                     displayName: live.currentPrayer?.displayName,
                     image: live.currentPrayer?.image,
                     timeText: live.currentPrayer.map { settings.formatDate($0.time) },
                     trailing: false
-                )
-                .equatable()
-                Spacer(minLength: 0)
-                SkyPrayerColumn(
+                ),
+                upcoming: SkyPrayerColumn(
                     title: String(localized: "UPCOMING"),
                     displayName: live.nextPrayer?.displayName,
                     image: live.nextPrayer?.image,
                     timeText: live.nextPrayer.map { settings.formatDate($0.time) },
                     trailing: true
                 )
-                .equatable()
-            }
-            .skyLegibility()
+            )
+            .equatable()
             .allowsHitTesting(false)
 
             Spacer(minLength: 0)
@@ -715,6 +723,24 @@ struct SkyCard: View {
         // Only the footer's moon and the adhan's stop button take touches; the columns and the
         // countdown are decoration over the drag area (each opts out above), and so is the rest of
         // the footer line, so a drag can still start almost anywhere on the card.
+    }
+
+    /// The header, drawn once with its shadows: they were blurred live, again and again for as long as a
+    /// star twinkled. `Equatable` as a whole, because a flattened picture is drawn again whenever the view
+    /// that flattens it is evaluated again, and this card is, for every point the sun is dragged.
+    private struct SkyPrayerColumns: View, Equatable {
+        let current: SkyPrayerColumn
+        let upcoming: SkyPrayerColumn
+
+        var body: some View {
+            HStack(alignment: .top, spacing: 8) {
+                current
+                Spacer(minLength: 0)
+                upcoming
+            }
+            .skyLegibility()
+            .flattened()
+        }
     }
 
     /// One side of the header: the label, the prayer's symbol and name, and when it started or starts.
@@ -787,12 +813,10 @@ struct SkyCard: View {
     /// it completely. A transition on one side of a swap is never enough.
     @ViewBuilder
     private var footer: some View {
-        if let playingPrayerName = adhanPlayer.playingPrayerName {
-            adhanStopButton(prayerName: playingPrayerName.localizedDisplay)
+        if footerAdhanState != nil {
+            SkyAdhanButton()
                 .frame(maxWidth: .infinity)
-        } else if let pendingPrayerName = adhanPlayer.pendingPrayerName {
-            adhanPlayButton(prayerName: pendingPrayerName.localizedDisplay)
-                .frame(maxWidth: .infinity)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
         } else {
             HStack(spacing: 6) {
                 // Tap the moon to see it up close, in 3D (Abu, 2026-09-25). A plain style, so only
@@ -811,17 +835,17 @@ struct SkyCard: View {
                 Spacer(minLength: 8)
 
                 if let next = live.nextPrayer {
-                    Text(PrayerCountdown.untilLabel(for: next))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.white.opacity(0.9))
+                    // A tap anywhere on the sky opens it full screen, and nothing else says so.
+                    SkyCaption(text: PrayerCountdown.untilLabel(for: next), weight: .semibold, opacity: 0.9,
+                               symbol: "arrow.up.left.and.arrow.down.right")
+                        .equatable()
                         .allowsHitTesting(false)
-                        // The countdown above already says "until Asr".
-                        .accessibilityHidden(true)
+                    // The countdown above already says "until Asr".
+                    .accessibilityHidden(true)
                 }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .skyLegibility()
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
     }
@@ -842,15 +866,15 @@ struct SkyCard: View {
             let moonDate = self.moonDate
             let moonPhase = MoonPhase.on(moonDate)
             HStack(spacing: 6) {
-                MoonPhaseView(date: moonDate, diameter: 18)
+                SkyMoonPicture(date: moonDate, diameter: 18, fades: !scrubber.isScrubbing)
+                    .equatable()
                     .moonZoomSource("footer", in: moonZoom)
 
                 // The name and, after a dot, how lit it actually is - the one thing the phase NAME
                 // can't tell you ("Waxing Crescent" spans a fingernail to nearly half). The glyph
                 // beside it is drawn from this same number.
-                Text("\(moonPhase.name) · \(moonPhase.illuminationPercent)%")
-                    .font(.caption2)
-                    .foregroundStyle(.white.opacity(0.85))
+                SkyCaption(text: String(localized: "\(moonPhase.name) · \(moonPhase.illuminationPercent)%"), opacity: 0.85)
+                    .equatable()
             }
     }
 
@@ -934,7 +958,8 @@ struct SkyCard: View {
 
 
 
-    private func arc(curve: SolarCurve, window: SolarWindow, skyColors: [Color]) -> some View {
+    private func arc(curve: SolarCurve, window: SolarWindow, skyColors: [Color], clarity: Double,
+                     showsWeather: Bool) -> some View {
         GeometryReader { geo in
             let rect = CGRect(origin: .zero, size: geo.size)
             let displayedFraction = window.fraction(of: displayedDate)
@@ -944,12 +969,15 @@ struct SkyCard: View {
             // "TIME LEFT" and the digits both (see `arcTopInset`) - and the night dips as deep as
             // the day climbs, short of the card's bottom edge. The drawn ground is pinned lower,
             // see `groundLineY` below.
-            let groundY = (digitsTop ?? Self.estimatedDigitsTop) - Self.groundAir
+            let groundY = (digitsTop ?? Self.estimatedDigitsTop + extraHeight) - Self.groundAir
             let ground = showsScene
                 ? SkyGround(y: groundY,
-                            depth: min(groundY - (rect.minY + arcTopInset), rect.maxY - Self.troughInset - groundY))
+                            // A taller card's day climbs higher; its night keeps the standard card's
+                            // depth, or the moon rode down over the footer ("until Fajr").
+                            depth: min(groundY - extraHeight - (rect.minY + arcTopInset),
+                                       rect.maxY - Self.troughInset - groundY))
                 : nil
-            let shape = SolarArcShape(curve: curve, topInset: arcTopInset, bottomInset: arcBottomInset, ground: ground)
+            let shape = SolarArc(curve: curve, topInset: arcTopInset, bottomInset: arcBottomInset, ground: ground)
             // The GRAPH's horizon: where the arc crosses from day to night, and where the plain
             // card draws its horizon line.
             let horizonY = shape.yPosition(of: curve.horizon, in: rect)
@@ -957,7 +985,7 @@ struct SkyCard: View {
             // "TIME LEFT" and the digits, below the graph's crossing (see `arcTopInset`). The plain
             // card has no skyline, so its line stays on the graph.
             let groundLineY = showsScene
-                ? (groundLineTop ?? Self.estimatedGroundLineTop)
+                ? (groundLineTop ?? Self.estimatedGroundLineTop + extraHeight)
                 : horizonY
             let sunHeight = curve.height(at: displayedFraction)
             let sunPoint = CGPoint(
@@ -972,92 +1000,82 @@ struct SkyCard: View {
             // transaction fighting the last. Ramping on the sun's HEIGHT instead means the swap is
             // carried by the same number that moves the marker, so it is as smooth as the drag is.
             let dayPresence = curve.daylightPresence(at: displayedFraction)
+            let light = SkyLight(
+                marker: sunPoint,
+                sunriseX: xPosition(forFraction: curve.sunriseFraction, in: rect),
+                sunsetX: xPosition(forFraction: curve.sunsetFraction, in: rect),
+                height: sunHeight, horizon: curve.horizon,
+                beforeNoon: displayedFraction < curve.solarNoonFraction,
+                day: dayPresence, clarity: clarity
+            )
 
-            ZStack {
-                shape
-                    .stroke(
-                        Color.white.opacity(0.30),
-                        style: StrokeStyle(lineWidth: 1.5, dash: [3, 5])
-                    )
+            ZStack(alignment: .topLeading) {
+                let openSky = openSky(aboveGround: groundLineY)
+                // Each structure spans its column's time line: the left-hand line and the
+                // right-hand one, whichever column that is (right to left swaps them).
+                let lines = timeLineFrames.sorted { $0.minX < $1.minX }
+                let spans = lines.count == 2
+                    ? SkylineSpans(west: lines[0].minX...lines[0].maxX, east: lines[1].minX...lines[1].maxX)
+                    : nil
+                let ground = SkyGradient.components(skyColors.last ?? .black)
+                let settled = SkylineLight.halfHour(displayedFraction)
+                // Fair-weather clouds and planes not on the plain card: its horizon runs right under the
+                // columns, which leaves no sky without words in it.
+                SkyPanorama(
+                    size: geo.size, groundY: groundLineY, light: light,
+                    shadow: SkyShadow(fraction: displayedFraction, sunrise: curve.sunriseFraction,
+                                      sunset: curve.sunsetFraction, clarity: clarity),
+                    lightSource: CGPoint(x: xPosition(forFraction: settled, in: rect),
+                                         y: shape.yPosition(of: curve.height(at: settled), in: rect)),
+                    moment: displayedDate, skyColors: skyColors,
+                    // On the whole-tab sky the card's ground is the page, not the horizon's colour.
+                    horizonColor: pageSky ? SkyScene.skyComponents(of: skyColors, at: groundLineY / max(rect.height, 1)) : ground,
+                    skyline: showsScene ? SkylinePlan(style: sceneStyle, spans: spans) : nil,
+                    clouds: showsScene ? openSky.clouds : nil, planes: showsScene ? openSky.planes : nil,
+                    fadesAtSides: pageSky, showsWeather: showsWeather,
+                    moves: moves, isScrubbing: scrubber.isScrubbing,
+                    adhanPlays: adhanPlayer.isPlaying
+                ) {
+                    SkyTrack(points: shape.points(in: rect), color: .white.opacity(0.30), width: 1.5, dash: [3, 5])
+                        .equatable()
 
-                // Edge to edge, like the arc it belongs to. Inset by 12 on each side it read as a shorter,
-                // unrelated line floating inside a wider graph.
-                Path { path in
-                    path.move(to: CGPoint(x: rect.minX, y: groundLineY))
-                    path.addLine(to: CGPoint(x: rect.maxX, y: groundLineY))
-                }
-                .stroke(Color.white.opacity(0.45), lineWidth: 1)
-
-                // The sun, on its path day and night. With the skyline on it sets behind the ground
-                // and rises out of it (only the sky above the horizon shows it), and it is drawn UNDER
-                // the skyline so it sinks behind the mosque rather than in front of it; the plain card
-                // keeps the dimmed underground sun it always had.
-                let sunFill = sunColor(height: sunHeight, horizon: curve.horizon)
-                let sun = Circle()
-                    .fill(sunFill)
-                    .frame(width: 20, height: 20)
-                    // The glow fades with the ramp rather than being switched off at the horizon.
-                    .softShadow(color: sunFill.opacity(0.9 * dayPresence), radius: 12 * dayPresence)
-                    .position(sunPoint)
-                if showsScene {
-                    sun.mask(alignment: .top) {
-                        Rectangle().frame(height: max(groundLineY - rect.minY, 0))
+                    // The day so far: the path the sun has already travelled is lit, sunrise to where it
+                    // stands. Only by day, so nothing solid ever runs behind the countdown's digits.
+                    if dayPresence > 0, displayedFraction > curve.sunriseFraction {
+                        SkyTrack(points: shape.points(in: rect, over: curve.sunriseFraction...curve.sunsetFraction),
+                                 color: Color(red: 1, green: 0.93, blue: 0.78).opacity(0.90), width: 1.75,
+                                 glow: Color(red: 1, green: 0.80, blue: 0.48).opacity(0.22))
+                            .equatable()
+                            .frame(width: rect.width, height: rect.height)
+                            .uncovered(to: sunPoint.x, height: rect.height)
+                            .opacity(dayPresence)
                     }
-                } else {
-                    // 1 by day, 0.45 by night, interpolated - not a two-value switch.
-                    sun.opacity(0.45 + 0.55 * dayPresence)
-                }
 
-                // The skyline along the ground (SkyScene.swift): the pyramids under CURRENT and the
-                // mosque under UPCOMING, in silhouette on the ground the line draws, dark over a day
-                // sky and pale over the night's. Over the sun and the stars, under the dots.
-                //
-                // ONE layer, and an opaque one. It used to be two, a dark skyline and a pale one
-                // crossfaded by opacity, because a Canvas cannot animate its colour and the flip
-                // otherwise cut straight from black to white at Isha (Abu, 2026-09-16). That trick
-                // needed both layers translucent, and a translucent silhouette is exactly what let the
-                // solar arc show straight through the pyramids and the mosque (Abu, same day: "WE ARE
-                // STILL CROSSING THE SOLAR GRAPH"), so `silhouette(day:overSky:)` now mixes the sky
-                // INTO the fill and the shape is solid.
-                //
-                // The fade lives in the `SkylineSilhouette` MODIFIER, not in an `.animation` around a
-                // Canvas: a Canvas redraws with whatever colour it is handed, so animating it directly
-                // has nothing to interpolate and the tint snaps in one frame. The modifier's
-                // `animatableData` carries `day` and the sky's three components, so every frame of the
-                // turn resolves its own opaque colour, over the same second the gradient above takes.
-                // It must be a ViewModifier: as a plain `View` conforming to `Animatable` the same
-                // code compiles and is ignored (see `SkylineSilhouette`).
-                if showsScene {
-                    let location = groundLineY / max(rect.height, 1)
-                    let sky = SkyScene.skyComponents(of: skyColors, at: location)
-                    // Each structure spans its column's time line: the left-hand line and the
-                    // right-hand one, whichever column that is (right to left swaps them). The
-                    // pyramids' faces are lit from the marker on the arc.
-                    let lines = timeLineFrames.sorted { $0.minX < $1.minX }
-                    let spans = lines.count == 2
-                        ? SkylineSpans(west: lines[0].minX...lines[0].maxX, east: lines[1].minX...lines[1].maxX)
-                        : nil
-                    // Keyed on the sky itself, which is the only thing the silhouette is derived
-                    // from now. One modifier: stacking three `.animation`s would let them fight over
-                    // the same transaction.
-                    Color.clear
-                        .skylineSilhouette(sky: sky, horizonY: groundLineY, style: sceneStyle, spans: spans,
-                                           light: SkylineLight(source: sunPoint, day: dayPresence))
-                        // Matches the gradient's own duration, scrub included - the silhouette is mixed
-                        // FROM the sky, so if the two turn at different speeds the mosque drifts out of
-                        // step with the sky behind it.
-                        .animation(.easeInOut(duration: scrubber.isScrubbing ? 0.2 : 1.0),
-                                   value: [sky.red, sky.green, sky.blue])
+                    // Edge to edge, like the arc it belongs to. Inset by 12 on each side it read as a shorter,
+                    // unrelated line floating inside a wider graph.
+                    Color.white.opacity(0.45)
+                        .frame(width: rect.width, height: 1)
+                        .offset(y: groundLineY - 0.5)
                 }
 
                 // A dot on the arc for each mandatory prayer (Jumuah and the traveling combined pairs
                 // included), so the day's structure is readable off the curve itself - and scrubbing to a
-                // dot lines the sun up with that prayer's start.
+                // dot lines the sun up with that prayer's start. The one reached next wears a ring; after Isha that
+                // is Fajr, whose dot stands at the other end.
+                let nextDot = (dotPrayers.first { $0.time > displayedDate } ?? dotPrayers.first)?.nameTransliteration
                 ForEach(dotPrayers, id: \.nameTransliteration) { prayer in
                     let fraction = window.fraction(of: prayer.time)
                     Circle()
                         .fill(Color.white.opacity(0.9))
                         .frame(width: 5, height: 5)
+                        .background {
+                            Circle()
+                                .fill(Color.white.opacity(0.16))
+                                .overlay(Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: 1))
+                                .frame(width: 13, height: 13)
+                                .opacity(prayer.nameTransliteration == nextDot ? 1 : 0)
+                                .animation(.easeInOut(duration: 0.2), value: nextDot)
+                        }
                         .position(CGPoint(
                             x: xPosition(forFraction: fraction, in: rect),
                             y: shape.yPosition(of: curve.height(at: fraction), in: rect)
@@ -1081,11 +1099,15 @@ struct SkyCard: View {
                 // ramp, so through the crossing the sun and the moon are briefly both on the path at
                 // partial strength rather than one replacing the other between two frames.
                 if showsScene, dayPresence < 1 {
+                    SkyMoonHalo()
+                        .opacity((1 - dayPresence) * clarity)
+                        .position(sunPoint)
                     // A full disc, not the night's true phase: here the moon is the MARKER, the
                     // counterpart of the sun on the day's half of the wave, and a 34% crescent reads
                     // as a sliver of a thing rather than as a position on the path. The footer's
                     // glyph is the one that shows the real phase, and it names it (Abu, 2026-09-16).
-                    MoonPhaseView(date: moonDate, diameter: 20, alwaysFull: true)
+                    SkyMoonPicture(date: moonDate, diameter: 20, alwaysFull: true, isOnOpenSky: false)
+                        .equatable()
                         .moonZoomSource("arc", in: moonZoom)
                         .opacity(1 - dayPresence)
                         .position(sunPoint)
@@ -1099,13 +1121,18 @@ struct SkyCard: View {
                 onChanged: { location in scrub(toX: location.x, in: rect, window: window) },
                 onEnded: { scrubber.end() }
             ))
-            // A tap ON the night's moon opens it up close. A tap no longer scrubs at all, so the card
-            // stays still under it.
+            // A tap ON the night's moon opens it up close; anywhere else the sky itself, full screen (Abu,
+            // 2026-12-15: "does it open it in full screen or something?"; for a day it opened the charts,
+            // which are a button on that page now). A tap no longer scrubs at all, so the card stays still
+            // under it.
             .simultaneousGesture(
                 SpatialTapGesture().onEnded { tap in
-                    guard let moon = liveMoonPoint(curve: curve, window: window, shape: shape, rect: rect),
-                          hypot(tap.location.x - moon.x, tap.location.y - moon.y) < 26 else { return }
-                    openMoonViewer(from: "arc")
+                    if let moon = liveMoonPoint(curve: curve, window: window, shape: shape, rect: rect),
+                       hypot(tap.location.x - moon.x, tap.location.y - moon.y) < 26 {
+                        openMoonViewer(from: "arc")
+                    } else {
+                        openFullSky()
+                    }
                 }
             )
             // VoiceOver cannot drag, so the arc is also an adjustable element: a swipe up or down moves
@@ -1118,11 +1145,17 @@ struct SkyCard: View {
             .accessibilityHint("Swipe up or down to move the sun to each prayer time.")
             .accessibilityAdjustableAction { direction in stepDayPreview(direction) }
             .accessibilityAction(named: "Back to Now") { scrubber.end() }
+            .accessibilityAction { openFullSky() }
+            .accessibilityAction(named: "The Day in Numbers") { onOpenDay?() }
             // Leaving the arc returns the sky to now, the way lifting a finger does (`stepDayPreview`).
             .modifier(DayPreviewFocus {
                 if scrubber.isScrubbing { scrubber.end() }
             })
         }
+        // The day runs left to right in every language, like the Day and Night charts. Right to left,
+        // SwiftUI mirrors `.position` but neither a Path nor a touch: the sun moved away from the finger
+        // dragging it in Arabic and Urdu, and a tap on the moon missed it, until 4.6.9.
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     /// The arc in words: the previewed prayer and its time, or now and the prayer in effect.
@@ -1157,62 +1190,11 @@ struct SkyCard: View {
 
     /// Where the night's moon marker sits for the LIVE moment, or nil while the sun is the marker (or
     /// the skyline, and with it the moon, is off). A tap there opens the moon viewer.
-    private func liveMoonPoint(curve: SolarCurve, window: SolarWindow, shape: SolarArcShape, rect: CGRect) -> CGPoint? {
+    private func liveMoonPoint(curve: SolarCurve, window: SolarWindow, shape: SolarArc, rect: CGRect) -> CGPoint? {
         let fraction = window.fraction(of: now)
         guard settings.showSkyScene, curve.daylightPresence(at: fraction) < 0.5 else { return nil }
         return CGPoint(x: xPosition(forFraction: fraction, in: rect),
                        y: shape.yPosition(of: curve.height(at: fraction), in: rect))
-    }
-
-    /// Shown only while the adhan is actually sounding in-app. The full recording runs for minutes, so there
-    /// has to be a way to stop it without force-quitting.
-    private func adhanStopButton(prayerName: String) -> some View {
-        Button {
-            settings.hapticFeedback()
-            adhanPlayer.stopAdhan()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "speaker.wave.2.fill")
-                Text("\(prayerName) adhan · Tap to stop")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.vertical, 7)
-            .padding(.horizontal, 12)
-            .background(Capsule().fill(.ultraThinMaterial))
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .transition(.opacity.combined(with: .move(edge: .bottom)))
-    }
-
-    /// Offered, for five minutes from the prayer's time, in place of an adhan the app chose not to start
-    /// by itself: the phone is in Silent Mode (and "Play In-App Adhan in Silent Mode" is off), or "Play
-    /// Automatically" is off (Abu, 2026-10-19). A tap always sounds it, through Silent Mode, and the
-    /// button goes away once it does. The banner carries the same button, for the other tabs.
-    private func adhanPlayButton(prayerName: String) -> some View {
-        Button {
-            settings.hapticFeedback()
-            adhanPlayer.playOfferedAdhan()
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "play.circle.fill")
-                Text("Play \(prayerName) adhan")
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.vertical, 7)
-            .padding(.horizontal, 12)
-            .background(Capsule().fill(.ultraThinMaterial))
-            .overlay(Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Plays the adhan, even in Silent Mode")
-        .transition(.opacity.combined(with: .move(edge: .bottom)))
     }
 
     /// What the footer is showing, as one value, so the swap animates for either adhan branch. The
@@ -1230,31 +1212,120 @@ struct SkyCard: View {
             SkyScrubProbe.shared.noteScrub()
             #endif
         }
+        let before = scrubber.previewPrayer?.nameTransliteration
         scrubber.scrub(to: window.date(atFraction: fractionOf(x: x, in: rect)))
+        // A tick under the finger as the sun crosses into each prayer's time.
+        if let before, before != scrubber.previewPrayer?.nameTransliteration { settings.hapticFeedback() }
     }
 
     private func fractionOf(x: CGFloat, in rect: CGRect) -> Double {
         guard rect.width > 0 else { return 0 }
-        let raw = Double(x / rect.width)
-        let directed = layoutDirection == .rightToLeft ? 1 - raw : raw
-        return min(max(directed, 0), 1)
+        return min(max(Double(x / rect.width), 0), 1)
     }
 
     private func xPosition(forFraction fraction: Double, in rect: CGRect) -> CGFloat {
-        let directed = layoutDirection == .rightToLeft ? 1 - fraction : fraction
-        return rect.minX + CGFloat(directed) * rect.width
+        rect.minX + CGFloat(fraction) * rect.width
+    }
+}
+
+/// A line of small white text on the open sky, drawn once with the shadows it is read by (`flattened`).
+struct SkyCaption: View, Equatable {
+    let text: String
+    var font: Font.TextStyle = .caption2
+    var weight: Font.Weight = .regular
+    var opacity: Double = 1
+    /// A small symbol after it.
+    var symbol: String? = nil
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(text)
+                .foregroundStyle(.white.opacity(opacity))
+            if let symbol {
+                Image(systemName: symbol)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .imageScale(.small)
+            }
+        }
+        .font(.system(font).weight(weight))
+        .skyLegibility()
+        .flattened()
+    }
+}
+
+/// The moon at its phase, drawn again only when a percent more or less of it is lit.
+struct SkyMoonPicture: View, Equatable {
+    let date: Date
+    let diameter: CGFloat
+    var alwaysFull = false
+    /// Beside a caption, with the caption's shadows.
+    var isOnOpenSky = true
+    /// A new phase eases in. Off while the sky is dragged: every frame of it is a new picture, and one
+    /// phase would follow the other with no end to the easing.
+    var fades = false
+
+    static func == (a: SkyMoonPicture, b: SkyMoonPicture) -> Bool {
+        guard a.diameter == b.diameter, a.alwaysFull == b.alwaysFull, a.isOnOpenSky == b.isOnOpenSky else { return false }
+        if a.date == b.date || a.alwaysFull { return true }
+        let one = MoonPhase.on(a.date), other = MoonPhase.on(b.date)
+        return one.illuminationPercent == other.illuminationPercent && one.isWaxing == other.isWaxing && one.name == other.name
     }
 
-    /// Warm and huge near the horizon, small and white overhead, dim below.
-    private func sunColor(height: Double, horizon: Double) -> Color {
-        guard height > horizon else { return Color(white: 0.75) }
-        // 0 at the horizon, 1 at solar noon.
-        let elevation = (height - horizon) / max(1 - horizon, 0.0001)
-        return Color(
-            red: 1.0,
-            green: 0.62 + 0.30 * elevation,
-            blue: 0.25 + 0.60 * elevation
-        )
+    var body: some View {
+        let moon = MoonPhaseView(date: date, diameter: diameter, alwaysFull: alwaysFull, fades: fades)
+        if isOnOpenSky {
+            moon.skyLegibility().flattened(bleed: 14)
+        } else {
+            moon.flattened(bleed: 16)
+        }
+    }
+}
+
+/// The adhan's stop button while it sounds in the app, the button that plays one the app chose not to
+/// start by itself, or nothing. On the sky card's last line and at the foot of the full-screen sky.
+struct SkyAdhanButton: View {
+    private let settings = Settings.shared
+    @ObservedObject private var adhanPlayer = ForegroundAdhanPlayer.shared
+
+    var body: some View {
+        if let playing = adhanPlayer.playingPrayerName {
+            // Shown only while the adhan is actually sounding in-app. The full recording runs for minutes,
+            // so there has to be a way to stop it without force-quitting.
+            capsule(Text("\(playing.localizedDisplay) adhan · Tap to stop"), systemImage: "speaker.wave.2.fill") {
+                adhanPlayer.stopAdhan()
+            }
+        } else if let pending = adhanPlayer.pendingPrayerName {
+            // Offered, for five minutes from the prayer's time, in place of an adhan the app chose not to
+            // start by itself: the phone is in Silent Mode (and "Play In-App Adhan in Silent Mode" is off),
+            // or "Play Automatically" is off (Abu, 2026-10-19). A tap always sounds it, through Silent
+            // Mode, and the button goes away once it does. The banner carries the same button, for the
+            // other tabs.
+            capsule(Text("Play \(pending.localizedDisplay) adhan"), systemImage: "play.circle.fill") {
+                adhanPlayer.playOfferedAdhan()
+            }
+            .accessibilityHint("Plays the adhan, even in Silent Mode")
+        }
+    }
+
+    private func capsule(_ title: Text, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button {
+            settings.hapticFeedback()
+            action()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage)
+                title
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .padding(.vertical, 7)
+            .padding(.horizontal, 12)
+            .background(Capsule().fill(.ultraThinMaterial))
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.25), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -1288,8 +1359,9 @@ enum SkyScrubDirection {
     }
 }
 
-/// The sky card's scrub input: `SkyScrubDirection` decides, and only a scrub reaches the card.
-private struct SkyScrubInput: ViewModifier {
+/// The sky's scrub input, on the card and full screen: `SkyScrubDirection` decides, and only a scrub
+/// reaches the sky.
+struct SkyScrubInput: ViewModifier {
     let onChanged: (CGPoint) -> Void
     let onEnded: () -> Void
 

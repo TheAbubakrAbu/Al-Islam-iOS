@@ -226,6 +226,7 @@ struct HadithTopicsHubView: View {
                 .onChange(of: family) { _ in settings.hapticFeedback() }
                 .padding(.horizontal)
                 .padding(.vertical, 8)
+                .heldToReadingColumn()
                 .background(.ultraThinMaterial)
                 .overlay(Divider(), alignment: .bottom)
             }

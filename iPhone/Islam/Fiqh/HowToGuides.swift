@@ -177,7 +177,6 @@ struct GuideDuaRow: View {
             transliteration: shown.transliteration,
             translation: shown.translation,
             useQuranicFont: quranDisplay.useFontArabic,
-            alwaysTrailing: true,
             speechEnabled: true,
             source: shown.reference,
             sourceTarget: shown.sourceTarget
@@ -4020,11 +4019,25 @@ struct ArticleSourcesSection: View {
                 ForEach(sources, id: \.self) { source in
                     // One view by its type, as a List row must be (see `OneRow`).
                     OneRow {
+                        #if os(watchOS)
+                        // Every source is a name there: no web page opens on the watch (`WebLink`).
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(source.title)
+                                .font(.caption2)
+                                .foregroundColor(.primary)
+                            Text(source.subtitle)
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        #else
                         if let raw = source.url, let url = URL(string: raw) {
                             Link(destination: url) { row(source, linked: true) }
                         } else {
                             row(source, linked: false)
                         }
+                        #endif
                     }
                 }
             } header: {
@@ -4035,6 +4048,7 @@ struct ArticleSourcesSection: View {
         }
     }
 
+    #if os(iOS)
     private func row(_ source: ArticleSource, linked: Bool) -> some View {
         HStack(spacing: 10) {
             Image(systemName: linked ? "link" : "book.closed")
@@ -4061,6 +4075,7 @@ struct ArticleSourcesSection: View {
         }
         .padding(.vertical, 2)
     }
+    #endif
 }
 
 #if os(iOS)

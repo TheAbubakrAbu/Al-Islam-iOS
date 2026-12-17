@@ -704,7 +704,7 @@ struct PrayerTrackerView: View {
             }
 
             if canMark {
-                TrackerMarkChipRow(selected: mark) { option in
+                TrackerMarkChipRow(selected: mark, slot: .prayerSlot(name, on: day)) { option in
                     settings.hapticFeedback()
                     withAnimation(.easeInOut(duration: 0.15)) {
                         settings.recordTrackerMark(mark == option ? nil : option, for: name, on: day)
@@ -970,6 +970,7 @@ struct PrayerTrackerView: View {
             }
         }
         .frame(width: 22, height: 22)
+        .confirmPulse(.prayerSlot(prayerName, on: record.date), isOn: mark?.isPrayed == true, color: tint)
         .contentShape(Rectangle())
 
         if record.counts && hasBegun {

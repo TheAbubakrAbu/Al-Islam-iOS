@@ -7,6 +7,11 @@ import Charts
 // figure comes from the surah table the reader itself uses (`QuranData`: each surah's ayahs, words,
 // Makki or Madani, place in the order of revelation) and the page lengths its surah rows print
 // (`SurahPageLength`, the 604-page mushaf in twelfths), so a chart here and a row there never disagree.
+//
+// 2026-12-14 (Abu: "diagrams galore for Quran"): the whole mushaf as a wheel, every ayah's length, the
+// letters that open 29 surahs, the places of prostration and the ayahs said again, drawn in
+// QuranInNumbersVisuals.swift. The page opens from the Quran tab's In Numbers capsule too, and there a
+// tap on a surah or an ayah opens it in the reader (`open`).
 
 struct QuranNumbers {
     struct SurahLine: Identifiable {
@@ -21,21 +26,42 @@ struct QuranNumbers {
     }
 
     var surahs: [SurahLine] = []
+    var atlas = MushafAtlas()
+    var forms: [MuqattaatForm] = []
+    var refrains: [RefrainGroup] = []
+    var openings: [SurahOpeningKind] = []
+    /// Al-Fatihah's first ayah, the basmalah, for its picture.
+    var basmalah: Ayah?
 
     var makki: [SurahLine] { surahs.filter(\.makki) }
     var madani: [SurahLine] { surahs.filter { !$0.makki } }
 
-    static func make(_ quran: [Surah]) -> QuranNumbers {
-        QuranNumbers(surahs: quran.map { surah in
-            SurahLine(id: surah.id, name: surah.displayName, makki: surah.type == "makkan",
-                      ayahs: surah.numberOfAyahs, words: surah.wordCount,
-                      pages: Double(SurahPageLength.twelfths(surahID: surah.id) ?? 0) / 12,
-                      revealed: surah.revelationOrder)
-        })
+    /// Off the main thread: it reads every ayah's words once (about 6,000 of them).
+    static func make(_ quran: [Surah], lastRead: (surah: Int, ayah: Int)? = nil) -> QuranNumbers {
+        let atlas = MushafAtlas.make(quran, lastRead: lastRead)
+        return QuranNumbers(
+            surahs: quran.map { surah in
+                // The words as read, the ۞ ornament left out (`spokenWordCount`): the pack's own count
+                // took it for a word and gave 77,629 for the Quran's 77,430.
+                SurahLine(id: surah.id, name: surah.displayName, makki: surah.type == "makkan",
+                          ayahs: surah.numberOfAyahs, words: atlas.span(surah.id)?.words ?? surah.wordCount,
+                          pages: Double(SurahPageLength.twelfths(surahID: surah.id) ?? 0) / 12,
+                          revealed: surah.revelationOrder)
+            },
+            atlas: atlas,
+            forms: MuqattaatForm.make(quran),
+            refrains: RefrainGroup.make(quran),
+            openings: SurahOpeningKind.make(quran),
+            basmalah: quran.first { $0.id == 1 }?.ayahs.first { $0.id == 1 }
+        )
     }
 }
 
 struct QuranInNumbersView: View {
+    /// Opens a surah (and an ayah in it) in the reader; nil where the page is not on the Quran tab's
+    /// stack (About the Quran), and then nothing on it is a door.
+    var open: ((Int, Int?) -> Void)? = nil
+
     @Environment(\.appearance) private var appearance
     @State private var numbers: QuranNumbers?
 
@@ -48,14 +74,28 @@ struct QuranInNumbersView: View {
                 eyebrow: String(localized: "THE QURAN IN NUMBERS"),
                 systemImage: "chart.bar.xaxis",
                 headline: String(localized: "114 surahs at a glance"),
-                message: String(localized: "How long each surah is, where it stands in the order of revelation, and how the Makki surahs, revealed before the Hijrah, differ from the Madani ones revealed after it. Every figure is counted from the surah list the reader uses.")
+                message: String(localized: "The whole mushaf as a wheel; how it is divided into manzils, juz and pages, and where its middle falls; how long each surah and each ayah is; the order of revelation, and how the Makki surahs, revealed before the Hijrah, differ from the Madani ones revealed after it; how the surahs open, the basmalah, the letters that open 29 surahs, the places of prostration, and the ayahs said again word for word. Every figure is counted from the text the reader uses. Slide a finger across any picture to read it.")
             ).folding(.message))
 
             if let numbers, !numbers.surahs.isEmpty {
+                wheelSection(numbers)
+                divisionsSection(numbers)
+                manzilSection(numbers)
+                pagesSection(numbers)
+                middleSection(numbers)
                 lengthSection(numbers)
+                ayahSection(numbers)
                 orderSection(numbers)
+                revelationSection(numbers)
                 splitSection(numbers)
                 longestSection(numbers)
+                openingsSection(numbers)
+                basmalahSection(numbers)
+                lettersSection(numbers)
+                prostrationSection(numbers)
+                refrainSection(numbers)
+                // The other book of pictures about the same text: how the ten recite it.
+                Section { QiraatNumbersDoorRow() }
             }
         }
         .applyConditionalListStyle()
@@ -66,7 +106,12 @@ struct QuranInNumbersView: View {
             guard numbers == nil else { return }
             QuranData.shared.ensureLoading()
             await QuranData.shared.waitUntilCoreLoaded()
-            numbers = QuranNumbers.make(QuranData.shared.quran)
+            let quran = QuranData.shared.quran
+            let reading = ReadingState.shared
+            let lastRead = reading.lastReadSurah > 0 ? (surah: reading.lastReadSurah, ayah: reading.lastReadAyah) : nil
+            numbers = await Task.detached(priority: .userInitiated) {
+                QuranNumbers.make(quran, lastRead: lastRead)
+            }.value
         }
     }
 
@@ -77,6 +122,120 @@ struct QuranInNumbersView: View {
     }
 
     private func place(_ surah: QuranNumbers.SurahLine) -> String { surah.makki ? makkiName : madaniName }
+
+    /// A surah under the finger: its number and name, then `value` beside its Makki or Madani colour.
+    private func surahCallout(_ surah: QuranNumbers.SurahLine, scale: (domain: [String], range: [Color]),
+                              value: String) -> DataCallout {
+        DataCallout(String(localized: "Surah \(surah.id), \(surah.name)"),
+                    value: value, color: surah.makki ? scale.range[0] : scale.range[1])
+    }
+
+    // MARK: The whole mushaf
+
+    private func wheelSection(_ numbers: QuranNumbers) -> some View {
+        let atlas = numbers.atlas
+        let rings = String(localized: "The mushaf's \(Int(atlas.total.rounded())) pages as one turn, starting at the top. From the inside out: the \(atlas.manzils.count) manzils, for reading it all in a week; the \(atlas.juz.count) juz, for reading it in a month; and the \(atlas.surahs.count) surahs, each as wide as the pages it fills. The white dots are the \(atlas.sajdahs.count) places of prostration.")
+        let finger = open == nil
+            ? String(localized: "Slide a finger round the wheel to read each surah.")
+            : String(localized: "Slide a finger round the wheel to read each surah, and tap one to open it.")
+        return Section {
+            DataChartBlock(title: String(localized: "The mushaf in one turn: manzils, juz and surahs"),
+                           note: "\(rings) \(finger)") {
+                MushafWheel(atlas: atlas, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("THE WHOLE MUSHAF")
+        }
+    }
+
+    // MARK: Divisions (Abu, 2026-12-14: "Explain what manzil is")
+
+    /// "Tap one to open it." where the page can open what it shows.
+    private var tapToOpen: String {
+        open == nil ? "" : " " + String(localized: "Tap one to open it.")
+    }
+
+    private func divisionsSection(_ numbers: QuranNumbers) -> some View {
+        let atlas = numbers.atlas
+        return Section {
+            DataChartBlock(title: String(localized: "How the mushaf is divided"),
+                           note: String(localized: "Each bar is the whole mushaf, cut a different way. A manzil, “a stopping place”, is a seventh of it, so whoever reads one a day finishes it in a week. A juz, “a part”, is a thirtieth, for a month, and each juz is two hizb, “portions”, of four quarters each. The \(atlas.rukus.count) ruku, marked in the margins of South Asian mushafs, cut it into passages by their meaning. Slide a finger along the bars to see where any ayah falls in each.") + tapToOpen) {
+                MushafDivisions(atlas: atlas, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("DIVISIONS")
+        }
+    }
+
+    private func manzilSection(_ numbers: QuranNumbers) -> some View {
+        let nights = ManzilWeek.nights(numbers.atlas)
+        let pages = nights.map { Int($0.pages.rounded()) }
+        return Section {
+            DataChartBlock(title: String(localized: "The seven manzils, a week's reading"),
+                           note: String(localized: "Each column is a manzil, as tall as its pages and striped with its surahs, the first on the right. The Prophet ﷺ told ‘Abdullah ibn ‘Amr to read the whole Quran in seven days and no faster (Sahih al-Bukhari 5054; Sahih Muslim 1159), and the manzils cut it into those seven. Each starts at the head of a surah, so they run from \(pages.min() ?? 0) to \(pages.max() ?? 0) pages. Leaving al-Fatihah aside, the first six hold 3, 5, 7, 9, 11 and 13 surahs, and the last holds \(nights.last?.spans.count ?? 0), as the surahs grow shorter. Read from the right, their first letters spell the phrase under them: al-Fatihah, al-Ma’idah, Yunus, Bani Isra’il (al-Isra), ash-Shu‘ara, wa’s-Saffat and Qaf.") + tapToOpen) {
+                ManzilWeek(atlas: numbers.atlas, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("THE SEVEN MANZILS")
+        }
+    }
+
+    private func pagesSection(_ numbers: QuranNumbers) -> some View {
+        Section {
+            DataChartBlock(title: String(localized: "Every page of the mushaf"),
+                           note: String(localized: "Each square is one of the mushaf's \(numbers.atlas.sheets.count) pages, and each row a juz: most juz fill 20 pages. A page that surahs share is split between them by their words on it, as in the last juz, where the surahs are short. The white dots are the pages with a prostration, and a ring marks where you last read. Slide a finger over the pages to read each one.") + tapToOpen) {
+                MushafPages(atlas: numbers.atlas, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("EVERY PAGE")
+        }
+    }
+
+    private func middleSection(_ numbers: QuranNumbers) -> some View {
+        let atlas = numbers.atlas
+        let half = atlas.surahs.count / 2
+        let before = atlas.surahs.prefix(half), after = atlas.surahs.dropFirst(half)
+        let firstPages = Int(before.reduce(0) { $0 + $1.length }.rounded())
+        let lastPages = Int(after.reduce(0) { $0 + $1.length }.rounded())
+        let words = atlas.middleWord.flatMap { atlas.span($0.surah)?.name } ?? ""
+        let ayahs = atlas.middleAyah.flatMap { atlas.span($0.surah)?.name } ?? ""
+        return Section {
+            DataChartBlock(title: String(localized: "Where the middle falls"),
+                           note: String(localized: "Each bar is the whole mushaf with its first half in colour, cut where the half falls when it is counted by pages, by words, by ayahs or by surahs; the tick is the middle page. By pages and by words the middle falls in \(words); by ayahs, in \(ayahs); and by surahs, between \(before.last?.name ?? "") and \(after.first?.name ?? ""), as the first \(half) surahs fill \(firstPages) pages and the last \(after.count) only \(lastPages).") + (open == nil ? "" : " " + String(localized: "Tap a bar to open the ayah at its cut."))) {
+                MushafMiddles(atlas: atlas, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("THE MIDDLE")
+        }
+    }
+
+    // MARK: Ayah by ayah
+
+    private func ayahSection(_ numbers: QuranNumbers) -> some View {
+        let atlas = numbers.atlas
+        let oneWord = atlas.flatWords.filter { $0 == 1 }.count
+        // The single-word ayahs that are broken letters (الٓمٓ is one word; so is حمٓ, and ash-Shura's عٓسٓقٓ).
+        let opening = Set(Muqattaat.openings.flatMap { opening in opening.ayahs.map { "\(opening.surah):\($0)" } })
+        let lettersAlone = atlas.runs.enumerated().reduce(0) { count, entry in
+            let (slot, run) = entry
+            let surah = atlas.surahs[slot].id
+            return count + run.ids.indices.filter { run.words[$0] == 1 && opening.contains("\(surah):\(run.ids[$0])") }.count
+        }
+        var note = String(localized: "Each hairline is an ayah, as tall as its words, from al-Fatihah on the left to an-Nas on the right; the line over them is each surah's average.")
+        if let longest = atlas.longest {
+            note += " " + (longest.surah == 2 && longest.ayah == 282
+                ? String(localized: "The longest ayah is 2:282, the ayah of the debt, with \(atlas.longestWords) words.")
+                : String(localized: "The longest ayah is \(longest.surah):\(longest.ayah), with \(atlas.longestWords) words."))
+        }
+        note += " " + String(localized: "\(oneWord) ayahs are a single word, \(lettersAlone) of them broken letters. The long Madani surahs stand near the front, and the ayahs grow shorter toward the end of the mushaf.")
+        return Section {
+            DataChartBlock(title: String(localized: "Every ayah's length in words"), note: note) {
+                AyahWaveform(atlas: atlas, accent: appearance.accent)
+            }
+        } header: {
+            Text("AYAH BY AYAH")
+        }
+    }
 
     // MARK: Lengths
 
@@ -113,6 +272,12 @@ struct QuranInNumbersView: View {
                     }
                 }
                 .chartXAxisLabel(String(localized: "Surah"), position: .bottom, alignment: .center)
+                .dataChartScrub { proxy, location in
+                    guard let near = proxy.dataNearest(numbers.surahs, toX: location.x, at: { Double($0.id) }) else { return nil }
+                    let surah = near.item
+                    return DataScrubPoint(id: surah.id, x: near.x, callout: surahCallout(surah, scale: scale,
+                        value: String(localized: "\(Self.pages(surah.pages)) pages, \(place(surah))")))
+                }
                 .frame(height: 190)
             }
         } header: {
@@ -158,10 +323,37 @@ struct QuranInNumbersView: View {
                 }
                 .chartXAxisLabel(String(localized: "Place in the mushaf"), position: .bottom, alignment: .center)
                 .chartYAxisLabel(String(localized: "Order of revelation"), position: .leading, alignment: .center)
+                .dataChartScrub { proxy, location in
+                    guard let near = proxy.dataNearest(placed, toX: location.x, at: { Double($0.id) }) else { return nil }
+                    let surah = near.item
+                    return DataScrubPoint(
+                        id: surah.id, x: near.x,
+                        dots: proxy.position(forY: Double(surah.revealed ?? 0)).map {
+                            [DataScrubPoint.Dot(y: $0, color: surah.makki ? scale.range[0] : scale.range[1])]
+                        } ?? [],
+                        callout: surahCallout(surah, scale: scale,
+                                              value: String(localized: "Revealed \(surah.revealed ?? 0) of 114, \(place(surah))"))
+                    )
+                }
                 .frame(height: 260)
             }
         } header: {
             Text("ORDER")
+        }
+    }
+
+    // MARK: As they came down
+
+    private func revelationSection(_ numbers: QuranNumbers) -> some View {
+        let placed = numbers.surahs.filter { $0.revealed != nil }.sorted { ($0.revealed ?? 0) < ($1.revealed ?? 0) }
+        let first = placed.first
+        return Section {
+            DataChartBlock(title: String(localized: "The surahs as they came down"),
+                           note: String(localized: "Each dot is a surah, set on a sunflower's spiral in the order of revelation: the first, \(first?.name ?? ""), at the heart, and each later one a little further out. The \(numbers.makki.count) Makki surahs fill the middle and the \(numbers.madani.count) Madani ones the outer ring, past the dashed line of the Hijrah. Each dot is as big as its surah's pages, and the first and the last revealed are ringed. The order is the list the standard Egyptian mushaf of 1924 printed, the scholars' reconstruction.") + tapToOpen) {
+                RevelationSpiral(surahs: numbers.surahs, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("AS THEY CAME DOWN")
         }
     }
 
@@ -239,6 +431,127 @@ struct QuranInNumbersView: View {
             }
         } header: {
             Text("MOST AYAHS")
+        }
+    }
+
+    // MARK: How the surahs open
+
+    @ViewBuilder
+    private func openingsSection(_ numbers: QuranNumbers) -> some View {
+        if numbers.openings.reduce(0, { $0 + $1.surahs.count }) == numbers.surahs.count {
+            Section {
+                DataChartBlock(title: String(localized: "How the 114 surahs open"),
+                               note: String(localized: "As-Suyuti, in al-Itqan, passes on a count that sorts the opening words of every surah into ten kinds, from the praise of Allah to a single reason, “for the security of Quraysh”. He counts al-Qiyamah and al-Balad, which open “No, I swear”, among the statements. Tap a kind to light its surahs, or slide a finger over the numbers.")) {
+                    SurahOpenings(kinds: numbers.openings, atlas: numbers.atlas, accent: appearance.accent, open: open)
+                }
+            } header: {
+                Text("HOW THEY OPEN")
+            }
+        }
+    }
+
+    // MARK: The basmalah
+
+    private func basmalahSection(_ numbers: QuranNumbers) -> some View {
+        Section {
+            DataChartBlock(title: String(localized: "The basmalah, written 114 times"),
+                           note: String(localized: "Each star is a surah. In the count Hafs follows, the basmalah is al-Fatihah's first ayah; over the other surahs it is written but not numbered. At-Tawbah alone opens without it, and an-Naml holds it a second time, in the letter of Sulayman (27:30), so it is written 114 times.") + tapToOpen) {
+                BasmalahStars(atlas: numbers.atlas, basmalah: numbers.basmalah, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("THE BASMALAH")
+        }
+    }
+
+    // MARK: The broken letters
+
+    private func lettersSection(_ numbers: QuranNumbers) -> some View {
+        let forms = numbers.forms
+        let openings = forms.reduce(0) { $0 + $1.surahs.count }
+        let letters = Set(forms.flatMap(\.letters)).count
+        return Section {
+            DataChartBlock(title: String(localized: "The letters that open \(openings) surahs"),
+                           note: String(localized: "\(openings) surahs open with letters read one by one, like Alif Lām Mīm. Between them they use \(letters) of the alphabet's 28 letters, in \(forms.count) different forms, and the number under each letter is how many surahs it opens. Allah knows best what they mean; most of the surahs they open go straight on to speak of the Quran itself. Tap a letter to see the forms that hold it.")) {
+                BrokenLettersDiagram(forms: forms, atlas: numbers.atlas, accent: appearance.accent, open: open)
+            }
+        } header: {
+            Text("THE BROKEN LETTERS")
+        }
+    }
+
+    // MARK: Prostrations
+
+    private func prostrationSection(_ numbers: QuranNumbers) -> some View {
+        let atlas = numbers.atlas
+        let marks = atlas.sajdahs.map { place in
+            MushafRibbon.Mark(id: place.id, place: place,
+                              title: String(localized: "\(place.surah):\(place.ayah), \(atlas.span(place.surah)?.name ?? "")"),
+                              detail: MushafAtlas.placeText(place))
+        }
+        return Section {
+            DataChartBlock(title: String(localized: "The \(marks.count) places of prostration"),
+                           note: String(localized: "The mushaf marks \(marks.count) ayahs with the sign of prostration, where whoever recites or listens prostrates. The schools differ over a few of them: the Hanafis leave out the second in al-Hajj (22:77), the Shafi‘is and, in their best-known view, the Hanbalis hold the one in Sad (38:24) to be a prostration of thanks, and the Malikis, in their best-known view, count 11.")) {
+                VStack(alignment: .leading, spacing: 12) {
+                    MushafRibbon(marks: marks, atlas: atlas, accent: appearance.accent, open: open)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(String(localized: "Where they fall in the mushaf"))
+                        .accessibilityValue(marks.map(\.title).joined(separator: "; "))
+                    prostrationChips(atlas.sajdahs)
+                }
+            }
+        } header: {
+            Text("PROSTRATIONS")
+        }
+    }
+
+    /// Each place as a capsule, a door to its ayah where the page can open one.
+    private func prostrationChips(_ places: [MushafAtlas.Place]) -> some View {
+        SummaryTileGrid(adaptiveMinimum: 66, spacing: 6) {
+            ForEach(places) { place in
+                let label = Text(verbatim: "\(place.surah):\(place.ayah)")
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(appearance.accent)
+                    .frame(maxWidth: .infinity, minHeight: 30, maxHeight: .infinity)
+                    .background(Capsule(style: .continuous).fill(appearance.accent.opacity(0.12)))
+                if let open {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        open(place.surah, place.ayah)
+                    } label: {
+                        label.contentShape(Capsule(style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(String(localized: "Ayah \(place.surah):\(place.ayah)"))
+                    .accessibilityHint(String(localized: "Opens the ayah"))
+                } else {
+                    label
+                }
+            }
+        }
+    }
+
+    // MARK: Said again
+
+    @ViewBuilder
+    private func refrainSection(_ numbers: QuranNumbers) -> some View {
+        let groups = numbers.refrains
+        if let top = groups.first {
+            let shuara = groups.contains { $0.id == 26 }
+            let note = String(localized: "Whole ayahs said again in exactly the same words, each tick one time across the surah's ayahs. They come back like a refrain: \(top.most) times in \(top.name).")
+                + (shuara ? " " + String(localized: "In ash-Shu‘ara the same pair of ayahs closes the story of each prophet.") : "")
+            Section {
+                DataChartBlock(title: String(localized: "Ayahs said again, word for word"), note: note) {
+                    VStack(alignment: .leading, spacing: 18) {
+                        ForEach(groups) { group in
+                            RefrainGroupView(group: group, accent: appearance.accent, open: open)
+                            if group.id != groups.last?.id { Divider() }
+                        }
+                    }
+                }
+            } header: {
+                Text("SAID AGAIN")
+            }
         }
     }
 

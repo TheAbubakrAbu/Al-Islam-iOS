@@ -1361,19 +1361,19 @@ struct HadithShareSheet: View {
         AppReviewManager.shared.celebrate(.small)
         switch actionMode {
         case .link:
-            UIPasteboard.general.string = shareLink.url.absoluteString
+            AppClipboard.copy(shareLink.url.absoluteString)
             presentationMode.wrappedValue.dismiss()
         case .text:
-            UIPasteboard.general.string = composed
+            AppClipboard.copy(composed)
             presentationMode.wrappedValue.dismiss()
         case .image:
             // Not while a render is in flight: the image on screen then predates the last choice.
             if !isGeneratingImage, let img = generatedImage {
-                UIPasteboard.general.image = img
+                AppClipboard.copy(img)
                 presentationMode.wrappedValue.dismiss()
             } else {
                 generatePreviewImage { img in
-                    UIPasteboard.general.image = img
+                    AppClipboard.copy(img)
                     presentationMode.wrappedValue.dismiss()
                 }
             }
@@ -1472,8 +1472,7 @@ struct HadithShareSheet: View {
         let notes = options.note ? notes(book: book, hadiths: hadiths) : [:]
         let remembered = ActionMode.restored(defaults.string(forKey: HadithShareOptions.Key.actionMode) ?? ActionMode.image.rawValue)
         guard remembered == .image, hadiths.count <= imageHadithLimit else {
-            UIPasteboard.general.string = HadithShareText.compose(book: book, hadiths: hadiths, options: options, source: source, notes: notes)
-            CopyConfirmation.shared.show()
+            AppClipboard.copy(HadithShareText.compose(book: book, hadiths: hadiths, options: options, source: source, notes: notes), countsForReview: true)
             return
         }
         let face = Settings.IslamArabicFace(rawValue: defaults.string(forKey: HadithShareOptions.Key.fontFace) ?? "")
@@ -1484,8 +1483,7 @@ struct HadithShareSheet: View {
         shareImageQueue.async {
             let image: UIImage = autoreleasepool { HadithShareCard.compose(input) }
             DispatchQueue.main.async {
-                UIPasteboard.general.image = image
-                CopyConfirmation.shared.show()
+                AppClipboard.copy(image, countsForReview: true)
             }
         }
     }

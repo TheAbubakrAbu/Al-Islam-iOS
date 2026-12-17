@@ -73,38 +73,187 @@ final class BannerWindow {
     }
 }
 
-/// Copy completion feedback, including asynchronous image copies. Repeated copies restart the timer.
+// MARK: - Notices
+
+/// The app's one short answer at the top of the screen: "Copied", or what was just taken away with an
+/// Undo beside it. A window of its own, so it shows over whatever sheet or menu the action came from.
+/// A new notice replaces the one showing.
 @MainActor
-final class CopyConfirmation {
-    static let shared = CopyConfirmation()
-    private var dismissal: Task<Void, Never>?
-    private lazy var banner = BannerWindow {
-        VStack {
-            Label("Copied", systemImage: "checkmark.circle.fill")
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 18)
-                .padding(.vertical, 12)
-                .background(.regularMaterial, in: Capsule())
-                .accessibilityIdentifier("copyConfirmation")
-                .padding(.top, 8)
-            Spacer()
-        }
-        .frame(maxWidth: .infinity)
-        .allowsHitTesting(false)
+final class AppNotice: ObservableObject {
+    static let shared = AppNotice()
+    private init() {}
+
+    struct Notice: Identifiable {
+        let id: Int
+        let title: String
+        let systemImage: String
+        /// Puts back what was taken away. Nil for a notice that only says something.
+        var undo: (() -> Void)?
     }
 
-    func show() {
+    @Published private(set) var current: Notice?
+
+    private let window = BannerWindow { NoticeHost() }
+    private var count = 0
+    private var dismissal: Task<Void, Never>?
+
+    /// Something is on the clipboard (`AppClipboard`).
+    func copied() {
+        Settings.shared.hapticSuccess()
+        show(Notice(id: next(), title: String(localized: "Copied"), systemImage: "checkmark.circle.fill"))
+    }
+
+    /// Something the reader made was just deleted. `undo` puts it back, and is offered for a few seconds.
+    func removed(_ title: String, undo: @escaping () -> Void) {
+        show(Notice(id: next(), title: title, systemImage: "trash.fill", undo: undo))
+    }
+
+    /// The notice's Undo.
+    func undoCurrent() {
+        guard let undo = current?.undo else { return }
+        withAnimation(.easeInOut) { undo() }
+        Settings.shared.hapticSuccess()
+        show(Notice(id: next(), title: String(localized: "Restored"), systemImage: "arrow.uturn.backward.circle.fill"))
+    }
+
+    func dismiss() {
         dismissal?.cancel()
-        banner.present()
-        // Something was worth copying: a small win for the review prompt (AppReview.swift). Only
-        // remembered, because whoever copied it is about to paste it somewhere else.
-        AppReviewManager.shared.bank(.small)
-        UIAccessibility.post(notification: .announcement, argument: String(localized: "Copied"))
-        dismissal = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 1_600_000_000)
+        guard current != nil else { return }
+        current = nil
+        // Given up as the card starts to leave: the window outlives it by the length of its exit.
+        window.setInteractiveFrame(.zero)
+        dismissal = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 400_000_000)
             guard !Task.isCancelled else { return }
-            banner.dismiss()
+            self?.window.dismiss()
         }
+    }
+
+    /// The card reports where it is, so a tap on Undo reaches it and every other tap goes through.
+    func cardMoved(to frame: CGRect) {
+        window.setInteractiveFrame(current?.undo == nil ? .zero : frame)
+    }
+
+    private func next() -> Int {
+        count += 1
+        return count
+    }
+
+    private func show(_ notice: Notice) {
+        dismissal?.cancel()
+        window.present()
+        if notice.undo == nil { window.setInteractiveFrame(.zero) }
+        // A turn later when the window has only now gone up, so the card is seen arriving.
+        DispatchQueue.main.async { self.current = notice }
+
+        let canUndo = notice.undo != nil
+        UIAccessibility.post(notification: .announcement,
+                             argument: canUndo ? notice.title + ". " + String(localized: "Undo") : notice.title)
+        // An Undo is worth reading, then reaching for; with VoiceOver, finding.
+        let seconds: Double = canUndo ? (UIAccessibility.isVoiceOverRunning ? 20 : 5) : 1.6
+        dismissal = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.dismiss()
+        }
+    }
+}
+
+private struct NoticeHost: View {
+    @ObservedObject private var notices = AppNotice.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if let notice = notices.current {
+                NoticeCard(notice: notice)
+                    .id(notice.id)
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 16)
+        // Straight under the status bar, so it lines up with the title and buttons it covers.
+        .animation(.spring(response: 0.36, dampingFraction: 0.82), value: notices.current?.id)
+    }
+}
+
+private struct NoticeCard: View {
+    let notice: AppNotice.Notice
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var beat: CGFloat = 0
+
+    private var accent: Color { Settings.shared.accentColor.color }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: notice.systemImage)
+                .foregroundStyle(notice.undo == nil ? accent : .secondary)
+                .pulseBeat(beat, color: accent)
+                .accessibilityHidden(true)
+
+            Text(notice.title)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if notice.undo != nil {
+                Button {
+                    AppNotice.shared.undoCurrent()
+                } label: {
+                    Text("Undo")
+                        .foregroundStyle(accent)
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("noticeUndo")
+            }
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.leading, 18)
+        .padding(.trailing, notice.undo == nil ? 18 : 4)
+        .padding(.vertical, notice.undo == nil ? 12 : 2)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+        .softShadow(color: .black.opacity(0.16), radius: 12, y: 4)
+        .background(BannerFrameReporter { AppNotice.shared.cardMoved(to: $0) })
+        .gesture(DragGesture(minimumDistance: 8).onEnded { if $0.translation.height < -8 { AppNotice.shared.dismiss() } })
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(notice.undo == nil ? "copyConfirmation" : "undoNotice")
+        .onAppear {
+            // The pulse says "done", so only a notice of something done has one.
+            guard notice.undo == nil, !reduceMotion else { return }
+            withAnimation(.easeOut(duration: 0.45).delay(0.18)) { beat += 1 }
+        }
+    }
+}
+
+// MARK: - The clipboard
+
+/// Every Copy in the app, so every one of them answers (2026-12-16: about a hundred did not). Use this,
+/// never `UIPasteboard.general` by itself, except where the button says "Copied" on its own face.
+@MainActor
+enum AppClipboard {
+    /// - Parameter countsForReview: copying a passage of the Quran or a hadith is a small win for the
+    ///   review prompt (AppReview.swift). Only remembered, because whoever copied it is about to paste
+    ///   it somewhere else.
+    static func copy(_ text: String?, countsForReview: Bool = false) {
+        guard let text else { return }
+        UIPasteboard.general.string = text
+        answer(countsForReview)
+    }
+
+    static func copy(_ image: UIImage?, countsForReview: Bool = false) {
+        guard let image else { return }
+        UIPasteboard.general.image = image
+        answer(countsForReview)
+    }
+
+    private static func answer(_ countsForReview: Bool) {
+        if countsForReview { AppReviewManager.shared.bank(.small) }
+        AppNotice.shared.copied()
     }
 }
 

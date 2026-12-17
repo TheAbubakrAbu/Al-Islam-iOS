@@ -282,7 +282,7 @@ Since 2026-12-01 the Islamic Journal is in Worship & Remembrance in every app
 Dhikr and Tasbih, then the 99 Names, the journal and the phone's Rakah Counter
 (`RakahCounterPhoneView`, iPhone/Islam/Dua/RakahCounterPhoneView.swift, which the companion apps need
 in their targets too). The Names and the journal were full rows until then; `fullRowResources` now
-holds only the Qiraat Explorer. Arabic Practice joined Quran & Arabic
+holds only the Qiraat Explorer. Arabic Practice joined Arabic & Tajweed
 the same day, after Arabic Alphabet (the alphabet's practice shelf, moved out as Arabic Grammar was).
 Al-Islam's section is then two rows of three: Arabic Alphabet, Arabic Practice, Arabic Grammar, then
 Quran Words, Tajweed Foundations, Tajweed Course. Al-Adhan's (Learn until 2026-11-25) is a row of
@@ -292,7 +292,7 @@ Arabic's full row in Al-Islam and its third tile in Al-Adhan. Keep this
 synchronized if the companion Islam resource catalog is copied or regenerated. A count that is
 not a multiple of three closes its grid with a row of two, or one full row (`resourceRows`);
 Faith & Knowledge draws its last four as two rows of two (`IslamDestination.pairedResources`).
-The Qiraat Explorer is Quran & Arabic's last full row while Show Riwayah / Qiraah is on
+The Qiraat Explorer is Arabic & Tajweed's last full row while Show Riwayah / Qiraah is on
 (`IslamDestination.showsQiraatExplorer`, since 2026-11-30), only where the Quran ships: it is
 never listed in Al-Adhan.
 
@@ -400,7 +400,7 @@ differences: Al-Quran 4 CONFLICT / 4 MERGE (Globals, Settings, CreditsView, Sunn
   Abu's own 2026-10-14 sibling gate used (both siblings skipped the question at first launch).
 - `IslamView.swift`: `bannerResources` and `closingRowResources` followed `TajweedLessonsStore.isBundled`
   until 2026-11-25; both are gone. `IslamDestination.group` follows it now: without the course (Al-Adhan)
-  the journal is a Quran & Arabic tile, per "Target-specific navigation chrome" above.
+  the journal is a Arabic & Tajweed tile, per "Target-specific navigation chrome" above.
 - `NamesDepth.swift`: the verse list is `#if HAS_QURAN`, with Al-Adhan's by-reference rows as the `#else`.
 - `StudyKit.swift`: the unused `withAnimation` result (an old warning in all three apps).
 

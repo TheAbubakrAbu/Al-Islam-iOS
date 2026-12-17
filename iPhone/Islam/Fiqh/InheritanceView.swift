@@ -729,6 +729,19 @@ struct InheritanceCalculatorView: View {
                 }
                 #endif
                 if shows("shares") { resultSection }
+                #if os(iOS)
+                // After the answer, which comes first on a calculator.
+                if shows("pictures") {
+                    InPicturesSection {
+                        NavigationLink(destination: LazyDestination { InheritancePicturesView(family: counts) }) {
+                            PictureDoorLabel(title: String(localized: "Inheritance in Pictures"),
+                                             caption: String(localized: "A family tree that divides the estate as you tap, the six shares, and what is paid first")) {
+                                FamilyTreePlate()
+                            }
+                        }
+                    }
+                }
+                #endif
                 if shows("estate") { estateSection }
                 if shows("heirs") {
                 heirSection(String(localized: "SPOUSE"), icon: "heart", heirs: [.husband, .wives])
@@ -1111,7 +1124,7 @@ struct InheritanceCalculatorView: View {
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = shareLine(award)
+                AppClipboard.copy(shareLine(award))
             } label: {
                 Label("Copy Share", systemImage: "doc.on.doc")
             }
@@ -1181,7 +1194,7 @@ struct InheritanceCalculatorView: View {
             ArticleLead(Self.scopeLead, eyebrow: String(localized: "IN SHORT"))
 
             Text(verbatim: Self.scopeBarriers.localizedDigits)
-                .font(.body)
+                .font(.prose)
                 .fixedSize(horizontal: false, vertical: true)
 
             ArticleCallout(paragraphs: [Self.scopeCaution], title: String(localized: "Not a Fatwa"),

@@ -76,6 +76,17 @@ enum Muqattaat {
         68: [1: ["ن"]],
     ]
 
+    /// The 29 openings in the mushaf's order: the surah, the ayahs its letters fill or begin, and the
+    /// letters in order. Ash-Shura's two ayahs read as one opening (Ḥā Mīm, ʿAyn Sīn Qāf), as the
+    /// Quran in Numbers page counts them.
+    static var openings: [(surah: Int, ayahs: [Int], letters: [Character])] {
+        lettersBySurahAyah.keys.sorted().map { surah in
+            let byAyah = lettersBySurahAyah[surah] ?? [:]
+            let ayahs = byAyah.keys.sorted()
+            return (surah, ayahs, ayahs.flatMap { byAyah[$0] ?? [] })
+        }
+    }
+
     // Combining marks (kept explicit so the vocalization is unambiguous).
     private static let fatha  = "\u{064E}"
     private static let kasra  = "\u{0650}"

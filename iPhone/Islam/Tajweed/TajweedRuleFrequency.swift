@@ -140,7 +140,7 @@ private struct TajweedRuleFrequencyRow: View {
                 .tint(color)
             HStack {
                 Text(rule.category.arabicTitle)
-                    .font(.caption)
+                    .arabicName(.caption)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 Text("\(rule.count.formatted()) marks")

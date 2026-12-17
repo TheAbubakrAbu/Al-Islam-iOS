@@ -57,7 +57,7 @@ struct EmptyStateView: View {
         Group {
             switch size {
             case .row:
-                HStack(spacing: 12) {
+                HStack(spacing: WatchMetric.pick(12, watch: 7)) {
                     PlaceholderSymbol(symbol: symbol, tint: color, size: .row)
                     words(alignment: .leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -129,7 +129,10 @@ struct LoadingStateView: View {
             switch size {
             case .row:
                 HStack(spacing: 12) {
+                    // The wrist has room for the spinner and its words.
+                    #if os(iOS)
                     PlaceholderSymbol(symbol: symbol, tint: color, size: .row, pulses: true)
+                    #endif
                     spinnerLine
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -150,6 +153,10 @@ struct LoadingStateView: View {
         HStack(spacing: 8) {
             ProgressView()
                 .controlSize(.small)
+                #if os(watchOS)
+                // It takes all the width it is offered there.
+                .frame(width: 18, height: 18)
+                #endif
             if let message {
                 message
                     .font(size == .page ? .subheadline : .footnote)

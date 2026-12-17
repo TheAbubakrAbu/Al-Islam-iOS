@@ -43,28 +43,6 @@ func ayahSheetCounterpartTitle(surahNumber: Int, ayahNumber: Int, endAyah: Int? 
     return "\(surah.nameArabic) \(arabicIndic)"
 }
 
-/// The English translation currently being shown, by name - so ayah sheets can mention it consistently.
-/// Mirrors the reader's own precedence (Saheeh unless only Mustafa is enabled).
-func currentTranslationDisplayName() -> String {
-    let settings = Settings.shared
-    return (settings.showEnglishSaheeh || !settings.showEnglishMustafa)
-        ? "Saheeh International"
-        : "Clear Quran (Mustafa Khattab)"
-}
-
-/// The ayah's text in the currently-shown English translation (same precedence as the name above), or nil
-/// when translations don't apply (non-Hafs display) or the text is empty. This is what ayah sheets show
-/// under the reference - the actual translation, not just its name.
-func currentTranslationText(for ayah: Ayah) -> String? {
-    let settings = Settings.shared
-    guard settings.isHafsDisplay else { return nil }
-    let text = (settings.showEnglishSaheeh || !settings.showEnglishMustafa)
-        ? ayah.textEnglishSaheeh
-        : ayah.textEnglishMustafa
-    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-    return trimmed.isEmpty ? nil : trimmed
-}
-
 #if os(iOS)
 extension AyahHighlightColor {
     /// The swatch as a real image rather than a tinted SF Symbol: a menu forces its own tint onto symbol
@@ -1044,7 +1022,7 @@ struct AyahContextMenuModifier<Attachment: MenuAttachment>: ViewModifier {
     }
 
     private func removeNote() {
-        settings.removeBookmarkNote(surah: surah, ayah: ayah)
+        settings.removeBookmarkNoteWithUndo(surah: surah, ayah: ayah)
     }
 
     @State private var confirmDeleteForever = false
@@ -2091,6 +2069,15 @@ struct SelectAyahTextSheet: View {
                         )
                     }
 
+                    if let other = settings.otherMeaning(surah: surah.id, ayah: hafsAyah.id) {
+                        selectableBlock(
+                            title: other.name.localizedUppercase,
+                            text: other.text,
+                            font: .system(size: settings.englishFontSize),
+                            isArabic: false
+                        )
+                    }
+
                     if !hafsAyah.textEnglishSaheeh.isEmpty {
                         selectableBlock(
                             title: "SAHEEH INTERNATIONAL",
@@ -2194,8 +2181,8 @@ struct SelectAyahTextSheet: View {
                 isArabic: isArabic,
                 lineSpacing: isArabic ? 8 : 2
             )
-            // The transliteration and the translations read left to right in the Arabic interface.
-            .leftToRightContent(!isArabic)
+            // The transliteration and the translations keep their own direction in the Arabic interface.
+            .contentDirection(of: text, applies: !isArabic)
             .padding(.vertical, 4)
         } header: {
             HStack {

@@ -206,7 +206,7 @@ final class QuranTestMode: ObservableObject {
     func hides(pageLanguage language: MushafPageLanguage) -> Bool {
         switch language {
         case .arabic, .transliteration: return true
-        case .clearQuran, .saheeh: return settings.quranTestHiding == .everything
+        case .clearQuran, .saheeh, .translation: return settings.quranTestHiding == .everything
         case .pdf: return false
         }
     }

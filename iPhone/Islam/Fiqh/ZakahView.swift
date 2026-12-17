@@ -180,7 +180,7 @@ struct ZakahCalculatorView: View {
                 if shows("result") {
                     ResourceHeroSection(ResourceHero(
                         eyebrow: String(localized: "THE THIRD PILLAR"),
-                        systemImage: "percent",
+                        systemImage: "chart.pie.fill",
                         headline: String(localized: "Take, [O, Muhammad], from their wealth a charity by which you purify them and cause them increase."),
                         source: String(localized: "Quran 9:103"),
                         message: String(localized: "Enter what you own and what you owe. The calculator weighs it against the niSaab and works out what is due, with zakaat al-fiTr beside it."),
@@ -200,6 +200,19 @@ struct ZakahCalculatorView: View {
                 if shows("nisab") { nisabSection }
                 if shows("year") { yearSection }
                 if shows("fitr") { fitrDoorSection }
+                #if os(iOS)
+                // After the figures, which come first on a calculator.
+                if shows("pictures") {
+                    InPicturesSection {
+                        NavigationLink(destination: LazyDestination { ZakahPicturesView() }) {
+                            PictureDoorLabel(title: String(localized: "Zakaah in Pictures"),
+                                             caption: String(localized: "Out of every forty, the niSaab to size, the eight it goes to, and what a herd owes")) {
+                                FortyCoinsPlate()
+                            }
+                        }
+                    }
+                }
+                #endif
                 if shows("other") { otherZakahSection }
                 if shows("notes") { notesSection }
 
@@ -409,7 +422,7 @@ struct ZakahCalculatorView: View {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = formatted(zakahDue)
+                    AppClipboard.copy(formatted(zakahDue))
                 } label: {
                     Label("Copy Amount", systemImage: "doc.on.doc")
                 }
@@ -518,11 +531,46 @@ struct ZakahCalculatorView: View {
                         }
                     }
                 }
+                .dataChartScrub { proxy, location in
+                    wealthPoint(proxy, at: location, parts: parts, own: own, left: left)
+                }
                 .frame(height: debtsDue > 0 ? 130 : 84)
 
                 wealthLegend(parts)
             }
         }
+    }
+
+    /// What the finger is over: the niSaab's line when it is close to it, else the kind of wealth under
+    /// it on the top bar, or the whole of the bar after the debts.
+    private func wealthPoint(_ proxy: ChartProxy, at location: CGPoint, parts: [WealthPart],
+                             own: String, left: String) -> DataScrubPoint? {
+        if knowsNisab, let line = proxy.position(forX: nisabValue), abs(line - location.x) < 10 {
+            return DataScrubPoint(id: "nisab", x: line,
+                                  callout: DataCallout(nil, lines: [DataCallout.Line(label: String(localized: "NiSaab"),
+                                                                                     value: formatted(nisabValue))]))
+        }
+        if debtsDue > 0, proxy.value(atY: location.y, as: String.self) == left {
+            guard let middle = proxy.position(forX: netWealth / 2) else { return nil }
+            return DataScrubPoint(id: "left", x: middle,
+                                  callout: DataCallout(nil, lines: [DataCallout.Line(label: left, value: formatted(netWealth),
+                                                                                     color: Color.primary.opacity(0.45))]))
+        }
+        // The kinds run end to end in their order: the one whose stretch holds the finger's amount.
+        guard let amount = proxy.value(atX: location.x, as: Double.self), !parts.isEmpty else { return nil }
+        var start = 0.0
+        var found = (part: parts[parts.count - 1], start: parts.dropLast().reduce(0) { $0 + $1.value })
+        for part in parts {
+            if amount < start + part.value {
+                found = (part, start)
+                break
+            }
+            start += part.value
+        }
+        guard let middle = proxy.position(forX: found.start + found.part.value / 2) else { return nil }
+        return DataScrubPoint(id: found.part.id, x: middle,
+                              callout: DataCallout(own, lines: [DataCallout.Line(label: found.part.name, value: formatted(found.part.value),
+                                                                                 color: DataPalette.categorical(found.part.kind))]))
     }
 
     private func rowName(_ name: String) -> some View {
@@ -621,7 +669,7 @@ struct ZakahCalculatorView: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text(verbatim: Self.notesSides)
-                    .font(.body)
+                    .font(.prose)
                     .fixedSize(horizontal: false, vertical: true)
 
                 ForEach(Self.notesPositions, id: \.self) { position in

@@ -569,7 +569,7 @@ private struct HijriEventRow: View {
     private func copyButton(_ title: String, value: String) -> some View {
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = value
+            AppClipboard.copy(value)
         } label: {
             Label(title, systemImage: "doc.on.doc")
         }

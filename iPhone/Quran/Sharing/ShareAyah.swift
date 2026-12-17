@@ -163,6 +163,7 @@ struct ShareAyahSheet: View {
     @AppStorage("copyAyahTransliteration") private var storedCopyTransliteration = false
     @AppStorage("copyAyahEnglishSaheeh") private var storedCopyEnglishSaheeh = false
     @AppStorage("copyAyahEnglishMustafa") private var storedCopyEnglishMustafa = false
+    @AppStorage("copyAyahOtherTranslation") private var storedCopyOther = true
     /// The image card's design (see `ShareBackdrop`); Copy Image from the actions sheet follows it.
     @AppStorage(ShareBackdrop.storageKey) private var storedBackdrop = ShareBackdrop.classic.rawValue
     @State private var actionMode: ActionMode = .image
@@ -297,6 +298,7 @@ struct ShareAyahSheet: View {
         transliteration: Bool? = nil,
         englishSaheeh: Bool? = nil,
         englishMustafa: Bool? = nil,
+        other: Bool? = nil,
         includeQiraah: Bool? = nil,
         shareArabicFont: String? = nil,
         cleanArabic: Bool? = nil,
@@ -309,6 +311,7 @@ struct ShareAyahSheet: View {
             transliteration: transliteration ?? shareSettings.transliteration,
             englishSaheeh: englishSaheeh ?? shareSettings.englishSaheeh,
             englishMustafa: englishMustafa ?? shareSettings.englishMustafa,
+            other: other ?? shareSettings.other,
             includeQiraah: includeQiraah ?? shareSettings.includeQiraah,
             shareArabicFont: shareArabicFont ?? shareSettings.shareArabicFont,
             cleanArabic: cleanArabic ?? shareSettings.cleanArabic,
@@ -501,7 +504,7 @@ struct ShareAyahSheet: View {
 
         // Transliteration (always offered; the text itself follows Hafs numbering)
         if shareSettings.transliteration {
-            let trLabelName = (!shareSettings.englishSaheeh && !shareSettings.englishMustafa)
+            let trLabelName = !shareSettings.anyTranslation
                 ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish)
                 : surah.nameTransliteration
 
@@ -516,8 +519,7 @@ struct ShareAyahSheet: View {
         }
 
         // English
-        let wantsAnyEnglish = shareSettings.englishSaheeh || shareSettings.englishMustafa
-        if wantsAnyEnglish {
+        if shareSettings.anyTranslation {
             let headerName = (!shareSettings.transliteration)
                 ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish)
                 : surah.nameEnglish
@@ -528,21 +530,7 @@ struct ShareAyahSheet: View {
                 s += "[\(headerName) \(surah.id):\(hafsAyah.id)]\n"
             }
 
-            if shareSettings.englishSaheeh {
-                if settings.showAyahInformation {
-                    s += "- Saheeh International\n"
-                }
-
-                s += settings.showAyahInformation ? hafsAyah.textEnglishSaheeh : "\(hafsAyah.textEnglishSaheeh) (\(hafsAyah.id))"
-            }
-
-            if shareSettings.englishMustafa {
-                if shareSettings.englishSaheeh { s += "\n\n" }
-                if settings.showAyahInformation {
-                    s += "- Mustafa Khattab\n"
-                }
-                s += settings.showAyahInformation ? hafsAyah.textEnglishMustafa : "\(hafsAyah.textEnglishMustafa) (\(hafsAyah.id))"
-            }
+            s += Self.translationBlocks(of: hafsAyah, surah: surah.id, shareSettings: shareSettings, settings: settings)
         }
 
         // Note
@@ -743,6 +731,7 @@ struct ShareAyahSheet: View {
                     transliteration: shareSettings.transliteration,
                     englishSaheeh: shareSettings.englishSaheeh,
                     englishMustafa: shareSettings.englishMustafa,
+                    other: shareSettings.other,
                     includeQiraah: shareSettings.includeQiraah,
                     shareArabicFont: normalizedFont,
                     cleanArabic: shareSettings.cleanArabic,
@@ -935,6 +924,7 @@ struct ShareAyahSheet: View {
                     transliteration: storedCopyTransliteration,
                     englishSaheeh: storedCopyEnglishSaheeh,
                     englishMustafa: storedCopyEnglishMustafa,
+                    other: storedCopyOther && settings.otherTranslation != nil,
                     includeQiraah: settings.showQiraahDetails ? resolvedIncludeRiwayah(for: shareQiraah) : false,
                     shareArabicFont: font,
                     cleanArabic: settings.cleanArabicText,
@@ -1030,10 +1020,10 @@ struct ShareAyahSheet: View {
         ShareStyleRow(selection: $storedBackdrop)
     }
 
-    /// How many of the four parts (Arabic, transliteration, the two translations) are on. The last
+    /// How many of the parts (Arabic, transliteration, each translation) are on. The last
     /// one on stays on: a card or a text of nothing is not a share.
     private var includedPartCount: Int {
-        [shareSettings.arabic, shareSettings.transliteration, shareSettings.englishSaheeh, shareSettings.englishMustafa]
+        [shareSettings.arabic, shareSettings.transliteration, shareSettings.englishSaheeh, shareSettings.englishMustafa, shareSettings.other]
             .filter { $0 }.count
     }
 
@@ -1114,8 +1104,20 @@ struct ShareAyahSheet: View {
             ))
             .toggleStyle(.automatic)
             .disabled(shareSettings.englishMustafa && includedPartCount == 1)
+            // The one in another language, once its reader has chosen it (Quran Settings, Other Languages).
+            if let chosen = settings.otherTranslation?.info {
+                Toggle(chosen.displayName, isOn: Binding(
+                    get: { shareSettings.other },
+                    set: { on in
+                        storedCopyOther = on
+                        withAnimation(.easeInOut) { shareSettings = updatedShareSettings(other: on) }
+                    }
+                ))
+                .toggleStyle(.automatic)
+                .disabled(shareSettings.other && includedPartCount == 1)
+            }
         } label: {
-            ShareIncludeChipLabel(title: "Translation", isOn: shareSettings.englishSaheeh || shareSettings.englishMustafa, isMenu: true)
+            ShareIncludeChipLabel(title: "Translation", isOn: shareSettings.anyTranslation, isMenu: true)
         }
         .fixedMenuOrder()
         .modifier(ShareMenuStaysOpen())
@@ -1137,7 +1139,7 @@ struct ShareAyahSheet: View {
             // With a transliteration or a translation in it the preview reads left to
             // right in the Arabic interface too, as the shared text does; Arabic alone
             // follows the interface.
-            .leftToRightContent(shareSettings.transliteration || shareSettings.englishSaheeh || shareSettings.englishMustafa)
+            .leftToRightContent(shareSettings.transliteration || shareSettings.anyTranslation)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(18)
             .contentSurface(cornerRadius: 22)
@@ -1153,12 +1155,12 @@ struct ShareAyahSheet: View {
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = shareText
+                AppClipboard.copy(shareText)
             } label: { Label("Copy Text", systemImage: "doc.on.doc") }
             if let image {
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.image = image
+                    AppClipboard.copy(image)
                 } label: { Label("Copy Image", systemImage: "doc.on.doc.fill") }
             }
         }
@@ -1205,20 +1207,20 @@ struct ShareAyahSheet: View {
 
         switch actionMode {
         case .link:
-            UIPasteboard.general.string = shareLink.url.absoluteString
+            AppClipboard.copy(shareLink.url.absoluteString)
             closeAfterSharing()
         case .text:
-            UIPasteboard.general.string = shareText
+            AppClipboard.copy(shareText)
             closeAfterSharing()
         case .image:
             // Not while a render is in flight: the image on screen then predates the last toggle, and
             // the fresh render below supersedes the one running.
             if !isGeneratingImage, let img = generatedImage {
-                UIPasteboard.general.image = img
+                AppClipboard.copy(img)
                 closeAfterSharing()
             } else {
                 generatePreviewImage { img in
-                    UIPasteboard.general.image = img
+                    AppClipboard.copy(img)
                     closeAfterSharing()
                 }
             }
@@ -1374,6 +1376,7 @@ extension ShareAyahSheet {
             transliteration: settings.copyAyahTransliteration,
             englishSaheeh: settings.copyAyahEnglishSaheeh,
             englishMustafa: settings.copyAyahEnglishMustafa,
+            other: settings.copyAyahOtherTranslation && settings.otherTranslation != nil,
             includeQiraah: includeRiwayah,
             shareArabicFont: Settings.normalizedArabicFontName(shareFont.isEmpty ? settings.fontArabic : shareFont),
             cleanArabic: settings.cleanArabicText,
@@ -1409,12 +1412,10 @@ extension ShareAyahSheet {
 
         switch actionMode {
         case .link:
-            UIPasteboard.general.string = AppLink.ayah(surah: surah.id, ayah: ayah.id).url.absoluteString
-            CopyConfirmation.shared.show()
+            AppClipboard.copy(AppLink.ayah(surah: surah.id, ayah: ayah.id).url.absoluteString, countsForReview: true)
         case .text:
             let text = buildShareText(surah: surah, ayah: ayah, hafsAyah: hafsAyah, shareSettings: shareSettings, settings: settings, includeNote: includeNote, noteText: noteText)
-            UIPasteboard.general.string = text
-            CopyConfirmation.shared.show()
+            AppClipboard.copy(text, countsForReview: true)
         case .image:
             // UIScreen.main is main-thread-only; capture the width here (still on main) for the queue below.
             // Same phone-like clamp as the share-sheet render - see `ShareAyahRender.maxImageWidth`.
@@ -1426,8 +1427,7 @@ extension ShareAyahSheet {
                                       includeNote: includeNote, noteText: noteText, screenWidth: screenWidth,
                                       backdrop: .stored)
                 DispatchQueue.main.async {
-                    UIPasteboard.general.image = img
-                    CopyConfirmation.shared.show()
+                    AppClipboard.copy(img, countsForReview: true)
                 }
             }
         }
@@ -1461,6 +1461,7 @@ extension ShareAyahSheet {
             transliteration: settings.copyAyahTransliteration,
             englishSaheeh: settings.copyAyahEnglishSaheeh,
             englishMustafa: settings.copyAyahEnglishMustafa,
+            other: settings.copyAyahOtherTranslation && settings.otherTranslation != nil,
             includeQiraah: includeRiwayah,
             shareArabicFont: Settings.normalizedArabicFontName(shareFont.isEmpty ? settings.fontArabic : shareFont),
             cleanArabic: settings.cleanArabicText,
@@ -1470,9 +1471,8 @@ extension ShareAyahSheet {
         let remembered = ActionMode.restored(UserDefaults.standard.string(forKey: copyActionModeKey) ?? ActionMode.image.rawValue)
         let asImage = remembered == .image && sorted.count <= imageAyahLimit
         guard asImage else {
-            UIPasteboard.general.string = multiShareText(entries: entries, shareSettings: shareSettings, settings: settings,
-                                                         includeRiwayah: includeRiwayah, riwayahTag: entries[0].arabicQiraah)
-            CopyConfirmation.shared.show()
+            AppClipboard.copy(multiShareText(entries: entries, shareSettings: shareSettings, settings: settings,
+                                                         includeRiwayah: includeRiwayah, riwayahTag: entries[0].arabicQiraah), countsForReview: true)
             return
         }
         let screenWidth = min(UIScreen.main.bounds.width, ShareAyahRender.maxImageWidth)
@@ -1480,8 +1480,7 @@ extension ShareAyahSheet {
             let image = composeCard(entries: entries, shareSettings: shareSettings, settings: settings, qiraah: qiraah,
                                     includeNote: false, noteText: nil, screenWidth: screenWidth, backdrop: .stored)
             DispatchQueue.main.async {
-                UIPasteboard.general.image = image
-                CopyConfirmation.shared.show()
+                AppClipboard.copy(image, countsForReview: true)
             }
         }
     }
@@ -1522,24 +1521,15 @@ extension ShareAyahSheet {
             appendBlock(label: header, text: settings.showAyahInformation ? arabicText : "\(arabicText) \(AyahNumberGlue.number(ayah.id))")
         }
         if shareSettings.transliteration {
-            let trLabelName = (!shareSettings.englishSaheeh && !shareSettings.englishMustafa) ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish) : surah.nameTransliteration
+            let trLabelName = !shareSettings.anyTranslation ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish) : surah.nameTransliteration
             let header: String? = settings.showAyahInformation ? "[\(trLabelName) \(surah.id):\(hafsAyah.id)]" : nil
             appendBlock(label: header, text: settings.showAyahInformation ? hafsAyah.textTransliteration : "\(hafsAyah.textTransliteration) (\(hafsAyah.id))")
         }
-        let wantsAnyEnglish = shareSettings.englishSaheeh || shareSettings.englishMustafa
-        if wantsAnyEnglish {
+        if shareSettings.anyTranslation {
             let headerName = (!shareSettings.transliteration) ? combinedName(translit: surah.nameTransliteration, english: surah.nameEnglish) : surah.nameEnglish
             sepIfNeeded()
             if settings.showAyahInformation { s += "[\(headerName) \(surah.id):\(hafsAyah.id)]\n" }
-            if shareSettings.englishSaheeh {
-                if settings.showAyahInformation { s += "- Saheeh International\n" }
-                s += settings.showAyahInformation ? hafsAyah.textEnglishSaheeh : "\(hafsAyah.textEnglishSaheeh) (\(hafsAyah.id))"
-            }
-            if shareSettings.englishMustafa {
-                if shareSettings.englishSaheeh { s += "\n\n" }
-                if settings.showAyahInformation { s += "- Mustafa Khattab\n" }
-                s += settings.showAyahInformation ? hafsAyah.textEnglishMustafa : "\(hafsAyah.textEnglishMustafa) (\(hafsAyah.id))"
-            }
+            s += translationBlocks(of: hafsAyah, surah: surah.id, shareSettings: shareSettings, settings: settings)
         }
         if includeNote, let note = noteText { appendBlock(label: String(localized: "Note"), text: note) }
         if shareSettings.includeQiraah {
@@ -1587,9 +1577,8 @@ extension ShareAyahSheet {
         let groups = Self.surahGroups(entries)
         let single = entries.count == 1
         let showsInfo = settings.showAyahInformation
-        let wantsEnglish = shareSettings.englishSaheeh || shareSettings.englishMustafa
-        let bothEnglish = shareSettings.englishSaheeh && shareSettings.englishMustafa
-        let anyLatin = shareSettings.transliteration || wantsEnglish
+        let translations = shareSettings.translations(settings)
+        let anyLatin = shareSettings.transliteration || !translations.isEmpty
 
         // --- The column
         let iPhoneCanvasCap: CGFloat = 500
@@ -1652,8 +1641,7 @@ extension ShareAyahSheet {
         // several ayahs, it is set left, where the eye can find the next line.
         let longestLatin = entries.map { entry in
             max(shareSettings.transliteration ? entry.hafsAyah.textTransliteration.count : 0,
-                shareSettings.englishSaheeh ? entry.hafsAyah.textEnglishSaheeh.count : 0,
-                shareSettings.englishMustafa ? entry.hafsAyah.textEnglishMustafa.count : 0)
+                translations.map { $0.text(entry.surah.id, entry.hafsAyah).count }.max() ?? 0)
         }.max() ?? 0
         let centersLatin = single && longestLatin <= 280 && (noteText.map { !includeNote || $0.count <= 280 } ?? true)
         let latinAlignment: NSTextAlignment = centersLatin ? .center : .left
@@ -1776,15 +1764,11 @@ extension ShareAyahSheet {
 
         // The translations, parted from what is recited by the rule. A translator is named over
         // its lines only where the citation cannot name it: two translations, or several surahs.
-        if wantsEnglish {
+        if !translations.isEmpty {
             if !pieces.isEmpty { add(.rule, gap: 18) }
-            var translations: [(name: String, text: (Ayah) -> String)] = []
-            if shareSettings.englishSaheeh {
-                translations.append((name: "Saheeh International", text: { $0.textEnglishSaheeh }))
-            }
-            if shareSettings.englishMustafa {
-                translations.append((name: "Clear Quran (Mustafa Khattab)", text: { $0.textEnglishMustafa }))
-            }
+            // Urdu, Persian and their kin: set from the right, like the Arabic over them.
+            let rightToLeftParagraph = paragraph(centersLatin ? .center : .right, .rightToLeft, lineSpacing: 3,
+                                                 paragraphSpacing: single ? 0 : 6)
             for group in groups {
                 var gap: CGFloat = 18
                 if showsInfo, groups.count > 1 {
@@ -1792,14 +1776,16 @@ extension ShareAyahSheet {
                     gap = 6
                 }
                 for translation in translations {
-                    if showsInfo, bothEnglish || groups.count > 1 {
+                    if showsInfo, translations.count > 1 || groups.count > 1 {
                         addText(kicker(translation.name), gap: gap)
                         gap = 5
                     }
                     let lines: String = single
-                        ? (showsInfo ? translation.text(first.hafsAyah) : "\(translation.text(first.hafsAyah)) (\(first.hafsAyah.id))")
-                        : group.entries.map { "\($0.hafsAyah.id). \(translation.text($0.hafsAyah))" }.joined(separator: "\n")
-                    addText(words(lines, bodyAttr), gap: gap)
+                        ? translation.alone(surah: first.surah.id, ayah: first.hafsAyah, numbered: !showsInfo)
+                        : group.entries.map { translation.numbered(surah: group.surah.id, ayah: $0.hafsAyah) }.joined(separator: "\n")
+                    var attributes = bodyAttr
+                    if translation.isRightToLeft { attributes[.paragraphStyle] = rightToLeftParagraph }
+                    addText(words(lines, attributes), gap: gap)
                     gap = 18
                 }
             }
@@ -1819,9 +1805,7 @@ extension ShareAyahSheet {
             addText(NSAttributedString(string: "\(latinName(group.surah)) \(reference(group))", attributes: citationAttr), gap: 20)
             var details: [String] = []
             if !group.surah.nameEnglish.isEmpty, group.surah.nameEnglish != latinName(group.surah) { details.append(group.surah.nameEnglish) }
-            if wantsEnglish, !bothEnglish {
-                details.append(shareSettings.englishSaheeh ? "Saheeh International" : "Clear Quran (Mustafa Khattab)")
-            }
+            if translations.count == 1 { details.append(translations[0].name) }
             if !details.isEmpty {
                 addText(NSAttributedString(string: details.joined(separator: "  ·  "), attributes: captionAttr), gap: 3)
             }
@@ -1938,7 +1922,7 @@ extension ShareAyahSheet {
         if shareSettings.transliteration {
             for group in groups {
                 sepIfNeeded()
-                let name = (!shareSettings.englishSaheeh && !shareSettings.englishMustafa)
+                let name = !shareSettings.anyTranslation
                     ? combinedName(translit: group.surah.nameTransliteration, english: group.surah.nameEnglish)
                     : group.surah.nameTransliteration
                 if settings.showAyahInformation {
@@ -1948,7 +1932,7 @@ extension ShareAyahSheet {
             }
         }
 
-        if shareSettings.englishSaheeh || shareSettings.englishMustafa {
+        if shareSettings.anyTranslation {
             for group in groups {
                 sepIfNeeded()
                 let name = (!shareSettings.transliteration)
@@ -1957,15 +1941,10 @@ extension ShareAyahSheet {
                 if settings.showAyahInformation {
                     s += "[\(name) \(group.surah.id):\(referenceLabel(ayahIDs: group.entries.map { $0.hafsAyah.id }))]\n"
                 }
-                if shareSettings.englishSaheeh {
-                    if settings.showAyahInformation { s += "- Saheeh International\n" }
-                    s += group.entries.map { "\($0.hafsAyah.id). \($0.hafsAyah.textEnglishSaheeh)" }.joined(separator: "\n")
-                }
-                if shareSettings.englishMustafa {
-                    if shareSettings.englishSaheeh { s += "\n\n" }
-                    if settings.showAyahInformation { s += "- Mustafa Khattab\n" }
-                    s += group.entries.map { "\($0.hafsAyah.id). \($0.hafsAyah.textEnglishMustafa)" }.joined(separator: "\n")
-                }
+                s += shareSettings.translations(settings).map { translation in
+                    (settings.showAyahInformation ? "- \(translation.label)\n" : "")
+                        + group.entries.map { translation.numbered(surah: group.surah.id, ayah: $0.hafsAyah) }.joined(separator: "\n")
+                }.joined(separator: "\n\n")
             }
         }
 
@@ -1990,6 +1969,59 @@ extension ShareAyahSheet {
 
 // The include chip (`ShareIncludeChipLabel`), the style row and the card preview are in
 // iPhone/Helpers/UI/ShareSupport.swift; the card's pieces and its composer in ShareCard.swift.
+
+/// One translation a share includes: the text, the card and the range all read this one list, so a
+/// translation is added in one place.
+struct ShareTranslation {
+    /// On the card, and over its lines in the text.
+    let name: String
+    let label: String
+    var isRightToLeft = false
+    /// Its text already says which ayah it is.
+    var carriesNumber = false
+    let text: (_ surah: Int, _ ayah: Ayah) -> String
+
+    /// Its line among several ayahs: "255. Allah, there is no deity except Him".
+    func numbered(surah: Int, ayah: Ayah) -> String {
+        carriesNumber ? text(surah, ayah) : "\(ayah.id). \(text(surah, ayah))"
+    }
+
+    /// The ayah by itself, its number after it where nothing else on the share gives the reference.
+    func alone(surah: Int, ayah: Ayah, numbered: Bool) -> String {
+        numbered && !carriesNumber ? "\(text(surah, ayah)) (\(ayah.id))" : text(surah, ayah)
+    }
+}
+
+extension ShareSettings {
+    var anyTranslation: Bool { englishSaheeh || englishMustafa || other }
+
+    /// The included translations in the order they are written.
+    func translations(_ settings: Settings) -> [ShareTranslation] {
+        var list: [ShareTranslation] = []
+        if englishSaheeh {
+            list.append(ShareTranslation(name: "Saheeh International", label: "Saheeh International") { $1.textEnglishSaheeh })
+        }
+        if englishMustafa {
+            list.append(ShareTranslation(name: "Clear Quran (Mustafa Khattab)", label: "Mustafa Khattab") { $1.textEnglishMustafa })
+        }
+        if other, let (info, text) = settings.otherTranslation {
+            // With its source: QuranEnc asks to be named wherever its text goes.
+            list.append(ShareTranslation(name: info.creditLine, label: info.creditLine, isRightToLeft: info.isRightToLeft,
+                                         carriesNumber: info.carriesAyahNumbers) { text.text(surah: $0, ayah: $1.id) ?? "" })
+        }
+        return list
+    }
+}
+
+extension ShareAyahSheet {
+    /// One ayah's translations in the shared text, each under its translator's name.
+    static func translationBlocks(of ayah: Ayah, surah: Int, shareSettings: ShareSettings, settings: Settings) -> String {
+        let informs = settings.showAyahInformation
+        return shareSettings.translations(settings).map { translation in
+            (informs ? "- \(translation.label)\n" : "") + translation.alone(surah: surah, ayah: ayah, numbered: !informs)
+        }.joined(separator: "\n\n")
+    }
+}
 
 #if DEBUG
 extension ShareAyahSheet {

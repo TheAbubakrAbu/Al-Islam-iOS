@@ -190,4 +190,63 @@ final class HadithNumberingTests: XCTestCase {
             XCTAssertTrue(ArabicNumberFace.draws(27_647, in: name), name)
         }
     }
+
+    /// The reminders' pass over the books at launch (`HadithPack.stringsReadOnce`): the same words as the
+    /// reader's own path, from rows handed over out of order, and no block left in the cache behind it.
+    func testStringsReadOnceMatchTheReaderAndKeepNothing() throws {
+        let url = try XCTUnwrap(HadithPack.bundledURL("muslim"))
+        let pack = try XCTUnwrap(HadithPack(slug: "muslim", url: url))
+        HadithBlockCache.shared.purge()
+        defer { HadithBlockCache.shared.purge() }
+        let last = pack.rows.count - 1
+        let rows = [last, 0, last / 2, 1, last / 3, last / 2 + 1]
+        let once = pack.stringsReadOnce(rows: rows + [-1, pack.rows.count])
+        XCTAssertEqual(Set(once.keys), Set(rows))
+        for row in rows { XCTAssertFalse(pack.hasText(rows: row..<(row + 1)), "row \(row)'s block stayed") }
+        for row in rows {
+            let read = pack.strings(row: row)
+            XCTAssertEqual(once[row]?.arabic, read.arabic)
+            XCTAssertEqual(once[row]?.narrator, read.narrator)
+            XCTAssertEqual(once[row]?.text, read.text)
+            XCTAssertFalse(read.arabic.isEmpty)
+        }
+    }
+
+    /// Every reminder that takes its words from a hadith got them (`DailyReminderStore.resolveReferences`).
+    @MainActor
+    func testEveryHadithReminderHasItsWords() throws {
+        let linked = DailyReminderStore.shared.entries.filter { $0.hadith != nil && ($0.arabicWords != nil || $0.englishWords != nil) }
+        XCTAssertGreaterThan(linked.count, 30)
+        for entry in linked {
+            if entry.arabicWords != nil { XCTAssertFalse(entry.arabic.isEmpty, entry.id) }
+            if entry.englishWords != nil { XCTAssertFalse(entry.english.isEmpty, entry.id) }
+        }
+    }
+
+    /// What only one tab reads waits for that tab (`TabVisits`), and one visit frees everyone waiting on it.
+    @MainActor
+    func testTabVisitsHoldWorkUntilTheTabIsOpened() async {
+        XCTAssertTrue(TabVisits.isReported)
+        guard !TabVisits.hasOpened([.settings]) else { return }
+        var done = 0
+        let first = Task { @MainActor in await TabVisits.waitForVisit(to: [.settings]); done += 1 }
+        let second = Task { @MainActor in await TabVisits.waitForVisit(to: [.settings]); done += 1 }
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        XCTAssertEqual(done, 0)
+        TabVisits.note(.settings)
+        await first.value
+        await second.value
+        XCTAssertEqual(done, 2)
+        XCTAssertTrue(TabVisits.hasOpened([.quran, .settings]))
+    }
+
+    /// An app icon is drawn from the smallest copy that covers it, and one already that small from itself.
+    func testAppIconsUseTheCopyThatFits() {
+        XCTAssertEqual(AppIconArt.assetName("Al-Islam", pixels: 150), "Al-Islam Tile")
+        XCTAssertEqual(AppIconArt.assetName("Al-Quran", pixels: 300), "Al-Quran Tile")
+        XCTAssertEqual(AppIconArt.assetName("Al-Islam", pixels: 438), "Al-Islam Launch")
+        XCTAssertEqual(AppIconArt.assetName("Al-Islam", pixels: 716), "Al-Islam")
+        XCTAssertEqual(AppIconArt.assetName("Al-Quran", pixels: 438), "Al-Quran")
+        XCTAssertEqual(AppIconArt.assetName("SabaccDroid", pixels: 150), "SabaccDroid")
+    }
 }

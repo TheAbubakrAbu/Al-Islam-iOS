@@ -554,6 +554,9 @@ struct ListenAllPill: View {
                             systemImage: playing ? "stop.fill" : "play.fill",
                             active: playing,
                             detail: playing ? progress : nil)
+                // The watch's disc is 22 pt: the finger's room reaches past it.
+                .padding(WatchMetric.pick(0, watch: 8))
+                .contentShape(Rectangle())
                 .onTapGesture {
                     Settings.shared.hapticFeedback()
                     if speech.isSpeakingQueue {
@@ -562,6 +565,7 @@ struct ListenAllPill: View {
                         speech.speakAll(texts)
                     }
                 }
+                .padding(WatchMetric.pick(0, watch: -8))
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(playing ? String(localized: "Stop listening") : String(localized: "Listen to every item in order"))
@@ -593,14 +597,17 @@ struct ListenChipLabel: View {
 
     var body: some View {
         let accent = appearance.accent
-        HStack(spacing: 6) {
+        HStack(spacing: WatchMetric.pick(6, watch: 4)) {
             Image(systemName: systemImage)
                 .font(.system(size: disc * 0.45, weight: .bold))
                 .frame(width: disc, height: disc)
                 .background(Circle().fill(accent.opacity(active ? 0.3 : 0.18)))
+            // The glyph alone on the watch: a header there has no room for the word, which drew as "...".
+            #if os(iOS)
             Text(title)
                 .font(.caption.weight(.semibold))
                 .lineLimit(1)
+            #endif
             if let detail {
                 Text(detail)
                     .font(.caption2.weight(.semibold))
@@ -612,9 +619,9 @@ struct ListenChipLabel: View {
             }
         }
         .foregroundColor(accent)
-        .padding(.leading, 4)
-        .padding(.trailing, 11)
-        .padding(.vertical, 4)
+        .padding(.leading, WatchMetric.pick(4, watch: 1))
+        .padding(.trailing, WatchMetric.pick(11, watch: active ? 6 : 1))
+        .padding(.vertical, WatchMetric.pick(4, watch: 1))
         .background(Capsule().fill(accent.opacity(active ? 0.2 : 0.1)))
         .overlay(Capsule().strokeBorder(accent.opacity(active ? 0.5 : 0.28), lineWidth: 1))
         .contentShape(Capsule())

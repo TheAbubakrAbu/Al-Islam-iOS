@@ -354,7 +354,24 @@ struct TrackerInsightsSection: View {
                 }
             }
         }
+        // The day under the finger, its three counts in the column's own colours.
+        .dataChartScrub { proxy, location in
+            guard let near = proxy.dataNearest(days, toX: location.x, at: { $0.day.addingTimeInterval(12 * 3600) }) else { return nil }
+            let line = near.item
+            return DataScrubPoint(
+                id: line.day, x: near.x,
+                callout: DataCallout(line.day.formatted(.dateTime.weekday(.wide).day().month(.wide)),
+                                     lines: Self.markLines(onTime: line.onTime, late: line.late, missed: line.missed))
+            )
+        }
         .frame(height: 120)
+    }
+
+    /// The callout's lines for a count of each answer: its name, its count, its colour.
+    private static func markLines(onTime: Int, late: Int, missed: Int) -> [DataCallout.Line] {
+        [(PrayerMark.onTime, onTime), (PrayerMark.late, late), (PrayerMark.missed, missed)].map { mark, count in
+            DataCallout.Line(label: mark.shortTitle, value: "\(count)".localizedDigits, color: mark.tint)
+        }
     }
 
     /// A month of the span: its on-time count over what was due.
@@ -404,6 +421,19 @@ struct TrackerInsightsSection: View {
                     if let number = value.as(Int.self) { Text(trackerPercentText(number)) }
                 }
             }
+        }
+        .dataChartScrub { proxy, location in
+            // A month's column stands across the month: its middle is about the 15th.
+            guard let near = proxy.dataNearest(months.filter { $0.due > 0 }, toX: location.x,
+                                               at: { $0.month.addingTimeInterval(14.5 * 86_400) }) else { return nil }
+            let month = near.item
+            return DataScrubPoint(
+                id: month.month, x: near.x,
+                callout: DataCallout(month.month.formatted(.dateTime.month(.wide).year()), lines: [
+                    DataCallout.Line(label: PrayerMark.onTime.shortTitle,
+                                     value: trackerPercentText(PrayerTrackerInsights.percent(month.share)), color: accent),
+                ])
+            )
         }
         .frame(height: 120)
     }
@@ -468,6 +498,12 @@ struct TrackerInsightsSection: View {
                     .accessibilityLabel("\(trackerPrayerLabel(line.name, settings: settings)): \(percent)% \(PrayerMark.onTime.shortTitle)")
                 }
             }
+            // The counts behind the bar's three colours, which the row gives only as a share.
+            .dataSlotScrub(.vertical, count: insights.prayers.count, spacing: 9) { index in
+                let line = insights.prayers[index]
+                return DataCallout(trackerPrayerLabel(line.name, settings: settings),
+                                   lines: Self.markLines(onTime: line.onTime, late: line.late, missed: line.missed))
+            }
         }
         .padding(12)
         .contentSurface(rectangle: true)
@@ -516,6 +552,16 @@ struct TrackerInsightsSection: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(weekdayName(day.weekday)): \(percent)% \(PrayerMark.onTime.shortTitle)")
                 }
+            }
+            // The day's whole name over its letter.
+            .dataSlotScrub(.horizontal, count: ordered.count, spacing: 6) { index in
+                let day = ordered[index]
+                guard day.due > 0 else { return nil }
+                return DataCallout(weekdayName(day.weekday), lines: [
+                    DataCallout.Line(label: PrayerMark.onTime.shortTitle,
+                                     value: trackerPercentText(PrayerTrackerInsights.percent(day.onTimeShare)),
+                                     color: day.weekday == weakest ? PrayerMark.late.tint : accent),
+                ])
             }
         }
         .padding(12)
@@ -658,6 +704,15 @@ struct TrackerInsightsSection: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(prayer.title): \(count) / \(days)")
                 }
+            }
+            .dataSlotScrub(.vertical, count: SunnahPrayer.allCases.count, spacing: 8) { index in
+                let prayer = SunnahPrayer.allCases[index]
+                let count = insights.sunnah[prayer] ?? 0
+                let share = days > 0 ? Double(count) / Double(days) : 0
+                return DataCallout(prayer.title, lines: [
+                    DataCallout.Line(label: "\(count)/\(days)".localizedDigits,
+                                     value: trackerPercentText(PrayerTrackerInsights.percent(share)), color: accent),
+                ])
             }
 
             Text((insights.fullRawatibDays == 1

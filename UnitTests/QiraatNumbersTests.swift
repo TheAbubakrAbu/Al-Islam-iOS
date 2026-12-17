@@ -1,0 +1,360 @@
+#if os(iOS)
+import XCTest
+@testable import iPhone
+
+/// The figures Qiraat in Numbers draws, pinned. Each was counted a second time outside the app, from the
+/// same tables, when the page was made (2026-12-15); a changed table should change them knowingly.
+final class QiraatNumbersTests: XCTestCase {
+    private let voices = QiraatRoster.voices
+    private func voice(_ tag: String) -> Int { QiraatRoster.voice(tag)!.index }
+    private func imam(_ id: String) -> Int { QiraatRoster.imams.first { $0.id == id }!.index }
+
+    // MARK: The ten
+
+    func testTheRosterIsTenImamsWithTwoNarratorsEach() {
+        XCTAssertEqual(QiraatRoster.imams.count, 10)
+        XCTAssertEqual(voices.count, 20)
+        for imam in QiraatRoster.imams {
+            XCTAssertEqual(imam.voices.map(\.index), [imam.index * 2, imam.index * 2 + 1], imam.id)
+        }
+        // The colour of a narrator is his imam's city, and every city has an imam.
+        XCTAssertEqual(Set(QiraatRoster.imams.map(\.city)), Set(QiraatCity.all.indices))
+    }
+
+    func testIbnAlJazarisRoutes() {
+        XCTAssertEqual(Set(QiraatNashr.routes.keys), Set(voices.map(\.tag)))
+        // His totals under the narrators add up to two more than the sum he writes at the end; the page says both.
+        XCTAssertEqual(QiraatNashr.routes.values.reduce(0, +), 982)
+        XCTAssertEqual(QiraatNashr.total, 980)
+        XCTAssertEqual(QiraatRoadsFan.bundles.reduce(0) { $0 + $1.count }, 982)
+        // The fan runs from one edge to the other without two narrators overlapping.
+        for (one, next) in zip(QiraatRoadsFan.bundles, QiraatRoadsFan.bundles.dropFirst()) { XCTAssertLessThan(one.to, next.from) }
+    }
+
+    func testTheCompanionsComeFromTheChains() {
+        XCTAssertEqual(QiraatCompanionRibbons.companions.count, 13)
+        for imam in QiraatRoster.imams {
+            let drawn = Set(QiraatCompanionRibbons.flows.filter { $0.imam == imam.index }.map { QiraatCompanionRibbons.companions[$0.companion] })
+            XCTAssertEqual(drawn, Set(QiraatIsnad.imamChains[imam.id]?.companions ?? []), imam.id)
+            XCTAssertFalse(drawn.isEmpty, imam.id)
+        }
+    }
+
+    // MARK: The words
+
+    func testThePlacesAndWhatChangesThere() {
+        let words = QiraatWordNumbers.make()
+        XCTAssertEqual(words.places.count, 1_634)
+        XCTAssertEqual(words.ayahs, 1_409)
+        XCTAssertEqual(words.ways, [2: 1_440, 3: 155, 4: 37, 5: 2])
+        XCTAssertEqual(words.places.filter { Set($0.masks.filter { $0 != 0 }).count >= 5 || $0.readings.count == 5 }.map { "\($0.surah):\($0.ayah)" }, ["2:165", "6:139"])
+        let kinds = Dictionary(grouping: words.places, by: \.kind).mapValues(\.count)
+        XCTAssertEqual(kinds, [.vowel: 688, .dots: 258, .doubling: 236, .alef: 201, .letter: 193, .hamzah: 58])
+        XCTAssertEqual(words.splits, [143, 424, 48, 159, 46, 221, 75, 172, 84, 61])
+    }
+
+    func testEveryPlaceIsInTheMushafsOrder() {
+        let places = QiraatWordNumbers.make().places
+        for (one, next) in zip(places, places.dropFirst()) {
+            XCTAssertTrue((one.surah, one.ayah) <= (next.surah, next.ayah), "\(one.surah):\(one.ayah)")
+        }
+    }
+
+    func testWhatEachReadsAlone() {
+        let words = QiraatWordNumbers.make()
+        let imams: [String: Int] = [
+            Settings.Riwayah.abiJafarTeacher: 103, Settings.Riwayah.yaqubTeacher: 79, Settings.Riwayah.ibnAmirTeacher: 72,
+            Settings.Riwayah.abiAmrTeacher: 65, Settings.Riwayah.ibnKathirTeacher: 58, Settings.Riwayah.hamzahTeacher: 42,
+            Settings.Riwayah.kisaiTeacher: 36, Settings.Riwayah.nafiTeacher: 29, Settings.Riwayah.asimTeacher: 24,
+        ]
+        for (id, count) in imams { XCTAssertEqual(words.aloneImam[imam(id)], count, id) }
+        let narrators: [String: Int] = [
+            Settings.Riwayah.shubah: 55, Settings.Riwayah.hafsTag: 52, Settings.Riwayah.hisham: 34, Settings.Riwayah.ruways: 27,
+            Settings.Riwayah.qunbul: 14, Settings.Riwayah.buzzi: 14, Settings.Riwayah.rawh: 8, Settings.Riwayah.ibnDhakwan: 6,
+            Settings.Riwayah.ibnWardan: 4,
+        ]
+        for (tag, count) in narrators { XCTAssertEqual(words.aloneVoice[voice(tag)], count, tag) }
+        // Khalaf al-Ashir chose within the readings of Kufah: with both his narrators he stands alone nowhere.
+        let khalaf = QiraatRoster.imams[9]
+        XCTAssertEqual(words.aloneImam[khalaf.index], 0)
+        let one = words.places.filter { place in
+            khalaf.voices.contains { voice in
+                place.masks[voice.index] != 0 && place.masks.indices.allSatisfy { $0 == voice.index || place.masks[$0] & place.masks[voice.index] == 0 }
+            }
+        }
+        // His narrator Idris has one, with the ya and the kasrah.
+        XCTAssertEqual(one.map { "\($0.surah):\($0.ayah)" }, ["8:59"])
+    }
+
+    func testWhoReadsClosest() {
+        let words = QiraatWordNumbers.make()
+        func percent(_ a: String, _ b: String) -> Int { Int((words.imamShare(imam(a), imam(b)) * 100).rounded()) }
+        XCTAssertEqual(percent(Settings.Riwayah.hamzahTeacher, Settings.Riwayah.kisaiTeacher), 85)
+        XCTAssertEqual(percent(Settings.Riwayah.nafiTeacher, Settings.Riwayah.abiJafarTeacher), 78)
+        XCTAssertEqual(percent(Settings.Riwayah.ibnKathirTeacher, Settings.Riwayah.abiAmrTeacher), 77)
+        XCTAssertEqual(percent(Settings.Riwayah.abiAmrTeacher, Settings.Riwayah.yaqubTeacher), 73)
+        XCTAssertEqual(Int((words.share(voice(Settings.Riwayah.hafsTag), voice(Settings.Riwayah.shubah)) * 100).rounded()), 76)
+        for a in voices.indices { for b in voices.indices { XCTAssertEqual(words.share(a, b), words.share(b, a), accuracy: 1e-9) } }
+        // The sky is laid out round its middle, and no two of the twenty stand on one another.
+        XCTAssertEqual(words.sky.count, 20)
+        for (index, point) in words.sky.enumerated() {
+            XCTAssertLessThanOrEqual(hypot(point.x, point.y), 0.6)
+            for other in words.sky.dropFirst(index + 1) { XCTAssertGreaterThan(hypot(point.x - other.x, point.y - other.y), 0.02) }
+        }
+    }
+
+    /// What changes, told from two spellings.
+    func testTheKindsOfChange() {
+        XCTAssertEqual(QiraatChangeKind.between(["تَعۡمَلُونَ", "يَعۡمَلُونَ"]), .dots)
+        XCTAssertEqual(QiraatChangeKind.between(["يَكۡذِبُونَ", "يُكَذِّبُونَ"]), .doubling)
+        XCTAssertEqual(QiraatChangeKind.between(["مَٰلِكِ", "مَلِكِ"]), .alef)
+        XCTAssertEqual(QiraatChangeKind.between(["وَقَالُوا", "قَالُوا"]), .letter)
+        XCTAssertEqual(QiraatChangeKind.between(["يَحۡسَبُ", "يَحۡسِبُ"]), .vowel)
+    }
+
+    // MARK: The sounds
+
+    func testTheLongVowelCoversAllTwentyOnce() {
+        let tags = QiraatMaddLengths.holds(.munfasil, voices.map(\.tag)).flatMap(\.tags)
+        XCTAssertEqual(tags.count, 20)
+        XCTAssertEqual(Set(tags), Set(voices.map(\.tag)))
+    }
+
+    func testTheStepBetweenSurahsCoversAllTwentyOnce() {
+        let tags = QiraatSurahBridges.always + QiraatSurahBridges.straight + QiraatSurahBridges.free
+        XCTAssertEqual(tags.count, 20)
+        XCTAssertEqual(Set(tags), Set(voices.map(\.tag)))
+    }
+
+    func testEveryPrintButHafssHasAWindow() {
+        let sounds = QiraatSoundNumbers.make()
+        XCTAssertEqual(sounds.windows.count, 19)
+        for window in sounds.windows { XCTAssertFalse(window.panes.isEmpty, window.id) }
+        XCTAssertEqual(Set(QiraatSoundNumbers.leanMarks.keys), Set(voices.map(\.tag)))
+    }
+
+    // MARK: The counts
+
+    func testTheCountsOfTheTexts() {
+        let counts = QiraatCountNumbers.make()
+        func total(_ tag: String) -> Int? { counts.lines.first { $0.voices.contains(voice(tag)) }?.total }
+        XCTAssertEqual(total(Settings.Riwayah.hafsTag), 6_236)
+        XCTAssertEqual(total(Settings.Riwayah.hisham), 6_226)
+        XCTAssertEqual(total(Settings.Riwayah.buzzi), 6_220)
+        XCTAssertEqual(total(Settings.Riwayah.duri), 6_217)
+        XCTAssertEqual(total(Settings.Riwayah.warsh), 6_214)
+        XCTAssertEqual(total(Settings.Riwayah.ibnWardan), 6_214)
+        XCTAssertEqual(total(Settings.Riwayah.rawh), 6_206)
+        XCTAssertEqual(total(Settings.Riwayah.ruways), 6_204)
+        XCTAssertEqual(counts.surahsAlike, 45)
+        for line in counts.lines { XCTAssertEqual(line.drift.last, line.total - 6_236, line.id) }
+        XCTAssertEqual(counts.lines.flatMap(\.voices).sorted(), Array(0..<20))
+    }
+
+    /// A pillar's words belong to the riwayah it is coloured and named for: its ayahs, from Riwaayah
+    /// Statistics, are the ayahs of that riwayah's own page table.
+    func testThePillarsStandUnderTheirOwnNames() {
+        let counts = QiraatCountNumbers.make()
+        XCTAssertEqual(counts.texts.count, 20)
+        for text in counts.texts {
+            XCTAssertEqual(text.ayahs, counts.lines.first { $0.voices.contains(text.voice.index) }?.total, text.voice.id)
+        }
+        XCTAssertEqual(counts.texts.map(\.words).min(), 77_424)
+        XCTAssertEqual(counts.texts.map(\.words).max(), 77_468)
+    }
+
+    // MARK: The explorer's pictures
+
+    private func sites(_ surah: Int, _ ayah: Int, everyDifference: Bool = false) async -> [QiraatSite] {
+        let quranData = QuranData.shared
+        await quranData.waitUntilLoaded()
+        _ = await quranData.qiraatTexts()
+        return await QiraatPlaceBuilder.build(surah: surah, hafsAyah: ayah, tags: voices.map(\.tag).filter { !$0.isEmpty },
+                                              everyDifference: everyDifference, quranData: quranData, annotate: false).sites
+    }
+
+    private func table(_ words: String...) -> QiraatLetterTable? {
+        QiraatLetterTable(words.enumerated().map { QiraatSiteReading(id: $0.offset, text: $0.element, fontTag: "", tags: ["\($0.offset)"], letters: [], notes: []) },
+                          names: { $0.tags.joined() }, face: { _ in "" })
+    }
+
+    private func notes(_ table: QiraatLetterTable?) -> [[[String]?]] {
+        guard let table else { return [] }
+        return table.changed.sorted().map { column in table.rows.map { $0.cells[column]?.notes } }
+    }
+
+    /// A word whose letters all stand, with other vowels on them, is a real difference: these places once
+    /// said nobody differed, though the readings table lists the word.
+    @MainActor
+    func testRealDifferencesIncludeWordsThatChangeInTheirVowels() async {
+        for (surah, ayah) in [(2, 10), (2, 37), (11, 40)] {
+            let found = await sites(surah, ayah)
+            XCTAssertFalse(found.isEmpty, "\(surah):\(ayah)")
+        }
+        let tags = voices.map(\.tag).filter { !$0.isEmpty }
+        let table = QiraatWordNumbers.make()
+        var outside: [String] = []
+        for place in Set(table.places.map { $0.surah * 1_000 + $0.ayah }).sorted() {
+            let (surah, ayah) = (place / 1_000, place % 1_000)
+            if QiraatPlacesStore.shared.differing(surah: surah, ayah: ayah, tags: tags, everyDifference: false).isEmpty { outside.append("\(surah):\(ayah)") }
+        }
+        // What the printed texts write one way though the table lists two, and 55:35, whose kasratayn the table gives to
+        // the wrong imams.
+        XCTAssertEqual(outside, ["10:78", "11:116", "19:97", "21:35", "22:15", "25:38", "25:49", "25:75", "55:35", "55:74", "104:9", "106:1"])
+    }
+
+    /// Whoever leans a vowel is never listed as reading the word exactly as Hafs does, and nobody is left out.
+    @MainActor
+    func testALeanedVowelHasALineOfItsOwn() async {
+        let found = await sites(2, 51)
+        guard let word = found.first(where: { $0.readings.contains { $0.text.contains("وَعَدۡنَا") } }) else { return XCTFail("2:51") }
+        let hafs = word.readings.first { $0.tags.contains("") }
+        XCTAssertNotNil(hafs)
+        for tag in [Settings.Riwayah.khalaf, Settings.Riwayah.khallad, Settings.Riwayah.warsh] { XCTAssertFalse(hafs?.tags.contains(tag) ?? true, tag) }
+        for site in found { XCTAssertEqual(Set(site.readings.flatMap(\.tags)), Set(voices.map(\.tag))) }
+    }
+
+    func testTheThreadsShareASkeletonOnlyWhereTheLettersAreTheSame() {
+        XCTAssertNotNil(QiraatThreadsModel.skeleton(["تَعۡمَلُونَ", "يَعۡمَلُونَ"]))
+        XCTAssertNotNil(QiraatThreadsModel.skeleton(["يَكۡذِبُونَ", "يُكَذِّبُونَ"]))
+        XCTAssertNil(QiraatThreadsModel.skeleton(["وَقَالُوا", "قَالُوا"]))
+    }
+
+    func testTheLetterTableNamesWhatChanges() {
+        XCTAssertEqual(notes(table("مَٰلِكِ", "مَلِكِ")), [[["Alif"], nil]])
+        XCTAssertEqual(notes(table("يَكۡذِبُونَ", "يُكَذِّبُونَ")), [[["Fathah"], ["Dammah"]], [["Sukoon"], ["Fathah"]], [["Kasrah"], ["Shaddah", "Kasrah"]]])
+        XCTAssertEqual(notes(table("تَعۡمَلُونَ", "يَعۡمَلُونَ")), [[["Taa"], ["Yaa"]]])
+        // The same word written two ways by two prints has nothing to set out.
+        XCTAssertNil(table("ٱلنَّاسِ", "اَ۬لنَّاسِ"))
+    }
+
+    /// One dot, several jobs: a leaned vowel, a softened hamzah, a clipped vowel, the start of a joined word.
+    func testWhatEachDotSays() {
+        func dots(_ word: String) -> [UInt32] { QiraatLetters.letters(of: word).compactMap(\.dot) }
+        XCTAssertEqual(dots("مُوسٜىٰ"), [QiraatLetters.Sign.lean])
+        XCTAssertEqual(dots("مُوس۪ىٰ"), [QiraatLetters.Sign.slightLean])
+        XCTAssertEqual(dots("طُغۡيٰٜنِهِمۡ"), [QiraatLetters.Sign.lean])
+        XCTAssertEqual(dots("وَأَرٜنَا"), [QiraatLetters.Sign.clipped])
+        XCTAssertEqual(dots("ا۪ن"), [QiraatLetters.Sign.softened])
+        XCTAssertEqual(dots("ا۪ىٰتِنَا"), [])
+        XCTAssertEqual(dots("اَ۪لۡحَمۡدُ"), [])
+        XCTAssertEqual(dots("س۬يٓءَ"), [QiraatLetters.Sign.rounded])
+        XCTAssertEqual(dots("تَأۡمَ۬نَّا"), [QiraatLetters.Sign.rounded])
+        XCTAssertEqual(dots("يَه۬دِّيٓ"), [QiraatLetters.Sign.clipped])
+        XCTAssertEqual(dots("عِوَجَاۜ"), [QiraatLetters.Sign.held])
+        XCTAssertEqual(dots("صِۜرَٰطَ"), [QiraatLetters.Sign.asSeen])
+    }
+
+    /// Two prints that spell a word two ways read it one way, and then it is no difference at all.
+    func testAWordSpelledTwoWaysHasOneSound() {
+        for (one, other) in [("أَوَ لَا", "أَوَلَا"), ("ضُحَىٰهَا", "ضُحَيٰهَا"), ("ٱلنَّاسِ", "اَ۬لنَّاسِ"), ("لَآ", "لَا"), ("عَلِيمٌ", "عَلِيمٞ"),
+                             ("مَّوَدَّةَۢ", "مَّوَدَّةٗ")] {
+            XCTAssertEqual(QiraatLetters.sound(one), QiraatLetters.sound(other), "\(one) \(other)")
+        }
+        for (one, other) in [("أَنَا۠", "أَنَآ"), ("يَسۡتَٰٔذِنُكَ", "يَسۡتَٰذِنُكَ"), ("مَٰلِكِ", "مَلِكِ"), ("مُوسَىٰ", "مُوسٜىٰ"), ("مَّوَدَّةَ", "مَّوَدَّةَۢ")] {
+            XCTAssertNotEqual(QiraatLetters.sound(one), QiraatLetters.sound(other), "\(one) \(other)")
+        }
+    }
+
+    /// What a print colours and does not write is said in words, and only where the rules settle what it is.
+    func testWhatAPrintOnlyColours() {
+        XCTAssertEqual(QiraatLetters.Unwritten(word: "قِيلَ", next: "لَهُمۡ"), .ishmam)
+        XCTAssertEqual(QiraatLetters.Unwritten(word: "وَسِيقَ", next: "ٱلَّذِينَ"), .ishmam)
+        XCTAssertEqual(QiraatLetters.Unwritten(word: "وَجِاْيٓءَ", next: "بِٱلنَّبِيِّـۧنَ"), .ishmam)
+        XCTAssertEqual(QiraatLetters.Unwritten(word: "أَئِمَّةَ", next: "ٱلۡكُفۡرِ"), .softened)
+        XCTAssertEqual(QiraatLetters.Unwritten(word: "مَّحۡظُورًا", next: "ٱنظُرۡ"), .joined)
+        XCTAssertEqual(QiraatLetters.Unwritten(word: "عَلِيمٌۖ", next: "إِذۡ", opensAyah: true), .carried)
+        XCTAssertNil(QiraatLetters.Unwritten(word: "عَلِيمٌۖ", next: "إِذۡ"), "inside an ayah the next word says it")
+        XCTAssertNil(QiraatLetters.Unwritten(word: "مَّحۡظُورًا", next: "قُلۡ"))
+        XCTAssertNil(QiraatLetters.Unwritten(word: "رَبِّ", next: "ٱلۡعَٰلَمِينَ"))
+        for sound in [QiraatLetters.Unwritten.ishmam, .joined] {
+            let word = sound == .ishmam ? "قِيلَ" : "مَّحۡظُورًا"
+            XCTAssertNotEqual(sound.sound(word), QiraatLetters.sound(word))
+        }
+    }
+
+    /// The long alef of 91:1 is written with a dotted ya by four riwayat: that is their spelling, and they
+    /// belong with Hafs. The riwayat that lean it have lines of their own.
+    @MainActor
+    func testSpellingAloneIsNotALineOfItsOwn() async {
+        for site in await sites(91, 1) {
+            let sounds = site.readings.map(\.sound)
+            XCTAssertEqual(Set(sounds).count, sounds.count)
+            XCTAssertTrue(site.readings.first { $0.tags.contains("") }?.tags.contains(Settings.Riwayah.qaloon) ?? false)
+        }
+    }
+
+    func testByWhatChangesWalksForwardAndAround() {
+        let places = QiraatKindPlaces.make(tags: voices.map(\.tag), pair: false, everyDifference: false)
+        for kind in QiraatChangeKind.allCases {
+            let ayahs = places.ayahs[kind] ?? []
+            XCTAssertFalse(ayahs.isEmpty, "\(kind)")
+            XCTAssertEqual(ayahs, ayahs.sorted(), "\(kind)")
+            XCTAssertEqual(places.next(kind, after: -1), ayahs.first, "\(kind)")
+            XCTAssertEqual(places.next(kind, after: ayahs[0]), ayahs.dropFirst().first ?? ayahs.first, "\(kind)")
+            XCTAssertEqual(places.next(kind, after: 6_235), ayahs.first, "\(kind)")
+        }
+    }
+
+    /// A pause sign is one character with the letter under it, and a changed word that carries one was asked
+    /// to be coloured up to the sign and stayed plain. The sign itself is never coloured.
+    func testAChangedWordAtAPauseKeepsItsColour() {
+        let text = "دَآئِرَةُ ٱلسَّوۡءِۖ وَغَضِبَ"
+        let tokens = QiraatWordDiff.tokens(of: text)
+        func coloured(_ string: AttributedString) -> String {
+            string.runs.filter { $0.foregroundColor == .red }.map { String(string.unicodeScalars[$0.range].reduce(into: String.UnicodeScalarView()) { $0.append($1) }) }.joined(separator: "|")
+        }
+        XCTAssertEqual(coloured(QiraatTint.attributed(text, tokens: tokens, spec: .init(words: [1]), base: .black, tint: .red)), "ٱلسَّوۡءِ")
+        let letters = (text as NSString).range(of: "سَّوۡءِ", options: .literal)
+        XCTAssertEqual(coloured(QiraatTint.attributed(text, tokens: tokens, spec: .init(letters: [letters]), base: .black, tint: .red)), "سَّوۡءِ")
+    }
+
+    /// A lean runs through a whole reading and earns a word no card, whatever letter the print writes under it
+    /// (Abu Amr's ٱلۡمَوۡت۪يٰ has a dotted ya); only where the readings table lists the lean itself does it count.
+    @MainActor
+    func testALeanAloneIsNoPlace() async {
+        XCTAssertTrue(QiraatLetters.sameButForALean("ٱلۡمَوۡتَىٰ", "اُ۬لۡمَوۡت۪يٰ"))
+        XCTAssertTrue(QiraatLetters.sameButForALean("مُوسَىٰ", "مُوسٜىٰ"))
+        XCTAssertFalse(QiraatLetters.sameButForALean("مَجۡر۪ىٰهَا", "مُجۡر۪ىٰهَا"))
+        XCTAssertFalse(QiraatLetters.sameButForALean("سِحۡرَانِ", "سَٰحِرَانِ"))
+
+        let tags = voices.map(\.tag).filter { !$0.isEmpty }
+        // 2:55 has only Musa's name in it; 7:57 the winds, and the dead whom Abu Amr leans.
+        let baqarah = QiraatPlacesStore.shared.variantAyahs(surah: 2, tags: tags, everyDifference: false)
+        XCTAssertFalse(baqarah.contains(55))
+        let winds = await sites(7, 57)
+        XCTAssertEqual(winds.count, 1)
+        // Abu Amr's first أَعۡمَىٰ, which the table gives a meaning of its own.
+        let blind = await sites(17, 72)
+        XCTAssertEqual(blind.count, 1)
+        XCTAssertTrue(blind.first?.readings.contains { $0.tags.contains(Settings.Riwayah.duri) && !$0.tags.contains("") } ?? false)
+    }
+
+    /// A place the index counts shows a card: 57 of them, nearly all Warsh's, once said a riwayah differed and
+    /// had nothing to show for it (a direction mark in his text, a tanween coloured at the end of an ayah).
+    @MainActor
+    func testEveryPlaceHasACard() async {
+        let tags = voices.map(\.tag).filter { !$0.isEmpty }
+        for surah in [33, 66, 78, 88, 100, 106] {
+            for every in [false, true] {
+                for ayah in QiraatPlacesStore.shared.variantAyahs(surah: surah, tags: tags, everyDifference: every) {
+                    let found = await sites(surah, ayah, everyDifference: every)
+                    XCTAssertFalse(found.isEmpty, "\(surah):\(ayah) \(every)")
+                }
+            }
+        }
+        let joined = await sites(88, 16, everyDifference: true)
+        XCTAssertEqual(joined.first?.readings.last?.notes.first?.key, QiraatLetters.Unwritten.carried.rawValue)
+    }
+
+    func testEveryPairOfRiwayatHasADot() {
+        let (dots, least) = QiraatPairDots.dots(QiraatWordNumbers.make())
+        XCTAssertEqual(dots.count, 190)
+        XCTAssertTrue((0...1).contains(least))
+        // Two imams with no Companion in common would leave the picture of their chains empty.
+        for first in QiraatRoster.imams { for second in QiraatRoster.imams where first.index < second.index {
+            XCTAssertFalse(QiraatPairChains.links(first, second).isEmpty, "\(first.id) \(second.id)")
+        } }
+    }
+}
+#endif

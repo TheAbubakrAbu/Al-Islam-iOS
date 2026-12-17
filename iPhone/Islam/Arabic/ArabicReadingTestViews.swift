@@ -169,6 +169,7 @@ struct ReadingTestView: View {
                         session = .placement
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }.folding(.message))
     }
@@ -234,13 +235,10 @@ struct ReadingTestView: View {
                     confirmReset = true
                 }
                 // On the row that asks, so the dialog comes out of it (Abu, 2026-12-12).
-                .confirmationDialog("Reset your Reading Test progress?", isPresented: $confirmReset, titleVisibility: .visible) {
-                    Button("Reset Progress", role: .destructive) {
-                        Settings.shared.hapticFeedback()
-                        withAnimation(.easeInOut) { progress.reset() }
-                    }
-                } message: {
-                    Text("Every tier goes back to not passed, and the words kept for review are forgotten. This cannot be undone.")
+                .holdToConfirm(String(localized: "Reset your Reading Test progress?"), isPresented: $confirmReset,
+                               action: String(localized: "Reset Progress"),
+                               message: String(localized: "Every tier goes back to not passed, and the words kept for review are forgotten. This cannot be undone.")) {
+                    withAnimation(.easeInOut) { progress.reset() }
                 }
             }
         } header: {
@@ -854,6 +852,7 @@ struct ReadingSessionView: View {
                         withAnimation(StudyMotion.settle) { check(question) }
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 4)
@@ -954,12 +953,14 @@ struct ReadingSessionView: View {
                             }
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 StudyControlButton(title: String(localized: "Show the Reading"), systemImage: "eye", filled: true) {
                     revealed = true
                     if speech.isAvailable { speech.speak(question.item.spoken) }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 4)

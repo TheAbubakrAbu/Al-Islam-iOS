@@ -76,9 +76,9 @@ struct ActivityDashboardCard: View {
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                NavigationLink(destination: LazyDestination { ActivityAnalyticsView() }) {
+                NavigationLink(destination: LazyDestination { YouInNumbersView() }) {
                     HStack(spacing: 3) {
-                        Text("Analytics")
+                        Text("You in Numbers")
                         Image(systemName: "chevron.forward")
                             .font(.caption2.weight(.semibold))
                     }
@@ -140,19 +140,52 @@ struct ActivityDashboardCard: View {
             // The three one height, whichever label wraps.
             .fixedSize(horizontal: false, vertical: true)
 
-            WeekBars(week: summary.week, accent: accent)
-                .equatable()
-
-            HeatmapGrid(totals: summary.recentTotals, todayWeekday: summary.todayWeekday,
-                        weeks: appearance.isReducedTier ? 6 : 12, accent: accent)
-                .equatable()
-
-            MilestoneLadder(current: streak.current, accent: accent)
-                .equatable()
+            if UIDevice.current.userInterfaceIdiom != .phone, #available(iOS 16.0, *) {
+                // An iPad and a Mac: the weeks beside the days. Across a whole page their squares came
+                // out 65 pt wide, and twelve weeks filled the screen.
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 20) {
+                        VStack(alignment: .leading, spacing: 12) {
+                            weekBars(summary, height: 102)
+                            milestones(streak.current)
+                        }
+                        .frame(minWidth: 320, idealWidth: 320, maxWidth: .infinity)
+                        weeks(summary)
+                            .frame(width: 330)
+                    }
+                    stackedPictures(summary)
+                }
+            } else {
+                stackedPictures(summary)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .contentSurface(rectangle: true, interactive: false)
+    }
+
+    private func stackedPictures(_ summary: ActivityLog.Summary) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            weekBars(summary)
+            weeks(summary)
+            milestones(summary.streak.current)
+        }
+    }
+
+    private func weekBars(_ summary: ActivityLog.Summary, height: CGFloat = 56) -> some View {
+        WeekBars(week: summary.week, accent: accent, height: height)
+            .equatable()
+    }
+
+    private func weeks(_ summary: ActivityLog.Summary) -> some View {
+        HeatmapGrid(totals: summary.recentTotals, todayWeekday: summary.todayWeekday,
+                    weeks: appearance.isReducedTier ? 6 : 12, accent: accent)
+            .equatable()
+    }
+
+    private func milestones(_ current: Int) -> some View {
+        MilestoneLadder(current: current, accent: accent)
+            .equatable()
     }
 
     private static func todayLine(_ today: [ActivityKind: Int]) -> String {
@@ -208,6 +241,9 @@ struct ActivityRing: View {
                     .animation(animated ? .easeOut(duration: 0.55) : nil, value: fraction)
             }
         }
+        // A ring fills from the top, clockwise, in every language: read right to left, the turn above is
+        // mirrored and the ring started at its foot.
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -216,6 +252,7 @@ struct ActivityRing: View {
 private struct WeekBars: View, Equatable {
     let week: [ActivityLog.DayCounts]
     let accent: Color
+    var height: CGFloat = 56
 
     var body: some View {
         let peak = max(1, week.map(\.total).max() ?? 1)
@@ -233,11 +270,11 @@ private struct WeekBars: View, Equatable {
                                 if n > 0 {
                                     Rectangle()
                                         .fill(kind.tint(accent))
-                                        .frame(height: max(2, 56 * CGFloat(n) / CGFloat(peak)))
+                                        .frame(height: max(2, height * CGFloat(n) / CGFloat(peak)))
                                 }
                             }
                         }
-                        .frame(height: 56)
+                        .frame(height: height)
                         .frame(maxWidth: .infinity)
                         .background(RoundedRectangle(cornerRadius: 4).fill(Color.primary.opacity(0.05)))
                         .clipShape(RoundedRectangle(cornerRadius: 4))
@@ -246,6 +283,18 @@ private struct WeekBars: View, Equatable {
                             .foregroundColor(.secondaryOnGlass)
                     }
                 }
+            }
+            // Each kind's amount that day, which the bar shows only as heights.
+            .dataSlotScrub(.horizontal, count: week.count, spacing: 6) { index in
+                let day = week[index]
+                let title = ActivityLog.date(fromKey: day.key)?.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
+                    ?? day.weekdayLetter
+                let lines = ActivityKind.allCases.compactMap { kind -> DataCallout.Line? in
+                    let n = day.counts[kind] ?? 0
+                    return n > 0 ? DataCallout.Line(value: kind.amount(n), color: kind.tint(accent)) : nil
+                }
+                return DataCallout(title, lines: lines.isEmpty
+                                   ? [DataCallout.Line(label: String(localized: "Actions"), value: 0.formatted())] : lines)
             }
         }
         // Spoken, the bars were nothing and their letters "M, T, W".
@@ -306,10 +355,75 @@ private struct HeatmapGrid: View, Equatable {
                     }
                 }
             }
+            .modifier(HeatmapScrub(columns: columns.count, shown: shown, accent: accent))
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(weeks == 6 ? "Last six weeks" : "Last twelve weeks")
         .accessibilityValue("Active on \(shown.filter { $0 > 0 }.count) of \(shown.count) days")
+    }
+}
+
+/// The day under the finger on the grid: a ring round its square, its date and count over it. Its own
+/// modifier so the grid keeps its plain values and its `Equatable`.
+private struct HeatmapScrub: ViewModifier {
+    /// Columns of seven squares, the last one cut off at today.
+    let columns: Int
+    let shown: [Int]
+    let accent: Color
+
+    @Environment(\.layoutDirection) private var direction
+    /// The square under the finger as laid out on screen.
+    @State private var square: (column: Int, row: Int)?
+
+    func body(content: Content) -> some View {
+        content.overlay(
+            GeometryReader { geometry in
+                // A square and the 3-point gap after it.
+                let step = (geometry.size.width + 3) / CGFloat(max(columns, 1))
+                let side = max(step - 3, 1)
+                ZStack(alignment: .topLeading) {
+                    DataScrubSurface { location in
+                        let next = location.flatMap { location -> (column: Int, row: Int)? in
+                            let column = min(max(Int((location.x + 1.5) / step), 0), max(columns - 1, 0))
+                            let row = min(max(Int((location.y + 1.5) / step), 0), 6)
+                            return day(column, row) == nil ? nil : (column, row)
+                        }
+                        DataScrubFeedback.step(from: square.map { AnyHashable($0.column * 7 + $0.row) },
+                                               to: next.map { AnyHashable($0.column * 7 + $0.row) })
+                        square = next
+                    }
+                    if let square, let index = day(square.column, square.row) {
+                        let x = CGFloat(square.column) * step + side / 2
+                        RoundedRectangle(cornerRadius: 3)
+                            .strokeBorder(Color.primary, lineWidth: 1.5)
+                            .frame(width: side + 3, height: side + 3)
+                            .position(x: x, y: CGFloat(square.row) * step + side / 2)
+                        DataCalloutPlacement(x: x, top: CGFloat(square.row) * step) {
+                            DataCalloutView(callout: callout(index))
+                                .environment(\.layoutDirection, direction)
+                        }
+                        .allowsHitTesting(false)
+                    }
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            .accessibilityHidden(true)
+        )
+    }
+
+    /// The day in `shown` at a square as laid out (the weeks run right to left in Arabic and Urdu),
+    /// nil past today.
+    private func day(_ column: Int, _ row: Int) -> Int? {
+        let week = direction == .rightToLeft ? columns - 1 - column : column
+        let index = week * 7 + row
+        return index >= 0 && index < shown.count ? index : nil
+    }
+
+    private func callout(_ index: Int) -> DataCallout {
+        let date = Calendar.current.date(byAdding: .day, value: index - (shown.count - 1), to: Settings.shared.dailyAnchor())
+        return DataCallout(date?.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)), lines: [
+            DataCallout.Line(label: String(localized: "Actions"), value: shown[index].formatted(), color: accent),
+        ])
     }
 }
 
@@ -372,224 +486,11 @@ private struct MilestoneLadder: View, Equatable {
     }
 }
 
-// MARK: - Analytics
+// MARK: - What counts
 
-struct ActivityAnalyticsView: View {
-    @Environment(\.appearance) private var appearance
-    @ObservedObject private var log = ActivityLog.shared
-
-    private enum Range: String, CaseIterable, Identifiable {
-        case day = "Day", week = "Week", month = "Month", year = "Year", lifetime = "All"
-        var id: String { rawValue }
-
-        var title: String {
-            switch self {
-            case .day: return String(localized: "Day")
-            case .week: return String(localized: "Week")
-            case .month: return String(localized: "Month")
-            case .year: return String(localized: "Year")
-            case .lifetime: return String(localized: "All")
-            }
-        }
-
-        var days: Int? {
-            switch self {
-            case .day: return 1
-            case .week: return 7
-            case .month: return 30
-            case .year: return 365
-            case .lifetime: return nil
-            }
-        }
-    }
-
-    @State private var range: Range = .week
-
-    /// Everything the screen derives from the range and the log, computed once per range switch
-    /// and per summary publish (the lifetime range walks up to 400 days), never in the body.
-    private struct Derived: Equatable {
-        var keys: [String] = []
-        var actions = 0
-        var activeDays = 0
-        var best = 0
-        var byKind: [ActivityKind: Int] = [:]
-        var trend: [Int] = []
-        var bin = 1
-    }
-    @State private var derived = Derived()
-
-    private var accent: Color { appearance.accent }
-
-    var body: some View {
-        let _ = RenderCounter.hit("ActivityAnalyticsView")
-        let streak = log.summary.streak
-        let actions = derived.actions
-
-        List {
-            Group {
-                Section {
-                    // The range and what it derives change in one transaction (one body per switch);
-                    // a plain binding, never animated (the segmented indicator bounced under one).
-                    Picker("Range", selection: Binding(
-                        get: { range },
-                        set: { next in
-                            range = next
-                            derived = Self.derive(range: next, log: log)
-                        }
-                    )) {
-                        ForEach(Range.allCases) { r in
-                            Text(r.title).tag(r)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-
-                Section(header: Text("AT A GLANCE")) {
-                    // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
-                    // height on each self-sizing pass, which iOS 26 traps on. 8 is the system's default
-                    // gap between columns, which these `GridItem`s left unset.
-                    SummaryTileGrid(columns: 2, spacing: 10, columnSpacing: 8) {
-                        tile("\(actions)".localizedDigits, String(localized: "Actions"))
-                        tile("\(derived.activeDays)".localizedDigits, String(localized: "Active days"))
-                        tile((derived.activeDays > 0 ? "\(actions / derived.activeDays)" : "0").localizedDigits, String(localized: "Per active day"))
-                        tile("\(derived.best)".localizedDigits, String(localized: "Best day"))
-                    }
-                    .padding(.vertical, 4)
-                }
-
-                Section(header: Text("TREND")) {
-                    TrendBars(totals: derived.trend, bin: derived.bin, accent: accent)
-                        .equatable()
-                        .padding(.vertical, 4)
-                }
-
-                Section(header: Text("BY KIND")) {
-                    ForEach(ActivityKind.allCases, id: \.self) { kind in
-                        let n = derived.byKind[kind] ?? 0
-                        HStack(spacing: 10) {
-                            Image(systemName: kind.systemImage)
-                                .font(.caption.weight(.semibold))
-                                .foregroundColor(accent)
-                                .frame(width: 20)
-                            Text(kind.title)
-                                .font(.subheadline.weight(.semibold))
-                            Spacer()
-                            Text(kind.amount(n))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                            // The locale's percent ("٥٢٪" in Arabic), never a number glued to "%".
-                            Text(verbatim: (actions > 0 ? Int((Double(n) / Double(actions) * 100).rounded()) : 0).formatted(.percent))
-                                .font(.caption.weight(.semibold).monospacedDigit())
-                                .foregroundColor(accent)
-                                .frame(width: 40, alignment: .trailing)
-                        }
-                        .padding(.vertical, 2)
-                    }
-                }
-
-                Section(header: Text("STREAK")) {
-                    HStack(spacing: 10) {
-                        tile("\(streak.current)".localizedDigits, String(localized: "Current"))
-                        tile("\(streak.longest)".localizedDigits, String(localized: "Longest"))
-                        tile((streak.freezeUsed ? "0" : "1").localizedDigits, String(localized: "Freeze left"))
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 4)
-                }
-
-                Section(footer:
-                    Text(analyticsActionFootnote)
-                ) { EmptyView() }
-            }
-            .themedListRowBackground()
-        }
-        .applyConditionalListStyle()
-        .navigationTitle("Analytics")
-        .navigationBarTitleDisplayMode(.inline)
-        .onReceive(log.$summary) { _ in
-            let next = Self.derive(range: range, log: log)
-            if next != derived { derived = next }
-        }
-    }
-
-    private static func bin(for days: Int) -> Int {
-        if days <= 14 { return 1 }
-        if days <= 90 { return 7 }
-        return 30
-    }
-
-    /// The keys of the chosen range, oldest first: the last n days, or from the first recorded day
-    /// to today (capped at the log's own 400-day retention) so gaps show as gaps.
-    private static func rangeKeys(_ range: Range, log: ActivityLog) -> [String] {
-        if let days = range.days { return log.recentDayKeys(days) }
-        let recorded = log.days.keys.sorted()
-        guard let first = recorded.first, let start = ActivityLog.date(fromKey: first) else { return log.recentDayKeys(1) }
-        let span = (Calendar.current.dateComponents([.day], from: start, to: Settings.shared.dailyAnchor()).day ?? 0) + 1
-        return log.recentDayKeys(max(1, min(400, span)))
-    }
-
-    private static func derive(range: Range, log: ActivityLog) -> Derived {
-        let keys = rangeKeys(range, log: log)
-        let totals = keys.map { log.total(on: $0) }
-        var next = Derived()
-        next.keys = keys
-        next.actions = totals.reduce(0, +)
-        next.activeDays = totals.filter { $0 > 0 }.count
-        next.best = totals.max() ?? 0
-        for kind in ActivityKind.allCases {
-            next.byKind[kind] = keys.reduce(0) { $0 + log.count(kind, on: $1) }
-        }
-        next.bin = Self.bin(for: keys.count)
-        next.trend = stride(from: 0, to: totals.count, by: next.bin).map { start in
-            totals[start..<min(start + next.bin, totals.count)].reduce(0, +)
-        }
-        return next
-    }
-
-    private func tile(_ value: String, _ label: String) -> some View {
-        VStack(spacing: 3) {
-            Text(value)
-                .font(.title3.weight(.bold).monospacedDigit())
-                .foregroundColor(accent)
-            Text(label)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-        // As tall as its row, whichever label wraps.
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(accent.opacity(0.08)))
-    }
-}
-
-/// Totals binned by day, week or month across the range, as plain bars.
-private struct TrendBars: View, Equatable {
-    let totals: [Int]
-    let bin: Int
-    let accent: Color
-
-    var body: some View {
-        let peak = max(1, totals.max() ?? 1)
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .bottom, spacing: totals.count > 40 ? 1 : 3) {
-                ForEach(Array(totals.enumerated()), id: \.offset) { _, total in
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(total > 0 ? accent : Color.primary.opacity(0.06))
-                        .frame(height: max(2, 64 * CGFloat(total) / CGFloat(peak)))
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .frame(height: 64, alignment: .bottom)
-            Text(bin == 1 ? "One bar per day" : bin == 7 ? "One bar per week" : "One bar per month")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        }
-    }
-}
-
-/// The Analytics page's footnote: what counts as one action, and when a day turns over, naming only
+/// You in Numbers' footnote under what was done: what counts as one action, and when a day turns over, naming only
 /// what this app ships (the hadith reader is HAS_HADITH; the Fajr boundary needs prayer times).
-private let analyticsActionFootnote: String = {
+let analyticsActionFootnote: String = {
     var actions: [String] = []
     #if HAS_QURAN
     actions += [String(localized: "one ayah marked read"), String(localized: "one surah played")]

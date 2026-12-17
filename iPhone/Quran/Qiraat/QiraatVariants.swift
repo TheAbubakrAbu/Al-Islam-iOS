@@ -213,6 +213,60 @@ final class QiraatVariantsStore: @unchecked Sendable {
         }
     }
 
+    /// The words of one Hafs ayah (indices into `hafs`, its own tokens) the table lists `tag` as reading
+    /// otherwise than Hafs. A juncture the table's builder could not place is found by its words.
+    /// `writtenAlike`: only where it writes the two readings the same, so what it lists is a sound the letters
+    /// do not show (Abu Amr's lean on the first أَعۡمَىٰ of 17:72, which changes the meaning).
+    func listedWords(surah: Int, ayah: Int, tag: String, hafs: [QiraatWordDiff.Token], writtenAlike: Bool = false) -> Set<Int> {
+        let key = "\(surah):\(ayah)"
+        var words = Set<Int>()
+        for juncture in junctures(surah: surah, ayah: ayah) {
+            guard let own = reading(in: juncture, followedBy: tag),
+                  let standard = reading(in: juncture, followedBy: Settings.Riwayah.hafsTag),
+                  own.id != standard.id, !writtenAlike || own.text == standard.text else { continue }
+            let named = Set(juncture.readings.flatMap { QiraatWordDiff.tokens(of: $0.text) }.map(\.folded).filter { $0.count > 1 })
+            let placed = juncture.segments.filter { $0.key == key }.compactMap(\.range)
+                .flatMap { range in range.filter { hafs.indices.contains($0) } }
+            words.formUnion(placed)
+            if !placed.contains(where: { named.contains(hafs[$0].folded) }) {
+                words.formUnion(hafs.indices.filter { named.contains(hafs[$0].folded) })
+            }
+        }
+        return words
+    }
+
+    /// Every juncture of the Quran in order, each with the readings every riwayah (by tag) is given: a
+    /// bit for each reading, by its place in `readings`. Two bits where the matrix names a transmitter on
+    /// two of them; a transmitter named on one overrides his imam's listing, as in `reading(in:followedBy:)`.
+    /// For the pictures that count across the whole table (`QiraatWordNumbers`), off the main thread.
+    func walk(_ visit: (_ surah: Int, _ ayah: Int, _ juncture: Juncture, _ readings: [String: UInt16]) -> Void) {
+        guard let table = loadedTable() else { return }
+        let keys = table.ayahs.keys.compactMap { key -> (surah: Int, ayah: Int, key: String)? in
+            let parts = key.split(separator: ":").compactMap { Int($0) }
+            return parts.count == 2 ? (parts[0], parts[1], key) : nil
+        }
+        .sorted { ($0.surah, $0.ayah) < ($1.surah, $1.ayah) }
+        for place in keys {
+            for juncture in table.ayahs[place.key] ?? [] {
+                var named: [String: UInt16] = [:]
+                for reading in juncture.readings {
+                    for id in reading.transmitters {
+                        guard let tag = table.transmitters[id]?.tag else { continue }
+                        named[tag, default: 0] |= 1 << UInt16(reading.id)
+                    }
+                }
+                var all = named
+                for reading in juncture.readings {
+                    for id in reading.readers.flatMap({ table.transmittersByReader[$0] ?? [] }) {
+                        guard let tag = table.transmitters[id]?.tag, named[tag] == nil else { continue }
+                        all[tag, default: 0] |= 1 << UInt16(reading.id)
+                    }
+                }
+                visit(place.surah, place.ayah, juncture, all)
+            }
+        }
+    }
+
     /// "Nāfiʿ, Ibn Kathīr, Abū ʿAmr · Hishām" - imams whose both transmitters read it, then the
     /// single transmitters. Short names throughout.
     func attribution(for reading: Reading) -> String {
@@ -557,8 +611,7 @@ struct AyahQiraatVariantsView: View {
                     }
 
                     if !juncture.note.isEmpty {
-                        Text(juncture.note)
-                            .font(.footnote)
+                        QuotedArabicText(juncture.note, .footnote)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             // English content: the left edge in the Arabic interface too (and the
@@ -618,8 +671,7 @@ struct AyahQiraatVariantsView: View {
             }
 
             if !reading.explanation.isEmpty {
-                Text(QiraatVariantsStore.cleanedExplanation(reading.explanation))
-                    .font(.caption)
+                QuotedArabicText(QiraatVariantsStore.cleanedExplanation(reading.explanation), .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -627,8 +679,7 @@ struct AyahQiraatVariantsView: View {
             }
 
             if !reading.grammaticalForm.isEmpty || !reading.rootLetters.isEmpty {
-                Text([reading.grammaticalForm, reading.rootLetters].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(.caption2)
+                QuotedArabicText([reading.grammaticalForm, reading.rootLetters].filter { !$0.isEmpty }.joined(separator: " · "), .caption2)
                     .foregroundStyle(.tertiary)
             }
         }

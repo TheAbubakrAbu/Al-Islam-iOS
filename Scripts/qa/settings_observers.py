@@ -58,9 +58,10 @@ MANUAL = {
     'advanced': {'SystemSettings'}, 'anyAdvancedSettings': {'SystemSettings'}, 'advancedBinding': {'SystemSettings'},
     # Write counters bumped by the content setters, read instead of hashing the blobs.
     'trackerGeneration': {'PrayerTracker'},
-    'contentGeneration': {'PrayerTracker', 'QuranContent', 'IslamSettings', 'HadithSettings'},
+    'contentGeneration': {'PrayerTracker', 'QuranContent', 'QuranCounts', 'IslamSettings', 'HadithSettings'},
     'trackerStats': {'PrayerTracker'},
-    'profileStatsStamp': {'PrayerTracker', 'QuranContent', 'IslamSettings', 'HadithSettings'},
+    'profileStatsStamp': {'PrayerTracker', 'QuranContent', 'QuranCounts', 'IslamSettings', 'HadithSettings'},
+    'surahOpenCount': {'QuranCounts'}, 'surahPlayCount': {'QuranCounts'},
     # Keyed caches and per-prayer lookups by name, whose bodies name no field.
     'isIslamResourceFavorite': {'IslamSettings'}, 'toggleIslamResourceFavorite': {'IslamSettings'},
     'notificationMode': {'AdhanSettings'}, 'setNotificationMode': {'AdhanSettings'}, 'cycleNotificationMode': {'AdhanSettings'},
@@ -199,7 +200,6 @@ def struct_extents(text):
 ALLOW = {
     'LaunchScreen.swift:LaunchScreen': 'hapticOn is read once, in the action that plays the launch haptic',
     'TajweedTestViews.swift:TajweedTestSessionView': 'the visible rules are read when a round is built, by design',
-    'ProfileDashboard.swift:ActivityAnalyticsView': "today's anchor is read when the page computes its span",
     'ArticleLength.swift:ArticleLengthQuestion': 'read and written inside the question\'s own button actions',
     'ArticleLength.swift:ArticleLengthPage': 'read in the action that decides whether to ask',
     'MapView.swift:MapView': 'the map opens on the home city once: a seed for its own region state',

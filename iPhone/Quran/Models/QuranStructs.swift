@@ -648,6 +648,8 @@ struct ShareSettings: Equatable {
     var transliteration = false
     var englishSaheeh = false
     var englishMustafa = false
+    /// The translation in another language the reader chose (`Settings.otherTranslation`).
+    var other = false
     var includeQiraah = false
     var shareArabicFont = ""
     var cleanArabic = false

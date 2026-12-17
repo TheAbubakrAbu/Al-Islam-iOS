@@ -21,8 +21,11 @@ One at a time:
 | `settings_observers.py --stale` | from the source, no simulator: a view that draws from a setting must observe the slice that owns it (STALE), or take a snapshot and be built by a view that observes it (HOST); exits 1 on either, `ALLOW` in the script holds the deliberate one-time reads |
 | `launch.sh <udid> [runs]` | `-launchTiming` medians per start screen, and a `MISSED` line for any tab the walk behind the cover did not build on every launch |
 | `scroll.sh <udid> [screens] [runs]` | the scroll stopwatch (`-scrollProbe`, ScrollProbe in StressWalker.swift): one six-second scroll per line of `scroll-screens.txt`, one `SCROLLPROBE` line each (frames per second, late ms per second, main-thread ms per second, the List's section and row counts, one full layout pass in ms) |
-| `transitions.sh <udid> [screens] [runs]` | the transition stopwatch (`-transitionProbe`, TransitionProbe in StressWalker.swift): one launch per line of `transition-screens.txt` (`name\|launch arguments\|script`), one `TRANSITION` line per step marked `m:<name>:` (a tab switch, a surah or a hadith opening, list to pages, back): main-thread CPU the action cost, the longest gap between two frames, ms until the main thread went quiet, a spinner seen or not |
+| `transitions.sh <udid> [screens] [runs]` | the transition stopwatch (`-transitionProbe`, TransitionProbe in StressWalker.swift): one launch per line of `transition-screens.txt` (`name\|launch arguments\|script`), one `TRANSITION` line per step marked `m:<name>:` (a tab switch, a surah or a hadith opening, list to pages, back): main-thread CPU the action cost, the longest gap between two frames, ms until the main thread went quiet, a spinner seen or not. A step ends after six quiet 100 ms windows (three cut a slide, a page turn or one of the app's own 0.35 s waits short at random). With `-renderCounter` each line ends in `bodies=`: which counted views' bodies ran during that step and how often, the first thing to read when a step costs more than it should. Steps beyond a tap: `turn` / `turn:back` (one mushaf page), `settings:<page>` (a Settings page pushed mid-walk), `post:<name>[:<argument>]` (posts `AlIslamDebug<name>` to a DEBUG hook on the screen in front, for a state no tap reaches: `post:HadithSelect:2`, `:bookmark`, `:clear` drive a hadith chapter's Select mode). Never edit `transition-screens.txt` while a pass is reading it: the shell reads it line by line and runs whatever half line a changed file hands it |
 | `scoreboard.sh [stages]` then `scoreboard.py [tag]` | the whole battery unattended on the simulator in `QA_UDID` (launch, transitions, idle, settings, scroll), waiting for a quiet Mac before each launch group and recording the load each number was taken at; the second prints the tables as markdown (Performance Guide, section 24, M0) |
+| `perf-gate.sh <udid> ['<name regex>'] [runs]` | did a round make a screen slower: re-runs the transition walks and scroll screens whose names match, three runs each, and compares each step's median main-thread time with the stored scoreboard `perf-baseline.txt`; prints only what moved beyond the noise and exits 1 when anything got slower; `--store` accepts the run as the new baseline (Performance Guide, section 24, M9) |
+| `card-rows.sh <udid> [out folder]` | does a hadith chapter drawn as card rows look like the same chapter drawn with a Section a hadith: fifteen chapter states photographed both ways in one build (`-hadithCardRows off`, then `on`, DEBUG) and the difference counted in pixels; every line should read 0. Run it on a new iOS major before widening `HadithChapterCards.verified`, and on the largest iPhone and an iPad in two columns (Performance Guide, section 24, "Card rows") |
+| `profile.sh <udid> <name> '<launch arguments>' '<script>' [seconds]` then `samplesum.py <sample.txt> [--tree <percent>]` | a `sample` profile of the app's main thread around one transition, and what that thread spent its time on: self time, the app's own frames, and the call tree for time that sits in SwiftUI or UIKit under no frame of ours |
 | `tripwire.sh <udid>` | lldb backtrace of the first appearance-default read |
 | `tsan.sh <udid>` | the Thread Sanitizer flows (needs a TSan build in `$QA_OUT/dd-tsan`) |
 | `mac-sweep.sh <tag> [screens.txt]` | the sweep on "My Mac (Designed for iPad)", one hosted `HostSmokeTests` run per screen (held at `_dyld_start` on this Mac since 2026-09-29, see stress-mac.sh) |
@@ -38,6 +41,7 @@ Checks (plain Python, no simulator; run from the repo root, EXIT 0 is the bar; `
 | Script | What it checks |
 | --- | --- |
 | `Scripts/check_cloud_manifest.py` | every `@AppStorage` / defaults key is classified in `CloudManifest.swift` |
+| `Scripts/qa/quran_translations_check.py` | needs the internet: every translation in the app's language list is whole at its source (6,236 ayahs), and every voice answers for a sample of ayahs. Run it before a release: a source that drops a translation leaves new readers with an error |
 | `Scripts/check_simple_trims.py` | every `SimpleTrim` case is read by a site, no raw `simpleMode` read outside the allow-list, and the Simple Mode Guide's generated table is current (`--write-guide` rewrites it, `--list` prints each trim with its readers) |
 
 `screens.txt` lines are `name|seconds|launch arguments`; a line starting with `!` runs a shell command with
@@ -63,6 +67,12 @@ The test targets (Quality Guide T7): `xcodebuild test -scheme iPhone -destinatio
 for the 81 unit tests; `-only-testing:UITests` for the XCUITest sweep and the seeded monkey, with
 `TEST_RUNNER_QA_SCREENS="$(cat Scripts/qa/screens.txt)"`, `TEST_RUNNER_QA_ORIENTATION=landscape` (the app's
 own `-landscape` no longer rotates on iPadOS 27) and `TEST_RUNNER_QA_MONKEY_STEPS=150` on the command line.
+
+What the player does over a whole surah, a range or an ayah joined to its translation (2026-12-16): `-playbackProbe` logs one
+`PLAYBACKPROBE` line each half second (ayah, position, the item's length and how many files it is joined from), and
+`-playbackSkipSound` beside it turns the sound off as each item starts, so the order can be read with no audio device. When the
+Mac's own sound is stuck (`afplay` fails), single items still end but 15 s late, and with the sound on they never end: the
+Mac, not the app.
 
 The stress walk (2026-10-12): `-stressWalk <steps> -stressSeed <n>` makes the app drive itself (accessibility
 activations, double taps, pops, tabs, scrolls, Mac window resizes, settings storms, deep links, playback,

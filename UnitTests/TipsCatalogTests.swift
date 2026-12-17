@@ -90,8 +90,16 @@ final class TipsCatalogTests: XCTestCase {
         // 163 until 2026-11-18, when the rebuilt Prayer Tracker brought five: the week on the card, the
         // whole-day fill, the make-up list, congregation and Sunnah prayers, and the tracker widget.
         // 169 since 2026-11-19: the recitation speed (a reader's request).
+        // 170 since 2026-12-15: tapping the sky opens it full screen; 171 the same day: You in Numbers;
+        // 172 the same day: Qiraat in Numbers; 173 the same day: the madds of the ten; 174 on 12-16: the explorer's threads;
+        // 178 the same day: the pictures pages, the family tree, the locators' radar and the wallpaper maker.
         XCTAssertNotNil(tip("quran.speed"))
-        XCTAssertEqual(TipCatalog.all.count, 169)
+        XCTAssertNotNil(tip("adhan.skyday"))
+        XCTAssertNotNil(tip("app.numbers"))
+        XCTAssertNotNil(tip("quran.qiraatnumbers"))
+        XCTAssertNotNil(tip("quran.madds"))
+        for id in ["islam.pictures", "islam.familytree", "islam.radar", "islam.wallpapermaker"] { XCTAssertNotNil(tip(id), id) }
+        XCTAssertEqual(TipCatalog.all.count, 178)
         for id in ["adhan.trackerweek", "adhan.trackerwholeday", "adhan.trackermakeup", "adhan.trackerextras",
                    "adhan.trackerwidget"] {
             XCTAssertNotNil(tip(id), id)

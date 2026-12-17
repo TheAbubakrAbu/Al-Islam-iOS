@@ -896,8 +896,7 @@ struct WordLettersCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(fact.title)
                     .font(.subheadline.weight(.medium))
-                Text(fact.detail)
-                    .font(.caption)
+                QuotedArabicText(fact.detail, .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !fact.pieces.isEmpty {
@@ -1036,12 +1035,15 @@ struct WordSimplePage: View {
                             .textSelection(.enabled)
                     } else {
                         ViewThatFits(in: .horizontal) {
+                            // Both columns as tall as the taller, whichever caption wraps.
                             HStack(alignment: .top, spacing: 8) {
                                 ForEach(forms) { formColumn($0) }
                             }
+                            .fixedSize(horizontal: false, vertical: true)
                             VStack(spacing: 8) {
                                 ForEach(forms) { formColumn($0) }
                             }
+                            .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     HStack(spacing: 10) {
@@ -1187,15 +1189,14 @@ struct WordSimplePage: View {
                 .lineLimit(1)
                 .fixedSize()
                 .textSelection(.enabled)
-            Text(form.caption)
-                .font(.caption2)
+            QuotedArabicText(form.caption, .caption2)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 // The caption wraps to the column: it does not decide whether the columns fit side by side.
                 .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.vertical, 10)
         .padding(.horizontal, 6)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.secondary.opacity(0.08)))
@@ -1217,8 +1218,7 @@ struct WordSimplePage: View {
                 chip(change.before, font: fontName, highlighted: false)
             }
             .environment(\.layoutDirection, .leftToRight)
-            Text(change.kind.title)
-                .font(.caption)
+            QuotedArabicText(change.kind.title, .caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

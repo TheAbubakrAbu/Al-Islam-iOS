@@ -29,6 +29,27 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
     }
     #endif
 
+    /// Edit > Search (⌘F), where the system keeps its Find. That one opens a find bar no page here has,
+    /// and when it is in the menu it already holds ⌘F by the time `AppCommands` is read (a second item
+    /// with the same keys is dropped), so this one item is built here and the rest of the menus there.
+    override func buildMenu(with builder: UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard builder.system == .main else { return }
+        let search = UIMenu(options: .displayInline, children: [
+            UIKeyCommand(
+                title: String(localized: "Search"),
+                action: #selector(UIApplication.searchThisPage(_:)),
+                input: "f",
+                modifierFlags: .command
+            )
+        ])
+        if builder.menu(for: .find) != nil {
+            builder.replace(menu: .find, with: search)
+        } else {
+            builder.insertSibling(search, afterMenu: .standardEdit)
+        }
+    }
+
     // Performs startup setup: registers background refresh, schedules first refresh, and notification delegate.
     func application(
         _ application: UIApplication,
@@ -150,6 +171,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier { UsageLog.arrived(by: .notification) }
         #if HAS_HADITH
         // A reminder that opens the hadith (one of the reader's own, or the hadith nudge): the Hadith
         // tab, the day's hadith, the spot last read, a collection or one hadith (`HadithReminderTarget`).
@@ -179,6 +201,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
             DispatchQueue.main.async { AppNavigation.shared.openAdhan(.tab) }
             completionHandler()
             return
+        }
+        // The two buttons after the answers: they need no prayer resolved, only the Adhan tab.
+        switch response.actionIdentifier {
+        case Settings.pauseTodayActionIdentifier:
+            DispatchQueue.main.async { AppNavigation.shared.openAdhan(.pauseNotifications) }
+            completionHandler()
+            return
+        case Settings.notificationSettingsActionIdentifier:
+            DispatchQueue.main.async { AppNavigation.shared.openAdhan(.notificationSettings) }
+            completionHandler()
+            return
+        default:
+            break
         }
         guard let moment = Settings.tappedPrayerNotification(from: request, deliveredAt: response.notification.date) else {
             completionHandler()

@@ -137,7 +137,9 @@ struct SolarArcGraph: View {
                              tint: skyStyle
                                 ? SkyScene.tint(overSky: entry.skyColors, at: horizonY / max(rect.height, 1))
                                 : .flat(Color.secondary.opacity(0.45)),
-                             light: SkylineLight(source: point(at: sunFraction, day: day, in: rect), day: isUp ? 1 : 0))
+                             light: SkylineLight(source: point(at: sunFraction, day: day, in: rect), day: isUp ? 1 : 0,
+                                                 shadow: SkyShadow(fraction: sunFraction, sunrise: day.sunriseFraction,
+                                                                   sunset: day.sunsetFraction)))
             }
 
             ForEach(dots) { prayer in

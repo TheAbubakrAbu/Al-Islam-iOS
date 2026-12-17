@@ -371,8 +371,7 @@ struct QuranSearchFilterSheet: View {
                     Text(title)
                         .foregroundStyle(.primary)
                     if let detail {
-                        Text(detail.localizedDigits)
-                            .font(.caption)
+                        QuotedArabicText(detail.localizedDigits, .caption)
                             .foregroundStyle(.secondary)
                     }
                 }

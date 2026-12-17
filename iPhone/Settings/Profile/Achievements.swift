@@ -1126,6 +1126,8 @@ private struct AchievementWatcher: View {
     @ObservedObject private var islamSettings = IslamSettings.shared
     @ObservedObject private var prayerTracker = PrayerTracker.shared
     @ObservedObject private var quranContent = QuranContent.shared
+    /// The surah open and play counts, which the browsing badges are thresholds on.
+    @ObservedObject private var quranCounts = QuranCounts.shared
     #if HAS_QURAN
     @ObservedObject private var quranData = QuranData.shared
     #endif

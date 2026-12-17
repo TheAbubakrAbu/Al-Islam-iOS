@@ -114,6 +114,21 @@ final class WordGrammarStore: @unchecked Sendable {
         return WordGrammar(segments: segments, isCutFromToken: cut)
     }
 
+    /// Every word of a surah with its segments' corpus tags, for the pictures that count them all: no
+    /// spelling is cut, so it is the cheap way through the whole Quran.
+    func forEachWord(surah: Int, _ body: (_ ayah: Int, _ token: Int, _ segments: [(tag: String, kind: WordSegment.Kind, features: [String])]) -> Void) {
+        guard let table = loadedTable(), let ayahs = rows(surah: surah, table: table) else { return }
+        for (ayah, tokens) in ayahs.enumerated() {
+            for (token, flat) in tokens.enumerated() {
+                body(ayah + 1, token, stride(from: 0, to: flat.count - 1, by: 2).compactMap { index in
+                    guard table.signatures.indices.contains(flat[index]) else { return nil }
+                    let signature = table.signatures[flat[index]]
+                    return (signature.tag, signature.kind, signature.features)
+                })
+            }
+        }
+    }
+
     /// Parses the pack off the calling thread's critical path.
     static func prewarm() {
         guard isBundled else { return }
@@ -499,8 +514,7 @@ struct WordGrammarPage: View {
                                     .font(.caption2.weight(.bold))
                                     .tracking(AppLanguage.letterSpacing(0.6))
                                     .foregroundStyle(isOn ? appearance.accent : .secondary)
-                                Text(WordGrammarText.describe(segment))
-                                    .font(.subheadline)
+                                QuotedArabicText(WordGrammarText.describe(segment), .subheadline)
                                     .foregroundStyle(.primary)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .multilineTextAlignment(.leading)
@@ -556,13 +570,11 @@ struct WordGrammarPage: View {
                                     .font(.custom(fontName, size: 22))
                                     .arabicFontDesign(custom: true)
                             } else {
-                                Text(fact.value)
-                                    .font(.subheadline.weight(.semibold))
+                                QuotedArabicText(fact.value, .subheadline, weight: .semibold)
                                     .multilineTextAlignment(.trailing)
                             }
                             if let explainer = fact.explainer {
-                                Text(explainer)
-                                    .font(.caption)
+                                QuotedArabicText(explainer, .caption)
                                     .foregroundStyle(.secondary)
                                     .multilineTextAlignment(.trailing)
                                     .fixedSize(horizontal: false, vertical: true)
@@ -706,7 +718,7 @@ struct WordPatternCard: View {
 
                 ForEach(pattern.noteSentences, id: \.self) { sentence in
                     Label {
-                        Text(sentence)
+                        QuotedArabicText(sentence, .subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                     } icon: {
                         Image(systemName: "info.circle")
@@ -715,8 +727,7 @@ struct WordPatternCard: View {
                     .font(.subheadline)
                 }
 
-                Text(footnote)
-                    .font(.caption)
+                QuotedArabicText(footnote, .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -763,7 +774,8 @@ struct WordPatternCard: View {
                         .arabicFontDesign(custom: present)
                         .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity)
+                // A dropped letter's tile is as tall as the others: its word is set smaller than theirs.
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .padding(.vertical, 6)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -771,6 +783,7 @@ struct WordPatternCard: View {
                 )
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         // Root order runs right to left.
         .environment(\.layoutDirection, .rightToLeft)
         .accessibilityElement(children: .combine)
@@ -877,8 +890,7 @@ struct WordRootPage: View {
                     Image(systemName: "leaf")
                         .foregroundColor(appearance.accent)
                 }
-                Text(reason.explanation)
-                    .font(.subheadline)
+                QuotedArabicText(reason.explanation, .subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

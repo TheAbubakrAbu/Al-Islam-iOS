@@ -436,7 +436,7 @@ struct AyahQiraahComparisonSheet: View {
 
                 if option.showsCaption {
                     Text(option.arabicCaption)
-                        .font(.caption)
+                        .arabicName(.caption)
                         .foregroundColor(settings.accentColor.color)
                 }
 
@@ -527,7 +527,10 @@ struct AyahQiraahComparisonSheet: View {
         }
 
         ForEach(grouped, id: \.teacher) { group in
-            Section(header: Text("\(group.teacher.localizedUppercase) - \(group.teacherArabic)")) {
+            Section(header: HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(verbatim: group.teacher.localizedUppercase)
+                Text(verbatim: group.teacherArabic).arabicName(.footnote)
+            }) {
                 ForEach(group.options) { option in
                     qiraahRow(option)
                 }
@@ -916,10 +919,8 @@ struct AyahQiraahComparisonSheet: View {
         guard khilafNS.string == resolved.text else { return diff }
         khilafNS.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: khilafNS.length)) { value, nsRange, _ in
             guard let color = value as? UIColor, color != .label,
-                  let range = Range(nsRange, in: resolved.text),
-                  let start = AttributedString.Index(range.lowerBound, within: merged),
-                  let end = AttributedString.Index(range.upperBound, within: merged) else { return }
-            merged[start..<end].foregroundColor = tint ?? Color(color)
+                  let range = Range(nsRange, in: resolved.text) else { return }
+            merged.paint(range, of: resolved.text, tint ?? Color(color))
         }
         return merged
     }
@@ -1010,7 +1011,7 @@ struct AyahQiraahComparisonSheet: View {
 
                 if option.showsCaption {
                     Text(option.arabicCaption)
-                        .font(.caption)
+                        .arabicName(.caption)
                         .foregroundColor(settings.accentColor.color)
                 }
 
@@ -1550,13 +1551,14 @@ struct AyahEnglishComparisonSheet: View {
     // The translation the reader is currently displaying - pinned above the list so every row can be
     // compared against it without scrolling back up. When both in-app translations are shown in the
     // reader, Saheeh International stands in as "current".
+    // A translation in another language is the reader's own choice, so it is the current one while it is on.
     private var currentTranslationName: String {
-        (settings.showEnglishSaheeh || !settings.showEnglishMustafa) ? "Saheeh International" : "Clear Quran (Mustafa Khattab)"
+        quranData.ayah(surah: surahNumber, ayah: ayahNumber).map { settings.oneMeaning(of: $0, surah: surahNumber).name } ?? ""
     }
 
     private var currentTranslationText: String? {
         guard let ayah = quranData.ayah(surah: surahNumber, ayah: ayahNumber) else { return nil }
-        return (settings.showEnglishSaheeh || !settings.showEnglishMustafa) ? ayah.textEnglishSaheeh : ayah.textEnglishMustafa
+        return settings.oneMeaning(of: ayah, surah: surahNumber).text
     }
 
     var body: some View {
@@ -1668,7 +1670,7 @@ struct AyahEnglishComparisonSheet: View {
             }
 
             SelectableProse(text: text, textStyle: .subheadline)
-                .leftToRightContent()
+                .contentDirection(of: text)
         }
         .padding(.horizontal)
         .padding(.vertical, 10)

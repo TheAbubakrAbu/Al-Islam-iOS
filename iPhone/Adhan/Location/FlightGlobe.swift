@@ -48,6 +48,27 @@ enum WorldLand {
     }
 
     static func parse(_ bytes: [UInt8]) -> [Ring] {
+        decode(bytes).map { ring in
+            Ring(isHole: ring.isHole, points: ring.points.map { unit(latitude: Double($0.y), longitude: Double($0.x)) })
+        }
+    }
+
+    /// One outline as the file holds it: longitude and latitude in degrees (x and y).
+    struct DegreeRing {
+        let isHole: Bool
+        let points: [SIMD2<Float>]
+    }
+
+    /// The outlines in degrees, read afresh: the Earth viewer paints its map from them once per
+    /// opening (`EarthTexture`). A unit vector loses the longitude of a point on a pole, and
+    /// Antarctica's outline closes along the south pole, so the map is painted from these.
+    static func degreeRings() -> [DegreeRing] {
+        guard let url = ShippedFile.url("WorldLand", "bin", subdirectories: ["Data/Islam", "Islam", nil]),
+              let data = ShippedFile.data(at: url) else { return [] }
+        return decode([UInt8](data))
+    }
+
+    private static func decode(_ bytes: [UInt8]) -> [DegreeRing] {
         guard bytes.count >= 8, Array(bytes[0..<4]) == Array("WLND".utf8) else { return [] }
         func u16(_ offset: Int) -> Int { Int(bytes[offset]) | Int(bytes[offset + 1]) << 8 }
         func i16(_ offset: Int) -> Int {
@@ -56,7 +77,7 @@ enum WorldLand {
         }
         guard u16(4) == 1 else { return [] }
         let count = u16(6)
-        var rings: [Ring] = []
+        var rings: [DegreeRing] = []
         rings.reserveCapacity(count)
         var offset = 8
         for _ in 0..<count {
@@ -65,14 +86,14 @@ enum WorldLand {
             let isHole = bytes[offset + 2] & 1 == 1
             offset += 4
             guard offset + points * 4 <= bytes.count else { break }
-            var ring: [SIMD3<Float>] = []
+            var ring: [SIMD2<Float>] = []
             ring.reserveCapacity(points)
             for index in 0..<points {
                 let at = offset + index * 4
-                ring.append(unit(latitude: Double(i16(at + 2)) / 100, longitude: Double(i16(at)) / 100))
+                ring.append(SIMD2(Float(i16(at)) / 100, Float(i16(at + 2)) / 100))
             }
             offset += points * 4
-            if ring.count >= 3 { rings.append(Ring(isHole: isHole, points: ring)) }
+            if ring.count >= 3 { rings.append(DegreeRing(isHole: isHole, points: ring)) }
         }
         return rings
     }
@@ -94,6 +115,10 @@ struct FlightGlobeScene: Equatable {
     var ahead: [FlightCoordinate] = []
     /// Where the sun is straight overhead.
     var sun: FlightCoordinate
+    /// Home, when it is somewhere else (At a Glance's Earth, `EarthGlobe.home`): a house in a white
+    /// ring, named.
+    var home: FlightCoordinate? = nil
+    var homeLabel: String? = nil
 
     /// The point on the Earth the sun is over at an instant.
     static func subsolarPoint(at date: Date) -> FlightCoordinate {
@@ -329,29 +354,47 @@ struct FlightGlobe: View, Equatable {
         let flown = view.line(scene.flown.map(WorldLand.unit), middle: middle, radius: radius)
         globe.stroke(flown, with: .color(.white), style: StrokeStyle(lineWidth: 2, lineCap: .round))
 
-        // Its two ends, named when they are clear of the aircraft in the middle.
-        for (end, label, isOrigin) in [(scene.origin, scene.originLabel, true), (scene.destination, scene.destinationLabel, false)] {
+        // Its two ends (and home, on the Earth at a Glance), named when they are clear of the
+        // aircraft in the middle. Drawn last to first, so you sit on top.
+        enum End { case origin, destination, home }
+        let ends: [(FlightCoordinate?, String?, End)] = [(scene.home, scene.homeLabel, .home),
+                                                         (scene.destination, scene.destinationLabel, .destination),
+                                                         (scene.origin, scene.originLabel, .origin)]
+        for (end, label, kind) in ends {
             guard let end, let at = view.place(end, middle: middle, radius: radius) else { continue }
             let dot = Path(ellipseIn: CGRect(x: at.x - 3.5, y: at.y - 3.5, width: 7, height: 7))
-            if isOrigin, let hereTint {
-                var ringed = context
-                ringed.addFilter(.shadow(color: .black.opacity(0.45), radius: 2))
-                ringed.fill(Path(ellipseIn: CGRect(x: at.x - 6, y: at.y - 6, width: 12, height: 12)), with: .color(.white))
-                context.fill(Path(ellipseIn: CGRect(x: at.x - 4.2, y: at.y - 4.2, width: 8.4, height: 8.4)), with: .color(hereTint))
-            } else if isOrigin {
-                context.fill(dot, with: .color(.white))
-            } else {
+            switch kind {
+            case .origin:
+                if let hereTint {
+                    var ringed = context
+                    ringed.addFilter(.shadow(color: .black.opacity(0.45), radius: 2))
+                    ringed.fill(Path(ellipseIn: CGRect(x: at.x - 6, y: at.y - 6, width: 12, height: 12)), with: .color(.white))
+                    context.fill(Path(ellipseIn: CGRect(x: at.x - 4.2, y: at.y - 4.2, width: 8.4, height: 8.4)), with: .color(hereTint))
+                } else {
+                    context.fill(dot, with: .color(.white))
+                }
+            case .destination:
                 context.fill(dot, with: .color(Color(red: 0.03, green: 0.10, blue: 0.28)))
                 context.stroke(dot, with: .color(.white), lineWidth: 1.8)
+            case .home:
+                var ringed = context
+                ringed.addFilter(.shadow(color: .black.opacity(0.45), radius: 2))
+                ringed.fill(Path(ellipseIn: CGRect(x: at.x - 7, y: at.y - 7, width: 14, height: 14)), with: .color(.white))
+                var house = context.resolve(Image(systemName: "house.fill"))
+                house.shading = .color(hereTint ?? Color(red: 0.03, green: 0.10, blue: 0.28))
+                context.draw(house, in: CGRect(x: at.x - 4.5, y: at.y - 4.2, width: 9, height: 8))
             }
             let offset = hypot(at.x - middle.x, at.y - middle.y)
-            if let label, !label.isEmpty, offset > 30 {
-                // Toward the middle of the disc when the end is near its edge, so it stays inside.
+            if let label, !label.isEmpty, offset > 30 || scene.course == nil {
+                // Toward the middle of the disc when the end is near its edge, so it stays inside;
+                // and never past the frame's sides, which cut "Makkah" to "Makkal" on a small globe.
                 let below = at.y < middle.y - radius * 0.55
                 let text = context.resolve(Text(verbatim: label).font(.system(size: 11, weight: .heavy, design: .rounded)).foregroundColor(.white))
+                let width = text.measure(in: size).width
+                let x = min(max(at.x, width / 2 + 2), max(size.width - width / 2 - 2, width / 2 + 2))
                 var shadowed = context
                 shadowed.addFilter(.shadow(color: .black.opacity(0.7), radius: 2))
-                shadowed.draw(text, at: CGPoint(x: at.x, y: at.y + (below ? 11 : -11)), anchor: .center)
+                shadowed.draw(text, at: CGPoint(x: x, y: at.y + (below ? 12 : -12)), anchor: .center)
             }
         }
     }

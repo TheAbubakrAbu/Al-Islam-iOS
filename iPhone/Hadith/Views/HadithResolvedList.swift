@@ -627,11 +627,12 @@ struct HadithResolvedList<Header: View>: View {
                     ForEach(Array(model.sections.enumerated()), id: \.element.id) { index, section in
                         Section {
                             ForEach(section.rows) { row in
-                                // Every row says its counts while Show Chain Counts is on, and in an
-                                // order read from them whatever it says (on the page of the most chains
-                                // the count is the door to the tree). A tap opens the row in its chapter.
+                                // Every row says its counts while Show Chain Counts is on (not under
+                                // Compact, as in the reader), and in an order read from them whatever
+                                // either says (on the page of the most chains the count is the door to
+                                // the tree). A tap opens the row in its chapter.
                                 HadithListRow(entry: row, term: model.matchedQuery,
-                                              showsCounts: hadithSettings.showHadithChainCounts || model.sort.readsCounts,
+                                              showsCounts: (hadithSettings.showHadithChainCounts && !compactRows) || model.sort.readsCounts,
                                               compact: compactRows,
                                               openTree: opensTrees ? { pushedTree = row } : nil,
                                               open: { pushedRow = row })
@@ -1087,8 +1088,6 @@ struct HadithReachLine: View {
     /// "Yes agreed upon is fire".
     var agreed: Bool = false
     let accent: Color
-    /// The chips a size down (22 pt, caption2): a hadith row under the reader's Compact switch.
-    var small: Bool = false
     /// Views that open the flow ahead of the chips: a row's citation pill and what stands beside it
     /// (Abu, 2026-11-30: "if we could fit chains and books there could be fire"). The chips then follow
     /// on the citation's line as far as it has room, the chains and books first.
@@ -1103,9 +1102,13 @@ struct HadithReachLine: View {
     /// button out.
     var open: (() -> Void)? = nil
 
-    /// The chips' height and type (`small`).
-    private var chipHeight: CGFloat { small ? 22 : 26 }
-    private var chipFont: Font { small ? .caption2.weight(.semibold) : .caption.weight(.semibold) }
+    /// The chips' height and type: a size under the citation they follow. Until 2026-12-15 only the
+    /// reader's Compact switch drew them this small; at 26 pt and caption a hadith's six chips took three
+    /// rows, the last holding one chip, before its first word (Abu: "should all the pills be smaller").
+    @ScaledMetric(relativeTo: .caption2) private var chipHeight: CGFloat = 22
+    private var chipFont: Font { .caption2.weight(.semibold) }
+    /// What a finger can hit: 3 pt past the chip all round, half the gap to the next, so it stays 28 pt.
+    private var chipTapShape: some Shape { Capsule().inset(by: -3) }
 
     /// Which chip's explanation is up (Abu, 2026-11-29: "if u touch it it explains what it means
     /// same as num chains and mutawaatir and stuff"): every chip explains itself, in a card at it.
@@ -1224,7 +1227,7 @@ struct HadithReachLine: View {
             .padding(.horizontal, 9)
             .frame(height: chipHeight)
             .background(Capsule().fill(accent.opacity(0.14)))
-            .contentShape(Capsule())
+            .contentShape(chipTapShape)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1255,7 +1258,7 @@ struct HadithReachLine: View {
             .padding(.trailing, 9)
             .frame(height: chipHeight)
             .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(Capsule())
+            .contentShape(chipTapShape)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1278,7 +1281,7 @@ struct HadithReachLine: View {
             .padding(.horizontal, 9)
             .frame(height: chipHeight)
             .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(Capsule())
+            .contentShape(chipTapShape)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1311,7 +1314,7 @@ struct HadithReachLine: View {
             .padding(.horizontal, 9)
             .frame(height: chipHeight)
             .background(Capsule().fill(verdicts.agree ? lowest.color.opacity(0.14) : Color.primary.opacity(0.07)))
-            .contentShape(Capsule())
+            .contentShape(chipTapShape)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1334,7 +1337,7 @@ struct HadithReachLine: View {
             .padding(.horizontal, 9)
             .frame(height: chipHeight)
             .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(Capsule())
+            .contentShape(chipTapShape)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1357,7 +1360,7 @@ struct HadithReachLine: View {
             .padding(.horizontal, 9)
             .frame(height: chipHeight)
             .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(Capsule())
+            .contentShape(chipTapShape)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1381,7 +1384,7 @@ struct HadithReachLine: View {
             .padding(.horizontal, 9)
             .frame(height: chipHeight)
             .background(Capsule().fill(Color.primary.opacity(0.07)))
-            .contentShape(Capsule())
+            .contentShape(chipTapShape)
             .fixedSize()
         }
         .buttonStyle(.plain)
@@ -1551,7 +1554,7 @@ struct HadithTermCard: View {
             // The Arabic beside the transliteration; an Arabic-script interface already writes it.
             if !AppLanguage.isArabicScript {
                 Text(verbatim: arabic)
-                    .font(.headline)
+                    .arabicName(.headline)
                     .foregroundColor(color ?? accent)
                     .environment(\.layoutDirection, .rightToLeft)
             }
@@ -1590,7 +1593,7 @@ struct HadithTermCard: View {
                 let current = named.contains(tier)
                 VStack(spacing: 1) {
                     Text(verbatim: tier.arabic)
-                        .font(.caption2.weight(.bold))
+                        .arabicName(.caption2, weight: .bold)
                         .environment(\.layoutDirection, .rightToLeft)
                     Text(verbatim: tier.title)
                         .font(.caption2)

@@ -254,13 +254,20 @@ final class HadithChapterHeadingIndex: @unchecked Sendable {
 
 // MARK: - The headings in the reader
 
-/// One chapter heading as the reader shows it, above the first hadith it holds (the hadith's Section
-/// header): the Arabic in the hadith's Arabic face a step smaller, then the English, both secondary and
-/// centred (Abu, 2026-12-13: "make them centered both"), so the heading reads as a heading and still
-/// below the narration it introduces. They follow Show Arabic and Show English and the reader's text
-/// sizes (and its Compact switch). Opening words, al-Bukhari's verse or saying under the heading, wait
-/// behind a Show More: 1,224 of his headings carry them, some a page long, and the hadiths are what the
-/// reader came for. Those and the closing notes are paragraphs, so they keep the text's own alignment.
+/// One chapter heading as the reader shows it, above the first hadith it holds: a divider, drawn as the
+/// surah reader draws its page and juz dividers (Abu, 2026-12-15: "replace Hadith headings with something
+/// similar to Surah page/juz dividers"). The title stands between two accent hairlines, in the accent,
+/// with its English under it in gray, which is how a page divider sets its page beside its juz, on a
+/// slim card of its own between the hadiths' (`HadithHeadingCard`). The big centred type and the star
+/// rule over it, a day old, went with that: a heading says where a chapter opens, and the narration
+/// under it is what is being read. A title is never cut: a long one wraps between the hairlines with
+/// its lines evened out (`BalancedLines`), and one that runs to a paragraph drops them (`HeadingTitleRow`).
+///
+/// Both languages follow Show Arabic and Show English, the reader's text sizes and its Compact switch.
+/// Opening words, al-Bukhari's verse or saying under the heading, wait behind a Show More: 1,224 of his
+/// headings carry them, some a page long, and the hadiths are what the reader came for. The whole
+/// heading is the button then, so the two words can be as small as a divider's label. Those and the
+/// closing notes are paragraphs, so they keep the text's own alignment.
 struct HadithChapterHeadingView: View {
     let heading: HadithChapterHeadingIndex.Heading
     /// The reader's Compact switch: the type drops with the rows'.
@@ -276,7 +283,7 @@ struct HadithChapterHeadingView: View {
     @State private var showsOpening = false
     #endif
 
-    private var scale: CGFloat { dense ? 0.76 : 1 }
+    private var scale: CGFloat { dense ? 0.8 : 1 }
     private var showsArabic: Bool { hadithSettings.showHadithArabic }
     /// English when it is on, and always when the Arabic is off: a heading never shows nothing.
     private var showsEnglish: Bool { hadithSettings.showHadithEnglish || !hadithSettings.showHadithArabic }
@@ -288,9 +295,36 @@ struct HadithChapterHeadingView: View {
         VStack(alignment: .center, spacing: 4) {
             if isUntitled {
                 // In Arabic only, all three: shown whatever Show Arabic says, so the heading is never empty.
+                HeadingDividerLine()
                 HadithChapterNote(arabic: showsArabic || heading.openingEnglish.isEmpty ? heading.openingArabic : "",
                                   english: showsEnglish || heading.openingArabic.isEmpty ? heading.openingEnglish : "",
                                   dense: dense)
+            } else if heading.hasOpening {
+                Button {
+                    settings.hapticFeedback()
+                    withAnimation(.easeInOut(duration: 0.2)) { showsOpening.toggle() }
+                } label: {
+                    VStack(alignment: .center, spacing: 4) {
+                        title
+                        HStack(spacing: 4) {
+                            Text(showsOpening ? "Show Less" : "Show More")
+                            Image(systemName: showsOpening ? "chevron.up" : "chevron.down")
+                                .imageScale(.small)
+                        }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(appearance.accent)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("The words that open this chapter"))
+                if showsOpening {
+                    HadithChapterNote(arabic: showsArabic ? heading.openingArabic : "",
+                                      english: showsEnglish ? heading.openingEnglish : "", dense: dense)
+                        .padding(.top, 2)
+                        .transition(.opacity)
+                }
             } else {
                 title
             }
@@ -300,49 +334,153 @@ struct HadithChapterHeadingView: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// English between the lines where there is no Arabic to lead it: with Show Arabic off, and where the
+    /// heading has none (a few, and 238 whose Arabic is "باب" alone, which the builder clears).
     @ViewBuilder
     private var title: some View {
-        if showsArabic, !heading.arabic.isEmpty {
-            HadithChapterHeadingArabic(text: heading.arabic, size: hadithSettings.hadithArabicFontSize * 0.8 * scale,
-                                       alignment: .center)
+        let leadsInArabic = showsArabic && !heading.arabic.isEmpty
+        HeadingTitleRow {
+            Group {
+                if leadsInArabic {
+                    HadithChapterHeadingArabic(text: heading.arabic, size: hadithSettings.hadithArabicFontSize * 0.72 * scale,
+                                               alignment: .center)
+                } else {
+                    english(heading.english, ink: appearance.accent)
+                }
+            }
+            HeadingDividerLine()
+            HeadingDividerLine()
         }
-        // English too where the heading has no Arabic: a few have none, and 238 whose Arabic is "باب"
-        // alone carry their title in the English only (the builder clears that Arabic).
-        if showsEnglish || !showsArabic || heading.arabic.isEmpty, !heading.english.isEmpty {
-            Text(heading.english)
-                .font(.system(size: hadithSettings.hadithEnglishFontSize * 0.9 * scale, weight: .semibold))
-                .foregroundStyle(.secondary)
+        if leadsInArabic, showsEnglish, !heading.english.isEmpty {
+            english(heading.english, ink: HeadingInk.translation)
+        }
+    }
+
+    private func english(_ text: String, ink: Color) -> some View {
+        BalancedLines {
+            Text(text)
+                .font(.system(size: hadithSettings.hadithEnglishFontSize * 0.78 * scale, weight: .medium))
+                .foregroundStyle(ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        if heading.hasOpening {
-            if showsOpening {
-                HadithChapterNote(arabic: showsArabic ? heading.openingArabic : "",
-                                  english: showsEnglish ? heading.openingEnglish : "", dense: dense)
-                    .padding(.top, 2)
-                    .transition(.opacity)
-            }
-            Button {
-                settings.hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.2)) { showsOpening.toggle() }
-            } label: {
-                HStack(spacing: 4) {
-                    Text(showsOpening ? "Show Less" : "Show More")
-                    Image(systemName: showsOpening ? "chevron.up" : "chevron.down")
-                        .font(.caption2.weight(.bold))
-                        .imageScale(.small)
-                }
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(appearance.accent)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(Text("The words that open this chapter"))
-            // A 44 pt target that sits in about 32 pt of the heading: most of it stays inside the
-            // header's bounds, where UIKit delivers its touches.
-            .padding(.vertical, -6)
+    }
+}
+
+/// A title between its two hairlines (the title first, then the lines): the title takes its own width
+/// and the lines what is left on either side. A title of more than three lines, a whole verse as
+/// al-Bukhari sets one for a chapter, stands without them and takes the full width: beside a paragraph
+/// they were two dashes a few points long, floating halfway down it.
+struct HeadingTitleRow: Layout {
+    struct Cache {
+        var width: CGFloat = -1
+        var title: CGSize = .zero
+        var isParagraph = false
+    }
+
+    private static let spacing: CGFloat = 10
+    private static let shortestLine: CGFloat = 14
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
+
+    private func measure(_ width: CGFloat, _ subviews: Subviews, _ cache: inout Cache) {
+        guard cache.width != width, let title = subviews.first else { return }
+        let inner = max(width - 2 * (Self.spacing + Self.shortestLine), 1)
+        let oneLine = title.sizeThatFits(.unspecified)
+        let beside = title.sizeThatFits(ProposedViewSize(width: inner, height: nil))
+        cache.width = width
+        cache.isParagraph = beside.height > oneLine.height * 3.4
+        cache.title = cache.isParagraph ? title.sizeThatFits(ProposedViewSize(width: width, height: nil)) : beside
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        guard let title = subviews.first else { return .zero }
+        guard let width = proposal.width, width.isFinite, width > 0 else {
+            let ideal = title.sizeThatFits(.unspecified)
+            return CGSize(width: ideal.width + 2 * (Self.spacing + Self.shortestLine), height: ideal.height)
         }
+        measure(width, subviews, &cache)
+        return CGSize(width: width, height: cache.title.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        guard let title = subviews.first else { return }
+        measure(bounds.width, subviews, &cache)
+        title.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center, proposal: ProposedViewSize(cache.title))
+        let line = cache.isParagraph ? 0 : max((bounds.width - cache.title.width) / 2 - Self.spacing, 0)
+        for (index, hairline) in subviews.dropFirst().enumerated() {
+            hairline.place(at: CGPoint(x: index == 0 ? bounds.minX : bounds.maxX, y: bounds.midY),
+                           anchor: index == 0 ? .leading : .trailing,
+                           proposal: ProposedViewSize(width: line, height: 1))
+        }
+    }
+}
+
+/// A heading's hairline: the surah reader's own (`SurahView.boundaryDivider`), the accent at 0.45.
+struct HeadingDividerLine: View {
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        Rectangle()
+            .fill(appearance.accent.opacity(0.45))
+            .frame(maxWidth: .infinity, maxHeight: 1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The headings' ink under the accent of the title: steps of the label colour, stated outright. The
+/// headings stand in a List's section header or a row dressed as one, where `.secondary` is a step down
+/// from a colour that is already secondary: that is how they came out at 2.3:1 on black (measured
+/// 2026-12-14; text this size needs 4.5:1). `Color.primary` is the label colour wherever it stands, so
+/// these are what they say: the faintest reads 5:1 or better in light and dark.
+enum HeadingInk {
+    static let translation = Color.primary.opacity(0.68)
+    static let note = Color.primary.opacity(0.64)
+}
+
+/// One wrapping text set to the narrowest width that takes no more lines than the full one, so its lines
+/// come out about even. A centred heading otherwise fills its first line and leaves a word or two under
+/// it ("باب كيف كان بدء الوحي إلى رسول الله صلى الله" over "عليه وسلم"), which read as a heading cut
+/// in half. A text of one line is left as it is.
+struct BalancedLines: Layout {
+    struct Cache {
+        /// What the last proposed width came to: a List asks for the same one several times over.
+        var width: CGFloat = -1
+        var size: CGSize = .zero
+    }
+
+    func makeCache(subviews: Subviews) -> Cache { Cache() }
+    func updateCache(_ cache: inout Cache, subviews: Subviews) { cache = Cache() }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> CGSize {
+        guard let text = subviews.first else { return .zero }
+        guard let width = proposal.width, width.isFinite, width > 0 else { return text.sizeThatFits(proposal) }
+        if cache.width == width { return cache.size }
+        let full = text.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        var best = full
+        if text.sizeThatFits(.unspecified).width > width {
+            var low = width * 0.5
+            var high = width
+            while high - low > 4 {
+                let middle = (low + high) / 2
+                let size = text.sizeThatFits(ProposedViewSize(width: middle, height: nil))
+                if size.height <= full.height + 0.5, size.width <= middle + 0.5 {
+                    high = middle
+                    best = CGSize(width: middle, height: size.height)
+                } else {
+                    low = middle
+                }
+            }
+        }
+        cache.width = width
+        cache.size = best
+        return best
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
+        subviews.first?.place(at: CGPoint(x: bounds.midX, y: bounds.midY), anchor: .center,
+                              proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
     }
 }
 
@@ -355,18 +493,28 @@ struct HadithChapterHeadingArabic: View {
     var weight: Font.Weight = .regular
     /// `.trailing` (the right edge) or `.center`.
     var alignment: TextAlignment = .trailing
+    @Environment(\.appearance) private var appearance
     private let settings = Settings.shared
 
     var body: some View {
         let custom = settings.hadithArabicWantsCustomFace
-        Text(verbatim: HadithTashkeel.shown(text))
+        let words = Text(verbatim: HadithTashkeel.shown(text))
             .font(custom ? Font.arabic(settings.nonQuranArabicFontName, size: size) : .system(size: size, weight: weight))
             .arabicFontDesign(custom: custom)
-            .foregroundStyle(.secondary)
+            // A title is the divider's label; a note's Arabic is a paragraph, as quiet as its own.
+            .foregroundStyle(alignment == .center ? appearance.accent : HeadingInk.note)
             .multilineTextAlignment(alignment)
             .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .trailing)
+        Group {
+            if alignment == .center {
+                BalancedLines { words }
+            } else {
+                words
+            }
+        }
+            // A title takes only its own width, and the divider's lines take the rest.
+            .frame(maxWidth: alignment == .center ? nil : .infinity, alignment: alignment == .center ? .center : .trailing)
             // `.trailing` is the right edge only left to right: the Arabic hugs the right edge in the
             // Arabic interface too.
             .environment(\.layoutDirection, .leftToRight)
@@ -392,7 +540,7 @@ struct HadithChapterNote: View {
             if !english.isEmpty {
                 Text(english)
                     .font(.system(size: hadithSettings.hadithEnglishFontSize * 0.82 * scale))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(HeadingInk.note)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -401,22 +549,45 @@ struct HadithChapterNote: View {
     }
 }
 
+/// The slim card a heading stands on, as the surah reader's page and juz dividers stand on theirs: the
+/// reading theme's own row ground and the hadith cards' corner. The heading keeps the margins of the
+/// words in the cards round it, so the card reaches past it by that margin (`outset`) on each side. No
+/// card where the list's rows are not cards themselves (the plain list style), nor in a preview, which
+/// is a card already (`outset` nil): the lines alone divide there.
+struct HadithHeadingCard: ViewModifier {
+    @Environment(\.listUsesDefaultView) private var usesDefaultView
+    let outset: CGFloat?
+    let dense: Bool
+
+    func body(content: Content) -> some View {
+        if let outset, usesDefaultView {
+            content
+                .padding(.vertical, dense ? 8 : 12)
+                .background {
+                    RowWashBackground(wash: nil, cardRadius: HadithChapterCards.cornerRadius)
+                        .padding(.horizontal, -outset)
+                }
+        } else {
+            content
+        }
+    }
+}
+
 /// The headings standing above one hadith, in order (al-Bukhari opens some kitabs on two or three).
 struct HadithChapterHeadingStack: View {
     let headings: [HadithChapterHeadingIndex.Heading]
     var dense: Bool = false
+    /// See `HadithHeadingCard`.
+    var cardOutset: CGFloat? = nil
 
     var body: some View {
-        VStack(alignment: .center, spacing: dense ? 8 : 12) {
+        VStack(alignment: .center, spacing: dense ? 10 : 14) {
             ForEach(headings) { heading in
                 HadithChapterHeadingView(heading: heading, dense: dense)
                     .accessibilityAddTraits(.isHeader)
             }
         }
-        // Up into the header's own top margin, which with the gap between Sections left the heading
-        // floating (Abu, 2026-12-13: "there's too much top padding"); 8 pt below it until then.
-        .padding(.top, -4)
-        .padding(.bottom, 2)
+        .modifier(HadithHeadingCard(outset: cardOutset, dense: dense))
     }
 }
 
@@ -425,6 +596,8 @@ struct HadithChapterHeadingStack: View {
 struct HadithChapterFooterStack: View {
     let placement: HadithChapterHeadingIndex.Placement
     var dense: Bool = false
+    /// See `HadithHeadingCard`.
+    var cardOutset: CGFloat? = nil
     @ObservedObject private var hadithSettings = HadithSettings.shared
 
     var body: some View {
@@ -438,6 +611,7 @@ struct HadithChapterFooterStack: View {
             ForEach(placement.trailing) { heading in
                 HadithChapterHeadingView(heading: heading, dense: dense)
                     .accessibilityAddTraits(.isHeader)
+                    .modifier(HadithHeadingCard(outset: cardOutset, dense: dense))
             }
         }
         .padding(.top, 2)

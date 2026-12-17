@@ -439,7 +439,7 @@ struct ArabicView: View {
     private static var hero: ResourceHero<ArabicAlphabetArt> {
         ResourceHero(
             eyebrow: String(localized: "THE LANGUAGE OF THE QURAN"),
-            systemImage: "textformat.size.ar",
+            systemImage: "character.book.closed.fill.ar",
             headline: String(localized: "Indeed, We have sent it down as an Arabic Qur\u{2019}an that you might understand."),
             source: String(localized: "Quran 12:2"),
             // The Reading Test moved to Arabic Practice on 2026-12-01, so the card points there and counts
@@ -470,16 +470,16 @@ struct ArabicView: View {
         return ScrollViewReader { proxy in
         List {
             Group {
-                #if os(watchOS)
-                arabicFontPickerSection
-                #endif
                 #if os(iOS)
                 if searchText.isEmpty { ResourceHeroSection(Self.hero.folding(.message)) }
                 #endif
                 // The study tools lead the page, above the favorite letters (Abu, 2026-10-20: "make
                 // explore above favorites"), as titled grids since 2026-11-30 (`shelfSections`), and on
-                // the phone behind the Letters | Learn switch since 2026-12-08 (`topSections`).
+                // the phone behind the Letters | Learn switch since 2026-12-08 (`topSections`). On the watch
+                // the letters lead, as on the phone's Letters side, and the pages follow them.
+                #if os(iOS)
                 if searchText.isEmpty { topSections }
+                #endif
                 if pane == .letters { favoriteLettersSection }
                 #if os(iOS)
                 if !searchText.isEmpty {
@@ -495,13 +495,15 @@ struct ArabicView: View {
                 }
                 #if os(iOS)
                 AlsoInTheAppSection(doors: [.article("QuranPillarView"), .article("TajweedView")])
+                #else
+                if searchText.isEmpty { arabicFontPickerSection }
                 #endif
             }
             .themedListRowBackground()
 
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search letters"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         // The watch has no floating bottom bar to order against, so it is styled here (the iOS branch
         // styles before its bottom bar; the 2026-10-07 reorder had dropped the watch's call).
         .applyConditionalListStyle()
@@ -661,7 +663,7 @@ struct ArabicView: View {
     /// A letter section with the shared counted header. `shuffle` adds the random button (iOS only -
     /// it pushes through the grid's hidden navigation link, which the watch list doesn't have).
     @ViewBuilder
-    private func countedLetterSection(_ title: String, _ letters: [LetterData], icon: String = "character",
+    private func countedLetterSection(_ title: String, _ letters: [LetterData], icon: String = HeaderSymbol.arabicLetters,
                                       shuffle: Bool = false, footer: String? = nil) -> some View {
         #if os(iOS)
         Section {
@@ -734,7 +736,6 @@ struct ArabicView: View {
             Text("Quranic Font").tag(true)
             Text("Basic Font").tag(false)
         }
-        .conditionalGlassEffect(interactive: false)
         .onChange(of: settings.useFontArabic) { _ in settings.hapticFeedback() }
         #else
         IslamArabicFontPicker()
@@ -807,12 +808,34 @@ struct ArabicView: View {
     /// letters a section contains - only on how they're drawn.
     @ViewBuilder
     private func letterCollection(_ letters: [LetterData]) -> some View {
-        #if os(iOS)
+        #if os(watchOS)
+        // Tiles, right to left as the alphabet runs: 28 rows were nine screens of it. The whole grid is
+        // one List row, so its tiles write the one `door`.
+        // Wider tiles where a name needs them: "marbuutah" and "maqSoorah" were cut short in four.
+        let hasLongWord = letters.contains { letter in
+            letter.transliteration.split(separator: " ").contains { $0.count > 7 }
+        }
+        SummaryTileGrid(columns: (WatchScreen.isNarrow ? 3 : 4) - (hasLongWord ? 1 : 0), spacing: 4, rightToLeft: true) {
+            ForEach(letters) { letter in
+                Button {
+                    settings.hapticFeedback()
+                    openDoor { door = .letter(letter) }
+                } label: {
+                    LetterGlyphTile(letter: letter, tint: settings.isLetterFavorite(letterData: letter) ? .yellow : nil)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .watchBareRow()
+        #elseif os(iOS)
         if isGridMode {
             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
             // each self-sizing pass, which iOS 26 traps on. At most 46 tiles. Right to left, in
             // either interface: alif on the right, as every Arabic grid in the alphabet runs.
-            SummaryTileGrid(columns: letterGridColumns.count, spacing: 6, rightToLeft: true) {
+            // Seven across on a wide page for the alphabet, in four full rows.
+            SummaryTileGrid(columns: letterGridColumns.count,
+                            wide: dynamicTypeSize.isAccessibilitySize ? WideColumns(4, tile: 150) : .letters(letters.count),
+                            spacing: 6, rightToLeft: true) {
                 ForEach(letters) { letter in
                     ArabicLetterGridTile(
                         letterData: letter,
@@ -918,7 +941,17 @@ struct ArabicView: View {
 
     /// Every study page, a section per shelf, its pages as compact buttons two across (one across
     /// at the accessibility sizes). The ids sit on the headers: `-arabicScrollTo shelf_<first page>`.
+    @ViewBuilder
     private var learnSections: some View {
+        InPicturesSection {
+            NavigationLink(destination: LazyDestination { ArabicTopicDestination(id: ArabicTopicCatalog.quranLettersID) }) {
+                PictureDoorLabel(title: String(localized: "Letters in the Quran"),
+                                 caption: String(localized: "The wall of letters, the mouth, and how every ayah ends")) {
+                    LetterWallPlate(accent: settings.accentColor.color)
+                }
+            }
+        }
+
         ForEach(ArabicTopicCatalog.shelves) { shelf in
             Section {
                 ArabicTopicPillGrid(topics: shelf.topics,
@@ -940,6 +973,11 @@ struct ArabicView: View {
 
             countedLetterSection(String(localized: "SPECIAL ARABIC LETTERS"), otherArabicLetters, icon: "sparkles")
 
+            // On the watch the pages follow the letters, and the numbers, the signs and the non-Arabic letters
+            // are three of those pages: drawn again under their own rows they were four more screens.
+            #if os(watchOS)
+            shelfSections
+            #else
             // The numbers and the Quran signs are back under the special letters, where they were until
             // 2026-11-30 (Abu, 2026-12-01: "After special Arabic letters return to what it was how there
             // were numbers and signs but now there's an easier way to reach it"): their buttons in the
@@ -950,7 +988,7 @@ struct ArabicView: View {
             Section {
                 ArabicNumberCollection(gridMode: isGridMode)
             } header: {
-                ResourceSectionHeader(String(localized: "ARABIC NUMBERS"), count: numbers.count, icon: "number")
+                ResourceSectionHeader(String(localized: "ARABIC NUMBERS"), count: numbers.count, icon: HeaderSymbol.arabicNumbers)
             }
 
             Section {
@@ -961,6 +999,7 @@ struct ArabicView: View {
 
             countedLetterSection(String(localized: "NON-ARABIC LETTERS"), nonArabicArabicScriptLetters, icon: "globe",
                                  footer: Self.nonArabicLettersFooter)
+            #endif
         }
     }
 
@@ -993,9 +1032,14 @@ struct ArabicView: View {
     private var shelfSections: some View {
         ForEach(ArabicTopicCatalog.shelves) { shelf in
             Section {
+                #if os(watchOS)
+                // A row a page, the watch's one index row: two tiles across cut every caption short.
+                ForEach(shelf.topics) { topicRow($0) }
+                #else
                 ArabicShelfRows(topics: shelf.topics, columns: shelfColumns) { topic in
                     openDoor { door = .topic(topic.id) }
                 }
+                #endif
             } header: {
                 // The id on the HEADER, the one row a Section has: `-arabicScrollTo shelf_<first tile>`
                 // brings a shelf to the top (a Section has no scroll identity of its own).
@@ -1551,6 +1595,7 @@ struct ArabicShelfTile: View {
             if wide { wideLabel } else { tileLabel }
         }
         .buttonStyle(.plain)
+        .pointerHighlight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(topic.title). \(caption)")
         .accessibilityAddTraits(.isButton)
@@ -1809,7 +1854,9 @@ struct ArabicNumberCollection: View {
             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
             // each self-sizing pass, which iOS 26 traps on. Eleven numerals, right to left like the
             // letters.
-            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4, spacing: 6, rightToLeft: true) {
+            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4,
+                            wide: dynamicTypeSize.isAccessibilitySize ? WideColumns(4, tile: 150) : .letters(numbers.count),
+                            spacing: 6, rightToLeft: true) {
                 ForEach(numbers, id: \.number) { ArabicNumberGridTile(numberData: $0) }
             }
             .padding(.horizontal, -8)
@@ -1821,10 +1868,46 @@ struct ArabicNumberCollection: View {
             ForEach(numbers, id: \.number) { ArabicNumberRow(numberData: $0) }
         }
         #else
-        ForEach(numbers, id: \.number) { ArabicNumberRow(numberData: $0) }
+        // Tiles like the letters', the numeral and its value over its name ("thamaaniyah" needs the width).
+        SummaryTileGrid(columns: WatchScreen.isNarrow ? 2 : 3, spacing: 4, rightToLeft: true) {
+            ForEach(numbers, id: \.number) { WatchNumberTile(numberData: $0) }
+        }
+        .watchBareRow()
         #endif
     }
 }
+
+#if os(watchOS)
+/// One numeral on the watch's alphabet: the numeral with its value beside it, and its name under them.
+private struct WatchNumberTile: View {
+    @Environment(\.appearance) private var appearance
+    let numberData: (number: String, name: String, transliteration: String, englishNumber: String)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // The system face: the Hafs face draws a digit as an ayah medallion (`ArabicNumberRow`).
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Text(numberData.number)
+                    .font(.title3.weight(.semibold))
+                    .foregroundColor(appearance.accent)
+                Text(numberData.englishNumber)
+                    .font(.footnote.weight(.semibold))
+            }
+            Text(numberData.transliteration)
+                .font(.footnote)
+                .foregroundColor(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.vertical, 4)
+        .padding(.horizontal, 3)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(appearance.accent.opacity(0.09)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(numberData.englishNumber), \(numberData.transliteration)")
+    }
+}
+#endif
 
 /// The mushaf's stop and pause marks, a page of their own since 2026-11-30 (the QURAN SIGNS section
 /// under the letters before; the NUMBERS & SIGNS shelf opens it).
@@ -1851,11 +1934,9 @@ struct NonArabicLettersView: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    #if os(iOS)
     /// The tile a grid tap asked to open: one push on the List, as on the alphabet (a lazy row's
     /// destination never fires, see `PushDestination`).
     @State private var gridSelection: LetterData?
-    #endif
 
     var body: some View {
         List {
@@ -1868,7 +1949,6 @@ struct NonArabicLettersView: View {
         }
         .applyConditionalListStyle()
         .navigationTitle("Non-Arabic Letters")
-        #if os(iOS)
         .pushDestination(isPresented: Binding(
             get: { gridSelection != nil },
             set: { if !$0 { gridSelection = nil } }
@@ -1877,7 +1957,6 @@ struct NonArabicLettersView: View {
                 ArabicLetterView(letterData: gridSelection)
             }
         }
-        #endif
     }
 
     @ViewBuilder
@@ -1885,7 +1964,9 @@ struct NonArabicLettersView: View {
         #if os(iOS)
         if settings.arabicGridMode {
             // Right to left, as every Arabic grid in the alphabet runs.
-            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4, spacing: 6, rightToLeft: true) {
+            SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 4,
+                            wide: dynamicTypeSize.isAccessibilitySize ? WideColumns(4, tile: 150) : .letters(nonArabicArabicScriptLetters.count),
+                            spacing: 6, rightToLeft: true) {
                 ForEach(nonArabicArabicScriptLetters) { letter in
                     ArabicLetterGridTile(
                         letterData: letter,
@@ -1904,7 +1985,19 @@ struct NonArabicLettersView: View {
             ForEach(nonArabicArabicScriptLetters) { ArabicLetterRow(letterData: $0).equatable() }
         }
         #else
-        ForEach(nonArabicArabicScriptLetters) { ArabicLetterRow(letterData: $0).equatable() }
+        // The alphabet's own tiles (`ArabicView.letterCollection`).
+        SummaryTileGrid(columns: WatchScreen.isNarrow ? 2 : 3, spacing: 4, rightToLeft: true) {
+            ForEach(nonArabicArabicScriptLetters) { letter in
+                Button {
+                    settings.hapticFeedback()
+                    if gridSelection == nil { gridSelection = letter }
+                } label: {
+                    LetterGlyphTile(letter: letter, tint: settings.isLetterFavorite(letterData: letter) ? .yellow : nil)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .watchBareRow()
         #endif
     }
 }

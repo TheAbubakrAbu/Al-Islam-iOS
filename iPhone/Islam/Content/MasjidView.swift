@@ -144,6 +144,8 @@ struct PlaceLocatorExclusion: Sendable {
             // Ahmadiyya and the Nation of Islam
             "ahmadiyya", "ahmadiya", "ahmadiyyah", "ahmadiyyat", "ahmadi muslim", "ahmadi muslims", "qadiani",
             "qadiyani", "mirzai", "nation of islam", "moorish science",
+            // Not a place of prayer at all, though "Muslim" is in its name ("Muslims Hair Salon")
+            "hair salon", "beauty salon", "barber", "barbershop", "barber shop",
             // Arabic, Persian, Urdu
             "شيعة", "الشيعة", "شيعي", "الشيعي", "الشيعية", "شیعه", "شیعہ", "الجعفرية", "جعفرية", "جعفریہ",
             "حسينية", "الحسينية", "حسينيه", "حسینیه", "حسینیہ", "امامباره", "امامبارگاه", "امام بارگاه",
@@ -350,6 +352,7 @@ struct PlaceLocatorView: View {
     /// location arrives, recenter on it once and re-search - without this, a first-time user stared at the
     /// Kaaba fallback with no nearby results and no way to know why.
     @State private var awaitingFirstFix = false
+    @State private var showsRadar = false
 
     @State private var region = MKCoordinateRegion(
         center: .init(latitude: 21.422445, longitude: 39.826388),
@@ -655,9 +658,29 @@ struct PlaceLocatorView: View {
                 updateRegion(to: location.coordinate)
                 scheduleSearch(for: searchText, force: true)
             }
+            .sheet(isPresented: $showsRadar) { radar }
             .preferredColorScheme(scheme)
             .accentColor(accent)
             .tint(accent)
+    }
+
+    /// The matches by direction and distance, in a sheet so the map keeps its place underneath.
+    @ViewBuilder
+    private var radar: some View {
+        if let origin, !results.isEmpty {
+            let isMasjid = profile.homeCacheKey == PlaceLocatorProfile.masjid.homeCacheKey
+            PlaceRadarView(
+                places: results.map { item in
+                    RadarPlace(id: item.rowIdentity, name: item.name ?? profile.fallbackName, kind: categoryTitle(item), at: item.placemark.coordinate, from: origin)
+                },
+                isMasjid: isMasjid,
+                qibla: isMasjid ? RadarPlace.bearing(from: origin.coordinate, to: CLLocationCoordinate2D(latitude: 21.422445, longitude: 39.826388)) : nil,
+                distanceText: distanceText,
+                unit: usesMiles ? 1_609.344 : 1_000
+            ) { id in
+                if let item = results.first(where: { $0.rowIdentity == id }) { select(item) }
+            }
+        }
     }
 
     @ViewBuilder
@@ -943,6 +966,21 @@ struct PlaceLocatorView: View {
             }
 
             Spacer(minLength: 4)
+
+            if origin != nil, !results.isEmpty {
+                Button {
+                    settings.hapticFeedback()
+                    showsRadar = true
+                } label: {
+                    Image(systemName: "scope")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(accent)
+                        .frame(width: 34, height: 34)
+                        .background(Circle().fill(accent.opacity(0.15)))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Around You")
+            }
 
             Menu {
                 Picker(selection: $radiusIndex) {
@@ -1317,21 +1355,21 @@ struct PlaceLocatorView: View {
 
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = item.name ?? profile.fallbackName
+            AppClipboard.copy(item.name ?? profile.fallbackName)
         } label: {
             Label("Copy Name", systemImage: "doc.on.doc")
         }
 
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = formattedAddress(for: item)
+            AppClipboard.copy(formattedAddress(for: item))
         } label: {
             Label("Copy Address", systemImage: "doc.on.doc")
         }
 
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = fullAddress(for: item)
+            AppClipboard.copy(fullAddress(for: item))
         } label: {
             Label("Copy Full Address", systemImage: "doc.on.doc")
         }
@@ -1339,7 +1377,7 @@ struct PlaceLocatorView: View {
         if let phone = item.phoneNumber {
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = phone
+                AppClipboard.copy(phone)
             } label: {
                 Label("Copy Phone Number", systemImage: "phone")
             }

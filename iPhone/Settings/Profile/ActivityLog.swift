@@ -268,6 +268,12 @@ final class ActivityLog: ObservableObject {
 
     var activeDayCount: Int { activeKeys.count }
 
+    /// Every recorded day's counts, the watch's days added in: one copy for the numbers page to work
+    /// through off the main thread.
+    func everyDay() -> [String: [ActivityKind: Int]] {
+        Dictionary(uniqueKeysWithValues: activeKeys.map { ($0, counts(on: $0)) })
+    }
+
     /// Every day with an action on either device, oldest first.
     private var activeKeys: [String] {
         Set(days.keys).union(watchDays.keys).filter { total(on: $0) > 0 }.sorted()

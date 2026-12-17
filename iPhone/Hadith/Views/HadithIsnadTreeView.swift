@@ -993,26 +993,34 @@ struct HadithIsnadTreeView: View {
             if let name = summary.narrowness, mode == .tree {
                 // What the scholars of hadith call it by its narrowest point, and by what measure.
                 // The Arabic word beside a transliteration; an Arabic-script interface already writes it.
-                Text(verbatim: (AppLanguage.isArabicScript ? HadithReachLine.named(name, summary.narrowest)
-                                : name.title + " (" + name.arabic + "): " + name.meaning(summary.narrowest)) + ". ")
-                    .font(.caption.weight(.medium))
+                QuotedArabicText((AppLanguage.isArabicScript ? HadithReachLine.named(name, summary.narrowest)
+                                  : name.title + " (" + name.arabic + "): " + name.meaning(summary.narrowest)) + ".",
+                                 .caption, weight: .medium)
                     .foregroundColor(.primary.opacity(0.85))
+                    .fixedSize(horizontal: false, vertical: true)
                 // Which narrations it was counted over, so a tree that draws two Companions beside a
-                // count of one says why (2026-11-30), and what the numbers beside the middle road are.
-                + Text(verbatim: summary.counted > 0 ? HadithTermCard.countedNote(summary) + " " : "")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                + Text(name.isAaHaad
-                       ? String(localized: "Counted from the chains in this app's books: a count of narrators, not a grade. Every name short of mutawaatir is aaHaad, and most of the Sunnah is aaHaad and Sahih.")
-                       : String(localized: "Counted from the chains in this app's books: ten or more at every level, as-Suyuti's measure for mutawaatir. A count of narrators, not a grade."))
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                + Text(verbatim: " " + String(localized: "The numbers beside the middle road count the narrators on each level of the tree."))
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+                // count of one says why (2026-11-30). How the counting works is in the fold below: said
+                // here too, the note ran past the room it has and ended in "...".
+                if summary.counted > 0 {
+                    Text(verbatim: HadithTermCard.countedNote(summary))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             if mode == .tree {
             DisclosureGroup(isExpanded: $showsAbout) {
+                if let name = summary.narrowness {
+                    Text(verbatim: (name.isAaHaad
+                        ? String(localized: "Counted from the chains in this app's books: a count of narrators, not a grade. Every name short of mutawaatir is aaHaad, and most of the Sunnah is aaHaad and Sahih.")
+                        : String(localized: "Counted from the chains in this app's books: ten or more at every level, as-Suyuti's measure for mutawaatir. A count of narrators, not a grade."))
+                        + " " + String(localized: "The numbers beside the middle road count the narrators on each level of the tree."))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 4)
+                }
                 Text("Drawn ahead of time from the chains the app can read. Narrators are matched by their names as the narrations write them, the written forms of one man joined where a title, a case ending or a shorter form of his name tells them apart and nothing else does; one man may still stand twice, and one written name may be two men. A dashed line marks a narration whose chain, as written, does not name the Prophet ﷺ. Tap a narrator for every narration naming him, a compiler for the narrations his road reaches. Pinch to zoom, drag to move; a double tap steps in and out.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -1703,7 +1711,9 @@ struct HadithClassView: View {
             opensTrees: true
         ) {
             ResourceHeroSection(ResourceHero(
-                eyebrow: String(localized: "\(page.total) hadiths").localizedUppercase,
+                eyebrow: ([String(localized: "\(page.total) hadiths")]
+                    + (page.books.count > 1 ? [SearchResultCount.text(page.books.count, .book)] : []))
+                    .joined(separator: " • ").localizedUppercase,
                 systemImage: kind.systemImage,
                 headline: kind.title,
                 arabic: kind.arabic,

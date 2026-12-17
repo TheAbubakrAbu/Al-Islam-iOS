@@ -68,6 +68,15 @@ final class FatihahCleanModeTests: XCTestCase {
                           Ayah.bismillahCleanArabic)
     }
 
+    /// The line above a surah is the basmala in every riwayah, also where 1:1 is al-hamd or a ta'awwudh.
+    func testOpeningBasmalahNeverShowsAlHamd() {
+        let ayah = fatihahOne()
+        let hafs = ayah.displayArabicText(surahId: 1, clean: false, qiraahOverride: "")
+        for tag in ["", Settings.Riwayah.warsh, Settings.Riwayah.qaloon] {
+            XCTAssertEqual(ayah.openingBasmalah(qiraah: tag), hafs, tag)
+        }
+    }
+
     /// A3: with the shipped texts, every bundled riwayah's 1:1 in clean mode is its own ayah (or the basmala after a ta'awwudh).
     @MainActor
     func testShippedRiwayatKeepTheirFirstAyah() async throws {
@@ -144,6 +153,9 @@ final class FatihahCleanModeTests: XCTestCase {
                 XCTAssertEqual(shown, expected, "\(tag.isEmpty ? "Hafs" : tag) removeDots \(removeDots)")
             }
             XCTAssertEqual(surah.numberOfAyahs(for: qiraah), 7, tag.isEmpty ? "Hafs" : tag)
+            let opening = first.openingBasmalah(qiraah: tag).removingArabicDiacriticsAndSigns
+            XCTAssertTrue(opening.hasPrefix("\u{0628}\u{0633}\u{0645}") || opening.hasPrefix("\u{066E}\u{0633}\u{0645}"),
+                          "\(tag.isEmpty ? "Hafs" : tag): \(opening)")
         }
         // Warsh counts al-hamd as 1:1; clean mode must show it, not a second basmala.
         let warsh = first.displayArabicText(surahId: 1, clean: true, removeDots: false, qiraahOverride: Settings.Riwayah.warsh)

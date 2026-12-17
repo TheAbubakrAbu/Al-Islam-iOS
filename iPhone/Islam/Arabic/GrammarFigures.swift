@@ -814,7 +814,7 @@ struct BrokenPluralRow: View {
                 .minimumScaleFactor(0.5)
 
             Text(RootTint.attributed(pattern, root: "فعل", color: appearance.accent.opacity(0.75)))
-                .font(.footnote)
+                .arabicName(.footnote)
                 .foregroundColor(.secondary)
                 .lineLimit(1)
         }
@@ -1113,12 +1113,14 @@ struct IraabGrid: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                                 .padding(.vertical, 3)
-                                .frame(maxWidth: .infinity)
+                                // One height along the row, though a long word shrinks to fit.
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
                                 .background(
                                     Capsule().fill(text.isEmpty ? Color.clear : accent.opacity(index >= 2 ? 0.14 : 0.07))
                                 )
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     .environment(\.layoutDirection, .rightToLeft)
                 }
             }

@@ -135,4 +135,80 @@ final class HadithRankedSearchTests: XCTestCase {
         XCTAssertGreaterThan(worth("be kind to your neighbour"), 0)
         XCTAssertGreaterThan(worth("kindness is from faith"), worth("be kind to your neighbour"))
     }
+
+    // MARK: Search In (`HadithTextPart`)
+
+    /// Every book on the shelf has its cuts, measured on the rows it ships with.
+    func testEveryBookHasItsSearchParts() async throws {
+        for entry in try await openedShelf() {
+            XCTAssertNotNil(HadithSearchParts.shared.book(entry.book.slug, rows: entry.data.hadiths.count),
+                            "\(entry.book.slug): rebuild with Scripts/build_hadith_search_parts.py")
+        }
+    }
+
+    /// A word in the hadith's text is not in its chain, a narrator's name is, and the two parts
+    /// together find what the whole search finds.
+    func testChainAndTextAreSearchedApart() async throws {
+        let books = try await openedShelf()
+        func count(_ query: String, _ part: HadithTextPart) -> Int {
+            books.reduce(0) {
+                $0 + $1.data.matchingRows(in: 0..<$1.data.hadiths.count, query: HadithFold.query(query), limit: .max, part: part).count
+            }
+        }
+        // Nine rows carry the letters (Uzair, and words such as تعزير around them), every one in its text.
+        XCTAssertEqual(count("عزير", .whole), 9)
+        XCTAssertEqual(count("عزير", .text), 9)
+        XCTAssertEqual(count("عزير", .chain), 0)
+        for query in ["سفيان الثوري", "أبي هريرة", "Narrated Abu Huraira", "camel", "Ibn Abbas"] {
+            let whole = count(query, .whole), chain = count(query, .chain), text = count(query, .text)
+            XCTAssertLessThanOrEqual(max(chain, text), whole, query)
+            // Only words lying across the cut are in neither part.
+            XCTAssertGreaterThanOrEqual(chain + text, whole * 98 / 100, "\(query): \(chain) + \(text) of \(whole)")
+        }
+        XCTAssertGreaterThan(count("Narrated Abu Huraira", .chain), count("Narrated Abu Huraira", .text) * 20)
+        XCTAssertGreaterThan(count("camel", .text), count("camel", .chain) * 20)
+    }
+
+    /// A chain goes on past what interrupts it: "نحوه قال أخبرني" after a second road (al-Bukhari 6), a
+    /// "قال الليث حدثني" opening (al-Bukhari 4), and a dash with no partner (al-Bukhari 22).
+    func testAChainIsReadToItsCompanion() async throws {
+        let books = try await openedShelf()
+        let bukhari = try XCTUnwrap(books.first { $0.book.slug == "bukhari" }).data
+        for (number, companion) in [(6, "عن ابن عباس"), (4, "أن جابر بن عبد الله الأنصاري"), (22, "أبي سعيد الخدري")] {
+            let row = try XCTUnwrap(bukhari.hadiths.first { $0.idInBook == number }).row
+            let query = HadithFold.query(companion)
+            XCTAssertEqual(bukhari.matchingRows(in: row..<(row + 1), query: query, limit: .max, part: .chain).count, 1, "\(number)")
+            XCTAssertEqual(bukhari.matchingRows(in: row..<(row + 1), query: query, limit: .max, part: .text).count, 0, "\(number)")
+        }
+    }
+
+    /// The ranked lane keeps to the part as well, and a chapter's name is neither the chain nor the text.
+    func testRankedLaneKeepsToThePart() async throws {
+        let books = try await openedShelf()
+        let parsed = try XCTUnwrap(HadithRankedSearch.parse("عزير", vocabulary: HadithVocabulary.shared))
+        XCTAssertEqual(HadithRankedSearch.rankShelf(books: books, query: parsed, cap: 8, part: .chain).total, 0)
+        XCTAssertGreaterThanOrEqual(HadithRankedSearch.rankShelf(books: books, query: parsed, cap: 8, part: .text).total, 3)
+        let ablution = try XCTUnwrap(HadithRankedSearch.parse("ablution", vocabulary: HadithVocabulary.shared))
+        for hit in HadithRankedSearch.rankShelf(books: books, query: ablution, cap: 40, part: .text).top {
+            let text = books[hit.bookIndex].data.hadiths[hit.row].allText.text.lowercased()
+            XCTAssertTrue(text.contains("ablution") || text.contains("wud"), String(text.prefix(120)))
+        }
+    }
+
+    /// The highlight's range covers the display text's own words up to the matn.
+    func testDisplayRangeEndsWithTheChain() async throws {
+        let books = try await openedShelf()
+        let entry = try XCTUnwrap(books.first { $0.book.slug == "bukhari" })
+        let hadith = try XCTUnwrap(entry.data.hadiths.first)
+        let arabic = hadith.allText.arabic
+        let chain = try XCTUnwrap(HadithSearchParts.shared.arabicDisplayRange(
+            of: .chain, slug: "bukhari", rows: entry.data.hadiths.count, row: hadith.row, arabic: arabic))
+        let text = try XCTUnwrap(HadithSearchParts.shared.arabicDisplayRange(
+            of: .text, slug: "bukhari", rows: entry.data.hadiths.count, row: hadith.row, arabic: arabic))
+        XCTAssertEqual(NSMaxRange(chain), text.location)
+        XCTAssertEqual(NSMaxRange(text), (arabic as NSString).length)
+        let intentions = HadithFold.arabic((arabic as NSString).substring(with: text))
+        XCTAssertTrue(intentions.contains("انما الاعمال بالنيات"), intentions)
+        XCTAssertFalse(intentions.contains("الحميدي"), intentions)
+    }
 }

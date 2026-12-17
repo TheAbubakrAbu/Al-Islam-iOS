@@ -306,8 +306,8 @@ enum SkyWeatherTint {
     static let maxOvercastMix = 0.62
     static let maxFogMix = 0.40
 
-    /// A stop under `look`. Night is judged per stop by its luminance, so Maghrib's warm top and
-    /// dark bottom each grey toward the grey that suits them.
+    /// A stop under `look`. Night is judged per stop by its luminance, so Maghrib's dark top and
+    /// warm horizon each grey toward the grey that suits them.
     static func tint(_ stop: SkyRGB, look: SkyWeatherLook) -> SkyRGB {
         guard !look.isClear else { return stop }
         let night = stop.luminance < 0.18
@@ -343,8 +343,7 @@ extension Settings {
 
 // MARK: - The field
 
-/// Where every cloud puff, fog bank, raindrop and snowflake sits at a moment, and when the lightning
-/// strikes: pure maths over a fixed seed and `time`, like `SkyStars`, so the card, the page and a
+/// Where every cloud puff, fog bank, raindrop and snowflake sits at a moment: pure maths over a fixed seed and `time`, like `SkyStars`, so the card, the page and a
 /// widget agree on the frame, nothing reshuffles between frames (each particle keeps its own lane and
 /// pace), and a test can watch it move. The overlay only paints what this places. Sizes are in points;
 /// the speeds scale with the box, as the streaks and the puffs do.
@@ -354,17 +353,17 @@ enum SkyWeatherField {
     /// A cloud puff or a fog bank; `x`, `y` is its centre.
     struct Puff: Equatable { var x: Double; var y: Double; var width: Double; var height: Double }
 
-    /// The clouds' and the fog's cadence: a puff drifts a few points a second, so 8 fps is smooth, and
-    /// the blur under each puff is the dearest stroke on the sky.
-    static let slowFrameInterval: TimeInterval = 1.0 / 8.0
+    /// A puff or a bank, where it starts and how fast it goes: everything that says where it is at any time.
+    struct Lane: Equatable {
+        let x0, y, width, height: Double
+        /// To the left, in points a second.
+        let speed: Double
 
-    /// The precipitation layer's cadence, nil when nothing falls (no layer at all then). Rain crosses
-    /// the box in under a second and needs the full 30; snow drifts, 24 is plenty.
-    static func fastFrameInterval(for look: SkyWeatherLook) -> TimeInterval? {
-        switch look.precipitation {
-        case .none: return nil
-        case .rain: return 1.0 / 30.0
-        case .snow: return 1.0 / 24.0
+        /// How far it goes before it is back where it was: out of the box on the left and in at the right.
+        func lap(across boxWidth: Double) -> Double { boxWidth + 2 * width }
+
+        func puff(at time: TimeInterval, across boxWidth: Double) -> Puff {
+            Puff(x: wrapped(x0 + width - speed * time, span: lap(across: boxWidth)) - width, y: y, width: width, height: height)
         }
     }
 
@@ -424,6 +423,10 @@ enum SkyWeatherField {
     /// leans), the wider, nearer ones a little faster. A puff leaves at the left edge and comes back in
     /// at the right, so the wrap is the box plus a puff's width each side.
     static func clouds(cover: Double, size: CGSize, time: TimeInterval) -> [Puff] {
+        cloudLanes(cover: cover, size: size).map { $0.puff(at: time, across: size.width) }
+    }
+
+    static func cloudLanes(cover: Double, size: CGSize) -> [Lane] {
         guard cover > 0.12 else { return [] }
         var rng = Generator(seed: 0xC10D_D81F)
         let count = Int((cover * 9).rounded())
@@ -435,12 +438,16 @@ enum SkyWeatherField {
             // A puff crosses the box in half a minute to a minute: slow enough to be cloud, quick
             // enough that a glance at the card sees it move.
             let speed = (0.015 + 0.02 * (w / size.width - 0.16) / 0.20) * size.width
-            return Puff(x: drifting(from: x0, width: w, speed: speed, time: time, across: size.width), y: y, width: w, height: h)
+            return Lane(x0: x0, y: y, width: w, height: h, speed: speed)
         }
     }
 
     /// Three low, wide banks drifting through the fog veil, so fog is weather and not only a tint.
     static func fogBanks(size: CGSize, time: TimeInterval) -> [Puff] {
+        fogLanes(size: size).map { $0.puff(at: time, across: size.width) }
+    }
+
+    static func fogLanes(size: CGSize) -> [Lane] {
         var rng = Generator(seed: 0xF06B_A4C5)
         return (0..<3).map { index in
             let w = (0.55 + rng.next() * 0.35) * size.width
@@ -448,99 +455,60 @@ enum SkyWeatherField {
             let y = (0.58 + 0.14 * Double(index) + rng.next() * 0.08) * size.height
             let x0 = rng.next() * size.width
             let speed = (0.015 + 0.01 * rng.next()) * size.width
-            return Puff(x: drifting(from: x0, width: w, speed: speed, time: time, across: size.width), y: y, width: w, height: h)
+            return Lane(x0: x0, y: y, width: w, height: h, speed: speed)
         }
-    }
-
-    /// The centre of a shape `width` wide that started at `x0` and drifts left at `speed` points a
-    /// second, wrapping once it has fully left the box (so it comes back in at the right edge whole).
-    private static func drifting(from x0: Double, width: Double, speed: Double, time: TimeInterval, across boxWidth: Double) -> Double {
-        wrapped(x0 + width - speed * time, span: boxWidth + 2 * width) - width
-    }
-
-    /// A storm's whole-sky flash, 0...1: a strike every ten seconds or so (nine-second cycles, six in
-    /// ten striking, each at its own moment), two flickers 120 ms apart, a sharp attack and a 160 ms
-    /// fade. Deterministic in `time`, so the card and the page flash together.
-    static func lightning(at time: TimeInterval) -> Double {
-        let cycle = 9.0
-        let index = (time / cycle).rounded(.down)
-        let t = time - index * cycle
-        let hash = wrapped(sin(index * 12.9898 + 78.233) * 43758.5453, span: 1)
-        guard hash < 0.6 else { return 0 }
-        let strike = 1 + (hash / 0.6) * (cycle - 2)
-        func flicker(_ dt: Double, peak: Double) -> Double {
-            guard dt >= 0, dt < 0.16 else { return 0 }
-            return peak * (1 - dt / 0.16)
-        }
-        return max(flicker(t - strike, peak: 1), flicker(t - strike - 0.12, peak: 0.7))
     }
 }
 
 // MARK: - The overlay
 
-/// The weather over a sky: cloud puffs drifting across the upper sky, rain streaking or snow drifting
-/// down across all of it, fog banks low down, a storm's flash. Two Canvases, each on its own clock
-/// (Abu, 2026-10-21: "make rain and conditions move"): the clouds and the fog at 8 fps, since a puff
-/// moves a few points a second and its blur is the dearest stroke here; the rain or the snow at 30 or
-/// 24, in a layer that exists only while something falls. Both hold a still frame while `paused` (the
-/// card off screen, another tab in front of the page, animation reduced), as the stars do. What each
-/// frame places comes from `SkyWeatherField`, so a widget draws the same field through `draw`.
+/// The weather over a sky, as one still frame: cloud puffs across the upper sky, rain or snow down all of
+/// it, fog banks low down. What a widget and the settings' pictures show; in the app it moves
+/// (`SkyWeatherLayers`), with the same clouds and as much falling.
 struct SkyWeatherOverlay: View {
     let look: SkyWeatherLook
     /// True over a night gradient: the clouds go grey instead of white.
     let night: Bool
-    /// True while the sky is off screen or animation is reduced: the layers hold one still frame.
-    var paused: Bool = false
 
     var body: some View {
-        ZStack {
-            if look.cloudCover > 0.12 || look.fog > 0 {
-                TimelineView(.animation(minimumInterval: SkyWeatherField.slowFrameInterval, paused: paused)) { timeline in
-                    Canvas { context, size in
-                        Self.drawSky(in: &context, size: size, look: look, night: night,
-                                     time: timeline.date.timeIntervalSinceReferenceDate)
-                    }
-                }
-            }
-            if let interval = SkyWeatherField.fastFrameInterval(for: look) {
-                TimelineView(.animation(minimumInterval: interval, paused: paused)) { timeline in
-                    Canvas { context, size in
-                        Self.drawPrecipitation(in: &context, size: size, look: look, night: night,
-                                               time: timeline.date.timeIntervalSinceReferenceDate, lightning: true)
-                    }
-                }
-            }
+        Canvas { context, size in
+            Self.draw(in: &context, size: size, look: look, night: night, time: 0)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    /// One still frame of the whole field, for a widget's `Canvas`: the same clouds, fog and
-    /// precipitation at `time`, without the lightning (a frame that stands for half an hour should not
-    /// be a lit one).
     static func draw(in context: inout GraphicsContext, size: CGSize, look: SkyWeatherLook, night: Bool, time: TimeInterval) {
         drawSky(in: &context, size: size, look: look, night: night, time: time)
-        drawPrecipitation(in: &context, size: size, look: look, night: night, time: time, lightning: false)
+        drawPrecipitation(in: &context, size: size, look: look, night: night, time: time)
     }
 
-    /// The slow layer: the clouds and the fog.
+    /// How strongly a puff shows. Kept faint (Abu, 2026-10-11: "clouds are too strong"; they were
+    /// bright white blobs on every cloudy sky), and fading as the sky greys over: an overcast sky is
+    /// one grey, its tint already says so, and separate puffs on it read as decoration rather than
+    /// weather.
+    static func cloudOpacity(_ look: SkyWeatherLook, night: Bool) -> Double {
+        (night ? 0.03 + 0.06 * look.cloudCover : 0.06 + 0.10 * look.cloudCover) * (1 - 0.55 * look.overcast)
+    }
+
+    /// A puff is three overlapping ellipses blurred together, so it reads as cloud rather than as a disc:
+    /// how far each is from the middle and how large, in widths of the puff.
+    static let puffLobes: [(dx: Double, scale: Double)] = [(-0.28, 0.72), (0.0, 1.0), (0.3, 0.8)]
+    static func cloudBlur(width: Double) -> Double { max(8, width * 0.03) }
+    static func fogBlur(width: Double) -> Double { max(10, width * 0.05) }
+
+    /// The clouds and the fog.
     static func drawSky(in context: inout GraphicsContext, size: CGSize, look: SkyWeatherLook, night: Bool, time: TimeInterval) {
         guard !look.isClear, size.width > 1, size.height > 1 else { return }
 
-        // Clouds: soft puffs, each three overlapping ellipses blurred together so it reads as cloud
-        // rather than as three discs. Kept faint (Abu, 2026-10-11: "clouds are too strong"; they were
-        // bright white blobs on every cloudy sky), and fading as the sky greys over: an overcast sky is
-        // one grey, its tint already says so, and separate puffs on it read as decoration rather than
-        // weather.
         let puffs = SkyWeatherField.clouds(cover: look.cloudCover, size: size, time: time)
         if !puffs.isEmpty {
-            let distinct = 1 - 0.55 * look.overcast
-            let alpha = (night ? 0.03 + 0.06 * look.cloudCover : 0.06 + 0.10 * look.cloudCover) * distinct
+            let alpha = cloudOpacity(look, night: night)
             let fill = night ? Color(white: 0.78) : Color.white
             var clouds = context
-            clouds.addFilter(.blur(radius: max(8, size.width * 0.03)))
+            clouds.addFilter(.blur(radius: cloudBlur(width: size.width)))
             for puff in puffs {
-                for (dx, scale) in [(-0.28, 0.72), (0.0, 1.0), (0.3, 0.8)] {
+                for (dx, scale) in puffLobes {
                     let rect = CGRect(x: puff.x + dx * puff.width - puff.width * scale / 2,
                                       y: puff.y - puff.height * scale / 2,
                                       width: puff.width * scale, height: puff.height * scale)
@@ -560,7 +528,7 @@ struct SkyWeatherOverlay: View {
                 endPoint: CGPoint(x: size.width / 2, y: size.height)
             ))
             var banks = context
-            banks.addFilter(.blur(radius: max(10, size.width * 0.05)))
+            banks.addFilter(.blur(radius: fogBlur(width: size.width)))
             for bank in SkyWeatherField.fogBanks(size: size, time: time) {
                 let rect = CGRect(x: bank.x - bank.width / 2, y: bank.y - bank.height / 2,
                                   width: bank.width, height: bank.height)
@@ -569,22 +537,10 @@ struct SkyWeatherOverlay: View {
         }
     }
 
-    /// The fast layer: the rain or the snow, over a storm's flash.
+    /// The rain or the snow.
     static func drawPrecipitation(in context: inout GraphicsContext, size: CGSize, look: SkyWeatherLook, night: Bool,
-                                  time: TimeInterval, lightning: Bool) {
+                                  time: TimeInterval) {
         guard !look.isClear, size.width > 1, size.height > 1 else { return }
-
-        // Lightning: a flash out of the clouds, brightest at the top, faint enough to read as weather
-        // and never as a strobe.
-        if lightning, look.storm {
-            let flash = SkyWeatherField.lightning(at: time)
-            if flash > 0 {
-                let peak = (night ? 0.22 : 0.16) * flash
-                context.fill(Path(CGRect(origin: .zero, size: size)), with: .linearGradient(
-                    Gradient(colors: [.white.opacity(peak), .white.opacity(peak * 0.35)]),
-                    startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-            }
-        }
 
         switch look.precipitation {
         case .none:

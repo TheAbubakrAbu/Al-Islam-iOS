@@ -133,6 +133,7 @@ enum CloudMergeRules {
         "tajweedLessonsDone": .unionScalars(cap: nil),
         "grammarLessonsDone": .unionScalars(cap: nil),
         "letterQuizBestStreak": .maxNumber,
+        "letterQuizTallyData": .maxPerKey,
         "duaSessionProgressData": .maxPerKey,
         "customReminders": .unionObjects(identity: ["id"], stamp: nil, newestFirst: false, cap: nil),
         "achievementUnlockedAt": .earliestKnownPerKey,
@@ -152,6 +153,7 @@ enum CloudMergeRules {
         "reflections.json": .unionObjects(identity: ["key"], stamp: "savedAt", newestFirst: true, cap: nil),
         "activity-log.json": .maxPerKey,
         "activity-log-watch.json": .maxPerKey,
+        "usage-log.json": .maxPerKey,
     ]
 
     /// Keys that travel as a group, moved by `merged(local:incoming:)` and skipped by the per-key pass.

@@ -635,6 +635,7 @@ struct SummaryLineDivider: View {
 struct SummaryLineButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
+            .pointerHighlight(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .opacity(configuration.isPressed ? 0.5 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
@@ -676,6 +677,7 @@ struct SummaryVerseLines: View {
 
     private var translation: String? {
         guard settings.isHafsDisplay else { return nil }
+        if let other = settings.otherMeaning(surah: surah.id, ayah: ayah.id) { return other.text }
         if settings.showEnglishSaheeh { return ayah.textEnglishSaheeh }
         if settings.showEnglishMustafa { return ayah.textEnglishMustafa }
         return nil
@@ -718,7 +720,7 @@ struct SummaryVerseLines: View {
                     .foregroundColor(.primary)
                     .lineLimit(lines)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: translation)
             }
         }
     }
@@ -823,7 +825,7 @@ struct LastReadAyahRow: View {
     /// The ayah row plus its progress bar as a single tappable unit, so swipe/context actions cover both
     /// and there is no stray standalone row (which left a large gap when the ayah had no note).
     private var lastReadRowContent: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 1)) {
             SurahAyahRow(surah: surah, ayah: ayah, note: noteToShow)
                 .equatable()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -832,6 +834,7 @@ struct LastReadAyahRow: View {
                 fraction: surah.numberOfAyahs > 0 ? Double(ayah.id) / Double(surah.numberOfAyahs) : 0,
                 color: settings.accentColor.color
             )
+            .padding(.bottom, WatchMetric.pick(0, watch: 5))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .contentShape(Rectangle())

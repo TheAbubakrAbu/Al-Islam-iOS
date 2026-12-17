@@ -63,16 +63,23 @@ SLICES = {
          'tajweedCustomColors', 'showArabicText', 'highlightAllahNames', 'keepAyahSheetOpen', 'keepAyahSheetOpenOnPlay', 'waslSignRaw',
          'ayahSheetKeepsScreenOn', 'ayahPreviewCardScale',
          'cleanArabicText', 'removeArabicDots', 'showTransliteration', 'showEnglishSaheeh', 'showEnglishMustafa',
+         'quranTranslationID', 'quranTranslationStamp', 'translationVoiceID', 'translationVoiceArabicFirst',
          'showPageJuzDividers', 'showFullSurahRow', 'englishFontSize', 'fontArabic', 'fontArabicSize', 'useFontArabic',
          'arabicScriptStyleRaw', 'automaticKhatmCompletion', 'highlightPlayingWords', 'westernAyahNumbers'}),
     'QuranContent': (
         'What reading and listening write: bookmarks, favorites, khatm and revision progress, plans, '
-        'search history, the daily ayah, the Now Playing bar state, surah counts, the last listened ayah.',
+        'search history, the daily ayah, the Now Playing bar state, the last listened ayah.',
         {'favoriteReciterIDsData', 'favoriteQiraahTagsData', 'favoriteEnglishTranslationIDsData',
          'savedSajdahAyahIDsData', 'savedBrokenLetterAyahIDsData', 'favoriteSurahsData', 'khatmCompletedAyahsData',
          'quranPlanData', 'quranRevisionPlanData', 'quranRevisionRevisedData', 'bookmarkedAyahsData',
          'quranSearchHistoryData', 'ayahOfTheDayHiddenDate', 'ayahOfTheDayOverride', 'nowPlayingExpanded',
          'recitationSpeed'}),
+    'QuranCounts': (
+        'How many times each surah was opened and played. Apart from QuranContent because every surah '
+        'open and every play writes one, and only the surah information sheet, the profile and the '
+        'badges draw them: inside QuranContent each write redrew the surah list, the reader and every '
+        'ayah row on screen (2026-12-14).',
+        set()),
     'HadithSettings': (
         'The Hadith tab: languages, sizes, Allah highlight, the daily hadith, search history.',
         {'showHadithArabic', 'showHadithEnglish', 'highlightAllahNamesHadith', 'showHadithChainCounts',
@@ -100,7 +107,8 @@ PREFIX_RULES = [
 UNROUTED = {'isReadyForUI'}
 # Defaults keys the model writes by hand (no wrapper), routed by key.
 EXTRA_KEYS = {
-    'QuranContent': ['surahOpenCountsData', 'surahPlayCountsData', 'lastListenedAyahData', 'lastListenedSurahData'],
+    'QuranContent': ['lastListenedAyahData', 'lastListenedSurahData'],
+    'QuranCounts': ['surahOpenCountsData', 'surahPlayCountsData'],
 }
 # Computed, settable members of Settings that a view BINDS to (`$slice.x`), forwarded like a field.
 EXTRA_FORWARDERS = {

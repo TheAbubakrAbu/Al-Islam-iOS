@@ -418,6 +418,13 @@ struct NamesView: View {
     private var nameGridColumns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 8), count: dynamicTypeSize.isAccessibilitySize ? 2 : 3)
     }
+    /// Six names across on an iPad's or a Mac's wide page, twice the phone's three.
+    private var wideNameColumns: WideColumns? {
+        dynamicTypeSize.isAccessibilitySize ? nil : .init(6, tile: 108)
+    }
+    private var nameGridChunk: Int {
+        tileGridChunk(columns: nameGridColumns.count, wide: wideNameColumns?.count ?? 0)
+    }
     #if HAS_QURAN
     @ObservedObject var quranData = QuranData.shared
     #endif
@@ -615,7 +622,7 @@ struct NamesView: View {
                         if settings.namesGridMode {
                             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
                             // height on each self-sizing pass, which iOS 26 traps on. Ten matches at most.
-                            SummaryTileGrid(columns: nameGridColumns.count, spacing: 8) {
+                            SummaryTileGrid(columns: nameGridColumns.count, wide: wideNameColumns, spacing: 8) {
                                 ForEach(aiHits, id: \.id) { name in
                                     NameGridTile(
                                         name: name,
@@ -696,6 +703,16 @@ struct NamesView: View {
                         ) {
                             NamesRosetteArt(favorites: favoriteSet)
                         }.folding(.message))
+                        if NamesDetailsStore.isBundled {
+                            InPicturesSection {
+                                NavigationLink(destination: LazyDestination { NamesPicturesView() }) {
+                                    PictureDoorLabel(title: String(localized: "The Names in Pictures"),
+                                                     caption: String(localized: "The ninety-nine by theme, the names the Quran sets side by side, and the names that share a root")) {
+                                        SunflowerPlate()
+                                    }
+                                }
+                            }
+                        }
                     }
                     #endif
                     // The name Allah comes first, above the names it gathers (Abu, 2026-12-12: "For 99
@@ -745,7 +762,7 @@ struct NamesView: View {
             .jumpIndexRailRoom(railItems)
             .jumpIndexRail(railItems, accessibilityName: String(localized: "Name index"), proxy: proxy) { item -> String? in
                 guard names.indices.contains(item.id) else { return nil }
-                let chunk = tileGridChunk(columns: nameGridColumns.count)
+                let chunk = nameGridChunk
                 return settings.namesGridMode
                     ? Self.nameGridRowID(item.id - item.id % chunk)
                     : "name_\(names[item.id].number)"
@@ -753,7 +770,7 @@ struct NamesView: View {
             #endif
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search the 99 Names"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         // The watch has no floating bottom bar to order against, so it is styled here (the iOS branch
         // styles before its bottom bar; the 2026-10-07 reorder had dropped the watch's call).
         .applyConditionalListStyle()
@@ -883,6 +900,14 @@ struct NamesView: View {
             // ship the Quran, so it goes with them. Set as the screen's opening card, the article kit's
             // lead (Abu, 2026-10-03); its Highlight Allah is the same `highlightAllahNamesIslam`, read
             // off the appearance snapshot.
+            #if os(watchOS)
+            ArticleLead(Self.allahIntroText, eyebrow: String(localized: "ALLAH"))
+            #if HAS_QURAN
+            NavigationLink(destination: LazyDestination { ayahsDestination(for: (surahID: 1, ayahID: 1)) }) {
+                WatchIndexRow(String(localized: "View First Ayah (1:1)").localizedDigits, systemImage: "book.closed.fill")
+            }
+            #endif
+            #endif
             ArticleLead(Self.namesDisclaimerText, eyebrow: String(localized: "IN SHORT"))
             // "Show All Descriptions" moved to the names it opens (`namesHeaderSection`) when this
             // section moved to the foot of the page (2026-12-05).
@@ -910,6 +935,28 @@ struct NamesView: View {
     @ViewBuilder
     private func allahSection(hasActiveSearch: Bool) -> some View {
         if !hasActiveSearch {
+            #if os(watchOS)
+            // The name on its card, and the ninety-nine right under it. What the phone's card goes on to
+            // say is at the foot of the page here (`descriptionSection`).
+            Section {
+                VStack(spacing: 0) {
+                    Text.islamArabic("اللَّه", highlightAllah: settings.highlightAllahNamesIslam)
+                        .font(settings.useFontArabic ? Font.arabic(settings.nonQuranArabicFontName, size: 36) : .system(size: 32, weight: .semibold))
+                        .arabicFontDesign(custom: settings.useFontArabic && settings.nonQuranArabicFontName != Settings.systemArabicFontName)
+                        .foregroundColor(settings.accentColor.color)
+
+                    Text("The One True God")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+                .background(ArticleCardGround(accent: settings.accentColor.color, strength: 1.25, radius: 18))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: "\(String(localized: "Allah")), \(String(localized: "The One True God"))"))
+                .articleCardRow()
+            }
+            #else
             Section(header: ResourceSectionHeader(String(localized: "ALLAH"), icon: "signature")) {
                 VStack(alignment: .leading, spacing: 8) {
                     // The name itself, set large and centred like calligraphy on a wall, with a soft
@@ -976,6 +1023,7 @@ struct NamesView: View {
                     #endif
                 }
             }
+            #endif
         }
     }
 
@@ -993,7 +1041,14 @@ struct NamesView: View {
     /// the default), in list mode only: a grid tile has no description.
     @ViewBuilder
     private func namesHeaderSection(resultCount: Int, hasActiveSearch: Bool, proxy: ScrollViewProxy) -> some View {
-        let header = SectionPillHeader(
+        #if os(iOS)
+        Section(header: namesHeader(resultCount: resultCount, hasActiveSearch: hasActiveSearch, proxy: proxy)) { }
+            .padding(.bottom, -12)
+        #endif
+    }
+
+    private func namesHeader(resultCount: Int, hasActiveSearch: Bool, proxy: ScrollViewProxy) -> some View {
+        SectionPillHeader(
             title: hasActiveSearch ? String(localized: "NAME SEARCH RESULTS") : String(localized: "NAMES OF ALLAH"),
             count: resultCount,
             icon: hasActiveSearch ? "magnifyingglass" : "list.number",
@@ -1001,14 +1056,6 @@ struct NamesView: View {
             onShuffle: (hasActiveSearch || settings.namesGridMode) ? nil : { shuffleToRandomName(proxy: proxy) },
             compactToggle: isWatch || settings.namesGridMode ? nil : compactNamesBinding
         )
-        #if os(watchOS)
-        Section(header: header) {
-            SettingsToggle(String(localized: "Show All Descriptions"), isOn: showAllDescriptionsBinding)
-        }
-        #else
-        Section(header: header) { }
-            .padding(.bottom, -12)
-        #endif
     }
 
     private var isWatch: Bool {
@@ -1079,12 +1126,12 @@ struct NamesView: View {
             )) {
                 if !showFavoriteNames {
                     EmptyView()
-                } else if settings.namesGridMode {
+                } else if showsGrid {
                     // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
                     // height on each self-sizing pass, which iOS 26 traps on. At most 99 tiles.
-                    let chunk = tileGridChunk(columns: nameGridColumns.count)
+                    let chunk = nameGridChunk
                     ForEach(Array(stride(from: 0, to: favorites.count, by: chunk)), id: \.self) { start in
-                        SummaryTileGrid(columns: nameGridColumns.count, spacing: 8) {
+                        SummaryTileGrid(columns: nameGridColumns.count, wide: wideNameColumns, spacing: 8) {
                             ForEach(favorites[start..<min(start + chunk, favorites.count)], id: \.id) { name in
                                 NameGridTile(
                                     name: name,
@@ -1140,13 +1187,13 @@ struct NamesView: View {
 
     @ViewBuilder
     private func namesSections(filteredNames: [NameOfAllah], favoriteSet: Set<Int>, hasActiveSearch: Bool, proxy: ScrollViewProxy) -> some View {
-        if settings.namesGridMode {
+        if showsGrid {
             Section {
                 // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
                 // height on each self-sizing pass, which iOS 26 traps on. At most 99 tiles.
-                let chunk = tileGridChunk(columns: nameGridColumns.count)
+                let chunk = nameGridChunk
                 ForEach(Array(stride(from: 0, to: filteredNames.count, by: chunk)), id: \.self) { start in
-                    SummaryTileGrid(columns: nameGridColumns.count, spacing: 8) {
+                    SummaryTileGrid(columns: nameGridColumns.count, wide: wideNameColumns, spacing: 8) {
                         ForEach(filteredNames[start..<min(start + chunk, filteredNames.count)], id: \.id) { name in
                             NameGridTile(
                                 name: name,
@@ -1177,6 +1224,33 @@ struct NamesView: View {
                 #endif
             }
         } else {
+        #if os(watchOS)
+        // One section, not one a name: the watch lays its sections out together, and ninety-nine of
+        // them made the page slow to open and to scroll (memory: list sections are quadratic).
+        Section(header: namesHeader(resultCount: filteredNames.count, hasActiveSearch: hasActiveSearch, proxy: proxy)) {
+            ForEach(filteredNames, id: \.id) { name in
+                NameRow(
+                    name: name,
+                    firstFoundTarget: namesData.firstFoundTargetsByNameNumber[name.number],
+                    showDescription: settings.showDescription,
+                    isExpanded: expandedNameNumbers.contains(name.number),
+                    isFavorite: favoriteSet.contains(name.number),
+                    accentColor: settings.accentColor,
+                    useFontArabic: settings.useFontArabic,
+                    fontArabic: settings.nonQuranArabicFontName,
+                    searchQuery: searchText
+                ) {
+                    handleNameTap(name: name, hasActiveSearch: hasActiveSearch, proxy: proxy)
+                }
+                .equatable()
+                .id("name_\(name.number)")
+            }
+
+            if !hasActiveSearch {
+                SettingsToggle(String(localized: "Show All Descriptions"), isOn: showAllDescriptionsBinding)
+            }
+        }
+        #else
         ForEach(filteredNames, id: \.id) { name in
             Section {
                 NameRow(
@@ -1196,7 +1270,18 @@ struct NamesView: View {
             }
             .id("name_\(name.number)")
         }
+        #endif
         }
+    }
+
+    /// The grid is the phone's: a tile opens the name in an overlay the watch does not have, so there the
+    /// tiles would do nothing, where a row opens in place.
+    private var showsGrid: Bool {
+        #if os(watchOS)
+        return false
+        #else
+        return settings.namesGridMode
+        #endif
     }
 
     #if HAS_QURAN
@@ -1246,13 +1331,13 @@ struct NamesView: View {
     private var finalInvocationSection: some View {
         #if HAS_QURAN
         Section(header: ResourceSectionHeader(String(localized: "MOST BEAUTIFUL NAMES"), icon: "quote.opening")) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 2)) {
                 Text.islamText(String(localized: "Call upon Allah or call upon Ar-RaHmaan (The Entirely Merciful). Whichever Name you call, to Him belong the Most Beautiful Names."), highlightAllah: settings.highlightAllahNamesIslam)
-                    .font(.headline)
+                    .font(WatchMetric.pick(Font.headline, watch: Font.caption2.weight(.semibold)))
                     .foregroundStyle(.primary)
                 
                 Text(String(localized: "Surah Al-Israa 17:110").localizedDigits)
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundStyle(.secondary)
             }
 
@@ -1379,6 +1464,101 @@ private struct NameRow: View, Equatable {
         #endif
     }
 
+    #if os(watchOS)
+    /// The Quran tab's surah row: the number in the accent (a tap favorites the name, as the pill does
+    /// on the phone), the name over its meaning, the Arabic at the far edge. Where the name is first
+    /// found is inside, with the description.
+    private var content: some View {
+        let fieldMatches = name.displayedFieldMatches(query: searchQuery)
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack(alignment: .center, spacing: 5) {
+                Group {
+                    if isFavorite {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 11, weight: .bold))
+                    } else {
+                        Text("\(name.number)".localizedDigits)
+                            .font(.system(size: 12, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                    }
+                }
+                .foregroundColor(accentColor.color)
+                .frame(width: 18)
+                .frame(maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    Settings.shared.hapticFeedback()
+                    Settings.shared.toggleNameFavoriteOrConfirm(number: name.number, transliteration: name.transliteration)
+                }
+                .accessibilityAddTraits(.isButton)
+
+                VStack(alignment: .leading, spacing: 0) {
+                    // The Arabic shares the name's line, so the meaning under them has the whole width.
+                    HStack(alignment: .center, spacing: 4) {
+                        HighlightedSnippet(
+                            source: name.transliteration,
+                            term: searchQuery,
+                            font: .caption2.weight(.semibold),
+                            accent: accentColor.color,
+                            fg: .primary,
+                            // One word stays on one line: "Ar-RaHmaan" broke at its hyphen. Told to the
+                            // snippet itself, which overrides a limit set on it from outside.
+                            lineLimit: name.transliteration.contains(" ") ? 2 : 1,
+                            guaranteeMatch: fieldMatches.transliteration
+                        )
+                        .minimumScaleFactor(0.75)
+                        .leftToRightContent()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                        HighlightedSnippet(
+                            source: displayArabicName,
+                            term: searchQuery,
+                            font: useFontArabic ? Font.arabic(fontArabic, size: WatchMetric.pick(17, watch: WatchScreen.isNarrow ? 15 : 17)) : .caption,
+                            accent: accentColor.color,
+                            fg: .primary,
+                            highlightAllahNames: highlightAllah,
+                            guaranteeMatch: fieldMatches.arabic
+                        )
+                        .arabicFontDesign(custom: useFontArabic && fontArabic != Settings.systemArabicFontName)
+                        .lineLimit(3)
+                        .multilineTextAlignment(layoutDirection == .rightToLeft ? .leading : .trailing)
+                        .fixedSize()
+                    }
+
+                    HighlightedSnippet(
+                        source: name.meaning,
+                        term: searchQuery,
+                        font: .footnote,
+                        accent: accentColor.color,
+                        fg: .secondary,
+                        highlightAllahNames: highlightAllah,
+                        guaranteeMatch: fieldMatches.meaning
+                    )
+                    .fixedSize(horizontal: false, vertical: true)
+                    .leftToRightContent()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if !showDescription {
+                    Settings.shared.hapticFeedback()
+                    onTap()
+                }
+            }
+
+            if showDescription || isExpanded {
+                NameRowDetails(
+                    name: name,
+                    firstFoundTarget: firstFoundTarget,
+                    showDescription: showDescription,
+                    isExpanded: isExpanded
+                )
+            }
+        }
+    }
+    #else
     private var content: some View {
         let fieldMatches = name.displayedFieldMatches(query: searchQuery)
         return Group {
@@ -1466,6 +1646,7 @@ private struct NameRow: View, Equatable {
             }
         }
     }
+    #endif
 
     private var displayArabicName: String {
         name.displayArabicName
@@ -1489,6 +1670,7 @@ private struct NameRow: View, Equatable {
                 Image(systemName: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(accentColor.color)
+                    .confirmPulse(.name(name.number), color: accentColor.color)
                     .padding(4)
                     .offset(x: 8, y: -6)
             }
@@ -1537,13 +1719,13 @@ private struct NameRowDetails: View {
                 if !name.otherNames.isEmpty {
                     // Baseline-aligned and free to wrap: a name with many alternates used to clip to
                     // whatever fit on the label's line.
-                    HStack(alignment: .firstTextBaseline) {
+                    otherNamesLine {
                         Text("Other Names:")
-                            .font(.subheadline.weight(.semibold))
+                            .font(WatchMetric.pick(Font.subheadline, watch: Font.footnote).weight(.semibold))
                             .foregroundColor(settings.accentColor.color)
 
                         Text(name.otherNames.joined(separator: ", "))
-                            .font(.subheadline)
+                            .font(WatchMetric.pick(Font.subheadline, watch: Font.footnote))
                             .foregroundColor(.primary)
                             .fixedSize(horizontal: false, vertical: true)
                             .leftToRightContent()
@@ -1567,13 +1749,13 @@ private struct NameRowDetails: View {
                 #if HAS_QURAN
                 if showDescription || isExpanded, let target = firstFoundTarget {
                     Text("View First Found")
-                        .font(.caption.weight(.semibold))
+                        .font(WatchMetric.pick(Font.caption, watch: Font.footnote).weight(.semibold))
                         .foregroundColor(settings.accentColor.color)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .contentShape(Rectangle())
                         .conditionalGlassEffect(useColor: 0.2, inRow: true)
-                        .padding(.top, 6)
+                        .padding(.top, WatchMetric.pick(6, watch: 2))
                         .background(
                             NavigationLink("", destination: LazyDestination { ayahsDestination(for: target) })
                                 .opacity(0)
@@ -1582,6 +1764,17 @@ private struct NameRowDetails: View {
                 #endif
             }
         }
+    }
+
+    /// The label beside the names on the phone, over them on the watch, where the two shared a line
+    /// and the names were a column one word wide.
+    @ViewBuilder
+    private func otherNamesLine<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        #if os(watchOS)
+        VStack(alignment: .leading, spacing: 0) { content() }
+        #else
+        HStack(alignment: .firstTextBaseline) { content() }
+        #endif
     }
 
     #if HAS_QURAN
@@ -1608,9 +1801,9 @@ private struct VerseReflectionCard: View {
     }
     
     var content: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 1)) {
             Text(title.localizedDigits)
-                .font(.subheadline.weight(.semibold))
+                .font(WatchMetric.pick(Font.subheadline, watch: Font.footnote).weight(.semibold))
                 .foregroundColor(settings.accentColor.color)
 
             Text.islamText(contentText, highlightAllah: settings.highlightAllahNamesIslam)
@@ -1619,12 +1812,13 @@ private struct VerseReflectionCard: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(10)
+        // The watch's row is the card.
+        .padding(WatchMetric.pick(10, watch: 0))
         .background(
             RoundedRectangle(cornerRadius: 14)
-                .fill(Color.secondary.opacity(0.1))
+                .fill(Color.secondary.opacity(WatchMetric.pick(0.1, watch: 0)))
         )
-        .padding(-4)
+        .padding(WatchMetric.pick(-4, watch: 0))
     }
 }
 

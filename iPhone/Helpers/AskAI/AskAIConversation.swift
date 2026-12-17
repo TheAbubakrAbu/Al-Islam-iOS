@@ -343,6 +343,24 @@ final class AskAIConversation: ObservableObject {
         save()
     }
 
+    /// `deleteRecent`, with the conversation offered back for a few seconds.
+    func deleteRecentWithUndo(_ id: UUID) {
+        guard let index = recentChats.firstIndex(where: { $0.id == id }) else { return }
+        let chat = recentChats[index]
+        deleteRecent(id)
+        AppNotice.shared.removed(String(localized: "Conversation deleted")) { [weak self] in
+            self?.restoreRecent(chat, at: index)
+        }
+    }
+
+    /// A deleted conversation back where it was. Nothing, when it is there again already.
+    func restoreRecent(_ chat: SavedChat, at index: Int) {
+        guard !recentChats.contains(where: { $0.id == chat.id }) else { return }
+        recentChats.insert(chat, at: min(index, recentChats.count))
+        recentChats = Array(recentChats.prefix(Self.recentChatLimit))
+        save()
+    }
+
     /// The open conversation into `recentChats`, and a fresh one in its place (not saved here).
     private func setAsideOpenChat() {
         recentChats = Self.filing(SavedChat(id: chatID, messages: messages, topic: topic, updated: lastActivity), into: recentChats)
@@ -414,6 +432,7 @@ final class AskAIConversation: ObservableObject {
         }
         guard OnDeviceAsk.isAvailable else { return }
         cancel()
+        UsageLog.count(.askedAI)
         lastActivity = Date()
         helpLineForCurrentTurn = AskAICrisis.mentionsSelfHarm(trimmed)
             ? AskAICrisis.helpLine(regionCode: Locale.current.region?.identifier) : nil

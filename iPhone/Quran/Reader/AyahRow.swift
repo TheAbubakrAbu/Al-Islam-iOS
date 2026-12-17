@@ -105,7 +105,7 @@ struct AyahRow: View, Equatable {
 
     /// The reader's Arabic size times this ayah's pinch zoom (and the compact list's scale). A
     /// settings preview hands in the size under its slider's thumb (`preview`).
-    private var arabicSize: CGFloat { CGFloat(preview?.arabicSize ?? settings.fontArabicSize) * textScale }
+    private var arabicSize: CGFloat { CGFloat(preview?.arabicSize ?? settings.readerArabicSize) * textScale }
 
     /// This ayah's pinch zoom, times `compactScale` in a compact list.
     private var textScale: CGFloat { zoomScale * (compact ? Self.compactScale : 1) }
@@ -121,12 +121,12 @@ struct AyahRow: View, Equatable {
     var renderSettingsSignature: String = ""
     /// The reader's Compact switch (Abu, 2026-11-29: "a button for list and Quran view and Hadith to
     /// make everything compact"): the search row's look (Abu, 2026-11-30: "make it also be similar to
-    /// ayah search row ... but don't remove any info"), searching or not. The text a quarter smaller,
-    /// the English secondary and without its "N." (the pill says it), ONE translation where both are
-    /// on (Saheeh, or the Clear Quran when a search matches only it; both when it matches both), and
-    /// less air everywhere: between the lines, around the row (`compactRowTrim`) and between the
-    /// rows (the reader's section spacing). The transliteration, the similar-ayah chip, the note and
-    /// every control stay. A line a search forces open still shows.
+    /// ayah search row"). The text a quarter smaller, the English secondary and without its "N." (the
+    /// pill says it), ONE translation where both are on (Saheeh, or the Clear Quran when a search
+    /// matches only it; both when it matches both), named only then (one name under every ayah tells
+    /// nothing), and less air everywhere: between the lines, around the row (`compactRowTrim`) and
+    /// between the rows (the reader's section spacing). The similar-ayah chip waits in the ⋯ menu, as a
+    /// hadith's chips do (`HadithRow.dense`); the transliteration, the note and every control stay. A surah's own search draws `AyahSearchRow` instead.
     var compact: Bool = false
 
     /// How much of the List row's own top and bottom inset a compact row takes back, as negative
@@ -350,12 +350,15 @@ struct AyahRow: View, Equatable {
         let transliteration: String
         let saheeh: String
         let mustafa: String
+        /// The translation in another language (`Settings.otherMeaning`), "" while there is none.
+        let other: String
 
-        init(arabic: String, transliteration: String, saheeh: String, mustafa: String) {
+        init(arabic: String, transliteration: String, saheeh: String, mustafa: String, other: String) {
             self.arabic = arabic
             self.transliteration = transliteration
             self.saheeh = saheeh
             self.mustafa = mustafa
+            self.other = other
         }
     }
 
@@ -420,7 +423,7 @@ struct AyahRow: View, Equatable {
     }
 
     private func removeNote() {
-        settings.removeBookmarkNote(surah: surah.id, ayah: ayah.id)
+        settings.removeBookmarkNoteWithUndo(surah: surah.id, ayah: ayah.id)
     }
 
     /// The Arabic as this row shows it. `beginner` overrides the ayah's Beginner Mode choice: the word
@@ -479,7 +482,7 @@ struct AyahRow: View, Equatable {
 
     private func normalizedMatchSources() -> MatchSources {
         let qiraah = comparisonQiraahOverride ?? settings.displayQiraahForArabic
-        let key = ("\(surah.id):\(ayah.id)|\(qiraah ?? "Hafs")" + RiwayahTextCacheMark.mark(for: qiraah)) as NSString
+        let key = ("\(surah.id):\(ayah.id)|\(qiraah ?? "Hafs")|\(settings.quranTranslationStamp)" + RiwayahTextCacheMark.mark(for: qiraah)) as NSString
 
         if let cached = Self.matchSourcesCache.object(forKey: key) {
             return cached
@@ -492,7 +495,9 @@ struct AyahRow: View, Equatable {
             ).removingArabicDiacriticsAndSigns,
             transliteration: settings.cleanSearch(ayah.textTransliteration, whitespace: false).removingArabicDiacriticsAndSigns,
             saheeh: settings.cleanSearch(ayah.textEnglishSaheeh, whitespace: false).removingArabicDiacriticsAndSigns,
-            mustafa: settings.cleanSearch(ayah.textEnglishMustafa, whitespace: false).removingArabicDiacriticsAndSigns
+            mustafa: settings.cleanSearch(ayah.textEnglishMustafa, whitespace: false).removingArabicDiacriticsAndSigns,
+            other: settings.otherMeaning(surah: surah.id, ayah: ayah.id)
+                .map { settings.cleanSearch($0.text, whitespace: false).removingArabicDiacriticsAndSigns } ?? ""
         )
         Self.matchSourcesCache.setObject(sources, forKey: key)
         return sources
@@ -879,24 +884,36 @@ struct AyahRow: View, Equatable {
             // "Basic" renders these names with the system face, which should stay rounded like the rest of the UI.
             let usesCustomFace = settings.quranUsesCustomArabicFace
             let arabicFont: Font = usesCustomFace
-                ? Font.arabic(settings.fontArabic, size: settings.fontArabicSize * 0.62)
-                : .system(size: settings.fontArabicSize * 0.62, design: .rounded)
-            VStack(alignment: .leading, spacing: 4) {
+                ? Font.arabic(settings.fontArabic, size: settings.readerArabicSize * WatchMetric.pick(0.62, watch: 0.8))
+                : .system(size: settings.readerArabicSize * WatchMetric.pick(0.62, watch: 0.8), design: .rounded)
+            VStack(alignment: .leading, spacing: WatchMetric.pick(4, watch: 2)) {
                 HStack {
                     Text("ACTUAL PRONUNCIATION")
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchMetric.pick(Font.caption2, watch: Font.system(size: 11)).weight(.semibold))
                         .foregroundColor(.secondary)
+                        .lineLimit(WatchMetric.pick(Int?.none, watch: 1))
+                        .minimumScaleFactor(WatchMetric.pick(1, watch: 0.7))
 
-                    Spacer()
+                    Spacer(minLength: WatchMetric.pick(CGFloat?.none, watch: 2))
 
                     Image(systemName: settings.showMuqattaatHelper ? "chevron.down.circle" : "chevron.up.circle")
-                        .font(.caption)
+                        .font(WatchMetric.pick(.caption, watch: .footnote))
                         .foregroundColor(settings.accentColor.color)
+                        #if os(iOS)
                         .onTapGesture {
                             settings.hapticFeedback()
                             withAnimation { settings.showMuqattaatHelper.toggle() }
                         }
+                        #endif
                 }
+                #if os(watchOS)
+                // The whole line opens it: a 13 pt chevron is no target for a finger.
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    settings.hapticFeedback()
+                    withAnimation { settings.showMuqattaatHelper.toggle() }
+                }
+                #endif
 
                 if settings.showMuqattaatHelper {
                     Text(p.individualLetters)
@@ -914,30 +931,33 @@ struct AyahRow: View, Equatable {
                         .environment(\.layoutDirection, .leftToRight)
 
                     Divider()
-                        .padding(.vertical, 2)
+                        .padding(.vertical, WatchMetric.pick(2, watch: 0))
 
                     // The letter count, plus the elongation - but only the elongation these particular letters
                     // actually carry. Ṭā-Hā has no maddah sign on either name, so it is 2 counts, not 6.
                     HStack(spacing: 8) {
                         Text(p.letters.count == 1 ? String(localized: "\(p.letters.count) letter") : String(localized: "\(p.letters.count) letters"))
-                            .font(.caption2.weight(.semibold))
+                            .font(WatchMetric.pick(Font.caption2, watch: Font.footnote).weight(.semibold))
                             .foregroundColor(.secondary)
 
-                        Spacer()
+                        Spacer(minLength: WatchMetric.pick(CGFloat?.none, watch: 2))
 
                         if let maddDescription = p.maddDescription {
                             Text(maddDescription.localizedDigits)
-                                .font(.caption2)
+                                .font(WatchMetric.pick(Font.caption2, watch: Font.footnote))
                                 .foregroundColor(.secondary)
                         }
                     }
+                    .minimumScaleFactor(WatchMetric.pick(1, watch: 0.8))
+                    .lineLimit(WatchMetric.pick(Int?.none, watch: 1))
                     .frame(maxWidth: .infinity)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
+            .padding(.horizontal, WatchMetric.pick(10, watch: 8))
+            .padding(.vertical, WatchMetric.pick(10, watch: 4))
             .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: WatchMetric.pick(16, watch: 10), style: .continuous)
                     .fill(settings.accentColor.color.opacity(0.06))
             )
         }
@@ -996,12 +1016,7 @@ struct AyahRow: View, Equatable {
     #if os(watchOS)
     /// How far the watch's wash reaches above and below the text. The phone paints the whole cell
     /// instead (`rowWash`).
-    private var ayahHighlightBackgroundVerticalPadding: CGFloat {
-        if #available(watchOS 26.0, *) {
-            return -11
-        }
-        return -2
-    }
+    private static let washOutsetVertical: CGFloat = 4
     #endif
 
     /// The gutter the reading column keeps on each side, ON TOP of the List row's own inset (Abu,
@@ -1022,6 +1037,16 @@ struct AyahRow: View, Equatable {
     /// to it, and a future idiom (a wider phone, a different list style) may want it back. The watch
     /// keeps 0 for its own reason: 12pt of a 40mm screen is a line of text.
     private static let readingGutter: CGFloat = 0
+
+    /// The gap between the row's header and its text, and between the lines of the text: smaller on the
+    /// wrist, where the two took a line of reading from every ayah.
+    #if os(watchOS)
+    private static let lineGap: CGFloat = 3
+    private static let textGap: CGFloat = 4
+    #else
+    private static let lineGap: CGFloat = 8
+    private static let textGap: CGFloat = 10
+    #endif
 
     #if os(iOS)
     /// The air around the header's 28 pt play and ⋯ controls that still counts as a tap on them (Kalysbek,
@@ -1072,8 +1097,70 @@ struct AyahRow: View, Equatable {
     #endif
 
     #if os(watchOS)
+    /// The row's one line of chrome on the wrist: the ayah's number, then its bookmark and play. The
+    /// glyphs are 17 pt and their targets reach 7 past them, into the row's own insets, so the line
+    /// costs 20 pt where the phone's 28 pt pill and icons cost 36.
+    private func watchHeader(isBookmarked: Bool) -> some View {
+        HStack(spacing: 4) {
+            if isLastListened {
+                Image(systemName: "speaker.wave.2.fill")
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundStyle(settings.accentColor.color)
+                    .accessibilityLabel("Last Listened")
+            }
+
+            Text(verbatim: "\(surah.id):\(ayah.id)".localizedDigits)
+                .font(.footnote.monospacedDigit().weight(.semibold))
+                .foregroundStyle(settings.accentColor.color)
+                .lineLimit(1)
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: 14) {
+                watchControl(isBookmarked ? "bookmark.fill" : "bookmark", tint: bookmarkTint,
+                             label: isBookmarked ? String(localized: "Remove bookmark") : String(localized: "Add bookmark")) {
+                    toggleBookmarkOrConfirm()
+                }
+
+                if settings.isHafsDisplay {
+                    // The ayah being recited pauses from its own row: the reader has no bar on the watch.
+                    if isPlayingThis {
+                        WatchRecitingControl { symbol, action in
+                            watchControl(symbol, tint: settings.accentColor.color, action: action)
+                        }
+                    } else {
+                        watchControl("play.circle", tint: settings.accentColor.color,
+                                     label: String(localized: "Ayah Playback")) {
+                            showWatchPlaybackDialog = true
+                        }
+                    }
+                }
+            }
+        }
+        .frame(height: 20)
+    }
+
+    /// A header control. A tap gesture, not a button: a button's press highlight would take the row.
+    /// Without a `label` VoiceOver reads the symbol's own name ("Play", "Pause").
+    private func watchControl(_ symbol: String, tint: Color, label: String? = nil, action: @escaping () -> Void) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(tint)
+            .frame(width: 20, height: 20)
+            .padding(7)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                settings.hapticFeedback()
+                action()
+            }
+            .padding(-7)
+            .modifier(OptionalAccessibilityLabel(label: label))
+            .accessibilityAddTraits(.isButton)
+            .accessibilityRemoveTraits(.isImage)
+    }
+
     /// How far the watch's wash reaches past the text on each side, so a marked ayah reads as a band.
-    private static let washOutset: CGFloat = 12
+    private static let washOutset: CGFloat = 6
     #endif
 
     /// The one wash a row wears, the strongest claim first.
@@ -1144,13 +1231,14 @@ struct AyahRow: View, Equatable {
         let mTranslit = matchSources.map { Self.field($0.transliteration, carries: normalizedQuery) } ?? false
         let mSaheeh = matchSources.map { Self.field($0.saheeh, carries: normalizedQuery) } ?? false
         let mMustafa = matchSources.map { Self.field($0.mustafa, carries: normalizedQuery) } ?? false
+        let mOther = matchSources.map { !$0.other.isEmpty && Self.field($0.other, carries: normalizedQuery) } ?? false
         // Guarantee a highlight: the LIST FILTER that put this row on screen normalizes differently than these
         // per-field checks (it also strips silent letters), so a row can match the filter while none of the
         // fields' exact-contains checks fire. When that happens, force the always-shown Arabic field to
         // guarantee at least one highlighted span (HighlightedSnippet's closest-match fallback) - a searched
         // ayah on screen must never render with nothing highlighted.
         let rawArabicMatch = matchSources.map { Self.field($0.arabic, carries: normalizedQuery) } ?? false
-        let anyFieldMatched = rawArabicMatch || mTranslit || mSaheeh || mMustafa
+        let anyFieldMatched = rawArabicMatch || mTranslit || mSaheeh || mMustafa || mOther
         let mArabic = rawArabicMatch || (hasSearch && !anyFieldMatched)
 
         // Cross-language word highlight, the search rows' behavior brought into the reader itself: an
@@ -1175,19 +1263,26 @@ struct AyahRow: View, Equatable {
         let forcedArabic = !settings.showArabicText && (mArabic || !cross.arabic.isEmpty)
         let forcedNow = [forcedTranslit, forcedSaheeh, forcedMustafa, forcedArabic]
 
-        let showArabic = settings.showArabicText || forcedArabic || latchedForcedLines[3]
+        // The translation in another language (Hafs numbering, like the English ones): always a line of its
+        // own, and the ONE translation of a compact row, which is the language its reader chose.
+        let other = hafsOnly ? settings.otherMeaning(surah: surah.id, ayah: ayah.id) : nil
+        let otherAlone = compact && other != nil
         let showTranslit = hafsOnly && (settings.showTransliteration || forcedTranslit || latchedForcedLines[0])
         // Compact shows ONE translation where both are on: Saheeh, unless a search matches the Clear
         // Quran alone, which then stands in for it. A search matching both shows both.
         let saheehForced = forcedSaheeh || latchedForcedLines[1]
         let mustafaForced = forcedMustafa || latchedForcedLines[2]
         let bothOn = settings.showEnglishSaheeh && settings.showEnglishMustafa
-        let compactDropsSaheeh = compact && bothOn && mustafaForced && !saheehForced
+        let compactDropsSaheeh = otherAlone || (compact && bothOn && mustafaForced && !saheehForced)
         let showEnglishSaheeh = hafsOnly && ((settings.showEnglishSaheeh && !compactDropsSaheeh) || saheehForced)
         let showEnglishMustafa = hafsOnly
-            && ((settings.showEnglishMustafa && !(compact && settings.showEnglishSaheeh)) || mustafaForced)
+            && ((settings.showEnglishMustafa && !otherAlone && !(compact && settings.showEnglishSaheeh)) || mustafaForced)
+        // With nothing else to show (the chosen translation still on its way, or another riwayah on
+        // screen) the Arabic stands in, whatever its switch says.
+        let showArabic = settings.showArabicText || forcedArabic || latchedForcedLines[3]
+            || !(showTranslit || showEnglishSaheeh || showEnglishMustafa || other != nil)
         let highlightQuery = hasSearch ? queryForInlineHighlight(activeTerm) : ""
-        let fontSizeEN = CGFloat(preview?.englishSize ?? settings.englishFontSize) * textScale
+        let fontSizeEN = CGFloat(preview?.englishSize ?? settings.readerEnglishSize) * textScale
 
         // The row's wash (see `wash(...)`). The phone paints it as the row's whole cell from the reader
         // (`SurahView.ayahRowGroup`); the watch draws it here, behind the text.
@@ -1201,14 +1296,17 @@ struct AyahRow: View, Equatable {
         ZStack {
             #if os(watchOS)
             if let wash {
-                RoundedRectangle(cornerRadius: 24)
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(wash)
                     .padding(.horizontal, -Self.washOutset)
-                    .padding(.vertical, ayahHighlightBackgroundVerticalPadding)
+                    .padding(.vertical, -Self.washOutsetVertical)
             }
             #endif
 
-            VStack(alignment: .leading, spacing: compact ? 4 : 8) {
+            VStack(alignment: .leading, spacing: compact ? 4 : Self.lineGap) {
+                #if os(watchOS)
+                watchHeader(isBookmarked: isBookmarked)
+                #else
                 HStack(spacing: 4) {
                     Text("\(surah.id):\(ayah.id)")
                         .font(.subheadline.monospacedDigit().weight(.semibold))
@@ -1245,6 +1343,7 @@ struct AyahRow: View, Equatable {
                                 Image(systemName: "bookmark.fill")
                                     .font(.caption2)
                                     .foregroundStyle(bookmarkTint)
+                                    .confirmPulse(.ayah(surah: surah.id, ayah: ayah.id), color: bookmarkTint)
                                     .padding(4)
                                     .offset(x: 8, y: -6)
                             }
@@ -1267,8 +1366,9 @@ struct AyahRow: View, Equatable {
                     #if os(iOS)
                     // How many ayahs are like this one, and in how many surahs (Abu, 2026-11-28),
                     // beside its number: a tap opens Similar Ayahs. Read from the index, two numbers;
-                    // Similar Ayahs reads the Hafs text, so another riwayah shows none.
-                    if settings.showSimilarAyahCounts, hafsOnly, !isSelecting {
+                    // Similar Ayahs reads the Hafs text, so another riwayah shows none. Compact leaves it to
+                    // the ⋯ menu, which carries the same count.
+                    if settings.showSimilarAyahCounts, hafsOnly, !isSelecting, !compact {
                         let similarCount = SimilarAyahIndex.shared.count(surah: surah.id, ayah: ayah.id)
                         if similarCount.ayahs > 0 {
                             SimilarAyahCountChip(count: similarCount, accent: settings.accentColor.color) {
@@ -1376,31 +1476,10 @@ struct AyahRow: View, Equatable {
                         .accessibilityLabel("Ayah Actions")
                         .accessibilityIdentifier("ayahActionsMenu")
                     }
-                    #else
-                    HStack(spacing: 8) {
-                        Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 22, height: 22)
-                            .foregroundColor(settings.accentColor.color)
-
-                        if settings.isHafsDisplay {
-                            Image(systemName: "play.circle")
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(width: 24, height: 24)
-                                .foregroundColor(settings.accentColor.color)
-                                .onTapGesture {
-                                    settings.hapticFeedback()
-                                    showWatchPlaybackDialog = true
-                                }
-                        }
-                    }
                     #endif
                 }
                 .padding(.bottom, compact ? 0 : (settings.showArabicText ? 4 : 2))
                 .padding(.trailing, 1)
-                #if os(iOS)
                 // Select mode: a hold anywhere on the header selects, the circle and the gap beside
                 // it included, as a tap there does. Off otherwise (the mask), where the pill and
                 // the two menus own their holds.
@@ -1413,12 +1492,14 @@ struct AyahRow: View, Equatable {
                     showTranslit: showTranslit,
                     showEnglishSaheeh: showEnglishSaheeh,
                     showEnglishMustafa: showEnglishMustafa,
+                    other: other,
                     fontSizeEN: fontSizeEN,
                     highlightQuery: highlightQuery,
                     matchedArabic: mArabic,
                     matchedTranslit: mTranslit,
                     matchedSaheeh: mSaheeh,
                     matchedMustafa: mMustafa,
+                    matchedOther: mOther,
                     crossArabic: cross.arabic,
                     crossTranslit: cross.transliteration,
                     crossSaheeh: cross.saheeh,
@@ -1594,8 +1675,6 @@ struct AyahRow: View, Equatable {
                 settings.hapticFeedback()
                 quranPlayer.playAyah(surahNumber: surah.id, ayahNumber: ayah.id, repeatCount: QuranPlayer.infiniteRepeat)
             }
-        } message: {
-            Text("Choose how you want to start playback for this ayah.")
         }
         #endif
     }
@@ -1743,12 +1822,14 @@ struct AyahRow: View, Equatable {
         showTranslit: Bool,
         showEnglishSaheeh: Bool,
         showEnglishMustafa: Bool,
+        other: AyahMeaning? = nil,
         fontSizeEN: CGFloat,
         highlightQuery: String,
         matchedArabic: Bool = false,
         matchedTranslit: Bool = false,
         matchedSaheeh: Bool = false,
         matchedMustafa: Bool = false,
+        matchedOther: Bool = false,
         crossArabic: [NSRange] = [],
         crossTranslit: [NSRange] = [],
         crossSaheeh: [NSRange] = [],
@@ -1757,20 +1838,37 @@ struct AyahRow: View, Equatable {
     ) -> some View {
         // The first English line opens with the ayah's number, except in a compact row, whose pill
         // already says it (the search rows' grammar).
+        // Nor on the watch, where the two are a line apart.
+        #if os(watchOS)
+        let groupHasEnglishOrTranslit = false
+        #else
         let groupHasEnglishOrTranslit = !compact && (showTranslit || showEnglishSaheeh || showEnglishMustafa)
+        #endif
         let prefixOnTranslit  = groupHasEnglishOrTranslit && showTranslit
         let prefixOnSaheeh    = groupHasEnglishOrTranslit && !showTranslit && showEnglishSaheeh
         let prefixOnMustafa   = groupHasEnglishOrTranslit && !showTranslit && !showEnglishSaheeh && showEnglishMustafa
+        #if os(watchOS)
+        let prefixOnOther = false
+        #else
+        let prefixOnOther = !compact && !groupHasEnglishOrTranslit
+        #endif
         // This ayah's pins over the app settings - one resolve for the whole block.
         let choices = displayChoices
         // A compact row's English reads in the secondary color under its Arabic, as a search row's does.
         let englishColor: Color = compact ? .secondary : .primary
         // The ayah's place rides on the last translation's caption line, or stands alone at the foot.
         let place = showsPlace ? pageJuzLine : nil
-        let saheehCaption: String? = settings.hides(.translationCaption, unless: showEnglishMustafa)
+        // On the watch a translation is named only where two are on, as in a compact row: the one someone
+        // chose said its name under every ayah, a line of each.
+        #if os(watchOS)
+        let namesTranslation = settings.showEnglishSaheeh && settings.showEnglishMustafa
+        #else
+        let namesTranslation = !compact || (settings.showEnglishSaheeh && settings.showEnglishMustafa)
+        #endif
+        let saheehCaption: String? = settings.hides(.translationCaption, unless: showEnglishMustafa) || !namesTranslation
             ? nil : "— Saheeh International"
 
-        VStack(alignment: .leading, spacing: compact ? 4 : 10) {
+        VStack(alignment: .leading, spacing: compact ? 4 : Self.textGap) {
             if !currentNote.isEmpty {
                 #if os(iOS)
                 ReaderNoteCard(text: currentNote, accent: settings.accentColor.color) {
@@ -2058,7 +2156,7 @@ struct AyahRow: View, Equatable {
                     // left-to-right block; translated, it read as Arabic hugging the left edge.
                     // The leading dash is the attribution mark Abu asked back for the list view
                     // (2026-11-09); both captions had read bare since 4.6.0.
-                    footerLine(caption: saheehCaption, place: showEnglishMustafa ? nil : place, englishSize: fontSizeEN)
+                    footerLine(caption: saheehCaption, place: showEnglishMustafa || other != nil ? nil : place, englishSize: fontSizeEN)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2083,7 +2181,8 @@ struct AyahRow: View, Equatable {
                     )
                     // Always named, Simple Mode or not: it is the translation someone chose over the
                     // default, so the screen says which one it is (Docs/Product/Simple Mode Guide.md, rule 2).
-                    footerLine(caption: "— Clear Quran (Mustafa Khattab)", place: place, englishSize: fontSizeEN)
+                    footerLine(caption: namesTranslation ? "— Clear Quran (Mustafa Khattab)" : nil,
+                               place: other == nil ? place : nil, englishSize: fontSizeEN)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -2092,8 +2191,29 @@ struct AyahRow: View, Equatable {
                 .quranTestVeiledIfAvailable(testHidesEverything)
             }
 
+            if let other {
+                OtherTranslationLine(
+                    meaning: other,
+                    number: prefixOnOther ? ayah.id : nil,
+                    term: highlightQuery,
+                    size: fontSizeEN,
+                    color: englishColor,
+                    accent: settings.accentColor.color,
+                    highlightAllahNames: choices.highlightAllah,
+                    guaranteeMatch: matchedOther,
+                    offersNotes: !compact && WatchMetric.pick(true, watch: false) && preview == nil
+                ) {
+                    // Named in every full row: it is the translation someone chose, and its publisher asks
+                    // to be named. The compact row and the watch name it where an English one stands beside it.
+                    footerLine(caption: WatchMetric.pick(!compact, watch: false) || showEnglishSaheeh || showEnglishMustafa
+                                   ? "— \(other.name)" : nil,
+                               place: place, englishSize: fontSizeEN)
+                }
+                .quranTestVeiledIfAvailable(testHidesEverything)
+            }
+
             // No translation on screen: the place on a line of its own, where the captions would be.
-            if !showEnglishSaheeh, !showEnglishMustafa, place != nil {
+            if !showEnglishSaheeh, !showEnglishMustafa, other == nil, place != nil {
                 footerLine(caption: nil, place: place, englishSize: fontSizeEN)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .leftToRightContent()
@@ -2590,6 +2710,31 @@ private extension EdgeInsets {
 /// Hadith"): above the text, callout-sized, three lines at most, outlined in the accent, and a tap opens
 /// the note to edit. The ayah row drew it this way; the hadith row's note was a grey caption under the
 /// grading that a tap did nothing to, until the two rows took the better one.
+#if os(watchOS)
+private struct OptionalAccessibilityLabel: ViewModifier {
+    let label: String?
+
+    func body(content: Content) -> some View {
+        if let label { content.accessibilityLabel(label) } else { content }
+    }
+}
+
+/// The play control of the ayah being recited: pause, then resume. Its own view, so the row it sits in
+/// does not observe the player (every row would).
+private struct WatchRecitingControl<Control: View>: View {
+    @ObservedObject private var phase = QuranPlayer.shared.phase
+    @ViewBuilder let control: (_ symbol: String, _ action: @escaping () -> Void) -> Control
+
+    var body: some View {
+        if phase.isPlaying {
+            control("pause.circle.fill") { QuranPlayer.shared.pause() }
+        } else {
+            control("play.circle.fill") { QuranPlayer.shared.resume() }
+        }
+    }
+}
+#endif
+
 struct ReaderNoteCard: View {
     let text: String
     let accent: Color
@@ -2602,13 +2747,13 @@ struct ReaderNoteCard: View {
                 .foregroundColor(accent)
 
             Text(text)
-                .font(.callout)
+                .font(WatchMetric.pick(.callout, watch: .footnote))
                 .foregroundColor(.primary)
                 .lineLimit(3)
         }
-        .padding(10)
+        .padding(WatchMetric.pick(10, watch: 7))
         .overlay(
-            RoundedRectangle(cornerRadius: 24)
+            RoundedRectangle(cornerRadius: WatchMetric.pick(24, watch: 12))
                 .stroke(accent.opacity(0.25), lineWidth: 1)
         )
         .contentSurface(rectangle: true, inRow: true)

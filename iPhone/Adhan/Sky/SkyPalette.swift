@@ -14,11 +14,13 @@ enum SkyPalette {
     static let editablePrayers = ["Fajr", "Shurooq", "Dhuhr", "Asr", "Maghrib", "Isha"]
 
     static let defaults: [String: [String]] = [
-        "Fajr":    ["1B2A4A", "6E5B7B"],
-        "Shurooq": ["8E6E88", "E8A05C"],
+        "Fajr":    ["1A2748", "8F6B85"],
+        "Shurooq": ["6A86B5", "F0AE7C"],
         "Dhuhr":   ["2B7FC4", "8FCBE8"],
-        "Asr":     ["2F6FA8", "D8B26A"],
-        "Maghrib": ["C2582C", "4B2B63"],
+        "Asr":     ["2F6FA8", "E5B074"],
+        // The warm colour is the second one, at the horizon, where the sun has just gone down. It was
+        // the other way up until 4.6.9: an orange sky over a purple horizon.
+        "Maghrib": ["3A2A63", "DE7548"],
         "Isha":    ["0C1330", "25325C"],
     ]
 
@@ -152,11 +154,13 @@ extension Settings {
     }
 }
 
-/// The night sky's stars - the same forty-four of them wherever a sky is drawn.
+/// The night sky's stars, the same field wherever a sky is drawn: forty-four bright enough to place,
+/// and as many faint ones behind them, which is what gives the field its depth.
 ///
-/// The app's card twinkles them on a `TimelineView`; a widget draws one still frame of the same field,
-/// since a widget cannot animate. Sharing the generator is what makes the two the same sky: the field is
-/// deterministic, so a widget's stars sit exactly where the app's do, and both come out at the same hour.
+/// A widget draws one still frame of the field (`draw(in:size:time:opacity:)`), since a widget cannot
+/// animate. The app draws the `still` ones once and leaves the `twinkling` ones to Core Animation
+/// (`StarFieldView`), and slides the whole field with the hour (`drift(at:)`). Sharing the generator is
+/// what makes them the same sky, and both come out at the same hour.
 enum SkyStars {
     struct Star {
         let x, y, radius, phase, brightness: Double
@@ -169,7 +173,8 @@ enum SkyStars {
             seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
             return Double((seed >> 33) & 0xFFFF) / Double(0xFFFF)
         }
-        return (0..<44).map { _ in
+        // The faint ones come after the bright, so the first forty-four stay exactly where they were.
+        let bright: [Star] = (0..<44).map { _ in
             Star(
                 x: next(),
                 // Bias toward the top: on the app's card the horizon runs 79-112 pt down its 200 pt
@@ -181,7 +186,33 @@ enum SkyStars {
                 brightness: 0.35 + next() * 0.55
             )
         }
+        let faint: [Star] = (0..<44).map { _ in
+            Star(x: next(), y: next() * 0.50, radius: 0.35 + next() * 0.25, phase: next(),
+                 brightness: 0.25 + next() * 0.30)
+        }
+        return bright + faint
     }()
+
+    /// The few bright enough to be seen twinkling, and everything else.
+    static let twinkling = all.filter { $0.radius > twinkleRadius }
+    static let still = all.filter { $0.radius <= twinkleRadius }
+    private static let twinkleRadius = 1.25
+
+    /// How much wider than the sky the app draws the field, so there are stars to bring in at either
+    /// side as it slides, and how much of the sky's height holds any.
+    static let tileWidth = 1 + 2 * maxDrift
+    static let tileHeight = 0.64
+    private static let maxDrift = 0.30
+
+    /// How far across the sky the stars have moved at `date`, as a share of its width: none at midnight,
+    /// further east before it and west after, the way the whole field turns through a real night. Slower
+    /// than the moon on its path, so the two part as the night goes on. It jumps back at noon, when no
+    /// star is out.
+    static func drift(at date: Date, calendar: Calendar = .current) -> Double {
+        let hours = date.timeIntervalSince(calendar.startOfDay(for: date)) / 3600
+        let fromMidnight = hours < 12 ? hours : hours - 24
+        return min(max(fromMidnight / 12, -1), 1) * maxDrift
+    }
 
     /// Stars come out at night: full through Isha and the late-night times, fading in over Maghrib and
     /// back out through Fajr, and gone once the sun is up. Keyed on the TRUE (full-set) period, so the
@@ -202,14 +233,47 @@ enum SkyStars {
         for star in all {
             // Each star twinkles on its own cycle, offset by its phase.
             let twinkle = 0.55 + 0.45 * sin(2 * .pi * (time / 4.0 + star.phase))
-            let alpha = star.brightness * twinkle * opacity
-            let rect = CGRect(
-                x: star.x * size.width - star.radius,
-                y: star.y * size.height - star.radius,
-                width: star.radius * 2,
-                height: star.radius * 2
-            )
-            context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(alpha)))
+            draw(star, in: context, size: size, alpha: star.brightness * twinkle * opacity)
+        }
+    }
+
+    /// A bloom's radius, in star radii.
+    static let bloom = 2.8
+
+    /// One star. A small hard point in a faint bloom reads as a star; the flat disc it used to be, at
+    /// the same size and a third of the light, read as a grey dot.
+    static func draw(_ star: Star, in context: GraphicsContext, size: CGSize, alpha: Double) {
+        let center = CGPoint(x: star.x * size.width, y: star.y * size.height)
+        func disc(_ radius: Double) -> Path {
+            Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+        }
+        let tint = warmth(star).color
+        if star.radius > 1.1 {
+            context.fill(disc(star.radius * bloom), with: .radialGradient(
+                Gradient(colors: [tint.opacity(alpha * 0.45), tint.opacity(0)]),
+                center: center, startRadius: 0, endRadius: star.radius * bloom))
+        }
+        context.fill(disc(star.radius * 0.72), with: .color(tint.opacity(min(alpha * 1.35, 1))))
+    }
+
+    /// Most stars are white; a few burn warm and a few cold, as real ones do.
+    enum Warmth: Int {
+        case white, warm, cold
+
+        var color: Color {
+            switch self {
+            case .white: return .white
+            case .warm: return Color(red: 1, green: 0.90, blue: 0.76)
+            case .cold: return Color(red: 0.78, green: 0.87, blue: 1)
+            }
+        }
+    }
+
+    static func warmth(_ star: Star) -> Warmth {
+        switch star.phase {
+        case ..<0.18: return .warm
+        case 0.80...: return .cold
+        default: return .white
         }
     }
 }

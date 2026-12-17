@@ -24,6 +24,8 @@ import SwiftUI
 final class HadithNarratorPage: ObservableObject {
     let profile: HadithNarratorProfile?
     let list: HadithListModel
+    /// Whom he narrated from and whom he passed it on to, for the river (`NarratorRiverSection`).
+    let streams: (from: [NarratorStream], onto: [NarratorStream])
 
     /// `scope`: the book or the chapter whose narrators he was opened from. His list then opens
     /// held to it, his narrations there and no others, one tap from all of them: the book through
@@ -40,6 +42,7 @@ final class HadithNarratorPage: ObservableObject {
                                     secondaryBadge: ref.role == .link ? nil : badges[ref.role],
                                     role: ref.role, category: ref.grade)
         }, narrator: true)
+        streams = profile.map { NarratorStream.all(of: $0) } ?? ([], [])
         guard let scope else { return }
         let slug = scope.book.slug
         if let chapter = scope.chapter {
@@ -67,13 +70,14 @@ struct HadithNarratorView: View {
     var body: some View {
         ZStack {
             if let profile = page.profile {
-                HadithNarratorContent(profile: profile, list: page.list)
+                HadithNarratorContent(profile: profile, list: page.list, streams: page.streams)
             } else {
                 EmptyStateView("This narrator's page could not be opened.",
                                symbol: "person.text.rectangle", tint: .orange, size: .page)
                     .padding()
             }
         }
+        .openScreen(.hadithNarrator, id: "\(narratorID)")
         .navigationTitle(page.profile.map { $0.english.isEmpty ? $0.name : $0.english } ?? String(localized: "Narrator"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -84,8 +88,14 @@ private struct HadithNarratorContent: View {
     @Environment(\.appearance) private var appearance
     private let settings = Settings.shared
 
+    @Environment(\.openScreens) private var openScreens
+    @Environment(\.openScreenInstances) private var openInstances
+
     let profile: HadithNarratorProfile
     @ObservedObject var list: HadithListModel
+    let streams: (from: [NarratorStream], onto: [NarratorStream])
+
+    @State private var door: NarratorRiverDoor?
 
     var body: some View {
         HadithResolvedList(
@@ -94,9 +104,28 @@ private struct HadithNarratorContent: View {
             footnote: String(localized: "Counted ahead of time from the chains the app can read, about two thirds of the narrations in the eleven books that carry them. A narrator is matched by his name as each narration writes it; the written forms of one man are joined only where a title, a case ending, a shorter form of his name under his own student, or a nisba tells them apart and nothing else does, and each joined form is listed above with its count. A name that could be two men is left apart. A grade is the strongest word of each grader's verdict; Sahih al-Bukhari and Sahih Muslim carry no grade line and count as sahih, as the collections are.")
         ) {
             hero
+            NarratorRiverSection(profile: profile, from: streams.from, onto: streams.onto, door: $door)
             books
             forms
         }
+        .pushDestination(item: $door) { door in
+            NarratorRiverDestination(door: door, profile: profile, screens: openScreens, instances: openInstances)
+        }
+        #if DEBUG
+        // `-openNarratorRiver everyone|road` (with a narrator's page open): what the river opens. Headless
+        // verification only.
+        .task {
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let index = arguments.firstIndex(of: "-openNarratorRiver"), arguments.indices.contains(index + 1) else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            switch arguments[index + 1] {
+            case "everyone": door = .everyone
+            case "road":
+                if case let .narrator(id)? = streams.onto.first?.end { door = .road(.link(teacher: profile.id, student: id)) }
+            default: Int(arguments[index + 1]).map { door = .narrator($0) }
+            }
+        }
+        #endif
     }
 
     // MARK: The hero
@@ -702,8 +731,7 @@ struct HadithNarratorsIndexView: View {
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(alignment: .firstTextBaseline) {
                         // Names wrap rather than shrinking (Abu, 2026-12-10: "it's chopped").
-                        Text(profile.english.isEmpty ? profile.name : profile.english)
-                            .font(.subheadline.weight(.semibold))
+                        EitherScriptTitle(profile.english.isEmpty ? profile.name : profile.english, .subheadline)
                             .foregroundStyle(.primary)
                             .lineLimit(2)
 
@@ -1073,8 +1101,7 @@ struct HadithNarratorCard: View {
         let generation = HadithNarratorGeneration.label(profile.generation)
         return HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: profile.english.isEmpty ? profile.name : profile.english)
-                    .font(.headline)
+                EitherScriptTitle(profile.english.isEmpty ? profile.name : profile.english, .headline)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: generation.isEmpty ? String(localized: "Narrator") : generation)

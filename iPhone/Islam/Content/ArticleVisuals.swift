@@ -376,6 +376,9 @@ enum ArticleVisuals {
                 })
             },
         ]),
+        ArticleSection("PROPHETIC HADITH ON THE SEVEN AHRUF", [
+            .ahrufStair,
+        ]),
         ArticleSection("ARE THE SEVEN AHRUF THE SEVEN QIRAAT?", [
             .sevenAndSeven,
             .table("What the AHruf are: three views", columns: ["The view", "Held by"], rows: [
@@ -478,7 +481,7 @@ enum ArticleVisuals {
 
                         Button {
                             Settings.shared.hapticFeedback()
-                            UIPasteboard.general.image = UIImage(named: "Al Aqsa")
+                            AppClipboard.copy(UIImage(named: "Al Aqsa"))
                         } label: {
                             Text(verbatim: "Copy Image")
                             Image(systemName: "photo")
@@ -1138,7 +1141,7 @@ enum ArticleVisuals {
 
                         Button {
                             Settings.shared.hapticFeedback()
-                            UIPasteboard.general.image = UIImage(named: "Al Haram")
+                            AppClipboard.copy(UIImage(named: "Al Haram"))
                         } label: {
                             Text(verbatim: "Copy Image")
                             Image(systemName: "photo")
@@ -1616,7 +1619,7 @@ enum ArticleVisuals {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { KhutbahView() }) {
                         Label("Next: How to Give the KhuTbah", systemImage: "building.columns")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
                 })
@@ -1924,7 +1927,7 @@ enum ArticleVisuals {
 
                         Button {
                             Settings.shared.hapticFeedback()
-                            UIPasteboard.general.image = UIImage(named: "An Nabawi")
+                            AppClipboard.copy(UIImage(named: "An Nabawi"))
                         } label: {
                             Text(verbatim: "Copy Image")
                             Image(systemName: "photo")
@@ -2892,7 +2895,7 @@ enum ArticleVisuals {
         ArticleSection("IMAGE CREDITS", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
-                    Link(destination: URL(string: "https://www.usefulcharts.com/products/islamic-prophets-family-tree")!) {
+                    WebLink(destination: URL(string: "https://www.usefulcharts.com/products/islamic-prophets-family-tree")!) {
                         Label("Islamic Prophets Family Tree by UsefulCharts (CC BY-SA 3.0)", systemImage: "link")
                     }
                     .font(.caption)
@@ -3068,7 +3071,7 @@ enum ArticleVisuals {
         ArticleSection("WHAT THIS CHAIN SHOWS", [
             ArticleBlock.row {
                 AnyView(ArticleCopiedRow { appearance in
-                    Link(destination: URL(string: "https://mahajjah.com/the-manner-in-which-the-ahlus-sunnah-and-shia-act-upon-this-hadith/")!) {
+                    WebLink(destination: URL(string: "https://mahajjah.com/the-manner-in-which-the-ahlus-sunnah-and-shia-act-upon-this-hadith/")!) {
                         Label("Source: MaHajjah, on how Ahlus Sunnah and the Shia act upon this hadith", systemImage: "link")
                     }
                     .font(.caption)
@@ -4172,7 +4175,7 @@ enum ArticleVisuals {
                 AnyView(ArticleCopiedRow { appearance in
                     NavigationLink(destination: LazyDestination { GhuslView() }) {
                         Label("Next: How to Make Ghusl", systemImage: "drop.fill")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(appearance.accent)
                     }
                 })

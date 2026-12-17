@@ -7,6 +7,8 @@ private struct Wallpaper: Identifiable {
     let id = UUID()
     let imageName: String
     let description: String
+
+    var isForPhone: Bool { !imageName.hasPrefix("Laptop") && !imageName.hasPrefix("Desktop") }
 }
 
 private let wallpapers: [Wallpaper] = [
@@ -26,6 +28,18 @@ private let wallpapers: [Wallpaper] = [
 ]
 
 struct WallpaperView: View {
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var showsMaker = false
+
+    /// iPad and Mac: the phone wallpapers side by side. One to a row, a phone's picture was 1,700 pt
+    /// tall on a 13-inch iPad and the next one was two screens down (2026-12-15).
+    private var phonesShareARow: Bool {
+        WideLayout.isWideIdiom && horizontalSizeClass == .regular && !dynamicTypeSize.isAccessibilitySize
+    }
+    #endif
+
     var body: some View {
         List {
             Group {
@@ -34,13 +48,24 @@ struct WallpaperView: View {
                     eyebrow: String(localized: "FOR YOUR SCREENS"),
                     systemImage: "photo.on.rectangle.angled",
                     headline: String(localized: "Let your lock screen remind you of Allah."),
-                    message: String(localized: "Islamic art and calligraphy for your phone. Press and hold any wallpaper to copy it or save it to Photos."),
+                    message: String(localized: "Islamic art and calligraphy for your phone. Press and hold any wallpaper to copy it or save it to Photos.").namingThisDevice,
                     stats: [ResourceHeroStat(wallpapers.count.formatted(), String(localized: "wallpapers"))]
                 ) {
-                    WallpaperFormatsArt(phones: wallpapers.filter {
-                        !$0.imageName.hasPrefix("Laptop") && !$0.imageName.hasPrefix("Desktop")
-                    }.count)
+                    WallpaperFormatsArt(phones: wallpapers.filter(\.isForPhone).count)
                 }.folding(.message))
+                Section(header: ResourceSectionHeader(String(localized: "MAKE YOUR OWN"), icon: "wand.and.stars")) {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        showsMaker = true
+                    } label: {
+                        PictureDoorLabel(title: String(localized: "Make a Wallpaper"),
+                                         caption: String(localized: "Stars, arches or tonight's moon, in your colors, with an ayah or without")) {
+                            WallpaperPlate()
+                        }
+                    }
+                    .buttonStyle(.plain)
+                    .sheet(isPresented: $showsMaker) { WallpaperMakerView() }
+                }
                 #endif
                 wallpaperSections
             }
@@ -56,11 +81,94 @@ struct WallpaperView: View {
 
     @ViewBuilder
     private var wallpaperSections: some View {
+        #if os(iOS)
+        if phonesShareARow {
+            Section {
+                HStack(alignment: .top, spacing: 16) {
+                    ForEach(wallpapers.filter(\.isForPhone)) { WallpaperTile(wallpaper: $0) }
+                }
+                .padding(.vertical, 6)
+            }
+            ForEach(wallpapers.filter { !$0.isForPhone }) { WallpaperCell(wallpaper: $0) }
+        } else {
+            ForEach(wallpapers) { WallpaperCell(wallpaper: $0) }
+        }
+        #else
         ForEach(wallpapers) { wallpaper in
             WallpaperCell(wallpaper: wallpaper)
         }
+        #endif
     }
 }
+
+#if os(iOS)
+/// One phone wallpaper among the three on a wide screen: the picture over its name. A tap opens what a
+/// hold opens on its own row; a context menu here would lift all three at once, being one List row
+/// (`GridTileMenu`).
+private struct WallpaperTile: View {
+    let wallpaper: Wallpaper
+
+    var body: some View {
+        VStack(spacing: 10) {
+            Menu {
+                WallpaperActions(imageName: wallpaper.imageName)
+            } label: {
+                DownsampledImage(wallpaper.imageName)
+                    .aspectRatio(contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text(wallpaper.description))
+
+            Text(wallpaper.description.localizedDigits)
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+/// Share, copy, or save the full picture: the menu a wallpaper opens, on its row or on its tile.
+private struct WallpaperActions: View {
+    let imageName: String
+
+    var body: some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            guard let uiImage = ImageThumbnails.fullImage(imageName) else { return }
+            presentSystemShareSheet(items: [uiImage])
+        } label: {
+            Label("Share Image", systemImage: "square.and.arrow.up")
+        }
+
+        Button {
+            Settings.shared.hapticFeedback()
+            if let uiImage = ImageThumbnails.fullImage(imageName) {
+                AppClipboard.copy(uiImage)
+            }
+        } label: {
+            Label("Copy Image", systemImage: "doc.on.doc")
+        }
+
+        Button {
+            Settings.shared.hapticFeedback()
+            guard let uiImage = ImageThumbnails.fullImage(imageName) else { return }
+
+            PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+                guard status == .authorized || status == .limited else { return }
+                PHPhotoLibrary.shared().performChanges({
+                    PHAssetChangeRequest.creationRequestForAsset(from: uiImage)
+                })
+            }
+        } label: {
+            Label("Save to Photos", systemImage: "square.and.arrow.down")
+        }
+    }
+}
+#endif
 
 private struct WallpaperCell: View {
     let wallpaper: Wallpaper
@@ -68,6 +176,7 @@ private struct WallpaperCell: View {
     var body: some View {
         Section(header: ResourceSectionHeader(wallpaper.description.localizedDigits, icon: deviceSymbol)) {
             wallpaperImage
+                .watchBareRow(vertical: 2)
         }
     }
 
@@ -82,42 +191,17 @@ private struct WallpaperCell: View {
         // Decoded at row width (Phase 6 step 4); Copy and Save below still take the full asset.
         DownsampledImage(wallpaper.imageName)
             .aspectRatio(contentMode: .fit)
-            .cornerRadius(24)
+            .cornerRadius(WatchMetric.pick(24, watch: 14))
+            #if os(watchOS)
+            // The picture is the whole row on the wrist, not a smaller one inside a gray card.
+            .frame(maxWidth: .infinity)
+            #endif
             #if os(iOS)
             .contextMenu {
                 Text("Image Actions")
                     .foregroundStyle(.secondary)
 
-                Button {
-                    Settings.shared.hapticFeedback()
-                    guard let uiImage = ImageThumbnails.fullImage(wallpaper.imageName) else { return }
-                    presentSystemShareSheet(items: [uiImage])
-                } label: {
-                    Label("Share Image", systemImage: "square.and.arrow.up")
-                }
-
-                Button {
-                    Settings.shared.hapticFeedback()
-                    if let uiImage = ImageThumbnails.fullImage(wallpaper.imageName) {
-                        UIPasteboard.general.image = uiImage
-                    }
-                } label: {
-                    Label("Copy Image", systemImage: "doc.on.doc")
-                }
-
-                Button {
-                    Settings.shared.hapticFeedback()
-                    guard let uiImage = ImageThumbnails.fullImage(wallpaper.imageName) else { return }
-
-                    PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
-                        guard status == .authorized || status == .limited else { return }
-                        PHPhotoLibrary.shared().performChanges({
-                            PHAssetChangeRequest.creationRequestForAsset(from: uiImage)
-                        })
-                    }
-                } label: {
-                    Label("Save to Photos", systemImage: "square.and.arrow.down")
-                }
+                WallpaperActions(imageName: wallpaper.imageName)
             }
             #endif
     }

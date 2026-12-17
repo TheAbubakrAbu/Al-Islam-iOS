@@ -37,6 +37,11 @@ enum OpenScreen: String, Hashable, CaseIterable {
     case riwayahNarrator
     case qiraatExplorer
     case qiraatIsnadIndex
+    /// Qiraat in Numbers: its pictures open the Explorer and the narrators' pages, and the Explorer's foot
+    /// offers it back.
+    case qiraatNumbers
+    /// The Madds of the Ten: its words open the Explorer, which lists an ayah's madds with a door back.
+    case qiraatMadds
 
     // The Tajweed trio: the "What is Tajweed?" article, Tajweed Foundations and the Tajweed Course
     // each offer the other two, so any two of them make a corridor.
@@ -95,6 +100,9 @@ enum OpenScreen: String, Hashable, CaseIterable {
     /// Saad or Seen point at each other (the one small seen does both jobs), as do Tas-heel and the
     /// Hamzatul WaSl exceptions.
     case specialRule
+    /// A narrator of the hadith chains, by his number: his page draws whom he narrated from and whom he
+    /// passed it on to, and each of them has a page that draws him back (always used with `id:`).
+    case hadithNarrator
 
     /// What a disabled row says in place of its caption, when the row itself does not supply one.
     var alreadyHereCaption: String {
@@ -107,6 +115,8 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .riwayahNarrator:  return String(localized: "You are on this riwayah's page")
         case .qiraatExplorer:   return String(localized: "You are in the Qiraat Explorer")
         case .qiraatIsnadIndex: return String(localized: "You are in the chains index")
+        case .qiraatNumbers:    return String(localized: "You are in Qiraat in Numbers")
+        case .qiraatMadds:      return String(localized: "You are in The Madds of the Ten")
         case .tajweedArticle:      return String(localized: "You are reading this article")
         case .tajweedFoundations:  return String(localized: "You are in Tajweed Foundations")
         case .tajweedCourse:       return String(localized: "You are in the Tajweed Course")
@@ -130,6 +140,7 @@ enum OpenScreen: String, Hashable, CaseIterable {
         case .quranWords:             return String(localized: "You came here from Quran Words")
         case .tajweedRuleFrequency:   return String(localized: "You came here from the rule counts")
         case .specialRule:            return String(localized: "You came here from this page")
+        case .hadithNarrator:         return String(localized: "You came here from this narrator")
         }
     }
 }

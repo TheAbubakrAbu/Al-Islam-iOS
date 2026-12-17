@@ -220,7 +220,7 @@ struct TabAboutView: View {
         #if HAS_QURAN
         case .quran:
             numbersDoor(String(localized: "The Quran in Numbers"),
-                        subtitle: String(localized: "Surah lengths, the order of revelation, Makki and Madani")) {
+                        subtitle: String(localized: "The mushaf as a wheel, surah and ayah lengths, the order of revelation, the broken letters")) {
                 QuranInNumbersView()
             }
         #endif
@@ -389,7 +389,7 @@ extension TutorialTab {
     /// The Islam tab's resources this tab's Resources page lists. The Islam tab is their home and
     /// lists none. Until 2026-12-08 these were capsules on the tab's row, so there was room for three
     /// or four; the page has room for every resource that belongs with the tab: the Adhan tab's
-    /// remembrance, counters, guides and mosques, the Quran tab's whole QURAN & ARABIC shelf and the
+    /// remembrance, counters, guides and mosques, the Quran tab's whole ARABIC & TAJWEED shelf and the
     /// two pages about the Quran, the Hadith tab's duas, sciences, Sunnahs, Sahabah and prophecies.
     var relatedResources: [TabResource] {
         switch self {

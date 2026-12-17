@@ -117,6 +117,18 @@ final class MorphologyStore: @unchecked Sendable {
         return (id, lemma)
     }
 
+    /// Every root of the Quran with how many words carry it, for the pictures that count them all.
+    func everyRoot() -> [(id: Int, root: Root, words: Int)] {
+        guard let table = loadedTable(), let places = loadedOccurrences()?.byRoot else { return [] }
+        return table.roots.enumerated().map { ($0 + 1, $1, places[$0 + 1]?.count ?? 0) }
+    }
+
+    /// Every dictionary form of the Quran with how many words carry it.
+    func everyLemma() -> [(id: Int, lemma: Lemma, words: Int)] {
+        guard let table = loadedTable(), let places = loadedOccurrences()?.byLemma else { return [] }
+        return table.lemmas.enumerated().map { ($0 + 1, $1, places[$0 + 1]?.count ?? 0) }
+    }
+
     /// Every word of the Quran carrying this root, in mushaf order.
     func occurrences(ofRoot id: Int) -> [WordLocation] {
         loadedOccurrences()?.byRoot[id] ?? []

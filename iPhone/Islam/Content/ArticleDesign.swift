@@ -53,13 +53,16 @@ struct ArticleEyebrow: View {
     let accent: Color
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: WatchMetric.pick(6, watch: 4)) {
             Image(systemName: systemImage)
-                .font(.caption.weight(.bold))
-            Text(text.articleDisplayDigits)
-                .font(.caption.weight(.bold))
-                .tracking(AppLanguage.letterSpacing(1.1))
+            if QuranicInline.isMostlyArabic(text) {
+                EitherScriptTitle(text, WatchMetric.pick(.caption, watch: .footnote), weight: .bold)
+            } else {
+                Text(text.articleDisplayDigits)
+                    .tracking(AppLanguage.letterSpacing(WatchMetric.pick(1.1, watch: 0.5)))
+            }
         }
+        .font(WatchMetric.pick(Font.caption, watch: Font.footnote).weight(.bold))
         .foregroundColor(accent)
         .accessibilityElement(children: .combine)
     }
@@ -91,8 +94,8 @@ extension View {
     /// A card that IS its List row: no row ground behind it, edge to edge with the section cards above
     /// and below, instead of a card framed inside a white row. No separator either: between two
     /// stacked cards (the Dhikr screen's callouts and closing, 2026-10-03) it drew a hairline across
-    /// the gap that belonged to neither. iOS only: on the watch a row background replaces the native
-    /// rounded cells.
+    /// the gap that belonged to neither. On the watch the card takes the place of the native rounded cell:
+    /// inside one it was a card in a card, with 18 pt of nothing on each side of the words.
     func articleCardRow() -> some View {
         #if os(iOS)
         self
@@ -101,6 +104,8 @@ extension View {
             .listRowSeparator(.hidden)
         #else
         self
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
         #endif
     }
 
@@ -110,6 +115,24 @@ extension View {
     /// List has to build to count (see `OneRow`).
     func articleCardRow(when isCard: Bool) -> some View {
         modifier(ArticleCardRowWhen(isCard: isCard))
+    }
+}
+
+extension View {
+    /// The room between a kit card's edge and its words.
+    fileprivate func articleCardPadding(vertical: CGFloat = 12) -> some View {
+        padding(.vertical, WatchMetric.pick(vertical, watch: 6))
+            .padding(.horizontal, WatchMetric.pick(14, watch: 8))
+    }
+
+    /// The air a kit card keeps above and below itself in its row. On the watch the card is the row
+    /// itself (`articleCardRow`), and the rows already stand apart.
+    func articleCardMargin(_ phone: CGFloat = 3) -> some View {
+        #if os(watchOS)
+        articleCardRow()
+        #else
+        padding(.vertical, phone)
+        #endif
     }
 }
 
@@ -130,6 +153,9 @@ private struct ArticleCardRowWhen: ViewModifier {
             .listRowSeparator(isCard ? .hidden : .automatic)
         #else
         content
+            // nil is the native rounded cell and its own insets.
+            .listRowBackground(isCard ? Color.clear : nil)
+            .listRowInsets(isCard ? EdgeInsets() : nil)
         #endif
     }
 }
@@ -206,17 +232,9 @@ struct ArticleParagraph: View {
             arabicInline: true
         )
         #else
-        Group {
-            if markdown {
-                Text(articleMarkdown: shown)
-            } else if highlightsAllah {
-                Text.islamText(shown, highlightAllah: appearance.highlightAllahIslam)
-            } else {
-                Text(verbatim: shown)
-            }
-        }
-        .font(Font.system(textStyle).weight(weight))
-        .foregroundColor(secondary ? .secondary : .primary)
+        let drawn = attributed
+        QuotedArabicText(String(drawn.characters), marked: drawn, Self.watchTextStyle(textStyle), weight: weight)
+            .foregroundColor(secondary ? .secondary : .primary)
         .lineLimit(nil)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -225,7 +243,18 @@ struct ArticleParagraph: View {
 
     private var shown: String { text.articleDisplayDigits }
 
-    #if os(iOS)
+    #if os(watchOS)
+    /// The kit's sizes on the wrist: prose at 14 to 15 pt, about 28 letters to a line, where the
+    /// phone's body size left 20 and a paragraph took two screens.
+    private static func watchTextStyle(_ style: Font.TextStyle) -> Font.TextStyle {
+        switch style {
+        case .largeTitle, .title, .title2, .title3: return .caption
+        case .subheadline, .footnote, .caption, .caption2: return .footnote
+        default: return .caption2
+        }
+    }
+    #endif
+
     private var attributed: AttributedString {
         let drawn = shown
         if markdown { return ArticleMarkdownCache.attributed(drawn) }
@@ -236,6 +265,7 @@ struct ArticleParagraph: View {
         return AttributedString(drawn)
     }
 
+    #if os(iOS)
     private static func uiTextStyle(_ style: Font.TextStyle) -> UIFont.TextStyle {
         switch style {
         case .largeTitle: return .largeTitle
@@ -286,9 +316,9 @@ struct ArticleArabic: View {
 
     var body: some View {
         Text.islamArabic(text.decomposingAlefMadda, highlightAllah: appearance.highlightAllahIslam)
-            .font(appearance.islamArabicFont(base: 24, relativeTo: .title2))
+            .font(appearance.islamArabicFont(base: WatchMetric.pick(24, watch: 19), relativeTo: .title2))
             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-            .lineSpacing(6)
+            .lineSpacing(WatchMetric.pick(6, watch: 2))
             .foregroundColor(appearance.accent)
             .multilineTextAlignment(.trailing)
             .fixedSize(horizontal: false, vertical: true)
@@ -335,28 +365,28 @@ struct ArticleLead: View {
 
     var body: some View {
         let accent = appearance.accent
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(8, watch: 2)) {
             ArticleEyebrow(text: eyebrow, systemImage: "sparkle", accent: accent)
 
             // A long lead at title size filled the screen; past ~240 characters it reads at body size.
             ArticleParagraph(display, markdown: markdown,
                              textStyle: display.count > 240 ? .body : .title3, weight: .medium)
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 15)
+        .padding(.vertical, WatchMetric.pick(14, watch: 8))
+        .padding(.horizontal, WatchMetric.pick(15, watch: 10))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             ArticleCardGround(accent: accent, strength: 1.25, radius: 18)
                 .overlay(
                     Image(systemName: "sparkles")
-                        .font(.system(size: 58, weight: .bold))
+                        .font(.system(size: WatchMetric.pick(58, watch: 36), weight: .bold))
                         .foregroundColor(accent.opacity(0.07))
                         .offset(x: 8, y: 12),
                     alignment: .bottomTrailing
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         )
-        .padding(.vertical, 3)
+        .padding(.vertical, WatchMetric.pick(3, watch: 0))
         .articleCardRow()
     }
 }
@@ -404,15 +434,15 @@ struct ArticleStep: View {
     var body: some View {
         let parts = Self.split(source)
         if let number = parts.number {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: WatchMetric.pick(12, watch: 7)) {
                 ArticleBadge(text: source.isMostlyArabicScript ? number.localizedDigits : number,
-                             accent: appearance.accent)
-                    .padding(.top, 1)
+                             accent: appearance.accent, size: WatchMetric.pick(28, watch: 18))
+                    .padding(.top, WatchMetric.pick(1, watch: 0))
                     .accessibilityLabel("Step \(number)")
 
                 ArticleProse(text: parts.body, markdown: markdown)
             }
-            .padding(.vertical, 3)
+            .padding(.vertical, WatchMetric.pick(3, watch: 0))
         } else {
             ArticleBullet(source: source, markdown: markdown)
         }
@@ -449,9 +479,9 @@ struct ArticleBullet: View {
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
+        HStack(alignment: .firstTextBaseline, spacing: WatchMetric.pick(10, watch: 5)) {
             Text("\u{25C6}")
-                .font(.caption2)
+                .font(WatchMetric.pick(Font.caption2, watch: Font.system(size: 8)))
                 .foregroundColor(appearance.accent)
                 .accessibilityHidden(true)
 
@@ -495,18 +525,17 @@ struct ArticleClosing: View {
 
     var body: some View {
         let accent = appearance.accent
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: WatchMetric.pick(12, watch: 6)) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.title3)
+                .font(WatchMetric.pick(Font.title3, watch: Font.caption2))
                 .foregroundColor(accent)
                 .accessibilityHidden(true)
 
             ArticleParagraph(text, markdown: markdown, weight: .medium)
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
+        .articleCardPadding()
         .background(ArticleCardGround(accent: accent, strength: 0.8))
-        .padding(.vertical, 3)
+        .articleCardMargin()
     }
 }
 
@@ -548,12 +577,11 @@ struct ArticleCallout: View {
 
     var body: some View {
         let accent = appearance.accent
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                AccentIconChip(systemImage: systemImage, size: 26)
+        VStack(alignment: .leading, spacing: WatchMetric.pick(8, watch: 3)) {
+            HStack(spacing: WatchMetric.pick(10, watch: 6)) {
+                AccentIconChip(systemImage: systemImage, size: WatchMetric.pick(26, watch: 18))
 
-                Text(title.articleDisplayDigits)
-                    .font(.subheadline.weight(.bold))
+                QuotedArabicText(title.articleDisplayDigits, WatchMetric.pick(.subheadline, watch: .caption2), weight: .bold)
                     .foregroundColor(accent)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -566,11 +594,10 @@ struct ArticleCallout: View {
                 }
             }
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
+        .articleCardPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.7))
-        .padding(.vertical, 3)
+        .articleCardMargin()
     }
 }
 
@@ -602,14 +629,14 @@ struct ArticleEtymologyCard: View {
 
     var body: some View {
         let accent = appearance.accent
-        VStack(alignment: .leading, spacing: 10) {
-            ArticleNameBesideArabic(gap: 32) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
+            ArticleNameBesideArabic(gap: WatchMetric.pick(32, watch: 8)) {
                 Text(word)
-                    .font(.title3.weight(.bold))
+                    .font(WatchMetric.pick(Font.title3, watch: Font.caption).weight(.bold))
                     .foregroundColor(.primary)
             } arabic: {
                 Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
-                    .font(appearance.islamArabicFont(base: 34, relativeTo: .title))
+                    .font(appearance.islamArabicFont(base: WatchMetric.pick(34, watch: 22), relativeTo: .title))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(accent)
             }
@@ -621,7 +648,7 @@ struct ArticleEtymologyCard: View {
                     .foregroundColor(accent)
 
                 Text(root)
-                    .font(appearance.islamArabicFont(base: 18, relativeTo: .subheadline))
+                    .font(appearance.islamArabicFont(base: WatchMetric.pick(18, watch: 14), relativeTo: .subheadline))
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundColor(.primary)
 
@@ -635,27 +662,27 @@ struct ArticleEtymologyCard: View {
             .accessibilityElement(children: .combine)
 
             Text(coreMeaning)
-                .font(.headline)
+                .font(WatchMetric.pick(Font.headline, watch: Font.caption2.weight(.semibold)))
                 .foregroundColor(.primary)
                 .fixedSize(horizontal: false, vertical: true)
 
             ArticleParagraph(verbatim: text, textStyle: .subheadline, secondary: true, highlightsAllah: true)
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 15)
+        .padding(.vertical, WatchMetric.pick(14, watch: 8))
+        .padding(.horizontal, WatchMetric.pick(15, watch: 10))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             ArticleCardGround(accent: accent, strength: 1.1, radius: 18)
                 .overlay(
                     Image(systemName: "character.book.closed.fill")
-                        .font(.system(size: 58, weight: .bold))
+                        .font(.system(size: WatchMetric.pick(58, watch: 36), weight: .bold))
                         .foregroundColor(accent.opacity(0.06))
                         .offset(x: 8, y: 12),
                     alignment: .bottomTrailing
                 )
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         )
-        .padding(.vertical, 3)
+        .padding(.vertical, WatchMetric.pick(3, watch: 0))
         .articleCardRow()
     }
 }
@@ -666,7 +693,8 @@ struct ArticleEtymologyCard: View {
 /// and still cut at the largest sizes (Abu, 2026-12-10: "it's chopped"). A `Layout`, not a
 /// `ViewThatFits`, because these cards are List rows, where a `ViewThatFits` answers its taller form
 /// and draws the shorter. `name` and `arabic` are one view each; the name is measured unwrapped.
-/// The watch keeps the one line it had.
+/// The watch takes the same rule (`BesideOrBelow`): on one line it broke the name mid-word beside the
+/// Arabic ("Improv-ing").
 struct ArticleNameBesideArabic<Name: View, Arabic: View>: View {
     /// The least room between the name and the Arabic on one line: the `HStack` spacing on both sides
     /// of the `Spacer` it replaced, and the spacer's own minimum.
@@ -691,11 +719,19 @@ struct ArticleNameBesideArabic<Name: View, Arabic: View>: View {
             oneLine
         }
         #else
-        oneLine
+        if centered {
+            oneLine
+        } else {
+            BesideOrBelow(spacing: 6, lineSpacing: 0) {
+                name()
+            } value: {
+                arabic()
+            }
+        }
         #endif
     }
 
-    /// The line before iOS 16 and on the watch, as it always was.
+    /// The line before iOS 16, and the watch's centred title, as it always was.
     private var oneLine: some View {
         HStack(alignment: firstTextBaseline ? .firstTextBaseline : .center, spacing: centered ? gap : 0) {
             name()
@@ -706,6 +742,42 @@ struct ArticleNameBesideArabic<Name: View, Arabic: View>: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
+    }
+}
+
+/// A lesson's title in a course's list, with its Arabic name across from it, or under it when the line has no
+/// room for both. The two lists and the test squeezed the Arabic to a speck beside a long title, or to "..."
+/// (Abu, 2026-12-15: "fits perfectly").
+struct LessonTitleLine: View {
+    @Environment(\.appearance) private var appearance
+
+    let title: String
+    let arabic: String
+    let tint: Color
+
+    var body: some View {
+        if arabic.isEmpty || arabic == title {
+            name.frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            ArticleNameBesideArabic(gap: 12, firstTextBaseline: true) {
+                name
+            } arabic: {
+                Text(arabic)
+                    .font(appearance.islamArabicFont(base: 15, relativeTo: .subheadline))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(tint)
+                    // What the face's tall line box leaves over the title's.
+                    .padding(.vertical, appearance.islamUsesCustomArabicFace ? -3 : 0)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// A title can quote the letter it teaches ("The Lam of \u{0627}\u{0644}").
+    private var name: some View {
+        QuotedArabicText(title, .subheadline, weight: .semibold)
+            .foregroundColor(.primary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -890,7 +962,7 @@ struct ArticleTermCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 1)) {
             if isPhrase {
                 stacked
             } else {
@@ -899,12 +971,12 @@ struct ArticleTermCard: View {
                 // Arabic shrank beside it, a card unlike its neighbours (Abu's screenshot, 2026-12-08):
                 // the word takes its own line instead, as a phrase does.
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .center, spacing: 12) {
+                    HStack(alignment: .center, spacing: WatchMetric.pick(12, watch: 0)) {
                         title
                             .fixedSize()
                         Spacer(minLength: 8)
                         Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
-                            .font(appearance.islamArabicFont(base: 30, relativeTo: .title))
+                            .font(appearance.islamArabicFont(base: WatchMetric.pick(30, watch: 19), relativeTo: .title))
                             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                             .foregroundColor(appearance.accent)
                             .lineLimit(1)
@@ -916,27 +988,25 @@ struct ArticleTermCard: View {
 
             ArticleParagraph(articleMarkdown: meaning, textStyle: .subheadline, secondary: true)
         }
-        .padding(.vertical, 11)
-        .padding(.horizontal, 14)
+        .articleCardPadding(vertical: 11)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: appearance.accent, strength: 0.6))
-        .padding(.vertical, 2)
+        .articleCardMargin(2)
     }
 
     private var title: some View {
-        Text(term.articleDisplayDigits)
-            .font(.headline)
+        QuotedArabicText(term.articleDisplayDigits, WatchMetric.pick(.headline, watch: .caption2), weight: .semibold)
             .foregroundColor(.primary)
     }
 
     /// The term, then its Arabic on a line of its own, where it can wrap.
     private var stacked: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 1)) {
             title
                 .fixedSize(horizontal: false, vertical: true)
 
             Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
-                .font(appearance.islamArabicFont(base: 26, relativeTo: .title2))
+                .font(appearance.islamArabicFont(base: WatchMetric.pick(26, watch: 19), relativeTo: .title2))
                 .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                 .foregroundColor(appearance.accent)
                 .multilineTextAlignment(.trailing)
@@ -970,6 +1040,28 @@ struct ArticleStatGrid: View {
         self.stats = stats
     }
 
+    #if os(watchOS)
+    /// A line a figure: three tiles across broke "prayers every day" into pieces of words.
+    var body: some View {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 8, verticalSpacing: 3) {
+            ForEach(stats, id: \.self) { stat in
+                GridRow {
+                    Text(stat.value)
+                        .font(.system(.body, design: .rounded).weight(.bold))
+                        .foregroundColor(appearance.accent)
+                        .fixedSize()
+                    Text(stat.label)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.vertical, 3)
+    }
+    #else
     private var columns: [GridItem] {
         let count = dynamicTypeSize.isAccessibilitySize ? 1 : (stats.count == 3 ? 3 : 2)
         return Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: count)
@@ -1008,6 +1100,7 @@ struct ArticleStatGrid: View {
         }
         .padding(.vertical, 4)
     }
+    #endif
 }
 
 // MARK: - Chains
@@ -1049,7 +1142,7 @@ struct ArticleChainDiagram: View {
 
             ForEach(Array(links.enumerated()), id: \.offset) { index, link in
                 let last = index == links.count - 1
-                HStack(alignment: .top, spacing: 12) {
+                HStack(alignment: .top, spacing: WatchMetric.pick(12, watch: 6)) {
                     VStack(spacing: 0) {
                         ZStack {
                             Circle()
@@ -1075,31 +1168,28 @@ struct ArticleChainDiagram: View {
                     .frame(width: 22)
 
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(link.name)
-                            .font(.subheadline.weight(last ? .bold : .semibold))
+                        QuotedArabicText(link.name, WatchMetric.pick(.subheadline, watch: .caption2), weight: last ? .bold : .semibold)
                             .foregroundColor(last ? accent : .primary)
                             .fixedSize(horizontal: false, vertical: true)
 
                         if !link.detail.isEmpty {
-                            Text(link.detail)
-                                .font(.caption)
+                            QuotedArabicText(link.detail, WatchMetric.pick(.caption, watch: .footnote))
                                 .foregroundColor(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     .padding(.top, 1)
-                    .padding(.bottom, last ? 0 : 10)
+                    .padding(.bottom, last ? 0 : WatchMetric.pick(10, watch: 5))
 
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
             }
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
+        .articleCardPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
-        .padding(.vertical, 3)
+        .articleCardMargin()
     }
 }
 
@@ -1122,16 +1212,15 @@ struct ArticleChecklist: View {
 
     var body: some View {
         let accent = appearance.accent
-        VStack(alignment: .leading, spacing: 9) {
-            Text(title.articleDisplayDigits)
-                .font(.subheadline.weight(.bold))
+        VStack(alignment: .leading, spacing: WatchMetric.pick(9, watch: 4)) {
+            QuotedArabicText(title.articleDisplayDigits, WatchMetric.pick(.subheadline, watch: .caption2), weight: .bold)
                 .foregroundColor(accent)
                 .fixedSize(horizontal: false, vertical: true)
 
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                HStack(alignment: .firstTextBaseline, spacing: WatchMetric.pick(10, watch: 5)) {
                     Image(systemName: systemImage)
-                        .font(.subheadline)
+                        .font(WatchMetric.pick(Font.subheadline, watch: Font.footnote))
                         .foregroundColor(accent)
                         .accessibilityHidden(true)
 
@@ -1139,11 +1228,10 @@ struct ArticleChecklist: View {
                 }
             }
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
+        .articleCardPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.6))
-        .padding(.vertical, 3)
+        .articleCardMargin()
     }
 }
 
@@ -1178,6 +1266,15 @@ struct ArticleVersus: View {
     }
 
     var body: some View {
+        #if os(watchOS)
+        // One over the other: half a wrist broke the label itself ("MAKHAAR IJ").
+        VStack(spacing: 4) {
+            side(left, emphasized: false)
+            side(right, emphasized: true)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 2)
+        #else
         HStack(alignment: .top, spacing: 8) {
             side(left, emphasized: false)
             side(right, emphasized: true)
@@ -1187,38 +1284,46 @@ struct ArticleVersus: View {
         // each side's frame grows to it before its ground is drawn.
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 4)
+        #endif
     }
 
     private func side(_ side: Side, emphasized: Bool) -> some View {
         let accent = appearance.accent
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(side.label.uppercased())
-                .font(.caption2.weight(.bold))
-                .tracking(AppLanguage.letterSpacing(1))
-                .foregroundColor(emphasized ? accent : .secondary)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
-
+        let label = Text(side.label.uppercased())
+            .font(WatchMetric.pick(Font.caption2, watch: Font.footnote).weight(.bold))
+            .tracking(AppLanguage.letterSpacing(WatchMetric.pick(1, watch: 0.5)))
+            .foregroundColor(emphasized ? accent : .secondary)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
+        return VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 2)) {
             if let arabic = side.arabic {
-                Text(arabic.decomposingAlefMadda)
+                let word = Text(arabic.decomposingAlefMadda)
                     .font(quranic
-                          ? appearance.quranArabicFont(size: 28, relativeTo: .title)
-                          : appearance.islamArabicFont(base: 28, relativeTo: .title))
+                          ? appearance.quranArabicFont(size: WatchMetric.pick(28, watch: 20), relativeTo: .title)
+                          : appearance.islamArabicFont(base: WatchMetric.pick(28, watch: 20), relativeTo: .title))
                     .arabicFontDesign(custom: quranic ? appearance.quranUsesCustomArabicFace
                                                       : appearance.islamUsesCustomArabicFace)
                     .foregroundColor(emphasized ? accent : .primary)
                     .multilineTextAlignment(.trailing)
+                #if os(watchOS)
+                ArticleNameBesideArabic { label } arabic: { word }
+                #else
+                label
+                word
                     .lineLimit(2)
                     .minimumScaleFactor(0.6)
                     .frame(maxWidth: .infinity, alignment: .trailing)
+                #endif
+            } else {
+                label
             }
 
             ArticleParagraph(articleMarkdown: side.caption, textStyle: .caption, secondary: true)
         }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 11)
+        .padding(.vertical, WatchMetric.pick(10, watch: 5))
+        .padding(.horizontal, WatchMetric.pick(11, watch: 6))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(ArticleCardGround(accent: accent, strength: emphasized ? 0.9 : 0.35, radius: 14))
+        .background(ArticleCardGround(accent: accent, strength: emphasized ? 0.9 : 0.35, radius: WatchMetric.pick(14, watch: 10)))
     }
 }
 
@@ -1611,11 +1716,10 @@ struct HadithGradeLadder: View {
 
             ArticleParagraph(verbatim: HadithGrade.scaleFootnote, textStyle: .caption, secondary: true)
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
+        .articleCardPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
-        .padding(.vertical, 3)
+        .articleCardMargin()
     }
 
     /// One verdict: its heading, what it means, and its grades on a rail of their colours.
@@ -1790,11 +1894,10 @@ struct HadithCountLadder: View {
             ArticleParagraph(verbatim: HadithGrade.countFootnote,
                              textStyle: .caption, secondary: true)
         }
-        .padding(.vertical, 12)
-        .padding(.horizontal, 14)
+        .articleCardPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(ArticleCardGround(accent: accent, strength: 0.5))
-        .padding(.vertical, 3)
+        .articleCardMargin()
     }
 
     private func row(_ item: (name: String, arabic: String, meaning: String), mark: String, accent: Color) -> some View {
@@ -1889,6 +1992,7 @@ struct ResourceHero<Footer: View>: View {
     /// What the card leaves out. `.none` by default: an article's, a lesson's or a tool's card whose
     /// sentence is the page's own opening or its instructions stays whole.
     private(set) var fold: ResourceHeroFold = .none
+    private(set) var showsWatermark = true
 
     let eyebrow: String
     let systemImage: String
@@ -1971,11 +2075,18 @@ struct ResourceHero<Footer: View>: View {
         return copy
     }
 
+    /// The same card without the large faint symbol in its corner: for a drawing that runs the card's
+    /// width along its foot, which the symbol would show through (the reading ladder).
+    func withoutWatermark() -> ResourceHero {
+        var copy = self
+        copy.showsWatermark = false
+        return copy
+    }
+
     private var foldsMessage: Bool { fold != .none && !message.isEmpty }
 
     private var messageText: some View {
-        Text(message.articleDisplayDigits)
-            .font(.footnote)
+        QuotedArabicText(message.articleDisplayDigits, .footnote)
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -2038,7 +2149,7 @@ struct ResourceHero<Footer: View>: View {
                 .overlay(
                     Image(systemName: systemImage)
                         .font(.system(size: 88, weight: .bold))
-                        .foregroundColor(accent.opacity(0.07))
+                        .foregroundColor(accent.opacity(showsWatermark ? 0.07 : 0))
                         .offset(x: 20, y: 20),
                     alignment: .bottomTrailing
                 )
@@ -2063,10 +2174,16 @@ enum ResourceHeroFold {
     case message
 }
 
-/// The Show More / Show Less bar inside a hero card: the hadith book card's (2026-11-23), where it opens
-/// the book's name, full title and story. Every library's card folded its sentence behind it from
-/// 2026-12-05 until 2026-12-12, when those cards dropped the sentence instead. A full-width tinted
-/// capsule, so it reads as a button and not as one more line of the card.
+/// The Show More / Show Less link inside a hero card: the hadith book card's (2026-11-23), where it opens
+/// the book's story, its name and its chains. Every library's card folded its sentence behind it from
+/// 2026-12-05 until 2026-12-12, when those cards dropped the sentence instead.
+///
+/// Abu, 2026-12-14: "show more for Hadith STILL LOOKS SO CHOPPED SO BIG HEIGHT WISE AND UGLY". It was a
+/// full-width tinted capsule with an info icon, a label and a chevron, 44 points of the card's height
+/// for one word, and the card's watermark showed through its right end. Now it is the words and a
+/// chevron in the accent, as every other Show More in the app is (a chapter heading's opening, the
+/// ayah sheet's translation): about 20 points tall, its 44 point target reaching into the card's
+/// spacing above and below.
 struct HeroShowMoreButton: View {
     @Environment(\.appearance) private var appearance
     @Binding var isExpanded: Bool
@@ -2079,30 +2196,19 @@ struct HeroShowMoreButton: View {
                 isExpanded.toggle()
             }
         } label: {
-            HStack(spacing: 10) {
-                Image(systemName: isExpanded ? "chevron.up.circle.fill" : "info.circle.fill")
-                    .font(.title3)
+            HStack(spacing: 5) {
                 Text(isExpanded ? "Show Less" : "Show More")
-                    .font(.subheadline.weight(.semibold))
-                Spacer()
                 Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                     .font(.caption.weight(.bold))
+                    .imageScale(.small)
             }
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(appearance.accent)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 11)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .fill(appearance.accent.opacity(0.10))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(appearance.accent.opacity(0.22), lineWidth: 1)
-                    )
-            )
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .padding(.vertical, -10)
         .modifier(HeroShowMoreHint(hint: hint.map { isExpanded ? $0.less : $0.more }))
     }
 }
@@ -2229,7 +2335,8 @@ struct ResourceHeroStats: View {
                 text = text + Text(verbatim: "   \u{00B7}   ").font(.caption).foregroundColor(.secondary)
             }
             text = text
-                + Text(verbatim: stat.value.localizedDigits)
+                // Held together like its label: "256 AH" broke after the 256 in an iPad's sidebar.
+                + Text(verbatim: stat.value.localizedDigits.replacingOccurrences(of: " ", with: "\u{00A0}"))
                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                     .foregroundColor(accent)
                 + Text(verbatim: "\u{00A0}" + stat.label.articleDisplayDigits.replacingOccurrences(of: " ", with: "\u{00A0}"))
@@ -2277,6 +2384,9 @@ struct ResourceHeroSection<Footer: View>: View {
 ///
 /// The English articles keep an English caption; a translated page passes `translated: true` and the
 /// caption follows the app's language (the "%@, on YouTube" and "YouTube" catalog keys).
+///
+/// The phone's alone: no web page opens on the watch (`WebLink`), so the WATCH sections stay out of it.
+#if os(iOS)
 struct ArticleVideoLink: View {
     let title: String
     let url: String
@@ -2306,19 +2416,17 @@ struct ArticleVideoLink: View {
                 }
                 .padding(.vertical, 2)
             }
-            #if os(iOS)
             .contextMenu {
                 Text("Copy")
                     .foregroundStyle(.secondary)
 
                 Button {
                     Settings.shared.hapticFeedback()
-                    UIPasteboard.general.string = url
+                    AppClipboard.copy(url)
                 } label: {
                     Label("Copy Link", systemImage: "doc.on.doc")
                 }
             }
-            #endif
         }
     }
 
@@ -2329,11 +2437,6 @@ struct ArticleVideoLink: View {
         return translated ? Text("\(channel), on YouTube") : Text(verbatim: "\(channel), on YouTube")
     }
 
-    private static var secondaryInk: Color {
-        #if os(iOS)
-        Color(UIColor.secondaryLabel)
-        #else
-        Color.gray
-        #endif
-    }
+    private static var secondaryInk: Color { Color(UIColor.secondaryLabel) }
 }
+#endif

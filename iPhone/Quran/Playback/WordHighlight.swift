@@ -576,7 +576,8 @@ final class WordHighlightTracker {
 
     /// An ayah item became current: find its words and follow them. `item` plays from zero, as a
     /// streamed ayah file or as a slice of the downloaded surah (`AyahTimingStore.makeSegmentItem`).
-    func trackAyah(player: AVPlayer, item: AVPlayerItem, surah: Int, ayah: Int, reciter: Reciter, isBismillah: Bool = false) {
+    func trackAyah(player: AVPlayer, item: AVPlayerItem, surah: Int, ayah: Int, reciter: Reciter, isBismillah: Bool = false,
+                   recitedMs: Double? = nil) {
         stop()
         guard Settings.shared.highlightPlayingWords, !isBismillah, reciter.qdcReciterID != nil else { return }
         generation += 1
@@ -594,11 +595,17 @@ final class WordHighlightTracker {
                 self.install(player: player, windows: Self.windows(for: verse, offset: verse.from, surah: surah, ayah: ayah,
                                                                    lastEnd: nil))
             } else {
-                self.whenDurationKnown(item: item, generation: myGeneration) { [weak self, weak player] durationMs in
+                let lineUp: @MainActor (Double) -> Void = { [weak self, weak player] durationMs in
                     guard let self, let player, self.generation == myGeneration else { return }
                     guard abs(durationMs - Double(verse.duration)) <= Self.durationTolerance else { return }
                     self.install(player: player, windows: Self.windows(for: verse, offset: verse.from, surah: surah, ayah: ayah,
                                                                        lastEnd: Int(durationMs)))
+                }
+                // An ayah joined to its meaning is longer than its recitation, whose length the player passes.
+                if let recitedMs {
+                    lineUp(recitedMs)
+                } else {
+                    self.whenDurationKnown(item: item, generation: myGeneration, lineUp)
                 }
             }
         }

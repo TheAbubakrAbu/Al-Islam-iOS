@@ -52,6 +52,8 @@ enum QuranLetterCounts {
 
 struct QuranLettersView: View {
     @Environment(\.appearance) private var appearance
+    /// The pictures' counts, made off the main thread when the page opens.
+    @State private var book: LetterBook?
 
     var body: some View {
         let total = QuranLetterCounts.total
@@ -81,7 +83,7 @@ struct QuranLettersView: View {
         List {
             ResourceHeroSection(ResourceHero(
                 eyebrow: String(localized: "LETTERS IN THE QURAN"),
-                systemImage: "character.ar",
+                systemImage: "character.book.closed.fill.ar",
                 headline: String(localized: "How often each letter is written"),
                 message: String(localized: "Every letter of the Quran in the Hafs text, counted as it is written on the page. A few letters carry most of it, and the heavy letters are rare, which is part of why each one stands out when it is recited."),
                 stats: [
@@ -91,6 +93,13 @@ struct QuranLettersView: View {
             ).folding(.message))
 
             Section {
+                DataChartBlock(
+                    title: String(localized: "The wall of letters"),
+                    note: String(localized: "Each stone is as large as the letter's share of the Quran. The seven heavy letters are in the heavy letters' color.")
+                ) {
+                    LetterWall(names: names, accent: appearance.accent)
+                }
+
                 DataChartBlock(
                     // The Arabic translation writes ٢٨: `localizedDigits` gives it the hero's digits.
                     title: String(localized: "All 28, the most written first").localizedDigits,
@@ -104,12 +113,14 @@ struct QuranLettersView: View {
                         rowHeight: 24,
                         labelFont: .footnote,
                         emphasized: 4,
-                        labelLimit: 110
+                        labelLimit: 132
                     )
                 }
             } header: {
-                Text("EVERY LETTER")
+                ResourceSectionHeader(String(localized: "EVERY LETTER"), icon: "square.grid.3x3")
             }
+
+            if let book { pictures(book, names: names) }
 
             Section {
                 DataChartBlock(
@@ -136,7 +147,7 @@ struct QuranLettersView: View {
                     }
                 }
             } header: {
-                Text("HEAVY AND LIGHT")
+                ResourceSectionHeader(String(localized: "HEAVY AND LIGHT"), icon: "scalemass")
                     .id("heavy")
             }
 
@@ -146,7 +157,7 @@ struct QuranLettersView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } header: {
-                Text("HOW THEY WERE COUNTED")
+                ResourceSectionHeader(String(localized: "HOW THEY WERE COUNTED"), icon: "info.circle")
             }
         }
         .applyConditionalListStyle()
@@ -163,6 +174,66 @@ struct QuranLettersView: View {
         }
         .navigationTitle("Letters in the Quran")
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            guard book == nil else { return }
+            QuranData.shared.ensureLoading()
+            await QuranData.shared.waitUntilCoreLoaded()
+            let quran = QuranData.shared.quran
+            let counted = await Task.detached(priority: .userInitiated) { LetterBook.make(quran) }.value
+            withAnimation(.easeOut(duration: 0.25)) { book = counted }
+        }
+    }
+
+    /// The three pictures counted from the whole text: the mouth, the pairs and the ayah endings.
+    @ViewBuilder
+    private func pictures(_ book: LetterBook, names: [String: String]) -> some View {
+        Section {
+            DataChartBlock(
+                title: String(localized: "Where in the mouth the Quran is said"),
+                note: String(localized: "Counted as it is recited: silent letters left out, doubled letters twice, tanween as its noon, and long vowels from the open mouth.")
+            ) {
+                LetterMouth(book: book, accent: appearance.accent)
+            }
+        } header: {
+            ResourceSectionHeader(String(localized: "THE MOUTH"), icon: "mouth")
+                .id("mouth")
+        }
+
+        if book.roots > 0 {
+            let grid = LetterMeetings(book: book, accent: appearance.accent)
+            let shares = grid.emptyShares
+            Section {
+                DataChartBlock(
+                    title: String(localized: "Letters that never meet"),
+                    note: String(localized: "The first letter of a root runs down the side, the second along the top, from the throat to the lips. In the frames both letters come from one part of the mouth, and \(shares.inside.formatted(.percent.precision(.fractionLength(0)))) of those pairs open no root in the Quran. Outside the frames it is \(shares.outside.formatted(.percent.precision(.fractionLength(0)))).")
+                ) {
+                    grid
+                }
+            } header: {
+                ResourceSectionHeader(String(localized: "PAIRS IN A ROOT"), icon: "square.grid.2x2")
+                    .id("pairs")
+            }
+        }
+
+        let uniform = OneEndingSurahs.surahs(book.endings)
+        Section {
+            DataChartBlock(
+                title: String(localized: "The last letter of every ayah"),
+                note: String(localized: "One stitch for each of the \(book.endings.reduce(0) { $0 + $1.letters.count }) ayahs, from al-Fatihah at the top right to an-Naas at the bottom left.")
+            ) {
+                AyahEndingCarpet(endings: book.endings, names: names)
+            }
+
+            DataChartBlock(
+                title: String(localized: "\(uniform.count) surahs end every ayah on one letter"),
+                note: nil
+            ) {
+                OneEndingSurahs(endings: book.endings)
+            }
+        } header: {
+            ResourceSectionHeader(String(localized: "HOW AYAHS END"), icon: "text.alignleft")
+                .id("endings")
+        }
     }
 }
 #endif

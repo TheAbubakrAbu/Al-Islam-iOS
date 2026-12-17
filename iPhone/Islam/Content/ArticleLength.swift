@@ -180,7 +180,7 @@ extension ArticleBlock {
         switch self {
         case .term, .root, .stats, .chain, .timeline, .table, .tree, .isnad, .checklist, .versus,
              .gradeLadder, .countLadder, .readings, .facts, .scriptStages, .letterShapes,
-             .qiraatJourney, .sevenAndSeven, .qiraatWithinAhruf:
+             .qiraatJourney, .sevenAndSeven, .ahrufStair, .qiraatWithinAhruf:
             return true
         case .longOnly(let block), .shortOnly(let block):
             return block.isVisual
@@ -284,17 +284,18 @@ private struct ArticleLengthSwitch: View {
         // Three across leave no room for a name and its time on one line, and nor do the large text
         // sizes: the time goes under the name then. Chosen from the count and the size, never measured
         // (`ViewThatFits` in a List row sizes the row for its taller choice).
-        let stacked = control.versions.count > 2 || typeSize >= .xxLarge
+        let stacked = WatchMetric.pick(control.versions.count > 2 || typeSize >= .xxLarge, watch: true)
         return HStack(spacing: 3) {
             ForEach(control.versions, id: \.self) { length in
                 segment(length, control: control, accent: accent, stacked: stacked)
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .padding(3)
         .background(shape(stacked).fill(accent.opacity(0.08)))
         .overlay(shape(stacked).strokeBorder(accent.opacity(0.16), lineWidth: 0.5))
         .modifier(ArticleLengthQuestion(asking: control.asking))
-        .padding(.vertical, 2)
+        .padding(.vertical, WatchMetric.pick(2, watch: 0))
     }
 
     /// A capsule round one line; two lines sit in a rounded rectangle, whose corners do not cut into
@@ -331,10 +332,13 @@ private struct ArticleLengthSwitch: View {
         } label: {
             layout {
                 HStack(spacing: 5) {
+                    // The watch's two names need the symbol's room ("S... 4 min", "F... 9 min").
+                    #if !os(watchOS)
                     Image(systemName: length.switchSymbol)
                         .font(.footnote.weight(.semibold))
-                    Text(verbatim: AppLanguage.article(length.switchTitle(among: control.versions.count)))
-                        .font(.subheadline.weight(.semibold))
+                    #endif
+                    Text(verbatim: AppLanguage.article(length.switchTitle(among: WatchMetric.pick(control.versions.count, watch: 3))))
+                        .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2).weight(.semibold))
                 }
                 if let detail {
                     Text(verbatim: detail.shown)
@@ -345,9 +349,10 @@ private struct ArticleLengthSwitch: View {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .foregroundColor(selected ? accent : .secondary)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, stacked ? 6 : 10)
-            .padding(.vertical, stacked ? 7 : 8)
+            // The chosen version's ground is as tall as the track, whichever name shrinks.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.horizontal, WatchMetric.pick(stacked ? 6 : 10, watch: 2))
+            .padding(.vertical, WatchMetric.pick(stacked ? 7 : 8, watch: 3))
             .background(shape(stacked, inset: 3).fill(selected ? accent.opacity(0.18) : Color.clear))
             .contentShape(shape(stacked, inset: 3))
         }
@@ -398,7 +403,11 @@ private struct ArticleLengthQuestion: ViewModifier {
                     Button(AppLanguage.article("Just This Article"), role: .cancel) {}
                 }
             } message: {
+                // The watch has no Islam Settings page to send anyone to. Its question is the title and
+                // the buttons; switching back asks again, which is how it is changed there.
+                #if os(iOS)
                 Text(verbatim: AppLanguage.article("Articles open in the version set in Islam Settings, under Libraries, and you can change it there at any time."))
+                #endif
             }
     }
 }

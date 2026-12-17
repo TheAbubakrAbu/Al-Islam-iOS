@@ -226,8 +226,7 @@ struct AyahTafsirSheet: View {
 
                             if let tafsirText = selectedTafsirText {
                                 VStack(alignment: selectedAuthor.isArabic ? .trailing : .leading, spacing: 12) {
-                                    Text(selectedAuthor.displayTitle)
-                                        .font(.headline)
+                                    EitherScriptTitle(selectedAuthor.displayTitle, .headline)
                                         .frame(maxWidth: .infinity, alignment: selectedAuthor.isArabic ? .trailing : .leading)
 
                                     // Summarize JUST this edition (Abu, 2026-09-05: "maybe I just want that
@@ -296,6 +295,7 @@ struct AyahTafsirSheet: View {
                     #endif
                     }
             }
+            .countsOpening(.tafsir)
             // Title reflects the tafsir's FULL range: when the selected tafsir groups several ayahs (Ibn
             // Kathir often does) it reads e.g. "Al-Baqarah 1:1-5", not just the tapped ayah.
             .navigationTitle(ayahSheetTitle(surahNumber: surahNumber, ayahNumber: tafsirAyahRange.lowerBound, endAyah: tafsirAyahRange.upperBound))
@@ -522,6 +522,8 @@ struct AyahTafsirSheet: View {
                 }
             }
         }
+        // One height for both, though the longer title shrinks to fit.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func comparisonLink<Destination: View>(
@@ -535,7 +537,7 @@ struct AyahTafsirSheet: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .foregroundStyle(settings.accentColor.accent1)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.vertical, 9)
                 .padding(.horizontal, 10)
                 .background(
@@ -597,7 +599,7 @@ private struct TafsirEditionPickers: View {
         VStack(spacing: 8) {
             Picker("Language", selection: languageBinding) {
                 Text("English").tag(false)
-                Text("العَرَبِيَّة").tag(true)
+                ArabicSegmentLabel("العَرَبِيَّة").tag(true)
             }
             .pickerStyle(.segmented)
 
@@ -651,8 +653,8 @@ private struct ChoiceChipRow<ID: Hashable>: View {
                                 selection = choice.id
                             }
                         } label: {
-                            Text(choice.title)
-                                .font(.subheadline.weight(.semibold))
+                            // The Arabic editions are named in Arabic, in an English interface too.
+                            EitherScriptTitle(choice.title, .subheadline)
                                 .lineLimit(1)
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 8)
@@ -708,6 +710,8 @@ struct SurahInfoSheet: View {
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var quranContent = QuranContent.shared
+    /// "Your Stats": the opened and played counts.
+    @ObservedObject private var quranCounts = QuranCounts.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject var quranData = QuranData.shared
     @ObservedObject private var quranDisplay = QuranDisplay.shared
@@ -909,8 +913,7 @@ struct SurahInfoSheet: View {
                             if let source = selectedSource {
                                 let arabic = Self.isArabic(source.contents)
                                 VStack(alignment: arabic ? .trailing : .leading, spacing: 12) {
-                                    Text(source.displayName(short: false, among: sources))
-                                        .font(.headline)
+                                    EitherScriptTitle(source.displayName(short: false, among: sources), .headline)
                                         .frame(maxWidth: .infinity, alignment: arabic ? .trailing : .leading)
 
                                     // Summarize JUST this source - the same per-text button the tafsir
@@ -962,7 +965,7 @@ struct SurahInfoSheet: View {
                                 if hasBothLanguages {
                                     Picker("Language", selection: languageBinding) {
                                         Text("English").tag(false)
-                                        Text("العَرَبِيَّة").tag(true)
+                                        ArabicSegmentLabel("العَرَبِيَّة").tag(true)
                                     }
                                     .pickerStyle(.segmented)
                                 }
@@ -1143,17 +1146,26 @@ struct SurahInfoSheet: View {
     }
 
     /// Every ayah's length in words as a column, in order (Abu, 2026-12-07: "theres gotta be even more
-    /// places"), the longest in full ink and named. The counts are the pack's own (`Ayah.wordCount`,
-    /// the Hafs text split at its spaces, as the Words figure above). Not for a surah of under five
-    /// ayahs, where the sentence alone says it.
+    /// places"), the longest in full ink and named. The words as read (`Ayah.spokenWordCount`: the Hafs
+    /// text split at its spaces, without the ۞ the pack's own count took for a word). Not for a surah
+    /// of under five ayahs, where the sentence alone says it.
+    ///
+    /// Each column runs from zero (2026-12-14): `BarMark(xStart:xEnd:y:)` drew only a dash at the
+    /// ayah's height, so the chart read as floating blocks. A `RectangleMark` names all four edges.
+    /// "1 word", "12 words".
+    private func ayahWordsText(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 word") : String(localized: "\(count) words")
+    }
+
     @ViewBuilder
     private func ayahLengths(_ surah: Surah) -> some View {
         // Hafs's own ayahs: the list also holds the places another riwayah numbers an ayah Hafs does
         // not (al-Baqarah's 287th), which carry no Hafs text and no words.
         let ayahs = surah.ayahs.filter { $0.existsInQiraah(nil) }
+        let words = Dictionary(uniqueKeysWithValues: ayahs.map { ($0.id, $0.spokenWordCount) })
         if ayahs.count >= 5,
-           let longest = ayahs.max(by: { $0.wordCount < $1.wordCount }),
-           let shortest = ayahs.min(by: { $0.wordCount < $1.wordCount }) {
+           let longest = ayahs.max(by: { (words[$0.id] ?? 0) < (words[$1.id] ?? 0) }),
+           let shortest = ayahs.min(by: { (words[$0.id] ?? 0) < (words[$1.id] ?? 0) }) {
             let accent = settings.accentColor.color
             VStack(alignment: .leading, spacing: 6) {
                 Label("Ayah Lengths", systemImage: "chart.bar.fill")
@@ -1161,12 +1173,19 @@ struct SurahInfoSheet: View {
                     .foregroundStyle(accent)
 
                 Chart(ayahs, id: \.id) { ayah in
-                    BarMark(xStart: .value("From", Double(ayah.id) - 0.42),
-                            xEnd: .value("To", Double(ayah.id) + 0.42),
-                            y: .value("Words", ayah.wordCount))
-                        .foregroundStyle(ayah.id == longest.id ? accent : accent.opacity(0.5))
-                        .accessibilityLabel(String(localized: "Ayah \(ayah.id)"))
-                        .accessibilityValue(ayah.wordCount == 1 ? String(localized: "1 word") : String(localized: "\(ayah.wordCount) words"))
+                    let count: Int = words[ayah.id] ?? 0
+                    let from: Double = Double(ayah.id) - 0.42
+                    let to: Double = Double(ayah.id) + 0.42
+                    let ink: Color = ayah.id == longest.id ? accent : accent.opacity(0.5)
+                    let spoken: String = ayahWordsText(count)
+                    let name: String = String(localized: "Ayah \(ayah.id)")
+                    let zero: Double = 0
+                    let height: Double = Double(count)
+                    RectangleMark(xStart: .value("From", from), xEnd: .value("To", to),
+                                  yStart: .value("Words", zero), yEnd: .value("Words", height))
+                        .foregroundStyle(ink)
+                        .accessibilityLabel(name)
+                        .accessibilityValue(spoken)
                 }
                 .chartXScale(domain: 0.5...(Double(ayahs.count) + 0.5))
                 .chartXAxis {
@@ -1184,9 +1203,16 @@ struct SurahInfoSheet: View {
                         }
                     }
                 }
+                .dataChartScrub { proxy, location in
+                    guard let near = proxy.dataNearest(ayahs, toX: location.x, at: { Double($0.id) }) else { return nil }
+                    let ayah = near.item
+                    return DataScrubPoint(id: ayah.id, x: near.x,
+                                          callout: DataCallout(String(localized: "Ayah \(ayah.id)"),
+                                                               value: ayahWordsText(words[ayah.id] ?? 0)))
+                }
                 .frame(height: 96)
 
-                Text(String(localized: "Words in each ayah, in order. The longest is ayah \(longest.id), with \(longest.wordCount) words; the shortest is ayah \(shortest.id), with \(shortest.wordCount).").localizedDigits)
+                Text(String(localized: "Words in each ayah, in order. The longest is ayah \(longest.id), with \(words[longest.id] ?? 0) words; the shortest is ayah \(shortest.id), with \(words[shortest.id] ?? 0).").localizedDigits)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1219,6 +1245,10 @@ struct SurahInfoSheet: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+
+                    // Where it stands, as two strips (Abu, 2026-12-14: "diagrams galore for Quran"):
+                    // its pages among the 30 juz, and its place in the order of revelation.
+                    SurahPlaceStrips(surah: surah, quran: quranData.quran, accent: settings.accentColor.color)
                 }
 
                 // Precomputed at build time (Scripts/generate_surah_stats.py) and bundled as
@@ -1767,18 +1797,23 @@ private struct TafsirMarkdownView: View {
             weight: .bold
         )
         // Keyed on the resolved type size too: the fonts are baked into the document here, so a Dynamic
-        // Type change has to miss the cache rather than be served one set at the old size.
-        let key = "\(alignment.rawValue)|\(bodyFont.pointSize)|\(markdown)" as NSString
+        // Type change has to miss the cache rather than be served one set at the old size. And on the
+        // reader's Arabic face, which its Arabic is set in.
+        let arabicFace = Settings.shared.nonQuranArabicFontName
+        let key = "\(alignment.rawValue)|\(bodyFont.pointSize)|\(arabicFace)|\(markdown)" as NSString
         if let hit = documentCache.object(forKey: key) { return hit.value }
 
         let document = NSMutableAttributedString()
         for block in blocks(from: markdown) {
             let isHeading = block.kind == .heading
             let font = isHeading ? headingFont : bodyFont
+            // An Arabic edition's paragraph, or an English one that quotes Arabic.
+            let isArabic = QuranicInline.isMostlyArabic(block.displayText)
 
             let paragraph = NSMutableParagraphStyle()
             paragraph.alignment = alignment
-            paragraph.lineSpacing = isHeading ? 2 : 5
+            // The Arabic faces carry their own air between the lines.
+            paragraph.lineSpacing = isArabic && arabicFace != Settings.systemArabicFontName ? 0 : isHeading ? 2 : 5
             // What used to be the VStack's 14pt spacing, now carried by the text itself.
             paragraph.paragraphSpacing = 14
             if isHeading, document.length > 0 { paragraph.paragraphSpacingBefore = 6 }
@@ -1793,12 +1828,15 @@ private struct TafsirMarkdownView: View {
                     .paragraphStyle: paragraph,
                 ]))
             }
-            document.append(.selectableProse(
+            let prose = NSMutableAttributedString(attributedString: .selectableProse(
                 attributed,
                 baseFont: font,
                 baseColor: .label,
-                paragraph: paragraph
+                paragraph: paragraph,
+                arabicInline: !isArabic
             ))
+            if isArabic { ArabicPassage.apply(to: prose, size: font.pointSize, face: arabicFace) }
+            document.append(prose)
         }
 
         // The ayahs the prose refers to ("(41:39)") open in the reader (`ScriptureCitations`).
@@ -2014,7 +2052,12 @@ private struct SummarizeChip: View {
             settings.hapticFeedback()
             action()
         } label: {
-            Label(title, systemImage: "sparkles")
+            Label {
+                // "Summarize in Arabic" is written in Arabic, in an English interface too.
+                EitherScriptTitle(title, .caption)
+            } icon: {
+                Image(systemName: "sparkles")
+            }
                 .font(.caption.weight(.semibold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)

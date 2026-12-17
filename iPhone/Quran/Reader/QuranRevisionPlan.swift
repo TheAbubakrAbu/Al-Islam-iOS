@@ -371,7 +371,7 @@ struct RevisionSurahPicker: View {
 
                             if !AppLanguage.isArabicScript {
                                 Text(surah.nameArabic)
-                                    .font(.subheadline)
+                                    .arabicName(.subheadline, face: .quran)
                                     .foregroundColor(.secondary)
                             }
 

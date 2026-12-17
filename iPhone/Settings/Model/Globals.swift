@@ -15,8 +15,41 @@ import WatchKit
 /// and up keep the wide layouts.
 enum WatchScreen {
     static let isNarrow: Bool = WKInterfaceDevice.current().screenBounds.width < 170
+
+    /// The least height of a List row, for every watch list (`ConditionalListStyle`).
+    static let minRowHeight: CGFloat = 36
+
+    /// A row's symbol chip. The phone's 29 pt took a fifth of the row's width from its words.
+    static let chipSize: CGFloat = isNarrow ? 20 : 22
+
+    /// Between a row's chip and its words.
+    static let chipGap: CGFloat = isNarrow ? 6 : 8
+
+    /// The reader's text on the wrist against the phone's sizes, which sync here as they are: 28 pt
+    /// Arabic left three words to a line. The sizes set on the phone still lead; the wrist draws
+    /// them a step smaller, the Arabic more than the translation, whose 17 pt starts lower.
+    static let arabicScale: CGFloat = 0.8
+    static let englishScale: CGFloat = 0.86
 }
 #endif
+
+/// A size that differs on the wrist, at the spot that uses it: `WatchMetric.pick(8, watch: 6)`.
+enum WatchMetric {
+    @inline(__always)
+    static func pick<T>(_ phone: T, watch: T) -> T {
+        #if os(watchOS)
+        return watch
+        #else
+        return phone
+        #endif
+    }
+}
+
+extension Font {
+    /// What a page's sentences are set in: the body size, and on the wrist the size of a row's name,
+    /// where the body size is seventeen points across a face that holds five words of it.
+    static let prose: Font = WatchMetric.pick(Font.body, watch: Font.caption2)
+}
 
 // MARK: - User data that no longer decodes
 
@@ -893,29 +926,6 @@ extension EnvironmentValues {
     }
 }
 
-extension View {
-    /// A split view's sidebar column (iPad and Mac). The pad idiom's one-step type boost
-    /// (`regularIdiomTypeBoost`) is for the wide detail column: a 320 pt sidebar is narrower than any
-    /// iPhone, and boosted there it cut the Quran summary tiles to "Last Listen...", the sort menu to
-    /// "Broken L..." and the help doors' captions (13-inch iPad, 2026-10-12). The sidebar keeps the
-    /// reader's own size, as the iPad's system sidebars do, and tells its rows where they are
-    /// (`isSidebarColumn`). Apply it to the sidebar closure's root view, once per split view.
-    func splitSidebarColumn() -> some View {
-        modifier(SplitSidebarColumn())
-    }
-}
-
-private struct SplitSidebarColumn: ViewModifier {
-    @Environment(\.unboostedDynamicTypeSize) private var unboosted
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    func body(content: Content) -> some View {
-        content
-            .environment(\.isSidebarColumn, true)
-            .dynamicTypeSize(unboosted ?? dynamicTypeSize)
-    }
-}
-
 /// The indent + accent rail behind `settingsDependent()`. Reads the accent straight off Settings:
 /// every view that uses the rail already observes Settings, so the rail follows accent changes
 /// without observing anything itself (and the watch, which has no appearance environment, compiles).
@@ -1024,7 +1034,17 @@ extension Font {
     static func arabic(_ name: String, size: CGFloat) -> Font {
         name == Settings.systemArabicFontName
             ? .system(size: size, design: .rounded)
-            : .custom(name, size: size)
+            : .custom(drawable(name), size: size)
+    }
+
+    /// The watch ships four of the phone's Arabic faces; one it lacks is drawn in Uthmani there, never in
+    /// the system font a missing name falls back to.
+    private static func drawable(_ name: String) -> String {
+        #if os(watchOS)
+        return Settings.drawableArabicFontName(name)
+        #else
+        return name
+        #endif
     }
 
     /// `relativeTo` variant. The Basic branch keeps the fixed size (`.system(size:design:)` has no
@@ -1032,7 +1052,7 @@ extension Font {
     static func arabic(_ name: String, size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         name == Settings.systemArabicFontName
             ? .system(size: size, design: .rounded)
-            : .custom(name, size: size, relativeTo: style)
+            : .custom(drawable(name), size: size, relativeTo: style)
     }
 }
 
@@ -1313,7 +1333,59 @@ enum ArabicInline {
     #endif
 }
 
+/// How much larger than the English beside it each Arabic face is set, for letters of the same height. An
+/// alif stands 0.64 em in Uthmani and 0.66 in IndoPak, 0.76 in Kufi and 0.98 in Hijazi (the system's:
+/// 0.71): at one scale for all, Kufi and Hijazi towered over the words beside them and wrapped lines that
+/// fit in the others.
+enum ArabicFaceScale {
+    static func of(_ name: String) -> CGFloat {
+        if name == Settings.kufiFontName { return 1.04 }
+        if Settings.isHijaziFontName(name) { return 0.92 }
+        return 1.28
+    }
+}
+
 #if canImport(UIKit)
+/// A passage that IS Arabic (an Arabic tafsir, a surah's introduction): its words in the reader's Arabic
+/// face, never the system's (Abu, 2026-12-15: "for all Arabic in Quran and Hadith make sure to stick to
+/// Arabic font"). Only its words: the Uthmani face draws a number as an ayah's ring and the IndoPak face
+/// draws a bracket as nothing, so numbers, brackets and quotation marks keep the system face.
+enum ArabicPassage {
+    /// Under `ArabicInline.scale`: whole pages are read at it, where that one lifts a word out of English.
+    /// 1.2 in Uthmani, and as much in the others as makes their letters the same height.
+    private static func scale(_ name: String) -> CGFloat { ArabicFaceScale.of(name) * 0.94 }
+
+    private static let letters = "\\u0610-\\u061A\\u061C-\\u061F\\u060C\\u0620-\\u065F\\u066E-\\u06DC\\u06DE-\\u06EF\\u06FA-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFD3D\\uFE70-\\uFEFC"
+    private static let words = try? NSRegularExpression(pattern: "[\(letters)]+(?: +[\(letters)]+)*")
+    private static let quranicWord = try? NSRegularExpression(
+        pattern: "[\(letters)]*[\\u0671\\u0657\\u065C\\u065E\\u06D6-\\u06DC\\u06DE-\\u06ED\\u08F0-\\u08FF][\(letters)]*")
+
+    /// Sets the words of `string`, whose plain text is `size` points. The faces have one weight, so a
+    /// heading and a phrase in bold are thickened by a stroke.
+    static func apply(to string: NSMutableAttributedString, size: CGFloat, face: String) {
+        guard face != Settings.systemArabicFontName, let font = UIFont(name: face, size: size * scale(face)) else { return }
+        let whole = NSRange(location: 0, length: string.length)
+        var bold: [NSRange] = []
+        string.enumerateAttribute(.font, in: whole) { value, range, _ in
+            if let current = value as? UIFont, current.fontDescriptor.symbolicTraits.contains(.traitBold) { bold.append(range) }
+        }
+        let found = words?.matches(in: string.string, range: whole).map(\.range) ?? []
+        for range in found { string.addAttribute(.font, value: font, range: range) }
+        // A word with the mushaf's own marks needs the face that has them, whichever the reader chose.
+        if let uthmani = UIFont(name: Settings.hafsUthmaniFontName, size: size * scale(Settings.hafsUthmaniFontName)), uthmani.fontName != font.fontName {
+            for match in quranicWord?.matches(in: string.string, range: whole) ?? [] {
+                string.addAttribute(.font, value: uthmani, range: match.range)
+            }
+        }
+        for stretch in bold {
+            for range in found {
+                let both = NSIntersectionRange(stretch, range)
+                if both.length > 0 { string.addAttribute(.strokeWidth, value: -2.2, range: both) }
+            }
+        }
+    }
+}
+
 extension NSAttributedString.Key {
     /// On an Arabic run quoted in prose: how far its ink reaches (`InlineArabicInk`).
     static let inlineArabicInk = NSAttributedString.Key("AlIslamInlineArabicInk")
@@ -2290,9 +2362,13 @@ enum MushafPageLanguage: String, CaseIterable, Identifiable {
     case transliteration
     case clearQuran
     case saheeh
+    /// The translation in another language the reader chose (`Settings.quranTranslationID`); offered only
+    /// while its text is on the device, and an Arabic page stands in when it is not.
+    case translation
 
     var id: String { rawValue }
-    /// The PDF is Arabic, but it is NOT composed text: it renders as a page image, so everything gated on
+    /// A page of plain prose in place of the mushaf: the English ones, and `translation`, which is set the
+    /// same way. The PDF is Arabic, but it is NOT composed text: it renders as a page image, so everything gated on
     /// "is this page English" (tajweed, qiraat comparison, the text composer) must treat it as neither.
     var isEnglish: Bool { self != .arabic && self != .pdf }
     var isPDF: Bool { self == .pdf }
@@ -2304,6 +2380,11 @@ enum MushafPageLanguage: String, CaseIterable, Identifiable {
         case .transliteration: return String(localized: "Transliteration (English)")
         case .clearQuran:      return String(localized: "The Clear Quran (English)")
         case .saheeh:          return String(localized: "Saheeh International (English)")
+        case .translation:
+            #if HAS_QURAN
+            if let chosen = QuranTranslation.find(Settings.shared.quranTranslationID) { return chosen.displayName }
+            #endif
+            return String(localized: "Other Languages")
         }
     }
 }
@@ -2479,11 +2560,14 @@ enum RenderCounter {
     #if DEBUG
     static let enabled = ProcessInfo.processInfo.arguments.contains("-renderCounter")
     private static var counts: [String: Int] = [:]
+    /// The same counts, cleared only by `drain` (the once-a-second log clears `counts`).
+    private static var sinceDrain: [String: Int] = [:]
     private static var flushScheduled = false
 
     static func hit(_ label: String) {
         guard enabled else { return }
         counts[label, default: 0] += 1
+        sinceDrain[label, default: 0] += 1
         guard !flushScheduled else { return }
         flushScheduled = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -2492,6 +2576,15 @@ enum RenderCounter {
             counts.removeAll(keepingCapacity: true)
             NSLog("RENDER COUNT %@", line)
         }
+    }
+
+    /// The counts since the last drain, as "Label:n,..." and cleared: the transition stopwatch reads
+    /// them per step (`bodies=`), so a line says which bodies its action ran.
+    static func drain() -> String {
+        guard enabled else { return "" }
+        let line = sinceDrain.sorted { $0.key < $1.key }.map { "\($0.key):\($0.value)" }.joined(separator: ",")
+        sinceDrain.removeAll(keepingCapacity: true)
+        return line
     }
     #else
     @inline(__always) static func hit(_ label: String) {}
@@ -2515,6 +2608,34 @@ enum ChangePrinter {
     @inline(__always) static func hit<V: View>(_ type: V.Type) {}
 }
 #endif
+
+/// A link that lands on a tab (a shared link, a widget, a citation, a card's "Open") sets the tab's
+/// pending target, and the tab pushes the page a beat later, never in the update that switches the
+/// tab: a push made in that same update is one the stack has not mounted for.
+enum LinkLanding {
+    /// The beat. It has to put the push after the turn of the run loop that draws the tab switch,
+    /// and a delayed block normally runs on a later turn than the one that set it. It was 0.35 s
+    /// until 2026-12-14, which made every link wait a third of a second on a page already drawn (a
+    /// hadith opened by reference waited twice, 0.7 s, before its chapter slid in).
+    ///
+    /// The short beat is only for where it was shown to hold, iOS 26 and 27: every link step of
+    /// the timed walks finds its page, pushes and settles, a recording shows the tab change and
+    /// then each slide in order, and a link into a tab that was never built lands the same. An
+    /// older system and the Mac were never tried, and a stack change made inside a transition is
+    /// the case an older UIKit drops, so they keep the 0.35 s.
+    ///
+    /// Not for a push that follows a POP: that one waits out the pop's own animation (0.35 to
+    /// 0.45 s at each site), and a push inside a pop is dropped.
+    static let settle: TimeInterval = {
+        #if targetEnvironment(macCatalyst)
+        return 0.35
+        #else
+        if ProcessInfo.processInfo.isiOSAppOnMac { return 0.35 }
+        if #available(iOS 26, *) { return 0.05 }
+        return 0.35
+        #endif
+    }()
+}
 
 #if DEBUG
 /// `-tsanSelfTest` (DEBUG): a deliberate data race (two threads bump one global with no lock), so a
@@ -2647,8 +2768,19 @@ enum ObjectPublishCounter {
         subscriptions.append(object.objectWillChange.sink { _ in note(label) })
     }
 
+    /// `-publishStackOf <label>`: the call stack of every publish of that one object, which names the
+    /// writer (a count says an object published, never who wrote it).
+    private static let stackLabel: String? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-publishStackOf"), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
+    }()
+
     private static func note(_ label: String) {
         counts[label, default: 0] += 1
+        if label == stackLabel {
+            NSLog("PUBLISH STACK OF %@\n%@", label, Thread.callStackSymbols.dropFirst(3).prefix(16).joined(separator: "\n"))
+        }
         guard !flushScheduled else { return }
         flushScheduled = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -2714,6 +2846,39 @@ enum PackTrace {
                 waiters.append(continuation)
             }
         }
+    }
+}
+
+/// Which tabs the reader has opened this session, so the data only one tab uses (its search tables, its
+/// study packs) loads with the first visit to it and not at every launch. Someone who opens the app for
+/// a prayer time and puts it away used to pay for the articles, the ayah search and the word grammar
+/// each time: about 45 MB held and half a second of processor time (2026-12-15). Every one of those loads
+/// still has its own last-moment trigger (a search field's focus, a page opening), as on the reduced tier.
+///
+/// An app root reports through `note` and turns `isReported` on; under a root that does not (Al-Quran,
+/// Al-Adhan), every tab counts as opened and the loads keep their old slots.
+@MainActor enum TabVisits {
+    enum Tab: String { case adhan, quran, hadith, islam, settings }
+
+    static var isReported = false
+    private static var opened: Set<Tab> = []
+    private static var waiters: [(tabs: Set<Tab>, continuation: CheckedContinuation<Void, Never>)] = []
+
+    static func note(_ tab: Tab) {
+        guard opened.insert(tab).inserted else { return }
+        let ready = waiters.filter { $0.tabs.contains(tab) }
+        waiters.removeAll { $0.tabs.contains(tab) }
+        ready.forEach { $0.continuation.resume() }
+    }
+
+    static func hasOpened(_ tabs: Set<Tab>) -> Bool { !isReported || !opened.isDisjoint(with: tabs) }
+
+    /// Returns once the reader has opened any of `tabs`, a moment after the switch so the tab's own
+    /// first frames have the processor to themselves; at once when they already had.
+    static func waitForVisit(to tabs: Set<Tab>) async {
+        if hasOpened(tabs) || Task.isCancelled { return }
+        await withCheckedContinuation { waiters.append((tabs, $0)) }
+        try? await Task.sleep(nanoseconds: 300_000_000)
     }
 }
 

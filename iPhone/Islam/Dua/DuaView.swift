@@ -288,6 +288,15 @@ final class DuaLibrary: ObservableObject {
         DuaCollections.rabbana,
     ]
 
+    #if os(watchOS) || !HAS_HADITH
+    private static var firstNarration: String? {
+        for item in authored.flatMap(\.items) {
+            if case let .shelf(link, _, _)? = item.source { return link }
+        }
+        return nil
+    }
+    #endif
+
     /// Resolve once. Safe to call from every appearance: a second call while one is in flight, or
     /// after one finished, does nothing.
     func load() {
@@ -297,6 +306,13 @@ final class DuaLibrary: ObservableObject {
             // The Quran text is what most of these duas are; wait for it rather than resolve to
             // nothing. (Already loaded on any launch that has shown the Quran tab: returns at once.)
             await QuranQuoteSource.waitUntilReady()
+            #if os(watchOS) || !HAS_HADITH
+            // The narrations are one packed file here: unpacked off the main actor on this first ask, so
+            // the pass below only looks them up.
+            if let link = DuaLibrary.firstNarration, let reference = HadithQuoteReference(link) {
+                _ = await HadithQuoteSource.resolve(reference)
+            }
+            #endif
             // On the main actor: the resolution reads `QuranData`'s arrays and Settings, which the
             // main actor reassigns, and a detached read of them raced those writes (Quality Guide
             // C5). It is a few dozen dictionary lookups, not worth a thread.
@@ -535,7 +551,6 @@ struct DuaView: View {
                                 translation: item.translation,
                                 useQuranicFont: settings.useFontArabic,
                                 searchQuery: searchText,
-                                alwaysTrailing: true,
                                 speechEnabled: true,
                                 source: item.displayReference,
                                 sourceTarget: item.sourceTarget
@@ -592,10 +607,14 @@ struct DuaView: View {
             ) {
                 DuaAnswerHoursArt()
             }.folding(.message))
-            #else
-            Section(header: Text("SUPPLICATIONS TO ALLAH")) {
-                ArticleLead(String(localized: "Short, daily supplications that keep your heart connected to Allah in every situation. \"Call upon Me; I will respond to you.\" (Quran 40:60)"),
-                            eyebrow: String(localized: "IN SHORT"))
+
+            InPicturesSection {
+                NavigationLink(destination: LazyDestination { DuaPicturesView() }) {
+                    PictureDoorLabel(title: String(localized: "Duas in Pictures"),
+                                     caption: String(localized: "When a dua is answered, how one goes, and al-Fatihah answered ayah by ayah")) {
+                        DuaRoadPlate()
+                    }
+                }
             }
             #endif
 
@@ -671,6 +690,9 @@ struct DuaView: View {
                     collectionRows(shownCollections, query: query)
                     #endif
                 } header: {
+                    #if os(watchOS)
+                    SectionPillHeader(title: String(localized: "DUA COLLECTIONS"), count: shownCollections.count)
+                    #else
                     HStack {
                         Text("DUA COLLECTIONS")
 
@@ -686,6 +708,7 @@ struct DuaView: View {
                             .padding(.vertical, -16)
                             .hiddenInSimple(.sectionCounts)
                     }
+                    #endif
                 }
 
             if !matching.isEmpty {
@@ -699,7 +722,6 @@ struct DuaView: View {
                             translation: item.translation,
                             useQuranicFont: settings.useFontArabic,
                             searchQuery: searchText,
-                            alwaysTrailing: true,
                             speechEnabled: true,
                             source: item.displayReference,
                             sourceTarget: item.sourceTarget,
@@ -800,7 +822,7 @@ struct DuaView: View {
             .background(Color.white.opacity(0.00001))
         }
         #else
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search duas"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.
@@ -817,7 +839,11 @@ struct DuaView: View {
             }
         }
         #endif
+        #if os(watchOS)
+        .navigationTitle("Dua")
+        #else
         .navigationTitle("Dua & Supplications")
+        #endif
         #if os(iOS)
         // The grid toggle, then the Islam Settings gear, in ONE toolbar (see `IslamSettingsToolbar`
         // for why a screen with a button of its own places the gear itself).
@@ -850,6 +876,11 @@ struct DuaView: View {
             guard ready.contains(Self.semanticCorpusID) else { return }
             runAISearch(query: searchText)
         }
+        #else
+        // The watch reads the same referenced duas, so it asks for their words too. It never did: the call
+        // above is the phone's, and every dua that cites an ayah or a narration showed only its
+        // transliteration there (2026-12-15).
+        .task { library.load() }
         #endif
         .onDisappear { ArabicSpeech.shared.stop() }
         .onChange(of: scrollTarget) { target in
@@ -882,7 +913,7 @@ struct DuaView: View {
                     subtitle: collection.subtitle.localizedDisplay,
                     // Its own width, always: beside a two-line caption the row squeezed the
                     // pill until a two-figure count stood one figure over the other ("1 / 1").
-                    accessory: AnyView(CountPill(count: collection.items.count).fixedSize()),
+                    accessory: AnyView(CountPill(count: collection.items.count, inRow: true).fixedSize()),
                     subtitleLineLimit: 2
                 )
             }
@@ -903,7 +934,7 @@ struct DuaView: View {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = collection.displayTitle
+                    AppClipboard.copy(collection.displayTitle)
                 } label: {
                     Label("Copy Title", systemImage: "doc.on.doc")
                 }
@@ -924,8 +955,10 @@ struct DuaView: View {
     }
 
     #if os(iOS)
-    /// The collection grid's columns, on every width.
+    /// The collection grid's columns on a phone, and on a wide page: the ten collections in two full rows.
     private static let collectionGridColumns = 2
+    private static let collectionWideColumns = WideColumns(5, tile: 140)
+    private static var collectionGridChunk: Int { tileGridChunk(columns: collectionGridColumns, wide: collectionWideColumns.count) }
 
     /// A collection grid row's id: the index of its first tile.
     private static func collectionGridRowID(_ start: Int) -> String { "collection_row_\(start)" }
@@ -935,9 +968,9 @@ struct DuaView: View {
     /// per tile would push every tile of its row at once.
     @ViewBuilder
     private func collectionTiles(_ shown: [DuaCollection]) -> some View {
-        let chunk = tileGridChunk(columns: Self.collectionGridColumns)
+        let chunk = Self.collectionGridChunk
         ForEach(Array(stride(from: 0, to: shown.count, by: chunk)), id: \.self) { start in
-            SummaryTileGrid(columns: Self.collectionGridColumns) {
+            SummaryTileGrid(columns: Self.collectionGridColumns, wide: Self.collectionWideColumns) {
                 ForEach(shown[start..<min(start + chunk, shown.count)]) { collection in
                     DuaShelfTile(title: collection.displayTitle,
                                  systemImage: collection.systemImage,
@@ -971,7 +1004,7 @@ struct DuaView: View {
         // With the search cleared the collections are tiles again in grid mode: land on the grid
         // row that holds this one.
         if gridMode, let index = collections.firstIndex(where: { $0.id == collection.id }) {
-            let chunk = tileGridChunk(columns: Self.collectionGridColumns)
+            let chunk = Self.collectionGridChunk
             scrollTarget = Self.collectionGridRowID(index - index % chunk)
             return
         }
@@ -998,8 +1031,15 @@ struct DuaCollectionView: View {
 
     let collection: DuaCollection
 
-    /// The collection on screen.
-    private var current: DuaCollection { swapped ?? collection }
+    /// The collection on screen: the library's copy where it has one, whose referenced words land a moment
+    /// after the Dua screen first opens. The watch never hands a pushed page its collection again, so a
+    /// collection opened in that moment kept the empty copy: no Arabic and no meaning, only the
+    /// transliteration (2026-12-15).
+    private var current: DuaCollection {
+        swapped ?? library.collections.first { $0.id == collection.id } ?? collection
+    }
+
+    @ObservedObject private var library = DuaLibrary.shared
 
     /// The Previous / Next pair above the first dua, where a swap lands.
     private static let topID = "dua-collection-top"
@@ -1109,9 +1149,10 @@ struct DuaCollectionView: View {
                 Section { hisnChapterNavPair(place, proxy: proxy) }
             }
             #else
-            introductionSection(current)
+            // The duas first; what the collection is about closes the page.
             duaCards(shown, header: duasHeader(shown), places: places, total: current.items.count,
                      scrollable: true, searching: !query.isEmpty)
+            if query.isEmpty { introductionSection(current) }
             #endif
             }
             .themedListRowBackground()
@@ -1146,7 +1187,7 @@ struct DuaCollectionView: View {
             .background(Color.white.opacity(0.00001))
         }
         #else
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search \(current.displayTitle)"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         #endif
         #if os(watchOS)
         // The watch has no floating bottom bar to order against, so it is styled here.
@@ -1228,7 +1269,6 @@ struct DuaCollectionView: View {
             translation: item.translation,
             useQuranicFont: settings.useFontArabic,
             searchQuery: searchText,
-            alwaysTrailing: true,
             speechEnabled: true,
             // A Hisn dua's card carries its repeat count as a capsule, so its citation is the reference alone.
             source: item.bookNumber != nil ? item.cardReference : item.displayReference,
@@ -1276,10 +1316,20 @@ struct DuaCollectionView: View {
     }
     #else
     private func duasHeader(_ shown: [DuaItem]) -> some View {
-        duasHeaderLine(shown, title: Text("SUPPLICATIONS"))
+        HStack(spacing: 5) {
+            SectionIconHeader(String(localized: "SUPPLICATIONS"), icon: nil)
+                .layoutPriority(1)
+
+            Spacer(minLength: 0)
+
+            CountPill(count: shown.count)
+
+            ListenAllPill(texts: shown.map(\.arabicText))
+        }
     }
     #endif
 
+    #if os(iOS)
     /// The title with the count pill the Quran and Arabic screens put on their section headers.
     /// While searching, the pill counts the matches instead.
     private func duasHeaderLine(_ shown: [DuaItem], title: Text) -> some View {
@@ -1296,7 +1346,6 @@ struct DuaCollectionView: View {
         }
     }
 
-    #if os(iOS)
     /// The hadith chapter's Previous | Next pair (and the surah reader's): both slots always shown,
     /// the dead end dimmed and named, the chevron in a soft accent disc. A tap swaps the chapter in
     /// place and lands at the top of the new one.
@@ -1881,6 +1930,9 @@ struct HisnDuaAudioButton: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var player = HisnDuaPlayer.shared
     let url: URL
+    /// The ayah row's round button (`RowPlayGlyph`) for the top line of a dua's card; the worded pill where
+    /// it stands among worded buttons (the Today screen).
+    var round = false
 
     var body: some View {
         let playing = player.playingURL == url
@@ -1888,11 +1940,15 @@ struct HisnDuaAudioButton: View {
             settings.hapticFeedback()
             player.toggle(url)
         } label: {
-            // The Listen button's pill (`ListenChipLabel`): it stands where that button stands on a
-            // dua's card, and the two are one control to the reader.
-            ListenChipLabel(title: playing ? String(localized: "Stop") : String(localized: "Recitation"),
-                            systemImage: playing ? "stop.fill" : "play.fill",
-                            active: playing)
+            // It stands where the Listen button stands on a dua's card, and the two are one control to
+            // the reader.
+            if round {
+                RowPlayGlyph(playing: playing)
+            } else {
+                ListenChipLabel(title: playing ? String(localized: "Stop") : String(localized: "Recitation"),
+                                systemImage: playing ? "stop.fill" : "play.fill",
+                                active: playing)
+            }
         }
         .buttonStyle(.plain)
         .accessibilityLabel(playing ? String(localized: "Stop the recitation") : String(localized: "Play the recitation"))
@@ -2021,7 +2077,7 @@ struct HisnSituationTile: View {
                 // The Arabic title once: in the Arabic interface it IS the title.
                 if category.displayLabel != category.arabic, !category.arabic.isEmpty {
                     Text(category.arabic)
-                        .font(.caption)
+                        .arabicName(.caption)
                         .foregroundColor(.secondaryOnGlass)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -2050,7 +2106,7 @@ private struct DuaTileMenuItems: View {
 
         Button {
             Settings.shared.hapticFeedback()
-            UIPasteboard.general.string = title
+            AppClipboard.copy(title)
         } label: {
             Label("Copy Title", systemImage: "doc.on.doc")
         }
@@ -2086,8 +2142,11 @@ struct HisnDuaLibraryView: View {
     /// The shelves of the day run three across like the Islam tab's resources (their names are a
     /// word or two), two at the accessibility sizes.
     private var shelfColumns: Int { dynamicTypeSize.isAccessibilitySize ? 2 : 3 }
-    /// The situations' columns, on every width: their names are sentences.
+    /// The situations' columns on a phone, and on a wide page: their names are sentences, so a tile is
+    /// never narrower than a phone's.
     private static let situationColumns = 2
+    private static let situationWideColumns = WideColumns(4, tile: 160)
+    private static var situationChunk: Int { tileGridChunk(columns: situationColumns, wide: situationWideColumns.count) }
     /// A situation grid row's id, where the situation rail lands in grid mode: the index of its
     /// first tile.
     private static func situationGridRowID(_ start: Int) -> String { "hisn-situation-row-\(start)" }
@@ -2160,7 +2219,7 @@ struct HisnDuaLibraryView: View {
                                             title: shelf.displayLabel,
                                             systemImage: shelf.systemImage,
                                             subtitle: shelf.displayLabel != shelf.arabic ? shelf.arabic : nil,
-                                            accessory: AnyView(CountPill(count: shelf.entryIDs.count))
+                                            accessory: AnyView(CountPill(count: shelf.entryIDs.count, inRow: true))
                                         )
                                     }
                                 }
@@ -2211,7 +2270,7 @@ struct HisnDuaLibraryView: View {
                                             // The Arabic title once, in the Arabic interface.
                                             if category.displayLabel != category.arabic {
                                                 Text(category.arabic)
-                                                    .font(.caption)
+                                                    .arabicName(.caption)
                                                     .foregroundStyle(.secondary)
                                             }
                                         }
@@ -2247,7 +2306,7 @@ struct HisnDuaLibraryView: View {
         #if os(iOS)
         .jumpIndexRail(railItems, accessibilityName: String(localized: "Situation index"), proxy: proxy) { item -> String? in
             guard shownCategories.indices.contains(item.id) else { return nil }
-            let chunk = tileGridChunk(columns: Self.situationColumns)
+            let chunk = Self.situationChunk
             return showsGrid
                 ? Self.situationGridRowID(item.id - item.id % chunk)
                 : shownCategories[item.id].railRowID
@@ -2292,9 +2351,11 @@ struct HisnDuaLibraryView: View {
     private func shelfTiles(_ library: HisnDuasStore.Library) -> some View {
         let shelves = library.collections
         let columns = shelfColumns
-        let chunk = tileGridChunk(columns: columns)
+        // Six shelves across on a wide page, twice the phone's three.
+        let wide = dynamicTypeSize.isAccessibilitySize ? nil : WideColumns(6, tile: 108)
+        let chunk = tileGridChunk(columns: columns, wide: wide?.count ?? 0)
         ForEach(Array(stride(from: 0, to: shelves.count, by: chunk)), id: \.self) { start in
-            SummaryTileGrid(columns: columns) {
+            SummaryTileGrid(columns: columns, wide: wide) {
                 ForEach(shelves[start..<min(start + chunk, shelves.count)]) { shelf in
                     DuaShelfTile(title: shelf.displayLabel,
                                  systemImage: shelf.systemImage,
@@ -2314,9 +2375,9 @@ struct HisnDuaLibraryView: View {
     /// rail lands on (a tile's own id is unknown to the List until its row is built).
     @ViewBuilder
     private func situationTiles(_ categories: [HisnDuasStore.Category], library: HisnDuasStore.Library) -> some View {
-        let chunk = tileGridChunk(columns: Self.situationColumns)
+        let chunk = Self.situationChunk
         ForEach(Array(stride(from: 0, to: categories.count, by: chunk)), id: \.self) { start in
-            SummaryTileGrid(columns: Self.situationColumns) {
+            SummaryTileGrid(columns: Self.situationColumns, wide: Self.situationWideColumns) {
                 ForEach(categories[start..<min(start + chunk, categories.count)]) { category in
                     HisnSituationTile(category: category) {
                         if pushedCollection == nil { pushedCollection = Self.collection(for: category, library: library) }
@@ -2390,22 +2451,13 @@ struct HisnDuaOfTheDayCard: View {
     let open: (HisnDuaCardDoor) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        // The dua rows' own layout (`AdhkarRow`) under the card's name: the situation's capsule and the play
+        // button, the Arabic, the meaning, the citation. The capsule is the door to the situation's other
+        // duas; a worded link at the foot of the card said the same thing again (until 2026-12-14).
+        VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 6) {
-                // The situation trails the name while both fit whole, and drops under it when they
-                // don't, rather than shrinking and then cutting (Abu, 2026-12-10: "it's chopped").
-                if let category {
-                    BesideOrBelow {
-                        cardName
-                    } value: {
-                        Text(category.displayLabel)
-                            .lineLimit(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                } else {
-                    cardName
-                    Spacer()
-                }
+                cardName
+                Spacer(minLength: 8)
                 // Everything of the day on one screen (2026-09-16): the door every daily card carries,
                 // chevron-less so the row keeps its edge clean.
                 Button {
@@ -2420,58 +2472,77 @@ struct HisnDuaOfTheDayCard: View {
             .font(.caption2.weight(.bold))
             .foregroundColor(settings.accentColor.color)
 
+            if category != nil || entry.audio != nil {
+                HStack(alignment: .top, spacing: 8) {
+                    if let category {
+                        situationDoor(category)
+                    }
+                    Spacer(minLength: 0)
+                    if let audio = entry.audio {
+                        HisnDuaAudioButton(url: audio, round: true)
+                    }
+                }
+            }
+
             Text.islamArabic(entry.saidArabic, highlightAllah: settings.highlightAllahNamesIslam)
-                .font(.custom(settings.nonQuranArabicFontName, size: 24))
+                .font(.custom(settings.nonQuranArabicFontName, size: 28))
                 .arabicFontDesign(custom: settings.islamUsesCustomArabicFace)
                 // The Arabic sits on the right in both interfaces: there the leading edge is the right.
                 .multilineTextAlignment(layoutDirection == .rightToLeft ? .leading : .trailing)
-                .lineSpacing(6)
                 .frame(maxWidth: .infinity, alignment: layoutDirection == .rightToLeft ? .leading : .trailing)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(entry.saidTranslation)
-                .font(.footnote)
+                .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
                 .leftToRightContent()
 
-            HStack {
-                if !entry.sourceLine.isEmpty {
-                    #if os(iOS)
-                    DuaSourceButton(target: .narration(entry.narration)) {
-                        Text(entry.sourceLine)
-                            .font(.caption2)
-                            .lineLimit(2)
-                    }
-                    #else
+            if !entry.sourceLine.isEmpty {
+                #if os(iOS)
+                DuaSourceButton(target: .narration(entry.narration)) {
                     Text(entry.sourceLine)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
+                        .font(.caption)
                         .lineLimit(2)
-                    #endif
                 }
-                Spacer()
-                if let audio = entry.audio {
-                    HisnDuaAudioButton(url: audio)
-                }
-            }
-
-            if let category {
-                Button {
-                    settings.hapticFeedback()
-                    open(.collection(HisnDuaLibraryView.collection(for: category, library: library)))
-                } label: {
-                    Label("More duas for this situation", systemImage: "arrow.forward.circle")
-                        .font(.caption.weight(.semibold))
-                        .foregroundColor(settings.accentColor.color)
-                }
-                .buttonStyle(.borderless)
+                #else
+                Text(entry.sourceLine)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                #endif
             }
         }
         .padding(.vertical, 6)
         .textSelection(.enabled)
     }
 
-    /// The card's name, the line its situation trails.
+    /// The situation the dua belongs to, as the capsule that opens the rest of its duas.
+    private func situationDoor(_ category: HisnDuasStore.Category) -> some View {
+        Button {
+            settings.hapticFeedback()
+            open(.collection(HisnDuaLibraryView.collection(for: category, library: library)))
+        } label: {
+            HStack(spacing: 5) {
+                Text(category.displayLabel)
+                    .font(.caption.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.forward")
+                    .font(.caption2.weight(.bold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundColor(settings.accentColor.color)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .frame(minHeight: 28)
+            .contentSurface(interactive: false, inRow: true)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint(Text("More duas for this situation"))
+    }
+
+    /// The card's name, beside the Today pill.
     private var cardName: some View {
         HStack(spacing: 6) {
             Image(systemName: "sun.max.fill")
@@ -2491,6 +2562,8 @@ struct HisnDuaOfTheDayCard: View {
 struct DuaSourceButton<Label: View>: View {
     @Environment(\.appearance) private var appearance
     let target: DuaSourceTarget
+    /// The round chevron after the citation. A label that draws its own (the row's capsule) turns it off.
+    var showsMark = true
     @ViewBuilder let label: () -> Label
 
     @State private var showing = false
@@ -2502,12 +2575,17 @@ struct DuaSourceButton<Label: View>: View {
         } label: {
             HStack(spacing: 4) {
                 // A button centres its lines; a citation that wraps reads from its leading edge.
+                // `Color.secondary`, not `.secondary`: inside a borderless button the bare style is a
+                // faded tint, and the citation came out in dim green.
                 label()
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Color.secondary)
                     .multilineTextAlignment(.leading)
-                Image(systemName: "chevron.forward.circle.fill")
-                    .font(.caption2)
-                    .foregroundStyle(appearance.accent)
+                if showsMark {
+                    Image(systemName: "chevron.forward.circle.fill")
+                        .font(.caption2)
+                        .foregroundStyle(appearance.accent)
+                        .accessibilityHidden(true)
+                }
             }
             .contentShape(Rectangle())
         }
@@ -2566,7 +2644,7 @@ struct DuaSourceSheet: View {
                     .leftToRightContent()
             }
             Text(narration.translation)
-                .font(.body)
+                .font(.prose)
                 .fixedSize(horizontal: false, vertical: true)
                 .leftToRightContent()
             if !narration.benefits.isEmpty {
@@ -2585,7 +2663,7 @@ struct DuaSourceSheet: View {
                         .font(Font.arabic(settings.quranDisplayFontName, size: 26)),
                        custom: settings.quranDisplayUsesCustomArabicFace)
                 Text(quran.english)
-                    .font(.body)
+                    .font(.prose)
                     .fixedSize(horizontal: false, vertical: true)
                     .leftToRightContent()
             } else if looked {
@@ -2610,7 +2688,7 @@ struct DuaSourceSheet: View {
                         .leftToRightContent()
                 }
                 Text(hadith.text)
-                    .font(.body)
+                    .font(.prose)
                     .fixedSize(horizontal: false, vertical: true)
                     .leftToRightContent()
             } else if looked {

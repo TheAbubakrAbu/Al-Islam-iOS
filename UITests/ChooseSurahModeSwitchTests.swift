@@ -69,12 +69,54 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
         assertPage(app, 106)
     }
 
+    // MARK: As a grid
+
+    /// The sheet follows the Quran tab's grid (Abu, 2026-12-16). It was rows only for three months because
+    /// the grid could not be scrolled, so it has to open on the surah being read, and a tapped tile has to
+    /// be the surah that opens.
+    func testTheGridOpensOnTheSurahBeingReadAndATilePicksIts() {
+        let app = launch(["-quranListMode", "-lastRead", "67:1", "-openSurahPicker"], grid: true)
+        XCTAssertTrue(app.staticTexts["Choose Surah"].waitForExistence(timeout: 15), "the Choose Surah sheet did not open")
+        let tile = surah(app, 67), beside = surah(app, 68)
+        XCTAssertTrue(tile.waitForExistence(timeout: 5), "the grid did not open on Al-Mulk")
+        XCTAssertTrue(tile.isHittable, "Al-Mulk is off the screen")
+        XCTAssertEqual(tile.frame.midY, beside.frame.midY, accuracy: 2, "67 and 68 are not side by side: the sheet is not a grid")
+
+        pickSurah(app, 68)
+        assertTitle(app, names: "Al-Qalam", after: "tapping Al-Qalam's tile")
+    }
+
+    /// Scroll To Surah on a tile found by searching goes to its place in the grid, which stays a grid: the
+    /// sheet has no button to bring one back.
+    func testScrollToSurahStaysInTheGrid() {
+        let app = launch(["-quranListMode", "-lastRead", "2:1", "-openSurahPicker", "-pickerSearch", "mulk"], grid: true)
+        let tile = surah(app, 67)
+        XCTAssertTrue(tile.waitForExistence(timeout: 15), "the search did not find Al-Mulk")
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertFalse(surah(app, 68).exists)
+
+        tile.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1)
+        let item = app.buttons["Scroll To Surah"].firstMatch
+        XCTAssertTrue(item.waitForExistence(timeout: 5), "holding the tile did not open its menu")
+        item.tap()
+
+        let beside = surah(app, 68)
+        XCTAssertTrue(beside.waitForExistence(timeout: 5), "the sheet did not scroll to Al-Mulk")
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertTrue(tile.isHittable, "Al-Mulk is off the screen")
+        XCTAssertEqual(tile.frame.midY, beside.frame.midY, accuracy: 2, "the grid turned into a list")
+    }
+
     // MARK: Helpers
 
-    private func launch(_ arguments: [String]) -> XCUIApplication {
+    private func surah(_ app: XCUIApplication, _ id: Int) -> XCUIElement {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Surah \(id),")).firstMatch
+    }
+
+    private func launch(_ arguments: [String], grid: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["-skipNotificationPrompt", "-travelingMode", "0", "-launchTabQuran",
-                               "-seedBool", "simpleMode=0", "-quranSortMode", "surah",
+                               "-seedBool", "simpleMode=0,quranGridMode=\(grid ? 1 : 0)", "-quranSortMode", "surah",
                                "-seedString", "quranSortDirection=ascending"] + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 20))
@@ -93,8 +135,7 @@ final class ChooseSurahModeSwitchTests: XCTestCase {
     private func pickSurah(_ app: XCUIApplication, _ id: Int) {
         let sheetTitle = app.staticTexts["Choose Surah"]
         XCTAssertTrue(sheetTitle.waitForExistence(timeout: 15), "the Choose Surah sheet did not open")
-        let row = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label BEGINSWITH %@", "Surah \(id),")).firstMatch
+        let row = surah(app, id)
         let sort = app.buttons["Asc"]
 
         func band() -> (top: CGFloat, bottom: CGFloat) {

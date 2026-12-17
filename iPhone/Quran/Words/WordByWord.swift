@@ -49,6 +49,10 @@ final class WordByWordStore: @unchecked Sendable {
     }
 
     private let lock = NSLock()
+    /// Held for the whole of the one parse. Two launch tasks ask for the pack within a few milliseconds
+    /// of each other, and until 2026-12-15 both parsed it: twice the work and the memory, and once a
+    /// crash inside Foundation's JSON reader with the two of them running side by side.
+    private let parseLock = NSLock()
     private var table: Table?
     private var loadFailed = false
 
@@ -141,15 +145,18 @@ final class WordByWordStore: @unchecked Sendable {
         if loadFailed { lock.unlock(); return nil }
         lock.unlock()
 
-        // Parse OUTSIDE the lock (~1 MB of JSON); double-check on the way back in so two threads racing
-        // the first lookup just keep the first result.
-        guard let parsed = Self.load() else {
-            lock.lock(); loadFailed = true; lock.unlock()
-            return nil
-        }
+        // One parse at a time (~2 MB of JSON), outside `lock`: a caller that arrives during it waits
+        // here and takes the result, which is sooner than starting a parse of its own.
+        parseLock.lock(); defer { parseLock.unlock() }
+        lock.lock()
+        if let table { lock.unlock(); return table }
+        if loadFailed { lock.unlock(); return nil }
+        lock.unlock()
+
+        let parsed = Self.load()
         lock.lock(); defer { lock.unlock() }
-        if let table { return table }
         table = parsed
+        loadFailed = parsed == nil
         return parsed
     }
 
@@ -3789,7 +3796,10 @@ private enum WordAcrossRiwayat {
             let key = spellingKey(spelling)
             guard key != hafsKey, !real.contains(key) else { continue }
             let letters = folded(spelling)
-            if letters != hafsFolded, !QiraatChange.isSilahPair(hafs: hafsFolded, riwayah: letters) {
+            // A word only leaned is left to the index, as in the explorer: Abu Amr's copies give his ٱلۡمَوۡت۪يٰ a
+            // dotted ya, which folds as another letter.
+            if letters != hafsFolded, !QiraatChange.isSilahPair(hafs: hafsFolded, riwayah: letters),
+               !QiraatLetters.sameButForALean(hafsSpelling, spelling) {
                 real.insert(key)
                 continue
             }
@@ -4819,9 +4829,9 @@ struct WordMeaningSheet: View {
             }
             actionButton(String(localized: "Copy"), system: "doc.on.doc") {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = focus.meaning.isEmpty
+                AppClipboard.copy(focus.meaning.isEmpty
                     ? focus.shown
-                    : "\(focus.shown): \(focus.meaning)\n\(focus.surah.displayName) \(focus.surah.id):\(focus.ayah.id)"
+                    : "\(focus.shown): \(focus.meaning)\n\(focus.surah.displayName) \(focus.surah.id):\(focus.ayah.id)")
             }
         }
     }
@@ -5111,7 +5121,7 @@ struct WordMeaningSheet: View {
                                     }
                                     Spacer()
                                     Text(rule.arabicTitle)
-                                        .font(.subheadline)
+                                        .arabicName(.subheadline)
                                         .foregroundColor(rule.color)
                                 }
                             }
@@ -5232,7 +5242,7 @@ struct WordMeaningSheet: View {
                     Spacer(minLength: 0)
                     if !note.arabicTerm.isEmpty {
                         Text(note.arabicTerm)
-                            .font(.subheadline)
+                            .arabicName(.subheadline)
                             .foregroundColor(.secondary)
                     }
                 }
@@ -5242,8 +5252,7 @@ struct WordMeaningSheet: View {
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
-                Text(note.detail)
-                    .font(.caption)
+                QuotedArabicText(note.detail, .caption)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 1)
@@ -5576,7 +5585,7 @@ struct RiwayahWordSheet: View {
 
                         actionButton(String(localized: "Copy"), system: "doc.on.doc") {
                             settings.hapticFeedback()
-                            UIPasteboard.general.string = "\(word)\n\(surah.displayName) \(surah.id):\(ayah.id)"
+                            AppClipboard.copy("\(word)\n\(surah.displayName) \(surah.id):\(ayah.id)")
                         }
                     }
                     .padding(.top, 4)
@@ -5602,7 +5611,7 @@ struct RiwayahWordSheet: View {
                                             .fontWeight(.medium)
                                         Spacer()
                                         Text(entry.arabic)
-                                            .font(.subheadline)
+                                            .arabicName(.subheadline)
                                             .foregroundColor(entry.color)
                                     }
                                     let description = entry.longDescription.isEmpty

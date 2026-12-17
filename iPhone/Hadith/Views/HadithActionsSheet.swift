@@ -230,7 +230,7 @@ struct HadithActionsSheet: View {
                 Button(role: .destructive) {
                     settings.hapticFeedback()
                     withAnimation(.easeInOut) {
-                        userData.removeNote(slug: book.slug, idInBook: hadith.idInBook)
+                        userData.removeNoteWithUndo(slug: book.slug, idInBook: hadith.idInBook)
                     }
                 } label: {
                     Label("Remove Note", systemImage: "minus.circle")

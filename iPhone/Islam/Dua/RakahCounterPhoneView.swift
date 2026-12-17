@@ -413,11 +413,20 @@ struct RakahCounterPhoneView: View {
                 headline: String(localized: "If one of you is unsure in his prayer and does not know whether he has prayed three or four, let him cast aside the doubt and build on what he is sure of."),
                 source: String(localized: "Sahih Muslim 571"),
                 message: hasDepthCamera
-                    ? String(localized: "Lay your phone face up on the floor where your chest comes down in sujood. Its Face ID camera measures how close you are, and every two sujood make one rakah. The screen stays dark and silent.")
-                    : String(localized: "This iPhone has no Face ID camera to notice your sujood, so the screen is a large, dark counter: tap anywhere on it after each rakah.")
+                    ? String(localized: "Lay your phone face up on the floor where your chest comes down in sujood. Its Face ID camera measures how close you are, and every two sujood make one rakah. The screen stays dark and silent.").namingThisDevice
+                    : String(localized: "This iPhone has no Face ID camera to notice your sujood, so the screen is a large, dark counter: tap anywhere on it after each rakah.").namingThisDevice
             ))
 
-            Section(header: ResourceSectionHeader(String(localized: "RAKAHS"), icon: "number")) {
+            InPicturesSection {
+                NavigationLink(destination: LazyDestination { PrayerPicturesView(rakahs: target) }) {
+                    PictureDoorLabel(title: String(localized: "The Prayer in Pictures"),
+                                     caption: String(localized: "The shape of a prayer, the seven parts of sujood, and what to do when you forget")) {
+                        PrayerLinePlate()
+                    }
+                }
+            }
+
+            Section(header: ResourceSectionHeader(String(localized: "RAKAHS"), icon: "123.rectangle")) {
                 HStack(spacing: 10) {
                     ForEach(Self.targets, id: \.self) { count in
                         targetButton(count)
@@ -440,7 +449,7 @@ struct RakahCounterPhoneView: View {
                         .frame(maxWidth: .infinity)
                 }
             } footer: {
-                Text("Press Start, lay the phone down and stand at your place. A red glow at the edges means it is not ready yet; one green pulse and it is counting.")
+                Text(String(localized: "Press Start, lay the phone down and stand at your place. A red glow at the edges means it is not ready yet; one green pulse and it is counting.").namingThisDevice)
             }
 
             if let lastCount {
@@ -455,10 +464,10 @@ struct RakahCounterPhoneView: View {
                 // The rows' size, not the header's: on the Section it shrank the header too.
                 Group {
                     if hasDepthCamera {
-                        Text("Put the phone a little in front of where your knees will be, so your chest comes down over it.")
-                        Text("A sujood counts when your body stays over the phone for about a second. The number changes as you rise from the second sujood.")
+                        Text(String(localized: "Put the phone a little in front of where your knees will be, so your chest comes down over it.").namingThisDevice)
+                        Text(String(localized: "A sujood counts when your body stays over the phone for about a second. The number changes as you rise from the second sujood.").namingThisDevice)
                         Text("It shows when the tashahhud comes and when you are in the last rakah. Sujood as-sahw at the end adds nothing.")
-                        Text("Lifting the phone pauses the count until you put it down again.")
+                        Text(String(localized: "Lifting the phone pauses the count until you put it down again.").namingThisDevice)
                         Text("Only distance is measured. No picture is taken, saved or sent.")
                     }
                     Text("Correct a miss with the minus and plus at the bottom of the screen.")
@@ -663,8 +672,8 @@ private struct RakahCounterPrayingView: View {
     private var captionText: Text {
         if isWaiting {
             switch counter.phase {
-            case .notFlat: return Text("Lay the phone face up on the floor, where your chest comes down in sujood")
-            case .blocked: return Text("Stand back so nothing is over the phone")
+            case .notFlat: return Text(String(localized: "Lay the phone face up on the floor, where your chest comes down in sujood").namingThisDevice)
+            case .blocked: return Text(String(localized: "Stand back so nothing is over the phone").namingThisDevice)
             case .settling, .counting: return Text("Getting ready")
             }
         }

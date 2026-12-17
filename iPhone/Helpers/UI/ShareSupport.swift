@@ -314,13 +314,13 @@ struct ShareCopyMenu: View {
 
         Button {
             Settings.shared.hapticFeedback()
-            UIPasteboard.general.string = text
+            AppClipboard.copy(text)
         } label: { Label("Copy Text", systemImage: "doc.on.doc") }
 
         if let image {
             Button {
                 Settings.shared.hapticFeedback()
-                UIPasteboard.general.image = image
+                AppClipboard.copy(image)
             } label: { Label("Copy Image", systemImage: "doc.on.doc.fill") }
         }
     }

@@ -15,6 +15,10 @@ English tafsir, the duas' and dhikr's meanings, the 99 Names' meanings and expla
 and the word-by-word meanings. The Arabic is always beside them. Other languages would need a published
 translation chosen for each, never a machine one.
 
+The Quran has them since 2026-12-15: a published translation in 63 languages, fetched when it is chosen, and the
+reader's own chosen for a new reader by itself (Design Grammar, section 12). A new interface language needs a first
+translation in `QuranTranslation.all`; `QuranTranslationTests` fails without one.
+
 Outside English the app says so (2026-11-24, Abu: "say it only supports English clearly"; `EnglishOnly` in
 ArticleDesign.swift): each of those resources' tiles carries "EN" in its corner and its row an "English
 only" tag (`IslamDestination.readsEnglishOnly`, the resource's own since the sections were redrawn on

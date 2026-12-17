@@ -182,11 +182,10 @@ struct NowPlayingView: View {
         }
         return
             AnyView(
-                Section(header: Text("NOW PLAYING")) {
-                    VStack(spacing: 8) {
-                        playerRow(isPlaying: nowPlaying.isPlaying)
-                    }
-                    .transition(.opacity)
+                Section {
+                    playerRow(isPlaying: nowPlaying.isPlaying)
+                        .listRowInsets(EdgeInsets(top: 6, leading: 10, bottom: 8, trailing: 8))
+                        .transition(.opacity)
                 }
             )
         #endif
@@ -266,7 +265,7 @@ struct NowPlayingView: View {
         #endif
 
         Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-            .font(.title)
+            .font(WatchMetric.pick(.title, watch: .system(size: 26)))
             .foregroundColor(settings.accentColor.color)
             .contentShape(Rectangle())
             .onTapGesture {
@@ -553,21 +552,22 @@ struct NowPlayingView: View {
         // No animation at all under a host-driven size (`expandedOverride`): see `isExpanded`.
         .animation(expandedOverride == nil ? .easeInOut : nil, value: isExpanded)
         #else
-        VStack(alignment: .center, spacing: 6) {
-            titleBlock(expanded: false)
+        // What is playing and who recites it, the close button across from them, the transport under
+        // both: the card says what it is without a header over it.
+        VStack(spacing: 5) {
+            HStack(alignment: .top, spacing: 6) {
+                VStack(alignment: .leading, spacing: 0) {
+                    titleBlock(expanded: false)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 12) {
+                stopButton
+            }
+
+            HStack(spacing: 30) {
                 transportButtons(isPlaying: isPlaying)
             }
             .environment(\.layoutDirection, .leftToRight)
-            .font(.headline)
-            .padding(.top, 2)
-        }
-        .padding(4)
-        .overlay(alignment: .bottomTrailing) {
-            stopButton
-                .padding(.vertical, 4)
-                .padding(.trailing, -2)
         }
         .transition(.opacity)
         .animation(.easeInOut, value: nowPlaying.isPlaying)
@@ -744,8 +744,9 @@ struct NowPlayingView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 #else
-                .font(.caption)
-                .lineLimit(2)
+                .font(.system(.body, design: .rounded).weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 #endif
         }
 
@@ -763,9 +764,10 @@ struct NowPlayingView: View {
             }
             #else
             Text(reciter)
-                .font(.caption2)
+                .font(.footnote)
                 .foregroundColor(.secondary)
                 .lineLimit(1)
+                .minimumScaleFactor(0.8)
             #endif
         }
 
@@ -883,8 +885,23 @@ struct NowPlayingView: View {
             quranPlayer.stop()
         } label: {
             Image(systemName: "xmark.circle.fill")
+                #if os(watchOS)
+                .font(.system(size: 20))
+                .symbolRenderingMode(.hierarchical)
+                // A finger's target, without the card growing for it.
+                .padding(6)
+                .contentShape(Rectangle())
+                .padding(-6)
+                #else
                 .imageScale(.large)
+                #endif
         }
+        #if os(watchOS)
+        // The row has other controls: a plain List button would take the whole row's tap.
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .accessibilityLabel("Stop Playing")
+        #endif
         .tint(.secondary)
     }
 

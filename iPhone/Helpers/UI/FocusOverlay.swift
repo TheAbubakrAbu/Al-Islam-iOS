@@ -509,14 +509,14 @@ struct FocusOverlayHost: View {
                 settings.hapticFeedback()
                 // An image copies as an image; everything else copies its Arabic.
                 if let image = item.shareImage {
-                    UIPasteboard.general.image = image
+                    AppClipboard.copy(image)
                 } else {
-                    UIPasteboard.general.string = item.arabic
+                    AppClipboard.copy(item.arabic)
                 }
             } label: {
                 Label("Copy", systemImage: "doc.on.doc")
                     .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .conditionalGlassEffect()
             }
@@ -533,7 +533,7 @@ struct FocusOverlayHost: View {
             } label: {
                 Label(item.shareLabel, systemImage: "square.and.arrow.up")
                     .font(.subheadline.weight(.semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                     .contentShape(Rectangle())
                     .conditionalGlassEffect(useColor: 0.25)
             }
@@ -546,13 +546,16 @@ struct FocusOverlayHost: View {
                 } label: {
                     Image(systemName: "link")
                         .font(.subheadline.weight(.semibold))
-                        .frame(width: 48, height: 44)
+                        .frame(width: 48)
+                        .frame(minHeight: 44, maxHeight: .infinity)
                         .contentShape(Rectangle())
                         .conditionalGlassEffect()
                 }
                 .accessibilityLabel("Share Link")
             }
         }
+        // One height for the row, whichever label wraps.
+        .fixedSize(horizontal: false, vertical: true)
         .buttonStyle(.plain)
         .foregroundStyle(settings.accentColor.color)
     }
@@ -728,7 +731,10 @@ struct ActivityView: UIViewControllerRepresentable {
         // (AppReview.swift), whichever screen it was shared from. A cancelled one is nothing.
         let onComplete = onComplete
         vc.completionWithItemsHandler = { _, completed, _, _ in
-            if completed { AppReviewManager.shared.bank(.small) }
+            if completed {
+                AppReviewManager.shared.bank(.small)
+                UsageLog.count(.shared)
+            }
             onComplete?(completed)
         }
         return vc
@@ -751,7 +757,10 @@ func presentSystemShareSheet(items: [Any]) {
     controller.popoverPresentationController?.permittedArrowDirections = []
     // The same small win for the review prompt as a share from `ActivityView` above.
     controller.completionWithItemsHandler = { _, completed, _, _ in
-        if completed { AppReviewManager.shared.bank(.small) }
+        if completed {
+            AppReviewManager.shared.bank(.small)
+            UsageLog.count(.shared)
+        }
     }
     top.present(controller, animated: true)
 }

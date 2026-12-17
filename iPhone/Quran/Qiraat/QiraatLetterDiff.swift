@@ -106,12 +106,7 @@ enum QiraatLetterDiff {
         if displayText == fullText {
             var attributed = AttributedString(fullText)
             attributed.foregroundColor = base
-            for range in ranges {
-                guard let swiftRange = Range(range, in: fullText),
-                      let lo = AttributedString.Index(swiftRange.lowerBound, within: attributed),
-                      let hi = AttributedString.Index(swiftRange.upperBound, within: attributed), lo < hi else { continue }
-                attributed[lo..<hi].foregroundColor = tint
-            }
+            for range in ranges { Range(range, in: fullText).map { attributed.paint($0, of: fullText, tint) } }
             return attributed
         }
         var plain = AttributedString(displayText)
@@ -126,11 +121,8 @@ enum QiraatLetterDiff {
                                                                onto: displayText) else { return plain }
         let projectedNS = NSAttributedString(projected)
         projectedNS.enumerateAttribute(.foregroundColor, in: NSRange(location: 0, length: projectedNS.length)) { value, nsRange, _ in
-            guard let color = value as? UIColor, color != .label,
-                  let swiftRange = Range(nsRange, in: displayText),
-                  let lo = AttributedString.Index(swiftRange.lowerBound, within: plain),
-                  let hi = AttributedString.Index(swiftRange.upperBound, within: plain), lo < hi else { return }
-            plain[lo..<hi].foregroundColor = tint
+            guard let color = value as? UIColor, color != .label, let swiftRange = Range(nsRange, in: displayText) else { return }
+            plain.paint(swiftRange, of: displayText, tint)
         }
         return plain
     }

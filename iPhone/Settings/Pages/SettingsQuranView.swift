@@ -26,21 +26,12 @@ struct SettingsQuranView: View {
     private var includeEnglish: Binding<Bool> {
         Binding(
             get: {
-                settings.isHafsDisplay && (settings.showTransliteration || settings.showEnglishSaheeh || settings.showEnglishMustafa)
+                settings.isHafsDisplay && quranDisplay.showsAnyEnglish
             },
             set: { newValue in
                 // If not on Hafs, English settings don't apply (toggle is disabled in UI).
                 guard settings.isHafsDisplay else { return }
-                if newValue {
-                    // Ensure at least one English option is enabled so this toggle can stay on.
-                    if !(settings.showTransliteration || settings.showEnglishSaheeh || settings.showEnglishMustafa) {
-                        settings.showEnglishSaheeh = true
-                    }
-                } else {
-                    settings.showTransliteration = false
-                    settings.showEnglishSaheeh = false
-                    settings.showEnglishMustafa = false
-                }
+                quranDisplay.showsAnyEnglish = newValue
             }
         )
     }
@@ -62,6 +53,9 @@ struct SettingsQuranView: View {
     /// `-launchQuranSettingsEnglish` lands on the English Text subpage. DEBUG builds only.
     @State private var autoOpenEnglishText =
         ProcessInfo.processInfo.arguments.contains("-launchQuranSettingsEnglish")
+    /// `-launchQuranSettingsLanguages` lands on the Other Languages page. DEBUG builds only.
+    @State private var autoOpenLanguages =
+        ProcessInfo.processInfo.arguments.contains("-launchQuranSettingsLanguages")
     /// `-launchQuranSettingsReciters` lands on the reciter list, for verifying the legend dots and
     /// a partial reciter's coverage. DEBUG builds only.
     @State private var autoOpenReciters =
@@ -89,6 +83,7 @@ struct SettingsQuranView: View {
         #if os(iOS)
         if let standalonePage {
             quranPageDestination(standalonePage)
+                .toolbar { closeButton }
         } else {
             rootBody
         }
@@ -105,6 +100,7 @@ struct SettingsQuranView: View {
         // there as in the Settings tab.
         .debugPushDestination(isPresented: $autoOpenArabicText) { arabicTextDestination }
         .debugPushDestination(isPresented: $autoOpenEnglishText) { englishTextDestination }
+        .debugPushDestination(isPresented: $autoOpenLanguages) { TranslationLanguagesView() }
         .debugPushDestination(isPresented: $autoOpenReciters) { ReciterListView().environmentObject(settings) }
         .debugPushDestination(isPresented: $autoOpenSunnah) { SunnahRemindersView() }
         .debugPushDestination(isPresented: $autoOpenThemes) { ThemeHighlightsView() }
@@ -112,22 +108,28 @@ struct SettingsQuranView: View {
         #endif
         .navigationTitle("Quran Settings")
         #if os(iOS)
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                if presentedAsSheet {
-                    Button {
-                        settings.hapticFeedback()
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(.body.weight(.semibold))
-                    }
-                    .tint(settings.accentColor.color)
-                }
-            }
-        }
+        .toolbar { closeButton }
         #endif
     }
+
+    #if os(iOS)
+    /// The way out of this page (or the one sub-screen it stands for) when a reader opened it as a sheet.
+    @ToolbarContentBuilder
+    private var closeButton: some ToolbarContent {
+        ToolbarItem(placement: .navigationBarLeading) {
+            if presentedAsSheet {
+                Button {
+                    settings.hapticFeedback()
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                }
+                .tint(settings.accentColor.color)
+            }
+        }
+    }
+    #endif
 
     /// The reader layout a setting belongs to, for the four that only one layout reads (Abu, 2026-11-10:
     /// "hide/disable certain settings if on page compared to list"): Word by Word and the page and juz
@@ -209,10 +211,18 @@ struct SettingsQuranView: View {
                 Text("Mushaf Pages").tag(true)
             }
 
-            // The English Text page's own switch and rule: off Hafs there is no English to show.
-            SettingsToggle(String(localized: "Show English"), systemImage: "character.bubble.fill",
-                           chipTint: SettingsTint.quran, isOn: includeEnglish)
-                .disabled(!settings.isHafsDisplay)
+            if QuranTranslation.own != nil {
+                // A reader whose language has a translation: the meaning they read is this one, not the English.
+                NavigationLink(destination: LazyDestination { TranslationLanguagesView() }) {
+                    SettingsRowLabel(title: SettingsQuranPage.otherLanguages.title, systemImage: "character.bubble.fill",
+                                     tint: SettingsTint.quran, value: translationValue)
+                }
+            } else {
+                // The English Text page's own switch and rule: off Hafs there is no English to show.
+                SettingsToggle(String(localized: "Show English"), systemImage: "character.bubble.fill",
+                               chipTint: SettingsTint.quran, isOn: includeEnglish)
+                    .disabled(!settings.isHafsDisplay)
+            }
 
             SettingsToggle(String(localized: "Show Tajweed Colors"), systemImage: "paintbrush.pointed.fill",
                            chipTint: SettingsTint.quran, isOn: tajweedColorsShown)
@@ -220,11 +230,15 @@ struct SettingsQuranView: View {
         }
         #endif
 
-        Section(header: Text("READING")) {
+        Section(header: Text("READING").phoneHeader()) {
             quranPageLink(.recitation) { recitationDestination }
             quranPageLink(.readingView) { readingViewsDestination }
             quranPageLink(.arabicText) { arabicTextDestination }
             quranPageLink(.englishText) { englishTextDestination }
+            if offersLanguagesBelow {
+                // While one is chosen the caption says which, as Highlight Themes' does.
+                quranPageLink(.otherLanguages, caption: chosenLanguageName) { TranslationLanguagesView() }
+            }
             #if os(iOS)
             quranPageLink(.testMode) { QuranTestModeSettingsView() }
             #endif
@@ -249,7 +263,29 @@ struct SettingsQuranView: View {
         #endif
     }
 
+    /// The chosen translation, where it is in another language: an English one is English Text's.
+    private var chosenLanguageName: String? {
+        QuranTranslation.find(quranDisplay.quranTranslationID).flatMap { $0.isEnglish ? nil : $0.displayName }
+    }
+
+    /// The languages have their row under READING, unless the essentials above already hold it (the watch has
+    /// no essentials).
+    private var offersLanguagesBelow: Bool {
+        #if os(iOS)
+        return QuranTranslation.own == nil
+        #else
+        return true
+        #endif
+    }
+
     #if os(iOS)
+    /// The Translation row's value: the language the meaning is read in.
+    private var translationValue: String {
+        if let chosen = QuranTranslation.find(quranDisplay.quranTranslationID) { return chosen.languageInfo.displayName }
+        return quranDisplay.showEnglishSaheeh || quranDisplay.showEnglishMustafa
+            ? QuranLanguage.english.displayName : String(localized: "None")
+    }
+
     /// The Reciter row's value: the reciter's name without its style ("Muhammad Al-Minshawi" for
     /// "... (Murattal)"), which the reciters page shows in full.
     private var reciterValue: String {
@@ -294,6 +330,8 @@ struct SettingsQuranView: View {
         case .readingView: readingViewsDestination
         case .arabicText: arabicTextDestination
         case .englishText: englishTextDestination
+        case .englishTranslations: EnglishTranslationsView()
+        case .otherLanguages: TranslationLanguagesView()
         case .testMode: QuranTestModeSettingsView()
         case .highlightThemes: ThemeHighlightsView()
         case .sunnahReminders: SunnahRemindersView()
@@ -470,16 +508,16 @@ struct SettingsQuranView: View {
         Section {
             reciterSelection
         } header: {
-            Text("RECITER")
+            Text("RECITER").phoneHeader()
         } footer: {
             recitationCaption
         }
 
-        Section(header: Text("RECITATION")) {
+        Section(header: Text("RECITATION").phoneHeader()) {
             recitationEndingPicker
-            SettingsToggle(String(localized: "Highlight Words While Playing"),
-                           caption: String(localized: "Each word lights up as it is recited"),
-                           isOn: $quranDisplay.highlightPlayingWords)
+            SettingsPictureToggle(String(localized: "Highlight Words While Playing"),
+                                  caption: String(localized: "Each word lights up as it is recited"),
+                                  isOn: $quranDisplay.highlightPlayingWords, picture: .wordHighlight)
         }
     }
 
@@ -522,7 +560,13 @@ struct SettingsQuranView: View {
             // NOT behind Advanced (Abu, 2026-10-05: "show full surah details should not be in
             // advanced settings"): it changes what every row of the main surah list shows, which is
             // the first screen of the tab, so it belongs with the ordinary options.
-            SettingsToggle(String(localized: "Show Full Surah Details"), caption: String(localized: "Adds each surah's ayah count, pages and more to the surah list, not just its name."), isOn: $quranDisplay.showFullSurahRow)
+            // Over the list's own row for Al-Fatihah, which grows and shrinks with the switch.
+            VStack(alignment: .leading, spacing: 8) {
+                SettingsToggle(String(localized: "Show Full Surah Details"), caption: String(localized: "Adds each surah's ayah count, pages and more to the surah list, not just its name."), isOn: $quranDisplay.showFullSurahRow)
+                #if os(iOS)
+                SurahDetailsPreview()
+                #endif
+            }
 
             dailyCardsGroup
         }
@@ -530,7 +574,7 @@ struct SettingsQuranView: View {
 
     // Options that affect the in-surah reading screen.
     private var surahReadingSection: some View {
-        Section(header: Text("READING")) {
+        Section(header: Text("READING").phoneHeader()) {
             highlightAllahGroup
             pageAndJuzDividersGroup
             #if os(iOS)
@@ -586,11 +630,11 @@ struct SettingsQuranView: View {
     /// The list's alone, like the dividers; the hold menu says it in every layout.
     private var similarAyahCountsGroup: some View {
         let inList = ReaderLayout.list.isOnScreen(settings)
-        return SettingsToggle(String(localized: "Show Similar Ayah Counts"),
-                              caption: inList
-                                  ? String(localized: "Shows beside each ayah how many ayahs are worded like it, and in how many surahs.")
-                                  : ReaderLayout.list.elsewhereCaption,
-                              isOn: $quranDisplay.showSimilarAyahCounts)
+        return SettingsPictureToggle(String(localized: "Show Similar Ayah Counts"),
+                                     caption: inList
+                                         ? String(localized: "Shows beside each ayah how many ayahs are worded like it, and in how many surahs.")
+                                         : ReaderLayout.list.elsewhereCaption,
+                                     isOn: $quranDisplay.showSimilarAyahCounts, picture: .similarCounts)
             .disabled(!inList)
     }
     #endif
@@ -598,11 +642,11 @@ struct SettingsQuranView: View {
     /// The List's alone (`ReaderLayout`): a page is its own divider, and its chrome names the page and juz.
     private var pageAndJuzDividersGroup: some View {
         let inList = ReaderLayout.list.isOnScreen(settings)
-        return SettingsToggle(String(localized: "Show Page and Juz Dividers"),
-                              caption: inList
-                                  ? String(localized: "Draws a line in the list where each page of the printed mushaf and each juz begins.")
-                                  : ReaderLayout.list.elsewhereCaption,
-                              isOn: pageJuzDividers)
+        return SettingsPictureToggle(String(localized: "Show Page and Juz Dividers"),
+                                     caption: inList
+                                         ? String(localized: "Draws a line in the list where each page of the printed mushaf and each juz begins.")
+                                         : ReaderLayout.list.elsewhereCaption,
+                                     isOn: pageJuzDividers, picture: .pageDividers)
             .disabled(!inList)
     }
 
@@ -645,7 +689,7 @@ struct SettingsQuranView: View {
         Section {
             arabicVisibilityToggle
         } header: {
-            Text("ARABIC TEXT")
+            Text("ARABIC TEXT").phoneHeader()
         } footer: {
             if let note = arabicTextPagesNote {
                 Text(note)
@@ -746,13 +790,13 @@ struct SettingsQuranView: View {
             set: { settings.wordByWordInline = $0 }
         )
 
-        SettingsToggle(String(localized: "Word by Word"),
-                       caption: !inList
-                           ? ReaderLayout.list.elsewhereCaption
-                           : canRenderNow || !settings.showArabicText
-                               ? String(localized: "Sets each ayah out word by word, with every word's meaning and pronunciation beneath it.")
-                               : String(localized: "Hafs an Asim only"),
-                       isOn: inlineBinding)
+        SettingsPictureToggle(String(localized: "Word by Word"),
+                              caption: !inList
+                                  ? ReaderLayout.list.elsewhereCaption
+                                  : canRenderNow || !settings.showArabicText
+                                      ? String(localized: "Sets each ayah out word by word, with every word's meaning and pronunciation beneath it.")
+                                      : String(localized: "Hafs an Asim only"),
+                              isOn: inlineBinding, picture: .wordByWord)
             .disabled(!canRenderNow || !inList)
             .onChange(of: settings.wordByWordInline) { enabled in
                 if !enabled && !settings.wordByWordMeanings { WordByWordStore.shared.unload() }
@@ -773,7 +817,7 @@ struct SettingsQuranView: View {
 
     private var arabicVisibilityToggle: some View {
         SettingsToggle(String(localized: "Show Arabic"), isOn: $quranDisplay.showArabicText)
-            .disabled(!settings.showTransliteration && !settings.showEnglishSaheeh && !settings.showEnglishMustafa)
+            .disabled(!quranDisplay.showsAnyEnglish && quranDisplay.quranTranslationID.isEmpty)
     }
 
     @ViewBuilder
@@ -838,11 +882,19 @@ struct SettingsQuranView: View {
     /// the riwayat on screen.
     @ViewBuilder
     private var tajweedFooter: some View {
+        #if os(watchOS)
+        // The printed mushafs' colors are the phone's (`QiraahTajweedStore`), and so is their legend: the
+        // wrist says why the switch is off, and nothing while it works.
+        if !settings.isHafsDisplay {
+            Text("On the watch, tajweed colors are for Hafs an Asim.")
+        }
+        #else
         if settings.showQiraahDetails {
             Text(settings.isHafsDisplay
                  ? String(localized: "Hafs an Asim colors every rule from the tajweed rule engine. The other qiraat and riwayat color words the way their own printed mushaf does, each with its own legend.")
                  : String(localized: "This riwayah colors words the way its printed mushaf does (differences from Hafs, idgham, imalah, ...). See its legend in Customize Tajweed Colors."))
         }
+        #endif
     }
 
     // The printed-mushaf (PDF) switch used to live here too; it is a reading MODE, so its only
@@ -1032,10 +1084,13 @@ struct SettingsQuranView: View {
 
                 // Only for readers who have the qiraat on screen: what the script choice is really
                 // choosing between, named by the ten rather than the twenty (both riwayat of a
-                // qiraah always mark wasl the same way - verified across all twenty texts).
+                // qiraah always mark wasl the same way - verified across all twenty texts). The phone's:
+                // it ran two screens of a 40 mm watch.
+                #if os(iOS)
                 if showQiraah {
                     SettingsCaption(Settings.waslNotationNote)
                 }
+                #endif
             }
             .padding(.vertical, 2)
         }
@@ -1072,11 +1127,11 @@ struct SettingsQuranView: View {
     @ViewBuilder
     private var fitPageControls: some View {
         let inPages = ReaderLayout.pages.isOnScreen(settings)
-        SettingsToggle(String(localized: "Fit Page to Screen"),
-                       caption: inPages
-                           ? String(localized: "Each page as printed, as large as fits")
-                           : ReaderLayout.pages.elsewhereCaption,
-                       isOn: $quranDisplay.mushafFitPage)
+        SettingsPictureToggle(String(localized: "Fit Page to Screen"),
+                              caption: inPages
+                                  ? String(localized: "Each page as printed, as large as fits")
+                                  : ReaderLayout.pages.elsewhereCaption,
+                              isOn: $quranDisplay.mushafFitPage, picture: .fitPage)
             .disabled(!inPages)
 
             // An @AppStorage flip that changes the READER's page layout behind this sheet. It used to
@@ -1085,11 +1140,11 @@ struct SettingsQuranView: View {
             // `page-mode-chrome-bands`). Every switch is a `SettingsToggle` now: its write is flagged
             // and the pager strips the animation from it (`ignoresSettingsPageAnimation`), so this
             // row animates the sheet like its neighbours while the reader animates its own spread change.
-        SettingsToggle(String(localized: "Two-Page Spread"),
-                       caption: inPages
-                           ? String(localized: "Facing pages whenever the screen is wide")
-                           : ReaderLayout.pages.elsewhereCaption,
-                       isOn: $quranDisplay.mushafTwoPageSpread)
+        SettingsPictureToggle(String(localized: "Two-Page Spread"),
+                              caption: inPages
+                                  ? String(localized: "Facing pages whenever the screen is wide")
+                                  : ReaderLayout.pages.elsewhereCaption,
+                              isOn: $quranDisplay.mushafTwoPageSpread, picture: .twoPages)
             .disabled(!inPages)
     }
     #endif
@@ -1124,7 +1179,10 @@ struct SettingsQuranView: View {
             }
             #endif
 
+            // The phone's: on the wrist the choice names itself, and this ran eight lines under it.
+            #if os(iOS)
             SettingsCaption(settings.waslSignStyle.detail)
+            #endif
         }
         .disabled(!settings.showArabicText)
     }
@@ -1236,9 +1294,18 @@ struct SettingsQuranView: View {
             includeEnglishToggle
             englishDisplayToggles
         } header: {
-            Text("ENGLISH TEXT")
+            Text("ENGLISH TEXT").phoneHeader()
         } footer: {
             englishTextFooter
+        }
+
+        // Right under the two it adds to, not in a More Options at the end: the SIZE block between would put
+        // it a screen away.
+        Section {
+            quranPageLink(.englishTranslations,
+                          caption: QuranTranslation.englishSummary(chosen: QuranTranslation.find(quranDisplay.quranTranslationID))) {
+                EnglishTranslationsView()
+            }
         }
 
         if englishSizeApplies {
@@ -1248,13 +1315,20 @@ struct SettingsQuranView: View {
         }
     }
 
-    /// The ENGLISH TEXT section's footer: the riwayah scope for readers who have the riwayat on
-    /// screen, then the note a Pages reader needs (`englishTextPagesNote`).
+    /// The ENGLISH TEXT section's footer: why the two translations are the recommended ones, the riwayah
+    /// scope for readers who have the riwayat on screen, then the note a Pages reader needs
+    /// (`englishTextPagesNote`).
     @ViewBuilder
     private var englishTextFooter: some View {
         let pagesNote = englishTextPagesNote
-        if settings.showQiraahDetails || pagesNote != nil {
+        let listsTranslations = settings.isHafsDisplay && includeEnglish.wrappedValue
+        if listsTranslations || settings.showQiraahDetails || pagesNote != nil {
             VStack(alignment: .leading, spacing: 6) {
+                // Abu, 2026-12-16: "I recommend the two we have in the app ... both are good and using them
+                // both together complement each other perfectly".
+                if listsTranslations {
+                    Text("Both translations are recommended, and they complement each other: Saheeh International for what the ayah says, the Clear Quran for what it means.")
+                }
                 if settings.showQiraahDetails {
                     Text("Transliteration, translations, and all English text apply only to default Hafs an Asim. For other riwayat, only the Arabic text is shown.")
                 }
@@ -1265,9 +1339,9 @@ struct SettingsQuranView: View {
         }
     }
 
+    /// The size is the other language's too: it is set like the English.
     private var englishSizeApplies: Bool {
-        settings.isHafsDisplay && includeEnglish.wrappedValue
-            && (settings.showTransliteration || settings.showEnglishSaheeh || settings.showEnglishMustafa)
+        settings.isHafsDisplay && (quranDisplay.showsAnyEnglish || !quranDisplay.quranTranslationID.isEmpty)
     }
 
     private var includeEnglishToggle: some View {
@@ -1279,15 +1353,20 @@ struct SettingsQuranView: View {
     private var englishDisplayToggles: some View {
         if settings.isHafsDisplay && includeEnglish.wrappedValue {
             SettingsToggle(String(localized: "Show Transliteration"), isOn: $quranDisplay.showTransliteration)
-                .disabled(!settings.showArabicText && !settings.showEnglishSaheeh && !settings.showEnglishMustafa)
+                .disabled(!settings.showArabicText && !settings.showEnglishSaheeh && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
                 .settingsDependent()
 
-            SettingsToggle(String(localized: "Show English Translation"), caption: String(localized: "Saheeh International"), isOn: $quranDisplay.showEnglishSaheeh)
-                .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishMustafa)
+            // Named, and told apart by what each is good at: both used to be called Show English Translation.
+            SettingsToggle(String(localized: "Saheeh International"),
+                           caption: String(localized: "More literal: close to the wording of the Arabic."),
+                           isOn: $quranDisplay.showEnglishSaheeh)
+                .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishMustafa && quranDisplay.quranTranslationID.isEmpty)
                 .settingsDependent()
 
-            SettingsToggle(String(localized: "Show English Translation"), caption: String(localized: "Clear Quran (Mustafa Khattab)"), isOn: $quranDisplay.showEnglishMustafa)
-                .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishSaheeh)
+            SettingsToggle(String(localized: "Clear Quran (Mustafa Khattab)"),
+                           caption: String(localized: "Explains more: what the ayah means, in clear English."),
+                           isOn: $quranDisplay.showEnglishMustafa)
+                .disabled(!settings.showArabicText && !settings.showTransliteration && !settings.showEnglishSaheeh && quranDisplay.quranTranslationID.isEmpty)
                 .settingsDependent()
         }
     }
@@ -1299,11 +1378,11 @@ struct SettingsQuranView: View {
             QuranReadingPreview(englishSize: liveEnglishSize)
                 .onChange(of: quranDisplay.englishFontSize) { _ in liveEnglishSize = nil }
 
-            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: 10...20,
+            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: Settings.quranEnglishSizeRange,
                            sample: nil,
                            onLiveChange: { liveEnglishSize = $0 })
             #else
-            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: 10...20,
+            FontSizeSlider(String(localized: "English Font Size"), value: $quranDisplay.englishFontSize, in: Settings.quranEnglishSizeRange,
                            sample: Settings.englishSizeSample)
             #endif
 
@@ -1511,6 +1590,7 @@ struct FavoritesView: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @State private var editMode: EditMode = .inactive
+    @State private var confirmingDeleteAll = false
 
     let type: FavoriteType
 
@@ -1579,9 +1659,13 @@ struct FavoritesView: View {
                 if !isListEmpty {
                     Button("Delete All") {
                         settings.hapticFeedback()
-                        confirmDeleteAll()
+                        confirmingDeleteAll = true
                     }
                     .foregroundColor(.red)
+                    // Held, like every erase nothing brings back (`holdToConfirm`): one tap used to empty the
+                    // list, notes and highlights included (2026-12-13).
+                    .holdToConfirm(String(localized: "Delete everything on this list?"), isPresented: $confirmingDeleteAll,
+                                   action: String(localized: "Delete All"), message: deleteAllMessage, perform: deleteAll)
                 }
             }
             }
@@ -1625,17 +1709,9 @@ struct FavoritesView: View {
         }
     }
 
-    /// Asks first, as every removal of a saved mark does (`RemovalConfirmation`): one tap used to
-    /// empty the list, notes and highlights included (2026-12-13, with the Hadith editor's twin).
-    private func confirmDeleteAll() {
+    private var deleteAllMessage: String {
         let noted = type == .ayah && settings.bookmarkedAyahs.contains { !($0.note ?? "").isEmpty || $0.highlight != nil }
-        RemovalConfirmation.present(
-            title: String(localized: "Delete everything on this list?"),
-            message: noted ? String(localized: "Their notes and highlights are deleted too.") : String(localized: "This cannot be undone."),
-            confirmTitle: String(localized: "Delete All")
-        ) {
-            deleteAll()
-        }
+        return noted ? String(localized: "Their notes and highlights are deleted too.") : String(localized: "This cannot be undone.")
     }
 
     private func deleteAll() {
@@ -1714,6 +1790,9 @@ extension SettingsSearchEntry {
         .init(title: "Riwayah & Qiraat", path: "Quran Settings → Arabic Text → More Options", keywords: "hafs warsh qaloon riwayah qiraat ahruf readings", destination: .quranPage(.arabicTextMore)),
         .init(title: "Test Mode", path: "Quran Settings → Test Mode", keywords: "test memorize memorization hifz hide text recite from memory quiz check reveal tap ayah", destination: .quranPage(.testMode)),
         .init(title: "Transliteration & English Translations", path: "Quran Settings → English Text", keywords: "saheeh international mustafa khattab translation english transliteration", destination: .quranPage(.englishText)),
+        .init(title: "More English Translations", path: "Quran Settings → English Text", keywords: "english translation download fetch online hilali khan noble quran yusuf ali pickthall rowwad mubarakpuri literal recommended footnotes", destination: .quranPage(.englishTranslations)),
+        .init(title: "Quran in Other Languages", path: "Quran Settings → Other Languages", keywords: "translation language languages urdu french turkish indonesian bangla bengali spanish german russian persian farsi hindi tamil malay chinese somali swahili hausa bosnian albanian uzbek kurdish pashto tafsir meaning quranenc", destination: .quranPage(.otherLanguages)),
+        .init(title: "Translation Audio", path: "Quran Settings → Reciters", keywords: "translation audio voice read aloud listen language urdu french english spoken meaning reciter arabic first", destination: .reciters),
         .init(title: "English Font Size", path: "Quran Settings → English Text", keywords: "english font size translation slider system device", destination: .quranPage(.englishText)),
         .init(title: "Highlight Themes (Color-Coded Passages)", path: "Quran Settings → Highlight Themes", keywords: "thematic highlighting colors legend passages sections topics wash lit themes browse by theme tilawa", destination: .quranPage(.highlightThemes)),
         .init(title: "Sunnah Reminders", path: "Quran Settings → Sunnah Reminders", keywords: "al-kahf friday al-mulk sleep muawwidhat reminder notification", destination: .quranPage(.sunnahReminders)),
@@ -1750,23 +1829,21 @@ private struct QiraahReciterSectionHeader: View {
             CountPill(count: count)
         }
         #else
-        HStack(spacing: 6) {
-            if arabicTitle {
-                Text(arabic)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-            } else {
-                Text(title)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.75)
-
-                arabicLine
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.65)
+        // Both names need the whole line here ("Al-Duri an Abi 'Amr" and its Arabic), so the Arabic one
+        // sits under the other. Beside each other they wrapped to two lines each.
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 6) {
+                Text(arabicTitle ? arabic : title)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                CountPill(count: count)
             }
-            Spacer(minLength: 0)
 
-            CountPill(count: count)
+            if !arabicTitle {
+                arabicLine
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
         }
         #endif
     }
@@ -1774,8 +1851,8 @@ private struct QiraahReciterSectionHeader: View {
     private var arabicTitle: Bool { AppLanguage.isArabicScript && !arabic.isEmpty }
 
     private var arabicLine: some View {
-        Text("- \(arabic)")
-            .font(.caption)
+        Text(verbatim: arabic)
+            .arabicName(WatchMetric.pick(.caption, watch: .footnote))
             .foregroundStyle(.secondary)
             .padding(.vertical, 2)
     }
@@ -1801,8 +1878,8 @@ private struct QiraahGroupSectionHeader: View {
     }
 
     private var arabicLine: some View {
-        Text("- \(teacherArabic)")
-            .font(.caption)
+        Text(verbatim: teacherArabic)
+            .arabicName(WatchMetric.pick(.caption, watch: .footnote))
             .foregroundStyle(.secondary)
             .padding(.vertical, 2)
     }
@@ -1823,24 +1900,14 @@ private struct QiraahGroupSectionHeader: View {
             riwayatPill
         }
         #else
-        HStack(spacing: 6) {
-            title
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-
-            if !arabicTitle {
-                arabicLine
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.65)
-            }
-
-            Spacer(minLength: 0)
-
-            riwayatPill
-        }
+        // The name alone: its riwayat are the next two headers, so the pill that counts them
+        // ("1 riwayah", broken into syllables on this screen) says nothing here.
+        title
+            .fixedSize(horizontal: false, vertical: true)
         #endif
     }
 
+    #if os(iOS)
     private var riwayatPill: some View {
         Text(riwayahCount == 1 ? String(localized: "\(riwayahCount) riwayah") : String(localized: "\(riwayahCount) riwayat"))
             .textCase(nil)
@@ -1851,6 +1918,7 @@ private struct QiraahGroupSectionHeader: View {
             .padding(.vertical, 4)
             .contentSurface()
     }
+    #endif
 }
 
 private struct MurattalSectionHeader: View {
@@ -2017,6 +2085,103 @@ struct ReciterListView: View {
         }
     }
     #endif
+
+    // MARK: The meaning read aloud
+
+    private var translationVoice: TranslationVoice? { TranslationVoice.find(quranDisplay.translationVoiceID) }
+
+    private var chosenVoice: Binding<String> {
+        Binding(get: { quranDisplay.translationVoiceID }, set: { id in
+            guard id != quranDisplay.translationVoiceID else { return }
+            settings.hapticFeedback()
+            withSettingsPageAnimation { quranDisplay.translationVoiceID = id }
+        })
+    }
+
+    @ViewBuilder
+    private var voiceChoices: some View {
+        Text("Arabic Only").tag("")
+        if let suggested = TranslationVoice.suggested {
+            Section { Text(suggested.languageName).tag(suggested.id) }
+        }
+        Section {
+            ForEach(TranslationVoice.all.filter { $0 != TranslationVoice.suggested }) { voice in
+                Text(voice.languageName).tag(voice.id)
+            }
+        }
+    }
+
+    #if os(iOS)
+    /// The same choice in the bar: the page opens scrolled to the reciter who recites now, with the section
+    /// far above him, so the language would be somewhere nobody looks.
+    private var translationAudioMenu: some View {
+        Menu {
+            Section("Translation Audio") {
+                Picker("Language", selection: chosenVoice) { voiceChoices }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+            }
+        } label: {
+            Image(systemName: "globe")
+        }
+        .fixedMenuOrder()
+        .tint(settings.accentColor.color)
+        .accessibilityLabel("Translation Audio")
+        .accessibilityValue(translationVoice?.languageName ?? String(localized: "Arabic Only"))
+    }
+    #endif
+
+    /// The language picker over the reciters (Abu, 2026-12-15: "put a language picker at the top allowing us
+    /// to change language"): a reciter recites the Arabic, and with a language chosen here each ayah's meaning
+    /// is read after it. "Translation", never "recitation": the Quran is recited in Arabic.
+    private var translationAudioSection: some View {
+        Section {
+            Picker(selection: chosenVoice) {
+                voiceChoices
+            } label: {
+                SettingsControlLabel(title: String(localized: "Language"),
+                                     caption: String(localized: "Hear each ayah's meaning read aloud."))
+            }
+            #if os(iOS)
+            .pickerStyle(.menu)
+            #endif
+            .tint(settings.accentColor.color)
+
+            if let voice = translationVoice {
+                SettingsToggle(String(localized: "Recite the Arabic First"),
+                               caption: String(localized: "Each ayah is recited, then its meaning is read. Off plays the meaning alone."),
+                               isOn: $quranDisplay.translationVoiceArabicFirst)
+
+                // The words being heard, on screen: only where the app has that very text, and it is not
+                // the one already showing.
+                if let text = QuranTranslation.find(voice.textID ?? ""), quranDisplay.quranTranslationID != text.id {
+                    Button {
+                        settings.hapticFeedback()
+                        QuranTranslationStore.shared.choose(text)
+                    } label: {
+                        Text("Show This Translation While Reading")
+                            .font(WatchMetric.pick(Font.body, watch: Font.caption2))
+                            .foregroundColor(settings.accentColor.color)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                }
+            }
+        } header: {
+            Text("TRANSLATION AUDIO").phoneHeader()
+        } footer: {
+            if let voice = translationVoice {
+                let streamed = Text("\(voice.detail). It is streamed, so it needs a connection.")
+                // A reciter of whole surahs alone: with a meaning after each ayah, a surah too is Al-Minshawi's.
+                if quranDisplay.translationVoiceArabicFirst,
+                   settings.resolvedSelectedReciterIgnoringRandom()?.defaultToMinshawi == true {
+                    streamed + Text(verbatim: " ") + Text("Ayahs default to \(Reciter.minshawiAyahFallbackName).")
+                } else {
+                    streamed
+                }
+            }
+        }
+    }
 
     private var qiraahChangeDialogTitle: String {
         pendingRequestedQiraahIsUnsupported ? String(localized: "Qiraah Text Not Supported") : String(localized: "Change Quran Text?")
@@ -2717,6 +2882,27 @@ struct ReciterListView: View {
         }
     }
 
+    #if os(watchOS)
+    private func watchQiraatToggle(_ title: LocalizedStringKey, open: Bool) -> some View {
+        HStack(spacing: WatchScreen.chipGap) {
+            AccentIconChip(systemImage: "character.book.closed.fill.ar")
+
+            Text(title)
+                .font(.caption2)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            Image(systemName: "chevron.down")
+                .font(.system(size: 10, weight: .semibold))
+                .foregroundColor(.secondary)
+                .rotationEffect(.degrees(open ? 180 : 0))
+                .accessibilityHidden(true)
+        }
+        .foregroundColor(settings.accentColor.color)
+        .contentShape(Rectangle())
+    }
+    #endif
+
     private func searchResultsBanner() -> some View {
         HStack(spacing: 10) {
             Text(searchResultTitle)
@@ -2909,6 +3095,7 @@ struct ReciterListView: View {
         ScrollViewReader { scrollProxy in
             List {
                 Group {
+                if !isSearchingReciters { translationAudioSection }
                 #if os(iOS)
                 Section {
                     reciterTypeLegend
@@ -3107,55 +3294,26 @@ struct ReciterListView: View {
                         }
                     }
                     #else
+                    // The readings' own story is the two pages these rows open. Told here it was four
+                    // screens of text in the middle of a list of names.
                     if settings.showQiraahDetails {
-                        Section {
+                        Section(header: Text("OTHER QIRAAT"), footer: Text("All reciters below are available only for full surahs. Play Ayahs is unsupported for other qiraat.")) {
                             convertToHafsDialog(on: Button {
                                 settings.hapticFeedback()
                                 hideQiraahDetails()
                             } label: {
-                                HStack {
-                                    Label("Hide Other Qiraat Reciters", systemImage: "character.book.closed.fill.ar")
-
-                                    Spacer()
-
-                                    Image(systemName: "chevron.up")
-                                }
-                                .foregroundColor(settings.accentColor.color)
+                                watchQiraatToggle("Hide Other Qiraat Reciters", open: true)
                             })
-                        }
-                        
-                        Section(header: Text("ABOUT QIRAAT"), footer: Text("Play Ayahs is unsupported for other qiraat. For full surahs, you can choose reciters by riwayah. If you play a surah while viewing a different qiraah on screen, the reciter may be in another riwayah, so the audio may not match the text you see. For beginners, staying with Hafs an Asim for both reading and listening is recommended.")) {
-                            Text("""
-                            The Quran was revealed by Allah in seven Ahruf (modes) to make recitation easy for the Muslims. From these, the 10 Qiraat (recitations) were preserved, where they are all mass-transmitted and authentically traced back to the Prophet ﷺ through unbroken chains of narration.
-
-                            The Qiraat are not different Qurans; they are different prophetic ways of reciting the same Quran, letter for letter, word for word, agreeing in meaning and message, never contradicting one another.
-
-                            To learn more about the 7 Ahruf and the 10 Qiraat, see below and in Al-Islam View > Islamic Pillars and Basics.
-                            """)
-                            .font(.subheadline)
-                            .foregroundColor(.primary)
 
                             NavigationLink(destination: LazyDestination { AhrufView() }) {
-                                Text("The 7 Ahruf (Modes)")
+                                WatchIndexRow(String(localized: "The 7 Ahruf (Modes)"), systemImage: "7.circle.fill")
                             }
-                            .font(.subheadline)
 
                             NavigationLink(destination: LazyDestination { QiraatView() }) {
-                                Text("The 10 Qiraat (Recitations)")
+                                WatchIndexRow(String(localized: "The 10 Qiraat (Recitations)"), systemImage: "10.circle.fill")
                             }
-                            .font(.subheadline)
-
-                            Text("**All recitations above are *Hafs an Asim*, the most common and widespread Qiraah in the world today.**")
-                                .font(.subheadline)
-                                .foregroundColor(.primary)
-                                .padding(.top, 4)
-
-                            Text("All reciters below are available only for full surahs. Play Ayahs is unsupported for other qiraat.")
-                                .font(.subheadline)
-                                .foregroundColor(.secondary)
-                                .padding(.top, 4)
                         }
-                        
+
                         qiraahGroupedReciterSections
                     } else {
                         Section {
@@ -3165,14 +3323,7 @@ struct ReciterListView: View {
                                     settings.showQiraahDetails = true
                                 }
                             } label: {
-                                HStack {
-                                    Label("Show Other Qiraat Reciters", systemImage: "character.book.closed.fill.ar")
-                                    
-                                    Spacer()
-                                    
-                                    Image(systemName: "chevron.down")
-                                }
-                                .foregroundColor(settings.accentColor.color)
+                                watchQiraatToggle("Show Other Qiraat Reciters", open: false)
                             }
                         }
                     }
@@ -3184,6 +3335,9 @@ struct ReciterListView: View {
             .navigationTitle("Select Reciter")
             #if os(iOS)
             .currentReciterSubtitle(settings.currentReciterDisplayName)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) { translationAudioMenu }
+            }
             // Applied BEFORE the bottom bar below it: bottom safe-area insets stack outward, so the inset
             // added first sits nearest the content and later ones go underneath it. With the bar first, the
             // Now Playing player landed UNDER it (Abu, 2026-10-07). The Quran tab's order is the same.
@@ -3195,7 +3349,7 @@ struct ReciterListView: View {
                     .background(Color.white.opacity(0.00001))
             }
             #elseif os(watchOS)
-            .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search reciters"))
+            .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
             #endif
             #if os(watchOS)
             // The watch has no floating bottom bar to order against, so it is styled here.
@@ -3389,14 +3543,14 @@ struct ReciterListView: View {
                         .foregroundColor(settings.accentColor.color)
                         .opacity(settings.reciter == Settings.randomReciterName ? 1 : 0)
                 }
-                .font(.subheadline)
-                .padding(.vertical, 4)
+                .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
+                .padding(.vertical, WatchMetric.pick(4, watch: 0))
                 
                 Text("A new reciter is chosen at random for every session.")
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 2)
+                    .padding(.vertical, WatchMetric.pick(2, watch: 0))
             }
         }
         .id(Settings.randomReciterName)
@@ -3666,7 +3820,7 @@ private struct ReciterRow: View, Equatable {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = reciter.displayNameWithEnglishQiraah
+                    AppClipboard.copy(reciter.displayNameWithEnglishQiraah)
                 } label: {
                     Label("Copy Name", systemImage: "doc.on.doc")
                 }
@@ -3799,42 +3953,59 @@ private struct WatchReciterRow: View {
     let onSelect: () -> Void
     let onToggleFavorite: () -> Void
 
+    /// The name, then a small line: its style ("Murattal"), which the names are stored with in
+    /// parentheses, and "Surahs only" for a reciter who has no ayahs of their own. That used to be a
+    /// sentence of four lines under each of them; choosing one still asks about exactly that first.
+    private var nameParts: (name: String, detail: String?) {
+        let full = reciter.name
+        var name = full
+        var details: [String] = []
+        if full.hasSuffix(")"), let open = full.lastIndex(of: "("), open != full.startIndex {
+            name = full[..<open].trimmingCharacters(in: .whitespaces)
+            details.append(String(full[full.index(after: open)...].dropLast()))
+        }
+        if !qiraah && reciter.defaultToMinshawi { details.append(String(localized: "Surahs only")) }
+        return (name, details.isEmpty ? nil : details.joined(separator: JoinSeparator.dot))
+    }
+
     var body: some View {
+        let parts = nameParts
         Button {
             onSelect()
         } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Button {
-                        settings.hapticFeedback()
-                        onToggleFavorite()
-                    } label: {
-                        Image(systemName: settings.isReciterFavorite(reciterID: reciter.id) ? "star.fill" : "star")
-                            .foregroundColor(settings.isReciterFavorite(reciterID: reciter.id) ? .yellow : accentColor.color)
-                    }
-                    .buttonStyle(.plain)
-
-                    Text(reciter.name)
-                        .font(.subheadline)
-                        .foregroundColor(isSelected ? accentColor.color : .primary)
-                        .multilineTextAlignment(.leading)
-
-                    Spacer()
-
-                    Image(systemName: "checkmark")
-                        .foregroundColor(accentColor.color)
-                        .opacity(isSelected ? 1 : 0)
+            HStack(spacing: 6) {
+                Button {
+                    settings.hapticFeedback()
+                    onToggleFavorite()
+                } label: {
+                    Image(systemName: settings.isReciterFavorite(reciterID: reciter.id) ? "star.fill" : "star")
+                        .font(.footnote)
+                        .foregroundColor(settings.isReciterFavorite(reciterID: reciter.id) ? .yellow : accentColor.color)
+                        .frame(width: 24, height: 30)
+                        .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
 
-                if !qiraah && reciter.defaultToMinshawi {
-                    Text("This reciter supports surahs only. Ayahs default to Minshawi (Murattal).")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 2)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(parts.name)
+                        .font(.caption2)
+                        .foregroundColor(isSelected ? accentColor.color : .primary)
+                    if let detail = parts.detail {
+                        Text(detail)
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundColor(accentColor.color)
                 }
             }
-            .padding(.vertical, 4)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }

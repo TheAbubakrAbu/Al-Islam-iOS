@@ -890,7 +890,7 @@ enum StressWalker {
                     s.displayQiraah = v
                     return v.isEmpty ? "Hafs" : v
                 }),
-                ("islamArabicFontFace", { let all = Settings.IslamArabicFace.allCases; let v = all[self.random.below(all.count)]; s.islamArabicFaceRaw = v.rawValue; return v.rawValue }),
+                ("islamArabicFontFace", { let all = Settings.IslamArabicFace.allCases; let v = all[self.random.below(all.count)]; s.islamArabicFace = v; return v.rawValue }),
                 ("launchTab", { let v = ["adhan", "quran", "hadith", "islam", "settings"][self.random.below(5)]; s.launchTabRaw = v; return v }),
             ]
             let (name, flip) = flips[random.below(flips.count)]
@@ -1506,6 +1506,13 @@ enum TransitionProbe {
         let walk = StressWalker.Walk(seed: 0, gap: 0.35, mix: .all, audio: false)
         var lines: [String] = []
         func write() { try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8) }
+        // `-transitionProbeHold <s>`: say READY, then wait that long before the first step, so a profiler
+        // started on that line (`Scripts/qa/profile.sh`) samples the script and nothing before it.
+        if let hold = value("-transitionProbeHold").flatMap(Double.init) {
+            lines.append("TRANSITIONS READY")
+            write()
+            try? await Task.sleep(nanoseconds: UInt64(hold * 1_000_000_000))
+        }
         for raw in script.split(separator: ";") {
             let step = raw.trimmingCharacters(in: .whitespaces)
             guard step.hasPrefix("m:") else {
@@ -1553,11 +1560,34 @@ enum TransitionProbe {
         case "mode":
             Settings.shared.quranPageMode.toggle()
             try? await Task.sleep(nanoseconds: 350_000_000)
+        case "settings":
+            NotificationCenter.default.post(name: Notification.Name("AlIslamDebugSettingsOpen"), object: arg)
+            try? await Task.sleep(nanoseconds: 350_000_000)
+        case "post":
+            // "post:<name>[:<argument>]": posts `AlIslamDebug<name>` to a DEBUG hook on the screen in
+            // front, for a state a walk cannot tap its way into (a reader's Select mode:
+            // `post:HadithSelect:2`, then `post:HadithSelect:bookmark`). Off the clock.
+            let parts = arg.split(separator: ":", maxSplits: 1).map(String.init)
+            NotificationCenter.default.post(name: Notification.Name("AlIslamDebug" + (parts.first ?? "")),
+                                            object: parts.count > 1 ? parts[1] : nil)
+            try? await Task.sleep(nanoseconds: 350_000_000)
         default:
             if verb == "tap" || verb == "double" { enableBridge() }
             await StressWalker.performScript(step, on: walk, gap: 0.35, firstStep: 0)
         }
     }
+
+    #if HAS_QURAN
+    /// The mushaf's pager on screen, wherever it sits under `root` (children, then what is presented).
+    private static func mushafPager(under root: UIViewController?) -> MushafPageViewController? {
+        guard let root else { return nil }
+        if let pager = root as? MushafPageViewController, pager.viewIfLoaded?.window != nil { return pager }
+        for child in root.children {
+            if let found = mushafPager(under: child) { return found }
+        }
+        return mushafPager(under: root.presentedViewController)
+    }
+    #endif
 
     private static func measure(name: String, step: String, on walk: StressWalker.Walk) async -> String {
         let (verb, rawArg) = split(step)
@@ -1582,6 +1612,22 @@ enum TransitionProbe {
             if let link = appLink(rawArg) { action = { AppLinkRouter.open(link); return true } }
         case "mode":
             action = { Settings.shared.quranPageMode.toggle(); return true }
+        case "settings":
+            // "settings:<page>": the page `-settingsOpen <page>` opens at launch, pushed on the Settings
+            // tab's stack mid-walk, so the push itself is on the clock (a tap needs the accessibility
+            // bridge, and the bridge changes what a list builds).
+            action = {
+                NotificationCenter.default.post(name: Notification.Name("AlIslamDebugSettingsOpen"), object: rawArg)
+                return true
+            }
+        #if HAS_QURAN
+        case "turn":
+            // "turn" / "turn:back": one page of the mushaf, by the pager's own arrow key action
+            // (the left arrow goes forward in every interface language).
+            if let pager = mushafPager(under: walk.keyWindow()?.rootViewController) {
+                action = { pager.onArrow(arg != "back"); return true }
+            }
+        #endif
         default:
             viaScript = true
         }
@@ -1596,6 +1642,7 @@ enum TransitionProbe {
         let recorder = Recorder()
         recorder.start()
         try? await Task.sleep(nanoseconds: 60_000_000)
+        _ = RenderCounter.drain()
         let mainBefore = ScrollProbe.mainThreadCPU(), processBefore = ScrollProbe.processCPU()
         let fired = CACurrentMediaTime()
         var did = true
@@ -1605,8 +1652,20 @@ enum TransitionProbe {
             await StressWalker.performScript(step, on: walk, gap: 0.05, firstStep: 0)
         }
 
-        // Quiet is three 100 ms windows in a row with the main thread under 8% busy; the transition
-        // ends where that run began.
+        // Quiet is six 100 ms windows in a row with the main thread under 8% busy; the transition
+        // ends where that run began. It was three, which ends inside waits the app makes on purpose
+        // and inside its animations, where the main thread idles while the render server draws:
+        // - a link: every tab pushes a linked page 0.35 s after the link arrives, a stack that has
+        //   to be popped first waits 0.4 s more, and a book opens its chapter 0.35 s after it appears;
+        // - a pop or a dismissal: the slide is 0.35 to 0.5 s, and the page under it is refreshed and
+        //   the page that left is torn down only when it ends.
+        // So a step recorded the whole road on some runs and only its first stretch on others (a
+        // `back` measured 60 ms or 230 ms, by chance), and the less work the first stretch did, the
+        // more often it was cut short (seen 2026-12-14: old code against new code, the stopwatch
+        // favoured the new). Any step that has not seen a busy window yet is watched for 0.8 s.
+        // The waits cost no main-thread time, so `main` is unchanged by them; `busy` includes them.
+        let quietWindows = 6
+        var sawWork = false
         var overhead = 0.0
         var spinner = false
         var windows = 0
@@ -1626,9 +1685,10 @@ enum TransitionProbe {
                     processAtEnd = windowProcess
                 }
                 quietRun += 1
-                if quietRun >= 3 { settled = true; break }
+                if quietRun >= quietWindows, sawWork || now - fired >= 0.8 { settled = true; break }
             } else {
                 quietRun = 0
+                sawWork = true
             }
             windows += 1
             if windows <= 2 {
@@ -1672,6 +1732,9 @@ enum TransitionProbe {
         fields.append(("spinner", spinner ? "1" : "0"))
         fields.append(("mem", String(format: "%.0f", MemoryFootprint.megabytes)))
         fields.append(("screen", walk.screenName().replacingOccurrences(of: " ", with: "_")))
+        // With `-renderCounter`: the counted bodies the step ran ("Label:n,...").
+        let bodies = RenderCounter.drain().replacingOccurrences(of: " ", with: "_")
+        if !bodies.isEmpty { fields.append(("bodies", bodies)) }
         return line()
     }
 

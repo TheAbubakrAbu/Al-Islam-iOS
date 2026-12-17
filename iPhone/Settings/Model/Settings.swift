@@ -1344,7 +1344,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "readingTestProgress", "readingTestPlacement", "readingTestMissed", "readingTestSpeedBest",
         "tajweedTestProgress", "tajweedTestPlacement", "tajweedTestMissed", "tajweedTestSpeedBest",
         "quranWordsProgress", "quranWordsPlacement", "quranWordsMissed", "quranWordsSpeedBest", "quranWordsKnown",
-        "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak",
+        "tajweedLessonsDone", "grammarLessonsDone", "letterQuizBestStreak", "letterQuizTallyData",
         // Where each dua collection was left, the Islam tab's favorites, and the reminders the user
         // wrote (the Sunnah presets' switches are preferences; a custom reminder is authored).
         "duaSessionProgressData", "favoriteIslamResources", "customReminders",
@@ -1389,6 +1389,10 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         "flightPendingAirport", "flightLastAirportQuestionAt", "flightDeclinedAirports",
         // The last Apple Weather reading for the sky (SkyWeather.swift): this place, this hour.
         "skyWeather",
+        // Which translation's text was fetched onto this device, when its version was last looked up, and whether
+        // the English still waits for it (QuranTranslations.swift). The choice itself is a preference; another
+        // device fetches its own.
+        "quranTranslationStamp", "quranTranslationCheckedAt", "quranTranslationReplacesEnglish",
         // Migrations and one-time seeds.
         "appGroupMirrorsSeeded.v1", "settings.explicitlySetKeys", "settings.didSeedExplicitKeys",
         // The one Help Shortcuts switch of before 2026-10-02, carried into `helpDoorsHidden` and
@@ -1467,11 +1471,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     private static let deviceOnlyStorageKeySet = Set(deviceOnlyStorageKeys)
 
     /// The Documents files that are the user's content: the journal, the saved reflections, the
-    /// activity log and the watch's mirrored days. A full erase deletes them (until 2026-09-21 it
+    /// activity log with the watch's mirrored days, and the record behind You in Numbers. A full erase deletes them (until 2026-09-21 it
     /// wiped only the defaults, and the activity streak survived "Erase Everything"), and the iCloud
     /// backup carries them (`CloudManifest.files` is this list).
     static let contentDocumentFiles: [String] = [
-        "journal.json", "reflections.json", "activity-log.json", "activity-log-watch.json",
+        "journal.json", "reflections.json", "activity-log.json", "activity-log-watch.json", "usage-log.json",
     ]
 
     /// Documents files a full erase deletes but the backup never carries: the Ask AI transcript
@@ -2959,6 +2963,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         // own printed mushaf instead - the exact print, nothing beta about it.
         // (All 12 beta riwayat ship their facsimile.) English pages stay English.
         if base == .arabic, displayBetaTextConsentNeeded { return .pdf }
+        // Nothing to set the page in: none is chosen, or its text is still on its way.
+        if base == .translation, otherTranslation == nil { return displayBetaTextConsentNeeded ? .pdf : .arabic }
         #endif
         return base
     }
@@ -3524,10 +3530,22 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     @Setting("showTransliteration") var showTransliteration: Bool = false
     @Setting("showEnglishSaheeh") var showEnglishSaheeh: Bool = true
     @Setting("showEnglishMustafa") var showEnglishMustafa: Bool = false
+    /// The translation in another language shown with the Arabic (`QuranTranslation.id`), "" for none
+    /// (Abu, 2026-12-15: "Add support for Quran other languages"). Its text is fetched when it is chosen.
+    @Setting("quranTranslationID") var quranTranslationID: String = ""
+    /// Which fetched text is on this device ("urdu_junagarhi 1.1.3"), "" while there is none. Written by
+    /// `QuranTranslationStore` alone; it is in the ayah rows' signature, so a text that arrives redraws them.
+    @Setting("quranTranslationStamp") var quranTranslationStamp: String = ""
+    /// The voice that reads the meaning aloud (`TranslationVoice.id`), "" for the Arabic recitation alone.
+    @Setting("translationVoiceID") var translationVoiceID: String = ""
+    /// With a voice chosen: each ayah's recitation first, then its meaning. Off, the meaning alone.
+    @Setting("translationVoiceArabicFirst") var translationVoiceArabicFirst: Bool = true
     @Setting("copyAyahArabic") var copyAyahArabic: Bool = true
     @Setting("copyAyahTransliteration") var copyAyahTransliteration: Bool = false
     @Setting("copyAyahEnglishSaheeh") var copyAyahEnglishSaheeh: Bool = false
     @Setting("copyAyahEnglishMustafa") var copyAyahEnglishMustafa: Bool = false
+    /// The share sheet's chip for the translation in another language. On: someone who chose one reads in it.
+    @Setting("copyAyahOtherTranslation") var copyAyahOtherTranslation: Bool = true
     @Setting("showPageJuzDividers") var showPageJuzDividers: Bool = true
     @Setting("showFullSurahRow") var showFullSurahRow: Bool = false
 
@@ -3574,6 +3592,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }
 
     func addHadithSearchHistory(_ query: String) {
+        UsageLog.count(.searches)
         hadithSearchHistory = Self.searchHistory(hadithSearchHistory, adding: query)
     }
 
@@ -3593,7 +3612,13 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         #endif
     }()
 
+    #if os(watchOS)
+    // The phone's own defaults, until it sends what its reader chose: the watch's `.title1` is the
+    // larger of the two, and `WatchScreen.arabicScale` fits these to the wrist.
+    @Setting("englishFontSize") var englishFontSize: Double = 17
+    #else
     @Setting("englishFontSize") var englishFontSize: Double = (Double(UIFont.preferredFont(forTextStyle: .body).pointSize) * Settings.readerDefaultScale).rounded()
+    #endif
     
     // MARK: - [Al-Hadith] Hadith display
 
@@ -3699,7 +3724,7 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         set { gridModeIslamRaw = newValue ? 1 : 0 }
     }
 
-    /// The Islam tab's resources split into subject sections (Quran & Arabic, Worship & Remembrance, Tools,
+    /// The Islam tab's resources split into subject sections (Arabic & Tajweed, Worship & Remembrance, Tools,
     /// Faith & Knowledge, Proofs & Dawah, Ask AI), the default since 2026-10-26 (Abu: "by default for al islam tab group by subject"), or
     /// all of them in one ISLAMIC RESOURCES section (the default from 2026-10-18 until then: "add an
     /// option to not group for islamic resources ... make that default where it is one section"). The
@@ -3788,7 +3813,11 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
     }
     
     @Setting("THEfontArabic") var fontArabic: String = "KFGQPCHAFSUthmanicScript-Regula"
+    #if os(watchOS)
+    @Setting("fontArabicSize") var fontArabicSize: Double = 28
+    #else
     @Setting("fontArabicSize") var fontArabicSize: Double = (Double(UIFont.preferredFont(forTextStyle: .title1).pointSize) * Settings.readerDefaultScale).rounded()
+    #endif
     @Setting("useFontArabic") var useFontArabic = true
     /// Raw storage for `arabicScriptStyle` (see SettingsQuran). Empty means the reader has never
     /// chosen, which resolves to Madani - the effective default. A value written here is always an
@@ -3800,9 +3829,8 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     /// The Arabic face for the NON-Quran Arabic screens (Hadith, Adhkar, Duas, 99 Names, Arabic Alphabet).
     /// Independent of the Quran's own font picker. Kufi and Hijazi are the same faces the Quran picker
-    /// offers (`kufiFontName` / `hijaziFontName`); the watch never sees them - this choice reaches the
-    /// watch only through the legacy Quranic-vs-Basic flag, and the watch bundles neither face (it does
-    /// bundle the Uthmani twin below).
+    /// offers (`kufiFontName` / `hijaziFontName`). The choice travels to the watch, which bundles
+    /// neither of those two and draws the Uthmani twin below for them (`nonQuranArabicFontName`).
     enum IslamArabicFace: String, CaseIterable {
         case uthmani, indopak, kufi, hijazi, basic
 
@@ -3819,14 +3847,9 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
             // The Hafs face with the dots under a final ya (`UthmaniProse.ttf`, Scripts/build_uthmani_
             // prose_font.py). The mushaf writes a final ya without dots, so the Quran's own face draws
             // رضي as رضى and علي (Ali) like على (upon); this text is prose (Abu, 2026-12-07, on a
-            // hadith's Explanation page). Only the phone bundles it; the widget falls back to the
-            // Hafs face through `drawableArabicFontName`, and the watch keeps it.
-            case .uthmani:
-                #if os(watchOS)
-                return Settings.hafsUthmaniFontName
-                #else
-                return Settings.hafsUthmaniProseFontName
-                #endif
+            // hadith's Explanation page). The phone and the watch bundle it (the watch since 2026-12-15);
+            // the widget falls back to the Hafs face through `drawableArabicFontName`.
+            case .uthmani: return Settings.hafsUthmaniProseFontName
             case .indopak: return Settings.indopakFontName
             case .kufi: return Settings.kufiFontName
             // "Hijazi" follows whichever mark style the Quran font picker is on (light, bold or dot
@@ -3864,12 +3887,15 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     var islamArabicFace: IslamArabicFace {
         get {
-            if let face = IslamArabicFace(rawValue: islamArabicFaceRaw) { return face }
-            return useFontArabic ? .uthmani : .basic
+            // The watch's picker speaks Quranic-vs-Basic alone, so the flag decides first and the face
+            // only says which hand: a Basic picked there and a face picked here never disagree.
+            guard useFontArabic else { return .basic }
+            let face = IslamArabicFace(rawValue: islamArabicFaceRaw) ?? .uthmani
+            return face == .basic ? .uthmani : face
         }
         set {
             islamArabicFaceRaw = newValue.rawValue
-            // Keep the legacy flag in step - the watch sync channel still speaks Quranic-vs-Basic.
+            // The flag is half of the choice (the getter above), and all the watch's picker sets.
             useFontArabic = newValue != .basic
         }
     }
@@ -3888,7 +3914,14 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     /// The Arabic font for the non-Quran Arabic screens, straight from the face choice:
     /// Uthmani (the Qiraat face - never the Hafs Quran face), IndoPak, or Basic (system).
-    var nonQuranArabicFontName: String { islamArabicFace.fontName }
+    /// A face this device does not ship (the watch has no Kufi and no Hijazi) is drawn in Uthmani.
+    var nonQuranArabicFontName: String {
+        #if os(watchOS)
+        return Self.drawableArabicFontName(islamArabicFace.fontName)
+        #else
+        return islamArabicFace.fontName
+        #endif
+    }
 
     // MARK: - [Islam tab] Arabic Alphabet screen size
     
@@ -4365,17 +4398,19 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
 
     /// The numbers down the right edge of the long lists other than the Quran tab (`JumpIndexRail`:
     /// a surah's ayahs, a book's chapters, a chapter's hadiths, the 99 Names, Hisn al-Muslim's
-    /// situations). OFF by default (Abu, 2026-11-30: "for right hand rail maybe lets turn it off by
-    /// default for everything except juz"); the juz rail has its own switch, `showJuzRail`. History:
-    /// one switch for every rail, the juz included, off from 2026-11-13 ("it's too overwhelming maybe
-    /// by default false"), on from 2026-11-15 ("I change my mind by default have it true"). The same
-    /// switch carries the progress bar those lists draw under the navigation bar
+    /// situations). ON by default since 2026-12-14, when the labels had shrunk to a condensed 10 points
+    /// (Abu: "I wanted side numbers off cause they were so big but now that they're smaller I'm willing
+    /// to reconsider", then "Sure side numbers by default"); the juz rail has its own switch,
+    /// `showJuzRail`. History: one switch for every rail, the juz included, off from 2026-11-13 ("it's
+    /// too overwhelming maybe by default false"), on from 2026-11-15 ("I change my mind by default have
+    /// it true"), off for all but the juz from 2026-11-30 ("turn it off by default for everything except
+    /// juz"). The same switch carries the progress bar those lists draw under the navigation bar
     /// (`scrollProgressBar`). Only the default: a stored choice is kept.
-    @Setting("showJumpRail") var showJumpRail: Bool = false
+    @Setting("showJumpRail") var showJumpRail: Bool = true
 
     /// The 1 to 30 down the right edge of the Quran tab (`QuranView.showsJuzRail`), with its progress
-    /// bar. ON by default, the one rail that is (Abu, 2026-11-30: "turn it off by default for
-    /// everything except juz"); every other rail follows `showJumpRail`.
+    /// bar. ON by default (Abu, 2026-11-30: "turn it off by default for everything except juz"); every
+    /// other rail follows `showJumpRail`, on by default too since 2026-12-14.
     @Setting("showJuzRail") var showJuzRail: Bool = true
 
     /// When the display may not sleep on its own (Abu, 2026-10-27: "have a setting to always keep the
@@ -4665,6 +4700,55 @@ final class Settings: NSObject, CLLocationManagerDelegate, ObservableObject, Set
         if hapticOn { WKInterfaceDevice.current().play(.click) }
         #endif
     }
+
+    // The haptics that mean something (2026-12-16). `hapticFeedback` is the tap under a finger; these
+    // answer what came of it, each by the meaning Apple gives it (Playing Haptics), and nothing else uses
+    // them, so a reader learns to know "saved" from "are you sure?" without looking.
+
+    #if os(iOS)
+    private static let outcomeGenerator = UINotificationFeedbackGenerator()
+    private static let selectionGenerator = UISelectionFeedbackGenerator()
+    private static let holdGenerator = UIImpactFeedbackGenerator(style: .soft)
+    #endif
+
+    /// Something took: a bookmark saved, a prayer ticked, words copied, a deletion undone.
+    func hapticSuccess() {
+        guard hapticOn else { return }
+        #if os(iOS)
+        Self.outcomeGenerator.notificationOccurred(.success)
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.success)
+        #endif
+    }
+
+    /// A question about something that cannot be put back is on its way up.
+    func hapticWarning() {
+        guard hapticOn else { return }
+        #if os(iOS)
+        Self.outcomeGenerator.notificationOccurred(.warning)
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.notification)
+        #endif
+    }
+
+    /// A value moved one step under the finger (a rail's juz, a wheel's number).
+    func hapticSelection() {
+        guard hapticOn else { return }
+        #if os(iOS)
+        Self.selectionGenerator.selectionChanged()
+        Self.selectionGenerator.prepare()
+        #elseif os(watchOS)
+        WKInterfaceDevice.current().play(.click)
+        #endif
+    }
+
+    #if os(iOS)
+    /// One step of a hold filling up (`holdToConfirm`), firmer as it goes.
+    func hapticHold(intensity: Double) {
+        guard hapticOn else { return }
+        Self.holdGenerator.impactOccurred(intensity: intensity)
+    }
+    #endif
 
     func colorSchemeFromString(_ colorScheme: String) -> ColorScheme? {
         switch colorScheme {

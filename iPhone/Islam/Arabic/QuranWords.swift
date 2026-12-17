@@ -86,9 +86,31 @@ struct QuranVocabulary {
     /// Every coloured stretch the reader paints in Hafs, by rule, most common first.
     let tajweed: [RuleCount]
 
+    /// The 114 surahs as the listed words cover them, and where every once-only word stands: the
+    /// pictures' (QuranWordsPictures.swift).
+    let surahs: [SurahWords]
+    let once: [WordLocation]
+    /// Each surah's marks of each rule, in the order of `tajweed`.
+    let tajweedBySurah: [[Int]]
+
+    /// One surah's words: how many, and how often each listed word comes in it, by rank.
+    struct SurahWords {
+        let words: Int
+        let uses: [(rank: Int, times: Int)]
+
+        /// The share of the surah, 0 to 1, that the words of these ranks make up.
+        func share(knowing known: (Int) -> Bool) -> Double {
+            words == 0 ? 0 : Double(uses.reduce(0) { $0 + (known($1.rank) ? $1.times : 0) }) / Double(words)
+        }
+    }
+
     private let countByKey: [String: Int]
 
-    init(totals: Totals, milestones: [Milestone], words: [QuranWord], tierSize: Int, tajweed: [RuleCount]) {
+    init(totals: Totals, milestones: [Milestone], words: [QuranWord], tierSize: Int, tajweed: [RuleCount],
+         surahs: [SurahWords] = [], once: [WordLocation] = [], tajweedBySurah: [[Int]] = []) {
+        self.surahs = surahs
+        self.once = once
+        self.tajweedBySurah = tajweedBySurah
         self.totals = totals
         self.milestones = milestones
         self.words = words
@@ -150,11 +172,16 @@ struct QuranVocabulary {
                   let category = TajweedLegendCategory(rawValue: rule) else { return nil }
             return RuleCount(category: category, count: count)
         }
+        let surahs = (root["surahs"] as? [[Int]] ?? []).map { row in
+            SurahWords(words: row.first ?? 0, uses: stride(from: 1, to: row.count - 1, by: 2).map { (row[$0], row[$0 + 1]) })
+        }
+        let once = (root["once"] as? [[Int]] ?? []).compactMap { $0.count == 3 ? WordLocation(surah: $0[0], ayah: $0[1], token: $0[2]) : nil }
         return QuranVocabulary(
             totals: Totals(words: total("words"), corpusWords: total("corpusWords"), lemmas: total("lemmas"),
                            roots: total("roots"), spellings: total("spellings"), bareSpellings: total("bareSpellings"),
                            usedOnce: total("usedOnce"), tajweedMarks: total("tajweedMarks")),
-            milestones: milestones, words: words, tierSize: tierSize, tajweed: tajweed)
+            milestones: milestones, words: words, tierSize: tierSize, tajweed: tajweed, surahs: surahs, once: once,
+            tajweedBySurah: root["tajweedSurahs"] as? [[Int]] ?? [])
     }
 }
 

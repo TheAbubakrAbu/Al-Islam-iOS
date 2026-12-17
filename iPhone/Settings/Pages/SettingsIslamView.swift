@@ -261,7 +261,7 @@ struct SettingsIslamView: View {
                 }
 
                 Section(header: Text("PRACTICE")) {
-                    SettingsToggle(String(localized: "Hide English Readings"), caption: String(localized: "Hides the \u{201C}ba, bi, bu\u{201D} under the practice letters, so you read them from the Arabic alone."), isOn: $islamSettings.hideEnglishInArabicLetters)
+                    SettingsPictureToggle(String(localized: "Hide English Readings"), caption: String(localized: "Hides the \u{201C}ba, bi, bu\u{201D} under the practice letters, so you read them from the Arabic alone."), isOn: $islamSettings.hideEnglishInArabicLetters, picture: .letterReadings)
 
                     // مِنْ with the round sukoon, then with the mushaf's (U+06E1).
                     SettingsPreviewToggle(String(localized: "Use Quranic Sukoon"),
@@ -317,27 +317,28 @@ struct SettingsIslamView: View {
                 // The footer reads the chosen version only, one line, as every segmented picker in
                 // Settings does; the switch atop each article says the rest.
                 Section(header: Text("ARTICLES"), footer: Text(articleLengthCaption)) {
-                    Picker("Article Length", selection: $islamSettings.islamArticleLengthRaw) {
-                        Text("Short").tag(ArticleLength.short.rawValue)
-                        Text("Full").tag(ArticleLength.long.rawValue)
-                        Text("Diagrams").tag(ArticleLength.diagrams.rawValue)
+                    SettingsChoiceTiles([.init(ArticleLength.short, String(localized: "Short")),
+                                         .init(.long, String(localized: "Full")),
+                                         .init(.diagrams, String(localized: "Diagrams"))],
+                                        selected: ArticleLength(rawValue: islamSettings.islamArticleLengthRaw) ?? .short,
+                                        choose: { islamSettings.islamArticleLengthRaw = $0.rawValue }) { length in
+                        ArticleLengthPicture(length: length)
                     }
-                    .pickerStyle(.segmented)
-                    .onChange(of: settings.islamArticleLengthRaw) { _ in settings.hapticFeedback() }
                 }
 
                 Section(header: Text("LAYOUT")) {
-                    SettingsToggle(String(localized: "Grid Mode"),
-                                   caption: String(localized: "The resources as tiles instead of rows"),
-                                   isOn: Binding(get: { settings.islamGridMode }, set: { settings.islamGridMode = $0 }))
+                    SettingsPictureToggle(String(localized: "Grid Mode"),
+                                          caption: String(localized: "The resources as tiles instead of rows"),
+                                          isOn: Binding(get: { settings.islamGridMode }, set: { settings.islamGridMode = $0 }),
+                                          picture: .grid)
                 }
 
                 // A reader, 2026-12-01: the streaks on the counter made dhikr feel like a game. The
                 // numbers stay in Your Progress, so turning this off loses nothing.
                 Section(header: Text("DHIKR AND DUA")) {
-                    SettingsToggle(String(localized: "Show Tasbih Stats"),
-                                   caption: String(localized: "Counts and streaks on the Tasbih Counter"),
-                                   isOn: $islamSettings.showTasbihStats)
+                    SettingsPictureToggle(String(localized: "Show Tasbih Stats"),
+                                          caption: String(localized: "Counts and streaks on the Tasbih Counter"),
+                                          isOn: $islamSettings.showTasbihStats, picture: .tasbihStats)
                 }
 
                 // DAILY: Word of the Day where the Quran ships, the Fajr turnover where the prayer times
@@ -526,6 +527,7 @@ struct IslamTextSizeSettingsView: View {
 /// iOS 26 merged the pair into a single capsule (seen on the iPhone 17 Pro, 2026-09-20).
 struct IslamSettingsToolbar<Own: View>: ViewModifier {
     @Environment(\.appearance) private var appearance
+    @Environment(\.isSidebarColumn) private var isSidebarColumn
     @State private var showIslamSettings = false
     /// The screen's own trailing button, nil when it has none.
     let own: (() -> Own)?
@@ -563,15 +565,20 @@ struct IslamSettingsToolbar<Own: View>: ViewModifier {
         }
     }
 
+    @ViewBuilder
     private var gearButton: some View {
-        Button {
-            Settings.shared.hapticFeedback()
-            showIslamSettings = true
-        } label: {
-            Image(systemName: "gear")
+        // iPad and Mac: the resource open beside the sidebar carries the gear, so the sidebar's own
+        // was the same button twice in one row (the Quran and Hadith tabs' rule).
+        if !isSidebarColumn {
+            Button {
+                Settings.shared.hapticFeedback()
+                showIslamSettings = true
+            } label: {
+                Image(systemName: "gear")
+            }
+            .accessibilityLabel("Islam settings")
+            .tint(appearance.accent)
         }
-        .accessibilityLabel("Islam settings")
-        .tint(appearance.accent)
     }
 }
 

@@ -119,7 +119,7 @@ struct ZakatAlFitrView: View {
 
                 Section(header: Text("WHEN TO GIVE IT")) {
                     Text(verbatim: String(localized: "Before the Eid prayer. Ibn \u{2018}Abbas said the Prophet (peace and blessings be upon him) made it obligatory as a purification for the fasting person from idle talk and obscenity, and as food for the poor: whoever gives it before the prayer, it is an accepted zakaah, and whoever gives it after the prayer, it is one charity among charities (Sunan Abi Dawud 1609; graded hasan by al-Albani).").localizedDigits)
-                        .font(.body)
+                        .font(.prose)
                         .fixedSize(horizontal: false, vertical: true)
 
                     ArticleCallout(paragraphs: [String(localized: "It may be given a day or two early, as Ibn \u{2018}Umar and the people of his time used to do (Sahih al-Bukhari 1511), so that it reaches the poor in time for the day itself.")],

@@ -105,7 +105,7 @@ enum StartHere {
             return [
                 .init(id: "beliefs", title: String(localized: "What Muslims believe"), subtitle: String(localized: "The Five Pillars and the Six Beliefs, with their sources"),
                       systemImage: "moon.stars", resource: "pillarsAndBasics"),
-                .init(id: "quran", title: String(localized: "Read the Quran in English"), subtitle: String(localized: "Every ayah with its translation, and each surah's background"),
+                .init(id: "quran", title: AppLanguage.isEnglish ? String(localized: "Read the Quran in English") : String(localized: "Read the Quran with its meaning"), subtitle: String(localized: "Every ayah with its translation, and each surah's background"),
                       systemImage: "character.book.closed.ar", resource: nil),
                 .init(id: "miracles", title: String(localized: "Why Muslims trust it"), subtitle: String(localized: "Signs in the Quran, in creation, science, and history"),
                       systemImage: "sparkle.magnifyingglass", resource: "miraclesOfQuran"),
@@ -377,12 +377,13 @@ struct AboutYouView: View {
     }
 
     /// The suggestions open on the reader's OWN settings. A new install has none worth keeping, so
-    /// for it (and only it) the two reading aids start switched on.
+    /// for it (and only it) the two reading aids start switched on; the transliteration not for a reader of
+    /// the Arabic script, who has no use for Latin letters under it.
     private func seedSuggestions() {
         guard !didSeedSuggestions else { return }
         didSeedSuggestions = true
         #if HAS_QURAN
-        transliteration = settings.showTransliteration || isNewInstall
+        transliteration = settings.showTransliteration || (isNewInstall && !AppLanguage.isArabicScript)
         #endif
         #if HAS_ADHAN
         englishMeanings = settings.prayerNotificationEnglishNames || isNewInstall

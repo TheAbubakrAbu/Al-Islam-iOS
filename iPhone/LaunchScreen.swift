@@ -553,6 +553,27 @@ struct LaunchScreenBackground: View {
     }
 }
 
+/// An app icon from the smallest copy that covers the size it is drawn at, so it is never blurred and
+/// never unpacked bigger than the screen shows. The "<title>" asset is the 1024 px marketing image, 4 MB
+/// once unpacked, and the system keeps it unpacked for the session: the launch screen's three cards held
+/// 12 MB of a phone's memory behind every tab (2026-12-15), and were the whole "Image IO" line of the
+/// watch's. "<title> Tile" is the 300 px copy and "<title> Launch" the 512 px one; an app whose catalog
+/// has neither draws the full image, and so does an icon that is no bigger than its copy to begin with
+/// (Sabacc Droid's, which is see-through where its tile has a white ground).
+enum AppIconArt {
+    private static let copies: [(suffix: String, pixels: CGFloat)] = [(" Tile", 300), (" Launch", 512)]
+
+    static func image(_ title: String, points: CGFloat, scale: CGFloat) -> Image {
+        Image(assetName(title, pixels: points * scale))
+    }
+
+    static func assetName(_ title: String, pixels: CGFloat) -> String {
+        guard let copy = copies.first(where: { pixels <= $0.pixels && UIImage(named: title + $0.suffix) != nil }),
+              let full = UIImage(named: title), full.size.width * full.scale > copy.pixels else { return title }
+        return title + copy.suffix
+    }
+}
+
 struct LaunchLogoCard: View {
     let title: String
     let accentColor: Color
@@ -561,20 +582,7 @@ struct LaunchLogoCard: View {
     var layoutScale: CGFloat = 1
     var showShimmer: Bool = true
 
-    /// The icon artwork at a size the card can use. The "<title>" asset is the 1024 px marketing
-    /// image, which the watch decoded whole for a 146 pt card: 4 MB of bitmap and the decode on the
-    /// launch path (it was the whole "Image IO" line of the watch's footprint). The watch draws the
-    /// 300 px "<title> Tile" twin instead when the catalog has one (a 2x face shows the card at 292 px,
-    /// so it stays crisp); the phone keeps the full image, where the card is larger and the decode is
-    /// nothing.
-    private var logoImage: Image {
-        #if os(watchOS)
-        if UIImage(named: "\(title) Tile") != nil {
-            return Image("\(title) Tile")
-        }
-        #endif
-        return Image(title)
-    }
+    @Environment(\.displayScale) private var displayScale
 
     var body: some View {
         let s = layoutScale
@@ -640,7 +648,7 @@ struct LaunchLogoCard: View {
                 }
             #endif
 
-            logoImage
+            AppIconArt.image(title, points: inner, scale: displayScale)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .cornerRadius(imgCr)
@@ -679,6 +687,8 @@ struct LaunchCompanionCard: View {
     let imageInset: CGFloat
     let opacity: Double
 
+    @Environment(\.displayScale) private var displayScale
+
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
@@ -697,7 +707,7 @@ struct LaunchCompanionCard: View {
                         )
                 )
 
-            Image(imageName)
+            AppIconArt.image(imageName, points: width - imageInset * 2, scale: displayScale)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .cornerRadius(max(18, cornerRadius - 8))

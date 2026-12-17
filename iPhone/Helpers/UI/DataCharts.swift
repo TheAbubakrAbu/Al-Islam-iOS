@@ -13,6 +13,15 @@ import Charts
 // on a bar too short to read, at the end of a ranked bar. Every mark carries its value for VoiceOver,
 // and each page keeps its figures in text too, so no number lives only in a chart.
 
+/// How wide the widest of some words is at a size, so a chart can keep room for them: "1,896 Zählungen"
+/// needs more than "1,896 counts".
+enum DataTextWidth {
+    static func widest(_ texts: [String], size: CGFloat, weight: UIFont.Weight = .regular) -> CGFloat {
+        let font = UIFont.monospacedDigitSystemFont(ofSize: size, weight: weight)
+        return texts.map { ceil(($0 as NSString).size(withAttributes: [.font: font]).width) }.max() ?? 0
+    }
+}
+
 /// One bar: what the axis names it, its value, and what VoiceOver says for the value.
 struct DataBar: Identifiable, Hashable {
     let id: String
@@ -77,12 +86,13 @@ struct DataChartBlock<Chart: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title)
+            // A translation that writes a number out ("the 28") follows the reader's digits like every figure beside it.
+            Text(title.localizedDigits)
                 .font(.subheadline.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
             chart
             if let note {
-                Text(note)
+                Text(note.localizedDigits)
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -119,6 +129,10 @@ struct DataColumnChart: View {
                                 .font(.caption2.weight(bar.id == selected ? .bold : .regular))
                                 .monospacedDigit()
                                 .foregroundStyle(bar.id == selected ? Color.primary : Color.secondary)
+                                // Whole, wider than its bar if need be: the annotation is offered only
+                                // the bar's width, and a narrow column cut "3,049" to "3,0..." (Abu,
+                                // 2026-12-14, of a hadith book's chains: "chopped").
+                                .fixedSize()
                         }
                     }
                     .accessibilityLabel(bar.label)
@@ -141,20 +155,14 @@ struct DataColumnChart: View {
                     }
                 }
             }
-            .chartOverlay { proxy in
-                if let select {
-                    GeometryReader { geometry in
-                        Rectangle()
-                            .fill(.clear)
-                            .contentShape(Rectangle())
-                            .onTapGesture { location in
-                                let x = location.x - geometry[proxy.plotAreaFrame].origin.x
-                                guard let id: String = proxy.value(atX: x),
-                                      let bar = bars.first(where: { $0.id == id }) else { return }
-                                select(bar)
-                            }
-                    }
+            .dataChartScrub(tap: select.map { select -> (DataScrubPoint) -> Void in
+                { point in
+                    if let bar = bars.first(where: { AnyHashable($0.id) == point.id }) { select(bar) }
                 }
+            }) { proxy, location in
+                guard let category = proxy.dataCategory(atX: location.x),
+                      let bar = bars.first(where: { $0.id == category.id }) else { return nil }
+                return DataScrubPoint(id: bar.id, x: category.x, callout: DataCallout(bar.label.isEmpty ? nil : bar.label, value: bar.spoken))
             }
         )
         .frame(height: height)
@@ -177,11 +185,11 @@ private struct DataLabelWidthKey: PreferenceKey {
 }
 
 /// A row chart's name column: every name measured at its natural width, the column as wide as the
-/// widest up to `limit`, a longer name cut short with an ellipsis.
+/// widest up to `limit`, a longer name cut short with an ellipsis. No width is a line of its own.
 private struct DataRowLabel: View {
     let text: String
     let font: Font
-    let width: CGFloat
+    let width: CGFloat?
 
     var body: some View {
         Text(text)
@@ -190,6 +198,7 @@ private struct DataRowLabel: View {
             .lineLimit(1)
             .truncationMode(.tail)
             .frame(width: width, alignment: .leading)
+            .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
             .background(
                 Text(text).font(font).lineLimit(1).fixedSize().hidden()
                     .background(GeometryReader { proxy in
@@ -218,28 +227,62 @@ struct DataRowChart: View {
     var emphasized: Int? = nil
     /// The widest the name column grows.
     var labelLimit: CGFloat = 170
+    /// The bars' colour where it means something on the page (a tab's); nil is the accent.
+    var tint: Color? = nil
+    /// A tap on a row, where the row stands for something that opens.
+    var select: ((DataBar) -> Void)? = nil
 
+    @Environment(\.dynamicTypeSize) private var textSize
     @State private var labelWidth: CGFloat = 60
+    /// A line of the names' text, for the rows that give a name a line of its own.
+    @ScaledMetric(relativeTo: .caption) private var line: CGFloat = 17
 
     var body: some View {
-        let top = max(bars.map(\.value).max() ?? 1, 1)
-        let accent = appearance.accent
+        let top = bars.map(\.value).max().flatMap { $0 > 0 ? $0 : nil } ?? 1
+        let accent = tint ?? appearance.accent
+        let longest = DataTextWidth.widest(bars.prefix(40).map(figure), size: 11)
+        // At the accessibility sizes a name cut to its column is no name ("Islamic Cent…" four times over).
+        let stacked = textSize.isAccessibilitySize && labelWidth > labelLimit
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                 let ink = emphasized.map { index < $0 } ?? true ? accent : accent.opacity(0.35)
-                HStack(spacing: 8) {
-                    DataRowLabel(text: bar.label, font: labelFont, width: min(labelWidth, labelLimit))
-                    DataBarTrack(share: bar.value / top, figure: figure(bar)) {
+                layout {
+                    DataRowLabel(text: bar.label, font: labelFont, width: stacked ? nil : min(labelWidth, labelLimit))
+                    DataBarTrack(share: bar.value / top, figure: figure(bar), longest: longest) {
                         RoundedRectangle(cornerRadius: 3, style: .continuous).fill(ink)
                     }
                 }
-                .frame(height: rowHeight)
+                .frame(height: stacked ? line + rowHeight : rowHeight)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(bar.label)
                 .accessibilityValue(bar.spoken)
+                .modifier(DataRowAction(act: select.map { select -> () -> Void in { select(bar) } }))
             }
         }
+        // The name in full (a long one is cut short in its column) and the value in words.
+        .dataSlotScrub(.vertical, count: bars.count, tap: select.map { select -> (Int) -> Void in
+            { index in
+                Settings.shared.hapticFeedback()
+                select(bars[index])
+            }
+        }) { index in
+            DataCallout(bars[index].label, value: bars[index].spoken)
+        }
         .onPreferenceChange(DataLabelWidthKey.self) { labelWidth = max($0, 20) }
+    }
+}
+
+/// VoiceOver's way to open a row that opens on a tap; a row that only shows a figure is not a button.
+private struct DataRowAction: ViewModifier {
+    let act: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        if let act {
+            content.accessibilityAddTraits(.isButton).accessibilityAction { act() }
+        } else {
+            content
+        }
     }
 }
 
@@ -248,11 +291,17 @@ struct DataRowChart: View {
 private struct DataBarTrack<Bar: View>: View {
     let share: Double
     let figure: String?
+    /// The widest figure of the chart at the standard text size: every row keeps the same room, so the
+    /// bars stay on one scale.
+    let longest: CGFloat
     @ViewBuilder let bar: Bar
+
+    /// How far the figures' text has grown from the standard size.
+    @ScaledMetric(relativeTo: .caption2) private var grown: CGFloat = 1
 
     var body: some View {
         GeometryReader { geometry in
-            let room: CGFloat = figure == nil ? 0 : 50
+            let room: CGFloat = figure == nil ? 0 : min(max(50, longest + 5) * grown, geometry.size.width * 0.6)
             HStack(spacing: 4) {
                 bar
                     .frame(width: max(2, (geometry.size.width - room) * CGFloat(min(max(share, 0), 1))))
@@ -295,42 +344,48 @@ struct DataDotRowChart: View {
         let accent = appearance.accent
         let column = min(labelWidth, labelLimit)
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(bars) { bar in
-                let lit = highlighted == nil || bar.id == highlighted
-                HStack(spacing: 8) {
-                    DataRowLabel(text: bar.label, font: labelFont, width: column)
-                    GeometryReader { geometry in
-                        let width = geometry.size.width
-                        let size: CGFloat = bar.id == highlighted ? 11 : 9
-                        ZStack(alignment: .leading) {
-                            ForEach(ticks.indices, id: \.self) { index in
-                                Rectangle()
-                                    .fill(Color.primary.opacity(0.08))
-                                    .frame(width: 0.5)
-                                    .offset(x: position(ticks[index].value, width: width))
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(bars) { bar in
+                    let lit = highlighted == nil || bar.id == highlighted
+                    HStack(spacing: 8) {
+                        DataRowLabel(text: bar.label, font: labelFont, width: column)
+                        GeometryReader { geometry in
+                            let width = geometry.size.width
+                            let size: CGFloat = bar.id == highlighted ? 11 : 9
+                            ZStack(alignment: .leading) {
+                                ForEach(ticks.indices, id: \.self) { index in
+                                    Rectangle()
+                                        .fill(Color.primary.opacity(0.08))
+                                        .frame(width: 0.5)
+                                        .offset(x: position(ticks[index].value, width: width))
+                                }
+                                Capsule()
+                                    .fill(Color.primary.opacity(0.1))
+                                    .frame(height: 2)
+                                Circle()
+                                    .fill(lit ? accent : accent.opacity(0.45))
+                                    .frame(width: size, height: size)
+                                    .offset(x: position(bar.value, width: width) - size / 2)
                             }
-                            Capsule()
-                                .fill(Color.primary.opacity(0.1))
-                                .frame(height: 2)
-                            Circle()
-                                .fill(lit ? accent : accent.opacity(0.45))
-                                .frame(width: size, height: size)
-                                .offset(x: position(bar.value, width: width) - size / 2)
+                            .frame(height: geometry.size.height)
                         }
-                        .frame(height: geometry.size.height)
+                        Text(figure(bar))
+                            .font(.caption2)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(width: figureWidth, alignment: .trailing)
                     }
-                    Text(figure(bar))
-                        .font(.caption2)
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .frame(width: figureWidth, alignment: .trailing)
+                    .frame(height: rowHeight)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(bar.label)
+                    .accessibilityValue(bar.spoken)
                 }
-                .frame(height: rowHeight)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(bar.label)
-                .accessibilityValue(bar.spoken)
+            }
+            // The rows alone, not the scale's names under them.
+            .dataSlotScrub(.vertical, count: bars.count) { index in
+                DataCallout(bars[index].label, value: bars[index].spoken)
             }
             if !ticks.isEmpty {
                 HStack(spacing: 8) {
@@ -422,6 +477,13 @@ struct DataDayColumnChart: View {
                 }
             }
         }
+        .dataChartScrub { proxy, location in
+            // A day's column stands across its whole day: its middle is noon.
+            guard let near = proxy.dataNearest(days, toX: location.x, at: { $0.day.addingTimeInterval(12 * 3600) }) else { return nil }
+            return DataScrubPoint(id: near.item.day, x: near.x,
+                                  callout: DataCallout(near.item.day.formatted(.dateTime.weekday(.wide).day().month(.wide)),
+                                                       value: spoken(near.item)))
+        }
         .frame(height: height)
     }
 }
@@ -451,6 +513,7 @@ struct DataStackedRowChart: View {
     var body: some View {
         let accent = appearance.accent
         let top = max(rows.map { $0.parts.reduce(0, +) }.max() ?? 1, 1)
+        let longest = figure.map { DataTextWidth.widest(rows.map($0), size: 11) } ?? 0
         let steps: [Color] = partNames.indices.map { index in
             partNames.count < 2 ? accent : accent.opacity(0.35 + 0.65 * Double(index) / Double(partNames.count - 1))
         }
@@ -470,7 +533,7 @@ struct DataStackedRowChart: View {
                     let total = row.parts.reduce(0, +)
                     HStack(spacing: 8) {
                         DataRowLabel(text: row.label, font: .caption, width: min(labelWidth, labelLimit))
-                        DataBarTrack(share: total / top, figure: figure?(row)) {
+                        DataBarTrack(share: total / top, figure: figure?(row), longest: longest) {
                             GeometryReader { geometry in
                                 let gaps = CGFloat(max(row.parts.count - 1, 0)) * 2
                                 HStack(spacing: 2) {
@@ -488,6 +551,15 @@ struct DataStackedRowChart: View {
                     .accessibilityLabel(row.label)
                     .accessibilityValue(row.spoken)
                 }
+            }
+            // Each part's own figure, which the row shows only as a length.
+            .dataSlotScrub(.vertical, count: rows.count) { index in
+                let row = rows[index]
+                return DataCallout(row.label, lines: row.parts.indices.map { part in
+                    DataCallout.Line(label: partNames.indices.contains(part) ? partNames[part] : nil,
+                                     value: Int(row.parts[part].rounded()).formatted(),
+                                     color: steps[min(part, steps.count - 1)])
+                })
             }
             .onPreferenceChange(DataLabelWidthKey.self) { labelWidth = max($0, 20) }
         }
@@ -547,6 +619,13 @@ struct DataCoverageChart: View {
             }
         }
         .chartXAxisLabel(xTitle, position: .bottom, alignment: .center)
+        .dataChartScrub { proxy, location in
+            guard let near = proxy.dataNearest(points, toX: location.x, at: \.x),
+                  let y = proxy.position(forY: near.item.y) else { return nil }
+            return DataScrubPoint(id: near.item.x, x: near.x, dots: [.init(y: y, color: accent)],
+                                  callout: DataCallout(String(localized: "The \(Int(near.item.x)) most common"),
+                                                       value: DataChartFormat.percent(near.item.y)))
+        }
         .frame(height: height)
     }
 }
@@ -563,6 +642,12 @@ struct DataSplitBar: View {
 
     let parts: [Part]
     var height: CGFloat = 14
+    /// A tap on a part, where the part stands for something that opens.
+    var select: ((Part) -> Void)? = nil
+
+    @Environment(\.layoutDirection) private var direction
+    /// The part under the finger.
+    @State private var scrubbed: Int?
 
     var body: some View {
         let total = max(parts.reduce(0) { $0 + $1.value }, 1)
@@ -577,8 +662,490 @@ struct DataSplitBar: View {
             }
         }
         .frame(height: height)
+        .overlay(scrubLayer(total: total))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(parts.map(\.spoken).joined(separator: ", "))
+    }
+
+    /// A ring round the part under the finger and its words over it. The finger's strip reaches a
+    /// little above and below the bar, which can be as thin as 8 points.
+    private func scrubLayer(total: Double) -> some View {
+        let reach: CGFloat = 8
+        return GeometryReader { geometry in
+            let frames = partFrames(width: geometry.size.width, total: total)
+            ZStack(alignment: .topLeading) {
+                let part = { (location: CGPoint) in
+                    frames.indices.min { distance(location.x, frames[$0]) < distance(location.x, frames[$1]) }
+                }
+                DataScrubSurface(track: { location in
+                    let next = location.flatMap(part)
+                    DataScrubFeedback.step(from: scrubbed.map { AnyHashable($0) }, to: next.map { AnyHashable($0) })
+                    scrubbed = next
+                }, tap: select.map { select -> (CGPoint) -> Void in
+                    { location in
+                        guard let found = part(location) else { return }
+                        Settings.shared.hapticFeedback()
+                        select(parts[found])
+                    }
+                })
+                if let scrubbed, frames.indices.contains(scrubbed), parts.indices.contains(scrubbed) {
+                    let frame = frames[scrubbed]
+                    let middle = frame.start + frame.length / 2
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .strokeBorder(Color.primary, lineWidth: 1.5)
+                        .frame(width: frame.length + 4, height: height + 4)
+                        .position(x: middle, y: geometry.size.height / 2)
+                    DataCalloutPlacement(x: middle, top: reach) {
+                        DataCalloutView(callout: DataCallout(nil, value: parts[scrubbed].spoken, color: parts[scrubbed].color))
+                            .environment(\.layoutDirection, direction)
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+        }
+        .padding(.vertical, -reach)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    /// Each part's span across the bar as drawn: in reading order, the first part on the right in a
+    /// right-to-left language.
+    private func partFrames(width: CGFloat, total: Double) -> [(start: CGFloat, length: CGFloat)] {
+        let room = width - CGFloat(max(parts.count - 1, 0)) * 2
+        var start: CGFloat = 0
+        return parts.map { part in
+            let length = max(1, room * CGFloat(part.value / total))
+            defer { start += length + 2 }
+            return (direction == .rightToLeft ? width - start - length : start, length)
+        }
+    }
+
+    private func distance(_ x: CGFloat, _ frame: (start: CGFloat, length: CGFloat)) -> CGFloat {
+        max(frame.start - x, 0, x - (frame.start + frame.length))
+    }
+}
+
+// MARK: - The point under the finger
+
+// Every chart reads out the point under a finger slid across it, as Health and Stocks do (Abu,
+// 2026-12-14: "allow me to move my finger over them and it tells me the data point at that time"): a
+// rule or a band marks the point, a callout over it says what it is, a light tick marks each new point,
+// and it all goes when the finger lifts. A sideways slide scrubs at once and a touch held still scrubs
+// in any direction; an up or down swipe stays the page's scroll.
+
+/// What the callout says: a heading (the day, the surah) and a line for each value there, with its
+/// series' colour beside it where the chart has more than one.
+struct DataCallout {
+    struct Line {
+        var label: String? = nil
+        var value: String
+        var color: Color? = nil
+    }
+
+    var title: String?
+    var lines: [Line]
+
+    init(_ title: String?, lines: [Line]) {
+        self.title = title
+        self.lines = lines
+    }
+
+    init(_ title: String?, value: String, color: Color? = nil) {
+        self.init(title, lines: [Line(value: value, color: color)])
+    }
+}
+
+/// The callout's one look on every chart: the heading small and grey, the values in full ink, on a
+/// card that floats over whatever the chart draws.
+struct DataCalloutView: View {
+    let callout: DataCallout
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let title = callout.title {
+                Text(title.localizedDigits.interfaceParagraph)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(callout.lines.indices, id: \.self) { index in
+                let line = callout.lines[index]
+                HStack(spacing: 5) {
+                    if let color = line.color {
+                        Circle().fill(color).frame(width: 7, height: 7)
+                    }
+                    if let label = line.label {
+                        Text(label)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Spacer(minLength: 10)
+                    }
+                    Text(line.value.localizedDigits)
+                        .font(.caption.weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.primary)
+                }
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 6)
+        // Opaque: a material let the bars under it tint the card.
+        .background(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(Color(uiColor: .tertiarySystemBackground))
+                .shadow(color: .black.opacity(0.16), radius: 6, y: 2)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5)
+        )
+    }
+}
+
+/// Places a callout over what it marks, inside its container's width: centred on `x` just above `top`,
+/// or, where that would rise past `ceiling`, at the ceiling beside `x` (after it where it fits, else
+/// before it). A List cell clips what leaves it, so a chart gives its own top as the ceiling and the
+/// callout never leaves the chart.
+struct DataCalloutPlacement: Layout {
+    var x: CGFloat
+    /// The top of what the callout marks: a row, a square, the plot.
+    var top: CGFloat
+    var ceiling: CGFloat? = nil
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        proposal.replacingUnspecifiedDimensions()
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let callout = subviews.first else { return }
+        let widest = max(min(bounds.width, 260), 120)
+        var size = callout.sizeThatFits(.unspecified)
+        if size.width > widest { size = callout.sizeThatFits(ProposedViewSize(width: widest, height: nil)) }
+        var origin = CGPoint(x: x - size.width / 2, y: top - 6 - size.height)
+        if let ceiling, origin.y < ceiling {
+            origin = CGPoint(x: x + 10 + size.width <= bounds.width ? x + 10 : x - 10 - size.width, y: ceiling + 2)
+        }
+        origin.x = min(max(origin.x, 0), max(bounds.width - size.width, 0))
+        callout.place(at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                      anchor: .topLeading, proposal: ProposedViewSize(size))
+    }
+}
+
+/// A light tick each time the finger reaches a new point, as a picker wheel gives; none when the
+/// app's haptics are off.
+@MainActor
+enum DataScrubFeedback {
+    private static let generator = UISelectionFeedbackGenerator()
+
+    static func step(from old: AnyHashable?, to new: AnyHashable?) {
+        guard let new else { return }
+        if old == nil { generator.prepare() }
+        guard new != old, Settings.shared.hapticOn else { return }
+        generator.selectionChanged()
+        generator.prepare()
+    }
+}
+
+/// Where a chart reads the finger. UIKit recognizers rather than a SwiftUI drag: inside a List a drag
+/// either took the page's scroll from it or, made simultaneous, scrubbed while the page moved. Here a
+/// sideways pan wins at once, a touch held still wins after a moment, and any other pan on the page
+/// (the scroll, a sheet's drag, the swipe back) waits for the sideways one to fail, so an up or down
+/// swipe scrolls as before.
+struct DataScrubSurface: UIViewRepresentable {
+    /// The finger's place in this view, nil when it lifts.
+    var track: (CGPoint?) -> Void
+    var tap: ((CGPoint) -> Void)? = nil
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.backgroundColor = .clear
+        view.isAccessibilityElement = false
+        view.accessibilityElementsHidden = true
+        let coordinator = context.coordinator
+
+        let pan = UIPanGestureRecognizer(target: coordinator, action: #selector(Coordinator.follow(_:)))
+        pan.maximumNumberOfTouches = 1
+        pan.delegate = coordinator
+        let hold = UILongPressGestureRecognizer(target: coordinator, action: #selector(Coordinator.follow(_:)))
+        hold.minimumPressDuration = 0.3
+        hold.delegate = coordinator
+        let tap = UITapGestureRecognizer(target: coordinator, action: #selector(Coordinator.tapped(_:)))
+
+        view.addGestureRecognizer(pan)
+        view.addGestureRecognizer(hold)
+        view.addGestureRecognizer(tap)
+        coordinator.pan = pan
+        coordinator.hold = hold
+        coordinator.tapRecognizer = tap
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.track = track
+        context.coordinator.tap = tap
+        context.coordinator.tapRecognizer?.isEnabled = tap != nil
+    }
+
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        var track: ((CGPoint?) -> Void)?
+        var tap: ((CGPoint) -> Void)?
+        weak var pan: UIPanGestureRecognizer?
+        weak var hold: UILongPressGestureRecognizer?
+        weak var tapRecognizer: UITapGestureRecognizer?
+
+        @objc func follow(_ recognizer: UIGestureRecognizer) {
+            switch recognizer.state {
+            case .began, .changed: track?(recognizer.location(in: recognizer.view))
+            default: track?(nil)
+            }
+        }
+
+        @objc func tapped(_ recognizer: UITapGestureRecognizer) {
+            tap?(recognizer.location(in: recognizer.view))
+        }
+
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan, recognizer === pan else { return true }
+            // By the finger's speed, not how far it has come: at this moment the pan still reports no
+            // translation at all (iOS 26 and 27), and a test on that turned every sideways slide away.
+            let speed = pan.velocity(in: pan.view)
+            return abs(speed.x) > abs(speed.y)
+        }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer,
+                               shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+            guard other.view !== recognizer.view else { return false }
+            if recognizer === pan, other is UIPanGestureRecognizer { return true }
+            guard recognizer === pan || recognizer === hold else { return false }
+            // The swipe back, from the edge and (iOS 26) from anywhere in the page. It waits for the
+            // hold as well: a finger that rested a moment before it slid had the sideways pan give way
+            // to the hold, and the page then left from under the picture it was reading.
+            var responder: UIResponder? = recognizer.view
+            while let next = responder {
+                if let navigation = next as? UINavigationController {
+                    if other === navigation.interactivePopGestureRecognizer { return true }
+                    if #available(iOS 26.0, *), other === navigation.interactiveContentPopGestureRecognizer { return true }
+                }
+                responder = next.next
+            }
+            return false
+        }
+    }
+}
+
+/// What lies under the finger on a Swift Charts chart: where its rule stands across the plot, a dot
+/// on each line there, and what the callout says.
+struct DataScrubPoint {
+    struct Dot {
+        var y: CGFloat
+        var color: Color
+    }
+
+    let id: AnyHashable
+    var x: CGFloat
+    var dots: [Dot] = []
+    var callout: DataCallout
+
+    init(id: some Hashable, x: CGFloat, dots: [Dot] = [], callout: DataCallout) {
+        self.id = AnyHashable(id)
+        self.x = x
+        self.dots = dots
+        self.callout = callout
+    }
+}
+
+extension ChartProxy {
+    /// The category whose band holds `x` across the plot, and the band's centre.
+    func dataCategory(atX x: CGFloat) -> (id: String, x: CGFloat)? {
+        guard let id = value(atX: x, as: String.self), let center = position(forX: id) else { return nil }
+        return (id, center)
+    }
+
+    /// Of `items` on a numeric x axis, the one nearest `x` across the plot, and where it stands.
+    func dataNearest<Item>(_ items: [Item], toX x: CGFloat, at place: (Item) -> Double) -> (item: Item, x: CGFloat)? {
+        guard let value = value(atX: x, as: Double.self),
+              let item = items.min(by: { abs(place($0) - value) < abs(place($1) - value) }),
+              let position = position(forX: place(item)) else { return nil }
+        return (item, position)
+    }
+
+    /// Of `items` on a date axis, the one nearest `x` across the plot, and where it stands. A bar a day
+    /// or a month long gives its middle, not the midnight it starts at.
+    func dataNearest<Item>(_ items: [Item], toX x: CGFloat, at place: (Item) -> Date) -> (item: Item, x: CGFloat)? {
+        guard let value = value(atX: x, as: Date.self),
+              let item = items.min(by: { abs(place($0).timeIntervalSince(value)) < abs(place($1).timeIntervalSince(value)) }),
+              let position = position(forX: place(item)) else { return nil }
+        return (item, position)
+    }
+}
+
+extension View {
+    /// A finger on a Swift Charts chart reads out the point under it: a rule through it, a dot on each
+    /// line there, and the callout at the plot's top beside the rule. `point` gets the finger's place
+    /// in the plot area and answers what lies there; `tap`, when given, is a plain tap on a point.
+    func dataChartScrub(tap: ((DataScrubPoint) -> Void)? = nil,
+                        point: @escaping (ChartProxy, CGPoint) -> DataScrubPoint?) -> some View {
+        chartOverlay { proxy in
+            DataChartScrubOverlay(proxy: proxy, tap: tap, point: point)
+        }
+    }
+
+    /// A finger over a run of equal slots along `axis` (a row chart's rows, a column chart's columns)
+    /// reads out the slot under it: a faint band behind the slot and its callout over it. `callout`
+    /// takes the slot's index in reading order; nil leaves that slot unmarked. `tap`, when given, is a
+    /// plain tap on a slot.
+    func dataSlotScrub(_ axis: Axis, count: Int, spacing: CGFloat = 0, tap: ((Int) -> Void)? = nil,
+                       callout: @escaping (Int) -> DataCallout?) -> some View {
+        modifier(DataSlotScrub(axis: axis, count: count, spacing: spacing, tap: tap, callout: callout))
+    }
+}
+
+/// The rule's ink: the grid's hairline grey, a step darker.
+private let dataScrubRule = Color.primary.opacity(0.35)
+
+/// Drawn left to right whatever the reading direction: Swift Charts gives its places in the view's
+/// own coordinates, the bars of a right-to-left chart already mirrored, and so does the finger.
+private struct DataChartScrubOverlay: View {
+    let proxy: ChartProxy
+    let tap: ((DataScrubPoint) -> Void)?
+    let point: (ChartProxy, CGPoint) -> DataScrubPoint?
+
+    @Environment(\.layoutDirection) private var direction
+    @State private var shown: DataScrubPoint?
+
+    var body: some View {
+        GeometryReader { geometry in
+            let plot = geometry[proxy.plotAreaFrame]
+            ZStack(alignment: .topLeading) {
+                DataScrubSurface(
+                    track: { location in
+                        let found = location.flatMap { find($0, plot: plot) }
+                        DataScrubFeedback.step(from: shown?.id, to: found?.id)
+                        shown = found
+                    },
+                    tap: tap.map { tap -> (CGPoint) -> Void in
+                        { location in
+                            if let found = find(location, plot: plot) { tap(found) }
+                        }
+                    }
+                )
+                if let shown {
+                    marks(shown, plot: plot)
+                }
+            }
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    private func find(_ location: CGPoint, plot: CGRect) -> DataScrubPoint? {
+        guard plot.width > 0, plot.height > 0 else { return nil }
+        return point(proxy, CGPoint(x: min(max(location.x - plot.minX, 0), plot.width),
+                                    y: min(max(location.y - plot.minY, 0), plot.height)))
+    }
+
+    private func marks(_ point: DataScrubPoint, plot: CGRect) -> some View {
+        let x = plot.minX + point.x
+        return ZStack(alignment: .topLeading) {
+            Rectangle()
+                .fill(dataScrubRule)
+                .frame(width: 1, height: plot.height)
+                .position(x: x, y: plot.midY)
+            ForEach(point.dots.indices, id: \.self) { index in
+                Circle()
+                    .fill(point.dots[index].color)
+                    .frame(width: 8, height: 8)
+                    .background(Circle().fill(.background).padding(-2))
+                    .position(x: x, y: plot.minY + point.dots[index].y)
+            }
+            DataCalloutPlacement(x: x, top: plot.minY, ceiling: plot.minY) {
+                DataCalloutView(callout: point.callout)
+                    .environment(\.layoutDirection, direction)
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+private struct DataSlotScrub: ViewModifier {
+    let axis: Axis
+    let count: Int
+    let spacing: CGFloat
+    let tap: ((Int) -> Void)?
+    let callout: (Int) -> DataCallout?
+
+    @Environment(\.layoutDirection) private var direction
+    /// The slot under the finger as laid out on screen, and the finger's place.
+    @State private var shown: (slot: Int, finger: CGPoint)?
+
+    func body(content: Content) -> some View {
+        content
+            .background(
+                GeometryReader { geometry in
+                    if let shown {
+                        let band = span(shown.slot, in: geometry.size)
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(Color.primary.opacity(0.07))
+                            .frame(width: axis == .horizontal ? band.length + 4 : geometry.size.width + 8,
+                                   height: axis == .horizontal ? geometry.size.height + 8 : band.length)
+                            .position(x: axis == .horizontal ? band.start + band.length / 2 : geometry.size.width / 2,
+                                      y: axis == .horizontal ? geometry.size.height / 2 : band.start + band.length / 2)
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
+            )
+            .overlay(
+                GeometryReader { geometry in
+                    ZStack(alignment: .topLeading) {
+                        DataScrubSurface(track: { location in
+                            let next = location.flatMap { location -> (slot: Int, finger: CGPoint)? in
+                                let found = slot(at: location, in: geometry.size)
+                                return callout(index(found)) == nil ? nil : (found, location)
+                            }
+                            DataScrubFeedback.step(from: shown.map { AnyHashable($0.slot) },
+                                                   to: next.map { AnyHashable($0.slot) })
+                            shown = next
+                        }, tap: count == 0 ? nil : tap.map { tap -> (CGPoint) -> Void in
+                            { location in tap(index(slot(at: location, in: geometry.size))) }
+                        })
+                        if let shown, let said = callout(index(shown.slot)) {
+                            let band = span(shown.slot, in: geometry.size)
+                            // Columns: at the top, beside the column, as on a Swift Charts chart.
+                            // Rows: over the row, or beside the finger where the first rows leave no room.
+                            DataCalloutPlacement(x: axis == .horizontal ? band.start + band.length / 2 : shown.finger.x,
+                                                 top: axis == .horizontal ? 0 : band.start, ceiling: 0) {
+                                DataCalloutView(callout: said)
+                                    .environment(\.layoutDirection, direction)
+                            }
+                            .allowsHitTesting(false)
+                        }
+                    }
+                }
+                .environment(\.layoutDirection, .leftToRight)
+                .accessibilityHidden(true)
+            )
+    }
+
+    /// One slot and the gap after it, along the axis.
+    private func step(in size: CGSize) -> CGFloat {
+        ((axis == .horizontal ? size.width : size.height) + spacing) / CGFloat(max(count, 1))
+    }
+
+    private func slot(at location: CGPoint, in size: CGSize) -> Int {
+        let along = axis == .horizontal ? location.x : location.y
+        return min(max(Int((along + spacing / 2) / step(in: size)), 0), max(count - 1, 0))
+    }
+
+    private func span(_ slot: Int, in size: CGSize) -> (start: CGFloat, length: CGFloat) {
+        let step = step(in: size)
+        return (CGFloat(slot) * step, max(step - spacing, 1))
+    }
+
+    /// A row of columns runs right to left in Arabic and Urdu; rows run down in every language.
+    private func index(_ slot: Int) -> Int {
+        axis == .horizontal && direction == .rightToLeft ? count - 1 - slot : slot
     }
 }
 

@@ -245,24 +245,28 @@ struct QiraatTextAnalysisView: View {
     private var methodSection: some View {
         Section(header: Text("HOW THESE NUMBERS WERE PRODUCED")) {
             Text("Ayah numbering is itself one of the things that differs, so nothing was compared ayah against ayah. Each riwayah's whole text was flattened into one ordered list of words, and that list was aligned against Hafs's 77,430 words. The alignment does not care where anyone puts an ayah boundary.")
-                .font(.body)
+                .font(.prose)
 
             Text("Every word then falls into one of three buckets:")
-                .font(.body)
+                .font(.prose)
 
             bullet("Identical", "the same word, spelled and voweled exactly as Hafs spells it.")
             bullet("Same skeleton", "the same consonantal outline, written with different vowels or a different orthographic convention. This is the large middle: a fathah where Hafs has a dammah, the Madani prints' اَ۬ where Hafs writes ٱ, a drawn-out pronoun vowel.")
             bullet("Different word", "the consonantal outline itself differs, after setting aside the hamzah seats, alif maqsurah against ya, and the silah waw and ya. This is the narrow bucket, and it is the one that corresponds to what a reader would hear as a different word.")
 
             Text("Pause marks, ayah numbers and the sajdah signs were excluded throughout: they are editorial furniture of a particular print, not the reading.")
-                .font(.body)
+                .font(.prose)
         }
     }
 
     private var ayahCountSection: some View {
         Section(header: Text("HOW MANY AYAHS")) {
             Text("Six counting traditions are represented among the twenty. They disagree about where one ayah ends and the next begins, not about how much text there is.")
-                .font(.body)
+                .font(.prose)
+
+            #if os(iOS) && HAS_QURAN
+            QiraatCountDriftBlock()
+            #endif
 
             ForEach(QiraatTextAnalysis.countingTraditions, id: \.0) { name, count, who in
                 HStack(alignment: .firstTextBaseline) {
@@ -284,7 +288,7 @@ struct QiraatTextAnalysisView: View {
                 .id("qiraatAnalysis.ayahCounts")
 
             Text("The proof that this is boundary-drawing and not more or less Quran is the word count. Across all twenty the whole text runs between 77,424 and 77,468 words: a spread of 44 words, well under a tenth of one percent, against an ayah-count spread of 32.")
-                .font(.body)
+                .font(.prose)
         }
     }
 
@@ -429,17 +433,20 @@ struct QiraatTextAnalysisView: View {
             bullet("The same rasm", "the consonantal skeleton of the copies Uthman sent to the cities. Every reading among the twenty agrees with it; where those copies differ by a letter or a word, as they do in a few dozen places, each reading agrees with one of them, which is exactly the point the copies were written to serve.")
             bullet("The same 114 surahs", "in the same order, with the same names and the same openings.")
             bullet("The same length", "77,424 to 77,468 words end to end.")
+            #if os(iOS) && HAS_QURAN
+            QiraatPillarsBlock()
+            #endif
             bullet("The same subject matter, ayah for ayah", "the boundary disagreements move where a number is printed; no riwayah has an ayah another lacks.")
 
             Text("Set against Hafs, the different-word bucket runs from 136 words (Shu‘bah, who studied under the same teacher) to 1,561 (Ibn Wardaan). Even the largest is two percent of the text, and every one of those words was transmitted, not chosen.")
-                .font(.body)
+                .font(.prose)
         }
     }
 
     private var caveatSection: some View {
         Section(header: Text("WHAT A PRINTED PAGE CANNOT SHOW")) {
             Text("This is the most important limit on everything above. A great deal of what separates one riwayah from another never reaches the page at all.")
-                .font(.body)
+                .font(.prose)
                 .fontWeight(.medium)
 
             bullet("Sakt", "a brief pause without breathing. Hamzah and Khalaf al-Aashir are known for it; a print may mark it, may mark it inconsistently, or may not mark it.")
@@ -449,10 +456,10 @@ struct QiraatTextAnalysisView: View {
             bullet("Where to stop and start", "waqf and ibtida, which belong to the recitation rather than to the text.")
 
             Text("Khalaf al-Aashir is the clearest case. Ishaq and Idris come out of this comparison as one identical text, 77,432 words with not a single difference, and that is genuinely what the printed mushafs say. It does not mean the two transmissions are the same recitation. What separates them, and much of what separates Khalaf al-Aashir from Hamzah whose riwayah he himself narrated, lives in sakt, in stopping, and in the other recitation-level matters listed above. Ibn al-Jazari's ad-Durrah records Khalaf al-Aashir's usul as differences from ash-ShaaTibiyyah for the same reason: the reading is defined by how it is recited, not only by how it is written.")
-                .font(.body)
+                .font(.prose)
 
             Text("So read the tables as a comparison of printed texts, which is all they are, and never as a measure of how far apart two recitations sound.")
-                .font(.body)
+                .font(.prose)
                 .foregroundColor(settings.accentColor.color)
         }
     }
@@ -538,19 +545,17 @@ private struct QiraatSurahChart: View {
                 }
             }
         }
-        .chartOverlay { proxy in
-            GeometryReader { geometry in
-                Rectangle()
-                    .fill(.clear)
-                    .contentShape(Rectangle())
-                    .onTapGesture { location in
-                        let x = location.x - geometry[proxy.plotAreaFrame].origin.x
-                        guard let at: Double = proxy.value(atX: x) else { return }
-                        let surah = min(114, max(1, Int(at.rounded())))
-                        Settings.shared.hapticFeedback()
-                        chosen = chosen == surah ? nil : surah
-                    }
-            }
+        // A slide reads each surah out as it passes; a tap still picks one for the line above.
+        .dataChartScrub(tap: { point in
+            guard let surah = point.id.base as? Int else { return }
+            Settings.shared.hapticFeedback()
+            chosen = chosen == surah ? nil : surah
+        }) { proxy, location in
+            guard let near = proxy.dataNearest(surahs, toX: location.x, at: { Double($0.id) }) else { return nil }
+            let surah = near.item
+            return DataScrubPoint(id: surah.id, x: near.x,
+                                  callout: DataCallout(String(localized: "Surah \(surah.id)"),
+                                                       value: String(localized: "\(value(surah)) of \(surah.ayahs) ayahs")))
         }
         .frame(height: 150)
     }

@@ -307,7 +307,7 @@ struct WordOfDayDetailView: View {
                     }) {
                         SettingsRowLabel(title: String(localized: "All Words"), systemImage: "list.bullet",
                                          subtitle: String(localized: "Every word, A to Z"),
-                                         accessory: AnyView(CountPill(count: count)))
+                                         accessory: AnyView(CountPill(count: count, inRow: true)))
                     }
                 }
             }

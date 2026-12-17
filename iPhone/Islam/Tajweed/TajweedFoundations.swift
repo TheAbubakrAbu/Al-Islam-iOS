@@ -53,7 +53,7 @@ enum TajweedTopic: String, CaseIterable, Identifiable {
         var systemImage: String {
             switch self {
             case .start: return "flag"
-            case .letters: return "character"
+            case .letters: return HeaderSymbol.arabicLetters
             case .rules: return "text.badge.checkmark"
             case .mushaf: return "book.closed"
             }
@@ -317,6 +317,19 @@ struct TajweedFoundationsView: View {
                                                               icon: group.systemImage, accentTitle: group == .start)) {
                             ForEach(group.topics) { topicLink($0) }
                         }
+
+                        #if os(iOS) && HAS_QURAN
+                        if group == .start {
+                            InPicturesSection {
+                                NavigationLink(destination: LazyDestination { TajweedPicturesView() }) {
+                                    PictureDoorLabel(title: String(localized: "Tajweed in Pictures"),
+                                                     caption: String(localized: "The rule wheel, the madds counted out, and two letters side by side")) {
+                                        RuleWheelPlate()
+                                    }
+                                }
+                            }
+                        }
+                        #endif
                     }
 
                     alsoInTheAppSection
@@ -338,7 +351,7 @@ struct TajweedFoundationsView: View {
             .themedListRowBackground()
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search Tajweed Foundations"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         // The watch has no floating bottom bar to order against, so it is styled here.
         .applyConditionalListStyle()
         #else
@@ -556,6 +569,14 @@ private struct TajweedTopicRow: View {
     let topic: TajweedTopic
 
     var body: some View {
+        #if os(watchOS)
+        WatchIndexRow(topic.title.localizedDisplay, systemImage: topic.systemImage, arabic: topic.arabic)
+        #else
+        phoneBody
+        #endif
+    }
+
+    private var phoneBody: some View {
         HStack(spacing: 12) {
             AccentIconChip(systemImage: topic.systemImage, size: 30)
 
@@ -596,6 +617,14 @@ struct TajweedLinkLabel: View {
     let caption: String
 
     var body: some View {
+        #if os(watchOS)
+        WatchIndexRow(title, systemImage: systemImage)
+        #else
+        phoneBody
+        #endif
+    }
+
+    private var phoneBody: some View {
         HStack(spacing: 12) {
             AccentIconChip(systemImage: systemImage, size: 30)
             VStack(alignment: .leading, spacing: 2) {

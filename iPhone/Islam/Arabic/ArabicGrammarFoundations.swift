@@ -21,6 +21,8 @@ struct ArabicGrammarView: View {
     @State private var barsCollapsed = false
     /// The chapter a capsule in the card asked for: the List scrolls to its card.
     @State private var scrollTarget: GrammarChapter?
+    #else
+    @State private var openChapters = WatchOpenGroups()
     #endif
 
     private var query: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -85,6 +87,17 @@ struct ArabicGrammarView: View {
                     #endif
                     continueSection
 
+                    #if os(iOS) && HAS_QURAN
+                    InPicturesSection {
+                        NavigationLink(destination: LazyDestination { GrammarPicturesView() }) {
+                            PictureDoorLabel(title: String(localized: "Grammar in Pictures"),
+                                             caption: String(localized: "The Quran\u{2019}s nouns, verbs and little words, drawn")) {
+                                GrammarRingPlate()
+                            }
+                        }
+                    }
+                    #endif
+
                     ForEach(GrammarChapter.allCases) { chapterSection($0) }
 
                     referenceSection
@@ -110,7 +123,7 @@ struct ArabicGrammarView: View {
             .themedListRowBackground()
         }
         #if os(watchOS)
-        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search lessons"))
+        .searchable(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), prompt: Text("Search"))
         .applyConditionalListStyle()
         #else
         // Before the bottom bar: insets added first sit nearest the content.
@@ -253,6 +266,19 @@ struct ArabicGrammarView: View {
 
     private func chapterSection(_ chapter: GrammarChapter) -> some View {
         let topics = chapter.topics
+        #if os(watchOS)
+        // A row a chapter, its lessons opening under it: thirty-five lessons were eleven screens.
+        let id = Self.chapterAnchor(chapter)
+        let reached = GrammarChapter.allCases.first { $0.topics.contains { !progress.isDone($0.rawValue) } }
+        let first = (reached ?? GrammarChapter.allCases.first).map(Self.chapterAnchor)
+        return WatchIndexGroup(title: chapter.title, count: topics.count,
+                               doneCount: topics.filter { progress.isDone($0.rawValue) }.count,
+                               isOpen: openChapters.contains(id, first: first)) {
+            openChapters.toggle(id, first: first)
+        } rows: {
+            ForEach(topics) { lessonLink($0) }
+        }
+        #else
         let rows = [ChapterRow.title(chapter)] + topics.map { ChapterRow.lesson($0) }
         return Section(header: Text("CHAPTER \(chapter.rawValue)")) {
             ForEach(rows) { row in
@@ -262,6 +288,7 @@ struct ArabicGrammarView: View {
                 }
             }
         }
+        #endif
     }
 
     private func chapterTitle(_ chapter: GrammarChapter, topics: [ArabicGrammarTopic]) -> some View {
@@ -345,17 +372,25 @@ struct ArabicGrammarView: View {
 }
 
 /// One lesson in the course: its number (a check once it is done), the title with its Arabic name
-/// across from it, what it teaches, and its minutes. The title takes the width first; the Arabic
-/// shrinks beside it, and at the accessibility sizes it is left out.
+/// across from it (under it when the line is short of room), what it teaches, and its minutes.
 struct GrammarLessonRow: View {
     @Environment(\.appearance) private var appearance
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let topic: ArabicGrammarTopic
     let done: Bool
     let minutes: Int?
 
     var body: some View {
+        #if os(watchOS)
+        WatchIndexRow(topic.title, detail: minutes.map { String(localized: "\($0) min") }) {
+            WatchLessonMark(number: topic.number, done: done)
+        }
+        #else
+        phoneBody
+        #endif
+    }
+
+    private var phoneBody: some View {
         HStack(alignment: .center, spacing: 12) {
             Group {
                 if done {
@@ -372,27 +407,7 @@ struct GrammarLessonRow: View {
             .frame(width: 26)
 
             VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(topic.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .layoutPriority(1)
-                    Spacer(minLength: 6)
-                    #if os(iOS)
-                    if !dynamicTypeSize.isAccessibilitySize {
-                        Text(topic.arabic)
-                            .font(appearance.islamArabicFont(base: 15, relativeTo: .subheadline))
-                            .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
-                            .foregroundColor(appearance.accent)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.55)
-                            .frame(maxWidth: 120, alignment: .trailing)
-                            .accessibilityHidden(true)
-                    }
-                    #endif
-                }
+                LessonTitleLine(title: topic.title, arabic: topic.arabic, tint: appearance.accent)
                 Text(minutes.map { String(localized: "\(topic.caption) \u{00B7} \($0) min") } ?? topic.caption)
                     .font(.caption)
                     .foregroundColor(.secondary)
@@ -415,6 +430,14 @@ struct GrammarTopicRow: View {
     let topic: ArabicGrammarTopic
 
     var body: some View {
+        #if os(watchOS)
+        WatchIndexRow(topic.title, systemImage: topic.systemImage, arabic: topic.arabic)
+        #else
+        phoneBody
+        #endif
+    }
+
+    private var phoneBody: some View {
         HStack(spacing: 12) {
             AccentIconChip(systemImage: topic.systemImage, size: 30)
 

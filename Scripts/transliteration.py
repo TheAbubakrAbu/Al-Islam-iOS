@@ -822,7 +822,10 @@ def recitation(text, source='hand', arabic=None, words=None):
     heavy letters read off its Arabic (`long_vowels`)."""
     if words is None and arabic:
         words = V.arabic_stream(arabic)
-    return long_vowels(_recitation_marks(text, source, arabic), words)
+    out = long_vowels(_recitation_marks(text, source, arabic), words)
+    # a line already in the house style can come through again, and its long "aa" must not grow a third a
+    # (birabbin-naas once shipped as birabbin-naaas)
+    return re.sub(r'(?i)a(aa)', r'\1', out) if source == 'hisn' else out
 
 
 def _recitation_marks(text, source='hand', arabic=None):

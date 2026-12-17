@@ -262,6 +262,7 @@ struct SurahRow: View, Equatable {
                     Image(systemName: "star.fill")
                         .font(.caption2)
                         .foregroundStyle(settings.accentColor.color)
+                        .confirmPulse(.surah(surah.id), color: settings.accentColor.color)
                         .padding(4)
                         .offset(x: 8, y: -6)
                 }
@@ -300,55 +301,92 @@ struct SurahRow: View, Equatable {
             settings.toggleSurahFavoriteOrConfirm(surah: surah.id)
         }
         #else
-        VStack {
-            if WatchScreen.isNarrow {
-                // The 40 mm face splits a 140 pt line between the two names, and the Arabic lost its
-                // first letters to a leading ellipsis ("...آل عمران"); there each name takes a line of
-                // its own at full size, the Arabic on the trailing edge where the wide layout keeps it.
-                // The English name on the left and the Arabic on the right in both interfaces (in
-                // Arabic, `.leading` / `.trailing` would swap them).
-                // The Arabic interface names the surah once, in Arabic.
-                if !AppLanguage.isArabicScript {
-                    Text(verbatim: "\(surah.id) - \(surah.nameTransliteration)")
-                        .font(.subheadline)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .environment(\.layoutDirection, .leftToRight)
-                }
-
-                Text("\(Settings.shared.cleanedQuranArabic(surah.nameArabic)) - \(surah.idArabic)")
-                    .font(.headline)
-                    .foregroundColor(settings.accentColor.color)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-                    .environment(\.layoutDirection, .leftToRight)
-                    .minimumScaleFactor(0.9)
-            } else {
-                HStack {
-                    if !AppLanguage.isArabicScript {
-                        Text(verbatim: "\(surah.id) - \(surah.nameTransliteration)")
-                            .font(.subheadline)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    Text("\(Settings.shared.cleanedQuranArabic(surah.nameArabic)) - \(surah.idArabic)")
-                        .font(.headline)
-                        .foregroundColor(settings.accentColor.color)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .minimumScaleFactor(0.9)
-                }
-                // English name left, Arabic right, in both interfaces.
-                .environment(\.layoutDirection, .leftToRight)
-            }
-
-            Text("\(revelationEmoji) • \(surah.numberOfAyahs) Ayahs • \(pageLine)")
-                .font(.caption2)
-                .foregroundColor(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.5)
-        .contentShape(Rectangle())
+        watchBody
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spokenLabel)
         #endif
     }
+
+    #if os(watchOS)
+    /// The phone's row on a wrist: the number in the accent, the surah's name over one line of facts,
+    /// the Arabic name on the trailing edge in both interfaces. Two lines, 44 pt, where it stood 57 with
+    /// the number twice and three facts in a row (2026-12-15).
+    private var watchBody: some View {
+        HStack(spacing: 3) {
+            Text(verbatim: "\(surah.id)".localizedDigits)
+                .font(.footnote.monospacedDigit().weight(.semibold))
+                .foregroundStyle(accentColor.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: 19, alignment: .leading)
+
+            VStack(alignment: .leading, spacing: 0) {
+                // The Arabic interface names the surah once, in Arabic.
+                if !AppLanguage.isArabicScript {
+                    Text(verbatim: surah.nameTransliteration)
+                        .font(.system(.body, design: .rounded).weight(.semibold))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                // The 40 mm face has no room for both names on a line: the Arabic one stands on the
+                // facts' line there, where the facts are the short side.
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    watchFacts
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if WatchScreen.isNarrow { watchArabicName }
+                }
+            }
+
+            if !WatchScreen.isNarrow { watchArabicName }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        // The English name left, the Arabic right, in both interfaces.
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private var watchArabicName: some View {
+        // The Quran's own face, as the phone's row (Abu, 2026-12-15). On the 40 mm face it stands on the
+        // short line under the English name, so its marks may reach up beside that name.
+        Text(verbatim: Settings.shared.cleanedQuranArabic(surah.nameArabic))
+            .arabicName(WatchScreen.isNarrow && !AppLanguage.isArabicScript ? .subheadline : .headline, face: .quran)
+            .foregroundStyle(.primary)
+            .padding(.top, WatchScreen.isNarrow && !AppLanguage.isArabicScript ? -7 : 0)
+            .layoutPriority(1)
+    }
+
+    /// What the order the list is in measures, or the surah's length; led by the marks the phone's
+    /// number pill wears (a favorite's star, the last read's book, the last listened's speaker).
+    private var watchFacts: some View {
+        HStack(spacing: 3) {
+            if favoriteState { watchMark("star.fill") }
+            if isLastRead { watchMark("book.fill") } else if isLastListened { watchMark("speaker.wave.2.fill") }
+
+            Group {
+                if let positionContextLine {
+                    Text(verbatim: positionContextLine)
+                } else if let khatmCompletedAyahs, let khatmTotalAyahs {
+                    Text("\(khatmCompletedAyahs)/\(khatmTotalAyahs) ayahs")
+                        .foregroundStyle(isKhatmComplete ? accentColor.color : .secondary)
+                } else {
+                    // The 40 mm face leaves the Kaaba and the mosque to the reader's header: with them
+                    // beside the Arabic name each row shrank its line by a different amount.
+                    Text(verbatim: sortedMetricLine ?? (WatchScreen.isNarrow ? String(localized: "\(surah.numberOfAyahs) Ayahs") : ayahAndRevelationLine))
+                }
+            }
+            .monospacedDigit()
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+    }
+
+    private func watchMark(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 9, weight: .semibold))
+            .foregroundStyle(accentColor.color)
+    }
+    #endif
 
     #if os(iOS)
     // The normal surah row. Used in both the list and (wrapped as a card) the grid, so favorites look
@@ -405,7 +443,9 @@ struct SurahRow: View, Equatable {
                         font: .caption,
                         accent: accentColor.color,
                         fg: showInfo ? .primary : .secondaryOnGlass,
-                        trailingSuffix: showInfo ? "" : " \(revelationEmoji)",
+                        // A space that does not break: the picture wraps with the last word, never onto
+                        // a line of its own (an iPad's portrait sidebar).
+                        trailingSuffix: showInfo ? "" : "\u{00A0}\(revelationEmoji)",
                         lineLimit: 2
                     )
                 }
@@ -749,6 +789,7 @@ struct SurahAyahRow: View, Equatable {
         ].joined(separator: "|")
     }
     
+    #if os(iOS)
     private var badgeWidth: CGFloat {
         BadgeWidthCache.width(template: "10:100")
     }
@@ -762,14 +803,9 @@ struct SurahAyahRow: View, Equatable {
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                        #if os(iOS)
                         .frame(width: badgeWidth + 6, alignment: .center)
                         .padding(.vertical, 7)
                         .padding(.horizontal, 4)
-                        #else
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 11)
-                        #endif
                         .contentSurface(
                             useColor: isBookmarked ? 0.3 : nil,
                             customTint: isBookmarked ? bookmarkTint : nil,
@@ -785,31 +821,43 @@ struct SurahAyahRow: View, Equatable {
                         Image(systemName: "bookmark.fill")
                             .font(.caption2)
                             .foregroundStyle(bookmarkTint)
+                            .confirmPulse(.ayah(surah: surah.id, ayah: ayah.id), color: bookmarkTint)
                             .padding(4)
                             .offset(x: 8, y: -6)
                     }
                 }
 
                 Text(surah.displayName)
-                    #if os(iOS)
                     .font(.caption)
-                    #else
-                    .font(.caption2)
-                    #endif
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             }
-            #if os(iOS)
             .frame(width: 74, alignment: .center)
-            #else
-            .frame(width: 58, alignment: .center)
-            #endif
             .foregroundColor(settings.accentColor.color)
             .padding(.trailing, 8)
 
             ayahContent
         }
         .padding(.vertical, 2)
+    }
+    #endif
+
+    /// The English lines' font, and the gap between the lines: smaller on the wrist, where the ayah
+    /// has the row's width and the reference its own line above it.
+    private var lineFont: Font {
+        #if os(watchOS)
+        return .footnote
+        #else
+        return .subheadline
+        #endif
+    }
+
+    private var lineSpacing: CGFloat? {
+        #if os(watchOS)
+        return 0
+        #else
+        return nil
+        #endif
     }
 
     /// The ayah text (note, or Arabic + transliteration + English, single line each) shared by the
@@ -818,13 +866,13 @@ struct SurahAyahRow: View, Equatable {
     private var ayahContent: some View {
         if let note = note {
             Text(note)
-                .font(.subheadline)
+                .font(lineFont)
                 .foregroundColor(.primary)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .lineLimit(1)
         } else {
-            VStack {
+            VStack(spacing: lineSpacing) {
                 if settings.showArabicText {
                     HighlightedSnippet(
                         source: arabicDisplayText(),
@@ -844,21 +892,28 @@ struct SurahAyahRow: View, Equatable {
 
                 if settings.showTransliteration, settings.isHafsDisplay {
                     Text(ayah.textTransliteration)
-                        .font(.subheadline)
+                        .font(lineFont)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .lineLimit(1)
                         .leftToRightContent()
                 }
 
-                if settings.showEnglishSaheeh, settings.isHafsDisplay {
+                // One line of meaning: the language the reader chose, else the English that is on.
+                if settings.isHafsDisplay, let other = settings.otherMeaning(surah: surah.id, ayah: ayah.id) {
+                    Text(other.text)
+                        .font(lineFont)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .lineLimit(1)
+                        .contentDirection(of: other.text)
+                } else if settings.showEnglishSaheeh, settings.isHafsDisplay {
                     Text(ayah.textEnglishSaheeh)
-                        .font(.subheadline)
+                        .font(lineFont)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .lineLimit(1)
                         .leftToRightContent()
                 } else if settings.showEnglishMustafa, settings.isHafsDisplay {
                     Text(ayah.textEnglishMustafa)
-                        .font(.subheadline)
+                        .font(lineFont)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .lineLimit(1)
                         .leftToRightContent()
@@ -905,6 +960,7 @@ struct SurahAyahRow: View, Equatable {
             Image(systemName: isBookmarked ? "bookmark.fill" : "bookmark")
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundColor(isBookmarked ? bookmarkTint : .secondary)
+                .confirmPulse(.ayah(surah: surah.id, ayah: ayah.id), isOn: isBookmarked, color: bookmarkTint)
                 // Same fix as `gridFavoriteStar`: the target is a 30pt square centered on the GLYPH.
                 // The old shape came after the corner paddings and inflated by 10 more, hit-testing a
                 // ~40pt+ zone that swallowed the tile's right side (taps opened the bookmark, not the ayah).
@@ -922,12 +978,38 @@ struct SurahAyahRow: View, Equatable {
     }
     #endif
 
+    #if os(watchOS)
+    /// The row on a wrist: where the ayah is on one line, then the ayah, the width of the row. Beside the
+    /// reference's own column it had room for three words.
+    private var watchBody: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            HStack(spacing: 4) {
+                Text(verbatim: "\(surah.displayName) \(surah.id):\(ayah.id)".localizedDigits)
+                    .font(.footnote.monospacedDigit().weight(.semibold))
+                    .foregroundStyle(settings.accentColor.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+
+                if isBookmarked {
+                    Image(systemName: "bookmark.fill")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(bookmarkTint)
+                }
+            }
+
+            ayahContent
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 3)
+    }
+    #endif
+
     var body: some View {
         Group {
             #if os(iOS)
             if grid { gridBody } else { listBody }
             #else
-            listBody
+            watchBody
             #endif
         }
         .contentShape(Rectangle())
@@ -1044,7 +1126,7 @@ struct AyahArabicSnippet: View, Equatable {
             HighlightedSnippet(
                 source: arabicDisplayText(),
                 term: "",
-                font: Font.arabic(settings.quranDisplayFontName, size: settings.fontArabicSize * scale),
+                font: Font.arabic(settings.quranDisplayFontName, size: settings.readerArabicSize * scale),
                 accent: settings.accentColor.color,
                 fg: .primary,
                 preStyledSource: arabicTajweedText(),
@@ -1227,17 +1309,34 @@ struct AyahSearchRow: View, Equatable {
     /// when the user changes appearance - see `Settings.ayahRenderSettingsSignature`.
     var renderSettingsSignature: String = Settings.shared.ayahRenderSettingsSignature
 
+    /// Set when a surah's own search draws the row (the reader's Compact switch, `SurahView.compactResultRow`):
+    /// the row then swipes as the reader's rows do (Scroll Down first, then the bookmark; share and copy),
+    /// not as the tab's, whose swipes play or scroll to the surah it is already in. Nil in the tabs.
+    var reader: ReaderSearch? = nil
+
+    struct ReaderSearch {
+        /// Nil outside select mode; in it, whether this ayah is picked. The circle takes the ⋯ slot and
+        /// the row's own controls stand down, as in every reader row.
+        var selection: Bool? = nil
+        let scrollDown: () -> Void
+        let share: () -> Void
+        let toggleSelection: () -> Void
+    }
+
     private final class NormalizedSources {
         let arabic: String
         let transliteration: String
         let saheeh: String
         let mustafa: String
+        /// The translation in another language (`Settings.otherMeaning`), "" while there is none.
+        let other: String
 
-        init(arabic: String, transliteration: String, saheeh: String, mustafa: String) {
+        init(arabic: String, transliteration: String, saheeh: String, mustafa: String, other: String) {
             self.arabic = arabic
             self.transliteration = transliteration
             self.saheeh = saheeh
             self.mustafa = mustafa
+            self.other = other
         }
     }
 
@@ -1246,10 +1345,12 @@ struct AyahSearchRow: View, Equatable {
         let mTr: Bool
         let mSaheeh: Bool
         let mMustafa: Bool
+        let mOther: Bool
         let showArabicLine: Bool
         let showTrLine: Bool
         let showSaheehLine: Bool
         let showMustafaLine: Bool
+        let showOtherLine: Bool
         /// When the verse-search index returned this ayah but none of the fields matched under THIS row's
         /// normalization, force the Arabic line to show and guarantee at least one highlighted span - a
         /// search result must never appear with nothing highlighted.
@@ -1337,6 +1438,7 @@ struct AyahSearchRow: View, Equatable {
                 Image(systemName: "bookmark.fill")
                     .font(.caption2)
                     .foregroundStyle(bookmarkTint)
+                    .confirmPulse(.ayah(surah: surah, ayah: ayah), color: bookmarkTint)
                     .padding(4)
                     .offset(x: 8, y: -6)
             }
@@ -1409,7 +1511,7 @@ struct AyahSearchRow: View, Equatable {
     }
 
     private func normalizedSources() -> NormalizedSources {
-        let key = "\(surah):\(ayah)|\(qiraahRefreshKey)|\(arabic.hashValue)|\(transliteration.hashValue)|\(englishSaheeh.hashValue)|\(englishMustafa.hashValue)" as NSString
+        let key = "\(surah):\(ayah)|\(qiraahRefreshKey)|\(arabic.hashValue)|\(transliteration.hashValue)|\(englishSaheeh.hashValue)|\(englishMustafa.hashValue)|\(settings.quranTranslationStamp)" as NSString
         if let cached = Self.normalizedSourcesCache.object(forKey: key) {
             return cached
         }
@@ -1418,7 +1520,10 @@ struct AyahSearchRow: View, Equatable {
             arabic: settings.cleanSearch(arabic, whitespace: false).removingArabicDiacriticsAndSigns,
             transliteration: settings.cleanSearch(transliteration, whitespace: false).removingArabicDiacriticsAndSigns,
             saheeh: settings.cleanSearch(englishSaheeh, whitespace: false).removingArabicDiacriticsAndSigns,
-            mustafa: settings.cleanSearch(englishMustafa, whitespace: false).removingArabicDiacriticsAndSigns
+            mustafa: settings.cleanSearch(englishMustafa, whitespace: false).removingArabicDiacriticsAndSigns,
+            other: settings.otherMeaning(surah: surah, ayah: ayah).map {
+                settings.cleanSearch($0.text, whitespace: false).removingArabicDiacriticsAndSigns
+            } ?? ""
         )
         Self.normalizedSourcesCache.setObject(sources, forKey: key)
         return sources
@@ -1468,9 +1573,10 @@ struct AyahSearchRow: View, Equatable {
         let mTr = sourceMatchesQuery(sources.transliteration, normalizedQuery: normalizedQuery)
         let mSaheeh = sourceMatchesQuery(sources.saheeh, normalizedQuery: normalizedQuery)
         let mMustafa = sourceMatchesQuery(sources.mustafa, normalizedQuery: normalizedQuery)
+        let mOther = !sources.other.isEmpty && sourceMatchesQuery(sources.other, normalizedQuery: normalizedQuery)
         // The index that produced this result normalizes/stems differently than sourceMatchesQuery, so a
         // returned ayah can have no field match here. In that case force the Arabic line + a guaranteed span.
-        let forceArabicHighlight = !normalizedQuery.isEmpty && !(mArabic || mTr || mSaheeh || mMustafa)
+        let forceArabicHighlight = !normalizedQuery.isEmpty && !(mArabic || mTr || mSaheeh || mMustafa || mOther)
         let showArabicLine = settings.showArabicText || mArabic || forceArabicHighlight
         let showTrLine = settings.isHafsDisplay && (settings.showTransliteration || mTr)
 
@@ -1480,6 +1586,8 @@ struct AyahSearchRow: View, Equatable {
             let userMustafaOn = settings.showEnglishMustafa
             if mSaheeh && mMustafa { return (true, true) }
             if mSaheeh || mMustafa { return (mSaheeh, mMustafa) }
+            // One line of meaning with nothing matched in it: the language the reader chose.
+            if !sources.other.isEmpty { return (false, false) }
             if userSaheehOn && !userMustafaOn { return (true, false) }
             if userMustafaOn && !userSaheehOn { return (false, true) }
             if userSaheehOn && userMustafaOn { return (true, false) }
@@ -1491,10 +1599,13 @@ struct AyahSearchRow: View, Equatable {
             mTr: mTr,
             mSaheeh: mSaheeh,
             mMustafa: mMustafa,
+            mOther: mOther,
             showArabicLine: showArabicLine,
             showTrLine: showTrLine,
             showSaheehLine: showEnglishLines.saheeh,
             showMustafaLine: showEnglishLines.mustafa,
+            showOtherLine: settings.isHafsDisplay && !sources.other.isEmpty
+                && (mOther || !(showEnglishLines.saheeh || showEnglishLines.mustafa)),
             forceArabicHighlight: forceArabicHighlight
         )
     }
@@ -1543,6 +1654,22 @@ struct AyahSearchRow: View, Equatable {
         #endif
     }
 
+    /// The ayah in the language the reader chose.
+    @ViewBuilder
+    private func otherLine(_ visibility: SearchVisibility) -> some View {
+        if visibility.showOtherLine, let other = settings.otherMeaning(surah: surah, ayah: ayah) {
+            HighlightedSnippet(
+                source: other.text,
+                term: visibility.mOther ? query : "",
+                font: .footnote,
+                accent: settings.accentColor.color,
+                fg: .secondary
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentDirection(of: other.text)
+        }
+    }
+
     @ViewBuilder
     private func buildCompactSearchRow() -> some View {
         let visibility = searchVisibility()
@@ -1552,14 +1679,30 @@ struct AyahSearchRow: View, Equatable {
             // The HadithRow header grammar: the reference pill leading, the ellipsis actions button
             // trailing. The button itself is OVERLAID by `ayahContextMenuModifier(inlineEllipsis:)`
             // (which owns the menu items and every sheet they present) - this row just reserves its
-            // 28pt slot (the pill's own height) so the header lays out around it.
+            // 28pt slot (the pill's own height) so the header lays out around it. In the reader's
+            // select mode the slot holds the circle and the pill lets its taps through to the row.
             HStack(spacing: 8) {
                 ayahReferenceBadge
+                    .allowsHitTesting(reader?.selection == nil)
 
                 Spacer(minLength: 0)
 
-                Color.clear
-                    .frame(width: 28, height: 28)
+                if let picked = reader?.selection {
+                    let reference = "\(Surah.displayName(id: surah, stored: surahName)) \(surah):\(ayah)"
+                    Image(systemName: picked ? "checkmark.circle.fill" : "circle")
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 25, height: 25)
+                        .foregroundStyle(picked ? settings.accentColor.color : Color.secondary)
+                        .frame(width: 28, height: 28)
+                        .accessibilityElement()
+                        .accessibilityLabel(Text("Select \(reference)"))
+                        .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
+                        .accessibilityAction { reader?.toggleSelection() }
+                } else {
+                    Color.clear
+                        .frame(width: 28, height: 28)
+                }
             }
 
             if visibility.showArabicLine || !cross.arabic.isEmpty {
@@ -1625,6 +1768,8 @@ struct AyahSearchRow: View, Equatable {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .leftToRightContent()
             }
+
+            otherLine(visibility)
 
             pageJuzMetadata
         }
@@ -1707,11 +1852,42 @@ struct AyahSearchRow: View, Equatable {
                 .leftToRightContent()
             }
 
+            otherLine(visibility)
+
             pageJuzMetadata
         }
     }
 
     var body: some View {
+        if let reader {
+            if reader.selection != nil {
+                // Select mode: a tap and a hold build the selection, so no menu and no swipes.
+                row
+            } else {
+                withMenu(readerSwipes(row, reader: reader))
+            }
+        } else {
+            withMenu(
+                row
+                    .rightSwipeActions(
+                        surahID: surah,
+                        surahName: surahName,
+                        ayahID: ayah,
+                        searchText: $searchText,
+                        scrollToSurahID: $scrollToSurahID
+                    )
+                    .leftSwipeActions(
+                        surah: surah,
+                        favoriteSurahs: favoriteSurahs,
+                        bookmarkedAyahs: bookmarkedAyahs,
+                        bookmarkedSurah: surah,
+                        bookmarkedAyah: ayah
+                    )
+            )
+        }
+    }
+
+    private var row: some View {
         Group {
             if compact {
                 buildCompactSearchRow()
@@ -1722,30 +1898,65 @@ struct AyahSearchRow: View, Equatable {
         .padding(.vertical, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .rightSwipeActions(
-            surahID: surah,
-            surahName: surahName,
-            ayahID: ayah,
-            searchText: $searchText,
-            scrollToSurahID: $scrollToSurahID
-        )
-        .leftSwipeActions(
-            surah: surah,
-            favoriteSurahs: favoriteSurahs,
-            bookmarkedAyahs: bookmarkedAyahs,
-            bookmarkedSurah: surah,
-            bookmarkedAyah: ayah
-        )
-        .ayahContextMenuModifier(
-            surah: surah,
-            ayah: ayah,
-            favoriteSurahs: favoriteSurahs,
-            bookmarkedAyahs: bookmarkedAyahs,
-            searchText: $searchText,
-            scrollToSurahID: $scrollToSurahID,
-            // Compact rows carry the HadithRow-style header, whose trailing slot this fills.
-            inlineEllipsis: compact
-        )
+    }
+
+    private func withMenu(_ content: some View) -> some View {
+        content
+            .ayahContextMenuModifier(
+                surah: surah,
+                ayah: ayah,
+                favoriteSurahs: favoriteSurahs,
+                bookmarkedAyahs: bookmarkedAyahs,
+                searchText: $searchText,
+                scrollToSurahID: $scrollToSurahID,
+                // Compact rows carry the HadithRow-style header, whose trailing slot this fills.
+                inlineEllipsis: compact
+            )
+    }
+
+    /// `AyahRow`'s swipes on a searched row: a full swipe from the leading edge jumps to the ayah in the
+    /// surah, as a tap does, with the bookmark after it; share and copy on the trailing edge.
+    private func readerSwipes(_ content: some View, reader: ReaderSearch) -> some View {
+        #if os(iOS)
+        content
+            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                Button {
+                    settings.hapticFeedback()
+                    reader.scrollDown()
+                } label: {
+                    Label("Scroll Down", systemImage: "arrow.down.to.line")
+                }
+                .tint(settings.accentColor.color)
+
+                Button {
+                    settings.hapticFeedback()
+                    toggleBookmarkOrConfirm()
+                } label: {
+                    Label(isBookmarked ? "Unbookmark Ayah" : "Bookmark Ayah",
+                          systemImage: isBookmarked ? "bookmark.fill" : "bookmark")
+                }
+                .tint(settings.accentColor.color)
+            }
+            .swipeActions(edge: .trailing) {
+                Button {
+                    settings.hapticFeedback()
+                    reader.share()
+                } label: {
+                    Label("Share Ayah", systemImage: "square.and.arrow.up")
+                }
+                .tint(settings.accentColor.color)
+
+                Button {
+                    settings.hapticFeedback()
+                    ShareAyahSheet.copyAyahToPasteboard(surahNumber: surah, ayahNumber: ayah, settings: settings, quranData: .shared)
+                } label: {
+                    Label("Copy Ayah", systemImage: "doc.on.doc")
+                }
+                .tint(.secondary)
+            }
+        #else
+        content
+        #endif
     }
 
     static func == (l: Self, r: Self) -> Bool {
@@ -1753,6 +1964,8 @@ struct AyahSearchRow: View, Equatable {
         l.query == r.query &&
         l.qiraahRefreshKey == r.qiraahRefreshKey &&
         l.compact == r.compact &&
+        (l.reader == nil) == (r.reader == nil) &&
+        l.reader?.selection == r.reader?.selection &&
         l.disableTajweedColors == r.disableTajweedColors &&
         l.page == r.page &&
         l.juz == r.juz &&

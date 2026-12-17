@@ -27,11 +27,21 @@ Rules:
 - Accent title and icon only for a section that is YOURS (Your Summary, Favorites, Bookmarks, Saved Reflections,
   Last Read, Khatm Progress, the Prayer Tracker, Start Here, Need a Hand?). Catalogs, settings, search results and
   Ask AI stay gray. The icon follows its title.
+- Everything in the cluster stays at the trailing edge, on one line or two. A list's order and Compact sit
+  left of the count while they fit; where they do not, the count keeps its place beside the title and they
+  take the line under it, trailing too (`SectionPillHeader.listHeader`, 2026-12-15: a search's "3 Hadiths •
+  2 Books" used to drop to the leading edge with them).
 - The trailing cluster's order is fixed: count pill, search, shuffle, trash, chevron. Header buttons are
   circles the height of the count pill, on the same content surface as the pill (section 4a); a header's text action is `SectionHeaderAction("Clear All")` (caption
   semibold, accent, title case).
 - Never `.font(...)` or `.textCase(nil)` on a plain header. The List sets the size and the case.
 - Ask AI's header is `SectionIconHeader("ASK AI", icon: "sparkles")` on all three tabs.
+- **The icon is a picture, never a bare letter, digit or sign of type** (Abu, 2026-12-14). At the title's own size
+  and weight the symbol `character` beside STANDARD ARABIC LETTERS read as a stray word: "A STANDARD ARABIC
+  LETTERS". A header, a hero card or a callout about letters or numbers takes a framed symbol from
+  `HeaderSymbol` (`arabicLetters`, `arabicNumbers`, `marks`). Chips and menus may still use the bare ones: the
+  chip says it is an icon. `ArabicTopicSearchTests.testNoHeaderDrawsABareGlyph` reads the source and holds
+  every header to it.
 
 ## 2. Footers and captions
 
@@ -90,6 +100,18 @@ as one app:
 The accent carries the NUMBER, never the name: an Arabic title painted in the accent (the Hadith tab until
 2026-10-26) reads as a control, and the Quran's names never were.
 
+A dua, a dhikr and a supplication (`AdhkarRow`, 2026-12-14) are laid out like the ayah and hadith rows, wherever
+they appear (the collections, Hisn al-Muslim, the Dhikr page, a How-To step, a search, Ask AI):
+
+| Part | What |
+| --- | --- |
+| Top line | The badges and the source capsule leading, a round play button trailing. The capsule is accent with a chevron where it opens its source, gray where it does not |
+| Arabic | `.primary`, always against the trailing edge, short or long. Never the accent: beside the red Name it read as two colours fighting over one phrase |
+| Below it | The transliteration in `.secondary`, then the translation in `.primary`, 6 pt apart and 12 pt from the Arabic |
+
+Each one is a card of its own (a `Section`), never a run of rows with a separator. `TasbihRow` takes the same
+colours, its Arabic leading because the counter holds the trailing edge.
+
 ### 3b. The two tab roots
 
 The Quran and Hadith roots are the same screen with different content, and share every part: `YOUR SUMMARY`
@@ -145,6 +167,23 @@ Liquid Glass: with glass on, the Quran tab's surah tiles stood in full ink behin
 `adaptiveSafeArea(edge: .bottom)` asks for `.scrollEdgeEffectStyle(.hard, for: .bottom)` in both looks. `.soft`
 was tried and fades the rows only near the screen's edge, which leaves text behind the upper rows of a stacked bar.
 
+### 4b. Cards side by side are one height (2026-12-14)
+
+No grid and no row in the app shows cards, tiles, chips or buttons of different heights. The tallest card in a
+row sets the row, its neighbours fill it, and the words line up at the top.
+
+- **A grid of cards is a `SummaryTileGrid`** (`columns:` or `adaptiveMinimum:`, `alignment: .top`, and
+  `rightToLeft: true` where the first card belongs on the right), never a `LazyVGrid`: a lazy grid does not
+  propose the row's height, so each card stops at its own text. A `LazyVGrid` is right only for tiles of one
+  fixed height, or for a grid long enough to need the laziness, whose tiles then need a fixed or minimum height.
+- **The card fills before it paints:** `.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)` goes
+  above the padding and the surface. Below the surface it only adds empty space around a short card.
+- **A row of cards in an `HStack`** also takes `.fixedSize(horizontal: false, vertical: true)` on the stack, or
+  the filling cards stretch to whatever height the page offers.
+- **`minimumScaleFactor` shortens a line as it shrinks it**, so one long word can leave its tile shorter than the
+  rest. Filling the row covers this as well.
+- Check with one short card beside one long one, and again at an accessibility text size.
+
 ## 5. Colour
 
 - The accent is `appearance.accent` (or the equivalent `settings.accentColor.color`): the user's choice, already
@@ -190,6 +229,25 @@ was tried and fades the rows only near the screen's edge, which leaves text behi
   a snake of equal chips read right to left.
 - A resource's opening is a `ResourceHero`; an article's parts use the article kit (`ArticleDesign.swift`).
 - Dialogs are confirmation dialogs, not alerts (except the two that take text).
+
+### 6a. Saying it worked, and making sure (2026-12-16)
+
+One answer for each kind of moment, so the same thing feels the same everywhere (`ConfirmFeedback.swift`,
+`BannerWindow.swift`, `RemovalConfirmation.swift`).
+
+| The moment | What the app does |
+| --- | --- |
+| Something is saved or ticked (a bookmark, a favorite, a prayer, a kept reflection) | `noteSaved(_ mark:)` where it is saved, `.confirmPulse(mark, isOn:color:)` on the icon that shows it: one swell and one ring, under half a second, with the success haptic. Reduce Motion keeps the haptic alone. Never on something that happens all the time (a tasbih count, a tab, a toggle). |
+| Something is copied | `AppClipboard.copy(_:)`, never `UIPasteboard.general` in a view: it says Copied at the top of the screen. A button whose own face turns to "Copied" keeps that instead, never both. |
+| One small thing the reader made is deleted (a note, a reflection, a conversation) | Deleted at once, with `AppNotice.shared.removed(_:undo:)`: an Undo for five seconds, twenty with VoiceOver. The Undo never writes over something newer. |
+| A bookmark or a favorite is removed, or anything else that is easy to do by accident | The confirmation dialog, as before. |
+| An erase that takes a lot and that nothing brings back (Erase Everything, a progress reset, Delete All) | `.holdToConfirm(...)`, in the place of the dialog and with the same words: held until its ring closes, let go early to cancel. VoiceOver, Switch Control and the watch get the plain dialog. Keep it to these few; a hold in front of a small delete is a chore. |
+
+Haptics say what happened, so a call names its meaning: `hapticSuccess` (it took), `hapticWarning` (a question before
+an erase), `hapticSelection` (moving through values: a rail, a picker), `hapticFeedback` (an ordinary tap).
+
+The app icon's menu (`QuickActions.swift`) holds four places and no more, each opened through `AppLinkRouter`, so it lands
+where a shared link to the same place does.
 
 ## 7. Checklist for a new screen
 
@@ -249,6 +307,8 @@ A page leaves out what it does not have; it never reorders.
 | A switch or control on a sub-page | Title, a caption of one or two lines. | `SettingsToggle(caption:)` |
 | A switch that changes how text looks | The switch, then the same words Off and On in two plain tiles, in the reader's own face and size. | `SettingsPreviewToggle` |
 | A choice that is clearer shown than named | Title and caption, then a tile per choice drawing the same words as that choice does; the chosen one ringed in the accent with a checkmark. Replaces a segmented picker (Hamzat al-Wasl, Hijazi Marks, Uthmani Script). | `SettingsPreviewTiles(selected:choose:)` |
+| A switch that changes how a screen looks | The switch, then a small drawing of that screen Off and On. | `SettingsPictureToggle(picture:)`, one case a switch in `SettingsPicture` |
+| A choice between looks | A tile per choice, each a small drawing, the chosen one ringed. Replaces a segmented picker or a menu of names (prayer Layout, Skyline, Article Length, Chain of Narrators). | `SettingsChoiceTiles(selected:choose:)`, which `SettingsPreviewTiles` is built on |
 | An action on a pushed page | Accent symbol and accent title, an optional gray caption; no chip, no chevron. Red when destructive. | `SettingsActionLabel` |
 
 - **Three kinds of row, three looks.** A chip, a primary title and a chevron open a page. An accent symbol and
@@ -264,9 +324,10 @@ A page leaves out what it does not have; it never reorders.
   `SettingsQuranView.swift` is compiled by the watch, so it may use the iOS-only parts (`SettingsActionLabel`,
   `SettingsPreviewTiles`) only inside `#if os(iOS)`; `SettingsPreviewToggle` is safe everywhere (the watch draws
   the switch alone).
-- **Menu or door.** A menu when the choice is a short list that needs no explanation (Layout, Asr Time, Adhan
-  Sound). A door when the choice needs its own page (the twenty calculation methods, the reciters with their
-  downloads). A door's gray value and chevron say "opens a page"; a menu's accent value and ⌃⌄ say "choose here".
+- **Menu or door.** A menu when the choice is a short list that needs no explanation (Asr Time, Adhan Sound). A
+  door when the choice needs its own page (the twenty calculation methods, the reciters with their downloads) or
+  is between looks, shown as tiles (prayer Layout, since 2026-12-14). A door's gray value and chevron say "opens
+  a page"; a menu's accent value and ⌃⌄ say "choose here".
 - **One chip style in a card.** Every row in an Essentials card carries a chip; a chipless switch is never mixed
   into it.
 - **An Essentials row is a shortcut.** Each one keeps its home on its full page (Adhan Sound stays on
@@ -293,6 +354,12 @@ A page leaves out what it does not have; it never reorders.
   reader will see. A page of several such settings may share one preview row at the top of its section (the
   notification wording's banner, the SIZE section's reader row). Arabic in a preview is always set in an Arabic
   face, never named in English.
+- **Words, a row, or a drawing** (2026-12-14, "make sure we have previews for all relevant settings"). A setting
+  about text shows the text (`SettingsPreviewToggle`). A setting about one row shows that real row, changing as
+  the switch does (Show Full Surah Details, the Hadith Reading View's hadith). A setting about a whole screen
+  shows a drawing of it (`SettingsPictures.swift`), in the reader's own accent, colours and sky, sized 124 by 70
+  (78 wide where three stand side by side). A switch with nothing to see (a sound, a reminder, Keep Screen On)
+  gets no picture.
 - **Explanations are footers.** No paragraphs inside a card: what a riwayah is reads under the RIWAYAH / QIRAAH
   card. A privacy note stays visible as a footer (the Apple Weather note under WEATHER).
 - **A segmented picker's footer reads the chosen value**, one line per choice (Article Length, Keep Screen On),
@@ -326,12 +393,15 @@ A page leaves out what it does not have; it never reorders.
    Letters / Learn, Stories of the Prophets' Stories / Prophets).
 3. **START HERE**, then **CONTINUE** once there is progress: one section, one row, accent, for a resource you
    work through (Arabic Practice, Quran Words, the Tajweed Course). Never a solid button inside the hero.
-4. **The content**, under its headers.
-5. **ALSO IN THE APP**: every door to another screen of the app, closest first, in one section
+4. **IN PICTURES** (2026-12-16): one section, one row, the door to the resource's page of drawings and charts
+   (9e). On a **calculator the answer comes first** and the door follows it (Zakah's, Inheritance's, the Hijri
+   converter's).
+5. **The content**, under its headers.
+6. **ALSO IN THE APP**: every door to another screen of the app, closest first, in one section
    (`AlsoInTheAppSection(doors:)`; `AlsoInTheAppHeader` over rows of a page's own, like Tajweed's legend). Each
    row says where its page lives, so no "Learn more under ..." pointer follows. Never a card of buttons.
-6. **FURTHER READING**: links that leave the app (Proving Islam's).
-7. **Sources and credits**: the last section's plain footer.
+7. **FURTHER READING**: links that leave the app (Proving Islam's).
+8. **Sources and credits**: the last section's plain footer.
 
 ### 9b. Headers
 
@@ -350,6 +420,10 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
   group's symbol where you look things up (Pillars, How-To, the Sunnahs, the signs libraries). A row that opens
   a list of pages carries their count (`count:`, Miracles of the Quran's subjects).
 - Search results keep their highlighted rows.
+- **A page of Arabic to practise** (Arabic Practice, 2026-12-14) is full-width rows, never the alphabet's shelf
+  tiles: `ArabicTopicLinkLabel(wideSpecimen: true)`, an 88 by 56 pt plate that holds its word whole at one size,
+  the title and a caption beside it, and `nextStep:` in the accent on the START HERE row. Two tiles across, each
+  was a box inside the section's box with its caption broken mid-phrase.
 
 ### 9d. Controls
 
@@ -360,3 +434,227 @@ root, the Alphabet's SAY IT FAST) has no count, and START HERE and CONTINUE neve
   is `ellipsis.circle`.
 - **The screen's title is the tile's** ("Islamic Wallpapers", "Hijri Date Converter"); the spellings of
   2026-12-01 (TasbeeH Counter, Zakaah Calculator) stay.
+
+### 9e. Pictures (2026-12-16)
+
+Abu: "do as much as u can artwork graphics diagrams charts". The drawings have a page of their own, one tap from
+the resource, so the resource's first layer stays the simple one.
+
+- **The door** is `InPicturesSection` holding a `PictureDoorLabel(title:caption:)` with a small plate of the
+  page's first picture. The plate is drawn, never a symbol.
+- **The page** is a list of sections, each a `ResourceSectionHeader` over one `DataChartBlock`: a title that says
+  what to see, the picture, and a note only where the picture needs one. A hadith or an ayah a picture rests on
+  is a `PictureSource` under it, and opens.
+- **A picture answers a finger**: `PictureScrub` (or the charts' own `.dataChartScrub`) reads the part under it,
+  and a tap opens that part where it is a page. What colour says is said in words too, in the legend or the callout.
+- **Text in a drawing** (a letter on a stone, a name in a ring) wears `.insidePicture()`: it stops growing a step
+  past the standard size, because its shape cannot grow. Titles, legends, rows and notes grow as usual.
+- **A word in a small shape is measured, never guessed**: `WordFit.size` finds the size at which its longest word
+  stays whole (German's "Verstorbene", Tamil's anything), `DataTextWidth` sizes a label column, and
+  `WordShareRow` shares one row between pills by how much each has to say. A range or a citation that Arabic and
+  Urdu would turn round takes `.interfaceParagraph`; a figure a translation wrote out takes `.localizedDigits`.
+- **An Arabic name alone** in a drawing is `.arabicName`, in every language; turned on its side it adds
+  `.uprightArabic()`, or Urdu's slanted script loses strokes.
+- **Check it with the phone on its side.** A screen whose picture must stay in view (Make a Wallpaper) puts it
+  beside its controls when `verticalSizeClass` is compact; stacked, the picture had no height left at all. A
+  diagram of two columns keeps a width limit, or its threads cross an empty card.
+- **Names over their bars at the accessibility sizes**: `DataRowChart` gives a name a line of its own once the
+  column would cut it, by itself.
+- **Counts come from the text or the pack at run time**, never typed into a caption, and `IslamPicturesTests`
+  counts them again.
+- **A map has no list to hold a door**: the two locators open theirs ("Around You") from a round button in the
+  results panel's header. The wallpapers' is MAKE YOUR OWN, since it makes something.
+- No one unseen is drawn, and no people: a prayer is a line at the height of the head, a family is names.
+
+## 10. The watch (2026-12-15)
+
+The watch app is the phone's own files compiled for watchOS, so a page is designed twice: once for each. The
+same order, words and colours; less of each. A 40 mm face is 162 by 197 pt and a 46 mm one 208 by 248.
+
+### 10a. Sizes
+
+- **Text**: `.caption2` (14 or 15 pt) is a row's name and a page's prose (`Font.prose`), `.footnote` (12 or 13) is
+  everything under it: captions, values, headers, citations. Nothing smaller. `.body` and `.headline` are for one
+  thing on a page, its hero. `.caption` is a step LARGER than `.caption2` there: never use it for a caption.
+- **Metrics**: `WatchMetric.pick(phone, watch:)` where one number differs, `WatchScreen` for the shared ones (chip
+  20 or 22 pt, gap 6 or 8, row 36). `WatchScreen.isNarrow` is the 40 and 41 mm faces.
+- **The reader's Arabic and English** are the phone's synced sizes times `WatchScreen.arabicScale` and
+  `englishScale`; a size preview draws at the same scale.
+
+### 10b. Pages
+
+- A tab's title is `tabRootTitle`, small on the clock's own line (before watchOS 26, in the bar's leading slot),
+  on the side the clock is not on when the app and the watch read in opposite directions. Its container is
+  `WatchTabNavigation`: inside a `NavigationView`, `navigationDestination` and every door built on it silently do
+  nothing. The Quran tab's is the same stack with a path, which is what `push(surahID:ayahID:)` writes.
+- A page's frame reads 0 while it is first laid out under the launch cover. Never keep the first position a page
+  reports, or the smallest, without a floor.
+- A header that repeats the page's title, or the one row under it, is the phone's (`Text.phoneHeader()`).
+- A hero is one row: a tile, the name, the Arabic. Its paragraph moves to the foot or to the page it describes.
+- The four tab dots show on a tab's first page only (`watchTabRoot`, `WatchTabDots`). watchOS never fades them, so
+  on a pushed page they sat over the last line of the surah being read.
+- A list of things under headers: the header is the name and its count, the Arabic name under it. No pill, no
+  essay: what explains the list is one footer sentence or a door at its foot (the reciters page).
+- A footer that explains how to tap, or what a control plainly says, is the phone's. A ruling, a source and a
+  safety note stay.
+- What stands by itself (a hero, a picture, a grid of tiles) is a bare row: `watchBareRow`.
+- Every search prompt is `Text("Search")`: a longer one stretches the page sideways.
+
+### 10c. Rows
+
+- Never a fixed tile, words and a button on one line without a set width for the tile and
+  `.frame(maxWidth: .infinity)` on the words: the words wrap to a letter a line.
+- A stepper's label is `SettingsStepperLabel`, its name over its value between the two buttons.
+- A settings switch draws no caption there, so two switches that differ only by caption need different titles.
+- A text field is the row (clear background, no insets): the system gives it a platter of its own.
+- A door row is `SettingsRowLabel` or `WatchIndexRow`; tiles are `WatchTile` in a `SummaryTileGrid`.
+- A long index is a `WatchIndexGroup` a group: its row opens the pages in place, the first group (or the chapter a
+  course has reached) already open. Sixty pages in one run were thirteen screens.
+- A dialog's two buttons carry short names ("Use ISNA"): the message over them says the whole one. The same for a
+  label and its value: side by side only when both fit, else the value goes under (`BesideOrBelow`).
+- Two things side by side on the phone are one over the other there (`ArticleVersus`): half a face broke a label
+  into "MAKHAAR IJ".
+- Numbers worth seeing are a line each, figure then words. Three tiles across broke the words in pieces.
+- No web page opens on the watch: a tap draws "URL failed to load" over the face. A link there is `WebLink` (its
+  words alone), and a section that is only a link or a video is the phone's.
+
+### 10d. Checking it
+
+Both faces, every page, scrolled to its end. `-launchTabQuran`, `-launchTabIslam` and `-launchTabSettings` open a
+tab directly. One small UI test that reads its commands from a file can tap, scroll and photograph both simulators;
+a screenshot of the first screen alone says nothing about the four under it.
+
+## 11. Arabic (2026-12-15)
+
+No Arabic the app writes is drawn in the system's Arabic on a Quran, Hadith or article screen (Abu, 2026-12-15: "for
+all Arabic in Quran and Hadith make sure to stick to Arabic font"). The reader has two faces: the Quran's, and the one
+for everything else (a riwayah, a rule, a narrator, a book, a grade, a tafsir). Both follow the settings, on the watch
+too, and Basic is the system's own. In an Arabic or Urdu interface the interface's words stay the system's.
+
+| What is written | What draws it |
+| --- | --- |
+| A short Arabic name by itself or beside its English | `.arabicName(_:face:weight:)`, or `PairedName` for the two |
+| A title that may come in either script (a chip, an edition) | `EitherScriptTitle`: one line height for both |
+| English that quotes Arabic: a caption, a rule, a note, a header | `QuotedArabicText` |
+| An article's paragraph | `ArticleParagraph` (TextKit on the phone, `QuotedArabicText` on the watch) |
+| A passage that is Arabic: a tafsir, a surah's introduction | `ArabicPassage.apply`, inside `SelectableAttributedProse` |
+| A segment of a segmented control | `ArabicSegmentLabel`: the control draws text in its own font, so it is a picture |
+| A title with its Arabic name across from it | `ArticleNameBesideArabic`; in a course's list `LessonTitleLine`, which is that |
+
+- **Never the face on digits, brackets or quotation marks.** Uthmani draws a number as an ayah's ring, and IndoPak
+  draws a bracket as nothing. The views above set it on words only.
+- **Lines stay even.** The faces declare a line box of 1.76 em, so one quoted letter used to push its line down.
+  `QuotedArabicText` sets the spaces in the same face at an English width and fixes the pitch from iOS 26.
+- **An Arabic name beside a title never shrinks to fit.** It goes under the title when the line has no room for both.
+  `minimumScaleFactor` with the title's `layoutPriority` made it a speck, and then "...", in both courses' lists.
+- **Menus and wheel pickers are the system's**: they take no font. Give such a choice its English name.
+- A word with the mushaf's own marks (the small alif, the open tanween) is in Uthmani whichever face is chosen: the
+  others have no glyph for them.
+
+## 12. The Quran's meaning, in the reader's language (2026-12-15)
+
+A reader may choose ONE translation in another language beside the two English ones (Other Languages, in Quran
+Settings). `Settings.otherMeaning(surah:ayah:)` is that translation's ayah, nil while there is none or its text is
+not on the device yet. `Settings.oneMeaning(of:surah:)` is the single meaning to show where only one fits.
+
+- **It comes with the reader's language** (`QuranTranslation.own`: the interface's, or the phone's first where only the
+  Quran has it). A new reader starts with it in place of the English, which stays until the text has arrived; in
+  Arabic, with the Arabic alone. It follows a change of the app's language until a translation, or none, is chosen by
+  hand. Someone who already had the app is asked once, on the Quran tab (`quranLanguageQuestion`), and nothing changes
+  by itself. The audio is never chosen for anyone.
+- **To such a reader the page is called Translation** and is one of Quran Settings' essentials, in Show English's
+  place; to everyone else it is Other Languages, under READING (`SettingsQuranPage.otherLanguages.title`).
+- **The full reading row shows every translation that is on**, the English first and the chosen language last.
+  Anywhere with room for one line (a compact row, a search result, a widget, a daily card, a sheet's heading, the
+  watch's basmalah) shows `oneMeaning`: the chosen language wins. Never read `textEnglishSaheeh` for such a place.
+- **English has five more to fetch** (2026-12-16, `QuranTranslation.english`), behind More English Translations on
+  English Text. They take the same one place as another language, so choosing one lets go of the other, and both
+  pages say so first (`TranslationReplacedNote`). They stay out of `QuranTranslation.all`: English is nobody's "own
+  language", and the 63 languages are counted without it. Show English speaks for the fetched one too.
+- **Saheeh International and the Clear Quran are the recommended pair** (Abu: "both are good and using them both
+  together complement each other perfectly"). English Text names each switch by its translation and says what it is
+  good at; its footer says why to read both. Never rank a fetched translation above them.
+- **It follows Hafs numbering**, as the English does, so it shows only where `isHafsDisplay` holds.
+- **`.contentDirection(of: text)`, never `.leftToRightContent()`**, on any text that may be in the reader's
+  language: eight of the 63 are written from right to left. `.leftToRightContent()` is for text that is always
+  English.
+- **The words are shown exactly as published**, their `[1]` marks included: it is what QuranEnc's terms ask. The
+  notes open under the ayah in the full row (`OtherTranslationLine`). Search alone leaves the marks out.
+- **Search reads a copy of its own** (`QuranTranslationText.foldedForSearch`): folded like a typed query, made once as
+  the text arrives, kept beside it as a mapped file and compared as bytes. It is made again by itself when the text or
+  the folding rules change. Never fold the translation in a search's loop or hold it in an array.
+- **Wherever it leaves the app it is named**, translator and source (`QuranTranslation.creditLine`).
+- **What stays English:** articles and their quotes, Ask AI, the qiraat pages, and the daily cards whose headline
+  is cut from Saheeh International by word numbers (`shortWords`).
+- **A view that draws it observes `QuranDisplay`**, whose `quranTranslationStamp` changes when the text arrives,
+  is updated or is removed. A cache of anything made from it carries the stamp in its key.
+- **Translation Audio is never called a recitation.** The Quran is recited in Arabic; this is its meaning read out.
+- `Scripts/qa/quran_translations_check.py` asks the sources for every text and voice in the tables. Run it before
+  a release.
+
+## 13. Big screens: iPad and Mac (2026-12-16)
+
+The rule: **the width a view is given decides, never the device.** An iPad window dragged narrow is a phone, and a
+Mac window can be any size. Nothing here reaches an iPhone. Most of it is in `Helpers/UI/WideLayout.swift`; what the
+watch also compiles (`DetailColumn`, `WideColumns`, `ReadingColumn`) is in `Helpers/ViewExtensions.swift`.
+
+### 13a. The shape of a tab
+
+| Window | Adhan | Quran, Hadith | Islam, Settings |
+| --- | --- | --- | --- |
+| 960 pt and wider | Two lists side by side (`SideBySideColumns`, `AdhanColumnPlan`) | Sidebar and page | Sidebar and page |
+| An iPad upright | One centered column | The system's rule: on a mini the page takes it all | Always both (`ListFirstSplitView`) |
+| Narrow | The iPhone's page | The iPhone's stack | The iPhone's stack |
+
+- **The sidebar is as wide as the window allows** (`SplitSidebarWidth`: 320 to 400), and at an accessibility text
+  size up to two fifths of the window. At the old width a heading broke inside a word.
+- **Text keeps to 840 pt, centered** (`ReadingColumn`). Lists get it from `applyConditionalListStyle`; a page that
+  scrolls by itself, a bar or a header asks with `.heldToReadingColumn()`, so a bar lines up with its rows.
+- **Short cards go wider instead of longer:** `SummaryTileGrid(wide: WideColumns(6, tile: 110))` is the most
+  columns and the narrowest tile. A board of letters takes seven, six or five across, whichever leaves the fewest
+  gaps in its last row (`WideColumns.letters`).
+- **No column is ever empty.** Before anything is read the Quran opens on al-Fatihah and Hadith on the first chapter
+  of al-Bukhari, and neither is saved as a last read.
+
+### 13b. Opening a page from the sidebar
+
+**Never push from a sidebar.** A `NavigationLink` there replaced the wide column for good: every tile tapped after it
+changed nothing until the tab was left. A door in a sidebar is a `ColumnLink` (or `detailColumn.open { ... }`), which
+opens the page over the column's own with a Back button, and any new choice in the sidebar closes it. Where there is
+no wide column, `ColumnLink` is an ordinary push. Choosing a search result puts the keyboard away and keeps the
+results.
+
+One page replaces another IN PLACE (`DetailPages.follow`). A pop and a push a few milliseconds apart leave the stack
+showing an empty page with a Back button, because the pop is reported after the push is up. Only when something is
+pushed over the page does it go back to the root first, and the next one waits for the root to appear.
+
+A picture made of a fixed number of dots to a row takes twice as many on a wide page (`DotField.across`), so a dot
+keeps its phone size and the field its height.
+
+### 13c. Resizing a window keeps the reader's place
+
+- A tab moves between its two layouts in `ColumnLayoutMigration`, and only there. An `onChange` closure belongs to the
+  view as it WAS: read the new value from the closure's argument, never from `self`.
+- What is open comes from the reader itself (`AyahVisibilityModel.tabReader?.readingPlace`,
+  `ChapterVisibilityModel.openPlace`), not from the route that opened it.
+- A List lays itself out again at every width of a drag, so "the topmost row" is the one from before the drag.
+- A page opened over the column is carried into the stack by `detailPagesInStack`.
+- **Never publish from `onDisappear` to something the leaving views observe.** A registry of hosts that was
+  `@Published` crashed the app when a narrow window with a surah open was made wide.
+- A reader being taken down loses its rows one at a time. Save the place it stood at before that
+  (`anchorBeforeLeaving`), and, if nobody scrolled since it landed, the ayah it landed on.
+
+### 13d. Keyboard, pointer and words
+
+- The menus are `AppCommands`: Command-1 to 5 for the tabs, Command-F for the search field of the page in front (again
+  for the sidebar's), Command-plus and minus for the text size, Space, Command-period and Command-arrows for the
+  recitation. A menu item does only what a button on screen already does.
+- Anything that can be tapped and is not a system button takes `.pointerHighlight()`.
+- A sentence that says "iPhone" or "your phone" ends in `.namingThisDevice`. The key keeps the iPhone's words, so its
+  translations carry over. Leave it off where an iPhone is meant (a watch pairs with one).
+
+### 13e. Checking it
+
+A 13-inch, an 11-inch and a mini, both ways up (`xcrun devicectl device orientation set`), in light, in Arabic and at
+the largest text. Then drag the window's corner from wide to narrow and back with a surah, a hadith, an article and a
+settings page open: it must come back to the same place.

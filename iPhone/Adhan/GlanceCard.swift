@@ -22,8 +22,9 @@ struct GlanceCard: View {
     /// Every tile is a button (Abu, 2026-09-04: "when you click on certain ones have it do a certain
     /// thing"); the card only names what was tapped and the Adhan tab decides what opens.
     var onSelect: (GlanceAction) -> Void = { _ in }
-    /// Where the Earth tile's globe is marked for the viewer to grow out of (iOS 18; `EarthViewer`).
-    var earthZoom: Namespace.ID? = nil
+    /// Where the Earth and Moon tiles' globes are marked for their viewers to grow out of (iOS 18;
+    /// `EarthViewer`, `MoonViewer`).
+    var globeZoom: Namespace.ID? = nil
 
     /// The one Kaaba coordinate, shared with `QiblaView` and with the bearing `Qibla(coordinates:)`
     /// computes from. This was a third independently-truncated copy.
@@ -50,12 +51,11 @@ struct GlanceCard: View {
             ForEach(groups) { group in
                 groupHeader(group)
 
-                // The Earth leads Here, across the whole row: where you are, and the way to Makkah.
-                if group.id == GlanceGroup.here, let here = EarthGlobe.here(live.currentLocation) {
-                    GlanceEarthTile(scene: EarthGlobe.scene(here: here, date: Date()),
-                                    symbol: EarthGlobe.symbol(longitude: here.longitude),
-                                    accent: accent, zoomNamespace: earthZoom, onSelect: onSelect)
-                        .equatable()
+                // The Earth and the Moon lead Here, side by side (Abu, 2026-12-14: "Put moon next to
+                // earth too"): where you are and the way to Makkah, and tonight's moon. Each opens
+                // its globe full screen. Without a location the moon takes the row alone.
+                if group.id == GlanceGroup.here {
+                    globesRow(accent: accent)
                 }
 
                 let paired = pairedTiles(group.tiles)
@@ -76,12 +76,37 @@ struct GlanceCard: View {
                     GlanceTile(tile: lone, accent: accent, onSelect: onSelect, fullWidth: true)
                         .equatable()
                 }
+
+                if let footer = group.footer {
+                    GlanceTile(tile: footer, accent: accent, onSelect: onSelect, fullWidth: true)
+                        .equatable()
+                }
             }
         }
         .padding(.vertical, 2)
         // The Control Center "Open Qibla" control used to be answered here (2026-10-07). AdhanView
         // answers it now, through `qiblaValues`: Simple Mode does not mount this card at all, and as the
         // last row of a lazy list it was not always built in Full Mode either (2026-10-10).
+    }
+
+    @ViewBuilder
+    private func globesRow(accent: Color) -> some View {
+        let here = EarthGlobe.here(live.currentLocation)
+        let moon = GlanceMoonTile(hour: GlanceMoonTile.currentHour(), accent: accent, zoomNamespace: globeZoom, onSelect: onSelect)
+        if let here {
+            let home = EarthGlobe.home(settings.homeLocation, here: here)
+            SummaryTileGrid(columns: columns.count, alignment: .top) {
+                GlanceEarthTile(scene: EarthGlobe.scene(here: here, hereLabel: live.currentLocation?.displayCity,
+                                                        home: home, date: Date()),
+                                symbol: EarthGlobe.symbol(longitude: here.longitude),
+                                distance: makkahDistance,
+                                accent: accent, zoomNamespace: globeZoom, onSelect: onSelect)
+                    .equatable()
+                moon.equatable()
+            }
+        } else {
+            moon.equatable()
+        }
     }
 
     /// The Qibla tile's two values for a stored location: the bearing ("58° ENE", or "You are here"
@@ -134,48 +159,41 @@ struct GlanceCard: View {
         let qibla = qiblaSummary
         let makkah = distanceToMakkah
 
+        // Short titles that fit half a row on one line, and one tile per thing (Abu, 2026-12-14: "redo
+        // all of at a glance to make it look pretty and simple"). The way to Makkah is on the Earth
+        // now, and home and how far it is share a tile.
         var here: [GlanceItem] = []
-        here.append(.init(icon: "location.fill", title: String(localized: "Current Location"),
+        here.append(.init(icon: "location.fill", title: String(localized: "Location"),
                           value: live.currentLocation?.displayCity ?? String(localized: "Unavailable"), action: .cityPrayerTimes))
         here.append(.init(icon: "clock.fill", title: String(localized: "Time Zone"), value: timeZoneSummary, action: .cityPrayerTimes))
         if let qibla {
             here.append(.init(icon: "location.north.line.fill", title: String(localized: "Qiblah"), value: qibla,
                               iconRotation: qiblaBearing, action: .qibla(bearing: qibla, distance: makkah)))
         }
-        if let makkah {
-            here.append(.init(icon: "building.columns.fill", title: String(localized: "Distance to Makkah"), value: makkah,
-                              action: .qibla(bearing: qibla, distance: makkah)))
-        }
         if let home = settings.homeLocation {
-            here.append(.init(icon: "house.fill", title: String(localized: "Home Location"), value: home.displayCity, action: .homeLocation))
-            if let travel = travelSummary {
-                here.append(.init(icon: "airplane", title: String(localized: "Distance From Home"), value: travel,
-                                  action: .travelingMode))
-            }
+            let value = homeAway.map { "\(home.displayCity)\n\($0)" } ?? home.displayCity
+            here.append(.init(icon: "house.fill", title: String(localized: "Home"), value: value, action: .homeLocation))
         }
 
         // In pairs that belong together (Abu, 2026-12-10, from Tilawa's info cards: the last third,
         // the current prayer's rakahs and the Qiblah by the sun joined them): the day and its fast,
-        // the night and its last third, the moon and the next date, the prayer under way and the
-        // Qiblah, then the method the times come from, alone at full width.
+        // the night and its last third, the prayer under way and the Qiblah, then the next date,
+        // and the method the times come from, always alone at full width (its name is long). The
+        // moon left this group on 2026-12-14 for its own tile beside the Earth (`globesRow`), and
+        // the next date it was paired with now takes a row of its own.
         var today: [GlanceItem] = []
         if let daylight = daylightSummary {
-            today.append(.init(icon: "sun.max.fill", title: String(localized: "Daylight"), value: daylight, action: .prayerCalendar))
+            today.append(.init(icon: "sun.max.fill", title: String(localized: "Daylight"), value: daylight, action: .dayAndNight))
         }
         if let fast = fastingWindow {
-            today.append(.init(icon: "fork.knife", title: String(localized: "Fasting Window"), value: fast, action: .prayerCalendar))
+            today.append(.init(icon: "fork.knife", title: String(localized: "Fasting"), value: fast, action: .dayAndNight))
         }
         if let night = nightSummary {
-            today.append(.init(icon: "moon.zzz.fill", title: String(localized: "Night"), value: night, action: .prayerCalendar))
+            today.append(.init(icon: "moon.zzz.fill", title: String(localized: "Night"), value: night, action: .dayAndNight))
         }
         if let lastThird = lastThirdSummary {
             today.append(.init(icon: "moon.stars.fill", title: String(localized: "Last Third"), value: lastThird,
-                               action: .prayerCalendar))
-        }
-        today.append(.init(icon: "moon.stars.fill", title: String(localized: "Moon"), value: moonSummary, showsMoonPhase: true,
-                           action: .hijriCalendar))
-        if let event = nextEventSummary {
-            today.append(.init(icon: "calendar", title: String(localized: "Next Islamic Date"), value: event, action: .hijriCalendar))
+                               action: .dayAndNight))
         }
         if let rakahs = rakahsSummary {
             today.append(.init(icon: "figure.stand", title: String(localized: "Rakahs"), value: rakahs, action: .rakaahGuide))
@@ -184,12 +202,15 @@ struct GlanceCard: View {
             today.append(.init(icon: "sun.max.circle.fill", title: String(localized: "Qiblah by the Sun"), value: bySun,
                                action: .qibla(bearing: qibla, distance: makkah)))
         }
-        today.append(.init(icon: "function", title: String(localized: "Prayer Calculation"), value: calculationSummary,
-                           action: .prayerCalculation))
+        if let event = nextEventSummary {
+            today.append(.init(icon: "calendar", title: String(localized: "Next Islamic Date"), value: event, action: .hijriCalendar))
+        }
+        let calculation = GlanceItem(icon: "function", title: String(localized: "Prayer Calculation"), value: calculationSummary,
+                                     action: .prayerCalculation)
 
         var groups = [
             GlanceGroup(id: GlanceGroup.here, title: String(localized: "Here"), tiles: here),
-            GlanceGroup(id: GlanceGroup.today, title: String(localized: "Today"), tiles: today)
+            GlanceGroup(id: GlanceGroup.today, title: String(localized: "Today"), tiles: today, footer: calculation)
         ]
         // The sky's weather, while the switch is on and the reading is fresh (SkyWeather.swift):
         // the temperature, the conditions, and the numbers under them. Every tile opens the full
@@ -270,6 +291,13 @@ struct GlanceCard: View {
         return Self.bearingText(direction)
     }
 
+    /// The Earth tile's line: how far Makkah is, in the unit the phone's region uses.
+    private var makkahDistance: String? {
+        guard let meters = metersToKaaba else { return nil }
+        guard meters > Self.atKaabaRadius else { return String(localized: "At the Kaaba") }
+        return FlightFormat.distance(meters)
+    }
+
     private var distanceToMakkah: String? {
         guard let meters = metersToKaaba else { return nil }
         guard meters > Self.atKaabaRadius else { return String(localized: "At the Kaaba") }
@@ -283,8 +311,10 @@ struct GlanceCard: View {
         var value = Self.durationText(today)
         if let yesterday = daylightLength(dayOffset: -1) {
             let delta = Int((today - yesterday).rounded() / 60)
-            if delta != 0 {
-                value += "\n" + String(localized: "\(delta > 0 ? "+" : "−")\(abs(delta)) min vs yesterday")
+            if delta > 0 {
+                value += "\n" + String(localized: "\(delta) min longer")
+            } else if delta < 0 {
+                value += "\n" + String(localized: "\(-delta) min shorter")
             } else {
                 value += "\n" + String(localized: "Same as yesterday")
             }
@@ -388,12 +418,6 @@ struct GlanceCard: View {
         return "\(when)\n\(how)"
     }
 
-    private var moonSummary: String {
-        // The hour-quantized phase shares the sky card's memo entry instead of evicting it.
-        let phase = MoonPhase.onCurrentHour()
-        return String(localized: "\(phase.name)\n\(phase.illuminationPercent)% illuminated")
-    }
-
     /// The winning (event, date) pair, resolved once per civil day + hijri year + Hijri adjustment.
     /// Walking `specialEvents` costs an Umm-al-Qura `date(from:)` conversion per event (~24 with the
     /// year roll-over retries), and this card rebuilds on every Settings publish; the answer only
@@ -441,18 +465,13 @@ struct GlanceCard: View {
         return "\(best.name.localizedDisplay)\n\(when)"
     }
 
-    private var travelSummary: String? {
+    /// The home tile's second line: how far away it is, or that you are there.
+    private var homeAway: String? {
         guard let coordinate = validCoordinate, let home = settings.homeLocation else { return nil }
-        let here = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-        let there = CLLocation(latitude: home.latitude, longitude: home.longitude)
-        let meters = here.distance(from: there)
-        let status = settings.travelingMode
-            ? String(localized: "Traveling mode on")
-            : (meters >= Settings.travelThresholdM ? String(localized: "Past 48 mi") : String(localized: "Within 48 mi")).localizedDigits
-        // Inside the home city the distance is GPS noise ("0.0 mi (0.0 km)"): say where you are, the
-        // way the Makkah tile says "At the Kaaba" inside the same radius.
-        guard meters > Self.atKaabaRadius else { return String(localized: "At home\n\(status)") }
-        return "\(Self.distanceText(meters))\n\(status)"
+        let meters = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+            .distance(from: CLLocation(latitude: home.latitude, longitude: home.longitude))
+        guard meters > Self.atKaabaRadius else { return String(localized: "You're home") }
+        return String(localized: "\(FlightFormat.distance(meters)) away")
     }
 
     private var timeZoneSummary: String {
@@ -516,7 +535,7 @@ struct GlanceCard: View {
     /// "58° ENE". The number and its degree sign stay one run in Arabic (`SymbolNumber`), and the line is
     /// led right to left there: it opens on that isolated run, so its direction rested on the compass
     /// point's letters alone (`SymbolNumber.rightToLeftLine`).
-    private static func bearingText(_ direction: Double) -> String {
+    static func bearingText(_ direction: Double) -> String {
         SymbolNumber.rightToLeftLine("\(SymbolNumber.degrees(direction, places: 0)) \(compassPoint(direction))")
     }
 
@@ -533,8 +552,8 @@ struct GlanceCard: View {
 }
 
 /// What a glance tile opens when tapped. Named by destination, not by tile, because several tiles
-/// share one: the three sun tiles open the prayer calendar, the Moon and Next Islamic Date the
-/// Hijri calendar, the location and time-zone tiles the City Prayer Times sheet.
+/// share one: the four day tiles open Day and Night, the location and time-zone tiles the City
+/// Prayer Times sheet.
 enum GlanceAction: Hashable {
     /// The full weather reading (`WeatherDetailSheet`).
     case weather
@@ -544,8 +563,11 @@ enum GlanceAction: Hashable {
     case prayerCalculation
     /// The big compass, with the bearing and distance the tiles showed.
     case qibla(bearing: String?, distance: String?)
-    /// The prayer times calendar (Daylight, Night and the Fasting Window are read off it).
+    /// The prayer times calendar.
     case prayerCalendar
+    /// Today's sun and the day's spans as charts (`DayAndNightView`): the Daylight, Fasting, Night and
+    /// Last Third tiles, since 2026-12-14 (they opened the prayer calendar, whose rows they are read off).
+    case dayAndNight
     /// The Hijri calendar with its events.
     case hijriCalendar
     /// The home location picker.
@@ -556,6 +578,8 @@ enum GlanceAction: Hashable {
     case rakaahGuide
     /// The Earth over the whole screen, to turn and zoom (`EarthViewer`).
     case earth
+    /// Tonight's moon over the whole screen (`MoonViewer`), as the sky card's moon opens it.
+    case moon
 }
 
 /// When the sun lines up with the Qiblah (the Qiblah by the Sun tile): the moments its compass
@@ -687,6 +711,8 @@ struct GlanceGroup: Identifiable {
     let id: String
     let title: String
     let tiles: [GlanceItem]
+    /// A tile drawn last and always at full width, after the pairs.
+    var footer: GlanceItem? = nil
 }
 
 struct GlanceItem: Identifiable, Equatable {
@@ -732,6 +758,7 @@ private struct GlanceTile: View, Equatable {
             tileBody
         }
         .buttonStyle(.plain)
+        .pointerHighlight()
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(tile.title). \(tile.value.replacingOccurrences(of: "\n", with: ", ").localizedDigits)")
         .accessibilityAddTraits(.isButton)
@@ -789,14 +816,14 @@ private struct GlanceTile: View, Equatable {
             // takes the lines it needs.
             Group {
                 if dynamicTypeSize.isAccessibilitySize || fullWidth {
-                    styledValue(headline: headline, detail: detail)
+                    Self.styledValue(headline: headline, detail: detail)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     ZStack(alignment: .top) {
-                        styledValue(headline: " ", detail: " ")
+                        Self.styledValue(headline: " ", detail: " ")
                             .hidden()
                             .accessibilityHidden(true)
-                        styledValue(headline: headline, detail: detail)
+                        Self.styledValue(headline: headline, detail: detail)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -815,7 +842,7 @@ private struct GlanceTile: View, Equatable {
 
     /// The headline in semibold primary; the detail (when present) as a caption-secondary second
     /// line of the SAME Text, so the two-line reservation above covers both shapes.
-    private func styledValue(headline: String, detail: String?) -> Text {
+    static func styledValue(headline: String, detail: String?) -> Text {
         let headlineText = Text(headline.localizedDigits)
             .font(.subheadline.weight(.semibold))
             .foregroundColor(.primary)
@@ -850,19 +877,64 @@ private struct GlanceChevron: View {
     }
 }
 
-/// The Earth tile: the globe turned to you, the way to Makkah dotted across it, tonight's shadow on
-/// it. Equatable on its scene, whose sun moves in ten-minute steps, so the card's other updates do
-/// not draw the seventeen thousand coastline points again.
+/// The frame both globe tiles share (the Earth and the Moon, side by side at the top of Here): the
+/// glance tile's eyebrow and chevron, a square picture as wide as the tile allows up to 156 points,
+/// and a caption under it. As tall as its neighbour, like every tile in a row.
+private struct GlanceGlobeTileFrame<Icon: View, Picture: View>: View {
+    let title: String
+    /// Two short lines under the picture, as a tile's value: the headline, then a word or two of
+    /// context (Abu, 2026-12-14: "keep them short and concise and make sure it's not ugly").
+    let headline: String
+    let detail: String?
+    @ViewBuilder let icon: () -> Icon
+    @ViewBuilder let picture: () -> Picture
+
+    var body: some View {
+        VStack(alignment: .center, spacing: 6) {
+            HStack(spacing: 6) {
+                icon()
+                Text(title.localizedUppercase)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(GlanceTile.secondaryInk)
+                    .lineLimit(1)
+            }
+            .padding(.horizontal, GlanceChevron.clearance)
+
+            // The shape inside the limit, not around it: the other way round a tile wider than the
+            // limit was as tall as it was wide, with the globe small in the middle of it (an iPad's
+            // column, 2026-12-15).
+            picture()
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxWidth: 156)
+
+            GlanceTile.styledValue(headline: headline, detail: detail)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .overlay(alignment: .topTrailing) { GlanceChevron() }
+        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .contentSurface(rectangle: true, useColor: 0.15, flat: true)
+    }
+}
+
+/// The Earth tile: the globe turned to you, your city and home named, the way to Makkah dotted across
+/// it, tonight's shadow on it. Equatable on its scene, whose sun moves in ten-minute steps, so the
+/// card's other updates do not draw the seventeen thousand coastline points again.
 private struct GlanceEarthTile: View, Equatable {
     let scene: FlightGlobeScene
     let symbol: String
+    /// How far Makkah is ("8,367 mi"), or nil with no place to measure from.
+    let distance: String?
     let accent: Color
     let zoomNamespace: Namespace.ID?
     let onSelect: (GlanceAction) -> Void
 
     static func == (lhs: GlanceEarthTile, rhs: GlanceEarthTile) -> Bool {
-        lhs.scene == rhs.scene && lhs.symbol == rhs.symbol && lhs.accent == rhs.accent
-            && lhs.zoomNamespace == rhs.zoomNamespace
+        lhs.scene == rhs.scene && lhs.symbol == rhs.symbol && lhs.distance == rhs.distance
+            && lhs.accent == rhs.accent && lhs.zoomNamespace == rhs.zoomNamespace
     }
 
     var body: some View {
@@ -870,39 +942,27 @@ private struct GlanceEarthTile: View, Equatable {
             Settings.shared.hapticFeedback()
             onSelect(.earth)
         } label: {
-            VStack(alignment: .center, spacing: 6) {
-                HStack(spacing: 6) {
-                    Image(systemName: symbol)
-                        .font(.caption2)
-                        .foregroundStyle(accent)
-                    Text(String(localized: "Earth").localizedUppercase)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(GlanceTile.secondaryInk)
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, GlanceChevron.clearance)
-
+            GlanceGlobeTileFrame(title: String(localized: "Earth"),
+                                 headline: distance ?? String(localized: "Makkah"),
+                                 detail: distance == nil || scene.destination == nil ? nil : String(localized: "to Makkah")) {
+                Image(systemName: symbol)
+                    .font(.caption2)
+                    .foregroundStyle(accent)
+            } picture: {
                 globe
-                    .frame(width: 156, height: 156)
-
-                Text("The dotted line is the shortest way to Makkah.")
-                    .font(.caption)
-                    .foregroundColor(GlanceTile.secondaryInk)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 9)
-            .overlay(alignment: .topTrailing) { GlanceChevron() }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .contentSurface(rectangle: true, useColor: 0.15, flat: true)
         }
         .buttonStyle(.plain)
+        .pointerHighlight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Earth"))
-        .accessibilityValue(Text("The dotted line is the shortest way to Makkah."))
+        .accessibilityValue(Text(accessibilityValue))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var accessibilityValue: String {
+        guard let distance, scene.destination != nil else { return distance ?? "" }
+        return String(localized: "\(distance) to Makkah").localizedDigits
     }
 
     @ViewBuilder
@@ -910,6 +970,64 @@ private struct GlanceEarthTile: View, Equatable {
         let drawn = FlightGlobe(scene: scene, hereTint: accent)
         if let zoomNamespace {
             drawn.moonZoomSource("earth", in: zoomNamespace)
+        } else {
+            drawn
+        }
+    }
+}
+
+/// The Moon tile, beside the Earth: tonight's moon as the sky card draws it, its phase and how much of
+/// it is lit. It opens the moon full screen (`MoonViewer`), as touching the sky card's moon does.
+/// Equatable on the hour, the step the phase is worked out in.
+private struct GlanceMoonTile: View, Equatable {
+    /// The start of the hour the phase is read for.
+    let hour: Date
+    let accent: Color
+    let zoomNamespace: Namespace.ID?
+    let onSelect: (GlanceAction) -> Void
+
+    static func == (lhs: GlanceMoonTile, rhs: GlanceMoonTile) -> Bool {
+        lhs.hour == rhs.hour && lhs.accent == rhs.accent && lhs.zoomNamespace == rhs.zoomNamespace
+    }
+
+    /// The start of the current hour.
+    static func currentHour(_ date: Date = Date()) -> Date {
+        Date(timeIntervalSinceReferenceDate: (date.timeIntervalSinceReferenceDate / 3600).rounded(.down) * 3600)
+    }
+
+    var body: some View {
+        // The hour-quantized phase shares the sky card's memo entry instead of evicting it.
+        let phase = MoonPhase.onCurrentHour(hour)
+        let lit = String(localized: "\(phase.illuminationPercent)% lit")
+        Button {
+            Settings.shared.hapticFeedback()
+            onSelect(.moon)
+        } label: {
+            GlanceGlobeTileFrame(title: String(localized: "Moon"), headline: phase.name, detail: lit) {
+                MoonPhaseGlyph(illumination: phase.illumination, isWaxing: phase.isWaxing)
+                    .foregroundColor(accent)
+                    .frame(width: 13, height: 13)
+            } picture: {
+                moon
+            }
+        }
+        .buttonStyle(.plain)
+        .pointerHighlight()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Moon"))
+        .accessibilityValue(Text(verbatim: "\(phase.name), \(lit.localizedDigits)"))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder
+    private var moon: some View {
+        // As large as the Earth beside it: the Earth's disc keeps 7 points for its glow all round.
+        let drawn = GeometryReader { space in
+            MoonPhaseView(date: hour, diameter: max(min(space.size.width, space.size.height) - 14, 10))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        if let zoomNamespace {
+            drawn.moonZoomSource("glanceMoon", in: zoomNamespace)
         } else {
             drawn
         }

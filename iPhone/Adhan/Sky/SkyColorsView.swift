@@ -46,25 +46,21 @@ struct SkyColorsView: View {
     }
 
     private var preview: some View {
-        LinearGradient(
-            colors: settings.skyGradientColors(forPrayer: previewPrayer),
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .frame(height: 96)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
-        )
-        .overlay(alignment: .bottomLeading) {
-            Text(settings.customPrayerName(for: previewPrayer) ?? previewPrayer.localizedDisplay)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.white)
-                .padding(10)
-        }
-        .animation(.easeInOut(duration: 0.25), value: previewPrayer)
-        .animation(.easeInOut(duration: 0.25), value: settings.skyGradientsJSON)
+        SkyGradient.fill(settings.skyGradientColors(forPrayer: previewPrayer))
+            .frame(height: 96)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .strokeBorder(Color.primary.opacity(0.10), lineWidth: 1)
+            )
+            .overlay(alignment: .bottomLeading) {
+                Text(settings.customPrayerName(for: previewPrayer) ?? previewPrayer.localizedDisplay)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .padding(10)
+            }
+            .animation(.easeInOut(duration: 0.25), value: previewPrayer)
+            .animation(.easeInOut(duration: 0.25), value: settings.skyGradientsJSON)
     }
 
     private func row(for prayer: String) -> some View {

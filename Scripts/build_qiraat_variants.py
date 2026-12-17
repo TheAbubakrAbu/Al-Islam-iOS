@@ -121,6 +121,36 @@ def locate(words: list[str], tokens: list[str]) -> tuple[int, int] | None:
     return best[1] if best[0] >= 0.72 else None
 
 
+# Where the word Hafs reads stands twice in its ayah and the source means the later one, by ayah, then by
+# that word's `skeleton`. Each was read off the printed texts of the riwayat that differ
+# (2026-12-15): at 3:49 it is أَنِّيٓ أَخۡلُقُ that Nafi and Abu Jafar open with a kasrah, not أَنِّي قَدۡ جِئۡتُكُم.
+PLACE_ERRATA = {"3:49": {"اني": 10}}
+
+# Hafs, and Asim his imam, in the source's numbering.
+HAFS, ASIM = 1, 5
+
+
+def stands_at(rows: list[dict], tokens: list[str], found: tuple[int, int] | None, key: str) -> tuple[int, int] | None:
+    """Where a juncture of one stretch of words stands, by the words Hafs reads in it. The source names a
+    juncture by whatever piece of the ayah it pleases (48:6's السَّوۡءِ stands there twice, and 2:259's نُنۡشِزُهَا was
+    found inside عُرُوشِهَا), while Hafs's own reading of it is written out in full: 70 junctures stood on a
+    word beside their own, or on none at all, until this was asked (2026-12-15)."""
+    hafs = next((r for r in rows if HAFS in r["tm"]), None) or next((r for r in rows if ASIM in r["rd"]), None)
+    words = [skeleton(w) for w in hafs["t"].split() if skeleton(w)] if hafs else []
+    if not words:
+        return found
+    haystack = [skeleton(t) for t in tokens]
+    runs = [i for i in range(len(haystack) - len(words) + 1) if haystack[i:i + len(words)] == words]
+    if (fixed := PLACE_ERRATA.get(key, {}).get(" ".join(words))) is not None:
+        if fixed not in runs:
+            raise SystemExit(f"ERROR: the place erratum for {key} no longer matches its ayah")
+        return (fixed, fixed + len(words) - 1)
+    if not runs or (found and any(i <= found[1] and i + len(words) - 1 >= found[0] for i in runs)):
+        return found
+    start = min(runs, key=lambda i: abs(i - found[0])) if found else runs[0]
+    return (start, start + len(words) - 1)
+
+
 def main() -> None:
     source = json.loads(lzma.decompress(SRC.read_bytes()).decode("utf-8"))
     quran = json.loads(QURAN_JSON.read_text(encoding="utf-8"))
@@ -136,9 +166,10 @@ def main() -> None:
         transmitters[tid] = {"n": transmitter["name"], "r": transmitter["readerId"], "tag": TRANSMITTER_TAGS[int(tid)]}
 
     ayahs = {}
-    junctures = readings = placed = unplaced = 0
+    junctures = readings = placed = unplaced = moved = 0
     # Which errata actually found their reading; checked against the table after the walk.
     applied_errata: set[tuple[str, str]] = set()
+    placed_by_errata: set[str] = set()
     for key, record in source["ayahs"].items():
         if key not in tokens_by_key:
             raise SystemExit(f"{key} is not an ayah of this app")
@@ -182,6 +213,16 @@ def main() -> None:
                     row["rt"] = reading["rootLetters"]
                 rows.append(row)
                 readings += 1
+            if len(segments) == 1:
+                seg_key, low, high = segments[0]
+                span = stands_at(rows, tokens_by_key.get(seg_key, []), (low, high) if low >= 0 else None, key)
+                if span and span != (low, high):
+                    moved += 1
+                    if key in PLACE_ERRATA:
+                        placed_by_errata.add(key)
+                    segments = [[seg_key, span[0], span[1]]]
+                    if low < 0:
+                        placed, unplaced = placed + 1, unplaced - 1
             packed.append({
                 "t": normalize_sukoon(juncture.get("text") or ""),
                 "c": juncture.get("category") or "",
@@ -204,11 +245,14 @@ def main() -> None:
             + ", ".join(f"{ayah} {text!r}" for ayah, text in sorted(missed))
         )
 
+    if missed := set(PLACE_ERRATA) - placed_by_errata:
+        raise SystemExit("ERROR: place errata never moved a juncture: " + ", ".join(sorted(missed)))
+
     body = json.dumps({"v": 1, "readers": readers, "transmitters": transmitters, "ayahs": ayahs},
                       ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
     blob = xz_compress(body)
     OUT.write_bytes(blob)
-    print(f"{len(ayahs)} ayahs, {junctures} junctures ({placed} segments placed, {unplaced} unplaced), {readings} readings")
+    print(f"{len(ayahs)} ayahs, {junctures} junctures ({placed} segments placed, {unplaced} unplaced, {moved} set on Hafs's own word), {readings} readings")
     print(f"{OUT.name}: {len(body):,} raw -> {len(blob):,} xz")
 
 

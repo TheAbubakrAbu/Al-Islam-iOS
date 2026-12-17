@@ -66,6 +66,8 @@ struct IslamView: View {
     /// Bumped when the SAME sidebar row is re-tapped: the detail stack is keyed on it, so the tap
     /// always lands (pops that section back to its root) instead of dying against unchanged state.
     @State private var islamDetailRefreshToken = 0
+    /// The wide column on iPad and Mac, as the doors and the search rows of the sidebar open pages in it.
+    @State private var detailColumn = DetailColumn()
     /// Programmatic pushes for the grid tiles (a `NavigationLink` inside a List row drags the row chevron
     /// into each tile; a path append does not).
     @State private var islamPath: [IslamDestination] = Self.launchDestination.map { [$0] } ?? []
@@ -146,7 +148,7 @@ struct IslamView: View {
         // resources in its own sections and make them look nice and make sense change it however u want
         // just make it consistent"): five subjects, each a grid of whole rows of three, and Ask AI.
 
-        // QURAN & ARABIC: learning to read the Quran. The Arabic first (the letters, the practice that
+        // ARABIC & TAJWEED (QURAN & ARABIC until 2026-12-16): learning to read the Quran. The Arabic first (the letters, the practice that
         // puts them to work and the grammar, a row), then the Quran (its most common words, the tajweed
         // rules as a reference, a rule to a page, and the course that teaches them in order, a row).
         // The grammar and Quran Words were sections of the Arabic Alphabet until 2026-11-30 (Abu: "some
@@ -160,7 +162,7 @@ struct IslamView: View {
         case tajweedFoundations
         case tajweedCourse
         // Abu, 2026-11-30: "if show qiraat is true we should have a qiraat tab full row": the Qiraat Explorer,
-        // where every qiraat page and tool has a door (`QiraatToolDoors`), as QURAN & ARABIC's last full
+        // where every qiraat page and tool has a door (`QiraatToolDoors`), as ARABIC & TAJWEED's last full
         // row, listed only while Show Riwayah / Qiraah is on and the Quran ships (`available`).
         case qiraatExplorer
 
@@ -509,7 +511,8 @@ struct IslamView: View {
                                           // screen whose own search then finds the tile (2026-11-08).
                                           "vowel letters", "laam alif", "baa on haa", "maqsurah", "shapes",
                                           "arabic numbers", "digits", "quran signs", "waqf", "stop signs",
-                                          "default tashkeel", "non-arabic letters", "persian letters", "urdu letters"]
+                                          "default tashkeel", "non-arabic letters", "persian letters", "urdu letters",
+                                          "letter frequency", "how often", "most used letter", "mouth"]
             // The test and the drills left the alphabet for this screen (2026-12-01); their words came too.
             case .arabicPractice: return ["practice", "quiz", "letter quiz", "reading test", "test", "tiers", "qaida",
                                           "qaidah", "noorani", "placement", "find my level", "speed round", "drills",
@@ -522,10 +525,10 @@ struct IslamView: View {
                                          "foundations", "roots", "patterns", "verb forms", "weak verbs", "mubtada", "khabar",
                                          "faa'il", "kaana", "inna", "idaafah", "adjectives", "haal", "tamyeez", "illaa",
                                          "conditional", "demonstratives", "relative pronouns", "definite", "diptotes",
-                                         "participle", "masdar", "parsing", "glossary"]
+                                         "participle", "masdar", "parsing", "glossary", "pictures"]
             case .quranWords: return ["vocabulary", "words", "common words", "most common", "frequency", "meanings",
                                       "understand", "learn words", "flashcards", "lemma", "root", "roots",
-                                      "tajweed rules", "rule counts", "how often"]
+                                      "tajweed rules", "rule counts", "how often", "word cloud", "said only once", "once"]
             case .tajweedFoundations: return ["recitation", "rules", "makharij", "sifaat", "ghunnah", "qalqalah", "madd",
                                               "noon sakinah", "meem sakinah", "waqf", "hamzatul wasl", "sukoon", "reference", "tajwid",
                                               // The course's own words too, so "tajweed course" still lands here where
@@ -534,18 +537,21 @@ struct IslamView: View {
                 + IslamIndexHero.tajweed.words
             case .tajweedCourse: return ["lessons", "course", "learn", "practice", "beginner", "step by step", "quiz",
                                          "recitation", "tajwid", "tilawa", "ayahs"]
-            case .commonAdhkar: return ["dhikr", "adhkar", "azkar", "remembrance", "tasbih", "subhanallah"]
-            case .commonDuas: return ["dua", "duas", "supplication", "supplications", "authenticated", "prayer", "invocation"]
-            case .tasbihCounter: return ["counter", "beads", "misbaha", "count", "tasbeeh"]
-            case .zakahCalculator: return ["zakat", "zakaah", "charity", "nisab", "gold", "silver", "2.5", "fitr", "zakat al-fitr", "sadaqah", "hawl", "sa'"]
-            case .inheritanceCalculator: return ["faraid", "mirath", "estate", "heirs", "shares", "will", "wasiyyah", "bequest", "awl", "radd", "asabah"]
-            case .namesOfAllah: return ["asma", "husna", "asmaul husna", "attributes", "ar-rahman"]
-            case .hijriCalendarConverter: return ["calendar", "date", "islamic date", "gregorian", "converter"]
+            case .commonAdhkar: return ["dhikr", "adhkar", "azkar", "remembrance", "tasbih", "subhanallah", "after prayer", "bedtime", "reward"]
+            case .commonDuas: return ["dua", "duas", "supplication", "supplications", "authenticated", "prayer", "invocation",
+                                        "answered", "when to make dua", "last third", "rabbana", "hisn"]
+            case .tasbihCounter: return ["counter", "beads", "misbaha", "count", "tasbeeh", "streak", "statistics"]
+            case .zakahCalculator: return ["zakat", "zakaah", "charity", "nisab", "gold", "silver", "2.5", "fitr", "zakat al-fitr", "sadaqah", "hawl", "sa'",
+                                           "livestock", "camels", "cattle", "sheep", "eight", "recipients", "who gets zakah"]
+            case .inheritanceCalculator: return ["faraid", "mirath", "estate", "heirs", "shares", "will", "wasiyyah", "bequest", "awl", "radd", "asabah", "family tree", "one third", "one eighth"]
+            case .namesOfAllah: return ["asma", "husna", "asmaul husna", "attributes", "ar-rahman", "pairs"]
+            case .hijriCalendarConverter: return ["calendar", "date", "islamic date", "gregorian", "converter", "moon", "white days",
+                                                   "sacred months", "age", "lunar age", "hijrah", "ramadan"]
             #if HAS_ADHAN
-            case .masjidLocator: return ["mosque", "masjid", "near me", "map", "prayer place"]
-            case .halalFoodLocator: return ["restaurant", "halal", "halaal", "food", "eat", "map"]
+            case .masjidLocator: return ["mosque", "masjid", "near me", "map", "prayer place", "walk", "steps", "direction"]
+            case .halalFoodLocator: return ["restaurant", "halal", "halaal", "food", "eat", "map", "walk", "direction"]
             #endif
-            case .islamicWallpapers: return ["wallpaper", "background", "lock screen", "calligraphy"]
+            case .islamicWallpapers: return ["wallpaper", "background", "lock screen", "calligraphy", "pattern", "geometric", "make", "create", "maker"]
             case .pillarsAndBasics: return ["beliefs", "aqeedah", "articles", "basics", "iman", "faith"] + IslamIndexHero.pillars.words
             case .howToGuides: return ["how to", "guide", "steps", "wudu", "salah", "ghusl"] + IslamIndexHero.guides.words
             case .miraclesOfQuran: return ["miracles", "miracle", "science", "scientific", "signs", "creation", "embryology", "astronomy", "cosmology", "universe", "ijaz"]
@@ -559,7 +565,8 @@ struct IslamView: View {
                                             "eating", "drinking", "fasting", "monday", "thursday", "friday", "salam", "wudu", "adhkar"]
             case .journal: return ["journal", "notes", "note", "diary", "khutbah", "lecture", "class", "study", "reflection", "write", "reading"]
             case .rakahCounter: return ["rakat", "rakaat", "rakaah", "raka'ah", "rakats", "sujood", "sujud", "prostration",
-                                        "salah", "salat", "prayer", "count", "doubt", "sahw", "tashahhud", "camera"]
+                                        "salah", "salat", "prayer", "count", "doubt", "sahw", "tashahhud", "camera",
+                                        "forgot", "seven bones", "takbeer"]
             case .qiraatExplorer: return ["qiraat", "qiraah", "qiraa", "riwayah", "riwayat", "riwaayaat", "readings", "recitations", "hafs", "warsh", "qalun", "duri", "compare", "compare two", "differences", "variants", "ten qiraat", "imams", "narrators", "chains", "isnad", "statistics"]
             case .prophetStories: return ["stories", "story", "qisas", "qasas", "qisas al-anbiya", "prophets", "anbiya", "messengers",
                                           "adam", "nuh", "noah", "ibrahim", "abraham", "yusuf", "joseph", "musa", "moses", "isa", "jesus",
@@ -644,7 +651,7 @@ struct IslamView: View {
                  .qiraatExplorer:
                 return .quran
             // The journal is in WORSHIP & REMEMBRANCE in every app (Abu, 2026-12-01). With
-            // Arabic Practice (2026-12-01) Al-Islam's QURAN & ARABIC is two whole rows of three; Al-Adhan's
+            // Arabic Practice (2026-12-01) Al-Islam's ARABIC & TAJWEED is two whole rows of three; Al-Adhan's
             // is the alphabet, the practice and the grammar, then the tajweed as a full row
             // (`resourceRows`; Docs/Engineering/Sibling Sync Guide.md).
             case .commonAdhkar, .commonDuas, .tasbihCounter, .namesOfAllah, .journal, .rakahCounter: return .worship
@@ -744,7 +751,7 @@ struct IslamView: View {
 
         var title: String {
             switch self {
-            case .quran: return "QURAN & ARABIC"
+            case .quran: return "ARABIC & TAJWEED"
             case .worship: return "WORSHIP & REMEMBRANCE"
             case .tools: return "TOOLS"
             case .faith: return "FAITH & KNOWLEDGE"
@@ -756,7 +763,7 @@ struct IslamView: View {
         /// The header as the reader sees it; `title` stays English as the section's id.
         var displayTitle: String {
             switch self {
-            case .quran: return String(localized: "QURAN & ARABIC")
+            case .quran: return String(localized: "ARABIC & TAJWEED")
             case .worship: return String(localized: "WORSHIP & REMEMBRANCE")
             case .tools: return String(localized: "TOOLS")
             case .faith: return String(localized: "FAITH & KNOWLEDGE")
@@ -910,6 +917,8 @@ struct IslamView: View {
         #if DEBUG
         let _ = LaunchClock.markOnce("islam root: first body")
         #endif
+        let _ = RenderCounter.hit("IslamView")
+        let _ = ChangePrinter.hit(Self.self)
         navigationContainer
             // Arabic interface (2026-10-24): this tab is translated, all but its articles, which read English
             // (`AppLanguage.pinsArticlesEnglish`). Nothing is pinned left to right here on purpose: a whole-tab
@@ -944,7 +953,7 @@ struct IslamView: View {
                 case .tab: destination = nil
                 }
                 guard let destination else { return }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + LinkLanding.settle) {
                     if columnLayoutActive {
                         selectedResource = destination
                         islamDetailRefreshToken += 1
@@ -967,12 +976,20 @@ struct IslamView: View {
             .columnLayoutMigration(columns: columnLayoutActive) { columns in
                 guard #available(iOS 16.0, *) else { return }
                 if columns {
+                    // A door the stack had pushed opens in the wide column.
+                    if let door = todayDoor {
+                        todayDoor = nil
+                        detailColumn.open { IslamTodayPage(door: door) }
+                    }
                     // More Resources (Simple Mode) is a stack-only screen, never a detail column: its
                     // tiles push onto this path. Carry the resource opened from it, or none.
                     if let top = islamPath.last(where: { $0 != .moreResources }) {
                         selectedResource = top
                     }
                     if !islamPath.isEmpty { islamPath.removeAll() }
+                } else if detailColumn.page != nil {
+                    // A page open over the resource stays, pushed by the stack's own `detailPages`.
+                    islamPath.removeAll()
                 } else if let selected = selectedResource, islamPath.isEmpty {
                     islamPath = [selected]
                 }
@@ -984,8 +1001,9 @@ struct IslamView: View {
         Group {
             #if os(iOS)
             if #available(iOS 16.0, *), usesColumnNavigation {
-                NavigationSplitView {
+                ListFirstSplitView {
                     islamSidebar
+                        .environment(\.detailColumn, detailColumn)
                         .splitSidebarColumn()
                 } detail: {
                     // The detail needs its own NavigationStack so NavigationLinks inside a destination
@@ -1001,12 +1019,16 @@ struct IslamView: View {
                         .id(islamDetailIdentity)
                     }
                 }
+                // A resource chosen is what the column shows, whatever page stood over the last one.
+                .onChange(of: islamDetailIdentity) { _ in detailColumn.close() }
             } else if #available(iOS 16.0, *) {
                 NavigationStack(path: $islamPath) {
                     islamList
                         .navigationDestination(for: IslamDestination.self) { destination in
                             destinationView(for: destination)
                         }
+                        // A window made narrow over an open page pushes that page here.
+                        .detailPagesInStack(detailColumn)
                 }
             } else {
                 NavigationView {
@@ -1015,7 +1037,7 @@ struct IslamView: View {
                 .navigationViewStyle(.stack)
             }
             #else
-            NavigationView {
+            WatchTabNavigation {
                 islamList
             }
             #endif
@@ -1041,7 +1063,7 @@ struct IslamView: View {
             IslamTodaySection(
                 openDoor: Binding(
                     get: { todayDoor },
-                    set: { new in if new == nil || islamPath.isEmpty { todayDoor = new } }
+                    set: { new in if let new { raiseTodayDoor(new) } else { todayDoor = nil } }
                 ),
                 showsTodayDoor: !settings.hides(.cardTodayPills),
                 canOpen: { islamPath.isEmpty }
@@ -1078,10 +1100,13 @@ struct IslamView: View {
                     .id("quote")
             }
 
+            // On the watch the other apps are on the About page alone: the App Store does not open there.
+            #if os(iOS)
             if !settings.hides(.appsSection) {
                 AlIslamAppsSection()
                     .id("apps")
             }
+            #endif
         }
         .themedListRowBackground()
     }
@@ -1089,7 +1114,7 @@ struct IslamView: View {
     private var islamList: some View {
         #if os(iOS)
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return ScrollViewReader { proxy in
+        return islamListChrome(query: query) {
             List {
                 if query.isEmpty {
                     islamListEntries(split: false)
@@ -1103,7 +1128,6 @@ struct IslamView: View {
             // default spacing put a full gap of empty list between each one.
             .compactListSectionSpacing()
             .islamTodayDestination($todayDoor)
-            .navigationTitle("Al-Islam")
             .pushDestination(item: $linkedPage) { page in
                 linkedPageView(page, overItsResource: false)
             }
@@ -1114,6 +1138,38 @@ struct IslamView: View {
                 }
             }
             #endif
+        }
+        #else
+        return ScrollViewReader { proxy in
+            List {
+                islamListEntries(split: false)
+            }
+            .applyConditionalListStyle()
+            .compactListSectionSpacing()
+            .tabRootTitle("Al-Islam")
+            #if DEBUG
+            // `-islamScrollToRow <id>`: lands the watch list on a resource row (the `.id` on its link),
+            // for screenshots on a simulator that nothing else can scroll.
+            .onAppear {
+                let arguments = ProcessInfo.processInfo.arguments
+                guard let index = arguments.firstIndex(of: "-islamScrollToRow"), arguments.indices.contains(index + 1) else { return }
+                let row = arguments[index + 1]
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { proxy.scrollTo(row, anchor: .top) }
+            }
+            #endif
+        }
+        #endif
+    }
+
+    #if os(iOS)
+    /// What the tab's list wears in both its shapes, the phone's stack and the iPad's and Mac's sidebar:
+    /// the title, the gear, the More menu, the search field with its filters, and the scroll to a result's
+    /// row. One copy, so the two cannot come apart: until 2026-12-16 the sidebar had none of the search,
+    /// and a person on an iPad or a Mac could not look anything up on this tab.
+    private func islamListChrome<L: View>(query: String, @ViewBuilder list: @escaping () -> L) -> some View {
+        ScrollViewReader { proxy in
+            list()
+            .navigationTitle("Al-Islam")
             // The Islam Settings gear at the far right (`IslamSettingsToolbar`), and the ⋯ More menu at
             // the left, as on every tab (Abu, 2026-10-11). The grid toggle was a trailing button
             // beside the gear until then; it is the menu's item now, hidden while a search is showing
@@ -1134,7 +1190,8 @@ struct IslamView: View {
             // Apple Music-style: the bottom bar minimizes while scrolling down, restores on scroll-up.
             .collapseBarsOnScroll($barsCollapsed)
             .adaptiveSafeArea(edge: .bottom) {
-                SearchBar(text: (AppPerformance.shouldReduceAnimations ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search articles, duas and more"))
+                // Plain beside the wide column, as on the Quran and Hadith tabs, whose bars say why.
+                SearchBar(text: (AppPerformance.shouldReduceAnimations || usesColumnNavigation ? $searchText : $searchText.animation(.easeInOut)), placeholder: String(localized: "Search articles, duas and more"))
                     .minimizedBarStyle(barsCollapsed)
                     .animation(.spring(response: 0.35, dampingFraction: 0.85), value: barsCollapsed)
                     .padding(.horizontal, 24)
@@ -1156,8 +1213,8 @@ struct IslamView: View {
             // Back on this tab's own list (a resource closed) is a natural break for the review
             // prompt (AppReview.swift): the tasbih, the duas, the lesson or the article is over. Not
             // under the launch cover's tab walk, and not when a reminder card's "Open" is about to
-            // push a resource here.
-            if AppReveal.revealed, AppNavigation.shared.pendingIslam == nil {
+            // push a resource here. The sidebar is never come back to: it stands beside the resource.
+            if AppReveal.revealed, !usesColumnNavigation, AppNavigation.shared.pendingIslam == nil {
                 AppReviewManager.shared.notePause()
             }
             #if DEBUG
@@ -1185,7 +1242,13 @@ struct IslamView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { searchText = seeded }
             }
             if Self.debugArticleRequest != nil {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { debugOpenArticle = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    if usesColumnNavigation, let debug = Self.debugArticleRequest {
+                        detailColumn.open { IslamArticleCatalog.homeDestination(debug.home, opening: debug.request) }
+                    } else {
+                        debugOpenArticle = true
+                    }
+                }
             }
             #endif
         }
@@ -1196,27 +1259,8 @@ struct IslamView: View {
         .onChange(of: searchFilters) { filters in
             articleSearch.update(query: searchText, homes: filters.searchedHomes(Set(Self.searchedHomes)), filters: filters)
         }
-        #else
-        return ScrollViewReader { proxy in
-            List {
-                islamListEntries(split: false)
-            }
-            .applyConditionalListStyle()
-            .compactListSectionSpacing()
-            .navigationTitle("Al-Islam")
-            #if DEBUG
-            // `-islamScrollToRow <id>`: lands the watch list on a resource row (the `.id` on its link),
-            // for screenshots on a simulator that nothing else can scroll.
-            .onAppear {
-                let arguments = ProcessInfo.processInfo.arguments
-                guard let index = arguments.firstIndex(of: "-islamScrollToRow"), arguments.indices.contains(index + 1) else { return }
-                let row = arguments[index + 1]
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { proxy.scrollTo(row, anchor: .top) }
-            }
-            #endif
-        }
-        #endif
     }
+    #endif
 
     #if os(iOS)
     /// The article libraries the root searches.
@@ -1323,7 +1367,16 @@ struct IslamView: View {
         .padding(.vertical, 3)
 
         let link = Group {
-            if #available(iOS 16.0, *), !usesColumnNavigation {
+            if #available(iOS 16.0, *), usesColumnNavigation {
+                Button { selectSplitResource(item) } label: {
+                    label
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .tag(item)
+                .rowSelectionHighlight(selectedResource == item)
+            } else if #available(iOS 16.0, *) {
                 NavigationLink(value: item) { label }
             } else {
                 NavigationLink(destination: LazyDestination { destinationView(for: item) }) { label }
@@ -1496,38 +1549,18 @@ struct IslamView: View {
             // tiles, and a section holding only Ask AI (Favorites, with it as the one favorite) still
             // drew the grid's row with nothing in it: an empty block above the banner (Abu,
             // 2026-09-20, "weird top padding for ask ai").
-            VStack(spacing: 8) {
-                if !rows.tiles.isEmpty {
-                    // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
-                    // height on each self-sizing pass, which iOS 26 traps on.
-                    SummaryTileGrid(columns: columns, spacing: 8) {
-                        ForEach(rows.tiles, id: \.self) { item in
-                            resourceTileButton(item)
-                        }
-                    }
-                }
-
-                // The rows of two: the same tiles, only wider (the title keeps its two reserved lines,
-                // so a pair stands exactly as tall as a row of three).
-                if !rows.pairs.isEmpty {
-                    SummaryTileGrid(columns: 2, spacing: 8) {
-                        ForEach(rows.pairs.flatMap { $0 }, id: \.self) { item in
-                            resourceTileButton(item)
-                        }
-                    }
-                }
-
-                ForEach(rows.banners, id: \.self) { banner in
-                    resourceGridStar(banner, on: GridTileMenu {
-                        settings.hapticFeedback()
-                        islamPath.append(banner)
-                    } menu: {
-                        favoriteToggleButton(banner)
-                    } label: {
-                        resourceBanner(banner)
-                    })
-                    .id(Self.rowID(banner))
-                }
+            resourceGrid(rows, columns: columns) { item in
+                resourceTileButton(item)
+            } banner: { banner in
+                resourceGridStar(banner, on: GridTileMenu {
+                    settings.hapticFeedback()
+                    islamPath.append(banner)
+                } menu: {
+                    favoriteToggleButton(banner)
+                } label: {
+                    resourceBanner(banner)
+                })
+                .id(Self.rowID(banner))
             }
             // Every title at one size, the largest at which the longest fits a tile `columns` across
             // (`PhoneResourceTitleSize`).
@@ -1554,6 +1587,35 @@ struct IslamView: View {
                     resourceSwipeFavoriteButton(item)
                 }
             }
+        }
+    }
+
+    /// A section's resources as tiles, the phone's list and the sidebar alike: the whole rows, then the
+    /// rows of two, then the full rows (`resourceRows`).
+    @available(iOS 16.0, *)
+    private func resourceGrid<Tile: View, Banner: View>(
+        _ rows: ResourceRows, columns: Int,
+        @ViewBuilder tile: @escaping (IslamDestination) -> Tile,
+        @ViewBuilder banner: @escaping (IslamDestination) -> Banner
+    ) -> some View {
+        VStack(spacing: 8) {
+            if !rows.tiles.isEmpty {
+                // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
+                // height on each self-sizing pass, which iOS 26 traps on.
+                SummaryTileGrid(columns: columns, spacing: 8) {
+                    ForEach(rows.tiles, id: \.self) { tile($0) }
+                }
+            }
+
+            // The rows of two: the same tiles, only wider (the title keeps its two reserved lines,
+            // so a pair stands exactly as tall as a row of three).
+            if !rows.pairs.isEmpty {
+                SummaryTileGrid(columns: 2, spacing: 8) {
+                    ForEach(rows.pairs.flatMap { $0 }, id: \.self) { tile($0) }
+                }
+            }
+
+            ForEach(rows.banners, id: \.self) { banner($0) }
         }
     }
 
@@ -1648,7 +1710,8 @@ struct IslamView: View {
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2, reservesSpace: true)
                 .minimumScaleFactor(0.8)
         }
-        .frame(maxWidth: .infinity)
+        // As tall as its row: a title that shrinks to fit is shorter than its neighbours'.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.vertical, 8)
         .padding(.horizontal, 4)
         // The leading corner, across from the favorite star: "EN" where the page reads English only.
@@ -1834,26 +1897,29 @@ struct IslamView: View {
     #if os(iOS)
     @available(iOS 16.0, *)
     private var islamSidebar: some View {
-        List(selection: $selectedResource) {
-            islamListEntries(split: true)
-        }
-        // The detail column's screens show the Now Playing bar; suppress the sidebar's copy or
-        // recitation puts one identical bar in EACH column (the Quran tab's rule).
-        .applyConditionalListStyle(disableNowPlayingInset: true)
-        .compactListSectionSpacing()
-        .islamTodayDestination($todayDoor)
-        .navigationTitle("Al-Islam")
-        // The same More menu, on the same setting, as the iPhone list's: the iPad simply never had
-        // the toggle, so it was unreachable on the one layout where it is shown as a sidebar. The gear
-        // keeps its trailing slot, as on the iPhone.
-        .islamSettingsToolbar()
-        .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                TabMoreMenu(hold: MenuShortcut(settings.islamGridMode ? String(localized: "Show as List") : String(localized: "Show as Grid")) {
-                    settings.hapticFeedback()
-                    withAnimation { settings.islamGridMode.toggle() }
-                }) { islamMoreMenuItems }
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return islamListChrome(query: query) {
+            List(selection: $selectedResource) {
+                if query.isEmpty {
+                    islamListEntries(split: true)
+                } else {
+                    searchResultSections(query: query)
+                }
             }
+            // The detail column's screens show the Now Playing bar; suppress the sidebar's copy or
+            // recitation puts one identical bar in EACH column (the Quran tab's rule).
+            .applyConditionalListStyle(disableNowPlayingInset: true)
+            .compactListSectionSpacing()
+        }
+    }
+
+    /// One of the TODAY section's doors: pushed on the phone (not while a resource's push is still in
+    /// flight), opened in the wide column beside the sidebar.
+    private func raiseTodayDoor(_ door: IslamTodayDoor) {
+        if usesColumnNavigation {
+            detailColumn.open { IslamTodayPage(door: door) }
+        } else if islamPath.isEmpty {
+            todayDoor = door
         }
     }
 
@@ -1868,8 +1934,8 @@ struct IslamView: View {
         if settings.hides(.cardTodayPills) {
             TabMoreMenuItem(String(localized: "Today"), systemImage: "sun.horizon.fill") {
                 settings.hapticFeedback()
-                guard islamPath.isEmpty, todayDoor == nil else { return }
-                todayDoor = .today
+                guard todayDoor == nil else { return }
+                raiseTodayDoor(.today)
             }
         }
         TutorialMenuItem(tab: .islam)
@@ -1895,6 +1961,7 @@ struct IslamView: View {
             .pushDestination(item: $linkedPage) { page in
                 linkedPageView(page, overItsResource: true)
             }
+            .detailPages(detailColumn)
             .id(islamDetailIdentity)
     }
 
@@ -1903,7 +1970,7 @@ struct IslamView: View {
     /// belongs to and the page is pushed over that resource in the detail column. Either push
     /// waits for the stack under it to settle, like every programmatic push on this tab.
     private func openLinkedPage(_ page: IslamLinkedPage) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + LinkLanding.settle) {
             AppNavigation.shared.pendingIslam = nil
             guard #available(iOS 16.0, *) else { return }
             linkedPage = nil
@@ -2050,6 +2117,7 @@ struct IslamView: View {
         }
         // Start Here ticks a step off when its resource is opened, by whichever route.
         .onAppear { StartHere.markVisited(resource: destination.rawValue) }
+        .countsOpening(.resource(destination.rawValue))
     }
 
     @ViewBuilder
@@ -2198,6 +2266,7 @@ struct IslamView: View {
             }
             .islamTextSize()
             .onAppear { StartHere.markVisited(resource: raw) }
+            .countsOpening(.resource(raw))
         }
     }
     #endif
@@ -2335,7 +2404,7 @@ struct IslamView: View {
                     EnglishOnlyTag()
                 }
             }) {
-                splitResourceItems(section.items)
+                splitResourceItems(section.items, fullRows: section.fullRows)
             }
         }
     }
@@ -2345,40 +2414,27 @@ struct IslamView: View {
     /// ring every sidebar grid shares (`gridSelectionRing`).
     @available(iOS 16.0, *)
     @ViewBuilder
-    private func splitResourceItems(_ items: [IslamDestination]) -> some View {
+    private func splitResourceItems(_ items: [IslamDestination], fullRows: Bool = false) -> some View {
         if settings.islamGridMode {
-            // Ask AI spans the full width BELOW the tiles, exactly as in the iPhone grid
-            // (`resourceItems`): as a third of a sidebar row it was one tile among the references,
-            // with no room for the caption that says what it does (Abu, 2026-09-23: "it should be the
-            // full row similar to how it is on iphone"). Pulled out of `items` so it never draws twice.
-            // Everything else is a tile: the sidebar's grid sets its own columns (`SidebarResourceGrid`),
-            // and the app's sections are whole rows of three there too.
-            let banners = items.filter { $0 == .askAI }
-            let tiles = items.filter { $0 != .askAI }
-
-            // One row for the grid and the banners, 8 pt apart like the tiles, for the iPhone grid's
-            // reasons: no gap between two rows' insets, and no empty grid above a banner when it is a
-            // section's only item (Favorites).
-            VStack(spacing: 8) {
-                if !tiles.isEmpty {
-                    // Three across, like the iPhone (Abu, 2026-10-24), with every title at one size
-                    // (`SidebarResourceGrid`): two across, the 2026-10-12 answer to one title shrinking
-                    // alone, made each tile oversized and the sidebar twice as long to scroll.
-                    SidebarResourceGrid(titles: IslamDestination.tileTitles) {
-                        ForEach(tiles, id: \.self) { item in
-                            resourceGridStar(item, on: GridTileMenu {
-                                selectSplitResource(item)
-                            } menu: {
-                                favoriteToggleButton(item)
-                            } label: {
-                                resourceGridTile(item)
-                                    .gridSelectionRing(selectedResource == item)
-                            })
-                        }
-                    }
-                }
-
-                ForEach(banners, id: \.self) { banner in
+            // The iPhone's rows exactly (`resourceRows`, `resourceGrid`): whole rows of tiles, what is
+            // left over closing them as a pair or a full row, Ask AI always a full row under everything
+            // (Abu, 2026-09-23: "it should be the full row similar to how it is on iphone"). The sidebar
+            // used to lay every tile three across, so a section of seven ended on one tile alone.
+            // Three across, like the iPhone (Abu, 2026-10-24), with every title at one size: two across,
+            // the 2026-10-12 answer to one title shrinking alone, made each tile oversized and the
+            // sidebar twice as long to scroll (`SidebarResourceGrid`).
+            SidebarResourceGrid(titles: IslamDestination.tileTitles) { columns in
+                resourceGrid(resourceRows(items, columns: columns, fullRows: fullRows), columns: columns) { item in
+                    resourceGridStar(item, on: GridTileMenu {
+                        selectSplitResource(item)
+                    } menu: {
+                        favoriteToggleButton(item)
+                    } label: {
+                        resourceGridTile(item)
+                            .gridSelectionRing(selectedResource == item)
+                    })
+                    .id(Self.rowID(item))
+                } banner: { banner in
                     resourceGridStar(banner, on: GridTileMenu {
                         selectSplitResource(banner)
                     } menu: {
@@ -2387,6 +2443,7 @@ struct IslamView: View {
                         resourceBanner(banner)
                             .gridSelectionRing(selectedResource == banner)
                     })
+                    .id(Self.rowID(banner))
                 }
             }
             // Same reasoning as the iPhone grid's inset: the section row carries ~16pt of its own.
@@ -2401,6 +2458,7 @@ struct IslamView: View {
     @available(iOS 16.0, *)
     private func selectSplitResource(_ value: IslamDestination) {
         settings.hapticFeedback()
+        endEditing()
         withAnimation(.easeInOut) {
             if selectedResource == value {
                 islamDetailRefreshToken &+= 1
@@ -2428,6 +2486,7 @@ struct IslamView: View {
         // beside these rows already ringed (`gridSelectionRing`), which is why grid mode looked
         // right and list mode did not.
         .rowSelectionHighlight(selectedResource == value)
+        .id(Self.rowID(value))
         .contextMenu { favoriteToggleButton(value) }
     }
     #endif
@@ -2462,11 +2521,10 @@ struct IslamView: View {
 
     private func toolLabel(_ title: String, systemImage: String, subtitle: String? = nil, englishOnly: Bool = false) -> some View {
         #if os(watchOS)
-        // The 40 mm face leaves about 103 pt beside the standard chip, and "Remembrances" (108 pt at
-        // its body size) broke as "Remem-" / "brances"; a smaller chip and gap there give the title
-        // the line it needs, at full size.
-        let chipSize: CGFloat = WatchScreen.isNarrow ? 24 : 29
-        let chipSpacing: CGFloat = WatchScreen.isNarrow ? 8 : 12
+        // One line a row, so the whole list is two or three turns of the crown. At the body size and a
+        // 29 pt chip, "Dhikr & Remembrances" and its neighbours took two lines and 62 pt each.
+        let chipSize = WatchScreen.chipSize
+        let chipSpacing = WatchScreen.chipGap
         #else
         let chipSize: CGFloat = 29
         let chipSpacing: CGFloat = 12
@@ -2485,7 +2543,10 @@ struct IslamView: View {
                 }
                 #else
                 Text(title)
+                    .font(.caption2)
                     .foregroundColor(.primary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
                 #endif
 
                 // The caption column is an iPhone luxury - the 40mm screen has no room for it.
@@ -2503,7 +2564,7 @@ struct IslamView: View {
                 #endif
             }
         }
-        .padding(.vertical, 3)
+        .padding(.vertical, WatchMetric.pick(3, watch: 0))
     }
 }
 
@@ -2525,7 +2586,8 @@ struct IslamView: View {
 private struct SidebarResourceGrid<Content: View>: View {
     /// Every tile title the sidebar can show, lines split at "\n".
     let titles: [String]
-    @ViewBuilder let content: Content
+    /// The tiles, given how many stand across.
+    @ViewBuilder let content: (Int) -> Content
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// `.caption2` at the sidebar's own text size (it keeps the reader's size, `splitSidebarColumn`).
@@ -2533,11 +2595,6 @@ private struct SidebarResourceGrid<Content: View>: View {
     @State private var width: CGFloat = 0
 
     private typealias Metrics = SidebarResourceGridMetrics
-
-    init(titles: [String], @ViewBuilder content: () -> Content) {
-        self.titles = titles
-        self.content = content()
-    }
 
     /// The text room in one tile, `columns` across.
     private func room(columns: Int) -> CGFloat {
@@ -2560,7 +2617,7 @@ private struct SidebarResourceGrid<Content: View>: View {
 
     var body: some View {
         let columns = columns
-        SummaryTileGrid(columns: columns, spacing: Metrics.spacing) { content }
+        content(columns)
             .environment(\.resourceTileTitleSize, captionSize * scale(columns: columns))
             .modifier(SidebarGridWidthReader { if abs($0 - width) > 0.5 { width = $0 } })
     }
@@ -2727,17 +2784,17 @@ struct ProphetQuote: View {
                     quoteCardBackground
                 }
 
-                VStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .center, spacing: WatchMetric.pick(12, watch: 5)) {
                     quoteBadge
                     quoteBody
                     ornamentDivider
                     attribution
                 }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 20)
+                .padding(.horizontal, WatchMetric.pick(18, watch: 10))
+                .padding(.vertical, WatchMetric.pick(20, watch: 10))
                 .conditionalGlassEffect(rectangle: true, useColor: 0.16)
                 .overlay(lightSweep)
-                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: WatchMetric.pick(24, watch: 18), style: .continuous))
             }
             .frame(maxWidth: .infinity, alignment: .center)
             // The card IS the row. On the row's own ground it was a card inside a card, its edges
@@ -2758,7 +2815,7 @@ struct ProphetQuote: View {
                     .foregroundStyle(.secondary)
 
                 Button {
-                    UIPasteboard.general.string = "O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God-consciousness).\n\n– Farewell Pilgrimage\nMusnad Ahmad 23489 (Sahih, al-Albani)\n\nMina, the middle day of Tashreeq\n12 Dhul-Hijjah 10 AH, March 632 CE"
+                    AppClipboard.copy("O people, your Lord is one and your father is one. There is no superiority of an Arab over a non-Arab, nor of a non-Arab over an Arab, nor of a white man over a black man, nor of a black man over a white man, except by taqwa (piety, righteousness, and God-consciousness).\n\n– Farewell Pilgrimage\nMusnad Ahmad 23489 (Sahih, al-Albani)\n\nMina, the middle day of Tashreeq\n12 Dhul-Hijjah 10 AH, March 632 CE")
                 } label: {
                     Label("Copy Text", systemImage: "doc.on.doc")
                 }
@@ -2840,6 +2897,10 @@ struct ProphetQuote: View {
             // No shadow: the card fills its row now, and a shadow past the row's edge is cut flat.
     }
 
+    /// The shimmer ring round the emblem. On the watch the emblem is a seal over the words, not a
+    /// screen of its own.
+    private var ringSize: CGFloat { WatchMetric.pick(66, watch: 40) }
+
     private var quoteBadge: some View {
         ZStack {
             // A slowly rotating shimmer ring behind the badge: the card's one continuous motion.
@@ -2855,24 +2916,24 @@ struct ProphetQuote: View {
                     ),
                     lineWidth: 2.5
                 )
-                .frame(width: 66, height: 66)
+                .frame(width: ringSize, height: ringSize)
                 .rotationEffect(.degrees(rotateRing ? 360 : 0))
 
             Circle()
                 .strokeBorder(settings.accentColor.accent2, lineWidth: 1)
-                .frame(width: 60, height: 60)
+                .frame(width: ringSize - 6, height: ringSize - 6)
 
             Text("ﷺ")
-                .font(.largeTitle)
+                .font(WatchMetric.pick(Font.largeTitle, watch: Font.title3))
                 .fontWeight(.bold)
                 .foregroundColor(settings.accentColor.accent2)
-                .padding()
+                .padding(WatchMetric.pick(16, watch: 6))
                 .clipShape(Circle())
         }
         .conditionalGlassEffect(circle: true)
         // A steady, quiet glow - deliberately NOT animated.
-        .shadow(color: settings.accentColor.accent2.opacity(0.28), radius: 8)
-        .padding(4)
+        .shadow(color: settings.accentColor.accent2.opacity(0.28), radius: WatchMetric.pick(8, watch: 4))
+        .padding(WatchMetric.pick(4, watch: 0))
     }
 
     private var quoteBody: some View {
@@ -2880,15 +2941,15 @@ struct ProphetQuote: View {
         // with opened-up leading - the accent stays on the badge, ring and ornament, so the words
         // themselves read as ink rather than tint.
         Text(quoteText)
-            .font(.system(.subheadline, design: .serif))
+            .font(.system(WatchMetric.pick(Font.TextStyle.subheadline, watch: Font.TextStyle.footnote), design: .serif))
             .italic()
-            .lineSpacing(4)
+            .lineSpacing(WatchMetric.pick(4, watch: 1))
             .multilineTextAlignment(.center)
             .foregroundColor(.primary)
             .lineLimit(nil)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, WatchMetric.pick(6, watch: 0))
             // The hadith's English: its closing quote and parenthesis stay at the end of the line in Arabic.
             .leftToRightContent()
     }
@@ -2920,14 +2981,14 @@ struct ProphetQuote: View {
     }
 
     private var attribution: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: WatchMetric.pick(10, watch: 3)) {
             Text(attributionText1.localizedDigits)
                 .foregroundColor(.primary)
-                .font(.caption)
+                .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
 
             Text(attributionText2.localizedDigits)
                 .foregroundColor(.secondary)
-                .font(.caption2)
+                .font(WatchMetric.pick(Font.caption2, watch: Font.footnote))
         }
         .multilineTextAlignment(.center)
         .lineLimit(nil)
@@ -2961,8 +3022,8 @@ struct AlIslamAppsSection: View {
 
                 VStack(spacing: 10) {
                     appCardsRow
-                        .padding(.top, 8)
-                        .padding(.bottom, 4)
+                        .padding(.top, WatchMetric.pick(8, watch: 0))
+                        .padding(.bottom, WatchMetric.pick(4, watch: 0))
 
                     #if os(iOS)
                     Button {
@@ -2986,7 +3047,7 @@ struct AlIslamAppsSection: View {
                 }
             }
             .contentSurface(rectangle: true)
-            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: WatchMetric.pick(24, watch: 18), style: .continuous))
             .frame(maxWidth: .infinity, alignment: .center)
             // The card IS the row, as the Prophet Muhammad ﷺ quote's is (Abu, 2026-12-02: "make al
             // islamic apps look like prophet muhammad quote taking up everything rather than being
@@ -3137,28 +3198,26 @@ private struct Card: View {
             Image("\(title) Tile")
                 .resizable()
                 .scaledToFit()
-                .cornerRadius(18)
-                .shadow(radius: 4)
+                .cornerRadius(WatchMetric.pick(18, watch: 12))
+                .shadow(radius: WatchMetric.pick(4, watch: 1))
 
-            #if os(iOS)
             Text(title)
-                .font(.subheadline)
+                .font(WatchMetric.pick(Font.subheadline, watch: .footnote))
                 .fontWeight(.semibold)
                 .foregroundColor(.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(.top, 4)
-            #endif
+                .padding(.top, WatchMetric.pick(4, watch: 0))
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
+        #if os(iOS)
         .onTapGesture {
             withAnimation {
                 settings.hapticFeedback()
                 openURL(url)
             }
         }
-        #if os(iOS)
         .simultaneousGesture(
             LongPressGesture(minimumDuration: 0.4).onEnded { _ in
                 settings.hapticFeedback()
@@ -3167,7 +3226,7 @@ private struct Card: View {
         )
         .confirmationDialog(title, isPresented: $showActions, titleVisibility: .visible) {
             Button {
-                UIPasteboard.general.string = url.absoluteString
+                AppClipboard.copy(url.absoluteString)
                 settings.hapticFeedback()
             } label: {
                 Label("Copy Link", systemImage: "link")
@@ -3176,7 +3235,7 @@ private struct Card: View {
             if iconImage != nil {
                 Button {
                     if let iconImage {
-                        UIPasteboard.general.image = iconImage
+                        AppClipboard.copy(iconImage)
                         settings.hapticFeedback()
                     }
                 } label: {

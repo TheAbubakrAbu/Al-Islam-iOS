@@ -4,7 +4,7 @@ import SwiftUI
 // Tajweed Course lesson's frame with the grammar course's cards. Hero, New Words, The Idea, numbered
 // steps (each with its cards and one check), Remember, Mark as Done and Next Lesson. Previous | Next in
 // the bar replace the lesson in place, so the back button goes to the course; Builds On pushes the
-// earlier lesson over this one. The watch draws a compact text lesson.
+// earlier lesson over this one. The watch draws the same lesson without its figures.
 
 #if os(iOS)
 
@@ -215,12 +215,12 @@ struct GrammarLessonView: View {
                                                    accent: accent)
                         .articleAnchor(GrammarLesson.anchor(topic, "words"))) {
             if !lesson.terms.isEmpty {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10, alignment: .top),
-                                    GridItem(.flexible(), spacing: 10, alignment: .top)], spacing: 10) {
+                // Never a `LazyVGrid`: it does not tell a card how tall its row is, so "Subject" stopped
+                // short of "Nominal sentence" beside it. Cards side by side are always one height
+                // (Design Grammar 4b). The first term on the right, as Arabic reads.
+                SummaryTileGrid(columns: 2, spacing: 10, alignment: .top, rightToLeft: true) {
                     ForEach(lesson.terms) { GrammarTermCard(term: $0) }
                 }
-                // The first term on the right, as Arabic reads.
-                .environment(\.layoutDirection, .rightToLeft)
                 .padding(.vertical, 6)
             }
             if !used.isEmpty {
@@ -257,8 +257,7 @@ struct GrammarLessonView: View {
                 ForEach(Array(lesson.idea.enumerated()), id: \.offset) { _, block in
                     switch block {
                     case .text(let text):
-                        Text(GrammarPaint.translation(text, highlightAllah: appearance.highlightAllahIslam))
-                            .font(.body)
+                        QuotedArabicText(GrammarPaint.translation(text, highlightAllah: appearance.highlightAllahIslam), WatchMetric.pick(.body, watch: .caption2))
                             .fixedSize(horizontal: false, vertical: true)
                     case .formula(let roles):
                         GrammarFormula(roles: roles)
@@ -286,8 +285,7 @@ struct GrammarLessonView: View {
                     GrammarFigureView(figure: figure)
                         .padding(.vertical, 6)
                 case .text(let text):
-                    Text(GrammarPaint.translation(text, highlightAllah: appearance.highlightAllahIslam))
-                        .font(.body)
+                    QuotedArabicText(GrammarPaint.translation(text, highlightAllah: appearance.highlightAllahIslam), WatchMetric.pick(.body, watch: .caption2))
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.vertical, 4)
                 }
@@ -300,14 +298,12 @@ struct GrammarLessonView: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             GrammarStepBadge(number: number, accent: accent)
             VStack(alignment: .leading, spacing: 3) {
-                Text(step.title)
-                    .font(.headline.weight(.heavy))
+                QuotedArabicText(step.title, .headline, weight: .heavy)
                     .foregroundColor(.primary)
                     .accessibilityAddTraits(.isHeader)
                     .fixedSize(horizontal: false, vertical: true)
                 if !step.look.isEmpty {
-                    Text(GrammarPaint.translation(step.look))
-                        .font(.caption)
+                    QuotedArabicText(GrammarPaint.translation(step.look), .caption)
                         .foregroundColor(Color(.secondaryLabel))
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -331,8 +327,7 @@ struct GrammarLessonView: View {
                             .font(.system(size: 6))
                             .foregroundColor(accent)
                             .accessibilityHidden(true)
-                        Text(GrammarPaint.translation(line, highlightAllah: appearance.highlightAllahIslam))
-                            .font(.subheadline)
+                        QuotedArabicText(GrammarPaint.translation(line, highlightAllah: appearance.highlightAllahIslam), .subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -414,8 +409,7 @@ struct GrammarTermCard: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(term.gloss)
-                .font(.caption)
+            QuotedArabicText(term.gloss, .caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -424,7 +418,8 @@ struct GrammarTermCard: View {
                 .foregroundStyle(.tertiary)
         }
         .environment(\.layoutDirection, .leftToRight)
-        .frame(maxWidth: .infinity, alignment: .top)
+        // As tall as its row, whichever card's meaning runs longer.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.vertical, 12)
         .padding(.horizontal, 8)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(color.opacity(0.12)))
@@ -460,12 +455,14 @@ struct GrammarFormula: View {
                         .multilineTextAlignment(.center)
                 }
                 .environment(\.layoutDirection, .leftToRight)
-                .frame(maxWidth: .infinity)
+                // Every part as tall as the tallest, whichever name takes two lines.
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .padding(.vertical, 8)
                 .padding(.horizontal, 4)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(role.color.opacity(0.12)))
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
         .environment(\.layoutDirection, .rightToLeft)
         .accessibilityElement(children: .ignore)
@@ -525,8 +522,7 @@ struct GrammarQuranCard: View {
             .accessibilityValue(example.parts.compactMap { part in part.role.map { "\($0.english): \(part.text)" } }.joined(separator: ", "))
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(GrammarPaint.translation(example.translation, highlightAllah: appearance.highlightAllahIslam))
-                    .font(.subheadline)
+                QuotedArabicText(GrammarPaint.translation(example.translation, highlightAllah: appearance.highlightAllahIslam), .subheadline)
                     .fixedSize(horizontal: false, vertical: true)
                 if !example.reading.isEmpty {
                     Text(example.reading)
@@ -542,8 +538,7 @@ struct GrammarQuranCard: View {
                         .font(.caption)
                         .foregroundColor(.yellow)
                         .accessibilityHidden(true)
-                    Text(GrammarPaint.translation(why, highlightAllah: appearance.highlightAllahIslam))
-                        .font(.caption)
+                    QuotedArabicText(GrammarPaint.translation(why, highlightAllah: appearance.highlightAllahIslam), .caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -610,7 +605,7 @@ struct GrammarQuranCard: View {
                         .font(.caption.weight(.bold))
                         .foregroundColor(part.role?.color ?? .clear)
                     Text(part.role?.arabic ?? " ")
-                        .font(.caption2)
+                        .arabicName(.caption2)
                         .foregroundStyle(.secondary)
                 }
                 .opacity(part.role == nil ? 0 : 1)
@@ -722,8 +717,7 @@ struct GrammarCheckCard: View {
             }
             .font(.caption2)
 
-            Text(check.prompt)
-                .font(.subheadline.weight(.bold))
+            QuotedArabicText(check.prompt, .subheadline, weight: .bold)
                 .fixedSize(horizontal: false, vertical: true)
 
             if let arabic = check.arabic, !arabic.isEmpty {
@@ -756,8 +750,7 @@ struct GrammarCheckCard: View {
                     }
                     .font(.caption2.weight(.heavy))
                     .foregroundColor(chosen == check.answer ? .green : .red)
-                    Text(GrammarPaint.translation(check.explain, highlightAllah: appearance.highlightAllahIslam))
-                        .font(.caption)
+                    QuotedArabicText(GrammarPaint.translation(check.explain, highlightAllah: appearance.highlightAllahIslam), .caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     if chosen != check.answer {
@@ -899,92 +892,450 @@ enum GrammarKitDemo {
 // MARK: - Watch
 
 #if os(watchOS)
-/// A lesson on the watch: the text, with no cards or figures. The check's answer folds under it.
-struct GrammarLessonWatchView: View {
-    let topic: ArabicGrammarTopic
+/// A part's heading on a lesson page: its number in a small disc, or a symbol, and the title over as
+/// many lines as it needs.
+struct WatchLessonHeader: View {
+    @Environment(\.appearance) private var appearance
+
+    let title: String
+    var number: Int? = nil
+    var systemImage: String? = nil
 
     var body: some View {
-        if let lesson = topic.lesson {
-            List {
-                Section {
-                    Text(topic.title).font(.headline)
-                    Text(lesson.summary).font(.footnote).foregroundStyle(.secondary)
-                }
-                let idea = lesson.idea.compactMap { block -> String? in
-                    if case .text(let text) = block { return GrammarMarkup.plain(text) }
-                    return nil
-                }
-                if !idea.isEmpty {
-                    Section(header: Text("The Idea")) {
-                        ForEach(Array(idea.enumerated()), id: \.offset) { _, text in
-                            Text(text).font(.footnote)
-                        }
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            if let number {
+                Text("\(number)")
+                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .monospacedDigit()
+                    .foregroundColor(appearance.accent)
+                    .accessibilityHidden(true)
+            } else if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(appearance.accent)
+                    .accessibilityHidden(true)
+            }
+            QuotedArabicText(title, .footnote, weight: .semibold)
+                .foregroundColor(.primary)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .textCase(nil)
+    }
+}
+
+/// Arabic on a lesson page, on the right in either interface: Quran in the Uthmani face, teaching
+/// Arabic in the tab's.
+struct WatchLessonArabic: View {
+    @Environment(\.appearance) private var appearance
+
+    let text: AttributedString
+    var isQuran = false
+    var size: CGFloat = 20
+    var alignment: TextAlignment = .trailing
+
+    var body: some View {
+        Text(text)
+            .font(isQuran ? Font.arabic(Settings.hafsUthmaniFontName, size: size, relativeTo: .caption)
+                          : appearance.islamArabicFont(base: size, relativeTo: .caption))
+            .arabicFontDesign(custom: isQuran || appearance.islamUsesCustomArabicFace)
+            .multilineTextAlignment(alignment)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: alignment == .center ? .center : .trailing)
+            .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// One question on the watch: tap an answer and the right one shows either way, with why.
+struct WatchQuizCard: View {
+    @Environment(\.appearance) private var appearance
+
+    let prompt: String
+    var arabic: String? = nil
+    var arabicIsQuran = false
+    let choices: [String]
+    let answer: Int
+    let explain: AttributedString
+
+    @State private var chosen: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Image(systemName: "questionmark.circle.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(appearance.accent)
+                    .accessibilityHidden(true)
+                QuotedArabicText(prompt, .caption2, weight: .semibold)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let arabic, !arabic.isEmpty {
+                WatchLessonArabic(text: Text.islamHighlighted(arabic, highlightAllah: appearance.highlightAllahIslam) ?? AttributedString(arabic),
+                                  isQuran: arabicIsQuran, size: 19, alignment: .center)
+            }
+
+            ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
+                choiceButton(choice, index: index)
+            }
+
+            if let chosen {
+                let right = chosen == answer
+                Text(right ? String(localized: "CORRECT") : String(localized: "NOT QUITE"))
+                    .font(.footnote.weight(.heavy))
+                    .foregroundColor(right ? .green : .red)
+                QuotedArabicText(explain, .footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !right {
+                    Button {
+                        Settings.shared.hapticFeedback()
+                        withAnimation(appearance.reduceAnimations ? nil : .easeInOut) { self.chosen = nil }
+                    } label: {
+                        Label("Try Again", systemImage: "arrow.counterclockwise")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundColor(appearance.accent)
+                            .frame(minHeight: 28)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
-                ForEach(Array(lesson.steps.enumerated()), id: \.offset) { index, step in
-                    Section(header: Text("\(index + 1). \(step.title)")) {
-                        ForEach(Array(step.items.enumerated()), id: \.offset) { _, item in
-                            switch item {
-                            case .example(let example):
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(example.arabic)
-                                        .frame(maxWidth: .infinity, alignment: .trailing)
-                                    Text(GrammarMarkup.plain(example.translation))
-                                        .font(.footnote)
-                                        .foregroundStyle(.secondary)
-                                }
-                            case .words(let words):
-                                ForEach(words) { word in
-                                    HStack {
-                                        Text(word.english).font(.footnote)
-                                        Spacer()
-                                        Text(word.arabic)
-                                    }
-                                }
-                            case .text(let text):
-                                Text(GrammarMarkup.plain(text)).font(.footnote)
-                            case .figure:
-                                EmptyView()
-                            }
-                        }
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(step.check.prompt).font(.footnote.weight(.semibold))
-                            if step.check.choices.indices.contains(step.check.answer) {
-                                GrammarWatchAnswer(answer: step.check.choices[step.check.answer],
-                                                   explain: GrammarMarkup.plain(step.check.explain))
-                            }
-                        }
-                    }
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func choiceButton(_ choice: String, index: Int) -> some View {
+        let answered = chosen != nil
+        let reveal = answered && index == answer
+        let wrong = answered && chosen == index && index != answer
+        let tint: Color = reveal ? .green : (wrong ? .red : appearance.accent)
+        let isArabic = choice.containsArabicScript && !choice.contains(where: { $0.isASCII && $0.isLetter })
+        return Button {
+            guard chosen == nil else { return }
+            WKInterfaceDevice.current().play(index == answer ? .success : .failure)
+            withAnimation(appearance.reduceAnimations ? nil : .easeOut(duration: 0.18)) { chosen = index }
+        } label: {
+            HStack(spacing: 6) {
+                if isArabic {
+                    WatchLessonArabic(text: AttributedString(choice), isQuran: arabicIsQuran, size: 17)
+                } else {
+                    Text(choice)
+                        .font(.caption2)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if !lesson.remember.isEmpty {
-                    Section(header: Text("Remember")) {
-                        ForEach(Array(lesson.remember.enumerated()), id: \.offset) { _, line in
-                            Text(GrammarMarkup.plain(line)).font(.footnote)
+                if reveal || wrong {
+                    Image(systemName: reveal ? "checkmark" : "xmark")
+                        .font(.system(size: 11, weight: .heavy))
+                        .foregroundColor(tint)
+                }
+            }
+            .foregroundColor(reveal || wrong ? tint : .primary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .frame(minHeight: 32)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(reveal || wrong ? 0.2 : 0.12)))
+            .opacity(answered && !reveal && !wrong ? 0.55 : 1)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(answered)
+    }
+}
+
+/// The foot of a lesson: Mark as Done, and the next lesson in place of this one.
+struct WatchLessonFoot: View {
+    @Environment(\.appearance) private var appearance
+
+    let done: Bool
+    let toggle: () -> Void
+    var next: String? = nil
+    var openNext: () -> Void = {}
+
+    var body: some View {
+        Section {
+            Button {
+                Settings.shared.hapticFeedback()
+                toggle()
+            } label: {
+                Label(done ? String(localized: "Marked as Done") : String(localized: "Mark as Done"),
+                      systemImage: done ? "checkmark.circle.fill" : "circle")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(appearance.accent)
+                    .frame(maxWidth: .infinity)
+            }
+
+            if let next {
+                Button {
+                    Settings.shared.hapticFeedback()
+                    openNext()
+                } label: {
+                    HStack(spacing: 6) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Next Lesson")
+                                .font(.footnote)
+                                .foregroundColor(.secondary)
+                            Text(next)
+                                .font(.caption2)
+                                .foregroundColor(.primary)
+                                .multilineTextAlignment(.leading)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.forward")
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
                     }
                 }
             }
-            .navigationTitle(topic.title)
         }
     }
 }
 
-/// A check's answer, hidden until tapped (the watch has no disclosure group).
-private struct GrammarWatchAnswer: View {
-    let answer: String
-    let explain: String
-    @State private var shown = false
+/// A lesson on the watch, in the order of the phone's: what it teaches, its words, the idea, the steps
+/// with their examples in the colours of their jobs and a question each, what to remember. The figures
+/// stay on the phone. The next lesson opens in place, so Back goes to the course.
+struct GrammarLessonWatchView: View {
+    @Environment(\.appearance) private var appearance
+    @ObservedObject private var progress = GrammarLessonProgress.shared
+
+    @State private var topic: ArabicGrammarTopic
+
+    init(topic: ArabicGrammarTopic) {
+        _topic = State(initialValue: topic)
+    }
+
+    private static let topID = "lesson-top"
+
+    private var eyebrow: String {
+        guard let number = topic.number else { return String(localized: "IN SHORT") }
+        return String(localized: "Lesson \(number) of \(ArabicGrammarTopic.lessons.count)")
+    }
+
+    private func painted(_ text: String) -> AttributedString {
+        GrammarPaint.translation(text, highlightAllah: appearance.highlightAllahIslam)
+    }
 
     var body: some View {
-        if shown {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(answer).font(.footnote.weight(.bold))
-                Text(explain).font(.caption2).foregroundStyle(.secondary)
+        if let lesson = topic.lesson {
+            ScrollViewReader { proxy in
+                List {
+                    Section {
+                        ArticleLead(lesson.summary, eyebrow: eyebrow)
+                            .id(Self.topID)
+                    }
+
+                    if !lesson.terms.isEmpty {
+                        Section(header: WatchLessonHeader(title: String(localized: "New Words"), systemImage: "character.book.closed")) {
+                            ForEach(lesson.terms) { term($0) }
+                        }
+                    }
+
+                    ideaSection(lesson)
+
+                    ForEach(Array(lesson.steps.enumerated()), id: \.offset) { index, step in
+                        stepSection(step, number: index + 1)
+                    }
+
+                    if !lesson.remember.isEmpty {
+                        Section(header: WatchLessonHeader(title: String(localized: "Remember"), systemImage: "checkmark.circle")) {
+                            VStack(alignment: .leading, spacing: 5) {
+                                ForEach(Array(lesson.remember.enumerated()), id: \.offset) { _, line in
+                                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                        Circle()
+                                            .fill(appearance.accent)
+                                            .frame(width: 4, height: 4)
+                                            .padding(.bottom, 3)
+                                            .accessibilityHidden(true)
+                                        QuotedArabicText(painted(line), .caption2)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+
+                    WatchLessonFoot(done: progress.isDone(topic.rawValue),
+                                    toggle: { progress.toggle(topic.rawValue) },
+                                    next: topic.neighbors.next?.title) {
+                        guard let next = topic.neighbors.next else { return }
+                        topic = next
+                        DispatchQueue.main.async { proxy.scrollTo(Self.topID, anchor: .top) }
+                    }
+                }
+                // A new lesson's questions start unanswered.
+                .id(topic)
+                .englishArticle()
+                .applyConditionalListStyle()
             }
-        } else {
-            Button("Show Answer") { shown = true }
-                .font(.footnote)
+            .navigationTitle(topic.title)
         }
+    }
+
+    private func term(_ term: GrammarTerm) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BesideOrBelow(spacing: 6, lineSpacing: 0) {
+                Text(term.english)
+                    .font(.caption2.weight(.semibold))
+            } value: {
+                Text(term.arabic)
+                    .font(appearance.islamArabicFont(base: 18, relativeTo: .caption))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(term.role?.color ?? appearance.accent)
+            }
+            QuotedArabicText(term.gloss, .footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func ideaSection(_ lesson: GrammarLesson) -> some View {
+        let idea = lesson.idea.filter { block in
+            if case .figure = block { return false }
+            return true
+        }
+        if !idea.isEmpty {
+            Section(header: WatchLessonHeader(title: String(localized: "The Idea"), systemImage: "lightbulb")) {
+                VStack(alignment: .leading, spacing: 7) {
+                    ForEach(Array(idea.enumerated()), id: \.offset) { _, block in
+                        switch block {
+                        case .text(let text):
+                            QuotedArabicText(painted(text), .caption2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        case .formula(let roles):
+                            formula(roles)
+                        case .figure:
+                            EmptyView()
+                        }
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    /// The jobs joined by "+", each in its colour: the Arabic over the English, as two lines of words, so
+    /// a long formula wraps instead of shrinking.
+    private func formula(_ roles: [GrammarRole]) -> some View {
+        VStack(spacing: 0) {
+            Text(joined(roles, \.arabic))
+                .font(appearance.islamArabicFont(base: 18, relativeTo: .caption))
+                .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                .environment(\.layoutDirection, .rightToLeft)
+            Text(joined(roles, \.english))
+                .font(.footnote.weight(.semibold))
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 5)
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(appearance.accent.opacity(0.12)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(roles.map(\.english).joined(separator: " + "))
+    }
+
+    private func joined(_ roles: [GrammarRole], _ name: (GrammarRole) -> String) -> AttributedString {
+        var line = AttributedString()
+        for (index, role) in roles.enumerated() {
+            if index > 0 {
+                var plus = AttributedString(" + ")
+                plus.foregroundColor = .secondary
+                line += plus
+            }
+            var piece = AttributedString(name(role))
+            piece.foregroundColor = role.color
+            line += piece
+        }
+        return line
+    }
+
+    private func stepSection(_ step: GrammarStep, number: Int) -> some View {
+        Section(header: WatchLessonHeader(title: step.title, number: number)) {
+            if !step.look.isEmpty {
+                QuotedArabicText(painted(step.look), .footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 6))
+            }
+
+            ForEach(Array(step.items.enumerated()), id: \.offset) { _, item in
+                switch item {
+                case .example(let example):
+                    self.example(example)
+                case .words(let words):
+                    ForEach(words) { word($0) }
+                case .text(let text):
+                    QuotedArabicText(painted(text), .caption2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 2)
+                case .figure:
+                    EmptyView()
+                }
+            }
+
+            WatchQuizCard(prompt: step.check.prompt, arabic: step.check.arabic,
+                          arabicIsQuran: step.check.reference != nil, choices: step.check.choices,
+                          answer: step.check.answer, explain: painted(step.check.explain))
+        }
+    }
+
+    /// The sentence in the colours of its jobs, its meaning in the same colours, and why.
+    private func example(_ example: GrammarExample) -> some View {
+        var arabic = AttributedString()
+        for (index, part) in example.parts.enumerated() {
+            if index > 0 { arabic += AttributedString(" ") }
+            arabic += GrammarPaint.part(part, highlightAllah: appearance.highlightAllahIslam, focus: appearance.accent)
+        }
+        return VStack(alignment: .leading, spacing: 3) {
+            WatchLessonArabic(text: arabic, isQuran: example.reference != nil, size: 21)
+                .accessibilityLabel(example.arabic)
+            QuotedArabicText(painted(example.translation), .caption2)
+                .fixedSize(horizontal: false, vertical: true)
+            if let reference = example.reference {
+                Text(QuranSurahNames.naming("Quran \(reference)").articleDisplayDigits)
+                    .font(.footnote)
+                    .foregroundColor(appearance.accent)
+            }
+            if let why = example.why, !why.isEmpty {
+                QuotedArabicText(painted(why), .footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+
+    /// Tap to hear it, as on the phone.
+    private func word(_ word: GrammarWord) -> some View {
+        Button {
+            Settings.shared.hapticFeedback()
+            ArabicSpeech.shared.speak(word.arabic)
+        } label: {
+            BesideOrBelow(spacing: 6, lineSpacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(word.english)
+                        .font(.caption2)
+                        .foregroundColor(.primary)
+                    Text(word.reading)
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+            } value: {
+                Text(word.arabic)
+                    .font(appearance.islamArabicFont(base: 18, relativeTo: .caption))
+                    .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
+                    .foregroundColor(word.role?.color ?? appearance.accent)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Says it aloud")
     }
 }
 #endif

@@ -38,7 +38,7 @@ struct ProphetLinkRow: View {
             Spacer(minLength: 8)
 
             Text(arabic)
-                .font(.body)
+                .arabicName(.body)
                 .foregroundColor(appearance.accent)
         }
         .padding(.vertical, 2)

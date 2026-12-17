@@ -366,8 +366,12 @@ final class DailyReminderStore: ObservableObject {
         // A verse card, or a dua that is an ayah: the Quran itself.
         if let s = entry.surah, let a = entry.ayah, entry.kind == .ayah || entry.kind == .dua,
            let ayah = QuranData.shared.ayah(surah: s, ayah: a) {
+            // A verse whose headline is cut from Saheeh International by word numbers stays in it whole; the
+            // Ayah of the Day, which is the whole ayah, is in the language its reader chose.
+            let meaning = entry.shortWords != nil ? ayah.textEnglishSaheeh
+                : Settings.shared.otherMeaning(surah: s, ayah: a)?.text ?? ayah.textEnglishSaheeh
             return (ayah.displayArabicText(surahId: s, clean: false, qiraahOverride: ""),
-                    entry.kind == .ayah ? ayah.textEnglishSaheeh : entry.english)
+                    entry.kind == .ayah ? meaning : entry.english)
         }
         #endif
         return (entry.arabic, entry.english)
@@ -418,7 +422,9 @@ final class DailyReminderStore: ObservableObject {
             Self.writtenResolvedGeneration = generation
             var snapshot = DailyWidgetStore.load() ?? DailyWidgetSnapshot()
             let wantedDay: Int? = card == nil ? nil : dayIndex
-            guard snapshot.resolvedDayIndex != wantedDay || snapshot.resolved?.id != card?.id else { return }
+            // The same ayah in another language is another card.
+            guard snapshot.resolvedDayIndex != wantedDay || snapshot.resolved?.id != card?.id
+                    || snapshot.resolved?.short != card?.short else { return }
             snapshot.resolved = card
             snapshot.resolvedDayIndex = wantedDay
             DailyWidgetStore.save(snapshot)
@@ -573,25 +579,28 @@ final class DailyReminderStore: ObservableObject {
     }
 
     /// Fills in the words of every card the pack stores as a reference: the narration's own Arabic
-    /// and translation from the bundled .hpk (the pack is mapped, one text block decompressed per
-    /// card), the Fortress entry's Arabic for a dua the Fortress carries. Runs where the parse runs,
+    /// and translation from the bundled .hpk (the pack is mapped, and its blocks are unpacked one at a
+    /// time and let go), the Fortress entry's Arabic for a dua the Fortress carries. Runs where the parse runs,
     /// off the main thread, once; after it a card's `arabic` and `english` are plain strings, so
     /// nothing downstream (the card, the widget blob, a saved reflection) knows the difference.
     /// A reference that cannot be read leaves the card's text empty rather than stale.
     private static func resolveReferences(_ entries: [DailyReminderEntry]) -> [DailyReminderEntry] {
         #if HAS_HADITH
-        var books: [String: HadithBookData] = [:]
-        func book(_ slug: String) -> HadithBookData? {
-            if let open = books[slug] { return open }
-            guard let url = HadithPack.bundledURL(slug), let pack = HadithPack(slug: slug, url: url) else { return nil }
+        // Every narration first, a book at a time and each book's blocks once, so the pass ends with the
+        // few words the cards show and not with the blocks they were cut from.
+        var narrations: [String: (arabic: String, english: String)] = [:]
+        let links = entries.filter { $0.arabicWords != nil || $0.englishWords != nil }.compactMap(\.hadith)
+        for (slug, links) in Dictionary(grouping: links, by: \.slug) {
+            guard let url = HadithPack.bundledURL(slug), let pack = HadithPack(slug: slug, url: url) else { continue }
             let data = HadithBookData(pack: pack)
-            books[slug] = data
-            return data
+            let rows = links.compactMap { link in link.resolve(in: data).map { (link, $0) } }
+            let texts = HadithBookData.Hadith.textsReadOnce(rows.map(\.1))
+            for (link, hadith) in rows {
+                if let text = texts[hadith.row] { narrations["\(slug):\(link.citation)"] = (text.arabic, text.text) }
+            }
         }
         func narration(_ link: DailyReminderEntry.HadithLink) -> (arabic: String, english: String)? {
-            guard let data = book(link.slug), let hadith = link.resolve(in: data) else { return nil }
-            let text = hadith.allText
-            return (text.arabic, text.text)
+            narrations["\(link.slug):\(link.citation)"]
         }
         #else
         // An app without the hadith shelf reads the narration from HadithQuotes.json.deflate
@@ -666,6 +675,10 @@ final class DailyReminderStore: ObservableObject {
 enum AdhanOpenTarget: Equatable {
     case tab
     case qibla
+    /// "Pause for Today" on a prayer notification: the tab asks which notifications to pause.
+    case pauseNotifications
+    /// "Notification Settings" on a prayer notification.
+    case notificationSettings
 }
 
 /// Where a Reminder of the Day card opens on the Islam tab.
@@ -904,7 +917,7 @@ final class DailyReminderResolver: ObservableObject {
         return .ready(DailyReminderEntry(
             id: "ayah-of-the-day-\(ref.surahID)-\(ref.ayahID)", kind: .ayah,
             arabic: "", transliteration: nil,
-            short: ayah.textEnglishSaheeh, english: "",
+            short: Settings.shared.otherMeaning(surah: ref.surahID, ayah: ref.ayahID)?.text ?? ayah.textEnglishSaheeh, english: "",
             source: "Quran \(ref.surahID):\(ref.ayahID) · \(surah.nameTransliteration)",
             target: "ayah:\(ref.surahID):\(ref.ayahID)", surah: ref.surahID, ayah: ref.ayahID,
             repeatCount: nil, hadith: nil))
@@ -1158,6 +1171,27 @@ final class SavedReflectionsStore: ObservableObject {
         save()
     }
 
+    #if os(iOS)
+    /// `remove`, with the card offered back for a few seconds.
+    @MainActor
+    func removeWithUndo(id: String) {
+        guard let index = items.firstIndex(where: { $0.id == id }) else { return }
+        let item = items[index]
+        remove(id: id)
+        AppNotice.shared.removed(String(localized: "Reflection removed")) { [weak self] in
+            self?.restore(item, at: index)
+        }
+    }
+    #endif
+
+    /// A removed card back where it was. Nothing, when it has been kept again since.
+    func restore(_ item: SavedReflection, at index: Int) {
+        guard !keys.contains(item.key) else { return }
+        items.insert(item, at: min(index, items.count))
+        keys.insert(item.key)
+        save()
+    }
+
     private static var fileURL: URL? {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
             .appendingPathComponent(fileName, isDirectory: false)
@@ -1269,7 +1303,7 @@ struct ReminderOfTheDayCard: View {
                     .font(.footnote)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: texts.english)
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -1325,9 +1359,16 @@ struct ReminderOfTheDayCard: View {
 
                 Button {
                     Settings.shared.hapticFeedback()
-                    reflections.toggle(entry.reflectionDraft(arabic: texts.arabic, english: texts.english))
+                    if reflections.toggle(entry.reflectionDraft(arabic: texts.arabic, english: texts.english)) {
+                        SaveMoment.note(.reflection(entry.reflectionKey))
+                    }
                 } label: {
-                    Label(kept ? String(localized: "Saved") : String(localized: "Save"), systemImage: kept ? "bookmark.fill" : "bookmark")
+                    Label {
+                        Text(kept ? String(localized: "Saved") : String(localized: "Save"))
+                    } icon: {
+                        Image(systemName: kept ? "bookmark.fill" : "bookmark")
+                            .confirmPulse(.reflection(entry.reflectionKey), isOn: kept, color: accent)
+                    }
                 }
                 .buttonStyle(.plain)
 
@@ -1566,7 +1607,7 @@ struct SavedReflectionsView: View {
         savedRow(item)
             .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                 Button(role: .destructive) {
-                    reflections.remove(id: item.id)
+                    reflections.removeWithUndo(id: item.id)
                 } label: {
                     Label("Remove", systemImage: "trash")
                 }

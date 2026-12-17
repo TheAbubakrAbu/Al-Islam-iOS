@@ -1,0 +1,578 @@
+#if os(iOS)
+import SwiftUI
+
+// What Qiraat in Numbers draws (Abu, 2026-12-15: "artwork and graphics and diagrams and charts for
+// everything regarding qiraat"), counted from what the app already ships and nothing else:
+// - the readings table (`QiraatVariantsStore`): the 1,634 places where the ten part, every way each is
+//   read and who reads it so;
+// - the place index (`QiraatPlacesStore`): the ayahs where each printed text has another word than Hafs;
+// - the prints' colour codes (`QiraahTajweedStore`): what each marks, and how it counts its ayahs;
+// - the imams' and narrators' pages (`QiraatProfiles`) and their chains (`QiraatIsnad`).
+// The one thing not in a pack is Ibn al-Jazari's own figures, read in an-Nashr itself (`QiraatNashr`).
+//
+// Every share here is OF THE PLACES WHERE THE TEN PART, never of the Quran: outside those places the ten
+// read alike, and the notes under the pictures say so.
+
+// MARK: - The twenty
+
+/// The ten imams and their twenty narrators as the pictures line them up: the classical order of the ten,
+/// each imam's narrators in the app's own order.
+enum QiraatRoster {
+    struct Imam: Identifiable, Hashable {
+        /// `Settings.Riwayah.*Teacher`.
+        let id: String
+        let index: Int
+        let name: String
+        /// His city's place in `QiraatCity.all`: the colour he and his narrators wear on every picture.
+        let city: Int
+
+        var color: Color { DataPalette.categorical(city) }
+        var voices: [Voice] { QiraatRoster.voices.filter { $0.imam == index } }
+    }
+
+    struct Voice: Identifiable, Hashable {
+        /// The riwayah's tag; Hafs is "".
+        let tag: String
+        let index: Int
+        let imam: Int
+        /// "Hafs", "ad-Duri".
+        let name: String
+        /// "ad-Duri (Abu Amr)" where another narrator has the name.
+        let fullName: String
+
+        var id: String { tag.isEmpty ? "Hafs" : tag }
+        var color: Color { QiraatRoster.imams[imam].color }
+    }
+
+    static let imams: [Imam] = QiraatReaderNames.classicalTeacherOrder.enumerated().map { index, teacher in
+        Imam(id: teacher, index: index, name: teacher.localizedDisplay,
+             city: QiraatCity.all.firstIndex { $0.imams.contains(teacher) } ?? 0)
+    }
+
+    static let voices: [Voice] = {
+        let every = Set(Settings.Riwayah.allOptions.map(\.tag))
+        var voices: [Voice] = []
+        for (imam, teacher) in QiraatReaderNames.classicalTeacherOrder.enumerated() {
+            for option in Settings.Riwayah.allOptions.filter({ $0.teacher == teacher }).sorted(by: { $0.order < $1.order }) {
+                voices.append(Voice(tag: option.tag, index: voices.count, imam: imam,
+                                    name: QiraatProfiles.shortName(of: option.tag).localizedDisplay,
+                                    fullName: QiraatReaderNames.narratorName(option.tag, compared: every, display: true)))
+            }
+        }
+        return voices
+    }()
+
+    static func voice(_ tag: String) -> Voice? {
+        let canonical = Settings.Riwayah.canonicalTag(tag)
+        return voices.first { $0.tag == canonical }
+    }
+
+    /// Who reads a way, shortly: an imam where both his narrators do, else the narrator alone
+    /// ("Asim, Warsh and ad-Duri (Abu Amr)"), every name in the app's language.
+    static func readers(_ tags: [String]) -> String {
+        QiraatReaderNames.list(QiraatReaderNames.qiraat(tags).flatMap { reading in
+            reading.whole ? [reading.teacher.localizedDisplay] : reading.tags.compactMap { voice($0)?.fullName }
+        })
+    }
+
+    /// The cities' names and colours, for a legend.
+    static var cities: [(name: String, color: Color)] {
+        QiraatCity.all.indices.map { (QiraatCity.all[$0].name.localizedDisplay, DataPalette.categorical($0)) }
+    }
+}
+
+// MARK: - Ibn al-Jazari's figures
+
+/// What Ibn al-Jazari (d. 833 AH) writes in an-Nashr, volume 1, read page by page in the printed text.
+enum QiraatNashr {
+    /// The routes he gathers from each narrator, as he totals them at the end of each one's chains
+    /// (pp. 106 to 190). They add up to 982; the sum he gives at the end is 980 (p. 190).
+    static let routes: [String: Int] = [
+        Settings.Riwayah.qaloon: 83, Settings.Riwayah.warsh: 61,
+        Settings.Riwayah.buzzi: 41, Settings.Riwayah.qunbul: 32,
+        Settings.Riwayah.duri: 126, Settings.Riwayah.susi: 28,
+        Settings.Riwayah.hisham: 51, Settings.Riwayah.ibnDhakwan: 79,
+        Settings.Riwayah.shubah: 76, Settings.Riwayah.hafsTag: 52,
+        Settings.Riwayah.khalaf: 53, Settings.Riwayah.khallad: 68,
+        Settings.Riwayah.abuHarith: 40, Settings.Riwayah.duriKisai: 24,
+        Settings.Riwayah.ibnWardan: 40, Settings.Riwayah.ibnJammaz: 12,
+        Settings.Riwayah.ruways: 41, Settings.Riwayah.rawh: 44,
+        Settings.Riwayah.ishaq: 22, Settings.Riwayah.idris: 9,
+    ]
+    static let total = 980
+
+    /// A book of the readings: how many readers it kept, and the year its author died. From his list of
+    /// the first who wrote them down (pp. 34 to 35), with his own ten last.
+    struct Book: Identifiable {
+        let author: String
+        let readers: Int
+        /// "Twenty-odd" for at-Tabari: at least this many.
+        var atLeast = false
+        let died: Int
+        let note: String
+        var id: Int { died * 100 + readers }
+    }
+
+    static let books: [Book] = [
+        Book(author: String(localized: "Abu Ubayd"), readers: 25, died: 224,
+             note: String(localized: "The first imam to gather the readings in one book: about 25 readers, the seven among them.")),
+        Book(author: String(localized: "Ibn Jubayr"), readers: 5, died: 258,
+             note: String(localized: "One reader from each city.")),
+        Book(author: String(localized: "Isma‘il al-Qadi"), readers: 20, died: 282,
+             note: String(localized: "Twenty imams.")),
+        Book(author: String(localized: "at-Tabari"), readers: 20, atLeast: true, died: 310,
+             note: String(localized: "Twenty-odd readings, in his book al-Jami‘.")),
+        Book(author: String(localized: "Ibn Mujahid"), readers: 7, died: 324,
+             note: String(localized: "The first to keep to these seven alone.")),
+        Book(author: String(localized: "al-Hudhali"), readers: 50, died: 465,
+             note: String(localized: "Fifty readings in al-Kamil, the widest net of all.")),
+        Book(author: String(localized: "Ibn al-Jazari"), readers: 10, died: 833,
+             note: String(localized: "An-Nashr: the ten that are recited and taught to this day.")),
+    ]
+}
+
+// MARK: - The words
+
+/// What changes between the ways a word is read.
+enum QiraatChangeKind: Int, CaseIterable, Identifiable {
+    /// Plainest first, as the picture stacks them; `weight` says which names a word that changes in more
+    /// ways than one.
+    case vowel, dots, doubling, alef, letter, hamzah
+
+    var id: Int { rawValue }
+
+    var title: String {
+        switch self {
+        case .vowel: return String(localized: "A vowel")
+        case .dots: return String(localized: "The dots")
+        case .doubling: return String(localized: "A doubled letter")
+        case .alef: return String(localized: "A long alef")
+        case .letter: return String(localized: "A letter")
+        case .hamzah: return String(localized: "A hamzah")
+        }
+    }
+
+    /// What the early copies, written without dots or vowels, make of it.
+    var detail: String {
+        switch self {
+        case .vowel: return String(localized: "The same letters, voweled another way.")
+        case .dots: return String(localized: "One shape, dotted another way. The first copies had no dots.")
+        case .doubling: return String(localized: "The same letter said once or held.")
+        case .alef: return String(localized: "An alef the early spelling often leaves out.")
+        case .letter: return String(localized: "Another letter, or one more or one less.")
+        case .hamzah: return String(localized: "A hamzah sounded or dropped.")
+        }
+    }
+
+    /// The biggest change wins where a word changes in several ways.
+    private var weight: Int {
+        switch self {
+        case .letter: return 0
+        case .dots: return 1
+        case .alef: return 2
+        case .hamzah: return 3
+        case .doubling: return 4
+        case .vowel: return 5
+        }
+    }
+
+    static func between(_ texts: [String]) -> QiraatChangeKind {
+        let forms = texts.map(Form.init)
+        var found = QiraatChangeKind.vowel
+        for first in forms.indices {
+            for second in forms.indices where second > first {
+                let kind = between(forms[first], forms[second])
+                if kind.weight < found.weight { found = kind }
+            }
+        }
+        return found
+    }
+
+    /// A reading taken apart: its letters with their dots, the same without an alef, the shapes alone,
+    /// its hamzahs and its shaddahs.
+    private struct Form {
+        let letters: String
+        let noAlef: String
+        let shapes: String
+        let hamzahs: Int
+        let shaddahs: Int
+
+        init(_ text: String) {
+            var letters = String.UnicodeScalarView(), noAlef = String.UnicodeScalarView(), shapes = String.UnicodeScalarView()
+            var shaddahs = 0
+            for scalar in text.unicodeScalars {
+                if scalar.value == 0x651 { shaddahs += 1 }
+                guard !Self.marks.contains(scalar.value), !Self.dropped.contains(scalar.value) else { continue }
+                let plain = Self.folded[scalar] ?? scalar
+                letters.append(plain)
+                guard plain != "ا" else { continue }
+                noAlef.append(plain)
+                shapes.append(Self.shape[plain] ?? plain)
+            }
+            self.letters = String(letters).trimmingCharacters(in: .whitespaces)
+            self.noAlef = String(noAlef).trimmingCharacters(in: .whitespaces)
+            self.shapes = String(shapes).trimmingCharacters(in: .whitespaces)
+            self.shaddahs = shaddahs
+            hamzahs = text.precomposedStringWithCanonicalMapping.unicodeScalars.filter { Self.hamzahSigns.contains($0.value) }.count
+        }
+
+        private static let marks: Set<UInt32> = Set(Array(0x64B...0x652)
+            + [0x6DF, 0x6E0, 0x6E1, 0x6E2, 0x6EC, 0x6EA, 0x6EB, 0x6E3, 0x6E4, 0x6DC, 0x653, 0x65C]
+            + Array(0x6D6...0x6DB))
+        /// A hamzah written alone or above its seat, the small waw and ya of a pronoun, the tatweel.
+        private static let dropped: Set<UInt32> = [0x621, 0x654, 0x655, 0x6E5, 0x6E6, 0x640]
+        /// A hamzah's seat for the hamzah, a dagger alef for the alef.
+        private static let folded: [Unicode.Scalar: Unicode.Scalar] = [
+            "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ؤ": "و", "ئ": "ى", "\u{0670}": "ا", "ي": "ى",
+            "\u{06E7}": "ى", "\u{06E8}": "ن",
+        ]
+        private static let shape: [Unicode.Scalar: Unicode.Scalar] = [
+            "ب": "x", "ت": "x", "ث": "x", "ن": "x", "ى": "x", "ج": "h", "ح": "h", "خ": "h", "د": "d", "ذ": "d",
+            "ر": "r", "ز": "r", "س": "s", "ش": "s", "ص": "c", "ض": "c", "ط": "t", "ظ": "t", "ع": "e", "غ": "e",
+            "ف": "f", "ق": "f", "ة": "ه",
+        ]
+        private static let hamzahSigns: Set<UInt32> = [0x623, 0x625, 0x622, 0x624, 0x626, 0x621, 0x654, 0x655]
+    }
+
+    private static func between(_ a: Form, _ b: Form) -> QiraatChangeKind {
+        if a.shapes != b.shapes { return .letter }
+        if a.noAlef != b.noAlef { return .dots }
+        if a.letters != b.letters { return .alef }
+        if a.hamzahs != b.hamzahs { return .hamzah }
+        return a.shaddahs != b.shaddahs ? .doubling : .vowel
+    }
+}
+
+/// Every place where the ten part, counted: how many ways, what changes, who stands with whom.
+struct QiraatWordNumbers {
+    struct Place: Identifiable {
+        let id: Int
+        let surah: Int
+        let ayah: Int
+        let kind: QiraatChangeKind
+        let readings: [String]
+        /// Each of the twenty's readings here, a bit each (`QiraatRoster.voices` order).
+        let masks: [UInt16]
+
+        /// "2:285".
+        var reference: String { "\(surah):\(ayah)".localizedDigits }
+        /// Who reads the reading at `index`.
+        func voices(_ index: Int) -> [Int] { masks.indices.filter { masks[$0] & (1 << UInt16(index)) != 0 } }
+    }
+
+    private(set) var places: [Place] = []
+    /// Ayahs that carry one or more of them.
+    private(set) var ayahs = 0
+    /// For two of the twenty, the places where they read alike; and where the table names both.
+    private(set) var alike: [[Int]] = []
+    private(set) var named: [[Int]] = []
+    /// Places by how many ways they are read.
+    private(set) var ways: [Int: Int] = [:]
+    /// Of the places read two ways, how many set 1, 2 ... 10 of the twenty against the rest.
+    private(set) var splits: [Int] = []
+    /// Places a narrator reads alone among the twenty; and an imam alone among the ten, both his narrators with him.
+    private(set) var aloneVoice: [Int] = []
+    private(set) var aloneImam: [Int] = []
+    /// The twenty laid out so that the closer two read, the closer they stand.
+    private(set) var sky: [CGPoint] = []
+
+    func share(_ a: Int, _ b: Int) -> Double {
+        guard a != b else { return 1 }
+        return named[a][b] > 0 ? Double(alike[a][b]) / Double(named[a][b]) : 0
+    }
+
+    /// Two imams' share: the mean over their narrators.
+    func imamShare(_ a: Int, _ b: Int) -> Double {
+        guard a != b else { return 1 }
+        let first = QiraatRoster.imams[a].voices, second = QiraatRoster.imams[b].voices
+        let shares = first.flatMap { one in second.map { share(one.index, $0.index) } }
+        return shares.isEmpty ? 0 : shares.reduce(0, +) / Double(shares.count)
+    }
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var counted: QiraatWordNumbers?
+
+    /// Counted once, off the main thread.
+    static func make() -> QiraatWordNumbers {
+        lock.lock(); defer { lock.unlock() }
+        if let counted { return counted }
+        let numbers = count()
+        counted = numbers
+        return numbers
+    }
+
+    private static func count() -> QiraatWordNumbers {
+        let voices = QiraatRoster.voices
+        let count = voices.count
+        var numbers = QiraatWordNumbers()
+        var alike = [[Int]](repeating: [Int](repeating: 0, count: count), count: count)
+        var named = alike
+        var splits = [Int](repeating: 0, count: count / 2)
+        var aloneVoice = [Int](repeating: 0, count: count)
+        var aloneImam = [Int](repeating: 0, count: QiraatRoster.imams.count)
+        var ayahs = Set<Int>()
+
+        QiraatVariantsStore.shared.walk { surah, ayah, juncture, readings in
+            let masks = voices.map { readings[$0.tag] ?? 0 }
+            let texts = juncture.readings.map(\.text)
+            numbers.places.append(Place(id: numbers.places.count, surah: surah, ayah: ayah,
+                                        kind: .between(texts), readings: texts, masks: masks))
+            ayahs.insert(surah * 1_000 + ayah)
+            numbers.ways[texts.count, default: 0] += 1
+
+            for a in 0..<count where masks[a] != 0 {
+                for b in 0..<count where b != a && masks[b] != 0 {
+                    named[a][b] += 1
+                    if masks[a] & masks[b] != 0 { alike[a][b] += 1 }
+                }
+            }
+            for reading in texts.indices {
+                let readers = masks.indices.filter { masks[$0] & (1 << UInt16(reading)) != 0 }
+                if readers.count == 1 {
+                    aloneVoice[readers[0]] += 1
+                } else if readers.count == 2, voices[readers[0]].imam == voices[readers[1]].imam {
+                    aloneImam[voices[readers[0]].imam] += 1
+                }
+            }
+            if texts.count == 2, masks.allSatisfy({ $0 == 1 || $0 == 2 }) {
+                let first = masks.filter { $0 == 1 }.count
+                let fewer = min(first, count - first)
+                if fewer > 0 { splits[fewer - 1] += 1 }
+            }
+        }
+        numbers.ayahs = ayahs.count
+        numbers.alike = alike
+        numbers.named = named
+        numbers.splits = splits
+        numbers.aloneVoice = aloneVoice
+        numbers.aloneImam = aloneImam
+        numbers.sky = numbers.layOut()
+        return numbers
+    }
+
+    /// The twenty on a plane, the distance between two as near as it can be to how often they part
+    /// (stress majorization, from a start that stands them roughly where they end), then any two that
+    /// would cover each other moved apart.
+    private func layOut() -> [CGPoint] {
+        let count = QiraatRoster.voices.count
+        guard !places.isEmpty else { return [] }
+        let start: [String: (Double, Double)] = [
+            Settings.Riwayah.nafiTeacher: (-0.07, -0.17), Settings.Riwayah.ibnKathirTeacher: (0.12, -0.24),
+            Settings.Riwayah.abiAmrTeacher: (0.16, -0.13), Settings.Riwayah.ibnAmirTeacher: (-0.25, -0.06),
+            Settings.Riwayah.asimTeacher: (-0.14, 0.1), Settings.Riwayah.hamzahTeacher: (-0.03, 0.31),
+            Settings.Riwayah.kisaiTeacher: (0.09, 0.28), Settings.Riwayah.abiJafarTeacher: (-0.19, -0.25),
+            Settings.Riwayah.yaqubTeacher: (0.28, -0.06), Settings.Riwayah.khalafAshirTeacher: (0.03, 0.22),
+        ]
+        var points = QiraatRoster.voices.map { voice -> (x: Double, y: Double) in
+            let home = start[QiraatRoster.imams[voice.imam].id] ?? (0, 0)
+            return (home.0 + (voice.index.isMultiple(of: 2) ? -0.01 : 0.01), home.1)
+        }
+        for _ in 0..<400 {
+            var next = points
+            for a in 0..<count {
+                var x = 0.0, y = 0.0
+                for b in 0..<count where b != a {
+                    let dx = points[a].x - points[b].x, dy = points[a].y - points[b].y
+                    let distance = max((dx * dx + dy * dy).squareRoot(), 1e-9)
+                    let pull = (1 - share(a, b)) / distance
+                    x += points[b].x + pull * dx
+                    y += points[b].y + pull * dy
+                }
+                next[a] = (x / Double(count - 1), y / Double(count - 1))
+            }
+            points = next
+        }
+        let least = 0.062
+        for _ in 0..<60 {
+            for a in 0..<count {
+                for b in 0..<count where b > a {
+                    let dx = points[b].x - points[a].x, dy = points[b].y - points[a].y
+                    let distance = (dx * dx + dy * dy).squareRoot()
+                    guard distance < least else { continue }
+                    // Two that read alike everywhere stand on one spot: side by side, then.
+                    let way = distance < 1e-4 ? (x: 1.0, y: 0.0) : (x: dx / distance, y: dy / distance)
+                    let push = (least - distance) / 2
+                    points[a].x -= way.x * push
+                    points[a].y -= way.y * push
+                    points[b].x += way.x * push
+                    points[b].y += way.y * push
+                }
+            }
+        }
+        return points.map { CGPoint(x: $0.x, y: $0.y) }
+    }
+}
+
+// MARK: - The prints
+
+/// What each of the nineteen prints marks against Hafs, and how each counts its ayahs.
+struct QiraatPrintNumbers {
+    /// The Quran end to end for one riwayah: the ayahs, numbered through the whole Quran, where it has
+    /// another word than Hafs.
+    struct Strip {
+        let voice: QiraatRoster.Voice
+        let ayahs: [Int]
+    }
+
+    static let quranAyahs = ScriptureCitations.ayahCounts.reduce(0, +)
+    /// The Quran's ayah number where each surah starts (Hafs's count).
+    static let surahStarts: [Int] = {
+        var starts: [Int] = [], at = 0
+        for count in ScriptureCitations.ayahCounts {
+            starts.append(at)
+            at += count
+        }
+        return starts
+    }()
+
+    static func surahName(_ surah: Int) -> String {
+        QuranData.shared.surah(surah)?.displayName ?? String(localized: "Surah \(surah)")
+    }
+
+    static func place(_ global: Int) -> (surah: Int, ayah: Int) {
+        let surah = (surahStarts.lastIndex { $0 <= global } ?? 0)
+        return (surah + 1, global - surahStarts[surah] + 1)
+    }
+
+    static func strips() -> [Strip] {
+        guard QiraatPlacesStore.isBundled else { return [] }
+        let store = QiraatPlacesStore.shared
+        return QiraatRoster.voices.filter { !$0.tag.isEmpty }.map { voice in
+            var ayahs: [Int] = []
+            for surah in 1...114 {
+                for (ayah, words) in store.placesOffMain(surah: surah, tag: voice.tag)
+                where QiraatPlacesStore.counts(words, everyDifference: false) {
+                    ayahs.append(surahStarts[surah - 1] + ayah - 1)
+                }
+            }
+            return Strip(voice: voice, ayahs: ayahs.sorted())
+        }
+    }
+}
+
+/// How a vowel leans in each print: wholly toward "eh" (imalah) or slightly (taqlil), in words.
+struct QiraatLean: Identifiable {
+    let voice: QiraatRoster.Voice
+    let full: Int
+    let slight: Int
+    var id: String { voice.id }
+}
+
+/// One print's colour code as a window: a pane for each thing it marks, as large as the words it marks.
+struct QiraatWindow: Identifiable {
+    struct Pane: Equatable {
+        let key: String
+        let name: String
+        let words: Int
+        let color: Color
+    }
+
+    let voice: QiraatRoster.Voice
+    let panes: [Pane]
+    var id: String { voice.id }
+    var words: Int { panes.reduce(0) { $0 + $1.words } }
+}
+
+struct QiraatSoundNumbers {
+    let leans: [QiraatLean]
+    let windows: [QiraatWindow]
+
+    static func make() -> QiraatSoundNumbers {
+        let store = QiraahTajweedStore.shared
+        var leans: [QiraatLean] = []
+        var windows: [QiraatWindow] = []
+        for voice in QiraatRoster.voices {
+            let marks = leanMarks[voice.tag] ?? (full: 0, slight: 0)
+            leans.append(QiraatLean(voice: voice, full: marks.full, slight: marks.slight))
+            // Hafs's print has no colour code: the others are marked against him.
+            guard !voice.tag.isEmpty else { continue }
+            let counts = store.ruleWordCounts(for: voice.tag)
+            let panes = store.legend(for: voice.tag).compactMap { entry -> QiraatWindow.Pane? in
+                guard let words = counts[entry.key], words > 0 else { return nil }
+                return QiraatWindow.Pane(key: entry.key, name: entry.english.localizedDisplay, words: words, color: entry.color)
+            }
+            .sorted { $0.words > $1.words }
+            windows.append(QiraatWindow(voice: voice, panes: panes))
+        }
+        return QiraatSoundNumbers(leans: leans, windows: windows)
+    }
+
+    /// The filled dots (the full tilt) and the hollow ones (the slight) counted in each riwayah's text,
+    /// as Riwaayaat on the Page lists them. Hafs's one is مَجۡر۪ىٰهَا (11:41).
+    static let leanMarks: [String: (full: Int, slight: Int)] = [
+        Settings.Riwayah.duriKisai: (1956, 0), Settings.Riwayah.khalaf: (1922, 0), Settings.Riwayah.khallad: (1911, 0),
+        Settings.Riwayah.warsh: (0, 1877), Settings.Riwayah.idris: (1871, 0), Settings.Riwayah.ishaq: (1871, 0),
+        Settings.Riwayah.abuHarith: (1608, 0), Settings.Riwayah.duri: (748, 626), Settings.Riwayah.susi: (620, 593),
+        Settings.Riwayah.ibnDhakwan: (374, 0), Settings.Riwayah.ruways: (92, 0), Settings.Riwayah.shubah: (79, 0),
+        Settings.Riwayah.qunbul: (0, 15), Settings.Riwayah.buzzi: (0, 15), Settings.Riwayah.hisham: (13, 0),
+        Settings.Riwayah.ibnJammaz: (4, 0), Settings.Riwayah.ibnWardan: (4, 0), Settings.Riwayah.qaloon: (1, 3),
+        Settings.Riwayah.rawh: (3, 0), Settings.Riwayah.hafsTag: (1, 0),
+    ]
+}
+
+/// How each text counts its ayahs, surah by surah, against the Kufan count Hafs is printed by.
+struct QiraatCountNumbers {
+    struct Line: Identifiable {
+        let id: String
+        /// Those who count so, as the callout names them.
+        let names: String
+        let voices: [Int]
+        let total: Int
+        /// The count less the Kufan one, running, after each surah.
+        let drift: [Int]
+        let perSurah: [Int]
+        let color: Color
+    }
+
+    let lines: [Line]
+    /// For each surah, its fewest and most ayahs among the texts.
+    let range: [ClosedRange<Int>]
+    /// Words and ayahs of each of the twenty texts.
+    let texts: [(voice: QiraatRoster.Voice, words: Int, ayahs: Int)]
+
+    var surahsAlike: Int { range.filter { $0.lowerBound == $0.upperBound }.count }
+
+    /// `QiraatTextAnalysis.rows`, by riwayah.
+    static let rowTags: [String] = [
+        Settings.Riwayah.qaloon, Settings.Riwayah.warsh, Settings.Riwayah.buzzi, Settings.Riwayah.qunbul,
+        Settings.Riwayah.duri, Settings.Riwayah.susi, Settings.Riwayah.hisham, Settings.Riwayah.ibnDhakwan,
+        Settings.Riwayah.shubah, Settings.Riwayah.hafsTag, Settings.Riwayah.khalaf, Settings.Riwayah.khallad,
+        Settings.Riwayah.abuHarith, Settings.Riwayah.duriKisai, Settings.Riwayah.ruways, Settings.Riwayah.rawh,
+        Settings.Riwayah.ibnWardan, Settings.Riwayah.ibnJammaz, Settings.Riwayah.ishaq, Settings.Riwayah.idris,
+    ]
+
+    static func make() -> QiraatCountNumbers {
+        let kufan = ScriptureCitations.ayahCounts
+        var groups: [[Int]: [QiraatRoster.Voice]] = [:]
+        var tables: [[Int]] = []
+        for voice in QiraatRoster.voices {
+            let pages = voice.tag.isEmpty ? nil : QiraahTajweedStore.shared.pageTable(for: voice.tag)
+            let table = pages.map { pages in (1...114).map { pages[$0]?.count ?? kufan[$0 - 1] } } ?? kufan
+            groups[table, default: []].append(voice)
+            tables.append(table)
+        }
+        var lines: [Line] = []
+        for (table, voices) in groups {
+            var running = 0
+            var drift: [Int] = []
+            for surah in table.indices {
+                running += table[surah] - kufan[surah]
+                drift.append(running)
+            }
+            lines.append(Line(id: voices[0].id, names: QiraatRoster.readers(voices.map(\.tag)), voices: voices.map(\.index),
+                              total: table.reduce(0, +), drift: drift, perSurah: table, color: voices[0].color))
+        }
+        lines.sort { (a: Line, b: Line) -> Bool in a.total == b.total ? a.voices[0] < b.voices[0] : a.total > b.total }
+        let range = kufan.indices.map { surah -> ClosedRange<Int> in
+            let counts = tables.map { $0[surah] }
+            return (counts.min() ?? 0)...(counts.max() ?? 0)
+        }
+        let texts = QiraatRoster.voices.compactMap { voice -> (voice: QiraatRoster.Voice, words: Int, ayahs: Int)? in
+            guard let at = rowTags.firstIndex(of: voice.tag) else { return nil }
+            let row = QiraatTextAnalysis.rows[at]
+            return (voice, row.words, row.ayahs)
+        }
+        return QiraatCountNumbers(lines: lines, range: range, texts: texts)
+    }
+}
+#endif

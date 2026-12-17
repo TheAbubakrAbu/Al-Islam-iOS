@@ -1,0 +1,631 @@
+#if os(iOS)
+import SwiftUI
+import Charts
+import CoreLocation
+import Adhan
+
+// The Day in Numbers: the Adhan tab's In Numbers page (Day and Night until 2026-12-16; the types keep that
+// name). Today's sun as a picture (Abu, 2026-12-14: "Add more diagrams and charts all over the app. Let's go
+// one at a time and start with just adhan"). At a Glance's four day tiles (Daylight, Fasting, Night,
+// Last Third) open it: the sun's height through today with each prayer where it falls on that curve,
+// then the four spans those tiles name, on one clock. Every time is the one the prayer list prints
+// (`Settings.getPrayerTimes`, the last third from `optionalPrayers`), and the sun's height is the NOAA
+// position the Qiblah by the Sun tile already uses (`SunQibla.position`), so the curve and the times
+// always agree.
+
+/// Today at one place: the sun's height every five minutes, each prayer on that curve, and the spans.
+struct SunDay {
+    struct Sample: Identifiable {
+        let date: Date
+        let altitude: Double
+        /// Compass direction, degrees clockwise from true north (the path seen from above).
+        let azimuth: Double
+        var id: Date { date }
+    }
+
+    /// A prayer where it falls on the curve.
+    struct Marker: Identifiable {
+        let key: String
+        let name: String
+        let date: Date
+        let altitude: Double
+        var id: String { key }
+
+        /// Where the name goes: over Dhuhr's peak, and otherwise beside the point on the side away
+        /// from the day, before it in the morning and after it in the afternoon, where the curve
+        /// falls away from the name. Shurooq and Maghrib sit on the horizon line, so theirs rise a
+        /// little above it. Over or under the point, the six collided on a winter day: Asr and
+        /// Maghrib are two hours apart and their names met. Near the plot's edge a name turns back
+        /// inward (`place`: the share of the day gone).
+        func labelPosition(place: Double) -> AnnotationPosition {
+            let morning = key == "Fajr" || key == "Shurooq"
+            let leading = morning ? place > 0.12 : place > 0.85
+            switch key {
+            case "Dhuhr": return .top
+            case "Shurooq", "Maghrib": return leading ? .topLeading : .topTrailing
+            default: return leading ? .leading : .trailing
+            }
+        }
+    }
+
+    /// One of the glance tiles' spans (Daylight, Fasting, Night, Last Third), or a prayer's window.
+    struct Span: Identifiable {
+        let key: String
+        let title: String
+        let start: Date
+        let end: Date
+        /// Where the bar turns faint: Isha's window past the middle of the night.
+        var fadesAt: Date? = nil
+        var id: String { key }
+
+        func contains(_ date: Date) -> Bool { date >= start && date < end }
+    }
+
+    /// The clock both charts share: whole hours, from half an hour before this Fajr to half an hour
+    /// after the next, so the night shows whole and each span is one unbroken bar.
+    let start: Date
+    let end: Date
+    /// The day whose prayers these are, at its midnight. Before its Fajr the night under way belongs
+    /// to the day before (as the Last Third tile reads it), so before dawn this is yesterday.
+    let anchor: Date
+    let samples: [Sample]
+    let markers: [Marker]
+    /// The next morning's Fajr, where the night ends.
+    let nextFajr: Date?
+    let spans: [Span]
+    /// Each prayer's time, from its start until the next begins (Fajr's until sunrise), Isha's
+    /// fading at the middle of the night.
+    let windows: [Span]
+    /// The middle of the night as the prayer list reckons it, nil where it falls outside Isha.
+    let midnight: Date?
+    let latitude: Double
+    let longitude: Double
+    /// The Qiblah's bearing, nil within a kilometre of the Kaaba.
+    let qibla: Double?
+
+    func marker(_ key: String) -> Marker? { markers.first { $0.key == key } }
+
+    /// The sample at `date`, read off the five-minute grid the samples stand on.
+    func altitude(at date: Date) -> Double {
+        guard !samples.isEmpty else { return 0 }
+        let index = Int((date.timeIntervalSince(start) / 300).rounded())
+        return samples[min(max(index, 0), samples.count - 1)].altitude
+    }
+
+    /// The prayer whose time `date` falls in: the last one begun, or before the first, the night's.
+    func period(at date: Date) -> Marker? {
+        if let nextFajr, date >= nextFajr, let fajr = markers.first(where: { $0.key == "Fajr" }) { return fajr }
+        return markers.last(where: { $0.date <= date }) ?? markers.last
+    }
+
+    /// The sample nearest `date`.
+    func sample(near date: Date) -> Sample? {
+        samples.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
+    }
+
+    /// Where `date` falls across the clock, 0 to 1.
+    func fraction(_ date: Date) -> Double {
+        let length = end.timeIntervalSince(start)
+        guard length > 0 else { return 0 }
+        return min(max(date.timeIntervalSince(start) / length, 0), 1)
+    }
+
+    /// The clock's hours every six (12 AM, 6 AM, ...), for both charts' axes.
+    var sixHours: [Date] {
+        var result: [Date] = []
+        var date = start
+        while date <= end {
+            if Calendar.current.component(.hour, from: date) % 6 == 0 { result.append(date) }
+            date = date.addingTimeInterval(3600)
+        }
+        return result
+    }
+
+    @MainActor
+    static func make(settings: Settings, location: Location, now: Date = Date()) -> SunDay? {
+        let calendar = Calendar.current
+        func prayer(_ name: String, in prayers: [Prayer]) -> Prayer? {
+            prayers.first { $0.nameTransliteration == name }
+        }
+        func altitude(_ date: Date) -> Double {
+            SunQibla.position(at: date, latitude: location.latitude, longitude: location.longitude).altitude
+        }
+
+        var anchor = calendar.startOfDay(for: now)
+        if let todaysFajr = settings.getPrayerTimes(for: now, fullPrayers: true).flatMap({ prayer("Fajr", in: $0)?.time }),
+           now < todaysFajr, let yesterday = calendar.date(byAdding: .day, value: -1, to: anchor) {
+            anchor = yesterday
+        }
+        // Noon of each day, so a clock change at 2 AM cannot tip the lookup into the wrong day.
+        guard let anchorNoon = calendar.date(byAdding: .hour, value: 12, to: anchor),
+              let nextNoon = calendar.date(byAdding: .day, value: 1, to: anchorNoon),
+              let today = settings.getPrayerTimes(for: anchorNoon, fullPrayers: true),
+              let tomorrow = settings.getPrayerTimes(for: nextNoon, fullPrayers: true),
+              let fajr = prayer("Fajr", in: today)?.time else { return nil }
+        let nextFajr = prayer("Fajr", in: tomorrow)?.time
+
+        let last = nextFajr ?? fajr.addingTimeInterval(86_400)
+        let start = Date(timeIntervalSinceReferenceDate: (fajr.addingTimeInterval(-1800).timeIntervalSinceReferenceDate / 3600).rounded(.down) * 3600)
+        let end = Date(timeIntervalSinceReferenceDate: (last.addingTimeInterval(1800).timeIntervalSinceReferenceDate / 3600).rounded(.up) * 3600)
+
+        var samples: [Sample] = []
+        var time = start
+        while time <= end {
+            let position = SunQibla.position(at: time, latitude: location.latitude, longitude: location.longitude)
+            samples.append(Sample(date: time, altitude: position.altitude, azimuth: position.azimuth))
+            time = time.addingTimeInterval(300)
+        }
+
+        var markers: [Marker] = []
+        for key in ["Fajr", "Shurooq", "Dhuhr", "Asr", "Maghrib", "Isha"] {
+            // Friday's Dhuhr is listed as Jumuah.
+            let found = key == "Dhuhr" ? (prayer("Dhuhr", in: today) ?? prayer("Jumuah", in: today)) : prayer(key, in: today)
+            guard let found, found.time >= start, found.time <= end else { continue }
+            markers.append(Marker(key: key, name: found.displayName, date: found.time, altitude: altitude(found.time)))
+        }
+
+        let sunrise = prayer("Shurooq", in: today)?.time
+        let maghrib = prayer("Maghrib", in: today)?.time
+        var spans: [Span] = []
+        if let sunrise, let maghrib, maghrib > sunrise {
+            spans.append(Span(key: "daylight", title: String(localized: "Daylight"), start: sunrise, end: maghrib))
+        }
+        if let maghrib, maghrib > fajr {
+            spans.append(Span(key: "fasting", title: String(localized: "Fasting"), start: fajr, end: maghrib))
+        }
+        if let maghrib, let nextFajr, nextFajr > maghrib {
+            spans.append(Span(key: "night", title: String(localized: "Night"), start: maghrib, end: nextFajr))
+            // The list's own Last Third, rounded as the list rounds it.
+            if let third = settings.optionalPrayers(for: anchorNoon, at: location, duha: false, islamicMidnight: false,
+                                                    lastThird: true).first?.time,
+               third > maghrib, third < nextFajr {
+                spans.append(Span(key: "lastThird", title: String(localized: "Last Third"), start: third, end: nextFajr))
+            }
+        }
+
+        // The middle of the night, as the list's own optional time reckons it.
+        let isha = markers.first { $0.key == "Isha" }?.date
+        var midnight = settings.optionalPrayers(for: anchorNoon, at: location, duha: false, islamicMidnight: true,
+                                                lastThird: false).first?.time
+        if let found = midnight, isha.map({ found <= $0 }) ?? true || nextFajr.map({ found >= $0 }) ?? true {
+            midnight = nil
+        }
+
+        // Each prayer's window: until the next prayer begins, Fajr's until sunrise.
+        var windows: [Span] = []
+        let order: [(key: String, until: String?)] = [("Fajr", "Shurooq"), ("Dhuhr", "Asr"), ("Asr", "Maghrib"),
+                                                     ("Maghrib", "Isha"), ("Isha", nil)]
+        for (key, until) in order {
+            guard let opening = markers.first(where: { $0.key == key }) else { continue }
+            let closing = until.flatMap { next in markers.first { $0.key == next }?.date } ?? (until == nil ? nextFajr : nil)
+            guard let closing, closing > opening.date else { continue }
+            windows.append(Span(key: "window-\(key)", title: opening.name, start: opening.date, end: closing,
+                                fadesAt: key == "Isha" ? midnight : nil))
+        }
+
+        // No bearing at the Kaaba itself (within a kilometre, as the Qiblah tile counts it).
+        let kaaba = CLLocation(latitude: QiblaView.kaabaCoordinate.latitude, longitude: QiblaView.kaabaCoordinate.longitude)
+        let qibla: Double? = CLLocation(latitude: location.latitude, longitude: location.longitude).distance(from: kaaba) > 1000
+            ? Qibla(coordinates: Coordinates(latitude: location.latitude, longitude: location.longitude)).direction : nil
+
+        guard markers.count >= 2 else { return nil }
+        return SunDay(start: start, end: end, anchor: anchor, samples: samples, markers: markers,
+                      nextFajr: nextFajr, spans: spans, windows: windows, midnight: midnight,
+                      latitude: location.latitude, longitude: location.longitude, qibla: qibla)
+    }
+}
+
+struct DayAndNightView: View {
+    private let settings = Settings.shared
+    @Environment(\.appearance) private var appearance
+    @ObservedObject private var live = LiveState.shared
+
+    @State private var day: SunDay?
+
+    var body: some View {
+        List {
+            ResourceHeroSection(ResourceHero(
+                eyebrow: String(localized: "THE DAY IN NUMBERS"),
+                systemImage: "sun.horizon.fill",
+                headline: live.currentLocation.map { String(localized: "Today in \($0.displayCity)") }
+                    ?? String(localized: "Today"),
+                message: String(localized: "Every prayer time follows the sun. This is its path today, and how the day and the night divide.")
+            ).folding(.message))
+
+            if let day {
+                skySection(day)
+                sunSection(day)
+                if !day.spans.isEmpty {
+                    spansSection(day)
+                }
+                if !day.windows.isEmpty {
+                    windowsSection(day)
+                }
+                if let shadows = ShadowDay(day: day, hanafi: settings.hanafiMadhab) {
+                    shadowSection(day, shadows)
+                }
+                if day.samples.contains(where: { $0.altitude > 0 }) {
+                    pathSection(day)
+                }
+                Section {
+                    NavigationLink {
+                        PrayerYearView()
+                    } label: {
+                        Label("The Year in Prayer Times", systemImage: "chart.xyaxis.line")
+                    }
+                }
+            } else if live.currentLocation == nil {
+                EmptyStateView("Prayer times need a location before a calendar can be built.", symbol: "location.slash")
+            }
+        }
+        .applyConditionalListStyle()
+        .themedListRowBackground()
+        .navigationTitle("The Day in Numbers")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear(perform: build)
+    }
+
+    private func build() {
+        guard let location = live.currentLocation else { return }
+        // Again once the next Fajr has come, when the page was left open overnight.
+        if let day, let nextFajr = day.nextFajr, Date() < nextFajr { return }
+        day = SunDay.make(settings: settings, location: location)
+    }
+
+    // MARK: The sun
+
+    /// Inside the section, minute by minute, so the line for now keeps up while the page is open.
+    private func sunSection(_ day: SunDay) -> some View {
+        Section {
+            TimelineView(.everyMinute) { context in
+                DataChartBlock(title: String(localized: "How high the sun is"), note: sunNote(day)) {
+                    sunChart(day, now: context.date)
+                }
+            }
+        } header: {
+            Text("THE SUN TODAY")
+        }
+    }
+
+    private func sunChart(_ day: SunDay, now: Date) -> some View {
+        let accent = appearance.accent
+        let altitudes = day.samples.map(\.altitude)
+        // Whole 15° steps, with room over the noon peak for Dhuhr's name.
+        let low = ((altitudes.min() ?? -60) / 15).rounded(.down) * 15
+        let high = ((altitudes.max() ?? 60) / 15).rounded(.up) * 15 + 15
+        let nowSample = now >= day.start && now <= day.end ? day.sample(near: now) : nil
+
+        return Chart {
+            // Daylight: the curve above the horizon, filled.
+            ForEach(day.samples) { sample in
+                AreaMark(x: .value("Time", sample.date),
+                         yStart: .value("Horizon", 0),
+                         yEnd: .value("Height", max(sample.altitude, 0)))
+                    .foregroundStyle(accent.opacity(0.16))
+            }
+            ForEach(day.samples) { sample in
+                LineMark(x: .value("Time", sample.date), y: .value("Height", sample.altitude))
+                    .foregroundStyle(accent)
+                    .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+            }
+            RuleMark(y: .value("Horizon", 0))
+                .foregroundStyle(Color.secondary)
+                .lineStyle(StrokeStyle(lineWidth: 1))
+                // At the clock's end, deep in the night, where no prayer's name stands.
+                .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                    Text("Horizon")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
+            if let nowSample {
+                RuleMark(x: .value("Now", nowSample.date))
+                    .foregroundStyle(Color.secondary)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+            }
+            // Where the sun is now: the accent dot, ringed so it stands off the line it sits on, and
+            // drawn before the prayers so their names stay on top of it.
+            if let nowSample {
+                PointMark(x: .value("Time", nowSample.date), y: .value("Height", nowSample.altitude))
+                    .symbol {
+                        Circle()
+                            .fill(accent)
+                            .frame(width: 12, height: 12)
+                            .background(Circle().fill(.background).padding(-2.5))
+                    }
+            }
+            ForEach(day.markers) { marker in
+                PointMark(x: .value("Time", marker.date), y: .value("Height", marker.altitude))
+                    .foregroundStyle(accent)
+                    .symbolSize(40)
+                    .annotation(position: marker.labelPosition(place: day.fraction(marker.date)),
+                                spacing: 4) {
+                        Text(marker.name)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(Color.primary)
+                            .fixedSize()
+                    }
+            }
+        }
+        .chartXScale(domain: day.start...day.end)
+        .chartYScale(domain: low...high)
+        .chartXAxis {
+            AxisMarks(values: day.sixHours) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                // Not at the two ends, where the label would spill out of the card.
+                if let date = value.as(Date.self), (0.07...0.93).contains(day.fraction(date)) {
+                    AxisValueLabel(format: .dateTime.hour())
+                }
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .leading, values: stride(from: (low / 30).rounded(.up) * 30, through: high, by: 30).map { $0 }) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 0.5))
+                AxisValueLabel(anchor: .trailing) {
+                    if let degrees = value.as(Double.self) { Text(verbatim: "\(Int(degrees).formatted())°") }
+                }
+            }
+        }
+        // The time under the finger, which prayer's time it is, and how high the sun stands; within
+        // ten minutes of a prayer it snaps to the prayer's own minute.
+        .dataChartScrub { proxy, location in
+            guard let near = proxy.dataNearest(day.samples, toX: location.x, at: \.date) else { return nil }
+            var date = near.item.date
+            var height = near.item.altitude
+            var x = near.x
+            if let marker = day.markers.min(by: { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }),
+               abs(marker.date.timeIntervalSince(date)) <= 600, let markerX = proxy.position(forX: marker.date) {
+                date = marker.date
+                height = marker.altitude
+                x = markerX
+            }
+            let title = [settings.formatDate(date), day.period(at: date)?.name].compactMap { $0 }.joined(separator: JoinSeparator.dot)
+            return DataScrubPoint(
+                id: date, x: x,
+                dots: proxy.position(forY: height).map { [DataScrubPoint.Dot(y: $0, color: accent)] } ?? [],
+                callout: DataCallout(title, value: Self.heightText(height))
+            )
+        }
+        .frame(height: 240)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "How high the sun is"))
+        .accessibilityValue(day.markers.map { marker in
+            "\(marker.name), \(settings.formatDate(marker.date)), \(Self.heightText(marker.altitude))"
+        }.joined(separator: "; "))
+    }
+
+    /// "23° above the horizon", "15° below the horizon", or "On the horizon" within a degree (the sun is
+    /// 0.8° under it at the moment sunrise is counted, its light bent over the edge).
+    static func heightText(_ degrees: Double) -> String {
+        let whole = Int(degrees.rounded())
+        if abs(degrees) < 1.5 { return String(localized: "On the horizon") }
+        return whole > 0
+            ? String(localized: "\(whole)° above the horizon")
+            : String(localized: "\(-whole)° below the horizon")
+    }
+
+    /// What sets each prayer, with today's two angles read off the curve.
+    private func sunNote(_ day: SunDay) -> String {
+        var lines: [String] = []
+        if let fajr = day.markers.first(where: { $0.key == "Fajr" }),
+           let isha = day.markers.first(where: { $0.key == "Isha" }) {
+            lines.append(String(localized: "Fajr begins with the sun \(Int((-fajr.altitude).rounded()))° below the horizon, and Isha at \(Int((-isha.altitude).rounded()))°."))
+        }
+        lines.append(settings.hanafiMadhab
+                     ? String(localized: "Dhuhr comes just after the sun's highest point, Asr when a shadow is twice as long as what casts it, and Maghrib as the sun sets.")
+                     : String(localized: "Dhuhr comes just after the sun's highest point, Asr when a shadow is as long as what casts it, and Maghrib as the sun sets."))
+        return lines.joined(separator: " ")
+    }
+
+    // MARK: The spans
+
+    private func spansSection(_ day: SunDay) -> some View {
+        Section {
+            TimelineView(.everyMinute) { context in
+                DataChartBlock(title: String(localized: "Daylight, fasting and night")) {
+                    DaySpansChart(day: day, spans: day.spans, now: context.date, accent: appearance.accent)
+                }
+            }
+        } header: {
+            Text("HOW THE DAY DIVIDES")
+        }
+    }
+
+    // MARK: The sky as a clock
+
+    private func skySection(_ day: SunDay) -> some View {
+        Section {
+            TimelineView(.everyMinute) { context in
+                DataChartBlock(title: String(localized: "The day as a clock"),
+                               note: String(localized: "Noon is at the top and midnight at the bottom, and the ring takes the sky's color hour by hour. Fajr and Isha both fall in twilight, when the sky is lit but the sun is down.")) {
+                    DayClockDial(day: day, now: context.date, accent: appearance.accent)
+                }
+            }
+        } header: {
+            Text("TODAY'S SKY")
+        }
+    }
+
+    // MARK: Each prayer's time
+
+    private func windowsSection(_ day: SunDay) -> some View {
+        Section {
+            TimelineView(.everyMinute) { context in
+                DataChartBlock(title: String(localized: "How long each prayer's time lasts"), note: windowsNote(day)) {
+                    DaySpansChart(day: day, spans: day.windows, now: context.date, accent: appearance.accent)
+                }
+            }
+        } header: {
+            Text("PRAYER WINDOWS")
+        }
+    }
+
+    private func windowsNote(_ day: SunDay) -> String {
+        var note = String(localized: "Each prayer's time lasts until the next begins, except Fajr's, which ends at sunrise.")
+        if let midnight = day.midnight {
+            note += " " + String(localized: "Isha is best prayed before the middle of the night, at \(settings.formatDate(midnight)), where its bar fades.")
+        }
+        return note
+    }
+
+    // MARK: Shadows
+
+    private func shadowSection(_ day: SunDay, _ shadows: ShadowDay) -> some View {
+        Section {
+            TimelineView(.everyMinute) { context in
+                DataChartBlock(title: String(localized: "How long a shadow is"), note: shadows.note(settings: settings)) {
+                    ShadowChart(day: day, shadows: shadows, now: context.date, accent: appearance.accent)
+                }
+            }
+        } header: {
+            Text("SHADOWS AND ASR")
+        }
+    }
+
+    // MARK: The path from above
+
+    private func pathSection(_ day: SunDay) -> some View {
+        Section {
+            TimelineView(.everyMinute) { context in
+                DataChartBlock(title: String(localized: "The sun's path, seen from above"), note: SunPathDome.note(day, settings: settings)) {
+                    SunPathDome(day: day, now: context.date, accent: appearance.accent)
+                }
+            }
+        } header: {
+            Text("WHERE THE SUN GOES")
+        }
+    }
+}
+
+/// Spans on the day's one clock, a row each: its name, its times and its length over a bar where it
+/// falls between this morning's Fajr and tomorrow's. The glance tiles' four spans, and each prayer's
+/// window. Plain SwiftUI, for the same reason as `DataRowChart`: the names stay level at the start of
+/// every row.
+private struct DaySpansChart: View {
+    let day: SunDay
+    let spans: [SunDay.Span]
+    let now: Date
+    let accent: Color
+
+    private let settings = Settings.shared
+    @Environment(\.layoutDirection) private var direction
+
+    /// Fifteen-minute slots for the finger.
+    private var slotCount: Int {
+        max(1, Int(day.end.timeIntervalSince(day.start) / 900))
+    }
+
+    private func fraction(_ date: Date) -> CGFloat {
+        CGFloat(day.fraction(date))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(spans) { span in
+                row(span)
+            }
+            axis
+        }
+        .padding(.top, 4)
+        .dataSlotScrub(.horizontal, count: slotCount) { index in
+            let date = day.start.addingTimeInterval((Double(index) + 0.5) * 900)
+            let title = [settings.formatDate(date), day.period(at: date)?.name].compactMap { $0 }.joined(separator: JoinSeparator.dot)
+            let inside = spans.filter { $0.contains(date) }
+            return DataCallout(title, lines: inside.map { DataCallout.Line(value: $0.title, color: accent) })
+        }
+    }
+
+    private func row(_ span: SunDay.Span) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(span.title)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                    Text(SymbolNumber.rightToLeftLine("\(settings.formatDate(span.start)) – \(settings.formatDate(span.end))"))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer(minLength: 8)
+                Text(PrayerYearView.duration(span.end.timeIntervalSince(span.start) / 3600))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundColor(.primary)
+            }
+            track(span)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The bar on its faint track, and a tick where now falls.
+    private func track(_ span: SunDay.Span) -> some View {
+        GeometryReader { geometry in
+            let width = geometry.size.width
+            let start = place(fraction(span.start), width)
+            let end = place(fraction(span.end), width)
+            ZStack(alignment: .topLeading) {
+                Capsule()
+                    .fill(Color.primary.opacity(0.07))
+                    .frame(width: width, height: 8)
+                    .position(x: width / 2, y: 7)
+                if let fadesAt = span.fadesAt {
+                    // Faint past `fadesAt`, full ink up to it.
+                    let fade = place(fraction(fadesAt), width)
+                    Capsule()
+                        .fill(accent.opacity(0.32))
+                        .frame(width: max(abs(end - start), 8), height: 8)
+                        .position(x: (start + end) / 2, y: 7)
+                    Capsule()
+                        .fill(accent)
+                        .frame(width: max(abs(fade - start), 8), height: 8)
+                        .position(x: (start + fade) / 2, y: 7)
+                } else {
+                    Capsule()
+                        .fill(accent)
+                        .frame(width: max(abs(end - start), 8), height: 8)
+                        .position(x: (start + end) / 2, y: 7)
+                }
+                if now >= day.start, now <= day.end {
+                    Capsule()
+                        .fill(Color.primary.opacity(0.7))
+                        .frame(width: 2, height: 14)
+                        .position(x: place(fraction(now), width), y: 7)
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .frame(height: 14)
+        .accessibilityHidden(true)
+    }
+
+    /// The clock's hours under the bars, every six (12 AM, 6 AM, ...), none at the two edges.
+    private var axis: some View {
+        let hours = day.sixHours
+        return GeometryReader { geometry in
+            let width = geometry.size.width
+            ZStack(alignment: .topLeading) {
+                ForEach(hours, id: \.self) { hour in
+                    let at = fraction(hour)
+                    if at > 0.07, at < 0.93 {
+                        Text(hour.formatted(.dateTime.hour()))
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .fixedSize()
+                            .position(x: place(at, width), y: 7)
+                    }
+                }
+            }
+            .environment(\.layoutDirection, .leftToRight)
+        }
+        .frame(height: 14)
+        .accessibilityHidden(true)
+    }
+
+    /// Left to right in reading order: the clock runs right to left in Arabic and Urdu, as the slot
+    /// scrub's columns do.
+    private func place(_ fraction: CGFloat, _ width: CGFloat) -> CGFloat {
+        (direction == .rightToLeft ? 1 - fraction : fraction) * width
+    }
+}
+
+#endif

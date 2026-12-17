@@ -480,7 +480,10 @@ struct QiraatIsnadIndexView: View {
                 }
 
                 ForEach(QiraatProfiles.masters(in: QiraatProfiles.sevenIDs + QiraatProfiles.threeIDs)) { master in
-                    Section(header: Text("\(master.id.localizedDisplay.localizedUppercase) · \(master.arabic)")) {
+                    Section(header: HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(verbatim: master.id.localizedDisplay.localizedUppercase)
+                        Text(verbatim: master.arabic).arabicName(.footnote)
+                    }) {
                         NavigationLink(destination: LazyDestination { QiraatIsnadPage(masterID: master.id) }) {
                             QiraatProfileRow(title: String(localized: "The reading of \(master.id.localizedDisplay)"), arabic: master.arabic,
                                              detail: master.city.localizedDisplay + JoinSeparator.dot + QiraatIsnad.died(master.diedAH, String(master.diedCE)), ordinal: nil, systemImage: "point.3.connected.trianglepath.dotted")
@@ -876,7 +879,7 @@ struct QiraatTreeShareCard: View {
                     .font(.title3.weight(.bold))
                     .foregroundColor(.black)
                 Text(verbatim: "شَجَرَةُ أَسَانِيدِ القِرَاءَاتِ العَشرِ")
-                    .font(.footnote)
+                    .arabicName(.footnote)
                     .foregroundColor(Color.black.opacity(0.6))
             }
             .multilineTextAlignment(.center)

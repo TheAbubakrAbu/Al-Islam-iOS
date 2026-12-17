@@ -42,6 +42,8 @@ App Store: <https://apps.apple.com/us/app/al-islam-islamic-pillars/id6449729655>
 - **Kufi Quran font (Noto Kufi Arabic)** - **The Noto Project Authors (Google)**, SIL Open Font License 1.1 (`Resources/Fonts/Kufi-OFL.txt`) - <https://fonts.google.com/noto/specimen/Noto+Kufi+Arabic>
 - **Hijazi Quran font (Al-Islam Hijazi, adapted from hijazifont)** - **Khalid Alabdullah**, CC BY-NC 4.0 (`Resources/Fonts/Hijazi-CC-BY-NC.txt`), used with the author's permission. The tashkeel, annotation marks, hamza, digits and mark positioning were added by this project (`Scripts/build_hijazi_font.py`) in three mark styles: light marks, bold marks, and dot vowels after the earliest vocalised mushafs - <https://github.com/khalidalabdullah/hijazifont>
 - **Surah (full) Quran recitations** - **MP3 Quran** - <https://mp3quran.net/eng>
+- **The Quran in other languages** (text, fetched when chosen) - the translators and publishers named in the app, through **QuranEnc.com** (Encyclopedia of the Noble Quran) - <https://quranenc.com> - and **Al Quran Cloud** - <https://alquran.cloud/api>. Shown as published, with the translator, the source and the version named beside it.
+- **Translation Audio** (a translation read aloud, streamed) - **QuranEnc.com**, **Al Quran Cloud** - <https://alquran.cloud/cdn> - and **EveryAyah** (Bosnian) - <https://everyayah.com/>
 - **Ayah-by-ayah Quran recitations** - **Al Quran** - <https://alquran.cloud/cdn>
 - **Additional ayah-by-ayah Quran recitations** - **EveryAyah** - <https://everyayah.com/>
 - **Ayah audio timings (offline ayah playback)** - **QDC audio API by Quran.com (Quran Foundation)** - <https://api-docs.quran.foundation/>

@@ -408,6 +408,9 @@ struct RiwayatDifferencesView: View {
 
                 Section(header: ArticleHeader("EACH MUSHAF’S COLOR CODE")) {
                     ArticleParagraph(verbatim: "The nineteen prints, in the classical order of their imams, each with the rules its legend box carries, in the app’s order, and the number of words it colors with each. A print marks only the rules its reading has: Qaaloon’s box has two colors, Warsh’s eight. Tap a riwayah to read about its narrator; the Legend button in the reader shows the same box, with the colors live on the page, whenever that riwayah is open.")
+                    #if os(iOS) && HAS_QURAN
+                    QiraatWindowsBlock()
+                    #endif
                     #if os(iOS)
                     RiwayahColorCodeCards(model: colorCode)
                     #else
@@ -595,47 +598,54 @@ struct RiwayahBarChart: View {
             }
             .padding(.bottom, 4)
 
-            ForEach(bars, id: \.self) { bar in
-                HStack(spacing: 8) {
-                    Text(bar.name)
-                        .font(.caption)
-                        .foregroundColor(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(width: 98, alignment: .leading)
+            VStack(alignment: .leading, spacing: 7) {
+                ForEach(bars, id: \.self) { bar in
+                    HStack(spacing: 8) {
+                        Text(bar.name)
+                            .font(.caption)
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(width: 98, alignment: .leading)
 
-                    GeometryReader { proxy in
-                        let width = proxy.size.width
-                        HStack(spacing: 0) {
-                            Rectangle()
-                                .fill(accent)
-                                .frame(width: width * CGFloat(bar.filled) / CGFloat(maximum))
-                            Rectangle()
-                                .fill(accent.opacity(0.18))
-                                .overlay(Rectangle().strokeBorder(accent, lineWidth: 1))
-                                .frame(width: width * CGFloat(bar.hollow) / CGFloat(maximum))
+                        GeometryReader { proxy in
+                            let width = proxy.size.width
+                            HStack(spacing: 0) {
+                                Rectangle()
+                                    .fill(accent)
+                                    .frame(width: width * CGFloat(bar.filled) / CGFloat(maximum))
+                                Rectangle()
+                                    .fill(accent.opacity(0.18))
+                                    .overlay(Rectangle().strokeBorder(accent, lineWidth: 1))
+                                    .frame(width: width * CGFloat(bar.hollow) / CGFloat(maximum))
+                            }
+                            .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                         }
-                        .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-                    }
-                    .frame(height: 12)
+                        .frame(height: 12)
 
-                    Text((bar.filled + bar.hollow).formatted())
-                        .font(.caption2.monospacedDigit())
-                        .foregroundColor(.secondary)
-                        .frame(width: 40, alignment: .trailing)
+                        Text((bar.filled + bar.hollow).formatted())
+                            .font(.caption2.monospacedDigit())
+                            .foregroundColor(.secondary)
+                            .frame(width: 40, alignment: .trailing)
 
-                    // Its own column, so every bar keeps one length scale.
-                    ZStack(alignment: .trailing) {
-                        if bar.beta { BetaBadge() }
+                        // Its own column, so every bar keeps one length scale.
+                        ZStack(alignment: .trailing) {
+                            if bar.beta { BetaBadge() }
+                        }
+                        .frame(width: 42, alignment: .trailing)
                     }
-                    .frame(width: 42, alignment: .trailing)
+                    .accessibilityElement(children: .ignore)
+                    // A String, not a Text of a literal: the article builder reads the chart's one Text of a
+                    // literal as its footnote (Scripts/build_islam_corpus.py, `bar_chart_notes`).
+                    .accessibilityLabel(spoken(bar))
                 }
-                .accessibilityElement(children: .ignore)
-                // A String, not a Text of a literal: the article builder reads the chart's one Text of a
-                // literal as its footnote (Scripts/build_islam_corpus.py, `bar_chart_notes`).
-                .accessibilityLabel(String(localized: "\(bar.name): \(bar.filled) filled dots, \(bar.hollow) hollow rings")
-                                    + (bar.beta ? JoinSeparator.dot + String(localized: "Beta") : ""))
             }
+            #if os(iOS)
+            // The two counts the bar shows only as lengths.
+            .dataSlotScrub(.vertical, count: bars.count, spacing: 7) { index in
+                DataCallout(nil, value: spoken(bars[index]))
+            }
+            #endif
 
             Text("Counted in the app’s texts; the twelve beta texts are machine-read, so their counts are close rather than exact.")
                 .font(.caption2)
@@ -652,6 +662,11 @@ struct RiwayahBarChart: View {
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(accent.opacity(0.18), lineWidth: 1))
         )
         .padding(.vertical, 3)
+    }
+
+    private func spoken(_ bar: RiwayahBar) -> String {
+        String(localized: "\(bar.name): \(bar.filled) filled dots, \(bar.hollow) hollow rings")
+            + (bar.beta ? JoinSeparator.dot + String(localized: "Beta") : "")
     }
 
     private func legend(filled: Bool, _ label: String) -> some View {
@@ -816,6 +831,7 @@ struct RiwayahTraitsTable: View {
                         }
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -839,7 +855,8 @@ struct RiwayahTraitsTable: View {
         }
         .padding(.vertical, 4)
         .padding(.horizontal, 4)
-        .frame(maxWidth: .infinity)
+        // One height along the row, though a long word shrinks to fit.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(differs ? accent.opacity(0.12) : Color.secondary.opacity(0.07))

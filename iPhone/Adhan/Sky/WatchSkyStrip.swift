@@ -1,236 +1,325 @@
 #if os(watchOS)
 import SwiftUI
 
-/// A one-line sky for the watch: where the sun is between today's sunrise and sunset, and tonight's moon.
+/// The watch's sky card: the countdown to the next prayer inside the day's own arc, first on the Adhan
+/// tab. It is the phone's `SkyView` cut to what a raised wrist asks for.
 ///
-/// The iPhone's `SkyView` is a 212pt canvas with a star field, a scrubbable solar arc, a gradient keyed to the
-/// current prayer, and its own countdown. None of that fits on a wrist, and most of it is not what you raise
-/// your wrist to find out. This keeps the two facts that survive the shrink - how much daylight is left, and
-/// what the moon is doing - and draws them in a single strip under the countdown.
-struct WatchSkyStrip: View {
+/// Top line: the next prayer and its time. Under it the arc, sunrise to sunset by day and sunset to
+/// sunrise by night, with the sun (or tonight's moon) where it is, a dot for each prayer, and the time
+/// left standing inside it. The line the arc stands on is the progress from this prayer to the next.
+/// The prayer it is now is the lit tile right under the card, and tonight's moon stands beside the
+/// Hijri date (`AdhanView.watchPlaceCard`), so the card says neither. Until 2026-12-15 the countdown was
+/// a card of its own under the prayer times, with the arc as a strip inside it, and neither was on the
+/// first screen; now the card and all six prayers fit on it.
+///
+/// Press and hold, then slide, to move the sun: the card names the prayer and the time under the finger
+/// and the prayer tiles follow. It is a hold because the card is now where a thumb lands to scroll the
+/// tab or turn to the next one, which the old strip's touch-down drag would have taken.
+struct WatchSkyCard: View {
+    let next: Prayer
+    let nextName: String
+    /// 0...1 through the current prayer's time, refreshed by `PrayerCountdown`.
+    let progress: Double
+
     private let settings = Settings.shared
     @ObservedObject private var adhanSettings = AdhanSettings.shared
-    @ObservedObject private var systemSettings = SystemSettings.shared
-    /// The shared scrub model (also drives the iPhone SkyView). On the watch this is a separate process, so
-    /// there is no conflict. Dragging the arc previews a time of day; `previewPrayer` is the prayer then.
+    @ObservedObject private var appearanceSettings = AppearanceSettings.shared
+    /// The shared scrub model (the phone's sky uses it too). The watch is its own process, so the two
+    /// never meet.
     @ObservedObject private var scrubber = DayScrubber.shared
 
-    /// Re-drawn every minute. The sun's position across a whole day moves far too slowly to justify anything
-    /// faster, and the watch is the last place to spend a redraw budget on invisible motion.
+    private static let arcHeight: CGFloat = WatchScreen.isNarrow ? 38 : 46
+
+    /// Re-drawn every minute: the sun crosses the card in hours, and the digits tick by themselves.
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            content(now: context.date)
+            card(now: context.date)
         }
+    }
+
+    private func card(now: Date) -> some View {
+        let shown = scrubber.scrubbedDate ?? now
+        let arc = DayArc(around: now, settings: settings)
+        let period = settings.skyPeriodName(at: shown)
+
+        return VStack(spacing: 2) {
+            titleLine
+
+            ZStack(alignment: .bottom) {
+                if let arc {
+                    SkyArc(arc: arc, date: shown)
+                        .contentShape(Rectangle())
+                        .accessibilityHidden(true)
+                }
+
+                digits(shown: shown)
+                    .padding(.bottom, 2)
+            }
+            .frame(height: Self.arcHeight)
+            .overlay {
+                if let arc { scrubSurface(arc: arc, now: now) }
+            }
+
+            progressLine
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 10)
+        .padding(.top, 6)
+        .padding(.bottom, 9)
+        .background(ground(period: period, isNight: arc?.isNight ?? false))
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .environment(\.colorScheme, .dark)
+        .animation(.easeInOut(duration: 0.15), value: scrubber.isScrubbing)
+        .animation(.easeInOut(duration: 0.4), value: period)
+    }
+
+    /// The next prayer and its time; while the sun is being moved, the prayer under the finger.
+    private var titleLine: some View {
+        let preview = scrubber.previewPrayer
+        let name = preview?.displayName ?? nextName
+        return HStack(spacing: 4) {
+            Image(systemName: (preview ?? next).image)
+                .font(.caption2.weight(.semibold))
+                .accessibilityHidden(true)
+
+            Text(name)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+
+            Spacer(minLength: 4)
+
+            Text((preview ?? next).time, style: .time)
+                .font(.caption2.monospacedDigit())
+                .opacity(0.9)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
-    private func content(now: Date) -> some View {
-        if let sunrise = prayerTime("Shurooq", on: now), let sunset = prayerTime("Maghrib", on: now) {
-            // Drag the arc to preview any daytime moment; otherwise it tracks the live sun.
-            let displayedDate = scrubber.scrubbedDate ?? now
-            let fraction = dayFraction(now: displayedDate, sunrise: sunrise, sunset: sunset)
-            let prayerDots = mandatoryPrayerFractions(on: now, sunrise: sunrise, sunset: sunset)
-            let skyPeriod = skyPeriodName(at: displayedDate, now: now)
-            let moonPhase = MoonPhase.on(displayedDate)
+    private func digits(shown: Date) -> some View {
+        Group {
+            if scrubber.isScrubbing {
+                Text(settings.formatDate(shown))
+            } else {
+                Text(next.time, style: .timer)
+            }
+        }
+        .font(.system(WatchScreen.isNarrow || scrubber.isScrubbing ? .title3 : .title2, design: .rounded).monospacedDigit().weight(.bold))
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        // Inside the arc: its two feet stay in sight beside the digits.
+        .padding(.horizontal, 20)
+        .shadow(color: .black.opacity(0.35), radius: 2, y: 1)
+    }
 
-            VStack(spacing: 3) {
-                // Only appears while scrubbing: the prayer in effect at the previewed moment, and that time.
-                // No prayer-times table - just "which prayer, and when", exactly like the iPhone sky readout.
-                if scrubber.isScrubbing {
-                    HStack(spacing: 5) {
-                        if let name = scrubber.previewPrayer?.displayName {
-                            Text(name)
-                                .font(.system(size: 11, weight: .semibold))
+    /// The arc's horizon, and how far the current prayer's time has run.
+    private var progressLine: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.24))
+                Capsule()
+                    .fill(.white)
+                    .frame(width: max(3, geo.size.width * min(max(progress, 0), 1)))
+            }
+        }
+        .frame(height: 3)
+        .accessibilityElement()
+        .accessibilityLabel("Progress until \(nextName)")
+        .accessibilityValue("\(Int((min(max(progress, 0), 1) * 100).rounded()))%")
+    }
+
+    /// The reader's own sky colours for the period the sky is really in (past Isha it is Isha's even
+    /// while a traveler's list says Maghrib/Isha), dimmed a little so white reads on a midday blue.
+    private func ground(period: String?, isNight: Bool) -> some View {
+        ZStack {
+            LinearGradient(colors: settings.skyGradientColors(forPrayer: period), startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [.black.opacity(0.12), .black.opacity(0.30)], startPoint: .top, endPoint: .bottom)
+            if isNight { NightStars() }
+        }
+    }
+
+    // MARK: Moving the sun
+
+    private func scrubSurface(arc: DayArc, now: Date) -> some View {
+        GeometryReader { geo in
+            Color.clear
+                .contentShape(Rectangle())
+                .gesture(
+                    LongPressGesture(minimumDuration: 0.2)
+                        .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .local))
+                        .onChanged { value in
+                            guard case .second(true, let drag?) = value else { return }
+                            if !scrubber.isScrubbing {
+                                settings.hapticFeedback()
+                                scrubber.begin(timeline: settings.getPrayerTimes(for: now, fullPrayers: true) ?? [])
+                            }
+                            let x = min(max(drag.location.x / max(geo.size.width, 1), 0), 1)
+                            scrubber.scrub(to: arc.date(at: x))
                         }
-                        Text(settings.formatDate(displayedDate))
-                            .font(.system(size: 11).monospacedDigit())
-                    }
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .transition(.opacity)
-                }
-
-                // The arc takes the whole width now - the moon moved to its own line below (user rule).
-                GeometryReader { geo in
-                    SunArc(fraction: fraction, color: .white, dotFractions: prayerDots)
-                        .frame(height: 22)
-                        .contentShape(Rectangle())
-                        .gesture(dragGesture(width: geo.size.width, sunrise: sunrise, sunset: sunset, now: now))
-                }
-                .frame(height: 22)
-                .frame(maxWidth: .infinity)
-
-                // The moon's own line: glyph, phase name, and how lit it is - the iPhone sky card's row.
-                HStack(spacing: 5) {
-                    MoonPhaseView(date: displayedDate, diameter: 14)
-
-                    Text(moonPhase.name)
-                        .font(.system(size: 10))
-                        .foregroundStyle(.white.opacity(0.75))
-
-                    Text("\(moonPhase.illuminationPercent)% lit")
-                        .font(.system(size: 8, weight: .medium).monospacedDigit())
-                        .foregroundStyle(.white.opacity(0.55))
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 7)
-            // The solar background the iPhone card has (user rule): the user's own sky palette, keyed to
-            // the TRUE full-set period - past Isha wears Isha's colors even while the list shows the
-            // traveling "Maghrib/Isha" pair - with the complication's legibility scrim over it.
-            .background(
-                ZStack {
-                    LinearGradient(
-                        colors: settings.skyGradientColors(forPrayer: skyPeriod),
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    LinearGradient(
-                        colors: [.black.opacity(0.10), .black.opacity(0.28)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                }
-            )
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .environment(\.colorScheme, .dark)
-            .animation(.easeInOut(duration: 0.15), value: scrubber.isScrubbing)
-            .animation(.easeInOut(duration: 0.4), value: skyPeriod)
+                        .onEnded { _ in scrubber.end() }
+                )
         }
-    }
-
-    /// The TRUE prayer period at `date`, resolved against the FULL prayer set (never the traveling
-    /// combined pairs) - what the gradient is keyed to. Before today's Fajr, the previous night's
-    /// period still holds, so the pre-dawn strip stays in Isha's colors.
-    private func skyPeriodName(at date: Date, now: Date) -> String? {
-        if let today = settings.getPrayerTimes(for: now, fullPrayers: true),
-           let current = today.last(where: { $0.time <= date }) {
-            return current.nameTransliteration
-        }
-        let calendar = Calendar.current
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
-           let previous = settings.getPrayerTimes(for: yesterday, fullPrayers: true) {
-            return previous.last(where: { $0.time <= date })?.nameTransliteration
-        }
-        return nil
-    }
-
-    /// Scrub the sun along the daylight arc: x → fraction → a time between sunrise and sunset. The scrubber's
-    /// `previewPrayer` then names the prayer in effect at that moment.
-    private func dragGesture(width: CGFloat, sunrise: Date, sunset: Date, now: Date) -> some Gesture {
-        DragGesture(minimumDistance: 0)
-            .onChanged { value in
-                if !scrubber.isScrubbing {
-                    settings.hapticFeedback()
-                    scrubber.begin(timeline: settings.getPrayerTimes(for: now, fullPrayers: true) ?? [])
-                }
-                let f = min(max(value.location.x / max(width, 1), 0), 1)
-                scrubber.scrub(to: sunrise.addingTimeInterval(f * sunset.timeIntervalSince(sunrise)))
-            }
-            .onEnded { _ in scrubber.end() }
-    }
-
-    private func prayerTime(_ name: String, on date: Date) -> Date? {
-        // The full (uncombined) list: while traveling, the filtered one has no separate Maghrib row.
-        settings.getPrayerTimes(for: date, fullPrayers: true)?
-            .first { $0.nameTransliteration == name }?
-            .time
-    }
-
-    /// The mandatory prayers as fractions along the sunrise→sunset arc - the same dots the lock-screen
-    /// Prayer Wave widget draws. Only those inside the daylight span appear: Fajr and Isha fall while the
-    /// sun is below the horizon, and clamping them onto the arc's ends would overlap Maghrib and lie about
-    /// when they are. Dhuhr (or Jumuah), Asr, and Maghrib (at the sunset end) are the ones that land here.
-    private func mandatoryPrayerFractions(on date: Date, sunrise: Date, sunset: Date) -> [Double] {
-        let span = sunset.timeIntervalSince(sunrise)
-        guard span > 0, let timeline = settings.getPrayerTimes(for: date, fullPrayers: true) else { return [] }
-        return timeline
-            .filter { Settings.adhanEligiblePrayerNames.contains($0.nameTransliteration) }
-            .map { $0.time.timeIntervalSince(sunrise) / span }
-            .filter { $0 >= 0 && $0 <= 1 }
-    }
-
-    /// 0 at sunrise, 1 at sunset. Clamped, so before dawn and after dusk the sun rests at the horizon rather
-    /// than flying off the ends of the arc.
-    private func dayFraction(now: Date, sunrise: Date, sunset: Date) -> Double {
-        let span = sunset.timeIntervalSince(sunrise)
-        guard span > 0 else { return 0 }
-        return min(max(now.timeIntervalSince(sunrise) / span, 0), 1)
+        .accessibilityHidden(true)
     }
 }
 
-/// A dashed half-arc from sunrise to sunset with the sun sitting on it, plus the horizon line beneath.
-/// The sun is colored like the iPhone sky's (warm at the horizon, near-white overhead), and each mandatory
-/// prayer inside the daylight span gets a small accent dot on the arc, mirroring the Prayer Wave widget.
-private struct SunArc: View {
-    let fraction: Double
-    let color: Color
-    let dotFractions: [Double]
+/// The half of the day a moment falls in: sunrise to sunset, or the night on either side of it.
+struct DayArc {
+    let start: Date
+    let end: Date
+    let isNight: Bool
+    /// Each obligatory prayer inside the span, 0 at its start and 1 at its end. Fajr and Isha ride the
+    /// night's arc, Dhuhr and Asr the day's.
+    let prayers: [Double]
+
+    /// nil where the day has no sunrise or sunset to hang an arc on.
+    init?(around now: Date, settings: Settings) {
+        let calendar = Calendar.current
+        func table(_ offset: Int) -> [Prayer] {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: now) else { return [] }
+            // The full list: while traveling, the combined one has no Maghrib row of its own.
+            return settings.getPrayerTimes(for: day, fullPrayers: true) ?? []
+        }
+        func time(_ name: String, in table: [Prayer]) -> Date? {
+            table.first { $0.nameTransliteration == name }?.time
+        }
+
+        let today = table(0)
+        guard let sunrise = time("Shurooq", in: today), let sunset = time("Maghrib", in: today), sunrise < sunset else { return nil }
+
+        var timeline = today
+        if now < sunrise {
+            let yesterday = table(-1)
+            guard let before = time("Maghrib", in: yesterday) else { return nil }
+            timeline += yesterday
+            (start, end, isNight) = (before, sunrise, true)
+        } else if now >= sunset {
+            let tomorrow = table(1)
+            guard let after = time("Shurooq", in: tomorrow) else { return nil }
+            timeline += tomorrow
+            (start, end, isNight) = (sunset, after, true)
+        } else {
+            (start, end, isNight) = (sunrise, sunset, false)
+        }
+
+        let span = end.timeIntervalSince(start)
+        guard span > 0 else { return nil }
+        let first = start
+        prayers = timeline
+            .filter { Settings.adhanEligiblePrayerNames.contains($0.nameTransliteration) }
+            .map { $0.time.timeIntervalSince(first) / span }
+            .filter { $0 >= 0 && $0 <= 1 }
+    }
+
+    /// Where a moment sits on the arc, resting at an end rather than flying off it.
+    func fraction(of date: Date) -> Double {
+        min(max(date.timeIntervalSince(start) / end.timeIntervalSince(start), 0), 1)
+    }
+
+    func date(at fraction: Double) -> Date {
+        start.addingTimeInterval(fraction * end.timeIntervalSince(start))
+    }
+}
+
+/// The arc itself: lit up to now and dashed after, a dot per prayer, and the sun or the moon on it.
+private struct SkyArc: View {
+    let arc: DayArc
+    let date: Date
 
     var body: some View {
         GeometryReader { geo in
-            let size = CGSize(width: geo.size.width, height: geo.size.height)
-            let sunSize: CGFloat = 6
+            // Room for the sun at the top of the arc and at either foot.
+            let frame = CGRect(x: 4, y: 5, width: geo.size.width - 8, height: geo.size.height - 5)
+            let fraction = arc.fraction(of: date)
+            let body = Self.point(at: fraction, in: frame)
 
             ZStack(alignment: .topLeading) {
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: size.height))
-                    path.addQuadCurve(
-                        to: CGPoint(x: size.width, y: size.height),
-                        control: CGPoint(x: size.width / 2, y: -size.height * 0.6)
-                    )
-                }
-                .stroke(color.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                Self.path(in: frame)
+                    .fill(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.02)],
+                                         startPoint: .top, endPoint: .bottom))
 
-                Path { path in
-                    path.move(to: CGPoint(x: 0, y: size.height))
-                    path.addLine(to: CGPoint(x: size.width, y: size.height))
-                }
-                .stroke(color.opacity(0.25), lineWidth: 0.5)
+                Self.path(in: frame)
+                    .stroke(.white.opacity(0.42), style: StrokeStyle(lineWidth: 1, lineCap: .round, dash: [1.5, 3]))
 
-                // Dots under the sun in draw order, so when the sun reaches a prayer it covers its dot.
-                ForEach(dotFractions.indices, id: \.self) { idx in
+                Self.path(in: frame)
+                    .trim(from: 0, to: fraction)
+                    .stroke(.white.opacity(0.85), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+
+                // Under the sun, so it covers a prayer's dot as it reaches it.
+                ForEach(arc.prayers.indices, id: \.self) { index in
                     Circle()
-                        .fill(color.opacity(0.9))
-                        .frame(width: 3.5, height: 3.5)
-                        .position(point(at: dotFractions[idx], in: size))
+                        .fill(.white)
+                        .frame(width: 4, height: 4)
+                        .position(Self.point(at: arc.prayers[index], in: frame))
                 }
 
-                Circle()
-                    .fill(sunColor)
-                    .frame(width: sunSize, height: sunSize)
-                    .position(point(at: fraction, in: size))
+                if arc.isNight {
+                    MoonPhaseView(date: date, diameter: 11)
+                        .position(body)
+                } else {
+                    Circle()
+                        .fill(RadialGradient(colors: [Self.sunColor(fraction).opacity(0.55), .clear],
+                                             center: .center, startRadius: 2, endRadius: 14))
+                        .frame(width: 28, height: 28)
+                        .position(body)
+                    Circle()
+                        .fill(Self.sunColor(fraction))
+                        .frame(width: 9, height: 9)
+                        .position(body)
+                }
             }
+        }
+        // Time runs left to right on the arc in every language, as it does on the phone's sky.
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private static func path(in frame: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: frame.minX, y: frame.maxY))
+            path.addQuadCurve(to: CGPoint(x: frame.maxX, y: frame.maxY), control: control(in: frame))
         }
     }
 
-    /// `SkyView.sunColor`'s formula on the arc's own elevation: 4t(1-t) is 0 at both horizon ends and 1 at
-    /// the peak, so the sun rises orange, whitens toward midday, and warms again into sunset.
-    private var sunColor: Color {
-        let t = min(max(fraction, 0), 1)
-        let elevation = 4 * t * (1 - t)
-        return Color(
-            red: 1.0,
-            green: 0.62 + 0.30 * elevation,
-            blue: 0.25 + 0.60 * elevation
-        )
+    /// A quadratic's top is halfway to its control point, so this puts the arc's top at the frame's.
+    private static func control(in frame: CGRect) -> CGPoint {
+        CGPoint(x: frame.midX, y: frame.minY - frame.height)
     }
 
-    /// The point on the quadratic Bézier at a fraction, so the sun and dots sit ON the arc rather than near it.
-    private func point(at fraction: Double, in size: CGSize) -> CGPoint {
-        let t = min(max(fraction, 0), 1)
-        let start = CGPoint(x: 0, y: size.height)
-        let control = CGPoint(x: size.width / 2, y: -size.height * 0.6)
-        let end = CGPoint(x: size.width, y: size.height)
+    private static func point(at fraction: Double, in frame: CGRect) -> CGPoint {
+        let t = min(max(fraction, 0), 1), rest = 1 - t
+        let top = control(in: frame)
+        return CGPoint(x: rest * rest * frame.minX + 2 * rest * t * top.x + t * t * frame.maxX,
+                       y: rest * rest * frame.maxY + 2 * rest * t * top.y + t * t * frame.maxY)
+    }
 
-        let mt = 1 - t
-        let x = mt * mt * start.x + 2 * mt * t * control.x + t * t * end.x
-        let y = mt * mt * start.y + 2 * mt * t * control.y + t * t * end.y
-        return CGPoint(x: x, y: y)
+    /// Orange at either horizon, near white overhead (`SkyView.sunColor`'s formula).
+    private static func sunColor(_ fraction: Double) -> Color {
+        let height = 4 * fraction * (1 - fraction)
+        return Color(red: 1, green: 0.66 + 0.28 * height, blue: 0.30 + 0.58 * height)
+    }
+}
+
+/// A handful of still stars. Nothing moves: the wrist has no redraws to spend on a twinkle.
+private struct NightStars: View {
+    private static let stars: [(x: Double, y: Double, size: Double)] = [
+        (0.05, 0.40, 1.2), (0.12, 0.13, 1.6), (0.21, 0.30, 1.0), (0.30, 0.07, 1.2), (0.42, 0.20, 0.9),
+        (0.50, 0.05, 1.4), (0.61, 0.26, 1.0), (0.70, 0.10, 1.5), (0.79, 0.34, 1.1), (0.88, 0.17, 1.2),
+        (0.95, 0.44, 1.5), (0.08, 0.66, 0.9), (0.92, 0.70, 1.0), (0.36, 0.36, 0.8),
+    ]
+
+    var body: some View {
+        Canvas { context, size in
+            for star in Self.stars {
+                let rect = CGRect(x: star.x * size.width, y: star.y * size.height, width: star.size, height: star.size)
+                context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(0.35 + star.size * 0.25)))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 #endif

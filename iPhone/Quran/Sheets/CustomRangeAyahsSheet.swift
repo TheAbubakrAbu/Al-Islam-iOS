@@ -316,6 +316,15 @@ struct CustomRangeAyahsSheet: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .leftToRightContent()
                 }
+
+                if let other = settings.otherMeaning(surah: surah.id, ayah: ayah.id) {
+                    Text(other.text)
+                        .font(.subheadline)
+                        .foregroundColor(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentDirection(of: other.text)
+                }
             }
             .padding(.vertical, 2)
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -201,8 +201,9 @@ struct AppTip: Identifiable {
         self.group = group.display
         self.systemImage = systemImage
         self.title = title.display
-        self.detail = detail.display
-        self.place = place.display
+        // A watch pairs with an iPhone only, so a line about one keeps the iPhone's name.
+        self.detail = detail.english.contains("Apple Watch") ? detail.display : detail.display.namingThisDevice
+        self.place = place.display.namingThisDevice
         self.destination = destination
         self.advanced = advanced
         self.tour = tour
@@ -412,6 +413,10 @@ enum TipCatalog {
                title: InterfaceText("Drag the sun through the day"),
                detail: InterfaceText("On the sky card, drag the sun along its arc (at night, the moon). The sky recolors, a readout names the prayer and the time at that moment, and the prayer list follows along. Let go and it returns to now."),
                place: InterfaceText("Adhan tab, with Show Sky on"), destination: .prayerPage(.sky), tour: true),
+        AppTip(id: "adhan.skyday", area: .adhan, group: InterfaceText("THE SKY"), systemImage: "arrow.up.left.and.arrow.down.right",
+               title: InterfaceText("Tap the sky to fill the screen"),
+               detail: InterfaceText("Tap anywhere on the sky card and it opens full screen. Drag across it to move through the day and the night, tap once for only the sky, and open “In Numbers” for the charts."),
+               place: InterfaceText("Adhan tab, with Show Sky on")),
         AppTip(id: "adhan.moon", area: .adhan, group: InterfaceText("THE SKY"), systemImage: "moonphase.waxing.gibbous",
                title: InterfaceText("The moon is tonight's moon"),
                detail: InterfaceText("The moon at the foot of the sky card shows the true phase and how much of it is lit. Pick another day under the prayer list and it shows that night's moon instead."),
@@ -472,7 +477,7 @@ enum TipCatalog {
 
         AppTip(id: "adhan.compass", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "location.north.line.fill",
                title: InterfaceText("Enlarge the compass"),
-               detail: InterfaceText("Tap the row with your city and the small compass to enlarge the Qiblah compass. It then shows your coordinates and elevation, and you can feel it: light taps while you are off, firmer ones as you close in, and a distinct one within five degrees. Touch and hold the row and choose View Fullscreen to see the compass full screen."),
+               detail: InterfaceText("Tap the row with your city and the small compass to enlarge the Qiblah compass. It then shows your coordinates and elevation, and you can feel it: light taps while you are off, firmer ones as you close in, and a distinct one within five degrees. Touch and hold the compass to see it full screen."),
                place: InterfaceText("Adhan tab"), tour: true),
         AppTip(id: "adhan.copy", area: .adhan, group: InterfaceText("QIBLAH AND PLACE"), systemImage: "doc.on.doc",
                title: InterfaceText("Copy where and when you are"),
@@ -771,6 +776,18 @@ enum TipCatalog {
                title: InterfaceText("Compare the riwayat"),
                detail: InterfaceText("With Comparison mode on, a riwayah picker sits above the reader's search bar, and an ayah's Compare Ayah sets the readings side by side. The Qiraat Explorer steps through every place the riwayat differ."),
                place: InterfaceText("Quran Settings, Arabic Text"), destination: .quranPage(.arabicTextMore), card: (InterfaceText("Compare Riwayat"), InterfaceText("Read the riwayat side by side and step through where they differ."))),
+        AppTip(id: "quran.qiraatnumbers", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "chart.bar.xaxis",
+               title: InterfaceText("The ten readings, drawn"),
+               detail: InterfaceText("Qiraat in Numbers shows who the ten imams and their narrators were, every place they part, who reads with whom, how they sound, and where each ends its ayahs. Slide a finger across a picture to read it, and tap to open the place, the person, or any two readings side by side."),
+               place: InterfaceText("The Quran in Numbers, at the end")),
+        AppTip(id: "quran.explorerthreads", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "point.topleft.down.to.point.bottomright.curvepath",
+               title: InterfaceText("Slide along the threads"),
+               detail: InterfaceText("In the Qiraat Explorer, slide a finger along the threads to see who reads each word and how. Letter by Letter, under them, sets the readings of a word side by side. The squares further down jump to any ayah or surah, or to the next change of one kind."),
+               place: InterfaceText("Islam tab, The 10 Qiraat")),
+        AppTip(id: "quran.madds", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "waveform.path",
+               title: InterfaceText("How long each reader holds a madd"),
+               detail: InterfaceText("The Madds of the Ten gives every reader's counts for each madd, and when Warsh stretches a long vowel after a hamzah. The Qiraat Explorer lists the madds of any ayah, word by word. Tap the heading there to fold them away."),
+               place: InterfaceText("Islam tab, The 10 Qiraat")),
         AppTip(id: "quran.bare", area: .quran, group: InterfaceText("TAJWEED AND QIRAAT"), systemImage: "textformat.abc.dottedunderline",
                title: InterfaceText("The text without its marks"),
                detail: InterfaceText("Hide Arabic Tashkeel and Hide Arabic Dots show the words the way the earliest mushafs were written, across every riwayah."),
@@ -1078,6 +1095,10 @@ enum TipCatalog {
                title: InterfaceText("A Name, full screen"),
                detail: InterfaceText("Tap a Name of Allah in the grid, or choose View Fullscreen from any row's menu, to fill the screen with it. Tap a name's number badge to favorite it, and the shuffle in the header to land on one at random."),
                place: InterfaceText("Islam tab, 99 Names of Allah"), tour: true, isAvailable: TipCatalog.outsideSimpleMode),
+        AppTip(id: "islam.pictures", area: .islam, group: InterfaceText("LEARNING"), systemImage: "chart.pie.fill",
+               title: InterfaceText("See it drawn"),
+               detail: InterfaceText("Most resources have an In Pictures row, with charts and drawings of what the page teaches and of your own practice. Touch a picture or slide across it to read any part, and tap where it says so to open that part."),
+               place: InterfaceText("Islam tab, In Pictures")),
         AppTip(id: "islam.diagrams", area: .islam, group: InterfaceText("LEARNING"), systemImage: "arrow.up.left.and.arrow.down.right",
                title: InterfaceText("Tap any diagram"),
                detail: InterfaceText("The charts and photographs in the articles open full screen with a tap. Pinch to zoom, drag to move around, and tap twice to fit."),
@@ -1118,6 +1139,10 @@ enum TipCatalog {
                title: InterfaceText("Inheritance, exactly"),
                detail: InterfaceText("The Inheritance Calculator works in exact fractions, applies \u{2018}awl and radd where the shares call for them, and names each relative who is present but does not inherit, with the reason."),
                place: InterfaceText("Islam tab, Inheritance Calculator")),
+        AppTip(id: "islam.familytree", area: .islam, group: InterfaceText("CALCULATORS AND TOOLS"), systemImage: "person.3.fill",
+               title: InterfaceText("Try a family on the tree"),
+               detail: InterfaceText("Inheritance in Pictures has a family tree: tap a relative to add one, tap again for another, and the estate divides itself each time, with the reason under it."),
+               place: InterfaceText("Islam tab, Inheritance Calculator")),
         AppTip(id: "islam.journal", area: .islam, group: InterfaceText("CALCULATORS AND TOOLS"), systemImage: "square.and.pencil",
                title: journalTitle,
                detail: journalDetail,
@@ -1130,6 +1155,14 @@ enum TipCatalog {
                title: InterfaceText("Mosques and halal food around you"),
                detail: InterfaceText("The Masjid Locator and the Halal Food Locator search near you, or wherever you move the map with Search This Area. Tap a result for directions in Maps, and touch and hold it to copy its name or address."),
                place: InterfaceText("Islam tab, Masjid Locator and Halal Food Locator")),
+        AppTip(id: "islam.radar", area: .islam, group: InterfaceText("CALCULATORS AND TOOLS"), systemImage: "scope",
+               title: InterfaceText("Which way, and how many steps"),
+               detail: InterfaceText("The round button above a locator's results places each one around you by its direction and distance. Choose one to see the walk to it in steps and minutes."),
+               place: InterfaceText("Islam tab, Masjid Locator and Halal Food Locator")),
+        AppTip(id: "islam.wallpapermaker", area: .islam, group: InterfaceText("CALCULATORS AND TOOLS"), systemImage: "photo.on.rectangle.angled",
+               title: InterfaceText("Make a wallpaper"),
+               detail: InterfaceText("Make Your Own, at the top of Islamic Wallpapers, draws a pattern in the colors you pick, with words from the Quran or a dhikr on it if you like. Adjust changes its size and its lines, and Surprise Me picks for you."),
+               place: InterfaceText("Islam tab, Islamic Wallpapers")),
         AppTip(id: "islam.wallpapers", area: .islam, group: InterfaceText("CALCULATORS AND TOOLS"), systemImage: "photo.on.rectangle",
                title: InterfaceText("Save a wallpaper"),
                detail: InterfaceText("Touch and hold a wallpaper for Save to Photos and Copy Image."),
@@ -1248,6 +1281,10 @@ enum TipCatalog {
                title: InterfaceText("Your Progress"),
                detail: InterfaceText("Your prayers, reading, dhikr, and badges in one place. Streaks forgive one missed day a month, and reading on your Apple Watch counts once it syncs. Tap a badge for what it took to earn."),
                place: InterfaceText("Settings tab, Your Progress"), tour: true),
+        AppTip(id: "app.numbers", area: .app, group: InterfaceText("YOU"), systemImage: "chart.bar.xaxis",
+               title: InterfaceText("You in Numbers"),
+               detail: InterfaceText("Your year in squares and by the moon, your days against the sky, your prayers as a wheel and as moons, the pages you have read and more, drawn from what you do in the app. Slide a finger across any picture to read it, and tap a day to see all of it. It stays on your device, and What Is Recorded at the bottom turns it off."),
+               place: InterfaceText("Settings tab, You in Numbers"), destination: .youInNumbers),
         AppTip(id: "app.aboutyou", area: .app, group: InterfaceText("YOU"), systemImage: "person.crop.circle.fill",
                title: InterfaceText("Tell the app who you are"),
                detail: InterfaceText("About You remembers whether you grew up Muslim, embraced Islam, are just getting started, or are learning about Islam, and tailors the Start Here guide on the Islam tab. It never leaves your iPhone. Replay the Welcome Tutorial, on the same page, walks the welcome again."),

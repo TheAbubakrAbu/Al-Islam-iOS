@@ -3125,7 +3125,7 @@ extension Settings {
         if announces { result.insert(0) }
 
         let minutes = self[keyPath: prefs.preMinutes]
-        if announces, minutes > 0 {
+        if announces, minutes > 0, !arePreNotificationsPaused(at: prayer.time.addingTimeInterval(-Double(minutes) * 60)) {
             result.insert(minutes)
         }
 
@@ -3135,7 +3135,10 @@ extension Settings {
             result.formUnion(naggingCascade(forCascadeBefore: prayer.nameTransliteration)
                 .filter { !isNaggingPaused(at: prayer.time.addingTimeInterval(-Double($0) * 60)) })
         }
-        return result.sorted(by: >)
+        // "Pause All" for today holds back every one of them, the adhan too (`pauseForToday`).
+        return result
+            .filter { !areNotificationsPaused(at: prayer.time.addingTimeInterval(-Double($0) * 60)) }
+            .sorted(by: >)
     }
 
     /// True when the nag cascade leading up to `prayer` on `day` already has its answer, so scheduling
@@ -3275,6 +3278,109 @@ extension Settings {
 
     func resumeNagging() {
         naggingPausedUntil = 0
+    }
+
+    // MARK: Pausing for today
+
+    /// What "Pause for Today" can quiet (Abu, 2026-12-14: "pause nagging (if on), pause pre
+    /// notifications, pause all notifications for the day"): the nags, the reminders before a
+    /// prayer, or every prayer notification (the adhans too).
+    enum NotificationPause: String, CaseIterable {
+        case nagging, preNotifications, all
+    }
+
+    /// Kept beside `naggingPausedUntil`, in the same store, but not as `@Setting`s: a pause is a moment
+    /// on this phone, never synced, and these two publish through the nagging pause's slice.
+    private static let preNotificationsPausedUntilKey = "preNotificationsPausedUntil"
+    private static let notificationsPausedUntilKey = "notificationsPausedUntil"
+
+    var preNotificationsPausedUntil: Double {
+        get { UserDefaults.standard.double(forKey: Self.preNotificationsPausedUntilKey) }
+        set { writePause(newValue, key: Self.preNotificationsPausedUntilKey) }
+    }
+
+    var notificationsPausedUntil: Double {
+        get { UserDefaults.standard.double(forKey: Self.notificationsPausedUntilKey) }
+        set { writePause(newValue, key: Self.notificationsPausedUntilKey) }
+    }
+
+    private func writePause(_ value: Double, key: String) {
+        guard UserDefaults.standard.double(forKey: key) != value else { return }
+        settingWillChange("naggingPausedUntil")
+        UserDefaults.standard.set(value, forKey: key)
+        fetchPrayerTimesDebounced(notification: true)
+    }
+
+    /// True while every prayer notification is held back at `date`.
+    func areNotificationsPaused(at date: Date) -> Bool {
+        notificationsPausedUntil > 0 && date.timeIntervalSince1970 < notificationsPausedUntil
+    }
+
+    /// True while the reminders before a prayer are held back at `date` (pausing all holds them too).
+    func arePreNotificationsPaused(at date: Date) -> Bool {
+        areNotificationsPaused(at: date)
+            || (preNotificationsPausedUntil > 0 && date.timeIntervalSince1970 < preNotificationsPausedUntil)
+    }
+
+    /// When a pause of `kind` ends, or nil when it is not paused now.
+    func pauseEnd(_ kind: NotificationPause) -> Date? {
+        let until: Double
+        switch kind {
+        case .nagging: until = naggingPausedUntil
+        case .preNotifications: until = preNotificationsPausedUntil
+        case .all: until = notificationsPausedUntil
+        }
+        guard until > Date().timeIntervalSince1970 else { return nil }
+        return Date(timeIntervalSince1970: until)
+    }
+
+    /// The pauses running now, the widest first: all, then the pre-notifications, then the nags.
+    var activePauses: [NotificationPause] {
+        [.all, .preNotifications, .nagging].filter { pauseEnd($0) != nil }
+    }
+
+    /// Where "today" ends for a pause: the first Fajr at least six hours off. Taken in the evening it
+    /// runs through the night's reminders about Isha to tomorrow's Fajr; taken after midnight it
+    /// covers the day ahead rather than ending at the dawn a few hours away.
+    func endOfTodayForPause(from now: Date = Date()) -> Date {
+        let earliest = now.addingTimeInterval(6 * 3600)
+        let calendar = Calendar.current
+        for offset in 0...2 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: now),
+                  let fajr = getPrayerTimes(for: day, fullPrayers: true)?
+                    .first(where: { $0.nameTransliteration == "Fajr" })?.time
+            else { continue }
+            if fajr > earliest { return fajr }
+        }
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? earliest
+        return max(tomorrow, earliest)
+    }
+
+    func pauseForToday(_ kind: NotificationPause) {
+        let until = endOfTodayForPause().timeIntervalSince1970
+        switch kind {
+        case .nagging: naggingPausedUntil = until
+        case .preNotifications: preNotificationsPausedUntil = until
+        case .all: notificationsPausedUntil = until
+        }
+    }
+
+    func resumePause(_ kind: NotificationPause) {
+        switch kind {
+        case .nagging: resumeNagging()
+        case .preNotifications: preNotificationsPausedUntil = 0
+        case .all: notificationsPausedUntil = 0
+        }
+    }
+
+    func resumeAllPauses() {
+        NotificationPause.allCases.forEach(resumePause)
+    }
+
+    /// True when a prayer reminder before the time is switched on for any prayer, so "Pause
+    /// Pre-Notifications" has something to pause.
+    var hasPreNotifications: Bool {
+        Self.notifTable.values.contains { self[keyPath: $0.enabled] && self[keyPath: $0.preMinutes] > 0 }
     }
 
     // MARK: Nagging: the last call's verse
@@ -3801,7 +3907,9 @@ extension Settings {
         }
 
         guard let next = candidates
-            .filter({ $0.date > now && isForegroundAdhanEligible($0.name) && !flightReplaces($0.name, at: $0.date) })
+            // Paused for today (`pauseForToday(.all)`): the app keeps as quiet as the notifications do.
+            .filter({ $0.date > now && isForegroundAdhanEligible($0.name) && !flightReplaces($0.name, at: $0.date)
+                      && !areNotificationsPaused(at: $0.date) })
             .min(by: { $0.date < $1.date })
         else { return nil }
 
@@ -3850,7 +3958,7 @@ extension Settings {
 
         guard let recent = candidates
             .filter({ $0.date <= now && now.timeIntervalSince($0.date) < window && isForegroundAdhanEligible($0.name)
-                      && !flightReplaces($0.name, at: $0.date) })
+                      && !flightReplaces($0.name, at: $0.date) && !areNotificationsPaused(at: $0.date) })
             .max(by: { $0.date < $1.date })
         else { return nil }
 
@@ -4151,6 +4259,10 @@ extension Settings {
     /// know "prayed" from "prayed late", whichever notification the button sat on.
     static let nagActionMarkPrayedIdentifier = "PRAYER_NAG_MARK_PRAYED"
     static let nagActionMarkPrayedLateIdentifier = "PRAYER_NAG_MARK_PRAYED_LATE"
+    /// The two buttons after the answers: they open the app, on the pause choices or on Notification
+    /// Settings.
+    static let pauseTodayActionIdentifier = "PRAYER_PAUSE_TODAY"
+    static let notificationSettingsActionIdentifier = "PRAYER_NOTIFICATION_SETTINGS"
 
     /// The per-prayer categories (Abu, 2026-10-19: every prayer notification, not only the nags,
     /// answers "Did you pray X?" when pressed and held). The asked prayer's tracker name follows the
@@ -5006,6 +5118,9 @@ extension Settings {
     /// go quiet. `setPrayerMark` silences the cascades it can work out from the day; the one the
     /// answered notification itself belongs to is cancelled by name, whatever day it is from.
     func answer(_ question: PrayerQuestion, mark: PrayerMark, from moment: PrayerNotificationMoment) {
+        #if os(iOS)
+        if mark.isPrayed { UsageLog.prayerMarked(question.prayerName, on: question.trackerDay) }
+        #endif
         setPrayerMark(question.prayerName, on: question.trackerDay, mark: mark)
         if moment.minutesBefore > 0 {
             cancelNagCascade(before: moment.name, at: moment.prayerTime)
@@ -5028,13 +5143,23 @@ extension Settings {
         func action(_ identifier: String, _ title: String) -> UNNotificationAction {
             UNNotificationAction(identifier: identifier, title: title, options: [])
         }
+        // After the answers, on every prayer notification (Abu, 2026-12-14: hold it down to "pause
+        // for today and change notification settings"). A notification's buttons cannot hold a
+        // menu, so "Pause for Today" opens the app on the three choices (`PauseNotificationsDialog`)
+        // and the other opens Notification Settings. Four buttons at most, which is what iOS shows.
+        let rest = [
+            UNNotificationAction(identifier: Self.pauseTodayActionIdentifier,
+                                 title: String(localized: "Pause for Today"), options: [.foreground]),
+            UNNotificationAction(identifier: Self.notificationSettingsActionIdentifier,
+                                 title: String(localized: "Notification Settings"), options: [.foreground]),
+        ]
         var categories: Set<UNNotificationCategory> = [
             UNNotificationCategory(
                 identifier: Self.nagCategoryIdentifier,
                 actions: [
                     action(Self.nagActionMarkPrayedIdentifier, String(localized: "Yes, on time")),
                     action(Self.nagActionMarkPrayedLateIdentifier, String(localized: "Yes, but late")),
-                ],
+                ] + rest,
                 intentIdentifiers: [],
                 options: []
             ),
@@ -5043,7 +5168,7 @@ extension Settings {
             let shown = customDisplayName(forPrayerKey: name) ?? name.localizedDisplay
             categories.insert(UNNotificationCategory(
                 identifier: Self.prayerCategoryIdentifier(asking: name, offersLate: false),
-                actions: [action(Self.nagActionMarkPrayedIdentifier, String(localized: "Yes, I prayed \(shown)"))],
+                actions: [action(Self.nagActionMarkPrayedIdentifier, String(localized: "Yes, I prayed \(shown)"))] + rest,
                 intentIdentifiers: [],
                 options: []
             ))
@@ -5052,7 +5177,7 @@ extension Settings {
                 actions: [
                     action(Self.nagActionMarkPrayedIdentifier, String(localized: "Prayed \(shown) on time")),
                     action(Self.nagActionMarkPrayedLateIdentifier, String(localized: "Prayed \(shown) late")),
-                ],
+                ] + rest,
                 intentIdentifiers: [],
                 options: []
             ))
@@ -5354,7 +5479,7 @@ extension Settings {
               !isTrackerExempt(on: day), !isPrayerMarked(name, on: day) else { return nil }
 
         let fireDate = prayer.time.addingTimeInterval(Double(after) * 60)
-        guard fireDate > Date(), !isNaggingPaused(at: fireDate) else { return nil }
+        guard fireDate > Date(), !isNaggingPaused(at: fireDate), !areNotificationsPaused(at: fireDate) else { return nil }
 
         // The next time on the list closes (or, for Isha, nearly closes) this prayer's window.
         let next = dayList.filter { $0.time > prayer.time }.min { $0.time < $1.time }
@@ -5838,12 +5963,21 @@ extension Settings {
 
         static func calculation(previous: String, detected: String, regionCode: String) -> AutoChangeCard {
             let place = countryName(forRegionCode: regionCode)
+            // The watch's two buttons carry the short name ("Use ISNA"): the whole name was a
+            // button three lines tall, and the message over them has just said it in full.
+            #if os(watchOS)
+            let use = PrayerCalculationCatalog.shortName(of: detected.localizedDisplay, atComma: true)
+            let keep = PrayerCalculationCatalog.shortName(of: previous.localizedDisplay, atComma: true)
+            #else
+            let use = detected.localizedDisplay
+            let keep = previous.localizedDisplay
+            #endif
             return AutoChangeCard(
                 title: String(localized: "Calculation Method Updated"),
                 message: place.map { String(localized: "Prayer times now use \(detected.localizedDisplay), the method for \($0).") }
                     ?? String(localized: "Prayer times now use \(detected.localizedDisplay) for this region."),
-                confirmTitle: String(localized: "Use \(detected.localizedDisplay)"),
-                overrideTitle: String(localized: "Keep \(previous.localizedDisplay)"))
+                confirmTitle: String(localized: "Use \(use)"),
+                overrideTitle: String(localized: "Keep \(keep)"))
         }
     }
 

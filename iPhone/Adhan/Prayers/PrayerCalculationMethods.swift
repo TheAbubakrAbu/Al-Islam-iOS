@@ -114,6 +114,20 @@ enum PrayerCalculationCatalog {
     static let muslimWorldLeagueID = "Muslim World League"
     static let customID = "Custom Angles"
 
+    /// A method's name cut to what people call it: the initials it carries in parentheses ("ISNA"),
+    /// else the words in front of the parentheses ("JAKIM", "Musulmans de France"), else the whole
+    /// name. `atComma` also drops a comma's tail ("Umm Al-Qura"), for the watch's buttons.
+    static func shortName(of name: String, atComma: Bool = false) -> String {
+        if let open = name.lastIndex(of: "("), let close = name.lastIndex(of: ")"), open < close {
+            let inside = String(name[name.index(after: open)..<close])
+            if !inside.contains(" "), inside == inside.uppercased() { return inside }
+            let head = name[..<open].trimmingCharacters(in: .whitespaces)
+            if !head.isEmpty { return head }
+        }
+        guard atComma, let comma = name.firstIndex(where: { $0 == "," || $0 == "\u{060C}" }) else { return name }
+        return name[..<comma].trimmingCharacters(in: .whitespaces)
+    }
+
     static let methods: [PrayerCalculationMethod] = [
         // MARK: Global / organizational
         PrayerCalculationMethod(

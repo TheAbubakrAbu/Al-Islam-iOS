@@ -158,6 +158,9 @@ struct SettingsSearchEntry: Identifiable {
         case appearance
         /// About You: who the reader says they are, and the Start Here guide it switches on.
         case aboutYou
+        /// You in Numbers: the person's own days in the app, drawn; and the page that says what is recorded.
+        case youInNumbers
+        case usageRecording
         /// Simple Mode's page (`SimpleModeSettingsView`), its switch over the catalog of what it hides:
         /// where its search entry, its tip and the Islam tab's "Too Much on Screen?" door land.
         case simpleMode
@@ -221,6 +224,8 @@ struct SettingsSearchEntry: Identifiable {
             case .islamSettings: return "moon.stars.fill"
             case .appearance: return "paintpalette.fill"
             case .aboutYou: return "person.crop.circle.fill"
+            case .youInNumbers: return "chart.bar.xaxis"
+            case .usageRecording: return "lock.fill"
             case .simpleMode: return "rectangle.compress.vertical"
             #if HAS_ICLOUD_BACKUP
             case .cloudBackup: return "icloud.fill"
@@ -528,6 +533,8 @@ struct SettingsView: View {
         #if DEBUG
         let _ = LaunchClock.markOnce("settings root: first body")
         #endif
+        let _ = RenderCounter.hit("SettingsView")
+        let _ = ChangePrinter.hit(Self.self)
         navigationContainer
     }
 
@@ -536,7 +543,7 @@ struct SettingsView: View {
             #if os(iOS)
             if #available(iOS 16.0, *) {
                 if usesColumnNavigation {
-                    NavigationSplitView {
+                    ListFirstSplitView {
                         settingsSplitList
                             .splitSidebarColumn()
                     } detail: {
@@ -564,10 +571,9 @@ struct SettingsView: View {
                 .navigationViewStyle(.stack)
             }
             #else
-            NavigationView {
+            WatchTabNavigation {
                 settingsList
             }
-            .navigationViewStyle(.stack)
             #endif
         }
     }
@@ -603,7 +609,7 @@ struct SettingsView: View {
         }
         #else
         List { settingsListContent(split: false) }
-            .navigationTitle("Settings")
+            .tabRootTitle("Settings")
             .applyConditionalListStyle()
         #endif
     }
@@ -662,7 +668,15 @@ struct SettingsView: View {
             // `-settingsOpen prayer|notifications|quran|hadith|appearance`: that settings page pushed on
             // launch, so a page's own search bar ("-settingsPageSearch <q>") and rows can be screenshotted.
             .debugPushDestination(isPresented: $debugOpenSettingsPage) {
-                if let destination = Self.debugSettingsPage { searchDestinationView(destination) }
+                if let destination = Self.debugSettingsPage(named: debugPushedPage) ?? Self.debugSettingsPage {
+                    searchDestinationView(destination)
+                }
+            }
+            // The walker's `settings:<page>` step: the same push mid-walk, so a page's opening can be
+            // timed (`Scripts/qa/transition-screens.txt`, the settings-pages walk).
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("AlIslamDebugSettingsOpen"))) { note in
+                debugPushedPage = note.object as? String
+                debugOpenSettingsPage = true
             }
             // `-showCredits`: the Credits sheet, presented from the root. The tap's own sheet hangs off
             // the CREDITS row, which the lazy list has not built at launch, so setting its flag showed
@@ -702,11 +716,17 @@ struct SettingsView: View {
     @State private var debugShowCredits = false
     @State private var debugOpenProfile = false
     @State private var debugOpenSettingsPage = false
+    /// The page the walker's `settings:<page>` step asked for; nil for the launch flag's page.
+    @State private var debugPushedPage: String?
 
     private static var debugCreditID: String? { launchValue("-openCredit") }
 
     private static var debugSettingsPage: SettingsSearchEntry.Destination? {
-        switch launchValue("-settingsOpen") {
+        debugSettingsPage(named: launchValue("-settingsOpen"))
+    }
+
+    private static func debugSettingsPage(named name: String?) -> SettingsSearchEntry.Destination? {
+        switch name {
         #if HAS_ADHAN
         case "prayer": return .prayerSettings
         case "prayerSky": return .prayerPage(.sky)
@@ -731,6 +751,8 @@ struct SettingsView: View {
         case "quranReadingMore": return .quranPage(.readingViewMore)
         case "quranArabicMore": return .quranPage(.arabicTextMore)
         case "quranEnglish": return .quranPage(.englishText)
+        case "quranEnglishMore": return .quranPage(.englishTranslations)
+        case "quranLanguages": return .quranPage(.otherLanguages)
         case "quranTestMode": return .quranPage(.testMode)
         case "quranFavorites": return .quranPage(.favorites)
         case "islamReminders": return .islamPage(.sunnahReminders)
@@ -745,6 +767,8 @@ struct SettingsView: View {
         case "islamAlphabet": return .islamPage(.alphabet)
         case "islamLibraries": return .islamPage(.libraries)
         case "aboutYou": return .aboutYou
+        case "youInNumbers": return .youInNumbers
+        case "usageRecording": return .usageRecording
         case "simpleMode": return .simpleMode
         case "widgets": return .widgets
         #if HAS_ICLOUD_BACKUP
@@ -862,12 +886,13 @@ struct SettingsView: View {
         generalSection(split: split)
         helpSection(split: split)
         aboutSection(split: split)
+        // The other apps close the home here; on the watch they close the About page instead, and the
+        // Islam tab has them too.
+        AlIslamAppsSection()
         #else
         appearanceSection
-        creditsSection
+        aboutSection
         #endif
-
-        AlIslamAppsSection()
     }
 
     #if os(iOS)
@@ -1082,6 +1107,10 @@ struct SettingsView: View {
     /// `chipSecondaryTint` gives the chip a SECOND colour, corner to corner - Islam Settings wears both
     /// brand colours because it is not one tab's area (see `AccentIconChip`).
     private func toolLabel(_ title: String, systemImage: String, subtitle: String? = nil, chipTint: Color? = nil, chipSecondaryTint: Color? = nil) -> some View {
+        #if os(watchOS)
+        // The door row every other watch page draws; its caption is an iPhone luxury.
+        return SettingsRowLabel(title: title, systemImage: systemImage, tint: chipTint, secondaryTint: chipSecondaryTint)
+        #else
         return HStack(spacing: 12) {
             AccentIconChip(systemImage: systemImage, tint: chipTint, secondaryTint: chipSecondaryTint)
 
@@ -1089,21 +1118,19 @@ struct SettingsView: View {
                 Text(title)
                     .foregroundColor(.primary)
 
-                // The caption column is an iPhone luxury: the 40mm screen has no room for it. Two
-                // lines where one won't hold it, rather than shrinking and then cutting ("How to add
+                // Two lines where one won't hold it, rather than shrinking and then cutting ("How to add
                 // them, every widget, and wh..." at the largest standard text size, 2026-12-10), and
                 // as many as it needs at the accessibility sizes (see `SettingsRowLabel.stacks`).
-                #if os(iOS)
                 if let subtitle {
                     Text(subtitle)
                         .font(.caption)
                         .foregroundColor(.secondary)
                         .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
                 }
-                #endif
             }
         }
         .padding(.vertical, 3)
+        #endif
     }
 
     @available(iOS 16.0, *)
@@ -1142,13 +1169,21 @@ struct SettingsView: View {
         .rowSelectionHighlight(selectedDestination == value)
     }
 
+    /// The watch's page already says Settings on the clock's line, so its first card has no header.
+    @ViewBuilder
+    private var settingsHubHeader: some View {
+        #if os(iOS)
+        SectionIconHeader(String(localized: "SETTINGS"), icon: "gearshape.fill")
+        #endif
+    }
+
     /// The four settings destinations as ONE card - the old one-row-per-section layout spent most
     /// of the screen on headers. Notifications shown on watchOS too (it supports local notifications).
     /// Each area wears its own fixed colour (`SettingsTint`: prayer yellow, Quran green, hadith blue),
     /// the iOS Settings app's grammar. Every page behind these rows carries its own search bar.
     @ViewBuilder
     private var settingsHubSection: some View {
-        Section(header: SectionIconHeader(String(localized: "SETTINGS"), icon: "gearshape.fill")) {
+        Section(header: settingsHubHeader) {
             #if HAS_ADHAN
             resourceLink(title: String(localized: "Notifications"), systemImage: "bell.badge.fill",
                          subtitle: NotificationView.doorSubtitle, tint: SettingsTint.notifications) {
@@ -1312,29 +1347,28 @@ struct SettingsView: View {
                 Text("Reset puts every setting back to its default and keeps everything you made, like bookmarks, favorites, progress and counters, and your saved location.\n\nErase removes all of that too.")
                 #endif
             }
-            // A second confirmation, because this one cannot be undone.
-            .confirmationDialog(
-                "Erase Everything?",
-                isPresented: $confirmEraseEverything,
-                titleVisibility: .visible
-            ) {
-                Button("Erase Everything", role: .destructive) {
-                    settings.hapticFeedback()
-                    withAnimation {
-                        settings.resetAllSettings(keepingContent: false)
-                    }
+            // The second confirmation, and a held one, because nothing brings this back.
+            .holdToConfirm(String(localized: "Erase Everything?"), isPresented: $confirmEraseEverything,
+                           action: String(localized: "Erase Everything"), message: eraseEverythingMessage) {
+                // Everything means everything: an Undo still on offer would put one thing back.
+                AppNotice.shared.dismiss()
+                withAnimation {
+                    settings.resetAllSettings(keepingContent: false)
                 }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                #if HAS_ICLOUD_BACKUP
-                Text("This deletes everything you made on this \(CloudDevice.kind): \(ContentCategory.listSentence), plus your search history and saved locations. The app is left as it was on a fresh install, and this \(CloudDevice.kind) forgets its iCloud Backup profile (the backup already in iCloud stays until you delete it there). This cannot be undone.")
-                #else
-                Text("This deletes everything you made on this device, like bookmarks, favorites, progress and counters, plus your search history and saved locations. The app is left as it was on a fresh install. This cannot be undone.")
-                #endif
             }
         }
         #endif
     }
+
+    #if os(iOS)
+    private var eraseEverythingMessage: String {
+        #if HAS_ICLOUD_BACKUP
+        String(localized: "This deletes everything you made on this \(CloudDevice.kind): \(ContentCategory.listSentence), plus your search history and saved locations. The app is left as it was on a fresh install, and this \(CloudDevice.kind) forgets its iCloud Backup profile (the backup already in iCloud stays until you delete it there). This cannot be undone.")
+        #else
+        String(localized: "This deletes everything you made on this device, like bookmarks, favorites, progress and counters, plus your search history and saved locations. The app is left as it was on a fresh install. This cannot be undone.")
+        #endif
+    }
+    #endif
 
     #if !os(iOS)
     /// The watch's theme and accent, on its one list: the phone's are behind GENERAL's Appearance door.
@@ -1345,24 +1379,18 @@ struct SettingsView: View {
     }
     #endif
 
-    /// The row `-scrollToCredits` (DEBUG) scrolls to: About Al-Islam on the phone's ABOUT card, the
-    /// credits on the watch.
+    #if os(iOS)
+    /// The row `-scrollToCredits` (DEBUG) scrolls to: About Al-Islam on the ABOUT card.
     static let creditsAnchor = "settings-credits"
-
-    #if !os(iOS)
-    /// The watch's CREDITS: who made it, the website and the address, and the version. The phone moved
-    /// all of this behind ABOUT's About Al-Islam door (Settings Redesign Design.md, section 5), where the
-    /// review, App Settings and What's New rows of this section went too.
-    private var creditsSection: some View {
-        Section(header: SectionIconHeader(String(localized: "CREDITS"), icon: "scroll.fill")) {
-            Text(String(localized: "Made by Abubakr Elmallah, who was a 17-year-old high school student when this app was made.\n\nSpecial thanks to my parents and to Mr. Joe Silvey, my English teacher and Muslim Student Association Advisor.").localizedDigits)
-                .font(.footnote)
-                .foregroundColor(.primary)
-                .id(Self.creditsAnchor)
-            websiteRow
-            contactRow
-            VersionNumber(width: glyphWidth)
-                .font(.subheadline)
+    #else
+    /// The watch's ABOUT: one door, as on the phone. The credits, the two addresses, the version and the
+    /// other apps were drawn in full here until 2026-12-15, two screens of reading under three doors.
+    private var aboutSection: some View {
+        Section {
+            resourceLink(title: String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"),
+                         systemImage: "scroll.fill", tint: SettingsTint.credits) {
+                WatchAboutView()
+            }
         }
     }
     #endif
@@ -1397,7 +1425,7 @@ struct SettingsView: View {
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = "itms-apps://itunes.apple.com/app/id\(AppIdentifiers.appStoreID)?action=write-review"
+                AppClipboard.copy("itms-apps://itunes.apple.com/app/id\(AppIdentifiers.appStoreID)?action=write-review")
             } label: {
                 HStack {
                     Image(systemName: "doc.on.doc")
@@ -1419,28 +1447,6 @@ struct SettingsView: View {
         }
         #endif
     }
-
-    #if !os(iOS)
-    /// The watch's credits lines: no "Website:" or "Contact:" label column, which the 40mm screen has no
-    /// room for, and the URL and the address name themselves.
-    private var websiteRow: some View {
-        Group {
-            if let url = URL(string: "https://abubakrelmallah.com/") {
-                Link("abubakrelmallah.com", destination: url)
-                    .font(.subheadline)
-                    .foregroundColor(settings.accentColor.color)
-                    .multilineTextAlignment(.leading)
-            }
-        }
-    }
-
-    private var contactRow: some View {
-        Text("contact@abubakrelmallah.com")
-            .font(.subheadline)
-            .foregroundColor(settings.accentColor.color)
-            .multilineTextAlignment(.leading)
-    }
-    #endif
 
     #if os(iOS)
     private func leaveReview() {
@@ -1466,26 +1472,74 @@ struct SettingsView: View {
     }
     #endif
 
-    #if !os(iOS)
-    /// The version line's label column on the watch's CREDITS.
-    private func columnWidth(for textStyle: UIFont.TextStyle, extra: CGFloat = 4, sample: String? = nil, fontName: String? = nil) -> CGFloat {
-        let sampleString = (sample ?? "M") as NSString
-        let font: UIFont
-
-        if let fontName = fontName, let customFont = UIFont(name: fontName, size: UIFont.preferredFont(forTextStyle: textStyle).pointSize) {
-            font = customFont
-        } else {
-            font = UIFont.preferredFont(forTextStyle: textStyle)
-        }
-
-        return ceil(sampleString.size(withAttributes: [.font: font]).width) + extra
-    }
-
-    private var glyphWidth: CGFloat {
-        columnWidth(for: .subheadline, extra: 0, sample: String(localized: "Contact: "))
-    }
-    #endif
 }
+
+#if os(watchOS)
+/// The watch's About page: the app's picture and version, who made it, how to reach him, and the other
+/// apps. What the phone keeps behind the same door, without its lists of sources and licenses.
+private struct WatchAboutView: View {
+    @Environment(\.appearance) private var appearance
+
+    private var version: String {
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0").localizedDigits
+    }
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 10) {
+                    Image("\(AppIdentifiers.appName) Tile")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 42, height: 42)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .accessibilityHidden(true)
+
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(AppIdentifiers.displayName)
+                            .font(.headline)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        Text("Version \(version)")
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.horizontal, 6)
+                .accessibilityElement(children: .combine)
+                .watchBareRow(vertical: 2)
+            }
+
+            Section {
+                Text(String(localized: "Made by Abubakr Elmallah, who was a 17-year-old high school student when this app was made.\n\nSpecial thanks to my parents and to Mr. Joe Silvey, my English teacher and Muslim Student Association Advisor.").localizedDigits)
+                    .font(.footnote)
+                    .foregroundColor(.primary)
+            }
+
+            // No "Website:" or "Contact:" labels: the two addresses name themselves. One line each,
+            // a little smaller on the narrow faces, where the second broke in the middle of its name.
+            Section {
+                address("abubakrelmallah.com")
+                address("contact@abubakrelmallah.com")
+            }
+
+            AlIslamAppsSection()
+        }
+        .navigationTitle(String(localized: "about.app", defaultValue: "About \(AppIdentifiers.displayName)"))
+        .applyConditionalListStyle()
+    }
+
+    private func address(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.footnote)
+            .foregroundColor(appearance.accent)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+#endif
 
 #if os(iOS)
 /// The appearance section as its own pushable screen - search results need a destination, and the
@@ -1796,10 +1850,10 @@ struct AppearancePageView: View {
         // A row each (2026-11-25, Design Grammar section 3): a switch and the switch that hangs
         // under it shared one row here and under Show Liquid Glass, so no line ran between them.
         Section {
-            SettingsToggle(String(localized: "Top Accent Glow"), caption: String(localized: "A soft wash of your accent atop each screen"), isOn: $appearanceSettings.showAccentGlow)
+            SettingsPictureToggle(String(localized: "Top Accent Glow"), caption: String(localized: "A soft wash of your accent atop each screen"), isOn: $appearanceSettings.showAccentGlow, picture: .accentGlow)
 
             if settings.showAccentGlow {
-                SettingsToggle(String(localized: "Al-Islam Glow"), caption: String(localized: "Al-Islam's yellow and green instead"), isOn: $appearanceSettings.alIslamGlow)
+                SettingsPictureToggle(String(localized: "Al-Islam Glow"), caption: String(localized: "Al-Islam's yellow and green instead"), isOn: $appearanceSettings.alIslamGlow, picture: .alIslamGlow)
                 .settingsDependent()
             }
         } header: {
@@ -1825,7 +1879,7 @@ struct AppearancePageView: View {
 
         Section {
             if #available(iOS 26.0, *) {
-                SettingsToggle(String(localized: "Show Liquid Glass"), caption: String(localized: "Off: the faster Classic Look from before iOS 26"), isOn: $appearanceSettings.showLiquidGlass)
+                SettingsPictureToggle(String(localized: "Show Liquid Glass"), caption: String(localized: "Off: the faster Classic Look from before iOS 26"), isOn: $appearanceSettings.showLiquidGlass, picture: .liquidGlass)
 
                 if settings.showLiquidGlass {
                     SettingsToggle(String(localized: "Automatically in Low Power Mode"), caption: String(localized: "Off while Low Power Mode is on"), isOn: $appearanceSettings.classicLookInLowPower)
@@ -1837,7 +1891,7 @@ struct AppearancePageView: View {
             // under the navigation bar, in two switches (Abu, 2026-11-30: "for right hand rail maybe
             // lets turn it off by default for everything except juz"): the Quran tab's 1 to 30, on
             // by default, here; every other list's, off by default, under More Options.
-            SettingsToggle(String(localized: "Show Juz Numbers"), caption: String(localized: "Jump to a juz from the Quran tab's edge"), isOn: $systemSettings.showJuzRail)
+            SettingsPictureToggle(String(localized: "Show Juz Numbers"), caption: String(localized: "Jump to a juz from the Quran tab's edge"), isOn: $systemSettings.showJuzRail, picture: .juzNumbers)
         } header: {
             Text("HOW IT LOOKS")
         }
@@ -1874,9 +1928,9 @@ struct AppearancePageView: View {
     @ViewBuilder
     private var lookAndFeelMoreSections: some View {
         Section {
-            SettingsToggle(String(localized: "Default List View"), caption: String(localized: "Shows lists as rows in rounded cards, Apple's standard look, instead of rows that run edge to edge."), isOn: $appearanceSettings.defaultView)
+            SettingsPictureToggle(String(localized: "Default List View"), caption: String(localized: "Shows lists as rows in rounded cards, Apple's standard look, instead of rows that run edge to edge."), isOn: $appearanceSettings.defaultView, picture: .roundedLists)
 
-            SettingsToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Numbers down the right edge of long lists, like ayahs, hadiths and chapters, to jump through them."), isOn: $systemSettings.showJumpRail)
+            SettingsPictureToggle(String(localized: "Show Side Numbers"), caption: String(localized: "Numbers down the right edge of long lists, like ayahs, hadiths and chapters, to jump through them."), isOn: $systemSettings.showJumpRail, picture: .sideNumbers)
         } header: {
             Text("LISTS")
         }
@@ -1887,7 +1941,7 @@ struct AppearancePageView: View {
         if #available(iOS 26.0, *) {
             if settings.showLiquidGlass {
                 Section {
-                    SettingsToggle(String(localized: "Liquid Glass Everywhere"), caption: String(localized: "Puts the glass on the tiles, cards and small buttons too, not only on the bars that float."), isOn: $appearanceSettings.liquidGlassEverywhere)
+                    SettingsPictureToggle(String(localized: "Liquid Glass Everywhere"), caption: String(localized: "Puts the glass on the tiles, cards and small buttons too, not only on the bars that float."), isOn: $appearanceSettings.liquidGlassEverywhere, picture: .glassEverywhere)
                 } header: {
                     Text("LIQUID GLASS")
                 }
@@ -1950,10 +2004,12 @@ struct SettingsAppearanceView: View {
     // Accent-swatch grid metrics. The watch gets fewer, smaller swatches with tighter gutters so each circle
     // actually FITS its column (see the note on the grid below); the phone keeps the roomier original.
     #if os(watchOS)
-    private static let swatchColumns = 4
+    // Two rows of six on the wide faces, three of four on the narrow ones, where six would put a
+    // finger on two colors at once.
+    private static let swatchColumns = WatchScreen.isNarrow ? 4 : 6
     private static let swatchDiameter: CGFloat = 22
-    private static let swatchSpacing: CGFloat = 6
-    private static let swatchGridVerticalPadding: CGFloat = 4
+    private static let swatchSpacing: CGFloat = 4
+    private static let swatchGridVerticalPadding: CGFloat = 2
     private static let swatchGridMaxWidth: CGFloat = .infinity
     #else
     private static let swatchColumns = 4
@@ -1974,6 +2030,11 @@ struct SettingsAppearanceView: View {
                 Circle()
                     .stroke(settings.accentColor == accentColor ? Color.primary : Color.clear, lineWidth: 2)
             )
+            #if os(watchOS)
+            // The whole cell takes the tap, not the dot alone.
+            .frame(maxWidth: .infinity, minHeight: 30)
+            .contentShape(Rectangle())
+            #endif
             .accessibilityLabel(accentColor.displayName)
             // A tap gesture, not a Button: VoiceOver heard "Green" with no word that it is a button
             // or that it is the accent in use.
@@ -2130,6 +2191,7 @@ struct SettingsGridTile: View {
             .contentSurface(clear: true, rectangle: true)
         }
         .buttonStyle(.plain)
+        .pointerHighlight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(caption.map { "\(title). \($0)" } ?? title)
         .accessibilityAddTraits(.isButton)
@@ -2176,6 +2238,7 @@ struct SettingsGridBanner: View {
             .contentSurface(clear: true, rectangle: true)
         }
         .buttonStyle(.plain)
+        .pointerHighlight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(caption.map { "\(title). \($0)" } ?? title)
         .accessibilityAddTraits(.isButton)
@@ -2238,6 +2301,8 @@ struct ProfileTilesSection: View {
         #if HAS_ICLOUD_BACKUP
         case cloudBackup
         #endif
+        /// The card under the tiles (2026-12-15).
+        case numbers
 
         var id: String { rawValue }
 
@@ -2249,6 +2314,7 @@ struct ProfileTilesSection: View {
             #if HAS_ICLOUD_BACKUP
             case .cloudBackup: CloudBackupSettingsView()
             #endif
+            case .numbers: YouInNumbersView()
             }
         }
     }
@@ -2321,15 +2387,23 @@ struct ProfileTilesSection: View {
                     }
                     .tint(settings.accentColor.color)
                 }
+                NavigationLink(destination: LazyDestination { Door.numbers.destination }) {
+                    YouInNumbersCard(isRow: true)
+                }
+                .tint(settings.accentColor.color)
             } else {
                 // `.center`, not `.top`, so each tile's `maxHeight: .infinity` stretches it to the
                 // tallest: "Learning about Islam" wraps to two lines and "Off" does not, and three
                 // cards of three different heights read as a layout bug. The grid mode's row: at the
                 // accessibility sizes the three stack, where three across cut "Your Progr...".
-                SettingsGridTileRow {
-                    ForEach(tiles, id: \.door.id) { tile in
-                        profileTile(tile)
+                // The week's card under them in the same row of the list: one personal block.
+                VStack(spacing: 8) {
+                    SettingsGridTileRow {
+                        ForEach(tiles, id: \.door.id) { tile in
+                            profileTile(tile)
+                        }
                     }
+                    YouInNumbersCard { open(.numbers) }
                 }
                 .padding(.vertical, 1)
             }

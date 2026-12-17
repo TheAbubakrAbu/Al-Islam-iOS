@@ -188,7 +188,7 @@ struct HadithChainSheet: View {
                                 SectionPillHeader(title: String(localized: "Chain of Narrators").localizedUppercase,
                                                   count: Self.narratorCount(chain))
                             } footer: {
-                                Text("Read from this narration's own Arabic: each narrator as it names him, and above him the word by which he received it from the one above (حدثنا، أخبرنا، عن، سمعت). The English under each name is a transliteration made ahead of time, and under each word its meaning. Where the collector gives it by more than one road, the roads are drawn side by side below the narrator where they meet. Tap a narrator to see every narration that names him.")
+                                QuotedArabicText(String(localized: "Read from this narration's own Arabic: each narrator as it names him, and above him the word by which he received it from the one above (حدثنا، أخبرنا، عن، سمعت). The English under each name is a transliteration made ahead of time, and under each word its meaning. Where the collector gives it by more than one road, the roads are drawn side by side below the narrator where they meet. Tap a narrator to see every narration that names him."), .footnote)
                             }
                         } else if page.carried == nil {
                             Section {
@@ -315,6 +315,8 @@ struct HadithChainSheet: View {
         // A sheet's screens end ABOVE their bottom bars (`AdaptiveSafeArea`): a narrator's page
         // pushed here carries a search bar, and without this its rows ran under the field.
         .environment(\.nowPlayingInSheet, true)
+        // A stack of its own: opened from a narrator's page, it still leads to that narrator.
+        .openScreenRoot()
         .hadithOpenInBook(dismiss: dismiss)
     }
 }

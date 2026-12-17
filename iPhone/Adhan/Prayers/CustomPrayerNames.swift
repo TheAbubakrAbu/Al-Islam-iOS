@@ -19,7 +19,7 @@ struct CustomPrayerNamesSection: View {
     }
 
     var body: some View {
-        Section(header: Text("CUSTOM PRAYER NAMES"),
+        Section(header: sectionHeader,
                 footer: Text("Renaming a prayer only changes how it is displayed: in the app, its notifications, the widgets and on your Apple Watch. Leave a field blank to use the default spelling.")) {
             ForEach(Settings.renameablePrayerNames, id: \.self) { prayer in
                 row(for: prayer)
@@ -42,16 +42,31 @@ struct CustomPrayerNamesSection: View {
         }
     }
 
+    /// The watch's page already says it on the line above.
+    @ViewBuilder
+    private var sectionHeader: some View {
+        #if !os(watchOS)
+        Text("CUSTOM PRAYER NAMES")
+        #endif
+    }
+
+    /// The name beside its field. The watch draws every field on a platter of its own, a card inside the
+    /// row's card, so there the field is the row: its placeholder is the prayer's name, which moves to the
+    /// trailing end once another is typed over it.
     private func row(for prayer: String) -> some View {
         HStack {
+            #if !os(watchOS)
             Text(prayer.localizedDisplay)
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .frame(width: 84, alignment: .leading)
+            #endif
 
             TextField(prayer.localizedDisplay, text: draft(for: prayer))
+                #if !os(watchOS)
                 .font(.subheadline)
                 .multilineTextAlignment(.trailing)
+                #endif
                 .autocorrectionDisabled()
                 .focused($focusedPrayer, equals: prayer)
                 .submitLabel(.done)
@@ -60,6 +75,19 @@ struct CustomPrayerNamesSection: View {
                 .textInputAutocapitalization(.words)
                 #endif
         }
+        #if os(watchOS)
+        .overlay(alignment: .trailing) {
+            if settings.customPrayerName(for: prayer) != nil {
+                Text(prayer.localizedDisplay)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .padding(.trailing, 10)
+                    .allowsHitTesting(false)
+            }
+        }
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
+        #endif
         .onChange(of: focusedPrayer) { newFocus in
             // Committing when focus *leaves* this row covers tapping another field or dismissing the keyboard,
             // neither of which fires onSubmit.

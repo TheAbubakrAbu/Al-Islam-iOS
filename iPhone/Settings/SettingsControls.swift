@@ -86,7 +86,7 @@ struct SettingsControlLabel: View {
     @Environment(\.appearance) private var appearance
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: WatchMetric.pick(12, watch: 7)) {
             if let systemImage {
                 if let chipTint {
                     AccentIconChip(systemImage: systemImage, tint: chipTint, secondaryTint: chipSecondaryTint)
@@ -94,7 +94,7 @@ struct SettingsControlLabel: View {
                 } else {
                     Image(systemName: systemImage)
                         .foregroundColor(appearance.accent)
-                        .frame(width: 22, alignment: .center)
+                        .frame(width: WatchMetric.pick(22, watch: 18), alignment: .center)
                         .accessibilityHidden(true)
                 }
             }
@@ -111,7 +111,57 @@ struct SettingsControlLabel: View {
                 #endif
             }
         }
-        .padding(.vertical, caption == nil ? 0 : 3)
+        .padding(.vertical, caption == nil ? 0 : WatchMetric.pick(3, watch: 0))
+    }
+}
+
+extension Text {
+    /// A section header the wrist does without: one that repeats the page's title, which stands right
+    /// above it there ("NAGGING MODE" on Nagging Mode), or the one row under it ("RECITER" over Choose
+    /// Reciter). The phone draws it as it always did.
+    @ViewBuilder
+    func phoneHeader() -> some View {
+        #if os(iOS)
+        self
+        #endif
+    }
+}
+
+/// A stepper's label: what is being set, and its value. One line on the phone, the value trailing. On
+/// the wrist the two stack between the system's minus and plus, which leave some sixty points for them:
+/// the phone's line wrapped to one letter a line there, and "Remind Before" ran five screens (2026-12-15).
+struct SettingsStepperLabel: View {
+    let title: String
+    let value: String
+
+    @Environment(\.appearance) private var appearance
+
+    var body: some View {
+        #if os(watchOS)
+        VStack(spacing: 0) {
+            Text(title)
+                .font(.footnote)
+                .foregroundColor(.primary)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.75)
+            Text(value)
+                .font(.footnote.weight(.semibold))
+                .foregroundColor(appearance.accent)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
+        }
+        .frame(maxWidth: .infinity)
+        #else
+        HStack {
+            Text(title)
+            Spacer()
+            Text(value)
+                .foregroundColor(appearance.accent)
+                .monospacedDigit()
+        }
+        #endif
     }
 }
 
@@ -125,8 +175,8 @@ struct SettingsCaption: View {
     }
 
     var body: some View {
-        Text(text.localizedDigits)
-            .font(.caption)
+        // Under the row's own size on the wrist too, where `.caption` is a step over it.
+        QuotedArabicText(text.localizedDigits, WatchMetric.pick(Font.TextStyle.caption, watch: .footnote))
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -394,8 +444,6 @@ struct SettingsPreviewTiles<Value: Hashable>: View {
     let size: CGFloat
     let choose: ((Value) -> Void)?
 
-    @Environment(\.appearance) private var appearance
-
     init(_ samples: [SettingsPreviewSample<Value>], selected: Value, size: CGFloat = 28,
          choose: @escaping (Value) -> Void) {
         self.samples = samples
@@ -412,8 +460,59 @@ struct SettingsPreviewTiles<Value: Hashable>: View {
     }
 
     var body: some View {
+        SettingsChoiceTiles(samples.map { .init($0.value, $0.label) }, selected: selected, choose: choose) { value in
+            if let sample = samples.first(where: { $0.value == value }) {
+                Text(sample.text)
+                    .font(Font.arabic(sample.fontName, size: size))
+                    .multilineTextAlignment(.center)
+                    .environment(\.layoutDirection, .rightToLeft)
+                    .arabicFontDesign(custom: sample.fontName != Settings.systemArabicFontName)
+            }
+        }
+    }
+}
+
+/// The tiles every settings preview is drawn in, whatever each one shows: a word as one choice writes
+/// it (`SettingsPreviewTiles`), or a small picture of the screen it changes (SettingsPictures.swift,
+/// Abu, 2026-12-14: "make sure we have previews for all relevant settings"). Off and On, or the two,
+/// three or four choices of one setting, side by side, each over its name; a longer set takes rows of
+/// `columns`.
+///
+/// With `choose` the tiles ARE the control: a tap picks one, with the haptic and the page animation,
+/// and the chosen one wears an accent ring and a checkmark. Without it they illustrate the switch
+/// above them: no ring, no tap, and VoiceOver skips them.
+struct SettingsChoiceTiles<Value: Hashable, Picture: View>: View {
+    struct Choice: Identifiable {
+        let value: Value
+        let label: String
+        var id: Value { value }
+
+        init(_ value: Value, _ label: String) {
+            self.value = value
+            self.label = label
+        }
+    }
+
+    let choices: [Choice]
+    let selected: Value?
+    let columns: Int
+    let choose: ((Value) -> Void)?
+    @ViewBuilder let picture: (Value) -> Picture
+
+    @Environment(\.appearance) private var appearance
+
+    init(_ choices: [Choice], selected: Value? = nil, columns: Int? = nil, choose: ((Value) -> Void)? = nil,
+         @ViewBuilder picture: @escaping (Value) -> Picture) {
+        self.choices = choices
+        self.selected = selected
+        self.columns = max(columns ?? choices.count, 1)
+        self.choose = choose
+        self.picture = picture
+    }
+
+    var body: some View {
         ShrinkTogether {
-            SummaryTileGrid(columns: max(samples.count, 1), spacing: 10, alignment: .top) { tiles }
+            SummaryTileGrid(columns: columns, spacing: 10, alignment: .top) { tiles }
         } fallback: {
             VStack(spacing: 8) { tiles }
         }
@@ -423,33 +522,29 @@ struct SettingsPreviewTiles<Value: Hashable>: View {
 
     @ViewBuilder
     private var tiles: some View {
-        ForEach(samples) { sample in
+        ForEach(choices) { choice in
             if let choose {
                 Button {
-                    guard sample.value != selected else { return }
+                    guard choice.value != selected else { return }
                     Settings.shared.hapticFeedback()
-                    withSettingsPageAnimation { choose(sample.value) }
+                    withSettingsPageAnimation { choose(choice.value) }
                 } label: {
-                    tile(sample)
+                    tile(choice)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(sample.label)
-                .accessibilityAddTraits(sample.value == selected ? .isSelected : [])
+                .accessibilityLabel(choice.label)
+                .accessibilityAddTraits(choice.value == selected ? .isSelected : [])
             } else {
-                tile(sample)
+                tile(choice)
             }
         }
     }
 
-    private func tile(_ sample: SettingsPreviewSample<Value>) -> some View {
-        let isChosen = choose != nil && sample.value == selected
+    private func tile(_ choice: Choice) -> some View {
+        let isChosen = choose != nil && choice.value == selected
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         return VStack(spacing: 6) {
-            Text(sample.text)
-                .font(Font.arabic(sample.fontName, size: size))
-                .multilineTextAlignment(.center)
-                .environment(\.layoutDirection, .rightToLeft)
-                .arabicFontDesign(custom: sample.fontName != Settings.systemArabicFontName)
+            picture(choice.value)
                 .frame(maxWidth: .infinity)
 
             HStack(spacing: 4) {
@@ -457,13 +552,13 @@ struct SettingsPreviewTiles<Value: Hashable>: View {
                     Image(systemName: "checkmark.circle.fill")
                         .accessibilityHidden(true)
                 }
-                Text(sample.label.localizedDigits)
+                Text(choice.label.localizedDigits)
                     .multilineTextAlignment(.center)
             }
             .font(.caption)
             .foregroundColor(isChosen ? appearance.accent : .secondary)
-            // The name wraps rather than widening its tile: the Arabic decides whether the tiles fit
-            // side by side, so "Follow the Print" takes two lines instead of stacking all three.
+            // The name wraps rather than widening its tile: what is drawn above it decides whether the
+            // tiles fit side by side, so "Follow the Print" takes two lines instead of stacking all three.
             .frame(idealWidth: 64)
         }
         .padding(.vertical, 10)
@@ -664,8 +759,18 @@ struct FontSizeSlider: View {
                 .dynamicTypeSize(sampleTypeSize(shown))
         } else {
             Text(sample)
-                .font(font(size: shown))
+                .font(font(size: shown * Self.sampleScale(arabic: fontName != nil)))
         }
+    }
+
+    /// The reader draws the synced sizes a step smaller on the wrist (`WatchScreen.arabicScale`), so the
+    /// sample does too: it shows what the reader will.
+    private static func sampleScale(arabic: Bool) -> Double {
+        #if os(watchOS)
+        return Double(arabic ? WatchScreen.arabicScale : WatchScreen.englishScale)
+        #else
+        return 1
+        #endif
     }
 
     /// The body style in `fontName`, scaling with Dynamic Type. The Basic sentinel is the rounded
@@ -858,6 +963,9 @@ struct HadithReadingPreview: View {
     @AppStorage("hadithChapterSearchCompact") private var compactReading = false
     var arabicSize: Double? = nil
     var englishSize: Double? = nil
+    /// The chapter heading the hadith stands under, over it, as the chapter reader draws it: on
+    /// Reading View, whose switches it answers to. The size pages are about the hadith's own text.
+    var showsHeading = false
 
     #if HAS_HADITH
     /// The hadith from the bundled pack, looked up once. Nil only if the pack cannot be opened, and
@@ -868,19 +976,28 @@ struct HadithReadingPreview: View {
               let hadith = data.hadith(referenced: 13) else { return nil }
         return (book, hadith)
     }()
+    /// The headings that stand above it in its book.
+    private static let sampleHeadings: [HadithChapterHeadingIndex.Heading] = sample.flatMap { sample in
+        HadithChapterHeadingIndex.shared.heading(slug: sample.book.slug, row: sample.hadith.row).map { [$0] }
+    } ?? []
     #endif
 
     var body: some View {
         #if HAS_HADITH
         if let sample = Self.sample {
-            HadithRow(
-                book: sample.book,
-                hadith: sample.hadith,
-                dense: compactReading,
-                showsChapterPosition: true,
-                preview: ReaderRowPreview(arabicSize: arabicSize, englishSize: englishSize)
-            )
-            .equatable()
+            VStack(spacing: 10) {
+                if showsHeading, settings.showHadithChapterHeadings {
+                    HadithChapterHeadingStack(headings: Self.sampleHeadings, dense: compactReading)
+                }
+                HadithRow(
+                    book: sample.book,
+                    hadith: sample.hadith,
+                    dense: compactReading,
+                    showsChapterPosition: true,
+                    preview: ReaderRowPreview(arabicSize: arabicSize, englishSize: englishSize)
+                )
+                .equatable()
+            }
             .allowsHitTesting(false)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("Preview of a hadith")

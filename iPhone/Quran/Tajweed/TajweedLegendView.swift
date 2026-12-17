@@ -164,15 +164,13 @@ struct TajweedLegendView: View {
             }
 
             if #available(iOS 16.0, *) {
-                Text(entry.shortDescription)
-                    .font(.caption)
+                QuotedArabicText(entry.shortDescription, .caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2, reservesSpace: true)
                     .lineSpacing(1)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(entry.shortDescription)
-                    .font(.caption)
+                QuotedArabicText(entry.shortDescription, .caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .lineSpacing(1)
@@ -259,15 +257,13 @@ struct TajweedLegendView: View {
             countBadge(item)
 
             if #available(iOS 16.0, *) {
-                Text(item.shortDescription)
-                    .font(.caption)
+                QuotedArabicText(item.shortDescription, .caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2 ,reservesSpace: true)
                     .lineSpacing(1)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text(item.shortDescription)
-                    .font(.caption)
+                QuotedArabicText(item.shortDescription, .caption)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
                     .lineSpacing(1)
@@ -476,9 +472,15 @@ struct TajweedLegendView: View {
         LazyVStack(alignment: .leading, spacing: 14) {
             ForEach(Self.compareQiraahGroups) { group in
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(AppLanguage.isArabicScript ? group.teacherArabic : "\(group.teacher.localizedUppercase) - \(group.teacherArabic)")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                    Group {
+                        if AppLanguage.isArabicScript {
+                            Text(verbatim: group.teacherArabic).arabicName(.caption, weight: .semibold)
+                        } else {
+                            PairedName(english: group.teacher.localizedUppercase, arabic: group.teacherArabic,
+                                       style: .caption, weight: .semibold)
+                        }
+                    }
+                    .foregroundStyle(.secondary)
 
                     if group.includesHafs {
                         // The Arabic interface titles the card with the Arabic name, so the corner
@@ -524,13 +526,12 @@ struct TajweedLegendView: View {
                                 .font(.subheadline.weight(.semibold))
                         } value: {
                             Text(section.arabic)
-                                .font(.caption)
+                                .arabicName(.caption)
                                 .foregroundStyle(.secondary)
                         }
 
                         if !section.description.isEmpty {
-                            Text(section.description)
-                                .font(.caption)
+                            QuotedArabicText(section.description, .caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -758,7 +759,7 @@ struct TajweedLegendView: View {
                     .font(.subheadline.weight(.semibold))
             } value: {
                 Text(arabic)
-                    .font(.caption)
+                    .arabicName(.caption)
                     .foregroundStyle(.secondary)
             }
 
@@ -872,8 +873,7 @@ struct TajweedLegendView: View {
             if let chips = item.letterChips {
                 TajweedRuleLetterChips(caption: chips.caption, letters: chips.letters, color: item.color)
             } else if let letters = item.applicableLettersDetail {
-                Text(letters)
-                    .font(.caption.weight(.semibold))
+                QuotedArabicText(letters, .caption, weight: .semibold)
                     .foregroundStyle(item.color)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1304,7 +1304,7 @@ struct TajweedLegendView: View {
                         .foregroundStyle(.secondary)
                     if let arabic = rule.arabic {
                         Text(arabic)
-                            .font(.subheadline)
+                            .arabicName(.subheadline)
                             .foregroundStyle(.secondary)
                     }
                     // The count under the names, never beside them: beside, it squeezed the
@@ -1327,8 +1327,7 @@ struct TajweedLegendView: View {
             }
 
             if !rule.detail.isEmpty {
-                Text(rule.detail)
-                    .font(.subheadline)
+                QuotedArabicText(rule.detail, .subheadline)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -1342,8 +1341,7 @@ struct TajweedLegendView: View {
                 TajweedRuleKindsList(category: item)
             } else {
                 if let letters = rule.letters {
-                    Text(letters)
-                        .font(.footnote)
+                    QuotedArabicText(letters, .footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1572,7 +1570,7 @@ struct QiraahTajweedLegendView: View {
                         .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(entry.arabic)
-                        .font(.caption)
+                        .arabicName(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1598,14 +1596,12 @@ struct QiraahTajweedLegendView: View {
             }
 
             if !entry.shortDescription.isEmpty {
-                Text(entry.shortDescription)
-                    .font(.caption)
+                QuotedArabicText(entry.shortDescription, .caption)
                     .foregroundStyle(.secondary)
             }
 
             if !entry.longDescription.isEmpty {
-                Text(entry.longDescription)
-                    .font(.subheadline)
+                QuotedArabicText(entry.longDescription, .subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -2268,8 +2264,7 @@ struct StopSignTile: View {
                     Text(sign.title)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text(sign.gist)
-                        .font(.caption)
+                    QuotedArabicText(sign.gist, .caption)
                         .foregroundStyle(Color.secondaryOnGlass)
                 }
                 .lineLimit(1)
@@ -2348,7 +2343,7 @@ struct StopSignDetail: View {
                     if !AppLanguage.isArabicScript {
                         if let arabic = sign.arabicName {
                             Text(arabic)
-                                .font(.subheadline)
+                                .arabicName(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                         if let transliteration = sign.transliteration {
@@ -2363,8 +2358,7 @@ struct StopSignDetail: View {
                 Spacer(minLength: 0)
             }
 
-            Text(sign.meaning)
-                .font(.subheadline)
+            QuotedArabicText(sign.meaning, .subheadline)
                 .fixedSize(horizontal: false, vertical: true)
 
             if showsExample, let example {
@@ -2373,8 +2367,7 @@ struct StopSignDetail: View {
                     .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.04)))
 
                 if let note = sign.example?.note {
-                    Text(note)
-                        .font(.footnote)
+                    QuotedArabicText(note, .footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -2471,8 +2464,7 @@ struct TajweedRuleLetterChips: View {
     let color: Color
 
     /// The reader's face, except the Hafs mushaf face, which writes a lone ي bare (the mushaf's final
-    /// ya): its prose twin dots it, so the chip shows the letter the rule is about. The watch, which
-    /// does not ship the prose face, keeps the Hafs face.
+    /// ya): its prose twin dots it, so the chip shows the letter the rule is about.
     private var chipFace: String {
         let face = appearance.quranDisplayFace
         return face == Settings.hafsUthmaniFontName
@@ -2588,20 +2580,17 @@ struct LetterFamilyExplainer: View {
                     .frame(maxWidth: .infinity)
                     .fixedSize(horizontal: false, vertical: true)
                 if let note = family.mnemonicNote {
-                    Text(note)
-                        .font(.caption)
+                    QuotedArabicText(note, .caption)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text(family.summary)
-                .font(.footnote)
+            QuotedArabicText(family.summary, .footnote)
                 .fixedSize(horizontal: false, vertical: true)
             if let first = family.detail.first {
-                Text(first)
-                    .font(.caption)
+                QuotedArabicText(first, .caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -2637,8 +2626,7 @@ struct TajweedRuleKindsList: View {
                                 .foregroundStyle(category.color)
                         }
                     }
-                    Text(kind.detail)
-                        .font(.footnote)
+                    QuotedArabicText(kind.detail, .footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     ForEach(kind.examples) { example in

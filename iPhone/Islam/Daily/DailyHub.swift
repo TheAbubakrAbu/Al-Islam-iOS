@@ -970,6 +970,7 @@ struct DailyPickTile: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .pointerHighlight()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityValue(spoken)
@@ -984,18 +985,28 @@ extension View {
             get: { openDoor.wrappedValue != nil },
             set: { if !$0 { openDoor.wrappedValue = nil } }
         )) {
-            switch openDoor.wrappedValue {
-            case .today: DailyHubView()
-            case .about: TabAboutView(tab: .islam)
-            case .dua(let collection): DuaCollectionView(collection: collection)
-            #if HAS_QURAN
-            case .word(let word):
-                WordOfDayDetailView(word: word) { surahID, ayahID in
-                    AppNavigation.shared.open(.ayah(surahID, ayahID))
-                }
-            #endif
-            case .none: EmptyView()
+            IslamTodayPage(door: openDoor.wrappedValue)
+        }
+    }
+}
+
+/// The page behind one of the TODAY section's doors: pushed over the list on the phone, opened in the
+/// wide column on iPad and Mac (`DetailColumn`).
+struct IslamTodayPage: View {
+    let door: IslamTodayDoor?
+
+    var body: some View {
+        switch door {
+        case .today: DailyHubView()
+        case .about: TabAboutView(tab: .islam)
+        case .dua(let collection): DuaCollectionView(collection: collection)
+        #if HAS_QURAN
+        case .word(let word):
+            WordOfDayDetailView(word: word) { surahID, ayahID in
+                AppNavigation.shared.open(.ayah(surahID, ayahID))
             }
+        #endif
+        case .none: EmptyView()
         }
     }
 }

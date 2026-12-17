@@ -574,6 +574,15 @@ final class ThemeHighlights: ObservableObject {
         lookup = table
     }
 
+    /// Launch: with every passage lit, the first read of `shared` colours all 747 passages, 14 patterns
+    /// each, on the main thread (16% of the main thread's work in a first surah open, sampled
+    /// 2026-12-14). The store memoizes its colours behind a lock, so they are classified here off the
+    /// main thread and `rebuildSections` finds them ready. Nothing to do with the switch off.
+    static func prewarmPassageColorsIfLit() {
+        guard UserDefaults.standard.bool(forKey: allSectionsKey) else { return }
+        DispatchQueue.global(qos: .utility).async { SurahSectionsStore.shared.prewarmColors() }
+    }
+
     private func rebuildSections() {
         guard allSectionsLit || !litSectionIDs.isEmpty else {
             sectionLookup = [:]

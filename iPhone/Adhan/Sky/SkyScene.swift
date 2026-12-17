@@ -97,13 +97,19 @@ enum SkyScene {
     /// it they take the fractional layout below, which is what the widgets draw. `light` is where the
     /// sun or the moon is on the card, so the pyramids' faces are lit from it; without it they are lit
     /// from `defaultLight`.
+    ///
+    /// `parts` draws only some of it: the app keeps each part as a picture of its own (`SkylinePiece`),
+    /// so moving the sun redraws almost none of them. A widget, which never moves, draws them all at once.
     static func draw(in context: inout GraphicsContext, rect: CGRect, horizonY: CGFloat, tint: SkylineTint,
-                     style: SkySceneStyle = .defaultStyle, spans: SkylineSpans? = nil, light: SkylineLight? = nil) {
+                     style: SkySceneStyle = .defaultStyle, spans: SkylineSpans? = nil, light: SkylineLight? = nil,
+                     parts: SkylineParts = .all) {
         let width = rect.width
         let room = horizonY - rect.minY
         guard width > 40, room > 12 else { return }
-        let scale = min(max(0.55, min(1.0, width / 340)), (room - 2) / naturalHeight) * heightFactor
-        let lit = Color.white.opacity(0.10)
+        let scale = scale(width: width, room: room, spans: spans)
+        // The mosque's lamps: lit as the sun goes down and put out as it comes up, on the ramp that swaps
+        // the sun for the moon. Only under a sky: a flat silhouette stands in no light at all.
+        let lamps = !parts.contains(.lamps) || tint.haze == nil ? 0 : light.map { 1 - min(max($0.day, 0), 1) } ?? 0
         // One fill for every building, running from the scene's tallest point down to the ground,
         // so the turn to night can arrive at the domes and apexes before it reaches the doors.
         let color = GraphicsContext.Shading.linearGradient(
@@ -118,7 +124,7 @@ enum SkyScene {
 
         // The ground: a band that fades out under the horizon, so the skyline stands on something.
         let groundHeight = min(rect.maxY - horizonY, 40 * scale)
-        if groundHeight > 1 {
+        if groundHeight > 1, parts.contains(.buildings) {
             let ground = CGRect(x: rect.minX, y: horizonY, width: width, height: groundHeight)
             context.fill(Path(ground), with: .linearGradient(
                 Gradient(colors: [tint.ground, tint.ground.opacity(0)]),
@@ -135,30 +141,29 @@ enum SkyScene {
         // that fell short of "8:15 PM" and started right of "Starts at". Which structure stands
         // where is the style's call (Abu, 2026-09-21: "both pyramids, or both mosques, but by default
         // it's this").
-        let inset = edgeInset / width
-        var west = inset...(inset + clusterSpan)
-        var east = (1 - inset - clusterSpan)...(1 - inset)
-        if let spans {
-            let innerLimit = 0.5 - middleClearance / width
-            let w0 = (spans.west.lowerBound - rect.minX) / width
-            let w1 = min((spans.west.upperBound - rect.minX) / width, innerLimit)
-            let e0 = max((spans.east.lowerBound - rect.minX) / width, 1 - innerLimit)
-            let e1 = (spans.east.upperBound - rect.minX) / width
-            // A span too narrow to hold a structure is a measurement that has not settled yet.
-            if w1 - w0 > 0.08 { west = w0...w1 }
-            if e1 - e0 > 0.08 { east = e0...e1 }
-        }
+        let (west, east) = stretches(rect: rect, spans: spans)
         let lightFrom = light?.direction(fromCanvas: rect) ?? { _ in defaultLight }
+        // Their shadows first, on the ground in front of them (`SkyShadow`).
+        if parts.contains(.shadows), let shadow = light?.shadow, shadow.strength > 0.01, tint.haze != nil {
+            // Laid down: up becomes toward the viewer, and away from the sun.
+            var laid = context
+            laid.opacity = shadow.strength
+            laid.clip(to: Path(CGRect(x: rect.minX, y: horizonY, width: width, height: max(rect.maxY - horizonY, 0))))
+            laid.concatenate(shadow.laidDown(groundY: horizonY))
+            drawUprightShadows(in: laid, rect: rect, horizonY: horizonY, style: style, spans: spans, color: tint.bottom)
+        }
         func pyramids(on ground: ClosedRange<CGFloat>) {
             // The viewer stands at the card's middle, so a cluster left of it is seen from its right.
             let viewerSide: CGFloat = (ground.lowerBound + ground.upperBound) / 2 < 0.5 ? 1 : -1
             drawPyramids(in: &context, point: point, ground: ground, width: width, scale: scale,
-                         viewerSide: viewerSide, color: color, tint: tint, light: lightFrom)
+                         viewerSide: viewerSide, color: color, tint: tint, light: lightFrom, parts: parts)
         }
         func mosque(on ground: ClosedRange<CGFloat>) {
             let centre = (ground.lowerBound + ground.upperBound) / 2
-            drawMosque(in: &context, point: point, centre: centre, span: ground.upperBound - ground.lowerBound,
-                       width: width, scale: scale, color: color, lit: lit, glow: tint.glow, light: lightFrom)
+            let mosque = Mosque(point: point, centre: centre, span: ground.upperBound - ground.lowerBound, width: width, scale: scale)
+            if parts.contains(.buildings) { mosque.drawBuildings(in: context, color: color, glow: tint.glow) }
+            if parts.contains(.light) { mosque.drawLight(in: context, from: lightFrom) }
+            if lamps > 0.01 { mosque.drawLamps(in: context, strength: lamps) }
         }
         switch style {
         case .pyramidsMosque:
@@ -173,6 +178,123 @@ enum SkyScene {
         }
     }
 
+    private static func scale(width: CGFloat, room: CGFloat, spans: SkylineSpans? = nil) -> CGFloat {
+        min(max(0.55, min(1.0, width / 340)) * (spans?.enlargement ?? 1), (room - 2) / naturalHeight) * heightFactor
+    }
+
+    /// How far above the ground the tallest thing in the scene reaches, in points.
+    static func height(rect: CGRect, horizonY: CGFloat, spans: SkylineSpans?) -> CGFloat {
+        naturalHeight * scale(width: rect.width, room: horizonY - rect.minY, spans: spans)
+    }
+
+    /// The two structures' stretches of ground, as fractions of the width (see the comment in `draw`).
+    private static func stretches(rect: CGRect, spans: SkylineSpans?) -> (west: ClosedRange<CGFloat>, east: ClosedRange<CGFloat>) {
+        let width = rect.width
+        let inset = edgeInset / width
+        var west = inset...(inset + clusterSpan)
+        var east = (1 - inset - clusterSpan)...(1 - inset)
+        if let spans {
+            let innerLimit = 0.5 - (spans.clearance ?? middleClearance) / width
+            let w0 = (spans.west.lowerBound - rect.minX) / width
+            let w1 = min((spans.west.upperBound - rect.minX) / width, innerLimit)
+            let e0 = max((spans.east.lowerBound - rect.minX) / width, 1 - innerLimit)
+            let e1 = (spans.east.upperBound - rect.minX) / width
+            // A span too narrow to hold a structure is a measurement that has not settled yet.
+            if w1 - w0 > 0.08 { west = w0...w1 }
+            if e1 - e0 > 0.08 { east = e0...e1 }
+        }
+        return (west, east)
+    }
+
+    private static let minaretHeight: CGFloat = 30
+    private static let roofHeight: CGFloat = 9
+    private static let domeRadius: CGFloat = 15
+    private static let sideDomeRadius: CGFloat = 6.5
+    private static let smallPyramidHeight: CGFloat = 30
+
+    private static func shaftWidth(width: CGFloat, scale: CGFloat) -> CGFloat {
+        min(width * 0.014 * max(scale / heightFactor, 1), 5 * scale)
+    }
+
+    /// The top of the minaret the adhan is heard from: the mosque's inner one, which has sky on both
+    /// sides. Nil when the skyline has no mosque.
+    static func callingMinaret(rect: CGRect, horizonY: CGFloat, style: SkySceneStyle, spans: SkylineSpans?) -> CGPoint? {
+        guard style != .pyramids, rect.width > 40, horizonY - rect.minY > 12 else { return nil }
+        let scale = scale(width: rect.width, room: horizonY - rect.minY, spans: spans)
+        let x = stretches(rect: rect, spans: spans).east.lowerBound + shaftWidth(width: rect.width, scale: scale) / rect.width
+        return CGPoint(x: rect.minX + x * rect.width, y: horizonY - minaretHeight * scale)
+    }
+
+    /// What catches the sun: the great pyramid's tip and the mosque's crescent, whichever stand.
+    static func glintPoints(rect: CGRect, horizonY: CGFloat, style: SkySceneStyle, spans: SkylineSpans?) -> [CGPoint] {
+        guard rect.width > 40, horizonY - rect.minY > 12 else { return [] }
+        let up = height(rect: rect, horizonY: horizonY, spans: spans)
+        let (west, east) = stretches(rect: rect, spans: spans)
+        return [west, east].map { CGPoint(x: rect.minX + ($0.lowerBound + $0.upperBound) / 2 * rect.width, y: horizonY - up + 1) }
+    }
+
+    // MARK: Shadows
+
+    /// The structures' shadows before they are laid down: their outlines standing on the ground, fading as
+    /// they go. `SkyShadow.laidDown` is what lays them down, and is all that moves with the sun.
+    static func drawUprightShadows(in context: GraphicsContext, rect: CGRect, horizonY: CGFloat, style: SkySceneStyle,
+                                   spans: SkylineSpans?, color: Color) {
+        guard rect.width > 40, horizonY - rect.minY > 12 else { return }
+        let scale = scale(width: rect.width, room: horizonY - rect.minY, spans: spans)
+        let (west, east) = stretches(rect: rect, spans: spans)
+        for (stands, isMosque) in [(west, style == .mosques), (east, style != .pyramids)] {
+            drawUprightShadow(in: context, rect: rect, horizonY: horizonY, ground: stands, isMosque: isMosque, scale: scale, color: color)
+        }
+    }
+
+    /// One structure's. One path for the whole of it, so nothing is darker where a dome crosses a wall.
+    private static func drawUprightShadow(in context: GraphicsContext, rect: CGRect, horizonY: CGFloat, ground: ClosedRange<CGFloat>,
+                                          isMosque: Bool, scale: CGFloat, color: Color) {
+        let left = rect.minX + ground.lowerBound * rect.width, right = rect.minX + ground.upperBound * rect.width
+        let middle = (left + right) / 2
+        var outline = Path()
+        // Every piece runs the same way round, or the pieces would cut holes in each other.
+        func triangle(_ x: CGFloat, half: CGFloat, from base: CGFloat = 0, to top: CGFloat) {
+            outline.move(to: CGPoint(x: x - half, y: horizonY - base * scale))
+            outline.addLine(to: CGPoint(x: x, y: horizonY - top * scale))
+            outline.addLine(to: CGPoint(x: x + half, y: horizonY - base * scale))
+            outline.closeSubpath()
+        }
+        func disc(_ x: CGFloat, up: CGFloat, radius: CGFloat) {
+            outline.addEllipse(in: CGRect(x: x - radius, y: horizonY - up * scale - radius, width: radius * 2, height: radius * 2))
+        }
+        if isMosque {
+            let shaft = shaftWidth(width: rect.width, scale: scale)
+            let dome = domeRadius * scale
+            let domeUp = naturalHeight - domeRadius * 1.28 - 10.05
+            outline.addRect(CGRect(x: left + shaft, y: horizonY - roofHeight * scale, width: right - left - shaft * 2, height: roofHeight * scale))
+            outline.addRect(CGRect(x: middle - dome * 0.86, y: horizonY - domeUp * scale, width: dome * 1.72, height: domeUp * scale))
+            disc(middle, up: domeUp, radius: dome)
+            triangle(middle, half: dome * 0.5, from: domeUp + domeRadius * 0.8, to: naturalHeight)
+            for x in [left + shaft, right - shaft] {
+                outline.addRect(CGRect(x: x - shaft / 2, y: horizonY - minaretHeight * scale, width: shaft, height: minaretHeight * scale))
+                disc(x, up: minaretHeight, radius: shaft * 0.7)
+            }
+            for side in [-1.0, 1] { disc(middle + side * (right - left) * 0.422, up: roofHeight, radius: sideDomeRadius * scale) }
+        } else {
+            let halves = pyramidHalves(span: right - left, scale: scale)
+            triangle(left + halves.small, half: halves.small, to: smallPyramidHeight)
+            triangle(right - halves.small, half: halves.small, to: smallPyramidHeight)
+            triangle(middle, half: halves.great, to: naturalHeight)
+        }
+        context.fill(outline, with: .linearGradient(
+            Gradient(colors: [color.opacity(0.62), color.opacity(0.06)]),
+            startPoint: CGPoint(x: middle, y: horizonY), endPoint: CGPoint(x: middle, y: horizonY - naturalHeight * scale)))
+    }
+
+    /// The pyramids' half-bases in points: one slope for all of them, steeper only where the stretch of
+    /// ground is too narrow for three.
+    private static func pyramidHalves(span: CGFloat, scale: CGFloat) -> (great: CGFloat, small: CGFloat) {
+        let great = naturalHeight * scale / pyramidSlope, small = smallPyramidHeight * scale / pyramidSlope
+        let fit = min(span * 1.3 / (2 * great + 4 * small), 1)
+        return (great * fit, small * fit)
+    }
+
     /// The skyline's colours for a sky painted with `colors` (top to bottom), read at `location`
     /// (0 top, 1 bottom) where the ground runs.
     static func tint(overSky colors: [Color], at location: CGFloat) -> SkylineTint {
@@ -181,8 +303,8 @@ enum SkyScene {
 
     /// How much of a NIGHT sky this is: 0 by day, 1 once the sky's luminance (where the ground runs)
     /// is under `nightBelow`, smooth between. The thresholds sit between Isha (0.15...0.17, card and
-    /// widgets) and Maghrib (0.25...0.30) and Fajr (0.29...0.33), so every default period rests fully
-    /// on one side; a custom sky in the gap rests part-way, which `tint` draws legibly (see there).
+    /// widgets) and Fajr and Maghrib (about 0.4 since their horizons were brightened, 2026-12-14), so
+    /// every default period rests fully on one side; a custom sky in the gap rests part-way, which `tint` draws legibly (see there).
     static func nightFactor(overSky sky: (red: Double, green: Double, blue: Double)) -> Double {
         let luminance = 0.2126 * sky.red + 0.7152 * sky.green + 0.0722 * sky.blue
         return 1 - ease((luminance - nightBelow) / (dayAbove - nightBelow))
@@ -213,7 +335,7 @@ enum SkyScene {
     /// The first version derived it from the interpolated sky's luminance each frame, which looks
     /// equivalent and is not: the sky's luminance falls through the whole threshold band in about a
     /// fifth of the turn, so the wash ran in 40 ms of a 0.2 s scrub, one captured frame, a 91-point
-    /// jump on the dome (measured on a recording, 2026-09-20). `SkylineSilhouette` now walks `night`
+    /// jump on the dome (measured on a recording, 2026-09-20). `SkylinePiece` now walks `night`
     /// itself from one period's value to the next, over the sky's own duration.
     static func tint(overSky sky: (red: Double, green: Double, blue: Double), night: Double) -> SkylineTint {
         let night = max(0, min(1, night))
@@ -255,7 +377,7 @@ enum SkyScene {
     private static let moonlight = 0.30
 
     /// Smoothstep on a `Double` (the `CGFloat` one below serves `dayFactor`).
-    private static func ease(_ x: Double) -> Double {
+    fileprivate static func ease(_ x: Double) -> Double {
         let t = max(0, min(1, x))
         return t * t * (3 - 2 * t)
     }
@@ -274,7 +396,7 @@ enum SkyScene {
         return Color(red: c.red, green: c.green, blue: c.blue)
     }
 
-    /// The same reading as `skyColor`, as three numbers, so `SkylineSilhouette` can interpolate them.
+    /// The same reading as `skyColor`, as three numbers, so `SkylinePiece` can interpolate them.
     /// A `Color` cannot travel through `animatableData`; its components can.
     static func skyComponents(of colors: [Color], at location: CGFloat) -> (red: Double, green: Double, blue: Double) {
         guard let top = colors.first, let bottom = colors.last else { return (0, 0, 0) }
@@ -366,7 +488,7 @@ enum SkyScene {
     private static func drawPyramids(in context: inout GraphicsContext, point: (CGFloat, CGFloat) -> CGPoint,
                                      ground: ClosedRange<CGFloat>, width: CGFloat, scale: CGFloat,
                                      viewerSide: CGFloat, color: GraphicsContext.Shading, tint: SkylineTint,
-                                     light: (CGPoint) -> SIMD3<Double>) {
+                                     light: (CGPoint) -> SIMD3<Double>, parts: SkylineParts) {
         // The cluster MIRRORS the mosque's skeleton rather than merely matching its bounding box (Abu,
         // 2026-09-16, looking at the card: "look at that tiny pyramid its nothing like the minaret").
         // The mosque is a tall centre between two smaller outer masses, so this is too: a great
@@ -391,16 +513,9 @@ enum SkyScene {
         //    night, the moon's soft light) actually is on the card;
         //  - the small two stand BEHIND the great one, drawn first and hazed a little toward the sky,
         //    which is what distance does, so the group has depth instead of one merged outline.
-        let smallHeight: CGFloat = 30
-        var greatHalf = naturalHeight * scale / pyramidSlope / width
-        var smallHalf = smallHeight * scale / pyramidSlope / width
-        let span = ground.upperBound - ground.lowerBound
-        let needed = 2 * greatHalf + 4 * smallHalf
-        if needed > span * 1.3 {
-            let fit = span * 1.3 / needed
-            greatHalf *= fit
-            smallHalf *= fit
-        }
+        let smallHeight = smallPyramidHeight
+        let halves = pyramidHalves(span: (ground.upperBound - ground.lowerBound) * width, scale: scale)
+        let greatHalf = halves.great / width, smallHalf = halves.small / width
         let middle = (ground.lowerBound + ground.upperBound) / 2
         let pyramids: [(apex: CGFloat, half: CGFloat, height: CGFloat, far: Bool)] = [
             (ground.lowerBound + smallHalf, smallHalf, smallHeight, true),
@@ -423,7 +538,15 @@ enum SkyScene {
             body.addLine(to: top)
             body.addLine(to: point(right, 0))
             body.closeSubpath()
-            context.fill(body, with: color)
+            if parts.contains(.buildings) {
+                context.fill(body, with: color)
+            } else if !pyramid.far {
+                // The light alone, over buildings already standing: the great pyramid hides what it stands
+                // in front of here too.
+                var hidden = context
+                hidden.blendMode = .clear
+                hidden.fill(body, with: .color(.black))
+            }
 
             // Each face's outward normal (x right, y up, z toward the viewer): leaning out to its
             // side, up, and more toward the viewer on the face that is turned to them.
@@ -433,7 +556,9 @@ enum SkyScene {
                 (arris, right, SIMD3(0.62, 0.5, toward.right)),
             ]
             let direction = light(top)
-            for face in faces {
+            // The haze over a far pyramid lies over its light as well.
+            let seen = pyramid.far && tint.haze != nil && !parts.contains(.buildings) ? 1 - farHaze : 1
+            if parts.contains(.light) { for face in faces {
                 let normal = face.normal / (face.normal * face.normal).sum().squareRoot()
                 let lambert = max(0, (normal * direction).sum())
                 // 0.3 of ambient, the rest from the light; the body's own colour stands for 0.6.
@@ -444,132 +569,196 @@ enum SkyScene {
                 path.addLine(to: point(face.to, 0))
                 path.closeSubpath()
                 if value > 0.6 {
-                    context.fill(path, with: .color(.white.opacity((value - 0.6) / 0.4 * litMax)))
+                    context.fill(path, with: .color(.white.opacity((value - 0.6) / 0.4 * litMax * seen)))
                 } else {
-                    context.fill(path, with: .color(.black.opacity((0.6 - value) / 0.3 * shadeMax)))
+                    context.fill(path, with: .color(.black.opacity((0.6 - value) / 0.3 * shadeMax * seen)))
                 }
-            }
+            } }
 
-            if pyramid.far, let haze = tint.haze {
-                context.fill(body, with: .color(haze.opacity(0.18)))
+            if pyramid.far, parts.contains(.buildings), let haze = tint.haze {
+                context.fill(body, with: .color(haze.opacity(farHaze)))
             }
         }
     }
+
+    /// How much of the sky lies over the two pyramids that stand further off.
+    private static let farHaze = 0.18
 
     // MARK: Mosque
 
-    private static func drawMosque(in context: inout GraphicsContext, point: (CGFloat, CGFloat) -> CGPoint,
-                                   centre: CGFloat, span: CGFloat, width: CGFloat, scale: CGFloat,
-                                   color: GraphicsContext.Shading, lit: Color, glow: Color,
-                                   light: (CGPoint) -> SIMD3<Double>) {
-        // The mosque spans exactly `span` of the card ending `edgeInset` points from the right edge
-        // (or exactly the UPCOMING column's time line, see `SkylineSpans`), the mirror of the pyramid
-        // cluster starting `edgeInset` from the left, and its crescent
-        // reaches `naturalHeight` as the great pyramid's apex does. The two stand either side of the
-        // middle, which the arc's peak and the countdown digits need clear. The inset also keeps the
-        // minaret clear of the rounded corner (0.98 clipped it; only a screenshot caught it).
-        //
-        // MEASURE THE OUTERMOST INK, not the body. Getting this wrong is what made the mosque read
-        // as wider and shorter than the pyramids even though the numbers here said 0.30 and 43:
-        //  - the widest thing is not the body rect but each minaret's BALCONY RING, which is
-        //    `shaft * 2` wide, so it overhangs its own centre by a full `shaft` on each side. The
-        //    minaret centres are therefore inset from the span's ends by that overhang, in width
-        //    fractions, which holds the drawn span at 0.30 at widget size and card size alike.
-        //  - the tallest thing is the crescent, which sits 7 above the finial's tip plus its own
-        //    radius, and the tip is `domeRadius * 1.28` above the dome's centre. `domeLift` is
-        //    solved backwards from all of that so the topmost ink lands on `naturalHeight`.
-        // Both are derived here rather than written as literals, so a change of scale, shaft or dome
-        // radius carries through instead of quietly unmatching the two again. Check a change against
-        // a screenshot, not the build: the last mismatch compiled perfectly for weeks.
-        let baseHeight: CGFloat = 9
-        let domeRadius = 15 * scale
-        let sideRadius = 6.5 * scale
-        let minaretHeight: CGFloat = 30
-        let shaftWidth = min(width * 0.014, 5 * scale)
-        // Half the distance between the minaret centres: the span less each ring's overhang.
-        let minaretOffset = span / 2 - shaftWidth / width
-        // Lifts the dome so the crescent's topmost point is exactly `naturalHeight`.
-        let domeLift = naturalHeight - baseHeight - domeRadius * 1.28 / scale - 10.05
+    /// Where every piece of one mosque stands, worked out once, and the three things drawn from it: the
+    /// buildings, the light on the dome, and the lamps.
+    ///
+    /// The mosque spans exactly `span` of the card ending `edgeInset` points from the right edge
+    /// (or exactly the UPCOMING column's time line, see `SkylineSpans`), the mirror of the pyramid
+    /// cluster starting `edgeInset` from the left, and its crescent
+    /// reaches `naturalHeight` as the great pyramid's apex does. The two stand either side of the
+    /// middle, which the arc's peak and the countdown digits need clear. The inset also keeps the
+    /// minaret clear of the rounded corner (0.98 clipped it; only a screenshot caught it).
+    ///
+    /// MEASURE THE OUTERMOST INK, not the body. Getting this wrong is what made the mosque read
+    /// as wider and shorter than the pyramids even though the numbers here said 0.30 and 43:
+    ///  - the widest thing is not the body rect but each minaret's BALCONY RING, which is
+    ///    `shaft * 2` wide, so it overhangs its own centre by a full `shaft` on each side. The
+    ///    minaret centres are therefore inset from the span's ends by that overhang, in width
+    ///    fractions, which holds the drawn span at 0.30 at widget size and card size alike.
+    ///  - the tallest thing is the crescent, which sits 7 above the finial's tip plus its own
+    ///    radius, and the tip is `domeRadius * 1.28` above the dome's centre. `domeLift` is
+    ///    solved backwards from all of that so the topmost ink lands on `naturalHeight`.
+    /// Both are derived here rather than written as literals, so a change of scale, shaft or dome
+    /// radius carries through instead of quietly unmatching the two again. Check a change against
+    /// a screenshot, not the build: the last mismatch compiled perfectly for weeks.
+    private struct Mosque {
+        let point: (CGFloat, CGFloat) -> CGPoint
+        let centre: CGFloat
+        let span: CGFloat
+        let width: CGFloat
+        let scale: CGFloat
+        let shaft: CGFloat
+        /// Half the distance between the minaret centres: the span less each ring's overhang.
+        let minaretOffset: CGFloat
+        let domeRadius: CGFloat
+        let domeCentre: CGPoint
+        let door: CGRect
+        let arch: Path
+        let windows: [CGRect]
 
-        // Minarets first: they stand behind the body.
-        for x in [centre - minaretOffset, centre + minaretOffset] {
-            let shaft = shaftWidth
-            let top = point(x, minaretHeight)
-            let shaftRect = CGRect(x: top.x - shaft / 2, y: top.y, width: shaft, height: point(x, 0).y - top.y)
-            context.fill(Path(shaftRect), with: color)
-            // The balcony ring and the cap.
-            let ring = CGRect(x: top.x - shaft, y: point(x, minaretHeight * 0.68).y, width: shaft * 2, height: 2.5 * scale)
-            context.fill(Path(ring), with: color)
-            let cap = CGRect(x: top.x - shaft * 0.9, y: top.y - shaft * 0.9, width: shaft * 1.8, height: shaft * 1.8)
-            context.fill(Path(ellipseIn: cap), with: color)
+        init(point: @escaping (CGFloat, CGFloat) -> CGPoint, centre: CGFloat, span: CGFloat, width: CGFloat, scale: CGFloat) {
+            self.point = point
+            self.centre = centre
+            self.span = span
+            self.width = width
+            self.scale = scale
+            shaft = shaftWidth(width: width, scale: scale)
+            minaretOffset = span / 2 - shaft / width
+            domeRadius = SkyScene.domeRadius * scale
+            // Lifts the dome so the crescent's topmost point is exactly `naturalHeight`.
+            let domeLift = naturalHeight - roofHeight - domeRadius * 1.28 / scale - 10.05
+            domeCentre = point(centre, roofHeight + domeLift)
+
+            let doorWidth = min(width * 0.028, 9 * scale)
+            let door = CGRect(x: point(centre, 0).x - doorWidth / 2, y: point(centre, 7).y, width: doorWidth, height: 7 * scale)
+            var arch = Path()
+            arch.move(to: CGPoint(x: door.minX, y: door.maxY))
+            arch.addLine(to: CGPoint(x: door.minX, y: door.minY + doorWidth / 2))
+            arch.addArc(center: CGPoint(x: door.midX, y: door.minY + doorWidth / 2), radius: doorWidth / 2,
+                        startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
+            arch.addLine(to: CGPoint(x: door.maxX, y: door.maxY))
+            arch.closeSubpath()
+            self.door = door
+            self.arch = arch
+            windows = [centre - span * 0.267, centre + span * 0.267].map { x in
+                CGRect(x: point(x, 0).x - 1.5 * scale, y: point(x, 6).y, width: 3 * scale, height: 4 * scale)
+            }
+        }
+
+        func drawBuildings(in context: GraphicsContext, color: GraphicsContext.Shading, glow: Color) {
+            // The hairlines keep their weight at the card's size and thicken with a larger skyline.
+            let line = max(scale / heightFactor, 1)
+            // Minarets first: they stand behind the body.
+            for x in [centre - minaretOffset, centre + minaretOffset] {
+                let top = point(x, minaretHeight)
+                let shaftRect = CGRect(x: top.x - shaft / 2, y: top.y, width: shaft, height: point(x, 0).y - top.y)
+                context.fill(Path(shaftRect), with: color)
+                // The balcony ring and the cap.
+                let ring = CGRect(x: top.x - shaft, y: point(x, minaretHeight * 0.68).y, width: shaft * 2, height: 2.5 * scale)
+                context.fill(Path(ring), with: color)
+                let cap = CGRect(x: top.x - shaft * 0.9, y: top.y - shaft * 0.9, width: shaft * 1.8, height: shaft * 1.8)
+                context.fill(Path(ellipseIn: cap), with: color)
+                var finial = Path()
+                finial.move(to: CGPoint(x: top.x, y: top.y - shaft * 0.9))
+                finial.addLine(to: CGPoint(x: top.x, y: top.y - shaft * 0.9 - 3.5 * scale))
+                context.stroke(finial, with: color, lineWidth: 1.2 * line)
+            }
+
+            // The two side domes, then the great dome, all standing on the body's roof line. The side
+            // domes and the windows sit at fixed shares of the span (0.095 and 0.06 of the card when the
+            // span was always 0.225 of it), so a mosque stretched to its time line keeps its rhythm.
+            let sideRadius = sideDomeRadius * scale
+            for x in [centre - span * 0.422, centre + span * 0.422] {
+                let middle = point(x, roofHeight)
+                let rect = CGRect(x: middle.x - sideRadius, y: middle.y - sideRadius, width: sideRadius * 2, height: sideRadius * 2)
+                context.fill(Path(ellipseIn: rect), with: color)
+            }
+            var dome = Path()
+            // An onion dome: the round of a circle, drawn up to a point.
+            dome.move(to: CGPoint(x: domeCentre.x - domeRadius, y: domeCentre.y))
+            dome.addArc(center: domeCentre, radius: domeRadius, startAngle: .degrees(180), endAngle: .degrees(300), clockwise: false)
+            dome.addQuadCurve(to: CGPoint(x: domeCentre.x, y: domeCentre.y - domeRadius * 1.28),
+                              control: CGPoint(x: domeCentre.x - domeRadius * 0.18, y: domeCentre.y - domeRadius * 1.04))
+            dome.addQuadCurve(to: CGPoint(x: domeCentre.x + domeRadius * 0.5, y: domeCentre.y - domeRadius * 0.866),
+                              control: CGPoint(x: domeCentre.x + domeRadius * 0.18, y: domeCentre.y - domeRadius * 1.04))
+            dome.addArc(center: domeCentre, radius: domeRadius, startAngle: .degrees(300), endAngle: .degrees(360), clockwise: false)
+            dome.closeSubpath()
+            context.fill(dome, with: color)
+            // The drum it stands on. `domeLift` raises the dome clear of the roof to match the great
+            // pyramid's height, and with nothing under it there was a strip of sky between the two.
+            let roof = point(centre, roofHeight).y
+            let drum = CGRect(x: domeCentre.x - domeRadius * 0.86, y: domeCentre.y - 0.5,
+                              width: domeRadius * 1.72, height: roof - domeCentre.y + 1)
+            context.fill(Path(drum), with: color)
+
+            // The finial and its crescent.
+            let tip = CGPoint(x: domeCentre.x, y: domeCentre.y - domeRadius * 1.28)
             var finial = Path()
-            finial.move(to: CGPoint(x: top.x, y: top.y - shaft * 0.9))
-            finial.addLine(to: CGPoint(x: top.x, y: top.y - shaft * 0.9 - 3.5 * scale))
-            context.stroke(finial, with: color, lineWidth: 1.2)
+            finial.move(to: tip)
+            finial.addLine(to: CGPoint(x: tip.x, y: tip.y - 4 * scale))
+            context.stroke(finial, with: color, lineWidth: 1.2 * line)
+            var crescent = Path()
+            crescent.addArc(center: CGPoint(x: tip.x, y: tip.y - 7 * scale), radius: 2.4 * scale,
+                            startAngle: .degrees(-40), endAngle: .degrees(220), clockwise: false)
+            context.stroke(crescent, with: color, lineWidth: 1.3 * line)
+
+            // The body, over the domes' undersides. It sits INSIDE the minarets rather than spanning the
+            // whole mosque: they stand at its corners, so it reaches their centres and no further.
+            let bodyRect = CGRect(x: point(centre - minaretOffset, 0).x, y: roof,
+                                  width: minaretOffset * 2 * width, height: roofHeight * scale)
+            context.fill(Path(bodyRect), with: color)
+
+            // The doorway's arch and two windows, lighter, so the body is a building and not a block.
+            context.fill(arch, with: .color(glow))
+            for window in windows {
+                context.fill(Path(roundedRect: window, cornerRadius: 1.5 * scale), with: .color(glow))
+            }
         }
 
-        // The two side domes, then the great dome, all standing on the body's roof line. The side
-        // domes and the windows sit at fixed shares of the span (0.095 and 0.06 of the card when the
-        // span was always 0.225 of it), so a mosque stretched to its time line keeps its rhythm.
-        for x in [centre - span * 0.422, centre + span * 0.422] {
-            let domeCentre = point(x, baseHeight)
-            let rect = CGRect(x: domeCentre.x - sideRadius, y: domeCentre.y - sideRadius, width: sideRadius * 2, height: sideRadius * 2)
-            context.fill(Path(ellipseIn: rect), with: color)
+        /// A highlight on the dome's sunward curve: centred on the light's direction (the same light
+        /// the pyramids' faces turn to), kept on the dome's upper half.
+        func drawLight(in context: GraphicsContext, from light: (CGPoint) -> SIMD3<Double>) {
+            let toLight = light(domeCentre)
+            let angle = min(max(atan2(-toLight.y, toLight.x) * 180 / .pi, -160), -20)
+            var curve = Path()
+            curve.addArc(center: domeCentre, radius: domeRadius * 0.82, startAngle: .degrees(angle - 25),
+                         endAngle: .degrees(angle + 25), clockwise: false)
+            context.stroke(curve, with: .color(.white.opacity(0.10)), lineWidth: 2 * scale)
         }
-        let domeCentre = point(centre, baseHeight + domeLift)
-        var dome = Path()
-        // An onion dome: the round of a circle, drawn up to a point.
-        dome.move(to: CGPoint(x: domeCentre.x - domeRadius, y: domeCentre.y))
-        dome.addArc(center: domeCentre, radius: domeRadius, startAngle: .degrees(180), endAngle: .degrees(300), clockwise: false)
-        dome.addQuadCurve(to: CGPoint(x: domeCentre.x, y: domeCentre.y - domeRadius * 1.28),
-                          control: CGPoint(x: domeCentre.x - domeRadius * 0.18, y: domeCentre.y - domeRadius * 1.04))
-        dome.addQuadCurve(to: CGPoint(x: domeCentre.x + domeRadius * 0.5, y: domeCentre.y - domeRadius * 0.866),
-                          control: CGPoint(x: domeCentre.x + domeRadius * 0.18, y: domeCentre.y - domeRadius * 1.04))
-        dome.addArc(center: domeCentre, radius: domeRadius, startAngle: .degrees(300), endAngle: .degrees(360), clockwise: false)
-        dome.closeSubpath()
-        context.fill(dome, with: color)
-        // A highlight on the dome's sunward curve: centred on the light's direction (the same light
-        // the pyramids' faces turn to), kept on the dome's upper half.
-        let toLight = light(domeCentre)
-        let lightAngle = min(max(atan2(-toLight.y, toLight.x) * 180 / .pi, -160), -20)
-        var domeLit = Path()
-        domeLit.addArc(center: domeCentre, radius: domeRadius * 0.82, startAngle: .degrees(lightAngle - 25),
-                       endAngle: .degrees(lightAngle + 25), clockwise: false)
-        context.stroke(domeLit, with: .color(lit), lineWidth: 2 * scale)
 
-        // The finial and its crescent.
-        let tip = CGPoint(x: domeCentre.x, y: domeCentre.y - domeRadius * 1.28)
-        var finial = Path()
-        finial.move(to: tip)
-        finial.addLine(to: CGPoint(x: tip.x, y: tip.y - 4 * scale))
-        context.stroke(finial, with: color, lineWidth: 1.2)
-        var crescent = Path()
-        crescent.addArc(center: CGPoint(x: tip.x, y: tip.y - 7 * scale), radius: 2.4 * scale,
-                        startAngle: .degrees(-40), endAngle: .degrees(220), clockwise: false)
-        context.stroke(crescent, with: color, lineWidth: 1.3)
-
-        // The body, over the domes' undersides. It sits INSIDE the minarets rather than spanning the
-        // whole mosque: they stand at its corners, so it reaches their centres and no further.
-        let bodyRect = CGRect(x: point(centre - minaretOffset, 0).x, y: point(centre, baseHeight).y,
-                              width: minaretOffset * 2 * width, height: baseHeight * scale)
-        context.fill(Path(bodyRect), with: color)
-
-        // The doorway's arch and two windows, lighter, so the body is a building and not a block.
-        let doorWidth = min(width * 0.028, 9 * scale)
-        let door = CGRect(x: point(centre, 0).x - doorWidth / 2, y: point(centre, 7).y, width: doorWidth, height: 7 * scale)
-        var arch = Path()
-        arch.move(to: CGPoint(x: door.minX, y: door.maxY))
-        arch.addLine(to: CGPoint(x: door.minX, y: door.minY + doorWidth / 2))
-        arch.addArc(center: CGPoint(x: door.midX, y: door.minY + doorWidth / 2), radius: doorWidth / 2,
-                    startAngle: .degrees(180), endAngle: .degrees(360), clockwise: false)
-        arch.addLine(to: CGPoint(x: door.maxX, y: door.maxY))
-        arch.closeSubpath()
-        context.fill(arch, with: .color(glow))
-        for x in [centre - span * 0.267, centre + span * 0.267] {
-            let window = CGRect(x: point(x, 0).x - 1.5 * scale, y: point(x, 6).y, width: 3 * scale, height: 4 * scale)
-            context.fill(Path(roundedRect: window, cornerRadius: 1.5 * scale), with: .color(glow))
+        /// The door and windows in lamplight with a little of it spilling out, and a lamp on each
+        /// minaret's balcony.
+        func drawLamps(in context: GraphicsContext, strength lamps: Double) {
+            func spill(_ center: CGPoint, _ radius: CGFloat, _ strength: Double) {
+                let box = CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+                context.fill(Path(ellipseIn: box), with: .radialGradient(
+                    Gradient(colors: [lamplight.opacity(strength * lamps), lamplight.opacity(0)]),
+                    center: center, startRadius: 0, endRadius: radius))
+            }
+            let flame = Color(red: 1, green: 0.84, blue: 0.52).opacity(0.94 * lamps)
+            spill(CGPoint(x: door.midX, y: door.midY), 13 * scale, 0.50)
+            context.fill(arch, with: .color(flame))
+            for window in windows {
+                spill(CGPoint(x: window.midX, y: window.midY), 6.5 * scale, 0.45)
+                context.fill(Path(roundedRect: window, cornerRadius: 1.5 * scale), with: .color(flame))
+            }
+            for x in [centre - minaretOffset, centre + minaretOffset] {
+                let lamp = CGPoint(x: point(x, 0).x, y: point(x, minaretHeight * 0.68).y - 1.6 * scale)
+                spill(lamp, 7.5 * scale, 0.55)
+                context.fill(Path(ellipseIn: CGRect(x: lamp.x - 1.3 * scale, y: lamp.y - 1.3 * scale, width: 2.6 * scale, height: 2.6 * scale)),
+                             with: .color(flame))
+            }
         }
     }
+
+    private static let lamplight = Color(red: 1, green: 0.70, blue: 0.34)
 }
 
 /// The scene as a view: one still frame, in the app and the widgets alike (nothing in it moves since
@@ -630,6 +819,20 @@ struct SkylineTint {
     }
 }
 
+/// The pieces of the skyline that change at different times (`SkyScene.draw`).
+struct SkylineParts: OptionSet {
+    let rawValue: Int
+    /// The pyramids, the mosque and the ground under them: changes only with the sky's colours.
+    static let buildings = SkylineParts(rawValue: 1)
+    /// The pyramids' lit and shaded faces and the dome's highlight: changes as the sun moves.
+    static let light = SkylineParts(rawValue: 2)
+    /// The mosque's lamps: never changes, only fades in and out.
+    static let lamps = SkylineParts(rawValue: 4)
+    /// What the sun casts on the ground in front.
+    static let shadows = SkylineParts(rawValue: 8)
+    static let all: SkylineParts = [.buildings, .light, .lamps, .shadows]
+}
+
 /// Where each structure stands, in the canvas's own points: the pyramids across the CURRENT
 /// column's "Started at" line and the mosque across the UPCOMING column's "Starts at" line, so the
 /// skyline begins and ends exactly where the text does (Abu, 2026-09-25). `SkyScene.draw` keeps both
@@ -637,6 +840,10 @@ struct SkylineTint {
 struct SkylineSpans: Equatable {
     var west: ClosedRange<CGFloat>
     var east: ClosedRange<CGFloat>
+    /// How far short of the middle each must stop; nil keeps the card's `middleClearance`.
+    var clearance: CGFloat? = nil
+    /// How many times the card's size the skyline is drawn at (the full-screen sky).
+    var enlargement: CGFloat = 1
 }
 
 /// The light the pyramids' faces turn to: the marker on the card's arc, the sun by day. At night the
@@ -648,6 +855,8 @@ struct SkylineLight: Equatable {
     var source: CGPoint
     /// 1 while the sun is up, 0 through the night, eased between.
     var day: Double
+    /// What it casts on the ground in front of them; nil casts nothing.
+    var shadow: SkyShadow? = nil
 
     /// The unit vector from a point on the canvas toward the light (x right, y up, z toward the viewer).
     func direction(fromCanvas rect: CGRect) -> (CGPoint) -> SIMD3<Double> {
@@ -663,74 +872,36 @@ struct SkylineLight: Equatable {
     }
 }
 
-/// The skyline as something that can ANIMATE its colour, which `SkySceneView` cannot: a `Canvas` just
-/// redraws with whatever `Color` it is handed, so `.animation(value:)` around one has nothing to
-/// interpolate and the silhouette snaps from its night shade to its day shade in a single frame.
-///
-/// The card used to hide that by stacking a dark skyline and a pale one and crossfading their
-/// opacities, which worked but required both to be translucent, and a translucent silhouette is what
-/// let the solar arc show straight through the buildings (Abu, 2026-09-16). So the fade moved here
-/// instead: `day` is a plain `Double`, `animatableData` lets SwiftUI walk it frame by frame, and each
-/// frame resolves the one opaque colour for that instant. Nothing is ever see-through, and the tint
-/// still travels rather than jumping (Abu, same day: "the animation for when the color changes is bad").
-/// Draws the skyline with a colour that TRAVELS when the sky turns over at a prayer.
-///
-/// It is a `ViewModifier`, and that is the load-bearing detail. SwiftUI only drives `animatableData`
-/// frame by frame on a `Shape`, a `ViewModifier` and a couple of other protocols; on a plain `View`
-/// conforming to `Animatable` it is quietly ignored and the body renders once with the final value.
-/// A first attempt made this a `View`, which compiled, looked correct and still snapped: the sky's
-/// gradient eased over its second while the silhouette jumped 56 RGB points in a single frame, so at
-/// the turn from Maghrib to Isha the buildings changed colour all at once (Abu, 2026-09-16:
-/// "switching from maghrib to isha the color of the mosque/pyramids is so abrupt").
-///
-/// FOUR numbers travel, not one. At night only 30% of the silhouette's colour comes from the
-/// day/night tint and the other 70% from the sky mixed into it, so `day` alone is not enough: the
-/// sky's three components have to come with it, or most of the colour still jumps.
-/// Draws the skyline with a colour that TRAVELS when the sky turns over at a prayer.
-///
-/// It is a `ViewModifier`, and that is the load-bearing detail. SwiftUI drives `animatableData` frame
-/// by frame on a `Shape`, a `ViewModifier` and a couple of other protocols; on a plain `View`
-/// conforming to `Animatable` it is quietly ignored and the body renders once with the final value.
-/// A first attempt made this a `View`, which compiled, looked right and still snapped.
-struct SkylineSilhouette: ViewModifier, Animatable {
-    var sky: (red: Double, green: Double, blue: Double)
-    /// `SkyScene.nightFactor` of the sky being turned TO. It travels beside the sky's components
-    /// rather than being read off them each frame; `SkyScene.tint(overSky:night:)` says why.
-    var night: Double
-    var horizonY: CGFloat
-    var style: SkySceneStyle
-    /// Neither travels: the spans move only when a time line's text changes, and the light follows
-    /// the marker, which is already exactly where it should be on every frame.
-    var spans: SkylineSpans?
-    var light: SkylineLight?
+/// The shadow the skyline casts on the ground in front of it. Shadows are how Dhuhr and Asr are told,
+/// so these move the way real ones do: away from the sun, longest at the two ends of the day, shortest
+/// at noon.
+struct SkyShadow: Equatable {
+    /// How far sideways the shadow of something one point tall reaches; to the right is positive.
+    let lean: Double
+    /// How far toward the viewer it reaches. Little of it: the ground is seen nearly edge on.
+    let depth: Double
+    /// 0 with no sun or an overcast sky, 1 in full sun.
+    let strength: Double
 
-    /// FOUR numbers travel: the sky's three components, and how far into the night look the
-    /// skyline is. It is NOT the silhouette's own colour that is interpolated: that is what made the
-    /// turn from Maghrib to Isha pass through 1.00x contrast, because the two ends sat on opposite
-    /// sides of the sky's luminance and the straight line between them ran through the sky itself.
-    /// Interpolating the sky and re-deriving the fill from it keeps the relationship at every step.
-    var animatableData: AnimatablePair<Double, AnimatablePair<Double, AnimatablePair<Double, Double>>> {
-        get { .init(night, .init(sky.red, .init(sky.green, sky.blue))) }
-        set {
-            night = newValue.first
-            sky = (newValue.second.first, newValue.second.second.first, newValue.second.second.second)
+    /// All three are fractions of the day the card draws (`SolarCurve`).
+    init(fraction: Double, sunrise: Double, sunset: Double, clarity: Double = 1) {
+        let half = max((sunset - sunrise) / 2, 0.0001)
+        // -1 at sunrise, 0 at noon, 1 at sunset.
+        let side = (fraction - (sunrise + sunset) / 2) / half
+        guard abs(side) < 1 else {
+            (lean, depth, strength) = (0, 0, 0)
+            return
         }
+        let elevation = cos(.pi / 2 * side)
+        // A shadow grows without end as the sun touches the horizon; held to what the card has room for.
+        lean = -sin(.pi / 2 * side) / max(elevation, 0.24) * 0.62
+        depth = 0.38 + 0.14 * (1 - elevation)
+        strength = SkyScene.ease(elevation / 0.22) * clarity
     }
 
-    func body(content: Content) -> some View {
-        SkySceneView(horizonY: horizonY, tint: SkyScene.tint(overSky: sky, night: night), style: style,
-                     spans: spans, light: light)
-    }
-}
-
-extension View {
-    /// Replaces this view with the skyline, drawn for `sky` (its day or night look decided by that
-    /// sky's own luminance), animating the turn from whatever it was drawn for before.
-    func skylineSilhouette(sky: (red: Double, green: Double, blue: Double),
-                           horizonY: CGFloat, style: SkySceneStyle,
-                           spans: SkylineSpans? = nil, light: SkylineLight? = nil) -> some View {
-        modifier(SkylineSilhouette(sky: sky, night: SkyScene.nightFactor(overSky: sky), horizonY: horizonY, style: style,
-                                   spans: spans, light: light))
+    /// What lays an upright outline standing on `groundY` down on the ground.
+    func laidDown(groundY: CGFloat) -> CGAffineTransform {
+        CGAffineTransform(a: 1, b: 0, c: -lean, d: -depth, tx: lean * groundY, ty: groundY * (1 + depth))
     }
 }
 

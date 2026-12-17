@@ -22,12 +22,14 @@ struct TajweedImprovingRecitationView: View {
                     ArticleParagraph(verbatim: String(localized: "You must also set aside arrogance and ego. Even if you believe your tajweed, voice, or makharij are good, there is always room to improve. The greatest reciters spent years refining their recitation. Below are three consistent practices that will help maximize both this guide and your learning of tajweed."))
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader(String(localized: "WATCH"))) {
                     ArticleVideoLink(title: String(localized: "Why are you still struggling with Quran recitation?"),
                                      url: "https://www.youtube.com/watch?v=_acpVGn0ys0", translated: true)
                     ArticleVideoLink(title: String(localized: "The best and fastest route to learn Arabic and the Quran"),
                                      url: "https://www.youtube.com/watch?v=86qiFqqZSG0", translated: true)
                 }
+                #endif
 
                 Section(header: ArticleHeader(String(localized: "1. PRACTICE RECITING ON YOUR OWN"))) {
                     ArticleParagraph(verbatim: String(localized: "Reading the Quran regularly on your own is essential. This type of practice helps with:"))
@@ -297,8 +299,10 @@ struct TajweedMakharijView: View {
 
                     TajweedKeyLine(String(localized: "Listen → imitate → repeat aloud. Silent learning does not work for makharij."), systemImage: "speaker.wave.2.fill")
 
+                    #if os(iOS)
                     ArticleVideoLink(title: String(localized: "Makhaarij and sifaat, the full playlist"),
                                      url: "https://www.youtube.com/watch?v=-YrfRpwFMe8&list=PL6TlMIZ5ylgpmlnN3EpkOec0tJ8OJZ5re", translated: true)
+                    #endif
                 }
 
                 Section(header: ArticleHeader(String(localized: "PRIMARY AREAS OF ARTICULATION"))) {
@@ -1198,10 +1202,12 @@ struct TajweedMeemSakinahView: View {
                     #endif
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader(String(localized: "WATCH"))) {
                     ArticleVideoLink(title: String(localized: "How to pronounce meem sakinah properly"),
                                      url: "https://www.youtube.com/watch?v=MAvDrZgWRTs", translated: true)
                 }
+                #endif
 
                 Section(header: ArticleHeader(String(localized: "1. IKHFAA SHAFAWI"))) {
                     ArticleParagraph(verbatim: String(localized: "Ikhfaa Shafawi occurs when Meem Saakinah (مْ) is followed by the letter Ba (ب)."))
@@ -1306,10 +1312,12 @@ struct TajweedSukoonView: View {
                     ArticleLead(String(localized: "In the Uthmaani script of the Quran, letters may carry different kinds of sukoon-style markings. These marks tell the reciter whether a letter is pronounced, skipped, pronounced only when stopping, or affected by a special tajweed rule."), eyebrow: String(localized: "IN SHORT"))
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader(String(localized: "WATCH"))) {
                     ArticleVideoLink(title: String(localized: "The four types of sukoon in the Quran"),
                                      url: "https://www.youtube.com/shorts/ZlMsseUu7hU", translated: true)
                 }
+                #endif
 
                 Section(header: ArticleHeader(String(localized: "1. Normal Sukoon: Pronounce the Letter Without a Vowel"))) {
                     ArticleParagraph(verbatim: String(localized: "This is the common Quranic sukoon mark, written above a consonant as in بۡ. It means the letter has no vowel, but the letter itself is still pronounced clearly."))
@@ -1471,6 +1479,7 @@ struct TajweedHamzatulWaslView: View {
                     #endif
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader(String(localized: "WATCH"))) {
                     ArticleVideoLink(title: String(localized: "How to pronounce words with no tashkeel"),
                                      url: "https://www.youtube.com/shorts/SpA7EtX3jMA", translated: true)
@@ -1479,6 +1488,7 @@ struct TajweedHamzatulWaslView: View {
                     ArticleVideoLink(title: String(localized: "Alif and hamzah"),
                                      url: "https://www.youtube.com/shorts/79Ku0wSKf9Q", translated: true)
                 }
+                #endif
 
                 Section(header: ArticleHeader(String(localized: "1. Hamzatul-WaSl Is Dropped When Connecting"))) {
                     ArticleParagraph(verbatim: String(localized: "When reciting continuously, Hamzatul-WaSl is not pronounced. The previous word connects directly into the next word."))

@@ -561,14 +561,10 @@ struct QadaView: View {
                 .accessibilityLabel(Text("More"))
         }
         // On the menu that asks, so the dialog comes out of the ⋯ (Abu, 2026-12-12).
-        .confirmationDialog(String(localized: "Reset Qada Prayers?"), isPresented: $confirmingReset, titleVisibility: .visible) {
-            Button("Reset", role: .destructive) {
-                settings.hapticFeedback()
-                settings.resetQada()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("The count and the history of what you made up are both deleted. Your Prayer Tracker is not changed.")
+        .holdToConfirm(String(localized: "Reset Qada Prayers?"), isPresented: $confirmingReset,
+                       action: String(localized: "Reset"),
+                       message: String(localized: "The count and the history of what you made up are both deleted. Your Prayer Tracker is not changed.")) {
+            settings.resetQada()
         }
     }
 

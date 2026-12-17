@@ -221,6 +221,24 @@ struct PrayerYearView: View {
                         }
                     }
                 }
+                // The day under the finger and every time on it, sunrise in grey as its band edge is.
+                .dataChartScrub { proxy, location in
+                    guard let near = proxy.dataNearest(year.days, toX: location.x, at: \.date) else { return nil }
+                    let day = near.item
+                    let shown = PrayerYear.columns.filter { day.hours[$0] != nil }
+                    let ink: (String) -> Color = { $0 == "Shurooq" ? Color.secondary : accent }
+                    return DataScrubPoint(
+                        id: day.date, x: near.x,
+                        dots: shown.compactMap { column in
+                            proxy.position(forY: day.hours[column] ?? 0).map { DataScrubPoint.Dot(y: $0, color: ink(column)) }
+                        },
+                        callout: DataCallout(day.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()),
+                                             lines: shown.map { column in
+                                                 DataCallout.Line(label: name(column), value: Self.clockMinutes(day.hours[column] ?? 0),
+                                                                  color: ink(column))
+                                             })
+                    )
+                }
                 .frame(height: 300)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Prayer times through the year"))
@@ -320,6 +338,17 @@ struct PrayerYearView: View {
                         }
                     }
                 }
+                .dataChartScrub { proxy, location in
+                    let fasting = year.days.filter { $0.fast != nil }
+                    guard let near = proxy.dataNearest(fasting, toX: location.x, at: \.date),
+                          let fast = near.item.fast else { return nil }
+                    return DataScrubPoint(
+                        id: near.item.date, x: near.x,
+                        dots: proxy.position(forY: fast).map { [DataScrubPoint.Dot(y: $0, color: accent)] } ?? [],
+                        callout: DataCallout(near.item.date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).year()),
+                                             value: Self.duration(fast))
+                    )
+                }
                 .frame(height: 190)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Hours from Fajr to Maghrib through the year"))
@@ -353,6 +382,16 @@ struct PrayerYearView: View {
         parts.minute = minutes % 60
         guard let date = Calendar.current.date(from: parts) else { return "" }
         return date.formatted(.dateTime.hour())
+    }
+
+    /// 13.5 -> "1:30 PM": `clock` to the minute, for the callout.
+    static func clockMinutes(_ hour: Double) -> String {
+        let minutes = Int((hour * 60).rounded())
+        var parts = DateComponents()
+        parts.hour = (minutes / 60) % 24
+        parts.minute = minutes % 60
+        guard let date = Calendar.current.date(from: parts) else { return "" }
+        return date.formatted(.dateTime.hour().minute())
     }
 
     /// 13.42 -> "13 h 25 m".

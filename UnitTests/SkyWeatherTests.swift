@@ -296,31 +296,16 @@ final class SkyWeatherTests: XCTestCase {
         }
     }
 
-    func testLightningIsRareAndBrief() {
-        var lit = 0, samples = 0, peak = 0.0, time = 0.0
-        while time < 120 {
-            let flash = SkyWeatherField.lightning(at: time)
-            XCTAssertTrue((0...1).contains(flash))
-            if flash > 0 { lit += 1 }
-            peak = max(peak, flash)
-            samples += 1
-            time += 0.01
+    /// The moving sky slides each puff along its lane and starts over after a lap (`SkyWeatherLayers`), so
+    /// a lap has to end exactly where it began, out of sight.
+    func testACloudsLapComesRoundWithoutAJump() {
+        for lane in SkyWeatherField.cloudLanes(cover: 1, size: box) + SkyWeatherField.fogLanes(size: box) {
+            XCTAssertGreaterThan(lane.speed, 0)
+            let lap = lane.lap(across: box.width)
+            let start = lane.puff(at: 400, across: box.width), end = lane.puff(at: 400 + lap / lane.speed, across: box.width)
+            XCTAssertEqual(SkyWeatherField.wrapped(end.x - start.x + 1, span: lap), 1, accuracy: 0.001)
+            XCTAssertGreaterThanOrEqual(lap, box.width + lane.width, "it is off one side before it comes in at the other")
         }
-        XCTAssertGreaterThan(lit, 0, "two minutes of storm strike at least once")
-        XCTAssertLessThan(Double(lit) / Double(samples), 0.06, "the sky is dark almost all of the time")
-        XCTAssertGreaterThan(peak, 0.9, "a strike reaches full brightness")
-    }
-
-    func testFrameIntervalsByPrecipitation() {
-        XCTAssertNil(SkyWeatherField.fastFrameInterval(for: SkyWeatherLook(condition: "cloudy", cloudCover: 0.9)),
-                     "clouds alone need no fast layer")
-        XCTAssertNil(SkyWeatherField.fastFrameInterval(for: SkyWeatherLook(condition: "foggy", cloudCover: 0.5)))
-        let rain = SkyWeatherField.fastFrameInterval(for: SkyWeatherLook(condition: "rain", cloudCover: 0.9))!
-        let snow = SkyWeatherField.fastFrameInterval(for: SkyWeatherLook(condition: "snow", cloudCover: 0.9))!
-        let storm = SkyWeatherField.fastFrameInterval(for: SkyWeatherLook(condition: "thunderstorms", cloudCover: 1))!
-        XCTAssertLessThan(rain, snow, "rain redraws more often than snow")
-        XCTAssertEqual(storm, rain, "a storm is rain with lightning")
-        XCTAssertLessThan(snow, SkyWeatherField.slowFrameInterval, "both faster than the drifting clouds")
     }
 }
 

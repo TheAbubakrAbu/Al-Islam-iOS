@@ -5,6 +5,7 @@ import SwiftUI
 // make it nice and pretty and informative"). Three cards, iPhone only:
 // - `QiraatJourneyCard`: the Prophet ﷺ, his Companions, the six cities, and the ten imams under the city
 //   each taught in: the seven of Ibn Mujaahid's book apart from the three Ibn al-Jazari confirmed with them.
+// - `AhrufStairCard`: one, two, three, then seven, the four visits of Sahih Muslim 821.
 // - `SevenAndSevenCard`: the seven readers and the seven aHruf share a number and nothing else.
 // - `QiraatWithinAhrufCard`: the ten inside the Uthmanic copies, inside the seven aHruf.
 // The paragraphs beside them in QiraatView and AhrufView say the same with their sources, and the Ask AI
@@ -85,11 +86,16 @@ struct QiraatJourneyCard: View {
             ForEach(QiraatCity.all) { city in
                 VStack(spacing: 6) {
                     VStack(spacing: 1) {
-                        Text(verbatim: city.name)
-                            .font(.caption2.weight(.bold))
-                            .foregroundColor(.primary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+                        // In a full line's height, so a name that shrinks to fit ("Damascus") does not
+                        // lift its city's chips above the others.
+                        ZStack {
+                            Text(verbatim: "A").hidden().accessibilityHidden(true)
+                            Text(verbatim: city.name)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(.primary)
                         Text(verbatim: city.arabic)
                             .font(appearance.islamArabicFont(base: 13, relativeTo: .caption2))
                             .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
@@ -302,19 +308,23 @@ private struct QiraatImamChip: View {
                     badge(ordinal)
                     // A one-word name shrinks rather than breaking mid-word ("Hamza / h");
                     // a name with a space may take two lines.
+                    // Every name sits in two lines' height, so the ten chips are one size and line up
+                    // across the cities (Abu, 2026-12-14: never side by side at different heights).
                     let name = QiraatCity.name(id)
-                    Text(verbatim: name)
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(.primary)
-                        .multilineTextAlignment(.center)
-                        .lineLimit(name.contains(" ") ? 2 : 1)
-                        .minimumScaleFactor(0.7)
-                        .fixedSize(horizontal: false, vertical: true)
+                    ZStack {
+                        Text(verbatim: "A\nA").hidden().accessibilityHidden(true)
+                        Text(verbatim: name)
+                            .multilineTextAlignment(.center)
+                            .lineLimit(name.contains(" ") ? 2 : 1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: died)
                         .font(.system(size: 10).monospacedDigit())
                         .foregroundColor(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                        .fixedSize()
                 }
                 .padding(.vertical, 6)
                 .padding(.horizontal, 3)
@@ -330,6 +340,105 @@ private struct QiraatImamChip: View {
             .foregroundColor(QiraatCity.isSeven(id) ? Color(uiColor: .systemBackground) : accent)
             .frame(width: 17, height: 17)
             .background(Circle().fill(QiraatCity.isSeven(id) ? accent : accent.opacity(0.14)))
+    }
+}
+
+// MARK: - The steps up to seven
+
+/// One, two, three, then seven: how Jibril came back each time the Prophet ﷺ asked for more ease
+/// (Sahih Muslim 821), drawn as a stair that widens as it climbs.
+struct AhrufStairCard: View {
+    @Environment(\.appearance) private var appearance
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private static let steps: [(visit: String, ahruf: Int, answer: String)] = [
+        ("First", 1, "“My people are not capable of doing it”"),
+        ("Second", 2, "He asked for more ease"),
+        ("Third", 3, "He asked once more"),
+        ("Fourth", 7, "“Whichever they recite, they would be right”"),
+    ]
+
+    var body: some View {
+        let accent = appearance.accent
+        VStack(alignment: .leading, spacing: 12) {
+            ArticleCardTitle(text: "One, two, three, then seven", systemImage: "stairs", accent: accent)
+            Text(verbatim: "Four times Jibril came to the Prophet ﷺ with how his people were to recite, and three times he asked Allah for more ease.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(spacing: 8) {
+                    ForEach(Self.steps.indices, id: \.self) { step($0, accent: accent) }
+                }
+            } else {
+                HStack(alignment: .bottom, spacing: 5) {
+                    ForEach(Self.steps.indices, id: \.self) { index in
+                        step(index, accent: accent)
+                            // The stair: every step stands a little higher than the one before it.
+                            .padding(.top, CGFloat(Self.steps.count - 1 - index) * 26)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Text(verbatim: "Sahih Muslim 821")
+                .font(.caption2.weight(.semibold))
+                .foregroundColor(accent)
+        }
+        .padding(.vertical, 13)
+        .padding(.horizontal, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ArticleCardGround(accent: accent, strength: 0.5))
+        .padding(.vertical, 3)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "Four times Jibril came to the Prophet ﷺ with how his people were to recite the Quran. First in one Harf, and he said: my people are not capable of doing it. Then in two, then in three, and each time he asked Allah for more ease. The fourth time in seven aHruf: whichever they recite, they would be right (Sahih Muslim 821)."))
+    }
+
+    private func step(_ index: Int, accent: Color) -> some View {
+        let step = Self.steps[index]
+        let last = index == Self.steps.count - 1
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        return VStack(spacing: 6) {
+            Text(verbatim: "\(step.ahruf)")
+                .font(.system(size: 30, weight: .bold, design: .rounded))
+                .foregroundColor(accent)
+            lights(step.ahruf, accent: accent)
+            Text(verbatim: step.visit.uppercased())
+                .font(.caption2.weight(.bold))
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(verbatim: step.answer)
+                .font(.caption2)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 5)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(
+            shape.fill(accent.opacity(0.06 + Double(index) * 0.05))
+                .overlay(shape.strokeBorder(accent.opacity(last ? 0.6 : 0.28), lineWidth: last ? 1.5 : 1))
+        )
+    }
+
+    /// A light for every Harf, in rows of up to four.
+    private func lights(_ count: Int, accent: Color) -> some View {
+        VStack(spacing: 3) {
+            ForEach(0..<2, id: \.self) { row in
+                HStack(spacing: 3) {
+                    let here = row == 0 ? min(count, 4) : max(count - 4, 0)
+                    ForEach(0..<max(here, 1), id: \.self) { _ in
+                        Circle()
+                            .fill(RadialGradient(colors: [accent, accent.opacity(0.35)], center: .center, startRadius: 0, endRadius: 6))
+                            .frame(width: 10, height: 10)
+                            .opacity(here == 0 ? 0 : 1)
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -51,7 +51,7 @@ struct GodPillarView: View {
                                 ArticleBullet(verbatim: "• If monotheistic, is it exclusive to a specific ethnicity, or universal for all people?")
                                 ArticleBullet(verbatim: "• If universal and monotheistic, the serious contenders are Islam and Christianity.")
                             }
-                            .font(.body)
+                            .font(.prose)
                         }
 
                         ArticleChainDiagram([
@@ -1085,9 +1085,11 @@ struct MuqattaatPillarView: View {
                     ArticleRootCard("muqattaat")
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("WATCH")) {
                     ArticleVideoLink(title: "The separated letters, and how to recite them", url: "https://www.youtube.com/watch?v=6_gKg6PByOI")
                 }
+                #endif
 
                 Section(header: ArticleHeader("MUQATTA‘AAT")) {
                     ArticleParagraph(articleMarkdown: "**MuqaTTa‘aat (مُقَطَّعَات)**, from the root **q-t-a (ق ط ع)** meaning to cut or sever, are the disconnected opening letters that appear at the beginning of 29 surahs, after the Basmalah where the Basmalah is recited.")
@@ -1095,7 +1097,7 @@ struct MuqattaatPillarView: View {
                     ArticleParagraph(verbatim: "They are also called fawaatiH, meaning openers, because they open their surahs. Their exact meaning is known to Allah; Muslims recite them as revealed without claiming a hidden meaning with certainty.")
 
                     Text(verbatim: "Four surahs are named directly for these letters: Ta Ha, Ya Sin, Sad, and Qaaf. Some also include Noon because Surah al-Qalam opens with Noon.")
-                        .font(.body)
+                        .font(.prose)
                         .foregroundColor(appearance.accent)
 
                     ArticleTreeCard("Surahs named for their letters", note: "Some also include Noon, because Surah al-Qalam opens with Noon", branches: [
@@ -1426,9 +1428,11 @@ struct HadithPillarView: View {
                     ArticleRootCard("hadith")
                 }
 
+                #if os(iOS)
                 Section(header: ArticleHeader("WATCH")) {
                     ArticleVideoLink(title: "Hadith Nabawi, Hadith Qudsi and the Quran: the difference", url: "https://www.youtube.com/watch?v=F7vfmGC-o-A")
                 }
+                #endif
 
                 Section(header: ArticleHeader("OVERVIEW")) {
                     ArticleParagraph(articleMarkdown: "A **Hadith (حَدِيث)**, an Arabic word meaning “speech,” “narration,” or “report,” is a recorded saying, action, or approval of Prophet Muhammad (peace and blessings be upon him). Hadiths preserve the Sunnah and are an essential source of Islamic knowledge, and scholars verified them meticulously to ensure their authenticity.")
@@ -1714,11 +1718,11 @@ struct ShahadahView: View {
                         ArticleArabic(verbatim: "أَشهَدُ أَن لَا إِلٰهَ إِلَّا ٱللّٰهُ وَأَشهَدُ أَنَّ مُحَمَّدًا رَسُولُ ٱللّٰهِ")
 
                         Text(verbatim: "Ashhadu an la ilaaha illallah, wa ashhadu anna Muhammad rasool Allah.")
-                            .font(.body)
+                            .font(.prose)
                             .padding(.vertical, 2)
 
                         Text(verbatim: "“I bear witness that there is no deity but Allah, and I bear witness that Muhammad is the messenger of Allah.”")
-                            .font(.body)
+                            .font(.prose)
                             .padding(.vertical, 2)
                     }
 
@@ -1730,11 +1734,11 @@ struct ShahadahView: View {
                         ArticleArabic(verbatim: "أَشهَدُ أَن لَا إِلٰهَ إِلَّا ٱللّٰهُ وَأَشهَدُ أَنَّ مُحَمَّدًا عَبدُهُ وَرَسُولُهُ")
 
                         Text(verbatim: "Ashhadu an la ilaaha illallah, wa ashhadu anna Muhammad abduhu wa rasooluhu.")
-                            .font(.body)
+                            .font(.prose)
                             .padding(.vertical, 2)
 
                         Text(verbatim: "“I bear witness that there is no deity but Allah, and I bear witness that Muhammad is His servant and messenger.”")
-                            .font(.body)
+                            .font(.prose)
                             .padding(.vertical, 2)
                     }
                 }
@@ -2886,7 +2890,7 @@ struct ProphetsView: View {
                         Text(verbatim: "The first chart is shared with credit to its creator, @path_to_jannah.")
                             .font(.caption)
 
-                        Link(destination: URL(string: "https://www.usefulcharts.com/products/islamic-prophets-family-tree")!) {
+                        WebLink(destination: URL(string: "https://www.usefulcharts.com/products/islamic-prophets-family-tree")!) {
                             Label("Islamic Prophets Family Tree by UsefulCharts (CC BY-SA 3.0)", systemImage: "link")
                         }
                         .font(.caption)

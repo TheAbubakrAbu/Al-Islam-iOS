@@ -110,14 +110,16 @@ final class PrayerNotificationCategoryTests: XCTestCase {
         XCTAssertEqual(categories.count, 1 + 2 * Settings.trackablePrayerNames.count)
 
         let ask = try? XCTUnwrap(byID["PRAYER_ASK:Dhuhr"])
-        XCTAssertEqual(ask?.actions.map(\.identifier), [Settings.nagActionMarkPrayedIdentifier])
+        // Every prayer notification ends with Pause for Today and Notification Settings (2026-12-14).
+        let always = [Settings.pauseTodayActionIdentifier, Settings.notificationSettingsActionIdentifier]
+        XCTAssertEqual(ask?.actions.map(\.identifier), [Settings.nagActionMarkPrayedIdentifier] + always)
         XCTAssertEqual(ask?.actions.first?.title, "Yes, I prayed Dhuhr")
         XCTAssertFalse(ask?.actions.first?.options.contains(.foreground) ?? true, "answering must not open the app")
 
         let late = try? XCTUnwrap(byID["PRAYER_ASK_LATE:Dhuhr/Asr"])
         XCTAssertEqual(late?.actions.map(\.identifier),
-                       [Settings.nagActionMarkPrayedIdentifier, Settings.nagActionMarkPrayedLateIdentifier])
-        XCTAssertEqual(late?.actions.map(\.title), ["Prayed Dhuhr/Asr on time", "Prayed Dhuhr/Asr late"])
+                       [Settings.nagActionMarkPrayedIdentifier, Settings.nagActionMarkPrayedLateIdentifier] + always)
+        XCTAssertEqual(late?.actions.map(\.title), ["Prayed Dhuhr/Asr on time", "Prayed Dhuhr/Asr late", "Pause for Today", "Notification Settings"])
     }
 
     // MARK: - The tracker gate

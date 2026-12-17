@@ -661,7 +661,7 @@ private struct HelpDoorsPresenterModifier: ViewModifier {
             .onAppear { presenter.mountedPresenters += 1 }
             .onDisappear {
                 presenter.mountedPresenters -= 1
-                if presenter.mountedPresenters <= 0 { presenter.showing = nil }
+                if presenter.mountedPresenters <= 0, presenter.showing != nil { presenter.showing = nil }
             }
             #if DEBUG
             // "-needAHand adhan|quran|hadith|islam" opens that tab's sheet after the reveal.

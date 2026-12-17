@@ -43,6 +43,7 @@ enum RemovalConfirmation {
             return
         }
 
+        Settings.shared.hapticWarning()
         let alert = UIAlertController(title: title, message: message, preferredStyle: .actionSheet)
         alert.addAction(UIAlertAction(title: confirmTitle, style: .destructive) { _ in
             Settings.shared.hapticFeedback()
@@ -63,13 +64,15 @@ enum RemovalConfirmation {
     }
 }
 
-// MARK: - The review prompt
+// MARK: - Saving
 
-/// Adding a bookmark or a favorite is a small win for the review prompt (AppReview.swift): the reader
-/// found something worth keeping. Only remembered, never asked about on the spot, because whoever just
-/// saved an ayah or a hadith is in the middle of reading it. Removing one is not a moment at all.
+/// Adding a bookmark or a favorite is felt and seen (`SaveMoment`: the success haptic, and a pulse from
+/// the icon that shows it), and is a small win for the review prompt (AppReview.swift): the reader found
+/// something worth keeping. Only remembered, never asked about on the spot, because whoever just saved an
+/// ayah or a hadith is in the middle of reading it. Removing one is not a moment at all.
 @MainActor
-private func noteSavedForReview() {
+private func noteSaved(_ mark: SavedMark?) {
+    if let mark { SaveMoment.note(mark) } else { Settings.shared.hapticSuccess() }
     AppReviewManager.shared.bank(.small)
 }
 
@@ -82,8 +85,8 @@ extension Settings {
     @MainActor
     func toggleBookmarkOrConfirm(surah: Int, ayah: Int) {
         guard isBookmarked(surah: surah, ayah: ayah) else {
+            noteSaved(.ayah(surah: surah, ayah: ayah))
             toggleBookmark(surah: surah, ayah: ayah)
-            noteSavedForReview()
             return
         }
 
@@ -100,12 +103,29 @@ extension Settings {
         }
     }
 
+    /// Deletes the ayah's note, and offers it back for a few seconds: a note is the reader's own words, and
+    /// one tap in a menu used to lose them for good (2026-12-16).
+    @MainActor
+    func removeBookmarkNoteWithUndo(surah: Int, ayah: Int) {
+        guard let note = bookmarkedAyah(surah: surah, ayah: ayah)?.note, !note.isEmpty else { return }
+        removeBookmarkNote(surah: surah, ayah: ayah)
+        AppNotice.shared.removed(String(localized: "Note removed")) { [weak self] in
+            self?.restoreBookmarkNote(note, surah: surah, ayah: ayah)
+        }
+    }
+
+    /// The Undo. Not over a note written since, and not onto an ayah whose bookmark has gone since.
+    func restoreBookmarkNote(_ note: String, surah: Int, ayah: Int) {
+        guard isBookmarked(surah: surah, ayah: ayah), !bookmarkHasNote(surah: surah, ayah: ayah) else { return }
+        setBookmarkNote(surah: surah, ayah: ayah, note: note)
+    }
+
     /// Favorites the surah, or asks before removing it from the favorites.
     @MainActor
     func toggleSurahFavoriteOrConfirm(surah: Int) {
         guard isSurahFavorite(surah: surah) else {
+            noteSaved(.surah(surah))
             toggleSurahFavorite(surah: surah)
-            noteSavedForReview()
             return
         }
 
@@ -124,8 +144,8 @@ extension Settings {
     @MainActor
     func toggleLetterFavoriteOrConfirm(letterData: LetterData) {
         guard isLetterFavorite(letterData: letterData) else {
+            noteSaved(.letter(letterData.letter))
             toggleLetterFavorite(letterData: letterData)
-            noteSavedForReview()
             return
         }
 
@@ -142,8 +162,8 @@ extension Settings {
     @MainActor
     func toggleNameFavoriteOrConfirm(number: Int, transliteration: String) {
         guard isNameFavorite(number: number) else {
+            noteSaved(.name(number))
             toggleNameFavorite(number: number)
-            noteSavedForReview()
             return
         }
 
@@ -166,8 +186,8 @@ extension HadithUserData {
     /// the placeholder hadiths the bookmark rows build (identity fields only) still read correctly.
     func toggleBookmarkOrConfirm(book: HadithCatalogBook, hadith: HadithBookData.Hadith, reference: String? = nil) {
         guard isBookmarked(slug: book.slug, idInBook: hadith.idInBook) else {
+            noteSaved(.hadith(slug: book.slug, idInBook: hadith.idInBook))
             toggleBookmark(book: book, hadith: hadith)
-            noteSavedForReview()
             return
         }
 
@@ -186,11 +206,21 @@ extension HadithUserData {
         }
     }
 
+    /// Deletes the hadith's note, and offers it back for a few seconds
+    /// (`Settings.removeBookmarkNoteWithUndo`).
+    func removeNoteWithUndo(slug: String, idInBook: Int) {
+        guard let note = note(slug: slug, idInBook: idInBook), !note.isEmpty else { return }
+        removeNote(slug: slug, idInBook: idInBook)
+        AppNotice.shared.removed(String(localized: "Note removed")) { [weak self] in
+            self?.restoreNote(note, slug: slug, idInBook: idInBook)
+        }
+    }
+
     /// Favorites the book, or asks before removing it from the favorites.
     func toggleFavoriteOrConfirm(_ book: HadithCatalogBook) {
         guard isFavorite(book.slug) else {
+            noteSaved(nil)
             toggleFavorite(book.slug)
-            noteSavedForReview()
             return
         }
 
@@ -206,8 +236,8 @@ extension HadithUserData {
     /// Favorites the chapter, or asks before removing it from the favorites.
     func toggleChapterFavoriteOrConfirm(book: HadithCatalogBook, chapter: HadithBookData.Chapter) {
         guard isChapterFavorite(slug: book.slug, chapterId: chapter.id) else {
+            noteSaved(nil)
             toggleChapterFavorite(slug: book.slug, chapterId: chapter.id)
-            noteSavedForReview()
             return
         }
 
@@ -253,6 +283,10 @@ extension Settings {
 
     func toggleSurahFavoriteOrConfirm(surah: Int) {
         toggleSurahFavorite(surah: surah)
+    }
+
+    func removeBookmarkNoteWithUndo(surah: Int, ayah: Int) {
+        removeBookmarkNote(surah: surah, ayah: ayah)
     }
     #endif
 

@@ -13,7 +13,8 @@
 #
 # A busy Mac ruins the numbers, so before every launch group the script waits for the one-minute load
 # to fall under QA_QUIET (default 8), up to QA_MAXWAIT seconds in all (default 2700). After that it
-# runs anyway, and the load each number was taken at is on its line. Other knobs: QA_TAG (default
+# runs anyway, and the load each number was taken at is on its line. `touch $QA_OUT/PAUSE` holds it
+# before the next launch group until the file is removed. Other knobs: QA_TAG (default
 # "base"), QA_LAUNCH_RUNS (5), QA_TRANSITION_RUNS (2).
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 HERE=${0:A:h}
@@ -26,6 +27,8 @@ mkdir -p $QA_OUT
 LOG=$QA_OUT/scoreboard-$TAG.log
 load() { sysctl -n vm.loadavg | awk '{print $2}' }
 gate() {
+  # A PAUSE file in $QA_OUT holds the run between two launch groups (to build beside it, say).
+  while [[ -f $QA_OUT/PAUSE ]]; do sleep 5; done
   local l=$(load)
   while (( WAITED < MAXWAIT )) && (( $(echo "$l >= $QUIET" | bc) )); do
     sleep 15; WAITED=$((WAITED + 15)); l=$(load)

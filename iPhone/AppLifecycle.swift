@@ -77,6 +77,9 @@ enum AppLifecycle {
         hadithScenePhaseChanged(to: phase)
         #endif
         sharedScenePhaseChanged(to: phase)
+        // After the last-read flushes above, so Continue Reading names the page just left.
+        if phase == .background { QuickAction.refresh() }
+        UsageLog.shared.scenePhaseChanged(to: phase)
     }
 
     #if HAS_ADHAN
@@ -352,6 +355,7 @@ enum MemoryTrim {
         // The decompressed similar-narration lists, the same way.
         SimilarHadithsStore.shared.purge()
         HadithNarratorStore.shared.purge()
+        HadithPictureData.shared.purge()
         HadithIsnadTreeStore.shared.purge()
         HadithExplanationStore.shared.purge()
         #endif

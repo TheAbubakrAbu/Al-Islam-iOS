@@ -109,7 +109,7 @@ enum FlightFormat {
     /// One line of state for a flight that is on with nothing yet to follow, shared by the page's
     /// card and the Adhan tab's row. `looking` is how long the GPS has been searching, when it is.
     static func waitingStatus(for plan: FlightPlan, lookingFor looking: TimeInterval = 0) -> String {
-        let searching = String(localized: "Looking for GPS: hold your phone beside a window")
+        let searching = String(localized: "Looking for GPS: hold your phone beside a window").namingThisDevice
         if looking >= searchWorthSaying {
             return looking >= 60 ? dotted([searching, duration(looking)]) : searching
         }
@@ -333,7 +333,7 @@ struct FlightModeView: View {
         if let problem = draft.problem {
             Text(problem.localizedDigits).foregroundColor(.red)
         } else if draft.destination == nil {
-            Text("In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open.")
+            Text(String(localized: "In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open.").namingThisDevice)
         }
     }
 
@@ -465,7 +465,7 @@ struct FlightModeView: View {
                     withAnimation { flight.end(arrived: false) }
                 }
             } message: {
-                Text("Prayer times and notifications go back to the place your phone last found.")
+                Text(String(localized: "Prayer times and notifications go back to the place your phone last found.").namingThisDevice)
             }
         }
     }
@@ -554,7 +554,7 @@ struct FlightModeExplainer: View {
                                    text: String(localized: "From cruising height the sun sets about a quarter of an hour later than on the ground below, and dawn comes earlier. You pray, and break a fast, by the sky outside your own window, so the times allow for the height."))
                     FlightIntroRow(systemImage: "bell.fill",
                                    title: String(localized: "A notification for each one"),
-                                   text: String(localized: "Once the plane's course is known, from GPS or from where you land, a notification is set for each prayer. They need no signal, so they arrive in airplane mode, with the phone's short tone instead of the adhan. After landing, the times are the arrival city's."))
+                                   text: String(localized: "Once the plane's course is known, from GPS or from where you land, a notification is set for each prayer. They need no signal, so they arrive in airplane mode, with the phone's short tone instead of the adhan. After landing, the times are the arrival city's.").namingThisDevice)
                     FlightIntroRow(systemImage: "snowflake",
                                    title: String(localized: "Over the far north"),
                                    text: String(localized: "On a route over the Arctic the sun may not rise for a whole day in winter, or not set in summer. Five prayers are still due in every 24 hours, so there the times are estimated from the nearest place where the sun rises and sets, and the board marks each one as estimated."))
@@ -563,15 +563,15 @@ struct FlightModeExplainer: View {
                 Section(header: Text("HOW IT WORKS")) {
                     FlightIntroRow(systemImage: "location.fill",
                                    title: String(localized: "One tap to start"),
-                                   text: [String(localized: "Nothing to type: the flight starts from where your phone last was."),
-                                          String(localized: "In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open.")]
+                                   text: [String(localized: "Nothing to type: the flight starts from where your phone last was.").namingThisDevice,
+                                          String(localized: "In the air your phone's GPS follows the plane, even in airplane mode. It reaches a phone best beside a window, with the app open.").namingThisDevice]
                                        .joined(separator: " "))
                     FlightIntroRow(systemImage: "airplane.arrival",
                                    title: String(localized: "Choose Where You Land"),
                                    text: String(localized: "With where you land, every prayer of the flight is worked out before you board and its notification is set, so the times reach you even if GPS never reaches your seat."))
                     FlightIntroRow(systemImage: "questionmark.bubble.fill",
                                    title: String(localized: "Ask When I Am Flying"),
-                                   text: String(localized: "When your phone settles at an airport, or its GPS shows a plane's speed and height, a notification and the Adhan tab ask whether to turn Flight Mode on. Nothing changes until you answer."))
+                                   text: String(localized: "When your phone settles at an airport, or its GPS shows a plane's speed and height, a notification and the Adhan tab ask whether to turn Flight Mode on. Nothing changes until you answer.").namingThisDevice)
                 }
 
                 Section(header: Text("WHAT CHANGES")) {
@@ -711,7 +711,7 @@ struct FlightBoardSections: View {
     /// traveler prays, and that the sky outranks the table, are on How Flight Mode Works: said
     /// under every list they were a paragraph nobody read (Abu, 2026-12-12: "too much info").
     private var onBoardFooter: String {
-        var sentences = [String(localized: "On your phone's clock (\(FlightFormat.zoneName(.current))).")]
+        var sentences = [String(localized: "On your phone's clock (\(FlightFormat.zoneName(.current))).").namingThisDevice]
         if plan.anchor == nil {
             sentences.append(String(localized: "Estimated: allow 10 minutes either way, and go by the sky you can see."))
         }
@@ -1543,9 +1543,9 @@ struct FlightModeBanner: View {
         case let .arrived(arrival):
             // Only when the destination was taken on trust: with a fix, the phone's own place rules.
             if arrival.adopted, let city = arrival.place?.spokenCity.cityDisplay {
-                return String(localized: "Prayer times are for \(city) now, until your phone finds where you are")
+                return String(localized: "Prayer times are for \(city) now, until your phone finds where you are").namingThisDevice
             }
-            return String(localized: "Prayer times follow your phone's location again")
+            return String(localized: "Prayer times follow your phone's location again").namingThisDevice
         }
     }
 }
@@ -1592,8 +1592,8 @@ struct FlightLocationRow: View {
                 if let reading {
                     Button {
                         settings.hapticFeedback()
-                        UIPasteboard.general.string = String(format: "%.4f, %.4f", reading.coordinate.latitude,
-                                                             reading.coordinate.longitude)
+                        AppClipboard.copy(String(format: "%.4f, %.4f", reading.coordinate.latitude,
+                                                             reading.coordinate.longitude))
                     } label: {
                         Label("Copy Coordinates", systemImage: "location.circle")
                     }

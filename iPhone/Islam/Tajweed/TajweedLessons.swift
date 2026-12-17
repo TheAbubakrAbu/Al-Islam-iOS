@@ -230,8 +230,7 @@ struct TajweedLessonDetailView: View {
                                 // On the right, as Arabic sits, in either interface.
                                 .environment(\.layoutDirection, .leftToRight)
                             if !card.mnemonicGloss.isEmpty {
-                                Text(card.mnemonicGloss.localizedDisplay)
-                                    .font(.caption)
+                                QuotedArabicText(card.mnemonicGloss.localizedDisplay, .caption)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -247,8 +246,7 @@ struct TajweedLessonDetailView: View {
                         ForEach(card.fragments) { fragment in
                             HStack(alignment: .center, spacing: 12) {
                                 if !fragment.caption.isEmpty {
-                                    Text(fragment.caption.localizedDisplay)
-                                        .font(.caption)
+                                    QuotedArabicText(fragment.caption.localizedDisplay, .caption)
                                         .foregroundStyle(.secondary)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
@@ -344,8 +342,7 @@ struct TajweedLessonDetailView: View {
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .focusableImage(image.name, title: (image.caption.isEmpty ? lesson.titleEn : image.caption).localizedDisplay)
                         if !image.caption.isEmpty {
-                            Text(image.caption.localizedDisplay)
-                                .font(.caption)
+                            QuotedArabicText(image.caption.localizedDisplay, .caption)
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -369,8 +366,7 @@ struct TajweedLessonDetailView: View {
                 ForEach(lesson.letterSets) { set in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(set.label.localizedDisplay)
-                                .font(.subheadline.weight(.bold))
+                            QuotedArabicText(set.label.localizedDisplay, .subheadline, weight: .bold)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 8)
                             Text("\(set.letters.count)")
@@ -420,8 +416,7 @@ struct TajweedLessonDetailView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         TajweedCapsLabel(group.label.localizedDisplay)
                         if !group.note.isEmpty {
-                            Text(group.note.localizedDisplay)
-                                .font(.caption)
+                            QuotedArabicText(group.note.localizedDisplay, .caption)
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(Array(group.items.enumerated()), id: \.element.id) { index, word in
@@ -433,8 +428,7 @@ struct TajweedLessonDetailView: View {
                                         .leftToRightContent()
                                         .fixedSize(horizontal: false, vertical: true)
                                     if !word.note.isEmpty {
-                                        Text(word.note.localizedDisplay)
-                                            .font(.caption)
+                                        QuotedArabicText(word.note.localizedDisplay, .caption)
                                             .foregroundStyle(.secondary)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
@@ -471,8 +465,7 @@ struct TajweedLessonDetailView: View {
                             Image(systemName: "circle.fill")
                                 .font(.system(size: 6))
                                 .foregroundColor(accent)
-                            Text(point.localizedDisplay)
-                                .font(.subheadline)
+                            QuotedArabicText(point.localizedDisplay, .subheadline)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -522,19 +515,16 @@ struct TajweedLessonDetailView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             TajweedPill(text: String(localized: "Instead of"), color: .red, systemImage: "xmark")
-                            Text(mistake.wrong.localizedDisplay)
-                                .font(.subheadline)
+                            QuotedArabicText(mistake.wrong.localizedDisplay, .subheadline)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             TajweedPill(text: String(localized: "Do this"), color: .green, systemImage: "checkmark")
-                            Text(mistake.right.localizedDisplay)
-                                .font(.subheadline.weight(.semibold))
+                            QuotedArabicText(mistake.right.localizedDisplay, .subheadline, weight: .semibold)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if !mistake.why.isEmpty {
-                            Text(mistake.why.localizedDisplay)
-                                .font(.caption)
+                            QuotedArabicText(mistake.why.localizedDisplay, .caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -559,8 +549,7 @@ struct TajweedLessonDetailView: View {
                         if !drill.caption.isEmpty {
                             HStack(alignment: .top, spacing: 8) {
                                 TajweedNumberBadge(number: index + 1, accent: accent)
-                                Text(drill.caption.localizedDisplay)
-                                    .font(.caption)
+                                QuotedArabicText(drill.caption.localizedDisplay, .caption)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -686,7 +675,7 @@ struct TajweedLessonDetailView: View {
     private var familiesSection: some View {
         let families = lesson.families
         if !families.isEmpty {
-            Section(header: TajweedLessonHeader(systemImage: "textformat.size.ar", title: String(localized: "On the Alphabet"), accent: accent),
+            Section(header: TajweedLessonHeader(systemImage: HeaderSymbol.arabicLetters, title: String(localized: "On the Alphabet"), accent: accent),
                     footer: Text("Each family opens its letters, the phrase that gathers them, and every letter's own page.")) {
                 ForEach(families) { family in
                     LetterFamilyLink(family: family) {
@@ -902,8 +891,7 @@ private struct TajweedNoteText: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .environment(\.layoutDirection, .leftToRight)
         } else {
-            Text(text.localizedDisplay)
-                .font(.caption)
+            QuotedArabicText(text.localizedDisplay, .caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -960,7 +948,8 @@ private struct TajweedLetterTiles: View {
                             .foregroundColor(set.emphasis ? accent : .primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.5)
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                            // As tall as the letter tiles it shares its row with.
+                            .frame(maxWidth: .infinity, minHeight: 50, maxHeight: .infinity)
                             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(accent.opacity(set.emphasis ? 0.12 : 0.06)))
                     }
@@ -986,8 +975,7 @@ private struct TajweedLessonTableView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(table.title.isEmpty ? String(localized: "At a glance") : table.title.localizedDisplay)
-                .font(.subheadline.weight(.heavy))
+            QuotedArabicText(table.title.isEmpty ? String(localized: "At a glance") : table.title.localizedDisplay, .subheadline, weight: .heavy)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 10)
 
@@ -1027,8 +1015,7 @@ private struct TajweedLessonTableView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
-            Text(cell.localizedDisplay)
-                .font(first ? .caption.weight(.bold) : .caption)
+            QuotedArabicText(cell.localizedDisplay, .caption, weight: first ? .bold : nil)
                 .foregroundColor(first ? accent : .secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1198,7 +1185,8 @@ struct TajweedExampleCard: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                        .leftToRightContent()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentDirection(of: translation)
                 }
 
                 if !example.focus.isEmpty {
@@ -1211,8 +1199,7 @@ struct TajweedExampleCard: View {
                             .background(Circle().fill(accent.opacity(0.12)))
                         VStack(alignment: .leading, spacing: 3) {
                             TajweedCapsLabel(String(localized: "Listen for"))
-                            Text(example.focus.localizedDisplay)
-                                .font(.caption)
+                            QuotedArabicText(example.focus.localizedDisplay, .caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -1239,9 +1226,9 @@ struct TajweedExampleCard: View {
         }
     }
 
-    /// The reader's English translation (Hafs text, whatever the reader shows).
+    /// The reader's translation (Hafs text, whatever the reader shows).
     private func translation(of ayah: Ayah) -> String? {
-        let text = (quranDisplay.showEnglishSaheeh || !quranDisplay.showEnglishMustafa) ? ayah.textEnglishSaheeh : ayah.textEnglishMustafa
+        let text = Settings.shared.oneMeaning(of: ayah, surah: example.surahId).text
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? nil : trimmed
     }
@@ -1346,8 +1333,7 @@ struct TajweedQuizCards: View {
         return VStack(alignment: .leading, spacing: 11) {
             HStack(alignment: .top, spacing: 10) {
                 TajweedNumberBadge(number: index + 1, accent: accent)
-                Text(question.prompt.localizedDisplay)
-                    .font(.subheadline.weight(.bold))
+                QuotedArabicText(question.prompt.localizedDisplay, .subheadline, weight: .bold)
                     .fixedSize(horizontal: false, vertical: true)
             }
             let arabic = question.arabic(in: quranData)
@@ -1377,8 +1363,7 @@ struct TajweedQuizCards: View {
                     }
                     .font(.caption2.weight(.heavy))
                     .foregroundColor(chosen == question.answer ? .green : .red)
-                    Text(question.explain.localizedDisplay)
-                        .font(.caption)
+                    QuotedArabicText(question.explain.localizedDisplay, .caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -1416,8 +1401,7 @@ struct TajweedQuizCards: View {
                         .padding(.vertical, appearance.quranUsesCustomArabicFace ? -5 : 0)
                     if rightToLeft { Spacer(minLength: 0) }
                 } else {
-                    Text(choice.localizedDisplay)
-                        .font(.subheadline.weight(tint == nil ? .regular : .bold))
+                    QuotedArabicText(choice.localizedDisplay, .subheadline, weight: tint == nil ? .regular : .bold)
                         .foregroundColor(tint ?? .primary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)

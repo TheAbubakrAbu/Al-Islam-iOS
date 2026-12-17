@@ -313,18 +313,18 @@ struct DuaShareSheet: View {
         switch actionMode {
         case .link:
             guard let link = content.link else { return }
-            UIPasteboard.general.string = link.url.absoluteString
+            AppClipboard.copy(link.url.absoluteString)
             presentationMode.wrappedValue.dismiss()
         case .text:
-            UIPasteboard.general.string = composed
+            AppClipboard.copy(composed)
             presentationMode.wrappedValue.dismiss()
         case .image:
             if !isGeneratingImage, let img = generatedImage {
-                UIPasteboard.general.image = img
+                AppClipboard.copy(img)
                 presentationMode.wrappedValue.dismiss()
             } else {
                 generatePreviewImage { img in
-                    UIPasteboard.general.image = img
+                    AppClipboard.copy(img)
                     presentationMode.wrappedValue.dismiss()
                 }
             }
@@ -504,7 +504,6 @@ struct DuaLinkSheet: View {
                                     transliteration: found.item.transliteration,
                                     translation: found.item.translation,
                                     useQuranicFont: quranDisplay.useFontArabic,
-                                    alwaysTrailing: true,
                                     speechEnabled: true,
                                     source: found.item.displayReference,
                                     sourceTarget: found.item.sourceTarget

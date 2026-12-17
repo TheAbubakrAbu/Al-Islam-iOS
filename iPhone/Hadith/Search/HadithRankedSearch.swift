@@ -300,8 +300,10 @@ enum HadithRankedSearch {
     /// cancellation per block through the pack scanner. `within` narrows the pass to a run of the
     /// book's rows (one chapter's, for the in-chapter search); nil is the whole book. `titles` says
     /// which names count: a name shared by every row in reach matches all of them, which ranks nothing.
+    /// `part` is the filters' Search In: the words have to be in the chain, or in the text, so a
+    /// chapter's name (neither of the two) earns a row nothing, and the book's only adds to one.
     static func rank(book: HadithCatalogBook, data: HadithBookData, query: Query, within: Range<Int>? = nil,
-                     titles: Titles = .bookAndChapters) -> [Hit] {
+                     titles: Titles = .bookAndChapters, part: HadithTextPart = .whole) -> [Hit] {
         guard !query.isEmpty else { return [] }
         let pack = data.pack
         // The chapter and citation buckets are the same for every row of a chapter, so they are
@@ -320,10 +322,10 @@ enum HadithRankedSearch {
             citationHits[index] = tokenHit(token, in: bookFold, weight: citationWeight)
         }
         var buckets: [Int: Bucket] = [:]
-        for chapter in data.chapters where titles != .none {
+        for chapter in data.chapters where titles != .none && (part == .whole || titles == .bookAndChapters) {
             // A chapter that names a GROUP of narrators says who narrated its rows, never what they
             // are about (`namesNarratorGroup`): its name earns them nothing, the book's still does.
-            let fold = Self.namesNarratorGroup(chapterID: chapter.id, slug: book.slug) ? ""
+            let fold = part != .whole || Self.namesNarratorGroup(chapterID: chapter.id, slug: book.slug) ? ""
                 : (query.isArabic ? chapter.foldArabic : chapter.foldEnglish)
             var primary = [Int](repeating: 0, count: tokenCount)
             var matched = Set<Int>()
@@ -348,7 +350,7 @@ enum HadithRankedSearch {
         let authority = book.slug == "bukhari" || book.slug == "muslim" ? authorityWeight : 0
         // The folds are UTF-8: Arabic letters are two bytes each, so its lengths are halved.
         let bytesPerLetter = query.isArabic ? 2 : 1
-        pack.scanSearchFolds(in: within ?? 0..<rows.count, isArabic: query.isArabic, blockFilter: { blockRows, span in
+        pack.scanSearchFolds(in: within ?? 0..<rows.count, isArabic: query.isArabic, part: part, blockFilter: { blockRows, span in
             if !matchedChapters.isEmpty,
                blockRows.contains(where: { rows.indices.contains($0) && matchedChapters.contains(rows[$0].chapterId) }) {
                 return true
@@ -377,7 +379,7 @@ enum HadithRankedSearch {
                     repeats += body.count - 1
                 }
             }
-            guard matched > 0 else { return }
+            guard matched > 0, part == .whole || inText > 0 else { return }
             // Carried by its chapter's name alone, with next to no text of its own: a stub.
             if inText == 0, fold.count / bytesPerLetter < stubLength { return }
             quality += bucket?.bonus ?? 0
@@ -432,7 +434,7 @@ enum HadithRankedSearch {
     /// deeper list, the rows carrying the typed marks are lifted to the front of it, and the best
     /// `cap` of THAT are kept, so the marks choose among more than the first page.
     static func rankShelf(books: [(book: HadithCatalogBook, data: HadithBookData)], query: Query, cap: Int,
-                          marked: TashkeelRank.Query? = nil) -> ShelfOutcome {
+                          marked: TashkeelRank.Query? = nil, part: HadithTextPart = .whole) -> ShelfOutcome {
         let tokenCount = query.tokens.count
         let outranks: (ShelfHit, ShelfHit) -> Bool = { a, b in
             if a.score != b.score { return a.score > b.score }
@@ -449,7 +451,7 @@ enum HadithRankedSearch {
         var exactCount = 0
         for (index, entry) in books.enumerated() {
             if Task.isCancelled { break }
-            for hit in rank(book: entry.book, data: entry.data, query: query) {
+            for hit in rank(book: entry.book, data: entry.data, query: query, part: part) {
                 if hit.matched == tokenCount {
                     if hit.exact {
                         exactFloor = min(exactFloor, hit.quality)
@@ -542,7 +544,8 @@ enum HadithRankedSearch {
     /// asked after the ranking, of a deeper list, the all-books lane's way. Runs on the caller's
     /// thread (a detached task); nil when the query has nothing to rank or the task was cancelled.
     static func rankedRows(query raw: String, book: HadithCatalogBook, data: HadithBookData,
-                           within: Range<Int>? = nil, cap: Int, accept: ((Int) -> Bool)?) -> ScopedOutcome? {
+                           within: Range<Int>? = nil, cap: Int, accept: ((Int) -> Bool)?,
+                           part: HadithTextPart = .whole) -> ScopedOutcome? {
         // The typo list: the shipped one, a file read. One book is never the whole shelf, so this
         // never starts the walk; without a list the words are searched as typed.
         HadithVocabulary.shared.buildIfNeeded(books: [data])
@@ -559,7 +562,7 @@ enum HadithRankedSearch {
         var strict = TopK<Hit>(capacity: depth, outranks: outranks)
         var partial = TopK<Hit>(capacity: depth, outranks: outranks)
         let tokenCount = parsed.tokens.count
-        for hit in rank(book: book, data: data, query: parsed, within: within, titles: within == nil ? .chapters : .none) {
+        for hit in rank(book: book, data: data, query: parsed, within: within, titles: within == nil ? .chapters : .none, part: part) {
             if hit.matched == tokenCount {
                 strict.offer(hit)
             } else if tokenCount > 1 {

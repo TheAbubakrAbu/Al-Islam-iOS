@@ -307,6 +307,27 @@ Warsh's own text only.
 
 Nothing applied to Al-Islam; Scripts/ untouched; nothing committed.
 
+## 2026-12-16: which word a reading is set on
+
+The source marks each reading's words by number, and 71 entries sat on the wrong word or on none. The builder
+now sets a single-word entry on the word Hafs reads there (`stands_at` in `Scripts/build_qiraat_variants.py`),
+with one correction by hand (`PLACE_ERRATA`, 3:49), and fails if a correction stops applying. Only positions
+changed: no reading and no reader list did. 29 entries that span several ayahs and name no word stay unplaced.
+
+Found on the way and still open, beyond the block below: reader lists that disagree with the printed mushafs at
+24:6, 47:26, 25:49, 43:11, 36:55, 59:2, 25:62, 73:9, 21:35, 22:15 and 19:97, and no Hafs among the readers of
+25:38, 25:75, 27:93 and 104:9. At 55:35 the table gives وَنُحَاسٍ to Hamzah, al-Kisai, Khalaf and Ibn Amir; the texts
+have it for Ibn Kathir, Abu Amr and Rawh. `QiraatNumbersTests` pins the places where the table and the texts disagree.
+
+Slips in the riwayah texts themselves, found the same way and still open (each to be read against its printed mushaf):
+
+- a letter with a shaddah and no vowel: تّخۡرُجُونَ 7:25 (Khalaf, Abu al-Harith, Ishaq, Idris), تّحۡسَبَنَّ 3:178 and 3:180
+  (Khallad), جّآءَهُمۡ 44:13 (Abu al-Harith, ad-Duri al-Kisai), جّآءَتۡ 7:43 (Khallad, Ishaq, Idris), لّيُبَطِّيَنَّ 4:71 (Ibn
+  Wardan, Ibn Jammaz), تَوَلّىٰ 88:23 (Ishaq, Idris), حَظّ 28:79 and 41:34 (both of Abu Jafar), ٱلضّأۡنِ 6:143 (eight riwayat)
+- a tanween lost at 2:246, 24:40, 75:37, 3:146 and 43:6; كُلَّۢا split in two at 7:46 (Khalaf)
+- 106:1 لِإِيلَٰفِ spelled as Hafs has it for Ibn Amir (لِإِلَٰفِ) and Abu Jafar (لِيلَٰفِ)
+- 75:1 and 10:16 for Ibn Kathir's two; and 11:116, 55:74 and 10:78, where the texts write one way and the table lists two
+
 ## Appendix: the errata block, ready to paste
 
 Additions for `VARIANT_READER_ERRATA` in `Scripts/build_qiraat_variants.py` (keyed by ayah, then by the

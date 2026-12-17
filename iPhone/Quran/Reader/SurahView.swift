@@ -49,13 +49,21 @@ struct TrackedBar: View {
 /// F10). Main-thread only, like the filter. Bounded by the Quran itself (6,236 ayahs, two lanes).
 enum SurahLaneBlobs {
     private static var blobs: [Int: String] = [:]
+    /// The translation in another language the blobs were made with (`quranTranslationStamp`).
+    private static var stamp = ""
 
     static func blob(surahID: Int, ayah: Ayah, translation: Bool) -> String {
+        let settings = Settings.shared
+        if stamp != settings.quranTranslationStamp {
+            stamp = settings.quranTranslationStamp
+            blobs = [:]
+        }
         let key = (surahID * 1000 + ayah.id) * 2 + (translation ? 1 : 0)
         if let hit = blobs[key] { return hit }
-        let settings = Settings.shared
+        let other = translation ? settings.otherMeaning(surah: surahID, ayah: ayah.id) : nil
         let blob = translation
             ? settings.cleanSearch(ayah.textEnglishSaheeh) + " " + settings.cleanSearch(ayah.textEnglishMustafa)
+                + (other.map { " " + settings.cleanSearch(QuranTranslationText.withoutNoteMarks($0.text)) } ?? "")
             : settings.cleanSearch(ayah.textTransliteration) + " " + settings.foldedTransliterationForSearch(ayah.textTransliteration)
         blobs[key] = blob
         return blob
@@ -444,7 +452,20 @@ final class AyahVisibilityModel: ObservableObject {
 
     /// The top-visible ayah. The original anchor rule, verbatim: it follows the SMALLEST visible id
     /// and never clears when the sets momentarily empty mid-scroll.
-    @Published private(set) var firstVisibleAyahID: Int? = nil
+    @Published private(set) var firstVisibleAyahID: Int? = nil {
+        didSet {
+            guard firstVisibleAyahID != oldValue else { return }
+            let now = CFAbsoluteTimeGetCurrent()
+            if let oldValue {
+                if anchorTrail.count > 31 { anchorTrail.removeFirst(16) }
+                anchorTrail.append((oldValue, now))
+            }
+            #if os(iOS)
+            if now - anchorMovedAt > Self.settleTime { settledAyahID = oldValue }
+            anchorMovedAt = now
+            #endif
+        }
+    }
     @Published private(set) var isLastAyahVisible = false
     /// True while the "Go to Next Surah" footer is on screen - the ONLY thing that marks the ayah
     /// progress bar 100%. Seeing the last ayah isn't finishing; reaching the footer is.
@@ -461,6 +482,17 @@ final class AyahVisibilityModel: ObservableObject {
         if quantized != scrollFraction { scrollFraction = quantized }
     }
 
+    /// The anchors passed lately, each with the moment it stopped being the topmost.
+    private var anchorTrail: [(ayahID: Int, until: CFAbsoluteTime)] = []
+
+    /// The topmost ayah a quarter of a second ago, when it has moved since. A reader taken down reports
+    /// its rows gone one at a time, so the topmost walked down the screen and the last one to go was
+    /// saved as the last read (2:257 for a page resting on 2:255).
+    var anchorBeforeLeaving: Int? {
+        let moment = CFAbsoluteTimeGetCurrent() - 0.25
+        return anchorTrail.first { $0.until > moment }?.ayahID
+    }
+
     private func syncDerived() {
         if let next = visibleAyahIDs.union(visibleBoundaryAyahIDs).min(), next != firstVisibleAyahID {
             firstVisibleAyahID = next
@@ -474,7 +506,64 @@ final class AyahVisibilityModel: ObservableObject {
         if firstVisibleAyahID != id { firstVisibleAyahID = id }
     }
 
+    #if os(iOS)
+    /// The Quran tab's open list reader, so the tab can ask where it stands. The reader saves its place
+    /// as it leaves, a moment after the tab must hand it to the other layout (an iPad or Mac window made
+    /// wider or narrower), and the surah it turned to by itself is in no route at all.
+    private(set) static weak var tabReader: AyahVisibilityModel?
+    private var readingSurahID: Int?
+
+    /// `surahID` nil while a search is typed: the rows are its hits then, not the reading place.
+    func noteTabReader(surahID: Int?) {
+        readingSurahID = surahID
+        Self.tabReader = self
+    }
+
+    /// Where the anchor stood before the run of moves it is in, when it is in one: a window being
+    /// resized lays the list out again at every width on the way, and by the time the layout changes the
+    /// topmost row is another ayah (3:5 had become 3:13).
+    private var settledAyahID: Int?
+    private var anchorMovedAt: CFAbsoluteTime = 0
+    private static let settleTime: CFAbsoluteTime = 2
+
+    var readingPlace: (surahID: Int, ayahID: Int)? {
+        let isMoving = CFAbsoluteTimeGetCurrent() - anchorMovedAt < Self.settleTime
+        guard let surahID = readingSurahID,
+              let ayahID = landingAyahID ?? untouchedLandingAyahID ?? (isMoving ? settledAyahID : nil) ?? firstVisibleAyahID else { return nil }
+        return (surahID, ayahID)
+    }
+    #endif
+
+    /// The ayah a scroll is landing on, for the two seconds a landing may take (`scrollToAyah`). A
+    /// reader covered or closed before its list had moved reported the top of the surah, and that
+    /// became the last read.
+    private var landing: (ayahID: Int, at: CFAbsoluteTime, touches: Int)?
+    private var touch: TouchFlag?
+
+    func noteLanding(_ ayahID: Int, touch: TouchFlag) {
+        self.touch = touch
+        landing = (ayahID, CFAbsoluteTimeGetCurrent(), touch.touches)
+    }
+
+    /// The ayah the list was landed on, while nobody has scrolled it since. The row before it still shows
+    /// under the bar and counted as the topmost, so every visit left the last read one ayah further back.
+    var untouchedLandingAyahID: Int? {
+        guard let landing, landing.touches == touch?.touches,
+              let top = anchorBeforeLeaving ?? firstVisibleAyahID,
+              (landing.ayahID - 1...landing.ayahID).contains(top) else { return nil }
+        return landing.ayahID
+    }
+
+    var landingAyahID: Int? {
+        guard let landing, CFAbsoluteTimeGetCurrent() - landing.at < 2 else { return nil }
+        // Landed: the topmost row is the ayah, or the one before it under the bar.
+        if let first = firstVisibleAyahID, (landing.ayahID - 1...landing.ayahID).contains(first) { return nil }
+        return landing.ayahID
+    }
+
     func resetScrollTracking() {
+        landing = nil
+        anchorTrail.removeAll()
         visibleAyahIDs.removeAll()
         visibleBoundaryAyahIDs.removeAll()
         // A stale fraction from the previous surah must not paint the next one's bar for the beat
@@ -579,9 +668,10 @@ struct SurahView: View {
     /// The search bar's filter buttons (Match, Words, Without, Search In). This search only, never saved.
     @State private var searchFilters = QuranSearchFilters.readerSession()
     #if os(iOS)
-    /// The search's Compact switch beside the count pill (`CompactResultsToggle`): every match as the
-    /// tab-wide search draws it, one translation and only the lines that match, instead of the full
-    /// reading row. Kept, so a reader who prefers it finds it on in the next surah.
+    /// The Compact switch beside the search's count pill (`CompactResultsToggle`): every match as the
+    /// tab-wide search draws it, one translation and only the lines that match, all in one card
+    /// (`compactResults`), instead of the full reading row. Kept, so a reader who prefers it finds it on
+    /// in the next surah.
     /// Since 2026-11-29 the same switch makes the reading list compact too (`AyahRow.compact`, also in
     /// the title menu; Abu: "a button for list and Quran view and Hadith to make everything compact"):
     /// one switch, so compact is compact everywhere in the reader.
@@ -651,13 +741,13 @@ struct SurahView: View {
     @State private var bulkNoteDraft = ""
     @State private var showBulkRespectAlert = false
     @State private var confirmBulkUnbookmark = false
-    @State private var cachedAyahsForQiraah: [Ayah] = []
-    @State private var cachedAyahByID: [Int: Ayah] = [:]
+    /// This reader's hold on the surah's prepared ayahs (see `listAyahs`). A plain reference, not
+    /// view state: the copies are the same values the first render already read from the shared
+    /// prepared cache, so filling them when the reader appears must not ask for a second render of
+    /// every row (measured 2026-12-14).
+    @State private var copies = QiraahCopies()
     @State private var cachedSearchBlobByAyahID: [Int: String] = [:]
     @State private var searchBlobPrewarmKey: String? = nil
-    @State private var overlayDividerByAyahID: [Int: BoundaryDividerModel] = [:]
-    @State private var cacheQiraahKey: String = ""
-    @State private var qiraahCacheSurahID: Int? = nil
     @State private var scrollDown: Int? = nil
     @State private var pendingScrollAfterSearchClear: Int? = nil
 
@@ -725,6 +815,7 @@ struct SurahView: View {
     @State private var arrivalTerm: String? = nil
     @State private var arrivalAyahID: Int? = nil
     @State private var showingSettingsSheet = false
+    @State private var showingLanguagesSheet = false
     #if DEBUG
     /// `-launchReaderSettings` presents the sheet once per process (see onAppear).
     private static var didAutoPresentReaderSettings = false
@@ -824,6 +915,21 @@ struct SurahView: View {
         self.onSelectSurah = onSelectSurah
         self.onSelectAyah = onSelectAyah
         self.linkScope = linkScope
+        // A reader opened AT an ayah starts with that ayah marked. `onAppear` sets the same mark
+        // (see "Opening to a specific ayah SELECTS it" there); set only there, the mark arrived
+        // after the first render and every row was built a second time for it.
+        if let ayah {
+            _highlightedAyah = State(initialValue: HighlightedAyahRef(surahID: surah.id, ayahID: ayah))
+        }
+    }
+
+    /// See `copies`.
+    private final class QiraahCopies {
+        var ayahs: [Ayah] = []
+        var ayahByID: [Int: Ayah] = [:]
+        var overlayDividers: [Int: BoundaryDividerModel] = [:]
+        var key = ""
+        var surahID: Int?
     }
 
     private final class PreparedSurahCache {
@@ -1274,7 +1380,7 @@ struct SurahView: View {
         // first keystroke stutter in long surahs. Off-main, into the same static cache body reads.
         if includeSearchBlobs {
             let qiraah = settings.displayQiraahForArabic
-            let cacheKey = "\(surah.id)|\(qiraahCacheKey(settings))|s1" as NSString
+            let cacheKey = searchBlobKey(for: surah, settings: settings) as NSString
             if preparedSurahSearchCache.object(forKey: cacheKey) == nil {
                 let ayahs = preparedCache(for: surah, settings: settings).ayahs
                 let surahID = surah.id
@@ -1409,8 +1515,7 @@ struct SurahView: View {
         settings: Settings,
         ayahs: [Ayah]
     ) -> PreparedSurahSearchCache {
-        let qiraahKey = qiraahCacheKey(settings)
-        let cacheKey = "\(surah.id)|\(qiraahKey)|s1" as NSString
+        let cacheKey = searchBlobKey(for: surah, settings: settings) as NSString
         if let cached = preparedSurahSearchCache.object(forKey: cacheKey) {
             return cached
         }
@@ -1450,40 +1555,41 @@ struct SurahView: View {
     /// from the ayah's own text); with them off, in another riwayah or word by word, it stayed. Keying
     /// the rows by surah:ayah could not catch it: those keys came from the same new surah.
     private var listAyahs: (ayahs: [Ayah], ayahByID: [Int: Ayah], overlayDividers: [Int: BoundaryDividerModel]) {
-        if qiraahCacheSurahID == surah.id, cacheQiraahKey == Self.qiraahCacheKey(settings),
-           !cachedAyahsForQiraah.isEmpty {
-            return (cachedAyahsForQiraah, cachedAyahByID, overlayDividerByAyahID)
+        if copies.surahID == surah.id, copies.key == Self.qiraahCacheKey(settings), !copies.ayahs.isEmpty {
+            return (copies.ayahs, copies.ayahByID, copies.overlayDividers)
         }
         let prepared = Self.preparedCache(for: surah, settings: settings)
         return (prepared.ayahs, prepared.ayahByID, prepared.overlayDividerByAyahID)
     }
 
-    /// The surah and riwayah the search blobs belong to (see `listAyahs`: the same lag applies).
-    private var searchBlobKey: String {
-        "\(surah.id)|\(Self.qiraahCacheKey(settings))|s1"
+    /// The surah, the riwayah and the translation the search blobs belong to (see `listAyahs`: the same lag applies).
+    private var searchBlobKey: String { Self.searchBlobKey(for: surah, settings: settings) }
+
+    private static func searchBlobKey(for surah: Surah, settings: Settings) -> String {
+        "\(surah.id)|\(qiraahCacheKey(settings))|s1|\(settings.quranTranslationStamp)"
     }
 
     private func rebuildQiraahCaches() {
         let key = Self.qiraahCacheKey(settings)
-        if qiraahCacheSurahID == surah.id, key == cacheQiraahKey, !cachedAyahsForQiraah.isEmpty {
+        if copies.surahID == surah.id, key == copies.key, !copies.ayahs.isEmpty {
             return
         }
 
         let prepared = Self.preparedCache(for: surah, settings: settings)
         let ayahs = prepared.ayahs
 
-        cachedAyahsForQiraah = ayahs
-        cachedAyahByID = prepared.ayahByID
-        overlayDividerByAyahID = prepared.overlayDividerByAyahID
+        copies.ayahs = ayahs
+        copies.ayahByID = prepared.ayahByID
+        copies.overlayDividers = prepared.overlayDividerByAyahID
         cachedSearchBlobByAyahID = [:]
         searchBlobPrewarmKey = nil
-        cacheQiraahKey = key
-        qiraahCacheSurahID = surah.id
+        copies.key = key
+        copies.surahID = surah.id
 
         let fallbackID = ayahs.first?.id
         visibility.lastAyahID = ayahs.last?.id
         if let anchor = visibility.firstVisibleAyahID {
-            if cachedAyahByID[anchor] == nil {
+            if prepared.ayahByID[anchor] == nil {
                 visibility.setAnchor(fallbackID)
             }
         } else {
@@ -1545,6 +1651,11 @@ struct SurahView: View {
             // when it folds to the same bytes as the raw lane (an ayah with no dagger alif).
             let daggerlessFold = settings.cleanSearch(rawArabic.removingDaggerAlifForSearch)
             if daggerlessFold != parts[0] { parts.append(daggerlessFold) }
+
+            // The translation in another language, on Hafs as everywhere (it follows its numbering).
+            if displayQiraah == nil, let other = settings.otherMeaning(surah: surahID, ayah: ayah.id) {
+                parts.append(settings.cleanSearch(QuranTranslationText.withoutNoteMarks(other.text)))
+            }
 
             // Mirror QuranView's silent-letter search: also index the silent-letter-stripped Arabic so a
             // query that omits silent letters still matches. Always on - the fold is strictly additive
@@ -1629,12 +1740,13 @@ struct SurahView: View {
                     .padding(.vertical, 4)
                     .contentSurface(inRow: true)
 
-                Text(settings.showEnglishMustafa && !settings.showEnglishSaheeh ? ayah.textEnglishMustafa : ayah.textEnglishSaheeh)
+                let meaning = settings.oneMeaning(of: ayah, surah: surah.id).text
+                Text(meaning)
                     .font(.footnote)
                     .foregroundColor(.primary)
                     .lineLimit(2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .leftToRightContent()
+                    .contentDirection(of: meaning)
             }
             .contentShape(Rectangle())
         }
@@ -1670,6 +1782,7 @@ struct SurahView: View {
         // Lazy list cells for the target may not exist on the first pass (especially right after the view
         // appears or is reconfigured), so a single scrollTo can silently miss and leave the old position.
         // Retry across a few runloop ticks so the target reliably lands.
+        visibility.noteLanding(ayahID, touch: userTouching)
         func attempt(_ remaining: Int) {
             if animated {
                 withAnimation { proxy.scrollTo(ayahID, anchor: .top) }
@@ -1727,11 +1840,89 @@ struct SurahView: View {
         return ayahs.map { SurahScopedAyah(key: surah.ayahKey($0.id), ayah: $0) }
     }
 
+    #if os(iOS)
+    /// The head of a search's matches, right over them: what they are, Compact and how many. Until
+    /// 2026-12-14 the switch and the count stood at the top of the list, with the basmalah, Ask AI and the
+    /// AI matches between them and the rows they speak for.
+    private func matchesHeader(count: Int) -> some View {
+        Section(header: SectionPillHeader(title: String(localized: "MATCHING AYAHS"), count: count,
+                                          countText: SearchResultCount.text(count, .ayah),
+                                          compactToggle: count == 0 ? nil : $compactRows)) {
+            if count == 0 {
+                EmptyStateView(surahAIHits.isEmpty ? "No ayahs match your search." : "No keyword matches. See the AI results above.",
+                               symbol: "text.magnifyingglass", size: surahAIHits.isEmpty ? .page : .row)
+            }
+        }
+        .padding(.bottom, count == 0 ? 0 : -12)
+    }
+
+    /// The matches with Compact on: the Quran tab's own search rows, in one card (Abu, 2026-12-14: "theres
+    /// so many i can just make it compact and it would be like im searching in quran view cause thats
+    /// better"). From 2026-11-30 until then they were the reading rows, shrunk, a card each.
+    private func compactResults(_ ayahs: [Ayah]) -> some View {
+        let favorites = Set(settings.favoriteSurahs)
+        let bookmarks = Set(settings.bookmarkedAyahs.map(\.id))
+        return Section {
+            ForEach(surahScopedAyahs(ayahs), id: \.key) { entry in
+                compactResultRow(entry.ayah, favorites: favorites, bookmarks: bookmarks)
+            }
+        }
+    }
+
+    /// One of them, with the reading row's behaviour: a tap ends the search on that ayah, and in select
+    /// mode picks it, where a hold selects the run up to it.
+    private func compactResultRow(_ ayah: Ayah, favorites: Set<Int>, bookmarks: Set<String>) -> some View {
+        AyahSearchRow(
+            surahName: surah.nameTransliteration,
+            surah: surah.id,
+            ayah: ayah.id,
+            query: searchText,
+            arabic: ayah.displayArabicText(surahId: surah.id, clean: settings.cleanArabicText),
+            transliteration: ayah.textTransliteration,
+            englishSaheeh: ayah.textEnglishSaheeh,
+            englishMustafa: ayah.textEnglishMustafa,
+            page: ayah.page,
+            juz: ayah.juz,
+            favoriteSurahs: favorites,
+            bookmarkedAyahs: bookmarks,
+            searchText: $searchText,
+            scrollToSurahID: .constant(surah.id),
+            qiraahRefreshKey: settings.displayQiraah,
+            compact: true,
+            disableTajweedColors: true,
+            reader: .init(
+                selection: isSelectingAyahs ? isSelectedAyah(ayah.id) : nil,
+                scrollDown: { withAnimation { scrollDown = ayah.id } },
+                share: { presentRowSheet(.secondary(.share), surah: surah, ayah: ayah) },
+                toggleSelection: { toggleSelection(surahID: surah.id, ayahID: ayah.id) }
+            )
+        )
+        .equatable()
+        .onTapGesture {
+            settings.hapticFeedback()
+            if isSelectingAyahs {
+                withAnimation(.easeInOut(duration: 0.1)) { toggleSelection(surahID: surah.id, ayahID: ayah.id) }
+            } else {
+                withAnimation { scrollDown = ayah.id }
+            }
+        }
+        .highPriorityGesture(
+            LongPressGesture(minimumDuration: 0.45).onEnded { _ in
+                settings.hapticFeedback()
+                withAnimation(.easeInOut(duration: 0.1)) { extendSelection(surahID: surah.id, ayahID: ayah.id) }
+            },
+            including: isSelectingAyahs ? .all : .subviews
+        )
+        .rowWash(ayahWash(ayah.id))
+    }
+    #endif
+
     /// The row itself, built in its own function: inside the List's expression the twenty-argument
     /// `AyahRow` init tipped the type-checker over its budget ("unable to type-check this expression
     /// in reasonable time"), and every added input made it worse.
     @ViewBuilder
     private func ayahRowGroup(_ ayah: Ayah, lastListened: LastListenedAyah?) -> some View {
+                        let _ = RenderCounter.hit("built.ayahRow")
                         #if os(iOS)
                         Section {
                             AyahRow(
@@ -1911,6 +2102,16 @@ struct SurahView: View {
         .joined(separator: " • ")
     }
 
+    /// The in-list dividers' size: a page's number between two ayahs, small on the wrist too, where
+    /// `.caption` is larger than `.footnote`.
+    private static var inlineDividerFont: Font {
+        #if os(watchOS)
+        return .footnote
+        #else
+        return .caption
+        #endif
+    }
+
     private func boundaryDivider(model: BoundaryDividerModel, isOverlay: Bool = false, nextAyahID: Int? = nil, showAyahPreview: Bool = false, showAyahLabel: Bool = true) -> some View {
         let accent = settings.accentColor.color
 
@@ -1976,7 +2177,7 @@ struct SurahView: View {
             )
             // The overlay is the reader's one persistent "where am I" - it earns a real footnote size; the
             // in-list dividers stay quieter so they don't compete with the ayahs around them.
-            .font((isOverlay ? Font.footnote : Font.caption).weight(.semibold))
+            .font((isOverlay ? Font.footnote : Self.inlineDividerFont).weight(.semibold))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(isOverlay ? 0.5 : 0.6)
@@ -2000,8 +2201,9 @@ struct SurahView: View {
             Spacer()
             #endif
         }
+        #if os(iOS)
         .padding(.vertical, isOverlay ? 4 : 6)
-        .padding(.horizontal, 0)
+        #endif
         .frame(maxWidth: isOverlay ? .infinity : nil)
         .contentShape(Rectangle())
 
@@ -2085,7 +2287,11 @@ struct SurahView: View {
             ayahListScreen(proxy: proxy)
         }
         .environmentObject(quranPlayer)
-        .onDisappear(perform: saveLastRead)
+        #if os(iOS)
+        .onAppear { noteTabReader(isSearchingAyahs ? nil : surah.id) }
+        .onChange(of: isSearchingAyahs ? nil : surah.id) { noteTabReader($0) }
+        #endif
+        .onDisappear { saveLastRead(leaving: true) }
         .onChange(of: scenePhase) { phase in
             switch phase {
             case .inactive:
@@ -2101,6 +2307,14 @@ struct SurahView: View {
             }
         }
     }
+
+    #if os(iOS)
+    /// Only the reader the Quran tab itself opened (`AyahVisibilityModel.tabReader`).
+    private func noteTabReader(_ surahID: Int?) {
+        guard onSelectSurah != nil || linkScope != nil else { return }
+        visibility.noteTabReader(surahID: surahID)
+    }
+    #endif
 
     /// Page mode swaps the ayah list for the swipeable mushaf pages; everything wrapped around it (toolbar,
     /// sheets, dialogs) is shared by both.
@@ -2262,6 +2476,7 @@ struct SurahView: View {
 
     var body: some View {
         let _ = RenderCounter.hit("SurahView")
+        let _ = ChangePrinter.hit(Self.self)
         #if os(iOS)
         // The centered title is now a Menu (Surah List / Surah Info / Revelation Info), so the toolbar
         // only carries the principal title and the trailing settings gear.
@@ -2321,6 +2536,7 @@ struct SurahView: View {
         .onDisappear {
             if rowSheet != nil { AyahSheetPresence.shared.sheetClosed() }
         }
+        .modifier(ReadingTimeRecord(surah: displayedSurah.id, asPages: settings.quranPageMode, riwayah: settings.displayQiraahForArabic))
         // A link opened an ayah while this reader was the one on the Quran tab's stack: turn to it
         // here, like a Choose Surah pick, instead of being popped and pushed again (`ReaderLinkLanding`).
         .onReceive(ReaderLinkLanding.shared.requests) { request in
@@ -2478,6 +2694,12 @@ struct SurahView: View {
             settingsSheet
                 .smallMediumSheetPresentation()
         }
+        #if os(iOS)
+        .sheet(isPresented: $showingLanguagesSheet) {
+            SettingsSheetStack { SettingsQuranView(presentedAsSheet: true, standalonePage: .otherLanguages) }
+                .smallMediumSheetPresentation()
+        }
+        #endif
         #if os(iOS)
         .sheet(isPresented: $showAskAI) {
             if #available(iOS 16.0, *) {
@@ -2931,6 +3153,18 @@ struct SurahView: View {
             }
         }()
         let searchCount = isDividerKeywordSearch ? keywordDividerModels.count : filteredAyahs.count
+        #if os(iOS)
+        // The list holds a search's answers: the previous and next surah and the basmalah stand down, as
+        // a searched hadith chapter's pair does, and the matches carry their own header.
+        let listsResults = !cleanQuery.isEmpty || isDividerKeywordSearch
+        let countsOnTop = isDividerKeywordSearch
+        // Page and juz searches keep the reading rows: the page dividers between them are the answer.
+        let showsCompactResults = compactRows && !cleanQuery.isEmpty && !isPageOrJuzSearch
+        #else
+        let listsResults = false
+        let countsOnTop = !searchText.isEmpty
+        let showsCompactResults = false
+        #endif
         // (Anchor syncing lives in AyahVisibilityModel.syncDerived now - a set mutation derives and
         // publishes it there, without touching this view's state.)
 
@@ -2949,7 +3183,9 @@ struct SurahView: View {
                         }*/
                 } header: {
                     // The surah header now lives in the always-pinned top safeAreaInset, so this section
-                    // header only carries the search results-count pill (trailing, visible while searching).
+                    // header only carries the search results-count pill (trailing, visible while searching):
+                    // on the watch, and for a page or juz keyword, which lists dividers. An iPhone search's
+                    // ayahs have theirs right over them (`matchesHeader`).
                     // watchOS has no safeAreaInset header, so it keeps the header here - its removal in
                     // 4.5.0 (when the header moved into the iOS-only inset) was a regression.
                     #if os(watchOS)
@@ -2957,16 +3193,9 @@ struct SurahView: View {
                         SurahSectionHeader(surah: surah)
                     }
                     #endif
-                    if !searchText.isEmpty {
+                    if countsOnTop {
                         HStack(spacing: 8) {
                             Spacer()
-
-                            #if os(iOS)
-                            // A page or juz keyword lists dividers, not ayahs: nothing to make compact.
-                            if !isDividerKeywordSearch {
-                                CompactResultsToggle(isOn: $compactRows, verticalPadding: 6)
-                            }
-                            #endif
 
                             Text(SearchResultCount.text(searchCount, dividerKeywordMode == .page ? .page : (dividerKeywordMode == .juz ? .juz : .ayah)).localizedDigits)
                                 .font(.caption.weight(.semibold))
@@ -2985,7 +3214,7 @@ struct SurahView: View {
                 // Simple Mode keeps one pair, the one below the last ayah (Docs/Product/Simple Mode Guide.md).
                 // `surahListTopTargetID` mirrors this condition, so a swap never scrolls to a row that
                 // is not there.
-                if !settings.hides(.topSurahPair), previousSurah != nil || nextSurah != nil {
+                if !listsResults, !settings.hides(.topSurahPair), previousSurah != nil || nextSurah != nil {
                     Section {
                         surahNavigationButtonPair(previous: previousSurah, next: nextSurah)
                     }
@@ -2993,6 +3222,7 @@ struct SurahView: View {
                 }
                 #endif
 
+                if !listsResults {
                 Section {
                     VStack {
                         // Riwayah-aware read (the bare `textCleanArabic` var silently serves Hafs
@@ -3014,18 +3244,20 @@ struct SurahView: View {
                             )
                         } else {
                             HeaderRow(
-                                // The basmalah is al-Fatihah's first ayah: read it from the Quran the
-                                // app ships, in the riwayah the reader is on, rather than from a copy
-                                // here (the copy this replaced had drifted to a doubled kasra).
-                                arabicText: QuranData.shared.ayah(surah: 1, ayah: 1)
-                                    .map { $0.displayArabicText(surahId: 1, clean: false) } ?? "",
+                                // Read from the Quran the app ships rather than from a copy here (the
+                                // copy this replaced had drifted to a doubled kasra).
+                                arabicText: Ayah.openingBasmalah,
                                 englishTransliteration: "Bismi Allahi alrrahmani alrraheemi",
-                                englishTranslation: "In the name of Allah, the Compassionate, the Merciful."
+                                englishTranslation: "In the name of Allah, the Compassionate, the Merciful.",
+                                // The basmalah is al-Fatihah 1, so the reader's own translation has it.
+                                other: settings.otherMeaning(surah: 1, ayah: 1)
                             )
                         }
                     }
                 }
                 .id(Self.headerRowAnchorID)
+                .watchBareRow(vertical: 2)
+                }
 
                 #if os(iOS)
                 // ASK AI first, the tabs' rule (2026-12-13): from three letters, never for a bare
@@ -3071,6 +3303,7 @@ struct SurahView: View {
                     if let startOfSurahDivider {
                         Section {
                             listBoundaryDivider(model: startOfSurahDivider, nextAyahID: ayahsForQiraah.first?.id, showAyahLabel: false)
+                                .watchBareRow()
                         }
                         .onAppear {
                             if shouldUpdateFloatingPageJuzOverlay, let nextID = filteredAyahs.first?.id {
@@ -3084,18 +3317,25 @@ struct SurahView: View {
                         }
                     }
 
-                    // Compact searches with the reading rows themselves, compact (Abu, 2026-11-30:
-                    // "compact should look the same when searching compared to not searching"); until
-                    // then a compact search drew the Quran tab's search rows instead.
+                    #if os(iOS)
+                    if listsResults {
+                        matchesHeader(count: filteredAyahs.count)
+                    }
+                    if showsCompactResults, !filteredAyahs.isEmpty {
+                        compactResults(filteredAyahs)
+                    }
+                    #endif
+
                     // Keyed by SURAH:AYAH, never by `ayah.id` alone, so a surah swap replaces
                     // every row instead of reusing them across surahs (see `SurahScopedAyah`).
-                    ForEach(surahScopedAyahs(filteredAyahs), id: \.key) { entry in
+                    ForEach(showsCompactResults ? [] : surahScopedAyahs(filteredAyahs), id: \.key) { entry in
                         let ayah = entry.ayah
                         let dividerBefore = showBoundaryDividers ? boundaryModel?.dividerBeforeAyah[ayah.id] : nil
 
                         if let dividerBefore {
                             Section {
                                 listBoundaryDivider(model: dividerBefore, nextAyahID: ayah.id, showAyahLabel: false)
+                                    .watchBareRow()
                             }
                             .onAppear {
                                 if shouldUpdateFloatingPageJuzOverlay {
@@ -3111,25 +3351,24 @@ struct SurahView: View {
 
                         ayahRowGroup(ayah, lastListened: lastListened)
                         .id(ayah.id)
-                        #if os(watchOS)
-                        .padding(.vertical)
-                        #endif
+                        .watchRowInsets(EdgeInsets(top: 6, leading: 10, bottom: 7, trailing: 10))
                     }
 
                     if let endOfSurahDivider {
                         Section {
                             listBoundaryDivider(model: endOfSurahDivider, nextAyahID: nil)
+                                .watchBareRow()
                         }
                     }
 
                     #if !os(watchOS)
-                    if previousSurah != nil || nextSurah != nil {
+                    if !listsResults, previousSurah != nil || nextSurah != nil {
                         Section {
                             surahNavigationButtonPair(previous: previousSurah, next: nextSurah)
                                 // Only the BOTTOM pair marks "reached the end" - it sits below the last
                                 // ayah, so its appearance is what fills the progress bar.
                                 .onAppear { visibility.nextSurahButtonVisible = true }
-                                .onDisappear { visibility.nextSurahButtonVisible = false }
+                                .onDisappear { if visibility.nextSurahButtonVisible { visibility.nextSurahButtonVisible = false } }
                         }
                     }
                     #endif
@@ -3149,6 +3388,10 @@ struct SurahView: View {
             }
             #if os(iOS)
             .jumpIndexRailRoom(railItems)
+            #endif
+            .watchShortRows()
+            #if os(watchOS)
+            .watchTightSections(3)
             #endif
             .applyConditionalListStyle(disableNowPlayingInset: true, topContentMargin: 11, readingWidth: true)
             // A phone in landscape: the sensor housing's safe area insets the list 62 pt on EACH side
@@ -3170,6 +3413,9 @@ struct SurahView: View {
             // deliberately unobserved by this view, so these writes re-render only the header strip.
             .trackScrollFraction { visibility.setScrollFraction($0) }
             .compactListSectionSpacing()
+            #if DEBUG && os(iOS)
+            .debugCompactPress($compactRows)
+            #endif
             #if os(iOS)
             .onChange(of: scrollDown) { value in
                 guard let target = value else { return }
@@ -3262,11 +3508,13 @@ struct SurahView: View {
                 }
             }
             .onChange(of: settings.displayQiraah) { _ in
-                cacheQiraahKey = ""
-                qiraahCacheSurahID = nil
+                copies.key = ""
+                copies.surahID = nil
                 rebuildQiraahCaches()
                 visibility.resetScrollTracking()
             }
+            // A translation that arrived or went while the surah was open: its words are ready before a search.
+            .onChange(of: settings.quranTranslationStamp) { _ in prewarmSearchBlobs() }
             .onChange(of: surah.id) { _ in
                 rebuildQiraahCaches()
                 visibility.resetScrollTracking()
@@ -3508,6 +3756,9 @@ struct SurahView: View {
         if !settings.isHafsDisplay {
             let option = Settings.Riwayah.option(for: settings.displayQiraah)
             Section {
+                #if os(watchOS)
+                watchQiraahNotice(option)
+                #else
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .center, spacing: 12) {
                         Image(systemName: "character.book.closed.fill.ar")
@@ -3530,7 +3781,7 @@ struct SurahView: View {
                                 if !AppLanguage.isArabicScript {
                                     // Wraps as far as it needs, never shrunk (Abu, 2026-12-10: "it's chopped").
                                     Text(option.arabic)
-                                        .font(.caption)
+                                        .arabicName(.caption)
                                         .foregroundStyle(.secondary)
                                 }
                             }
@@ -3579,26 +3830,49 @@ struct SurahView: View {
                     }
                     .buttonStyle(.plain)
                     // On the button that asks, so the dialog comes out of it (Abu, 2026-12-12).
-                    .confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $confirmConvertQiraahToHafs, titleVisibility: .visible) {
-                        Button("Yes") {
-                            settings.hapticFeedback()
-                            withAnimation(.easeInOut) {
-                                settings.displayQiraah = Settings.Riwayah.hafsTag
-                            }
-                        }
-
-                        Button("No") {
-                            settings.hapticFeedback()
-                        }
-                    } message: {
-                        Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
-                    }
+                    .modifier(ConvertToHafsDialog(isPresented: $confirmConvertQiraahToHafs))
                 }
                 .padding(.vertical, 6)
+                #endif
             }
             .id(Self.qiraahTopAnchorID)
         }
     }
+
+    #if os(watchOS)
+    /// The riwayah being read, as one row whose tap offers Hafs again. The phone's card (badge, label,
+    /// name, button) filled the whole watch face and still cut the name off (2026-12-15).
+    private func watchQiraahNotice(_ option: Settings.Riwayah.Option) -> some View {
+        Button {
+            settings.hapticFeedback()
+            confirmConvertQiraahToHafs = true
+        } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(option.displayLabel())
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.primary)
+
+                    if !AppLanguage.isArabicScript {
+                        Text(option.arabic)
+                            .arabicName(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(settings.accentColor.color)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityHint(Text("Use Default Hafs an Asim"))
+        .modifier(ConvertToHafsDialog(isPresented: $confirmConvertQiraahToHafs))
+    }
+    #endif
 
     private func computeKhatmOverviewIfNeeded(force: Bool = false) {
         let totalCompleted = settings.khatmTotalCompleted(in: quranData.quran)
@@ -3660,6 +3934,7 @@ struct SurahView: View {
         .padding(.top, 4)
         .padding(.bottom, 4)
         .padding(.horizontal, settings.defaultView ? 20 : 16)
+        .heldToReadingColumn()
         .zIndex(1)
     }
 
@@ -4575,10 +4850,7 @@ struct SurahView: View {
 
             // The list's Compact switch, the search's own (`compactRows`): a page has no rows to shrink.
             if !settings.quranPageMode {
-                Toggle(isOn: Binding(get: { compactRows }, set: { newValue in
-                    settings.hapticFeedback()
-                    withAnimation(.easeInOut(duration: 0.2)) { compactRows = newValue }
-                })) {
+                Toggle(isOn: Binding(get: { compactRows }, set: { CompactSwitch.set($compactRows, to: $0) })) {
                     Label("Compact", systemImage: "rectangle.compress.vertical")
                 }
                 .toggleStyle(.automatic)
@@ -4624,12 +4896,21 @@ struct SurahView: View {
                         // so a missing file reads as "not offered here" rather than an empty reader.
                         // While the beta text is unaccepted, "Arabic" leaves the picker (the facsimile
                         // IS the Arabic page then) and returns as the consent button below.
+                        // A translation in another language lists itself once its text is on the phone.
                         ForEach(MushafPageLanguage.allCases.filter {
                             ($0.isPDF ? MushafPDFLibrary.isAvailable(for: pdfRiwayahTag)
+                                      : $0 == .translation ? settings.otherTranslation != nil
                                       : !($0 == .arabic && settings.displayBetaTextConsentNeeded))
                         }) { language in
                             Text(language.displayName).tag(language.rawValue)
                         }
+                    }
+
+                    Button {
+                        settings.hapticFeedback()
+                        showingLanguagesSheet = true
+                    } label: {
+                        Label("Other Languages…", systemImage: "globe")
                     }
 
                     // Only comparison users are ever offered the beta text; for everyone else this
@@ -4900,7 +5181,9 @@ struct SurahView: View {
 
     /// The ayah currently anchored at the top of the screen (falling back through the last known anchor).
     private func currentReadingAyahID() -> Int? {
-        visibility.visibleAyahIDs.min()
+        visibility.landingAyahID
+            ?? visibility.untouchedLandingAyahID
+            ?? visibility.visibleAyahIDs.min()
             ?? visibility.firstVisibleAyahID
             ?? ayah
             ?? listAyahs.ayahs.first?.id
@@ -4915,13 +5198,15 @@ struct SurahView: View {
         rememberVisibleAyahID(targetAyah)
     }
 
-    private func saveLastRead() {
+    private func saveLastRead(leaving: Bool = false) {
         // While a search is typed the visible rows are its HITS, and the topmost hit was being saved
         // as the last-read ayah (2026-10-04: reading 2:200, search, background the app, and Last Read
         // said 2:45). Nothing is recorded until the search clears, the rule
         // `markKhatmViewedIfNeeded` already follows.
         guard !isSearchingAyahs else { return }
-        guard let targetAyah = currentReadingAyahID() else { return }
+        let landed = visibility.landingAyahID ?? visibility.untouchedLandingAyahID
+        guard let targetAyah = landed ?? (leaving ? visibility.anchorBeforeLeaving : nil) ?? currentReadingAyahID()
+        else { return }
         rememberVisibleAyahID(targetAyah)
 
         guard settings.saveLastReadAyah else { return }
@@ -6129,6 +6414,28 @@ private struct PageSearchPillLabelStyle: LabelStyle {
             }
         } else {
             configuration.icon
+        }
+    }
+}
+
+/// The question before the reader goes back to Hafs: the phone's card and the watch's row ask the same one.
+private struct ConvertToHafsDialog: ViewModifier {
+    @Binding var isPresented: Bool
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog("Convert Qiraah to Hafs an Asim?", isPresented: $isPresented, titleVisibility: .visible) {
+            Button("Yes") {
+                Settings.shared.hapticFeedback()
+                withAnimation(.easeInOut) {
+                    Settings.shared.displayQiraah = Settings.Riwayah.hafsTag
+                }
+            }
+
+            Button("No") {
+                Settings.shared.hapticFeedback()
+            }
+        } message: {
+            Text("Are you sure? This will convert the qiraah back to Hafs an Asim.")
         }
     }
 }

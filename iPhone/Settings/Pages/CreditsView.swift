@@ -109,6 +109,12 @@ struct CreditItem: Identifiable, Hashable {
         CreditItem(id: "mp3quran", title: String(localized: "Surah recitations: MP3 Quran"),
                    detail: String(localized: "Credit for the Surah Quran Recitations goes to MP3 Quran"),
                    url: "https://mp3quran.net/eng", group: .quran, keywords: "audio reciters reciter listen"),
+        CreditItem(id: "quranenc", title: String(localized: "The Quran in other languages: QuranEnc.com"),
+                   detail: String(localized: "Credit for most of the downloaded translations, their footnotes, and the Translation Audio of twelve languages goes to their publishers and to QuranEnc.com (Encyclopedia of the Noble Quran). The text is shown as published, and the translator and version are named under it"),
+                   url: "https://quranenc.com", group: .quran, keywords: "translation languages urdu french indonesian audio noble encyclopedia hilali khan rowwad english"),
+        CreditItem(id: "alquran-cloud-translations", title: String(localized: "The Quran in other languages: Al Quran Cloud"),
+                   detail: String(localized: "Credit for the remaining downloaded translations, and for the Translation Audio in English, Kazakh, Russian, Turkish, Urdu and Uzbek, goes to Al Quran Cloud; the Bosnian audio comes from EveryAyah"),
+                   url: "https://alquran.cloud/api", group: .quran, keywords: "translation languages turkish russian audio yusuf ali pickthall mubarakpuri english"),
         CreditItem(id: "alquran-cloud-audio", title: String(localized: "Ayah recitations: Al Quran Cloud"),
                    detail: String(localized: "Credit for the Ayah Quran Recitations goes to Al Quran"),
                    url: "https://alquran.cloud/cdn", group: .quran, keywords: "audio reciters reciter listen verse"),
@@ -462,7 +468,7 @@ struct CreditsView: View {
 
                     Button {
                         settings.hapticFeedback()
-                        UIPasteboard.general.string = "https://abubakrelmallah.com/"
+                        AppClipboard.copy("https://abubakrelmallah.com/")
                     } label: {
                         HStack {
                             Image(systemName: "doc.on.doc")
@@ -528,7 +534,7 @@ struct CreditsView: View {
 
                     Button {
                         settings.hapticFeedback()
-                        UIPasteboard.general.string = urlText
+                        AppClipboard.copy(urlText)
                     } label: {
                         HStack {
                             Image(systemName: "doc.on.doc")
@@ -601,7 +607,7 @@ struct CreditsView: View {
 
                 Button {
                     settings.hapticFeedback()
-                    UIPasteboard.general.string = credit.item.url
+                    AppClipboard.copy(credit.item.url)
                 } label: {
                     Label("Copy Link", systemImage: "doc.on.doc")
                 }
@@ -651,7 +657,7 @@ private struct CreditRowActions: ViewModifier {
 
                     Button {
                         Settings.shared.hapticFeedback()
-                        UIPasteboard.general.string = copyURL
+                        AppClipboard.copy(copyURL)
                     } label: {
                         Label("Copy Link", systemImage: "doc.on.doc")
                     }
@@ -718,6 +724,14 @@ struct AboutAppView: View {
     private static let email = "contact@abubakrelmallah.com"
     private static var version: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
+    }
+    /// Contact's mail draft, its subject the app's own name from the bundle.
+    private static var contactURL: URL? {
+        let info = Bundle.main.infoDictionary
+        let name = info?["CFBundleDisplayName"] as? String ?? info?["CFBundleName"] as? String ?? AppIdentifiers.appName
+        var components = URLComponents(string: "mailto:\(email)")
+        components?.queryItems = [URLQueryItem(name: "subject", value: name)]
+        return components?.url
     }
 
     var body: some View {
@@ -790,13 +804,13 @@ struct AboutAppView: View {
 
                         Button {
                             settings.hapticFeedback()
-                            UIPasteboard.general.string = Self.website
+                            AppClipboard.copy(Self.website)
                         } label: {
                             Label("Copy Website", systemImage: "doc.on.doc")
                         }
                     }
                 }
-                if let url = URL(string: "mailto:\(Self.email)") {
+                if let url = Self.contactURL {
                     Link(destination: url) {
                         SettingsActionLabel(title: String(localized: "Contact"), systemImage: "envelope", caption: Self.email)
                     }
@@ -806,7 +820,7 @@ struct AboutAppView: View {
 
                         Button {
                             settings.hapticFeedback()
-                            UIPasteboard.general.string = Self.email
+                            AppClipboard.copy(Self.email)
                         } label: {
                             Label("Copy Email", systemImage: "doc.on.doc")
                         }
@@ -842,6 +856,7 @@ struct AppItem: Identifiable {
 }
 
 struct AppLinkRow: View {
+    @Environment(\.displayScale) private var displayScale
     private let settings = Settings.shared
     @ObservedObject private var appearanceSettings = AppearanceSettings.shared
     @ObservedObject private var systemSettings = SystemSettings.shared
@@ -853,7 +868,7 @@ struct AppLinkRow: View {
 
     var body: some View {
         HStack {
-            Image(imageName)
+            AppIconArt.image(imageName, points: 50, scale: displayScale)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .cornerRadius(12)
@@ -880,7 +895,7 @@ struct AppLinkRow: View {
 
             Button {
                 settings.hapticFeedback()
-                UIPasteboard.general.string = url
+                AppClipboard.copy(url)
             } label: {
                 Label("Copy Website", systemImage: "doc.on.doc")
             }

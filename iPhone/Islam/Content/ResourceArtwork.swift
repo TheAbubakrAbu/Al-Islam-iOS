@@ -591,7 +591,7 @@ struct HijriMonthsGridArt: View {
 
     /// The months' names in the interface language: the app's own spellings in English ("Rabi
     /// al-Awwal"), the calendar's standalone names anywhere else.
-    private static let names: [String] = {
+    static let names: [String] = {
         if AppLanguage.code.hasPrefix("en") { return hijriMonths.map(\.english) }
         let formatter = DateFormatter()
         var calendar = Calendar(identifier: .islamicUmmAlQura)

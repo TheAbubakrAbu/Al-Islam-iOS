@@ -178,7 +178,7 @@ final class WhatsNewCenter {
 
     /// On screen, in front, and nothing else asking for the reader: no sheet or dialog, no keyboard
     /// (a half-typed search keeps its focus), no presentation half way through.
-    private var screenIsFree: Bool {
+    var screenIsFree: Bool {
         guard AppReveal.revealed,
               UIApplication.shared.applicationState == .active,
               !ModalPresence.isPresenting,
@@ -198,7 +198,7 @@ final class WhatsNewCenter {
 
     /// A launch made by a script or a test rather than by a person: a test host, or any launch argument
     /// of the app's own (the system's -NS/-Apple/-com.apple ones do not count).
-    private static var isScriptedLaunch: Bool {
+    static var isScriptedLaunch: Bool {
         let environment = ProcessInfo.processInfo.environment
         if environment["XCTestConfigurationFilePath"] != nil || environment["XCTestBundlePath"] != nil { return true }
         return ProcessInfo.processInfo.arguments.dropFirst().contains { argument in

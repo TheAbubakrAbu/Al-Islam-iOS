@@ -131,6 +131,27 @@ struct QiraatChange {
     /// Riwayah token -> the print's other rules on it, as legend keys in the print's order ("silah_meem",
     /// "imalah", ...; the khilaf wash left out), plus a silah the text spells with a full letter.
     var riwayahRuleKeys: [Int: [String]] = [:]
+    /// The Hafs word after `hafsText`, where the surah goes on: what an ayah's last tanween meets.
+    var following: String? = nil
+
+    /// What the print says by colouring a word it spells as Hafs does, where the rules settle it. `at` is the
+    /// word's place in the Hafs text.
+    func unwritten(_ word: String, at hafs: Int) -> QiraatLetters.Unwritten? {
+        Self.unwritten(word, at: hafs, in: diff.hafs, following: following)
+    }
+
+    private static func unwritten(_ word: String, at index: Int, in hafs: [QiraatWordDiff.Token], following: String?) -> QiraatLetters.Unwritten? {
+        guard hafs.indices.contains(index), QiraahSpelling.key(word) == QiraahSpelling.key(hafs[index].text) else { return nil }
+        let ends = index + 1 == hafs.count
+        return QiraatLetters.Unwritten(word: word, next: ends ? following : hafs[index + 1].text, opensAyah: ends)
+    }
+
+    /// The first word of the Hafs ayah after `ayah`, nil at the end of a surah.
+    static func word(after ayah: Int, surah: Int, quranData: QuranData) -> String? {
+        quranData.ayah(surah: surah, ayah: ayah + 1).flatMap { next in
+            QiraatWordDiff.tokens(of: next.rawArabicText(surahId: surah, qiraahOverride: "")).first?.text
+        }
+    }
 
     var differs: Bool { !hafsWords.isEmpty || !riwayahWords.isEmpty }
     var differsAtWordLevel: Bool { !hafsWordLevel.isEmpty || !riwayahWordLevel.isEmpty }
@@ -157,6 +178,18 @@ struct QiraatChange {
         return false
     }
 
+    /// Whether two spellings of one word read differently: their letters and vowels, but for the shaddah
+    /// the word before puts on the first letter, which every print writes or leaves out its own way. On a taa
+    /// it stays: that is al-Bazzi's own reading (لَا تَّكَلَّمُ for لَا تَتَكَلَّمُ).
+    private static func reads(_ word: String, otherwiseThan hafs: String) -> Bool {
+        func key(_ text: String) -> [Unicode.Scalar] {
+            var scalars = Array(QiraahSpelling.key(text).unicodeScalars)
+            if scalars.first != "ت", let shaddah = scalars.prefix(3).firstIndex(where: { $0.value == 0x0651 }) { scalars.remove(at: shaddah) }
+            return scalars
+        }
+        return key(word) != key(hafs)
+    }
+
     /// What `tag` changes at one Hafs ayah. The Hafs side is the ayah itself or the whole span the
     /// riwayah joins; the riwayah side is its own ayah or every piece a split divides this ayah into.
     /// Both sides are the RAW texts (`rawArabicText`, as the resolver hands them back): a comparison
@@ -172,7 +205,8 @@ struct QiraatChange {
         let riwayahPieces: [(own: Int, text: String)] = owns.compactMap { number in
             quranData.ayah(surah: surah, ayah: number).map { (number, $0.rawArabicText(surahId: surah, qiraahOverride: tag)) }
         }
-        return analyze(hafsPieces: hafsPieces, riwayahPieces: riwayahPieces, tag: tag, surah: surah)
+        return analyze(hafsPieces: hafsPieces, riwayahPieces: riwayahPieces, tag: tag, surah: surah,
+                       following: word(after: span.upperBound, surah: surah, quranData: quranData))
     }
 
     /// `hafsPieces` are the Hafs ayahs of the span in order; `riwayahPieces` the riwayah's own ayahs
@@ -181,7 +215,7 @@ struct QiraatChange {
     /// and the explorer builds its places off the main thread.
     static func analyze(hafsPieces: [(ayah: Int, text: String)],
                         riwayahPieces: [(own: Int, text: String)],
-                        tag: String, surah: Int) -> QiraatChange {
+                        tag: String, surah: Int, following: String? = nil) -> QiraatChange {
         let hafsText = hafsPieces.map(\.text).joined(separator: " ")
         let riwayahText = riwayahPieces.map(\.text).joined(separator: " ")
         let diff = QiraatWordDiff.compare(hafs: hafsText, riwayah: riwayahText)
@@ -250,6 +284,7 @@ struct QiraatChange {
         // recitation differs only in the vowel's length. Pair those leftovers off as letter-level.
         var silahHafs = Set<Int>()
         var silahRiwayah = Set<Int>()
+        var silahPairs: [Int: Int] = [:]
         var hafsLeft = diff.hafsOnly
         var riwayahLeft = diff.riwayahOnly
         var hi = 0
@@ -259,6 +294,7 @@ struct QiraatChange {
             let hf = diff.hafs[h].folded, rf = diff.riwayah[r].folded
             if Self.isSilahPair(hafs: hf, riwayah: rf) {
                 silahHafs.insert(h); silahRiwayah.insert(r)
+                silahPairs[h] = r
                 hi += 1; ri += 1
             } else if h < r {
                 hi += 1
@@ -281,6 +317,58 @@ struct QiraatChange {
             else if khilafLetter.contains(r) { hafsAll.insert(h) }
         }
 
+        // The prints mark nearly every changed word by its letters now, so the mark alone no longer tells
+        // another word (2:10's يُكَذِّبُونَ) from another sound (2:20's عَلَيۡهُمۡ). The readings table does: a word
+        // it lists this riwayah as reading otherwise than Hafs is another word however the print marks it.
+        // Without this 659 of the table's 1,409 ayahs were said to be read alike (2026-12-15). Where the
+        // print marks nothing, the two texts have to say it themselves (4:32's وَسَلُواْ).
+        var counterpart = diff.pairs
+        for (h, r) in silahPairs { counterpart[h] = r }
+        var listedFrom = 0
+        var listedLeans = Set<Int>()
+        for piece in hafsPieces {
+            let words = QiraatWordDiff.tokens(of: piece.text)
+            listedLeans.formUnion(QiraatVariantsStore.shared.listedWords(surah: surah, ayah: piece.ayah, tag: tag, hafs: words, writtenAlike: true)
+                .map { listedFrom + $0 })
+            for word in QiraatVariantsStore.shared.listedWords(surah: surah, ayah: piece.ayah, tag: tag, hafs: words)
+            where !hafsWordLevel.contains(listedFrom + word) {
+                let own = counterpart[listedFrom + word]
+                guard hafsAll.contains(listedFrom + word)
+                        || own.map({ Self.reads(diff.riwayah[$0].text, otherwiseThan: words[word].text) }) ?? false else { continue }
+                hafsWordLevel.insert(listedFrom + word)
+                hafsAll.insert(listedFrom + word)
+                guard let own else { continue }
+                riwayahWordLevel.insert(own)
+                riwayahAll.insert(own)
+            }
+            listedFrom += words.count
+        }
+
+        // A word the print writes another way may still come out as Hafs says it (أَوَ لَا for أَوَلَا, a dotted ya
+        // under a long alef): that is the print's spelling, and no difference. 76 of the cards under Real
+        // Differences had nothing on them but that (2026-12-15). A word it COLOURS and writes the same is
+        // another matter: the colour is then all it has to say the sound is another one (Hisham's قِيلَ). Where
+        // no rule says what the colour means there is nothing to show, and the index called 57 such ayahs places.
+        // Nor does a lean make one: Abu Amr's copies give ٱلۡمَوۡت۪يٰ a dotted ya, which had put his lean among the
+        // Real Differences where everyone else's stayed out. Only where the table itself lists the lean is it one.
+        func spelledOtherwise(_ hafs: Range<Int>, _ own: Range<Int>) {
+            guard !hafs.isEmpty, !own.isEmpty, hafs.contains(where: hafsAll.contains) || own.contains(where: riwayahAll.contains) else { return }
+            let hafsWords = hafs.map { diff.hafs[$0].text }.joined(separator: " "), words = own.map { diff.riwayah[$0].text }.joined(separator: " ")
+            let alike = QiraatLetters.sound(hafsWords) == QiraatLetters.sound(words)
+            guard alike || (listedLeans.isDisjoint(with: hafs) && QiraatLetters.sameButForALean(hafsWords, words)),
+                  hafs.count != 1 || unwritten(words, at: hafs.lowerBound, in: diff.hafs, following: following) == nil else { return }
+            hafsWordLevel.subtract(hafs); hafsAll.subtract(hafs)
+            riwayahWordLevel.subtract(own); riwayahAll.subtract(own)
+        }
+        var h = 0, r = 0
+        for (hafs, own) in diff.pairs.sorted(by: { $0.key < $1.key }) {
+            spelledOtherwise(h..<hafs, r..<own)
+            spelledOtherwise(hafs..<(hafs + 1), own..<(own + 1))
+            h = hafs + 1
+            r = own + 1
+        }
+        spelledOtherwise(h..<diff.hafs.count, r..<diff.riwayah.count)
+
         var byAyah: [Int: [Int]] = [:]
         var starts: [Int: Int] = [:]
         var start = 0
@@ -296,6 +384,7 @@ struct QiraatChange {
                                   hafsWords: hafsAll.sorted(), riwayahWords: riwayahAll.sorted(),
                                   hafsWordLevel: hafsWordLevel, riwayahWordLevel: riwayahWordLevel,
                                   hafsWordsByAyah: byAyah, hafsStartByAyah: starts)
+        change.following = following
         change.hasPrintLetters = hasPrintLetters
         change.riwayahLetters = riwayahLetters
         // A silah spelled as a full letter (the Makki and Madani prints) is a joined mim or a lengthened
@@ -335,20 +424,15 @@ enum QiraatTint {
 
     static func attributed(_ text: String, tokens: [QiraatWordDiff.Token], spec: Spec,
                            base: Color, tint: Color) -> AttributedString {
-        var attributed = AttributedString(text)
-        attributed.foregroundColor = base
         var ranges: [Range<String.Index>] = []
         for index in spec.words where tokens.indices.contains(index) { ranges.append(tokens[index].range) }
         for range in spec.letters {
             if let swiftRange = Range(range, in: text) { ranges.append(swiftRange) }
         }
+        var attributed = AttributedString(text)
+        attributed.foregroundColor = base
         for range in ranges {
-            for run in stopSignFreeRuns(of: range, in: text) {
-                if let lo = AttributedString.Index(run.lowerBound, within: attributed),
-                   let hi = AttributedString.Index(run.upperBound, within: attributed), lo < hi {
-                    attributed[lo..<hi].foregroundColor = tint
-                }
-            }
+            for run in stopSignFreeRuns(of: range, in: text) { attributed.paint(run, of: text, tint) }
         }
         return attributed
     }
@@ -557,7 +641,8 @@ final class QiraatPlacesStore {
                 hafsPieces.append((number, ayah.rawArabicText(surahId: surah, qiraahOverride: "")))
             }
             guard !hafsPieces.isEmpty else { continue }
-            let change = QiraatChange.analyze(hafsPieces: hafsPieces, riwayahPieces: riwayahPieces, tag: tag, surah: surah)
+            let change = QiraatChange.analyze(hafsPieces: hafsPieces, riwayahPieces: riwayahPieces, tag: tag, surah: surah,
+                                              following: QiraatChange.word(after: span.upperBound, surah: surah, quranData: quranData))
             for (ayah, words) in change.hafsWordsByAyah { out[ayah] = words }
             // Words the riwayah adds leave nothing of Hafs to point at: the span's first ayah is
             // the place, word-level (an empty list reads as such throughout).
@@ -836,6 +921,7 @@ struct QiraatPlacePickerSheet: View {
                     .pickerStyle(.segmented)
                     .padding(.horizontal)
                     .padding(.vertical, 8)
+                    .heldToReadingColumn()
                     .background(.ultraThinMaterial)
                     .overlay(Divider(), alignment: .bottom)
                 }

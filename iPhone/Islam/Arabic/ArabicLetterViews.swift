@@ -131,7 +131,11 @@ struct TashkeelLettersView: View {
             Group {
                 markPickerSection
                 lettersSection
+                // Every mark on one letter is that letter's own page on the watch: twenty-nine rows of it
+                // here were ten more screens.
+                #if os(iOS)
                 allMarksSection
+                #endif
                 tanweenWordsSection
                 defaultTashkeelSection
                 #if os(iOS)
@@ -232,6 +236,43 @@ struct TashkeelLettersView: View {
             let glyph = Self.carrierLetter + mark.tashkeelMark + (vowel?.tashkeelMark ?? "")
             let reading = isShaddah ? "bb" + (vowel?.transliteration ?? "") : "b" + mark.transliteration
 
+            #if os(watchOS)
+            HStack(alignment: .center, spacing: 8) {
+                Text(glyph)
+                    .font(useQuranicFont ? settings.scalableIslamArabicFont(base: 32, relativeTo: .largeTitle) : .title)
+                    .arabicFontDesign(custom: useQuranicFont && settings.islamUsesCustomArabicFace)
+                    .foregroundColor(settings.accentColor.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                    .frame(width: WatchScreen.isNarrow ? 46 : 54, height: 54)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(settings.accentColor.color.opacity(0.16))
+                    )
+
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(displayName(mark) + (vowel.map { " + \($0.english.localizedDisplay)" } ?? ""))
+                        .font(.caption2.weight(.semibold))
+
+                    Text(mark.arabic)
+                        .font(useQuranicFont ? settings.scalableIslamArabicFont(base: 14, relativeTo: .footnote) : .footnote)
+                        .arabicFontDesign(custom: useQuranicFont && settings.islamUsesCustomArabicFace)
+                        .foregroundColor(.secondary)
+
+                    if !settings.hideEnglishInArabicLetters {
+                        Text("Reads \u{201C}\(reading)\u{201D}")
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
+                }
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                PracticeListenButton(text: glyph)
+            }
+            .padding(.vertical, 2)
+            #else
             HStack(alignment: .center, spacing: 14) {
                 Text(glyph)
                     .font(useQuranicFont ? settings.scalableIslamArabicFont(base: 46, relativeTo: .largeTitle) : .largeTitle)
@@ -275,7 +316,6 @@ struct TashkeelLettersView: View {
                 VStack(spacing: 8) {
                     PracticeListenButton(text: glyph)
 
-                    #if os(iOS)
                     Button {
                         settings.hapticFeedback()
                         infoMark = mark
@@ -286,12 +326,10 @@ struct TashkeelLettersView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("About \(displayName(mark))")
-                    #endif
                 }
             }
             .padding(.vertical, 4)
             .rowSeparatorFromLeadingEdge()
-            #if os(iOS)
             .sheet(item: $infoMark) { mark in
                 if let baa = baaLetter {
                     TashkeelDetailSheet(
@@ -311,11 +349,11 @@ struct TashkeelLettersView: View {
         Section {
             specimenCard
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: WatchMetric.pick(12, watch: 6)) {
                 ForEach(groupedMarks, id: \.title) { group in
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: WatchMetric.pick(6, watch: 3)) {
                         Text(group.title.localizedUppercase)
-                            .font(.caption2.weight(.semibold))
+                            .font(WatchMetric.pick(Font.caption2.weight(.semibold), watch: Font.footnote))
                             .foregroundColor(.secondary)
 
                         // Three fixed columns, not an adaptive grid: every family lines up under the
@@ -323,7 +361,7 @@ struct TashkeelLettersView: View {
                         // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different
                         // height on each self-sizing pass, which iOS 26 traps on. Right to left, as the
                         // rows of every mark below read: fatha on the right, then kasra, then damma.
-                        SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 3, spacing: 8, rightToLeft: true) {
+                        SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 3, spacing: WatchMetric.pick(8, watch: 4), rightToLeft: true) {
                             ForEach(group.marks, id: \.english) { mark in
                                 markChip(mark)
                             }
@@ -370,12 +408,14 @@ struct TashkeelLettersView: View {
                     }
                 }
             ))
-            .font(.subheadline)
+            .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
             .tint(settings.accentColor.color)
         } header: {
             Text("HARAKAH")
         } footer: {
+            #if os(iOS)
             Text("Pick a mark to see it on every letter below.")
+            #endif
         }
     }
 
@@ -396,24 +436,25 @@ struct TashkeelLettersView: View {
             VStack(spacing: 1) {
                 // Drawn on baa, not on a bare tatweel: a floating stroke isn't recognizable, "بَ" is.
                 Text(carrierGlyph(previewMark))
-                    .font(useQuranicFont ? settings.scalableIslamArabicFont(base: 24, relativeTo: .title2) : .title2)
+                    .font(useQuranicFont ? settings.scalableIslamArabicFont(base: WatchMetric.pick(24, watch: 20), relativeTo: .title2) : .title2)
                     .arabicFontDesign(custom: useQuranicFont && settings.islamUsesCustomArabicFace)
                     .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
                     .foregroundColor(isSelected ? settings.accentColor.color : .primary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .frame(height: 32)
+                    .frame(height: WatchMetric.pick(32, watch: 28))
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(displayName(mark))
-                    .font(.caption2)
+                    .font(WatchMetric.pick(Font.caption2, watch: Font.footnote))
                     .multilineTextAlignment(.center)
-                    .wrapOnPhone(watchScale: 0.6)
+                    // A line for each word, so "Alif MaqSuurah 2" keeps the 2 that tells it from its neighbor.
+                    .wrapOnPhone(watchLines: displayName(mark).split(separator: " ").count, watchScale: 0.65)
                     .foregroundColor(isSelected ? settings.accentColor.color : .secondary)
             }
             // A row's chips one height, whichever name takes two lines.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 5)
+            .padding(.vertical, WatchMetric.pick(5, watch: 3))
             .padding(.horizontal, 2)
             .contentShape(Rectangle())
             .background(
@@ -433,7 +474,7 @@ struct TashkeelLettersView: View {
             // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
             // each self-sizing pass, which iOS 26 traps on. Right to left, the alphabet's own order:
             // baa on the right, then taa, then thaa (Abu, 2026-11-30).
-            SummaryTileGrid(adaptiveMinimum: 60, spacing: 6, rightToLeft: true) {
+            SummaryTileGrid(adaptiveMinimum: WatchMetric.pick(60, watch: 42), spacing: WatchMetric.pick(6, watch: 4), rightToLeft: true) {
                 ForEach(letters) { letter in
                     letterTile(letter)
                 }
@@ -511,7 +552,9 @@ struct TashkeelLettersView: View {
         } header: {
             Text("TANWEEN WRITTEN OUT").id("tashkeelSection_tanweenWords")
         } footer: {
+            #if os(iOS)
             Text("A tanween is a short vowel followed by a noon with sukoon: said, never written. The \"an\" tanween's alif is only a seat for the mark, sounded only when you stop on the word. Before hamzatul waSl that hidden noon is what joins the words: see the Hamzatul WaSl page.")
+            #endif
         }
     }
 
@@ -648,12 +691,12 @@ struct TashkeelLettersView: View {
 
     private func tileGlyph(_ text: String) -> some View {
         Text(text)
-            .font(useQuranicFont ? settings.scalableIslamArabicFont(base: 28, relativeTo: .title) : .title)
+            .font(useQuranicFont ? settings.scalableIslamArabicFont(base: WatchMetric.pick(28, watch: 22), relativeTo: .title) : .title)
             .arabicFontDesign(custom: useQuranicFont && settings.islamUsesCustomArabicFace)
             .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .frame(height: glyphBoxHeight)
+            .frame(height: WatchMetric.pick(glyphBoxHeight, watch: 30))
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -671,7 +714,7 @@ struct TashkeelLettersView: View {
             // broken when you arrived here with it already on.
             if !settings.hideEnglishInArabicLetters {
                 Text(reading(letter))
-                    .font(.caption2)
+                    .font(WatchMetric.pick(Font.caption2, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .wrapOnPhone(watchScale: 0.6)
@@ -679,7 +722,7 @@ struct TashkeelLettersView: View {
         }
         // A row's tiles one height, whichever reading takes two lines.
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.vertical, 5)
+        .padding(.vertical, WatchMetric.pick(5, watch: 1))
         .contentShape(Rectangle())
         // Only the shaddah tiles are actionable (they open the three readings), so only they are filled.
         .contentSurface(clear: !isShaddah, rectangle: true, inRow: true)
@@ -807,10 +850,19 @@ struct LetterSectionHeader: View {
     @ObservedObject private var systemSettings = SystemSettings.shared
     let letterData: LetterData
 
+    /// The watch's letter card has no line to spare for the letter's place, so its header says it.
+    private var title: String {
+        #if os(watchOS)
+        if let position = ArabicLetterPage.position(of: letterData) { return position }
+        #endif
+        return String(localized: "LETTER")
+    }
+
     var body: some View {
-        SectionHeaderLine(String(localized: "LETTER")) {
+        SectionHeaderLine(title) {
             Image(systemName: settings.isLetterFavorite(letterData: letterData) ? "star.fill" : "star")
                 .foregroundColor(settings.accentColor.color)
+                .confirmPulse(.letter(letterData.letter), isOn: settings.isLetterFavorite(letterData: letterData), color: settings.accentColor.color)
                 .onTapGesture {
                     settings.hapticFeedback()
                     settings.toggleLetterFavoriteOrConfirm(letterData: letterData)
@@ -1022,13 +1074,99 @@ struct ArabicLetterPage: View {
     #endif
 
     /// "LETTER 10 OF 28" for one of the 28, nil for the rest.
-    private var letterPosition: String? {
+    private var letterPosition: String? { Self.position(of: letterData) }
+
+    static func position(of letterData: LetterData) -> String? {
         guard let index = standardArabicLetters.firstIndex(where: { $0.id == letterData.id }) else { return nil }
         let place = "\(index + 1)".localizedDigits
         let total = "\(standardArabicLetters.count)".localizedDigits
         return String(localized: "LETTER \(place) OF \(total)")
     }
 
+    #if os(watchOS)
+    /// The phone's card at the wrist's width: the letter in its tile, its two names and its sound beside
+    /// it, and the button that says it. Every line may shrink, never wrap letter by letter.
+    private var letterHero: some View {
+        HStack(alignment: .center, spacing: 8) {
+            Text(letterData.letter)
+                .font(useQuranicFontForLetter
+                      ? settings.scalableIslamArabicFont(base: 34, relativeTo: .largeTitle)
+                      : .title)
+                .arabicFontDesign(custom: useQuranicFontForLetter && settings.islamUsesCustomArabicFace)
+                .foregroundColor(settings.accentColor.color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.3)
+                .padding(.horizontal, 4)
+                .frame(width: WatchScreen.isNarrow ? 48 : 58, height: WatchScreen.isNarrow ? 52 : 62)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(settings.accentColor.color.opacity(0.16))
+                )
+
+            VStack(alignment: .leading, spacing: 0) {
+                if showsReadings {
+                    Text(letterData.transliteration.prefix(1).localizedUppercase + letterData.transliteration.dropFirst())
+                        .font(letterData.transliteration.contains(" ") ? .footnote.weight(.bold) : .caption.weight(.bold))
+                        .lineLimit(letterData.transliteration.contains(" ") ? 2 : 1)
+                        .minimumScaleFactor(0.7)
+                }
+
+                Text(letterData.name)
+                    .font(useQuranicFontForLetter
+                          ? settings.scalableIslamArabicFont(base: 16, relativeTo: .caption)
+                          : .caption)
+                    .arabicFontDesign(custom: useQuranicFontForLetter && settings.islamUsesCustomArabicFace)
+                    .foregroundColor(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+
+                if showsReadings, !letterData.sound.isEmpty {
+                    Text("Sound: \u{201C}\(letterData.sound)\u{201D}")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            // Says the letter's NAME: a bare consonant is not something a voice can say on its own.
+            PracticeListenButton(text: letterData.name)
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .contain)
+    }
+
+    /// The phone's bottom bar steps through the alphabet; here its two buttons close the page, each
+    /// naming the letter it opens.
+    @ViewBuilder
+    private var stepSection: some View {
+        if previous != nil || next != nil {
+            Section {
+                SummaryTileGrid(columns: 2) {
+                    stepTile(to: previous, title: String(localized: "Previous"), label: String(localized: "Previous letter"))
+                    stepTile(to: next, title: String(localized: "Next"), label: String(localized: "Next letter"))
+                }
+                .watchBareRow()
+            }
+        }
+    }
+
+    private func stepTile(to letter: LetterData?, title: String, label: String) -> some View {
+        Button {
+            guard let letter else { return }
+            settings.hapticFeedback()
+            open(letter)
+        } label: {
+            WatchTile(title: title, detail: letter?.transliteration ?? "\u{2013}", tint: settings.accentColor.color,
+                      trailing: letter?.letter)
+        }
+        .buttonStyle(.plain)
+        .opacity(letter == nil ? 0.4 : 1)
+        .disabled(letter == nil)
+        .accessibilityLabel(letter.map { "\(label), \($0.transliteration)" } ?? label)
+    }
+    #else
     /// The top of the page: the letter large in a tinted tile, its name in both scripts beside it, and
     /// a button that says the name. The Tashkeel table's specimen card, for a letter.
     private var letterHero: some View {
@@ -1105,6 +1243,7 @@ struct ArabicLetterPage: View {
         .rowSeparatorFromLeadingEdge()
         .accessibilityElement(children: .contain)
     }
+    #endif
 
     /// The "it is always this" sentence for a letter whose weight never changes, phrased exactly like the one
     /// waaw and yaa already carry. `nil` for `.conditional` / `.followsPrevious`, which are never "always"
@@ -1148,14 +1287,14 @@ struct ArabicLetterPage: View {
     /// The card that opens LIGHT / HEAVY PRONUNCIATION: the family's icon and Arabic name beside what
     /// the letter is, where it sits between light and heaviest, then the rule in a sentence.
     private func weightSummary(_ weight: LetterWeight) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(12, watch: 4)) {
+            HStack(alignment: .center, spacing: WatchMetric.pick(12, watch: 7)) {
                 Image(systemName: weightFamily?.systemImage ?? "scalemass")
-                    .font(.title3.weight(.semibold))
+                    .font(WatchMetric.pick(Font.title3.weight(.semibold), watch: Font.footnote.weight(.semibold)))
                     .foregroundColor(weightTint)
-                    .frame(width: 44, height: 44)
+                    .frame(width: WatchMetric.pick(44, watch: 26), height: WatchMetric.pick(44, watch: 26))
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: WatchMetric.pick(12, watch: 7), style: .continuous)
                             .fill(weightTint.opacity(0.14))
                     )
                     .accessibilityHidden(true)
@@ -1168,12 +1307,12 @@ struct ArabicLetterPage: View {
                         : weight == .light ? String(localized: "Light letter (Muraqqaq)")
                         : weight == .conditional ? String(localized: "Conditional letter")
                         : String(localized: "Follows previous letter"))
-                        .font(.headline)
+                        .font(WatchMetric.pick(Font.headline, watch: Font.caption2.weight(.semibold)))
 
                     if let family = weightFamily {
                         Text(family.arabic)
                             .islamArabicFace(base: 15, relativeTo: .subheadline)
-                            .font(.subheadline)
+                            .font(WatchMetric.pick(Font.subheadline, watch: Font.footnote))
                             .foregroundColor(weightTint)
                     }
                 }
@@ -1195,12 +1334,12 @@ struct ArabicLetterPage: View {
                let rule = letterData.weightRule?.localizedDisplay ?? Self.alwaysWeightRule(for: weight, letterData: letterData) {
                 // Laam's rule names Allah ("Heavy only in the Name of Allah...").
                 Text.islamText(rule, highlightAllah: settings.highlightAllahNamesIslam)
-                    .font(.body)
+                    .font(.prose)
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, WatchMetric.pick(6, watch: 2))
     }
 
     /// The three letters whose weight is a decision (raa, laam, alif) draw it as a tree on the phone
@@ -1321,12 +1460,6 @@ struct ArabicLetterPage: View {
     private var letterList: some View {
         List {
             Group {
-            #if os(watchOS)
-            // Hidden for the non-Arabic letters: they aren't in the Quranic faces, so the pick changes nothing.
-            if !letterData.isNonArabicScriptLetter {
-                arabicFontPickerSection
-            }
-            #endif
             Section(header: LetterSectionHeader(letterData: letterData)) {
                 letterHero
 
@@ -1337,7 +1470,7 @@ struct ArabicLetterPage: View {
                 if let englishSound = letterData.englishSound, showsReadings {
                     Label {
                         Text(englishSound.localizedDisplay)
-                            .font(.subheadline)
+                            .font(WatchMetric.pick(Font.subheadline, watch: Font.footnote))
                             .foregroundColor(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } icon: {
@@ -1382,7 +1515,7 @@ struct ArabicLetterPage: View {
                     // Its own List row (one link per row): the course lesson that goes through it case by case.
                     TajweedLessonLink(lessonID: weightLesson.id) {
                         Label(weightLesson.title, systemImage: "book")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(settings.accentColor.color)
                     }
                     #endif
@@ -1402,10 +1535,33 @@ struct ArabicLetterPage: View {
             // qalqalah so the two surfaces teach each other.
             if isQalqalahLetter {
                 Section(header: Text("QALQALAH (BOUNCE LETTER)")) {
+                    #if os(watchOS)
+                    Text("\(letterData.transliteration.capitalized) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
+                        .font(.prose)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    // Its own row (one link per row), the letter in the rule's colour across from its name.
+                    TajweedLessonLink(lessonID: "qalqalah") {
+                        HStack(spacing: 6) {
+                            Text("Learn the Qalqalah Rule")
+                                .font(.caption2)
+                                .foregroundColor(settings.accentColor.color)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+
+                            Text(letterData.letter + LetterPracticeSukoon.mark)
+                                .font(useQuranicFontForLetter
+                                      ? settings.scalableIslamArabicFont(base: 24, relativeTo: .title3)
+                                      : .title3)
+                                .arabicFontDesign(custom: useQuranicFontForLetter && settings.islamUsesCustomArabicFace)
+                                .foregroundColor(TajweedLegendCategory.qalqalah.color)
+                                .frame(height: 24)
+                        }
+                    }
+                    #else
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(alignment: .center, spacing: 12) {
                             Text("\(letterData.transliteration.capitalized) is one of the five qalqalah letters (قُطۡبُ جَدٍّ: ق ط ب ج د). When it carries a sukoon, or you stop on it, it is pronounced with a short, crisp bounce: a quick echo of the letter, never a flat stop. The Quran reader colors it this way when tajweed colors are on.")
-                                .font(.body)
+                                .font(.prose)
                                 .fixedSize(horizontal: false, vertical: true)
 
                             Spacer(minLength: 8)
@@ -1421,10 +1577,11 @@ struct ArabicLetterPage: View {
 
                         TajweedLessonLink(lessonID: "qalqalah") {
                             Label("Learn the Qalqalah Rule", systemImage: "book")
-                                .font(.body)
+                                .font(.prose)
                                 .foregroundColor(settings.accentColor.color)
                         }
                     }
+                    #endif
                 }
             }
 
@@ -1433,13 +1590,13 @@ struct ArabicLetterPage: View {
                 // lands on the right - the correct right-to-left reading order for Arabic. Each is named,
                 // because three unlabelled shapes left a beginner guessing which was which. Pinned left to
                 // right, so a right-to-left interface does not mirror the order back to start-on-the-left.
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .top, spacing: WatchMetric.pick(8, watch: 4)) {
                     ForEach(letterData.writtenFormIndices, id: \.self) { index in
-                        VStack(spacing: 4) {
+                        VStack(spacing: WatchMetric.pick(4, watch: 0)) {
                             Text(letterData.forms[index])
                                 .font(
                                     useQuranicFontForLetter
-                                        ? settings.scalableIslamArabicFont(base: 28, relativeTo: .title)
+                                        ? settings.scalableIslamArabicFont(base: WatchMetric.pick(28, watch: 22), relativeTo: .title)
                                         : .title2
                                 )
                                 .arabicFontDesign(custom: useQuranicFontForLetter && settings.islamUsesCustomArabicFace)
@@ -1448,10 +1605,11 @@ struct ArabicLetterPage: View {
                                 .minimumScaleFactor(0.4)
 
                             Text(Self.formNames[index])
-                                .font(.caption2.weight(.semibold))
+                                .font(WatchMetric.pick(Font.caption2.weight(.semibold), watch: Font.footnote))
                                 .foregroundColor(.secondary)
                         }
-                        .frame(maxWidth: .infinity)
+                        // One height for the three, though a wide form shrinks to fit at the large sizes.
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .padding(.vertical, useQuranicFontForLetter ? 2 : 8)
                         .background(
                             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1461,8 +1619,10 @@ struct ArabicLetterPage: View {
                         .accessibilityLabel(Self.formAccessibilityNames[index])
                     }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .environment(\.layoutDirection, .leftToRight)
-                .padding(.vertical, 4)
+                .padding(.vertical, WatchMetric.pick(4, watch: 0))
+                .watchBareRow()
             } header: {
                 Text("DIFFERENT FORMS")
             } footer: {
@@ -1498,7 +1658,7 @@ struct ArabicLetterPage: View {
                         ArticleBullet(String(localized: "- **Alif (ا)**: The long vowel \"aa\", used after a letter with a fatha. For example, كِتَاب (kitaab, book)."))
 
                         Text("Do not confuse Alif with Hamza on Alif (أ or إ). The hamzah is the consonant there; the alif is only its seat.")
-                            .font(.body)
+                            .font(.prose)
                     } else {
                         ArticleLead(String(localized: "Two letters (Waw and Yaa) have a dual role, acting as a vowel in some words and a consonant in others:"), eyebrow: String(localized: "IN SHORT"))
                     }
@@ -1512,15 +1672,15 @@ struct ArabicLetterPage: View {
                     }
 
                     Text("When these letters have no tashkeel, or have sukoon, and the letter before them has the matching harakah, they are treated as Madd Tabee (مَدّ طَبِيعِيّ), or natural Madd: Alif after fatha, Waw after damma, and Yaa after kasra. This is held for 2 harakaat (2 counts).")
-                        .font(.body)
+                        .font(.prose)
 
                     Text("When the madd is longer than 2 counts, the mushaf tells you so: a squiggly line (ٓ) is written above the letter. That mark is the sign of one of the special mudood (مُدُود), such as Madd Muttassil, Madd Munfasil, or Madd Laazim, held for 4, 5, or 6 counts instead of 2. Without the squiggle, the madd stays at its natural 2 counts.")
-                        .font(.body)
+                        .font(.prose)
 
                     // The chapter's map of every madd, which leads on to each one.
                     TajweedLessonLink(lessonID: "mudood-chart") {
                         Label("Learn the Madd Rules", systemImage: "book")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(settings.accentColor.color)
                     }
                 }
@@ -1544,13 +1704,13 @@ struct ArabicLetterPage: View {
                             withAnimation(.easeInOut) { writeOutStored = newValue }
                         }
                     ))
-                    .font(.subheadline)
+                    .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
                     .tint(settings.accentColor.color)
 
                     // ONE list row holding every triplet - the same shape as the Hamza section below. Each
                     // triplet used to be its own row, so all seven paid the list's row insets and minimum row
                     // height on top of their own 14pt padding, which is where the wasted height came from.
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
                         let chunks = tashkeels.chunked(into: 3)
                         ForEach(chunks.indices, id: \.self) { idx in
                             #if os(iOS)
@@ -1574,7 +1734,10 @@ struct ArabicLetterPage: View {
                         .id("harakaatSection")
                         #endif
                 } footer: {
+                    // The wrist keeps the table: what a mark is sits behind its info button.
+                    #if os(iOS)
                     Text("Tap a mark to select it, then press play to hear it or the info button to read about it. A tanween is a short vowel followed by a nuun that is said but never written: select one and press the chevron to see the row written out beneath, so \(letterData.letter + "\u{064C}") is read \(letterData.letter + "\u{064F}\u{0646}" + LetterPracticeSukoon.mark). The alif written after the \u{201C}an\u{201D} tanween is only a seat, sounded only when you stop on the word.")
+                    #endif
                 }
 
                 Section {
@@ -1588,7 +1751,7 @@ struct ArabicLetterPage: View {
                             withAnimation(.easeInOut) { settings.quranicSukoonInLetterPractice = newValue }
                         }
                     ))
-                    .font(.subheadline)
+                    .font(WatchMetric.pick(Font.subheadline, watch: Font.caption2))
                     .tint(settings.accentColor.color)
 
                     HamzaPracticeRow(
@@ -1599,7 +1762,9 @@ struct ArabicLetterPage: View {
                 } header: {
                     Text("WITH HAMZA")
                 } footer: {
+                    #if os(iOS)
                     Text("Tap a syllable to select it, then press play to hear it. The last three rows carry a shaddah: select one and press the chevron to see each syllable written out beneath as the two letters the shaddah stands for: the letter with sukoon, then the letter with the tashkeel.")
+                    #endif
                 }
             }
 
@@ -1632,13 +1797,15 @@ struct ArabicLetterPage: View {
                     // in that row (the one-link-per-row rule).
                     NavigationLink(destination: LazyDestination { DefaultTashkeelView() }) {
                         Label("What Is Default Tashkeel?", systemImage: "book")
-                            .font(.body)
+                            .font(.prose)
                             .foregroundColor(settings.accentColor.color)
                     }
                 } header: {
                     Text("WITH ALIF, YAA AND WAAW")
                 } footer: {
+                    #if os(iOS)
                     Text("A long vowel stretches one sound for 2 counts. A diphthong is two vowel sounds glided together inside a single syllable: the mouth starts on one vowel and slides into the next without a break, like the \u{201C}ay\u{201D} in \u{201C}day\u{201D} or the \u{201C}ow\u{201D} in \u{201C}cow\u{201D}. Arabic has two, both opening on a fatha: \u{201C}ay\u{201D} (fatha, then yaa with sukoon) and \u{201C}aw\u{201D} (fatha, then waaw with sukoon). Tajweed calls that yaa and waaw the leen (soft) letters. Tap a syllable to select it, then press play to hear it.")
+                    #endif
                 }
                 #if DEBUG
                 .id("vowelPairs")
@@ -1691,6 +1858,16 @@ struct ArabicLetterPage: View {
                     .articleCardRow()
                 }
             }
+
+            #if os(watchOS)
+            stepSection
+
+            // A setting, so it closes the page. Hidden for the non-Arabic letters: they aren't in the Quranic
+            // faces, so the pick changes nothing.
+            if !letterData.isNonArabicScriptLetter {
+                arabicFontPickerSection
+            }
+            #endif
             }
             .themedListRowBackground()
         }
@@ -2009,7 +2186,6 @@ struct ArabicLetterPage: View {
             Text("Quranic Font").tag(true)
             Text("Basic Font").tag(false)
         }
-        .conditionalGlassEffect(interactive: false)
         .onChange(of: settings.useFontArabic) { _ in settings.hapticFeedback() }
         #else
         IslamArabicFontPicker()
@@ -2037,12 +2213,12 @@ struct ArabicLetterPage: View {
                     Text("It is not one of the 28 standard Arabic alphabet letters.")
                 }
             }
-            .font(.body)
+            .font(.prose)
         } else {
             switch data.transliteration {
             case "yaa":
                 Text("In the Uthmaani script of the Quran, when 'yaa' is written at the end of a word (or by itself), it is usually written without the two dots underneath.")
-                    .font(.body)
+                    .font(.prose)
             case "taa marbuuTah":
                 Group {
                     ArticleLead(String(localized: "\"Taa marbuuTah\" means \"tied/knotted taa.\" It is written as a haa (ه) with the two dots of taa (ت) above it, and it is used to indicate the feminine gender in Arabic."), eyebrow: String(localized: "IN SHORT"))
@@ -2051,7 +2227,7 @@ struct ArabicLetterPage: View {
                     Text("When a singular feminine word is made plural, the taa marbuuTah is unknotted: it is removed and an alif and a regular taa (ـات) are added in its place. For example, \"مُعَلِّمَة\" (mu'allimah) becomes \"مُعَلِّمَات\" (mu'allimaat).")
                     Text("If the feminine word ends in a hamza instead, like \"سَمَآء\" (samaa', sky), the plural is formed by adding a waaw, then an alif and a taa: \"سَمَآء\" becomes \"سَمَاوَات\" (samaawaat).")
                 }
-                .font(.body)
+                .font(.prose)
             case "hamzatul waSl":
                 Group {
                     ArticleLead(String(localized: "The term \"hamzatul waSl\" translates to \"connecting hamza\" or \"hamza of connection.\""), eyebrow: String(localized: "IN SHORT"))
@@ -2064,7 +2240,7 @@ struct ArabicLetterPage: View {
                     // The whole of it, with the drills, on its own page (2026-10-27).
                     HamzatulWaslLink()
                 }
-                .font(.body)
+                .font(.prose)
             default:
                 if data.transliteration.contains("hamza") {
                     Group {
@@ -2077,7 +2253,7 @@ struct ArabicLetterPage: View {
                         }
                         Text("Although Hamza takes different forms, it represents the same sound ('ah'). These forms are based on Arabic orthography (spelling conventions) rather than phonetics.")
                     }
-                    .font(.body)
+                    .font(.prose)
                 } else if data.transliteration.contains("mad") {
                     Group {
                         ArticleLead(String(localized: "The wavy line above a vowel letter is called \"Madd.\" In Arabic, Madd (مَدّ) means stretching or elongation. In Quranic recitation, it marks a measured elongation, not just a decorative spelling mark."), eyebrow: String(localized: "IN SHORT"))
@@ -2089,14 +2265,14 @@ struct ArabicLetterPage: View {
                         }
                         Text("These are special mudood (مُدُود), the plural of Madd. They happen when natural Madd is no longer just 2 counts because hamzah, sukoon, or shaddah changes the rule.")
                     }
-                    .font(.body)
+                    .font(.prose)
                 } else if data.transliteration == "alif maqSoorah" {
                     Group {
                         ArticleLead(String(localized: "Alif maqSoorah is an alif written in the SHAPE of a dotless yaa (ى). It only ever appears at the end of a word, and it is pronounced exactly like a regular alif, a 2-count \"aa\"."), eyebrow: String(localized: "IN SHORT"))
                         Text("In the Quran it usually carries a small dagger alif above it (ىٰ), as in عَلَىٰ and مُوسَىٰ. That tiny mark IS the alif sound, written small. The examples below practise it.")
                         Text("Telling it apart from yaa: the mushaf writes the final yaa without dots too, so the shape alone cannot decide. Read the vowel before the letter: a fatha before it means alif maqSoorah (\"aa\", as in ٱهۡتَدَىٰ); a kasra before it means yaa (\"ee\", as in فِي and ٱلَّذِي).")
                     }
-                    .font(.body)
+                    .font(.prose)
                 } else if data.transliteration == "laam alif" {
                     // The case used to check "laa", which is not this letter's transliteration - so the
                     // PURPOSE section rendered empty for the one ligature letter (user report).
@@ -2106,7 +2282,7 @@ struct ArabicLetterPage: View {
                         Text.islamText(String(localized: "You meet it constantly in the Quran, most familiarly as the word of negation لَا (\"no\" / \"not\") and in لَآ إِلَٰهَ إِلَّا ٱللَّهُ."),
                                        highlightAllah: settings.highlightAllahNamesIslam)
                     }
-                    .font(.body)
+                    .font(.prose)
                 }
             }
         }
@@ -2424,9 +2600,9 @@ enum ArabicWriteOut {
 /// places especially now that we have yaa as a letter with two dots in a font unless showing what the
 /// phone normally shows".
 ///
-/// The phone's Uthmani (the prose twin, `UthmaniProse.ttf`), IndoPak and Kufi all dot a final ي, so
+/// The app's Uthmani (the prose twin, `UthmaniProse.ttf`), IndoPak and Kufi all dot a final ي, so
 /// those specimens follow the reader's face. Three faces do not, and those specimens keep the system
-/// font: the Hafs mushaf face (the watch's Uthmani), which writes a final ya bare the way the mushaf
+/// font: the Hafs mushaf face, which writes a final ya bare the way the mushaf
 /// does; every Hijazi face, which has no dots at all; and the system font itself, which needs no
 /// switch.
 func arabicFaceDrawsEveryDot(_ fontName: String) -> Bool {
@@ -2655,7 +2831,7 @@ struct TashkeelRow: View {
         Text(text)
             .font(
                 useQuranicFontForLetter
-                    ? appearance.islamArabicFont(base: 28, relativeTo: .title)
+                    ? appearance.islamArabicFont(base: WatchMetric.pick(28, watch: 24), relativeTo: .title)
                     : .title
             )
             .arabicFontDesign(custom: useQuranicFontForLetter && appearance.islamUsesCustomArabicFace)
@@ -2687,11 +2863,11 @@ struct TashkeelRow: View {
         tashkeels.contains { selection.isSelected(cellID($0)) }
     }
 
-    var body: some View {
+    private var cells: some View {
         // Deliberately the SAME layout as `HamzaPracticeRow.practiceTriplet`: reading above, glyph below, 20pt
         // between columns, and no fixed glyph box - the letter is free to grow with the size slider, and the
         // spacing is the one that already reads well on the Hamza section.
-        HStack(spacing: 20) {
+        HStack(spacing: arabicPracticeColumnGap) {
             // The table doesn't divide evenly into threes, so the last row is short. Its placeholders come
             // FIRST, which under right-to-left puts them on the right - leaving the real entry in the column it
             // continues from (the Uthmani sukoon lands directly beneath the plain one).
@@ -2706,10 +2882,10 @@ struct TashkeelRow: View {
                 let id = cellID(tk)
                 let isSelected = selection.isSelected(id)
 
-                VStack(spacing: 4) {
+                VStack(spacing: WatchMetric.pick(4, watch: -2)) {
                     if !hideEnglish {
                         Text(reading(tk))
-                            .font(.caption)
+                            .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                             .foregroundColor(.secondary)
                             .lineLimit(1)
                     }
@@ -2735,40 +2911,19 @@ struct TashkeelRow: View {
                     // glyph off the row's baseline and shrank the neighbours' readings. Now the row grows
                     // by one 28pt band and nothing reflows (Abu, 2026-10-22). The tanween row's band, and
                     // the shaddah's, also carries the chevron that writes the row out.
+                    #if os(iOS)
                     if rowHasSelection {
-                        HStack(spacing: writesSomethingOut ? 4 : 6) {
-                            if writesSomethingOut {
-                                ShaddahExpandButton(isExpanded: isExpanded, writes: writes) {
-                                    expandOverride = !isExpanded
-                                }
-                            }
-
-                            PracticeListenButton(text: glyph)
-
-                            Button {
-                                Settings.shared.hapticFeedback()
-                                selectedTashkeel = tk
-                            } label: {
-                                Image(systemName: "info.circle")
-                                    .font(.caption.weight(.semibold))
-                                    .foregroundColor(appearance.accent)
-                                    .frame(width: 28, height: 28)
-                                    .contentShape(Rectangle())
-                                    .contentSurface(circle: true, inRow: true)
-                            }
-                            .buttonStyle(.plain)
-                            .environment(\.layoutDirection, .leftToRight)
-                            .accessibilityLabel("About \(tk.english.localizedDisplay)")
-                        }
-                        .frame(height: 28)
-                        .opacity(isSelected ? 1 : 0)
-                        .allowsHitTesting(isSelected)
+                        HStack(spacing: writesSomethingOut ? 4 : 6) { actions(for: tk, glyph: glyph) }
+                            .frame(height: 28)
+                            .opacity(isSelected ? 1 : 0)
+                            .allowsHitTesting(isSelected)
                     }
+                    #endif
                 }
                 // Equal thirds whatever a cell holds, so no cell's content sets the column widths.
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
-                .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: -10, vInset: -10)
+                .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: arabicPracticeWashInset, vInset: WatchMetric.pick(-10, watch: -2))
                 .onTapGesture {
                     Settings.shared.hapticFeedback()
                     withAnimation(.easeInOut) { selection.toggle(id) }
@@ -2780,6 +2935,45 @@ struct TashkeelRow: View {
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
+    }
+
+    /// What the selected mark offers: the write-out where it has one, its sound, and what it is.
+    @ViewBuilder
+    private func actions(for tk: Tashkeel, glyph: String) -> some View {
+        if writesSomethingOut {
+            ShaddahExpandButton(isExpanded: isExpanded, writes: writes) {
+                expandOverride = !isExpanded
+            }
+        }
+
+        PracticeListenButton(text: glyph)
+
+        Button {
+            Settings.shared.hapticFeedback()
+            selectedTashkeel = tk
+        } label: {
+            Image(systemName: "info.circle")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(appearance.accent)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+                .contentSurface(circle: true, inRow: true)
+        }
+        .buttonStyle(.plain)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityLabel("About \(tk.english.localizedDisplay)")
+    }
+
+    var body: some View {
+        VStack(spacing: 4) {
+            cells
+
+            #if os(watchOS)
+            if let tk = tashkeels.first(where: { selection.isSelected(cellID($0)) }) {
+                WatchPracticeBand { actions(for: tk, glyph: letterData.letter + tk.tashkeelMark) }
+            }
+            #endif
+        }
         // Flipping the page's switch sets every row afresh, this one's chevron choice included.
         .onChange(of: writeOutAll) { _ in expandOverride = nil }
         .sheet(item: $selectedTashkeel) { tk in
@@ -2826,7 +3020,7 @@ struct VowelCombinationRow: View {
     var quranicSukoon: Bool = Settings.shared.quranicSukoonInLetterPractice
     @ObservedObject private var selection = ArabicPracticeSelection.shared
 
-    private static let columnSpacing: CGFloat = 20
+    private static let columnSpacing: CGFloat = arabicPracticeColumnGap
 
     /// One cell: the mark on the BASE letter, the vowel letter after it, whether that letter carries a
     /// sukoon, the reading, and what it is. `written` is false for the unmarked set, which DRAWS the
@@ -2929,12 +3123,12 @@ struct VowelCombinationRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(partner.title)
-                .font(.caption.weight(.semibold))
+                .font(WatchMetric.pick(Font.caption.weight(.semibold), watch: Font.footnote.weight(.semibold)))
                 .foregroundColor(appearance.accent)
 
             // Same layout as `TashkeelRow`: reading above, glyph below, 20pt between columns, and no
             // fixed glyph box, so the letters grow with the size slider.
-            HStack(spacing: Self.columnSpacing) {
+            HStack(alignment: WatchMetric.pick(VerticalAlignment.center, watch: .top), spacing: Self.columnSpacing) {
                 let combinations = partner.combinations
 
                 ForEach(combinations, id: \.suffix) { combo in
@@ -2955,7 +3149,8 @@ struct VowelCombinationRow: View {
             .environment(\.layoutDirection, .rightToLeft)
             .frame(maxWidth: .infinity)
 
-            if let note = partner.note {
+            // The watch leaves the bare pairs' note to the Default Tashkeel page, one row under it.
+            if let note = partner.note, WatchMetric.pick(true, watch: partner != .unmarked) {
                 noteText(note)
             }
         }
@@ -2963,7 +3158,7 @@ struct VowelCombinationRow: View {
 
     private func noteText(_ note: String) -> some View {
         Text(note)
-            .font(.caption)
+            .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
             .foregroundColor(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -2985,10 +3180,10 @@ struct VowelCombinationRow: View {
         let id = cellID(combo)
         let isSelected = selection.isSelected(id)
 
-        return VStack(spacing: 4) {
+        return VStack(spacing: WatchMetric.pick(4, watch: -2)) {
             if !hideEnglish {
                 Text(reading)
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
             }
@@ -2996,8 +3191,8 @@ struct VowelCombinationRow: View {
             Text(glyph)
                 .font(
                     usesArabicFace
-                        ? appearance.islamArabicFont(base: 28, relativeTo: .title)
-                        : .title
+                        ? appearance.islamArabicFont(base: WatchMetric.pick(28, watch: 24), relativeTo: .title)
+                        : WatchMetric.pick(Font.title, watch: Font.title3)
                 )
                 .arabicFontDesign(custom: usesArabicFace && appearance.islamUsesCustomArabicFace)
                 .arabicLetterTypeFloor(steps: letterSizeSteps)
@@ -3006,10 +3201,11 @@ struct VowelCombinationRow: View {
 
             if !hideEnglish {
                 Text(combo.kind)
-                    .font(.caption2)
+                    .font(WatchMetric.pick(Font.caption2, watch: Font.footnote))
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .lineLimit(WatchMetric.pick(2, watch: 3))
+                    .minimumScaleFactor(WatchMetric.pick(1, watch: 0.8))
             }
 
             // The listen button's slot is reserved for the WHOLE row once any cell is selected, and
@@ -3026,7 +3222,7 @@ struct VowelCombinationRow: View {
         // Equal thirds whatever a cell holds, so no cell's content sets the column widths.
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
-        .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: -10, vInset: -10, topInset: -4)
+        .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: arabicPracticeWashInset, vInset: WatchMetric.pick(-10, watch: -2), topInset: -4)
         .onTapGesture {
             Settings.shared.hapticFeedback()
             withAnimation(.easeInOut) { selection.toggle(id) }
@@ -3346,7 +3542,7 @@ struct HamzaPracticeRow: View {
         Text(text)
             .font(
                 useQuranicFontForLetter
-                    ? appearance.islamArabicFont(base: 28, relativeTo: .title)
+                    ? appearance.islamArabicFont(base: WatchMetric.pick(28, watch: 24), relativeTo: .title)
                     : .title
             )
             .arabicFontDesign(custom: useQuranicFontForLetter && appearance.islamUsesCustomArabicFace)
@@ -3362,7 +3558,7 @@ struct HamzaPracticeRow: View {
     /// the selected row's readings were shrinking with it.
     private func latinLine(_ text: String) -> some View {
         Text(text)
-            .font(.caption)
+            .font(WatchMetric.pick(Font.caption, watch: Font.footnote))
             .foregroundColor(.secondary)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -3383,13 +3579,13 @@ struct HamzaPracticeRow: View {
         // no chevron to close it; the choice is remembered, so re-selecting restores it.
         let isExpanded = hasShaddah && (rowSelected ? (expandOverrides[index] ?? writeOutAll) : writeOutAll)
 
-        return HStack(spacing: 20) {
+        return HStack(spacing: arabicPracticeColumnGap) {
             ForEach(syllables, id: \.latin) { syllable in
                 // Keyed on the COLLAPSED spelling, so expanding a row never drops its selection.
                 let id = "hamza:" + syllable.arabic
                 let isSelected = selection.isSelected(id)
 
-                VStack(spacing: 4) {
+                VStack(spacing: WatchMetric.pick(4, watch: -2)) {
                     if !hideEnglish {
                         latinLine(syllable.latin)
                     }
@@ -3408,6 +3604,7 @@ struct HamzaPracticeRow: View {
                     }
 
                     // The play button belongs to the selection alone - a tap anywhere else only selects.
+                    #if os(iOS)
                     if rowSelected {
                         HStack(spacing: 6) {
                             if hasShaddah {
@@ -3422,11 +3619,12 @@ struct HamzaPracticeRow: View {
                         .opacity(isSelected ? 1 : 0)
                         .allowsHitTesting(isSelected)
                     }
+                    #endif
                 }
                 // Equal thirds whatever a cell holds, so the wash fills the cell's whole slot.
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
-                .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: -10, vInset: -10)
+                .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: arabicPracticeWashInset, vInset: WatchMetric.pick(-10, watch: -2))
                 .onTapGesture {
                     Settings.shared.hapticFeedback()
                     withAnimation(.easeInOut) { selection.toggle(id) }
@@ -3439,7 +3637,7 @@ struct HamzaPracticeRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
             ForEach(rows.indices, id: \.self) { idx in
                 #if os(iOS)
                 if idx > 0 {
@@ -3448,6 +3646,21 @@ struct HamzaPracticeRow: View {
                 #endif
 
                 practiceLine(rows[idx], index: idx)
+
+                #if os(watchOS)
+                if let syllable = rows[idx].first(where: { selection.isSelected("hamza:" + $0.arabic) }) {
+                    WatchPracticeBand {
+                        if syllable.expandedArabic != nil {
+                            let isExpanded = expandOverrides[idx] ?? writeOutAll
+                            ShaddahExpandButton(isExpanded: isExpanded) {
+                                expandOverrides[idx] = !isExpanded
+                            }
+                        }
+
+                        PracticeListenButton(text: syllable.arabic)
+                    }
+                }
+                #endif
             }
         }
         .padding(.top, 6)
@@ -3479,7 +3692,7 @@ struct NonArabicVowelPracticeRow: View {
 
     var body: some View {
         // Arabic reads right-to-left, so the syllable columns run right-to-left (first one on the right).
-        HStack(spacing: 20) {
+        HStack(spacing: arabicPracticeColumnGap) {
             ForEach(syllables, id: \.latin) { syllable in
                 let id = "nonArabic:" + syllable.arabic
                 let isSelected = selection.isSelected(id)
@@ -3508,7 +3721,7 @@ struct NonArabicVowelPracticeRow: View {
                     }
                 }
                 .contentShape(Rectangle())
-                .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: -10, vInset: -10)
+                .arabicPracticeSelection(isSelected, cornerRadius: 10, hInset: arabicPracticeWashInset, vInset: WatchMetric.pick(-10, watch: -2))
                 .onTapGesture {
                     settings.hapticFeedback()
                     withAnimation(.easeInOut) { selection.toggle(id) }
@@ -3520,6 +3733,24 @@ struct NonArabicVowelPracticeRow: View {
         .environment(\.layoutDirection, .rightToLeft)
     }
 }
+
+/// The gap between a practice table's three columns, and how far a selected cell's wash reaches into it.
+private let arabicPracticeColumnGap: CGFloat = WatchMetric.pick(20, watch: 4)
+private let arabicPracticeWashInset: CGFloat = WatchMetric.pick(-10, watch: 0)
+
+#if os(watchOS)
+/// What a selected practice cell can do, on one line under its row. The phone puts the buttons in the
+/// cell itself; a third of a watch face is narrower than two of them.
+private struct WatchPracticeBand<Actions: View>: View {
+    @ViewBuilder let actions: () -> Actions
+
+    var body: some View {
+        HStack(spacing: 14) { actions() }
+            .frame(maxWidth: .infinity)
+            .environment(\.layoutDirection, .leftToRight)
+    }
+}
+#endif
 
 /// One worked example: the Arabic large on the trailing side in the app's Arabic font settings, the
 /// transliteration and a one-line English note leading - the shaddah detail rows' shape, shared by the
@@ -3569,11 +3800,41 @@ struct ArabicExampleRow: View {
         return Text.islamArabic(arabic, highlightAllah: appearance.highlightAllahIslam)
     }
 
-    var body: some View {
-        let id = "example:" + arabic
-        let isSelected = selection.isSelected(id)
+    #if os(watchOS)
+    /// The word on a line of its own, its button beside it once selected, and the English under it at the
+    /// row's full width: side by side, each had half a watch face.
+    private func row(isSelected: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 6) {
+                if isSelected {
+                    PracticeListenButton(text: arabic)
+                }
 
-        return HStack(alignment: .center, spacing: 12) {
+                arabicText
+                    .font(fontName.map { Font.arabic($0, size: 20, relativeTo: .title3) }
+                          ?? (useQuranicFont ? appearance.islamArabicFont(base: 20, relativeTo: .title3) : .title3))
+                    .arabicFontDesign(custom: fontName != nil || (useQuranicFont && appearance.islamUsesCustomArabicFace))
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .environment(\.layoutDirection, .leftToRight)
+            }
+
+            if !hideEnglish {
+                Text(transliteration)
+                    .font(.caption2.weight(.semibold))
+
+                Text.islamText(note, highlightAllah: appearance.highlightAllahIslam)
+                    .font(.footnote)
+                    .foregroundColor(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+    #else
+    private func row(isSelected: Bool) -> some View {
+        HStack(alignment: .center, spacing: 12) {
             if isSelected {
                 PracticeListenButton(text: arabic)
             }
@@ -3603,6 +3864,14 @@ struct ArabicExampleRow: View {
                 .lineLimit(2)
                 .minimumScaleFactor(0.5)
         }
+    }
+    #endif
+
+    var body: some View {
+        let id = "example:" + arabic
+        let isSelected = selection.isSelected(id)
+
+        return row(isSelected: isSelected)
         .padding(.vertical, 2)
         .contentShape(Rectangle())
         .arabicPracticeRowSelection(isSelected, hInset: -8, vInset: -2)
@@ -3947,7 +4216,8 @@ struct ArabicNumberGridTile: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.3)
             }
-            .frame(maxWidth: .infinity)
+            // As tall as its row: a name that shrinks to fit is shorter than its neighbours'.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 4)
             .padding(.horizontal, 8)
             .contentShape(Rectangle())
@@ -4093,24 +4363,27 @@ struct StopInfoRow: View {
     }
 
     private func tile(meaning: String?, expandable: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: WatchMetric.pick(8, watch: 4)) {
+            HStack(spacing: WatchMetric.pick(10, watch: 7)) {
                 // These are mushaf glyphs (۩ ۞ قلى ج صلى ...), not UI text - they belong in the Quranic face, and
                 // read wrong in SF Rounded.
                 Text(symbol)
                     .font(
                         appearance.islamUsesCustomArabicFace
-                            ? Font.arabic(appearance.islamArabicFontName, size: 20, relativeTo: .headline)
+                            ? Font.arabic(appearance.islamArabicFontName, size: WatchMetric.pick(20, watch: 15), relativeTo: .headline)
                             : .headline.weight(.semibold)
                     )
                     .arabicFontDesign(custom: appearance.islamUsesCustomArabicFace)
                     .foregroundStyle(color)
-                    .frame(width: 42, height: 42)
+                    // The watch's chip is narrower than صلى: it drew "..." for the sign.
+                    .lineLimit(1)
+                    .minimumScaleFactor(WatchMetric.pick(1, watch: 0.4))
+                    .frame(width: WatchMetric.pick(42, watch: 26), height: WatchMetric.pick(42, watch: 26))
                     .background(color.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: WatchMetric.pick(12, watch: 7), style: .continuous))
 
                 Text(title)
-                    .font(.caption.weight(.medium))
+                    .font(WatchMetric.pick(Font.caption.weight(.medium), watch: Font.caption2))
                     .foregroundStyle(.primary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
@@ -4120,7 +4393,7 @@ struct StopInfoRow: View {
 
                 if expandable {
                     Image(systemName: "chevron.down")
-                        .font(.caption2.weight(.semibold))
+                        .font(WatchMetric.pick(Font.caption2.weight(.semibold), watch: Font.system(size: 10, weight: .semibold)))
                         .foregroundStyle(.secondary)
                         .rotationEffect(.degrees(meaning == nil ? 0 : 180))
                 }
@@ -4128,17 +4401,20 @@ struct StopInfoRow: View {
 
             if let meaning {
                 Text(meaning)
-                    .font(.caption2)
+                    .font(WatchMetric.pick(Font.caption2, watch: Font.footnote))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .transition(.opacity)
             }
         }
+        #if os(iOS)
         .padding(10)
-        .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+        // As tall as its row, so a tile opened to its meaning leaves no shorter one beside it.
+        .frame(maxWidth: .infinity, minHeight: 62, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.secondary.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        #endif
     }
 }
 
@@ -4165,37 +4441,11 @@ struct QuranSignsSectionContent: View {
         }
     }
     #else
-    private var signs: [StopSignInfo] { StopSignInfo.all }
-
-    private var columns: [GridItem] {
-        [
-            GridItem(.flexible(), spacing: 8, alignment: .top),
-            GridItem(.flexible(), spacing: 8, alignment: .top)
-        ]
-    }
-
+    /// A row a sign, opening in place to what it asks of the reciter. Two tiles across left no room for a
+    /// sign's name beside its glyph and its chevron.
     var body: some View {
-        // Not lazy (`SummaryTileGrid`): a lazy grid in a List row can answer a different height on
-        // each self-sizing pass, which iOS 26 traps on. `.top`: the columns' own alignment.
-        SummaryTileGrid(columns: columns.count, spacing: 8, alignment: .top) {
-            ForEach(signs) { sign in
-                StopInfoRow(title: sign.title, symbol: sign.symbol, color: accentColor, meaning: sign.meaning)
-            }
-
-            if includeLearnMoreLink,
-               let url = URL(string: "https://studioarabiya.com/blog/tajweed-rules-stopping-pausing-signs/") {
-                Link(destination: url) {
-                    HStack(spacing: 8) {
-                        Text("View More")
-                        Image(systemName: "arrow.up.right")
-                    }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(accentColor)
-                    .frame(maxWidth: .infinity, minHeight: 72, alignment: .center)
-                    .offset(y: -1)
-                    .contentShape(Rectangle())
-                }
-            }
+        ForEach(StopSignInfo.all) { sign in
+            StopInfoRow(title: sign.title, symbol: sign.symbol, color: accentColor, meaning: sign.meaning)
         }
     }
     #endif
@@ -4252,21 +4502,21 @@ func arabicLetterContextItems(_ letterData: LetterData, isFavorite: Bool) -> som
     Menu {
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = letterData.letter
+            AppClipboard.copy(letterData.letter)
         } label: {
             Label("Copy Letter", systemImage: "doc.on.doc")
         }
 
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = letterData.name
+            AppClipboard.copy(letterData.name)
         } label: {
             Label("Copy Arabic Name", systemImage: "doc.on.doc")
         }
 
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = letterData.transliteration
+            AppClipboard.copy(letterData.transliteration)
         } label: {
             Label("Copy Transliteration", systemImage: "doc.on.doc")
         }
@@ -4275,7 +4525,7 @@ func arabicLetterContextItems(_ letterData: LetterData, isFavorite: Bool) -> som
             settings.hapticFeedback()
             // `forms` is [final, medial, initial]; reversed so the copied text reads initial-first, the way the
             // row and the detail screen show them.
-            UIPasteboard.general.string = letterData.writtenForms.reversed().joined(separator: " ")
+            AppClipboard.copy(letterData.writtenForms.reversed().joined(separator: " "))
         } label: {
             Label("Copy Forms", systemImage: "doc.on.doc")
         }
@@ -4315,21 +4565,21 @@ func arabicNumberContextItems(
     Menu {
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = numberData.number
+            AppClipboard.copy(numberData.number)
         } label: {
             Label("Copy Numeral", systemImage: "doc.on.doc")
         }
 
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = numberData.name
+            AppClipboard.copy(numberData.name)
         } label: {
             Label("Copy Arabic Name", systemImage: "doc.on.doc")
         }
 
         Button {
             settings.hapticFeedback()
-            UIPasteboard.general.string = numberData.transliteration
+            AppClipboard.copy(numberData.transliteration)
         } label: {
             Label("Copy Transliteration", systemImage: "doc.on.doc")
         }
@@ -4465,7 +4715,8 @@ struct ArabicLetterGridTile: View, Equatable {
                     .minimumScaleFactor(0.2)
                     .frame(height: formsBoxHeight)
             }
-            .frame(maxWidth: .infinity)
+            // As tall as its row: a name that shrinks to fit is shorter than its neighbours'.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, 6)
             .padding(.horizontal, 8)
             .contentShape(Rectangle())
@@ -4609,17 +4860,18 @@ struct LaamAlifHamzaSections: View {
             // of the Quran. In Quran it means four five or six counts outside of Quran it means ءا. So like
             // قرءان even though written as قرآن").
             Section {
-                HStack(alignment: .top, spacing: 10) {
-                    maddTile(Self.dualleen, title: String(localized: "In the Quran"),
-                             note: String(localized: "Over a long vowel: hold it longer, four, five or six counts."),
-                             tint: .purple)
-                    maddTile("\u{0642}\u{0631}\u{0622}\u{0646} = \u{0642}\u{0631}\u{0621}\u{0627}\u{0646}",
-                             title: String(localized: "Outside the Quran"),
-                             note: String(localized: "Short for ءا, a hamza and then a long alif: قرآن is read قرءان."),
-                             tint: .orange)
-                }
-                .padding(.vertical, 4)
-                .id("madd")
+                #if os(watchOS)
+                // One under the other: half a watch's width is a word a line.
+                VStack(spacing: 6) { maddTiles }
+                    .watchBareRow()
+                    .id("madd")
+                #else
+                HStack(alignment: .top, spacing: 10) { maddTiles }
+                    // Both tiles as tall as the taller, whichever note runs longer.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 4)
+                    .id("madd")
+                #endif
 
                 ArticleCallout(
                     paragraphs: [
@@ -4637,26 +4889,37 @@ struct LaamAlifHamzaSections: View {
     /// ٱلضَّآلِّينَ (1:7), the madd sign over a long vowel before a shaddah: six counts.
     private static let dualleen = "\u{0671}\u{0644}\u{0636}\u{0651}\u{064E}\u{0627}\u{0653}\u{0644}\u{0651}\u{0650}\u{064A}\u{0646}\u{064E}"
 
+    @ViewBuilder
+    private var maddTiles: some View {
+        maddTile(Self.dualleen, title: String(localized: "In the Quran"),
+                 note: String(localized: "Over a long vowel: hold it longer, four, five or six counts."),
+                 tint: .purple)
+        maddTile("\u{0642}\u{0631}\u{0622}\u{0646} = \u{0642}\u{0631}\u{0621}\u{0627}\u{0646}",
+                 title: String(localized: "Outside the Quran"),
+                 note: String(localized: "Short for ءا, a hamza and then a long alif: قرآن is read قرءان."),
+                 tint: .orange)
+    }
+
     /// One meaning of the madd sign: an example, where it applies, what it asks for.
     private func maddTile(_ arabic: String, title: String, note: String, tint: Color) -> some View {
         VStack(spacing: 4) {
             Text(arabic)
-                .font(arabicFont(base: 30, relativeTo: .title))
+                .font(arabicFont(base: WatchMetric.pick(30, watch: 22), relativeTo: .title))
                 .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
                 .foregroundColor(tint)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .frame(height: 46)
+                .frame(height: WatchMetric.pick(46, watch: 34))
             Text(title)
-                .font(.footnote.weight(.semibold))
+                .font(WatchMetric.pick(Font.footnote, watch: .caption2).weight(.semibold))
                 .multilineTextAlignment(.center)
             Text(note)
-                .font(.caption2)
+                .font(WatchMetric.pick(Font.caption2, watch: .footnote))
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(tint.opacity(0.10)))
         .accessibilityElement(children: .combine)
@@ -4665,7 +4928,20 @@ struct LaamAlifHamzaSections: View {
     /// The word, then the word cut where it is read, the alif's piece tinted, each piece's sound under it.
     private func splitRow(_ split: Split) -> some View {
         let tint = split.isLong ? Color.orange : accent
-        return VStack(alignment: .leading, spacing: 10) {
+        let length = split.isLong ? String(localized: "2 COUNTS") : String(localized: "1 COUNT")
+        return VStack(alignment: .leading, spacing: WatchMetric.pick(10, watch: 4)) {
+            #if os(watchOS)
+            // The length under the title: a capsule beside it broke "1 COUNT" inside the word.
+            VStack(alignment: .leading, spacing: 0) {
+                Text(split.title)
+                    .font(.caption2.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(length)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(tint)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            #else
             HStack(spacing: 10) {
                 AccentIconChip(systemImage: split.symbol, tint: tint, size: 26)
                     .accessibilityHidden(true)
@@ -4673,16 +4949,17 @@ struct LaamAlifHamzaSections: View {
                     .font(.subheadline.weight(.bold))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
-                Text(split.isLong ? String(localized: "2 COUNTS") : String(localized: "1 COUNT"))
+                Text(length)
                     .font(.caption2.weight(.heavy))
                     .foregroundColor(tint)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
                     .background(Capsule().fill(tint.opacity(0.14)))
             }
+            #endif
 
             Text(split.word)
-                .font(arabicFont(base: 44, relativeTo: .largeTitle))
+                .font(arabicFont(base: WatchMetric.pick(44, watch: 30), relativeTo: .largeTitle))
                 .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
                 .arabicLetterTypeFloor(steps: settings.arabicLetterSizeIndex)
                 .lineLimit(1)
@@ -4693,27 +4970,27 @@ struct LaamAlifHamzaSections: View {
                 ForEach(Array(split.pieces.enumerated()), id: \.offset) { index, piece in
                     if index > 0 {
                         Text("+")
-                            .font(.subheadline.weight(.semibold))
+                            .font(WatchMetric.pick(Font.subheadline, watch: .footnote).weight(.semibold))
                             .foregroundColor(.secondary)
-                            .frame(minHeight: 46)
+                            .frame(minHeight: WatchMetric.pick(46, watch: 34))
                             .accessibilityHidden(true)
                     }
                     VStack(spacing: 3) {
                         Text(piece)
-                            .font(arabicFont(base: 28, relativeTo: .title))
+                            .font(arabicFont(base: WatchMetric.pick(28, watch: 20), relativeTo: .title))
                             .arabicFontDesign(custom: settings.useFontArabic && settings.islamUsesCustomArabicFace)
                             .foregroundColor(index == split.lit ? tint : .primary)
                             .lineLimit(1)
                             .fixedSize()
-                            .padding(.horizontal, 10)
-                            .frame(minHeight: 46)
+                            .padding(.horizontal, WatchMetric.pick(10, watch: 7))
+                            .frame(minHeight: WatchMetric.pick(46, watch: 34))
                             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .fill(index == split.lit ? tint.opacity(0.16) : Color.primary.opacity(0.06)))
                             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 .strokeBorder(index == split.lit ? tint.opacity(0.55) : .clear, lineWidth: 1))
                         if !settings.hideEnglishInArabicLetters {
                             Text(split.readings[index])
-                                .font(.caption.weight(.semibold))
+                                .font(WatchMetric.pick(Font.caption, watch: .footnote).weight(.semibold))
                                 .foregroundColor(index == split.lit ? tint : .secondary)
                         }
                     }
@@ -4725,11 +5002,11 @@ struct LaamAlifHamzaSections: View {
             .frame(maxWidth: .infinity)
 
             Text(split.detail)
-                .font(.subheadline)
+                .font(WatchMetric.pick(Font.subheadline, watch: .caption2))
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .center, spacing: 8) {
                 Text(split.citation)
-                    .font(.caption)
+                    .font(WatchMetric.pick(Font.caption, watch: .footnote))
                     .foregroundColor(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -4740,7 +5017,7 @@ struct LaamAlifHamzaSections: View {
                 #endif
             }
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, WatchMetric.pick(6, watch: 2))
         // the divider starts at the text, not at the Letter by Letter button's label
         .rowSeparatorFromLeadingEdge()
         .accessibilityElement(children: .contain)

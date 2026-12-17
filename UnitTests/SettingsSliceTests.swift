@@ -77,12 +77,12 @@ final class SettingsSliceTests: XCTestCase {
         XCTAssertEqual(UserDefaults.standard.object(forKey: "showMuqattaatHelper") as? Bool, flipped)
     }
 
-    /// The numbers down the right edge (`JumpIndexRail`): the Quran tab's 1 to 30 is on until switched
-    /// off, every other list's is off until switched on (Abu, 2026-11-30: "for right hand rail maybe
-    /// lets turn it off by default for everything except juz"). Each switch publishes the slice the
-    /// rails watch, so a flip in Settings reaches a list that is already open, and each one moves
-    /// only its own rails (`JumpRailSwitch`).
-    func testJuzNumbersAreOnAndOtherSideNumbersOffUntilSwitched() {
+    /// The numbers down the right edge (`JumpIndexRail`): the Quran tab's 1 to 30 and every other
+    /// list's are on until switched off (Abu, 2026-11-30, gave the juz its own switch; 2026-12-14:
+    /// "Sure side numbers by default"). Each switch publishes the slice the rails watch, so a flip in
+    /// Settings reaches a list that is already open, and each one moves only its own rails
+    /// (`JumpRailSwitch`).
+    func testJuzAndSideNumbersAreOnUntilSwitchedOff() {
         let keys = ["showJumpRail", "showJuzRail"]
         let stored = keys.map { UserDefaults.standard.object(forKey: $0) }
         defer {
@@ -92,17 +92,17 @@ final class SettingsSliceTests: XCTestCase {
         }
         keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         XCTAssertTrue(Settings.shared.showJuzRail)
-        XCTAssertFalse(Settings.shared.showJumpRail)
+        XCTAssertTrue(Settings.shared.showJumpRail)
         XCTAssertTrue(JumpRailSwitch.juz.isOn(SystemSettings.shared))
-        XCTAssertFalse(JumpRailSwitch.lists.isOn(SystemSettings.shared))
+        XCTAssertTrue(JumpRailSwitch.lists.isOn(SystemSettings.shared))
         for key in keys { XCTAssertTrue(SystemSettings.keys.contains(key), key) }
 
-        XCTAssertEqual(publishes(of: SystemSettings.shared) { Settings.shared.showJumpRail = true }, 1)
-        XCTAssertTrue(JumpRailSwitch.lists.isOn(SystemSettings.shared))
+        XCTAssertEqual(publishes(of: SystemSettings.shared) { Settings.shared.showJumpRail = false }, 1)
+        XCTAssertFalse(JumpRailSwitch.lists.isOn(SystemSettings.shared))
         XCTAssertTrue(JumpRailSwitch.juz.isOn(SystemSettings.shared))
         XCTAssertEqual(publishes(of: SystemSettings.shared) { Settings.shared.showJuzRail = false }, 1)
         XCTAssertFalse(JumpRailSwitch.juz.isOn(SystemSettings.shared))
-        XCTAssertTrue(JumpRailSwitch.lists.isOn(SystemSettings.shared))
+        XCTAssertFalse(JumpRailSwitch.lists.isOn(SystemSettings.shared))
         XCTAssertEqual(publishes(of: QuranDisplay.shared) { Settings.shared.showJuzRail = true }, 0)
     }
 

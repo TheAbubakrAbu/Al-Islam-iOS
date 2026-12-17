@@ -611,6 +611,7 @@ enum QuranRankedSearch {
     /// Guide, Phase 4 step 2). A no-op once they are cached.
     static func prewarmLanes(snapshot: QuranData.VerseSearchSnapshot) {
         let (_, ms) = lanes(for: snapshot)
+        _ = snapshot.translation?.foldedForSearch()
         #if DEBUG
         if RenderCounter.enabled, ms > 0 { NSLog("RANKED quran lanes prebuilt %.1f ms", ms) }
         #endif
@@ -1317,6 +1318,10 @@ enum QuranRankedSearch {
         let (lanes, builtMs) = lanes(for: snapshot)
         #if DEBUG
         lanesMs = builtMs
+        #endif
+        if let outcome = translationOutcome(trimmed, snapshot: snapshot, lanes: lanes, limit: limit, scope: scope,
+                                            descending: descending) { return outcome }
+        #if DEBUG
         let parseStarted = DispatchTime.now().uptimeNanoseconds
         #endif
         let parsed = parse(trimmed, lanes: lanes)
@@ -1536,8 +1541,76 @@ enum QuranRankedSearch {
         outcome.hits = kept.prefix(limit).map { entries[$0.index] }
         outcome.corrections = corrections
         outcome.relaxed = best > 0 && best < query.tokens.count
+        // No ayah has all the words in the app's own English, and one has in the English the reader fetched:
+        // what they typed is what they read there ("most gracious most merciful").
+        if outcome.relaxed || kept.isEmpty, QuranTranslation.find(snapshot.translation?.translationID ?? "")?.isEnglish == true,
+           let fetched = translationOutcome(trimmed, snapshot: snapshot, lanes: lanes, limit: limit, scope: scope,
+                                            descending: descending, inTheAppsWords: true) { return fetched }
         // The typed words with their corrections applied: what the rows should paint.
         outcome.highlightQuery = query.tokens.map { romanised ? $0.text : $0.highlight }.joined(separator: " ")
+        return outcome
+    }
+
+    // MARK: - The reader's own translation
+
+    /// The answer to a query typed in the language of the translation the reader chose, or nil when it is not
+    /// one: the words are in neither the English translations nor the Arabic, and some ayah of that translation
+    /// carries them all. English and Arabic queries never come here, so their ranking is untouched.
+    ///
+    /// The typed words side by side lead, then the rows carrying them as whole words, then the shorter ayahs.
+    ///
+    /// `inTheAppsWords`: also when every word is one of the app's own English, for another English translation.
+    private static func translationOutcome(_ raw: String, snapshot: QuranData.VerseSearchSnapshot, lanes: Lanes,
+                                           limit: Int, scope: QuranSearchScope?, descending: Bool,
+                                           inTheAppsWords: Bool = false) -> Outcome? {
+        guard let translation = snapshot.translation else { return nil }
+        let phrase = translation.folded(raw)
+        let words = phrase.split(separator: " ").map(String.init)
+        guard !words.isEmpty, inTheAppsWords || !words.allSatisfy(lanes.translationWords.contains) else { return nil }
+        if raw.containsArabicLetters {
+            let bytes = Array(phrase.utf8)
+            if lanes.arabic.contains(where: { contains(bytes, in: $0) }) { return nil }
+        }
+        // A typed word has to start a word of the text, unless the language writes its words without spaces.
+        let spaced = !QuranLanguage.writtenWithoutSpaces.contains(QuranTranslation.find(translation.translationID)?.language ?? "")
+        let text = translation.foldedForSearch()
+        let run = Array(phrase.utf8)
+        let starts = words.map { Array((spaced ? " " + $0 : $0).utf8) }
+        let wholes = words.map { Array((" " + $0 + " ").utf8) }
+        var rows: [(index: Int, kind: Int, length: Int)] = []
+        var weakestPlain: Int?
+        var hasWhole = false
+        for (index, entry) in snapshot.verseIndex.enumerated() {
+            if index & 0x1FF == 0, Task.isCancelled { return Outcome() }
+            if let scope, !scope.contains(surah: entry.surah, ayah: entry.ayah) { continue }
+            guard let place = QuranAyahIndex.index(surah: entry.surah, ayah: entry.ayah) else { continue }
+            let plain = text.contains(run, at: place)
+            guard starts.allSatisfy({ text.contains($0, at: place) }) else {
+                // The plain list holds it too, with the word inside another: the weakest kind there is.
+                if plain { weakestPlain = 0 }
+                continue
+            }
+            let whole = wholes.reduce(0) { $0 + (text.contains($1, at: place) ? 1 : 0) }
+            if whole == words.count { hasWhole = true }
+            let kind = 1 + whole * wholeWordBonus / words.count + (plain && words.count > 1 ? phraseBonus : 0)
+            if plain { weakestPlain = Swift.min(weakestPlain ?? kind, kind) }
+            rows.append((index, kind, text.length(at: place)))
+        }
+        guard !rows.isEmpty else { return nil }
+        // Half a word that may yet become an English one ("patien"): the ordinary answer, rather than the other
+        // language's for a letter or two and the ordinary one again when the word is whole.
+        if !hasWhole, starts.allSatisfy({ contains($0, in: lanes.vocabularyBlob) }) { return nil }
+        rows.sort {
+            if $0.kind != $1.kind { return $0.kind > $1.kind }
+            if $0.length != $1.length { return $0.length < $1.length }
+            return descending ? $0.index > $1.index : $0.index < $1.index
+        }
+        var outcome = Outcome()
+        outcome.total = rows.count
+        outcome.lead = weakestPlain.map { floor in rows.prefix { $0.kind > floor }.count } ?? rows.count
+        outcome.hits = rows.prefix(limit).map { snapshot.verseIndex[$0.index] }
+        // As the rows fold it, which keeps an elided word whole.
+        outcome.highlightQuery = Settings.shared.cleanSearch(raw, whitespace: true)
         return outcome
     }
 

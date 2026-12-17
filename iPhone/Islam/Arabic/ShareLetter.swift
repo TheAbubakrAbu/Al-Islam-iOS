@@ -36,7 +36,11 @@ final class LetterSharePresenter: ObservableObject {
     @Published var letter: LetterData?
     /// The hosts on screen, the latest last: only that one presents, so two screens kept alive in
     /// two tabs never both raise the sheet.
-    @Published fileprivate var hosts: [UUID] = []
+    ///
+    /// Not published: it is read when `letter` changes, never shown. Published, a host leaving with its
+    /// whole page told the host itself, whose view was already gone, and the app crashed: widening an
+    /// iPad or Mac window with a page open (2026-12-16).
+    fileprivate var hosts: [UUID] = []
 
     func present(_ letter: LetterData) {
         if hosts.isEmpty {
@@ -330,18 +334,18 @@ struct LetterShareSheet: View {
         AppReviewManager.shared.celebrate(.small)
         switch actionMode {
         case .link:
-            UIPasteboard.general.string = link.url.absoluteString
+            AppClipboard.copy(link.url.absoluteString)
             presentationMode.wrappedValue.dismiss()
         case .text:
-            UIPasteboard.general.string = composed
+            AppClipboard.copy(composed)
             presentationMode.wrappedValue.dismiss()
         case .image:
             if !isGeneratingImage, let img = generatedImage {
-                UIPasteboard.general.image = img
+                AppClipboard.copy(img)
                 presentationMode.wrappedValue.dismiss()
             } else {
                 generatePreviewImage { img in
-                    UIPasteboard.general.image = img
+                    AppClipboard.copy(img)
                     presentationMode.wrappedValue.dismiss()
                 }
             }

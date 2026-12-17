@@ -1100,6 +1100,7 @@ struct SurahPageReader<Controls: View>: View {
         let onScreen = visiblePageIndices(around: pageIndex, in: pages)
         let scopeKey = findSurahID.map { "surah\($0)" } ?? "page\(onScreen.map(String.init).joined(separator: "+"))"
         let memoKey = "\(scopeKey)|\(settings.displayQiraahForArabic ?? "")|\(query)|\(compiled.exact)|\(lane.rawValue)|"
+            + "\(settings.quranTranslationStamp)|"
             + (hamzaFilter != nil ? settings.cleanSearchKeepingHamza(pageSearchText, whitespace: true) : "")
         if PageFindMemo.key == memoKey { return PageFindMemo.matches }
 
@@ -1111,6 +1112,12 @@ struct SurahPageReader<Controls: View>: View {
                 pages[i].segments.contains { $0.surah.id == findSurahID }
             }
         }()
+
+        // The chosen translation in another language, searched with the English ones.
+        let otherText = settings.otherTranslation?.text
+        func otherMeaning(_ surah: Surah, _ ayah: Ayah) -> [String] {
+            otherText?.text(surah: surah.id, ayah: ayah.id).map { [QuranTranslationText.withoutNoteMarks($0)] } ?? []
+        }
 
         var result: [MushafFindMatch] = []
         for index in scanned {
@@ -1128,8 +1135,8 @@ struct SurahPageReader<Controls: View>: View {
                 ]
                 let sources: [String]
                 switch lane {
-                case .all: sources = arabicSources + [ayah.textTransliteration, ayah.textEnglishSaheeh, ayah.textEnglishMustafa]
-                case .translation: sources = [ayah.textEnglishSaheeh, ayah.textEnglishMustafa]
+                case .all: sources = arabicSources + [ayah.textTransliteration, ayah.textEnglishSaheeh, ayah.textEnglishMustafa] + otherMeaning(segment.surah, ayah)
+                case .translation: sources = [ayah.textEnglishSaheeh, ayah.textEnglishMustafa] + otherMeaning(segment.surah, ayah)
                 case .transliteration: sources = [ayah.textTransliteration, settings.foldedTransliterationForSearch(ayah.textTransliteration)]
                 }
                 let foldedSources = sources.map { settings.cleanSearch($0, whitespace: true).removingArabicDiacriticsAndSigns }
@@ -1751,6 +1758,7 @@ struct SurahPageReader<Controls: View>: View {
 
     var body: some View {
         let _ = RenderCounter.hit("SurahPageReader")
+        let _ = ChangePrinter.hit(Self.self)
         let pages = MushafPagination.pages(quran: quranData.quran, qiraah: settings.displayQiraahForArabic)
 
         // The live find state, computed ONCE per evaluation and shared by the find bar and the pages:
@@ -4247,6 +4255,7 @@ private struct MushafPageContent: View {
 
     var body: some View {
         RenderCounter.hit("MushafPageContent")
+        ChangePrinter.hit(Self.self)
         return GeometryReader { geo in
             // iPadOS 26 floats a split view's sidebar over the detail column's leading edge and hands
             // the overlap down as a horizontal safe-area inset. A page in the paged TabView is laid out
@@ -4591,7 +4600,7 @@ private struct MushafPageContent: View {
     /// The pages `MushafPageComposer.fittedSize` actually shrinks to the height budget: the Arabic
     /// page in a Quranic face. English pages and the system face keep their size and scroll.
     private static func composerShrinksPages(_ settings: Settings) -> Bool {
-        let language = MushafPageLanguage(rawValue: settings.mushafPageLanguage) ?? .arabic
+        let language = settings.resolvedMushafPageLanguage
         return !language.isEnglish && !settings.quranUsesSystemArabicFont
     }
 
@@ -4908,6 +4917,10 @@ extension NSAttributedString.Key {
 
 struct MushafComposeConfig {
     let pageLanguage: MushafPageLanguage
+    /// The text of a `.translation` page, which way it runs, and which text it is (for the fit's key).
+    var translation: QuranTranslationText? = nil
+    var translationIsRightToLeft = false
+    var translationStamp = ""
     let removeArabicDots: Bool
     /// English Ayah Numbers: "﴿22﴾" closes each ayah instead of the ringed "٢٢" (`AyahNumberGlue.number`).
     /// Captured here so the off-main fit passes never read Settings.
@@ -4967,8 +4980,12 @@ struct MushafComposeConfig {
         // Read once: it resolves the tag and asks the tajweed store whether a pack exists.
         let packTag = s.riwayahTajweedPackTag
         let riwayahTajweedTag: String? = (s.showArabicText && language == .arabic) ? packTag : nil
+        let other = language == .translation ? s.otherTranslation : nil
         return MushafComposeConfig(
             pageLanguage: language,
+            translation: other?.text,
+            translationIsRightToLeft: other?.info.isRightToLeft ?? false,
+            translationStamp: other == nil ? "" : s.quranTranslationStamp,
             removeArabicDots: s.removeArabicDots,
             westernAyahNumbers: s.westernAyahNumbers,
             quranUsesSystemArabicFont: s.quranUsesSystemArabicFont,
@@ -5065,6 +5082,8 @@ struct MushafPageComposer {
     let sectionScratch = SectionScratch()
 
     private var isEnglish: Bool { config.pageLanguage.isEnglish }
+    /// A prose page in a language that runs from right to left (Urdu, Persian).
+    private var proseIsRightToLeft: Bool { isEnglish && config.translationIsRightToLeft }
 
     /// Dots-removed text renders in the chosen Quranic face: the bundled ttfs carry real dotless
     /// skeleton glyphs (ٮ ٯ ڡ ں with full joining forms - added by `Scripts/patch_dotless_glyphs.py`),
@@ -5162,7 +5181,7 @@ struct MushafPageComposer {
             // stretched tail. Widening the word gaps ourselves reaches both margins with the marks intact.
             p.alignment = usesSystemFont ? .natural : .right
         }
-        p.baseWritingDirection = isEnglish ? .leftToRight : .rightToLeft
+        p.baseWritingDirection = isEnglish && !proseIsRightToLeft ? .leftToRight : .rightToLeft
         p.lineSpacing = baseLineSpacing(for: size) + extraLineSpacing
         // Pin every line box to the BODY font's height. The inline ayah ornaments come from the Uthmani
         // marker face, whose line metrics differ - without the pin, only the lines that happen to carry an
@@ -5177,8 +5196,9 @@ struct MushafPageComposer {
     }
 
     /// The English body text for an ayah under the current page language.
-    private func englishText(for ayah: Ayah) -> String {
+    private func englishText(for ayah: Ayah, surah: Surah) -> String {
         switch config.pageLanguage {
+        case .translation:     return config.translation?.text(surah: surah.id, ayah: ayah.id) ?? ""
         case .transliteration: return ayah.textTransliteration
         case .clearQuran:      return ayah.textEnglishMustafa
         case .saheeh:          return ayah.textEnglishSaheeh
@@ -5198,7 +5218,7 @@ struct MushafPageComposer {
         if isEnglish {
             // No tajweed, no beginner letter-spacing - both are Arabic-script concepts.
             let ns = NSMutableAttributedString(
-                string: englishText(for: ayah),
+                string: englishText(for: ayah, surah: surah),
                 attributes: [
                     .font: UIFont.roundedSystemFont(ofSize: size),
                     .foregroundColor: UIColor.label,
@@ -5439,8 +5459,8 @@ struct MushafPageComposer {
 
     /// Fallback only - used if `QuranCommon` isn't installed and the ornament can't be drawn.
     private static var basmalaText: String {
-        // al-Fatihah's first ayah, from the Quran the app ships, never a copy here.
-        QuranData.shared.ayah(surah: 1, ayah: 1)?.displayArabicText(surahId: 1, clean: false) ?? ""
+        // From the Quran the app ships, never a copy here.
+        Ayah.openingBasmalah
     }
 
     /// The isti'adhah, shown in place of the basmala for al-Fatihah and at-Tawbah (the same text the list
@@ -7416,6 +7436,8 @@ enum MushafPageRenderCache {
             s.beginnerMode ? "b" : "-",
             s.mushafFitPage ? "f" : "-",
             s.mushafPageLanguage,
+            // Which text a page in another language is set in: changing it, or its arrival, recomposes.
+            s.mushafPageLanguage == MushafPageLanguage.translation.rawValue ? s.quranTranslationStamp : "",
             s.accentColor.rawValue,
             s.customAccentColorHex,
         ].joined(separator: "|")
@@ -7726,7 +7748,7 @@ enum MushafPageRenderCache {
     ) -> String {
         [
             "\(page.page)", page.contentSpan, "\(Int(width.rounded()))", "\(Int(height.rounded()))",
-            String(describing: config.pageLanguage),
+            String(describing: config.pageLanguage) + config.translationStamp,
             config.removeArabicDots ? "d" : "-",
             config.westernAyahNumbers ? "w" : "-",
             config.waslSign.rawValue,
@@ -11344,7 +11366,8 @@ enum QuranLaunchWarmup {
     /// The topic and morphology packs (574 KB and 835 KB of JSON, and a root and lemma index of about
     /// 77k word locations), parsed off-main 5 s after the reveal on the full tier only. They used to
     /// parse for every user under the launch cover, from the Quran tab's task, competing with the Quran
-    /// decode (Quality Guide F5). On the reduced tier the Quran search field's focus warms them, and
+    /// decode (Quality Guide F5), and then for every user 5 s after it; they wait for the Quran tab to be
+    /// opened now (`TabVisits`). On the reduced tier the Quran search field's focus warms them, and
     /// anything else that reads them first parses them then. Once per session.
     @MainActor
     static func scheduleStudyPacksAfterReveal() {
@@ -11353,6 +11376,7 @@ enum QuranLaunchWarmup {
         Task { @MainActor in
             await AppReveal.waitUntilRevealed()
             try? await Task.sleep(nanoseconds: 5_000_000_000)
+            await TabVisits.waitForVisit(to: [.quran])
             guard !AppPerformance.shouldAvoidBroadPrewarm else { return }
             QuranTopicsStore.prewarm()
             MorphologyStore.prewarm()

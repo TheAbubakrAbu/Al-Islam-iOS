@@ -300,7 +300,7 @@ struct ProphetMiracleArticlePage: View {
                             Spacer(minLength: 8)
 
                             Text(prophet.arabic)
-                                .font(.body)
+                                .arabicName(.body)
                                 .foregroundColor(settings.accentColor.color)
 
                             Image(systemName: "chevron.forward")

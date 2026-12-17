@@ -63,6 +63,52 @@ final class SkyScrubSwipeTests: XCTestCase {
         XCTAssertEqual(arc.frame.minY, rest, accuracy: 2, "a drag 20 degrees off level scrolled the tab")
     }
 
+    /// A tap on the countdown opens the sky full screen, and its X returns to the same card (Abu,
+    /// 2026-12-15: "does it open it in full screen or something?"). A tap is not a drag: the card's sun
+    /// never moves for it, and a drag never opens the page.
+    func testATapOnTheCountdownOpensTheSkyFullScreen() {
+        let app = launch()
+        let arc = dayPreview(app)
+        let sky = app.descendants(matching: .any).matching(identifier: "skyViewer").firstMatch
+
+        drag(arc, dx: 180, dy: 0, fromX: 0.25)
+        XCTAssertFalse(sky.exists, "dragging the sun opened the sky full screen")
+        XCTAssertEqual(scrubs(app), 1)
+
+        // The middle of the countdown, clear of the moon a night sky draws on the arc.
+        arc.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.80)).tap()
+        XCTAssertTrue(sky.waitForExistence(timeout: 5), "a tap on the countdown did not open the sky full screen")
+
+        app.buttons["Close"].firstMatch.tap()
+        XCTAssertTrue(sky.waitForNonExistence(timeout: 5), "the X did not close the sky")
+        XCTAssertEqual(scrubs(app), 1, "the tap moved the card's sun")
+    }
+
+    /// Full screen, a sideways drag moves the sun and leaves it there until Back to Now, and the charts
+    /// are one tap away.
+    func testTheFullSkyStaysWhereItIsDraggedAndLeadsToTheCharts() {
+        let app = launch()
+        dayPreview(app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.80)).tap()
+        let sky = app.descendants(matching: .any).matching(identifier: "skyViewer").firstMatch
+        XCTAssertTrue(sky.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        let now = sky.value as? String
+
+        let back = app.buttons["Back to Now"].firstMatch
+        XCTAssertFalse(back.exists)
+        let from = sky.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.48))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 120, dy: 0)), withVelocity: .default, thenHoldForDuration: 0.2)
+        XCTAssertTrue(back.waitForExistence(timeout: 3), "the drag did not move the sky, or it did not stay")
+        XCTAssertNotEqual(sky.value as? String, now)
+
+        back.tap()
+        XCTAssertTrue(back.waitForNonExistence(timeout: 4), "Back to Now did not go back")
+
+        app.buttons["skyViewerInNumbers"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["The Day in Numbers"].waitForExistence(timeout: 6), "the charts did not open")
+        XCTAssertFalse(sky.exists)
+    }
+
     // MARK: Helpers
 
     private func launch() -> XCUIApplication {
@@ -86,8 +132,16 @@ final class SkyScrubSwipeTests: XCTestCase {
 
     /// One finger down on the countdown (the lower part of the card), dragged by `dx`, `dy` points
     /// and lifted after a short hold, so the list is not left coasting when the frame is read.
+    ///
+    /// The finger always lands on a part of the card that is in sight. A swipe up can carry the card so
+    /// far that the spot sits under the title bar, where a touch scrolls nothing (seen 2026-12-15, the
+    /// swipe back down failing two times in three).
     private func drag(_ arc: XCUIElement, dx: CGFloat, dy: CGFloat, fromX: CGFloat = 0.5) {
-        let from = arc.coordinate(withNormalizedOffset: CGVector(dx: fromX, dy: 0.72))
+        let bar = XCUIApplication().navigationBars.firstMatch
+        let frame = arc.frame
+        let y = max(frame.minY + frame.height * 0.72, bar.exists ? bar.frame.maxY + 16 : 0)
+        XCTAssertLessThan(y, frame.maxY, "the card has scrolled out of sight")
+        let from = arc.coordinate(withNormalizedOffset: CGVector(dx: fromX, dy: (y - frame.minY) / max(frame.height, 1)))
         let to = from.withOffset(CGVector(dx: dx, dy: dy))
         from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.4)
         Thread.sleep(forTimeInterval: 1.0)

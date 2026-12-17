@@ -46,6 +46,8 @@ struct AlIslamApp: App {
         // read them, so neither root ever parses on the main thread (Tilawa Guide, Phase 1 step 1).
         DailyReminderStore.shared.prewarm()
         WordOfDayStore.prewarm()
+        // What only one tab uses waits for that tab (the post-reveal schedule, below).
+        TabVisits.isReported = true
         // The tips catalogue as well: the Settings tab's card strip reads it in its first body, and
         // building it there was half of that tab's first build (`TipCatalog.prewarm`).
         TipCatalog.prewarm()
@@ -119,6 +121,8 @@ struct AlIslamApp: App {
                 // `@Environment(\.appRevealed)` read up here would see the key's default (true). (The
                 // review ask reads the live `AppReveal` mirror now, not the environment.)
                 .environment(\.appRevealed, rootStage == .main)
+                // The menu bar's Help & Tips and What's New (AppCommands.swift; iPad and Mac).
+                .appCommandSheets()
                 // Watches the stores the badges are thresholds on. The banner itself is NOT hosted
                 // here - it lives in its own window above the app (see `AchievementBannerPresenter`)
                 // so it can still be seen when the thing that earned it happened inside a sheet.
@@ -140,6 +144,8 @@ struct AlIslamApp: App {
         .onChange(of: scenePhase) { phase in
             AppLifecycle.scenePhaseChanged(to: phase)
         }
+        // The menu bar and its keys, on an iPad and the Mac.
+        .commands { AppCommands() }
     }
 
     @ViewBuilder
@@ -369,9 +375,11 @@ private struct MainTabView: View {
             // both open on it. A universal link can arrive either way, so both doors lead to the
             // router, which drops the second delivery of one URL.
             .onOpenURL { url in
+                UsageLog.arrived(by: .link)
                 AppLinkRouter.open(url)
             }
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                UsageLog.arrived(by: .link)
                 if let url = activity.webpageURL { AppLinkRouter.open(url) }
             }
             .onReceive(AppLinkSheets.shared.$pending) { sheet in
@@ -402,13 +410,21 @@ private struct MainTabView: View {
                 DynamicTypeCoalescer.noteTabSelectionChanged()
                 // iPad and Mac: the tab's right-hand column, the first time the reader opens it.
                 openDetailColumn(of: tab)
+                AppCommandCenter.frontTab = tab.rawValue
+                recordTab(tab)
+                // The walk behind the cover selects tabs too; those are not the reader's visits.
+                if AppReveal.revealed, let visited = TabVisits.Tab(rawValue: tab.rawValue) { TabVisits.note(visited) }
             }
             // The cover has a time cap: lifted with the walk behind it still going (or stuck on a
             // Quran text that never loaded), whatever tab is showing is the reader's from here on.
             // (Handed in: this closure belongs to the body from before the change, whose own
             // `isCovered` still says covered.)
             .onChange(of: isCovered) { covered in
-                if !covered { openDetailColumn(of: selectedTab, uncovered: true) }
+                if !covered {
+                    openDetailColumn(of: selectedTab, uncovered: true)
+                    if let area = UsageArea(rawValue: selectedTab.rawValue) { UsageLog.shared.reveal(on: area) }
+                    if let visited = TabVisits.Tab(rawValue: selectedTab.rawValue) { TabVisits.note(visited) }
+                }
             }
             // A Reminder of the Day card's "Open" lands on the Islam tab (or the Hadith tab); the
             // Islam tab's own `.onReceive` pushes the resource from there.
@@ -719,13 +735,20 @@ private struct MainTabView: View {
                 // cannot render before the Quran load publishes, and the pack is a fraction of its size.
                 // (Here and not in QuranData: the Complication target compiles QuranData without the store.)
                 if settings.wordByWordMeanings || settings.wordByWordInline { WordByWordStore.shared.prewarm() }
+                ThemeHighlights.prewarmPassageColorsIfLit()
+                // Read before the warm-up, which the welcome's last page could outrun on a slow phone.
+                let isNewReader = settings.firstLaunch
                 await QuranLaunchWarmup.prewarmAll()
+                // A translation in another language is read from its file row by row; this only starts a new
+                // reader in their own language, fetches a text this phone does not have yet, and looks for a
+                // newer one once a week.
+                QuranTranslationStore.shared.start(isNewReader: isNewReader)
             }
             // POST-REVEAL SCHEDULE. Everything below waits for the cover to lift and then takes its own
             // slot, so the sweeps never collide with each other or with the user's first taps (they used
             // to fire at 1.2 / 1.5 / 2.0 / 2.0 s and overlap). Keep the slots apart when adding one:
             //   +1.0 s  Hadith shelf sweep (main-actor slices, one book per runloop turn)
-            //   +1.5 s  cross-language lexicon + Islam article corpus (detached, utility)
+            //   +1.5 s  cross-language lexicon (detached, utility)
             //   +1.5 s  the reminders' launch pass (one pending fetch, the adds off-main; ReminderKinds.swift)
             //   +2.0 s  AI-search NLEmbedding probe (detached, utility)
             //   +2.5 s  the broad Quran surah sweep (detached, utility; `QuranLaunchWarmup`)
@@ -737,6 +760,11 @@ private struct MainTabView: View {
             //   +5.0 s  the topic and morphology packs (QuranView's task schedules it, so Al-Quran gets it
             //           too: `QuranLaunchWarmup.scheduleStudyPacksAfterReveal`; full tier only)
             //
+            // And what only ONE tab reads waits for that tab to be opened as well (`TabVisits`,
+            // 2026-12-15): the article corpus (Islam), the ayah index, the ranked lanes and the study
+            // packs (Quran), the typo vocabulary (Hadith), the embedding probe (any tab with an AI
+            // search). A look at the prayer times ends without them. Put a new sweep behind its tab too.
+            //
             // Al-Quran: the AI-search capability probe loads a disk-backed NLEmbedding model, off-main.
             // Deferred until AFTER the reveal: it's only needed once a search field gains focus, and
             // .utility is the QoS tier Low Power Mode throttles hardest - under the cover it competed
@@ -746,6 +774,7 @@ private struct MainTabView: View {
             .task {
                 await AppReveal.waitUntilRevealed()
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
+                await TabVisits.waitForVisit(to: [.quran, .hadith, .islam])
                 guard !Task.isCancelled, !AppPerformance.shouldAvoidBroadPrewarm else { return }
                 Task.detached(priority: .utility) { SemanticSearchEngine.prewarmOffMain() }
             }
@@ -758,14 +787,16 @@ private struct MainTabView: View {
             .task {
                 await AppReveal.waitUntilRevealed()
                 try? await Task.sleep(nanoseconds: 3_500_000_000)
+                await TabVisits.waitForVisit(to: [.quran])
                 guard !Task.isCancelled, !AppPerformance.shouldAvoidBroadPrewarm else { return }
                 await QuranData.shared.waitUntilCoreLoaded()
                 guard !Task.isCancelled else { return }
                 QuranData.shared.ensureVerseSearchIndex(priority: .utility)
             }
             // Shared: the cross-language highlight's lexicon (Quran-derived; the hadith and semantic
-            // result rows read it) and the Islam article corpus, inflated off-main after the reveal.
-            // These fired from the Quran, Hadith and Islam tab roots' own tasks, and the under-cover
+            // result rows read it), off-main after the reveal, and the Islam article corpus once its tab
+            // has been opened (20 MB: the tab's own `onAppear` asks for it too, except on the launch that
+            // lands there). These fired from the Quran, Hadith and Islam tab roots' own tasks, and the under-cover
             // walk realizes all three, so they landed inside the launch window every time.
             .task {
                 await AppReveal.waitUntilRevealed()
@@ -780,6 +811,8 @@ private struct MainTabView: View {
                 if !AppPerformance.shouldAvoidBroadPrewarm {
                     CrossLanguageWordHighlight.prewarmLexicon()
                 }
+                await TabVisits.waitForVisit(to: [.islam])
+                guard !Task.isCancelled else { return }
                 IslamArticleSearchModel.prewarm()
             }
             // Al-Quran: the ranked search's corpus lanes (6,236 folds, stems, skeletons), right after
@@ -789,6 +822,7 @@ private struct MainTabView: View {
             .task {
                 await AppReveal.waitUntilRevealed()
                 try? await Task.sleep(nanoseconds: 4_000_000_000)
+                await TabVisits.waitForVisit(to: [.quran])
                 guard !Task.isCancelled, !AppPerformance.shouldAvoidBroadPrewarm else { return }
                 let quranData = QuranData.shared
                 for await ready in quranData.$isVerseSearchReady.values where ready { break }
@@ -802,6 +836,7 @@ private struct MainTabView: View {
             .task {
                 await AppReveal.waitUntilRevealed()
                 try? await Task.sleep(nanoseconds: 4_500_000_000)
+                await TabVisits.waitForVisit(to: [.hadith])
                 guard !Task.isCancelled, !AppPerformance.shouldAvoidBroadPrewarm else { return }
                 let shipped = await Task.detached(priority: .utility) { HadithVocabulary.shared.prepareFromBundle() }.value
                 if shipped { return }
@@ -1001,6 +1036,13 @@ private struct MainTabView: View {
         case .islam: return .islam
         case .settings: return .settings
         }
+    }
+
+    /// The record of where the time goes (`UsageLog`). The walk behind the cover selects tabs too; the
+    /// log holds any tab it is told of until the cover lifts (`reveal(on:)`).
+    private func recordTab(_ tab: AppTab) {
+        guard let area = UsageArea(rawValue: tab.rawValue) else { return }
+        UsageLog.begin(.tab(area))
     }
 
     /// iPad and Mac: build `tab`'s right-hand column now that the reader has opened the tab

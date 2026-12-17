@@ -464,6 +464,7 @@ struct ProfileView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            .heldToReadingColumn()
         }
         .sheetNowPlayingBar()
         .navigationTitle("Your Progress")
@@ -664,11 +665,8 @@ struct ProfileView: View {
 
                         // Two across at the accessibility sizes, where a third of the card left a
                         // name a few letters a line.
-                        LazyVGrid(
-                            columns: Array(repeating: GridItem(.flexible(), spacing: 8),
-                                           count: dynamicTypeSize.isAccessibilitySize ? 2 : 3),
-                            spacing: 8
-                        ) {
+                        SummaryTileGrid(columns: dynamicTypeSize.isAccessibilitySize ? 2 : 3,
+                                        wide: dynamicTypeSize.isAccessibilitySize ? nil : WideColumns(6, tile: 110), spacing: 8) {
                             ForEach(shown) { badge in
                                 Button {
                                     settings.hapticFeedback()
@@ -975,7 +973,7 @@ private struct BadgeTile: View {
                     .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .padding(.vertical, 10)
         .padding(.horizontal, 6)
         .background(

@@ -603,6 +603,9 @@ extension Settings {
             showTransliteration ? "1" : "0",
             showEnglishSaheeh ? "1" : "0",
             showEnglishMustafa ? "1" : "0",
+            // Both: the choice, and the arrival of its text (fetched, so it can land while rows are up).
+            quranTranslationID,
+            quranTranslationStamp,
             displayQiraah,
             arabicScriptStyleRaw,
             waslSignRaw,
@@ -1045,8 +1048,42 @@ extension Settings {
     /// The face for Quran Arabic outside the main reader (summary tiles, bookmarks, surah names).
     /// "Hide Arabic Dots" no longer forces the system face: the bundled ttfs carry real dotless
     /// skeleton glyphs with full joining forms now (`Scripts/patch_dotless_glyphs.py`).
+    /// On the watch a face synced from the phone that it does not ship (Kufi, Hijazi) is the Uthmani one:
+    /// every surah name there fell back to the system font (2026-12-15).
     var quranDisplayFontName: String {
-        fontArabic
+        #if os(watchOS)
+        return Self.drawableArabicFontName(fontArabic)
+        #else
+        return fontArabic
+        #endif
+    }
+
+    /// The reader's Arabic and English as this device draws them: the sizes the reader chose, fitted to
+    /// the wrist on the watch (`WatchScreen.arabicScale`). The sliders keep the phone's numbers.
+    var readerArabicSize: Double {
+        #if os(watchOS)
+        return (fontArabicSize * WatchScreen.arabicScale).rounded()
+        #else
+        return fontArabicSize
+        #endif
+    }
+
+    /// The English size slider's range. An iPad and a Mac start at 20, read from further away
+    /// (`readerDefaultScale`), which was also where the slider ended: there it could only go smaller.
+    static let quranEnglishSizeRange: ClosedRange<Double> = {
+        #if os(iOS)
+        return UIDevice.current.userInterfaceIdiom == .phone ? 10...20 : 10...32
+        #else
+        return 10...20
+        #endif
+    }()
+
+    var readerEnglishSize: Double {
+        #if os(watchOS)
+        return max(12, (englishFontSize * WatchScreen.englishScale).rounded())
+        #else
+        return englishFontSize
+        #endif
     }
 
     /// Whether `quranDisplayFontName` resolves to a real bundled face (for `arabicFontDesign(custom:)`).
@@ -1496,6 +1533,7 @@ extension Settings {
     }
 
     func addQuranSearchHistory(_ query: String) {
+        UsageLog.count(.searches)
         quranSearchHistory = Self.searchHistory(quranSearchHistory, adding: query)
     }
 
@@ -1854,6 +1892,7 @@ extension Settings {
         hasher.combine(showTajweedColors)
         hasher.combine(showArabicText)
         hasher.combine(displayQiraah)
+        hasher.combine(quranTranslationStamp)
         return hasher.finalize()
     }
 
@@ -2019,7 +2058,7 @@ extension Settings {
                 surah: bookmark.surah,
                 ayah: bookmark.ayah,
                 note: bookmark.hasNote ? bookmark.note.map { Self.quranWidgetSnippet($0, maxLength: 150) } : nil,
-                english: Self.quranWidgetSnippet(ayah.textEnglishSaheeh),
+                english: Self.quranWidgetSnippet(otherMeaning(surah: bookmark.surah, ayah: bookmark.ayah)?.text ?? ayah.textEnglishSaheeh),
                 createdAt: bookmark.createdAt
             )
         }
@@ -2163,7 +2202,10 @@ extension Settings {
         return QuranWidgetSnapshot.AyahCard(
             arabic: arabic,
             reference: String(localized: "Surah \(surah.id):\(ayah.id) • \(surah.displayName)"),
-            english: ayah.textEnglishSaheeh,
+            // The widget has room for one meaning: the language the reader chose, else Saheeh International, and
+            // none for an Arabic reader who reads the Arabic alone.
+            english: otherMeaning(surah: surah.id, ayah: ayah.id)?.text
+                ?? (AppLanguage.isArabic && !showEnglishSaheeh && !showEnglishMustafa ? "" : ayah.textEnglishSaheeh),
             fontName: fontArabic,
             colorRuns: quranWidgetTajweedRuns(surah: surah, ayah: ayah, displayText: arabic),
             surah: surah.id,

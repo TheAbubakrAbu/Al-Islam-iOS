@@ -153,8 +153,11 @@ struct HadithArabicGradeLine: View {
     let verdicts: [HadithArabicGradeIndex.Verdict]
     /// The row's English verdicts (`HadithBookData.Hadith.grades`), for the rung each names.
     let english: [(name: String, grade: String)]
-    /// Sized by the caller from the line it stands with, as `HadithGradeLine` is.
-    var font: Font = .footnote
+    /// The point size of the English line it stands with (`HadithGradeLine`), sized by the caller. Both
+    /// lines are the reader's to read, so this one is in the reader's Arabic face, not the system's.
+    var size: CGFloat = 13
+
+    @Environment(\.appearance) private var appearance
 
     /// The interface's own word for "Grade" in Arabic (the catalog's "Grade: ").
     static let label = "الدرجة: "
@@ -179,23 +182,37 @@ struct HadithArabicGradeLine: View {
         return HadithVerdictTier.of(english[index].grade)
     }
 
-    private var line: Text {
-        var result = Text(verbatim: Self.label).foregroundColor(.secondary)
+    /// The words in `face`, and the colon, the dots and the brackets in the system's: IndoPak draws a
+    /// bracket as nothing, which ran each scholar into the next verdict.
+    private func line(_ face: Font) -> Text {
+        func words(_ text: String) -> Text { Text(verbatim: text).font(face) }
+        func sign(_ text: String) -> Text { Text(verbatim: text).foregroundColor(.secondary) }
+        var result = words(Self.label.trimmingCharacters(in: CharacterSet(charactersIn: ": "))).foregroundColor(.secondary) + sign(": ")
         for (index, entry) in verdicts.enumerated() {
-            if index > 0 {
-                result = result + Text(verbatim: " · ").foregroundColor(.secondary)
-            }
+            if index > 0 { result = result + sign(" · ") }
             let tier = Self.tier(entry, english: english)
-            result = result + Text(verbatim: entry.grade).foregroundColor(tier?.color ?? .secondary).fontWeight(tier == nil ? nil : .semibold)
-            result = result + Text(verbatim: " (\(entry.name))").foregroundColor(.secondary)
+            result = result + words(entry.grade).foregroundColor(tier?.color ?? .secondary).fontWeight(tier == nil ? nil : .semibold)
+            result = result + sign(" (") + words(entry.name).foregroundColor(.secondary) + sign(")")
         }
         return result
     }
 
+    @ViewBuilder
+    private var styledLine: some View {
+        if let name = ArabicNameMetrics.fontName(.islam, in: appearance) {
+            let arabicSize = size * ArabicNameMetrics.scale(for: name)
+            line(.custom(name, fixedSize: arabicSize))
+                .font(.system(size: size, design: .rounded))
+                .arabicFontDesign(custom: true)
+                .padding(.vertical, -(arabicSize * ArabicNameMetrics.trim).rounded())
+        } else {
+            line(.system(size: size, design: .rounded)).font(.system(size: size, design: .rounded))
+        }
+    }
+
     var body: some View {
         if !verdicts.isEmpty {
-            line
-                .font(font)
+            styledLine
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .trailing)

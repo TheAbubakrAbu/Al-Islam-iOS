@@ -159,6 +159,7 @@ struct TajweedTestView: View {
                             session = .placement
                         }
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }.folding(.message))
@@ -196,13 +197,10 @@ struct TajweedTestView: View {
                     confirmReset = true
                 }
                 // On the row that asks, so the dialog comes out of it (Abu, 2026-12-12).
-                .confirmationDialog("Reset your Tajweed Test progress?", isPresented: $confirmReset, titleVisibility: .visible) {
-                    Button("Reset Progress", role: .destructive) {
-                        Settings.shared.hapticFeedback()
-                        withAnimation(.easeInOut) { progress.reset() }
-                    }
-                } message: {
-                    Text("Every chapter goes back to not passed, and the questions kept for review are forgotten. The lessons you marked done stay done. This cannot be undone.")
+                .holdToConfirm(String(localized: "Reset your Tajweed Test progress?"), isPresented: $confirmReset,
+                               action: String(localized: "Reset Progress"),
+                               message: String(localized: "Every chapter goes back to not passed, and the questions kept for review are forgotten. The lessons you marked done stay done. This cannot be undone.")) {
+                    withAnimation(.easeInOut) { progress.reset() }
                 }
             }
         } header: {
@@ -318,23 +316,7 @@ struct TajweedTestTierView: View {
                         }
                         .frame(width: 26)
 
-                        Text(lesson.titleEn.localizedDisplay)
-                            .font(.subheadline.weight(.semibold))
-                            .lineLimit(2)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .layoutPriority(1)
-
-                        Spacer(minLength: 6)
-
-                        if !lesson.titleAr.isEmpty {
-                            Text(lesson.titleAr)
-                                .font(Font.arabic(appearance.quranDisplayFace, size: 16))
-                                .arabicFontDesign(custom: appearance.quranUsesCustomArabicFace)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.55)
-                                .frame(maxWidth: 110, alignment: .trailing)
-                        }
+                        LessonTitleLine(title: lesson.titleEn.localizedDisplay, arabic: lesson.titleAr, tint: .secondary)
                     }
                     .padding(.vertical, 3)
                 }
